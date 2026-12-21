@@ -46,7 +46,9 @@ import com.android.tools.smali.dexlib2.iface.Field
 import com.android.tools.smali.dexlib2.iface.ClassDef
 import com.android.tools.smali.dexlib2.iface.Method
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import com.android.tools.smali.dexlib2.iface.reference.StringReference
+import com.android.tools.smali.dexlib2.iface.reference.TypeReference
 
 private const val VIDEO = "Lcom/ss/android/ugc/aweme/feed/model/Video;"
 private const val URL = "Lcom/ss/android/ugc/aweme/base/model/UrlModel;"
@@ -118,19 +120,6 @@ private object ProfileAvatarBindFingerprint : Fingerprint(
 )
 
 /**
- * Both avatar press-and-hold handlers are a static `(theListener, View)V` on the synthetic
- * click-listener class R8 builds for the profile header.
- *
- * <p>Everything that named them drifts. The class was `LY/ACListenerS198S0100000_24;` on 46.2.3,
- * `LY/ACListenerS165S0100000_24;` on 46.7.3 and `LY/ACListenerS158S0100000_25;` on 46.8.3, and
- * the two methods went from `onClick$43`/`onClick$46` to `onClick$117`/`onClick$120` and then to
- * `onClick$76`/`onClick$79`. The serial numbers are R8's own counters.
- *
- * <p>What holds is the pair of strings each one reports its gesture with. Exactly two methods of
- * this shape carry `long_press` and `long_hold_head` on all three builds, they are always on the
- * same class, and only the one for the viewer's own profile also carries `photo` and `video`.
- */
-/**
  * The listener body, whichever way R8 shaped it. Up to 46.8.3 the click listeners of one
  * screen are merged into a group class and each body is a static `(group, View)V` taking its
  * own instance first; 46.9.3 leaves the own-profile one as an ordinary `onClick(View)V` on a
@@ -143,35 +132,35 @@ private fun Method.isAvatarLongPressShape(owner: String): Boolean {
     else parameters == listOf(VIEW)
 }
 
-private fun Method.isAvatarLongPressHandler(classDef: ClassDef) =
-    returnType == "V" && isAvatarLongPressShape(classDef.type)
-
-/**
- * Whether any string constant of the method contains [value].
- *
- * <p>Containment, not equality, because that is what the fingerprint `strings` filter does: it
- * takes a constant that *contains* the literal it wants. An exact test here would let a build
- * that renamed `photo` to something with `photo` inside it satisfy the own-profile fingerprint
- * and this exclusion at once, and both fingerprints would then land on the same method.
- */
 private fun Method.containsString(value: String) =
     implementation?.instructions?.any {
         it.getReference<StringReference>()?.string?.contains(value) == true
     } == true
 
-private object OwnProfileAvatarLongPressFingerprint : Fingerprint(
-    returnType = "V",
-    strings = listOf("long_press", "long_hold_head", "photo", "video"),
-    custom = { method, classDef -> method.isAvatarLongPressHandler(classDef) },
-)
+private const val AVATAR = "Lcom/ss/android/ugc/profile/business/avatar/"
 
-private object OtherProfileAvatarLongPressFingerprint : Fingerprint(
+/**
+ * 48.3.2 passes the actual image preview to a zero-argument lambda. The View needed for the
+ * save menu still belongs to the outer long-press listener. Match its receiver and the call
+ * that schedules the preview. The ordinary tap and the social avatar have different actions.
+ */
+internal class AvatarHoldFingerprint(component: String) : Fingerprint(
     returnType = "V",
-    strings = listOf("long_press", "long_hold_head"),
+    strings = listOf("long_press"),
     custom = { method, classDef ->
-        method.isAvatarLongPressHandler(classDef) && !method.containsString("photo")
+        val code = method.implementation?.instructions
+        method.isAvatarLongPressShape(classDef.type) && code != null &&
+            code.any { it.opcode == Opcode.CHECK_CAST && it.getReference<TypeReference>()?.type == AVATAR + component } &&
+            code.any {
+                val call = it.getReference<MethodReference>()
+                call?.definingClass == AVATAR + "ProfileAvatarAssem;" && call.returnType == "V" &&
+                    call.parameterTypes.singleOrNull()?.toString() == "Lkotlin/jvm/functions/Function0;"
+            }
     },
 )
+
+internal val ownProfileAvatarHold = AvatarHoldFingerprint("MyProfileAvatarAssem;")
+internal val otherProfileAvatarHold = AvatarHoldFingerprint("OtherProfileAvatarAssem;")
 
 private const val AWEME = "Lcom/ss/android/ugc/aweme/feed/model/Aweme;"
 private const val STORY_PLAY_AREA = "/StoryImmersivePlayAreaComponent;"
@@ -411,13 +400,12 @@ val advancedDownloadsPatch = bytecodePatch(
                 "attachAvatar(Landroid/view/View;)V",
         )
         val avatarHandlers = listOf(
-            OwnProfileAvatarLongPressFingerprint,
-            OtherProfileAvatarLongPressFingerprint,
+            ownProfileAvatarHold,
+            otherProfileAvatarHold,
         ).map { it.method }
         val firstAvatarHandler = avatarHandlers.firstOrNull()
             ?: throw PatchException("Advanced downloads: no profile avatar hold handler resolved.")
-        // One fingerprint is the other's strings plus two, so a build that blurred the two apart
-        // would have them both land here and one gesture would go unhooked with nothing said.
+        // The two gestures cannot share a listener body.
         if (avatarHandlers.distinctBy { "${it.definingClass}->${it.name}" }.size != avatarHandlers.size) {
             throw PatchException(
                 "Advanced downloads: both profile avatar handlers resolved to " +
@@ -456,6 +444,8 @@ val advancedDownloadsPatch = bytecodePatch(
         ProfileGridHolderBindFingerprint.method.hookGridPick { classDefByOrNull(it)?.superclass }
         // A Favorites collection folder draws its posts with a holder of its own.
         CollectionGridHolderBindFingerprint.method.hookGridPickFromField { classDefByOrNull(it)?.superclass }
+        val playlist = if (declared) PlaylistRowFingerprint.method else PlaylistRowFingerprint.methodOrNull
+        playlist?.hookPlaylistPick { classDefByOrNull(it)?.superclass }
         // Export on someone's Followers and Following lists, read from the rows TikTok loaded (#549).
         hookFollowListExport()
 

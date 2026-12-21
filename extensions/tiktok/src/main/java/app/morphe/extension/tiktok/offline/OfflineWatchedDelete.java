@@ -10,7 +10,9 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.Utils;
 import app.morphe.extension.shared.diagnostics.HookStatus;
+import app.morphe.extension.tiktok.SignedInUser;
 import app.morphe.extension.tiktok.settings.Settings;
+import app.morphe.extension.tiktok.settings.SettingsStatus;
 
 /**
  * Deletes the offline videos already watched each time TikTok starts, so the download that
@@ -51,6 +53,29 @@ public final class OfflineWatchedDelete {
     private OfflineWatchedDelete() {
     }
 
+    /** TikTok can omit its whole offline start-up task, even with videos already saved. */
+    public static void onMainScreen() {
+        if (RAN.get() || !SettingsStatus.offlineWatchedDeleteEnabled
+                || !Settings.DELETE_WATCHED_OFFLINE_VIDEOS.get()) return;
+        // Let the activity finish onCreate before asking for the account. Don't take the
+        // native task's turn if the account isn't ready or the worker queue is full.
+        Utils.runOnMainThread(() -> checkAccount(0));
+    }
+
+    private static void checkAccount(int attempt) {
+        if (RAN.get() || !Settings.DELETE_WATCHED_OFFLINE_VIDEOS.get()) return;
+        if (!Utils.runOnBackgroundThread(() -> {
+            if (RAN.get()) return;
+            if (SignedInUser.secId() != null) onBootCleanup();
+            else retry(attempt);
+        })) retry(attempt);
+    }
+
+    /** Allow a slow account restore during startup without polling throughout a guest session. */
+    private static void retry(int attempt) {
+        if (attempt < 4) Utils.runOnMainThreadDelayed(() -> checkAccount(attempt + 1), 1000L << attempt);
+    }
+
     /** At the top of TikTok's watched-video clean-up, on its start-up task. */
     public static void onBootCleanup() {
         try {
@@ -62,7 +87,7 @@ public final class OfflineWatchedDelete {
             // The start-up task runs off the main thread. Room refuses a query on it, so a caller
             // that ever moved there would hand the work on rather than lose it.
             if (Utils.isCurrentlyOnMainThread()) {
-                Utils.runOnBackgroundThread(OfflineWatchedDelete::deleteWatched);
+                if (!Utils.runOnBackgroundThread(OfflineWatchedDelete::deleteWatched)) RAN.set(false);
             } else {
                 deleteWatched();
             }
@@ -84,6 +109,12 @@ public final class OfflineWatchedDelete {
             int count = aids instanceof List ? ((List<?>) aids).size() : 0;
             if (count == 0) {
                 HookStatus.bound(FAMILY, "nothing watched");
+                return 0;
+            }
+            // Room can finish after the user opens an offline video. TikTok checks again
+            // here before removing any file, even when playback was idle at the start.
+            if (consumedThisSession()) {
+                HookStatus.bound(FAMILY, "skipped while playing offline");
                 return 0;
             }
             deleteNow((List<?>) aids);

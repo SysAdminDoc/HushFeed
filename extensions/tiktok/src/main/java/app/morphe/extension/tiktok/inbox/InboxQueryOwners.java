@@ -202,8 +202,25 @@ final class InboxQueryOwners {
             }
             return observed;
         }
-        @Override public void onViewAttachedToWindow(View view) {}
-        @Override public void onViewDetachedFromWindow(View view) { close(); }
+        @Override public void onViewAttachedToWindow(View view) {
+            if (!closed) return;
+            // TikTok can put the cached Activity tab back without a publication or row bind.
+            // Wait until the parent has attached all its children before adding the search bar.
+            view.post(() -> {
+                Object current = fragment.get();
+                try {
+                    // A temporary parent or another quick tab switch isn't the return yet.
+                    if (current != null && forList(view) == null && !captureFragment(current, view)) return;
+                } catch (Throwable failure) { InboxQueryNative.contain("loaded tab return", failure); }
+                view.removeOnAttachStateChangeListener(this);
+            });
+        }
+        @Override public void onViewDetachedFromWindow(View view) {
+            if (closed) return;
+            close();
+            // Only the view retains this closed owner. Its native references are weak.
+            view.addOnAttachStateChangeListener(this);
+        }
         void close() {
             if (closed) return;
             closed = true;

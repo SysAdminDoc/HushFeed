@@ -119,6 +119,34 @@ public class StoriesPillGlassTest {
         assertFalse("Pause Hushfeed turns it off", StoriesPillGlass.wanted());
     }
 
+    @Test public void followingAndTheOtherFeedTabsCanHaveTheirOwnGlass() {
+        try (var controller = Robolectric.buildActivity(Activity.class).setup().visible()) {
+            View tabs = pill(controller.get());
+            int id = 0x7f030529;
+            tabs.setId(id);
+            tabs.setBackground(null);
+            tabs.setPadding(7, 9, 11, 13);
+            VideoOverlayHider.resolveForTests("48.3.2:wi2", id);
+            assertFalse(Settings.GLASS_FEED_TABS.get());
+            Settings.GLASS_FEED_TABS.save(true);
+            VideoOverlayHider.applyTo(controller.get());
+            assertTrue(tabs.getBackground() instanceof StoriesPillGlass.Glass);
+            StoriesPillGlass.Glass current = (StoriesPillGlass.Glass) tabs.getBackground();
+            assertTrue(current.blur.on());
+            assertFalse(StoriesPillGlass.wanted());
+            assertEquals(7, tabs.getPaddingLeft());
+            VideoOverlayHider.applyTo(controller.get());
+            assertSame(current, tabs.getBackground());
+            Settings.GLASS_FEED_TABS.save(false);
+            VideoOverlayHider.applyTo(controller.get());
+            assertNull(tabs.getBackground());
+            assertEquals(13, tabs.getPaddingBottom());
+        } finally {
+            Settings.GLASS_FEED_TABS.resetToDefault();
+            VideoOverlayHider.resolveForTests("48.3.2:wi2", 0);
+        }
+    }
+
     @Test
     public void thePillGetsGlassAndThenTikToksOwnBackgroundBack() {
         try (var controller = Robolectric.buildActivity(Activity.class).setup().visible()) {

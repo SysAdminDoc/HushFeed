@@ -27,7 +27,7 @@ SHORT_RESOURCE = re.compile(r'"(?:[0-9]+(?:\.[0-9]+)+:)?([a-z][0-9][a-z0-9]{1,2}
 RESOURCE_LOOKUP = re.compile(r"_IDS?\b|RESOURCE_NAME|getIdentifier\(|\.resolve\(|IDS\b|viewId\(|idOf\(", A)
 RESOURCE_NAME = re.compile(r'"(?:[0-9]+(?:\.[0-9]+)+:)?([a-z][a-z0-9_]{1,2})"', A)
 # The test's REAL_NAMES, ADD (the sticker store's enum constant) included.
-REAL_NAMES = {"get", "put", "run", "key", "id", "raw", "mp3", "mp4", "m4a", "m4v", "jpg", "png", "h264", "m10n", "ADD"}
+REAL_NAMES = {"get", "put", "run", "key", "id", "raw", "mp3", "mp4", "m4a", "m4v", "jpg", "png", "h264", "h2q", "m10n", "ADD"}
 
 
 def identities(line, extension_tree):

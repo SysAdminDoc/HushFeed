@@ -292,7 +292,8 @@ public final class SavedVideoArchive {
     }
 
     /** Every id in the record, in a set that is safe to read while it is changed under the lock. */
-    private static Set<String> queryIds(Context context) {
+    /** Includes prior saves whose files were removed. Automatic saves must leave them alone. */
+    static Set<String> queryIds(Context context) {
         Set<String> ids = emptyIds();
         try (Database helper = new Database(context);
              Cursor cursor = helper.getReadableDatabase().query("saved_videos", new String[]{"aid"},
@@ -413,11 +414,15 @@ public final class SavedVideoArchive {
         try (Database helper = new Database(context);
              var cursor = helper.getReadableDatabase().query("saved_videos", new String[]{"name", "uri", "path"},
                      "aid=?", new String[]{id}, null, null, null)) {
-            if (!cursor.moveToFirst()) return null;
-            String uri = cursor.getString(1);
-            String path = cursor.getString(2);
-            saved = new MediaFileWriter.Saved(cursor.getString(0), uri.isEmpty() ? null : Uri.parse(uri),
-                    path.isEmpty() ? null : new File(path));
+            if (cursor.moveToFirst()) {
+                String uri = cursor.getString(1);
+                String path = cursor.getString(2);
+                saved = new MediaFileWriter.Saved(cursor.getString(0), uri.isEmpty() ? null : Uri.parse(uri),
+                        path.isEmpty() ? null : new File(path));
+            } else {
+                saved = CreatorArchive.saved(context, id);
+                if (saved == null) return null;
+            }
         }
         if (saved.uri == null) return saved.file != null && saved.file.isFile() && saved.file.length() > 0 ? saved : null;
         try (var file = context.getContentResolver().openFileDescriptor(saved.uri, "r")) {

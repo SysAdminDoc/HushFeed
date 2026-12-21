@@ -210,6 +210,8 @@ class InboxTrayCellsAnchorsTest {
                 "isUnfollow" to "Z",
                 "getUid" to "Ljava/lang/String;",
                 "getUser" to "Lcom/ss/android/ugc/aweme/profile/model/User;",
+                "getCellType" to "Ljava/lang/String;",
+                "getStoryCollection" to "Lcom/ss/android/ugc/aweme/feed/model/Aweme;",
             )) {
                 assertTrue(
                     "$version: $itemType has no $name()",
@@ -228,6 +230,58 @@ class InboxTrayCellsAnchorsTest {
             assertEquals("$version: the cell and the item go over", 2, registers.registerCount)
             assertEquals(body.registerCount - 3, registers.registerC)
             assertEquals(body.registerCount - 2, registers.registerD)
+        }
+    }
+
+    @Test
+    fun `Following orders cached circles and the combined viewer state without writing the original list`() {
+        Fixtures.forEachDeclared { apk ->
+            val aweme = "Lcom/ss/android/ugc/aweme/feed/model/Aweme;"
+            val userStory = "Lcom/ss/android/ugc/aweme/feed/model/story/UserStory;"
+            val protocol = "Lcom/ss/android/ugc/aweme/business/common/protocol/FollowingFeedSkylightProtocol;"
+            val base = "Lcom/bytedance/ext_power_list/AssemSingleListViewModel;"
+            val classes = classesOf(apk, setOf(aweme, userStory, protocol, base))
+            for ((owner, getters) in listOf(
+                aweme to mapOf("getUserStory" to userStory, "getCreateTime" to "J"),
+                userStory to mapOf("getLastStoryCreatedAt" to "J", "getStories" to "Ljava/util/List;",
+                    "isStoryGuideCard" to "Z", "getFakeSelfStoryCollection" to "Z"),
+            )) {
+                for ((getter, returns) in getters) {
+                    assertTrue("$owner->$getter()$returns", classes.getValue(owner).methods.any {
+                        it.name == getter && it.parameterTypes.isEmpty() && it.returnType == returns
+                    })
+                }
+            }
+            val setup = classes.getValue(protocol).methods.single { method ->
+                method.implementation?.instructions?.any {
+                    it.getReference<StringReference>()?.string == "homepage_follow"
+                } == true
+            }.implementation!!.instructions.toList()
+            val scene = setup.first { it.opcode == Opcode.CONST_4 &&
+                (it as NarrowLiteralInstruction).narrowLiteral == 2 } as OneRegisterInstruction
+            assertTrue(setup.any { it.opcode == Opcode.IPUT && (it as TwoRegisterInstruction).registerA == scene.registerA })
+            val model = classes.getValue(FEED_STORY_LIST_MODEL)
+            val publish = MutableMethod(model.methods.single { FollowingStoryState.takes(it, model) })
+            val preview = MutableMethod(model.methods.single { FollowingStoryPreview.takes(it, model) })
+            val order = FollowingStoryOrder(publish, preview) { classes.getValue(it) }
+            order.install()
+            for ((method, call) in listOf(publish to order.bridge.name, preview to "newestFirst")) {
+                val code = method.implementation!!.instructions
+                val p1 = method.implementation!!.registerCount - 1
+                assertEquals(call, code[2].getReference<MethodReference>()!!.name)
+                assertEquals(p1, (code[2] as FiveRegisterInstruction).registerC)
+                assertEquals(p1, (code[3] as OneRegisterInstruction).registerA)
+                assertEquals(emptyList<BridgeTypeFlow.Problem>(), BridgeTypeFlow.check(method))
+            }
+            val body = order.bridge.implementation!!.instructions
+            assertEquals("newestFirst", body[1].getReference<MethodReference>()!!.name)
+            assertEquals(5, (body[3] as BuilderOffsetInstruction).target.location.index)
+            assertEquals(Opcode.RETURN_OBJECT, body[4].opcode)
+            assertEquals(7, (body[9] as NarrowLiteralInstruction).narrowLiteral)
+            val copy = body[10].getReference<MethodReference>()!!
+            val original = classes.getValue(base).methods.single { it.name == "modifyListState" }
+            assertTrue(original.implementation!!.instructions.any { it.getReference<MethodReference>() == copy })
+            assertEquals(emptyList<BridgeTypeFlow.Problem>(), BridgeTypeFlow.check(order.bridge))
         }
     }
 
@@ -586,9 +640,9 @@ class InboxTrayCellsAnchorsTest {
     ) + FOLLOWING_LIVE_CELLS
 
     /** The cells and the two story viewers' models, then each class a cell casts its item to and that class's superclasses. */
-    private fun classesOf(apk: java.io.File): Map<String, ClassDef> {
+    private fun classesOf(apk: java.io.File, extra: Set<String> = emptySet()): Map<String, ClassDef> {
         val found = HashMap<String, ClassDef>()
-        var wanted: Set<String> = cellTypes + setOf(INBOX_STORY_LIST_MODEL, FEED_STORY_LIST_MODEL, STORY_UPLOAD_CARD_MANAGER)
+        var wanted: Set<String> = extra + cellTypes + setOf(INBOX_STORY_LIST_MODEL, FEED_STORY_LIST_MODEL, STORY_UPLOAD_CARD_MANAGER)
         repeat(4) {
             if (wanted.isEmpty()) return found
             val container = Fixtures.dexContainer(apk, Opcodes.getDefault())
@@ -603,6 +657,8 @@ class InboxTrayCellsAnchorsTest {
                         method.implementation?.instructions?.filter { it.opcode == Opcode.CHECK_CAST }
                             ?.mapNotNull { it.getReference<TypeReference>()?.type } ?: emptyList()
                     }
+                } else if (classDef.type == FEED_STORY_LIST_MODEL && extra.isNotEmpty()) {
+                    classDef.methods.single { it.name == "newState" }.parameterTypes.map(CharSequence::toString)
                 } else {
                     emptyList()
                 }

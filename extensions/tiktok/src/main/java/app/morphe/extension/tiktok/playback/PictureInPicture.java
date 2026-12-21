@@ -2094,11 +2094,41 @@ public final class PictureInPicture {
         return video == null ? null : shape(video.getWidth(), video.getHeight());
     }
 
+    /** The manual LIVE path builds its own window. Supply only the missing transition bounds. */
+    @RequiresApi(26)
+    public static void hintLiveTransition(PictureInPictureParams.Builder builder, View video, Rational ratio) {
+        try {
+            if (enabled()) hintTransition(builder, video, ratio);
+        } catch (RuntimeException failure) {
+            Logger.printException(() -> "Picture-in-picture couldn't locate the LIVE video", failure);
+        }
+    }
+
+    @RequiresApi(26)
+    private static void hintTransition(PictureInPictureParams.Builder builder, View video, Rational ratio) {
+        if (video == null || !video.isAttachedToWindow() || !video.isShown()) return;
+        Rect frame = new Rect();
+        if (!video.getGlobalVisibleRect(frame) || frame.isEmpty()) return;
+        // A SurfaceView can extend past the window. Use the visible part and the same center
+        // crop as TikTok's automatic LIVE entry so Android can animate the picture itself.
+        if (ratio != null && ratio.isFinite() && ratio.floatValue() > 0) {
+            int width = Math.min(frame.width(), Math.round(frame.height() * ratio.floatValue()));
+            int height = Math.min(frame.height(), Math.round(frame.width() / ratio.floatValue()));
+            if (width <= 0 || height <= 0) return;
+            frame.left += (frame.width() - width) / 2;
+            frame.top += (frame.height() - height) / 2;
+            frame.right = frame.left + width;
+            frame.bottom = frame.top + height;
+        }
+        builder.setSourceRectHint(frame);
+    }
+
     @RequiresApi(26)
     private static PictureInPictureParams params(Activity activity, View video, boolean playing) {
         PictureInPictureParams.Builder builder = new PictureInPictureParams.Builder();
         Rational shape = videoShape(video);
         if (shape != null) builder.setAspectRatio(shape);
+        if (playing && enabled() && !activity.isInPictureInPictureMode()) hintTransition(builder, video, shape);
         View pager = pagerOf(video);
         int room = room(activity);
         previousInMenu = previousInMenu(pager != null, room);

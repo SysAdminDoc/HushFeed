@@ -125,6 +125,15 @@ public class SavedStickerSavesTest {
         return sticker;
     }
 
+    @Test public void streakStickerLooksUpTheSavedIdOnLaterPagesWithoutSavingToTheGallery() throws Exception {
+        Object selected = still(2, OTHER);
+        SavedStickerSaves.readerForTests = (cursor, count) -> cursor == 0
+                ? new Page(List.of(still(1, STILL)), true, 1L)
+                : new Page(List.of(selected), false, 2L);
+        assertTrue(selected == SavedStickerSaves.streakSticker("id 2"));
+        assertNull(SavedStickerSaves.streakSticker("id 3"));
+    }
+
     private static StickerItemFake still(long id, String url) {
         return sticker(id, StickerGallerySaver.TYPE_STATIC, "png", url);
     }

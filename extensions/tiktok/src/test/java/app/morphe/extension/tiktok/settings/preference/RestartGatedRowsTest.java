@@ -17,6 +17,7 @@ import android.preference.PreferenceGroup;
 import app.morphe.extension.shared.Utils;
 import app.morphe.extension.shared.settings.Setting;
 import app.morphe.extension.tiktok.settings.L10n;
+import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.settings.SettingsStatus;
 
 import org.junit.After;
@@ -94,6 +95,10 @@ public class RestartGatedRowsTest {
             entry.getKey().setBoolean(null, entry.getValue());
         }
         statuses.clear();
+    }
+
+    @Test public void changingTheZoneRequiresRefreshingTheCachedRequestFields() {
+        assertTrue(Settings.SIM_SPOOF_TIME_ZONE.rebootApp);
     }
 
     @Test public void everyRestartGatedRowSaysSoInItsSummary() {

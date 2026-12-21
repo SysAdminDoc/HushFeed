@@ -69,6 +69,16 @@ public class FeedNavigationPreferenceCategory extends ConditionalPreferenceCateg
                 "The Following and For You names above the feed go away. Swiping between the feeds and the search button stay as they are.",
                 Settings.HIDE_FEED_TAB_STRIP
         ));
+        if (SettingsStatus.feedNavigationEnabled) {
+            addPreference(new InputTextPreference(context, "For You tab name",
+                    "Leave this blank to keep TikTok's name.", Settings.FOR_YOU_TAB_NAME));
+            addPreference(new InputTextPreference(context, "Following tab name",
+                    "Leave this blank to keep TikTok's name.", Settings.FOLLOWING_TAB_NAME));
+            addPreference(new TogglePreference(context, "Black feed tab names",
+                    "Show For You and Following in black.", Settings.BLACK_FEED_NAMES));
+            addPreference(new TogglePreference(context, "Hide the line under the selected feed tab",
+                    "The tab names stay visible.", Settings.HIDE_FEED_TAB_UNDERLINE));
+        }
         addPreference(new TogglePreference(
                 context,
                 "Filter bottom tabs",
@@ -225,6 +235,9 @@ public class FeedNavigationPreferenceCategory extends ConditionalPreferenceCateg
                         + "The inbox itself still shows what came in.",
                 Settings.HIDE_TAB_BADGES
         ));
+        addPreference(new TogglePreference(context, "Hide the floating Inbox count",
+                "Hide the bubble above Inbox and keep the count on the tab.",
+                Settings.HIDE_INBOX_BUBBLE));
         // Left out on a build where the getter for TikTok's icon experiment wasn't found.
         if (SettingsStatus.bottomTabIconsEnabled) {
             addPreference(new ChoicePreference(context, "Bottom bar icons", Settings.BOTTOM_TAB_ICON_STYLE,

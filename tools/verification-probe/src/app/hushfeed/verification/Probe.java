@@ -285,6 +285,9 @@ public final class Probe extends Instrumentation {
                         refreshShortcuts();
                         Log.i(TAG, "ok refresh-shortcuts asked for");
                         break;
+                    case "guest-replies":
+                        Log.i(TAG, "ok guest-replies " + guestReplies());
+                        break;
                     case "comments":
                         Log.i(TAG, "ok comments\n" + openCommentsReport());
                         break;
@@ -292,7 +295,7 @@ public final class Probe extends Instrumentation {
                         Log.i(TAG, "ok feed\n" + feedReport());
                         break;
                     case "inbox-query":
-                        Log.i(TAG, "ok inbox-query\n" + InboxQuerySnapshot.read(loader));
+                        logLong("ok inbox-query\n", InboxQuerySnapshot.read(loader));
                         break;
                     case "ad-evidence":
                         // Technical booleans only. Never emit the video id, creator, visible
@@ -6987,6 +6990,52 @@ public final class Probe extends Instrumentation {
             if (adapter == null) return 0;
             adapter.getClass().getMethod("notifyDataSetChanged").invoke(adapter);
             return 1;
+        }
+
+        /** Run before and after View replies. The last request and the rows on screen are separate facts. */
+        private String guestReplies() throws Exception {
+            if (!Boolean.TRUE.equals(loader.loadClass("app.morphe.extension.tiktok.SignedInUser")
+                    .getMethod("confirmedGuest").invoke(null))) return "guest=unconfirmed";
+            Class<?> base = loader.loadClass(
+                    "com.ss.android.ugc.aweme.commentv2.commentlist.powercell.BaseCommentCell");
+            Class<?> comment = loader.loadClass("com.ss.android.ugc.aweme.comment.model.Comment");
+            Method bound = null;
+            for (Method method : base.getDeclaredMethods()) {
+                if (method.getReturnType() != comment || method.getParameterTypes().length != 0
+                        || java.lang.reflect.Modifier.isStatic(method.getModifiers())) continue;
+                if (bound != null) throw new IllegalStateException("ambiguous comment getter");
+                bound = method;
+            }
+            if (bound == null) throw new IllegalStateException("comment getter missing");
+            bound.setAccessible(true);
+            Method parent = comment.getMethod("getRootCommentId");
+            Method id = comment.getMethod("getCid");
+            int rows = 0;
+            int replies = 0;
+            java.util.ArrayDeque<android.view.View> pending = new java.util.ArrayDeque<>(windowRoots());
+            while (!pending.isEmpty()) {
+                android.view.View view = pending.removeFirst();
+                if (!(view instanceof android.view.ViewGroup) || !view.isShown()) continue;
+                android.view.ViewGroup group = (android.view.ViewGroup) view;
+                Method holder = isRecyclerView(view.getClass())
+                        ? view.getClass().getMethod("getChildViewHolder", android.view.View.class) : null;
+                for (int i = 0; i < group.getChildCount(); i++) {
+                    android.view.View child = group.getChildAt(i);
+                    pending.add(child);
+                    if (holder == null || !child.isShown()
+                            || !child.getGlobalVisibleRect(new android.graphics.Rect())) continue;
+                    Object cell = holder.invoke(group, child);
+                    if (!base.isInstance(cell)) continue;
+                    Object row = bound.invoke(cell);
+                    if (row == null) continue;
+                    rows++;
+                    String root = (String) parent.invoke(row);
+                    if (root != null && !root.isEmpty() && !"0".equals(root) && !root.equals(id.invoke(row))) replies++;
+                }
+            }
+            Object outcome = loader.loadClass("app.morphe.extension.tiktok.comment.GuestReplies")
+                    .getMethod("outcome").invoke(null);
+            return "guest=true last=" + outcome + " visibleRows=" + rows + " visibleReplies=" + replies;
         }
 
         private static boolean isRecyclerView(Class<?> type) {

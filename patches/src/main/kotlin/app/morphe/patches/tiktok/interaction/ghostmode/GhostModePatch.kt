@@ -246,16 +246,16 @@ internal fun Instruction.readsInboxHandoverSwitch(): Boolean =
         it.definingClass == LIVE_HANDOVER_CONFIG && it.name == INBOX_HANDOVER_SWITCH && it.type == "Z"
     } == true
 
-/** Where the Inbox reads its handover switch: the read, the register it reads into, and the config's. */
-internal class InboxHandover(val index: Int, val flag: Int, val config: Int)
+/** The switch read and the registers holding its answer, the enter config and the tapped notice. */
+internal class InboxHandover(val index: Int, val flag: Int, val config: Int, val notice: Int)
 
 /**
  * Finds the Inbox's first read of its handover switch, which is the one its handover hangs on,
- * and the register holding the enter config there. The config parameter (p3) is moved to a low
+ * and the registers holding the enter config and notice. The config parameter (p3) moves to a low
  * register first thing, and a null one is replaced, in that same register, with the config the
  * Inbox builds from the notice. Throws by name when the read is gone, when the config is moved
- * some other way or written with anything else before the read, or when either register is past
- * v15, so a moved open fails Ghost mode with nothing written.
+ * some other way or written with anything else before the read, or if a register is past v15.
+ * The notice (p1) stays in its own register through that read.
  */
 internal fun planInboxHandover(method: Method): InboxHandover {
     val code = method.implementation?.instructions?.toList()
@@ -264,27 +264,32 @@ internal fun planInboxHandover(method: Method): InboxHandover {
     if (index < 0) throw PatchException("Ghost mode: the Inbox's LIVE open no longer reads its handover switch.")
     val flag = (code[index] as TwoRegisterInstruction).registerA
 
-    val parameter = method.implementation!!.registerCount - method.numberOfParameterRegisters + 3
-    val moves = (0 until index).filter {
-        code[it].opcode in OBJECT_MOVES && (code[it] as TwoRegisterInstruction).registerB == parameter
+    val first = method.implementation!!.registerCount - method.numberOfParameterRegisters
+    fun movedParameter(offset: Int, label: String): Int {
+        val moves = (0 until index).filter {
+            code[it].opcode in OBJECT_MOVES && (code[it] as TwoRegisterInstruction).registerB == first + offset
+        }
+        val move = moves.singleOrNull()
+            ?: throw PatchException("Ghost mode: expected the Inbox's LIVE open to move its $label once, found ${moves.size}.")
+        val register = (code[move] as TwoRegisterInstruction).registerA
+        for (i in move + 1..index) {
+            val instruction = code[i]
+            if (instruction !is OneRegisterInstruction || !instruction.opcode.setsRegister()) continue
+            val written = instruction.registerA == register ||
+                (instruction.opcode.setsWideRegister() && instruction.registerA + 1 == register)
+            if (!written) continue
+            val built = offset == 3 && instruction.opcode == Opcode.MOVE_RESULT_OBJECT &&
+                code[i - 1].getReference<MethodReference>()?.returnType == ENTER_ROOM_CONFIG
+            if (!built) throw PatchException("Ghost mode: the Inbox's LIVE open writes something else over its $label.")
+        }
+        return register
     }
-    val move = moves.singleOrNull()
-        ?: throw PatchException("Ghost mode: expected the Inbox's LIVE open to move its config once, found ${moves.size}.")
-    val config = (code[move] as TwoRegisterInstruction).registerA
-    for (i in move + 1 until index) {
-        val instruction = code[i]
-        if (instruction !is OneRegisterInstruction || !instruction.opcode.setsRegister()) continue
-        val written = instruction.registerA == config ||
-            (instruction.opcode.setsWideRegister() && instruction.registerA + 1 == config)
-        if (!written) continue
-        val built = instruction.opcode == Opcode.MOVE_RESULT_OBJECT &&
-            code[i - 1].getReference<MethodReference>()?.returnType == ENTER_ROOM_CONFIG
-        if (!built) throw PatchException("Ghost mode: the Inbox's LIVE open writes something else over its config.")
+    val config = movedParameter(3, "config")
+    val notice = movedParameter(1, "notice")
+    if (flag > 15 || config > 15 || notice > 15) {
+        throw PatchException("Ghost mode: the Inbox's handover switch (v$flag), config (v$config) or notice (v$notice) is past v15.")
     }
-    if (flag > 15 || config > 15) {
-        throw PatchException("Ghost mode: the Inbox's handover switch (v$flag) or config (v$config) is past v15.")
-    }
-    return InboxHandover(index, flag, config)
+    return InboxHandover(index, flag, config, notice)
 }
 
 private val OBJECT_MOVES = setOf(Opcode.MOVE_OBJECT, Opcode.MOVE_OBJECT_FROM16, Opcode.MOVE_OBJECT_16)
@@ -297,7 +302,7 @@ internal fun MutableMethod.openHiddenInboxLivesWithoutHandover(handover: InboxHa
     addInstructions(
         handover.index + 1,
         """
-            invoke-static {v${handover.config}, v${handover.flag}}, $LIVE_UNSEEN_INBOX_EXTENSION->handover(Ljava/lang/Object;I)I
+            invoke-static {v${handover.config}, v${handover.flag}, v${handover.notice}}, $LIVE_UNSEEN_INBOX_EXTENSION->handover(Ljava/lang/Object;ILjava/lang/Object;)I
             move-result v${handover.flag}
         """,
     )

@@ -62,6 +62,7 @@ public final class PausePlayback {
     };
 
     private static WeakReference<View> sheetReference = new WeakReference<>(null);
+    private static WeakReference<Object> sheetPageReference = new WeakReference<>(null);
     /**
      * 47.0.3's comment sheet, drawn into the activity: the activity it is in, the decor view whose
      * layout passes are watched for it, and whether it is holding the feed.
@@ -106,6 +107,8 @@ public final class PausePlayback {
      * and a hold in front of it would only be in the way.
      */
     private static boolean firstStartPending;
+    /** A sheet can still hold this page when the reader taps through to the feed. */
+    private static boolean firstTapReceived;
 
     /**
      * Owed from the start and from every trip away, and paid at Pause before the feed's Continue:
@@ -170,7 +173,9 @@ public final class PausePlayback {
             }
             if (sheet == sheetReference.get()) return;
             sheetReference = new WeakReference<>(sheet);
-            quieten(activityOf(cell));
+            Activity activity = activityOf(cell);
+            sheetPageReference = new WeakReference<>(FeedVisibility.playbackPage(activity));
+            quieten(activity);
             sheet.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
                 @Override public void onViewAttachedToWindow(View view) {
                 }
@@ -182,6 +187,7 @@ public final class PausePlayback {
                     // underneath it would otherwise give the sound back with one still open.
                     if (sheetReference.get() != view) return;
                     sheetReference = new WeakReference<>(null);
+                    sheetPageReference.clear();
                     // The feed is back in front of the reader, so it may have the sound again.
                     unquieten();
                 }
@@ -352,6 +358,10 @@ public final class PausePlayback {
             installed = true;
             feedClass = activity.getClass();
             firstStartPending = state == null && startedFromTheLauncher(activity.getIntent());
+            // The page can ask for the sound before onActivityResumed puts the cover up.
+            if (firstStartPending && firstVideoWanted() && FeedPause.lengthMs() == 0) {
+                FeedMute.holdForFirstTap();
+            }
             // Every start, a rebuilt one from Recents too: the reader is opening the app.
             pauseOwed = true;
             // Called from onCreate, ahead of this activity's own start, which adds it again.
@@ -434,6 +444,10 @@ public final class PausePlayback {
         app.morphe.extension.tiktok.wellbeing.FeedLock.onAppLeft();
     }
 
+    private static boolean firstVideoWanted() {
+        return screenTimeAvailable() && Settings.PAUSE_FIRST_VIDEO.get() && !SessionBudget.isLocked();
+    }
+
     static void onForeground(Activity activity) {
         if (screenTimeAvailable()) {
             app.morphe.extension.tiktok.wellbeing.SessionLockOverlay.onForeground();
@@ -447,8 +461,8 @@ public final class PausePlayback {
             // activity in the process, and a sheet left open on the feed while the reader is in
             // the settings is not a reason to take the sound off whatever is playing there.
             View sheet = sheetReference.get();
-            if (sheet != null && sheet.getWindowToken() != null
-                    && activityOf(sheet) == activity
+            if (sheet != null && sheet.getWindowToken() != null && activityOf(sheet) == activity
+                    && samePage(sheetPageReference.get(), FeedVisibility.playbackPage(activity), activity)
                     && commentPauseWanted() && !SessionBudget.isLocked()) {
                 quieten(activity);
             }
@@ -469,12 +483,12 @@ public final class PausePlayback {
                 firstStartPending = false;
                 // At the first resume the tab bar isn't drawn yet and the feed reads as showing.
                 // If the app opens on another tab, the catcher's watch takes it down at once.
-                if (!pausing && screenTimeAvailable() && Settings.PAUSE_FIRST_VIDEO.get()
-                        && !SessionBudget.isLocked() && FeedVisibility.isOnFeed(activity)) {
+                if (!pausing && firstVideoWanted() && FeedVisibility.isOnFeed(activity)) {
                     quieten(activity);
                     waitForATap(activity);
                     return;
                 }
+                FeedMute.cancelFirstTap();
             }
             if (pausing) {
                 // The pause stands in for the tap either switch waits for: its Continue is that
@@ -632,7 +646,9 @@ public final class PausePlayback {
                 android.view.Gravity.CENTER));
 
         catcher.setOnClickListener(view -> {
+            if (catcherReference.get() != view) return;
             removeCatcher();
+            firstTapReceived = true;
             unquieten();
         });
         cover(activity, root, catcher);
@@ -772,14 +788,15 @@ public final class PausePlayback {
     private static void quieten(Activity activity) {
         Object page = FeedVisibility.playbackPage(activity);
         if (quietOwnerReference.get() != activity || quietPageReference.get() != page) {
+            firstTapReceived = false;
             SessionPlaybackHold.releaseForSwitch(false);
         }
         quietOwnerReference = new WeakReference<>(activity);
         quietPageReference = new WeakReference<>(page);
         SessionPlaybackHold.pauseForSwitch();
         if (quietened) return;
-        // A muted feed holds no focus to take away, so the request would only pause the music
-        // another app is playing under it, which is what Mute feed videos lets through.
+        // With TikTok's requests held back, this request would only pause another app's music.
+        // The native pause above still stops the video at its first frame.
         if (FeedMute.isHoldingFocus()) return;
         AudioManager audio = audioManager();
         if (audio == null) return;
@@ -803,8 +820,10 @@ public final class PausePlayback {
         if (catcherReference.get() != null || heldElsewhere()) return;
         Activity owner = quietOwnerReference.get();
         Object page = quietPageReference.get();
-        handBack(ownsForeground(owner) && page != null
-                && samePage(page, FeedVisibility.playbackPage(owner), owner));
+        boolean resume = ownsForeground(owner) && page != null
+                && samePage(page, FeedVisibility.playbackPage(owner), owner);
+        if (firstTapReceived && resume && !SessionBudget.isLocked()) FeedMute.onFirstTap();
+        handBack(resume);
     }
 
     /** An open sheet or a panel holds the feed apart from the catcher. */
@@ -820,6 +839,25 @@ public final class PausePlayback {
         Object page = FeedVisibility.playbackPage(owner);
         if (!samePage(quietPageReference.get(), page, owner)) letGo();
         else quietPageReference = new WeakReference<>(page);
+    }
+
+    /**
+     * Back from a comment photo or a profile can bring the same detail fragment back without
+     * another Activity resume, layout or comment bind. Only its own sheet can take the hold back.
+     */
+    public static void onDetailReturned(Object page) {
+        onPlaybackPageChanged();
+        if (page == null || quietOwnerReference.get() != null || !commentPauseWanted()
+                || SessionBudget.isLocked()) return;
+        View sheet = sheetReference.get();
+        if (sheet != null && sheetPageReference.get() == page && sheet.getWindowToken() != null) {
+            Activity owner = activityOf(sheet);
+            if (ownsForeground(owner) && FeedVisibility.playbackPage(owner) == page) {
+                quieten(owner);
+                return;
+            }
+        }
+        if (panelPageReference.get() == page) syncPanel();
     }
 
     /** A cold Home page may obtain its first pager without a navigation. */
@@ -841,6 +879,8 @@ public final class PausePlayback {
     /** With {@code resume} false the video is left as TikTok has it, which going away wants. */
     @SuppressWarnings("deprecation")
     private static void handBack(boolean resume) {
+        firstTapReceived = false;
+        FeedMute.cancelFirstTap();
         SessionPlaybackHold.releaseForSwitch(resume);
         quietOwnerReference.clear();
         quietPageReference.clear();
@@ -876,6 +916,8 @@ public final class PausePlayback {
     }
 
     static void resetForTests() {
+        firstTapReceived = false;
+        FeedMute.cancelFirstTap();
         removeCatcher();
         stopWaitingForTheFeed();
         pauseOwed = false;
@@ -891,6 +933,7 @@ public final class PausePlayback {
         feedClass = null;
         firstStartPending = false;
         sheetReference = new WeakReference<>(null);
+        sheetPageReference.clear();
         MAIN.removeCallbacks(PANEL_CHECK);
         View watched = panelWatchedReference.get();
         if (watched != null) watched.getViewTreeObserver().removeOnGlobalLayoutListener(PANEL_LAYOUT);

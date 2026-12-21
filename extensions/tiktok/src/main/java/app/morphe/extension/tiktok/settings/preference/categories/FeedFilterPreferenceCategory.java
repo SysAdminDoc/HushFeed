@@ -21,6 +21,7 @@ import app.morphe.extension.tiktok.settings.preference.AdoptSeenVideoHistoryPref
 import app.morphe.extension.tiktok.settings.preference.ClearSeenVideoHistoryPreference;
 import app.morphe.extension.tiktok.settings.preference.ImportSeenVideoHistoryPreference;
 import app.morphe.extension.tiktok.settings.preference.LocalWatchHistoryPreference;
+import app.morphe.extension.tiktok.settings.preference.SeenCapacityPreference;
 import app.morphe.extension.tiktok.settings.preference.SeenHistoryFilePreference;
 import app.morphe.extension.tiktok.settings.preference.NumberInputPreference;
 import app.morphe.extension.tiktok.settings.preference.CreatorListPreference;
@@ -99,6 +100,11 @@ public class FeedFilterPreferenceCategory extends ConditionalPreferenceCategory 
                 Settings.LIVE_KEPT_CREATORS)
                 .withCheck(CreatorExceptions::entryProblem)
                 .withNote(CreatorExceptions::conflictNote)
+                .withNameKeyboard());
+        addPreference(new InputTextPreference(context, "Hide LIVEs from these creators",
+                "Hide their rooms in feed posts and LIVE lists on this phone. Separate handles or user IDs with commas.",
+                Settings.LIVE_HIDDEN_CREATORS)
+                .withCheck(CreatorExceptions::entryProblem)
                 .withNameKeyboard());
         addPreference(new TogglePreference(context, "Hide LIVE replays", "Hide recorded LIVE broadcasts from the feed.", Settings.HIDE_LIVE_REPLAYS));
         addPreference(new TogglePreference(
@@ -411,11 +417,14 @@ public class FeedFilterPreferenceCategory extends ConditionalPreferenceCategory 
                         + "the feed sends them again.",
                 Settings.HIDE_SEEN_VIDEOS
         ));
+        boolean adjustable = SeenVideoHistory.captureImportTarget() != null;
+        if (adjustable) addPreference(new SeenCapacityPreference(context));
         addPreference(new NumberInputPreference(
                 context,
                 "Forget seen videos after",
-                L10n.f(context, "Days to remember a video. Zero removes the age limit. History keeps at most %1$s videos.",
-                        NumberFormat.getInstance().format(SeenVideoHistory.MAX_RECORDS)),
+                adjustable ? L10n.t(context, "Days to remember a video. Zero removes the age limit.")
+                        : L10n.f(context, "Days to remember a video. Zero removes the age limit. History keeps at most %1$s videos.",
+                                NumberFormat.getInstance().format(SeenVideoHistory.MAX_RECORDS)),
                 Settings.SEEN_VIDEO_RETENTION_DAYS, "%1$s day", "%1$s days"
         ).zeroMeansOff());
         addPreference(new NumberInputPreference(

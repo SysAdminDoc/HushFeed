@@ -41,6 +41,10 @@ public final class SettingsRows {
             this.key = key;
             this.label = label;
         }
+
+        public String translationKey() {
+            return "Settings and privacy / " + label;
+        }
     }
 
     /**
@@ -68,6 +72,7 @@ public final class SettingsRows {
             new Row("referral_invite_friends", "Invite friends"),
             // Visibility
             new Row("private_account", "Private account"),
+            new Row("close_friend", "Close Friends"),
             new Row("blocked_account", "Blocked accounts"),
             // Interactions
             new Row("comments", "Comments"),

@@ -8,6 +8,8 @@ import static org.junit.Assert.*;
 
 import app.morphe.extension.tiktok.SettingsContextRule;
 import app.morphe.extension.tiktok.feed.AuthorRegion;
+import app.morphe.extension.tiktok.settings.Settings;
+import app.morphe.extension.tiktok.settings.SettingsStatus;
 
 import org.junit.After;
 import org.junit.Before;
@@ -26,6 +28,53 @@ public class AccountCountryTest {
     @Before public void setUp() { AuthorRegion.forgetSeenRegions(); }
 
     @After public void tearDown() { AuthorRegion.forgetSeenRegions(); }
+
+    @Test public void seenRegionDoesNotReplaceAConfirmedAccountCountry() {
+        boolean copy = SettingsStatus.copyIdsEnabled;
+        SettingsStatus.copyIdsEnabled = true;
+        Settings.COUNTRY_ON_PROFILES.save(true);
+        try {
+            String uid = "7179081";
+            AuthorRegion.rememberSeen(uid, null, "DE");
+            AccountCountry.Callback[] pending = {null};
+            AccountCountry.Lookup lookup = (id, sec, cb) -> pending[0] = cb;
+            AccountCountry.Answer[] answer = {null};
+            AccountCountry.Callback done = value -> answer[0] = value;
+            String initial = AccountCountry.profileLine(uid, "sec", done, lookup);
+            assertTrue(initial.contains("Germany"));
+            assertNotNull(pending[0]);
+            pending[0].onAnswer(new AccountCountry.Answer(AccountCountry.Outcome.FOUND, "US"));
+            assertNotNull(answer[0]);
+            String confirmed = AccountCountry.countryLine(answer[0]);
+            assertTrue(confirmed.contains("United States"));
+            org.robolectric.shadows.ShadowSystemClock.advanceBy(java.time.Duration.ofSeconds(61));
+            assertEquals(confirmed, AccountCountry.profileLine(uid, "sec", done, lookup));
+        } finally {
+            Settings.COUNTRY_ON_PROFILES.resetToDefault();
+            SettingsStatus.copyIdsEnabled = copy;
+        }
+    }
+
+    @Test public void oneAccountLookupCanUpdateTwoBoundHeaders() {
+        boolean before = SettingsStatus.copyIdsEnabled;
+        SettingsStatus.copyIdsEnabled = true;
+        Settings.COUNTRY_ON_PROFILES.save(true);
+        try {
+            AccountCountry.Callback[] pending = {null};
+            AccountCountry.Lookup lookup = (id, sec, cb) -> {
+                assertNull(pending[0]);
+                pending[0] = cb;
+            };
+            int[] hits = {0, 0};
+            AccountCountry.profileLine("7179082", "sec", a -> hits[0]++, lookup);
+            AccountCountry.profileLine("7179082", "sec", a -> hits[1]++, lookup);
+            pending[0].onAnswer(new AccountCountry.Answer(AccountCountry.Outcome.FOUND, "US"));
+            assertArrayEquals(new int[]{1, 1}, hits);
+        } finally {
+            Settings.COUNTRY_ON_PROFILES.resetToDefault();
+            SettingsStatus.copyIdsEnabled = before;
+        }
+    }
 
     private static void found(String body, String code) {
         AccountCountry.Answer answer = AccountCountry.parse(body);

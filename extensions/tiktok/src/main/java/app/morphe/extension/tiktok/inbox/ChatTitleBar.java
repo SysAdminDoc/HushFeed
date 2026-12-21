@@ -13,6 +13,7 @@ import java.util.Collections;
 import java.util.Set;
 import java.util.WeakHashMap;
 
+import app.morphe.extension.shared.settings.HushfeedPause;
 import app.morphe.extension.tiktok.settings.Settings;
 
 /**
@@ -21,12 +22,19 @@ import app.morphe.extension.tiktok.settings.Settings;
  * <p>TikTok shows and hides each button itself as the chat's state arrives, so setting one GONE
  * when the title bar is built would be undone a moment later. Each button is therefore kept
  * out of sight for as long as it is on screen. Only the two buttons the title bar stores are
- * touched. The chat details button next to them is never handed to this class.
+ * touched. The separate More button keeps its ordinary tap.
  */
 public final class ChatTitleBar {
     private static final Set<View> GUARDED = Collections.newSetFromMap(new WeakHashMap<>());
 
     private ChatTitleBar() {
+    }
+
+    /** A hold on More opens the editor. Leave any existing long press alone. */
+    public static void bindDetails(View button) {
+        if (button == null || button.isLongClickable() || HushfeedPause.isPaused()) return;
+        button.setOnLongClickListener(view -> !HushfeedPause.isPaused()
+                && StreakCardEditor.open(view.getContext()));
     }
 
     /** Called with each call button as the title bar stores it. */

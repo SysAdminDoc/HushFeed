@@ -152,6 +152,16 @@ final class GlassVideoBlur {
     private final BooleanSetting toggle;
     /** True for the bar's pill, which follows Blur strength and Bend the video at the edges. */
     private final boolean forBar;
+    private boolean banner;
+
+    GlassVideoBlur withBackdropViews() {
+        banner = true;
+        return this;
+    }
+
+    private boolean commentSheet() {
+        return !banner && toggle == Settings.GLASS_SHEETS;
+    }
     private final Rect pillInWindow = new Rect();
     private final int[] spot = new int[2];
     private final Runnable tick = this::tick;
@@ -192,6 +202,7 @@ final class GlassVideoBlur {
         this.ownerDrawable = new WeakReference<>(owner);
         this.toggle = toggle;
         this.forBar = forBar;
+        this.banner = toggle == Settings.GLASS_FEED_TABS;
     }
 
     /** True while this blur's switch is on, Hushfeed isn't paused and the phone can draw it. */
@@ -231,14 +242,22 @@ final class GlassVideoBlur {
      * black above and under ({@link #picture}), and a pill over that black reads nothing.
      */
     static Rect sourceRect(Rect pill, Rect video, int bufferWidth, int bufferHeight) {
+        return sourceRect(pill, video, bufferWidth, bufferHeight, false);
+    }
+
+    static Rect sourceRect(Rect pill, Rect video, int bufferWidth, int bufferHeight, boolean comments) {
         if (pill == null || video == null || pill.isEmpty() || video.isEmpty()
                 || bufferWidth <= 0 || bufferHeight <= 0) {
             return null;
         }
         video = picture(video, bufferWidth, bufferHeight);
         Rect over = new Rect(pill);
-        if (!over.intersect(video)) return null;
-        if ((long) over.width() * over.height() * 4 < (long) pill.width() * pill.height() * 3) return null;
+        if (!over.intersect(video)
+                || (long) over.width() * over.height() * 4 < (long) pill.width() * pill.height() * 3) {
+            // Comments can shrink a square or landscape post above the sheet entirely. Use
+            // the same frame as a backdrop there. The bar must still skip black bands.
+            return comments ? centerCrop(pill, bufferWidth, bufferHeight) : null;
+        }
         float scaleX = bufferWidth / (float) video.width();
         float scaleY = bufferHeight / (float) video.height();
         Rect from = new Rect(
@@ -266,6 +285,14 @@ final class GlassVideoBlur {
             box.offset(-at.getScrollX(), -at.getScrollY());
         }
         return new Rect(Math.round(box.left), Math.round(box.top), Math.round(box.right), Math.round(box.bottom));
+    }
+
+    private static Rect centerCrop(Rect area, int width, int height) {
+        float scale = Math.min(width / (float) area.width(), height / (float) area.height());
+        int w = Math.max(1, Math.min(width, Math.round(area.width() * scale)));
+        int h = Math.max(1, Math.min(height, Math.round(area.height() * scale)));
+        int x = (width - w) / 2, y = (height - h) / 2;
+        return new Rect(x, y, x + w, y + h);
     }
 
     /** The sample's width and height for a pill of this size: an eighth each way, at least a pixel. */
@@ -306,6 +333,7 @@ final class GlassVideoBlur {
         if (watched != null && watched.isAlive()) watched.removeOnWindowFocusChangeListener(focus);
         watched = null;
         source = null;
+        bar.clear();
         hasFrame = false;
         drawn = null;
         // A read in flight still writes into the strip, so only one at rest is freed.
@@ -324,16 +352,25 @@ final class GlassVideoBlur {
     void drawBehind(Canvas canvas, View view, Rect pill, float radius) {
         drawn = null;
         if (!on() || pill.isEmpty()) return;
-        bar = new WeakReference<>(view);
-        watch(view);
-        start(view);
-        if (!hasFrame || sample == null || !canvas.isHardwareAccelerated()
-                || Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return;
+        if (capturing && banner) return;
+        Bitmap photo = commentSheet() ? GlassSheets.activePhoto(view) : null;
+        if (photo == null) {
+            bar = new WeakReference<>(view);
+            watch(view);
+            start(view);
+        } else if (running || hasFrame) {
+            release();
+        }
+        if (!canvas.isHardwareAccelerated() || Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return;
+        Bitmap frame = photo != null ? photo : hasFrame ? sample : null;
+        if (frame == null && !forBar && !banner) return;
+        List<View> behind = (forBar || banner) && !capturing && windowToPill(view, pill, toPill, pillWindow)
+                ? viewsBehind(view, pillWindow) : null;
+        if (frame == null && (behind == null || behind.isEmpty())) return;
         if (painter == null) painter = new Painter();
         float blur = forBar ? blurDp(Settings.GLASS_BLUR_STRENGTH.get()) : BLUR_DP;
-        List<View> behind = forBar && !capturing && windowToPill(view, pill, toPill, pillWindow)
-                ? viewsBehind(view, pillWindow) : null;
-        painter.draw(canvas, sample, pill, radius, blur * density, forBar && GlassRefraction.wanted(), density,
+        Rect crop = photo == null ? null : centerCrop(pill, photo.getWidth(), photo.getHeight());
+        painter.draw(canvas, frame, crop, pill, radius, blur * density, forBar && GlassRefraction.wanted(), density,
                 behind, toPill);
         drawn = painter.node;
     }
@@ -524,13 +561,16 @@ final class GlassVideoBlur {
                 ? ((android.graphics.drawable.InsetDrawable) background).getDrawable().getBounds()
                 : background.getBounds();
         if (video == null || pill.isEmpty()) {
+            // Ordinary views can scroll without invalidating the bar or the banner.
+            if ((forBar || banner) && drawn != null) view.invalidate();
             note("none", "no video found behind the bar");
             letGo(view);
             return;
         }
         view.getLocationInWindow(spot);
         pillInWindow.set(spot[0] + pill.left, spot[1] + pill.top, spot[0] + pill.right, spot[1] + pill.bottom);
-        Rect from = sourceRect(pillInWindow, video.bounds(), video.bufferWidth(), video.bufferHeight());
+        Rect from = sourceRect(pillInWindow, video.bounds(), video.bufferWidth(), video.bufferHeight(),
+                commentSheet());
         if (from == null) {
             note("off", "the pill " + pillInWindow + " isn't over the video " + video.bounds());
             letGo(view);
@@ -557,6 +597,7 @@ final class GlassVideoBlur {
 
     private void finished(View view, boolean copied) {
         copying = false;
+        if (source == null || bar.get() != view) return;
         if (!copied) {
             failed(view, lastRead);
             return;
@@ -857,14 +898,14 @@ final class GlassVideoBlur {
         private float bentRadius;
 
         /** {@code behind}, when not null, are the views over the video under the pill, blurred with it (#573). */
-        void draw(Canvas canvas, Bitmap sample, Rect pill, float radius, float blur, boolean bend, float density,
+        void draw(Canvas canvas, Bitmap sample, Rect crop, Rect pill, float radius, float blur, boolean bend, float density,
                 List<View> behind, Matrix windowToPill) {
             int width = pill.width(), height = pill.height();
             node.setPosition(0, 0, width, height);
             RecordingCanvas recording = node.beginRecording(width, height);
             try {
                 box.set(0, 0, width, height);
-                recording.drawBitmap(sample, null, box, paint);
+                if (sample != null) recording.drawBitmap(sample, crop, box, paint);
                 if (behind != null && !behind.isEmpty()) {
                     views.setPosition(0, 0, width, height);
                     views.setUseCompositingLayer(true, null);

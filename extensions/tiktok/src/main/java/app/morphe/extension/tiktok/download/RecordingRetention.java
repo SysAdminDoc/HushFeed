@@ -138,8 +138,13 @@ final class RecordingRetention {
         return false;
     }
 
+    Record beginWindow(String format, String creator, long started) throws IOException {
+        if (!"flv".equals(format) && !"ts".equals(format)) throw new IOException("Expected a LIVE stream");
+        return create(format, creator, started, null, true, true);
+    }
+
     Record begin(String format, String creator, long started) throws IOException {
-        return create(format, creator, started, null, true);
+        return create(format, creator, started, null, true, false);
     }
 
     Record adopt(File source, String format, String creator, long started) throws IOException {
@@ -159,7 +164,7 @@ final class RecordingRetention {
                             return null;
                         });
         Record record =
-                existing == null ? create(format, creator, started, source, false) : open(existing);
+                existing == null ? create(format, creator, started, source, false, false) : open(existing);
         if (record != null) {
             try {
                 record.moveLegacy();
@@ -194,13 +199,13 @@ final class RecordingRetention {
     }
 
     private Record create(
-            String format, String creator, long started, File legacy, boolean admission)
+            String format, String creator, long started, File legacy, boolean admission, boolean timed)
             throws IOException {
         if (!format.matches("flv|ts|screen|mp4"))
             throw new IOException("Unknown retained recording format");
         return locked(
                 () -> {
-                    if (admission) checkCaptureAdmission();
+                    if (admission) checkCaptureAdmission(timed);
                     String id = UUID.randomUUID().toString().replace("-", "");
                     File directory = new File(root, id);
                     if (!directory.mkdir())
@@ -224,6 +229,7 @@ final class RecordingRetention {
                                                                                 "")
                                                                         .length())));
                         data.put("started", started);
+                        if (timed) data.put("timed", true);
                         data.put("source", "source." + ("screen".equals(format) ? "scr" : format));
                         data.put("screenAudio", "NOT_APPLICABLE");
                         data.put("state", legacy == null ? "CAPTURING" : "ADOPTING");
@@ -272,17 +278,20 @@ final class RecordingRetention {
     /** A live owner may finish publishing while a new capture starts. Crashed or damaged
      * recordings still block admission until they are recovered: a journal flag alone is never
      * evidence that another process still owns its source and destination. */
-    private void checkCaptureAdmission() throws IOException {
+    private void checkCaptureAdmission(boolean timed) throws IOException {
         if (hasLegacyDebt()) throw new RetainedRecordings();
-        int saving = 0;
+        int saving = 0, active = 0;
         long outstandingBytes = 0;
         for (File directory : directories()) {
             JSONObject data = read(directory);
-            if (!data.optBoolean("captureClosed") || !currentlyLeased(directory)) {
-                throw new RetainedRecordings();
-            }
-            if (++saving > MAX_BACKGROUND_SAVES)
+            if (!currentlyLeased(directory)) throw new RetainedRecordings();
+            if (!data.optBoolean("captureClosed")) {
+                // Keep ordinary recordings and screen capture exclusive. Only the timed
+                // stream service owns two independent inputs, each with a Stop action.
+                if (!timed || !data.optBoolean("timed") || ++active >= 2) throw new RetainedRecordings();
+            } else if (++saving > MAX_BACKGROUND_SAVES) {
                 throw new BackgroundSaveLimit();
+            }
             File[] files = directory.listFiles();
             if (files == null) throw new IOException("Cannot inspect recording storage");
             for (File file : files) {

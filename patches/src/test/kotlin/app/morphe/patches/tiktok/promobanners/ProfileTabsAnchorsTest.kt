@@ -245,6 +245,7 @@ class ProfileTabsAnchorsTest {
                 18 to "profile_tab_short_drama", 19 to "profile_tab_live_game_org_account",
                 20 to "profile_tab_pine_drama_watch_history", 21 to "profile_tab_cast",
                 22 to "profile_tab_drama_download",
+                23 to "profile_tab_place",
             ),
         )
     }

@@ -218,5 +218,6 @@ val fullScreenNextVideosPatch = bytecodePatch(
             ?: throw PatchException("$PATCH: the viewer's list has no read position")
         firstPage.addInstructions(page.at, fullScreenFirstPageHook(page, position))
         mutableClassDefBy(FULL_SCREEN_NEXT_VIDEOS).swapPlayableStub(FullScreenPlayableFingerprint.method)
+        hookLandscapeControls(FullScreenPlayableFingerprint.method)
     }
 }

@@ -35,6 +35,7 @@ public final class LocalProfileAppearance {
     public static final int VERIFIED_BADGE = 0x7f010270;
     /** Which header drew your own name's check, and whether a picked picture took its place (#549). */
     public static final String BADGE_PICTURE = "profile badge picture";
+    static final String MEASURED_HEADER = "header v2";
     /**
      * The component whose native render on this thread is drawing the local check. The render bridges
      * set it around TikTok's nickname renderers when TikTok had no badge of its own, and the older
@@ -79,7 +80,7 @@ public final class LocalProfileAppearance {
 
     /** The header's badge span in TikTok's newer measured layout of the same name. */
     public static void headerLayoutBadgeSpan(SpannableStringBuilder text, Object span, int start, int end, int flags) {
-        placeBadge(text, span, start, end, flags, NICKNAME, "header v2");
+        placeBadge(text, span, start, end, flags, NICKNAME, MEASURED_HEADER);
     }
 
     /** The name in the top bar that shows once the profile scrolls. */
@@ -127,9 +128,7 @@ public final class LocalProfileAppearance {
             HookStatus.bound(BADGE_PICTURE, path + " native check");
             return nativeSpan;
         }
-        ReplacementSpan picture = CustomBadge.span(Utils.getContext(), (ReplacementSpan) nativeSpan);
-        HookStatus.bound(BADGE_PICTURE, path + (picture != null ? " picture shown" : " check kept"));
-        return picture != null ? picture : nativeSpan;
+        return CustomBadge.spanForHeader(Utils.getContext(), (ReplacementSpan) nativeSpan, path);
     }
 
     /** Called again at deferred rendering, with the original native nullable resource. */
@@ -174,9 +173,8 @@ public final class LocalProfileAppearance {
         SpannableStringBuilder local = new SpannableStringBuilder(nativeText);
         local.append('\u00a0').append('\ufffc');
         // A badge picture you picked (#549) takes the blue check's place, in the check's own space.
-        ReplacementSpan picture = CustomBadge.span(Utils.getContext(), (ReplacementSpan) nativeBadgeSpan);
-        HookStatus.bound(BADGE_PICTURE, "add name" + (picture != null ? " picture shown" : " check kept"));
-        local.setSpan(picture != null ? picture : nativeBadgeSpan, local.length() - 1, local.length(),
+        ReplacementSpan badge = CustomBadge.spanForHeader(Utils.getContext(), (ReplacementSpan) nativeBadgeSpan, "add name");
+        local.setSpan(badge, local.length() - 1, local.length(),
                 Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
         // A native factory or span copy can run application code. Revalidate before publication.
         if (!ownProfile(viewedUid, Settings.LOCAL_PROFILE_VERIFIED_BADGE)) {
@@ -196,7 +194,7 @@ public final class LocalProfileAppearance {
                 ? View.GONE : nativeVisibility;
     }
 
-    private static boolean ownProfile(String viewedUid, BooleanSetting setting) {
+    static boolean ownProfile(String viewedUid, BooleanSetting setting) {
         if (!SettingsStatus.followStatusEnabled || !setting.get()) return false;
         String own = SignedInUser.id();
         if (!validUid(own) || !own.equals(viewedUid)) return false;

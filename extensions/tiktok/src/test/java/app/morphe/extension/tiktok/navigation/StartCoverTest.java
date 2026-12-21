@@ -9,10 +9,14 @@ import static org.robolectric.Shadows.shadowOf;
 
 import android.app.Activity;
 import android.content.Intent;
+import android.os.Bundle;
 import android.os.Looper;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.accessibility.AccessibilityManager;
+import android.view.accessibility.AccessibilityNodeInfo;
 import android.widget.FrameLayout;
+import android.widget.TextView;
 import app.morphe.extension.shared.diagnostics.HookStatus;
 import app.morphe.extension.tiktok.SettingsContextRule;
 import app.morphe.extension.tiktok.settings.Settings;
@@ -83,6 +87,112 @@ public class StartCoverTest {
     private void frame() {
         activity.getWindow().getDecorView().getViewTreeObserver().dispatchOnPreDraw();
         shadowOf(Looper.getMainLooper()).idle();
+    }
+
+    @Test public void inboxStartsOnItsTabRatherThanTheNeighboringAddPeopleAction() {
+        checkInbox(true, false, 1);
+    }
+
+    @Test public void noScreenReaderLeavesInputFocusAlone() {
+        checkInbox(false, false, 0);
+    }
+
+    @Test public void anIndependentCurtainKeepsInboxOutOfReach() {
+        checkInbox(true, true, 0);
+    }
+
+    @Test public void aHiddenTabIconCannotTakeTheFirstFocus() {
+        checkInbox(true, false, 0, true, false);
+    }
+
+    @Test public void aTransparentLabelCannotTakeTheFirstFocus() {
+        checkInbox(true, false, 0, false, true);
+    }
+
+    private void checkInbox(boolean exploring, boolean hidden, int expected) {
+        checkInbox(exploring, hidden, expected, false, false);
+    }
+
+    private void checkInbox(boolean exploring, boolean hidden, int expected, boolean invisible, boolean transparent) {
+        checkInbox(exploring, hidden, expected, invisible, transparent, 0);
+    }
+
+    @Test public void aTabLabelClippedByItsParentDoesNotTakeFocus() {
+        checkInbox(true, false, 0, false, false, 1);
+    }
+
+    @Test public void aTabLabelWithAnEmptyClipDoesNotTakeFocus() {
+        checkInbox(true, false, 0, false, false, 2);
+    }
+
+    @Test public void aTabLabelWithNoWidthDoesNotTakeFocus() {
+        checkInbox(true, false, 0, false, false, 3);
+    }
+
+    private void checkInbox(boolean exploring, boolean hidden, int expected, boolean invisible, boolean transparent,
+                            int clip) {
+        AccessibilityManager manager = activity.getSystemService(AccessibilityManager.class);
+        shadowOf(manager).setEnabled(exploring);
+        shadowOf(manager).setTouchExplorationEnabled(exploring);
+        try {
+            FrameLayout bar = (FrameLayout) home.getParent();
+            View inbox = tab(bar, "NOTIFICATION");
+            FrameLayout header = new FrameLayout(activity);
+            bar.addView(header);
+            View add = new View(activity);
+            add.setContentDescription("Add people");
+            add.setClickable(true);
+            header.addView(add);
+            int[] requested = {0};
+            TextView title = new TextView(activity) {
+                @Override public boolean performAccessibilityAction(int action, Bundle args) {
+                    if (action != AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS) {
+                        return super.performAccessibilityAction(action, args);
+                    }
+                    requested[0]++;
+                    assertTrue(isImportantForAccessibility());
+                    assertNull(cover());
+                    return true;
+                }
+            };
+            // The visible heading can have the account handle as its spoken description.
+            TextView account = new TextView(activity);
+            account.setAccessibilityHeading(true);
+            account.setId(android.R.id.title);
+            account.setText("Boîte de réception");
+            account.setContentDescription("@test");
+            header.addView(account);
+            title.setText("Boîte de réception");
+            FrameLayout tabs = new FrameLayout(activity);
+            if (hidden) tabs.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+            bar.addView(tabs);
+            tabs.addView(title);
+            BottomTabLabels.labelCreated(inbox, title);
+            Settings.START_PAGE.save(StartPage.INBOX);
+            assertEquals("NOTIFICATION", StartPage.coldStartTag(activity, "HOME", null));
+            layOut((ViewGroup) activity.getWindow().getDecorView());
+            frame();
+            assertEquals(0, requested[0]);
+            home.setSelected(false);
+            inbox.setSelected(true);
+            if (invisible) inbox.setVisibility(View.INVISIBLE);
+            if (transparent) tabs.setAlpha(0f);
+            if (clip == 2) title.setClipBounds(new android.graphics.Rect(1, 1, 1, 2));
+            if (clip == 3) title.setRight(title.getLeft());
+            if (clip == 1) {
+                title.setTranslationY(tabs.getHeight() + 1);
+                assertFalse(title.getGlobalVisibleRect(new android.graphics.Rect()));
+            }
+            frame();
+            frame();
+            assertNull(cover());
+            assertEquals(expected, requested[0]);
+            assertFalse(title.isFocused());
+            assertFalse(add.isAccessibilityFocused());
+        } finally {
+            shadowOf(manager).setTouchExplorationEnabled(false);
+            shadowOf(manager).setEnabled(false);
+        }
     }
 
     @Test public void aStartOnProfileCoversHomeUntilProfileIsTheSelectedTab() {

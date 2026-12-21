@@ -44,6 +44,8 @@ public class CaptionCommentsTest {
         final String id;
         boolean ad;
         PhotoModeImageInfo photos;
+        String desc;
+        @Override public String getDesc() { return desc; }
 
         Video(String id) {
             this.id = id;
@@ -176,6 +178,25 @@ public class CaptionCommentsTest {
         assertFalse("a photo post's list is TikTok's", rowFor(photo));
         assertFalse("and so is an ad's", rowFor(ad));
         assertFalse("and a list whose video wasn't handed over", CaptionComments.showCaption(false));
+    }
+
+    public static final class Album extends PhotoModeImageInfo {
+        public String getTitle() { return "oh god.."; }
+    }
+
+    @Test public void photoCaptionsAndStandaloneTitlesMoveAboveCommentsWithoutTakingOverTaps() {
+        Video album = new Video("album");
+        album.photos = new PhotoModeImageInfo();
+        album.desc = "A description";
+        assertFalse(rowFor(album));
+        Settings.CAPTION_ABOVE_COMMENTS.save(true);
+        assertTrue(rowFor(album));
+        album.desc = "";
+        assertFalse("no blank row", rowFor(album));
+        album.photos = new Album();
+        assertTrue("a photo title alone is still a caption", rowFor(album));
+        album.ad = true;
+        assertFalse(rowFor(album));
     }
 
     @Test public void withNoCommentButtonTikTokSpreadsTheCaptionAsBefore() {

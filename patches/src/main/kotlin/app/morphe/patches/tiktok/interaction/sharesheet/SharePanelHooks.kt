@@ -22,6 +22,8 @@ import com.android.tools.smali.dexlib2.iface.instruction.NarrowLiteralInstructio
 import com.android.tools.smali.dexlib2.iface.instruction.OffsetInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.RegisterRangeInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.instruction.SwitchPayload
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import com.android.tools.smali.dexlib2.iface.reference.StringReference
@@ -164,12 +166,19 @@ internal fun MutableMethod.bindActionOrientation() {
             instruction.getReference<MethodReference>()?.toString() ==
                 "Landroidx/recyclerview/widget/LinearLayoutManager;-><init>(Landroid/content/Context;IZ)V"
     }
-    val self = (code.first() as com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction).registerA
-    check(code.first().opcode == Opcode.MOVE_OBJECT_FROM16 && self == 4 && orientations.size == 2) {
-        "Share actions: expected both layout managers on the native action bar"
+    check(orientations.size == 2) { "Share actions: expected both layout managers on the native action bar" }
+    // The panel stores each manager in its own field right after construction. Use that
+    // receiver, even if another patch has inserted a call before the original prologue.
+    val slots = orientations.map { (index, instruction) ->
+        val init = instruction as FiveRegisterInstruction
+        val store = code.getOrNull(index + 1)
+        val field = store?.getReference<FieldReference>()
+        check(store is TwoRegisterInstruction && store.opcode == Opcode.IPUT_OBJECT &&
+            field?.definingClass == definingClass && field.type == "Landroidx/recyclerview/widget/LinearLayoutManager;" &&
+            store.registerA == init.registerC) { "Share actions: missing local manager assignment" }
+        Triple(index, store.registerB, init.registerE)
     }
-    orientations.asReversed().forEach { (index, instruction) ->
-        val axis = (instruction as FiveRegisterInstruction).registerE
+    slots.asReversed().forEach { (index, self, axis) ->
         addInstruction(index + 1, "invoke-static {v$self, v$axis}, $TOOLS->actionOrientation(Landroid/view/View;I)V")
     }
 }

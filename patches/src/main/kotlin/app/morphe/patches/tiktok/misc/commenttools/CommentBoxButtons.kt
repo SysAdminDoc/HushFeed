@@ -31,6 +31,7 @@ internal const val KEYBOARD_ICON_GROUP_ASSEM = "Lcom/ss/android/ugc/aweme/commen
 internal const val TUX_ICON_VIEW = "Lcom/bytedance/tux/icon/TuxIconView;"
 internal const val GIFT_VIEW_MODEL = "Lcom/ss/android/ugc/aweme/comment/gift/model/GiftViewModel;"
 internal const val COMMENT_BOX_BUTTONS_CLASS_DESCRIPTOR = "Lapp/morphe/extension/tiktok/comment/CommentBoxButtons;"
+internal const val BRACKET_EMOJI_CLASS_DESCRIPTOR = "Lapp/morphe/extension/tiktok/comment/BracketEmoji;"
 internal const val PLUS_PANEL_CONFIG = "Lcom/ss/android/ugc/aweme/comment/plus/PlusPanelConfig;"
 internal const val COMMENT_PLUS_PANEL_ASSEM = "Lcom/ss/android/ugc/aweme/comment/plus/assem/CommentPlusPanelAssem;"
 
@@ -145,11 +146,12 @@ internal fun MutableMethod.resolvePlusPanelTiles(): CommentToolsWrite {
     }
 }
 
-/** The comment box buttons Hide comment box buttons takes away, each with its extension entry. */
-internal enum class CommentBoxButton(val entry: String) {
+/** Emoji stays visible. Its hook adds a long press while the other hooks can hide their buttons. */
+internal enum class CommentBoxButton(val entry: String, val target: String = COMMENT_BOX_BUTTONS_CLASS_DESCRIPTOR) {
     PHOTO("photo"),
     MENTION("mention"),
     GIFT("gift"),
+    EMOJI("button", BRACKET_EMOJI_CLASS_DESCRIPTOR),
 }
 
 /**
@@ -240,7 +242,8 @@ internal fun commentBoxButtonOf(body: List<Method>): CommentBoxButton? {
     }
     return when {
         "MENTION" in panels || "click_comment_at" in strings -> CommentBoxButton.MENTION
-        "GIFT" in panels || ("EMOJI" !in panels && namesGift) -> CommentBoxButton.GIFT
+        "EMOJI" in panels || "click_comment_emotion" in strings -> CommentBoxButton.EMOJI
+        "GIFT" in panels || namesGift -> CommentBoxButton.GIFT
         else -> null
     }
 }
@@ -258,18 +261,36 @@ internal fun commentBoxButtonStore(viewCreated: Method, field: FieldReference): 
     )
 }
 
-/** Hands each button to the extension the moment the setup stores it. */
+/** BaseInputAssem gives its emoji controller the smiley and the comment editor, in that order. */
+internal fun commentEditorStore(setup: Method): Int {
+    val code = setup.implementation!!.instructions.toList()
+    val editor = code.filter { it.opcode == Opcode.INVOKE_DIRECT }
+        .mapNotNull { it.getReference<MethodReference>() }
+        .singleOrNull { it.name == "<init>" && it.parameterTypes.size == 2 &&
+            it.parameterTypes.first().toString() == TUX_ICON_VIEW }
+        ?.parameterTypes?.last()?.toString()
+        ?: throw PatchException("Comment tools: couldn't identify the comment editor type")
+    return code.indices.singleOrNull { i ->
+        code[i].opcode == Opcode.IPUT_OBJECT && code[i].getReference<FieldReference>()?.let {
+            it.definingClass == BASE_INPUT_ASSEM && it.type == editor
+        } == true
+    } ?: throw PatchException("Comment tools: expected one comment editor field in the input")
+}
+
+/** Hands each button and the editor to the extension the moment the setup stores it. */
 internal fun MutableMethod.resolveCommentBoxButtons(fields: Map<CommentBoxButton, FieldReference>): CommentToolsWrite {
     val stores = fields.map { (button, field) ->
-        val index = commentBoxButtonStore(this, field)
-        val view = (implementation!!.instructions.elementAt(index) as TwoRegisterInstruction).registerA
-        Triple(index, view, button)
+        commentBoxButtonStore(this, field) to "${button.target}->${button.entry}"
+    }.toMutableList()
+    if (definingClass == BASE_INPUT_ASSEM) {
+        stores += commentEditorStore(this) to "$BRACKET_EMOJI_CLASS_DESCRIPTOR->editor"
     }
     return {
-        stores.sortedByDescending { it.first }.forEach { (index, view, button) ->
+        stores.sortedByDescending { it.first }.forEach { (index, hook) ->
+            val view = (implementation!!.instructions.elementAt(index) as TwoRegisterInstruction).registerA
             addInstruction(
                 index + 1,
-                "invoke-static/range {v$view .. v$view}, $COMMENT_BOX_BUTTONS_CLASS_DESCRIPTOR->${button.entry}(Landroid/view/View;)V",
+                "invoke-static/range {v$view .. v$view}, $hook(Landroid/view/View;)V",
             )
         }
     }

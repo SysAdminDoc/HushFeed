@@ -166,6 +166,24 @@ public class ProxyRelayTest {
                 "CONNECT media0.giphy.com:443 HTTP/1.1"), targets);
     }
 
+    @Test public void shopImagesUseTheSignedInTunnelButUnrelatedHostsStayOut() throws Exception {
+        List<String> targets = Collections.synchronizedList(new ArrayList<>());
+        ServerSocket proxy = proxy(socket -> {
+            targets.add(readHead(socket.getInputStream()).split("\r\n")[0]);
+            socket.getOutputStream().write("HTTP/1.1 200 OK\r\n\r\n".getBytes(StandardCharsets.US_ASCII));
+        });
+        relay = ProxyRelay.start(config("http", proxy, USER, PASSWORD));
+        for (String other : List.of("p19-oec-general.ttcdn-us.com.example.org", "notttcdn-us.com",
+                "analytics.appsflyersdk.com", "unrelated.oraclecloud.com")) {
+            assertEquals(other, 2, answerTo(askForSite(other, 443)));
+        }
+        for (String host : List.of("p19-oec-general-useast5.ttcdn-us.com", "p19-oec-general.ttcdn-us.com")) {
+            assertEquals(host, 0, answerTo(askForSite(host, 443)));
+        }
+        assertEquals(List.of("CONNECT p19-oec-general-useast5.ttcdn-us.com:443 HTTP/1.1",
+                "CONNECT p19-oec-general.ttcdn-us.com:443 HTTP/1.1"), targets);
+    }
+
     /** A name with a line break in it would put lines of the client's choosing into the CONNECT request. */
     @Test public void aNameThatCouldWriteIntoTheConnectRequestIsTurnedDown() throws Exception {
         List<String> targets = Collections.synchronizedList(new ArrayList<>());

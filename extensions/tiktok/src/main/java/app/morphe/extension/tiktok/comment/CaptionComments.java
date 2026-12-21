@@ -27,8 +27,8 @@ import com.ss.android.ugc.aweme.feed.model.Aweme;
  * comment list can start with the caption as its first row, and does when whoever opened the
  * list asks for it, which the comment button never does. So one switch makes "more", and a tap
  * on the caption text, which expands it the same way, open the video's comments with the caption
- * as that first row. The other puts the caption at the top of every video's comments. Photo posts
- * and ads keep TikTok's own handling.
+ * as that first row. The other puts the caption above comments even for a photo post, whose
+ * title the same row displays. Photo taps and ads keep TikTok's own handling.
  */
 public final class CaptionComments {
     static final String FAMILY = "caption comments";
@@ -99,9 +99,18 @@ public final class CaptionComments {
         askingAweme = new WeakReference<>(null);
         if (tikTok) return true;
         boolean fromMore = takePending(aweme);
-        if (!fromMore && !(Settings.CAPTION_ABOVE_COMMENTS.get() && isPlainVideo(aweme))) return false;
+        if (!fromMore && !(Settings.CAPTION_ABOVE_COMMENTS.get() && hasCaptionRow(aweme))) return false;
         HookStatus.bound(FAMILY, "caption row shown");
         return true;
+    }
+
+    /** The native row binds the photo title separately, even without a description (#719). */
+    private static boolean hasCaptionRow(Object aweme) {
+        if (!(aweme instanceof Aweme post) || post.isAd()) return false;
+        Object album = post.getPhotoModeImageInfo();
+        if (album == null && post.getPhotoModeTextInfo() == null) return true;
+        String desc = post.getDesc();
+        return desc != null && !desc.trim().isEmpty() || Reflect.string(album, "getTitle", "title") != null;
     }
 
     /** Whether "more" opened this video's comments within the window, forgetting it if so. */

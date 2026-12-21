@@ -59,7 +59,8 @@ param(
     [ValidateSet('BKS', 'JKS', 'PKCS12')][string]$KeystoreType,
     [AllowEmptyString()][string]$KeystorePassword,
     [AllowEmptyString()][string]$KeyPassword,
-    [string]$OutDir = (Join-Path $env:TEMP 'hushfeed-device')
+    [string]$OutDir = (Join-Path $env:TEMP 'hushfeed-device'),
+    [switch]$Lite
 )
 
 $ErrorActionPreference = 'Stop'
@@ -77,7 +78,8 @@ $catalogPath = Join-Path $root 'patches-list.json'
 if (-not (Test-Path -LiteralPath $catalogPath -PathType Leaf)) { throw "No patch list found: $catalogPath" }
 try { $catalog = Get-Content -LiteralPath $catalogPath -Raw | ConvertFrom-Json }
 catch { throw "Could not read patch list ${catalogPath}: $($_.Exception.Message)" }
-$target = Get-PatchTarget -PatchList $catalog
+$target = Get-PatchTarget -PatchList $catalog -Lite:$Lite
+if ($Lite -and (-not $Apk -or $Replace)) { throw 'Pass -Apk for TikTok Lite. Only in-place installs are supported.' }
 if (-not $Apk -and $env:HUSHFEED_FIXTURE_DIR -and (Test-Path -LiteralPath $env:HUSHFEED_FIXTURE_DIR -PathType Container)) {
     $Apk = (Get-ChildItem -LiteralPath $env:HUSHFEED_FIXTURE_DIR `
         -Filter "*$($target.PackageVersion)*.apk" -File | Select-Object -First 1).FullName

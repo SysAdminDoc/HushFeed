@@ -36,6 +36,40 @@ import java.io.File
  */
 class DmStickerMenuRowFixturesTest {
     @Test
+    fun `the common chat menu receives the original message and its privacy methods are intact`() {
+        forEachBuild { apk, classes, byType ->
+            val (owner, rows) = rowsLambdas(classes).single()
+            val builder = dmStickerMenu(rows, owner) { byType[it] }.builderType
+            val (actionOwner, stock) = classes.flatMap { cls ->
+                cls.methods.filter { DmMediaActions.takes(it, cls) }.map { cls to it }
+            }.single()
+            assertTrue(apk, builder in actionOwner.interfaces)
+            val message = byType.getValue(stock.parameterTypes.first().toString())
+            for (name in listOf("isSuccessStatus", "isDeleted", "isRecalled", "isDisappearingMessage",
+                "isDisappearingMessageUnavailable", "isDisappearingMessageViewLimitReached")) {
+                assertTrue("$apk: $name", message.methods.any { it.name == name && it.parameterTypes.isEmpty() && it.returnType == "Z" })
+            }
+            assertTrue(apk, message.methods.any { it.name == "getAttachments" && it.returnType == "Ljava/util/List;" })
+            assertTrue(apk, message.methods.any { it.name == "getUuid" && it.returnType == "Ljava/lang/String;" })
+            val media = classes.single { cls ->
+                cls.fields.any { it.name == "mediaUrlStruct" && it.type == "Lcom/bytedance/im/core/proto/MediaURLStruct;" } &&
+                    cls.fields.any { it.name == "msgUuid" }
+            }.fields.associate { it.name to it.type }
+            assertTrue(apk, media.keys.containsAll(listOf("mediaType", "localPath", "remoteUrl", "displayType")))
+            assertTrue(apk, byType.getValue(media.getValue("mediaType")).fields.map { it.name }.containsAll(listOf("IMG", "VIDEO", "AUDIO")))
+            val hooked = MutableMethod(stock)
+            hooked.addDmMediaHook()
+            val code = hooked.code()
+            val end = code.indexOfFirst { it.opcode == Opcode.RETURN_OBJECT }
+            val call = code[end - 1] as FiveRegisterInstruction
+            assertEquals(apk, "addRow", code[end - 1].getReference<MethodReference>()!!.name)
+            assertEquals(apk, (code[end] as OneRegisterInstruction).registerA, call.registerC)
+            assertEquals(apk, hooked.implementation!!.registerCount - 2, call.registerD)
+            assertEquals(apk, hooked.implementation!!.registerCount - 3, call.registerE)
+        }
+    }
+
+    @Test
     fun `one rows lambda takes the fingerprint and only the sticker message cells reach it`() {
         forEachBuild { apk, classes, _ ->
             val matches = rowsLambdas(classes)

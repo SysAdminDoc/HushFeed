@@ -53,6 +53,7 @@ public class FeedPresetsTest {
         assertTrue(leftOut.contains(Settings.SIM_SPOOF.key));
         assertTrue(leftOut.contains(Settings.REGION_SPOOF.key));
         assertTrue(leftOut.contains(Settings.NETWORK_PROXY.key));
+        assertTrue(leftOut.contains(Settings.DISABLE_QUIC.key));
         assertTrue(leftOut.contains(Settings.SCHEDULE_POSTS.key));
         assertTrue(leftOut.contains(Settings.LIVE_AUTO_TAP.key));
         List<String> names = new ArrayList<>();

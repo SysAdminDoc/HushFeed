@@ -7,6 +7,7 @@
 package app.morphe.patches.tiktok.misc.inbox
 
 import app.morphe.patcher.Fingerprint
+import app.morphe.patcher.methodCall
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
@@ -18,6 +19,7 @@ import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.ClassDef
 import com.android.tools.smali.dexlib2.iface.Method
+import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
@@ -33,12 +35,29 @@ import com.android.tools.smali.dexlib2.iface.reference.StringReference
 private const val CHAT_TITLE_BAR_EXTENSION = "Lapp/morphe/extension/tiktok/inbox/ChatTitleBar;"
 private const val TUX_ICON_VIEW = "Lcom/bytedance/tux/icon/TuxIconView;"
 
-/** The call buttons at the right of a single chat's title bar are bound in this one method. */
+/** The right end of the title bar on a single chat, where the call button holder is created. */
 internal object ChatTitleBarRightBindFingerprint : Fingerprint(
     definingClass = "/BaseSingleChatTitleBarRightAssem;",
     name = "onViewCreated",
     returnType = "V",
     parameters = listOf("Landroid/view/View;"),
+)
+
+private const val CHAT_SESSION = "Lcom/ss/android/ugc/aweme/im/chatroom/api/model/SessionInfo;"
+
+/**
+ * The shared test after im_stacked_display_for_public_shared_videos in both the message list
+ * builder and its animator. A no keeps the original rows without editing a message (#727).
+ */
+internal object ChatPostStackFingerprint : Fingerprint(
+    isStatic = true,
+    returnType = "Z",
+    parameters = listOf(CHAT_SESSION),
+    filters = listOf(
+        methodCall(definingClass = CHAT_SESSION, name = "isSingleChat"),
+        methodCall(definingClass = CHAT_SESSION, name = "isReportPage"),
+        methodCall(definingClass = CHAT_SESSION, name = "isPreviewMode"),
+    ),
 )
 
 internal const val MESSAGE_LIST_PROTOCOL = "Lcom/ss/android/ugc/aweme/im/messagelist/api/cell/IMMessageListProtocol;"
@@ -125,11 +144,29 @@ internal fun MutableMethod.skipChatGestures(gesture: Int) {
 }
 
 /**
- * Where a call button is stored: the `iput-object` of a TuxIconView into a field of the
- * title bar's own class. The field names are obfuscated and differ between builds, so the
- * type is what identifies them. The chat details button next to them is never stored in a
- * field, which is what keeps it out of this.
+ * Since 48.3.2 the title bar stores Starred directly. The two call icons belong to a holder
+ * constructed with the root view and a callback, then stored on the title bar. Follow the
+ * constructor call and its receiver into the store so a different pair of icons can't match.
  */
+internal fun MutableMethod.callButtonConstructor(): MethodReference {
+    val code = implementation!!.instructions.toList()
+    return code.indices.mapNotNull { index ->
+        val call = code[index] as? FiveRegisterInstruction ?: return@mapNotNull null
+        if (call.opcode != Opcode.INVOKE_DIRECT || call.registerCount != 3) return@mapNotNull null
+        val constructor = call.getReference<MethodReference>() ?: return@mapNotNull null
+        val args = constructor.parameterTypes.map { it.toString() }
+        if (constructor.name != "<init>" || args.size != 2 || args.first() != "Landroid/view/View;" ||
+            !args.last().startsWith("L")) return@mapNotNull null
+        val store = code.getOrNull(index + 1) ?: return@mapNotNull null
+        if (store.opcode != Opcode.IPUT_OBJECT || (store as OneRegisterInstruction).registerA != call.registerC) {
+            return@mapNotNull null
+        }
+        val field = store.getReference<FieldReference>() ?: return@mapNotNull null
+        constructor.takeIf { field.definingClass == definingClass && field.type == it.definingClass }
+    }.singleOrNull() ?: throw PatchException("Hide inbox items: the chat call button holder moved.")
+}
+
+/** Only stores of icons in the holder's own fields count. */
 internal fun MutableMethod.callButtonStores(): List<Int> {
     val code = implementation ?: return emptyList()
     return code.instructions.withIndex().filter { (_, instruction) ->
@@ -148,7 +185,7 @@ internal fun MutableMethod.hideCallButtonsAtBind() {
     val stores = callButtonStores()
     if (stores.size != EXPECTED_CALL_BUTTONS) {
         throw PatchException(
-            "Hide inbox items: the chat title bar stores ${stores.size} icon views in " +
+            "Hide inbox items: the chat call button holder stores ${stores.size} icon views in " +
                 "$definingClass->$name, not $EXPECTED_CALL_BUTTONS; the call buttons moved.",
         )
     }
@@ -161,6 +198,25 @@ internal fun MutableMethod.hideCallButtonsAtBind() {
                 "$CHAT_TITLE_BAR_EXTENSION->hideCallButton(Landroid/view/View;)V",
         )
     }
+}
+
+/** More is the only icon bound here by its typed listener, immediately after its label. */
+internal fun MutableMethod.bindStreakCard() {
+    val code = implementation!!.instructions.toList()
+    val index = code.indices.singleOrNull { index ->
+        val tap = code[index] as? FiveRegisterInstruction ?: return@singleOrNull false
+        if (tap.opcode != Opcode.INVOKE_STATIC || tap.registerCount != 2) return@singleOrNull false
+        val method = tap.getReference<MethodReference>() ?: return@singleOrNull false
+        method.returnType == "V" && method.parameterTypes.map { it.toString() } ==
+            listOf(TUX_ICON_VIEW, "Landroid/view/View\$OnClickListener;") &&
+            code.take(index).takeLast(5).any {
+                it is FiveRegisterInstruction && it.registerC == tap.registerC &&
+                    it.getReference<MethodReference>()?.name == "setContentDescription"
+            }
+    } ?: throw PatchException("Hide inbox items: the chat details button moved.")
+    val icon = (code[index] as FiveRegisterInstruction).registerC
+    addInstruction(index + 1, "invoke-static/range {v$icon .. v$icon}, " +
+        "$CHAT_TITLE_BAR_EXTENSION->bindDetails(Landroid/view/View;)V")
 }
 
 internal const val EXPECTED_CALL_BUTTONS = 2

@@ -260,6 +260,7 @@ public final class FollowDiagnostics {
         String requested = requestPath(request);
         // Every like and follow passes here as it goes out, logging on or off (#619).
         app.morphe.extension.tiktok.interaction.LikeFollowCount.onRequest(request, requested);
+        VideoLikeReadback.started(request, requested);
         String path = followPathOf(requested);
         if (path == null || !reserveNetworkEvent()) return;
 
@@ -287,6 +288,7 @@ public final class FollowDiagnostics {
     }
 
     public static void logNetworkThrowable(Object request, Throwable throwable) {
+        VideoLikeReadback.failed(request);
         noteCommentFailure(request, throwable);
         String path = followPath(request);
         if (path == null || !reserveNetworkEvent()) return;
@@ -357,6 +359,7 @@ public final class FollowDiagnostics {
         }
 
         String fullPath = requestPath(request);
+        VideoLikeReadback.parsed(request, fullPath, response);
         if (fullPath != null && fullPath.toLowerCase(Locale.ROOT).contains("/webcast/room/like/")) {
             logLiveLikeResponse(request, response);
             return;
@@ -400,6 +403,7 @@ public final class FollowDiagnostics {
             }
             String httpCode = responseCode(response);
             TikTokAnswers.INSTANCE.like(path, type, verdict, httpCode, refused);
+            VideoLikeReadback.answered(request, "1".equals(type) && "200".equals(httpCode) && verdict.acceptedStatus());
             if (!reserveNetworkEvent()) return;
 
             String line = "[Morphe TikTok FollowProbe] like response"
@@ -829,6 +833,7 @@ public final class FollowDiagnostics {
     }
 
     public static void logParseThrowable(Object request, Throwable throwable) {
+        VideoLikeReadback.failed(request);
         noteCommentFailure(request, throwable);
         String path = followPath(request);
         if (path == null || !reserveNetworkEvent()) return;

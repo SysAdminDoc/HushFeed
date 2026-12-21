@@ -21,9 +21,8 @@ import java.util.Iterator;
 import java.util.List;
 
 /**
- * The share sheet actions Hushfeed builds on TikTok's native Report carrier: Block this creator
- * (Share sheet tools), Save cover, Save sound and Save episodes (Advanced downloads) and Make sticker (Create
- * stickers). The carrier's key, label, click and icon hooks land here once and each action answers only for the
+ * Share sheet and long-press actions built on TikTok's native Report carrier.
+ * The carrier's key, label, click and icon hooks land here once and each action answers only for the
  * carriers it built, so a carrier none of them owns keeps every original Report instruction.
  */
 public final class OwnedShareActions {
@@ -32,10 +31,12 @@ public final class OwnedShareActions {
     public static boolean owns(Object action) {
         return ShareBlockAuthor.owns(action) || ShareSaveCover.owns(action) || ShareSaveSound.owns(action)
                 || ShareLiveQuality.owns(action) || ShareMakeSticker.owns(action)
-                || ShareSaveEpisodes.owns(action) || ShareLiveButtons.owns(action);
+                || ShareSaveEpisodes.owns(action) || ShareLiveButtons.owns(action)
+                || ShareFullScreen.owns(action);
     }
 
     public static String key(Object action) {
+        if (ShareFullScreen.owns(action)) return ShareFullScreen.KEY;
         String key = ShareBlockAuthor.key(action);
         if (key == null) key = ShareSaveCover.key(action);
         if (key == null) key = ShareSaveSound.key(action);
@@ -46,6 +47,7 @@ public final class OwnedShareActions {
     }
 
     public static String label(Object action) {
+        if (ShareFullScreen.owns(action)) return ShareFullScreen.label();
         String label = ShareBlockAuthor.label(action);
         if (label == null) label = ShareSaveCover.label(action);
         if (label == null) label = ShareSaveSound.label(action);
@@ -56,7 +58,8 @@ public final class OwnedShareActions {
     }
 
     public static boolean click(Object action, Context context, Object sharePackage) {
-        return ShareBlockAuthor.click(action, context, sharePackage)
+        return ShareFullScreen.click(action, context, sharePackage)
+                || ShareBlockAuthor.click(action, context, sharePackage)
                 || ShareSaveCover.click(action, context, sharePackage)
                 || ShareSaveSound.click(action, context, sharePackage)
                 || ShareMakeSticker.click(action, context, sharePackage)
@@ -84,6 +87,10 @@ public final class OwnedShareActions {
     static final String FRAMED_KEY = "report";
 
     public static void bindIcon(Object action, ImageView image) {
+        if (ShareFullScreen.owns(action)) {
+            ShareFullScreen.bindIcon(image);
+            return;
+        }
         ShareBlockAuthor.bindIcon(action, image);
         ShareSaveCover.bindIcon(action, image);
         ShareSaveSound.bindIcon(action, image);

@@ -22,6 +22,21 @@ import java.util.List;
 /** The LIVE controls patch's switches, each read at the call it guards. */
 @SuppressWarnings("unused")
 public final class LiveControls {
+    /** Only called for viewers. Keep the native automatic translator available for new chat. */
+    public static boolean autoTranslateChat() {
+        return SettingsStatus.liveControlsEnabled && "always".equals(Settings.LIVE_CHAT_TRANSLATION.get());
+    }
+
+    /** Live chat's automatic queue only. A manual translation doesn't depend on this answer. */
+    public static boolean translateChat(boolean hosting, boolean original) {
+        if (hosting || !SettingsStatus.liveControlsEnabled) return original;
+        return switch (Settings.LIVE_CHAT_TRANSLATION.get()) {
+            case "always" -> true;
+            case "never" -> false;
+            default -> original;
+        };
+    }
+
     private LiveControls() {
     }
 

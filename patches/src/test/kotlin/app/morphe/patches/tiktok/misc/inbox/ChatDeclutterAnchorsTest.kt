@@ -96,6 +96,43 @@ class ChatDeclutterAnchorsTest {
     }
 
     @Test
+    fun `the stack gate controls only the chat list and its animation with native behavior behind the switch`() {
+        Fixtures.forEachDeclared { apk ->
+            val gate = allClasses(apk).flatMap { type ->
+                type.methods.filter { ChatPostStackFingerprint.takes(it, type) }
+            }.single()
+            val callers = mutableListOf<Method>()
+            val container = Fixtures.dexContainer(apk)
+            for (entry in container.dexEntryNames) {
+                val dex = container.getEntry(entry)!!.dexFile
+                if (dex.stringReferences.none { it.string == gate.definingClass }) continue
+                for (type in dex.classes) for (method in type.methods) {
+                    val code = method.implementation?.instructions ?: continue
+                    if (code.none { it.getReference<MethodReference>() == gate }) continue
+                    val ops = code.toList()
+                    val at = ops.indices.single { ops[it].getReference<MethodReference>() == gate }
+                    assertTrue(ops.take(at).any {
+                        it.getReference<StringReference>()?.string == "im_stacked_display_for_public_shared_videos"
+                    })
+                    assertEquals(Opcode.MOVE_RESULT, ops[at + 1].opcode)
+                    assertEquals(Opcode.IF_EQZ, ops[at + 2].opcode)
+                    callers += method
+                }
+            }
+            assertEquals(2, callers.size)
+            val gated = MutableMethod(gate)
+            gated.hideInboxWidget("shouldStackChatPosts")
+            val code = gated.implementation!!.instructions.toList()
+            val call = code.first().getReference<MethodReference>()!!
+            assertEquals(CONTROLS, call.definingClass)
+            assertEquals("shouldStackChatPosts", call.name)
+            assertEquals(Opcode.IF_NEZ, code[2].opcode)
+            assertEquals(Opcode.RETURN, code[3].opcode)
+            assertEquals(gate.implementation!!.instructions.map { it.opcode }, code.drop(4).map { it.opcode })
+        }
+    }
+
+    @Test
     fun `each protocol constant is registered by exactly one message list protocol on every build`() {
         val constants = gates.map { it.second }
         Fixtures.forEachDeclared { apk ->
@@ -110,14 +147,21 @@ class ChatDeclutterAnchorsTest {
     }
 
     @Test
-    fun `the title bar stores exactly two call buttons on every build and each is handed over before its store`() {
+    fun `the title bar stores exactly two call buttons in its holder and the starred button stays untouched`() {
         Fixtures.forEachDeclared { apk ->
             val version = Fixtures.versionOf(apk)
             val classDef = classesOf(apk, setOf(TITLE_BAR))[TITLE_BAR] ?: error("$version: no title bar")
             val taken = classDef.methods.filter { ChatTitleBarRightBindFingerprint.takes(it, classDef) }
             assertEquals("$version: title bar binds matched", 1, taken.size)
 
-            val bind = MutableMethod(taken.single())
+            val title = MutableMethod(taken.single())
+            // The title itself stores only Starred. It is not a call button.
+            assertEquals(1, title.callButtonStores().size)
+            val constructor = title.callButtonConstructor()
+            val holder = classesOf(apk, setOf(constructor.definingClass)).getValue(constructor.definingClass)
+            assertEquals(2, holder.fields.count { it.type == TUX })
+            assertEquals(2, holder.fields.count { it.type.endsWith("/FeatureResult;") })
+            val bind = MutableMethod(holder.methods.single { it.toString() == constructor.toString() })
             val before = bind.implementation!!.instructions.toList()
             val stores = bind.callButtonStores()
             assertEquals("$version: call button stores", EXPECTED_CALL_BUTTONS, stores.size)
@@ -146,6 +190,27 @@ class ChatDeclutterAnchorsTest {
             val kept = after.filterIndexed { i, _ -> newStores.none { it - 1 == i } }
             assertEquals(before.size, kept.size)
             before.indices.forEach { assertEquals(before[it].opcode, kept[it].opcode) }
+        }
+    }
+
+    @Test
+    fun `the story hold follows More without changing its tap or either call button`() {
+        Fixtures.forEachDeclared { apk ->
+            val title = classesOf(apk, setOf(TITLE_BAR)).getValue(TITLE_BAR)
+            val bind = MutableMethod(title.methods.single { ChatTitleBarRightBindFingerprint.takes(it, title) })
+            val before = bind.implementation!!.instructions.toList()
+            bind.bindStreakCard()
+            val after = bind.implementation!!.instructions.toList()
+            val index = after.indices.single { after[it].getReference<MethodReference>()?.name == "bindDetails" }
+            val more = after[index - 1] as FiveRegisterInstruction
+            val listener = after[index - 1].getReference<MethodReference>()!!
+            assertEquals(listOf(TUX, "Landroid/view/View\$OnClickListener;"), listener.parameterTypes.map { it.toString() })
+            assertEquals(Opcode.INVOKE_STATIC_RANGE, after[index].opcode)
+            val hook = after[index] as RegisterRangeInstruction
+            assertEquals(more.registerC, hook.startRegister)
+            assertEquals(1, hook.registerCount)
+            assertEquals(CHAT_TITLE_BAR, after[index].getReference<MethodReference>()!!.definingClass)
+            assertEquals(before.map { it.opcode }, after.filterIndexed { i, _ -> i != index }.map { it.opcode })
         }
     }
 

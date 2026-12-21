@@ -12,6 +12,7 @@ import android.content.Context;
 import android.media.AudioManager;
 import android.os.SystemClock;
 import android.view.MotionEvent;
+import android.view.View;
 import android.view.Window;
 import android.view.WindowManager;
 import android.widget.FrameLayout;
@@ -25,6 +26,7 @@ import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.settings.SettingsStatus;
 import app.morphe.extension.tiktok.speed.PlaybackSpeedPatch;
 
+import com.ss.android.ugc.aweme.common.widget.VerticalViewPager;
 import com.ss.android.ugc.aweme.feed.model.Aweme;
 
 import java.lang.reflect.Proxy;
@@ -63,7 +65,8 @@ public class EdgeSwipeLevelsTest {
         SettingsStatus.videoOverlaysEnabled = true;
         Settings.SWIPE_LEVELS.save(true);
         Settings.SWIPE_LEVELS_STRIP_PERCENT.save(15);
-        activity = Robolectric.buildActivity(Activity.class).setup().get();
+        activity = Robolectric.buildActivity(Activity.class).setup().visible().get();
+        attachFeed(activity);
         Utils.setContext(activity);
         width = activity.getResources().getDisplayMetrics().widthPixels;
         height = activity.getResources().getDisplayMetrics().heightPixels;
@@ -71,6 +74,7 @@ public class EdgeSwipeLevelsTest {
 
     @After
     public void tearDown() {
+        FeedVisibility.resolveForTests(activity.getPackageName(), "48.3.2:q7a", 0);
         SettingsStatus.videoOverlaysEnabled = previousOverlays;
         SettingsStatus.liveSpeedEnabled = previousSpeedPatch;
         setPaused(previousPaused);
@@ -82,6 +86,50 @@ public class EdgeSwipeLevelsTest {
         Settings.SWIPE_LEVELS_RIGHT.resetToDefault();
         Settings.DEFAULT_SPEED_ENABLED.resetToDefault();
         Settings.DEFAULT_SPEED.resetToDefault();
+    }
+
+    private static final int HOME = 0x7f0a4b89;
+    private static final int PAGER = 0x7f0a4b8a;
+
+    private static void attachFeed(Activity activity) {
+        FrameLayout page = new FrameLayout(activity);
+        View home = new View(activity);
+        home.setId(HOME);
+        home.setSelected(true);
+        View pager = new VerticalViewPager(activity);
+        pager.setId(PAGER);
+        page.addView(pager);
+        page.addView(home);
+        activity.setContentView(page);
+        FeedVisibility.resolveForTests(activity.getPackageName(), "48.3.2:q7a", HOME);
+    }
+
+    @Test public void bothEdgesPassThroughInSearchMessagesAndNonVideoTabs() {
+        View home = activity.findViewById(HOME);
+        home.setVisibility(View.GONE);
+        bothEdgesPassThrough();
+        home.setVisibility(View.VISIBLE);
+        home.setSelected(false);
+        bothEdgesPassThrough();
+        home.setSelected(true);
+        activity.findViewById(PAGER).setVisibility(View.GONE);
+        bothEdgesPassThrough();
+        activity.setContentView(new FrameLayout(activity));
+        bothEdgesPassThrough();
+    }
+
+    private void bothEdgesPassThrough() {
+        for (float x : new float[] {5f, width - 5f}) {
+            EdgeSwipeLevels.Gesture gesture = new EdgeSwipeLevels.Gesture(activity);
+            Below below = new Below();
+            send(gesture, below, MotionEvent.ACTION_DOWN, x, 500);
+            send(gesture, below, MotionEvent.ACTION_MOVE, x, 400);
+            send(gesture, below, MotionEvent.ACTION_MOVE, x, 300);
+            send(gesture, below, MotionEvent.ACTION_UP, x, 300);
+            assertEquals(List.of(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_MOVE,
+                    MotionEvent.ACTION_MOVE, MotionEvent.ACTION_UP), below.actions);
+            assertFalse(EdgeSwipeLevels.holdsBrightness(activity.getWindow()));
+        }
     }
 
     /** TikTok's player for one video on screen, as the speed patch sees it. */
@@ -663,6 +711,7 @@ public class EdgeSwipeLevelsTest {
     /** Puts TikTok's comment sheet (47.1.4 ids) into a window that is really on screen. */
     private Activity activityWithCommentSheet(FrameLayout[] sheetOut) {
         Activity shown = Robolectric.buildActivity(Activity.class).setup().visible().get();
+        attachFeed(shown);
         FrameLayout content = shown.findViewById(android.R.id.content);
         FrameLayout sheet = new FrameLayout(shown);
         sheet.setId(0x7f0a1001);

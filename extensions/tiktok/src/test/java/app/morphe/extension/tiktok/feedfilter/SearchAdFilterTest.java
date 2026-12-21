@@ -183,6 +183,24 @@ public class SearchAdFilterTest {
     }
 
     @Test
+    public void anAdAddedAfterTheRequestWasStampedIsFilteredAtDelivery() {
+        Card first = plain();
+        Card last = plain();
+        Card inserted = plain();
+        inserted.aweme = video(true);
+        Result result = new Result(Collections.singletonList(first));
+        FeedItemsFilter.filterSearchAds(result);
+        List assembled = Collections.unmodifiableList(Arrays.asList(first, inserted, last));
+        result.mItems = assembled;
+        FeedItemsFilter.filterSearchDelivery(result);
+        assertEquals(Arrays.asList(first, last), result.mItems);
+        assertEquals(3, assembled.size());
+        List delivered = result.mItems;
+        FeedItemsFilter.filterSearchDelivery(result);
+        assertSame(delivered, result.mItems);
+    }
+
+    @Test
     public void theGridNeverSeesTheAdverts() {
         Card advert = plain();
         advert.adOrContainAd = true;

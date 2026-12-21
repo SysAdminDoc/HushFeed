@@ -138,6 +138,107 @@ public class HiddenCaptionFrameTest {
         }
     }
 
+    @Test public void thePhotoTitleAndTheTranslationToggleMoveWithTheDescription() {
+        VideoOverlayHider.resolveForTests("title", 0x7f0a7902);
+        VideoOverlayHider.resolveForTests("translate_button_container", 0x7f0a7903);
+        VideoOverlayHider.resolveForTests("toggle_margin", 0x7f0a7904);
+        try (var controller = Robolectric.buildActivity(MainActivity.class).setup().visible()) {
+            Activity activity = controller.get();
+            Column cell = new Column(activity);
+            ViewGroup block = (ViewGroup) cell.caption.getParent();
+            TextView title = (TextView) block.getChildAt(0);
+            title.setId(0x7f0a7902);
+            title.setText("Photo title");
+            title.setVisibility(View.VISIBLE);
+            ((ViewGroup) block.getParent()).getChildAt(1).setId(0x7f0a7904);
+            LinearLayout controls = new LinearLayout(activity);
+            TextView translate = new TextView(activity);
+            translate.setId(0x7f0a7903);
+            translate.setText("See translation");
+            controls.addView(translate);
+            cell.sized.addView(controls);
+            activity.setContentView(cell(activity, cell.column));
+
+            Settings.CAPTION_ABOVE_COMMENTS.save(true);
+            // The photo title sits beside a description TikTok has already hidden.
+            cell.caption.setVisibility(View.GONE);
+            VideoOverlayHider.applyTo(activity);
+            assertEquals("a title-only photo leaves the creator in the same place", ROW, cell.height());
+            assertEquals(View.VISIBLE, cell.column.getChildAt(0).getVisibility());
+            cell.caption.setVisibility(View.VISIBLE);
+            VideoOverlayHider.applyTo(activity);
+            assertEquals("the translation control must not reserve a line", ROW, cell.height());
+            Settings.CAPTION_ABOVE_COMMENTS.save(false);
+            VideoOverlayHider.applyTo(activity);
+            assertEquals(View.VISIBLE, cell.frame.getVisibility());
+            assertEquals(View.VISIBLE, title.getVisibility());
+            assertEquals(View.VISIBLE, translate.getVisibility());
+        } finally {
+            Settings.CAPTION_ABOVE_COMMENTS.save(false);
+        }
+    }
+
+    @Test public void rebindingAfterLayoutCannotFlashTheCaptionOrItsGap() {
+        try (var controller = Robolectric.buildActivity(MainActivity.class).setup().visible()) {
+            Activity activity = controller.get();
+            Column cell = new Column(activity);
+            activity.setContentView(cell(activity, cell.column));
+            Settings.CAPTION_ABOVE_COMMENTS.save(true);
+            VideoOverlayHider.applyTo(activity);
+            assertEquals(ROW, cell.height());
+            cell.caption.setVisibility(View.VISIBLE);
+            cell.frame.setVisibility(View.VISIBLE);
+            activity.findViewById(android.R.id.content).getViewTreeObserver().dispatchOnPreDraw();
+            assertEquals(View.GONE, cell.caption.getVisibility());
+            assertEquals(ROW, cell.height());
+
+            Settings.CAPTION_ABOVE_COMMENTS.save(false);
+            VideoOverlayHider.applyTo(activity);
+            activity.findViewById(android.R.id.content).getViewTreeObserver().dispatchOnPreDraw();
+            assertEquals(View.VISIBLE, cell.caption.getVisibility());
+            assertEquals(ROW + CAPTION_HEIGHT + GAP, cell.height());
+        } finally {
+            Settings.CAPTION_ABOVE_COMMENTS.save(false);
+        }
+    }
+
+    @Test public void aCaptionReleasedSeparatelyIsNotHiddenAgainByTheNextDraw() {
+        try (var controller = Robolectric.buildActivity(MainActivity.class).setup().visible()) {
+            Activity activity = controller.get();
+            Column cell = new Column(activity);
+            activity.setContentView(cell(activity, cell.column));
+            Settings.HIDE_FEED_CAPTION.save(true);
+            VideoOverlayHider.applyTo(activity);
+            VideoOverlayHider.setHidden(cell.caption, false);
+            VideoOverlayHider.hideCaptionFrame(cell.caption, false);
+            activity.findViewById(android.R.id.content).getViewTreeObserver().dispatchOnPreDraw();
+            assertEquals(View.VISIBLE, cell.caption.getVisibility());
+        }
+    }
+
+    @Test public void consecutiveRebindsDoNotDrawWithThePreviousHeight() {
+        try (var controller = Robolectric.buildActivity(MainActivity.class).setup().visible()) {
+            Activity activity = controller.get();
+            Column cell = new Column(activity);
+            activity.setContentView(cell(activity, cell.column));
+            Settings.HIDE_FEED_CAPTION.save(true);
+            VideoOverlayHider.applyTo(activity);
+            var observer = activity.findViewById(android.R.id.content).getViewTreeObserver();
+            observer.dispatchOnPreDraw();
+            observer.dispatchOnPreDraw();
+            for (int i = 0; i < 2; i++) {
+                cell.caption.setVisibility(View.VISIBLE);
+                cell.frame.setVisibility(View.VISIBLE);
+                int height = cell.height();
+                cell.column.layout(0, 0, 1080, height);
+                assertEquals(ROW + CAPTION_HEIGHT + GAP, height);
+                assertEquals("cancel draw before the stale gap is visible", true, observer.dispatchOnPreDraw());
+            }
+            assertEquals(ROW, cell.height());
+            assertEquals(false, observer.dispatchOnPreDraw());
+        }
+    }
+
     @Test public void somethingElseShowingInTheFrameKeepsIt() {
         try (var controller = Robolectric.buildActivity(MainActivity.class).setup()) {
             Activity activity = controller.get();

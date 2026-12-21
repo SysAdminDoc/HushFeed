@@ -28,12 +28,15 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.TimeZone;
 import java.util.function.IntConsumer;
 
 import app.morphe.extension.shared.Utils;
 import app.morphe.extension.tiktok.SettingsContextRule;
 import app.morphe.extension.tiktok.SignedInUser;
+import app.morphe.extension.tiktok.inbox.InboxFilter;
+import app.morphe.extension.tiktok.UiCapture;
 import app.morphe.extension.tiktok.profile.FollowLists;
 import app.morphe.extension.tiktok.privacy.AccountCleanupSources.Kind;
 import app.morphe.extension.tiktok.privacy.CleanupRunner.End;
@@ -53,6 +56,7 @@ import org.robolectric.RobolectricTestRunner;
 import org.robolectric.Shadows;
 import org.robolectric.android.controller.ActivityController;
 import org.robolectric.annotation.Config;
+import org.robolectric.annotation.GraphicsMode;
 import org.robolectric.shadows.ShadowActivityManager;
 import org.robolectric.shadows.ShadowAlertDialog;
 import org.robolectric.shadows.ShadowDialog;
@@ -121,6 +125,7 @@ public class AccountCleanupTest {
         SignedInUser.idForTests = null;
         SignedInUser.secIdForTests = null;
         SettingsStatus.accountCleanupEnabled = false;
+        SettingsStatus.inboxFilterEnabled = false;
         SettingsStatus.ghostModeEnabled = false;
         Settings.ACCOUNT_CLEANUP_RANGE.resetToDefault();
         TimeZone.setDefault(zone);
@@ -511,6 +516,158 @@ public class AccountCleanupTest {
         return found;
     }
 
+    private AlertDialog unfollowPicker() {
+        looper.idle();
+        AlertDialog picker = ShadowAlertDialog.getLatestAlertDialog();
+        assertNotNull("review the accounts before the countdown", picker);
+        assertTrue(picker.isShowing());
+        assertNotNull(picker.getListView());
+        return picker;
+    }
+
+    private void pickAll(AlertDialog picker) {
+        assertTrue(picker.getButton(DialogInterface.BUTTON_NEUTRAL).performClick());
+        looper.idle();
+        assertTrue(picker.isShowing());
+    }
+
+    private void unfollowPicked(AlertDialog picker) {
+        assertTrue(picker.getButton(DialogInterface.BUTTON_POSITIVE).performClick());
+        looper.idle();
+        assertFalse(picker.isShowing());
+    }
+
+    private void unfollowAll() {
+        AlertDialog picker = unfollowPicker();
+        pickAll(picker);
+        unfollowPicked(picker);
+    }
+
+    private void toggleAccount(ListView list, int index) {
+        assertTrue(list.performItemClick(list.getAdapter().getView(index, null, list), index, index));
+        looper.idle();
+    }
+
+    @Test @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    public void unfollowPreviewKeepsUncheckedAccountsThroughARetry() throws Exception {
+        FakeTikTok.Account account = new FakeTikTok.Account().following("MS4wa", "MS4wb", "33", "friend");
+        account.refuse = "33";
+        AccountCleanup.servicesForTests = account;
+        Map<String, String> found = notFollowingBack("11", "MS4wa", "22", "MS4wb", "33", "");
+        AccountCleanup.checkerForTests = (stopped, progress) -> new FollowLists.NotFollowingBack(
+                found, FollowLists.End.DONE, Map.of("11", "pine_trails", "22", "riverlight"));
+
+        AccountCleanup.startUnfollow(activity);
+        AlertDialog picker = unfollowPicker();
+        ListView list = picker.getListView();
+        assertEquals(3, list.getCount());
+        assertEquals("@pine_trails", list.getItemAtPosition(0));
+        assertEquals("@riverlight", list.getItemAtPosition(1));
+        assertEquals("33", list.getItemAtPosition(2));
+        Button unfollow = picker.getButton(DialogInterface.BUTTON_POSITIVE);
+        assertFalse("no accounts picked by default", unfollow.isEnabled());
+        toggleAccount(list, 1);
+        assertTrue(unfollow.isEnabled());
+        toggleAccount(list, 1);
+        assertFalse(unfollow.isEnabled());
+        pickAll(picker);
+        assertEquals("Clear all", picker.getButton(DialogInterface.BUTTON_NEUTRAL).getText().toString());
+        assertTrue(picker.getButton(DialogInterface.BUTTON_NEUTRAL).performClick());
+        assertEquals(0, list.getCheckedItemCount());
+        assertFalse(unfollow.isEnabled());
+        pickAll(picker);
+        toggleAccount(list, 1);
+        assertTrue(list.isItemChecked(0));
+        assertFalse(list.isItemChecked(1));
+        assertTrue(list.isItemChecked(2));
+        assertEquals("Unfollow (2)", unfollow.getText().toString());
+        countDown();
+        assertTrue("reviewing takes as long as you need", picker.isShowing());
+        assertTrue(account.requests.isEmpty());
+        UiCapture.save(picker.getWindow().getDecorView(), "unfollow-preview.png", 360, 320);
+        unfollowPicked(picker);
+        assertEquals("Accounts to unfollow: 2. Starting in 5", shownText());
+        countDown();
+        assertEquals("TikTok refused. 1 unfollowed.", shownText());
+        assertEquals(List.of("MS4wb", "33", "friend"), account.following);
+        assertTrue(boxLog().contains("Unfollowed: @pine_trails"));
+        account.refuse = null;
+        assertTrue(box().getButton(DialogInterface.BUTTON_NEUTRAL).performClick());
+        looper.idle();
+        assertEquals("Accounts to unfollow: 1. Starting in 5", shownText());
+        countDown();
+        assertEquals("Done. 1 unfollowed.", shownText());
+        assertEquals(List.of("MS4wb", "friend"), account.following);
+        assertEquals("the check is unchanged", 3, found.size());
+    }
+
+    @Test public void unfollowPreviewCancelAndBackStartNothingAndLeaveNoPicks() {
+        FakeTikTok.Account account = new FakeTikTok.Account().following("MS4wa");
+        AccountCleanup.servicesForTests = account;
+        AccountCleanup.checkerForTests = finds(notFollowingBack("1", "MS4wa"), new ArrayList<>());
+        AccountCleanup.startUnfollow(activity);
+        AlertDialog picker = unfollowPicker();
+        pickAll(picker);
+        assertTrue(picker.getButton(DialogInterface.BUTTON_NEGATIVE).performClick());
+        countDown();
+        assertFalse(AccountCleanup.running());
+        assertFalse(picker.isShowing());
+
+        AccountCleanup.startUnfollow(activity);
+        picker = unfollowPicker();
+        assertFalse(picker.getButton(DialogInterface.BUTTON_POSITIVE).isEnabled());
+        pickAll(picker);
+        picker.cancel();
+        countDown();
+        assertFalse(AccountCleanup.running());
+        assertEquals(List.of(), account.requests);
+        assertEquals(List.of("MS4wa"), account.following);
+    }
+
+    @Test public void unfollowPreviewPicksNeverCarryOverToAnotherSignedInAccount() {
+        FakeTikTok.Account account = new FakeTikTok.Account().following("MS4wa");
+        AccountCleanup.servicesForTests = account;
+        AccountCleanup.checkerForTests = finds(notFollowingBack("1", "MS4wa"), new ArrayList<>());
+        AccountCleanup.startUnfollow(activity);
+        unfollowAll();
+        SignedInUser.idForTests = "9999";
+        countDown();
+        assertFalse(AccountCleanup.running());
+        assertTrue(account.requests.isEmpty());
+    }
+
+    @Test public void unfollowPreviewClosesWithItsSettingsWindow() {
+        FakeTikTok.Account account = new FakeTikTok.Account().following("MS4wa");
+        AccountCleanup.servicesForTests = account;
+        AccountCleanup.checkerForTests = finds(notFollowingBack("1", "MS4wa"), new ArrayList<>());
+        AccountCleanup.startUnfollow(activity);
+        AlertDialog picker = unfollowPicker();
+        pickAll(picker);
+        controller.pause().stop().destroy();
+        countDown();
+        assertFalse(picker.isShowing());
+        assertFalse(AccountCleanup.running());
+        assertTrue(account.requests.isEmpty());
+    }
+
+    @Test public void unfollowPreviewRetryBelongsToTheAccountThatPicked() {
+        FakeTikTok.Account account = new FakeTikTok.Account().following("MS4wa");
+        account.refuse = "MS4wa";
+        AccountCleanup.servicesForTests = account;
+        AccountCleanup.checkerForTests = finds(notFollowingBack("1", "MS4wa"), new ArrayList<>());
+        AccountCleanup.startUnfollow(activity);
+        unfollowAll();
+        countDown();
+        assertEquals("TikTok refused. 0 unfollowed.", shownText());
+        account.refuse = null;
+        SignedInUser.idForTests = "9999";
+        assertTrue(box().getButton(DialogInterface.BUTTON_NEUTRAL).performClick());
+        countDown();
+        assertFalse(AccountCleanup.running());
+        assertEquals(1, account.requests.size());
+        assertEquals(List.of("MS4wa"), account.following);
+    }
+
     @Test public void unfollowChecksFirstThenCountsDownWithHowManyAndUnfollowsOnlyThose() {
         FakeTikTok.Account account = new FakeTikTok.Account().following("MS4wa", "2", "MS4wfriend");
         AccountCleanup.servicesForTests = account;
@@ -526,7 +683,7 @@ public class AccountCleanupTest {
         later.remove(0).run();
         assertEquals(List.of("checked"), heard);
         assertEquals("nothing is unfollowed during the check", List.of(), account.requests);
-        looper.idle();
+        unfollowAll();
         assertEquals("Accounts to unfollow: 2. Starting in 5", shownText());
         assertEquals("Cancel", shownAction().getText().toString());
         looper.idleFor(Duration.ofSeconds(1));
@@ -623,7 +780,7 @@ public class AccountCleanupTest {
         AccountCleanup.servicesForTests = account;
         AccountCleanup.checkerForTests = finds(notFollowingBack("1", "MS4wa", "2", "MS4wb"), new ArrayList<>());
         AccountCleanup.startUnfollow(activity);
-        looper.idle();
+        unfollowAll();
         countDown();
         assertEquals("TikTok refused. 0 unfollowed.", shownText());
         assertEquals("the run stopped at the first one", 1, account.requests.size());
@@ -631,7 +788,7 @@ public class AccountCleanupTest {
         account.followStatusAfterUnfollow = 0;
         account.refuse = "MS4wb";
         AccountCleanup.startUnfollow(activity);
-        looper.idle();
+        unfollowAll();
         countDown();
         assertEquals("TikTok refused. 1 unfollowed.", shownText());
         assertEquals(List.of("MS4wb"), account.following);
@@ -660,7 +817,7 @@ public class AccountCleanupTest {
         };
 
         AccountCleanup.startUnfollow(activity);
-        looper.idle();
+        unfollowAll();
         assertEquals("Accounts to unfollow: 3. Starting in 5", shownText());
         countDown();
         assertEquals("TikTok refused. 1 unfollowed.", shownText());
@@ -713,24 +870,111 @@ public class AccountCleanupTest {
         assertEquals("the lists were read once for all three runs", 1, checks[0]);
     }
 
+    @Test public void theProfileGapShowsWhileReadingFollowersAndBeforeAnythingIsPicked() {
+        FakeTikTok.Account account = new FakeTikTok.Account().following("MS4wa");
+        AccountCleanup.servicesForTests = account;
+        String gap = "TikTok counts 489 but listed 479. 10 couldn't be checked.";
+        List<String> seen = new ArrayList<>();
+        AccountCleanup.checkerForTests = (stopped, progress) -> {
+            progress.followingOf(479, 489);
+            progress.followingDone(479, 489);
+            progress.followers(7);
+            looper.idle();
+            seen.add(shownText());
+            return new FollowLists.NotFollowingBack(notFollowingBack("1", "MS4wa"), FollowLists.End.DONE,
+                    Map.of(), 489, 479, false, Set.of(), 10, 7);
+        };
+        AccountCleanup.startUnfollow(activity);
+        AlertDialog picker = unfollowPicker();
+        assertEquals(List.of("Checking your followers: 7\n" + gap), seen);
+        TextView summary = inBox(picker, "hushfeed_unfollow_summary");
+        assertNotNull(summary);
+        assertEquals(gap + "\nFollowers: 10 on your profile, 7 scanned. 3 missing.", summary.getText().toString());
+        picker.cancel();
+        countDown();
+        assertEquals(List.of(), account.requests);
+    }
+
+    @Test public void revealingAndHidingRestrictedRowsClearsTheirPicksOnly() {
+        FakeTikTok.Account account = new FakeTikTok.Account().following("MS4wa", "22");
+        AccountCleanup.servicesForTests = account;
+        AccountCleanup.checkerForTests = (stopped, progress) -> new FollowLists.NotFollowingBack(
+                notFollowingBack("22", "", "11", "MS4wa"), FollowLists.End.DONE,
+                Map.of("11", "visible"), 2, 2, false, Set.of("22"), -1, -1);
+        AccountCleanup.startUnfollow(activity);
+        AlertDialog picker = unfollowPicker();
+        ListView list = picker.getListView();
+        assertEquals(1, list.getCount());
+        assertEquals("@visible", list.getItemAtPosition(0));
+        CheckBox include = (CheckBox) inBox(picker, "hushfeed_unfollow_restricted");
+        assertNotNull(include);
+        assertFalse(include.isChecked());
+        pickAll(picker);
+        include.performClick();
+        looper.idle();
+        assertEquals(2, list.getCount());
+        assertTrue(list.isItemChecked(0));
+        assertFalse(list.isItemChecked(1));
+        toggleAccount(list, 1);
+        include.performClick();
+        looper.idle();
+        assertEquals(1, list.getCount());
+        assertEquals(1, list.getCheckedItemCount());
+        include.performClick();
+        looper.idle();
+        assertFalse(list.isItemChecked(1));
+        assertTrue(list.isItemChecked(0));
+        toggleAccount(list, 0);
+        toggleAccount(list, 1);
+        unfollowPicked(picker);
+        assertEquals(List.of(), account.requests);
+        countDown();
+        assertEquals(List.of("MS4wa"), account.following);
+        assertEquals(List.of("doPost /aweme/v1/commit/follow/user/ {user_id=22, type=0, channel_id=-1, city=}"),
+                account.requests);
+    }
+
+    @Test public void showingOnlyRestrictedAccountsRequiresOptInAndSelectionEachTime() {
+        FakeTikTok.Account account = new FakeTikTok.Account().following("22");
+        AccountCleanup.servicesForTests = account;
+        AccountCleanup.checkerForTests = (stopped, progress) -> new FollowLists.NotFollowingBack(
+                notFollowingBack("22", ""), FollowLists.End.DONE, Map.of(), 2, 1, false, Set.of("22"), -1, -1);
+        for (int i = 0; i < 2; i++) {
+            AccountCleanup.startUnfollow(activity);
+            AlertDialog picker = unfollowPicker();
+            assertEquals(0, picker.getListView().getCount());
+            assertFalse(picker.getButton(DialogInterface.BUTTON_NEUTRAL).isEnabled());
+            inBox(picker, "hushfeed_unfollow_restricted").performClick();
+            looper.idle();
+            assertFalse(picker.getButton(DialogInterface.BUTTON_POSITIVE).isEnabled());
+            pickAll(picker);
+            picker.cancel();
+            countDown();
+        }
+        assertEquals(List.of(), account.requests);
+    }
+
     @Test public void theCheckSaysWhatTikTokDidntListEvenWithNobodyToUnfollow() {
         AccountCleanup.servicesForTests = new FakeTikTok.Account();
         AccountCleanup.checkerForTests = (stopped, progress) -> new FollowLists.NotFollowingBack(
                 new LinkedHashMap<>(), FollowLists.End.DONE, new LinkedHashMap<>(), 489, 479, false);
         AccountCleanup.startUnfollow(activity);
         looper.idle();
-        assertEquals("Everyone you follow follows you back\n"
+        assertEquals("No one to unfollow in the scanned list.\n"
                 + "TikTok counts 489 but listed 479. 10 couldn't be checked.", shownText());
         assertFalse(AccountCleanup.running());
 
-        // A list cut at the cap says that instead, and a list as long as the count says nothing.
+        // A list cut at the cap says that instead. A full list still shows both counts.
         FollowLists.NotFollowingBack capped = new FollowLists.NotFollowingBack(new LinkedHashMap<>(),
                 FollowLists.End.DONE, new LinkedHashMap<>(), 12_000, 10_000, true);
         assertEquals(List.of("Only the first 10000 accounts you follow were checked."),
                 AccountCleanup.checkSummary(activity, capped, true));
         FollowLists.NotFollowingBack whole = new FollowLists.NotFollowingBack(new LinkedHashMap<>(),
                 FollowLists.End.DONE, new LinkedHashMap<>(), 479, 479, false);
-        assertEquals(List.of(), AccountCleanup.checkSummary(activity, whole, true));
+        assertEquals(List.of("Following: 479 reported, 479 scanned."),
+                AccountCleanup.checkSummary(activity, whole, true));
+        assertEquals(List.of("Following scanned: 479"), AccountCleanup.checkSummary(activity,
+                new FollowLists.NotFollowingBack(Map.of(), FollowLists.End.DONE, Map.of(), -1, 479, false), true));
         assertEquals("no count from TikTok", List.of(), AccountCleanup.checkSummary(activity,
                 new FollowLists.NotFollowingBack(new LinkedHashMap<>(), FollowLists.End.DONE), true));
         assertEquals("Checking who you follow: 479", AccountCleanup.checkingText(activity, false, 479, -1));
@@ -748,7 +992,7 @@ public class AccountCleanupTest {
             if (pause == 2) SignedInUser.idForTests = "9999";
         };
         AccountCleanup.startUnfollow(activity);
-        looper.idle();
+        unfollowAll();
         countDown();
         assertEquals("Stopped. 1 unfollowed.", shownText());
         assertEquals("Checked: 1\nNot unfollowed: 1", inBox(box(), CleanupBox.DETAIL_TAG).getText().toString());
@@ -847,6 +1091,23 @@ public class AccountCleanupTest {
                 AccountCleanup.checkEndText(activity, FollowLists.End.CAPPED));
     }
 
+    @Test public void systemNoticesNeedTheInboxHookButLocalVisitControlsDoNot() {
+        boolean previous = SettingsStatus.inboxFilterEnabled;
+        try {
+            SettingsStatus.ghostModeEnabled = true;
+            SettingsStatus.accountCleanupEnabled = true;
+            SettingsStatus.inboxFilterEnabled = false;
+            SettingsMenuPreference privacy = privacyPage();
+            assertNotNull(privacy.findPreference("action_clear_profile_views"));
+            assertNotNull(privacy.findPreference("action_restore_profile_views"));
+            assertNull(privacy.findPreference("action_remove_activity_and_system_notifications"));
+            SettingsStatus.inboxFilterEnabled = true;
+            assertNotNull(privacyPage().findPreference("action_remove_activity_and_system_notifications"));
+        } finally {
+            SettingsStatus.inboxFilterEnabled = previous;
+        }
+    }
+
     @Test public void thePrivacyPageHasTheCleanupRowsOnlyWithThePatch() {
         SettingsStatus.ghostModeEnabled = true;
         assertEquals(List.of(), cleanupRows(privacyPage()));
@@ -871,8 +1132,8 @@ public class AccountCleanupTest {
         assertEquals("Deletes every notification on your Activity page one after another.",
                 rows.get(5).getSummary().toString());
         assertEquals("Unfollow accounts that don't follow you back", rows.get(6).getTitle().toString());
-        assertEquals("Checks your followers first and says how many it found, then unfollows them one after "
-                + "another. Accounts that follow you back stay.", rows.get(6).getSummary().toString());
+        assertEquals("Check who doesn't follow you back, then pick who to unfollow.",
+                rows.get(6).getSummary().toString());
         // The date range sits first under the heading, above the removals it applies to (#598).
         int heading = indexOf(privacy, rows.get(0)) - 2;
         assertEquals("Clean up your account", privacy.getPreference(heading).getTitle().toString());
@@ -917,6 +1178,190 @@ public class AccountCleanupTest {
         assertEquals("every request but the first waited", account.requests.size() - 1, pauses.size());
     }
 
+    public static final class NoticeHolder {
+        public final View itemView;
+        NoticeHolder(Activity context) { itemView = new View(context); }
+    }
+
+    public static final class NoticePod {
+        public final NoticeCell entranceCell;
+        NoticePod(int id, int group) { entranceCell = new NoticeCell(id, group); }
+    }
+
+    public static final class NoticeCell {
+        public final int cellId;
+        public final int group;
+        NoticeCell(int id, int group) { this.cellId = id; this.group = group; }
+        public boolean isSystemNoticeBox() { return cellId == 3; }
+    }
+
+    private void bindNotice(int id, int group) {
+        InboxFilter.onRowBound(new NoticeHolder(activity), 0, new NoticePod(id, group));
+    }
+
+    private FakeTikTok.Account bothNoticeLists() {
+        SettingsStatus.accountCleanupEnabled = true;
+        SettingsStatus.inboxFilterEnabled = true;
+        FakeTikTok.Account account = new FakeTikTok.Account().withNotices(1, JUN_8);
+        account.systemPages.put("", "{\"status_code\":0,\"notice_list\":{\"group\":903,\"notice_list\":["
+                + "{\"nid\":\"s0\",\"create_time\":" + JUN_7 + "},"
+                + "{\"nid\":\"n0\",\"create_time\":" + JUN_8 + "}],"
+                + "\"has_more\":true,\"min_time\":90,\"max_time\":180,\"cursor\":\"page2\","
+                + "\"common_last_read_time\":100}}");
+        account.systemPages.put("page2", "{\"status_code\":0,\"notice_list\":{\"group\":903,\"notice_list\":["
+                + "{\"nid\":\"s1\",\"create_time\":" + (JUN_5 * 1000L) + "}],\"has_more\":false}}");
+        AccountCleanup.servicesForTests = account;
+        bindNotice(3, 903);
+        bindNotice(9, 786);
+        return account;
+    }
+
+    @Test public void bothNoticeBoxesUseTheAccountGroupAndNativeSystemCursor() throws Exception {
+        FakeTikTok.Account account = bothNoticeLists();
+        AccountCleanup.start(activity, Kind.NOTIFICATIONS_AND_SYSTEM);
+        assertTrue(account.requests.isEmpty());
+        countDown();
+        assertEquals("Done. 3 removed.", shownText());
+        assertEquals(List.of(), account.notices);
+        assertEquals(3, account.requests.stream().filter(r -> r.startsWith("doPost ")).count());
+        assertTrue(account.requests.contains("doPost /aweme/v1/notice/del/ {} query {notice_id=s0}"));
+        assertTrue(account.requests.contains("doPost /aweme/v1/notice/del/ {} query {notice_id=s1}"));
+        org.json.JSONObject first = account.systemGets.get(0);
+        assertEquals(903, first.getInt("group"));
+        assertEquals(20, first.getInt("count"));
+        assertEquals(0L, first.getLong("max_time"));
+        assertEquals(0L, first.getLong("min_time"));
+        org.json.JSONObject last = account.systemGets.get(account.systemGets.size() - 1);
+        assertEquals("page2", last.getString("cursor"));
+        assertEquals(180L, last.getLong("max_time"));
+        assertEquals(90L, last.getLong("min_time"));
+        assertEquals(100L, last.getLong("first_read_time_in_session"));
+        assertTrue("one pause between every pair of requests", pauses.size() >= account.requests.size() - 1);
+    }
+
+    @Test public void bothNoticeBoxesRespectTheRangeAndLeaveNewerActivityAlone() {
+        inNewYork();
+        FakeTikTok.Account account = bothNoticeLists();
+        Settings.ACCOUNT_CLEANUP_RANGE.save("older 2025-06-06");
+        AccountCleanup.start(activity, Kind.NOTIFICATIONS_AND_SYSTEM);
+        countDown();
+        assertEquals(List.of("n0"), account.notices);
+        assertEquals(List.of("doPost /aweme/v1/notice/del/ {} query {notice_id=s1}"),
+                account.requests.stream().filter(r -> r.startsWith("doPost ")).toList());
+    }
+
+    @Test public void aDifferentAccountsSystemBoxNeverStartsTheCombinedAction() {
+        FakeTikTok.Account account = bothNoticeLists();
+        SignedInUser.idForTests = "7222";
+        bindNotice(1, 903);
+        AccountCleanup.start(activity, Kind.NOTIFICATIONS_AND_SYSTEM);
+        countDown();
+        assertTrue(account.requests.isEmpty());
+        assertFalse(AccountCleanup.running());
+    }
+
+    @Test public void aWrongSystemGroupNeverDeletesActivityInstead() {
+        FakeTikTok.Account account = bothNoticeLists();
+        account.systemPages.put("", "{\"status_code\":0,\"notice_list\":{\"group\":999,"
+                + "\"notice_list\":[{\"nid\":\"other\"}]}}");
+        AccountCleanup.start(activity, Kind.NOTIFICATIONS_AND_SYSTEM);
+        countDown();
+        assertEquals(List.of("n0"), account.notices);
+        assertFalse(account.requests.stream().anyMatch(r -> r.startsWith("doPost ")));
+        assertFalse(shownText().startsWith("Done"));
+    }
+
+    @Test public void anUnreadableSystemRowStopsCleanupBeforeAnythingIsDeleted() {
+        FakeTikTok.Account account = bothNoticeLists();
+        account.systemPages.put("", "{\"status_code\":0,\"notice_list\":{\"group\":903,"
+                + "\"notice_list\":[{\"nid\":\"s0\"},{}],\"has_more\":false}}");
+        AccountCleanup.start(activity, Kind.NOTIFICATIONS_AND_SYSTEM);
+        countDown();
+        assertFalse(account.requests.stream().anyMatch(r -> r.startsWith("doPost ")));
+        assertFalse(shownText().startsWith("Done"));
+    }
+
+    @Test public void malformedNoticeIdsBlockBothListsBeforeRemoval() {
+        for (String id : List.of(" null ", "\u2003", "null", "s0 s1")) {
+            for (boolean system : new boolean[]{true, false}) {
+                FakeTikTok.Account account = bothNoticeLists();
+                if (system) {
+                    account.systemPages.put("", "{\"status_code\":0,\"notice_list\":{\"group\":903,"
+                            + "\"notice_list\":[{\"nid\":\"" + id + "\"}],\"has_more\":false}}");
+                } else {
+                    account.notices.add(id);
+                    account.noticeTimes.put(id, JUN_8);
+                }
+                AccountCleanup.start(activity, Kind.NOTIFICATIONS_AND_SYSTEM);
+                countDown();
+                assertFalse(account.requests.stream().anyMatch(r -> r.startsWith("doPost ")));
+                assertFalse(shownText().startsWith("Done"));
+            }
+        }
+    }
+
+    @Test public void bothNoticeBoxesTreatValidIdsAsOpaque() {
+        FakeTikTok.Account account = bothNoticeLists();
+        account.notices.add("abc.123");
+        account.noticeTimes.put("abc.123", JUN_7);
+        account.systemPages.put("", "{\"status_code\":0,\"notice_list\":{\"group\":903,"
+                + "\"notice_list\":[{\"nid\":\"a+b=\"},{\"nid\":9901}],\"has_more\":false}}");
+        AccountCleanup.start(activity, Kind.NOTIFICATIONS_AND_SYSTEM);
+        countDown();
+        assertEquals(List.of(), account.notices);
+        for (String id : List.of("n0", "abc.123", "a+b=", "9901")) {
+            assertTrue(account.requests.contains("doPost /aweme/v1/notice/del/ {} query {notice_id=" + id + "}"));
+        }
+    }
+
+    @Test public void checkingTheListsLeavesUnselectedNotificationsUnread() {
+        FakeTikTok.Account account = bothNoticeLists();
+        account.activityUnavailable = true;
+        AccountCleanup.start(activity, Kind.NOTIFICATIONS_AND_SYSTEM);
+        countDown();
+        assertEquals(0, account.systemGets.get(0).optInt("is_mark_read", -1));
+        assertFalse(account.requests.stream().anyMatch(r -> r.contains("\"is_mark_read\":1")));
+    }
+
+    @Test public void bothNoticeBoxesRequireAnActivityResponseBeforeAnyDelete() {
+        FakeTikTok.Account account = bothNoticeLists();
+        account.activityUnavailable = true;
+        AccountCleanup.start(activity, Kind.NOTIFICATIONS_AND_SYSTEM);
+        countDown();
+        assertFalse(account.requests.stream().anyMatch(r -> r.startsWith("doPost ")));
+        assertFalse(shownText().startsWith("Done"));
+        assertFalse("Nothing to remove".equals(shownText()));
+    }
+
+    @Test public void bothNoticeBoxesCanBeCancelledBeforeReadingEitherOne() {
+        FakeTikTok.Account account = bothNoticeLists();
+        AccountCleanup.start(activity, Kind.NOTIFICATIONS_AND_SYSTEM);
+        assertEquals("Cancel", shownAction().getText().toString());
+        shownAction().performClick();
+        countDown();
+        assertTrue(account.requests.isEmpty());
+        assertFalse(AccountCleanup.running());
+    }
+
+    @Test public void bothNoticeBoxesCheckTheAccountBetweenTheirListRequests() {
+        FakeTikTok.Account account = bothNoticeLists();
+        duringPause = n -> SignedInUser.idForTests = "7223";
+        AccountCleanup.start(activity, Kind.NOTIFICATIONS_AND_SYSTEM);
+        countDown();
+        assertEquals(1, account.systemGets.size());
+        assertEquals(1, account.requests.size());
+        assertEquals(List.of("n0"), account.notices);
+    }
+
+    @Test public void switchingDuringTheNotificationCountdownNeverAdoptsTheNextAccount() {
+        FakeTikTok.Account account = bothNoticeLists();
+        AccountCleanup.start(activity, Kind.NOTIFICATIONS);
+        SignedInUser.idForTests = "7224";
+        countDown();
+        assertTrue(account.requests.isEmpty());
+        assertFalse(AccountCleanup.running());
+    }
+
     @Test public void removeAllNotificationsDeletesEveryNotificationOnTheActivityPage() {
         // #622: the Activity page's "All activity" list, read a page at a time and deleted one by
         // one with TikTok's own delete, its id in the query.
@@ -929,7 +1374,7 @@ public class AccountCleanupTest {
 
         assertEquals("Done. 23 removed.", shownText());
         assertEquals(List.of(), account.notices);
-        assertEquals("doGet /aweme/v1/notice/multi/ {group_list=[{\"count\":20,\"group\":602,\"is_mark_read\":1,"
+        assertEquals("doGet /aweme/v1/notice/multi/ {group_list=[{\"count\":20,\"group\":602,\"is_mark_read\":0,"
                 + "\"max_time\":0,\"min_time\":0}], scenario=0}", account.requests.get(0));
         assertEquals("doPost /aweme/v1/notice/del/ {} query {notice_id=n0}", account.requests.get(1));
         assertEquals(23, account.requests.stream().filter(request -> request.startsWith("doPost ")).count());

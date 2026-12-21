@@ -37,6 +37,7 @@ import app.morphe.util.p0Register
 import app.morphe.util.cloneMutable
 import app.morphe.util.returnEarly
 import com.android.tools.smali.dexlib2.Opcode
+import com.android.tools.smali.dexlib2.iface.ClassDef
 import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
@@ -47,6 +48,29 @@ import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import com.android.tools.smali.dexlib2.iface.reference.StringReference
 
 private const val EXTENSION_CLASS_DESCRIPTOR = "Lapp/morphe/extension/tiktok/download/DownloadsPatch;"
+
+/** Read the same snapshot as the fragment's row binder, before opening the half-height sheet. */
+internal fun MutableMethod.postSaveGuard(owner: ClassDef): String {
+    requireLocals("Downloads", 3)
+    val snapshot = parameterTypes.first().toString()
+    val binder = owner.methods.singleOrNull {
+        it.returnType == "V" && it.parameterTypes.singleOrNull()?.toString() == snapshot
+    } ?: throw PatchException("Downloads: post-save row binder moved")
+    val fields = binder.implementation!!.instructions.filter {
+        it.opcode == Opcode.IGET_BOOLEAN || it.opcode == Opcode.IGET_OBJECT
+    }.mapNotNull { it.getReference<FieldReference>() }.filter { it.definingClass == snapshot }
+    // Contacts show on true, the channels row hides on true, the list supplies its apps.
+    if (fields.map { it.type } != listOf("Z", "Z", "Ljava/util/List;") ||
+        implementation!!.registerCount > 17
+    ) throw PatchException("Downloads: unexpected post-save share model")
+    return """
+        iget-boolean v0, p1, ${fields[0]}
+        iget-boolean v1, p1, ${fields[1]}
+        iget-object v2, p1, ${fields[2]}
+        invoke-static {v0, v1, v2}, $EXTENSION_CLASS_DESCRIPTOR->skipPostDownloadShareSheet(ZZLjava/util/List;)Z
+    """.trimIndent()
+}
+
 private const val STICKER_EXTENSION_CLASS_DESCRIPTOR = "Lapp/morphe/extension/tiktok/download/StickerGallerySaver;"
 private const val FILENAME_FORMATTER_CLASS_DESCRIPTOR = "Lapp/morphe/extension/tiktok/download/DownloadFilenameFormatter;"
 private const val COMMENT_LIVE_PHOTO_CLASS_DESCRIPTOR = "Lapp/morphe/extension/tiktok/download/CommentLivePhotoSaver;"
@@ -240,6 +264,8 @@ val downloadsPatch = bytecodePatch(
         )
 
         PhotoWatermarkFingerprint.method.selectPhotoWatermark()
+        DraftRestoreFingerprint.method.rememberDraftOwner(DraftStoreFingerprint.method)
+        DraftPhotoCompileFingerprint.method.selectDraftPhotoWatermark()
 
         // The Share to sheet after a save made by TikTok's own downloader. Required where
         // PostDownloadShareSheetAnchorsTest holds the show method, left out with a note anywhere
@@ -255,7 +281,7 @@ val downloadsPatch = bytecodePatch(
         if (postDownloadSheet != null) {
             postDownloadSheet.guardAtEntry(
                 "Downloads",
-                "invoke-static {}, $EXTENSION_CLASS_DESCRIPTOR->skipPostDownloadShareSheet()Z",
+                postDownloadSheet.postSaveGuard(classDefBy(postDownloadSheet.definingClass)),
                 "return-void",
             )
             SettingsStatusLoadFingerprint.method.addInstruction(

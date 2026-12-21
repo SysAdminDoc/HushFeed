@@ -775,6 +775,31 @@ public class VideoFitTest {
         }
     }
 
+    // TikTok 48.2.1 and 48.3.2 return 1248 x 2219 for a 720 x 1280 clip at the 15%
+    // threshold. The crop happens with opaque bars too, before any overlay sizes the player.
+    @Test public void fitRestoresTheSidesOfANativeCropOnATallPhone() {
+        try (var controller = Robolectric.buildActivity(android.app.Activity.class).setup().visible()) {
+            var activity = controller.get();
+            Utils.setContext(activity);
+            FrameLayout player = new FrameLayout(activity);
+            View video = new View(activity);
+            player.addView(video);
+            player.layout(0, 0, 1080, 2219);
+            Result nativeCrop = new Result(1248, 2219, -84f, 0f, new Object());
+            Settings.FIT_VIDEO_TO_SCREEN.save(false);
+            assertSame(nativeCrop, VideoFit.fitted(video, nativeCrop));
+            Settings.FIT_VIDEO_TO_SCREEN.save(true);
+            Result visible = (Result) VideoFit.fitted(video, nativeCrop);
+            assertEquals(new Result(1080, 1920), visible);
+            assertSame(nativeCrop.operator, visible.operator);
+            assertSame(visible, VideoFit.fitted(video, visible));
+            Settings.FIT_VIDEO_TO_SCREEN.save(false);
+            assertSame(nativeCrop, VideoFit.fitted(video, nativeCrop));
+        } finally {
+            Settings.FIT_VIDEO_TO_SCREEN.resetToDefault();
+        }
+    }
+
     @Test public void theSwitchDecidesAndAnythingUnreadableIsLeftToTikTok() {
         try (var controller = Robolectric.buildActivity(android.app.Activity.class).setup().visible()) {
             var activity = controller.get();

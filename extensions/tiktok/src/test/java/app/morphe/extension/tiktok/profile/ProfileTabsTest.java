@@ -118,11 +118,17 @@ public class ProfileTabsTest {
         assertEquals(Set.of(ProfileTabs.VIDEOS, "profile_tab_cast"), ProfileTabs.namesFor("Videos\ncast"));
     }
 
+    @Test public void aProfileWithOnlyPickedTabsKeepsJustVideosOnBothLayouts() {
+        Set<String> hidden = ProfileTabs.namesFor("videos, repost, sticker, like, favorite, private");
+        assertEquals(List.of(0), ProfileTabs.filter(List.of(0, 16, 10, 15, 6, 2), NAMES, hidden));
+        assertEquals(List.of(0), ProfileTabs.filter(List.of(15, 0, 16), NAMES, hidden));
+    }
+
     @Test public void theStripIsNeverLeftEmpty() {
         List<Integer> types = Arrays.asList(15, 2);
-        assertSame(types, ProfileTabs.filter(types, NAMES, ProfileTabs.namesFor("repost, like")));
+        assertEquals(List.of(15), ProfileTabs.filter(types, NAMES, ProfileTabs.namesFor("repost, like")));
         List<Integer> all = Arrays.asList(0, 10);
-        assertSame("every tab picked, so TikTok's strip", all,
+        assertEquals("every tab picked, so leave just Videos", List.of(0),
                 ProfileTabs.filter(all, NAMES, ProfileTabs.namesFor("videos, private")));
     }
 

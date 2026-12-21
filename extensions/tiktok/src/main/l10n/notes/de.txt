@@ -1,6 +1,406 @@
+## Unreleased
+
+* Blende die Leiste zum schnellen Teilen unter Videos aus.
+* Verfolge deine Videostatistik auf dem Handy und exportiere sie als CSV.
+* Sieh, wer dir neu folgt oder entfolgt ist, und exportiere den Verlauf als CSV.
+* Hol die Repost-Option ins Kommentarmenü zurück. TikTok kann Reposts ablehnen.
+* „Für dich“ kann alle deine Offlinevideos in Dauerschleife abspielen.
+* Blende TikToks Angebote zum Bewerben deiner Videos aus.
+* Lege für Feedbeiträge ein Mindestalter des Kontos in Tagen fest.
+* Sieh dir Einstellungsvorlagen an und übertrage sie zwischen Handys.
+* Lass dich bei Stundenlimits für Likes, Abos und Kommentare warnen.
+* Zeige weniger hohe Videos ohne Zoom zwischen den transparenten Leisten.
+* Blende Chattipps und Kurzbefehle über dem Eingabefeld aus.
+* Klappe den Ländernamen neben dem Datum zu einem Punkt ein.
+* Verfolge die Bereinigung und sieh, warum Einträge übersprungen wurden.
+* Öffne die Kommentare auf 40 bis 90 % der Bildschirmhöhe.
+* Gib Songtiteln den freien Platz neben der Beschreibung.
+* Schiebe Beschreibung, Songtitel und seitliche Buttons im Feed nach oben.
+* Filtere LIVEs nach Minuten seit dem Start.
+* Zeige automatisches Scrollen beim Gedrückthalten an, ohne es zu starten.
+* Blende Aufforderungen aus, deinen Kommentar im Feed zu posten.
+* Lege Ausnahmen für den Geistermodus fest. Ein ausgeblendeter Onlinestatus bleibt verborgen.
+* Ergänze die untere Leiste um eine weitere Verknüpfung.
+* Durchsuche die Videos einer einzelnen Favoritensammlung.
+* Durchsuche deine Favoriten und füge mehrere Treffer einer Sammlung hinzu.
+* Lösche alle Aktivitätsmeldungen oder wähle einen Zeitraum.
+* Zeige am Rand Punkte, die den Bewegungen des Autos folgen.
+* Zeige die Beschreibung jeder Einstellung direkt unter ihrem Namen.
+* Blende Pop-ups aus. Anmelde- und Sicherheitshinweise bleiben sichtbar.
+* Mit den Profiltipps verschwindet auch der Hinweis zum Hinzufügen einer Hochschule.
+* Lass eingepasste Videos unter den oberen Feed-Tabs beginnen.
+* Finde und deaktiviere für TikTok erkennbare Einstellungen. Du kannst das rückgängig machen.
+* Prüfe beim Überschreiben der SIM-Daten, ob die Regionseinstellungen zusammenpassen.
+* Blende TikToks Stickerpakete aus und behalte deine eigenen.
+* Speichere Fotos und Videos in eigenen Ordnern pro Creator.
+* Übernimm das ursprüngliche Veröffentlichungsdatum für gespeicherte Fotos und Videos.
+* Das Löschen angesehener Offline-Videos funktioniert auch, wenn TikTok beim Start nicht aufräumt.
+* Bei einem eigenen Limit siehst du in der Offline-Auswahl denselben geschätzten Speicherbedarf wie unter Downloads.
+* Die Wiedergabe kann 1080p wählen, auch wenn TikTok die Auflösung getrennt vom Namen des Streams angibt.
+* „Für dich“ kann eine weitere Seite laden, wenn die ersten Videos für die gewählte Anzahl zum Vorladen nicht ausreichen.
+* Aktiviere unter Wiedergabe den Zoom mit zwei Fingern für LIVEs. Beim Zoomen im Hochformat verschwindet der Chat. Hebe einen Finger, um ihn wieder einzublenden.
+* Unter Kommentare kannst du die Deckkraft verringern, damit das Video hinter der Liste sichtbar bleibt. Mit 100 % sieht alles wieder aus wie vorher.
+* Wenn das erste Video auf dein Tippen wartet, können andere Apps bis dahin weiter Musik abspielen.
+* Mit dem Farbverlauf für Schaltflächen kannst du die Akzentfarbe auf den Hauptschaltflächen von TikTok in eine zweite Farbe übergehen lassen.
+* Unter „Farben und Sprache“ kannst du jetzt den Zeilenabstand verkleinern oder Material-Symbole für Kategorien auswählen.
+* Die Sprungtasten im Raster bleiben sichtbar, solange TalkBack oder die Tastatur sie fokussiert.
+* Nach der Wiederherstellung wird der Hinweis zum gespeicherten Sticker aktualisiert. Beim Öffnen des Posteingangs oder des Teilen-Menüs tritt im Debugmodus kein Fehler mehr auf.
+* Auch wenn nur die Option für Videos in Graustufen installiert ist, findest du sie unter Wiedergabe und in der Suche.
+* Zurück von „Neue Follower“ ist die Suche in „Aktivität“ wieder da.
+* Du kannst „Aktivität“ auch dann aktualisieren, wenn sich die Suche nicht löschen lässt.
+* Schaltest du „Duett und Stitch erlauben“ aus, gelten wieder die ursprünglichen Einstellungen jedes Beitrags.
+* Nach dem Wischen zu einem LIVE oder Foto ändern Tempogesten das vorige Video nicht mehr.
+* Beim Wiederherstellen wird die Zeitzone geprüft, bevor sich deine Einstellungen ändern.
+* TalkBack beginnt beim gewählten Tab.
+* Chinesische Tabnamen und „Anzeige leeren“ heißen jetzt wie bei TikTok.
+* Gäste sehen einen Hinweis, wenn keine weiteren Antworten laden.
+* Behalte die Verlaufslinks, die TikTok schon in deinem Profil gezeigt hat.
+* Importiere Übersetzungen der Einstellungen aus Weblate als XLIFF.
+* Sieh Feed- und Suchvideos in Graustufen. Das kann mehr Akku kosten.
+* Entferne optionale Wasserzeichen beim Speichern eigener unveröffentlichter Fotoentwürfe.
+* Blende das Serienhaustier unabhängig von Serieneinladungen aus.
+* Wähle alle geladenen Playlistbeiträge aus und überspringe auf Wunsch gespeicherte Videos.
+* Der Like-Bericht markiert Videos, bei denen dein Like später fehlt.
+* Filtere LIVE-Vorschauen nach Creator. Speichere vor dem Verlassen bis zu 2.000 angezeigte Nachrichten ohne Namen.
+* Wähle, welche Chat-Kurzbefehle du ausblenden möchtest.
+* Archiviere bei geöffnetem TikTok neue öffentliche Beiträge von bis zu 20 Creatorn pro Konto.
+* Sichere neu gespeicherte Videos auf WebDAV oder verschlüssele sie lokal.
+* Zusammengehörige Optionen stehen in den Einstellungen beieinander.
+* Beim Öffnen des Posteingangs kannst du Aktivitäts- und Followerhinweise als gelesen markieren. Chats bleiben unverändert.
+* Halte Chatmedien zum Speichern gedrückt. Selbstlöschende Nachrichten sind ausgenommen.
+* Durchsuche bis zu 10.000 Follower und öffne deine Blockierliste.
+* Bei überlappenden Wischgesten in „Freie Ansicht“ kehrt die Teilen-Taste in ihren Ausgangszustand zurück.
+* Übersetze Kommentare über die Kopfzeile oder die Kommentarverwaltung.
+* Thoughts erkennt die getrennten Optionen zum Erstellen und Ansehen.
+* Der Patch fürs Teilen-Menü läuft zusammen mit den anderen Patches.
+* Gedrückthalten der Favoriten funktioniert auch bei wiederverwendeten TikTok-Buttons.
+* Der ausgeblendete Speichern-Button bleibt beim Aktualisieren des Feeds verborgen.
+* Blende die feste Tako-Taste unten rechts aus.
+* Thoughts lassen sich auch im geänderten Profilbildlayout ausblenden.
+* Lokale Profilhintergründe unterstützen die geänderte Zuschnittoption.
+* Die Kamerahelligkeit lässt sich auch mit der geänderten Blitzsteuerung einstellen.
+* „Freie Ansicht“ lässt ausgeblendete Buttons bei wiederverwendeten Videozeilen verborgen.
+* Auf unterstützten Geräten kann der Verlauf 50.000 oder 100.000 Videos pro Konto erfassen. Standard bleiben 10.000.
+* Lade bis zu 20 Feedvideos vor. Bei null entscheidet TikTok.
+* Die Offlinebereinigung behält Videos, die du währenddessen startest.
+* Deaktiviere QUIC unter „Region“, ohne die Proxy-Einstellungen zu ändern.
+* Lange Seitentitel in den Einstellungen brechen bei großer Schrift um.
+* Offlinevideos können nach dem letzten Video wieder von vorn beginnen.
+* Der LIVE-Audiomodus unterstützt beide Ladewege. Die Bildschirmbereinigung passt zum geänderten Layout.
+* Die Taste für automatisches Scrollen auf Tablets berücksichtigt deine Einstellung.
+* Halte ein beliebiges Profilbild gedrückt, um das Speichermenü zu öffnen.
+* Die automatische Übersetzung überspringt weiterhin ausgeschlossene Sprachen.
+* Du kannst das Banner „Informiere dich“ wieder ausblenden.
+* Bei transparenten Leisten verdecken die Tabs weder Bedienelemente noch Titel. Hohe LIVE-Vorschauen reichen hinter die Leiste.
+* „Antworten pro Tippen“ nutzt die Ziffern der Einstellungssprache.
+* Die Serienauswahl liest Stickernummern vor. Der Posteingangshinweis passt auf kleine Bildschirme.
+* Probiere beim Start Hardwaredecodierung. Bei Bedarf übernimmt die Software.
+* Buttons unter der Beschreibung bleiben nach Teilaktualisierungen verfügbar.
+* Kehrst du zu einem außerhalb des Bildschirms stockenden Video zurück, erscheint das Cover wieder.
+* Der Feed-Werbeblocker erfasst gesponserte Videos in Profillisten von TikTok Lite.
+* Lokal gespeicherte Likes bleiben beim Neuladen des Videos erhalten.
+* Die Entfolgen-Vorschau zeigt abweichende Zahlen und sperrt die Auswahl, wenn die Suche hängt.
+* Beim unsichtbaren LIVE-Zuschauen kannst du das Player-Menü öffnen, bevor der Host erscheint. Der Chat bleibt aus.
+* Bei Serien stehen aktuelle Chats vorn. Du kannst gespeicherte Sticker senden. Fehlt der Sticker, wird nichts gesendet.
+* Glasflächen können mehr Hintergründe weichzeichnen. Die Deckkraft ist einstellbar.
+* Passe Größe und Deckkraft von Land und Datum neben dem Namen an.
+* Randstreifen fangen Wischgesten in Suche und Nachrichten nicht mehr ab.
+* Gib „Gefolgt“ und „Für dich“ Glasoptik. Die schwebende Leiste kann Posteingang und Profil dahinter weichzeichnen.
+* Halte Favoriten gedrückt, um alle Sammlungen zu öffnen, oder wähle die angezeigte Anzahl.
+* Bei ausgeblendeten Vorschlägen öffnet sich nach dem Speichern kein leeres Teilen-Menü.
+* Ersetze die Aufnahmeverknüpfung am App-Symbol durch gespeicherte Sammlungen.
+* Zeige das Cover erst, wenn das Video nach 1,2 Sekunden noch nicht läuft.
+* Beim Zurückkehren vom Profil zum geöffneten Kommentarfoto samt Antworten pausiert die Wiedergabe wieder.
+* Verschiebe die Videotasten im Feed unter die Beschreibung.
+* Zeige die Anzahl nur am Posteingang und Benachrichtigungen in voller Länge.
+* Ändere die Schriftgröße im Profil und blende Followerzahlen oder die Zahl deiner Abos aus.
+* Kodiere Uploads mit bis zu 120 fps. TikTok kann die Bildrate senken.
+* Öffne das LIVE erneut, um den Chat in unterstützten Sprachen automatisch zu übersetzen.
+* Beim Videowechsel bleiben Text und Fortschrittsbalken über den schwebenden Tabs.
+* Fototitel wandern mit der Beschreibung über die Kommentare.
+* Du kannst die freie Ansicht auch bei überlappenden Querformatvideos verlassen.
+* Leerzeichen nach klassischen Emojis bleiben in Kommentaren erhalten.
+* Zeige geteilte Beiträge einzeln, damit du jede Antwort dem richtigen Video zuordnen kannst.
+* Blende Namen oder Nutzernamen im Feed aus. Beschreibung und Datum bleiben.
+* Erstelle über Teilen einen Sticker aus dem angezeigten Foto.
+* Spulen knapp über der Zeitleiste öffnet keine Sammlungen oder Kommentare mehr.
+* Öffne Hochformatvideos im Vollbild oder starte Querformatvideos mit freier Ansicht.
+* Halte den Smiley gedrückt für 46 klassische Emojis. Andere sehen eventuell Codes.
+* Reposts übernehmen Rundungen und Abstände deines Profilrasters.
+* Chatkarten zeigen lokale Zahlen, Grußkarten die gespeicherten Namen.
+* Kommentare nutzen deine gewählte Höhe, auch wenn TikTok eine andere gespeichert hat.
+* Zeige unter Folge ich die neuesten Storys zuerst.
+* Fordere pro Tippen 20 oder 50 Antworten an. TikTok liefert eventuell weniger.
+* Halte einen Kommentar gedrückt, um seinen Sticker zu sperren. Unter Kommentare kannst du ihn freigeben.
+* Durchsichtige Balken lassen breite Videos auch in hohen Playern bis zum Rand sichtbar.
+* Speichere die Animation zum Streak-Meilenstein für deine Story.
+* Beim Nachladen von Karten werden die Top-Suchergebnisse erneut auf Werbung geprüft.
+* Beim unerkannten Zuschauen über den Posteingang kann das Hostmenü erscheinen.
+* Stelle die Deckkraft der Videotasten genau ein. Sie bleibt beim Scrollen erhalten.
+* Blende Anruftasten im Chat aus. Markierte Nachrichten bleiben sichtbar.
+* Sieh nach, wer dir zurückfolgt, und wähle, wem du entfolgen möchtest.
+* Wer die Story-Erstellung ausblendet, sieht nach dem Neustart auch keine Aufforderung für enge Freunde mehr.
+* Beim Wechsel der TikTok-Zielversion bleiben ältere Build-Hinweise erhalten.
+* Wähle unter Teilen einen Download mit oder ohne Wasserzeichen.
+* Die Qualitätsauswahl überschreibt die Wasserzeicheneinstellung nicht mehr.
+* Übernimm beim Absenden deine Auswahl unter Kein Interesse in lokale Filter.
+* Tippe einmal auf Teilen für den Story- oder Highlight-Link, zweimal für die Optionen.
+* Als Video gespeicherte Fotos behalten die Musik auch bei aktivierten Originaldownloads.
+* Live Photos in Storys werden als MP4 gespeichert. Normale Fotos bleiben Fotos.
+* Bei gleicher Auflösung bevorzugt Höchste Qualität die höhere Bildrate.
+* Passe Aktionen und Höhe für Teilen und langes Drücken getrennt an.
+* Blende die Hashtag-Teilnahme unabhängig von den Soundtasten aus.
+* Höre deine Musik zusammen mit dem Videoton von TikTok.
+* Das Tempomenü zeigt nach Wischen und Neustart dein gespeichertes Tempo.
+* Das Blockiersymbol hat bei kurzen Kommentaren die Farbe der Zeitangabe.
+* Blende Kommentar-Likes sofort aus und behalte auf Wunsch die Zahlen eigener Kommentare.
+* Auch lange, genaue Like-Zahlen passen unter das Herz in Storys.
+* Genaue LIVE-Duellpunkte lassen sich in der Unterstützerliste unabhängig anzeigen.
+* Die LIVE-Steuerung erkennt wieder die Punkte des Co-Hosts.
+* Belege Linkswischen und Doppeltippen bei Profilvideos getrennt.
+* Zurückspulen öffnet keine Sammlungen mehr. Die freie Ansicht merkt sich die Position der Favoriten beim Neustart.
+* Blende das Auge zwei Sekunden nach den Tasten aus. Tippe dort, um sie zurückzuholen.
+* Überspringe LIVE-Duelle und behalte andere gemeinsame Streams.
+* Ein fehlerhafter Layer schaltet die Unschärfe späterer Videos nicht mehr aus.
+* Öffne beim Gedrückthalten eines Kommentars wahlweise Teilen oder das gewohnte Menü.
+* Öffne einen privaten Chat mit dem LIVE-Host, ohne etwas zu senden.
+* Wähle Zielsprachen und übersetze einzelne Kommentare oder Antworten per Fingertipp.
+* Lege beim Patchen Download- und Freigabevorgaben fest. Chatzähler bleiben auf deinem Gerät.
+* Gespeicherte Namen auf deinem Handy erscheinen auf Chatkarten und in Blockierhinweisen.
+* Kein Interesse meldet TikTok den richtigen Ersteller und Feed.
+* Streaks warten auf Bestätigung. Abgelehnte Nachrichten kannst du erneut senden, unbeantwortete werden nicht doppelt verschickt.
+* Die Anzahl der LIVE-Meldungen bleibt nach Neustarts erhalten. Berichte enthalten keinen Benachrichtigungstext.
+* Blende Beiträge mit Karten oder Links zu Minis-Spielen aus. Andere Mini-Apps bleiben sichtbar.
+* Berichte unterscheiden bestätigte, fehlgeschlagene und unbestätigte Likes, auch im LIVE-Chat.
+* Halte einen Chat gedrückt und ändere lokal die Anzahl ungelesener Nachrichten. Lesebestätigungen bleiben gleich.
+* Patches prüfen vor der Registerwiederverwendung, welche Werte TikTok noch braucht.
+* Bei fehlenden Registern nennt die Fehlermeldung Methode und Registeranzahl.
+* Komprimierte Einstellungstexte und Versionshinweise verkleinern die Erweiterung.
+* Auf externen Seiten bleiben TikTok-Bedienelemente auch bei langsamem Seitenwechsel ausgeblendet.
+* Nach der Wiederherstellung siehst du deaktivierte Datenschutzoptionen und Ziele für Links und Downloads.
+* Der Proxy schließt ungenutzte Verbindungen nach fünf Minuten, ohne Downloads zu unterbrechen.
+* Lange Dateinamen behalten Endung und Albumnummer. Downloads bleiben im Ordner.
+* Scheitert das Entsperren, bleibt TikTok verdeckt. Bild-in-Bild zählt zur Sperrfrist.
+* Das Labor prüft vor dem Anwenden den Regeltyp und enthaltene Bezahlfunktionen.
+* Eine ungenutzte Kontoverwaltungsseite samt Übersetzungen wurde entfernt.
+* Die Registerprüfung liest jeden DEX-Eintrag pro APK nur einmal.
+* Beim Fortsetzen einer Veröffentlichung laufen von Codeänderungen betroffene Prüfungen erneut.
+* App-Rundgang und Prüfung lassen dieselben Tasten aus.
+* Wiederholte Patchprüfungen verwenden die bereits dekodierte APK.
+* Gerätetests und Patches verwenden denselben TikTok-Build.
+* Rastersteuerung und Gesten verwenden bereits gefundene Methoden wieder.
+* Das Labor ermittelt Konstruktor und Felder nur einmal pro Einstellungsklasse.
+* Bei Diagnoseeinträgen werden nicht mehr alle Protokollzeilen neu gezählt.
+* Dunkle LIVE-Panels verwenden Farbmuster und zwischengespeicherte Zeichenfelder erneut.
+* Bei abweichendem TikTok-Lite-Build zeigt die Prüfung die richtige APK an.
+* Nur TikTok 48.3.2 wird unterstützt. Verwende deinen bisherigen Signaturschlüssel.
+* Wähle bis zu 5000 geladene Profilbeiträge. Bei Storys und Folgen bleibt das Limit 50.
+* Beim Sammelspeichern werden Live Photos zu MP4. Fehlt das zugehörige Video, wird der Beitrag übersprungen.
+* Blende Videos mit Links zu TikTok-Minis-Spielen aus.
+* LIVE-Bildschirmaufnahmen laufen bei 2 GB ohne erneute Nachfrage in einer weiteren Datei weiter.
+* Bei geänderten SIM-Daten zeigen Berichte Ladefehler von Bildern auch ohne Protokollierung.
+* Blende Top aus, um die Suche unter Videos oder im nächsten sichtbaren Tab zu öffnen.
+* Schalte die automatische Wiedergabe auch im Videos-Tab der Suche aus.
+* Beim Ausblenden der Suchvorschläge erscheint ein Neustarthinweis.
+* Die Folge-Diagnose zeigt, warum TikTok einen Kommentar abgelehnt hat.
+* LIVE im Menü stummschalten, ohne die Wiedergabe anzuhalten.
+* Beim unsichtbaren Zuschauen zeigt die Gastgeberkarte bis zu drei Biozeilen.
+* Beim Entfolgen siehst du, warum die Zahlen abweichen, und kannst es erneut versuchen.
+* Berichte zeigen, ob TikTok deinen letzten LIVE-Kommentar angenommen hat.
+* Folge Gastgebern im Miniplayer oder beim unsichtbaren Zuschauen.
+* Suche in den Einstellungen nach „Personen, die du vielleicht kennst“, um die Karte auszublenden.
+* Profil-Tabs in den Einstellungen nach Namen suchen.
+* Beim Scrollen in den Einstellungen bleiben die Kategorieverknüpfungen sichtbar.
+* Einstellungskategorien auf Wunsch als Raster anzeigen.
+* Hilfebilder zeigen die Wirkung einzelner Einstellungen im direkten Vergleich.
+* Hilfe öffnet sich auch bei ausgegrauten Einstellungen.
+* Vollständig zwischengespeicherte Videos offline speichern.
+* Die App-Sperre erkennt Dialoge, die beim Sperren erscheinen.
+* Hintergrundaufgaben erkennen den Wechsel der Ansicht.
+* Netzwerkberichte ordnen gleichzeitigen Anfragen die passenden Größen zu.
+* Gleichzeitige Verbindungsfehler lösen nur eine Proxyprüfung aus.
+* WLAN-Downloads laufen weiter, wenn weitere Dateien dazukommen.
+* Das Filterprotokoll zählt jeden Feed-Durchlauf getrennt.
+* Ein neuer Einstellungsbereich gibt den Speicher der vorherigen Seite frei.
+* Geschlossene dunkle LIVE-Panels geben den Speicher des Raums frei.
+* Die Voreinstellung zur Kommentarsortierung greift wieder.
+* Unter Android 6 erscheinen Freunde wieder in den Ausnahmen des Geistermodus.
+* Bei schwebender Leiste bleiben Beschreibungslinks oberhalb der Fortschrittsleiste.
+* Ruhende Einstellungsseiten werden seltener neu gezeichnet.
+* Die Speicherprognose für Offlinevideos berücksichtigt höhere Qualität.
+* Offlinevideos öffnen sich ohne Wartezeit auf gespeicherte Qualitätsdaten.
+* Einstellungsverknüpfungen bleiben auch bei großer Schrift abgerundet.
+* Mit SDR und Unschärfe hinter der Leiste scrollt der Feed flüssiger.
+* Ab Android 13 können SDR-Videos eine eigene Ebene nutzen.
+* TikTok Minis auch unten im Profilmenü ausblenden.
+* Bei der Einstellungssuche flackert die Tastatur nicht mehr.
+* Trotz geänderter SIM-Daten nutzt TikToks Sicherheitsprüfung den echten Netzcode.
+* Streak-Nachrichten laufen weiter, wenn Freunde ihren Benutzernamen ändern.
+* Ab Android 15 verschwindet der Ladekreis nach Antworten über Benachrichtigungen.
+* Die Rückfrage beim Entfolgen greift auch im Profilmenü.
+* Zum Bestätigen des schnellen Reposts innerhalb von vier Sekunden erneut das Herz gedrückt halten.
+* Die LIVE-Tagesrangliste übernimmt die Einstellung für dunkle Panels.
+* Ein weißer Kreis im Miniplayer zeigt die LIVE-Aufnahme an.
+* Storys nicht abonnierter Konten auch beim Wischen im Vollbild ausblenden.
+* Die Zuschauerzahl im Miniplayer aktualisiert sich außer beim unsichtbaren Zuschauen.
+* Beim Ausblenden von Kommentar-Dislikes bleibt der Teilen-Pfeil sichtbar.
+* Wenn Dislike den Kommentator blockiert, ersetzt das Blockiersymbol den Teilen-Pfeil.
+* Die schwarze Platzhalterfläche des Miniplayers bleibt nicht mehr über dem LIVE stehen.
+* Beim Ausblenden der Beschreibung verschwindet die Lücke unter dem Erstellernamen.
+* Der Texthintergrund im Video reicht bis hinter Land und Datum.
+* Lange Ländernamen werden gekürzt, damit das Datum sichtbar bleibt.
+* Die schwebende untere Leiste bleibt oben abgerundet.
+* Dein Profilraster beachtet die Einstellung für Seiten unter der Leiste.
+* Kommentare behalten ihren Hintergrund, wenn der Glaseffekt verschwindet.
+* Beim gesammelten Löschen von Kommentaren gilt wieder der gewählte Zeitraum.
+* Sammellöschungen pausieren, bis du zu TikTok zurückkehrst.
+* Hinweisbanner in der App seitlich wegwischen.
+* Im Chat mit jemandem, der dich blockiert hat, erscheint dein lokal gewähltes Kontaktbild.
+* Ausgeklappte Kommentare reichen bis zur Statusleiste.
+* Kommentare füllen die gewählte Höhe ohne TikTok-Neustart aus.
+* Der Pfeil zur Kommentarsortierung bleibt auch bei langen Namen antippbar.
+* Die Sammlungssuche verdeckt die erste Sammlung nicht mehr.
+* Die Tabs vibrieren beim Antippen auch ohne Animationen.
+* Die Unschärfe hinter der Leiste erfasst auch den Videotext.
+* Mit den Langdruckoptionen beschleunigt längeres Drücken aufs Herz das Video nicht mehr.
+* Das Tageslimit pausiert nur den Feed.
+* Länderfilter greifen im Feed von TikTok Lite.
+* Der Werbefilter von TikTok Lite entfernt fremde Werbeplätze aus „Für dich“.
+* Die transparente Leiste bleibt auch außerhalb von „Für dich“ über Videos durchsichtig.
+* Hushfeed lässt unlesbare Dateien mit Chatkontakten unverändert.
+* Der Kontohinweis zeigt wieder rote Ausrufezeichen.
+* Eine grüne Neustarttaste bleibt unten in den Einstellungen fixiert.
+* Die Statuskarte ist an den übrigen Einstellungskarten ausgerichtet.
+* Nur die gewählten Werte für Textfarbe und Texthintergrund im Video erscheinen rosa.
+* Hilfeschaltflächen in den Einstellungen haben eine größere Tippfläche.
+* Lange Datumsangaben im Raster werden neben der Aufrufzahl kleiner dargestellt.
+* Fehler in Erstellerlisten erscheinen unter dem Eingabefeld.
+* Postfachschalter blenden gewählte Zeilen und das Symbol zum Hinzufügen von Personen wieder aus.
+* Leere Story-Zeilen im Postfach klappen zu.
+* Bei ausgeblendeter Kommentarleiste überdecken CapCut-Vorlagen nicht mehr die Fortschrittsleiste.
+* TikTok-Updates prüfen Ressourcen-IDs in beiden Builds.
+* Die Patchzahlen in der README stammen aus dem Patchkatalog.
+* Linux-Builds erkennen zwei bislang fehlende Prüfsummen für Abhängigkeiten.
+* Unit-Tests leeren vor jedem Lauf ihren temporären Ordner.
+* Patch-Builds unterstützen den Konfigurationscache von Gradle.
+* Beide bei der Registerprüfung entdeckten Typfehler sind behoben.
+* Die optionale LIVE-Diagnose protokolliert verborgene Kampfpunkte ohne Angaben zu Unterstützern.
+* Die Prüfung für TikTok Lite führt nur kompatible Patches aus.
+* Die Prüfung nennt wieder fehlgeschlagene Patches und deren Fehler.
+* Updates gleichen auch Elemente ab, die nur in Layoutdateien benannt sind.
+* Video- und Rastertests laden SQLite vor Beginn der Zeitmessung.
+* Der Gerätetestkatalog enthält fünf bisher fehlende TikTok-Patches.
+* Die Diagnose zeigt die Videoanpassung und zwischengespeicherte Wiedergabedateien.
+* Prüfungen der Postfachliste erkennen abgeleitete Ansichtstypen.
+
 ## 0.81.0 (2026-11-05)
 
+* Hushfeed unterstützt jetzt nur noch TikTok 47.7.2.
+* Die Patches für Kreativwerkzeuge und P2P-Weiterleitung lassen das APKM-Paket 47.7.2 unverändert.
+* Foto-Storys lassen sich samt Ton als einzelne MP4-Datei speichern.
+* Auf Wunsch kannst du im Vollbild zum nächsten Video wischen.
+* Auf Wunsch speichert dein Handy einen durchsuchbaren Wiedergabeverlauf nur lokal.
+* Auf Wunsch öffnet langes Drücken auf „Für dich“ deinen Wiedergabeverlauf.
+* Du kannst eine eigene Zeitzone mit automatischer Sommerzeitumstellung festlegen.
+* Im Geistermodus kannst du Story-Aufrufe, Profilbesuche und die Tippanzeige einzeln ausblenden.
+* Du kannst Lesebestätigungen in Chats jetzt ausblenden.
+* Einstellungen und Versionshinweise gibt es jetzt auch auf Vietnamesisch.
+* Die Filter im Posteingang lassen sich jetzt für jedes Konto einblenden.
+* Du kannst den Suchindex auf dem Handy neu erstellen, um ältere Nachrichten wiederzufinden.
+* Bei ausgeblendeten LIVE-Bedienelementen verschwindet auch die Aufnahmetaste und die Aufnahme läuft weiter.
+* Die Aufnahme desselben LIVEs läuft im Bild-in-Bild-Modus weiter.
+* Im Teilen-Menü eines Profils kannst du jetzt auch den Anzeigenamen kopieren.
+* Per langem Drücken kannst du einzelne Videos im Hintergrund abspielen.
+* Beim Ausblenden von LIVEs kannst du ausgewählte Creator ausnehmen.
+* Mit erweiterten Downloads kannst du eine verschiebbare Speichertaste auf Videos einblenden.
+* Bei gesperrtem Tempo fixierst du durch Wischen und Loslassen die neue Geschwindigkeit.
+* Du kannst Hinweise beim Ändern, Sperren oder Entsperren der Wiedergabegeschwindigkeit ausblenden.
+* Du kannst „Alle“ unter „Folge ich“ und den Erstellen-Kreis in Story-Reihen ausblenden.
+* Bei Kommentaren kannst du Like-Zahlen und den Daumen nach unten einzeln ausblenden.
+* Du kannst die Textfarbe auf Videos ändern und einen durchscheinenden Hintergrund hinzufügen.
+* Du kannst den Repost-Hinweis über dem Fortschrittsbalken ausblenden.
+* Die Hushfeed-Einstellungen haben jetzt TikTok-Farben und quadratische Schalter mit abgerundeten Ecken.
+* Oben auf der Einstellungsseite siehst du jetzt Symbol, Namen und Version von Hushfeed.
+* Die Kategorien nutzen die volle Breite und lange Namen bleiben auch vergrößert lesbar.
+* Lange Titel in Einstellungsdialogen brechen um und die Tastatur verdeckt den Dialog nicht mehr.
+* Die Einstellungen merken sich deine Wahl zwischen Kategorien und einer einzigen Liste.
+* Beim Erreichen des Tageslimits wechselt die Überschrift zwischen Cyan und Rot.
+* Langes Drücken auf „Posteingang“ kann Lesebestätigungen ein- oder ausschalten.
+* Du kannst das kompakte Langdruckmenü überall aktivieren, auch unter „Für dich“.
+* Serien- und Kartenfilter blenden jetzt auch die PineDrama-Karte zwischen Folgen aus.
+* Wer TikTok Shop ausblendet, sieht auch die Produktsuche unter manchen Videos nicht mehr.
+* Du kannst Streak-Pop-ups und die zugehörigen Hinweise im Chat ausblenden.
+* Ersetzt die Suche die Startseite, öffnet TikTok den Posteingang oder das Profil.
+* Im Tab „Entdecken“ kannst du nur die Suchleiste anzeigen lassen.
+* TikTok kann direkt in „Entdecken“ starten, wenn der Tab unten verfügbar ist.
+* Du kannst geladene Videos auf Soundseiten sortieren und in dieser Reihenfolge durchwischen.
+* Beim Gedrückthalten zeigt wahlweise ein ovales Feld oder ein Rundinstrument die Geschwindigkeit an.
+* Beim Gedrückthalten erhöht Wischen nach oben das Tempo, nach unten sinkt es.
+* In LIVE-Räumen kannst du den Gastgeber blockieren und damit den Raum verlassen.
+* In LIVE-Räumen kannst du 2, 4, 6 oder 8 automatische Berührungen pro Sekunde einstellen.
+* Du kannst LIVEs ohne Video hören, wenn der Ton separat übertragen wird.
+* Du kannst alle Reposts oder Likes entfernen oder deine Favoriten leeren.
+* Hushfeed benötigt jetzt mindestens Morphe Manager 2.4.0 oder morphe-desktop 2.0.0.
+* Ohne Verlaufskürzel öffnet langes Drücken auf „Profil“ wieder die Kontoauswahl.
+* LIVE-Bildschirmaufnahmen brechen bei fast unbewegtem Bild nicht mehr vorzeitig ab.
+* Auch unter Last bleibt der Ton bei LIVE-Bildschirmaufnahmen durchgehend synchron.
+* „Für dich“ friert beim Weiterwischen nicht mehr mit laufendem Ton des vorherigen Videos ein.
+* Die Einstellung zum Ausblenden von Streaks verbirgt wieder deren Schaltflächen und Erinnerungen.
+* Ein früher Speicherabbruch verhindert nicht mehr, dass du weitere Dateien speicherst.
+* Geht beim Kopieren der Arbeitsspeicher aus, scheitert das Speichern, ohne dass TikTok abstürzt.
+* Bei Passwort-Proxys werden Hostnamen mit Leerzeichen abgelehnt und IPv6-Adressen in eckige Klammern gesetzt.
+* Bei Lesefehlern zeigt Feature Gate Lab den nächsten Schritt und protokolliert technische Details.
+* Löschtasten für letzte Suchen in den Einstellungen sind leichter anzutippen und für Screenreader erkennbar.
+* Bei leerem Suchfeld im Posteingang erscheint die Löschtaste abgeblendet.
+* Die Meldung bestätigt jetzt ausdrücklich, dass die Dateien der LIVE-Aufnahme gelöscht wurden.
+* Beim Speichern erscheint verfügbares 1080p auch dann, wenn TikTok nur bis 720p auflistet.
+* Du kannst TikTok wieder die ursprünglichen Gerätekennungen deines Telefons verwenden lassen.
+* Getippte Kommentare bleiben in dunklen LIVE-Bereichen auch ohne AMOLED-Design lesbar.
+* Auf der dunklen LIVE-Kommentarleiste sind die Herz- und Emoji-Tasten jetzt weiß.
+* Auch bei Videos aus Profilen oder Listen startet das nächste Video automatisch.
+* Sortierte Profil- und Like-Raster erscheinen erst nach dem Laden in der endgültigen Reihenfolge.
+* Mit ausgeblendeter Story-Leiste flackert der Posteingang beim Öffnen nicht mehr.
+* Vollständige Namen nach @ in der Bio bilden jetzt einen einzigen Suchlink.
+* Bei @Namen mit angehängtem Datum in der Bio wird das Datum mitgesucht.
+* Blockierst du jemanden per Daumen nach unten, verschwinden dessen Kommentare sofort.
+* Auch leere Kommentare pausieren beim Öffnen Videos aus Profil oder Aktivitäten.
+* Die Freundezeile lässt sich jetzt auch im Menü beim Gedrückthalten eines Kommentars ausblenden.
+* Das dunkle AMOLED-Design färbt Karten und Hintergrund im Kommentar- und Videomenü schwarz.
+* Beim schnellen Speichern eines Videos ersetzt die Bestätigung sofort die Fortschrittsmeldung.
+* Mit aktivierter Option läuft Musik anderer Apps nach Verlassen des Videos weiter.
+* HTTP- und SOCKS5-Proxys funktionieren jetzt auch mit Benutzername und Passwort.
+* Wenn eine Website ausfällt, gilt der Proxy nicht mehr gleich als unerreichbar.
+* Übersetzte Einstellungen für Tempo und Offline-Videolimit verlangen keinen zweiten Neustart mehr.
+* Verweigert Android einen neuen Thread, versucht TikTok die Proxyverbindung erneut.
+* Hushfeed-Dialoge schließen sich zusammen mit der dahinterliegenden TikTok-Ansicht.
+* Bei großer Schrift erreichst du die Schaltflächen über dem Feed durch Scrollen.
+* Deine letzten Suchen in den Einstellungen bleiben erhalten, während Hushfeed pausiert.
+* Die Kommentarwerkzeuge funktionieren wieder bei Kommentaren und Antworten in deiner Sprache.
+* Die Installationsanleitung in der README nennt jetzt die von Hushfeed unterstützte TikTok-Version.
+* Die README erklärt die Installation mit der 32-Bit-Version von Morphe Manager.
+* Die Einstellung erklärt, dass TikTok nur auf manchen Geräten eine Bildwiederholrate anfordert.
+* Für Streaks erkennt Hushfeed Freunde jetzt am Namen im Posteingang, auch mit Emojis.
+* Bei transparenter unterer Leiste siehst du das Video wieder hinter den Tabs.
+* Mit der Taste fürs automatische Scrollen verschwindet auch der Hinweis oben im Video.
+* Beim Gedrückthalten erscheint die Geschwindigkeitsanzeige auch in Videos aus Suche, Profilen und Chats.
 * Der Durchlauf durch die ganze App behält die Gerätereservierung, bis Androids Codeprüfung fertig ist, und wartet, bis ein pausiertes Video ruhig steht, bevor er den Bildschirm liest. Ein LIVE, das nie still steht, wird per Wischen übersprungen. Auf einem Emulator schaltet er während des Durchlaufs außerdem die Animationen aus, damit ein animierter Avatarring das Lesen des Bildschirms nicht blockiert.
+* Geänderte Release-Skripte lassen gespeicherte Ergebnisse der Patch-Prüfung nicht mehr veraltet erscheinen.
+* Beim erneuten Start schließt der Release-Prozess einen unterbrochenen ersten Schritt ab.
+* Weicht die übersetzte Änderungsliste vom Original ab, erscheinen die Neuerungen auf Englisch.
+* Passt ein Fingerabdruck nicht mehr, zeigt NearestMethodsReport die drei ähnlichsten Methoden samt Abweichungen.
+* Beim Patchen findet Hushfeed neun weitere TikTok-Methoden schneller.
+* Beim Patchen von TikTok 47.6.3 dauert die Methodensuche etwa eine Sekunde weniger.
+* Beim Patchen von TikTok 47.6.3 findet Hushfeed vier weitere Methoden schneller.
+* Die Patch-Prüfung erkennt jetzt korrekt, ob das Ausblenden von Lesebestätigungen aktiviert ist.
+* Der Kommentartest aktiviert das Blockieren per Daumen nach unten, ohne darauf zu tippen.
+* Der Test der Einstellungsbereiche deaktiviert vorübergehend die Listenansicht und stellt deine Auswahl wieder her.
+* Die Kommentarwerkzeuge brechen das Patchen ab, wenn eine Zeile den vorherigen Kommentar verwendet.
+* Vier Prüfungen warten gezielter auf Inhalte oder bedienen die Oberfläche zuverlässiger.
+* Der Test des automatischen Wechsels nutzt normale Videos von 3 bis 40 Sekunden.
+* Der Test des Stichwortfilters wartet auf ein Video mit mehr als 100 Kommentaren.
+* Die Prüfung testet Akzentfarbe, App-Symbol und App-Namen an den jeweils passend gepatchten Versionen.
+* TikTok 47.6.3 bestand auf dem Galaxy S22 366 Prüfungen, 15 blieben offen.
+* Im Änderungsprotokoll und in den Versionshinweisen entfällt das wiederholte TikTok-Präfix.
 
 ## 0.80.0 (2026-11-01)
 

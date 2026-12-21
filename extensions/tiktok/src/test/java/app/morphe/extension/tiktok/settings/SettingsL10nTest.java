@@ -3053,6 +3053,11 @@ public class SettingsL10nTest {
         assertEquals("信息流界面", L10n.t(simplified, "Feed screen"));
         assertEquals("信息流标签页", L10n.t(simplified, "Feed tabs"));
         assertEquals("你的信息流", L10n.t(simplified, "Your feed"));
+        assertEquals("推荐", L10n.t(simplified, "For You"));
+        assertEquals("关注", L10n.t(simplified, "Following"));
+        assertEquals("清屏", L10n.t(simplified, "Clear display"));
+        assertEquals("在所有直播间提供“清屏”", L10n.t(simplified, "Offer clear screen in every LIVE room"));
+        assertEquals("“推荐”页中的非个性化视频", L10n.t(simplified, "Unpersonalized For You videos"));
         assertEquals("zh-hans", L10n.tableTag(simplified));
         assertEquals("zh-Hans", L10n.shownLocale(simplified).toLanguageTag());
 
@@ -3556,7 +3561,8 @@ public class SettingsL10nTest {
      * widening the rule until it disappears.
      */
     private static boolean isValueRatherThanProse(String text) {
-        return text.matches("\\d+p")
+        // A standalone number uses the displayed locale's digits, as in Replies per tap.
+        return text.matches("\\p{Nd}+") || text.matches("\\d+p")
                 || text.matches("\\d+(\\.\\d+)?x")
                 // Its key, %1$s Mb/s, is too nearly all placeholder for the template check.
                 // 1.5 Mb/s (#533) takes the shown language's decimal mark and digits.
@@ -3574,6 +3580,8 @@ public class SettingsL10nTest {
         // the next reader of the table cannot tell it from one that is still in use.
         Set<String> shown = new LinkedHashSet<>(collectEverything());
         shown.addAll(runtimeStringsInSource());
+        // The checklist uses a different label from a standalone setting in some languages.
+        for (SettingsRows.Row row : SettingsRows.ROWS) shown.add(row.translationKey());
 
         Set<String> orphaned = new LinkedHashSet<>();
         for (String language : L10nTranslations.LANGUAGES) {

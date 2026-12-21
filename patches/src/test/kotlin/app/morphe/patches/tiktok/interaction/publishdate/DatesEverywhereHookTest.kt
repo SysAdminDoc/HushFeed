@@ -104,7 +104,8 @@ class DatesEverywhereHookTest {
 
     private fun assertExtensionCall(instruction: Instruction, name: String, registers: List<Int>) {
         assertEquals(Opcode.INVOKE_STATIC, instruction.opcode)
-        assertEquals("$extension->$name(Ljava/lang/String;Ljava/lang/Object;)Ljava/lang/String;",
+        assertEquals("$extension->$name(Ljava/lang/String;Ljava/lang/Object;)" +
+                (if (name == "searchCardDate") "Ljava/lang/CharSequence;" else "Ljava/lang/String;"),
             instruction.getReference<MethodReference>().toString())
         val call = instruction as FiveRegisterInstruction
         assertEquals(registers.size, call.registerCount)

@@ -81,7 +81,8 @@ public final class CommentLivePhotoSaver {
                             "mp4", id == null || id.isEmpty() ? "live" : id + "-live");
                     String path = DownloadsPatch.getPhotoDownloadPath();
                     MediaFileWriter.Saved saved = MediaFileWriter.publishForResult(app, temp, name, "video/mp4", path, true);
-                    SaveNotice.saved(L10n.f("Live photo clip saved to %1$s", path), saved);
+                    SaveNotice.saved(saved.inVault ? L10n.t("Saved to the locked vault")
+                            : L10n.f("Live photo clip saved to %1$s", path), saved);
                 } catch (IOException | RuntimeException failure) {
                     Logger.printException(() -> "Could not save the live photo clip", failure);
                     Utils.showToastLong(L10n.t("Couldn't save the live photo's clip. Try again."));

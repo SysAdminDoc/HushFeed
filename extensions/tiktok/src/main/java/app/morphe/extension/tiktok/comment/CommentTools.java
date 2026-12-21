@@ -69,6 +69,16 @@ import java.util.WeakHashMap;
  * sits underneath it.
  */
 public final class CommentTools {
+    /** Only the count on a single View replies request. TikTok still handles the cursor and the response. */
+    public static int replyPageSize(int original) {
+        if (original <= 0) return original;
+        switch (Settings.COMMENT_REPLY_PAGE_SIZE.get()) {
+            case "20": return 20;
+            case "50": return 50;
+            default: return original;
+        }
+    }
+
     /** The optional suggested-search banner, not Hushfeed's loaded-comment search box. */
     public static boolean shouldHideCommentSearchSuggestions() {
         HookStatus.bound("comment search suggestions", "comment_top banner factory");
@@ -472,10 +482,12 @@ public final class CommentTools {
         }
         boolean links = Settings.COMMENT_LINKS.get();
         boolean fold = CommentFold.enabled();
+        boolean emoji = BracketEmoji.watches(itemView);
         // The keyword filter judges a comment TikTok shows translated at its bind, and a cell it
         // collapsed gets its size back on a bind once the filter is off.
-        boolean judging = TranslatedCommentFilter.active() || TranslatedCommentFilter.anyCollapsed();
-        if (!block && !links && !fold && !CommentSearch.enabled() && !judging) {
+        boolean judging = TranslatedCommentFilter.active() || TranslatedCommentFilter.anyCollapsed()
+                || StickerFilter.watches(itemView);
+        if (!block && !links && !fold && !emoji && !CommentSearch.enabled() && !judging) {
             CommentSearch.onCellBound(itemView, null);
             return;
         }
@@ -493,9 +505,10 @@ public final class CommentTools {
             // the cell is being bound, and a link cannot be placed on a line that has no
             // width yet. Links go first: the fold no longer carries the whole comment, so
             // Comment links would not find it, and "more" brings the links back with the rest.
-            if (links || fold) {
+            if (links || fold || emoji) {
                 itemView.post(() -> {
                     if (links) CommentLinks.apply(itemView, comment);
+                    if (emoji) BracketEmoji.apply(itemView, comment);
                     if (fold) CommentFold.apply(itemView, comment);
                 });
             }
@@ -532,7 +545,8 @@ public final class CommentTools {
         boolean spam = Settings.HIDE_SPAM_COMMENTS.get();
         boolean polls = Settings.HIDE_COMMENT_POLLS.get();
         boolean previews = Settings.HIDE_COMMENT_REPLY_PREVIEWS.get();
-        if ((!byWord && !media && !voice && !spam && !polls && !previews) || commentItemList == null) {
+        boolean stickers = StickerFilter.active();
+        if ((!byWord && !media && !voice && !spam && !polls && !previews && !stickers) || commentItemList == null) {
             return;
         }
 
@@ -543,7 +557,7 @@ public final class CommentTools {
             if (previews) {
                 clearReplyPreviews(commentItemList);
             }
-            if (!byWord && !media && !voice && !spam) {
+            if (!byWord && !media && !voice && !spam && !stickers) {
                 return;
             }
 
@@ -552,7 +566,7 @@ public final class CommentTools {
                             Settings.COMMENT_BLOCKED_KEYWORDS.get())
                     : List.of();
             List<String> users = byWord ? entries(Settings.COMMENT_BLOCKED_USERS.get()) : List.of();
-            if (keywords.isEmpty() && users.isEmpty() && !media && !voice && !spam) {
+            if (keywords.isEmpty() && users.isEmpty() && !media && !voice && !spam && !stickers) {
                 return;
             }
 
@@ -563,7 +577,7 @@ public final class CommentTools {
 
             // Looked up once for the page, not once per comment: two reflective calls into
             // TikTok's account service.
-            String self = media || voice || spam ? signedInUserId() : null;
+            String self = media || voice || spam || stickers ? signedInUserId() : null;
 
             int removed = filterComments((List<?>) itemsObject, keywords, users, media, voice, spam, self);
             if (removed > 0) {
@@ -1240,7 +1254,7 @@ public final class CommentTools {
         // Your own stickers and images stay. Hiding comments with pictures is about what other
         // people post, and having your own disappear from a thread you are in reads as the
         // comment having failed to send. The same goes for your own voice comments.
-        if (media && hasMedia(comment) && !isOwnComment(comment, self)) {
+        if (((media && hasMedia(comment)) || StickerFilter.matches(comment)) && !isOwnComment(comment, self)) {
             return true;
         }
         if (voice && hasVoice(comment) && !isOwnComment(comment, self)) {
@@ -1294,7 +1308,7 @@ public final class CommentTools {
      * <p>Answers false when nobody is signed in, when the account service is not reachable, or
      * when either side has no id, so a comment is only ever kept by a positive match.
      */
-    private static boolean isOwnComment(Object comment, String self) {
+    static boolean isOwnComment(Object comment, String self) {
         if (self == null || self.isEmpty()) {
             return false;
         }
@@ -1316,7 +1330,7 @@ public final class CommentTools {
      * <p>Both ids are worth having: a comment carries the plain uid and the sec uid, and which
      * of them is filled in varies by where the list came from.
      */
-    private static String signedInUserId() {
+    static String signedInUserId() {
         if (signedInUserIdForTests != null) {
             return signedInUserIdForTests.isEmpty() ? null : signedInUserIdForTests;
         }

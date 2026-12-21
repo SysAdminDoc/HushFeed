@@ -1,3 +1,298 @@
+## Unreleased
+
+* Hide the quick share bar under videos.
+* Track your video stats locally and export a CSV.
+* See who followed or unfollowed you and export a CSV.
+* Restore Repost in comment menus. TikTok may decline reposts.
+* For You can loop all your offline videos.
+* Hide Promote offers on your own videos.
+* Filter feed posts by minimum account age in days.
+* Preview settings presets and move them between phones.
+* Get alerts at hourly limits for likes, follows and comments.
+* Keep videos shorter than the screen between bars without zooming.
+* Hide chat tips and shortcuts above the message box.
+* Collapse the country to a dot beside the date.
+* Track cleanup progress and see why items were skipped.
+* Set comment panel height from 40% to 90% of the screen.
+* Let song titles use the space beside captions.
+* Raise captions, song titles and side buttons in the feed.
+* Filter LIVE streams by minutes since they started.
+* Add Auto scroll to the long-press menu without starting it.
+* Hide prompts to post your comment to the feed.
+* Choose Ghost mode exceptions. A hidden online status stays hidden.
+* Add one extra shortcut to the bottom bar.
+* Search videos within a single Favorites collection.
+* Search Favorites and add multiple matches to a collection.
+* Delete all Activity notifications or choose a date range.
+* Show dots along the edges that move with your car.
+* Show each setting’s description under its name.
+* Hide pop-ups while keeping sign-in and safety prompts.
+* Hiding profile tips also hides the Add college prompt.
+* Keep fitted videos below the top feed tabs.
+* Find and disable settings TikTok can detect. Undo is available.
+* Check for conflicting region settings when overriding SIM details.
+* Hide TikTok sticker sets and keep your own.
+* Save photos and videos in separate folders per creator.
+* Give saved photos and videos their original posting dates.
+* Delete watched offline videos works even when TikTok skips cleanup at startup.
+* The Offline videos picker uses the same storage estimate as Downloads for your custom limit.
+* Video playback quality can pick 1080p when TikTok lists the resolution separately from the stream name.
+* For You can load another page when the first batch falls short of your preload count.
+* Turn on Pinch to zoom in LIVEs under Playback to hide chat while you zoom in on a portrait stream. Lift a finger to bring chat back.
+* Use Comment sheet opacity in Comments to see the video behind the list. Set it back to 100% for the usual look.
+* With Don't start the first video on, other apps can keep playing music until you tap to start the feed.
+* With Button gradient you can blend your accent color into a second color on TikTok's primary buttons.
+* Colors and language now lets you tighten the spacing between rows or choose Material icons for categories.
+* Grid jump buttons stay visible while TalkBack or the keyboard has focus on them.
+* Restore refreshes the saved sticker summary. Opening Inbox or Share sheet no longer triggers a debug error.
+* Grayscale videos appears in Playback and search even when installed on its own.
+* Activity search returns when you switch back from New followers.
+* You can still refresh Activity if clearing a search fails.
+* Turning off Allow Duet and Stitch restores each post’s original settings.
+* Speed gestures leave the last video alone after you swipe to a LIVE or photo.
+* Restore checks the time zone before changing your settings.
+* TalkBack starts on your chosen tab.
+* Chinese tab and Clear display names match TikTok.
+* Guests see a notice if no more replies load.
+* Keep history shortcuts TikTok previously showed on your profile.
+* Import settings translations from Weblate as XLIFF.
+* Watch feed and search videos in grayscale. Battery use may rise.
+* Remove optional watermarks when saving your unpublished photo drafts.
+* Hide Streak Pet separately from streak invitations.
+* Select all loaded playlist posts and optionally skip saved videos.
+* Like reports flag videos where your like later disappears.
+* Filter LIVE previews by creator. Before leaving, save up to 2,000 visible messages without names.
+* Choose which chat shortcuts to hide.
+* While TikTok is open, archive new public posts from up to 20 creators per account.
+* Back up newly saved videos to WebDAV or encrypt them locally.
+* Settings pages group related controls.
+* Opening Inbox can mark activity and follower alerts as read without affecting chats.
+* Hold to save chat media, except disappearing messages.
+* Search up to 10,000 followers and open your blocked list.
+* Share resets after overlapping swipes in Clear display.
+* Translate comments from the header or comment management screen.
+* Thoughts supports separate controls for creating and viewing posts.
+* The Share panel patch runs alongside other patches.
+* Holding Favorites still works when TikTok reuses buttons.
+* The Save button stays hidden when the feed refreshes.
+* Hide the fixed Tako button at the bottom right.
+* Hide Thoughts with the updated profile picture layout.
+* Local profile backgrounds support the updated crop option.
+* Camera brightness settings cover the updated flash controls.
+* Reused video rows no longer restore buttons in Clear display.
+* Supported devices can remember 50,000 or 100,000 watched videos per account. The default stays at 10,000.
+* Preload up to 20 feed videos. Zero lets TikTok decide.
+* Offline cleanup keeps videos you start watching while it runs.
+* Disable QUIC under Region without changing proxy settings.
+* Long settings page titles wrap at large text sizes.
+* Offline videos can replay after the last one ends.
+* Audio-only LIVE supports both loading methods. Clear screen fits the updated layout.
+* The tablet Auto scroll button follows your settings.
+* Hold any profile picture to open the save menu.
+* Automatic translation keeps skipping languages you excluded.
+* You can hide the Know the facts banner again.
+* With transparent bars, tabs leave controls and titles clear. Tall LIVE previews extend underneath.
+* Replies per tap displays numbers in your settings language.
+* The streak picker reads sticker numbers aloud. The Inbox prompt fits small screens.
+* Try hardware decoding at startup, with software as a fallback.
+* Buttons below the caption stay available after partial updates.
+* Covers return when you revisit videos that stalled offscreen.
+* Feed ad removal covers sponsored videos in TikTok Lite profile lists.
+* Likes kept on this phone survive video reloads.
+* The unfollow preview flags count differences and stops selection if scanning stalls.
+* While watching a LIVE unseen, open the player menu before the host appears. Chat stays off.
+* Recent chats come first for streaks. Send a saved sticker, or nothing if it’s missing.
+* Glass panels blur more backgrounds and offer adjustable opacity.
+* Adjust the size and opacity of country and date labels beside names.
+* Edge strips no longer intercept swipes in Search or messages.
+* Add glass backgrounds to Following and For You. The floating bar can blur Inbox and Profile.
+* Hold Favorites to open all collections or choose how many appear.
+* Hiding all suggestions prevents an empty share panel after saving.
+* Replace the app icon’s recording shortcut with Saved collections.
+* Show covers only if playback hasn’t started after 1.2 seconds.
+* Playback pauses again on returning from a profile to a comment photo and replies.
+* Move feed video buttons below the caption.
+* Keep the count on the Inbox tab alone. Read full notifications.
+* Resize profile text and hide follower or following counts.
+* Encode uploads at up to 120 fps. TikTok may reduce the frame rate.
+* Reopen the LIVE for automatic chat translation in supported languages.
+* Text and the progress bar stay above floating tabs between videos.
+* Photo titles move above comments with their captions.
+* You can exit Clear display while landscape videos overlap.
+* Comments keep spaces added after classic emoji.
+* Separate shared posts to see which video each reply belongs to.
+* Hide feed names or usernames while keeping captions and dates.
+* Make a sticker from the current photo via Share.
+* Seeking just above the progress bar won’t open collections or comments.
+* Watch vertical videos full screen or start landscape videos in Clear display.
+* Hold the smiley for 46 classic emoji. Others may see codes.
+* Reposts use your profile grid corners and spacing.
+* Chat cards use local follower counts. Greetings show saved names.
+* Your chosen comment panel height takes priority over TikTok’s.
+* Show the latest stories first in Following.
+* Request 20 or 50 replies per tap. TikTok may return fewer.
+* Hold a comment to block its sticker. Undo under Comments.
+* Transparent bars keep wide video edges visible in taller players.
+* Save a streak milestone animation for your Story.
+* Top search results get another ad check as cards load.
+* The host menu can appear when watching unseen from Inbox.
+* Set an exact opacity for video controls. It stays as you scroll.
+* Hide chat call buttons while keeping Starred.
+* Check who follows back, then pick whom to unfollow.
+* After restart, hiding Create a story also hides Add close friends.
+* Updating the TikTok target preserves older build notes.
+* Choose a download with or without a watermark in Share.
+* Your quality choice no longer overrides the watermark setting.
+* Add your Not interested selections to local filters on submission.
+* Tap Share once to copy a story or highlight link, twice for options.
+* Save video keeps the song even with original photo downloads on.
+* Story Live Photos save as MP4. Still photos stay photos.
+* At equal resolution, Highest favors the higher frame rate.
+* Customize Share and long-press menu actions and heights separately.
+* Hide Join this hashtag separately from sound buttons.
+* Keep your music playing alongside TikTok video sound.
+* The speed menu shows your saved speed after swipes and restarts.
+* The block icon matches the time’s color on short comments.
+* Hide like counts immediately, except on your own comments if you prefer.
+* Even large like counts fit in full under the story heart.
+* Show exact LIVE battle scores separately on the supporter list.
+* LIVE controls detect the co-host’s score again.
+* Set left swipes and double taps separately on profile videos.
+* Rewinding no longer opens collections. Clear display remembers Favorites after restart.
+* Hide the eye two seconds after the controls disappear. Tap there to restore them.
+* Skip LIVE battles but keep other co-hosted streams.
+* A failed layer no longer stops blur on later videos.
+* Choose whether holding a comment opens Share or the usual menu.
+* Open a private chat with the LIVE host without sending anything.
+* Pick translation languages and tap to translate individual comments or replies.
+* Set download and sharing defaults when patching. Chat counts stay local.
+* Names saved on your phone appear in chat cards and block notices.
+* Not interested tells TikTok the correct creator and feed.
+* Retry rejected streak messages. Unconfirmed sends won’t repeat.
+* LIVE alert counts survive restarts. Reports omit notification text.
+* Hide posts with a Minis game card or link. Other mini apps stay visible.
+* Reports distinguish accepted, failed and unconfirmed likes, including LIVE chat.
+* Hold a chat to edit unread counts locally without changing read receipts.
+* Patches check which values TikTok needs before reusing registers.
+* Missing register errors name the method and its register count.
+* Compressed settings and release notes make the extension smaller.
+* TikTok controls stay off external pages even during slow transitions.
+* See which privacy settings a restore turned off and where links and downloads go.
+* The proxy closes idle connections after five minutes without interrupting downloads.
+* Long filenames keep extensions and album numbers. Downloads stay inside the folder.
+* TikTok stays covered if unlocking fails. Picture-in-picture counts toward the lock delay.
+* The Lab checks rule types and nested paid features before applying rules.
+* Removed an unused account management screen and its translations.
+* Register checks read each DEX entry once per APK.
+* Resuming a release reruns checks affected by code changes.
+* App walkthroughs and audits skip the same buttons.
+* Repeated patch checks reuse the decoded APK.
+* Device checks target the same TikTok build as the patches.
+* Grid controls and gestures reuse previously found methods.
+* The Lab looks up constructors and fields once per settings class.
+* Adding a diagnostic entry no longer recounts every log line.
+* Dark LIVE panels reuse sampled colors and cached paint fields.
+* TikTok Lite checks point you to the right APK if builds differ.
+* Only TikTok 48.3.2 is supported. Reuse your usual signing key.
+* Pick up to 5,000 loaded profile posts. Stories and episodes stay at 50.
+* Bulk saves keep Live Photos as MP4 and skip posts missing the video.
+* Hide videos that link to TikTok Minis games.
+* LIVE screen recording continues in another file at 2 GB without asking again.
+* With SIM overrides, reports show failed image loads even with logging off.
+* Hide Top to open search on Videos or the next visible tab.
+* Stop autoplay on the Videos tab in search results too.
+* Hiding search suggestions now shows a restart reminder.
+* Follow diagnostics shows why TikTok rejected a comment.
+* Mute a LIVE from its menu without pausing playback.
+* Unseen LIVE host cards show up to three bio lines.
+* Unfollowing nonfollowers explains count differences and lets you retry.
+* Reports show whether TikTok accepted your last LIVE comment.
+* Follow hosts from the mini player or while watching unseen.
+* Find how to hide People you may know in settings.
+* Find profile tabs by name in settings.
+* Category shortcuts stay visible as you scroll through settings.
+* Show settings categories in an optional grid.
+* Help pictures compare some settings side by side.
+* Help opens even for disabled settings.
+* Save fully cached videos offline.
+* App lock detects dialogs that open while locking.
+* Background tasks track screen changes.
+* Network reports match simultaneous request counts with their sizes.
+* Simultaneous connection failures trigger one proxy check.
+* Wi-Fi downloads keep moving as more saves join the queue.
+* The feed filter log counts each run separately.
+* Opening a settings section frees the previous screen's memory.
+* Closed dark LIVE panels release the room from memory.
+* The comment sorting preset applies again.
+* Ghost mode exclusions list friends again on Android 6.
+* With the floating bar, caption links clear the progress bar.
+* Idle settings pages redraw less often.
+* Offline storage estimates account for higher video quality.
+* Offline videos opens without waiting for saved quality data.
+* Settings shortcuts stay rounded with larger text.
+* The feed scrolls more smoothly with SDR and bar blur.
+* On Android 13+, SDR videos can use a separate layer.
+* Hide TikTok Minis even at the profile menu's bottom.
+* The keyboard stops flickering during settings searches.
+* TikTok security checks use real network codes despite SIM overrides.
+* Streak messages continue after a friend changes their username.
+* On Android 15+, replying from notifications clears the spinner.
+* Unfollow confirmation also covers the profile menu.
+* Quick repost confirmation requires holding Like again within four seconds.
+* Daily LIVE rankings follow the dark panels setting.
+* A white circle marks LIVE recording in the mini player.
+* Hide unfollowed accounts' stories when swiping full screen too.
+* Mini player viewer counts update unless you watch unseen.
+* Hiding comment dislikes keeps the share arrow visible.
+* Blocking via Dislike replaces the share arrow with a block icon.
+* The mini player's black placeholder stops covering LIVE video.
+* Hiding captions removes the gap below the creator's name.
+* The video text backdrop extends behind country and date.
+* Long country names shorten to keep dates visible.
+* The floating bottom bar keeps its rounded top.
+* Your profile grid respects the Pages under the bar setting.
+* Comments keep their background if the glass effect disappears.
+* Bulk comment removal respects the selected date range again.
+* Bulk deletions pause until you return to TikTok.
+* Swipe sideways to dismiss in-app banners.
+* Chats with people who blocked you show locally chosen photos.
+* Expanded comments reach the status bar.
+* Comments fill the chosen height without restarting TikTok.
+* Long comment sorting labels keep the arrow within reach.
+* Collection search no longer covers the first collection.
+* Tab taps vibrate even with animations off.
+* Blur behind the bar also covers video text.
+* With long-press controls, holding Like no longer speeds up playback.
+* The daily limit pauses only the feed.
+* Country filters work in TikTok Lite's feed.
+* TikTok Lite's ad filter removes third-party slots from For You.
+* The transparent bar stays clear over videos outside For You.
+* Hushfeed leaves unreadable chat contact files untouched.
+* Red exclamation marks return to the account notice.
+* One green restart button stays pinned below settings.
+* The status card aligns with other settings cards.
+* Only video text color and backdrop values appear in pink.
+* Settings help buttons have a larger tap area.
+* Long grid dates shrink to fit beside view counts.
+* Creator list errors appear below the input box.
+* Inbox controls hide rows and the add people icon again.
+* Empty story rows collapse in the Inbox.
+* Hiding the comment bar keeps CapCut templates above playback progress.
+* TikTok updates check resource IDs across both builds.
+* README patch counts come from the patch catalog.
+* Linux builds recognize two previously missing dependency checksums.
+* Unit tests clear their temporary folder before each run.
+* Patch builds support Gradle's configuration cache.
+* Register checks caught two type errors, both now fixed.
+* Optional LIVE diagnostics log hidden battle scores without supporter identities.
+* TikTok Lite verification runs only compatible patches.
+* Verification reports failed patch names and errors again.
+* Updates match views named only in layout files.
+* Video and grid tests load SQLite before timing starts.
+* The device test catalog includes five missing TikTok patches.
+* Diagnostics show video fit decisions and cached playback files.
+* Inbox list checks recognize inherited view types.
+
 ## 0.88.0 (2026-12-12)
 
 * New `Ask before Not interested, Unfollow and Block` switch on the Feed screen page. With it on, a short sheet asks if you're sure before Not interested or an unfollow goes through, and Cancel sends nothing. It covers Not interested in TikTok's share and long press menus, and the Following button in your Following list. It starts off and needs `Confirm feed interactions` patched (#639).

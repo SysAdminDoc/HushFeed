@@ -1,6 +1,406 @@
+## Unreleased
+
+* Ẩn thanh chia sẻ nhanh dưới video.
+* Theo dõi số liệu video của bạn trên máy và xuất tệp CSV.
+* Xem ai đã theo dõi hoặc bỏ theo dõi bạn rồi xuất lịch sử ra CSV.
+* Khôi phục nút Đăng lại trong menu bình luận. TikTok có thể từ chối.
+* Mục Dành cho bạn có thể phát lặp lại toàn bộ video ngoại tuyến.
+* Ẩn lời mời quảng bá trên video của bạn.
+* Lọc bài trên bảng tin theo số ngày tối thiểu từ khi tạo tài khoản.
+* Xem trước và chuyển các bộ cài đặt giữa các điện thoại.
+* Nhận cảnh báo khi đạt giới hạn lượt thích, theo dõi hoặc bình luận mỗi giờ.
+* Giữ video thấp hơn màn hình giữa hai thanh trong suốt mà không phóng to.
+* Ẩn mẹo trò chuyện và lối tắt trên ô tin nhắn.
+* Thu gọn tên quốc gia thành dấu chấm cạnh ngày.
+* Theo dõi tiến độ dọn dẹp và xem lý do bỏ qua từng mục.
+* Đặt chiều cao bảng bình luận từ 40% đến 90% màn hình.
+* Cho tên bài hát dùng khoảng trống cạnh chú thích.
+* Nâng chú thích, tên bài hát và các nút bên cạnh trên bảng tin.
+* Lọc LIVE theo số phút kể từ khi bắt đầu.
+* Thêm tính năng tự cuộn vào menu nhấn giữ mà không bật nó.
+* Ẩn lời nhắc đăng bình luận lên bảng tin.
+* Đặt ngoại lệ cho chế độ ẩn danh. Nếu bạn đã ẩn trạng thái trực tuyến, người khác vẫn không thấy trạng thái này.
+* Thêm một lối tắt vào thanh dưới cùng.
+* Tìm video trong một bộ sưu tập ở mục Yêu thích.
+* Tìm trong mục Yêu thích và thêm nhiều kết quả vào bộ sưu tập.
+* Xóa mọi thông báo Hoạt động hoặc chọn khoảng ngày.
+* Hiện các chấm ở mép màn hình chuyển động theo xe.
+* Hiện mô tả dưới tên từng cài đặt.
+* Ẩn cửa sổ bật lên, giữ lời nhắc đăng nhập và bảo mật.
+* Ẩn mẹo trên trang cá nhân cũng ẩn lời nhắc thêm trường đại học.
+* Đặt video vừa màn hình dưới các thẻ đầu bảng tin.
+* Tìm và tắt các cài đặt TikTok có thể phát hiện. Bạn có thể hoàn tác.
+* Kiểm tra xung đột giữa các cài đặt vùng khi ghi đè thông tin SIM.
+* Ẩn bộ nhãn dán của TikTok và giữ bộ bạn tạo.
+* Lưu ảnh và video vào thư mục riêng cho từng tác giả.
+* Lưu ảnh và video theo ngày đăng gốc.
+* Tính năng xóa video ngoại tuyến đã xem vẫn hoạt động khi TikTok bỏ qua bước dọn dẹp lúc mở ứng dụng.
+* Dung lượng ước tính cho giới hạn video ngoại tuyến bạn đặt giờ giống với mục Tải xuống.
+* Bạn có thể xem video ở 1080p ngay cả khi TikTok ghi độ phân giải riêng với tên luồng.
+* Dành cho bạn có thể tải thêm một trang nếu số video ban đầu ít hơn số bạn chọn tải trước.
+* Bật thu phóng LIVE bằng hai ngón tay trong mục Phát. Khi bạn phóng to buổi phát dọc, phần trò chuyện sẽ ẩn đi. Nhấc một ngón tay để hiện lại.
+* Giảm độ mờ đục của bảng trong mục Bình luận để xem video phía sau danh sách. Đặt lại 100% để trở về giao diện cũ.
+* Nếu video đầu tiên chờ bạn nhấn để phát, các ứng dụng khác có thể tiếp tục phát nhạc cho đến khi bạn nhấn bắt đầu.
+* Tính năng Chuyển màu nút giúp các nút chính của TikTok chuyển dần từ màu nhấn sang màu thứ hai.
+* Trong phần Màu sắc và ngôn ngữ, bạn có thể thu hẹp khoảng cách giữa các hàng hoặc chọn biểu tượng Material cho danh mục.
+* Các nút chuyển vị trí trên lưới vẫn hiển thị khi TalkBack hoặc bàn phím đang đặt tiêu điểm vào chúng.
+* Mô tả nhãn dán đã lưu được cập nhật sau khi khôi phục. Mở hộp thư hoặc trình đơn chia sẻ không còn gây lỗi trong chế độ gỡ lỗi.
+* Ngay cả khi chỉ cài tùy chọn video đen trắng, bạn vẫn tìm được tùy chọn này trong phần Phát lại và ô tìm kiếm.
+* Ô tìm kiếm trong Hoạt động hiện lại khi bạn quay về từ Người theo dõi mới.
+* Bạn vẫn có thể làm mới Hoạt động nếu không xóa được nội dung tìm kiếm.
+* Khi tắt Cho phép Duet và Ghép nối, mỗi bài đăng trở về cài đặt ban đầu.
+* Sau khi vuốt sang LIVE hoặc ảnh, cử chỉ chỉnh tốc độ không còn ảnh hưởng đến video trước.
+* Múi giờ được kiểm tra trước khi khôi phục cài đặt.
+* TalkBack bắt đầu ở thẻ bạn chọn.
+* Tên thẻ và tùy chọn dọn màn hình bằng tiếng Trung khớp với TikTok.
+* Khách sẽ thấy thông báo nếu không tải được thêm phản hồi.
+* Giữ lối tắt đến lịch sử mà TikTok từng hiển thị trên hồ sơ của bạn.
+* Nhập bản dịch cài đặt từ Weblate dưới dạng XLIFF.
+* Xem video trên bảng tin và trong kết quả tìm kiếm ở dạng đen trắng. Có thể tốn pin hơn.
+* Xóa hình mờ không bắt buộc khi lưu bản nháp ảnh chưa đăng.
+* Ẩn thú cưng chuỗi mà không ảnh hưởng đến lời mời tạo chuỗi.
+* Chọn mọi bài đã tải trong danh sách phát và tùy chọn bỏ qua video đã lưu.
+* Báo cáo lượt thích đánh dấu video sau đó không còn hiện lượt thích của bạn.
+* Lọc bản xem trước LIVE theo tác giả. Trước khi rời phòng, lưu tối đa 2.000 tin nhắn đã hiện, không kèm tên.
+* Chọn lối tắt muốn ẩn trong cuộc trò chuyện.
+* Khi TikTok đang mở, lưu trữ bài công khai mới của tối đa 20 tác giả mỗi tài khoản.
+* Sao lưu video vừa lưu lên WebDAV hoặc mã hóa trên máy.
+* Các trang cài đặt nhóm những tùy chọn liên quan.
+* Mở hộp thư đến để đánh dấu đã đọc thông báo hoạt động và người theo dõi mà không ảnh hưởng đến tin nhắn.
+* Nhấn giữ để lưu nội dung đa phương tiện trong chat, trừ tin nhắn tự biến mất.
+* Tìm trong tối đa 10.000 người theo dõi và mở danh sách bị chặn.
+* Nút Chia sẻ trở về trạng thái cũ khi hai lần vuốt chồng nhau trong chế độ Xóa hiển thị.
+* Dịch bình luận từ thanh tiêu đề hoặc màn hình quản lý bình luận.
+* Mục Suy nghĩ nhận diện các tùy chọn riêng để tạo và xem bài.
+* Bản vá bảng Chia sẻ hoạt động cùng các bản vá khác.
+* Nhấn giữ Yêu thích vẫn hoạt động khi TikTok dùng lại các nút.
+* Nút Lưu đã ẩn không hiện lại khi bảng tin cập nhật.
+* Ẩn nút Tako cố định ở góc dưới bên phải.
+* Có thể ẩn Suy nghĩ cả trên bố cục ảnh đại diện đã cập nhật.
+* Ảnh nền trang cá nhân trên máy hỗ trợ tùy chọn cắt đã cập nhật.
+* Cài đặt độ sáng máy ảnh hỗ trợ các nút đèn flash đã cập nhật.
+* Chế độ Xóa hiển thị giữ các nút đã ẩn khi dùng lại hàng video.
+* Thiết bị hỗ trợ có thể ghi lại 50.000 hoặc 100.000 video đã xem mỗi tài khoản. Mặc định vẫn là 10.000.
+* Tải trước tối đa 20 video trên bảng tin. Chọn 0 để TikTok quyết định.
+* Quá trình dọn video ngoại tuyến giữ lại video bạn bắt đầu xem trong lúc đó.
+* Tắt QUIC trong mục Khu vực mà không đổi cài đặt proxy.
+* Tiêu đề trang cài đặt dài tự xuống dòng khi dùng chữ lớn.
+* Video ngoại tuyến có thể phát lại khi hết video cuối.
+* Chế độ chỉ âm thanh của LIVE hỗ trợ cả hai cách tải. Chế độ xóa màn hình phù hợp với bố cục mới.
+* Nút tự cuộn trên máy tính bảng tuân theo cài đặt của bạn.
+* Nhấn giữ ảnh đại diện bất kỳ để mở menu lưu.
+* Tính năng dịch tự động vẫn bỏ qua các ngôn ngữ đã loại trừ.
+* Bạn lại có thể ẩn biểu ngữ Tìm hiểu sự thật.
+* Khi bật thanh trong suốt, các thẻ không che nút và tiêu đề. Bản xem trước LIVE cao trải ra sau thanh.
+* Số phản hồi mỗi lần nhấn dùng chữ số theo ngôn ngữ cài đặt.
+* Bộ chọn chuỗi đọc số của từng nhãn dán. Lời nhắc mở hộp thư vừa với màn hình nhỏ.
+* Thử giải mã bằng phần cứng khi khởi động, dự phòng bằng phần mềm.
+* Các nút dưới chú thích vẫn dùng được sau khi cập nhật một phần.
+* Ảnh bìa hiện lại khi bạn quay về video bị đứng lúc ở ngoài màn hình.
+* Bộ lọc quảng cáo bảng tin ẩn cả video tài trợ trong danh sách trên trang cá nhân TikTok Lite.
+* Lượt thích lưu trên máy vẫn còn khi tải lại video.
+* Bản xem trước khi bỏ theo dõi hiển thị chênh lệch số lượng và chặn chọn nếu quá trình quét bị treo.
+* Khi xem LIVE ẩn danh, bạn có thể mở menu trình phát trước khi chủ phòng xuất hiện. Trò chuyện vẫn tắt.
+* Khi chọn bạn giữ chuỗi, các cuộc trò chuyện gần đây hiện trước. Bạn có thể gửi nhãn dán đã lưu. Nếu thiếu nhãn dán, không có gì được gửi.
+* Bảng dạng kính làm mờ thêm nhiều nền và cho phép chỉnh độ mờ đục.
+* Chỉnh cỡ chữ và độ mờ của quốc gia và ngày bên cạnh tên.
+* Dải mép màn hình không còn cản thao tác vuốt trong tìm kiếm hoặc tin nhắn.
+* Thêm nền kính cho Đang theo dõi và Dành cho bạn. Thanh nổi có thể làm mờ Hộp thư đến và Trang cá nhân phía sau.
+* Nhấn giữ Yêu thích để mở mọi bộ sưu tập hoặc chọn số lượng hiển thị.
+* Khi ẩn mọi đề xuất, bảng chia sẻ trống không hiện sau khi lưu.
+* Thay lối tắt quay video trên biểu tượng ứng dụng bằng Bộ sưu tập đã lưu.
+* Chỉ hiện ảnh bìa nếu video chưa phát sau 1,2 giây.
+* Video lại tạm dừng khi quay từ trang cá nhân về ảnh bình luận đang mở và các câu trả lời.
+* Đưa các nút video trên bảng tin xuống dưới chú thích.
+* Chỉ hiện số đếm ở thẻ Hộp thư và xem đầy đủ thông báo.
+* Đổi cỡ chữ hồ sơ và ẩn số người theo dõi hoặc đang theo dõi.
+* Mã hóa video tải lên ở tối đa 120 fps. TikTok có thể giảm tốc độ khung hình.
+* Mở lại LIVE để tự động dịch trò chuyện sang các ngôn ngữ được hỗ trợ.
+* Chữ và thanh tiến trình vẫn nằm trên các thẻ nổi khi chuyển video.
+* Tiêu đề ảnh chuyển lên trên bình luận cùng chú thích.
+* Bạn có thể thoát chế độ ẩn giao diện khi các video ngang chồng lên nhau.
+* Bình luận giữ lại khoảng trắng sau emoji cổ điển.
+* Tách các bài đã chia sẻ để biết mỗi câu trả lời dành cho video nào.
+* Ẩn tên hoặc tên người dùng trên bảng tin, giữ lại chú thích và ngày.
+* Tạo nhãn dán từ ảnh đang xem qua mục Chia sẻ.
+* Tua ngay phía trên thanh tiến trình không còn mở bộ sưu tập hay bình luận.
+* Xem video dọc toàn màn hình hoặc mở video ngang ở chế độ ẩn giao diện.
+* Nhấn giữ mặt cười để chọn trong 46 emoji cổ điển. Người khác có thể thấy mã.
+* Bài đăng lại dùng thiết lập góc và khoảng cách của lưới hồ sơ.
+* Thẻ trò chuyện dùng số liệu trên máy. Lời chào hiện tên đã lưu.
+* Bảng bình luận dùng chiều cao bạn chọn dù TikTok đã lưu giá trị khác.
+* Hiện tin mới nhất trước ở mục Đang follow.
+* Yêu cầu 20 hoặc 50 phản hồi mỗi lần nhấn. TikTok có thể trả về ít hơn.
+* Nhấn giữ bình luận để chặn nhãn dán. Bỏ chặn trong mục Bình luận.
+* Thanh trong suốt giúp thấy hai mép video rộng trong trình phát cao hơn.
+* Lưu hoạt ảnh kỷ niệm cột mốc chuỗi để đăng tin.
+* Kiểm tra lại quảng cáo ở kết quả tìm kiếm hàng đầu khi tải thêm thẻ.
+* Menu chủ phòng có thể hiện khi xem ẩn danh từ Hộp thư.
+* Đặt chính xác độ mờ của nút video. Giá trị giữ nguyên khi cuộn.
+* Ẩn nút gọi trong cuộc trò chuyện và giữ mục Đã gắn sao.
+* Xem ai theo dõi lại bạn rồi chọn người muốn bỏ theo dõi.
+* Ẩn trang tạo tin cũng ẩn lời nhắc thêm bạn thân sau khi khởi động lại.
+* Cập nhật phiên bản TikTok đích vẫn giữ ghi chú các bản dựng cũ.
+* Chọn tải xuống có hoặc không có hình mờ trong mục Chia sẻ.
+* Chất lượng đã chọn không còn ghi đè cài đặt hình mờ.
+* Khi gửi, thêm các mục đã chọn trong Không quan tâm vào bộ lọc trên máy.
+* Nhấn Chia sẻ một lần để sao chép liên kết tin hoặc tin nổi bật, hai lần để mở tùy chọn.
+* Ảnh lưu dưới dạng video vẫn có nhạc dù đã bật tải ảnh gốc.
+* Ảnh động trong tin được lưu thành MP4. Ảnh tĩnh vẫn là ảnh.
+* Khi độ phân giải bằng nhau, mức Cao nhất ưu tiên tốc độ khung hình cao hơn.
+* Tùy chỉnh riêng thao tác và chiều cao của menu Chia sẻ và menu nhấn giữ.
+* Ẩn nút tham gia hashtag riêng với các nút âm thanh.
+* Tiếp tục nghe nhạc cùng âm thanh video TikTok.
+* Menu tốc độ hiện tốc độ đã lưu sau khi vuốt hoặc khởi động lại.
+* Biểu tượng chặn ở bình luận ngắn cùng màu với thời gian.
+* Ẩn ngay lượt thích bình luận và tùy chọn giữ số lượt thích trên bình luận của bạn.
+* Số lượt thích nhiều chữ số vẫn hiện đủ dưới trái tim trong tin.
+* Có thể bật riêng điểm đấu LIVE chính xác trong danh sách người ủng hộ.
+* Điều khiển LIVE nhận diện lại điểm của người đồng chủ trì.
+* Đặt riêng thao tác vuốt trái và nhấn đúp cho video trên hồ sơ.
+* Tua lại không mở bộ sưu tập. Chế độ ẩn giao diện nhớ vị trí Yêu thích sau khi khởi động lại.
+* Ẩn mắt sau khi nút điều khiển biến mất hai giây. Chạm lại chỗ đó để hiện các nút.
+* Bỏ qua trận đấu LIVE và giữ các buổi phát chung khác.
+* Lỗi một lớp không còn tắt hiệu ứng làm mờ ở các video sau.
+* Chọn mở mục Chia sẻ hay menu thông thường khi nhấn giữ bình luận.
+* Mở trò chuyện riêng với chủ LIVE mà không gửi gì.
+* Chọn ngôn ngữ rồi nhấn để dịch từng bình luận hoặc phản hồi.
+* Đặt mặc định tải xuống và chia sẻ khi vá. Số tin nhắn vẫn ở trên máy.
+* Tên lưu trên điện thoại hiện trong thẻ trò chuyện và thông báo chặn.
+* Mục Không quan tâm báo đúng nhà sáng tạo và bảng tin cho TikTok.
+* Chuỗi chờ xác nhận. Có thể gửi lại khi bị từ chối, không gửi trùng khi chưa có phản hồi.
+* Số thông báo LIVE vẫn còn sau khi khởi động lại. Báo cáo không chứa nội dung thông báo.
+* Ẩn bài đăng có thẻ hoặc liên kết đến trò chơi Minis. Các ứng dụng nhỏ khác vẫn hiển thị.
+* Báo cáo phân biệt lượt thích được chấp nhận, thất bại và chưa xác nhận, kể cả trong trò chuyện LIVE.
+* Nhấn giữ cuộc trò chuyện để chỉnh số tin chưa đọc trên máy mà không đổi xác nhận đã đọc.
+* Bản vá kiểm tra các giá trị TikTok cần trước khi dùng lại thanh ghi.
+* Lỗi thiếu thanh ghi hiển thị tên phương thức và số thanh ghi.
+* Nén nội dung cài đặt và ghi chú phát hành giúp giảm kích thước tiện ích.
+* Các trang ngoài vẫn ẩn điều khiển TikTok dù chuyển trang chậm.
+* Khôi phục bản sao lưu sẽ liệt kê cài đặt riêng tư bị tắt và đích của liên kết, tệp tải xuống.
+* Proxy đóng kết nối không hoạt động sau năm phút mà không làm gián đoạn tải xuống.
+* Tên tệp dài giữ phần mở rộng và số thứ tự trong album. Tệp tải về nằm trong thư mục.
+* TikTok vẫn được che nếu mở khóa thất bại. Thời gian hình trong hình được tính vào thời gian chờ khóa.
+* Phòng thử nghiệm kiểm tra kiểu quy tắc và tính năng trả phí bên trong trước khi áp dụng.
+* Đã bỏ màn hình quản lý tài khoản không dùng đến và các bản dịch tương ứng.
+* Kiểm tra thanh ghi chỉ đọc mỗi mục DEX một lần trong từng APK.
+* Khi tiếp tục phát hành, các bước kiểm tra bị ảnh hưởng bởi thay đổi mã sẽ chạy lại.
+* Quá trình duyệt thử và kiểm tra ứng dụng bỏ qua cùng các nút.
+* Các lần kiểm tra bản vá tiếp theo dùng lại APK đã giải mã.
+* Kiểm tra trên thiết bị dùng cùng bản dựng TikTok với các bản vá.
+* Điều khiển lưới và cử chỉ dùng lại các phương thức đã tìm thấy.
+* Phòng thử nghiệm chỉ tra hàm khởi tạo và các trường một lần cho mỗi lớp cài đặt.
+* Thêm mục chẩn đoán không còn phải đếm lại mọi dòng nhật ký.
+* Bảng LIVE tối dùng lại mẫu màu và các trường vẽ đã lưu đệm.
+* Nếu bản dựng TikTok Lite không khớp, bước kiểm tra sẽ chỉ ra APK cần dùng.
+* Chỉ hỗ trợ TikTok 48.3.2. Hãy dùng lại khóa ký cũ.
+* Chọn tối đa 5.000 bài đã tải trên hồ sơ. Tin và tập phim vẫn giới hạn ở 50.
+* Khi lưu hàng loạt, ảnh động được lưu thành MP4 và bài thiếu video tương ứng bị bỏ qua.
+* Ẩn video liên kết đến trò chơi TikTok Minis.
+* Khi đạt 2 GB, bản ghi màn hình LIVE tiếp tục trong tệp khác mà không hỏi lại quyền.
+* Khi ghi đè thông tin SIM, báo cáo hiện lỗi tải ảnh ngay cả khi tắt ghi nhật ký.
+* Ẩn mục Hàng đầu để mở tìm kiếm ở Video hoặc thẻ hiển thị tiếp theo.
+* Tắt cả tính năng tự phát ở thẻ Video trong kết quả tìm kiếm.
+* Khi ẩn gợi ý tìm kiếm, ứng dụng sẽ nhắc bạn khởi động lại.
+* Chẩn đoán theo dõi cho biết vì sao TikTok từ chối bình luận.
+* Tắt tiếng LIVE trong menu mà không tạm dừng phát.
+* Khi xem LIVE ẩn danh, thẻ chủ phòng hiện tối đa ba dòng tiểu sử.
+* Khi bỏ theo dõi người không theo dõi lại, bạn có thể xem lý do lệch số và thử lại.
+* Báo cáo cho biết TikTok có chấp nhận bình luận LIVE gần nhất của bạn không.
+* Theo dõi chủ phòng từ cửa sổ nhỏ hoặc khi xem ẩn danh.
+* Tìm Những người bạn có thể biết trong cài đặt để ẩn thẻ này.
+* Tìm các thẻ hồ sơ theo tên trong cài đặt.
+* Các lối tắt danh mục vẫn hiện khi bạn cuộn qua phần cài đặt.
+* Có thể hiển thị danh mục cài đặt dạng lưới.
+* Ảnh trợ giúp đặt các tùy chọn cạnh nhau để so sánh.
+* Có thể mở trợ giúp cả khi tùy chọn bị vô hiệu hóa.
+* Lưu video đã tải đủ vào bộ nhớ đệm khi ngoại tuyến.
+* Khóa ứng dụng nhận diện hộp thoại mở trong lúc khóa.
+* Tác vụ nền nhận biết khi chuyển màn hình.
+* Báo cáo mạng ghép đúng số lượng và kích thước yêu cầu đồng thời.
+* Nhiều kết nối cùng lỗi chỉ kích hoạt một lần kiểm tra proxy.
+* Tải qua Wi-Fi vẫn tiếp tục khi thêm tệp vào hàng đợi.
+* Nhật ký bộ lọc bảng tin đếm riêng từng lượt lọc.
+* Mở mục cài đặt sẽ giải phóng bộ nhớ của màn hình trước.
+* Đóng bảng LIVE tối màu sẽ giải phóng bộ nhớ của phòng.
+* Có thể áp dụng lại thiết lập sẵn để sắp xếp bình luận.
+* Danh sách ngoại lệ chế độ ẩn danh lại hiện bạn bè trên Android 6.
+* Khi bật thanh nổi, liên kết dưới chú thích không che thanh tiến trình.
+* Trang cài đặt khi để yên được vẽ lại ít hơn.
+* Ước tính dung lượng video ngoại tuyến tính cả chất lượng cao hơn.
+* Trang video ngoại tuyến mở ngay mà không chờ dữ liệu chất lượng đã lưu.
+* Lối tắt cài đặt vẫn bo tròn khi tăng cỡ chữ.
+* Bảng tin cuộn mượt hơn khi bật SDR và làm mờ sau thanh.
+* Từ Android 13, video SDR có thể dùng lớp hiển thị riêng.
+* Ẩn TikTok Minis cả ở cuối menu hồ sơ.
+* Bàn phím không còn nhấp nháy khi tìm trong cài đặt.
+* TikTok kiểm tra bảo mật bằng mã mạng thật dù thông tin SIM đã được thay thế.
+* Tin nhắn giữ chuỗi vẫn tiếp tục khi bạn bè đổi tên người dùng.
+* Từ Android 15, vòng xoay biến mất sau khi trả lời từ thông báo.
+* Xác nhận bỏ theo dõi cũng áp dụng trong menu hồ sơ.
+* Để xác nhận đăng lại nhanh, nhấn giữ nút Thích lần nữa trong bốn giây.
+* Bảng xếp hạng LIVE hằng ngày áp dụng cài đặt bảng tối.
+* Vòng tròn trắng trong cửa sổ nhỏ cho biết LIVE đang được ghi.
+* Ẩn tin của tài khoản chưa theo dõi cả khi vuốt toàn màn hình.
+* Số người xem LIVE trong cửa sổ nhỏ cập nhật trừ khi xem ẩn danh.
+* Ẩn nút không thích bình luận vẫn giữ mũi tên chia sẻ.
+* Khi nút không thích chặn người bình luận, mũi tên chia sẻ đổi thành biểu tượng chặn.
+* Màn hình đen tạm thời của cửa sổ nhỏ không còn che LIVE.
+* Ẩn chú thích sẽ bỏ khoảng trống dưới tên tác giả.
+* Nền chữ trên video bao gồm cả quốc gia và ngày.
+* Tên quốc gia dài được rút gọn để ngày luôn hiển thị.
+* Thanh nổi phía dưới vẫn bo tròn mép trên.
+* Lưới hồ sơ của bạn tuân theo cài đặt trang dưới thanh.
+* Bình luận vẫn có nền khi hiệu ứng kính biến mất.
+* Xóa bình luận hàng loạt lại áp dụng đúng khoảng ngày đã chọn.
+* Xóa hàng loạt tạm dừng đến khi bạn quay lại TikTok.
+* Vuốt ngang để đóng biểu ngữ trong ứng dụng.
+* Đoạn chat với người đã chặn bạn hiển thị ảnh bạn đặt trên máy.
+* Bảng bình luận mở rộng chạm đến thanh trạng thái.
+* Bình luận lấp đầy chiều cao đã chọn mà không cần khởi động lại TikTok.
+* Vẫn nhấn được mũi tên sắp xếp bình luận khi tiêu đề dài.
+* Ô tìm kiếm bộ sưu tập không còn che bộ đầu tiên.
+* Chạm vào thẻ vẫn rung khi tắt hiệu ứng động.
+* Hiệu ứng mờ sau thanh áp dụng cả cho chữ trên video.
+* Khi dùng điều khiển nhấn giữ, giữ nút Thích không còn tua nhanh video.
+* Giới hạn hằng ngày chỉ tạm dừng bảng tin.
+* Bộ lọc quốc gia hoạt động trên bảng tin TikTok Lite.
+* Bộ lọc quảng cáo TikTok Lite loại bỏ ô quảng cáo bên thứ ba khỏi mục Dành cho bạn.
+* Thanh dưới vẫn trong suốt trên video ngoài mục Dành cho bạn.
+* Hushfeed giữ nguyên tệp danh bạ trò chuyện không đọc được.
+* Dấu chấm than đỏ trở lại trong thông báo về tài khoản.
+* Một nút khởi động lại màu xanh lá được ghim dưới cùng phần cài đặt.
+* Thẻ trạng thái thẳng hàng với các thẻ cài đặt khác.
+* Chỉ giá trị đã chọn cho màu và nền chữ trên video hiện màu hồng.
+* Nút trợ giúp trong cài đặt có vùng chạm lớn hơn.
+* Ngày dài trên lưới thu nhỏ để vừa cạnh số lượt xem.
+* Lỗi trong danh sách tác giả hiện dưới ô nhập.
+* Tùy chọn hộp thư lại ẩn các hàng đã chọn và biểu tượng thêm người.
+* Hàng tin trống trong hộp thư tự thu gọn.
+* Khi ẩn thanh bình luận, mẫu CapCut không che thanh tiến trình.
+* Khi cập nhật TikTok, mã tài nguyên được kiểm tra ở cả hai bản dựng.
+* Số bản vá trong README lấy từ danh mục bản vá.
+* Quá trình dựng trên Linux nhận diện hai giá trị kiểm tra phụ thuộc còn thiếu.
+* Các kiểm thử đơn vị dọn thư mục tạm trước mỗi lần chạy.
+* Quá trình dựng bản vá hỗ trợ bộ nhớ đệm cấu hình Gradle.
+* Đã sửa cả hai lỗi kiểu dữ liệu phát hiện khi kiểm tra thanh ghi.
+* Chẩn đoán LIVE tùy chọn ghi điểm đấu ẩn mà không lưu danh tính người ủng hộ.
+* Bước xác minh TikTok Lite chỉ chạy các bản vá tương thích.
+* Bước xác minh lại hiển thị tên bản vá thất bại và lỗi.
+* Bản cập nhật đối chiếu cả thành phần chỉ được đặt tên trong tệp bố cục.
+* Kiểm thử video và lưới tải SQLite trước khi bắt đầu tính giờ.
+* Danh mục kiểm thử trên thiết bị bổ sung năm bản vá TikTok còn thiếu.
+* Chẩn đoán hiển thị cách chỉnh khung video và tệp phát trong bộ nhớ đệm.
+* Kiểm tra danh sách hộp thư nhận diện kiểu thành phần giao diện kế thừa.
+
 ## 0.81.0 (2026-11-05)
 
+* Hushfeed hiện chỉ hỗ trợ TikTok phiên bản 47.7.2.
+* Hai bản vá công cụ sáng tạo và P2P bỏ qua APKM 47.7.2.
+* Bạn có thể lưu tin ảnh kèm âm thanh thành một tệp MP4.
+* Bạn có thể bật tùy chọn chuyển video khi xem toàn màn hình.
+* Bạn có thể lưu và tìm lịch sử xem ngay trên điện thoại.
+* Bạn có thể nhấn giữ Dành cho bạn để mở lịch sử xem.
+* Bạn có thể đặt múi giờ riêng, tự động điều chỉnh giờ mùa hè.
+* Ẩn riêng lượt xem tin, lượt xem hồ sơ và trạng thái đang gõ.
+* Bạn có thể ẩn xác nhận đã đọc khi mở cuộc trò chuyện.
+* Phần Cài đặt và Có gì mới đã có tiếng Việt.
+* Bạn có thể bật bộ lọc hộp thư trên mọi tài khoản.
+* Bạn có thể lập lại chỉ mục để tìm tin nhắn cũ trên máy.
+* Chế độ xóa màn hình ẩn nút ghi LIVE mà vẫn tiếp tục ghi.
+* Khi chuyển sang chế độ hình trong hình, LIVE đang xem vẫn được ghi.
+* Bạn có thể sao chép tên hiển thị từ menu chia sẻ hồ sơ.
+* Menu nhấn giữ có thể thêm tùy chọn phát nền từng video.
+* Bạn có thể giữ LIVE của một số tác giả khi ẩn LIVE khác.
+* Tính năng tải nâng cao cho phép thêm nút lưu kéo thả được.
+* Khi đang khóa tốc độ, trượt rồi thả để khóa tốc độ mới.
+* Bạn có thể ẩn thông báo khi đổi, khóa hoặc mở khóa tốc độ.
+* Bạn có thể ẩn Tất cả trong Đang theo dõi và nút Tạo tin.
+* Bạn có thể ẩn riêng số lượt thích và nút không thích bình luận.
+* Bạn có thể đổi màu chữ trên video và thêm nền mờ.
+* Bạn có thể ẩn thanh đăng lại phía trên thanh tiến trình.
+* Cài đặt Hushfeed dùng màu của TikTok và công tắc vuông bo góc.
+* Đầu trang cài đặt chính hiển thị biểu tượng, tên và phiên bản Hushfeed.
+* Danh mục rộng hết màn hình, tên dài tự động xuống dòng.
+* Hộp thoại cài đặt tự ngắt dòng tiêu đề và tránh bàn phím.
+* Cài đặt ghi nhớ cách xem theo danh mục hoặc danh sách chung.
+* Khi hết hạn mức ngày, tiêu đề đổi giữa xanh lơ và đỏ.
+* Bạn có thể nhấn giữ Hộp thư để bật tắt xác nhận đã đọc.
+* Bạn có thể bật menu nhấn giữ gọn cả trong Dành cho bạn.
+* Bộ lọc phim và thẻ cũng ẩn thẻ PineDrama giữa các tập.
+* Ẩn TikTok Shop cũng ẩn thanh tìm sản phẩm dưới một số video.
+* Bạn có thể ẩn cả thông báo chuỗi nổi lẫn tin nhắn về chuỗi.
+* Đổi Trang chủ thành Tìm kiếm để TikTok mở Hộp thư hoặc Hồ sơ.
+* Bạn có thể chỉ hiện thanh tìm kiếm trong thẻ Khám phá.
+* Bạn có thể mở TikTok ở Khám phá nếu có thẻ này bên dưới.
+* Có thể sắp xếp video trên trang âm thanh rồi vuốt theo thứ tự.
+* Khi nhấn giữ, chọn hiển thị tốc độ dạng thanh hoặc mặt đồng hồ.
+* Nhấn giữ và vuốt lên để tăng tốc hoặc vuốt xuống để giảm tốc.
+* Nút chặn trong phòng LIVE sẽ chặn chủ phòng và đưa bạn ra ngoài.
+* LIVE hỗ trợ tự động chạm 2, 4, 6 hoặc 8 lần mỗi giây.
+* Bạn có thể chỉ nghe LIVE nếu âm thanh được phát riêng.
+* Có thể bỏ mọi lượt đăng lại, lượt thích hoặc xóa mục Yêu thích.
+* Hushfeed hiện yêu cầu tối thiểu Morphe Manager 2.4.0 hoặc morphe-desktop 2.0.0.
+* Tắt lối tắt lịch sử xem để nhấn giữ Hồ sơ đổi tài khoản.
+* Bản ghi màn hình LIVE không còn bị cắt khi hình gần như tĩnh.
+* Khi máy bận, bản ghi màn hình LIVE vẫn đủ tiếng và khớp hình.
+* Bảng tin Dành cho bạn không còn đơ khi vuốt sang video kế tiếp.
+* Tùy chọn ẩn chuỗi tin nhắn lại ẩn được nút và lời nhắc.
+* Việc lưu bị gián đoạn lúc đầu không còn ảnh hưởng lần lưu sau.
+* Hết bộ nhớ khi sao chép khiến lưu thất bại nhưng TikTok vẫn chạy.
+* Proxy có mật khẩu nay gửi địa chỉ IPv6 trong ngoặc vuông.
+* Khi không đọc được, Feature Gate Lab ghi lỗi và gợi ý bước sau.
+* Nút xóa tìm kiếm gần đây trong cài đặt dễ nhấn hơn.
+* Nút Xóa mờ đi khi ô tìm kiếm Hộp thư trống.
+* Thông báo giờ xác nhận đã xóa các tệp ghi LIVE.
+* Có thể lưu bản 1080p nếu có, dù TikTok chỉ hiện tối đa 720p.
+* Bạn có thể cho TikTok dùng lại các mã định danh gốc của máy.
+* Bình luận đang nhập trong LIVE tối vẫn rõ dù không dùng nền AMOLED.
+* Nút tim và emoji trên thanh bình luận LIVE tối chuyển sang màu trắng.
+* Tự chuyển video cũng áp dụng khi mở từ hồ sơ hoặc danh sách.
+* Hồ sơ và mục Đã thích chỉ hiện video khi đã xếp xong.
+* Hộp thư không còn nhấp nháy khi mở nếu đã ẩn thanh Tin.
+* Họ tên sau @ trong tiểu sử trở thành một liên kết tìm kiếm.
+* Tìm kiếm @tên trong tiểu sử nay bao gồm cả ngày viết liền.
+* Chặn ai đó bằng nút không thích sẽ ẩn ngay bình luận của họ.
+* Mở bình luận trống cũng tạm dừng video từ hồ sơ hoặc Hoạt động.
+* Có thể ẩn bạn bè trong menu hiện ra khi nhấn giữ bình luận.
+* Chế độ AMOLED chuyển nền và thẻ của hai menu sang màu đen.
+* Thông báo đã lưu video thay thế ngay thông báo đang lưu.
+* Khi bật tùy chọn, nhạc từ ứng dụng khác phát tiếp lúc rời video.
+* Proxy HTTP và SOCKS5 hỗ trợ đăng nhập bằng tên và mật khẩu.
+* Proxy không còn bị báo lỗi chỉ vì một trang web không tải được.
+* Bản dịch mục tốc độ và giới hạn video ngoại tuyến không còn yêu cầu khởi động lại hai lần.
+* TikTok thử kết nối lại proxy khi Android từ chối tạo luồng mới.
+* Hộp thoại Hushfeed đóng cùng màn hình TikTok phía sau.
+* Khi chữ lớn, bạn có thể cuộn bảng che bảng tin tới các nút.
+* Lịch sử tìm kiếm trong cài đặt vẫn còn khi tạm dừng Hushfeed.
+* Công cụ bình luận lại hoạt động với bình luận bằng tiếng của bạn.
+* Hướng dẫn trong README đã trỏ đúng phiên bản TikTok được hỗ trợ.
+* README hướng dẫn cài Hushfeed bằng Morphe Manager 32 bit.
+* Cài đặt ghi rõ TikTok chỉ yêu cầu tần số quét trên vài máy.
+* Để giữ chuỗi, bạn có thể dùng tên kèm emoji trong hộp thư.
+* Thanh dưới trong suốt lại hiển thị video phía sau các thẻ.
+* Ẩn nút cuộn tự động cũng ẩn nhãn ở đầu video.
+* Nhấn giữ hiện tốc độ cả trên video từ tìm kiếm và trò chuyện.
 * Bước kiểm tra toàn ứng dụng chờ Android kiểm tra mã xong và chờ video đứng yên rồi mới đọc màn hình. LIVE luôn chuyển động sẽ được vuốt qua.
+* Sửa lệnh phát hành không còn làm mất hiệu lực kết quả kiểm tra.
+* Chạy lại quy trình phát hành sẽ hoàn tất bước đầu còn dang dở.
+* Nếu danh sách dịch khác bản gốc, mục Có gì mới dùng tiếng Anh.
+* Khi không khớp, NearestMethodsReport liệt kê ba phương thức gần nhất và điểm khác.
+* Hushfeed tìm thêm chín phương thức TikTok nhanh hơn khi áp dụng bản vá.
+* Khi vá TikTok 47.6.3, thời gian tìm phương thức giảm khoảng một giây.
+* Hushfeed tìm thêm bốn phương thức nhanh hơn khi vá TikTok 47.6.3.
+* Kiểm tra đã nhận đúng khi bật tùy chọn ẩn trạng thái đã đọc.
+* Kiểm tra bình luận bật chặn bằng nút không thích mà không nhấn nút.
+* Kiểm tra mục cài đặt chỉ tạm tắt chế độ danh sách.
+* Công cụ bình luận ngừng vá nếu một hàng đọc bình luận trước.
+* Bốn phép kiểm tra đã chỉnh cách chờ và thao tác trên màn hình.
+* Kiểm tra tự chuyển video chọn video thường dài từ 3 đến 40 giây.
+* Kiểm tra lọc từ khóa chờ video có hơn 100 bình luận.
+* Kiểm tra màu nhấn, biểu tượng và tên trên bản vá tương ứng.
+* TikTok 47.6.3 trên Galaxy S22 vượt qua 366 phép thử, còn 15 chưa có kết luận.
+* Nhật ký thay đổi và ghi chú phát hành bỏ tiền tố TikTok.
 
 ## 0.80.0 (2026-11-01)
 

@@ -18,13 +18,14 @@ internal const val LIVE_WINDOW_MENU = "app.morphe.extension.tiktok.live.LiveWind
 private val SCREEN_RECORD_PERMISSIONS = listOf(
     "android.permission.FOREGROUND_SERVICE",
     "android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION",
+    "android.permission.FOREGROUND_SERVICE_DATA_SYNC",
 )
 
 /**
  * Declares what recording a LIVE's screen needs (#37): the foreground service of type
  * mediaProjection that Android requires while the screen is captured, the see-through screen that
- * asks for the viewer's consent, and the two permissions the service needs on Android 14 and later
- * (TikTok already holds both; they are added only when a build lacks them).
+ * asks for the viewer's consent, and a separate dataSync service for timed stream downloads.
+ * Add the foreground permissions only when the build lacks them.
  */
 internal fun declareScreenRecording(xml: Document) {
     val manifest = xml.documentElement
@@ -47,6 +48,14 @@ internal fun declareScreenRecording(xml: Document) {
         service.setAttribute("android:name", SCREEN_RECORD_SERVICE)
         service.setAttribute("android:exported", "false")
         service.setAttribute("android:foregroundServiceType", "mediaProjection")
+        application.appendChild(service)
+    }
+    val timed = "app.morphe.extension.tiktok.live.TimedLiveService"
+    if (timed !in named) {
+        val service = xml.createElement("service")
+        service.setAttribute("android:name", timed)
+        service.setAttribute("android:exported", "false")
+        service.setAttribute("android:foregroundServiceType", "dataSync")
         application.appendChild(service)
     }
     if (SCREEN_RECORD_CONSENT !in named) {

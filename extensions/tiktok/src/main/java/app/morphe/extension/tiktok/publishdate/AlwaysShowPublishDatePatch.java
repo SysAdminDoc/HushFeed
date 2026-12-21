@@ -25,6 +25,7 @@ import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.Utils;
 import app.morphe.extension.tiktok.download.SavedVideoMark;
 import app.morphe.extension.tiktok.download.StoryShareSave;
+import app.morphe.extension.tiktok.feed.AuthorRegion;
 import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.settings.SettingsStatus;
 
@@ -229,15 +230,30 @@ public final class AlwaysShowPublishDatePatch {
         }
     }
 
+    /** Use the bound video's own posting time when TikTok skipped the time label. */
+    public static String missingDate(Context context, Object item, boolean story) {
+        if (!SettingsStatus.alwaysShowPublishDateEnabled || !Settings.ALWAYS_SHOW_PUBLISH_DATE.get()) return null;
+        long now = System.currentTimeMillis();
+        long seconds = postedAt(item, now);
+        if (seconds <= 0) return null;
+        if (story) return storyTime(context, seconds, now);
+        return postTime(shortDate(context, seconds, now), item);
+    }
+
     /**
      * Called where a search result card has its date ready ("2d ago", "10-12"), with the card's
      * video (#536). Returns the date rows' text for it while Use this date format everywhere is
      * on, else TikTok's.
      */
-    public static String searchCardDate(String original, Object aweme) {
-        if (!everywhere() || original == null) return original;
+    public static CharSequence searchCardDate(String original, Object aweme) {
         try {
-            return dateRows(original, aweme);
+            String date = everywhere() && original != null ? dateRows(original, aweme) : original;
+            Context context = Utils.getContext();
+            if (context != null && (date == null || date.trim().isEmpty())) {
+                date = missingDate(context, aweme, false);
+                if (date == null) date = original;
+            }
+            return AuthorRegion.searchLabel(context, date, aweme);
         } catch (Throwable ex) {
             Logger.printException(() -> "Could not write a search card's date", ex);
             return original;
@@ -567,7 +583,7 @@ public final class AlwaysShowPublishDatePatch {
             if (time instanceof SimpleDateFormat) {
                 SimpleDateFormat simple = (SimpleDateFormat) time;
                 String pattern = simple.toPattern();
-                String clock = hourStyle(pattern, hour24);
+                String clock = hourStyle(pattern, hour24, locale);
                 if (!clock.equals(pattern)) simple.applyPattern(clock);
             }
             time.setTimeZone(zone);
@@ -580,7 +596,7 @@ public final class AlwaysShowPublishDatePatch {
         if (format instanceof SimpleDateFormat) {
             SimpleDateFormat simple = (SimpleDateFormat) format;
             String pattern = simple.toPattern();
-            String clock = hourStyle(pattern, hour24);
+            String clock = hourStyle(pattern, hour24, locale);
             if (!clock.equals(pattern)) simple.applyPattern(clock);
         }
         format.setTimeZone(zone);
@@ -613,10 +629,14 @@ public final class AlwaysShowPublishDatePatch {
 
     /**
      * A date pattern with its hours written on a 24 hour clock ("HH", no AM/PM) or a 12 hour one
-     * ("h" with "a" after the seconds). Quoted text is left alone, and a pattern already on the
+     * ("h" with a local AM/PM marker). Quoted text is left alone, and a pattern already on the
      * asked clock comes back as it was.
      */
     static String hourStyle(String pattern, boolean hour24) {
+        return hourStyle(pattern, hour24, Locale.getDefault());
+    }
+
+    private static String hourStyle(String pattern, boolean hour24, Locale locale) {
         boolean twelve = false, twentyFour = false, marker = false, quoted = false;
         for (int i = 0; i < pattern.length(); i++) {
             char c = pattern.charAt(i);
@@ -643,6 +663,17 @@ public final class AlwaysShowPublishDatePatch {
             boolean hour = isHour(c);
             if (hour) {
                 while (i + 1 < pattern.length() && pattern.charAt(i + 1) == c) i++;
+                if (!hour24 && !marker) {
+                    // A 24-hour pattern has no marker to position. Keep the date and zone intact.
+                    String clock = android.os.Build.VERSION.SDK_INT >= 24
+                            ? android.icu.text.DateTimePatternGenerator.getInstance(locale).getBestPattern("hms")
+                            : android.text.format.DateFormat.getBestDateTimePattern(locale, "hms");
+                    if (clock.startsWith("a")) {
+                        out.append('a');
+                        if (clock.length() > 1 && isSpace(clock.charAt(1))) out.append(clock.charAt(1));
+                        marker = true;
+                    }
+                }
                 out.append(hour24 ? "HH" : "h");
             } else if (isDayPeriod(c)) {
                 if (!hour24) out.append(c);

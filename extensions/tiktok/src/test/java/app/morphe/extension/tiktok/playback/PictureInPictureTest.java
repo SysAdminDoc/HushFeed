@@ -769,6 +769,67 @@ public class PictureInPictureTest {
         assertEquals(View.VISIBLE, tabs.getVisibility());
     }
 
+    private PictureInPictureParams feedWindowParams(boolean playing) {
+        return ReflectionHelpers.callStaticMethod(PictureInPicture.class, "params",
+                ClassParameter.from(Activity.class, owner.get()), ClassParameter.from(View.class, video),
+                ClassParameter.from(boolean.class, playing));
+    }
+
+    @Test public void feedEntryUsesOnlyTheVisibleVideoForTheTransition() {
+        video.offsetLeftAndRight(-20);
+        video.offsetTopAndBottom(48);
+        Rect visible = new Rect();
+        assertTrue(video.getGlobalVisibleRect(visible));
+        assertTrue(visible.width() < video.getWidth());
+        Settings.PICTURE_IN_PICTURE.save(false);
+        assertNull(ReflectionHelpers.getField(feedWindowParams(true), "mSourceRectHint"));
+        Settings.PICTURE_IN_PICTURE.save(true);
+        assertNull(ReflectionHelpers.getField(feedWindowParams(false), "mSourceRectHint"));
+        Rect hint = ReflectionHelpers.getField(feedWindowParams(true), "mSourceRectHint");
+        assertNotNull(hint);
+        assertTrue(visible.contains(hint));
+        assertEquals(visible.height(), hint.height());
+        assertEquals(Math.round(visible.height() * 4f / 7), hint.width());
+        assertEquals(visible.exactCenterX(), hint.exactCenterX(), 0.5f);
+        video.setVisibility(View.GONE);
+        assertNull(ReflectionHelpers.getField(feedWindowParams(true), "mSourceRectHint"));
+    }
+
+    private Rect liveEntryHint(View source, Rational shape) {
+        PictureInPictureParams.Builder builder = new PictureInPictureParams.Builder()
+                .setAspectRatio(shape).setActions(java.util.Collections.emptyList());
+        PictureInPicture.hintLiveTransition(builder, source, shape);
+        PictureInPictureParams params = builder.build();
+        assertEquals(shape, ReflectionHelpers.<Rational>getField(params, "mAspectRatio"));
+        assertTrue(ReflectionHelpers.<List<?>>getField(params, "mUserActions").isEmpty());
+        return ReflectionHelpers.getField(params, "mSourceRectHint");
+    }
+
+    @Test public void liveEntryCropsThePlayingSurfaceToTheNativeWindowShape() {
+        Rational square = new Rational(1, 1);
+        Settings.PICTURE_IN_PICTURE.save(false);
+        assertNull(liveEntryHint(video, square));
+        Settings.PICTURE_IN_PICTURE.save(true);
+        Rect visible = new Rect();
+        assertTrue(video.getGlobalVisibleRect(visible));
+        assertTrue(visible.height() > visible.width());
+        int top = visible.top + (visible.height() - visible.width()) / 2;
+        assertEquals(new Rect(visible.left, top, visible.right, top + visible.width()),
+                liveEntryHint(video, square));
+        Rational tall = new Rational(1, 2);
+        int width = Math.round(visible.height() / 2f);
+        int left = visible.left + (visible.width() - width) / 2;
+        assertEquals(new Rect(left, visible.top, left + width, visible.bottom), liveEntryHint(video, tall));
+        assertEquals(visible, liveEntryHint(video, null));
+        assertNull(liveEntryHint(null, square));
+        assertNull(liveEntryHint(new TextureView(owner.get()), square));
+        video.setVisibility(View.GONE);
+        assertNull(liveEntryHint(video, square));
+        video.setVisibility(View.VISIBLE);
+        setPaused(true);
+        assertNull(liveEntryHint(video, square));
+    }
+
     /** A plain activity isn't a feed window, so leaving it opens nothing, switch on or off. */
     @Test public void leavingAnotherScreenOpensNothing() {
         Settings.PICTURE_IN_PICTURE.save(true);

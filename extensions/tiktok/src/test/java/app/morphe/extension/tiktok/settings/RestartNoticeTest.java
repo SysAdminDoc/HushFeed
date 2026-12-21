@@ -27,6 +27,40 @@ public class RestartNoticeTest {
     @After public void tearDownStatus() {
         SettingsStatus.foldableSplitViewEnabled = false;
     }
+    @Test public void cachedCommentFiltersOfferApplyUntilTheChangeIsUndone() {
+        boolean old = SettingsStatus.commentToolsEnabled;
+        SettingsStatus.commentToolsEnabled = true;
+        try (var owner = Robolectric.buildActivity(app.morphe.extension.tiktok.captions.CaptionToolsTest.CaptionActivity.class).setup().visible()) {
+            var activity = owner.get();
+            Utils.setContext(activity);
+            var fragment = new TikTokPreferenceFragment();
+            Bundle arguments = new Bundle();
+            arguments.putString("morphe_settings_section", "COMMENTS");
+            fragment.setArguments(arguments);
+            activity.getFragmentManager().beginTransaction().replace(android.R.id.content, fragment).commit();
+            activity.getFragmentManager().executePendingTransactions();
+            android.view.View slot = fragment.getView().findViewWithTag("hushfeed_restart_slot");
+            for (var filter : java.util.List.of(Settings.HIDE_VOICE_COMMENTS, Settings.HIDE_COMMENT_MEDIA,
+                    Settings.HIDE_SPAM_COMMENTS, Settings.HIDE_COMMENT_POLLS, Settings.HIDE_COMMENT_REPLY_PREVIEWS,
+                    Settings.HIDE_TRENDING_STICKER_COMMENTS, Settings.COMMENT_KEYWORD_FILTER)) {
+                var toggle = (SwitchPreference) fragment.findPreference(filter.key);
+                boolean before = toggle.isChecked();
+                try {
+                    toggle.setChecked(!before);
+                    org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
+                    assertEquals(filter.key, !before, filter.get().booleanValue());
+                    assertEquals(filter.key, android.view.View.VISIBLE, slot.getVisibility());
+                } finally {
+                    toggle.setChecked(before);
+                    org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
+                }
+                assertNotEquals(filter.key, android.view.View.VISIBLE, slot.getVisibility());
+            }
+        } finally {
+            SettingsStatus.commentToolsEnabled = old;
+        }
+    }
+
     @Test public void preferenceChangesSaveImmediatelyWithoutOpeningRestartDialog() throws Exception {
         try (var owner = Robolectric.buildActivity(app.morphe.extension.tiktok.captions.CaptionToolsTest.CaptionActivity.class).setup().visible()) {
             var activity = owner.get();

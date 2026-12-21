@@ -4,12 +4,16 @@
  */
 package app.morphe.patches.tiktok.interaction.videofit
 
+import app.morphe.patcher.patch.mutableClassDefBy
 import app.morphe.patcher.patch.patch
 import app.morphe.Fixtures
 import app.morphe.patcher.Patcher
 import app.morphe.patcher.PatcherConfig
 import app.morphe.takes
 import app.morphe.util.getReference
+import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import kotlinx.coroutines.runBlocking
 import org.junit.Rule
@@ -120,12 +124,36 @@ class PhotoSlideFitAnchorsTest {
                     val mode = whole[0].getReference<MethodReference>()!!
                     assertEquals("Lapp/morphe/extension/tiktok/interaction/PhotoSlideFit;->showsWholeImage()I",
                         "${mode.definingClass}->${mode.name}(${mode.parameterTypes.joinToString("")})${mode.returnType}")
+                    // A cached text-layout scale can replace the initial chooser before the
+                    // holder saves the scale it will restore when Clear display ends (#751).
+                    val holder = "Lcom/ss/android/ugc/aweme/ui/feed/subphoto/holders/SmartImagePhotoViewHolderV2;"
+                    val bind = mutableClassDefBy(holder).methods.single {
+                        it.parameterTypes == listOf("I", "I", "Landroid/graphics/Bitmap;", "Z", "Z")
+                    }.implementation!!.instructions.toList()
+                    val cached = bind.indices.single {
+                        bind[it].opcode == Opcode.IGET_OBJECT && bind[it].getReference<FieldReference>()?.let { field ->
+                            field.type == SCALE_TYPE && field.definingClass != holder
+                        } == true
+                    }
+                    assertEquals(
+                        "$version: a cached crop must not undo the fit",
+                        listOf(Opcode.MOVE_OBJECT_FROM16, Opcode.IGET, Opcode.INVOKE_STATIC, Opcode.MOVE_RESULT,
+                            Opcode.IF_EQZ, Opcode.SGET_OBJECT, Opcode.IGET),
+                        bind.drop(cached + 1).take(7).map { it.opcode },
+                    )
+                    assertEquals(ask.toString(), bind[cached + 3].getReference<MethodReference>().toString())
+                    assertEquals("FIT_CENTER", bind[cached + 6].getReference<FieldReference>()!!.name)
+                    assertEquals((bind[cached] as TwoRegisterInstruction).registerA,
+                        (bind[cached + 6] as OneRegisterInstruction).registerA)
+                    assertEquals((bind[cached + 7] as TwoRegisterInstruction).registerA,
+                        (bind[cached + 1] as TwoRegisterInstruction).registerA)
                     checked = true
                 }
             }
             SlideScaleTypeFingerprint.clearMatch()
             SlideContainerCropFingerprint.clearMatch()
             ShowsWholeImageFingerprint.clearMatch()
+            SlideBindFingerprint.clearMatch()
             Patcher(PatcherConfig(apk, temporary.newFolder())).use { patcher ->
                 patcher += setOf(probe)
                 runBlocking { patcher().collect { result -> result.exception?.let { throw it } } }

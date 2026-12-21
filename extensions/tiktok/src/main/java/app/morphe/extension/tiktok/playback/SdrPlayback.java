@@ -255,6 +255,8 @@ public final class SdrPlayback {
         boolean feed = SURFACE_VIEW_GATE.equals(key);
         if (!feed && !SEARCH_SURFACE_VIEW_GATE.equals(key)) return value;
         int answer = feed ? 0 : value & ~1;
+        // Grayscale uses the same chooser without changing HDR gears or the decoder.
+        if (VideoGrayscale.enabled()) return answer;
         if (answer == value || !inWindow()) return value;
         HookStatus.bound(FAMILY, "video drawn in the window");
         if (!describedWindow) {
@@ -280,6 +282,7 @@ public final class SdrPlayback {
      * (#468). Fit the video to the screen asks too, so its own drawing knows where the video is.
      */
     public static boolean inWindow() {
+        if (VideoGrayscale.enabled()) return true;
         Boolean settled = windowed;
         if (settled == null) {
             settled = sdk() >= WINDOW_TONE_MAPS_FROM && SettingsStatus.sdrPlaybackEnabled

@@ -46,6 +46,7 @@ public class ChatDeclutterTest {
         PausedProcess.set(false);
         Settings.HIDE_CHAT_CALL_BUTTONS.save(false);
         Settings.HIDE_CHAT_STICKER_BANNER.save(false);
+        Settings.SEPARATE_CHAT_POSTS.resetToDefault();
         Settings.HIDE_CHAT_TIPS.resetToDefault();
         Settings.HIDE_CHAT_ACTION_BAR.resetToDefault();
         Settings.TURN_OFF_CHAT_DOUBLE_TAP.resetToDefault();
@@ -64,6 +65,21 @@ public class ChatDeclutterTest {
         assertFalse(InboxControls.shouldShowChatStickerBanner());
         Settings.HIDE_CHAT_STICKER_BANNER.save(false);
         assertTrue(InboxControls.shouldShowChatStickerBanner());
+    }
+
+    @Test public void keepSharedPostsSeparateOnlyInUnpausedChatsWithTheSwitchOn() {
+        assertFalse(Settings.SEPARATE_CHAT_POSTS.defaultValue);
+        assertTrue(InboxControls.shouldStackChatPosts());
+
+        Settings.SEPARATE_CHAT_POSTS.save(true);
+        assertFalse(InboxControls.shouldStackChatPosts());
+        assertTrue(InboxControls.shouldShowChatStickerBanner());
+        PausedProcess.set(true);
+        assertTrue(InboxControls.shouldStackChatPosts());
+        PausedProcess.set(false);
+        assertFalse(InboxControls.shouldStackChatPosts());
+        Settings.SEPARATE_CHAT_POSTS.save(false);
+        assertTrue(InboxControls.shouldStackChatPosts());
     }
 
     @Test public void pausedEveryChatAnswerIsTikToks() {
@@ -244,6 +260,7 @@ public class ChatDeclutterTest {
             new InboxPreferenceCategory(activity, absent);
             assertNull(absent.findPreference("hide_chat_call_buttons"));
             assertNull(absent.findPreference("hide_chat_sticker_banner"));
+            assertNull(absent.findPreference("separate_chat_posts"));
             assertNull(absent.findPreference("hide_chat_tips"));
             assertNull(absent.findPreference("hide_chat_action_bar"));
             assertNull(absent.findPreference("turn_off_chat_double_tap"));
@@ -254,6 +271,7 @@ public class ChatDeclutterTest {
             new InboxPreferenceCategory(activity, present);
             assertNotNull(present.findPreference("hide_chat_call_buttons"));
             assertNotNull(present.findPreference("hide_chat_sticker_banner"));
+            assertNotNull(present.findPreference("separate_chat_posts"));
             assertNotNull(present.findPreference("hide_chat_tips"));
             assertNotNull(present.findPreference("hide_chat_action_bar"));
             assertNotNull(present.findPreference("turn_off_chat_double_tap"));

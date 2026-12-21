@@ -256,20 +256,21 @@ final class VideoDownloads {
 
     private static boolean start(Object aweme, Context context, boolean withCover, Object pick) {
         if (context == null) return false;
-        if (android.os.Build.VERSION.SDK_INT < 29
+        boolean vault = VideoStore.privateSave(context);
+        if (!vault && android.os.Build.VERSION.SDK_INT < 29
                 && context.checkSelfPermission(android.Manifest.permission.WRITE_EXTERNAL_STORAGE)
                 != android.content.pm.PackageManager.PERMISSION_GRANTED) return false;
         Object video = Reflect.property(aweme, "getVideo", "video");
-        List<SubtitleDownloads.Track> captions = captions(video);
+        List<SubtitleDownloads.Track> captions = vault ? Collections.emptyList() : captions(video);
         // A pick is the rendition itself, or TikTok's file the way Automatic takes it.
         String quality = pick == null ? Settings.DOWNLOAD_VIDEO_QUALITY.get() : "auto";
         boolean muted = Settings.DOWNLOAD_WITHOUT_SOUND.get();
-        boolean withDetails = Settings.DOWNLOAD_DETAILS.get();
+        boolean withDetails = !vault && Settings.DOWNLOAD_DETAILS.get();
         boolean detailsAsJson = Settings.DOWNLOAD_DETAILS_JSON.get();
         boolean withTags = Settings.DOWNLOAD_TAGS.get();
         long publicationTime = MediaDates.timeToStamp(aweme);
         boolean burnCaption = Settings.DOWNLOAD_BURN_CAPTION.get();
-        boolean checkSaved = Settings.CHECK_SAVED_VIDEOS.get();
+        boolean checkSaved = !vault && Settings.CHECK_SAVED_VIDEOS.get();
         // Read as the save is accepted: a forget in settings while it runs leaves it unrecorded.
         long archiveGeneration = SavedVideoArchive.generation();
         boolean showProgress = Settings.DOWNLOAD_PROGRESS.get();
@@ -278,7 +279,8 @@ final class VideoDownloads {
         // TikTok's own save has no second try, so a fallback to the stamped copy needs the save
         // here. So does a caption written in, which needs a file of our own to write it into, and
         // a pick, which TikTok's save has already stood aside for.
-        boolean extras = pick != null || withDetails || withTags || checkSaved || showProgress || stampedFallback || burnCaption;
+        boolean extras = VideoStore.handlesVideo(context) || pick != null || withDetails || withTags || checkSaved
+                || showProgress || stampedFallback || burnCaption;
         // Writing the caption in encodes the whole video again, the slow part of such a save, so
         // it gets the progress row and its Cancel whether or not the row was asked for.
         boolean showRow = showProgress || burnCaption;
@@ -315,7 +317,7 @@ final class VideoDownloads {
             // A details file can't come from TikTok's own save, so that save is refused here. A
             // progress row alone is no reason to refuse one TikTok could still have made. After a
             // pick there's no TikTok save left to run.
-            if (withDetails || pick != null) {
+            if (withDetails || pick != null || vault) {
                 Utils.showToastLong(L10n.t("No full file for this video. Try again later."));
                 return true;
             }
@@ -356,7 +358,7 @@ final class VideoDownloads {
             return extras;
         }
         String audioName = null;
-        if (AudioDownloads.enabled()) {
+        if (!vault && AudioDownloads.enabled()) {
             try {
                 audioName = DownloadFilenameFormatter.formatSelectedAudioName(aweme);
             } catch (RuntimeException exception) {
@@ -390,7 +392,7 @@ final class VideoDownloads {
                 Utils.showToastLong(L10n.t("No full file for this video. Try again later."));
                 return;
             }
-            Utils.showToastShort(L10n.f("Saving video to %1$s", path));
+            Utils.showToastShort(L10n.f("Saving video to %1$s", vault ? L10n.t("Locked vault") : path));
             List<File> temporary = new ArrayList<>();
             // The row offers Cancel, which lets the file under way finish and leaves the rest.
             // The video is the save itself: when it fails nothing else is tried; a sound or a
@@ -483,7 +485,7 @@ final class VideoDownloads {
                             progress.stop();
                             throw failure;
                         }
-                        if (checkSaved) {
+                        if (checkSaved && !published[0].inVault) {
                             try {
                                 SavedVideoArchive.remember(app, id, published[0], archiveGeneration);
                                 remembered[0] = true;
@@ -491,6 +493,8 @@ final class VideoDownloads {
                                 Logger.printException(() -> "Could not remember the saved video", failure);
                             }
                         }
+                    } else if (published[0].inVault) {
+                        progress.stop();
                     } else if (index == 1 && details != null) {
                         details.save(app, published[0], path);
                     } else if (index < firstSubtitle) {

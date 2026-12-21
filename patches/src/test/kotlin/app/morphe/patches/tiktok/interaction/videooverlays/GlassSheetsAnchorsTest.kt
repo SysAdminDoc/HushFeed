@@ -5,9 +5,14 @@
 package app.morphe.patches.tiktok.interaction.videooverlays
 
 import app.morphe.Fixtures
+import app.morphe.takes
 import app.morphe.patcher.util.proxy.mutableTypes.MutableClass
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.util.getReference
+import app.morphe.util.addInstructions
+import com.android.tools.smali.dexlib2.AccessFlags
+import com.android.tools.smali.dexlib2.immutable.ImmutableMethod
+import com.android.tools.smali.dexlib2.immutable.ImmutableMethodImplementation
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.Opcodes
 import com.android.tools.smali.dexlib2.iface.ClassDef
@@ -16,6 +21,7 @@ import com.android.tools.smali.dexlib2.iface.instruction.Instruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.RegisterRangeInstruction
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
+import com.android.tools.smali.dexlib2.iface.reference.StringReference
 import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -32,6 +38,83 @@ private const val DEFAULT_COMMENT_PAGE =
  * and the rest of each body as it was.
  */
 class GlassSheetsAnchorsTest {
+    @Test
+    fun onlyTheCommentHeightListenerChangesTheHeightReportedToThePlayer() {
+        Fixtures.forEachDeclared { apk ->
+            val dex = Fixtures.dexContainer(apk, Opcodes.getDefault())
+            val reports = mutableListOf<Method>()
+            val installed = mutableSetOf<String>()
+            for (entry in dex.dexEntryNames) {
+                for (owner in dex.getEntry(entry)!!.dexFile.classes) {
+                    for (method in owner.methods) {
+                        if (method.parameterTypes.size == 2 && method.parameterTypes.first().toString() == "F" &&
+                            CommentSheetShrinkFingerprint.takes(method, owner)
+                        ) reports += method
+                        if (owner.type != "Lcom/ss/android/ugc/aweme/feed/panel/BaseListFragmentPanel;") continue
+                        val body = method.implementation?.instructions ?: continue
+                        if (body.any { it.getReference<StringReference>()?.string ==
+                                "[setShowHeightChangeListenerForCommentDialog], scope not valid" }) {
+                            body.mapNotNull { it.getReference<MethodReference>() }
+                                .filter { it.name == "<init>" }.mapTo(installed) { it.definingClass }
+                        }
+                    }
+                }
+            }
+            val report = reports.single()
+            assertTrue(report.definingClass in installed)
+            val hooked = MutableMethod(report)
+            hooked.hookCommentSheetShrink()
+            val code = hooked.implementation!!.instructions
+            val shown = report.implementation!!.registerCount - 2
+            val call = code[0] as RegisterRangeInstruction
+            val target = code[0].getReference<MethodReference>()!!
+            assertEquals(GLASS_SHEETS_EXTENSION, target.definingClass)
+            assertEquals("commentShown", target.name)
+            assertEquals("F", target.returnType)
+            assertEquals(listOf("F"), target.parameterTypes.map { it.toString() })
+            assertEquals(shown, call.startRegister)
+            assertEquals(1, call.registerCount)
+            assertEquals(Opcode.MOVE_RESULT, code[1].opcode)
+            assertEquals(shown, (code[1] as OneRegisterInstruction).registerA)
+            assertEquals(report.implementation!!.instructions.map { it.opcode }, code.drop(2).map { it.opcode })
+        }
+    }
+
+    @Test
+    fun glassFollowsNativeInboxAndMessagePopupsAndBlockingWarnings() {
+        val popup = sample(
+            """
+                invoke-interface {v2}, LX/Menu;->show()V
+                invoke-virtual {v5, v6, v2, v2, v2}, LX/Popup;->showAtLocation(Landroid/view/View;III)V
+                return-void
+            """,
+        )
+        assertEquals(2, popup.hookMessagePopup())
+        val code = popup.implementation!!.instructions
+        assertCall("Inbox", code[1], "popupShown", listOf("Ljava/lang/Object;"), 2, 1)
+        assertCall("chat", code[3], "popupShown", listOf("Ljava/lang/Object;"), 5, 1)
+        val alert = sample(
+            """
+                invoke-virtual {v1}, LX/Wrap;->get()Landroid/app/Dialog;
+                move-result-object v0
+                invoke-static {v0}, LX/Show;->show(Landroid/app/Dialog;)V
+                sget-object v0, Lcom/ss/android/ugc/aweme/PopupMonitorServiceImpl;->instance:Lcom/ss/android/ugc/aweme/PopupMonitorServiceImpl;
+                invoke-static {v1}, Lcom/ss/android/ugc/aweme/PopupMonitorServiceImpl;->track(LX/Wrap;)V
+                return-void
+            """,
+        )
+        assertEquals(1, alert.hookAlertDialog())
+        assertCall("warning", alert.implementation!!.instructions[3], "tuxSheetShown",
+            listOf("Landroid/app/Dialog;"), 0, 1)
+    }
+
+    private fun sample(body: String): MutableMethod = MutableMethod(
+        ImmutableMethod(
+            "LX/Wrap;", "action", emptyList(), "V", AccessFlags.PUBLIC.value,
+            null, null, ImmutableMethodImplementation(8, emptyList(), null, null),
+        ),
+    ).apply { addInstructions(body) }
+
     private val wanted = setOf(TUX_BASE_SHEET, COMMENT_PAGE_BASE, DEFAULT_COMMENT_PAGE, SIDEBAR_MENU_PAGE, PROFILE_PAGE_MENU)
 
     @Test

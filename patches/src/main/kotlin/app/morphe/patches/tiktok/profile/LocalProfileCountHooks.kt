@@ -175,7 +175,6 @@ internal fun profileCountBridge(owner: String, getter: Method, formatter: Method
         move-result v1
         if-eqz v1, :native_count
         ${uidRead(getter)}
-        $component
     """ else """
         invoke-static {}, $LOCAL_COUNTS->enabled()Z
         move-result v1
@@ -184,12 +183,16 @@ internal fun profileCountBridge(owner: String, getter: Method, formatter: Method
         or-int/2addr v2, v1
         if-eqz v2, :native_count
         ${uidRead(getter)}
-        $component
         invoke-static { v3, v4, p2 }, $PROFILE_CHANGES->count($STRING$STRING$NUMBER)V
         if-eqz v1, :native_count
     """
+    // A hidden count still binds its real number. Visibility also applies on the
+    // native path, which can run without a signed-in user or a local edit.
+    val countView = if (legacy) "p1" else "p4"
     bridge.addInstructionsWithLabels(0, """
         $original
+        $component
+        invoke-static { $countView, v4 }, $LOCAL_COUNTS->styleCount($TEXT_VIEW$STRING)V
         $gate
         invoke-static { v3, v4 }, $LOCAL_COUNTS->override($STRING$STRING)$NUMBER
         move-result-object v2

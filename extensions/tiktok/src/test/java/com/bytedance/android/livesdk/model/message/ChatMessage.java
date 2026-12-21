@@ -10,6 +10,8 @@ import java.util.List;
 /** A LIVE chat line, with the fields a name alert reads by their real names and types. */
 public class ChatMessage extends BaseMessage {
     public String content;
+    public int communityflaggedStatus;
+    public boolean visibleToSender;
     public List<Long> mentionUserList = new ArrayList<>();
     public List<User> mentionUsers = new ArrayList<>();
     public User atUser;

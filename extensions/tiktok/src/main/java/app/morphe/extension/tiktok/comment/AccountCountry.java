@@ -4,6 +4,7 @@
  */
 package app.morphe.extension.tiktok.comment;
 
+import android.os.SystemClock;
 import android.content.Context;
 
 import app.morphe.extension.shared.Logger;
@@ -98,6 +99,65 @@ public final class AccountCountry {
         return SettingsStatus.copyIdsEnabled && Settings.COUNTRY_ON_PROFILES.get();
     }
 
+    /** Main thread. Coalesce the header's repeated binds and keep negative answers briefly. */
+    private static final Map<String, ProfileLookup> PROFILES = new LinkedHashMap<String, ProfileLookup>() {
+        @Override protected boolean removeEldestEntry(Map.Entry<String, ProfileLookup> entry) {
+            return size() > 64;
+        }
+    };
+
+    private static final class ProfileLookup {
+        final long started = SystemClock.elapsedRealtime();
+        Answer answer;
+        final Map<Object, Callback> waiting = new java.util.WeakHashMap<>();
+    }
+
+    public static String profileLine(String uid, String secUid, Object header, Callback ready) {
+        return profileLine(uid, secUid, header, ready, AccountCountry::lookup);
+    }
+
+    interface Lookup {
+        void request(String uid, String secUid, Callback callback);
+    }
+
+    /** An already seen region has no reliable source, so don't call it the account's location. */
+    static String profileLine(String uid, String secUid, Callback ready, Lookup lookup) {
+        return profileLine(uid, secUid, ready, ready, lookup);
+    }
+
+    private static String profileLine(String uid, String secUid, Object header, Callback ready, Lookup lookup) {
+        if (!onProfiles() || uid == null || uid.isEmpty()) return null;
+        ProfileLookup recent = PROFILES.get(uid);
+        boolean fresh = recent != null && SystemClock.elapsedRealtime() - recent.started < 60_000;
+        if (recent != null && recent.answer != null && recent.answer.code != null
+                && (fresh || recent.answer.outcome == Outcome.FOUND)) return countryLine(recent.answer);
+        String known = AuthorRegion.seenRegionByUid(uid);
+        String fallback = known == null ? null : L10n.t("Region") + " · " + countryName(known);
+        if (fresh) {
+            if (recent.answer == null) recent.waiting.put(header, ready);
+            return fallback;
+        }
+        if (secUid == null || secUid.isEmpty()) return fallback;
+        ProfileLookup pending = new ProfileLookup();
+        pending.waiting.put(header, ready);
+        PROFILES.put(uid, pending);
+        lookup.request(uid, secUid, answer -> {
+            if (PROFILES.get(uid) != pending) return;
+            List<Callback> bound = new ArrayList<>(pending.waiting.values());
+            pending.waiting.clear();
+            pending.answer = answer;
+            if (answer.code == null || !onProfiles()) return;
+            AuthorRegion.rememberSeen(uid, null, answer.code);
+            for (Callback listener : bound) listener.onAnswer(answer);
+        });
+        return fallback;
+    }
+
+    public static String countryLine(Answer answer) {
+        return L10n.f(answer.outcome == Outcome.FOUND ? "Account based in %1$s" : "Videos posted from %1$s",
+                countryName(answer.code));
+    }
+
     /** From the profile share sheet's button: looks the account up and toasts what came back. */
     public static void tell(String uid, String secUid) {
         lookup(uid, secUid, answer -> Utils.showToastLong(answered(uid, answer)));
@@ -115,8 +175,7 @@ public final class AccountCountry {
         if (answer.outcome == Outcome.FOUND || answer.outcome == Outcome.POSTED) {
             AuthorRegion.rememberSeen(uid, null, answer.code);
             CommenterDetails.onSettingChanged();
-            return L10n.f(answer.outcome == Outcome.FOUND ? "Account based in %1$s" : "Videos posted from %1$s",
-                    countryName(answer.code));
+            return countryLine(answer);
         }
         if (answer.outcome == Outcome.NONE) return L10n.t("TikTok gives no country for this account");
         return L10n.t("Couldn't get the country. Try again.");
@@ -159,10 +218,15 @@ public final class AccountCountry {
     private static Answer find(String uid, String secUid) throws Exception {
         Answer account = parse(fetch(PATH, query(uid, secUid)));
         if (account.outcome == Outcome.FOUND) return account;
+        return either(account, parsePosts(publicPosts(uid, secUid, "0", POSTS), uid));
+    }
+
+    /** A page of the same profile posts used by the country lookup, through the host client. */
+    public static String publicPosts(String uid, String secUid, String cursor, int count) throws Exception {
         Map<String, String> posts = query(uid, secUid);
-        posts.put("max_cursor", "0");
-        posts.put("count", String.valueOf(POSTS));
-        return either(account, parsePosts(fetch(POSTS_PATH, posts), uid));
+        posts.put("max_cursor", cursor);
+        posts.put("count", String.valueOf(count));
+        return fetch(POSTS_PATH, posts);
     }
 
     /** The profile's country, else the videos' one; no country when either reply had none. */

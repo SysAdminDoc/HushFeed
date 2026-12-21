@@ -6,6 +6,7 @@ package app.morphe.extension.tiktok.ghostmode;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.os.SystemClock;
 
 import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.Utils;
@@ -21,6 +22,7 @@ import com.ss.android.ugc.aweme.feed.model.Aweme;
 
 import org.json.JSONObject;
 
+import java.lang.ref.WeakReference;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Method;
 import java.nio.charset.StandardCharsets;
@@ -67,8 +69,8 @@ public final class LocalLikes {
     private static final Map<String, Like> liked = new LinkedHashMap<>();
     /** Every kept video's id, for any account, so the feed's reads skip the rest at once. */
     private static final Set<String> ids = Collections.newSetFromMap(new ConcurrentHashMap<>());
-    /** Kept likes TikTok was told were taken back, whose unlike it is about to send. */
-    private static final Set<String> unliking = Collections.newSetFromMap(new ConcurrentHashMap<>());
+    /** Hide a heart while the unlike reaches the interceptor. A model reset alone isn't an unlike. */
+    private static final long UNLIKE_WAIT_MS = 2_000L;
     /** The creator and caption of videos just liked, by id, for the list. */
     private static final Map<String, String[]> details = new LinkedHashMap<String, String[]>() {
         @Override
@@ -88,6 +90,13 @@ public final class LocalLikes {
         final String creator;
         final String caption;
         final long likedMs;
+        // UI only, guarded by liked. Neither belongs in the account's saved likes.
+        WeakReference<Object> shownOn;
+        long unlikeUntil;
+
+        boolean awaitingUnlike() {
+            return unlikeUntil != 0 && elapsed() < unlikeUntil;
+        }
 
         Like(String aid, String creator, String caption, long likedMs) {
             this.aid = aid;
@@ -141,18 +150,14 @@ public final class LocalLikes {
                 // The like goes out when there's no answer to give it.
                 if (response == null) {
                     // TikTok gets this like, so it isn't one to keep here any more.
-                    unliking.remove(key);
                     forget(key);
                     return null;
                 }
-                unliking.remove(key);
                 keep(account, aid);
                 return response;
             }
-            boolean kept = unliking.contains(key) || isKept(key);
-            if (!kept) return null;
+            if (!isKept(key)) return null;
             Object response = on ? response(interceptor, request) : null;
-            unliking.remove(key);
             forget(key);
             // Off, or with no answer to give, the unlike goes out. TikTok never had the like, so
             // it changes nothing there.
@@ -179,7 +184,13 @@ public final class LocalLikes {
             String aid = ((Aweme) aweme).getAid();
             if (aid == null || !ids.contains(aid) || !enabled()) return value;
             String account = SignedInUser.id();
-            return account != null && isKept(key(account, aid)) ? 1 : value;
+            if (account == null) return value;
+            synchronized (liked) {
+                Like like = liked.get(key(account, aid));
+                if (like == null || like.awaitingUnlike()) return value;
+                if (like.shownOn == null || like.shownOn.get() != aweme) like.shownOn = new WeakReference<>(aweme);
+                return 1;
+            }
         } catch (Throwable unreadable) {
             return value;
         }
@@ -187,9 +198,9 @@ public final class LocalLikes {
 
     /**
      * Called by Aweme.setUserDigg with the video and the value TikTok sets, before it's set. A
-     * like keeps the video's creator and caption for the list. Taking a kept like back takes the
-     * video off the phone at once, so the heart doesn't come back red while the unlike waits to
-     * go out. Never throws.
+     * like keeps the video's creator and caption for the list. A zero can be a model refresh
+     * or an unlike. Hide the heart briefly for a possible tap, but only the unlike request in
+     * {@link #answer} removes a kept like. Never throws.
      */
     public static void setUserDigg(Object aweme, int value) {
         try {
@@ -207,8 +218,16 @@ public final class LocalLikes {
             if (!ids.contains(aid)) return;
             String account = SignedInUser.id();
             if (account == null) return;
-            String key = key(account, aid);
-            if (forget(key)) unliking.add(key);
+            // PoiUgcItem.hydrateDiggableAweme copies the server's zero while binding a fresh
+            // model. A zero-to-zero write only looks like a tap if we showed a heart on it.
+            boolean alreadyZero = Integer.valueOf(0).equals(Reflect.readField(aweme, "userDigg"));
+            synchronized (liked) {
+                Like like = liked.get(key(account, aid));
+                if (like == null) return;
+                if (alreadyZero && (like.shownOn == null || like.shownOn.get() != aweme)) return;
+                like.unlikeUntil = elapsed() + UNLIKE_WAIT_MS;
+                like.shownOn = null;
+            }
         } catch (Throwable unreadable) {
             HookStatus.threw(HOOK_FAMILY, GhostMode.LOCAL_LIKE, unreadable);
         }
@@ -223,7 +242,7 @@ public final class LocalLikes {
     /** Takes back every like the signed-in account kept here, and hands them over for an undo. */
     public static void clear(LocalWatchHistory.Listener listener) {
         String account = SignedInUser.id();
-        List<LocalWatchHistory.Entry> rows = entries();
+        List<LocalWatchHistory.Entry> rows = entries(true);
         if (account != null) {
             for (LocalWatchHistory.Entry row : rows) forget(key(account, row.aid));
         }
@@ -246,6 +265,10 @@ public final class LocalLikes {
 
     /** The signed-in account's kept likes, newest first. */
     static List<LocalWatchHistory.Entry> entries() {
+        return entries(false);
+    }
+
+    private static List<LocalWatchHistory.Entry> entries(boolean includePending) {
         String account = SignedInUser.id();
         List<LocalWatchHistory.Entry> rows = new ArrayList<>();
         if (account == null) return rows;
@@ -255,6 +278,7 @@ public final class LocalLikes {
             for (Map.Entry<String, Like> kept : liked.entrySet()) {
                 if (!kept.getKey().startsWith(prefix)) continue;
                 Like like = kept.getValue();
+                if (!includePending && like.awaitingUnlike()) continue;
                 rows.add(new LocalWatchHistory.Entry(like.aid, like.creator, like.caption, like.likedMs));
             }
         }
@@ -431,6 +455,11 @@ public final class LocalLikes {
         return account + "/" + aid;
     }
 
+    private static long elapsed() {
+        Long forTests = nowForTests;
+        return forTests != null ? forTests : SystemClock.elapsedRealtime();
+    }
+
     private static long now() {
         Long forTests = nowForTests;
         return forTests != null ? forTests : System.currentTimeMillis();
@@ -441,7 +470,6 @@ public final class LocalLikes {
         synchronized (liked) {
             liked.clear();
             ids.clear();
-            unliking.clear();
             loaded = false;
         }
         synchronized (details) {

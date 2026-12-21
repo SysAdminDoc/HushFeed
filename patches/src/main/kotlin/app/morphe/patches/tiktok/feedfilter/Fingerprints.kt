@@ -896,37 +896,59 @@ internal object TakoFeedTriggerRoofBindFingerprint : Fingerprint(
     },
 )
 
-private const val TAKO_RIGHT_BOTTOM_ENTRANCE = "Lcom/ss/android/ugc/aweme/tako/otherpage/feed/mainentrance/ui/"
+private const val TAKO_CORNER = "Lcom/ss/android/ugc/aweme/tako/otherpage/feed/mainentrance/"
+internal const val TAKO_CELL = "${TAKO_CORNER}ui/TakoRightBottomInCellEntrance;"
+internal const val TAKO_OPT = "${TAKO_CORNER}opt/TakoRightBottomFixedEntranceOpt;"
 
 /**
  * The Tako bubble at the bottom right of a feed video (discussion #115), a component of its own
- * in the Tako package rather than the tikbot button or the ask bar. TikTok draws it from one of
- * two subclasses of a shared base: the fixed one that stays put while the pager scrolls and the
- * one inside each cell. Each binds through a single {@code (VideoItemParams)V} method that only
+ * in the Tako package rather than the tikbot button or the ask bar. The original fixed and
+ * in-cell entrances share a base. Each binds through a single {@code (VideoItemParams)V} method that only
  * tells the entrance's view model whether to show (Mr on 47.1.4), and each launches the
  * coroutine that applies that answer from {@code onViewCreated}, right after the base lays out.
  */
 internal object TakoRightBottomFixedEntranceBindFingerprint : Fingerprint(
-    definingClass = "${TAKO_RIGHT_BOTTOM_ENTRANCE}TakoRightBottomFixedEntrance;",
+    definingClass = "${TAKO_CORNER}ui/TakoRightBottomFixedEntrance;",
     returnType = "V",
     parameters = listOf("Lcom/ss/android/ugc/aweme/feed/model/VideoItemParams;"),
 )
 
 internal object TakoRightBottomInCellEntranceBindFingerprint : Fingerprint(
-    definingClass = "${TAKO_RIGHT_BOTTOM_ENTRANCE}TakoRightBottomInCellEntrance;",
+    definingClass = TAKO_CELL,
     returnType = "V",
     parameters = listOf("Lcom/ss/android/ugc/aweme/feed/model/VideoItemParams;"),
 )
 
 internal object TakoRightBottomFixedEntranceCreatedFingerprint : Fingerprint(
-    definingClass = "${TAKO_RIGHT_BOTTOM_ENTRANCE}TakoRightBottomFixedEntrance;",
+    definingClass = "${TAKO_CORNER}ui/TakoRightBottomFixedEntrance;",
     name = "onViewCreated",
     returnType = "V",
     parameters = listOf("Landroid/view/View;"),
 )
 
 internal object TakoRightBottomInCellEntranceCreatedFingerprint : Fingerprint(
-    definingClass = "${TAKO_RIGHT_BOTTOM_ENTRANCE}TakoRightBottomInCellEntrance;",
+    definingClass = TAKO_CELL,
+    name = "onViewCreated",
+    returnType = "V",
+    parameters = listOf("Landroid/view/View;"),
+)
+
+/** 48.3.2's second entrance binds the item itself, casting it from Object at entry. */
+internal object TakoRightBottomOptBindFingerprint : Fingerprint(
+    definingClass = TAKO_OPT,
+    returnType = "V",
+    parameters = listOf("Ljava/lang/Object;"),
+    custom = { method, _ ->
+        method.implementation?.instructions?.firstOrNull()?.let {
+            it.opcode == Opcode.CHECK_CAST &&
+                it.getReference<com.android.tools.smali.dexlib2.iface.reference.TypeReference>()?.type ==
+                    "Lcom/ss/android/ugc/aweme/feed/model/VideoItemParams;"
+        } == true
+    },
+)
+
+internal object TakoRightBottomOptCreatedFingerprint : Fingerprint(
+    definingClass = TAKO_OPT,
     name = "onViewCreated",
     returnType = "V",
     parameters = listOf("Landroid/view/View;"),
@@ -1526,10 +1548,10 @@ internal object RecUserCardSurfaceFingerprint : Fingerprint(
     strings = listOf("friend_recommend_card"),
 )
 
-internal object ProfileAdResponseReadFingerprint : Fingerprint(
+internal class ProfileAdResponseReadFingerprint(val response: String) : Fingerprint(
     filters = listOf(
         fieldAccess(
-            definingClass = PROFILE_AD_RESPONSE_DESCRIPTOR,
+            definingClass = response,
             name = "awemeList",
             type = "Ljava/util/List;",
         ),

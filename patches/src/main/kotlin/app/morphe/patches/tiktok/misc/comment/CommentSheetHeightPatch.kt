@@ -21,6 +21,7 @@ import app.morphe.patches.tiktok.misc.settings.settingsPatch
 import app.morphe.patches.tiktok.shared.guardAtEntry
 import app.morphe.util.addInstruction
 import app.morphe.util.addInstructions
+import app.morphe.util.addInstructionsAtControlFlowLabel
 import app.morphe.util.addInstructionsWithLabels
 import app.morphe.util.getReference
 import com.android.tools.smali.dexlib2.AccessFlags
@@ -56,20 +57,22 @@ private fun Method.isStaticContextToInt() =
 /**
  * The comment sheet's height in pixels (`LX/0FRY;->LIZ(Context)I` on 47.4.3). It reads the
  * sheet's mode from TikTok's server config and turns it into 68 or 73 percent of the content
- * view's height, a ratio from the config, or a fixed height from TikTok's resources, and keeps
- * the answer in a static field. The two shares are named nowhere else.
+ * view's height, a ratio from the config, or a fixed height from TikTok's resources. 48.3.2
+ * takes a UI scale before the context and moves the cache out to its callers.
  */
 internal object CommentSheetHeightFingerprint : Fingerprint(
     accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.STATIC),
     returnType = "I",
-    parameters = listOf(CONTEXT),
     // Both calls are in the method; naming them lets the patcher read only the classes that make
     // them before the literals are looked at.
     filters = listOf(
         methodCall(definingClass = "Landroid/view/View;", name = "findViewById"),
         methodCall(definingClass = "Landroid/content/res/Resources;", name = "getDimension"),
     ),
-    custom = { method, _ -> method.loadsLiteral(SHARE_68) && method.loadsLiteral(SHARE_73) },
+    custom = { method, _ ->
+        (method.isStaticContextToInt() || method.parameterTypes.map(CharSequence::toString) == listOf("F", CONTEXT)) &&
+            method.loadsLiteral(SHARE_68) && method.loadsLiteral(SHARE_73)
+    },
 )
 
 /**
@@ -130,6 +133,10 @@ internal object CommentInputCheckFingerprint : Fingerprint(
     custom = { method, _ -> method.loadsLiteral(SHARE_68) },
 )
 
+private fun List<Instruction>.paramsBefore(index: Int) = subList(0, index).indexOfLast {
+    it.opcode == Opcode.INVOKE_VIRTUAL && it.getReference<MethodReference>()?.name == "getLayoutParams"
+}
+
 /** Where [method] writes [paramsClass]'s height, each with the register of the view whose params it is. */
 internal fun panelHeightWrites(method: Method, paramsClass: String): List<Triple<Int, Int, Int>> {
     val instructions = method.implementation!!.instructions.toList()
@@ -139,9 +146,7 @@ internal fun panelHeightWrites(method: Method, paramsClass: String): List<Triple
                 it.definingClass == paramsClass && it.name == "height"
             } == true
     }.map { (index, instruction) ->
-        val paramsCall = instructions.subList(0, index).indexOfLast {
-            it.opcode == Opcode.INVOKE_VIRTUAL && it.getReference<MethodReference>()?.name == "getLayoutParams"
-        }
+        val paramsCall = instructions.paramsBefore(index)
         if (paramsCall < 0) throw PatchException("$PATCH: ${method.definingClass}->${method.name} writes a height on no view")
         Triple(
             index,
@@ -160,7 +165,6 @@ internal fun fullHeightSibling(classDef: ClassDef, height: Method): Method {
         ?: throw PatchException("$PATCH: ${classDef.type} has ${siblings.size} full height methods, not one")
 }
 
-/** The no-argument `()I` the height method calls first: the sheet's mode from TikTok's config. */
 /**
  * Where [panel] gets the sheet mode's answer: the move after its call to [mode] (up to 48.1.3), or
  * on 48.2.3, which inlined that call, the move after the lazy value's `Number.intValue()` (a static
@@ -337,29 +341,15 @@ internal fun MutableMethod.resizePanelOnBind(sizing: Method) {
     )
 }
 
+/** The no-argument `()I` the height method calls first: the sheet's mode from TikTok's config. */
 internal fun sheetModeCall(height: Method): MethodReference =
     height.implementation?.instructions?.firstNotNullOfOrNull { instruction ->
         if (instruction.opcode != Opcode.INVOKE_STATIC) return@firstNotNullOfOrNull null
         instruction.getReference<MethodReference>()?.takeIf { it.parameterTypes.isEmpty() && it.returnType == "I" }
     } ?: throw PatchException("$PATCH: ${height.definingClass}->${height.name} asks for no sheet mode")
 
-@Suppress("unused")
-val commentSheetHeightPatch = bytecodePatch(
-    name = "Open the comments at full height",
-    description = "Opens the comment sheet at the full height of the screen instead of part " +
-        "way up, or at a height you pick from 40 to 90 percent of it. Starts off. Turn it on in " +
-        "Hushfeed settings > Comments.",
-) {
-    category("Comments")
-    dependsOn(settingsPatch, sharedExtensionPatch)
-
-    compatibleWith(*AppCompatibilities.tiktok())
-
-    execute {
-        val height = CommentSheetHeightFingerprint.method
-        val sibling = fullHeightSibling(CommentSheetHeightFingerprint.classDef, height)
-        val mode = sheetModeCall(height)
-
+internal fun sizeSheetHeight(height: MutableMethod, sibling: Method, panels: List<MutableMethod>) {
+    if (height.isStaticContextToInt()) {
         // Switched on, the height is the sibling's, worked out fresh each time, so the cached
         // share is neither read nor written and switching off again gives TikTok's height back.
         // The sibling's answer can take in the status bar, so it is trimmed to the room between
@@ -377,14 +367,52 @@ val commentSheetHeightPatch = bytecodePatch(
                 return v0
             """,
         )
+        return
+    }
 
-        // The panel only asks for that height when the mode is above 0 (exactly 1 on 48.3.2), so
-        // the mode it reads is lifted while the switch is on. The register is the panel method's
-        // own scratch, written again before anything else reads it. 48.3.2 sizes the panel in both
-        // shapes, nw0(IZ)V and nZ(Configuration)V, each reading the mode, so every one that reads
-        // it is lifted (its large-screen rZ(Configuration)V reads none and stays as it is).
+    // On 48.3.2 both the large-screen panel and the comment parser cache the result of
+    // (float, Context)I. Changing it there would stick after switching off, and a warm cache
+    // would skip our hook. The panel gets its layout params after the two paths join, before
+    // comparing the requested height to the current one and choosing either height write.
+    val panel = panels.singleOrNull { method ->
+        method.implementation!!.instructions.any { it.getReference<MethodReference>() == height }
+    } ?: throw PatchException("$PATCH: no unique panel calls ${height.name}")
+    val writes = panelHeightWrites(panel, "Landroid/widget/FrameLayout\$LayoutParams;")
+    val (pixels, view) = writes.map { it.second to it.third }.distinct().singleOrNull()
+        ?: throw PatchException("$PATCH: ${panel.name} has no common panel height")
+    val code = panel.implementation!!.instructions.toList()
+    panel.addInstructionsAtControlFlowLabel(
+        code.paramsBefore(writes.first().first),
+        """
+            invoke-static {v$view, v$pixels}, $EXTENSION->panelHeight(Landroid/view/View;I)I
+            move-result v$pixels
+        """,
+    )
+}
+
+@Suppress("unused")
+val commentSheetHeightPatch = bytecodePatch(
+    name = "Open the comments at full height",
+    description = "Opens the comment sheet at the full height of the screen instead of part " +
+        "way up, or at a height you pick from 40 to 90 percent of it. Starts off. Turn it on in " +
+        "Hushfeed settings > Comments.",
+) {
+    category("Comments")
+    dependsOn(settingsPatch, sharedExtensionPatch)
+
+    compatibleWith(*AppCompatibilities.tiktok())
+
+    execute {
+        val height = CommentSheetHeightFingerprint.method
+        val sibling = fullHeightSibling(CommentSheetHeightFingerprint.classDef, height)
+        val mode = sheetModeCall(height)
         val panelClass = CommentPanelSizeFingerprint.classDef
-        val panels = commentPanels(panelClass.methods)
+        val sizingMethods = commentPanels(panelClass.methods)
+        sizeSheetHeight(height, sibling, sizingMethods)
+
+        // Lift the mode for both the bind and configuration paths. The large-screen path
+        // above already fills the panel by weight and has no mode to lift.
+        val panels = sizingMethods
             .mapNotNull { panel -> panelModeRead(panel, mode)?.let { panel to it } }
         if (panels.isEmpty()) {
             throw PatchException("$PATCH: ${CommentPanelSizeFingerprint.method.name} reads no sheet mode")

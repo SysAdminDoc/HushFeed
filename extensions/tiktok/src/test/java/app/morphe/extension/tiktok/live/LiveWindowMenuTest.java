@@ -1149,6 +1149,67 @@ public class LiveWindowMenuTest {
         }
     }
 
+    @Test public void heldPlayerUsesOnlyTheQualitiesOfTheStreamThatOpenedThisRoom() {
+        class HeldPage {
+            final com.bytedance.android.livesdkapi.session.EnterRoomConfig config =
+                    new com.bytedance.android.livesdkapi.session.EnterRoomConfig();
+        }
+        HeldPage page = new HeldPage();
+        room.streamUrl = null;
+        page.config.mStreamData.streamRoomId = Long.parseLong(room.idStr);
+        page.config.mStreamData.pullStreamData = "{\"data\":{\"hd\":{},\"ld\":{}}}";
+        List<String[]> offered = LiveWindowMenu.qualities(room, page);
+        assertEquals(2, offered.size());
+        assertEquals("hd", offered.get(0)[0]);
+        assertEquals("ld", offered.get(1)[0]);
+        page.config.mStreamData.streamRoomId++;
+        assertTrue(LiveWindowMenu.qualities(room, page).isEmpty());
+        QualityRoom cached = new QualityRoom();
+        cached.idStr = room.idStr;
+        cached.streamUrl.liveCoreSDKData.pullData.streamData = "{\"data\":{\"sd\":{}}}";
+        page.config.mRoomsData.enterRoomCache = cached;
+        assertEquals("sd", LiveWindowMenu.qualities(room, page).get(0)[0]);
+        cached.idStr = Long.toString(page.config.mStreamData.streamRoomId);
+        assertTrue(LiveWindowMenu.qualities(room, page).isEmpty());
+    }
+
+    @Test public void aHeldRoomNeverOffersOrRunsAccountActionsEvenFromAnOlderMenu() throws Exception {
+        boolean ghost = SettingsStatus.ghostModeEnabled;
+        String before = SignedInUser.idForTests;
+        SignedInUser.idForTests = "1234";
+        LiveWindowMenu.canFollowForTests = true;
+        ((User) room.owner).secUid = "MS4wHost";
+        Object account = ReflectionHelpers.callConstructor(
+                Class.forName("app.morphe.extension.tiktok.privacy.FakeTikTok$Account"));
+        ReflectionHelpers.setStaticField(HostFollow.class, "servicesForTests", account);
+        ReflectionHelpers.setStaticField(HostFollow.class, "executorForTests", (Executor) Runnable::run);
+        SmartRouter.OPENED.clear();
+        try {
+            LiveWindowMenu.Row previous = message();
+            assertNotNull(previous);
+            assertTrue(offersFollow());
+            SettingsStatus.ghostModeEnabled = true;
+            Settings.GHOST_MODE.save(true);
+            Settings.GHOST_HIDE_LIVE_VIEWS.save(true);
+            assertNull(message());
+            assertFalse(offersFollow());
+            LiveWindowMenu.act(activity, room, previous);
+            tapFollow();
+            assertTrue(SmartRouter.OPENED.isEmpty());
+            assertEquals(List.of(), ReflectionHelpers.getField(account, "requests"));
+            assertTrue(names(LiveWindowMenu.screenRows(room, LivePipRecord.HIDDEN, true, "hd"))
+                    .contains("Copy username @some.host"));
+        } finally {
+            SettingsStatus.ghostModeEnabled = ghost;
+            Settings.GHOST_MODE.resetToDefault();
+            Settings.GHOST_HIDE_LIVE_VIEWS.resetToDefault();
+            ReflectionHelpers.setStaticField(HostFollow.class, "servicesForTests", null);
+            ReflectionHelpers.setStaticField(HostFollow.class, "executorForTests", null);
+            SignedInUser.idForTests = before;
+            SmartRouter.OPENED.clear();
+        }
+    }
+
     private LiveWindowMenu.Row message() {
         for (LiveWindowMenu.Row row : LiveWindowMenu.screenRows(room, LivePipRecord.RECORD, true, "hd")) {
             if ("Message".equals(row.label)) return row;

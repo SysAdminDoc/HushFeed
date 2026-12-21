@@ -25,6 +25,8 @@ import app.morphe.extension.tiktok.SettingsContextRule;
 import app.morphe.extension.tiktok.blockauthor.BlockAuthorPatch;
 import app.morphe.extension.tiktok.settings.L10n;
 import app.morphe.extension.tiktok.settings.Settings;
+import app.morphe.extension.tiktok.speed.PlaybackSpeedPatch;
+import com.ss.android.ugc.aweme.feed.model.Aweme;
 
 import com.ss.android.ugc.aweme.common.widget.VerticalViewPager;
 import com.ss.android.ugc.aweme.feed.assem.ability.IVideoCommentAbility;
@@ -470,6 +472,74 @@ public class DoubleTapCommentsTest {
 
         assertEquals(0, before.presses);
         assertEquals(1, onScreen.presses);
+    }
+
+    @Test public void withoutCommentBindingsAnAdjacentLivePreviewOnlyBlocksSpeedWhenVisible() {
+        VerticalViewPager pager = feed(root, "one", "live");
+        View name = new View(activity);
+        name.setId(0x7f0acfa1);
+        ((ViewGroup) pager.getChildAt(1)).addView(name, new FrameLayout.LayoutParams(90, 45));
+        layOut(root);
+        GestureActions.ANCHOR_IDS.putForTests(activity.getPackageName(), "tv_live_nickname", name.getId());
+        try {
+            Object video = new GestureActionsTest.Clip("one");
+            assertTrue(GestureActions.canChangeSpeed(video, "one"));
+            pager.scrollTo(0, PAGE_HEIGHT);
+            assertFalse(GestureActions.canChangeSpeed(video, "one"));
+            pager.scrollTo(0, 0);
+            assertTrue(GestureActions.canChangeSpeed(video, "one"));
+        } finally {
+            GestureActions.ANCHOR_IDS.clear();
+        }
+    }
+
+    @Test public void onlyTheCellBindingMayKnowThisIsAPhoto() {
+        VerticalViewPager pager = feed(root, "one");
+        CommentAssem owner = assem(pager, 0, "one");
+        layOut(root);
+        GestureActionsTest.Clip player = new GestureActionsTest.Clip("one");
+        Object photo = new Object() {
+            public final String aid = "one";
+            public final int awemeType = 150;
+        };
+        GestureActions.bindCommentView(owner, new Object() {
+            public final Object aweme = photo;
+        });
+        assertFalse(GestureActions.canChangeSpeed(player, "one"));
+    }
+
+    @Test public void speedLeavesTheOldPlayerAloneAfterASwipeEvenBeforeNewProgress() {
+        VerticalViewPager pager = feed(root, "one", "two", "live");
+        assem(pager, 0, "one");
+        assem(pager, 1, "two");
+        layOut(root);
+        Object controller = new Object();
+        List<Float> speeds = new ArrayList<>();
+        PlaybackSpeedPatch.NativePlayer before = PlaybackSpeedPatch.nativeForTests;
+        PlaybackSpeedPatch.nativeForTests = new PlaybackSpeedPatch.NativePlayer() {
+            @Override public Aweme aweme(Object player) {
+                return new Aweme() {
+                    @Override public String getAid() { return "one"; }
+                };
+            }
+
+            @Override public void setSpeed(Object player, float speed) {
+                speeds.add(speed);
+            }
+        };
+        try {
+            PlaybackSpeedPatch.onPlayerProgress(controller, "one");
+            assertFalse(Float.isNaN(PlaybackSpeedPatch.liveStartSpeed()));
+            pager.scrollTo(0, PAGE_HEIGHT);
+            assertFalse(PlaybackSpeedPatch.setLiveSpeed(2f));
+            pager.scrollTo(0, 2 * PAGE_HEIGHT);
+            assertTrue(Float.isNaN(PlaybackSpeedPatch.liveStartSpeed()));
+            assertFalse(PlaybackSpeedPatch.setLiveSpeed(2f));
+            assertTrue(speeds.isEmpty());
+        } finally {
+            PlaybackSpeedPatch.nativeForTests = before;
+            org.robolectric.util.ReflectionHelpers.setStaticField(PlaybackSpeedPatch.class, "onScreen", null);
+        }
     }
 
     @Test public void aLinkCopiedRightAfterASwipeIsTheVideoOnScreens() {

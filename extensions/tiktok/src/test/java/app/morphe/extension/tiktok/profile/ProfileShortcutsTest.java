@@ -11,6 +11,8 @@ import com.ss.android.ugc.profile.platform.base.data.ProfileUser;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
+import app.morphe.extension.tiktok.SignedInUser;
 
 import org.junit.After;
 import org.junit.Rule;
@@ -30,6 +32,8 @@ public class ProfileShortcutsTest {
     }
 
     @After public void reset() {
+        SignedInUser.idForTests = null;
+        Settings.STORY_HIGHLIGHTS.save(false);
         Settings.HIDDEN_PROFILE_SHORTCUTS.save("");
         Settings.PROFILE_SHORTCUT_PICKS.save("");
         Settings.PROFILE_SHORTCUT_CATALOG.save("");
@@ -60,6 +64,79 @@ public class ProfileShortcutsTest {
         List<String> result = new ArrayList<>();
         for (Object component : components) result.add(((ProfileComponents) component).componentName);
         return result;
+    }
+
+    public static final class Header {
+        public boolean LLJL = true;
+        public Map<?, ?> LLJJJIL = Map.of("story_highlight", new Object());
+        public Header LLLFF = this;
+        public String uid = "123";
+        public ProfileUser LLJLLIL = user(node("header", null));
+
+        Header bind(List<ProfileComponents> rows) {
+            LLJLLIL.headerComponents.components = rows;
+            return this;
+        }
+
+        public Header getValue() { return this; }
+        public Header Fi1() { return this; }
+        public Header getUserProfileInfo() { return this; }
+    }
+
+    @Test public void restoresTheMissingHighlightRowOnlyOnAnEligibleOwnProfile() {
+        SignedInUser.idForTests = "123";
+        Header header = new Header();
+        List<ProfileComponents> original = List.of(node("bio", null), node("advanced_feature", null),
+                node("recommend", null));
+        header.bind(original);
+        assertFalse(Settings.STORY_HIGHLIGHTS.get());
+        assertSame(original, ProfileShortcuts.highlights(header, original));
+        Settings.STORY_HIGHLIGHTS.save(true);
+        header.LLJL = false;
+        assertSame(original, ProfileShortcuts.highlights(header, original));
+        header.LLJL = true;
+        header.uid = "456";
+        assertSame(original, ProfileShortcuts.highlights(header, original));
+        header.uid = "123";
+        SignedInUser.idForTests = "";
+        assertSame(original, ProfileShortcuts.highlights(header, original));
+        SignedInUser.idForTests = "123";
+        header.LLJJJIL = Map.of();
+        assertSame(original, ProfileShortcuts.highlights(header, original));
+        header.LLJJJIL = Map.of("story_highlight", new Object());
+        assertSame(original, ProfileShortcuts.highlights(header.bind(new ArrayList<>(original)), original));
+        var visible = ProfileShortcuts.highlights(header.bind(original), original);
+        assertSame(visible, ProfileShortcuts.highlights(header.bind(visible), visible));
+        assertEquals(List.of("bio", "advanced_feature", "story_highlight", "recommend"), names(visible));
+        assertEquals(List.of("bio", "advanced_feature", "recommend"), names(original));
+        ProfileComponents highlights = visible.get(2);
+        assertEquals("story_highlight", highlights.componentId);
+        assertEquals(List.of("story_highlight_collection_list"), names(highlights.components));
+        var list = (ProfileComponents) highlights.components.get(0);
+        assertEquals("story_highlight_collection_base_item", list.componentId);
+        assertNull(list.actions);
+    }
+
+    @Test public void keepsNativeHighlightsAndBannerEvenWhenTheNameIsMissing() {
+        SignedInUser.idForTests = "123";
+        Settings.STORY_HIGHLIGHTS.save(true);
+        Header header = new Header();
+        for (String key : List.of("story_highlight", "story_highlight_banner_base_item",
+                "story_highlight_collection_base_item")) {
+            var nativeRow = node(null, null);
+            nativeRow.componentId = key;
+            var rows = new ArrayList<>(List.<ProfileComponents>of(node("bio", null), nativeRow));
+            assertSame(rows, ProfileShortcuts.highlights(header.bind(rows), rows));
+            assertEquals(2, rows.size());
+            assertSame(nativeRow, rows.get(1));
+        }
+        var wrapped = node("extra", null, node("story_highlight", null));
+        var rows = new ArrayList<>(List.<ProfileComponents>of(node("bio", null), wrapped));
+        assertSame(rows, ProfileShortcuts.highlights(header.bind(rows), rows));
+        assertEquals(2, rows.size());
+        List<ProfileComponents> empty = new ArrayList<>();
+        assertSame(empty, ProfileShortcuts.highlights(header, empty));
+        assertTrue(empty.isEmpty());
     }
 
     @Test public void hidesTheChosenShortcutsInPlaceByTitleKindOrFeatureId() {

@@ -18,6 +18,7 @@ import app.morphe.patcher.patch.PatchException
 import app.morphe.patches.tiktok.misc.settings.configurableBytecodePatch as bytecodePatch
 import app.morphe.patches.shared.compat.AppCompatibilities
 import app.morphe.patches.tiktok.interaction.authorregion.DetailActivityOnCreateFingerprint
+import app.morphe.patches.tiktok.interaction.gesture.playerLayerPatch
 import app.morphe.patches.tiktok.misc.absettings.hookAppAbIntBoundary
 import app.morphe.patches.tiktok.misc.extension.sharedExtensionPatch
 import app.morphe.patches.tiktok.misc.inbox.MainActivityOnCreateFingerprint
@@ -68,7 +69,7 @@ val hideVideoOverlaysPatch = bytecodePatch(
         "suggestion under a video. Starts off. Turn it on in Hushfeed settings > Feed screen.",
 ) {
     category("Feed")
-    dependsOn(settingsPatch, sharedExtensionPatch)
+    dependsOn(settingsPatch, sharedExtensionPatch, playerLayerPatch)
 
     compatibleWith(*AppCompatibilities.tiktokAndLite())
 
@@ -252,13 +253,21 @@ val hideVideoOverlaysPatch = bytecodePatch(
         val glassSheets = resolveGlassSheets(PATCH_NAME, packageMetadata.versionName in declaredVersions()) {
             mutableClassDefByOrNull(it)
         }
+        val commentShrink = CommentSheetShrinkFingerprint.methodOrNull
+        if (commentShrink == null && packageMetadata.versionName in declaredVersions()) {
+            throw PatchException("$PATCH_NAME: the comment sheet no longer reports its height to the player.")
+        }
         // A missing new control must not leave an otherwise failed patch partly applied.
         controls()
         badgeList()
         // The extension reads the switch as each sheet lays out, so it needs no restart. The
         // markers run before checkHooks, which reports the hooks this build didn't take.
         glassSheets.forEach { it.apply() }
+        val resize = commentShrink?.takeIf { glassSheets.any { hook -> hook.marker == "commentSheetHooked" } }
+        resize?.hookCommentSheetShrink()
+        hookAdditionalGlass(InlineMessageMenuFingerprint.methodOrNull) { mutableClassDefByOrNull(it) }
         status.addInstruction(0, "invoke-static {}, $GLASS_SHEETS_EXTENSION->checkHooks()V")
+        if (resize != null) status.addInstruction(0, "invoke-static {}, $GLASS_SHEETS_EXTENSION->commentResizeHooked()V")
         glassSheets.forEach { status.addInstruction(0, "invoke-static {}, $GLASS_SHEETS_EXTENSION->${it.marker}()V") }
         // The regional Report button above the creator's avatar (issue #21). Answering false is
         // the state every region without the button already runs in.

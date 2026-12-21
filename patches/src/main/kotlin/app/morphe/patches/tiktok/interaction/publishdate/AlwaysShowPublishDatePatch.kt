@@ -114,6 +114,9 @@ val alwaysShowPublishDatePatch = bytecodePatch(
         ProfileGridHolderBindFingerprint.method.hookGridCorners(ProfileGridHolderBindFingerprint.originalMethod) {
             classDefByOrNull(it)?.superclass
         }
+        RepostGridBindFingerprint.method.hookGridCorners(RepostGridBindFingerprint.originalMethod) {
+            classDefByOrNull(it)?.superclass
+        }
         // Remember saved videos (#516): the same bind, with the post, for a gone video's tile.
         ProfileGridHolderBindFingerprint.method.hookSavedVideoTile(ProfileGridHolderBindFingerprint.originalMethod) {
             classDefByOrNull(it)?.superclass

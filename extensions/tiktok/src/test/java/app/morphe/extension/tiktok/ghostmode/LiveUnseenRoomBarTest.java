@@ -400,7 +400,7 @@ public class LiveUnseenRoomBarTest {
     }
 
     /**
-     * #554: a held room that names no host shows the line alone, then the pill and its menu as
+     * #554, #744: a held room that names no host still offers the menu. The pill fills in as
      * soon as its page's enter config has the host, which the next tick reads. The menu's Copy
      * username and Share take that host too, and nothing is sent.
      */
@@ -420,7 +420,10 @@ public class LiveUnseenRoomBarTest {
             LinearLayout bar = bar(content);
             assertNotNull(bar);
             LinearLayout pill = (LinearLayout) bar.getChildAt(0);
-            assertEquals("no host yet", View.GONE, pill.getVisibility());
+            assertEquals("no host yet", View.GONE, pill.getChildAt(1).getVisibility());
+            assertEquals(View.VISIBLE, pill.getVisibility());
+            assertEquals(View.VISIBLE, pill.getChildAt(2).getVisibility());
+            assertFalse(pill.isClickable());
             assertEquals(View.VISIBLE, bar.getChildAt(1).getVisibility());
             assertNull(LiveUnseenRoomBar.knownUsername(page.room));
 
@@ -468,6 +471,72 @@ public class LiveUnseenRoomBarTest {
             assertNull(LiveUnseenRoomBar.profileIntent(activity, "two words"));
             assertNull(LiveUnseenRoomBar.profileIntent(activity, null));
         } finally {
+            activity.finish();
+        }
+    }
+
+    @Test public void aHeldRoomWithNoHostOrCountsStillOpensTheLocalMenu() throws Exception {
+        on();
+        boolean controls = SettingsStatus.liveControlsEnabled;
+        SettingsStatus.liveControlsEnabled = true;
+        Activity activity = Robolectric.buildActivity(Activity.class).setup().get();
+        ViewGroup content = activity.findViewById(android.R.id.content);
+        ConfigPage page = new ConfigPage(activity, ROOM);
+        LiveUnseenTest.Interceptor enter = new LiveUnseenTest.Interceptor(ENTER);
+        try {
+            assertThrows(IOException.class, () -> LiveUnseen.holdEnter(enter, "chain"));
+            LiveUnseenRoomBar.refresh(activity, page);
+            assertNotNull(bar(content));
+            LinearLayout pill = (LinearLayout) bar(content).getChildAt(0);
+            assertEquals(View.GONE, pill.getChildAt(0).getVisibility());
+            assertEquals(View.VISIBLE, pill.getChildAt(2).getVisibility());
+            assertTrue(pill.getChildAt(2).performClick());
+            Shadows.shadowOf(Looper.getMainLooper()).idle();
+            Dialog dialog = ShadowDialog.getLatestDialog();
+            assertNotNull(dialog);
+            assertTrue(dialog.isShowing());
+            assertNull(Shadows.shadowOf(activity).getNextStartedActivity());
+            page.room.idStr = "7571234567890123477";
+            LiveUnseenRoomBar.refresh(activity, page);
+            assertFalse("the old menu closed", dialog.isShowing());
+            assertTrue(enter.sentWith.isEmpty());
+            assertEquals(1, LiveUnseen.heldForTests());
+        } finally {
+            SettingsStatus.liveControlsEnabled = controls;
+            LiveMenuSheet.dismiss();
+            activity.finish();
+        }
+    }
+
+    @Test public void aHeldRoomReadsChangesToItsOwnCachedViewersOnly() {
+        on();
+        Activity activity = Robolectric.buildActivity(Activity.class).setup().get();
+        ViewGroup content = activity.findViewById(android.R.id.content);
+        ConfigPage page = new ConfigPage(activity, ROOM);
+        Room cached = new Room();
+        page.config.mRoomsData.enterRoomCache = cached;
+        cached.idStr = ROOM;
+        cached.createTime = System.currentTimeMillis() / 1000 - 120;
+        cached.userCount = 321;
+        try {
+            LiveUnseenRoomBar.refresh(activity, page);
+            assertNotNull(bar(content));
+            TextView text = (TextView) bar(content).getChildAt(1);
+            assertTrue(text.getText().toString().contains("LIVE for "));
+            assertTrue(text.getText().toString().contains("321 watching"));
+            cached.userCount = 422;
+            LiveUnseenRoomBar.refresh(activity, page);
+            assertTrue(text.getText().toString().contains("422 watching"));
+            page.room.userCount = 523;
+            LiveUnseenRoomBar.refresh(activity, page);
+            assertTrue(text.getText().toString().contains("523 watching"));
+            cached.idStr = "7571234567890123477";
+            page.room.userCount = 0;
+            page.room.createTime = System.currentTimeMillis() / 1000 - 60;
+            LiveUnseenRoomBar.refresh(activity, page);
+            assertFalse(text.getText().toString().contains("watching"));
+        } finally {
+            LiveUnseenRoomBar.paused(activity);
             activity.finish();
         }
     }

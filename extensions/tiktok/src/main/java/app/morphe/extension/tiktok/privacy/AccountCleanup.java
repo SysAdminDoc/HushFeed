@@ -6,6 +6,7 @@ package app.morphe.extension.tiktok.privacy;
 
 import android.app.ActivityManager;
 import android.content.Context;
+import android.view.WindowManager;
 
 import java.lang.ref.WeakReference;
 import java.text.DateFormat;
@@ -34,6 +35,7 @@ import app.morphe.extension.tiktok.privacy.CleanupRunner.Failure;
 import app.morphe.extension.tiktok.privacy.CleanupRunner.Outcome;
 import app.morphe.extension.tiktok.privacy.CleanupRunner.Source;
 import app.morphe.extension.tiktok.settings.L10n;
+import app.morphe.extension.tiktok.settings.SettingsStatus;
 import app.morphe.extension.tiktok.settings.preference.SettingsActionBanner;
 
 /**
@@ -70,8 +72,7 @@ public final class AccountCleanup {
     }
 
     /**
-     * Checks who you follow against your followers, with a running count and Stop, then counts
-     * down to unfollowing the accounts that don't follow you back, saying how many there are.
+     * Checks who you follow against your followers, then lets you pick who to unfollow.
      */
     public static void startUnfollow(Context context) {
         Utils.runOnMainThreadNowOrLater(() -> begin(context, Kind.NOT_FOLLOWING_BACK, null, null));
@@ -197,7 +198,8 @@ public final class AccountCleanup {
 
     private static void begin(Context context, Kind kind, List<String> picked, List<Comment> pickedComments,
             Again again) {
-        if (SignedInUser.id() == null) {
+        String owner = SignedInUser.id();
+        if (owner == null) {
             SettingsActionBanner.showNotice(context, L10n.t(context, "Sign in to TikTok first"));
             return;
         }
@@ -221,7 +223,16 @@ public final class AccountCleanup {
                 }
                 return;
             }
-            run = new Run(context, kind, picked, pickedComments);
+            if (kind == Kind.NOTIFICATIONS_AND_SYSTEM
+                    && (!SettingsStatus.accountCleanupEnabled || !SettingsStatus.inboxFilterEnabled)) {
+                SettingsActionBanner.showNotice(context, L10n.t(context, "Not available on this TikTok version"));
+                return;
+            }
+            if (kind == Kind.NOTIFICATIONS_AND_SYSTEM && AccountCleanupSources.systemGroup(owner) == 0) {
+                SettingsActionBanner.showNotice(context, L10n.t(context, "Open Inbox first to load System notifications"));
+                return;
+            }
+            run = new Run(context, owner, kind, picked, pickedComments);
             active = run;
         }
         CleanupBox last = lastBox;
@@ -267,6 +278,9 @@ public final class AccountCleanup {
             case COMMENTS:
                 first = L10n.f(context, "Removing comments in %1$d", seconds);
                 break;
+            case NOTIFICATIONS_AND_SYSTEM:
+                first = L10n.f(context, "Deleting Activity and system notifications in %1$d", seconds);
+                break;
             case NOTIFICATIONS:
                 first = L10n.f(context, "Removing notifications in %1$d", seconds);
                 break;
@@ -286,6 +300,8 @@ public final class AccountCleanup {
                 return L10n.f(context, "Removing all likes in %1$d", seconds);
             case COMMENTS:
                 return L10n.f(context, "Removing all comments in %1$d", seconds);
+            case NOTIFICATIONS_AND_SYSTEM:
+                return L10n.f(context, "Deleting Activity and system notifications in %1$d", seconds);
             case NOTIFICATIONS:
                 return L10n.f(context, "Removing all notifications in %1$d", seconds);
             default:
@@ -313,23 +329,34 @@ public final class AccountCleanup {
     }
 
     /**
-     * What the follow back check couldn't see, for its banner and the run's box (#663): how many
-     * accounts TikTok counts against how many its list gave, with why when {@code why} is set, or
-     * that the list was cut at the cap. Empty when the check saw every account TikTok counts or
-     * the numbers aren't known.
+     * Completed scan totals shared by the preview and the run's box (#663). A missing
+     * profile counter and an incomplete scan are different from a hidden account.
      */
     static List<String> checkSummary(Context context, FollowLists.NotFollowingBack found, boolean why) {
         List<String> lines = new ArrayList<>();
+        if (found.end != FollowLists.End.DONE) return lines;
         if (found.capped && found.listed > 0) {
             lines.add(L10n.f(context, "Only the first %1$d accounts you follow were checked.", found.listed));
         } else if (found.unlisted() > 0) {
-            lines.add(L10n.f(context, "TikTok counts %1$d but listed %2$d. %3$d couldn't be checked.",
-                    found.counted, found.listed, found.unlisted()));
+            lines.add(followingGap(context, found.counted, found.listed));
             if (why) {
                 lines.add(L10n.t(context, "TikTok leaves banned, deactivated and hidden accounts out of its list."));
             }
+        } else if (found.listed >= 0) {
+            lines.add(found.counted > 0
+                    ? L10n.f(context, "Following: %1$d reported, %2$d scanned.", found.counted, found.listed)
+                    : L10n.f(context, "Following scanned: %1$d", found.listed));
+        }
+        if (found.followersListed >= 0 && found.followersCounted > found.followersListed) {
+            lines.add(L10n.f(context, "Followers: %1$d on your profile, %2$d scanned. %3$d missing.",
+                    found.followersCounted, found.followersListed, found.followersCounted - found.followersListed));
         }
         return lines;
+    }
+
+    private static String followingGap(Context context, int counted, int listed) {
+        return L10n.f(context, "TikTok counts %1$d but listed %2$d. %3$d couldn't be checked.",
+                counted, listed, counted - listed);
     }
 
     /** The check's running count, out of TikTok's own count once a reply has given it (#663). */
@@ -350,6 +377,7 @@ public final class AccountCleanup {
                 return L10n.f(context, "Likes removed: %1$d", count);
             case COMMENTS:
                 return L10n.f(context, "Comments removed: %1$d", count);
+            case NOTIFICATIONS_AND_SYSTEM:
             case NOTIFICATIONS:
                 return L10n.f(context, "Notifications removed: %1$d", count);
             default:
@@ -407,6 +435,9 @@ public final class AccountCleanup {
      * (#557). With none skipped it's the same as {@link #endText(Context, Kind, End, int)}.
      */
     static String endText(Context context, Kind kind, End end, int count, int skipped) {
+        if (kind == Kind.NOTIFICATIONS_AND_SYSTEM && end == End.UNSUPPORTED) {
+            return L10n.f(context, "A notification list is unavailable. Removed %1$d.", count);
+        }
         if (skipped <= 0 || kind == Kind.NOT_FOLLOWING_BACK) return endText(context, kind, end, count);
         switch (end) {
             case DONE:
@@ -454,6 +485,7 @@ public final class AccountCleanup {
         private final WeakReference<Context> context;
         /** For text once the settings window is gone; never a screen. */
         private final Context application;
+        private final String owner;
         private final Kind kind;
         /** The comments picked from the history, or null for a whole list. */
         private final List<String> picked;
@@ -474,7 +506,7 @@ public final class AccountCleanup {
         private volatile boolean checkHidden;
         /** Stop was tapped during the check. */
         private volatile boolean checkStopped;
-        /** The accounts the check found not following back, id to secure id. */
+        /** The accounts picked from the check, id to secure id. */
         private Map<String, String> unfollow;
         /** Their handles by id, for the log. */
         private Map<String, String> unfollowHandles = Collections.emptyMap();
@@ -484,11 +516,14 @@ public final class AccountCleanup {
         private List<String> summary = Collections.emptyList();
         /** TikTok's own count of the accounts you follow, once the check has heard it. */
         private volatile int counted = -1;
+        /** Only a complete following list can report a gap while the followers are read. */
+        private volatile int listed = -1;
         /** What every pause of the run is multiplied by: more than 1 for a second try. */
         private int pace = 1;
 
-        Run(Context context, Kind kind, List<String> picked, List<Comment> pickedComments) {
+        Run(Context context, String owner, Kind kind, List<String> picked, List<Comment> pickedComments) {
             this.context = new WeakReference<>(context);
+            this.owner = owner;
             Context app = context.getApplicationContext();
             this.application = app != null ? app : context;
             this.kind = kind;
@@ -525,6 +560,11 @@ public final class AccountCleanup {
             if (!first && !SettingsActionBanner.showingProgressOf(cancel)) {
                 cancelled = true;
                 finished(this);
+                return;
+            }
+            if ((first || seconds == 0) && !owner.equals(SignedInUser.id())) {
+                if (!first) SettingsActionBanner.dismissProgress(cancel);
+                cancel();
                 return;
             }
             if (seconds == 0) {
@@ -600,6 +640,12 @@ public final class AccountCleanup {
                 }
 
                 @Override
+                public void followingDone(int count, int total) {
+                    listed = count;
+                    counted = total;
+                }
+
+                @Override
                 public void followers(int count) {
                     checked(stopped, true, count);
                 }
@@ -625,8 +671,9 @@ public final class AccountCleanup {
             Utils.runOnMainThread(() -> {
                 if (stopped.get()) return;
                 Context ui = ui();
-                if (!SettingsActionBanner.showProgress(ui, checkingText(ui, followers, count, counted),
-                        L10n.t(ui, "Stop"), stop, false)) {
+                String text = checkingText(ui, followers, count, counted);
+                if (followers && listed >= 0 && counted > listed) text += "\n" + followingGap(ui, counted, listed);
+                if (!SettingsActionBanner.showProgress(ui, text, L10n.t(ui, "Stop"), stop, false)) {
                     checkHidden = true;
                     stopped.set(true);
                 }
@@ -637,11 +684,29 @@ public final class AccountCleanup {
             checking = null;
             boolean inSight = !checkHidden && SettingsActionBanner.showingProgressOf(stop);
             SettingsActionBanner.dismissProgress(stop);
-            if (inSight && found.end == FollowLists.End.DONE && !found.accounts.isEmpty()) {
-                unfollow = found.accounts;
-                unfollowHandles = found.handles;
-                summary = checkSummary(ui(), found, true);
-                tick(COUNTDOWN_SECONDS);
+            if (inSight && !checkStopped && found.end == FollowLists.End.DONE && !found.accounts.isEmpty()) {
+                if (!owner.equals(SignedInUser.id())) {
+                    cancel();
+                    return;
+                }
+                try {
+                    UnfollowPicker.show(ui(), found, selected -> {
+                        if (selected.isEmpty()) {
+                            finished(this);
+                            return;
+                        }
+                        unfollow = selected;
+                        unfollowHandles = new HashMap<>();
+                        for (String id : selected.keySet()) {
+                            if (found.handles.containsKey(id)) unfollowHandles.put(id, found.handles.get(id));
+                        }
+                        summary = checkSummary(ui(), found, true);
+                        tick(COUNTDOWN_SECONDS);
+                    });
+                } catch (WindowManager.BadTokenException | WindowManager.InvalidDisplayException gone) {
+                    Logger.printException(() -> "Could not open the unfollow list", gone);
+                    finished(this);
+                }
                 return;
             }
             finished(this);
@@ -651,9 +716,11 @@ public final class AccountCleanup {
                 Context ui = ui();
                 String text = checkEndText(ui, checkStopped ? FollowLists.End.STOPPED : found.end);
                 if (!checkStopped && found.end == FollowLists.End.DONE) {
-                    // Nobody to unfollow, and still fewer accounts than the profile says (#663).
-                    List<String> unseen = checkSummary(ui, found, false);
-                    if (!unseen.isEmpty()) text += "\n" + unseen.get(0);
+                    // A partial view of the list can't establish that everyone follows you back.
+                    if (found.capped || found.unlisted() > 0) {
+                        text = L10n.t(ui, "No one to unfollow in the scanned list.");
+                    }
+                    for (String line : checkSummary(ui, found, false)) text += "\n" + line;
                 }
                 SettingsActionBanner.showNotice(ui, text);
             }
@@ -782,7 +849,10 @@ public final class AccountCleanup {
             }
             Map<String, String> handles = unfollowHandles;
             List<String> carried = summary;
-            shown.retry(() -> retryUnfollow(ui(), left, handles, carried));
+            shown.retry(() -> {
+                if (owner.equals(SignedInUser.id())) retryUnfollow(ui(), left, handles, carried);
+                else notice(ui(), L10n.t(ui(), "Cancelled"));
+            });
         }
     }
 

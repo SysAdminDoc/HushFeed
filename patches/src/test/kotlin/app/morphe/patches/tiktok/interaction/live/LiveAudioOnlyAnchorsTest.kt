@@ -115,7 +115,8 @@ class LiveAudioOnlyAnchorsTest {
             val flag = audioSwitchFlag(gates.single())
             assertEquals(VIDEO_LIVE_MANAGER, flag.definingClass)
             assertEquals("I", flag.type)
-            if ("48.3.2" in apk.name) assertEquals("${apk.name}: the flag", "w", flag.name)
+            assertEquals("${apk.name}: switch returns whether it succeeded", "Z", gates.single().returnType)
+            if ("48.3.2" in apk.name) assertEquals("${apk.name}: the flag", "i", flag.name)
 
             // It's the server's EnableOnlyAudioInAoRes: the player's settings parse stores it there.
             val manager = classes[VIDEO_LIVE_MANAGER] ?: throw AssertionError("${apk.name}: $VIDEO_LIVE_MANAGER is gone")
@@ -130,9 +131,16 @@ class LiveAudioOnlyAnchorsTest {
             }
             assertTrue("${apk.name}: the server setting no longer lands in ${flag.name}", stored)
 
-            val soundOnly = manager.methods.filter { LiveAudioUrlGateFingerprint.takes(it, manager) }
-            assertEquals("${apk.name}: the sound-only check", 1, soundOnly.size)
-            for (method in listOf(gates.single(), soundOnly.single())) {
+            val soundOnly = audioUrlChecks(manager.methods, flag)
+            assertEquals("${apk.name}: direct and resolved sound-only checks", 2, soundOnly.size)
+            val checks = manager.methods.filter { method ->
+                method.returnType == "Z" && method.parameterTypes.isEmpty() &&
+                    method.implementation?.instructions?.any {
+                        it.opcode == Opcode.IGET && (it as ReferenceInstruction).reference == flag
+                    } == true
+            }
+            assertEquals("${apk.name}: no sound-only check skipped", checks.toSet(), soundOnly.toSet())
+            for (method in listOf(gates.single()) + soundOnly) {
                 // The hook as the patch writes it: right after each read, the extension answers
                 // the flag into the same register before anything branches on it.
                 val hooked = MutableMethod(method)
@@ -142,7 +150,7 @@ class LiveAudioOnlyAnchorsTest {
                     code[at].opcode == Opcode.IGET && ((code[at] as ReferenceInstruction).reference as FieldReference).name == flag.name
                 }
                 assertEquals("${apk.name}: ${method.name} reads", reads.size, hookedReads)
-                if ("48.3.2" in apk.name) assertEquals("${apk.name}: ${method.name} reads", if (method == soundOnly.single()) 1 else 2, reads.size)
+                if ("48.3.2" in apk.name) assertEquals("${apk.name}: ${method.name} reads", if (method in soundOnly) 1 else 2, reads.size)
                 for (read in reads) {
                     val register = (code[read] as TwoRegisterInstruction).registerA
                     val call = code[read + 1]

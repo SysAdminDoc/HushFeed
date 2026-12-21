@@ -249,7 +249,7 @@ public final class DramaEpisodes {
         return forTests != null ? forTests : AccountCountry::fetch;
     }
 
-    private static Reader reader() throws ReflectiveOperationException {
+    static Reader reader() throws ReflectiveOperationException {
         Reader forTests = readerForTests;
         if (forTests != null) return forTests;
         Reader found = reader;

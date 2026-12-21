@@ -36,6 +36,7 @@ public class SettingsRowChecklistTest {
 
     @After public void reset() {
         PausedProcess.set(false);
+        Settings.HUSHFEED_LANGUAGE.save("tiktok");
         Settings.SETTINGS_ROW_PICKS.save("");
         Settings.SETTINGS_ROW_CATALOG.save("");
     }
@@ -62,6 +63,40 @@ public class SettingsRowChecklistTest {
             row(root, "logout").setChecked(true);
             row(root, "shake").setChecked(false);
             assertEquals("gone_row, logout", checklist.buildPicks());
+        }
+    }
+
+    @Test public void closeFriendsKeepsItsPlaceAndItsPickWhenThePageLanguageChanges() {
+        Settings.SETTINGS_ROW_CATALOG.save("private_account,blocked_account,display,live_settings,close_friend");
+        Settings.SETTINGS_ROW_PICKS.save("close_friend");
+        try (var owner = Robolectric.buildActivity(Host.class).setup()) {
+            Utils.setContext(owner.get());
+            Settings.HUSHFEED_LANGUAGE.save("en");
+            View root = new SettingsRowChecklistPreference(owner.get()).onCreateDialogView();
+            CheckBox close = row(root, "close_friend");
+            android.view.ViewGroup parent = (android.view.ViewGroup) close.getParent();
+            assertTrue(parent.indexOfChild(row(root, "private_account")) < parent.indexOfChild(close));
+            assertTrue(parent.indexOfChild(close) < parent.indexOfChild(row(root, "blocked_account")));
+            assertEquals("Close Friends", close.getText().toString());
+            Settings.HUSHFEED_LANGUAGE.save("az");
+            SettingsRowChecklistPreference sheet = new SettingsRowChecklistPreference(owner.get());
+            root = sheet.onCreateDialogView();
+            assertEquals("Yaxın Dostlar", row(root, "close_friend").getText().toString());
+            assertTrue(row(root, "close_friend").isChecked());
+            assertEquals("CANLI yayım", row(root, "live_settings").getText().toString());
+            row(root, "display").setChecked(true);
+            assertEquals("close_friend, display", sheet.buildPicks());
+        }
+    }
+
+    @Test public void theDisplayChoiceUsesTheNativePageMeaningOnlyInsideTheChecklist() {
+        Settings.SETTINGS_ROW_CATALOG.save("display");
+        try (var owner = Robolectric.buildActivity(Host.class).setup()) {
+            Utils.setContext(owner.get());
+            Settings.HUSHFEED_LANGUAGE.save("es");
+            View root = new SettingsRowChecklistPreference(owner.get()).onCreateDialogView();
+            assertEquals("Mostrar", row(root, "display").getText().toString());
+            assertEquals("Pantalla", app.morphe.extension.tiktok.settings.L10n.t(owner.get(), "Display"));
         }
     }
 

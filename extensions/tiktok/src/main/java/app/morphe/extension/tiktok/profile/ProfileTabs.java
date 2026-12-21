@@ -14,6 +14,7 @@ import java.util.Map;
 import java.util.Set;
 
 import app.morphe.extension.shared.Logger;
+import app.morphe.extension.tiktok.settings.SettingsStatus;
 import app.morphe.extension.tiktok.settings.Settings;
 
 /**
@@ -118,9 +119,19 @@ public final class ProfileTabs {
             Logger.printDebug(() -> "Profile tabs: " + type + " " + name + (hide ? " hidden" : " kept"));
             if (!hide) kept.add(type);
         }
-        // Never an empty strip, and the pager's own list when nothing was taken out. A new
-        // ArrayList otherwise, since the pager swaps entries in the list it gets.
-        if (kept.isEmpty() || kept.size() == types.size()) return types;
+        // A creator can have only tabs that were picked. Keep one, preferably Videos,
+        // instead of undoing every pick. TikTok swaps entries in the result.
+        if (kept.size() == types.size() || types.size() < 2) return types;
+        if (kept.isEmpty()) {
+            Object fallback = types.get(0);
+            for (Object type : types) {
+                if (VIDEOS.equals(names.get(type))) {
+                    fallback = type;
+                    break;
+                }
+            }
+            kept.add(fallback);
+        }
         return kept;
     }
 
@@ -256,6 +267,11 @@ public final class ProfileTabs {
 
     private static boolean isRow(String key) {
         return rowIndex(key) >= 0;
+    }
+
+    /** The separate Stickers restoration gate also runs while TikTok builds the profile. */
+    public static boolean hidesStickers() {
+        return SettingsStatus.profileTabsEnabled && hiddenNames().contains("profile_tab_sticker_store");
     }
 
     /** TikTok's names for the tabs the picks hide. Paused, the default, so none. */

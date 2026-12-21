@@ -108,7 +108,7 @@ final class ProxyRelay {
             "tiktok-row.org", "tiktok-shops.eu", "tiktok-shops.us", "tiktok-us.org", "tiktokapis.com",
             "tiktokcdn.com", "tiktokcdn-eu.com", "tiktokcdn-us.com", "tiktokv.com", "tiktokv.eu",
             "tiktokv.us", "tiktokw.eu", "tiktokw.us", "tokopedia.com", "tokopediax.com", "tt-best.com",
-            "tt-in.com", "tt-lol.com", "tt-mov.com", "tt-video.com", "ttwstatic.com"));
+            "tt-in.com", "tt-lol.com", "tt-mov.com", "tt-video.com", "ttcdn-us.com", "ttwstatic.com"));
 
     /** Turned-down hosts already logged. Capped, since whoever reaches the port picks the names. */
     private static final Set<String> REFUSALS_LOGGED = Collections.newSetFromMap(new ConcurrentHashMap<>());

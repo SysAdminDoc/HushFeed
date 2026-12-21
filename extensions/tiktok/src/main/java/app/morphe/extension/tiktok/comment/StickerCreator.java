@@ -50,8 +50,8 @@ import java.util.concurrent.atomic.AtomicReference;
 
 /**
  * Create on the comment panel's saved stickers page (#156): pick a photo and it becomes one of your
- * saved stickers, the way TikTok's own Create sticker does. Make sticker in a video's share sheet
- * (#88) does the same with the video's cover when TikTok's animated sticker editor can't open.
+ * saved stickers, the way TikTok's own Create sticker does. Make sticker in the share sheet (#88)
+ * does the same with the displayed photo or a video's cover if the animated editor can't open.
  *
  * <p>The app ships everything this needs except the button. Its sticker API still declares
  * {@code im/sticker/save} (the DM canvas called it up to 47.9.3), Photo to sticker adds a saved
@@ -257,15 +257,27 @@ public final class StickerCreator {
      * (#214): the video's cover becomes one of your saved stickers.
      */
     public static void fromCover(Context context, Object aweme) {
+        fromStill(context, (app, target) -> coverFetcher.fetch(app, aweme, target));
+    }
+
+    public static void fromPhoto(Context context, List<String> urls) {
+        fromStill(context, (app, target) -> CoverSaver.fetchImage(app, urls, target));
+    }
+
+    private interface Still {
+        boolean fetch(Context app, File target) throws IOException;
+    }
+
+    private static void fromStill(Context context, Still image) {
         if (context == null) return;
         Context app = context.getApplicationContext();
         start(() -> {
-            File cover = new File(app.getCacheDir(), "hushfeed-sticker-cover-" + System.nanoTime() + ".img");
+            File temp = new File(app.getCacheDir(), "hushfeed-sticker-cover-" + System.nanoTime() + ".img");
             try {
-                if (!coverFetcher.fetch(app, aweme, cover)) return L10n.t("Couldn't make the sticker. Try again.");
-                return make(app, Uri.fromFile(cover));
+                if (!image.fetch(app, temp)) return L10n.t("Couldn't make the sticker. Try again.");
+                return make(app, Uri.fromFile(temp));
             } finally {
-                if (cover.exists() && !cover.delete()) cover.deleteOnExit();
+                if (temp.exists() && !temp.delete()) temp.deleteOnExit();
             }
         });
     }

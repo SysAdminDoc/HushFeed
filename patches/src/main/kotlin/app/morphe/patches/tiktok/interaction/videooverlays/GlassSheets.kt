@@ -4,14 +4,20 @@
  */
 package app.morphe.patches.tiktok.interaction.videooverlays
 
+import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.util.proxy.mutableTypes.MutableClass
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.patches.tiktok.misc.navigation.branchTargets
+import app.morphe.patches.tiktok.misc.commenttools.VIDEO_SHRINK_ABILITY
+import app.morphe.patches.tiktok.misc.inbox.IN_APP_ALERT_LAYOUT
+import app.morphe.util.addInstructions
+import app.morphe.util.addInstructionsAtControlFlowLabel
 import app.morphe.util.addInstruction
 import app.morphe.util.getReference
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.Method
+import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 
@@ -66,6 +72,33 @@ internal fun MutableMethod.hookTuxSheetStart(patch: String) {
     )
 }
 
+/** The comment listener from BaseListFragmentPanel, before other panels share the shrink ability. */
+internal object CommentSheetShrinkFingerprint : Fingerprint(
+    isStatic = false,
+    returnType = "V",
+    parameters = listOf("F", "F"),
+    strings = listOf("shrink ability is null as it has been recycled."),
+    custom = { method, _ ->
+        val shown = (method.implementation?.registerCount ?: 0) - 2
+        method.implementation?.instructions?.any { instruction ->
+            val call = instruction as? FiveRegisterInstruction
+            val target = instruction.getReference<MethodReference>()
+            instruction.opcode == Opcode.INVOKE_INTERFACE && call != null && call.registerCount == 4 &&
+                call.registerD == shown && call.registerE == shown + 1 &&
+                target?.definingClass == VIDEO_SHRINK_ABILITY && target.returnType == "V" &&
+                target.parameterTypes.take(2).map { it.toString() } == listOf("F", "F")
+        } == true
+    },
+)
+
+internal fun MutableMethod.hookCommentSheetShrink() = addInstructions(
+    0,
+    """
+        invoke-static/range {p1 .. p1}, $GLASS_SHEETS_EXTENSION->commentShown(F)F
+        move-result p1
+    """,
+)
+
 /** The comment sheet's view, before TikTok's own onViewCreated touches it. */
 internal fun MutableMethod.hookCommentSheetCreated() = addInstruction(
     0,
@@ -90,6 +123,107 @@ internal fun MutableMethod.hookMenuPageHidden() = addInstruction(
 
 /** One sheet's hooks, found and checked: the extension's marker for it and the edit that puts them in. */
 internal class GlassSheetHook(val marker: String, val apply: () -> Unit)
+
+private const val MONITOR = "Lcom/ss/android/ugc/aweme/PopupMonitorServiceImpl;"
+private const val PHOTOS = "Lcom/ss/android/ugc/aweme/ui/feed/subphoto/holders/PhotosViewHolderV3;"
+private const val IMAGE = "Landroid/graphics/Bitmap;"
+private const val INBOX_MENU =
+    "Lcom/ss/android/ugc/aweme/inbox/widget/multi/longclick/IInboxLongPressMenuPopoverHelperImpl;"
+private const val MOVING_MENU = "Lcom/ss/android/ugc/aweme/im/longpress/MovingLongPressFactoryImpl;"
+
+internal object InlineMessageMenuFingerprint : Fingerprint(
+    returnType = "V",
+    strings = listOf("popup: updatePosition skipped, popup already hidden"),
+    parameters = listOf(
+        VIEW, "Z",
+        "Lcom/ss/android/ugc/aweme/im/sdk/chat/data/model/LongPressConfig\$MovingLongPressPanelConfig;",
+        "Lcom/ss/android/ugc/aweme/im/sdk/chat/data/model/LongPressConfig\$LegacyConfig;",
+    ),
+)
+
+/** Only the Inbox popover helper and the chat's moving menu pass their popup to this hook. */
+internal fun MutableMethod.hookMessagePopup(): Int {
+    val code = implementation?.instructions ?: return 0
+    var count = 0
+    for (i in code.indices.reversed()) {
+        val insn = code[i] as? FiveRegisterInstruction ?: continue
+        val call = insn.getReference<MethodReference>() ?: continue
+        if (insn.opcode == Opcode.INVOKE_INTERFACE && call.name == "show" && call.parameterTypes.isEmpty() ||
+            insn.opcode == Opcode.INVOKE_VIRTUAL && call.name == "showAtLocation" &&
+            call.parameterTypes == listOf(VIEW, "I", "I", "I")
+        ) {
+            if (call.returnType != "V") continue
+            val popup = insn.registerC
+            addInstruction(i + 1,
+                "invoke-static/range {v$popup .. v$popup}, $GLASS_SHEETS_EXTENSION->popupShown(Ljava/lang/Object;)V")
+            count++
+        }
+    }
+    return count
+}
+
+/** TUX confirms blocking through a dialog wrapper. Both show overloads report that wrapper
+ * and pass their own Dialog to a static show call. Leave cancellation and every listener alone. */
+internal fun MutableMethod.hookAlertDialog(): Int {
+    val code = implementation?.instructions ?: return 0
+    if (code.none {
+            val call = it.getReference<MethodReference>()
+            call?.definingClass == MONITOR && call.parameterTypes == listOf(definingClass)
+        }) return 0
+    val index = code.indexOfLast {
+        val call = it.getReference<MethodReference>()
+        it.opcode == Opcode.INVOKE_STATIC && call?.returnType == "V" && call.parameterTypes == listOf(DIALOG)
+    }
+    if (index < 0) return 0
+    val dialog = (code[index] as FiveRegisterInstruction).registerC
+    addInstruction(index + 1,
+        "invoke-static/range {v$dialog .. v$dialog}, $GLASS_SHEETS_EXTENSION->tuxSheetShown($DIALOG)V")
+    return 1
+}
+
+/** The separate banner, TUX warning, photo holder and two long-press implementations are
+ * independent. Builds without one keep the existing comment and share sheet hooks. */
+internal fun hookAdditionalGlass(inlineMenu: MutableMethod?, lookup: (String) -> MutableClass?) {
+    lookup(IN_APP_ALERT_LAYOUT)?.methods?.singleOrNull {
+        it.name == "<init>" && it.parameterTypes ==
+            listOf("Landroid/content/Context;", "Landroid/util/AttributeSet;", "I")
+    }?.apply {
+        val code = implementation?.instructions ?: return@apply
+        val end = code.indexOfLast { it.opcode == Opcode.RETURN_VOID }
+        if (end >= 0) addInstructionsAtControlFlowLabel(end,
+            "invoke-static/range {p0 .. p0}, $GLASS_SHEETS_EXTENSION->notificationCreated($VIEW)V")
+    }
+
+    lookup(INBOX_MENU)?.methods?.forEach { it.hookMessagePopup() }
+    lookup(MOVING_MENU)?.methods?.singleOrNull {
+        it.parameterTypes.lastOrNull() == "Ljava/lang/Enum;" && it.returnType.startsWith("LX/")
+    }?.returnType?.let { type -> lookup(type)?.methods?.forEach { it.hookMessagePopup() } }
+    inlineMenu?.addInstruction(0, "invoke-static/range {p0 .. p0}, $GLASS_SHEETS_EXTENSION->messageMenuShown($VIEW)V")
+
+    // The monitor's typed overload identifies the obfuscated TUX DialogInterface implementation.
+    lookup(MONITOR)?.methods?.mapNotNull { it.parameterTypes.singleOrNull()?.toString() }
+        ?.filter { it.startsWith("LX/") }?.distinct()?.forEach { type ->
+            lookup(type)?.takeIf { "Landroid/content/DialogInterface;" in it.interfaces }
+                ?.methods?.forEach { it.hookAlertDialog() }
+        }
+
+    val holder = lookup(PHOTOS) ?: return
+    val page = holder.fields.singleOrNull { it.type == VIEW } ?: return
+    holder.methods.singleOrNull {
+        it.returnType == "V" && it.parameterTypes ==
+            listOf(IMAGE, "Z", "Lcom/ss/android/ugc/aweme/model/SlidesImageLoadParams;")
+    }?.apply {
+        if ((implementation?.registerCount ?: 0) < 6) return@apply
+        // This setter stores the new bitmap, including null on recycle. The two locals
+        // are free at entry and the original instructions still get all four parameters.
+        addInstructions(0, """
+            move-object/from16 v0, p0
+            iget-object v0, v0, $PHOTOS->${page.name}:$VIEW
+            move-object/from16 v1, p1
+            invoke-static {v0, v1}, $GLASS_SHEETS_EXTENSION->photoBound($VIEW$IMAGE)V
+        """.trimIndent())
+    }
+}
 
 /**
  * Glass sheets and menus (#549). Each sheet's hooks are found on their own, before anything is

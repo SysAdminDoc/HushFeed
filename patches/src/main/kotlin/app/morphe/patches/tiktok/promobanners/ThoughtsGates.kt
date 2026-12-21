@@ -17,23 +17,20 @@ internal const val THOUGHTS_SWITCH = "Lapp/morphe/extension/tiktok/profile/Thoug
  * The AB key behind writing a Thought (#186): the "Share your thoughts..." prompt on your own
  * profile and the composer it opens. Its default is 1, so an account without it has been sent 0.
  */
-internal const val THOUGHTS_PUBLISH_KEY = "story_note_enable_publish"
+internal const val THOUGHTS_PUBLISH_KEY = "enable_thought_redesign_creation"
 
 /**
  * The AB key behind seeing Thoughts (#186): the bubble above a profile picture and the Thoughts
  * row in the inbox. Same default and same shape as [THOUGHTS_PUBLISH_KEY].
  */
-internal const val THOUGHTS_CONSUMPTION_KEY = "story_note_enable_consumption"
+internal const val THOUGHTS_CONSUMPTION_KEY = "enable_thought_redesign_consumption"
 
 private const val THOUGHTS_WHAT = "Turn on Thoughts"
 
 /**
- * TikTok's two Thoughts gates, `X.0HR7.LIZ()` (publish) and `X.0M25.LIZ()` (consumption) on
- * 47.5.3. Each is a static no-argument boolean on a class of its own that reads its key's lazy
- * value and answers yes when it is 1 and the account's Stories experiment (tt_story2_exp) is
- * above 0. Every Thoughts surface asks one of the two, directly or through the helper that ORs
- * them with the two redesign gates, so these are the whole switch. The Under 16 and account type
- * check that sits beside them is TikTok's and is left alone.
+ * 48.3.2 removed both story_note keys. The two redesign gates now read the lazy
+ * creation and consumption flags directly. They have separate owners and each
+ * compares its own numeric value to one. The age and account checks stay separate.
  */
 internal class ThoughtsGates(val publish: MutableMethod, val consumption: MutableMethod)
 

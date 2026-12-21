@@ -15,8 +15,11 @@ import app.morphe.patches.tiktok.misc.extension.sharedExtensionPatch
 import app.morphe.patches.tiktok.misc.settings.SettingsStatusLoadFingerprint
 import app.morphe.patches.tiktok.misc.settings.settingsPatch
 import app.morphe.patches.tiktok.misc.theme.declaredVersions
+import app.morphe.patches.tiktok.profile.PROFILE_BACKGROUND_COMPONENT
+import app.morphe.patches.tiktok.profile.backgroundJsonReader
 import app.morphe.patches.tiktok.shared.requireLocals
 import app.morphe.util.addInstruction
+import app.morphe.util.addInstructions
 import app.morphe.util.findMutableMethodOf
 import com.android.tools.smali.dexlib2.AccessFlags
 
@@ -44,8 +47,20 @@ internal object ProfileConversionFingerprint : Fingerprint(
 )
 
 /** Hands the method's ProfileUser parameter to the extension before anything reads it. */
-private fun MutableMethod.filterProfileUserParameter(parameterIndex: Int) {
+internal fun MutableMethod.filterProfileUserParameter(parameterIndex: Int, reader: String?) {
     val register = if (AccessFlags.STATIC.isSet(accessFlags)) "p$parameterIndex" else "p${parameterIndex + 1}"
+    if (reader != null) {
+        requireLocals(PATCH_NAME, 2)
+        addInstructions(
+            0,
+            """
+                move-object/from16 v0, $register
+                const-class v1, $reader
+                invoke-static { v0, v1 }, $PROFILE_SHORTCUTS_CLASS_DESCRIPTOR->onProfileData(${PROFILE_USER_DESCRIPTOR}Ljava/lang/Class;)V
+            """,
+        )
+        return
+    }
     addInstruction(
         0,
         "invoke-static/range { $register .. $register }, " +
@@ -173,8 +188,9 @@ val hideProfileShortcutsPatch = bytecodePatch(
             println("[$PATCH_NAME] Left out Hide profile tabs on ${packageMetadata.versionName}: ${problem.message}")
             null
         }
-        OwnProfileConversionFingerprint.method.filterProfileUserParameter(0)
-        ProfileConversionFingerprint.method.filterProfileUserParameter(1)
+        val reader = classDefByOrNull(PROFILE_BACKGROUND_COMPONENT)?.backgroundJsonReader()
+        OwnProfileConversionFingerprint.method.filterProfileUserParameter(0, reader)
+        ProfileConversionFingerprint.method.filterProfileUserParameter(1, reader)
 
         if (thoughts != null) {
             val (avatar, store, visibility) = thoughts
@@ -238,6 +254,13 @@ val hideProfileShortcutsPatch = bytecodePatch(
             SettingsStatusLoadFingerprint.method.addInstruction(
                 0,
                 "invoke-static {}, Lapp/morphe/extension/tiktok/settings/SettingsStatus;->enableThoughtsSwitch()V",
+            )
+        }
+        if (platformLists != null) {
+            platformLists.offerHighlights()
+            SettingsStatusLoadFingerprint.method.addInstruction(
+                0,
+                "invoke-static {}, Lapp/morphe/extension/tiktok/settings/SettingsStatus;->enableStoryHighlights()V",
             )
         }
         if (profileTabs != null) {

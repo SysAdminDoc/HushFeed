@@ -18,6 +18,8 @@ import app.morphe.extension.tiktok.SettingsContextRule;
 import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.settings.SettingsStatus;
 
+import com.ss.android.ugc.aweme.feed.model.Aweme;
+import com.ss.android.ugc.aweme.service.PhotoDownloadServiceImpl;
 import com.ss.android.ugc.aweme.share.improve.pkg.AwemeSharePackage;
 
 import org.junit.After;
@@ -61,11 +63,11 @@ public class ShareMakeStickerTest {
         SettingsStatus.stickerCreatorEnabled = true;
         ShareMakeSticker.nativeForTests = (from, post) -> {
             assertSame(activity, from);
-            assertTrue(post instanceof ShareSaveCoverTest.Post);
+            assertTrue(post instanceof ShareSaveCoverTest.Post || post instanceof PhotoPost);
             constructed++;
             return new ShareSaveCoverTest.Action("report");
         };
-        ShareMakeSticker.coverForTests = (Context context, Object post) -> made.add(post);
+        ShareMakeSticker.stillForTests = (Context context, Object source) -> made.add(source);
         ShareMakeSticker.worker = task -> {
             task.run();
             return true;
@@ -78,8 +80,9 @@ public class ShareMakeStickerTest {
     }
 
     @After public void tearDown() {
+        PhotoDownloadServiceImpl.current = -1;
         ShareMakeSticker.nativeForTests = null;
-        ShareMakeSticker.coverForTests = null;
+        ShareMakeSticker.stillForTests = null;
         ShareMakeSticker.clipsForTests = null;
         ShareMakeSticker.worker = Utils::runOnBackgroundThread;
         ((AtomicReference<?>) ReflectionHelpers.getStaticField(ShareMakeSticker.class, "LAST_CLIP")).set(null);
@@ -152,6 +155,94 @@ public class ShareMakeStickerTest {
         assertEquals(ShareSaveCover.KEY, key(finished.get(2)));
         assertEquals(ShareMakeSticker.KEY, key(finished.get(3)));
         assertEquals("duet", key(finished.get(4)));
+    }
+
+    public static final class PhotoPost extends Aweme {
+        public final Album photoModeImageInfo = new Album();
+    }
+
+    public static final class Album {
+        public final List<Slide> imageList = new ArrayList<>();
+    }
+
+    public static final class Slide {
+        public ShareSaveCoverTest.UrlModel displayImageNoWatermark;
+        public ShareSaveCoverTest.UrlModel targetMultiRateImageUrl;
+        Slide(String url) { displayImageNoWatermark = new ShareSaveCoverTest.UrlModel(url); }
+    }
+
+    private static AwemeSharePackage photos(String... urls) {
+        PhotoPost post = new PhotoPost();
+        for (String url : urls) post.photoModeImageInfo.imageList.add(new Slide(url));
+        AwemeSharePackage sheet = new AwemeSharePackage(post);
+        sheet.itemType = "aweme_photo";
+        return sheet;
+    }
+
+    @Test public void aPhotoStickerUsesTheSlideAtShareTimeAndNeverOffersSaveCover() {
+        SettingsStatus.advancedDownloadsEnabled = true;
+        Settings.SAVE_COVER_BUTTON.save(true);
+        ShareSaveCover.nativeForTests = (from, post) -> new ShareSaveCoverTest.Action("report");
+        String first = "https://p16.example/1.jpeg";
+        String second = "https://p16.example/2.jpeg";
+        AwemeSharePackage sheet = photos(first, second);
+        PhotoDownloadServiceImpl.current = 1;
+        List<?> finished = ShareMakeSticker.actions(sheet, ShareSaveCover.actions(sheet, row()));
+        assertEquals(4, finished.size());
+        assertEquals(ShareMakeSticker.KEY, key(finished.get(2)));
+        assertSame(finished, ShareMakeSticker.actions(sheet, finished));
+
+        // Another sheet updates TikTok's process-wide snapshot before the first callback.
+        PhotoDownloadServiceImpl.current = 0;
+        AwemeSharePackage other = photos(first, second);
+        Object button = ShareMakeSticker.actions(other, row()).get(2);
+        assertSame("rebinding the first sheet keeps the slide it opened on", finished,
+                ShareMakeSticker.actions(sheet, finished));
+        List<?> rebuilt = ShareMakeSticker.actions(sheet, row());
+        assertTrue(OwnedShareActions.click(finished.get(2), activity, other));
+        assertTrue(made.isEmpty());
+        assertTrue(OwnedShareActions.click(finished.get(2), activity, sheet));
+        assertTrue(OwnedShareActions.click(rebuilt.get(2), activity, sheet));
+        assertTrue(OwnedShareActions.click(button, activity, other));
+        assertEquals(List.of(List.of(second), List.of(second), List.of(first)), made);
+        assertTrue(fetched.isEmpty());
+        assertTrue(Editor.calls.isEmpty());
+    }
+
+    @Test public void aMissingOriginalUsesOnlyTheCurrentSlidesPlaybackCopy() {
+        String shown = "https://p16.example/second.jpeg";
+        AwemeSharePackage sheet = photos("https://p16.example/1.jpeg", "");
+        Slide second = ((PhotoPost) sheet.aweme).photoModeImageInfo.imageList.get(1);
+        second.displayImageNoWatermark = null;
+        second.targetMultiRateImageUrl = new ShareSaveCoverTest.UrlModel(shown);
+        PhotoDownloadServiceImpl.current = 1;
+        List<?> finished = ShareMakeSticker.actions(sheet, row());
+        Object original = sheet.aweme;
+        sheet.aweme = photos("https://p16.example/3.jpeg", "https://p16.example/4.jpeg").aweme;
+        PhotoDownloadServiceImpl.current = 0;
+        List<?> rebound = ShareMakeSticker.actions(sheet, finished);
+        sheet.aweme = original;
+        assertTrue(OwnedShareActions.click(finished.get(2), activity, sheet));
+        assertTrue("recycled buttons must not save the old slide", made.isEmpty());
+        PhotoDownloadServiceImpl.current = 1;
+        assertTrue(OwnedShareActions.click(ShareMakeSticker.actions(sheet, rebound).get(2), activity, sheet));
+        assertEquals(List.of(List.of(shown)), made);
+    }
+
+    @Test public void aMissingSelectionNeverGuessesTheFirstPhotoInACarousel() {
+        String first = "https://p16.example/1.jpeg";
+        AwemeSharePackage sheet = photos(first, "https://p16.example/2.jpeg");
+        List<Object> original = row();
+        assertSame(original, ShareMakeSticker.actions(sheet, original));
+        PhotoDownloadServiceImpl.current = 2;
+        assertSame(original, ShareMakeSticker.actions(sheet, original));
+        PhotoDownloadServiceImpl.current = 1;
+        assertSame(original, ShareMakeSticker.actions(photos(first, "file:///not-a-photo"), original));
+        PhotoDownloadServiceImpl.current = -1;
+        AwemeSharePackage single = photos(first);
+        Object button = ShareMakeSticker.actions(single, original).get(2);
+        assertTrue(OwnedShareActions.click(button, activity, single));
+        assertEquals(List.of(List.of(first)), made);
     }
 
     @Test public void withoutDownloadInTheRowItGoesLast() {

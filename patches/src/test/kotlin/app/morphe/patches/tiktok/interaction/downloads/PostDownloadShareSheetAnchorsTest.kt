@@ -59,28 +59,30 @@ class PostDownloadShareSheetAnchorsTest {
     fun `the guard asks the switch first and leaves TikTok's body as it was`() {
         Fixtures.forEachDeclared { apk ->
             val version = Fixtures.versionOf(apk)
-            val native = methodsOf(apk) { classDef, method -> classDef.type == SHEET_FRAGMENT && logsSheetEvent(method) }
-                .single().second
+            val (owner, native) = methodsOf(apk) { classDef, method -> classDef.type == SHEET_FRAGMENT && logsSheetEvent(method) }
+                .single()
             val before = native.implementation!!.instructions.toList()
 
             val hooked = MutableMethod(native)
             hooked.guardAtEntry(
                 "Downloads",
-                "invoke-static {}, $DOWNLOADS->skipPostDownloadShareSheet()Z",
+                hooked.postSaveGuard(owner),
                 "return-void",
             )
             val after = hooked.implementation!!.instructions.toList()
 
             assertEquals(
                 "$version: the guard",
-                listOf(Opcode.INVOKE_STATIC, Opcode.MOVE_RESULT, Opcode.IF_EQZ, Opcode.RETURN_VOID, Opcode.NOP),
-                after.take(5).map { it.opcode },
+                listOf(Opcode.IGET_BOOLEAN, Opcode.IGET_BOOLEAN, Opcode.IGET_OBJECT, Opcode.INVOKE_STATIC,
+                    Opcode.MOVE_RESULT, Opcode.IF_EQZ, Opcode.RETURN_VOID, Opcode.NOP),
+                after.take(8).map { it.opcode },
             )
-            val call = after[0].getReference<MethodReference>()!!
+            val call = after[3].getReference<MethodReference>()!!
+            assertEquals("ZZLjava/util/List;", call.parameterTypes.joinToString(""))
             assertEquals(DOWNLOADS, call.definingClass)
             assertEquals("skipPostDownloadShareSheet", call.name)
-            assertEquals(0, (after[1] as OneRegisterInstruction).registerA)
-            assertEquals(before.map { it.opcode }, after.drop(5).map { it.opcode })
+            assertEquals(0, (after[4] as OneRegisterInstruction).registerA)
+            assertEquals(before.map { it.opcode }, after.drop(8).map { it.opcode })
         }
     }
 

@@ -31,11 +31,14 @@ import java.util.Date;
 import java.util.Locale;
 import java.util.Map;
 import java.util.TimeZone;
+import java.util.WeakHashMap;
 import java.util.concurrent.ConcurrentHashMap;
 
 import app.morphe.extension.shared.Logger;
 import app.morphe.extension.tiktok.SignedInUser;
 import app.morphe.extension.tiktok.blockauthor.Reflect;
+import app.morphe.extension.tiktok.comment.AccountCountry;
+import app.morphe.extension.tiktok.feed.FeedTextSize;
 import app.morphe.extension.tiktok.publishdate.AlwaysShowPublishDatePatch;
 import app.morphe.extension.tiktok.settings.L10n;
 import app.morphe.extension.tiktok.settings.Settings;
@@ -79,6 +82,7 @@ public final class FollowStatus {
     /** The @username a header label was last placed under, and its profile, for a late count. */
     private static volatile WeakReference<TextView> lastHandle;
     private static volatile String lastHandleUid;
+    private static final Map<TextView, WeakReference<TextView>> COUNTRY_BINDINGS = new WeakHashMap<>();
     /**
      * The size TikTok draws a profile's stat words at (Following, Followers, Likes under their
      * numbers), in px, read from the last count a profile header bound, or 0 before the first.
@@ -93,6 +97,30 @@ public final class FollowStatus {
     /** The header label last placed, so a stat bound after it can resize its video count. */
     private static volatile WeakReference<TextView> lastHeaderLabel;
 
+    /** Original and last written pixel sizes, weakly held for recycled native views. */
+    private static final Map<TextView, float[]> DETAIL_SIZES = new WeakHashMap<>();
+
+    private static float detailPx(TextView text) {
+        int size = SettingsStatus.followStatusEnabled ? FeedTextSize.clampSize(Settings.PROFILE_DETAILS_TEXT_SIZE.get()) : 0;
+        return TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, size, text.getResources().getDisplayMetrics());
+    }
+
+    /** Both bio binds and the native profile numbers and captions. Keep any newer TikTok size. */
+    public static void sizeDetail(TextView text) {
+        float wanted = detailPx(text);
+        float[] state = DETAIL_SIZES.get(text);
+        if (state == null && wanted == 0) return;
+        float current = text.getTextSize();
+        float original = state != null && state[1] == current ? state[0] : current;
+        if (wanted == 0) {
+            DETAIL_SIZES.remove(text);
+            wanted = original;
+        } else {
+            DETAIL_SIZES.put(text, new float[] {original, wanted});
+        }
+        if (current != wanted) text.setTextSize(TypedValue.COMPLEX_UNIT_PX, wanted);
+    }
+
     private FollowStatus() {
     }
 
@@ -100,11 +128,12 @@ public final class FollowStatus {
         return SettingsStatus.followStatusEnabled && Settings.SHOW_FOLLOW_STATUS.get();
     }
 
-    /** A profile header gets a label while any of its four switches, or Local edits on other profiles, is on. */
+    /** A profile header gets a label while at least one detail is enabled. */
     static boolean headerEnabled() {
         return SettingsStatus.followStatusEnabled && (Settings.SHOW_FOLLOW_STATUS.get()
                 || Settings.SHOW_JOIN_DATE.get() || Settings.SHOW_PROFILE_CHANGES.get()
-                || Settings.SHOW_PROFILE_VIDEO_COUNT.get() || Settings.LOCAL_OTHER_PROFILES.get());
+                || Settings.SHOW_PROFILE_VIDEO_COUNT.get() || Settings.LOCAL_OTHER_PROFILES.get()
+                || AccountCountry.onProfiles());
     }
 
     /**
@@ -137,9 +166,19 @@ public final class FollowStatus {
     @Nullable
     static String headerText(Context context, @Nullable String label, @Nullable String month,
                              @Nullable Integer videos) {
+        return headerText(context, label, month, videos, null);
+    }
+
+    @Nullable
+    private static String headerText(Context context, @Nullable String label, @Nullable String month,
+                                     @Nullable Integer videos, @Nullable String region) {
         StringBuilder text = new StringBuilder();
         if (label != null) text.append(L10n.t(context, label));
         if (month != null) append(text, L10n.f(context, JOINED, month));
+        if (region != null) {
+            if (text.length() > 0) text.append('\n');
+            text.append(region);
+        }
         if (videos != null && videos >= 0) {
             if (text.length() > 0) text.append('\n');
             text.append(videoText(context, videos));
@@ -162,10 +201,18 @@ public final class FollowStatus {
     @Nullable
     static CharSequence headerLine(TextView anchor, @Nullable String label, @Nullable String month,
                                    @Nullable Integer videos) {
+        return headerLine(anchor, label, month, videos, null);
+    }
+
+    @Nullable
+    private static CharSequence headerLine(TextView anchor, @Nullable String label, @Nullable String month,
+                                           @Nullable Integer videos, @Nullable String region) {
         Context context = anchor.getContext();
-        String text = headerText(context, label, month, videos);
+        String text = headerText(context, label, month, videos, region);
         if (text == null || videos == null || videos < 0) return text;
         int px = statWordPx > 0f ? countPx(statWordPx) : Math.round(anchor.getTextSize());
+        float requested = detailPx(anchor);
+        if (requested > 0) px = Math.round(requested);
         return countLine(text, text.length() - videoText(context, videos).length(), text.length(), px);
     }
 
@@ -236,6 +283,7 @@ public final class FollowStatus {
 
     /** Draws the video count a header label ends with at {@code px}; a label without one is left alone. */
     static void resizeCount(TextView label, float px) {
+        if (detailPx(label) > 0) return;
         CharSequence text = label.getText();
         if (!(text instanceof Spanned)) return;
         Spanned shown = (Spanned) text;
@@ -275,6 +323,7 @@ public final class FollowStatus {
     public static void onHeaderText(View view, Object commonInfo) {
         try {
             if (!(view instanceof TextView)) return;
+            COUNTRY_BINDINGS.remove((TextView) view);
             animateOwnName((TextView) view, commonInfo);
             if (!headerEnabled()) {
                 hideLabels(view);
@@ -308,10 +357,26 @@ public final class FollowStatus {
                 try {
                     // A local @username (#599) stands in for the handle the labels go under.
                     if (isHandle(text.getText(), username) || LocalOtherProfileNames.showsLocalHandle(text, uid)) {
-                        TextView header = place(text, headerLine(text, label, month, videoCount), null, LABEL_TAG);
-                        lastHeaderLabel = header == null ? null : new WeakReference<>(header);
-                        lastHandle = new WeakReference<>(text);
+                        WeakReference<TextView> bound = new WeakReference<>(text);
+                        COUNTRY_BINDINGS.put(text, bound);
+                        lastHandle = bound;
                         lastHandleUid = uid;
+                        String region = !AccountCountry.onProfiles() ? null : AccountCountry.profileLine(uid,
+                                Reflect.string(profile, "getSecUid", "secUid"), text, answer -> {
+                                    TextView anchor = bound.get();
+                                    if (anchor == null) return;
+                                    // A second profile can be in front of this one. Post to this
+                                    // handle so a detached header is updated when it returns.
+                                    anchor.post(() -> {
+                                        if (COUNTRY_BINDINGS.get(anchor) != bound || !AccountCountry.onProfiles()) return;
+                                        try {
+                                            showHeader(anchor, label, month, videoCount, AccountCountry.countryLine(answer));
+                                        } catch (Throwable error) {
+                                            Logger.printException(() -> "Could not show the profile country", error);
+                                        }
+                                    });
+                                });
+                        showHeader(text, label, month, videoCount, region);
                         place(text, ProfileChanges.line(text.getContext(), uid), null, CHANGES_TAG);
                         TextView edit = place(text, editable ? L10n.t(text.getContext(),
                                 LocalOtherProfileEditor.EDIT) : null, null, EDIT_TAG);
@@ -325,6 +390,11 @@ public final class FollowStatus {
         } catch (Throwable error) {
             Logger.printException(() -> "Follow status: could not read the profile header", error);
         }
+    }
+
+    private static void showHeader(TextView anchor, String label, String month, Integer videos, String region) {
+        TextView header = place(anchor, headerLine(anchor, label, month, videos, region), null, LABEL_TAG);
+        lastHeaderLabel = header == null ? null : new WeakReference<>(header);
     }
 
     /**
@@ -513,7 +583,7 @@ public final class FollowStatus {
                     // The changes line goes under the follow label, the edit button under both.
                     TextView before = edit && labelIn(layout, CHANGES_TAG) != null ? labelIn(layout, CHANGES_TAG)
                             : changes || edit ? labelIn(layout, LABEL_TAG) : null;
-                    return show(layout, before != null ? before : child, anchor, label, true, tag);
+                    return show(layout, before != null ? before : child, anchor, label, true, tag, limit == null);
                 }
                 if (row == null) {
                     row = layout;
@@ -524,13 +594,13 @@ public final class FollowStatus {
             child = (View) parent;
             parent = parent.getParent();
         }
-        return row != null && !changes && !edit ? show(row, rowChild, anchor, label, false, tag) : null;
+        return row != null && !changes && !edit ? show(row, rowChild, anchor, label, false, tag, limit == null) : null;
     }
 
     /** The label shown, or null when {@code label} is null and any old one was hidden. */
     @Nullable
     private static TextView show(LinearLayout layout, View after, TextView anchor, @Nullable CharSequence label,
-                                 boolean below, String tag) {
+                                 boolean below, String tag, boolean profile) {
         TextView view = labelIn(layout, tag);
         if (label == null) {
             if (view != null) view.setVisibility(View.GONE);
@@ -557,11 +627,12 @@ public final class FollowStatus {
         int color = anchor.getCurrentTextColor();
         view.setTextColor(Color.argb(Math.round(Color.alpha(color) * 0.7f),
                 Color.red(color), Color.green(color), Color.blue(color)));
-        view.setTextSize(TypedValue.COMPLEX_UNIT_PX, anchor.getTextSize() * 0.85f);
+        float requested = profile ? detailPx(anchor) : 0;
+        view.setTextSize(TypedValue.COMPLEX_UNIT_PX, requested > 0 ? requested : anchor.getTextSize() * 0.85f);
         view.setTypeface(anchor.getTypeface());
         // One line, cut at the end if it must, unless the video count has its own line after
         // the rest (#519): then every line shows whole and a long first line wraps.
-        boolean lines = TextUtils.indexOf(label, '\n') >= 0;
+        boolean lines = requested > 0 || TextUtils.indexOf(label, '\n') >= 0;
         if (lines == (view.getMaxLines() == 1)) view.setSingleLine(!lines);
         view.setText(label);
         view.setVisibility(View.VISIBLE);

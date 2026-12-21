@@ -5,6 +5,8 @@
 package app.morphe.patches.tiktok.interaction.quality
 
 import app.morphe.patcher.Fingerprint
+import app.morphe.patcher.patch.packageMetadata
+import app.morphe.patches.tiktok.misc.theme.declaredVersions
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patches.tiktok.misc.settings.configurableBytecodePatch as bytecodePatch
 import app.morphe.patches.shared.compat.AppCompatibilities
@@ -80,6 +82,8 @@ val sdrPlaybackPatch = bytecodePatch(
     // Player layers hands each layer the player hangs to SdrPlayback.holdLayer (#575).
     dependsOn(settingsPatch, sharedExtensionPatch, playerLayerPatch)
     execute {
+        val declared = packageMetadata.versionName in declaredVersions()
+        val textures = videoTextures.mapNotNull { if (declared) it.method else it.methodOrNull }
         ForceHdrOffFingerprint.method.apply {
             findInstructionIndicesReversedOrThrow { opcode == Opcode.RETURN }.forEach { index ->
                 val register = getInstruction<OneRegisterInstruction>(index).registerA
@@ -117,6 +121,11 @@ val sdrPlaybackPatch = bytecodePatch(
         // window draws and Android 13 and later tone map to SDR (#575). The decoder stays as
         // TikTok sets it up: asking it for SDR output broke the picture on some phones (#624, #633).
         hookAppAbIntBoundary(SDR, "videoSurfaceGate")
+        if (textures.size == videoTextures.size) {
+            textures.forEach { it.bindVideoTexture() }
+            SettingsStatusLoadFingerprint.method.addInstruction(0,
+                "invoke-static {}, Lapp/morphe/extension/tiktok/settings/SettingsStatus;->enableVideoGrayscale()V")
+        }
         SettingsStatusLoadFingerprint.method.addInstruction(0,
             "invoke-static {}, Lapp/morphe/extension/tiktok/settings/SettingsStatus;->enableSdrPlayback()V")
     }

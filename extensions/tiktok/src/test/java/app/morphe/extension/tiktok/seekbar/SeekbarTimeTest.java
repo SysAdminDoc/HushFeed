@@ -98,6 +98,202 @@ public class SeekbarTimeTest {
         SeekbarTime.onBarProgress(bar, percent);
     }
 
+    public static final class Slider extends SeekBar {
+        boolean draggable = true;
+        Slider(Context context) { super(context); }
+        public boolean getCanDrag() { return draggable; }
+    }
+
+    public static final class Player {
+        Post current = Post.video("playing");
+        float last = -1;
+        public Post getCurrentAweme() { return current; }
+        public Player getPlayerManager() { return this; }
+        public void seek(float percent) { last = percent; }
+    }
+
+    public static final class Row extends LinearLayout {
+        final Slider slider;
+        final Row LL = this;
+        final Player LLLIIIIL = new Player();
+        Post LLJZIJLIL = LLLIIIIL.current;
+        boolean LLLFZ;
+        Row(android.app.Activity activity) {
+            super(activity);
+            FrameLayout frame = new FrameLayout(activity);
+            slider = new Slider(activity);
+            slider.setMax(10_000);
+            slider.setProgress(2_000);
+            frame.addView(slider, new FrameLayout.LayoutParams(-1, 72));
+            addView(frame, new LinearLayout.LayoutParams(-1, 72));
+            activity.setContentView(this);
+            activity.getWindow().getDecorView().measure(
+                    MeasureSpec.makeMeasureSpec(1080, MeasureSpec.EXACTLY),
+                    MeasureSpec.makeMeasureSpec(1920, MeasureSpec.EXACTLY));
+            activity.getWindow().getDecorView().layout(0, 0, 1080, 1920);
+        }
+        Slider replacement;
+        public Slider getMutableSeekBar() { return replacement != null ? replacement : slider; }
+        Object listener = this;
+        public Object getMOnSeekBarChangeListener() { return listener; }
+        boolean setPosition(float position) {
+            android.os.Bundle args = new android.os.Bundle();
+            args.putFloat(android.view.accessibility.AccessibilityNodeInfo.ACTION_ARGUMENT_PROGRESS_VALUE, position);
+            return slider.performAccessibilityAction(
+                    android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction.ACTION_SET_PROGRESS.getId(), args);
+        }
+    }
+
+    @Test public void accessibleProgressSeeksThePlayerAndKeepsTheNativeSliderInSync() {
+        Settings.SEEKBAR_TIME.save(true);
+        try (var activity = org.robolectric.Robolectric.buildActivity(android.app.Activity.class).setup().visible()) {
+            Row row = new Row(activity.get());
+            play(row, row.LLJZIJLIL, 10_000, 50_000);
+            assertTrue(row.setPosition(7000));
+            assertEquals(70f, row.LLLIIIIL.last, .01f);
+            assertEquals(7000, row.slider.getProgress());
+            assertTrue(row.slider.performAccessibilityAction(
+                    android.view.accessibility.AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD, null));
+            assertEquals(65f, row.LLLIIIIL.last, .01f);
+            assertTrue(row.slider.performAccessibilityAction(
+                    android.view.accessibility.AccessibilityNodeInfo.ACTION_SCROLL_FORWARD, null));
+            assertEquals(70f, row.LLLIIIIL.last, .01f);
+            row.setPosition(Float.NaN);
+            assertEquals(70f, row.LLLIIIIL.last, .01f);
+            row.setPosition(11_000);
+            assertEquals(99.998f, row.LLLIIIIL.last, .001f);
+        }
+    }
+
+    @Test public void accessibleHandleOnlyTargetsTheVisibleBoundVideoEvenWithoutTheTime() {
+        Settings.SEEKBAR_BIG_HANDLE.save(true);
+        try (var activity = org.robolectric.Robolectric.buildActivity(android.app.Activity.class).setup().visible()) {
+            Row row = new Row(activity.get());
+            Player player = row.LLLIIIIL;
+            play(row, player.current, 10_000, 50_000);
+            assertNull(SeekbarTimeLabel.find(row));
+            row.slider.draggable = false;
+            row.setPosition(3000);
+            row.slider.draggable = true;
+            row.LLLFZ = true;
+            row.setPosition(4000);
+            row.LLLFZ = false;
+            row.setAlpha(0);
+            row.setPosition(5000);
+            row.setAlpha(1);
+            player.current = Post.video("swiped");
+            row.setPosition(6000);
+            row.LLJZIJLIL = player.current;
+            row.setPosition(7000);
+            assertEquals(-1f, player.last, 0f);
+            play(row, player.current, 10_000, 50_000);
+            assertTrue(row.setPosition(8000));
+            assertEquals(80f, player.last, .01f);
+            for (Post hidden : new Post[]{new Post("ad", true, 0), new Post("live", false, 101)}) {
+                row.LLJZIJLIL = player.current = hidden;
+                play(row, hidden, 10_000, 50_000);
+                row.setPosition(2000);
+                assertEquals(80f, player.last, .01f);
+            }
+        } finally {
+            Settings.SEEKBAR_BIG_HANDLE.save(false);
+        }
+    }
+
+    /** The landscape player's current holder is separate from the row that requested the seek. */
+    public static final class Landscape {
+        final Row LL;
+        final Post LLLFFI;
+        final Landscape LLLIILIL = this;
+        boolean LLJLLL;
+        Landscape(Row row) {
+            LL = row;
+            LLLFFI = row.LLJZIJLIL;
+        }
+        public Landscape getValue() { return this; }
+        public Landscape It() { return this; }
+        public Landscape LJLJL() { return this; }
+        public Post getAweme() { return LL.LLLIIIIL.current; }
+        public Player getPlayerManager() { return LL.LLLIIIIL; }
+    }
+
+    @Test public void aSecondRowAtTheSamePositionKeepsItsOwnAccessibilityActions() {
+        Settings.SEEKBAR_TIME.save(true);
+        try (var activity = org.robolectric.Robolectric.buildActivity(android.app.Activity.class).setup().visible()) {
+            Row row = new Row(activity.get());
+            play(row, row.LLJZIJLIL, 10_000, 50_000);
+            row.listener = new Object();
+            assertTrue(row.setPosition(3400));
+            assertEquals(3400, row.slider.getProgress());
+            Row other = new Row(activity.get());
+            other.listener = new Object();
+            SeekbarTime.onBarProgress(other, 20f);
+            assertTrue(other.setPosition(9000));
+            assertEquals(9000, other.slider.getProgress());
+            assertEquals(-1f, row.LLLIIIIL.last, 0f);
+            assertEquals(-1f, other.LLLIIIIL.last, 0f);
+        }
+    }
+
+    @Test public void replacingTheSliderRestoresTheOldOneToTheSystem() {
+        Settings.SEEKBAR_TIME.save(true);
+        try (var activity = org.robolectric.Robolectric.buildActivity(android.app.Activity.class).setup().visible()) {
+            Row row = new Row(activity.get());
+            play(row, row.LLJZIJLIL, 10_000, 50_000);
+            row.replacement = new Slider(activity.get());
+            assertTrue(row.setPosition(5000));
+            assertEquals(5000, row.slider.getProgress());
+            assertEquals(-1f, row.LLLIIIIL.last, 0f);
+        }
+    }
+
+    @Test public void accessibleLandscapeBarSeeksOnlyItsCurrentHolder() {
+        Settings.SEEKBAR_TIME.save(true);
+        try (var activity = org.robolectric.Robolectric.buildActivity(android.app.Activity.class).setup().visible()) {
+            Row row = new Row(activity.get());
+            Landscape landscape = new Landscape(row);
+            row.listener = landscape;
+            play(row, row.LLJZIJLIL, 10_000, 50_000);
+            landscape.LLJLLL = true;
+            row.setPosition(4000);
+            assertEquals(-1f, row.LLLIIIIL.last, 0f);
+            landscape.LLJLLL = false;
+            assertTrue(row.setPosition(6000));
+            assertEquals(60f, row.LLLIIIIL.last, .01f);
+            row.LLLIIIIL.current = Post.video("after");
+            row.setPosition(9000);
+            assertEquals(60f, row.LLLIIIIL.last, .01f);
+        }
+    }
+
+    @Test public void accessibleBarReturnsToStockWhenPausedOrOffAndPreservesExistingActions() {
+        Settings.SEEKBAR_TIME.save(true);
+        try (var activity = org.robolectric.Robolectric.buildActivity(android.app.Activity.class).setup().visible()) {
+            Row row = new Row(activity.get());
+            play(row, row.LLJZIJLIL, 10_000, 50_000);
+            row.setPosition(3000);
+            assertEquals(30f, row.LLLIIIIL.last, .01f);
+            PausedProcess.set(true);
+            row.setPosition(4000);
+            assertEquals(4000, row.slider.getProgress());
+            PausedProcess.set(false);
+            Settings.SEEKBAR_TIME.save(false);
+            SeekbarTime.onBarProgress(row, 20);
+            row.setPosition(5000);
+            assertEquals(5000, row.slider.getProgress());
+            assertEquals(30f, row.LLLIIIIL.last, .01f);
+            row.slider.setAccessibilityDelegate(new View.AccessibilityDelegate() {
+                @Override public boolean performAccessibilityAction(View host, int action, android.os.Bundle args) {
+                    return action == 12345;
+                }
+            });
+            Settings.SEEKBAR_TIME.save(true);
+            play(row, row.LLJZIJLIL, 10_000, 50_000);
+            assertTrue(row.slider.performAccessibilityAction(12345, null));
+        }
+    }
+
+
     @Test
     public void theClockReadsMinutesAndSecondsAndHoursFromAnHourUp() {
         assertEquals("0:00", SeekbarTime.clock(0));

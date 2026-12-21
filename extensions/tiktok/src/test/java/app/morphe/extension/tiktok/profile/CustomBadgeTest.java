@@ -190,6 +190,28 @@ public class CustomBadgeTest {
                 draw(shown, name, paint).getPixel(20, middle(paint)));
     }
 
+    /** The measured header can reuse its text when only the picture changed, even on the first pick. */
+    @Test public void aCachedNoNameHeaderShowsTheFirstPictureWithoutAnotherBind() throws Exception {
+        String component = LocalProfileAppearance.NICKNAME;
+        assertEquals(Integer.valueOf(LocalProfileAppearance.VERIFIED_BADGE),
+                LocalProfileAppearance.badgeResource(null, true, "account-a", component));
+        SpannableStringBuilder name = new SpannableStringBuilder("@account 2");
+        LocalProfileAppearance.beginBadgeRender(null, component);
+        LocalProfileAppearance.headerLayoutBadgeSpan(name, new PaintedCheck(), name.length() - 1,
+                name.length(), Spanned.SPAN_INCLUSIVE_EXCLUSIVE);
+        LocalProfileAppearance.endBadgeRender();
+
+        ReplacementSpan shown = badgeOf(name);
+        Paint paint = paint();
+        assertEquals(Color.CYAN, draw(shown, name, paint).getPixel(20, middle(paint)));
+        pick(png(64, 64, Color.RED));
+        assertEquals("the measured header kept its original check", Color.RED,
+                draw(shown, name, paint).getPixel(20, middle(paint)));
+        assertTrue(HookStatus.report().contains(LocalProfileAppearance.BADGE_PICTURE + ": 2 found, 0 missing"));
+        assertTrue(CustomBadge.remove(context));
+        assertEquals(Color.CYAN, draw(shown, name, paint).getPixel(20, middle(paint)));
+    }
+
     /** A view that counts the times it's asked to draw again. */
     private static final class CountingView extends android.view.View {
         int invalidated;

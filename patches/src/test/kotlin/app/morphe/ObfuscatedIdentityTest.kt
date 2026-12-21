@@ -198,6 +198,6 @@ class ObfuscatedIdentityTest {
          * (`m10n_coupon_for_pii_show`), which PaidGates matches, and `ADD`, the sticker store's
          * enum constant the add to Saved reads, kept as written in every retained build.
          */
-        val REAL_NAMES = setOf("get", "put", "run", "key", "id", "raw", "mp3", "mp4", "m4a", "m4v", "jpg", "png", "h264", "m10n", "ADD")
+        val REAL_NAMES = setOf("get", "put", "run", "key", "id", "raw", "mp3", "mp4", "m4a", "m4v", "jpg", "png", "h264", "h2q", "m10n", "ADD")
     }
 }

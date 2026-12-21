@@ -18,6 +18,7 @@ import android.widget.HorizontalScrollView;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import app.morphe.extension.shared.Logger;
+import app.morphe.extension.shared.ResourceIdCache;
 import app.morphe.extension.shared.settings.Setting;
 import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.settings.SettingsStatus;
@@ -38,6 +39,9 @@ public final class SoundPageButtons {
     private static final long SEARCH_GAP_MS = 250;
     /** How far above the button its tappable box may start, in views. */
     private static final int BOX_LEVELS = 3;
+    private static final String SHOOT_BUTTON_ID = "48.3.2:z2b";
+    private static final String JAM_BUTTON_ID = "48.3.2:vbc";
+    private static final ResourceIdCache RESOURCE_IDS = new ResourceIdCache();
 
     private static final Map<Activity, Watcher> WATCHERS = new WeakHashMap<>();
 
@@ -61,9 +65,10 @@ public final class SoundPageButtons {
         if (activity == null) return;
         try {
             // In 48.3.2 both pages use the same shoot container, even for the icon-only layout.
-            String pkg = activity.getPackageName();
-            int shoot = activity.getResources().getIdentifier("z2b", "id", pkg);
-            int jam = hashtag ? 0 : activity.getResources().getIdentifier("vbc", "id", pkg);
+            int shoot = RESOURCE_IDS.resolve(activity.getResources(), activity.getPackageName(),
+                    SHOOT_BUTTON_ID, false);
+            int jam = hashtag ? 0 : RESOURCE_IDS.resolve(activity.getResources(), activity.getPackageName(),
+                    JAM_BUTTON_ID, false);
             watch(activity, hashtag, shoot, jam);
         } catch (RuntimeException | LinkageError error) {
             Logger.printException(() -> "Could not hide the creation buttons", error);

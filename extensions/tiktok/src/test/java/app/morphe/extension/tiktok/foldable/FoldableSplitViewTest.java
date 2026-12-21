@@ -3,6 +3,7 @@ package app.morphe.extension.tiktok.foldable;
 import static org.junit.Assert.*;
 import android.content.pm.ApplicationInfo;
 import android.content.res.Configuration;
+import android.os.Looper;
 import android.preference.ListPreference;
 import android.view.Gravity;
 import android.view.View;
@@ -11,6 +12,7 @@ import android.widget.FrameLayout;
 import android.widget.TextView;
 import app.morphe.extension.shared.Utils;
 import app.morphe.extension.shared.diagnostics.HookStatus;
+import app.morphe.extension.tiktok.blockauthor.FeedVisibility;
 import app.morphe.extension.tiktok.seen.SeenVideoHistory;
 import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.settings.SettingsStatus;
@@ -22,6 +24,7 @@ import org.junit.runner.RunWith;
 import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
+import org.robolectric.Shadows;
 import org.robolectric.annotation.Config;
 import org.robolectric.annotation.GraphicsMode;
 
@@ -294,6 +297,83 @@ public class FoldableSplitViewTest {
             FoldableSplitView.onConfigurationChanged(activity, width(activity, 950));
             assertEquals("one crossing built the feed twice", 1, rebuilt.size());
         }
+    }
+
+    @Test @Config(sdk = {30, 35}, qualifiers = "w337dp-h840dp")
+    public void unfoldingWithCommentsOpenWaitsForTheSheetToSlideAwayBeforeRebuilding() {
+        Settings.FOLDABLE_SPLIT_VIEW.save(true);
+        java.util.List<android.app.Activity> rebuilt = new java.util.ArrayList<>();
+        FoldableSplitView.recreator = rebuilt::add;
+        try (var owner = Robolectric.buildActivity(InsetBoundsActivity.class).setup().visible()) {
+            InsetBoundsActivity activity = owner.get();
+            Utils.setActivity(activity);
+            activity.windowDp = 337;
+            assertFalse(FoldableSplitView.shouldForceContainer());
+
+            FrameLayout content = activity.findViewById(android.R.id.content);
+            FrameLayout sheet = new FrameLayout(activity);
+            sheet.setId(View.generateViewId());
+            TextView title = new TextView(activity);
+            title.setId(View.generateViewId());
+            sheet.addView(title, new FrameLayout.LayoutParams(200, 80));
+            content.addView(sheet, new FrameLayout.LayoutParams(300, 500, Gravity.BOTTOM));
+            FeedVisibility.resolveForTests(activity.getPackageName(), "48.3.2:rf9", sheet.getId());
+            FeedVisibility.resolveForTests(activity.getPackageName(), "48.3.2:y9_", title.getId());
+            var main = Shadows.shadowOf(Looper.getMainLooper());
+            main.idle();
+            assertTrue(FeedVisibility.isCommentSheetVisible(activity));
+
+            activity.windowDp = 674;
+            FoldableSplitView.onConfigurationChanged(activity, width(activity, 674));
+            FoldableSplitView.onConfigurationChanged(activity, width(activity, 674));
+            main.idleFor(java.time.Duration.ofSeconds(1));
+            assertTrue("rebuilding the feed closed the discussion", rebuilt.isEmpty());
+
+            // Folding straight back cancels the pending change.
+            activity.windowDp = 337;
+            FoldableSplitView.onConfigurationChanged(activity, width(activity, 337));
+            sheet.setTranslationY(content.getHeight() + 100f);
+            main.idleFor(java.time.Duration.ofSeconds(1));
+            assertTrue(rebuilt.isEmpty());
+            sheet.setTranslationY(0);
+            activity.windowDp = 674;
+            FoldableSplitView.onConfigurationChanged(activity, width(activity, 674));
+            main.idleFor(java.time.Duration.ofSeconds(1));
+            assertTrue(rebuilt.isEmpty());
+
+            // TikTok leaves the sheet attached below the screen when the reader closes it.
+            sheet.setTranslationY(content.getHeight() + 100f);
+            assertFalse(FeedVisibility.isCommentSheetVisible(activity));
+            sheet.getViewTreeObserver().dispatchOnPreDraw();
+            main.idleFor(java.time.Duration.ofSeconds(1));
+            assertEquals(java.util.Collections.singletonList(activity), rebuilt);
+
+            // A separate crossing is cancelled by the setting, even when the sheet
+            // subsequently leaves the viewport.
+            assertTrue(FoldableSplitView.shouldForceContainer());
+            sheet.setTranslationY(0);
+            activity.windowDp = 337;
+            FoldableSplitView.onConfigurationChanged(activity, width(activity, 337));
+            assertEquals(1, rebuilt.size());
+            Settings.FOLDABLE_SPLIT_VIEW.save(false);
+            sheet.setTranslationY(content.getHeight() + 100f);
+            sheet.getViewTreeObserver().dispatchOnPreDraw();
+            main.idleFor(java.time.Duration.ofSeconds(1));
+            assertEquals(1, rebuilt.size());
+            Settings.FOLDABLE_SPLIT_VIEW.save(true);
+            main.idleFor(java.time.Duration.ofSeconds(1));
+            assertEquals(1, rebuilt.size());
+
+            // A callback for an activity that has since been destroyed must be inert.
+            sheet.setTranslationY(0);
+            assertTrue(FeedVisibility.isCommentSheetVisible(activity));
+            FoldableSplitView.onConfigurationChanged(activity, width(activity, 337));
+            assertEquals(1, rebuilt.size());
+            sheet.setTranslationY(content.getHeight() + 100f);
+            assertFalse(FeedVisibility.isCommentSheetVisible(activity));
+        }
+        Shadows.shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofSeconds(1));
+        assertEquals(1, rebuilt.size());
     }
 
     /**

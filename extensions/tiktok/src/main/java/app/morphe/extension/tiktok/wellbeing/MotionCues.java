@@ -7,6 +7,7 @@ package app.morphe.extension.tiktok.wellbeing;
 import android.app.Activity;
 import android.app.Application;
 import android.content.Context;
+import android.content.SharedPreferences;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
@@ -25,6 +26,7 @@ import androidx.annotation.Nullable;
 import java.lang.ref.WeakReference;
 
 import app.morphe.extension.shared.Logger;
+import app.morphe.extension.shared.settings.Setting;
 import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.settings.preference.SettingsUi;
 
@@ -132,16 +134,18 @@ public final class MotionCues {
 
     /**
      * The push the phone feels, smoothed, and how far the dots show. Fed the sensor's values in
-     * m/s with gravity already taken out, or with it in when the phone has only a plain
+     * m/s² with gravity already taken out, or with it in when the phone has only a plain
      * accelerometer, which this then takes out itself.
      */
     static final class Model {
         /** Seconds the push is smoothed over, which irons out steps, bumps and a hand's shake. */
         static final float SMOOTH_S = 0.6f;
         /** Seconds gravity is averaged over when the phone has no sensor that removes it. */
-        static final float GRAVITY_S = 2f;
-        /** A steady push this strong, in m/s, brings the dots in. */
+        static final float GRAVITY_S = 4f;
+        /** A steady push this strong, in m/s², brings the dots in. */
         static final float SHOW_AT = 0.4f;
+        /** Seconds of sustained acceleration before a push counts. */
+        static final float PUSH_S = 0.4f;
         /** A push this strong sways the dots their whole reach. */
         static final float FULL_AT = 3f;
         /** Seconds of calm before the dots fade out. */
@@ -153,12 +157,20 @@ public final class MotionCues {
         private float gravityX;
         private float gravityY;
         private float gravityZ;
-        private boolean gravityKnown;
+        private float gravityStrength;
+        private float[] calibration;
+        private int samples;
+        private float lastX, lastY, lastZ;
+        private boolean haveSample;
+        private float settlingSeconds;
+        private float strengthSeconds;
+        private long lastAcceleration = -1;
         /** The smoothed push: sideways, right positive, and ahead, the car's way forward positive. */
         float side;
         float ahead;
         float alpha;
-        private long lastNanos;
+        private float pushSeconds;
+        private long lastNanos = -1;
         private long pushedNanos = -1;
 
         Model(boolean raw) {
@@ -167,31 +179,100 @@ public final class MotionCues {
 
         /** Takes one reading, and says whether the dots look any different after it. */
         boolean feed(float x, float y, float z, long nanos) {
-            float dt = lastNanos == 0 ? 0.02f : clamp((nanos - lastNanos) / 1e9f, 0f, 0.5f);
+            if (nanos <= lastNanos) return false;
+            float before = alpha;
+            float dt = lastNanos < 0 ? 0.02f : (nanos - lastNanos) / 1e9f;
             lastNanos = nanos;
+            // A gap in delivery isn't evidence that the last push continued.
+            if (dt >= 0.2f) {
+                haveSample = false;
+                samples = 0;
+                settlingSeconds = strengthSeconds = 0f;
+                lastAcceleration = -1;
+                side = ahead = pushSeconds = 0f;
+                if (dt >= CALM_S) alpha = 0f;
+                dt = 0.02f;
+            }
+            // A late sample can't vouch for the whole interval before it.
+            dt = Math.min(dt, 0.1f);
+            float k = dt / (SMOOTH_S + dt);
             if (raw) {
-                if (!gravityKnown) {
-                    gravityX = x;
-                    gravityY = y;
-                    gravityZ = z;
-                    gravityKnown = true;
+                // A single bump spans several readings on fast sensors. Let the phone
+                // settle after a jump before it can change the gravity estimate.
+                boolean settled = haveSample && Math.abs(lastX - x) < 0.2f
+                        && Math.abs(lastY - y) < 0.2f && Math.abs(lastZ - z) < 0.2f;
+                lastX = x;
+                lastY = y;
+                lastZ = z;
+                haveSample = true;
+                float strength = (float) Math.sqrt(x * x + y * y + z * z);
+                if (gravityStrength != 0f) {
+                    settlingSeconds = settled ? Math.min(0.1f, settlingSeconds + dt) : 0f;
+                    settled = settlingSeconds >= 0.1f;
+                } else {
+                    // A tap can span several readings at startup. Wait for a short quiet
+                    // interval before choosing a resting direction.
+                    if (!settled || Math.abs(gravityX - x) > 0.08f
+                            || Math.abs(gravityY - y) > 0.08f || Math.abs(gravityZ - z) > 0.08f) {
+                        gravityX = x;
+                        gravityY = y;
+                        gravityZ = z;
+                        settlingSeconds = 0f;
+                        samples = 0;
+                    } else {
+                        // At the game sensor rate a quarter second normally gives 12 readings.
+                        // Discard isolated changes in strength without losing the mean direction.
+                        if (calibration == null) calibration = new float[64];
+                        calibration[samples++ % calibration.length] = strength;
+                        settlingSeconds += dt;
+                        float weight = dt / settlingSeconds;
+                        gravityX += (x - gravityX) * weight;
+                        gravityY += (y - gravityY) * weight;
+                        gravityZ += (z - gravityZ) * weight;
+                    }
+                    if (settlingSeconds < 0.25f || strength == 0f || samples < 3) return false;
+                    int count = Math.min(samples, calibration.length);
+                    java.util.Arrays.sort(calibration, 0, count);
+                    gravityStrength = calibration[count / 2];
+                    calibration = null;
+                    if (gravityStrength == 0f) {
+                        samples = 0;
+                        return false;
+                    }
                 }
-                float g = dt / (GRAVITY_S + dt);
+                // A tilt rotates gravity without changing its strength. A gentle lateral
+                // push of 1 m/s² changes strength by about 0.05. Follow large rotations
+                // quickly but let small changes build up through a gradual turn.
+                float change = strength - gravityStrength;
+                // A slight lean can cancel the strength change partway through a turn.
+                // Require several readings before using it, then bridge that dip. A brief
+                // impulse mustn't recalibrate gravity while the phone is settling.
+                boolean changed = Math.abs(change) >= 0.005f;
+                strengthSeconds = settled && changed ? Math.min(0.2f, strengthSeconds + dt) : 0f;
+                if (strengthSeconds >= 0.2f) lastAcceleration = nanos;
+                boolean steady = !settled || lastAcceleration < 0 || nanos - lastAcceleration > 1_500_000_000L;
+                float g = settled && Math.abs(change) < FULL_AT ? dt / (GRAVITY_S + dt) : 0f;
+                if (!changed) gravityStrength += change * g;
+                if (settled && !changed && steady && (Math.abs(gravityX - x) > 0.8f
+                        || Math.abs(gravityY - y) > 0.8f || Math.abs(gravityZ - z) > 0.8f)) g = k;
                 gravityX += (x - gravityX) * g;
                 gravityY += (y - gravityY) * g;
                 gravityZ += (z - gravityZ) * g;
-                x -= gravityX;
-                y -= gravityY;
-                z -= gravityZ;
+                x = steady ? 0f : x - gravityX;
+                y = steady ? 0f : y - gravityY;
+                z = steady ? 0f : z - gravityZ;
             }
             // The screen faces you, so the car's way ahead is out of the phone's back, its -z, and
             // up the screen, its +y, once the phone lies back in your hand.
-            float k = dt / (SMOOTH_S + dt);
             side += (x - side) * k;
             ahead += ((y - z) - ahead) * k;
-            if (Math.hypot(side, ahead) >= SHOW_AT) pushedNanos = nanos;
+            // A tap leaves a tail in the smoothed signal. Count time only while the sensor still
+            // feels a push in that direction, allowing a few noisy readings along the way.
+            float push = (float) Math.hypot(side, ahead);
+            boolean sustained = push >= SHOW_AT && x * side + (y - z) * ahead >= SHOW_AT * push;
+            pushSeconds = clamp(pushSeconds + (sustained ? dt : -2f * dt), 0f, PUSH_S);
+            if (pushSeconds >= PUSH_S) pushedNanos = nanos;
             boolean showing = pushedNanos >= 0 && nanos - pushedNanos < (long) (CALM_S * 1e9);
-            float before = alpha;
             float step = dt / FADE_S;
             alpha = showing ? Math.min(1f, alpha + step) : Math.max(0f, alpha - step);
             return alpha > 0f || before > 0f;
@@ -229,6 +310,9 @@ public final class MotionCues {
         @Nullable
         Model model;
         private boolean listening;
+        private final SharedPreferences.OnSharedPreferenceChangeListener toggled = (prefs, key) -> {
+            if ((key == null || key.equals(Settings.VEHICLE_MOTION_CUES.key)) && !wanted()) remove(this);
+        };
 
         Cues(Context context) {
             super(context);
@@ -258,10 +342,14 @@ public final class MotionCues {
             if (sensor == null) return;
             model = new Model(raw);
             listening = sensors.registerListener(this, sensor, SensorManager.SENSOR_DELAY_GAME);
+            if (listening) Setting.preferences.preferences.registerOnSharedPreferenceChangeListener(toggled);
         }
 
         void stop() {
-            if (listening && sensors != null) sensors.unregisterListener(this);
+            if (listening) {
+                Setting.preferences.preferences.unregisterOnSharedPreferenceChangeListener(toggled);
+                if (sensors != null) sensors.unregisterListener(this);
+            }
             listening = false;
             model = null;
             invalidate();
@@ -274,6 +362,10 @@ public final class MotionCues {
         @Override public void onSensorChanged(SensorEvent event) {
             Model now = model;
             if (now == null || event == null || event.values == null || event.values.length < 3) return;
+            if (!wanted()) {
+                remove(this);
+                return;
+            }
             if (now.feed(event.values[0], event.values[1], event.values[2], event.timestamp)) invalidate();
         }
 

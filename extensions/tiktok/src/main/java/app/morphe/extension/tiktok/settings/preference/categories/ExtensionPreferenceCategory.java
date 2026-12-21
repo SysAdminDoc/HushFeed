@@ -12,6 +12,7 @@ import android.preference.PreferenceScreen;
 import java.util.ArrayList;
 import java.util.List;
 
+import app.morphe.extension.tiktok.feed.FeedTextSize;
 import app.morphe.extension.tiktok.foldable.FoldableSplitView;
 import app.morphe.extension.tiktok.misc.EffectDeviceSpoof;
 import app.morphe.extension.tiktok.privacy.StoreIdentity;
@@ -25,6 +26,8 @@ import app.morphe.extension.tiktok.settings.preference.ColorPickPreference;
 import app.morphe.extension.tiktok.settings.preference.CustomBadgePreference;
 import app.morphe.extension.tiktok.settings.preference.FollowHistoryPreference;
 import app.morphe.extension.tiktok.settings.preference.FollowListExportPreference;
+import app.morphe.extension.tiktok.settings.preference.FollowerSearchPreference;
+import app.morphe.extension.tiktok.settings.preference.NumberInputPreference;
 import app.morphe.extension.tiktok.settings.preference.OwnVideoStatsPreference;
 import app.morphe.extension.tiktok.settings.preference.ImportedFontPreference;
 import app.morphe.extension.tiktok.settings.preference.InputTextPreference;
@@ -105,6 +108,7 @@ public class ExtensionPreferenceCategory extends ConditionalPreferenceCategory {
                 || SettingsStatus.promotionalBannersEnabled
                 || SettingsStatus.profileShortcutsEnabled
                 || SettingsStatus.profileBackgroundEnabled
+                || SettingsStatus.storyHighlightsEnabled
                 || SettingsStatus.creatorPlaylistsEnabled
                 || SettingsStatus.followStatusEnabled
                 || SettingsStatus.feedFilterEnabled
@@ -112,6 +116,7 @@ public class ExtensionPreferenceCategory extends ConditionalPreferenceCategory {
                 || SettingsStatus.hdUploadEnabled
                 || SettingsStatus.schedulePostsEnabled
                 || SettingsStatus.aiCastEntranceEnabled
+                || SettingsStatus.galleryVideoPreviewEnabled
                 || SettingsStatus.refreshRateEnabled
                 || SettingsStatus.cameraBrightnessEnabled
                 || SettingsStatus.effectDeviceSpoofEnabled
@@ -265,6 +270,15 @@ public class ExtensionPreferenceCategory extends ConditionalPreferenceCategory {
                             + "keeps the color picked while patching.",
                     Settings.SAVE_PICK, SAVE_LABELS, saveValues(), null));
         }
+        if (SettingsStatus.accentPickEnabled) {
+            String[] gradientLabels = COLOR_LABELS.clone();
+            gradientLabels[0] = "Off";
+            String[] gradientValues = colorValues();
+            gradientValues[0] = "";
+            addPreference(new ColorPickPreference(context, "Button gradient",
+                    "Choose a second color for TikTok's primary buttons. The gradient starts with your accent color.",
+                    Settings.ACCENT_GRADIENT_END, gradientLabels, gradientValues, null));
+        }
         if (SettingsStatus.smallerTextSizesEnabled) {
             // #476: the stops are on TikTok's own page, so this row only says where they are.
             addPreference(new TogglePreference(
@@ -411,7 +425,8 @@ public class ExtensionPreferenceCategory extends ConditionalPreferenceCategory {
                 || SettingsStatus.profileShortcutsEnabled || SettingsStatus.followStatusEnabled
                 || SettingsStatus.feedFilterEnabled
                 || SettingsStatus.copyIdsEnabled || SettingsStatus.profileBackgroundEnabled
-                || SettingsStatus.creatorPlaylistsEnabled || SettingsStatus.videoOverlaysEnabled) {
+                || SettingsStatus.storyHighlightsEnabled || SettingsStatus.creatorPlaylistsEnabled
+                || SettingsStatus.videoOverlaysEnabled) {
             addPreference(new SectionHeadingPreference(context, "Profile"));
         }
         if (SettingsStatus.keepFavoritesTabEnabled) {
@@ -436,8 +451,22 @@ public class ExtensionPreferenceCategory extends ConditionalPreferenceCategory {
                             + "collections whose name has any word you type.",
                     Settings.COLLECTION_SHEET_SEARCH
             ));
+            addPreference(new TogglePreference(context, "Open all collections directly",
+                    "Hold Favorites to open the full list without tapping More.",
+                    Settings.OPEN_ALL_COLLECTIONS));
+            addPreference(new app.morphe.extension.tiktok.settings.preference.NumberInputPreference(context,
+                    "Quick collection count", "How many collections to show before More.",
+                    Settings.QUICK_COLLECTION_COUNT, "").withSlider());
+            addPreference(new InputTextPreference(context, "Collection order",
+                    "Separate names with | to show them first in both lists. Other collections keep their order.",
+                    Settings.COLLECTION_ORDER).withFreeTextKeyboard());
+            addPreference(new TogglePreference(context, "Hide Create new collection",
+                    "Remove the create button from the full list.", Settings.HIDE_CREATE_COLLECTION));
         }
         if (SettingsStatus.followStatusEnabled) {
+            addPreference(new TogglePreference(context, "Hide my profile photo on this phone",
+                    "Show a placeholder for your picture here. Other people still see your photo.",
+                    Settings.HIDE_MY_PROFILE_PHOTO));
             addPreference(new TogglePreference(
                     context,
                     "Show follow status",
@@ -455,6 +484,20 @@ public class ExtensionPreferenceCategory extends ConditionalPreferenceCategory {
                     "Under the @username on a profile, yours included, show how many videos it "
                             + "has, as TikTok counts them.",
                     Settings.SHOW_PROFILE_VIDEO_COUNT));
+            NumberInputPreference details = new NumberInputPreference(context, "Profile text size",
+                    L10n.f(context, "Use 0 for the usual size, or %1$d to %2$d for bios, counts and details under the @username.",
+                            FeedTextSize.MIN_TEXT_SIZE, FeedTextSize.MAX_TEXT_SIZE),
+                    Settings.PROFILE_DETAILS_TEXT_SIZE, "%1$s point", "%1$s points") {
+                @Override protected int clamp(int value) { return FeedTextSize.clampSize(value); }
+            };
+            details.zeroMeans("TikTok's size");
+            addPreference(details);
+            addPreference(new SwitchListPreference(context, "profile_counts_hidden", "Hide profile counts or tabs",
+                    "Hide just the number to keep the list available. Hiding a tab removes its number too.",
+                    List.of(new SwitchListPreference.Item(L10n.t(context, "Follower count"), Settings.HIDE_FOLLOWERS_COUNT),
+                            new SwitchListPreference.Item(L10n.t(context, "Following count"), Settings.HIDE_FOLLOWING_COUNT),
+                            new SwitchListPreference.Item(L10n.t(context, "Followers tab"), Settings.HIDE_FOLLOWERS_TAB),
+                            new SwitchListPreference.Item(L10n.t(context, "Following tab"), Settings.HIDE_FOLLOWING_TAB))));
             addPreference(new TogglePreference(context, "Show what changed since your last visit",
                     "Under the @username on a profile, show how its followers, following, likes "
                             + "and videos changed since you last opened it. The counts are kept on "
@@ -496,6 +539,7 @@ public class ExtensionPreferenceCategory extends ConditionalPreferenceCategory {
             addPreference(new TogglePreference(context, "Hide your account warning",
                     "Hide the restriction notice on your own profile on this phone. TikTok's restrictions and appeals still apply.",
                     Settings.HIDE_OWN_PROFILE_RESTRICTION_NOTICE));
+            addPreference(new FollowerSearchPreference(context));
             addPreference(new FollowListExportPreference(context));
             addPreference(new TogglePreference(context, "Keep a follow history",
                     "Each time Hushfeed reads your whole followers or following list, it notes who's new and "
@@ -558,7 +602,10 @@ public class ExtensionPreferenceCategory extends ConditionalPreferenceCategory {
             addPreference(new TogglePreference(
                     context,
                     "Account country on profiles",
-                    "A profile's share sheet gets an Account country button. It asks TikTok where "
+                    SettingsStatus.followStatusEnabled
+                            ? "Show the country under the @username. If TikTok only gives a posting location, "
+                                    + "you'll see that instead. You can also check in the share sheet."
+                            : "A profile's share sheet gets an Account country button. It asks TikTok where "
                             + "that account is based, or where its latest videos were posted from.",
                     Settings.COUNTRY_ON_PROFILES
             ));
@@ -604,6 +651,18 @@ public class ExtensionPreferenceCategory extends ConditionalPreferenceCategory {
         }
         if (SettingsStatus.profileShortcutsEnabled) {
             addPreference(new ProfileShortcutChecklistPreference(context));
+            addPreference(new TogglePreference(
+                    context,
+                    "Keep Watch history on my profile",
+                    "Keeps this shortcut once TikTok shows it for this account. Hidden shortcuts stay hidden.",
+                    Settings.KEEP_PROFILE_WATCH_HISTORY
+            ));
+            addPreference(new TogglePreference(
+                    context,
+                    "Keep Search history on my profile",
+                    "Keeps this shortcut once TikTok shows it for this account. Hidden shortcuts stay hidden.",
+                    Settings.KEEP_PROFILE_SEARCH_HISTORY
+            ));
             addPreference(new InputTextPreference(
                     context,
                     "Hide profile shortcuts by name",
@@ -678,6 +737,15 @@ public class ExtensionPreferenceCategory extends ConditionalPreferenceCategory {
                     Settings.PROFILE_BACKGROUND
             ));
         }
+        if (SettingsStatus.storyHighlightsEnabled) {
+            addPreference(new TogglePreference(
+                    context,
+                    "Story Highlights",
+                    "Show the Highlights row on your profile when TikTok offers it. TikTok decides which "
+                            + "stories you can add and whether it saves your changes.",
+                    Settings.STORY_HIGHLIGHTS
+            ));
+        }
         if (SettingsStatus.creatorPlaylistsEnabled) {
             addPreference(new TogglePreference(
                     context,
@@ -689,7 +757,7 @@ public class ExtensionPreferenceCategory extends ConditionalPreferenceCategory {
             ));
         }
         if (SettingsStatus.hdUploadEnabled || SettingsStatus.schedulePostsEnabled
-                || SettingsStatus.aiCastEntranceEnabled) {
+                || SettingsStatus.aiCastEntranceEnabled || SettingsStatus.galleryVideoPreviewEnabled) {
             addPreference(new SectionHeadingPreference(context, "Posting"));
         }
         if (SettingsStatus.hdUploadEnabled) {
@@ -700,6 +768,12 @@ public class ExtensionPreferenceCategory extends ConditionalPreferenceCategory {
                             + "A clip TikTok doesn't count as high quality posts as before.",
                     Settings.ALWAYS_UPLOAD_HD
             ));
+            addPreference(new TogglePreference(
+                    context,
+                    "Keep the original frame rate on upload",
+                    "Keep up to 120 fps on supported phones. TikTok may still lower it after upload.",
+                    Settings.PRESERVE_UPLOAD_FPS
+            ));
         }
         if (SettingsStatus.schedulePostsEnabled) {
             addPreference(new TogglePreference(
@@ -709,6 +783,15 @@ public class ExtensionPreferenceCategory extends ConditionalPreferenceCategory {
                             + "time for a post. TikTok's servers still decide whether a scheduled "
                             + "post goes up.",
                     Settings.SCHEDULE_POSTS
+            ));
+        }
+        if (SettingsStatus.galleryVideoPreviewEnabled) {
+            addPreference(new TogglePreference(
+                    context,
+                    "Gallery video preview",
+                    "Show a Preview video button on the camera and LIVE preview screens. The video plays "
+                            + "only on your device. It won't be recorded or broadcast.",
+                    Settings.GALLERY_VIDEO_PREVIEW
             ));
         }
         if (SettingsStatus.aiCastEntranceEnabled) {
@@ -815,6 +898,10 @@ public class ExtensionPreferenceCategory extends ConditionalPreferenceCategory {
                             + "stays where you put it.",
                     Settings.HIDE_LAUNCHER_SHORTCUTS
             ));
+            addPreference(new TogglePreference(context, "Saved collections on the app icon",
+                    "Replace Start recording with Saved collections. Hold TikTok's icon and tap the shortcut "
+                            + "to open all your collections. Hidden shortcuts stay hidden.",
+                    Settings.LAUNCHER_SAVED_COLLECTIONS));
         }
         addPreference(new TogglePreference(
                 context,

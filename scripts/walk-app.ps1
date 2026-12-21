@@ -10,6 +10,8 @@
     sheets, search, the Friends, Inbox and Profile tabs and Inbox's Activity page. It then opens
     every Hushfeed settings page from the home page, scrolls it to its end and goes Back home,
     folds About open and shut, and runs Search settings.
+    For TikTok Lite it checks a 30-second launch at zero media volume, then opens
+    Hushfeed settings from the app icon. The receipt marks that shorter check separately.
     Hushfeed opens from Profile's menu, or from a long press on Home when that route has no
     Hushfeed row. After each step
     the app has to still be the foreground app on the same process. Logcat's crash lines for it
@@ -25,8 +27,8 @@
     says, so the walk finds the app's screens through its profile's labels (walk-app-core.ps1, in
     English and Italian) and Hushfeed's through its own translation tables.
 
-    The receipt is PASS only when every planned screen was reached, the app never crashed, died
-    or left the foreground, and the installed APK is the one patched from -Bundle.
+    A PASS means the installed APK came from -Bundle and reached every planned screen without
+    crashing or restarting. Only the Lite shortcut check leaves the app for the launcher.
 
     One device lease covers the install, the walk and, with -VerifyCleanApk, ART's verifier
     (verify-injected-registers.ps1) after a PASS. Taking a fresh lease for each step let another
@@ -35,6 +37,10 @@
 .EXAMPLE
     ./scripts/walk-app.ps1 -Serial $env:HUSHFEED_DEVICE_SERIAL -Bundle patches/build/release/patches-0.78.0.mpp `
         -PatchArgs @{ Apk = 'C:/fixtures/tiktok.apk'; Keystore = 'C:/keys/device.keystore'; KeyAlias = 'Morphe' }
+
+.EXAMPLE
+    ./scripts/walk-app.ps1 -Serial $env:HUSHFEED_DEVICE_SERIAL -Package com.zhiliaoapp.musically.go `
+        -PatchArgs @{ Apk = 'C:/fixtures/lite/tiktok-lite.apk' } -Out build/walk/lite/walk.json
 
 #>
 [CmdletBinding()]
@@ -58,7 +64,9 @@ param(
     [hashtable]$PatchArgs = @{},
     # The clean vendor APK. After a PASS, verify-injected-registers.ps1 compares it with the
     # walked APK and runs ART's verifier on -Serial under the walk's own lease.
-    [string]$VerifyCleanApk
+    [string]$VerifyCleanApk,
+    # The release holds this lease through both apps. A standalone walk takes its own.
+    [object]$DeviceLease
 )
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version 3.0
@@ -75,6 +83,7 @@ $WalkPackage = $appProfile.Package
 $WalkLabels = $appProfile.Labels
 $appName = $appProfile.App
 $receiptProfile = Get-WalkProfileName $WalkPackage
+$lite = $receiptProfile -ceq 'tiktok-lite-smoke-v1'
 if (-not $receiptProfile) { throw "walk-receipt.ps1 has no receipt profile for $WalkPackage." }
 
 if (-not $LeaseDir) { throw '-LeaseDir or HUSHFEED_DEVICE_LEASE_DIR names the shared device lease folder.' }
@@ -107,13 +116,24 @@ if ((Get-FileHash -LiteralPath $releaseBundle -Algorithm SHA256).Hash.ToLowerInv
 $adb = Resolve-Adb
 if ($VerifyCleanApk -and -not (Test-Path -LiteralPath $VerifyCleanApk -PathType Leaf)) { throw "There's no clean APK at $VerifyCleanApk." }
 
-$script:lease = New-DeviceLease -LeaseDir $LeaseDir -Serial $Serial -Project 'hushfeed' -ChatIdentity $ChatIdentity `
-    -Purpose 'whole-app walk' -LeaseMinutes 30
+if ($DeviceLease) {
+    Assert-DeviceLease -Lease $DeviceLease -Serial $Serial
+    $script:lease = $DeviceLease
+} else {
+    $script:lease = New-DeviceLease -LeaseDir $LeaseDir -Serial $Serial -Project 'hushfeed' -ChatIdentity $ChatIdentity `
+        -Purpose "$appName walk" -LeaseMinutes 30
+}
 $walkExit = 1
 try {
 
 if (-not $AuditBuild) {
     $patch = @{} + $PatchArgs
+    if ($lite) {
+        # The app drawer otherwise has two icons named Hushfeed.
+        $patch.Lite = $true
+        $patch.Option = @('Change app name|appName=Hushfeed Lite')
+        $patch.Exclude = @()
+    }
     $patch.Serial = $Serial; $patch.LeaseDir = $LeaseDir; $patch.ChatIdentity = $ChatIdentity; $patch.Lease = $script:lease
     if (-not $patch.ContainsKey('OutDir')) { $patch.OutDir = Join-Path $work 'apk' }
     Write-WalkLog "patching and installing from $releaseBundle"
@@ -132,8 +152,10 @@ if (-not $PatchedApk) {
     }
     $PatchedApk = $AuditBuild.Substring(0, $AuditBuild.Length - '.audit-build.json'.Length)
 }
-$walkBuild = Read-AuditBuildIdentity -ApkPath $PatchedApk -ReceiptPath $AuditBuild -BundlePath $Bundle -GitRoot $root `
-    -App ([pscustomobject]@{ package = $WalkPackage; version = $build.apk.versionName; versionCode = $build.apk.versionCode })
+$identityArgs = @{ ApkPath = $PatchedApk; ReceiptPath = $AuditBuild; BundlePath = $Bundle; GitRoot = $root
+    App = [pscustomobject]@{ package = $WalkPackage; version = $build.apk.versionName; versionCode = $build.apk.versionCode } }
+# Only the global app has an audit profile. Both check the native build and installed APK.
+$walkBuild = if ($lite) { Read-DeviceBuildIdentity @identityArgs } else { Read-AuditBuildIdentity @identityArgs }
 if ($walkBuild.status -cne 'verified') { throw 'The walk has no verified native build identity.' }
 $apkSha256 = ([string]$walkBuild.apk.sha256).ToLowerInvariant()
 
@@ -174,17 +196,85 @@ function Get-WalkInstalledIdentity {
 }
 
 function Get-WalkPid {
-    return ((Invoke-WalkAdb shell "pidof $WalkPackage") -join ' ').Trim().Split(' ')[0]
+    # adb can prefix the shell output with its own daemon startup messages.
+    $lines = Invoke-WalkAdb shell "pidof $WalkPackage"
+    foreach ($line in $lines) {
+        if ($line -match '^\s*([1-9]\d*)\s*$') { return $Matches[1] }
+    }
+    return ''
+}
+
+function Assert-LiteMuted {
+    $volume = (Invoke-WalkAdb shell cmd media_session volume --stream 3 --get) -join ' '
+    if ($volume -notmatch '\bvolume is 0\b') { throw 'Keep media volume at zero during the Lite launch.' }
 }
 
 function Test-WalkAlive([string]$Step) {
     Update-DeviceLease -Lease $script:lease -LeaseMinutes 30
+    if ($lite) { Assert-LiteMuted }
     $now = Get-WalkPid
     $top = Get-WalkForeground
     if (-not $now) { $faults.Add("$appName's process was gone after $Step"); return $false }
     if ($now -ne $script:appPid) { $faults.Add("$appName's process changed from $($script:appPid) to $now during $Step"); $script:appPid = $now; return $false }
     if (-not $top.StartsWith("$WalkPackage/", [StringComparison]::Ordinal)) { $faults.Add("$appName left the foreground during $Step ($top was on top)"); return $false }
     return $true
+}
+
+function Open-LiteShortcut {
+    # The settings activity is private. Only the launcher can start the shortcut as Lite.
+    Invoke-WalkAdb shell input keyevent KEYCODE_HOME | Out-Null
+    Start-Sleep -Seconds 2
+    $launcher = (Get-WalkForeground).Split('/')[0]
+    if ($launcher -notin 'com.google.android.apps.nexuslauncher','com.android.launcher3','com.sec.android.app.launcher') {
+        throw "Unsupported launcher or locked screen ($launcher)."
+    }
+    $nodes = Get-WalkScreen 'launcher'
+    $width = ($nodes | Measure-Object Right -Maximum).Maximum
+    $height = ($nodes | Measure-Object Bottom -Maximum).Maximum
+    if (-not $width -or -not $height) { throw 'Could not read the launcher bounds.' }
+    $icons = @()
+    $horizontal = $false
+    for ($page = 0; $page -lt 12; $page++) {
+        if ((Get-WalkForeground).Split('/')[0] -cne $launcher) { throw 'The launcher lost focus.' }
+        $icons = @(Find-UiNode -Nodes $nodes -Label '^Hushfeed Lite$' | Where-Object {
+            $_.Package -ceq $launcher -and ($_.Id -ceq 'icon' -or $launcher -ceq 'com.sec.android.app.launcher')
+        })
+        if ($icons.Count) { break }
+        # One UI can page sideways or scroll vertically, depending on the drawer sort.
+        $before = Get-UiFingerprint $nodes
+        if ($horizontal) {
+            $y = [int]($height * 0.5)
+            Invoke-WalkAdb shell input swipe ([int]($width * 0.85)) $y ([int]($width * 0.15)) $y 350 | Out-Null
+            Start-Sleep -Seconds 1
+        } else { Invoke-WalkSwipe $width $height }
+        $nodes = Get-WalkScreen 'app drawer'
+        if ((Get-UiFingerprint $nodes) -ceq $before) {
+            if ($horizontal -or $launcher -cne 'com.sec.android.app.launcher') { break }
+            $horizontal = $true
+        }
+    }
+    if ($icons.Count -ne 1 -or (Get-WalkForeground).Split('/')[0] -cne $launcher) {
+        throw 'Could not identify one Hushfeed Lite icon in the launcher.'
+    }
+    $icon = $icons[0]
+    Invoke-WalkAdb shell input swipe $icon.X $icon.Y $icon.X $icon.Y 850 | Out-Null
+    Start-Sleep -Seconds 1
+    $menu = Get-WalkScreen 'Lite shortcut menu'
+    $title = Get-WalkTitleLabel 'Open Hushfeed settings' $translations
+    $shortcuts = @(Find-UiNode -Nodes $menu -Label "^Hushfeed$|$title" | Where-Object {
+        $item = $_
+        $item.Package -ceq $launcher -and $item.Id -cne 'icon' -and -not ($nodes | Where-Object {
+            $_.X -eq $item.X -and $_.Y -eq $item.Y -and $_.Text -ceq $item.Text
+        })
+    })
+    if ($shortcuts.Count -ne 1 -or (Get-WalkForeground).Split('/')[0] -cne $launcher) {
+        throw 'Could not identify one Hushfeed shortcut in the Lite icon menu.'
+    }
+    Invoke-WalkTap $shortcuts[0] 'Open Hushfeed settings' 3000
+    if ((Get-WalkForeground) -cne "$WalkPackage/app.morphe.extension.tiktok.settings.HushfeedSettingsActivity") {
+        throw 'The Lite shortcut did not open HushfeedSettingsActivity.'
+    }
+    Complete-WalkScreen 'settings: launcher shortcut'
 }
 
 function Suspend-WalkVideo {
@@ -510,6 +600,7 @@ foreach ($screen in Get-WalkPlannedScreens -AppProfile $appProfile -HushfeedPage
 $started = [DateTimeOffset]::UtcNow
 $device = ''; $appVersion = ''; $installedSha256 = ''; $installedPackage = ''; $installedVersionCode = ''
 $crashes = @()
+$logSince = ''
 $savedScales = @{}
 Update-DeviceLease -Lease $script:lease -LeaseMinutes 30
 try {
@@ -524,7 +615,9 @@ try {
         }
     }
     Write-WalkLog "$device, $appName $appVersion, APK $installedSha256"
-    if ($Serial -like 'emulator-*') {
+    if ($lite) {
+        Assert-LiteMuted
+    } elseif ($Serial -like 'emulator-*') {
         # A creator's animated avatar ring kept sending accessibility events over a paused feed, so
         # uiautomator never idled and the 0.80.0 release walk on Login2 lost 22 screens. Zero
         # animation scales stop the ring. Phones keep theirs: a killed walk can't restore them.
@@ -549,6 +642,15 @@ try {
         throw "$appName isn't in front after launch ($focus). If the phone is locked, unlock $Serial and run the walk again."
     }
 
+    if ($lite) {
+        $watch = [Diagnostics.Stopwatch]::StartNew()
+        do {
+            Start-Sleep -Seconds 2
+            if (-not (Test-WalkAlive 'Lite launch')) { throw 'TikTok Lite did not stay up.' }
+        } while ($watch.Elapsed.TotalSeconds -lt 30)
+        Complete-WalkScreen 'launch'
+        Open-LiteShortcut
+    } else {
     $feed = @(); $W = 0; $H = 0
     for ($i = 0; $i -lt 8 -and -not $feed; $i++) {
         $nodes = Get-WalkScreen 'launch' -AllowPause
@@ -730,21 +832,30 @@ try {
     if ($nav) { Invoke-WalkTap $nav 'Home' 3000 }
     Start-Sleep -Seconds 5
     [void](Test-WalkAlive 'the end of the walk')
+    }
 
     $finishedInstall = Get-WalkInstalledIdentity
     foreach ($field in @('package','versionName','versionCode','sha256')) {
         if ([string]$finishedInstall.$field -cne [string]$installed.$field) { $faults.Add("the installed app $field changed during the walk") }
     }
 
-    $logcat = @(Invoke-WalkAdb logcat -d -b crash -t "$logSince.000") +
-        @(Invoke-WalkAdb logcat -d -b main -b system -t "$logSince.000" -s 'AndroidRuntime:E' 'ActivityManager:E' 'libc:F' 'DEBUG:F')
-    Set-Content -LiteralPath (Join-Path $work 'logcat-crashes.txt') -Value $logcat -Encoding UTF8
-    $crashes = @(Get-WalkCrashes -Lines $logcat -Package $WalkPackage)
 } catch {
     $faults.Add("the walk stopped: $($_.Exception.Message)")
     Write-WalkLog "stopped: $($_.Exception.Message)"
 } finally {
+    # Collect the app's crashes even when it died before the first screen.
+    if ($logSince -match '^\d+$') {
+        try {
+            [string[]]$logcat = Invoke-WalkAdb logcat -d -b crash -t "$logSince.000"
+            if ($LASTEXITCODE -ne 0) { throw 'Could not read the crash log.' }
+            $logcat += (Invoke-WalkAdb logcat -d -b main -b system -t "$logSince.000" -s 'AndroidRuntime:E' 'ActivityManager:E' 'libc:F' 'DEBUG:F')
+            if ($LASTEXITCODE -ne 0) { throw 'Could not read the system log.' }
+            Set-Content -LiteralPath (Join-Path $work 'logcat-crashes.txt') -Value $logcat -Encoding UTF8
+            $crashes = @(Get-WalkCrashes -Lines $logcat -Package $WalkPackage)
+        } catch { $faults.Add("logcat: $($_.Exception.Message)") }
+    }
     try {
+        if ($lite) { Invoke-WalkAdb shell am force-stop $WalkPackage | Out-Null }
         Invoke-WalkAdb shell "rm -f $remoteDump /sdcard/hushfeed-walk.png" | Out-Null
         foreach ($key in @($savedScales.Keys)) {
             if ($savedScales[$key] -match '^\d+(\.\d+)?$') { Invoke-WalkAdb shell settings put global $key $savedScales[$key] | Out-Null }
@@ -755,14 +866,14 @@ try {
 
 $verdict = Get-WalkVerdict -Planned $planned -Reached $reached -Crashes $crashes -Faults $faults
 if (-not $device) { $device = 'unknown' }
-$receipt = New-WalkReceipt -WalkProfile $receiptProfile -Result $verdict.Result -Full $verdict.Full -Serial $Serial -Device $device -AppVersion $appVersion `
+$receipt = New-WalkReceipt -WalkProfile $receiptProfile -Result $verdict.Result -Full ($verdict.Full -and -not $lite) -Serial $Serial -Device $device -AppVersion $appVersion `
     -InstalledPackage $installedPackage -InstalledVersionCode $installedVersionCode -NativeBuild $walkBuild `
     -BundleSha256 $bundleSha256 -InstalledApkSha256 $installedSha256 -Started $started -Finished ([DateTimeOffset]::UtcNow) `
     -Screens $reached.Count -Crashes $crashes.Count -Problems $verdict.Problems
 [IO.File]::WriteAllText($Out, (($receipt | ConvertTo-Json -Depth 20) -replace "`r`n", "`n") + "`n", [Text.UTF8Encoding]::new($false))
 foreach ($problem in $verdict.Problems) { Write-WalkLog "problem: $problem" }
 Write-WalkLog "$($reached.Count) of $($planned.Count) screens, $($crashes.Count) crashes. Receipt: $Out"
-Write-WalkLog $verdict.Result
+if ($lite) { Write-WalkLog "Lite $($verdict.Result)" } else { Write-WalkLog $verdict.Result }
 
 if ($verdict.Result -eq 'PASS') {
     $walkExit = 0
@@ -776,6 +887,6 @@ if ($verdict.Result -eq 'PASS') {
 }
 
 } finally {
-    Remove-DeviceLease -Lease $script:lease -WarnOnFailure
+    if (-not $DeviceLease) { Remove-DeviceLease -Lease $script:lease -WarnOnFailure }
 }
 exit $walkExit

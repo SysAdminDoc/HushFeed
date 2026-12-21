@@ -48,6 +48,25 @@ public class GlassVideoBlurTest {
     private static final int WIDTH = 1080;
     private static final int HEIGHT = 150;
 
+    @Test public void commentsCanBlurThePostEvenWhenThePictureIsAboveTheSheet() {
+        Rect sheet = new Rect(0, 800, 1080, 2400);
+        Rect player = new Rect(0, 0, 1080, 2400);
+        for (int height : new int[]{1080, 1440, 608}) {
+            assertNull("the bar must still skip the black band",
+                    GlassVideoBlur.sourceRect(sheet, player, 1080, height));
+            Rect sample = GlassVideoBlur.sourceRect(sheet, player, 1080, height, true);
+            assertNotNull("no picture for height " + height, sample);
+            assertTrue(new Rect(0, 0, 1080, height).contains(sample));
+            assertEquals(sheet.width() / (float) sheet.height(), sample.width() / (float) sample.height(), .002f);
+            assertEquals(540, sample.centerX(), 1f);
+        }
+        Rect small = new Rect(200, 0, 880, 760);
+        assertNotNull(GlassVideoBlur.sourceRect(sheet, small, 1080, 1080, true));
+        assertEquals(GlassVideoBlur.sourceRect(sheet, player, 1080, 2400),
+                GlassVideoBlur.sourceRect(sheet, player, 1080, 2400, true));
+        assertNull(GlassVideoBlur.sourceRect(sheet, player, 0, 1080, true));
+    }
+
     /** A video that records what it is asked to read. */
     private static final class Video implements GlassVideoBlur.Source {
         final Rect bounds;
@@ -106,6 +125,37 @@ public class GlassVideoBlurTest {
         Settings.FLOATING_BOTTOM_BAR.save(false);
         Settings.LIQUID_GLASS_BOTTOM_BAR.save(false);
         Settings.GLASS_VIDEO_BLUR.save(false);
+    }
+
+    @Test @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    public void inboxContentUnderTheBarCanBlurWithoutAPlayerSurface() {
+        try (var controller = Robolectric.buildActivity(Activity.class).setup().visible()) {
+            View bar = bar(controller.get());
+            FrameLayout root = (FrameLayout) bar.getParent();
+            View page = new View(controller.get());
+            page.setBackgroundColor(Color.BLUE);
+            root.addView(page, 0);
+            page.layout(0, 0, WIDTH, 2400);
+            Settings.GLASS_VIDEO_BLUR.save(true);
+            Settings.PAGES_UNDER_BOTTOM_BAR.save(true);
+            GlassVideoBlur.finder = view -> null;
+            SeeThroughBottomBar.setBackgroundClear(bar, true, true, true, false, true);
+            SeeThroughBottomBar.GlassBackground glass = (SeeThroughBottomBar.GlassBackground) bar.getBackground();
+            glass.setBounds(0, 0, WIDTH, HEIGHT);
+            Canvas canvas = new Canvas(Bitmap.createBitmap(WIDTH, HEIGHT, Bitmap.Config.ARGB_8888)) {
+                @Override public boolean isHardwareAccelerated() { return true; }
+                @Override public void drawRenderNode(android.graphics.RenderNode node) {}
+            };
+            Rect pill = new Rect(0, 0, WIDTH, HEIGHT);
+            glass.blur.drawBehind(canvas, bar, pill, 60f);
+            assertFalse(glass.blur.hasFrame());
+            assertNotNull("ordinary Android page views can supply the backdrop", glass.blur.drawnBackdrop());
+            Settings.GLASS_VIDEO_BLUR.save(false);
+            glass.blur.drawBehind(canvas, bar, pill, 60f);
+            assertNull(glass.blur.drawnBackdrop());
+        } finally {
+            Settings.PAGES_UNDER_BOTTOM_BAR.resetToDefault();
+        }
     }
 
     @Test

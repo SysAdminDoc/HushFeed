@@ -122,6 +122,29 @@ public class LiveSpeedTest {
         }
     }
 
+    @Test public void anAudioControllerOnAPhotoDoesNotTakeTheSpeedGesture() {
+        Object controller = playing("photo");
+        player.videos.put(controller, new Aweme() {
+            public final Object photoModeImageInfo = new Object();
+            @Override public String getAid() { return "photo"; }
+        });
+        assertTrue(Float.isNaN(PlaybackSpeedPatch.liveStartSpeed()));
+        assertFalse(PlaybackSpeedPatch.setLiveSpeed(2f));
+        assertTrue(Float.isNaN(PlaybackSpeedPatch.toggleBoost()));
+        assertTrue(player.speeds.isEmpty());
+    }
+
+    @Test public void liveRoomProgressDoesNotTakeTheSpeedGesture() {
+        Object controller = playing("live");
+        player.videos.put(controller, new Aweme() {
+            @Override public String getAid() { return "live"; }
+            @Override public int getAwemeType() { return 101; }
+        });
+        assertTrue(Float.isNaN(PlaybackSpeedPatch.liveStartSpeed()));
+        assertFalse(PlaybackSpeedPatch.setLiveSpeed(2f));
+        assertTrue(player.speeds.isEmpty());
+    }
+
     @Test
     public void withNoPlayerReportedNothingIsChanged() {
         assertTrue(Float.isNaN(PlaybackSpeedPatch.liveStartSpeed()));

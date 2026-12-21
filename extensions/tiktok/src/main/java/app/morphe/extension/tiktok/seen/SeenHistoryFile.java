@@ -47,9 +47,9 @@ import java.util.regex.Pattern;
 public final class SeenHistoryFile {
     public static final String FORMAT = "hushfeed-seen-history";
     public static final int SCHEMA = 1;
-    /** About twice what a full history of {@link #MAX_ROWS} rows takes. */
-    public static final int MAX_BYTES = 1024 * 1024;
-    public static final int MAX_ROWS = SeenVideoHistory.MAX_RECORDS;
+    /** Schema 1 fits 100,000 videos even with 20-digit ids and 19-digit times. */
+    public static final int MAX_BYTES = 8 * 1024 * 1024;
+    public static final int MAX_ROWS = 100_000;
     /**
      * The deepest any file may nest. Schema 1 itself goes three deep (the root, its list, a row)
      * and its rows are checked field by field. The header pass steps over other values down to

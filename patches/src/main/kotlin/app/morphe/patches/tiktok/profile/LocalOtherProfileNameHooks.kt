@@ -343,6 +343,104 @@ internal fun MutableMethod.addChatNameHook(site: ChatNameSite) {
     )
 }
 
+/** 48.3.2 reads both ints together before formatting the compact numbers and their plural labels. */
+internal class CardCountsSite(val index: Int, val user: Int, val following: Int, val followers: Int)
+
+internal fun Method.cardCountsSite(): CardCountsSite? {
+    if (!name.startsWith("invoke$") || parameterTypes.size != 4 || returnType != "Ljava/lang/Object;") return null
+    val code = implementation?.instructions?.toList() ?: return null
+    if (code.none { it.opcode == Opcode.CHECK_CAST && it.getReference<TypeReference>()?.type == CARD }) return null
+    val read = code.indices.singleOrNull { code[it].callsName("$IM_USER->getFollowingCount()I") } ?: return null
+    val user = code[read].argumentRegisters().singleOrNull() ?: return null
+    if (read + 4 >= code.size || !code[read + 2].callsName("$IM_USER->getFollowerCount()I") ||
+        code[read + 2].argumentRegisters().singleOrNull() != user || code[read + 1].opcode != Opcode.MOVE_RESULT ||
+        code[read + 3].opcode != Opcode.MOVE_RESULT || jumpedTo(read + 2)) return null
+    val following = (code[read + 1] as OneRegisterInstruction).registerA
+    val followers = (code[read + 3] as OneRegisterInstruction).registerA
+    if (maxOf(user, following, followers) > 15 || setOf(user, following, followers).size != 3) return null
+    return CardCountsSite(read + 4, user, following, followers)
+}
+
+private object CardCounts : Fingerprint(
+    parameters = listOf("L", "Ljava/lang/Object;", "Ljava/lang/Object;", "Ljava/lang/Object;"),
+    returnType = "Ljava/lang/Object;",
+    custom = { method, _ -> method.cardCountsSite() != null },
+)
+
+internal fun MutableMethod.addCardCountsHook(site: CardCountsSite) {
+    addInstructions(site.index, """
+        invoke-static { v${site.user}, v${site.following} }, $NAMES_EXTENSION->chatFollowing(Ljava/lang/Object;I)I
+        move-result v${site.following}
+        invoke-static { v${site.user}, v${site.followers} }, $NAMES_EXTENSION->chatFollowers(Ljava/lang/Object;I)I
+        move-result v${site.followers}
+    """)
+}
+
+// ---- the sender on an opened greeting card ----
+
+internal const val GREETING_VM = "Lcom/ss/android/ugc/aweme/viewmodel/GreetingCardViewModel;"
+private const val GREETING_CARD = "Lcom/ss/android/ugc/aweme/im/message/template/component/GreetingCardInfoComponent;"
+internal class GreetingSite(val index: Int, val viewer: Int, val card: Int, val value: Int)
+
+/** The viewer takes a message and looks up its greeting. Later the view only gets the card. */
+internal fun Method.greetingOpenSite(): GreetingSite? {
+    if (parameterTypes.size != 2 || parameterTypes.last().toString() != "Z" ||
+        returnType != "V" || AccessFlags.STATIC.isSet(accessFlags)) return null
+    val code = implementation?.instructions?.toList() ?: return null
+    val messageType = parameterTypes.first().toString()
+    val message = parameterRegister(0)
+    if (message > 15 || code.none { it.callsName("$messageType->getSender()J") }) return null
+    val read = code.indices.singleOrNull {
+        code[it].opcode == Opcode.INVOKE_STATIC && code[it].getReference<MethodReference>()?.returnType == GREETING_CARD &&
+            code[it].argumentRegisters().singleOrNull() == message
+    } ?: return null
+    if (code.getOrNull(read + 1)?.opcode != Opcode.MOVE_RESULT_OBJECT) return null
+    val card = (code[read + 1] as OneRegisterInstruction).registerA
+    val viewer = message - 1
+    if (card > 15 || card == viewer || card == message) return null
+    return GreetingSite(read + 2, viewer, card, message)
+}
+
+internal fun MutableMethod.addGreetingOpenHook(site: GreetingSite) {
+    addInstructions(site.index, """
+        invoke-static { v${site.viewer}, v${site.card}, v${site.value} }, $NAMES_EXTENSION->openGreeting(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)V
+    """)
+}
+
+internal fun Method.greetingSenderSite(): GreetingSite? {
+    if (parameterTypes.size != 3 || parameterTypes[0].toString() != GREETING_VM ||
+        parameterTypes[1].toString() != GREETING_CARD || parameterTypes[2].toString() != "Z" ||
+        returnType != "V" || AccessFlags.STATIC.isSet(accessFlags)) return null
+    val code = implementation?.instructions?.toList() ?: return null
+    val read = code.indices.singleOrNull {
+        code[it].opcode == Opcode.IGET_OBJECT && code[it].getReference<FieldReference>()?.let { field ->
+            field.definingClass == GREETING_CARD && field.name == "senderText" && field.type == NAME_STRING
+        } == true
+    } ?: return null
+    val sender = code[read] as TwoRegisterInstruction
+    val viewer = parameterRegister(0)
+    val card = parameterRegister(1)
+    val text = sender.registerA
+    val init = code.getOrNull(read + 1) ?: return null
+    if (sender.registerB != card || text == viewer || text == card ||
+        !init.callsName("Landroid/text/SpannableStringBuilder;-><init>(Ljava/lang/CharSequence;)V") ||
+        init.argumentRegisters().getOrNull(1) != text || code.getOrNull(read + 2)?.callsName(SET_TEXT) != true) return null
+    return GreetingSite(read + 1, viewer, card, text)
+}
+
+private object GreetingSender : Fingerprint(
+    parameters = listOf(GREETING_VM, GREETING_CARD, "Z"),
+    returnType = "V",
+    custom = { method, _ -> method.greetingSenderSite() != null },
+)
+
+internal fun MutableMethod.addGreetingSenderHook(site: GreetingSite) {
+    addInstructions(site.index, """
+        invoke-static { v${site.viewer}, v${site.card}, v${site.value} }, $NAMES_EXTENSION->greetingSender(Ljava/lang/Object;Ljava/lang/Object;$NAME_STRING)$NAME_STRING
+        move-result-object v${site.value}
+    """)
+}
+
 // ---- the chat's title ----
 
 /** The chat title bar's bind of the other person (48.3.2 `Ku`): its one method handed an IMUser. */
@@ -418,6 +516,17 @@ internal fun hookLocalOtherProfileNames() {
             ?: throw PatchException("$NAMES_FEATURE: missing a unique chat profile card name.")
         mutableClassDefBy(bind.definingClass).findMutableMethodOf(bind).addChatNameHook(bind.cardNameSite()!!)
     }
+
+    val counts = CardCounts.matchAllOrNull().orEmpty().singleOrNull()?.originalMethod
+        ?: throw PatchException("$NAMES_FEATURE: missing a unique chat card count formatter.")
+    mutableClassDefBy(counts.definingClass).findMutableMethodOf(counts).addCardCountsHook(counts.cardCountsSite()!!)
+
+    val open = classDefBy(GREETING_VM).methods.singleOrNull { it.greetingOpenSite() != null }
+        ?: throw PatchException("$NAMES_FEATURE: missing a unique greeting message reader.")
+    mutableClassDefBy(GREETING_VM).findMutableMethodOf(open).addGreetingOpenHook(open.greetingOpenSite()!!)
+    val sender = GreetingSender.matchAllOrNull().orEmpty().singleOrNull()?.originalMethod
+        ?: throw PatchException("$NAMES_FEATURE: missing a unique greeting sender view.")
+    mutableClassDefBy(sender.definingClass).findMutableMethodOf(sender).addGreetingSenderHook(sender.greetingSenderSite()!!)
 
     val titleBind = classDefBy(CHAT_TITLE_BAR).chatTitleBind()
         ?: throw PatchException("$NAMES_FEATURE: the chat title bar has no single IMUser bind.")

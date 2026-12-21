@@ -17,7 +17,7 @@ import com.android.tools.smali.dexlib2.iface.reference.StringReference
 internal const val KTF_AWEME = "Lcom/ss/android/ugc/aweme/feed/model/Aweme;"
 internal const val KTF_INFO = "Lcom/ss/android/ugc/aweme/feed/model/KtfInfo;"
 internal const val KTF_SHARE_WARNINGS =
-    "Lcom/ss/android/ugc/aweme/compliance/business/share/ShareWarningInfoServiceImpl;"
+    "Lcom/ss/android/ugc/tiktok/tns/mixed/business/share/ShareWarningInfoServiceImpl;"
 internal val KTF_SHARE_PARAMETERS = listOf(
     "Landroid/content/Context;",
     KTF_AWEME,

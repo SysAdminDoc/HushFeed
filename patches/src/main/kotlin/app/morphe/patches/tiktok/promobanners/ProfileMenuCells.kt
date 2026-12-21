@@ -153,6 +153,15 @@ internal object ProfilePlatformAssembleFingerprint : Fingerprint(
     custom = { method, classDef -> classDef.type == PROFILE_PLATFORM_CONTAINER && !AccessFlags.STATIC.isSet(method.accessFlags) },
 )
 
+/** The owner and the original list are adjacent parameters. Leave the response untouched. */
+internal fun MutableMethod.offerHighlights() = addInstructions(
+    0,
+    """
+        invoke-static/range { p0 .. p1 }, Lapp/morphe/extension/tiktok/profile/ProfileShortcuts;->highlights(Ljava/lang/Object;Ljava/util/List;)Ljava/util/List;
+        move-result-object p1
+    """,
+)
+
 /**
  * Hands the list (p1) to the extension before the container reads it, and builds from what comes
  * back: the same list, or a copy without the hidden cells and without a section that held only

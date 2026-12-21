@@ -40,6 +40,53 @@ class SeekbarExtrasAnchorsTest {
             val (bar, showType) = taken.single()
             assertTrue("${apk.name}: the bar is no longer a LinearLayout", build.descends(bar.type, LINEAR_LAYOUT))
 
+            val slider = bar.methods.single { it.name == "getMutableSeekBar" && it.parameterTypes.isEmpty() }
+            assertTrue(build.descends(slider.returnType, "Landroid/widget/SeekBar;"))
+            assertTrue(build.byType.getValue(slider.returnType).methods.any {
+                it.name == "getCanDrag" && it.parameterTypes.isEmpty() && it.returnType == "Z"
+            })
+            val listener = bar.methods.single { it.name == "getMOnSeekBarChangeListener" && it.parameterTypes.isEmpty() }
+            val owners = build.byType.values.filter { candidate ->
+                listener.returnType in candidate.interfaces &&
+                    candidate.fields.any { it.type == "Lcom/ss/android/ugc/aweme/feed/panel/IBaseListFragmentPanel;" } &&
+                    candidate.fields.any { it.name == "LL" && it.type == bar.type } &&
+                    candidate.methods.any { it.name == "onStopTrackingTouch" }
+            }
+            val owner = owners.single { candidate -> candidate.fields.any { it.name == "LLLIIIIL" && it.type.endsWith("/IBaseListFragmentPanel;") } }
+            val other = owners.single { candidate -> candidate.fields.any { it.name == "LLJLIL" && it.type.endsWith("/IBaseListFragmentPanel;") } }
+            val sideways = other.fields.associate { it.name to it.type }
+            assertEquals("Lcom/ss/android/ugc/aweme/feed/model/Aweme;", sideways["LLJZIJLIL"])
+            assertEquals("Z", sideways["LLLFF"])
+            val landscape = "Lcom/ss/android/ugc/aweme/feed/landscape/"
+            val bottom = build.byType.getValue(landscape + "cell/assem/bottom/LandscapeCellBottomAreaAssem;")
+            val bottomFields = bottom.fields.associate { it.name to it.type }
+            assertEquals(bar.type, bottomFields["LL"])
+            assertEquals("Lcom/ss/android/ugc/aweme/feed/model/Aweme;", bottomFields["LLLFFI"])
+            assertEquals("Z", bottomFields["LLJLLL"])
+            assertTrue("Landscape player delegate", "LLLIILIL" in bottomFields)
+            assertTrue(build.byType.getValue("LX/050A;").methods.any {
+                it.name == "LIZ" && it.parameterTypes == listOf("LX/03L0;", "Ljava/lang/Class;", "Ljava/lang/String;")
+            })
+            assertTrue(build.byType.containsKey(landscape + "component/ability/LandscapeFeedPlayerAbility;"))
+            val component = build.byType.values.single { it.type.endsWith("/LandscapeFeedPlayerComponent;") }
+            val pager = component.methods.single { it.name == "It" && it.parameterTypes.isEmpty() }
+            assertTrue(component.methods.any { it.name == "getPlayerManager" && it.parameterTypes.isEmpty() })
+            val currentHolder = build.byType.getValue(pager.returnType).methods.single {
+                it.name == "LJLJL" && it.parameterTypes.isEmpty()
+            }
+            assertTrue(build.byType.getValue(currentHolder.returnType).methods.any {
+                it.name == "getAweme" && it.parameterTypes.isEmpty() &&
+                    it.returnType == "Lcom/ss/android/ugc/aweme/feed/model/Aweme;"
+            })
+            val landscapePanel = build.byType.getValue(landscape + "LandscapeFragmentPanel;")
+            assertTrue(landscapePanel.methods.any {
+                it.name == "r3" && it.parameterTypes.isEmpty() && it.returnType == "LX/03L0;"
+            })
+            val fields = owner.fields.associate { it.name to it.type }
+            assertEquals("Lcom/ss/android/ugc/aweme/feed/model/Aweme;", fields["LLJZIJLIL"])
+            assertEquals("Lcom/ss/android/ugc/aweme/feed/panel/IBaseListFragmentPanel;", fields["LLLIIIIL"])
+            assertEquals("Z", fields["LLLFZ"])
+
             val progress = build.method(barProgressOf(bar.type, bar.methods))
             assertTrue(
                 "${apk.name}: the bar's progress method no longer hands the seek bar an int progress",

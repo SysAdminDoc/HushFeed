@@ -182,6 +182,9 @@ Series	Сериали
 Stickers	Стикери
 # context: Checklist row for the profile tab TikTok calls AI theater, with the account's AI-made videos
 AI theater	ИИ театър
+Keep Watch history on my profile	Запази историята на гледане в профила ми
+Keep Search history on my profile	Запази историята на търсене в профила ми
+Keeps this shortcut once TikTok shows it for this account. Hidden shortcuts stay hidden.	Запазва прекия път, след като TikTok го покаже за този акаунт. Скритите преки пътища остават скрити.
 Hide profile shortcuts by name	Скриване на преките пътища в профила по име
 Hide the status bar in LIVE rooms	Скриване на лентата на състоянието в LIVE стаите
 How much of a video you watch before it's hidden next time. Zero counts it after a few seconds.	Колко от видеото трябва да изгледаш, преди да бъде скрито следващия път. Нула го отчита след няколко секунди.
@@ -1143,7 +1146,6 @@ Sound position	Позиция в звука
 %1$s of %2$s	%1$s от %2$s
 Show the progress bar thumbnail	Показване на миниатюрата на лентата за напредъка
 Show the whole Activity and New followers lists instead of stopping at a View all button.	Показва целите списъци „Активност“ и „Нови последователи“, вместо да спират на бутон „Виж всички“.
-Show the whole video instead of cropping it to the window. Nothing changes on a tall phone, where it already fits. On a folding phone opened up, a squarer screen or a split view the sides or the ends stop being cut off. Photo slideshows get the same treatment on a squarer screen.	Показва цялото видео, вместо да го изрязва според прозореца. На висок телефон нищо не се променя, там то вече се побира. На разгънат сгъваем телефон, по-квадратен екран или разделен изглед страните или краищата вече не се отрязват. Слайдшоутата от снимки получават същото на по-квадратен екран.
 Show what is left of the budget	Показване на оставащото от лимита
 Show when the camera or microphone is in use	Показване, когато камерата или микрофонът се използват
 Show where a video was posted	Показване откъде е публикувано видеото
@@ -2291,9 +2293,9 @@ LIVE chat auto-translate	Автоматичен превод на LIVE чата
 The Translate comments button in a LIVE room also needs a Japanese SIM. Turn on Override SIM details in Hushfeed settings > Region, set SIM country preset to Japan, NTT DOCOMO (44010), then restart TikTok.	Бутонът „Превод на коментарите“ в LIVE стая изисква и японска SIM. Включи „Замяна на данните за SIM“ в настройките на Hushfeed > Регион, задай „Готова настройка за държава на SIM“ на Япония, NTT DOCOMO (44010) и после рестартирай TikTok.
 Wide videos TikTok allows it on get an Add one-liner button under the video and a one-liner bar in full screen. Other videos stay the same.	Широките видеа, на които TikTok го позволява, получават бутон „Добави едноредов коментар“ под видеото и лента за едноредови коментари на цял екран. Другите видеа остават същите.
 
-Pick videos to save from profile grids	Избиране на видеа за запазване от мрежите на профилите
+Pick posts to save from grids and playlists	Избор на публикации за запазване от решетки и плейлисти
 Pick what to leave off the small line with the room ID and your connection. The rest stays on it.	Избери какво да махнеш от малкия ред с ID на стаята и връзката ти. Останалото остава на него.
-Puts a circle on each video in a profile, Liked or Favorites grid. Pick up to %1$s, then tap Save to save them one after another, with a count and Cancel.	Слага кръгче на всяко видео в мрежата на профил, „Харесани“ или „Любими“. Избери до %1$s, после докосни „Запази“, за да се запазят едно след друго, с брояч и бутон „Отказ“.
+Tap a circle in a playlist or a profile, Liked or Favorites grid. Pick all selects up to %1$s loaded posts. Tap Save to see progress or cancel.	Докоснете кръгче в плейлист или в решетката на профила, харесаните или любимите. Избор на всички маркира до %1$s заредени публикации. Докоснете Запазване, за да следите напредъка или да отмените.
 Pick for saving	Избери за запазване
 You can pick up to %1$s at a time	Можеш да избереш до %1$s наведнъж
 One picked	Избрано е едно
@@ -2381,12 +2383,10 @@ How tall the main feed's floating pill is inside the bar. Compact leaves more of
 Pill corners	Ъгли на капсулата
 Rounder	По-заоблена
 Fully round	Напълно заоблена
-How round the main feed's floating pill and its glass lens are. Fully round gives them half circle ends.	Колко заоблени са плаващата капсула на основната лента и стъклената ѝ леща. „Напълно заоблена“ им дава краища като полукръг.
 Glass opacity	Плътност на стъклото
 Most see-through	Най-прозрачна
 More see-through	По-прозрачна
 Frosted	Матирана
-How much of the video shows through the glass pill on the main feed. Most see-through shows the most and Frosted the least.	Колко от видеото прозира през стъклената капсула в основната лента. „Най-прозрачна“ показва най-много, а „Матирана“ най-малко.
 On the main feed, a raised bubble of glass sits behind the tab you're on and slides to the next tab you pick. Works on any bottom bar, with or without Liquid glass look.	В основната лента изпъкнало стъклено балонче стои зад раздела, в който си, и се плъзга към следващия раздел, който избереш. Работи с всяка долна лента, независимо дали е включен „Вид „течно стъкло““.
 Slide across the tabs	Плъзгане по разделите
 On the main feed, slide a finger along the tabs and the lens follows it. Let go and that tab opens. Taps and long presses work as before. Needs Glass lens on the current tab.	В основната лента плъзни пръст по разделите и лещата го следва. Пусни и този раздел се отваря. Докосванията и дългите натискания работят както преди. Изисква „Стъклена леща върху текущия раздел“.
@@ -2757,7 +2757,9 @@ Pick comments from your comment history to delete.	Избери коментар
 Removing all comments in %1$d	Премахване на всички коментари след %1$d
 Removing the picked comments in %1$d	Премахване на избраните коментари след %1$d
 Unfollow accounts that don't follow you back	Спри да следваш акаунтите, които не те следват
-Checks your followers first and says how many it found, then unfollows them one after another. Accounts that follow you back stay.	Първо проверява последователите ти и показва колко такива акаунта има, после спира да ги следва един по един. Акаунтите, които те следват, остават.
+Check who doesn't follow you back, then pick who to unfollow.	Виж кой не те следва и избери кого да спреш да следваш.
+Pick who to unfollow	Избери кого да спреш да следваш
+Unfollow (%1$d)	Спри да следваш (%1$d)
 Checking who you follow: %1$d	Проверка на следваните: %1$d
 Checking your followers: %1$d	Проверка на последователите ти: %1$d
 Everyone you follow follows you back	Всички, които следваш, те следват
@@ -3281,10 +3283,10 @@ Promo words	Рекламни думи
 Separate words or phrases with commas, like casino, promo code. Capital letters don't matter, and "a" & "b" or "a" !& "b" work as they do for Blocked caption words.	Разделяй думите или фразите със запетаи, например казино, промо код. Главните букви нямат значение, а "a" & "b" или "a" !& "b" работят както при „Блокирани думи в описанията“.
 Skipped a promo line	Пропусната е рекламна реплика
 Country and date text size	Размер на текста за държава и дата
-Use 0 to match the post date's size, or %1$d to %2$d. Sizes only the line under the caption and keeps Android's font scaling.	Използвай 0, за да съвпада с размера на датата на публикуване, или от %1$d до %2$d. Променя размера само на реда под описанието и запазва мащабирането на шрифта на Android.
+Use 0 for the usual size or %1$d to %2$d for the country and date, beside the name or under the caption.	Въведете 0 за обичайния размер или от %1$d до %2$d за държавата и датата до името или под описанието.
 Post date's size	Размерът на датата на публикуване
 Country and date opacity	Плътност на държавата и датата
-How solid the line under the caption is drawn, from 10 to 100. Lower lets more of the video show through.	Колко плътно се изобразява редът под описанието, от 10 до 100. По-ниската стойност пропуска повече от видеото.
+Choose 10 to 100 for the country and date. Lower values let more of the video show through.	Изберете от 10 до 100 за държавата и датата. При по-ниски стойности видеото се вижда по-добре през текста.
 Shadow under the country and date	Сянка под държавата и датата
 Draws a dark shadow under the line's letters so it stays readable on bright videos.	Добавя тъмна сянка под буквите на реда, за да се чете лесно на светли видеа.
 Tap brings the controls back	Докосването връща контролите
@@ -3438,7 +3440,7 @@ Blur the video behind Hushfeed's notices so they look like frosted glass. Needs 
 # context: Settings toggle title: draws TikTok's comment, share and long-press sheets, the profile's side menu and Hushfeed's dialogs as see-through frosted glass
 Glass sheets and menus	Стъклени панели и менюта
 # context: Settings toggle summary for Glass sheets and menus; Glass opacity and Pill corners are the names of two rows just above it, LIVE stays as written
-Draws the comment sheet, the share sheet, a video's long-press menu, the profile's side menu and Hushfeed's own windows as glass in their own color, with a thin bright edge. On Android 12 and up what's behind them is blurred. Glass opacity and Pill corners set how solid and how round they are. A LIVE room's own panels stay as they are.	Показва панела с коментари, панела за споделяне, менюто при задържане върху видео, страничното меню на профила и собствените прозорци на Hushfeed като стъкло в техния си цвят, с тънък светъл ръб. На Android 12 и по-нови това зад тях се размазва. Плътност на стъклото и Ъгли на капсулата определят колко плътни и колко заоблени са. Собствените панели на LIVE стая остават както са.
+Use glass for sheets, long-press menus, message alerts and block warnings. Android 12 and up can blur the background. LIVE panels stay as they are.	Приложи стъклен ефект към панелите, менютата при задържане, известията за съобщения и предупрежденията за блокиране. От Android 12 фонът може да се замъглява. Панелите на LIVE остават непроменени.
 # context: Settings toggle title under Show follow status: edit counts and pictures of someone else's profile, shown only on this phone
 Local edits on other profiles	Локални промени в чужди профили
 # context: Settings toggle summary for Local edits on other profiles; Edit on this phone and Use TikTok's are button labels and must match their own rows
@@ -3954,6 +3956,7 @@ Missed messages	Пропуснати съобщения
 Each try that didn't go through, newest first, with the chat and why.	Всеки опит, който не е минал, най-новите първо, с чата и причината.
 Nothing was missed	Нищо не е пропуснато
 Try %1$d of %2$d.	Опит %1$d от %2$d.
+No more replies loaded	Не се заредиха още отговори
 No more tries that day.	Няма повече опити за този ден.
 The chat didn't turn up on this account.	Чатът не се появи в този профил.
 Nobody was signed in to TikTok.	Никой не беше влязъл в TikTok.
@@ -4298,7 +4301,6 @@ Open TikTok's share panel instead of the usual menu. Turn this off to use Block 
 Hide LIVE battles	Скриване на LIVE битките
 Skip LIVEs with a battle in progress. Other co-hosted LIVEs stay in the feed.	Пропуска предаванията LIVE с текуща битка. Останалите съвместни предавания остават в потока.
 Fade out the eye	Плавно скриване на окото
-When the controls are invisible, the eye fades away after two seconds. Tap the same spot to bring everything back.	Когато бутоните са скрити, окото изчезва след две секунди. Докоснете същото място, за да върнете всичко.
 Same as feed	Както в потока
 Double tap on profile videos	Двойно докосване на клипове от профил
 When to use double tap	Кога да работи двойното докосване
@@ -4327,3 +4329,283 @@ Separate download buttons	Отделни бутони за изтегляне
 Replace Download in Share with two choices for this video. Your usual watermark setting stays the same.	Вместо Изтегляне в менюто за споделяне ще видите два избора за този клип. Настройката за водния знак не се променя.
 Download with watermark	Изтегли с воден знак
 Download without watermark	Изтегли без воден знак
+Create a streak card	Създай карта на поредицата
+Make a video for your gallery. You can also hold More in a private chat to open the editor.	Създай видео за галерията си. Можеш да отвориш редактора и като задържиш Още в личен чат.
+Streak days	Поредни дни
+Days as friends	Дни приятелство
+Messages	Съобщения
+Your handle	Твоето име
+Friend's handle	Името на приятеля
+Streak Pet	Любимец на поредицата
+Replay	Повтори
+Use the video from your gallery to add it to your Story. Only streak days are required.	Добави видеото от галерията в историята си. Само поредните дни са задължителни.
+Your photo	Твоя снимка
+Friend's photo	Снимка на приятеля
+Block stickers from comments	Блокиране на стикери от коментарите
+Press and hold a comment to block its sticker. Other comments by that person stay.	Натисни и задръж коментар, за да блокираш стикера в него. Другите коментари на този човек остават видими.
+Blocked sticker IDs	Идентификатори на блокираните стикери
+Remove an ID to unblock a sticker. Separate IDs with commas.	Изтрий идентификатора, за да отблокираш стикера. Разделяй идентификаторите със запетаи.
+Hide the Trending stickers tab	Скриване на раздела с популярни стикери
+Remove Trending from the sticker panel in comments and chats.	Премахни раздела „Популярни“ от панела със стикери в коментарите и чатовете.
+Hide comments with trending stickers	Скриване на коментари с популярни стикери
+Hide comments and replies with stickers TikTok marks as trending or loads in Trending. Your own stay.	Скрий коментарите и отговорите със стикери, които TikTok отбелязва като популярни или зарежда в раздела „Популярни“. Твоите остават видими.
+Block this sticker	Блокиране на този стикер
+Sticker blocked	Стикерът е блокиран
+Sticker unblocked	Стикерът е отблокиран
+Replies per tap	Отговори при едно докосване
+TikTok may show fewer replies.	TikTok може да покаже по-малко отговори.
+Newest stories first in Following	Най-новите истории първо в „Следвани“
+Sort the circles by each account's latest story. Your circle and LIVEs stay in place.	Подреди кръговете по последната история на всеки профил. Твоят кръг и предаванията на живо остават на място.
+Classic comment emoji	Класически емоджита в коментарите
+Hold the emoji button while writing a comment to pick a face. Codes like [proud] show as emoji on your phone. Other people may see the code.	Задръжте бутона за емоджита, докато пишете коментар, за да изберете лице. Кодове като [proud] се показват като емоджита на телефона ви. Другите може да виждат кода.
+That emoji won't fit in this comment	Няма място за това емоджи в коментара
+Landscape	Хоризонтален режим
+Full screen button on vertical videos	Бутон за цял екран на вертикални видеа
+Open a vertical video in landscape. On For You, swipe up for wide videos.	Отворете вертикално видео в хоризонтален режим. В „За вас“ плъзнете нагоре за широки видеа.
+Clear display in landscape	Изчистен изглед в хоризонтален режим
+Hide controls right away. Tap the video and use the three-dot menu to turn this off.	Скрийте бутоните веднага. Докоснете видеото и изключете опцията от менюто с трите точки.
+Choose a collection in landscape	Избор на колекция в хоризонтален режим
+Pick a collection when you add a video to Favorites.	Изберете колекция, когато добавяте видео в „Любими“.
+Black landscape menu	Черно меню в хоризонтален режим
+Give the three-dot menu a solid black background.	Задайте плътен черен фон на менюто с трите точки.
+Exit clear display	Изход от изчистения изглед
+Hide the creator's name	Скрий името на автора
+Hide the name or @username above the caption. The date stays visible.	Скрий името или @username над описанието. Датата остава видима.
+Show shared posts separately	Показвай споделените публикации поотделно
+Reopen a private chat to see each shared post on its own, so you can tell which one a reply goes with.	Отвори отново личния чат, за да видиш всяка публикация поотделно и да разбереш за коя се отнася отговорът.
+Translate LIVE chat	Превод на чата на LIVE
+Manual only	Само ръчно
+Reopen the LIVE to apply. Automatic uses TikTok's translator for new comments in supported languages. You can still translate individual comments.	Отвори отново LIVE за прилагане на настройката. В автоматичен режим TikTok превежда новите коментари на поддържаните езици. Можеш да превеждаш и отделни коментари.
+Keep the original frame rate on upload	Запазване на оригиналната кадрова честота при качване
+Keep up to 120 fps on supported phones. TikTok may still lower it after upload.	Запазва до 120 кадъра в секунда на съвместими телефони. TikTok може да намали честотата след качването.
+Profile text size	Размер на текста в профила
+Use 0 for the usual size, or %1$d to %2$d for bios, counts and details under the @username.	Въведете 0 за обичайния размер или от %1$d до %2$d за описанието, броячите и данните под @username.
+Hide profile counts or tabs	Скриване на броячи или раздели в профила
+Hide just the number to keep the list available. Hiding a tab removes its number too.	Скрийте само броя, за да запазите достъпа до списъка. Ако скриете раздела, скривате и броя.
+Follower count	Брой последователи
+Following count	Брой следвани
+Followers tab	Раздел „Последователи“
+Following tab	Раздел „Следвани“
+Show the country under the @username. If TikTok only gives a posting location, you'll see that instead. You can also check in the share sheet.	Показва държавата под @username. Ако TikTok посочи само откъде е публикувано видеото, ще видите това място. Можете да проверите и в менюто за споделяне.
+Hide the floating Inbox count	Скрий плаващия брояч над Входящи
+Hide the bubble above Inbox and keep the count on the tab.	Скрий балончето над Входящи и запази брояча в раздела.
+Show full Activity text	Показвай целия текст в Активност
+Read long notifications in Activity without opening them.	Прочети дългите известия в Активност, без да ги отваряш.
+Move video buttons to the bottom	Премести бутоните за видео долу
+Put Like, Comments, Save and Share below the caption on the main feed.	Показва Харесване, Коментари, Запазване и Споделяне под описанието в основния канал.
+Delay video covers	Отложи показването на кориците на видеата
+Stop cover images from flashing as you swipe. They still appear if a video takes a while to load.	Спри примигването на кориците при плъзгане. Те пак ще се показват, ако видеото се зарежда бавно.
+Saved collections	Запазени колекции
+Saved collections on the app icon	Запазени колекции от иконата на приложението
+Replace Start recording with Saved collections. Hold TikTok's icon and tap the shortcut to open all your collections. Hidden shortcuts stay hidden.	Заменя „Начало на запис“ със „Запазени колекции“. Задръжте иконата на TikTok и докоснете прекия път, за да отворите всичките си колекции. Скритите преки пътища остават скрити.
+Open all collections directly	Директно отваряне на всички колекции
+Hold Favorites to open the full list without tapping More.	Задръж върху Любими за пълния списък, без да натискаш Още.
+Quick collection count	Брой колекции в краткия списък
+How many collections to show before More.	Колко колекции да се показват преди Още.
+Collection order	Ред на колекциите
+Separate names with | to show them first in both lists. Other collections keep their order.	Раздели имената с |, за да се показват първи и в двата списъка. Останалите колекции запазват реда си.
+Hide Create new collection	Скриване на Създаване на нова колекция
+Remove the create button from the full list.	Премахва бутона за създаване от пълния списък.
+Glass feed tabs	Стъклени раздели на канала
+Show glass behind Following, For You and the other tabs at the top of the feed.	Показва стъклен фон зад Следвани, За вас и другите раздели в горната част на канала.
+Choose streak friends	Избери приятели за серията
+Pick from your message contacts, recent chats first.	Избери от контактите в съобщенията. Последните чатове са най-отгоре.
+Saved sticker	Запазен стикер
+Choose a saved sticker for your streaks.	Избери запазен стикер за сериите си.
+Your sticker replaces the message while sparks are off.	Стикерът замества съобщението, когато искрите са изключени.
+Use message instead	Използвай съобщение вместо стикер
+Open your Inbox first	Първо отвори входящата поща
+Couldn't load the list. Try again.	Списъкът не се зареди. Опитай пак.
+Sticker %1$d	Стикер %1$d
+Chat is off while you watch unseen.	Чатът е изключен, докато гледаш скрито.
+Following: %1$d reported, %2$d scanned.	Следвани: показани %1$d, проверени %2$d.
+Following scanned: %1$d	Проверени следвани профили: %1$d
+Followers: %1$d on your profile, %2$d scanned. %3$d missing.	Последователи: %1$d в профила, %2$d проверени. Липсват %3$d.
+No one to unfollow in the scanned list.	Няма кого да спреш да следваш в проверения списък.
+Show inactive or restricted accounts (%1$d)	Показвай неактивните или ограничените профили (%1$d)
+Inactive or restricted (%1$s)	Неактивен или ограничен профил (%1$s)
+Allow hardware decoding at startup	Разреши хардуерно декодиране при стартиране
+Lets TikTok use your phone's video decoder from the first video. It can still switch to software when needed.	TikTok може да използва видеодекодера на телефона още от първото видео. При нужда може да премине към софтуерно декодиране.
+Disable QUIC	Изключване на QUIC
+Asks TikTok to use TCP. Works with or without a proxy.	Задава на TikTok да използва TCP. Работи със или без прокси.
+Feed videos to preload	Предварително зареждане на видеа в емисията
+Choose how many upcoming videos to preload (1 to 20). Use 0 for TikTok's default. Higher counts use more data. Restart TikTok to apply this.	Избери колко от следващите видеа да се заредят предварително (от 1 до 20). Въведи 0 за настройката по подразбиране на TikTok. Повече видеа изразходват повече данни. Рестартирай TikTok, за да приложиш промяната.
+All accounts share a limit of %1$s videos. A lower limit removes older videos from this account. You can undo right away.	Всички акаунти споделят лимит от %1$s видеоклипа. По-нисък лимит премахва по-старите видеоклипове от този акаунт. Можеш да отмениш промяната веднага.
+Couldn't change the seen history limit. Try again.	Лимитът на историята не бе променен. Опитай пак.
+Days to remember a video. Zero removes the age limit.	Колко дни да се помни видеоклипът. Нула премахва ограничението по време.
+Seen history is full. Lower a limit.	Пълен списък. Намали лимита.
+Seen history limit (experimental)	Лимит на историята на гледане (експериментално)
+Larger limits need more app memory.	По-високите лимити изискват повече памет за приложението.
+Search your followers	Търсене сред последователите ти
+Search up to %1$s followers on this phone by name or @username.	Търси по име или @потребителско име сред до %1$s последователи на този телефон.
+Search stopped at %1$s followers.	Търсенето спря при %1$s последователи.
+TikTok returned fewer followers than it counted.	TikTok върна по-малко последователи, отколкото преброи.
+Matches (%1$s)	Съвпадения (%1$s)
+Open TikTok's list to unblock one account at a time.	Отвори списъка на TikTok, за да отблокираш акаунтите един по един.
+Save chat media	Запазване на медия от чатове
+Hold a photo, video or voice message to save it. Disappearing messages stay private.	Задръжте върху снимка, видео или гласово съобщение, за да го запазите. Изчезващите съобщения остават поверителни.
+Mark notifications as read	Отбелязване на известията като прочетени
+Opening the Inbox marks Activity and New followers as read. Chats keep their unread counts.	При отваряне на входящите „Активност“ и „Нови последователи“ се отбелязват като прочетени. Броят на непрочетените съобщения в чатовете не се променя.
+Upload to WebDAV	Качване в WebDAV
+WebDAV folder (HTTPS)	Папка в WebDAV (HTTPS)
+Password	Парола
+Couldn't set up WebDAV. Check the folder and credentials.	WebDAV не е настроен. Провери папката и данните за вход.
+Saved locally. WebDAV failed.	Запазено тук. Грешка в WebDAV.
+Upload new gallery videos saved by Hushfeed to an HTTPS folder. Temporary failures get two retries.	Качвай новите видеа, запазени от Hushfeed в галерията, в папка чрез HTTPS. При временна грешка се правят още два опита.
+Locked vault	Заключен сейф
+Saved to the locked vault	Запазено в заключения сейф
+Copy a video to your gallery	Копиране на видео в галерията
+Encrypt Hushfeed videos here instead of saving to the gallery or WebDAV. LIVE recordings stay in the gallery. Export before uninstalling.	Шифровай видеата от Hushfeed тук вместо в галерията или WebDAV. Записите от LIVE остават в галерията. Експортирай преди деинсталиране.
+Archive new posts	Архивиране на нови публикации
+Tap Watch creator in a profile's share sheet to save new public posts that allow downloads. TikTok checks while you use the app. This doesn't follow anyone.	Докоснете „Наблюдавай автора“ в менюто за споделяне на профила, за да запазвате новите публични публикации, които позволяват изтегляне. TikTok проверява, докато използвате приложението. Така не последвате никого.
+Watch creator	Наблюдавай автора
+Stop watching	Спри наблюдението
+Stop watching a creator first	Първо спри да следиш един автор
+Hide the camera button	Скрий бутона за камерата
+Hide the gallery button	Скрий бутона за галерията
+Hide the emoji button	Скрий бутона за емоджи
+Hide the voice message button	Скрий бутона за гласови съобщения
+Hide Try effect	Скрий бутона за изпробване на ефект
+Hide the reaction tray	Скрий лентата с реакции
+Reopen the chat to update the message box.	Отворете отново чата, за да обновите полето за съобщения.
+Shared posts stay visible.	Споделените публикации остават видими.
+Long press a message to see the menu without the row of emoji.	Задръжте върху съобщение, за да видите менюто без реда с емоджита.
+Hide LIVEs from these creators	Скрий LIVE излъчванията на тези автори
+Hide their rooms in feed posts and LIVE lists on this phone. Separate handles or user IDs with commas.	Скрий стаите им в емисията и списъците с LIVE на този телефон. Раздели потребителските имена или идентификаторите със запетаи.
+Start chat log	Започни запис на чата
+Save the log before leaving this LIVE	Запази записа, преди да напуснеш този LIVE
+Save chat log	Запази чата
+Up to 2,000 visible messages without sender names.	До 2000 видими съобщения без имената на подателите.
+Discard chat log	Отхвърли записа на чата
+Hide Streak Pet	Скриване на любимеца на поредицата
+Hide the pet and its shortcuts on this device when you open a chat.	Скрива любимеца и преките пътища към него на това устройство, когато отворите чат.
+Grayscale videos	Черно-бели видеа
+Plays feed and search videos in black and white. The controls keep their colors. This can use more battery.	Видеата в емисията и търсенето се възпроизвеждат в черно и бяло. Бутоните запазват цветовете си. Това може да изтощи батерията по-бързо.
+Compact settings rows	Компактни редове в настройките
+Leave less space above and below each setting. The text stays the same size.	Оставя по-малко място над и под всяка настройка. Размерът на текста се запазва.
+Material icons for categories	Икони Material за категориите
+Use Material icons on the settings home page and in the category bar.	Използва икони Material на началната страница на настройките и в лентата с категории.
+Button gradient	Преливане на цветовете на бутоните
+Choose a second color for TikTok's primary buttons. The gradient starts with your accent color.	Изберете втори цвят за основните бутони на TikTok. Преливането започва от вашия акцентен цвят.
+Comment sheet opacity	Непрозрачност на панела с коментари
+Lower this to see the full-size video behind comments. At 100 the sheet keeps its usual look.	Намалете стойността, за да виждате видеото в пълен размер зад коментарите. При 100 панелът запазва обичайния си вид.
+Pinch to zoom in LIVEs	Увеличаване с два пръста в LIVE
+Reopen a portrait LIVE. Spread two fingers to zoom in and hide chat. Lift a finger to go back.	Отвори отново LIVE във вертикален режим. Раздалечи два пръста, за да увеличиш видеото и да скриеш чата. Вдигни единия пръст, за да се върнеш.
+Timed LIVE recording	Запис на живо с таймер
+Interrupted	Прекъснат
+Start failed	Записът не започна
+Canceled	Отменен
+Scheduled	Насрочен
+Recording	Записва се
+Missed	Пропуснат
+Saved part of the LIVE	Запазена е част от предаването на живо
+Nothing saved	Нищо не е запазено
+Allow notifications to see the Stop button.	Разреши известията, за да виждаш бутона „Стоп“.
+Open a LIVE while signed in to schedule a recording.	Влез в профила си и отвори предаване на живо, за да насрочиш запис.
+The LIVE changed. Open the recorder again.	Предаването на живо се смени. Отвори отново прозореца за запис.
+Start in	Начало след
+Record for	Продължителност на записа
+Now	Сега
+%d min	%d мин
+Record @%s	Запиши предаването на @%s
+Only this stream will be saved, even if you leave. Use the notification to stop it.	Ще се запази само това предаване, дори да излезеш от него. Можеш да спреш записа от известието.
+Schedule	Насрочи
+Couldn't schedule this LIVE. You can record up to two different streams.	Записът на това предаване не можа да се насрочи. Можеш да записваш до две различни предавания.
+Story Highlights	Акценти от истории
+Show the Highlights row on your profile when TikTok offers it. TikTok decides which stories you can add and whether it saves your changes.	Показвай реда с акценти в профила си, когато TikTok го предлага. TikTok решава кои истории можеш да добавяш и дали да запази промените ти.
+LIVE %1$d scheduled	LIVE %1$d е насрочен
+Gallery video preview	Преглед на видео от галерията
+Show a Preview video button on the camera and LIVE preview screens. The video plays only on your device. It won't be recorded or broadcast.	Показвай бутон за преглед на видео в камерата и в прегледа на предаването на живо. Видеото се пуска само на твоето устройство. Няма да се записва или излъчва.
+Preview video	Преглед на видео
+Local preview	Преглед на устройството
+Close preview	Затвори прегледа
+Couldn't open your videos. Try again.	Видеата ти не могат да се отворят. Опитай пак.
+Couldn't play this video. Try another one.	Това видео не може да се пусне. Опитай с друго.
+Settings and privacy / Content preferences	Предпочитания за съдържание
+Settings and privacy / LIVE	LIVE
+Settings and privacy / Family Pairing	Семейно сдвояване
+Settings and privacy / Sign up	Регистриране
+Settings and privacy / Inbox & Messaging	Входяща поща и съобщения
+Settings and privacy / Playback	Възпроизвеждане
+Settings and privacy / Display	Display
+Settings and privacy / Free up space	Освобождаване на място
+Settings and privacy / Data Saver	Пестене на данни
+Settings and privacy / Help Center	Помощен център
+Settings and privacy / Privacy Center	Център за поверителност
+Settings and privacy / Terms and Policies	Условия и правила
+Settings and privacy / Policy updates	Актуализации на политиката
+Settings and privacy / Manage posts	Управление на публикациите
+Settings and privacy / Time and well-being	Време и благополучие
+Settings and privacy / Security & permissions	Защита и разрешения
+Settings and privacy / Share profile	Споделяне на профила
+Settings and privacy / Private account	Частен акаунт
+Close Friends	Близки приятели
+Settings and privacy / Blocked accounts	Блокирани акаунти
+Settings and privacy / Comments	Коментари
+Settings and privacy / Reuse of content	Повторна употреба на съдържание
+Settings and privacy / Display profile when sharing links	Показване на профил при споделяне на връзки
+Settings and privacy / Downloads	Изтеглени
+Settings and privacy / Following list	Списък със Следвате
+Settings and privacy / Liked videos	Харесани видеа
+Settings and privacy / Viewers	Зрители
+Settings and privacy / Music	Музика
+Settings and privacy / Activity center	Център за активност
+Settings and privacy / Ads	Реклами
+Settings and privacy / Accessibility	Достъпност
+Settings and privacy / Contacts and location	Контакти и местоположение
+Settings and privacy / Offline videos	Офлайн видеа
+Settings and privacy / Safety Center	Център за безопасност
+Settings and privacy / Switch account	Превключване на акаунт
+Settings and privacy / Log out	Изход
+Choose how much shows through glass sheets and the bottom bar. LIVE panels stay as they are.	Изберете прозрачността на стъклените панели и долната лента. Панелите на LIVE не се променят.
+Round the corners of glass sheets, the floating bar and its lens. LIVE panels stay as they are.	Заобля ъглите на стъклените панели, плаващата лента и лещата ѝ. Панелите на LIVE не се променят.
+On the main feed, the eye fades after two seconds. Tap the same spot to bring the controls back.	В основната емисия окото избледнява след две секунди. Докоснете същото място, за да върнете контролите.
+Hide the story count on Following	Скриване на броя истории в „Следвате“
+Hide just the story count at the top of the Following feed. The circles stay visible.	Скрива само броя истории в горната част на „Следвате“. Кръгчетата остават видими.
+Show captions on silent or vibrate	Субтитри в безшумен режим или при вибрация
+Show available captions when your phone is on silent or vibrate, even in Clear display.	Показва наличните субтитри, когато телефонът е в безшумен режим или на вибрация, дори в „Изчистен изглед“.
+Show captions at low volume	Субтитри при слаб звук
+Show available captions at or below your chosen media volume, even in Clear display.	Показва наличните субтитри при избраната или по-ниска сила на звука за мултимедия, дори в „Изчистен изглед“.
+Caption volume threshold	Праг на звука за субтитри
+Use 0 for mute only. This won't change your volume.	Изберете 0 за показване само при изключен звук. Силата на звука няма да се промени.
+Remove Activity and system notifications	Изтриване на известията за активност и системните известия
+Deleting Activity and system notifications in %1$d	Изтриване на известията за активност и системните известия след %1$d
+Open Inbox first to load System notifications	Първо отвори входящата поща, за да се заредят системните известия
+A notification list is unavailable. Removed %1$d.	Липсва списък. Изтрити са %1$d.
+Delete notifications from both lists in this account. This also removes them on your other devices.	Изтрий известията от двата списъка в този акаунт. Те ще се изтрият и от другите ти устройства.
+Hide my profile photo on this phone	Скриване на профилната ми снимка на този телефон
+Show a placeholder for your picture here. Other people still see your photo.	Показва стандартна икона вместо снимката ти тук. Другите продължават да виждат снимката ти.
+Clear profile views on this phone	Изчистване на прегледите на профила на този телефон
+Hide past visits for this account. New visits still appear.	Скрива предишните посещения на този профил. Новите посещения се показват както досега.
+Restore profile views	Възстановяване на прегледите на профила
+Show past visits that TikTok still has for this account.	Показва предишните посещения, които TikTok все още пази за този акаунт.
+Reopen Profile views to see the change	Отвори отново „Прегледи на профила“, за да видиш промяната
+Sign in to change profile views	Влез в акаунта си, за да промениш прегледите на профила
+Hide the progress bar	Скриване на лентата за напредъка
+Hide the line on videos, even in Clear display. You can still drag to seek. This overrides Keep the progress bar.	Скрива линията върху видеата дори в „Изчистен изглед“. Пак можеш да превърташ с плъзгане. Тази настройка има предимство пред „Запазване на лентата за напредъка“.
+Hide the status bar in Clear display	Скриване на лентата на състоянието при изчистен изглед
+Hide the clock and status icons until you leave Clear display.	Скрива часовника и иконите за състояние, докато не излезеш от „Изчистен изглед“.
+Full screen	Цял екран
+Couldn't open full screen. Try again.	Видеото не можа да се отвори на цял екран. Опитай пак.
+Move Full screen to the hold menu	Преместване на бутона за цял екран в менюто при задържане
+Hide the floating button. Press and hold a video to open it in landscape, even if it's vertical or square.	Скрива плаващия бутон. Натисни и задръж видеото, за да го отвориш в хоризонтален режим, дори да е вертикално или квадратно.
+For You tab name	Име на раздела „За вас“
+Following tab name	Име на раздела „Следвате“
+Leave this blank to keep TikTok's name.	Оставете полето празно, за да запазите името от TikTok.
+Hide the line under the selected feed tab	Скриване на линията под избрания раздел на лентата
+The tab names stay visible.	Имената на разделите остават видими.
+Right column colors	Цветове на дясната колона
+Native	Оригиналните цветове на TikTok
+Black icons	Черни икони
+Black icons and counts	Черни икони и числа
+Black LIVE button	Черен бутон LIVE
+Use black for the LIVE icon above the feed.	Показва иконата LIVE над емисията в черно.
+Black feed tab names	Черни имена на разделите в емисията
+Show For You and Following in black.	Показва „За вас“ и „Следвани“ в черно.
+TikTok can crop the sides even on a tall phone. Turn this on to see the whole video. It also fits photo slideshows on squarer screens.	TikTok може да изреже видеото отстрани дори на телефон с издължен екран. Включете тази опция, за да виждате цялото видео. Тя побира и слайдшоутата от снимки на екрани с почти квадратна форма.
+Fade the top tabs	Избледняване на горните раздели
+Draws the top tabs over the video at this level, and they still take taps. At 100 they follow Fade the video controls.	Показва горните раздели върху видеото с тази плътност, като те пак приемат докосвания. При 100 следват „Избледняване на контролите на видеото“.
+Fade the bottom bar	Избледняване на долната лента
+Draws the bottom tab bar over the video at this level, and it still takes taps. At 100 it follows Fade the video controls.	Показва долната лента с раздели върху видеото с тази плътност, като тя пак приема докосвания. При 100 следва „Избледняване на контролите на видеото“.
+Hide the Auto scroll icon on videos	Скриване на иконата за автоматично превъртане върху видеата
+Hides TikTok's floating Auto scroll icon on videos while leaving Auto scroll in the hold menu alone.	Скрива плаващата икона за автоматично превъртане на TikTok върху видеата, без да премахва избора в менюто при задържане.

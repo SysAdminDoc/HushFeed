@@ -58,6 +58,7 @@ class CommentSheetHeightAnchorsTest {
             assertTrue("${apk.name}: no panel", panels.isNotEmpty())
             val panelClass = panels.map { it.first }.distinct().single()
             assertEquals("${apk.name}: the patch reads other panels", panels.map { it.second }, commentPanels(panelClass.methods))
+            checkHeightOverride(height, sibling, panels.map { MutableMethod(it.second) })
             // Up to 48.1.3 there is one; 48.2.1 sizes in nw0(IZ)V and nZ(Configuration)V, both reading the mode.
             val reading = panels.mapNotNull { (_, panel) -> panelModeRead(panel, mode)?.let { panel to it } }
             assertTrue("${apk.name}: no panel reads the sheet mode", reading.isNotEmpty())
@@ -155,6 +156,46 @@ class CommentSheetHeightAnchorsTest {
                 assertEquals("Landroid/view/View;", field.type)
             }
         }
+    }
+
+    private fun checkHeightOverride(height: Method, sibling: Method, panels: List<MutableMethod>) {
+        val calculator = MutableMethod(height)
+        sizeSheetHeight(calculator, sibling, panels)
+        val calculation = calculator.implementation!!.instructions.toList()
+        if (height.parameterTypes.size == 1) {
+            assertEquals("openAtFullHeight", calculation.first().getReference<MethodReference>()?.name)
+            assertEquals(sibling, calculation[3].getReference<MethodReference>())
+            return
+        }
+
+        // 48.3.2 also uses this calculation to size the comment parser's batch. Only the
+        // view should see our answer, after TikTok has read or populated the shared cache.
+        assertTrue(calculation.none { it.getReference<MethodReference>()?.definingClass == SHEET_EXTENSION })
+        val panel = panels.single { method ->
+            method.implementation!!.instructions.any { it.getReference<MethodReference>() == height }
+        }
+        val code = panel.implementation!!.instructions.toList()
+        val overrideAt = code.indices.single { code[it].getReference<MethodReference>()?.definingClass == SHEET_EXTENSION }
+        val cache = code.indexOfLast { it.opcode == Opcode.SPUT && it.getReference<FieldReference>()?.definingClass == height.definingClass }
+        assertTrue("the calculated height must reach the cache first", cache in 0 until overrideAt)
+        val call = code[overrideAt]
+        assertEquals("panelHeight", call.getReference<MethodReference>()?.name)
+        val writes = panelHeightWrites(panel, PANEL_PARAMS)
+        assertEquals(2, writes.size)
+        for ((index, pixels, view) in writes) {
+            assertEquals(listOf(view, pixels), registersNamed(call))
+            assertEquals(Opcode.MOVE_RESULT, code[overrideAt + 1].opcode)
+            assertEquals(listOf(pixels), registersNamed(code[overrideAt + 1]))
+            assertTrue(code.subList(overrideAt + 2, index).none {
+                it.opcode.setsRegister() && registersNamed(it).firstOrNull() == pixels
+            })
+        }
+        val compare = code.indexOfFirst {
+            it.opcode == Opcode.IGET && it.getReference<FieldReference>()?.let { field ->
+                field.definingClass == PANEL_PARAMS && field.name == "height"
+            } == true
+        }
+        assertTrue("the early return must compare the requested height", overrideAt < compare)
     }
 
     @Test

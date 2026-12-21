@@ -66,6 +66,8 @@ public class AutoStreakTest {
         Settings.AUTO_STREAK_SPARK.resetToDefault();
         resetMixAndLog();
         StreakMessenger.lightInteractionForTests = null;
+        StreakMessenger.stickerForTests = null;
+        Settings.AUTO_STREAK_STICKER.resetToDefault();
         Settings.AUTO_STREAK_STATE.resetToDefault();
         PushQuickActionReceiver.reset();
         StreakMessenger.answerMillis = 200L;
@@ -96,6 +98,8 @@ public class AutoStreakTest {
         Settings.AUTO_STREAK_SPARK.resetToDefault();
         resetMixAndLog();
         StreakMessenger.lightInteractionForTests = null;
+        StreakMessenger.stickerForTests = null;
+        Settings.AUTO_STREAK_STICKER.resetToDefault();
         Settings.AUTO_STREAK_STATE.resetToDefault();
         ReflectionHelpers.setStaticField(Setting.class, "pausedForProcess", false);
     }
@@ -529,6 +533,80 @@ public class AutoStreakTest {
      * tracking the chat's streak button sends, and no text. It counts once TikTok's send listener
      * says the spark went (#626).
      */
+    public static class RecentChat {
+        public String getConversationId() { return "0:1:200:300"; }
+        public boolean isGroupChat() { return false; }
+        public Object getCoreInfo() { return null; }
+        public long getUpdatedTime() { return 123456L; }
+    }
+
+    @Test public void thePickerListsThisAccountsContactsWithTheLatestChatsFirst() {
+        contacts("200", "100", "Alice", "Alice");
+        contacts("200", "300", "Zoe", "Zoe");
+        contacts("200", "200", "Me", "Me");
+        contacts("201", "400", "Other", "Other account");
+        GroupChats.seen(new RecentChat());
+        List<StreakContacts.Friend> friends = StreakContacts.friends(context, "200");
+        assertEquals(2, friends.size());
+        assertEquals("zoe", friends.get(0).handle);
+        assertEquals(123456L, friends.get(0).updated);
+        assertEquals("alice", friends.get(1).handle);
+        assertEquals("Squad chat, @unknown, @zoe", StreakContacts.update(
+                "Squad chat, @ALICE, @unknown", friends, java.util.Collections.singleton("zoe")));
+        assertTrue(PushQuickActionReceiver.RECEIVED.isEmpty());
+    }
+
+    @Test public void aBlankOrFailedPreviewCannotBeChosen() {
+        android.widget.ImageView tile = new android.widget.ImageView(context);
+        tile.setImageBitmap(null);
+        assertFalse(StreakPicker.canPick(tile));
+        android.graphics.Bitmap loaded = android.graphics.Bitmap.createBitmap(16, 16,
+                android.graphics.Bitmap.Config.ARGB_8888);
+        tile.setImageBitmap(loaded);
+        assertTrue(StreakPicker.canPick(tile));
+        loaded.recycle();
+        assertFalse(StreakPicker.canPick(tile));
+    }
+
+    @Test public void aSavedStickerUsesTheSelectedChatAndRequiresTheNativeSendAnswer() throws Exception {
+        contacts("200", "100", "Friend.One", "Friend");
+        Settings.AUTO_STREAK.save(true);
+        Settings.AUTO_STREAK_RECIPIENT.save("@friend.one");
+        Settings.AUTO_STREAK_STICKER.save("id 123");
+        Object chosen = new Object();
+        List<String> sent = new java.util.ArrayList<>();
+        StreakMessenger.stickerForTests = new StreakMessenger.SavedSticker() {
+            @Override public Object find(String key) { return "id 123".equals(key) ? chosen : null; }
+            @Override public boolean send(String chat, Object sticker, StreakMessenger.Listener listener) {
+                assertEquals(Looper.getMainLooper(), Looper.myLooper());
+                assertTrue(sticker == chosen);
+                sent.add(chat);
+                listener.heard(new PushQuickActionReceiver.Chat(), new PushQuickActionReceiver.Message(true));
+                return true;
+            }
+        };
+        assertTrue(sendNow().contains("Sent to 1/1 chats."));
+        assertEquals(List.of("0:1:100:200"), sent);
+        assertTrue(PushQuickActionReceiver.RECEIVED.isEmpty());
+        assertEquals(AutoStreak.Result.DISPATCHED, AutoStreak.state().result);
+    }
+
+    @Test public void aRemovedStickerDoesNotSendTextOrRecordASend() throws Exception {
+        contacts("200", "100", "Friend.One", "Friend");
+        Settings.AUTO_STREAK.save(true);
+        Settings.AUTO_STREAK_RECIPIENT.save("@friend.one");
+        Settings.AUTO_STREAK_STICKER.save("id 123");
+        StreakMessenger.stickerForTests = new StreakMessenger.SavedSticker() {
+            @Override public Object find(String key) { return null; }
+            @Override public boolean send(String chat, Object sticker, StreakMessenger.Listener listener) {
+                throw new AssertionError("No sticker is available");
+            }
+        };
+        sendNow();
+        assertTrue(PushQuickActionReceiver.RECEIVED.isEmpty());
+        assertEquals(AutoStreak.Result.FAILED, AutoStreak.state().result);
+    }
+
     @Test public void aSparkGoesToTheChatInPlaceOfTheMessage() throws Exception {
         contacts("200", "100", "Friend.One", "Friend");
         Settings.AUTO_STREAK.save(true);

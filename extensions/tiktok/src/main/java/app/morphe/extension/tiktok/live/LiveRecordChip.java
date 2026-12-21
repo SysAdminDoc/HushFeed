@@ -272,6 +272,7 @@ public final class LiveRecordChip {
         application.registerActivityLifecycleCallbacks(new Application.ActivityLifecycleCallbacks() {
             @Override public void onActivityPaused(Activity paused) {
                 if (paused == host.get()) {
+                    LiveChatLog.clear();
                     hostResumed = false;
                     pipReturnUntil = 0;
                     removeChip();
@@ -814,7 +815,11 @@ public final class LiveRecordChip {
 
     /** The room the window shows now, the one its Record would take, or null (#554). */
     static Object pipRoom(Activity activity) {
-        return activity == null ? null : roomOf(pipRecordPage(activity, currentPipPage(activity), page.get()));
+        return roomOf(pipPage(activity));
+    }
+
+    static Object pipPage(Activity activity) {
+        return activity == null ? null : pipRecordPage(activity, currentPipPage(activity), page.get());
     }
 
     /** Stops a running recording so it's saved; false when none is running. */
@@ -866,12 +871,11 @@ public final class LiveRecordChip {
         LiveRoomStream.Pick pick = LiveRoomStream.fromPage(fragment, room,
                 LiveRoomStream.forRecording(Settings.LIVE_RECORD_QUALITY.get(), LiveControls.lastQualityPick()));
         if (pick.target == null) {
-            Logger.printInfo(() -> "LIVE record: no stream to record (" + pick.problem + ", room offers [" + pick.offered + "])");
+            Logger.printInfo(() -> "LIVE record: no stream to record (" + pick.problem + ")");
             Utils.showToastShort(L10n.t("No stream found to record. Reopen the LIVE."));
             return;
         }
-        Logger.printInfo(() -> "LIVE record: " + pick.target.quality + " over " + pick.target.transport
-                + " (LIVE recording quality " + Settings.LIVE_RECORD_QUALITY.get() + ", room offers [" + pick.offered + "])");
+        Logger.printInfo(() -> "LIVE record over " + pick.target.transport);
         LiveRecorder[] owned = new LiveRecorder[1];
         LiveRecorder started = LiveRecordingSaver.create(activity, pick.target,
                 result -> Utils.runOnMainThread(() -> onFinished(owned[0], result)),
@@ -1038,6 +1042,7 @@ public final class LiveRecordChip {
 
     /** Makes {@code fragment} the page the button belongs to; a recording of another page stops. */
     private static void follow(Object fragment) {
+        LiveChatLog.roomChanged(roomKey(roomOf(fragment)));
         Object previous = page.get();
         if (previous != null && previous != fragment) {
             LiveRecorder running = recorder;

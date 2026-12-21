@@ -16,6 +16,8 @@ import app.morphe.extension.tiktok.inbox.AutoStreak;
 import app.morphe.extension.tiktok.inbox.InboxKinds;
 import app.morphe.extension.tiktok.inbox.KeepUnsent;
 import app.morphe.extension.tiktok.inbox.NoticeKinds;
+import app.morphe.extension.tiktok.inbox.StreakCardEditor;
+import app.morphe.extension.tiktok.inbox.StreakPicker;
 import app.morphe.extension.tiktok.inbox.UnreadCounts;
 import app.morphe.extension.tiktok.settings.L10n;
 import app.morphe.extension.tiktok.settings.Settings;
@@ -43,6 +45,7 @@ public final class InboxPreferenceCategory extends ConditionalPreferenceCategory
     /** Whether this page has anything on it. The row into it asks the same question. */
     public static boolean isAvailable() {
         return SettingsStatus.inboxFilterEnabled
+                || SettingsStatus.fullActivityTextEnabled
                 || SettingsStatus.unreadCountsEnabled
                 || SettingsStatus.hideSuggestedAccountsEnabled
                 || SettingsStatus.hideInboxStoriesEnabled
@@ -53,6 +56,7 @@ public final class InboxPreferenceCategory extends ConditionalPreferenceCategory
                 || SettingsStatus.inboxThoughtsEnabled
                 || SettingsStatus.storyUploadCardEnabled
                 || SettingsStatus.storyTrayLayoutEnabled
+                || SettingsStatus.followingStoryOrderEnabled
                 || SettingsStatus.storyRingColorEnabled
                 || SettingsStatus.chatDeclutterEnabled
                 || SettingsStatus.expandActivityListEnabled
@@ -103,6 +107,9 @@ public final class InboxPreferenceCategory extends ConditionalPreferenceCategory
                     Settings.BADGE_HIDDEN_KINDS, NoticeKinds.BADGE_KINDS));
         }
         if (SettingsStatus.inboxFilterEnabled) {
+            addPreference(new TogglePreference(context, "Mark notifications as read",
+                    "Opening the Inbox marks Activity and New followers as read. Chats keep their unread counts.",
+                    Settings.INBOX_AUTO_READ));
             addPreference(new TogglePreference(context, "Search loaded activity",
                     "Search Activity notifications already loaded on this screen. Loading more pauses while you search.",
                     Settings.INBOX_LOADED_SEARCH));
@@ -298,6 +305,14 @@ public final class InboxPreferenceCategory extends ConditionalPreferenceCategory
                     new String[]{"tiktok", "small", "large"})
                     .withNote("The circles in the trays at the top of the Inbox and the Following feed. The names under them keep their size."));
         }
+        if (SettingsStatus.followingStoryOrderEnabled) {
+            addPreference(new TogglePreference(
+                    context,
+                    "Newest stories first in Following",
+                    "Sort the circles by each account's latest story. Your circle and LIVEs stay in place.",
+                    Settings.SHOW_NEWEST_FOLLOWING_STORIES
+            ));
+        }
         if (SettingsStatus.storyRingColorEnabled) {
             addPreference(new ChoicePreference(context, "Story ring color", Settings.STORY_RING_COLOR,
                     new String[]{"TikTok's color", "TikTok red", "Blue", "Green", "Purple", "Orange", "Teal"},
@@ -326,6 +341,7 @@ public final class InboxPreferenceCategory extends ConditionalPreferenceCategory
         }
         if (SettingsStatus.chatDeclutterEnabled) {
             addPreference(new SectionHeadingPreference(context, "In a chat"));
+            addPreference(new CreateStreakCard(context));
             addPreference(new TogglePreference(
                     context,
                     "Hide call buttons",
@@ -339,6 +355,12 @@ public final class InboxPreferenceCategory extends ConditionalPreferenceCategory
                     "The sticker suggestion banner stops showing in a chat. Your own stickers "
                             + "are still in the sticker picker.",
                     Settings.HIDE_CHAT_STICKER_BANNER
+            ));
+            addPreference(new TogglePreference(
+                    context,
+                    "Show shared posts separately",
+                    "Reopen a private chat to see each shared post on its own, so you can tell which one a reply goes with.",
+                    Settings.SEPARATE_CHAT_POSTS
             ));
             addPreference(new TogglePreference(
                     context,
@@ -356,6 +378,44 @@ public final class InboxPreferenceCategory extends ConditionalPreferenceCategory
                             + "work as before.",
                     Settings.HIDE_CHAT_ACTION_BAR
             ));
+            if (SettingsStatus.chatComposerEnabled) {
+                addPreference(new TogglePreference(
+                        context,
+                        "Hide the camera button",
+                        "Reopen the chat to update the message box.",
+                        Settings.HIDE_CHAT_CAMERA
+                ));
+                addPreference(new TogglePreference(
+                        context,
+                        "Hide the gallery button",
+                        "Reopen the chat to update the message box.",
+                        Settings.HIDE_CHAT_GALLERY
+                ));
+                addPreference(new TogglePreference(
+                        context,
+                        "Hide the emoji button",
+                        "Reopen the chat to update the message box.",
+                        Settings.HIDE_CHAT_EMOJI
+                ));
+                addPreference(new TogglePreference(
+                        context,
+                        "Hide the voice message button",
+                        "Reopen the chat to update the message box.",
+                        Settings.HIDE_CHAT_VOICE
+                ));
+                addPreference(new TogglePreference(
+                        context,
+                        "Hide Try effect",
+                        "Shared posts stay visible.",
+                        Settings.HIDE_CHAT_TRY_EFFECT
+                ));
+                addPreference(new TogglePreference(
+                        context,
+                        "Hide the reaction tray",
+                        "Long press a message to see the menu without the row of emoji.",
+                        Settings.HIDE_CHAT_REACTIONS
+                ));
+            }
             addPreference(new TogglePreference(
                     context,
                     "Turn off double tap to react",
@@ -434,6 +494,12 @@ public final class InboxPreferenceCategory extends ConditionalPreferenceCategory
             ));
             addPreference(new TogglePreference(
                     context,
+                    "Hide Streak Pet",
+                    "Hide the pet and its shortcuts on this device when you open a chat.",
+                    Settings.HIDE_STREAK_PET
+            ));
+            addPreference(new TogglePreference(
+                    context,
                     "Hide streak pop-ups",
                     "Stop the streak alerts that slide in over TikTok, the Streak Pet "
                             + "invite in your Inbox, and the streak messages and tips it "
@@ -457,6 +523,11 @@ public final class InboxPreferenceCategory extends ConditionalPreferenceCategory
                             + "View all button.",
                     Settings.EXPAND_ACTIVITY_LIST
             ));
+        }
+        if (SettingsStatus.fullActivityTextEnabled) {
+            addPreference(new TogglePreference(context, "Show full Activity text",
+                    "Read long notifications in Activity without opening them.",
+                    Settings.FULL_ACTIVITY_TEXT));
         }
         if (SettingsStatus.bundleActivityLikesEnabled) {
             addPreference(new TogglePreference(
@@ -537,6 +608,7 @@ public final class InboxPreferenceCategory extends ConditionalPreferenceCategory
             return true;
         });
         addPreference(who);
+        addPreference(new StreakPicker(context, who, refresh));
 
         // A moved time makes one already past today wait for tomorrow.
         Preference.OnPreferenceChangeListener timeMoved = (preference, value) -> {
@@ -600,14 +672,35 @@ public final class InboxPreferenceCategory extends ConditionalPreferenceCategory
                 "Adds a few short emoji messages that come with Hushfeed to the ones it picks from.",
                 Settings.AUTO_STREAK_BUILT_IN
         ));
-        addPreference(new TogglePreference(
+        TogglePreference spark = new TogglePreference(
                 context,
                 "Send a spark instead",
                 "Sends TikTok's own spark, the one the streak button in a chat sends, in place of the message.",
                 Settings.AUTO_STREAK_SPARK
-        ));
+        );
+        addPreference(spark);
+        addPreference(new StreakPicker(context, spark));
         addPreference(new SendStreakNowPreference(context, refresh));
         addPreference(new MissedStreakPreference(context));
+    }
+
+    private static final class CreateStreakCard extends Preference implements ImmediateAction {
+        CreateStreakCard(Context context) {
+            super(context);
+            setKey("action_streak_card");
+            setTitle(L10n.t(context, "Create a streak card"));
+            setSummary(L10n.t(context, "Make a video for your gallery. You can also hold More in a private chat to open the editor."));
+            setOnPreferenceClickListener(row -> StreakCardEditor.open(context));
+        }
+
+        @Override public boolean actsOnTap() {
+            return true;
+        }
+
+        @Override protected void onBindView(android.view.View view) {
+            super.onBindView(view);
+            app.morphe.extension.tiktok.Utils.setTitleAndSummaryColor(view);
+        }
     }
 
     private static final class ResetCounts extends Preference implements ImmediateAction {

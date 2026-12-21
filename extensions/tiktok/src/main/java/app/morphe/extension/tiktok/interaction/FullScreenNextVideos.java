@@ -134,7 +134,7 @@ public final class FullScreenNextVideos {
         return aid != null && aid.equals(((Aweme) other).getAid());
     }
 
-    private static void findPagers(View view, List<View> pagers) {
+    static void findPagers(View view, List<View> pagers) {
         if (view == null || !view.isShown() || !view.getGlobalVisibleRect(new Rect())) return;
         if (PAGER.equals(view.getClass().getName())) pagers.add(view);
         if (view instanceof ViewGroup) {

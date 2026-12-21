@@ -5,6 +5,8 @@
 package app.morphe.patches.tiktok.feedfilter
 
 import app.morphe.Fixtures
+import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
+import com.android.tools.smali.dexlib2.iface.instruction.RegisterRangeInstruction
 import app.morphe.util.getReference
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.Opcodes
@@ -64,6 +66,36 @@ class SearchPreciseAdFieldsTest {
                     }
             }
             assertEquals("$version: the Top results' ad pass that takes every precise ad video", 1, adPasses.size)
+        }
+    }
+
+    @Test
+    fun topFiltersTheAssembledCardsBeforeTheGridReadsAnyChunk() {
+        Fixtures.forEachDeclared { apk ->
+            val byType = classes(apk)
+            val result = SEARCH_MIX_FEED_DESCRIPTOR.removeSuffix(";") + "List;"
+            val request = MutableMethod(byType.getValue(result).methods.single { it.name == "setRequestId" })
+            val fragment = byType.getValue(TOP_RESULTS_FRAGMENT).methods.map { MutableMethod(it) }
+            val adPass = fragment.single { method ->
+                method.code().any { it.getReference<TypeReference>()?.type == SEARCH_AD_SERVICE } &&
+                    method.code().any { it.getReference<FieldReference>()?.name == "awemeCards" }
+            }
+            val arrivals = fragment.filter { method ->
+                method.code().any { it.getReference<MethodReference>()?.toString() == adPass.toString() }
+            }
+            assertEquals(4, arrivals.size)
+            installSearchFilters(request, fragment)
+            val filters = (fragment + request).filter { method ->
+                method.code().firstOrNull()?.getReference<MethodReference>()?.name ==
+                    if (method == request) "filterSearchAds" else "filterSearchDelivery"
+            }
+            assertEquals((arrivals + request).toSet(), filters.toSet())
+            for (method in filters) {
+                val code = method.implementation!!
+                val call = code.instructions.first() as RegisterRangeInstruction
+                assertEquals(1, call.registerCount)
+                assertEquals(code.registerCount - if (method == request) 2 else 1, call.startRegister)
+            }
         }
     }
 

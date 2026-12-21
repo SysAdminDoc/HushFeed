@@ -119,6 +119,8 @@ public final class FeedMute {
      */
     private static final Object OWED = new Object();
     private static volatile boolean videoPlayed;
+    /** The first frame and even progress can arrive behind the launch cover. Only its tap counts. */
+    private static volatile boolean firstTapPending;
     private static volatile WeakReference<Object> owedSession = new WeakReference<>(null);
     private static volatile WeakReference<Object> owedPage = new WeakReference<>(null);
     /**
@@ -418,19 +420,52 @@ public final class FeedMute {
         onVideoPlaying();
     }
 
+    /** Block author provides the launch cover even when Mute feed videos wasn't selected. */
+    static void holdForFirstTap() {
+        synchronized (OWED) {
+            videoPlayed = false;
+            firstTapPending = true;
+        }
+    }
+
+    /** A different page or a trip away discards requests from the covered video. */
+    static void cancelFirstTap() {
+        if (!firstTapPending) return;
+        synchronized (OWED) {
+            firstTapPending = false;
+            owedSession.clear();
+            owedPage.clear();
+        }
+    }
+
+    static void onFirstTap() {
+        if (firstTapPending) takeVideoFocus(true);
+    }
+
     /** {@link #onVideoPlaying(Object)} with the controller unknown. Any thread. */
     public static void onVideoPlaying() {
-        if (!SettingsStatus.feedMuteEnabled) return;
+        if (!SettingsStatus.feedMuteEnabled || firstTapPending) return;
+        takeVideoFocus(false);
+    }
+
+    private static void takeVideoFocus(boolean tapped) {
         lastPlayingAt = SystemClock.uptimeMillis();
         if (videoPlayed) return;
         Object session;
         Object page;
         synchronized (OWED) {
-            if (videoPlayed) return;
+            if (videoPlayed || firstTapPending != tapped) return;
+            firstTapPending = false;
             videoPlayed = true;
-            boolean mixing = mixAudio();
-            session = mixing ? null : owedSession.get();
-            page = mixing ? null : owedPage.get();
+            boolean muted = tapped && isMuted();
+            if (muted) {
+                // No grant while muted. Unmuting later still needs the requests we intercepted.
+                lastSessionHelper = owedSession;
+                lastPageHelper = owedPage;
+            }
+            boolean skip = muted || mixAudio();
+            session = skip ? null : owedSession.get();
+            page = skip ? null : owedPage.get();
             owedSession = new WeakReference<>(null);
             owedPage = new WeakReference<>(null);
             if (session != null) grantedSession = new WeakReference<>(session);
@@ -458,7 +493,8 @@ public final class FeedMute {
 
     /** Main thread. */
     private static void startLeaveCheck() {
-        if (leaveCheckRunning || !videoPlayed || !Settings.FOCUS_WAITS_FOR_VIDEO.get()) return;
+        if (!SettingsStatus.feedMuteEnabled || leaveCheckRunning || !videoPlayed
+                || !Settings.FOCUS_WAITS_FOR_VIDEO.get()) return;
         leaveCheckRunning = true;
         Utils.runOnMainThreadDelayed(LEAVE_CHECK, LEAVE_CHECK_MS);
     }
@@ -641,7 +677,7 @@ public final class FeedMute {
 
     /** SimAudioFocusManager's per-session request. True turns it down. Any thread. */
     public static boolean holdSessionFocus(Object helper) {
-        if (helper == null || !SettingsStatus.feedMuteEnabled) return false;
+        if (helper == null || (!firstTapPending && !SettingsStatus.feedMuteEnabled)) return false;
         if (waitForVideo(helper, false)) return true;
         if (!feedInFront || !lastPlayFeed) return false;
         synchronized (SESSION_HELPERS) {
@@ -653,7 +689,7 @@ public final class FeedMute {
 
     /** The page helper's transient request, made on each resume. True turns it down. Any thread. */
     public static boolean holdPageFocus(Object helper) {
-        if (helper == null || !SettingsStatus.feedMuteEnabled) return false;
+        if (helper == null || (!firstTapPending && !SettingsStatus.feedMuteEnabled)) return false;
         if (waitForVideo(helper, true)) return true;
         if (!feedInFront || !lastPlayFeed) return false;
         synchronized (PAGE_HELPERS) {
@@ -675,7 +711,7 @@ public final class FeedMute {
             return true;
         }
         synchronized (OWED) {
-            if (videoPlayed || !Settings.FOCUS_WAITS_FOR_VIDEO.get()) {
+            if (!firstTapPending && (videoPlayed || !Settings.FOCUS_WAITS_FOR_VIDEO.get())) {
                 // Switched off while one waited: TikTok's next request goes through as it is.
                 owedSession = new WeakReference<>(null);
                 owedPage = new WeakReference<>(null);
@@ -703,7 +739,8 @@ public final class FeedMute {
      * while it waits for a video only the hold's resume brings it.
      */
     public static boolean isHoldingFocus() {
-        return mixAudio() || (feedInFront && lastPlayFeed && isMuted()) || owedPage.get() != null;
+        return firstTapPending || mixAudio() || (feedInFront && lastPlayFeed && isMuted())
+                || owedPage.get() != null;
     }
 
     private static List<Object> keys(WeakHashMap<Object, ?> map) {
@@ -812,6 +849,7 @@ public final class FeedMute {
         lastPlayFeed = false;
         refreshOwed = false;
         focusOwed = false;
+        firstTapPending = false;
         forgetPlayedVideo();
         leaveCheckRunning = false;
         lastPlayingAt = 0L;

@@ -174,31 +174,53 @@ class RailHoldAnchorsTest {
     }
 
     @Test
-    fun `Favorites' bind clears the button once and gives it only a click when signed out, on every fixture`() {
+    fun `Favorites' bind clears each button and gives it only a click when signed out, on every fixture`() {
         for (apk in Fixtures.apks()) {
-            val build = Build(apk)
-            val assem = build.byType.getValue(VIDEO_FAVORITE_ASSEM)
-            val taken = assem.methods.filter { FavoritesBindFingerprint.takes(it, assem) }
-            assertEquals("${apk.name}: ${taken.map { it.name }}", 1, taken.size)
-            val bind = taken.single()
-            val sites = bind.favoritesBindSites()
-            val instructions = bind.implementation!!.instructions.toList()
-            // The touch listener that starts TikTok's long press goes on the same button, after the clear.
-            val installs = instructions.indices.filter { instructions[it].setsTouch() && it != sites.clearAt }
-            assertEquals("${apk.name}: the bind sets ${installs.size} touch listeners besides the clear", 1, installs.size)
-            assertEquals(sites.clearButton, (instructions[installs.single()] as FiveRegisterInstruction).registerC)
-            assertTrue("${apk.name}: the clear no longer comes first", sites.clearAt < installs.single() && sites.clearAt < sites.plainClickAt)
-            assertEquals("${apk.name}: the plain click goes to another view", sites.clearButton, sites.plainClickButton)
-            // Signed out, the login check jumps straight to the plain click (#499).
-            val login = instructions.indexOfFirst {
-                it.getReference<MethodReference>()?.let { call -> call.name == "isLogin" && call.returnType == "Z" } == true
+            val assem = Build(apk).byType.getValue(VIDEO_FAVORITE_ASSEM)
+            val bind = MutableMethod(assem.methods.single { FavoritesBindFingerprint.takes(it, assem) })
+            bind.giveFavoritesItsOwnHold()
+            val code = bind.implementation!!.instructions.toList()
+            fun hooks(name: String) = code.indices.filter { index ->
+                code[index].getReference<MethodReference>()?.let {
+                    it.definingClass == RAIL_HOLD_EXTENSION && it.name == name
+                } == true
             }
-            assertTrue("${apk.name}: the bind no longer asks whether you're signed in", login >= 0)
-            assertEquals(Opcode.MOVE_RESULT, instructions[login + 1].opcode)
-            val signedOut = instructions[login + 2]
-            assertEquals("${apk.name}: the login answer isn't tested for no", Opcode.IF_EQZ, signedOut.opcode)
-            assertTrue("${apk.name}: signed out doesn't reach the plain click",
-                instructions.runsOnto(instructions.targetOf(login + 2), sites.plainClickAt))
+            val plain = hooks("favoritesClickOnly")
+            val reset = hooks("favoritesBound")
+            val touches = code.indices.filter { code[it].setsTouch() }
+            val routes = if (Fixtures.versionOf(apk) == "48.3.2") 2 else 1
+            assertEquals(routes, plain.size)
+            assertEquals(routes * 2, touches.size)
+            assertEquals(if (routes == 2) 3 else 1, reset.size)
+            for ((index, click) in plain.withIndex()) {
+                val clear = touches[index * 2]
+                val install = touches[index * 2 + 1]
+                val button = (code[clear] as FiveRegisterInstruction).registerC
+                assertEquals(button, (code[install] as FiveRegisterInstruction).registerC)
+                assertEquals(button, (code[click + 1] as FiveRegisterInstruction).registerD)
+                assertEquals(button, (code[click] as RegisterRangeInstruction).startRegister)
+                assertTrue(clear in 0 until click && clear + 1 in reset)
+                assertEquals(button, (code[clear + 1] as RegisterRangeInstruction).startRegister)
+                // The cached path swaps from plain to native without clearing the listener first.
+                if (routes == 2 && index == 0) {
+                    assertTrue(install + 1 in reset)
+                    assertEquals(button, (code[install + 1] as RegisterRangeInstruction).startRegister)
+                }
+            }
+            val logins = code.indices.filter {
+                code[it].getReference<MethodReference>()?.let { call -> call.name == "isLogin" && call.returnType == "Z" } == true
+            }
+            assertEquals(routes, logins.size)
+            for (login in logins) {
+                assertEquals(Opcode.MOVE_RESULT, code[login + 1].opcode)
+                assertEquals(Opcode.IF_EQZ, code[login + 2].opcode)
+                val out = code.targetOf(login + 2)
+                if (login == logins.last()) {
+                    assertTrue("signed out doesn't reach the plain click", code.runsOnto(out, plain.last()))
+                } else {
+                    assertTrue("the cached listener has no plain path", plain.first() in code.reachedFrom(out, -1))
+                }
+            }
         }
     }
 

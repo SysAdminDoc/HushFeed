@@ -740,6 +740,10 @@ public final class AutoStreak {
             boolean ready = false;
             boolean handed = false;
             boolean uncertainDispatch = false;
+            boolean spark = Settings.AUTO_STREAK_SPARK.get();
+            String stickerKey = spark ? "" : Settings.AUTO_STREAK_STICKER.get();
+            Object sticker = null;
+            boolean lookedUp = false;
             Result failure = Result.NONE;
             String today = day(now());
             for (String handle : handles) {
@@ -782,12 +786,23 @@ public final class AutoStreak {
                 String conversation = target.conversationId;
                 StreakMessenger.Waiter waiter = new StreakMessenger.Waiter(deadline - StreakMessenger.settleMillis);
                 try {
+                    if (!stickerKey.isEmpty() && !lookedUp) {
+                        lookedUp = true;
+                        sticker = StreakMessenger.findSticker(stickerKey);
+                    }
                     long left = deadline - SystemClock.elapsedRealtime() - StreakMessenger.settleMillis;
-                    StreakMessenger.BeforeDispatch before =
-                            () -> beginDispatch(self, handle, conversation, today, count, manual, deadline);
+                    StreakMessenger.BeforeDispatch before = () -> {
+                        if (spark != Settings.AUTO_STREAK_SPARK.get()
+                                || (!spark && !stickerKey.equals(Settings.AUTO_STREAK_STICKER.get()))) {
+                            throw new Cancelled(Result.NONE);
+                        }
+                        beginDispatch(self, handle, conversation, today, count, manual, deadline);
+                    };
                     long wait = Math.min(StreakMessenger.handOffMillis, left);
-                    if (Settings.AUTO_STREAK_SPARK.get()) {
+                    if (spark) {
                         StreakMessenger.spark(conversation, StreakMessenger.peerOf(self, conversation), before, wait, waiter);
+                    } else if (!stickerKey.isEmpty()) {
+                        StreakMessenger.sticker(context, conversation, sticker, before, wait, waiter);
                     } else {
                         StreakMessenger.deliver(context, conversation, message(handle, today), before, wait, waiter);
                     }

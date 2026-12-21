@@ -128,6 +128,7 @@ public class LocalOtherProfilesTest {
     }
 
     private static void quietSwitches() {
+        Settings.HIDE_MY_PROFILE_PHOTO.save(false);
         Settings.LOCAL_OTHER_PROFILES.save(false);
         Settings.LOCAL_OTHER_PROFILE_VALUES.save("");
         Settings.LOCAL_PROFILE_COUNTS.save(false);
@@ -284,6 +285,79 @@ public class LocalOtherProfilesTest {
     }
 
     // ---- pictures ----
+
+    @Test public void hideMyPhotoCoversOnlyMyOwnPicturesAndGivesThemBack() {
+        assertEquals(Boolean.FALSE, Settings.HIDE_MY_PROFILE_PHOTO.defaultValue);
+        AvatarComponent header = new AvatarComponent(activity);
+        Drawable nativePhoto = new ColorDrawable(Color.RED);
+        header.avatar.setImageDrawable(nativePhoto);
+        Drawable stock = new ColorDrawable(Color.TRANSPARENT);
+        header.setForeground(stock);
+        header.setContentDescription("Edit your profile photo");
+        header.setClickable(true);
+        LocalOtherProfiles.onHeaderAvatar(header, user("me"));
+        assertSame(stock, header.getForeground());
+        assertEquals(Color.RED, drawn(header).getPixel(60, 50));
+
+        Settings.HIDE_MY_PROFILE_PHOTO.save(true);
+        LocalOtherProfiles.refreshMyPhoto();
+        idle();
+        assertNotEquals(Color.RED, drawn(header).getPixel(60, 50));
+        assertEquals(255, Color.alpha(drawn(header).getPixel(60, 50)));
+        assertSame(nativePhoto, header.avatar.getDrawable());
+        assertEquals("Edit your profile photo", header.getContentDescription());
+        assertTrue(header.isClickable());
+        assertFalse(LocalOtherProfiles.hasPicture(context, "me", Picture.AVATAR));
+
+        AvatarComponent enlarged = new AvatarComponent(activity);
+        LocalOtherProfiles.onEnlargedAvatar(enlarged, user("me"));
+        assertEquals(drawn(header).getPixel(60, 50), drawn(enlarged).getPixel(60, 50));
+        ImageView row = new ImageView(activity);
+        LocalOtherProfiles.onMessageAvatar(row, "me");
+        assertNotNull(row.getForeground());
+        LocalOtherProfiles.onAccountlessAvatar(row);
+        assertNull(row.getForeground());
+        LocalOtherProfiles.show(row, "me", Picture.COVER);
+        assertNull(row.getForeground());
+
+        Settings.HIDE_MY_PROFILE_PHOTO.save(false);
+        LocalOtherProfiles.refreshMyPhoto();
+        idle();
+        assertSame(stock, header.getForeground());
+        assertNull(enlarged.getForeground());
+        assertEquals(Color.RED, drawn(header).getPixel(60, 50));
+    }
+
+    @Test public void hideMyPhotoTracksTheSignedInAccountAndRespectsPause() {
+        Settings.HIDE_MY_PROFILE_PHOTO.save(true);
+        AvatarComponent view = new AvatarComponent(activity);
+        LocalOtherProfiles.onHeaderAvatar(view, user(NASA));
+        assertNull(view.getForeground());
+        LocalOtherProfiles.onHeaderAvatar(view, user("me"));
+        assertNotNull(view.getForeground());
+        PausedProcess.set(true);
+        LocalOtherProfiles.onHeaderAvatar(view, user("me"));
+        assertNull(view.getForeground());
+        PausedProcess.set(false);
+        LocalOtherProfiles.onHeaderAvatar(view, user("me"));
+        assertNotNull(view.getForeground());
+        LocalOtherProfiles.refreshMyPhoto();
+        LocalOtherProfiles.onHeaderAvatar(view, user(NASA));
+        idle();
+        assertNull("the queued refresh must leave a reused view alone", view.getForeground());
+        SignedInUser.idForTests = NASA;
+        LocalOtherProfiles.onHeaderAvatar(view, user("me"));
+        assertNull(view.getForeground());
+        LocalOtherProfiles.onHeaderAvatar(view, user(NASA));
+        assertNotNull(view.getForeground());
+        SignedInUser.idForTests = "";
+        LocalOtherProfiles.onHeaderAvatar(view, user(NASA));
+        assertNull(view.getForeground());
+        SignedInUser.idForTests = "me";
+        SettingsStatus.followStatusEnabled = false;
+        LocalOtherProfiles.onHeaderAvatar(view, user("me"));
+        assertNull(view.getForeground());
+    }
 
     @Test public void aPickedProfilePictureCoversTheAvatarRightAwayAndUseTikToksTakesItOff() throws Exception {
         Settings.LOCAL_OTHER_PROFILES.save(true);

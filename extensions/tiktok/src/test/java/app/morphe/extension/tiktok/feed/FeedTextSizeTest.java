@@ -65,6 +65,7 @@ public class FeedTextSizeTest {
     @After public void reset() {
         FeedTextSize.resetForTests();
         PausedProcess.set(false);
+        Settings.HIDE_FEED_AUTHOR.resetToDefault();
         Settings.FEED_AUTHOR_TEXT_SIZE.save(previousAuthor);
         Settings.FEED_DESCRIPTION_TEXT_SIZE.save(previousDescription);
         Settings.CAPTION_TEXT_SIZE.save(previousCaption);
@@ -517,6 +518,38 @@ public class FeedTextSizeTest {
             root.addView(name);
             root.addView(date);
             activity.setContentView(root);
+        }
+    }
+
+    @Test public void hidingTheCreatorKeepsTheDateAndRestoresOnlyTheNameWeHid() {
+        try (var activity = Robolectric.buildActivity(MainActivity.class).setup().visible()) {
+            AuthorRow row = new AuthorRow();
+            row.name = text(activity.get(), 17, "Before");
+            row.date = text(activity.get(), 17, "2d ago");
+            row.item = "@creator";
+            row.showIn(activity.get());
+            FeedTextSize.nativeForTests = row.stand();
+            row.bind();
+            assertEquals(View.VISIBLE, row.name.getVisibility());
+            Settings.HIDE_FEED_AUTHOR.save(true);
+            FeedTextSize.onSettingChanged();
+            idle();
+            assertEquals(View.GONE, row.name.getVisibility());
+            assertEquals(View.VISIBLE, row.date.getVisibility());
+            row.item = "Somebody else";
+            row.bind();
+            assertEquals(View.GONE, row.name.getVisibility());
+            PausedProcess.set(true);
+            FeedTextSize.applyTo(activity.get());
+            assertEquals(View.VISIBLE, row.name.getVisibility());
+            assertEquals("Somebody else", row.name.getText().toString());
+            PausedProcess.set(false);
+            row.name.setVisibility(View.INVISIBLE);
+            row.bind();
+            Settings.HIDE_FEED_AUTHOR.save(false);
+            FeedTextSize.applyTo(activity.get());
+            assertEquals(View.INVISIBLE, row.name.getVisibility());
+            assertEquals(View.VISIBLE, row.date.getVisibility());
         }
     }
 

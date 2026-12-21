@@ -38,8 +38,28 @@ public final class LiveChat {
         return SettingsStatus.liveControlsEnabled && Settings.HIDE_LIVE_CHAT.get();
     }
 
+    // The same room DataChannel reaches the portrait detector and every public screen widget.
+    // A late release in the previous room must not end a new room's pinch.
+    private static WeakReference<Object> pinching = new WeakReference<>(null);
+
+    public static boolean pinchZoomEnabled() {
+        return SettingsStatus.liveControlsEnabled && Settings.PINCH_LIVE_ZOOM.get();
+    }
+
+    public static boolean pinchOnlyInClearScreen(boolean original) {
+        return original && !pinchZoomEnabled();
+    }
+
+    public static void onPinchStart(@Nullable Object channel) {
+        if (channel != null && pinchZoomEnabled()) pinching = new WeakReference<>(channel);
+    }
+
+    public static void onPinchEnd(@Nullable Object channel) {
+        if (pinching.get() == channel) pinching.clear();
+    }
+
     /** Called first in the chat widget's onLoad, with the widget's view, as each room loads it. */
-    public static void onLoad(@Nullable View chat) {
+    public static void onLoad(@Nullable View chat, @Nullable Object channel) {
         if (chat == null) return;
         try {
             Watch watch = watched.get(chat);
@@ -49,6 +69,7 @@ public final class LiveChat {
                 chat.addOnAttachStateChangeListener(watch);
                 if (chat.isAttachedToWindow()) watch.observe(chat);
             }
+            watch.channel = new WeakReference<>(channel);
             watch.apply(chat);
             HookStatus.bound(HOOK_FAMILY, "chat");
         } catch (Throwable failure) {
@@ -57,8 +78,10 @@ public final class LiveChat {
     }
 
     /** Keeps one chat view hidden while it's attached to a window. */
-    static final class Watch implements ViewTreeObserver.OnPreDrawListener, View.OnAttachStateChangeListener {
+    static final class Watch implements ViewTreeObserver.OnPreDrawListener, ViewTreeObserver.OnDrawListener,
+            View.OnAttachStateChangeListener {
         private final WeakReference<View> chat;
+        private WeakReference<Object> channel = new WeakReference<>(null);
         @Nullable private ViewTreeObserver observer;
         /** Whether the view is invisible because of the switch, so turning it off shows it again. */
         private boolean hid;
@@ -71,16 +94,25 @@ public final class LiveChat {
             stop();
             observer = view.getViewTreeObserver();
             observer.addOnPreDrawListener(this);
+            observer.addOnDrawListener(this);
         }
 
         private void stop() {
             ViewTreeObserver old = observer;
             observer = null;
-            if (old != null && old.isAlive()) old.removeOnPreDrawListener(this);
+            if (old != null && old.isAlive()) {
+                old.removeOnPreDrawListener(this);
+                old.removeOnDrawListener(this);
+            }
         }
 
         void apply(View view) {
-            if (hidden()) {
+            Object zoom = pinching.get();
+            if (zoom != null && !pinchZoomEnabled()) {
+                pinching.clear();
+                zoom = null;
+            }
+            if (hidden() || (zoom != null && zoom == channel.get())) {
                 if (view.getVisibility() == View.VISIBLE) {
                     view.setVisibility(View.INVISIBLE);
                     hid = true;
@@ -106,6 +138,12 @@ public final class LiveChat {
             // The frame goes ahead: the view is already invisible for it, and holding frames back
             // while something sets it visible every frame would freeze the room.
             return true;
+        }
+
+        @Override public void onDraw() {
+            // A later pre-draw listener can still cancel the whole frame.
+            View view = chat.get();
+            if (view != null) LiveChatLog.onDraw(view);
         }
 
         @Override public void onViewAttachedToWindow(View view) {

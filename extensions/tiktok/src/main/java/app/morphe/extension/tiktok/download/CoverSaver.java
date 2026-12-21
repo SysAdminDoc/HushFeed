@@ -124,7 +124,11 @@ public final class CoverSaver {
      * one rewritten as a JPEG so Samsung's decoder reads it. False when the post has no cover.
      */
     public static boolean fetchStill(Context context, Object aweme, File target) throws IOException {
-        List<String> urls = coverUrls(aweme);
+        return fetchImage(context, coverUrls(aweme), target);
+    }
+
+    /** A still for the sticker maker, either a video cover or the slide the viewer shared. */
+    public static boolean fetchImage(Context context, List<String> urls, File target) throws IOException {
         if (urls.isEmpty()) return false;
         PhotoToJpeg.rewrite(context, target, RemoteMedia.fetch(urls, target, RemoteMedia.Kind.IMAGE));
         return true;
@@ -141,7 +145,7 @@ public final class CoverSaver {
      * own banner on screen.
      */
     static void beside(Context context, Object aweme) {
-        if (besideEnabled()) start(context, aweme, false);
+        if (!VideoStore.privateSave(context) && besideEnabled()) start(context, aweme, false);
     }
 
     private static void start(Context context, Object aweme, boolean asked) {

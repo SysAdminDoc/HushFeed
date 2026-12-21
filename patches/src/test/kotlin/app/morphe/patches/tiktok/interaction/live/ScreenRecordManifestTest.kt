@@ -29,10 +29,22 @@ class ScreenRecordManifestTest {
         (0 until getElementsByTagName(tag).length).map { getElementsByTagName(tag).item(it) as Element }
 
     @Test
+    fun timedRecordingsHaveTheirOwnPrivateDataService() {
+        val xml = manifest()
+        repeat(2) { declareScreenRecording(xml) }
+        val service = xml.named("service").single { it.getAttribute("android:foregroundServiceType") == "dataSync" }
+        assertEquals("app.morphe.extension.tiktok.live.TimedLiveService", service.getAttribute("android:name"))
+        assertEquals("false", service.getAttribute("android:exported"))
+        assertEquals(1, xml.named("uses-permission").count {
+            it.getAttribute("android:name") == "android.permission.FOREGROUND_SERVICE_DATA_SYNC"
+        })
+    }
+
+    @Test
     fun `the service, the consent screen and both permissions land`() {
         val xml = manifest()
         declareScreenRecording(xml)
-        val service = xml.named("service").single()
+        val service = xml.named("service").single { it.getAttribute("android:name") == SCREEN_RECORD_SERVICE }
         assertEquals(SCREEN_RECORD_SERVICE, service.getAttribute("android:name"))
         assertEquals("mediaProjection", service.getAttribute("android:foregroundServiceType"))
         assertEquals("false", service.getAttribute("android:exported"))
@@ -54,11 +66,11 @@ class ScreenRecordManifestTest {
     }
 
     @Test
-    fun `running it twice leaves one service and one consent screen`() {
+    fun `running it twice leaves both services and one consent screen`() {
         val xml = manifest()
         declareScreenRecording(xml)
         declareScreenRecording(xml)
-        assertEquals(1, xml.named("service").size)
+        assertEquals(2, xml.named("service").size)
         assertEquals(1, xml.named("activity").size)
     }
 

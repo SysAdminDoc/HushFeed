@@ -65,6 +65,10 @@ final class SaveNotice {
      * the banner as before.
      */
     static void savedVideo(String message, MediaFileWriter.Saved saved) {
+        if (saved != null && saved.inVault) {
+            saved(L10n.t("Saved to the locked vault"), saved);
+            return;
+        }
         if (saved == null || (saved.uri == null && saved.file == null) || !Settings.SHARE_AFTER_SAVE.get()) {
             saved(message, saved);
             return;

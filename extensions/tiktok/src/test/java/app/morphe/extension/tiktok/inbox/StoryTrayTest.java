@@ -8,6 +8,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
 import android.app.Activity;
@@ -24,6 +25,7 @@ import android.widget.TextView;
 
 import app.morphe.extension.shared.Utils;
 import app.morphe.extension.shared.diagnostics.HookStatus;
+import app.morphe.extension.shared.settings.PausedProcess;
 import app.morphe.extension.tiktok.SettingsContextRule;
 import app.morphe.extension.tiktok.SignedInUser;
 import app.morphe.extension.tiktok.settings.Settings;
@@ -41,6 +43,7 @@ import org.robolectric.android.controller.ActivityController;
 import org.robolectric.annotation.Config;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -97,21 +100,98 @@ public class StoryTrayTest {
     /** The Following tray's story item, which says whose it is only by uid. */
     public static final class FollowingStory {
         private final String uid;
+        private final long latest;
+        private final List<Post> posts;
 
-        FollowingStory(String uid) {
+        FollowingStory(String uid, long latest, Post... posts) {
             this.uid = uid;
+            this.latest = latest;
+            this.posts = Arrays.asList(posts);
         }
+
+        FollowingStory(String uid) { this(uid, 0); }
+        public String getCellType() { return "create".equals(uid) ? "create" : "story"; }
+        public FollowingStory getStoryCollection() { return this; }
+        public FollowingStory getUserStory() { return this; }
+        public long getLastStoryCreatedAt() { return latest * 1000L; }
+        public List<Post> getStories() { return posts; }
 
         public String getUid() {
             return uid;
         }
 
         public boolean isUnfollow() {
-            return false;
+            return "suggested".equals(uid);
         }
 
         public Object getUser() {
             return new Object();
+        }
+    }
+
+    public static final class Post {
+        private final long created;
+        Post(long created) { this.created = created; }
+        public long getCreateTime() { return created; }
+    }
+
+    @Test public void newerLoadedStoryBeatsTheCachedCollectionTime() {
+        var enabled = Settings.SHOW_NEWEST_FOLLOWING_STORIES;
+        boolean previous = enabled.savedValue();
+        try {
+            SignedInUser.idForTests = "me";
+            enabled.save(true);
+            FollowingStory cached = new FollowingStory("cached", 20);
+            FollowingStory refreshed = new FollowingStory("refreshed", 10, new Post(30));
+            assertEquals(Arrays.asList(refreshed, cached), StoryTray.newestFirst(Arrays.asList(cached, refreshed), 2));
+        } finally {
+            SignedInUser.idForTests = null;
+            enabled.save(previous);
+        }
+    }
+
+    @Test public void followingSortsWholeStoryCirclesAndLeavesOtherSlotsAndPlaybackAlone() {
+        var enabled = Settings.SHOW_NEWEST_FOLLOWING_STORIES;
+        boolean previous = enabled.savedValue();
+        try {
+            SignedInUser.idForTests = "me";
+            FollowingStory me = new FollowingStory("me", 1);
+            FollowingStory old = new FollowingStory("old", 10);
+            FollowingStory suggested = new FollowingStory("suggested", 80);
+            FollowingStory tie = new FollowingStory("first", 20);
+            Post last = new Post(20);
+            Post earlier = new Post(12);
+            FollowingStory partial = new FollowingStory("second", 0, last, null, earlier);
+            FollowingStory missing = new FollowingStory("missing");
+            FollowingStory newest = new FollowingStory("newest", 30, earlier);
+            FollowingStory create = new FollowingStory("create", 90);
+            Live live = new Live();
+            List<?> input = java.util.Collections.unmodifiableList(
+                    Arrays.asList(me, old, live, suggested, tie, missing, partial, create, newest));
+            enabled.resetToDefault();
+            assertFalse(enabled.get());
+            assertSame(input, StoryTray.newestFirst(input, 2));
+            enabled.save(true);
+            assertSame(input, StoryTray.newestFirst(input, 1));
+            PausedProcess.set(true);
+            try {
+                assertSame(input, StoryTray.newestFirst(input, 2));
+            } finally {
+                PausedProcess.set(false);
+            }
+            List<?> result = StoryTray.newestFirst(input, 2);
+            assertEquals(Arrays.asList(me, newest, live, suggested, tie, missing, partial, create, old), result);
+            assertSame(old, input.get(1));
+            assertEquals(Arrays.asList(last, null, earlier), partial.getStories());
+            assertSame(result, StoryTray.newestFirst(result, 2));
+
+            SignedInUser.idForTests = "old";
+            assertEquals(Arrays.asList(newest, old, live, suggested, tie, missing, partial, create, me),
+                    StoryTray.newestFirst(input, 2));
+            SignedInUser.idForTests = "";
+            assertSame(input, StoryTray.newestFirst(input, 2));
+        } finally {
+            enabled.save(previous);
         }
     }
 

@@ -6,77 +6,49 @@
 
 package app.morphe.extension.tiktok.settings.preference;
 
-import app.morphe.extension.tiktok.playback.FeedMute;
-import app.morphe.extension.tiktok.settings.L10n;
-import android.animation.AnimatorSet;
-import android.animation.ObjectAnimator;
+import static app.morphe.extension.tiktok.settings.preference.SettingsHomePage.gridShown;
+import static app.morphe.extension.tiktok.settings.preference.SettingsHomePage.settingsAsList;
+import static app.morphe.extension.tiktok.settings.preference.SettingsPageIndex.allRows;
+import static app.morphe.extension.tiktok.settings.preference.SettingsPageIndex.normalizeSearchText;
+import static app.morphe.extension.tiktok.settings.preference.SettingsPageList.mark;
+import static app.morphe.extension.tiktok.settings.preference.SettingsPageList.scrollToPreference;
+import static app.morphe.extension.tiktok.settings.preference.SettingsPageList.scrollUntilLaidOut;
+
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
-import android.content.SharedPreferences;
-import android.content.pm.PackageManager;
-import android.content.pm.ResolveInfo;
 import android.net.Uri;
-import android.os.Build;
 import android.os.Bundle;
 import android.preference.Preference;
-import android.preference.PreferenceCategory;
-import android.preference.PreferenceGroup;
 import android.preference.PreferenceScreen;
 import android.provider.DocumentsContract;
 import android.view.View;
 import android.view.inputmethod.InputMethodManager;
-import android.view.Window;
 import android.widget.ListView;
 
-import androidx.annotation.NonNull;
+import app.morphe.extension.shared.Utils;
+import app.morphe.extension.shared.settings.Setting;
+import app.morphe.extension.shared.settings.preference.AbstractPreferenceFragment;
+import app.morphe.extension.tiktok.featuregatelab.FeatureGateLabFragment;
+import app.morphe.extension.tiktok.featuregatelab.FeatureGateLabRuntime;
+import app.morphe.extension.tiktok.settings.L10n;
+import app.morphe.extension.tiktok.settings.Settings;
+import app.morphe.extension.tiktok.settings.SystemBarInsets;
+import app.morphe.extension.tiktok.settings.preference.SettingsPageIndex.SearchResult;
+import app.morphe.extension.tiktok.settings.preference.SettingsPageIndex.WaitingResultPreference;
 
 import java.util.ArrayList;
 import java.util.List;
 
-import app.morphe.extension.shared.Utils;
-import app.morphe.extension.shared.settings.BaseSettings;
-import app.morphe.extension.shared.settings.HushfeedPause;
-import app.morphe.extension.shared.settings.Setting;
-import app.morphe.extension.shared.settings.preference.AbstractPreferenceFragment;
-import app.morphe.extension.tiktok.blockauthor.BlockAuthorOverlay;
-import app.morphe.extension.tiktok.captions.CaptionTools;
-import app.morphe.extension.tiktok.comment.CommentSearch;
-import app.morphe.extension.tiktok.featuregatelab.FeatureGateLabFragment;
-import app.morphe.extension.tiktok.featuregatelab.FeatureGateLabRuntime;
-import app.morphe.extension.tiktok.settings.ProblemReport;
-import app.morphe.extension.tiktok.settings.Settings;
-import app.morphe.extension.tiktok.settings.SystemBarInsets;
-import app.morphe.extension.tiktok.share.ShareUrlSanitizer;
-import app.morphe.extension.tiktok.settings.SettingsStatus;
-import app.morphe.extension.tiktok.feed.ProfileGridCount;
-import app.morphe.extension.tiktok.settings.preference.categories.CommentsPreferenceCategory;
-import app.morphe.extension.tiktok.settings.preference.categories.DebugPreferenceCategory;
-import app.morphe.extension.tiktok.settings.preference.categories.DownloadsPreferenceCategory;
-import app.morphe.extension.tiktok.settings.preference.categories.ExtensionPreferenceCategory;
-import app.morphe.extension.tiktok.settings.preference.categories.FeedFilterPreferenceCategory;
-import app.morphe.extension.tiktok.settings.preference.categories.FeedNavigationPreferenceCategory;
-import app.morphe.extension.tiktok.settings.preference.categories.InboxPreferenceCategory;
-import app.morphe.extension.tiktok.settings.preference.categories.InterfacePreferenceCategory;
-import app.morphe.extension.tiktok.settings.preference.categories.PlaybackPreferenceCategory;
-import app.morphe.extension.tiktok.settings.preference.categories.PrivacyPreferenceCategory;
-import app.morphe.extension.tiktok.settings.preference.categories.ScreenTimePreferenceCategory;
-import app.morphe.extension.tiktok.settings.preference.categories.SharePreferenceCategory;
-import app.morphe.extension.tiktok.settings.preference.categories.SimSpoofPreferenceCategory;
-import app.morphe.extension.tiktok.wellbeing.SessionBudget;
-import app.morphe.extension.tiktok.wellbeing.SessionLockOverlay;
-
 @SuppressWarnings("deprecation")
-public class TikTokPreferenceFragment extends AbstractPreferenceFragment {
-    private static final String FEATURE_GATE_LAB_KEY = "action_feature_gate_lab";
-    private static final String PAUSE_SUMMARY = "Pause Hushfeed's switches after TikTok restarts. Your settings stay saved. Changes made when you patched, like the app's name or icon, stay.";
+public class TikTokPreferenceFragment extends TikTokPreferenceBinding {
+    static final String FEATURE_GATE_LAB_KEY = "action_feature_gate_lab";
     /** A switch from a patch left unticked in the Manager is on no page and in no index, and
      *  nothing else on the screen says so (#29 looked for Fill without its patch). */
     private static final String NO_MATCHES_SUMMARY = "Try a different word or clear the search. "
             + "Switches from patches you didn't tick in Morphe Manager aren't listed.";
     private static final int REQUEST_DOWNLOAD_PATH_FOLDER = 8841;
-    private static final int HIGHLIGHT_OWNER = 0x7f7f4005;
     private static final String ARG_SECTION = "morphe_settings_section";
     private static final String ARG_HUB = "morphe_settings_hub";
     private static final String ARG_SEARCH = "morphe_settings_search";
@@ -110,8 +82,6 @@ public class TikTokPreferenceFragment extends AbstractPreferenceFragment {
     /** Rows on this page whose sentence was swapped for "Restart pending.", to swap back. */
     private final java.util.Set<Preference> pendingSummaries =
             java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
-    /** Summaries a parent's reason was appended to, so it can be taken off again. */
-    private final java.util.Map<Preference, String> reasonSummaries = new java.util.IdentityHashMap<>();
     /**
      * Which folder setting the picker was opened for, by key rather than by the preference
      * itself. The picker is a separate activity, so this one is routinely destroyed behind it
@@ -141,24 +111,11 @@ public class TikTokPreferenceFragment extends AbstractPreferenceFragment {
     private String shownSearch = "";
     private SettingsSearchInputPreference searchInput;
     private SettingsHeaderPreference masterHeader;
-    /** The icon, name and version over the rows. The bar above the list names the page once it's gone. */
-    private SettingsHeader pageHeader;
     /** The bar pinned above the list: the main header, once the page it heads is fully built. */
     private SettingsHeaderPreference barHeader;
     private android.widget.FrameLayout barSlot;
-    private SettingsSearchEntryPreference searchEntry;
-    private SettingsViewTogglePreference viewToggle;
-    /** Show categories as a grid, beside the list switch while the categories show. */
-    private SettingsViewTogglePreference gridToggle;
-    /** The categories as tiles, in place of their rows while the grid is picked. */
-    private CategoryGrid categoryGrid;
-    /** The group names over the categories' cards, which the grid leaves out. */
-    private final List<Preference> groupLabels = new ArrayList<>();
-    private final java.util.Map<Section, SettingsMenuPreference> sectionMenus =
-            new java.util.EnumMap<>(Section.class);
-    private SettingsMenuPreference aboutMenu;
-    /** Sections whose rows are built: each the first time it opens, Pause and the looks with the main page. */
-    private final java.util.Set<Section> builtSections = java.util.EnumSet.noneOf(Section.class);
+    private final SettingsHomePage home = new SettingsHomePage(this);
+    final SettingsPageIndex pages = new SettingsPageIndex(this);
     /** The category whose page shows in place of the main page, or null on the main page. */
     private Section openPage;
     /**
@@ -168,19 +125,14 @@ public class TikTokPreferenceFragment extends AbstractPreferenceFragment {
     private android.widget.FrameLayout chipSlot;
     /** The page the pinned copy was built for, so a chip tap builds it again. */
     private Section pinnedChipsFor;
-    /** The page's chips as a row of the list, under Search. */
-    private CategoryStrip.Row chipsRow;
     /** The green Tap to apply changes button, pinned under the page while a restart is owed. */
     private android.widget.FrameLayout restartSlot;
     /** Tags the slot the restart button is pinned in, for tests. */
     static final String RESTART_SLOT_TAG = "hushfeed_restart_slot";
     /** Tags the slot the chips' pinned copy goes in, for tests. */
     static final String PINNED_CHIPS_TAG = "hushfeed_pinned_chips";
-    private RiskNoticePreference riskNotice;
     /** Reset to defaults, at the end of the open page. */
     private Preference resetRow;
-    /** Rows of the main page's last part that each start a card of their own. */
-    private Preference reportRow, exportRow, suspendedMenu, supportRow;
     static final String RESET_PAGE_KEY = "action_reset_page";
     static final String EXPORT_KEY = "action_export_settings";
     static final String IMPORT_KEY = "action_import_settings";
@@ -209,7 +161,7 @@ public class TikTokPreferenceFragment extends AbstractPreferenceFragment {
      * caption at the top of its own page. There used to be two, and they disagreed: the
      * Downloads row promised quality and subtitles while its page said path and watermark.
      */
-    private enum Section {
+    enum Section {
         FEED_FILTER("Feed filter", "Choose what reaches your feed", SettingsMenuPreference.Icon.FILTER),
         FEED_NAVIGATION("Feed tabs", "Arrange your feed and bottom tabs", SettingsMenuPreference.Icon.TABS),
         INTERFACE("Feed screen", "Captions, gestures and on-screen controls", SettingsMenuPreference.Icon.LAYOUT),
@@ -235,64 +187,6 @@ public class TikTokPreferenceFragment extends AbstractPreferenceFragment {
             this.description = description;
             this.icon = icon;
         }
-
-        /** Whether the bundle carries the patches behind this page. */
-        boolean isAvailable() {
-            switch (this) {
-                case FEED_FILTER: return FeedFilterPreferenceCategory.isAvailable();
-                case FEED_NAVIGATION: return FeedNavigationPreferenceCategory.isAvailable();
-                case INTERFACE: return InterfacePreferenceCategory.isAvailable();
-                case PLAYBACK: return PlaybackPreferenceCategory.isAvailable();
-                case SCREEN_TIME: return ScreenTimePreferenceCategory.isAvailable();
-                case COMMENTS: return CommentsPreferenceCategory.isAvailable();
-                case DOWNLOADS: return DownloadsPreferenceCategory.isAvailable();
-                case SHARE: return SharePreferenceCategory.isAvailable();
-                case INBOX: return InboxPreferenceCategory.isAvailable();
-                case PRIVACY: return PrivacyPreferenceCategory.isAvailable();
-                case REGION: return SimSpoofPreferenceCategory.isAvailable();
-                case BEHAVIOR: return ExtensionPreferenceCategory.isAvailable();
-                // Pause Hushfeed lives here, so the page is there whatever the bundle carries.
-                case DIAGNOSTICS:
-                case LOOK:
-                case BACKUP:
-                default: return true;
-            }
-        }
-
-        /** Its tile's colour, from the palette every Hush package shares (HushGram's CategoryTiles). */
-        int tile() {
-            switch (this) {
-                case PRIVACY: case FEED_NAVIGATION: case BEHAVIOR: return CategoryTiles.INDIGO;
-                case SCREEN_TIME: return CategoryTiles.PURPLE;
-                case INBOX: case DOWNLOADS: case DIAGNOSTICS: case BACKUP: return CategoryTiles.GREEN;
-                case FEED_FILTER: case COMMENTS: case LOOK: return CategoryTiles.CYAN;
-                case REGION: case SHARE: return CategoryTiles.TEAL;
-                case INTERFACE: return CategoryTiles.PINK;
-                case PLAYBACK: return CategoryTiles.ORANGE;
-                default: return CategoryTiles.INDIGO;
-            }
-        }
-    }
-
-    /**
-     * The main page's groups, by what the categories are for, each a name over one card. Privacy
-     * comes first, with Ghost mode on its page; the Feature Gate Lab and About close the App group.
-     */
-    private enum Group {
-        PRIVACY("Privacy", Section.PRIVACY, Section.REGION),
-        CONTENT("Content", Section.FEED_FILTER, Section.FEED_NAVIGATION, Section.COMMENTS,
-                Section.INBOX, Section.SHARE),
-        MEDIA("Media and storage", Section.PLAYBACK, Section.DOWNLOADS),
-        LOOK("Look", Section.INTERFACE, Section.LOOK),
-        APP("App", Section.BEHAVIOR, Section.SCREEN_TIME, Section.DIAGNOSTICS, Section.BACKUP);
-
-        final String title;
-        final Section[] sections;
-
-        Group(String title, Section... sections) {
-            this.title = title;
-            this.sections = sections;
-        }
     }
 
     /**
@@ -300,7 +194,7 @@ public class TikTokPreferenceFragment extends AbstractPreferenceFragment {
      * 2026-10-12: at most one level below it), so the four groups that used to sit between them
      * are gone, and a restart marker naming one of those opens the home page.
      */
-    private enum Hub {
+    enum Hub {
         ABOUT("About Hushfeed", "Version, changes and licenses");
 
         final String title;
@@ -309,88 +203,6 @@ public class TikTokPreferenceFragment extends AbstractPreferenceFragment {
         Hub(String title, String description) {
             this.title = title;
             this.description = description;
-        }
-    }
-
-    private static final class SearchResult implements app.morphe.extension.tiktok.settings.SearchMatch.Row {
-        final Section section;
-        final String key;
-        final String title;
-        final String summary;
-        final String category;
-        /** The setting key of one box in a checklist row, or null for a row of its own. */
-        final String member;
-        /** Folded once when the index is built: it never changes, and a query is typed a letter
-         *  at a time over about 170 of these. */
-        final String normalized;
-        /** The title alone, folded the same way, so a hit there ranks above a description hit. */
-        final String normalizedTitle;
-        /** A plain switch, which the results flip where it stands instead of opening its page. */
-        boolean flipsInPlace;
-        /** The row's text without its choice labels, folded, to tell a hit on one of those apart. */
-        private final String normalizedShown;
-
-        SearchResult(Section section, String key, String title, String summary, String category) {
-            this(section, key, title, summary, category, "");
-        }
-
-        /** {@code keywords} are searched but never shown: words a reader types for the row that
-         *  its title and description don't use. */
-        SearchResult(Section section, String key, String title, String summary, String category,
-                String keywords) {
-            this(section, key, title, summary, category, keywords, "");
-        }
-
-        /** {@code choices} are a choice row's options, of which its summary names only the chosen one. */
-        SearchResult(Section section, String key, String title, String summary, String category,
-                String keywords, String choices) {
-            this(section, key, null, title, summary, category,
-                    title + " " + summary + " " + category + " " + keywords, choices);
-        }
-
-        private SearchResult(Section section, String key, String member, String title,
-                String summary, String category, String searched, String choices) {
-            this.section = section;
-            this.key = key;
-            this.member = member;
-            this.title = title;
-            this.summary = summary;
-            this.category = category;
-            this.normalizedShown = normalizeSearchText(searched);
-            this.normalized = choices.isEmpty() ? normalizedShown : normalizeSearchText(searched + " " + choices);
-            this.normalizedTitle = normalizeSearchText(title);
-        }
-
-        /** Found by an option other than the chosen one, which only the row's dialog shows. */
-        boolean foundByChoiceOnly(String query) {
-            String folded = normalizeSearchText(query == null ? "" : query);
-            return !folded.isEmpty() && normalized.contains(folded) && !normalizedShown.contains(folded);
-        }
-
-        /**
-         * One box in a checklist row. Its second line names the row it sits in, but the row's
-         * title is not searched: "hide buttons" would otherwise list all seven boxes under the
-         * row that already answers it.
-         */
-        static SearchResult member(Section section, String key, String member, String label,
-                String rowTitle, String category) {
-            return new SearchResult(section, key, member, label, rowTitle, category,
-                    label + " " + category, "");
-        }
-
-        String displaySummary() {
-            if (summary.isEmpty()) {
-                return category;
-            }
-            return category + " · " + summary;
-        }
-
-        @Override public String searchedText() {
-            return normalized;
-        }
-
-        @Override public String titleText() {
-            return normalizedTitle;
         }
     }
 
@@ -482,202 +294,6 @@ public class TikTokPreferenceFragment extends AbstractPreferenceFragment {
     }
 
     @Override
-    protected void syncPreferenceWithStoredValue(@NonNull Preference pref,
-                                                @NonNull Setting<?> setting,
-                                                @NonNull SharedPreferences preferences) {
-        if (pref instanceof NumberInputPreference) {
-            NumberInputPreference numberPref = (NumberInputPreference) pref;
-            numberPref.setValueWithoutPersisting(preferences.getString(setting.key, setting.defaultValue.toString()));
-        } else if (pref instanceof CreatorListPreference) {
-            CreatorListPreference creatorPref = (CreatorListPreference) pref;
-            creatorPref.setValue(preferences.getString(setting.key, setting.defaultValue.toString()));
-        } else if (pref instanceof RangeValuePreference) {
-            RangeValuePreference rangePref = (RangeValuePreference) pref;
-            rangePref.setValue(preferences.getString(setting.key, setting.defaultValue.toString()));
-        } else if (pref instanceof DownloadPathPreference) {
-            DownloadPathPreference pathPref = (DownloadPathPreference) pref;
-            pathPref.setValue(preferences.getString(setting.key, setting.defaultValue.toString()));
-        } else if (pref instanceof TabSelectionPreference) {
-            TabSelectionPreference tabsPref = (TabSelectionPreference) pref;
-            tabsPref.setValue(preferences.getString(setting.key, setting.defaultValue.toString()));
-        } else {
-            super.syncPreferenceWithStoredValue(pref, setting, preferences);
-        }
-    }
-
-    @Override
-    protected void syncSettingWithPreference(
-            @NonNull Preference pref,
-            @NonNull Setting setting,
-            boolean applySettingToPreference
-    ) {
-        if (pref instanceof NumberInputPreference) {
-            NumberInputPreference numberInputPreference = (NumberInputPreference) pref;
-            if (applySettingToPreference) {
-                numberInputPreference.setValueWithoutPersisting(setting.savedValue().toString());
-            } else {
-                Setting.privateSetValueFromString(setting, numberInputPreference.getValue());
-            }
-        } else if (pref instanceof CreatorListPreference) {
-            CreatorListPreference creatorListPreference = (CreatorListPreference) pref;
-            if (applySettingToPreference) {
-                creatorListPreference.setValue(setting.savedValue().toString());
-            } else {
-                Setting.privateSetValueFromString(setting, creatorListPreference.getValue());
-            }
-        } else if (pref instanceof RangeValuePreference) {
-            RangeValuePreference rangeValuePref = (RangeValuePreference) pref;
-            if (applySettingToPreference) {
-                rangeValuePref.setValue(setting.savedValue().toString());
-            } else {
-                Setting.privateSetValueFromString(setting, rangeValuePref.getValue());
-            }
-        } else if (pref instanceof DownloadPathPreference) {
-            DownloadPathPreference downloadPathPref = (DownloadPathPreference) pref;
-            if (applySettingToPreference) {
-                downloadPathPref.setValue(setting.savedValue().toString());
-            } else {
-                Setting.privateSetValueFromString(setting, downloadPathPref.getValue());
-            }
-        } else if (pref instanceof TabSelectionPreference) {
-            TabSelectionPreference tabSelectionPref = (TabSelectionPreference) pref;
-            if (applySettingToPreference) {
-                tabSelectionPref.setValue(setting.savedValue().toString());
-            } else {
-                Setting.privateSetValueFromString(setting, tabSelectionPref.getValue());
-            }
-        } else {
-            super.syncSettingWithPreference(pref, setting, applySettingToPreference);
-        }
-        if (!applySettingToPreference
-                && (setting == Settings.BLOCK_AUTHOR_BUTTON
-                || setting == Settings.LOCAL_HIDE_BUTTON
-                || setting == Settings.BLOCK_SOUND_BUTTON
-                || setting == Settings.NOT_INTERESTED_BUTTON
-                || setting == Settings.FEED_MUTE_BUTTON
-                || setting == Settings.DOWNLOAD_BUTTON
-                || setting == Settings.VIDEO_BUTTON_SIZE
-                || setting == Settings.VIDEO_BUTTONS_OVER_RAIL)) {
-            BlockAuthorOverlay.refresh();
-        }
-        if (!applySettingToPreference && setting == Settings.FEED_MUTED) {
-            FeedMute.refresh();
-            BlockAuthorOverlay.refresh();
-        }
-        if (!applySettingToPreference && (setting == Settings.COMMENT_SEARCH || setting == Settings.COMMENT_EXPORT
-                || setting == Settings.COMMENT_SEARCH_FOLDED)) {
-            CommentSearch.onSettingChanged();
-        }
-        if (!applySettingToPreference && (setting == Settings.KEEP_CAPTIONS_CLEAR_DISPLAY
-                || setting == Settings.CAPTION_CLEAR_DISPLAY_SPOT || setting == Settings.CAPTION_CLEAR_DISPLAY_OFFSET)) {
-            CaptionTools.onSettingChanged();
-        }
-        if (!applySettingToPreference && setting == Settings.COMMENT_BATCH_TRANSLATION) {
-            app.morphe.extension.tiktok.translation.CommentTranslateButton.onAutoTranslateChanged();
-        }
-        if (!applySettingToPreference && (setting == Settings.SHOW_COMMENTER_HANDLE
-                || setting == Settings.SHOW_COMMENTER_REGION || setting == Settings.COLOR_COMMENTER_NAMES
-                || setting == Settings.REGION_AS_FLAG || setting == Settings.REGION_FLAG_WITH_CODE
-                || setting == Settings.REGION_CODE_LETTERS || setting == Settings.REGION_CODE_KEEP_TWO
-                || setting == BaseSettings.PAUSED
-                || setting == Settings.PUBLISH_DATE_EVERYWHERE || setting == Settings.PUBLISH_DATE_DAY_FIRST
-                || setting == Settings.PUBLISH_DATE_MONTH_NAME || setting == Settings.PUBLISH_DATE_INSTEAD_OF_AGE)) {
-            app.morphe.extension.tiktok.comment.CommenterDetails.onSettingChanged();
-        }
-        if (!applySettingToPreference && (setting == Settings.FEED_DESCRIPTION_TEXT_SIZE
-                || setting == Settings.FEED_AUTHOR_TEXT_SIZE || setting == Settings.FEED_TEXT_COLOR
-                || setting == Settings.FEED_TEXT_BACKDROP || setting == BaseSettings.PAUSED)) {
-            app.morphe.extension.tiktok.feed.FeedTextSize.onSettingChanged();
-        }
-        if (!applySettingToPreference && (setting == Settings.GRID_SEARCH || setting == BaseSettings.PAUSED)) {
-            app.morphe.extension.tiktok.feed.GridSearch.onSettingChanged();
-        }
-        if (!applySettingToPreference && setting == BaseSettings.PAUSED) {
-            refreshStatusCard();
-        }
-    }
-
-    @Override
-    protected boolean prefIsSetToDefault(Preference pref, Setting<?> setting) {
-        String defaultValue = setting.defaultValue.toString();
-        if (pref instanceof NumberInputPreference) {
-            return defaultValue.equals(((NumberInputPreference) pref).getValue());
-        }
-        if (pref instanceof CreatorListPreference) {
-            return defaultValue.equals(((CreatorListPreference) pref).getValue());
-        }
-        if (pref instanceof RangeValuePreference) {
-            return defaultValue.equals(((RangeValuePreference) pref).getValue());
-        }
-        if (pref instanceof DownloadPathPreference) {
-            return defaultValue.equals(((DownloadPathPreference) pref).getValue());
-        }
-        if (pref instanceof TabSelectionPreference) {
-            return defaultValue.equals(((TabSelectionPreference) pref).getValue());
-        }
-        return super.prefIsSetToDefault(pref, setting);
-    }
-
-    @Override
-    protected boolean preferenceShowsSettingValue(@NonNull Preference pref,
-                                                  @NonNull Setting<?> setting) {
-        String expected = setting.savedValue() instanceof Enum<?>
-                ? ((Enum<?>) setting.savedValue()).name() : String.valueOf(setting.savedValue());
-        if (pref instanceof NumberInputPreference) {
-            return expected.equals(((NumberInputPreference) pref).getValue());
-        }
-        if (pref instanceof CreatorListPreference) {
-            return expected.equals(((CreatorListPreference) pref).getValue());
-        }
-        if (pref instanceof RangeValuePreference) {
-            return expected.equals(((RangeValuePreference) pref).getValue());
-        }
-        if (pref instanceof DownloadPathPreference) {
-            return expected.equals(((DownloadPathPreference) pref).getValue());
-        }
-        if (pref instanceof TabSelectionPreference) {
-            return expected.equals(((TabSelectionPreference) pref).getValue());
-        }
-        return super.preferenceShowsSettingValue(pref, setting);
-    }
-
-    @Override protected CharSequence initializationErrorTitle(Context context) {
-        return L10n.t(context, "Settings couldn't open");
-    }
-
-    @Override protected CharSequence initializationErrorSummary(Context context) {
-        return L10n.t(context, "Try again, or go back to TikTok.");
-    }
-
-    @Override protected CharSequence initializationBackLabel(Context context) {
-        return L10n.t(context, "Back");
-    }
-
-    @Override protected CharSequence initializationRetryLabel(Context context) {
-        return L10n.t(context, "Retry");
-    }
-
-    /**
-     * Draws Retry as the way forward and Back as the way out.
-     *
-     * <p>Both were plain rows in the same weight and colour, so the page that opens when settings
-     * will not load offered two identical looking choices and no sense of which one to take.
-     */
-    @Override protected ErrorActionStyler errorActionStyler() {
-        // SettingsListAdapter styles the rows again after this, so it applies the same helper.
-        return SettingsUi::styleErrorAction;
-    }
-
-    @Override protected CharSequence preferenceChangeRecoveredMessage(Context context) {
-        return L10n.t(context, "The setting couldn't finish updating. Its saved value is shown.");
-    }
-
-    @Override protected CharSequence preferenceChangeRecoveryFailedMessage(Context context) {
-        return L10n.t(context,
-                "Settings couldn't refresh completely. Reopen settings and try again.");
-    }
-
-    @Override
     protected void initialize() {
         final var context = getActivity();
         activeFragment = this;
@@ -703,77 +319,31 @@ public class TikTokPreferenceFragment extends AbstractPreferenceFragment {
             SettingsActionBanner.showRestart(feedbackContext,
                     RestartPendingPreference.label(feedbackContext));
         });
-        app.morphe.extension.shared.settings.preference.LogBufferManager.clearedMessage =
-                L10n.t(context, "Diagnostic data cleared. Tap again to put it back.");
-        app.morphe.extension.shared.settings.preference.LogBufferManager.nothingToClearMessage =
-                L10n.t(context, "There is no diagnostic data to clear");
-        app.morphe.extension.shared.settings.preference.LogBufferManager.restoredMessage =
-                L10n.t(context, "Diagnostic data put back");
-        app.morphe.extension.shared.settings.preference.LogBufferManager.nothingToRestoreMessage =
-                L10n.t(context, "There is no diagnostic data to put back");
-        app.morphe.extension.shared.settings.preference.LogBufferManager.restoreFailedMessage =
-                L10n.t(context, "Couldn't put back the diagnostic data. Try again.");
-        // The rest of what the shared export path says, on a German phone in German. Every one
-        // of these reached the reader in English, branded for the library rather than the
-        // bundle, and two of them carried an exception's text.
-        app.morphe.extension.shared.settings.preference.LogBufferManager.nothingToExportMessage =
-                L10n.t(context, "No matching diagnostics found");
-        app.morphe.extension.shared.settings.preference.LogBufferManager.copiedMessage =
-                L10n.t(context, "Diagnostic report copied to the clipboard");
-        app.morphe.extension.shared.settings.preference.LogBufferManager.exportFailedMessage =
-                L10n.t(context, "The diagnostic report couldn't be saved. Try again.");
-        app.morphe.extension.shared.settings.preference.LogBufferManager.noContextMessage =
-                L10n.t(context, "The diagnostic report couldn't be saved yet. Try again in a moment.");
-        app.morphe.extension.shared.settings.preference.LogBufferManager.alreadySavingMessage =
-                L10n.t(context, "A diagnostic report is already being saved");
-        app.morphe.extension.shared.settings.preference.LogBufferManager.savedToMessage =
-                L10n.t(context, "Full report saved to %1$s");
-        app.morphe.extension.shared.settings.preference.LogBufferManager.couldNotStartMessage =
-                L10n.t(context, "Couldn't start the report export. Try again.");
-        // Four whole sentences rather than five fragments, so each one is a row a translator
-        // can move the numbers around inside. The context is asked for when a line is written
-        // rather than captured here: this writer is a static and outlives the screen.
-        app.morphe.extension.shared.diagnostics.HookStatus.setLineWriter(
-                (family, found, missing, truncated, firstMiss) -> {
-                    Context lineContext = app.morphe.extension.shared.Utils.getContext();
-                    if (firstMiss == null) {
-                        return truncated
-                                ? L10n.f(lineContext, "%1$s: %2$d found, %3$d missing, and more it "
-                                        + "stopped counting", family, found, missing)
-                                : L10n.f(lineContext, "%1$s: %2$d found, %3$d missing",
-                                        family, found, missing);
-                    }
-                    return truncated
-                            ? L10n.f(lineContext, "%1$s: %2$d found, %3$d missing, and more it "
-                                    + "stopped counting. First missing: %4$s",
-                                    family, found, missing, firstMiss)
-                            : L10n.f(lineContext, "%1$s: %2$d found, %3$d missing. First missing: "
-                                    + "%4$s", family, found, missing, firstMiss);
-                });
+        PauseAndDiagnosticsPage.localize(context);
 
         SettingsUi.syncDarkMode(context);
 
         PreferenceScreen preferenceScreen = getPreferenceManager().createPreferenceScreen(context);
         setPreferenceScreen(preferenceScreen);
 
-        sectionMenus.clear();
-        builtSections.clear();
         openPage = null;
         resetRow = null;
-        aboutMenu = null;
         searchScreen = null;
         searchInput = null;
         searchRows.clear();
         pendingSummaries.clear();
         reasonSummaries.clear();
-        createMasterMenu(context, preferenceScreen);
+        // The bar isn't a row: onCreateView pins it above the list, so it stays as the rows scroll.
+        masterHeader = SettingsHeaderPreference.master(context, this::navigateBack);
+        home.build(context, preferenceScreen);
+        if (settingsAsList()) home.showAsList(true);
         Bundle arguments = getArguments();
         ArrayList<String> expanded = restoringState ? restoredExpanded
                 : arguments == null ? null : arguments.getStringArrayList(ARG_EXPANDED);
         restoreExpanded(expanded);
         if (!restoringState) {
             openPage(getRequestedSection());
-            if (getRequestedHub() == Hub.ABOUT) expandAbout();
+            if (getRequestedHub() == Hub.ABOUT) home.expandAbout();
             String row = getTargetKey();
             if (row == null && arguments != null) row = arguments.getString(ARG_RETURN_ROW);
             if (row != null) expandOwner(row);
@@ -794,108 +364,6 @@ public class TikTokPreferenceFragment extends AbstractPreferenceFragment {
         refreshRestartPending();
     }
 
-    /**
-     * A choice row keeps its own summary, the chosen label with the restart note under it when
-     * its setting needs one. The shared sync writes the bare label over that, which is how the
-     * Proxy type and Store installer rows lost the note. A value the row has no label for still
-     * takes the shared path, which shows the raw value.
-     */
-    @Override
-    protected void updateListPreferenceSummary(android.preference.ListPreference list,
-                                               Setting<?> setting) {
-        if (list instanceof ChoicePreference
-                && list.findIndexOfValue(setting.savedValue().toString()) >= 0) {
-            ((ChoicePreference) list).showValue();
-            return;
-        }
-        super.updateListPreferenceSummary(list, setting);
-    }
-
-    /**
-     * Pins the restart row while a restart is owed and takes it away when nothing is, and lets
-     * the rows that owe it say "Restart pending" in place of the sentence every restart-gated
-     * row carries, so the reader can see which of their changes are still waiting.
-     */
-    /**
-     * A row its parent has greyed says which switch would turn it on.
-     *
-     * <p>Four rows grey out when their parent is off and said nothing about it, so the row read
-     * as broken and a screen reader announced only "dimmed". The parent's own title is read off
-     * its row rather than kept in a second list, because both rows are always on the same page
-     * and a title kept twice is a title that drifts.
-     */
-    @Override
-    protected void updatePreferenceAvailability(Preference pref, Setting<?> setting) {
-        super.updatePreferenceAvailability(pref, setting);
-        Context context = getActivity();
-        if (context == null || pref.getKey() == null) return;
-        String appended = reasonSummaries.remove(pref);
-        if (appended != null) {
-            RowMarks.noteWaiting(pref, null);
-            CharSequence current = pref.getSummary();
-            if (current != null && current.toString().endsWith(appended)) {
-                pref.setSummary(current.toString().substring(0, current.length() - appended.length()));
-            }
-        }
-        if (setting.isAvailable()) return;
-        String note = waitingNote(context, setting, key -> {
-            Preference row = findPreference(key);
-            return row == null ? null : row.getTitle();
-        });
-        if (note == null) return;
-        CharSequence summary = pref.getSummary();
-        String body = summary == null ? "" : summary.toString();
-        // A number row's summary is lines ("0 to 1,000 videos", "Current: Off"), and a space ran
-        // the note into the last of them; it gets a line of its own there, and follows the
-        // sentence on a prose row. A choice row's summary is its value, "1.5x" or "Video", which
-        // read as "Video Turn on ... first." run on, so it gets its own line there too.
-        boolean ownLine = body.contains("\n") || pref instanceof android.preference.ListPreference;
-        String reason = body.isEmpty() ? note : (ownLine ? "\n" : " ") + note;
-        // The page keeps only this line in sight under a greyed row; its description waits behind "?".
-        RowMarks.noteWaiting(pref, note);
-        if (body.endsWith(reason)) return;
-        pref.setSummary(body + reason);
-        reasonSummaries.put(pref, reason);
-    }
-
-    /**
-     * What a row its parent holds back says: the switch to turn on first, or off, or the field to
-     * fill, named by the title {@code titleOf} gives that parent's key. Null when no parent has a
-     * title to name.
-     */
-    private static String waitingNote(Context context, Setting<?> setting, TitleOf titleOf) {
-        String parentTitle = null;
-        Setting<?> named = null;
-        boolean turnOff = false;
-        for (Setting<?> parent : setting.getParentSettings()) {
-            CharSequence title = titleOf.of(parent.key);
-            if (title == null || title.length() == 0) continue;
-            // A switch that's on can only hold the row back by being on (Setting.parentNot, as
-            // Double tap waits on Double tap by corner), so it's named with "Turn off". "Turn on"
-            // sent the reader to a switch already on (#555). A switch that's off goes first.
-            boolean on = parent instanceof app.morphe.extension.shared.settings.BooleanSetting
-                    && Boolean.TRUE.equals(parent.savedValue());
-            if (parentTitle == null || turnOff && !on) {
-                parentTitle = title.toString();
-                named = parent;
-                turnOff = on;
-            }
-            if (!on) break;
-        }
-        if (parentTitle == null) return null;
-        // The YTDLnis rows wait on a text field holding one app's package, not on a switch, so
-        // "Turn on" sent the reader looking for a toggle that isn't there.
-        return named == Settings.EXTERNAL_DOWNLOADER_PACKAGE
-                ? L10n.f(context, "Put %1$s in %2$s first.", Settings.YTDLNIS_PACKAGE_NAME, parentTitle)
-                : turnOff ? L10n.f(context, "Turn off %1$s first.", parentTitle)
-                : L10n.f(context, "Turn on %1$s first.", parentTitle);
-    }
-
-    /** A setting key's row title, from the page shown or from the search index. */
-    private interface TitleOf {
-        CharSequence of(String key);
-    }
-
     /** The title of {@code key}'s own row in the search index, or null when no page shows it. */
     private CharSequence indexedTitle(String key) {
         if (searchIndex == null || key == null) return null;
@@ -906,32 +374,10 @@ public class TikTokPreferenceFragment extends AbstractPreferenceFragment {
     }
 
     /**
-     * A result whose setting waits on another one (#413). Its page greys the row and says which
-     * switch to turn on, and the result read as a row ready to use and said nothing of it. It's
-     * greyed here the same way, yet stays a row to tap, since its page is where that switch is.
+     * Pins the restart row while a restart is owed and takes it away when nothing is, and lets
+     * the rows that owe it say "Restart pending" in place of the sentence every restart-gated
+     * row carries, so the reader can see which of their changes are still waiting.
      */
-    private static final class WaitingResultPreference extends Preference {
-        WaitingResultPreference(Context context) {
-            super(context);
-        }
-
-        @Override
-        protected void onBindView(View view) {
-            super.onBindView(view);
-            greyInside(view);
-        }
-
-        private static void greyInside(View view) {
-            if (!(view instanceof android.view.ViewGroup)) return;
-            android.view.ViewGroup group = (android.view.ViewGroup) view;
-            for (int i = 0; i < group.getChildCount(); i++) {
-                View child = group.getChildAt(i);
-                child.setEnabled(false);
-                greyInside(child);
-            }
-        }
-    }
-
     private void refreshRestartPending() {
         PreferenceScreen screen = getPreferenceScreen();
         Context context = getActivity();
@@ -986,16 +432,6 @@ public class TikTokPreferenceFragment extends AbstractPreferenceFragment {
     /** Whether the green button shows under this page now, so nothing else need offer a restart. */
     boolean restartButtonShown() {
         return restartSlot != null && restartSlot.getVisibility() == View.VISIBLE && isAdded();
-    }
-
-    private static List<Preference> allRows(PreferenceGroup group) {
-        List<Preference> rows = new ArrayList<>();
-        for (int index = 0; index < group.getPreferenceCount(); index++) {
-            Preference row = group.getPreference(index);
-            rows.add(row);
-            if (row instanceof PreferenceGroup) rows.addAll(allRows((PreferenceGroup) row));
-        }
-        return rows;
     }
 
     private void removeSearchRows() {
@@ -1084,10 +520,10 @@ public class TikTokPreferenceFragment extends AbstractPreferenceFragment {
         View view = getView();
         ListView list = view == null ? null : view.findViewById(android.R.id.list);
         boolean pin = false;
-        if (openPage != null && list != null && chipsRow != null && list.getAdapter() != null) {
+        if (openPage != null && list != null && home.chipsRow != null && list.getAdapter() != null) {
             int at = -1;
             for (int position = 0; position < list.getAdapter().getCount(); position++) {
-                if (list.getAdapter().getItem(position) == chipsRow) {
+                if (list.getAdapter().getItem(position) == home.chipsRow) {
                     at = position;
                     break;
                 }
@@ -1103,7 +539,7 @@ public class TikTokPreferenceFragment extends AbstractPreferenceFragment {
         }
         if (chipSlot.getChildCount() > 0 && pinnedChipsFor == openPage) return;
         chipSlot.removeAllViews();
-        chipSlot.addView(CategoryStrip.build(context, chips(context), true),
+        chipSlot.addView(CategoryStrip.build(context, home.chips(context, openPage), true),
                 new android.widget.FrameLayout.LayoutParams(-1, -2));
         pinnedChipsFor = openPage;
     }
@@ -1115,7 +551,7 @@ public class TikTokPreferenceFragment extends AbstractPreferenceFragment {
     private boolean headerNameShown() {
         View view = getView();
         ListView list = view == null ? null : view.findViewById(android.R.id.list);
-        if (list == null || pageHeader == null) return false;
+        if (list == null || home.pageHeader == null) return false;
         View name = list.findViewWithTag(SettingsHeader.NAME);
         return name != null && name.isShown() && name.getLocalVisibleRect(new android.graphics.Rect());
     }
@@ -1136,50 +572,10 @@ public class TikTokPreferenceFragment extends AbstractPreferenceFragment {
                     showPinnedChips();
                 }
             });
-            SettingsUi.styleScrollableList(list);
-            // Keep the inline editor focused when the list rebuilds its search results.
-            list.setItemsCanFocus(true);
-            // The list itself never takes focus in touch mode (#696). AbsListView turns that on, and
-            // ListView's layout then pulls focus onto itself and hands it back to the search field,
-            // so the keyboard restarts its input on every layout. Gboard and SwiftKey change height
-            // when they do, the window resizes, the list lays out again, and the keyboard flickers.
-            list.setFocusableInTouchMode(false);
-            list.setBackgroundColor(SettingsUi.background());
-            list.setCacheColorHint(SettingsUi.background());
-            list.setDivider(null);
-            list.setDividerHeight(0);
-            int side = 0;
-            list.setPadding(SettingsUi.dp(getActivity(), side), 0,
-                    SettingsUi.dp(getActivity(), side), SettingsUi.dp(getActivity(), 24));
-            // The rows run on under the gesture bar, and the last one scrolls clear of it.
-            SystemBarInsets.padUnderBottomBar(list, SettingsUi.dp(getActivity(), 24));
-            list.setScrollBarStyle(View.SCROLLBARS_INSIDE_OVERLAY);
+            SettingsPageList.styleList(getActivity(), list);
         }
-
         Activity activity = getActivity();
-        if (activity == null) {
-            return;
-        }
-        Window window = activity.getWindow();
-        // setStatusBarColor and setNavigationBarColor were here. Both do nothing from target 35,
-        // which TikTok is well past, so the bars are painted by the root view's own background
-        // reaching behind them instead. The icon flags below still work.
-        view.setBackgroundColor(SettingsUi.background());
-
-        View decor = window.getDecorView();
-        int visibility = decor.getSystemUiVisibility();
-        if (SettingsUi.isDarkMode()) {
-            visibility &= ~View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                visibility &= ~View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
-            }
-        } else {
-            visibility |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                visibility |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
-            }
-        }
-        decor.setSystemUiVisibility(visibility);
+        if (activity != null) SettingsPageList.styleWindow(activity, view);
     }
 
     @SuppressWarnings("deprecation")
@@ -1188,34 +584,12 @@ public class TikTokPreferenceFragment extends AbstractPreferenceFragment {
         if ((transit == 0 && nextAnim == 0) || getActivity() == null) {
             return super.onCreateAnimator(transit, enter, nextAnim);
         }
-        float dp24 = SettingsUi.dp(getActivity(), 24);
-        boolean isRtl = getResources().getConfiguration().getLayoutDirection()
-                == View.LAYOUT_DIRECTION_RTL;
-        float endEdge = isRtl ? -dp24 : dp24;
-        boolean opening = transit == android.app.FragmentTransaction.TRANSIT_FRAGMENT_OPEN;
-        float fromX, toX;
-        float fromAlpha, toAlpha;
-        if (opening && enter) {
-            fromX = endEdge; toX = 0f; fromAlpha = 0f; toAlpha = 1f;
-        } else if (opening) {
-            fromX = 0f; toX = -endEdge * 0.3f; fromAlpha = 1f; toAlpha = 0f;
-        } else if (enter) {
-            fromX = -endEdge * 0.3f; toX = 0f; fromAlpha = 0f; toAlpha = 1f;
-        } else {
-            fromX = 0f; toX = endEdge; fromAlpha = 1f; toAlpha = 0f;
-        }
-        ObjectAnimator slide = ObjectAnimator.ofFloat(null, "translationX", fromX, toX);
-        ObjectAnimator fade = ObjectAnimator.ofFloat(null, "alpha", fromAlpha, toAlpha);
-        AnimatorSet set = new AnimatorSet();
-        set.playTogether(slide, fade);
-        set.setDuration(220);
-        set.setInterpolator(new android.view.animation.DecelerateInterpolator());
-        return set;
+        return SettingsPageList.transition(getActivity(), transit, enter);
     }
 
     @Override public void onSaveInstanceState(Bundle outState) {
         outState.putStringArrayList(EXPANDED_STATE,
-                searchExpanded == null ? expandedGroups() : new ArrayList<>(searchExpanded));
+                searchExpanded == null ? home.expandedGroups() : new ArrayList<>(searchExpanded));
         outState.putBoolean(SEARCH_ACTIVE_STATE, searchScreen != null);
         super.onSaveInstanceState(outState);
         rememberSearchPosition();
@@ -1249,11 +623,11 @@ public class TikTokPreferenceFragment extends AbstractPreferenceFragment {
             }
         }
         // Before the rows bind, so the first frame already has its dots.
-        if (getActivity() != null) NewSettingDots.start(getActivity(), this::newSettingRows);
+        if (getActivity() != null) NewSettingDots.start(getActivity(), pages::newSettingRows);
         ListView list = getView().findViewById(android.R.id.list);
         if (list != null && list.getAdapter() != null) {
             styledAdapter = new SettingsListAdapter(list.getAdapter(), searchRows);
-            styledAdapter.setCardBreaks(this::startsCard);
+            styledAdapter.setCardBreaks(item -> home.startsCard(item, resetRow));
             styledAdapter.setShown(this::shownOnPage);
             list.setAdapter(styledAdapter);
             // The platform reads a tap's row from its own list, which an open page filters, so
@@ -1265,25 +639,9 @@ public class TikTokPreferenceFragment extends AbstractPreferenceFragment {
                 int headers = ((ListView) parent).getHeaderViewsCount();
                 screen.onItemClick(parent, row, adapter.rootPosition(position - headers) + headers, id);
             });
-            {
-                list.setOnItemLongClickListener((parent, row, position, id) -> {
-                    if (row == null || row.getParent() != parent
-                            || parent.getPositionForView(row) != position) return false;
-                    Object item = parent.getItemAtPosition(position);
-                    return item instanceof SearchTogglePreference
-                            && ((SearchTogglePreference) item).openLocation();
-                });
-                list.setAccessibilityDelegate(new View.AccessibilityDelegate() {
-                    @Override public void onInitializeAccessibilityNodeInfo(View host,
-                            android.view.accessibility.AccessibilityNodeInfo info) {
-                        super.onInitializeAccessibilityNodeInfo(host, info);
-                        info.setLongClickable(false);
-                        info.removeAction(android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction.ACTION_LONG_CLICK);
-                    }
-                });
-                updateSearchLongClicks();
-                restoreSearchPosition(list);
-            }
+            SettingsPageList.enableSearchLongClick(list);
+            updateSearchLongClicks();
+            restoreSearchPosition(list);
             String targetKey = getTargetKey();
             String returnRow = getArguments() == null ? null : getArguments().getString(ARG_RETURN_ROW);
             boolean returning = arrived;
@@ -1398,7 +756,7 @@ public class TikTokPreferenceFragment extends AbstractPreferenceFragment {
     }
 
     String returnMarker() {
-        ArrayList<String> expanded = searchExpanded == null ? expandedGroups() : searchExpanded;
+        ArrayList<String> expanded = searchExpanded == null ? home.expandedGroups() : searchExpanded;
         String page = pageKey();
         if (!expanded.isEmpty()) page += ":" + android.text.TextUtils.join(",", expanded);
         String row = rowInView();
@@ -1479,16 +837,13 @@ public class TikTokPreferenceFragment extends AbstractPreferenceFragment {
         Section from = openPage;
         closePage();
         // The list view's pages are fixed open, so they fold first like every other page does.
-        if (settingsAsList()) showAsList(false);
-        searchExpanded = expandedGroups();
+        if (settingsAsList()) home.showAsList(false);
+        searchExpanded = home.expandedGroups();
         if (from != null && !searchExpanded.contains(from.name())) searchExpanded.add(from.name());
-        for (SettingsMenuPreference menu : sectionMenus.values()) menu.setExpanded(false);
-        if (aboutMenu != null) aboutMenu.setExpanded(false);
+        for (SettingsMenuPreference menu : home.sectionMenus.values()) menu.setExpanded(false);
+        if (home.aboutMenu != null) home.aboutMenu.setExpanded(false);
         searchScreen = screen;
-        screen.removePreference(searchEntry);
-        // The results come right under the field, and the view a tap gives means nothing there.
-        if (viewToggle != null) screen.removePreference(viewToggle);
-        if (gridToggle != null) screen.removePreference(gridToggle);
+        home.hideSearchControls(screen);
         searchInput = new SettingsSearchInputPreference(context, this::updateSearchResults);
         searchInput.setKey("action_search_settings");
         searchInput.setOrder(-900);
@@ -1669,131 +1024,12 @@ public class TikTokPreferenceFragment extends AbstractPreferenceFragment {
                 ? SettingsIcons.SETTINGS : SettingsIcons.forMenu(result.section.icon));
     }
 
-    /** Gives [row] the [icon] it leads with, which the list paints in the heading colour. */
-    private static Preference mark(Preference row, String icon) {
-        row.setIcon(SettingsIcons.icon(row.getContext(), icon, ScreenColors.current().heading));
-        return row;
-    }
-
-    /**
-     * Gives every row under [group] without an icon of its own one picked by the words of its
-     * key, or [fallback], its section's. Headings and categories only hold rows.
-     */
-    private static void markRows(PreferenceGroup group, String fallback) {
-        for (int i = 0; i < group.getPreferenceCount(); i++) {
-            Preference row = group.getPreference(i);
-            boolean holder = row instanceof SectionHeadingPreference || row instanceof PreferenceCategory;
-            if (!holder && row.getIcon() == null) mark(row, SettingsIcons.forKey(row.getKey(), fallback));
-            if (row instanceof PreferenceGroup) markRows((PreferenceGroup) row, fallback);
-        }
-    }
-
-    /** Set by tests, which see Utils' empty release version and so never a pending What's new. */
-    private static volatile String releaseVersionForTests;
-
     public static void setReleaseVersionForTests(String version) {
-        releaseVersionForTests = version;
-    }
-
-    private static String releaseVersion() {
-        String forTests = releaseVersionForTests;
-        return forTests != null ? forTests : Utils.getPatchesReleaseVersion();
+        AboutSettingsPage.setReleaseVersionForTests(version);
     }
 
     private List<SearchResult> buildSearchIndex(Context context, boolean featureGateLabInstalled) {
-        List<SearchResult> results = new ArrayList<>();
-        PreferenceScreen scratch = getPreferenceManager().createPreferenceScreen(context);
-        for (Section section : Section.values()) {
-            // Back up, Restore, Reset and Undo are added straight to their page rather than
-            // through a category, so walking categories alone never saw them: searching
-            // "backup" or "restore" answered "No matching settings" for four rows one page away.
-            if (section == Section.BACKUP) {
-                PreferenceScreen backupRows = getPreferenceManager().createPreferenceScreen(context);
-                SettingsBackupPreference.addTo(this, backupRows);
-                FeedPresetsPreference.addTo(this, backupRows);
-                indexRows(results, backupRows, section, L10n.t(context, section.title));
-                continue;
-            }
-            if (section == Section.LOOK) {
-                PreferenceScreen lookRows = getPreferenceManager().createPreferenceScreen(context);
-                addLookRows(context, lookRows);
-                indexRows(results, lookRows, section, L10n.t(context, section.title));
-                continue;
-            }
-            PreferenceCategory category = createCategory(context, scratch, section);
-            if (category == null) {
-                continue;
-            }
-            String categoryTitle = String.valueOf(category.getTitle());
-            indexRows(results, category, section, categoryTitle);
-            scratch.removePreference(category);
-        }
-        // The rows below sit on the home page and the About Hushfeed page, outside the section
-        // categories walked above, so each is indexed by hand. Their category line names where
-        // a reader finds them, the home heading or the page; it said "Settings" for all of
-        // them, which is no page.
-        String homeTitle = "Hushfeed";
-        String about = L10n.t(context, Hub.ABOUT.title);
-        // Without an explicit entry, the Lab's title and summary returned zero results on a
-        // patched phone even though the row was visible.
-        if (featureGateLabInstalled) {
-            results.add(new SearchResult(
-                    null,
-                    FEATURE_GATE_LAB_KEY,
-                    L10n.t(context, "Feature Gate Lab"),
-                    L10n.t(context, "Advanced. Find and force the hidden switches TikTok uses "
-                            + "to test features."),
-                    homeTitle,
-                    "override gates"
-            ));
-        }
-        // Pause Hushfeed is what a reader asking whether a problem is Hushfeed's searches for.
-        results.add(new SearchResult(
-                Section.DIAGNOSTICS,
-                BaseSettings.PAUSED.key,
-                L10n.t(context, "Pause Hushfeed"),
-                L10n.t(context, PAUSE_SUMMARY),
-                L10n.t(context, Section.DIAGNOSTICS.title)
-        ));
-        // Its summary carries the bundle version, which is what a reporter searches for.
-        results.add(new SearchResult(
-                null,
-                MorpheTikTokAboutPreference.KEY,
-                "Hushfeed",
-                MorpheTikTokAboutPreference.currentSummary(context).toString(),
-                about
-        ));
-        // Searching "build" or "patches" found nothing, and the empty state then blamed patches
-        // left unticked in Morphe Manager, while the row that lists them sat on About Hushfeed.
-        results.add(new SearchResult(
-                null,
-                BuildDetailsPreference.KEY,
-                L10n.t(context, "Build details"),
-                L10n.t(context, BuildDetailsPreference.SUMMARY),
-                about,
-                "version"
-        ));
-        // What's new is on About Hushfeed only until its notes are read, and so is its result.
-        String releaseVersion = releaseVersion();
-        if (ReleaseNotes.pending(context, releaseVersion)) {
-            results.add(new SearchResult(
-                    null,
-                    ReleaseNotes.KEY,
-                    L10n.t(context, "What's new"),
-                    L10n.f(context, "Changes in Hushfeed %1$s", ReleaseNotes.rowVersion(context, releaseVersion)),
-                    about,
-                    "release notes changelog"
-            ));
-        }
-        // Somebody looking for "licence" or "notice" is looking for exactly one thing.
-        results.add(new SearchResult(
-                null,
-                LicensesPreference.KEY,
-                LicensesPreference.title(context),
-                LicensesPreference.summary(context),
-                about
-        ));
-        return results;
+        return pages.buildSearchIndex(context, featureGateLabInstalled);
     }
 
     /** A setting's row on a page, the way a preset's preview names it (#685). */
@@ -1811,476 +1047,28 @@ public class TikTokPreferenceFragment extends AbstractPreferenceFragment {
         }
     }
 
-    /**
-     * Every setting a page shows, by key, with its row's title and a choice row's labels: what a
-     * preset may change and how its preview names each change (#685). A setting from a patch left
-     * out has no row, so a preset never changes it out of sight. A box in a checklist row is named
-     * by its own label. The pages are walked the way the search index walks them.
-     */
     java.util.Map<String, SettingRow> settingRows() {
-        java.util.Map<String, SettingRow> rows = new java.util.LinkedHashMap<>();
-        Context context = getActivity();
-        if (context == null) return rows;
-        PreferenceScreen scratch = getPreferenceManager().createPreferenceScreen(context);
-        for (Section section : Section.values()) {
-            // Backup and restore holds actions, never a setting.
-            if (section == Section.BACKUP) continue;
-            String page = L10n.t(context, section.title);
-            try {
-                if (section == Section.LOOK) {
-                    PreferenceScreen lookRows = getPreferenceManager().createPreferenceScreen(context);
-                    addLookRows(context, lookRows);
-                    collectSettingRows(lookRows, page, rows);
-                    continue;
-                }
-                PreferenceCategory category = createCategory(context, scratch, section);
-                if (category == null) continue;
-                collectSettingRows(category, page, rows);
-                scratch.removePreference(category);
-            } catch (RuntimeException unreadable) {
-                app.morphe.extension.shared.Logger.printException(
-                        () -> "Couldn't read the rows on " + section + " for a preset", unreadable);
-            }
-        }
-        return rows;
-    }
-
-    private static void collectSettingRows(PreferenceGroup group, String page, java.util.Map<String, SettingRow> rows) {
-        for (int index = 0; index < group.getPreferenceCount(); index++) {
-            Preference preference = group.getPreference(index);
-            if (preference instanceof PreferenceGroup) {
-                collectSettingRows((PreferenceGroup) preference, page, rows);
-                continue;
-            }
-            if (preference instanceof SwitchListPreference) {
-                for (SwitchListPreference.Item item : ((SwitchListPreference) preference).items()) {
-                    if (!rows.containsKey(item.setting.key)) {
-                        rows.put(item.setting.key, new SettingRow(item.label, page, null));
-                    }
-                }
-                continue;
-            }
-            String key = preference.getKey();
-            CharSequence title = preference.getTitle();
-            if (key == null || title == null || title.length() == 0 || rows.containsKey(key)
-                    || Setting.getSettingFromPath(key) == null) {
-                continue;
-            }
-            java.util.Map<String, String> labels = null;
-            if (preference instanceof android.preference.ListPreference) {
-                CharSequence[] entries = ((android.preference.ListPreference) preference).getEntries();
-                CharSequence[] values = ((android.preference.ListPreference) preference).getEntryValues();
-                if (entries != null && values != null && entries.length == values.length) {
-                    labels = new java.util.HashMap<>();
-                    for (int choice = 0; choice < values.length; choice++) {
-                        labels.put(String.valueOf(values[choice]), String.valueOf(entries[choice]));
-                    }
-                }
-            }
-            rows.put(key, new SettingRow(title.toString(), page, labels));
-        }
-    }
-
-    private void indexRows(List<SearchResult> results, PreferenceGroup group, Section section,
-            String categoryTitle) {
-        for (int index = 0; index < group.getPreferenceCount(); index++) {
-            Preference preference = group.getPreference(index);
-            if (!preference.hasKey() || !preference.isSelectable()) {
-                continue;
-            }
-            // A row greyed until its parent switch is on is still found: its page shows it with
-            // the switch to turn on first, where leaving it out sent the reader to an empty
-            // result that blamed patches not ticked in Morphe Manager.
-            CharSequence title = preference.getTitle();
-            if (title == null || title.length() == 0) {
-                continue;
-            }
-            CharSequence summary = preference.getSummary();
-            // A choice row's summary names only the chosen option, so "save the frame" found
-            // nothing while Double tap was set to anything else.
-            StringBuilder choices = new StringBuilder();
-            if (preference instanceof android.preference.ListPreference
-                    && ((android.preference.ListPreference) preference).getEntries() != null) {
-                for (CharSequence choice : ((android.preference.ListPreference) preference).getEntries())
-                    choices.append(choice).append(' ');
-            }
-            SearchResult result = new SearchResult(
-                    section,
-                    preference.getKey(),
-                    title.toString(),
-                    summary == null ? "" : summary.toString(),
-                    categoryTitle,
-                    searchKeywords(preference.getContext(), preference.getKey()),
-                    choices.toString().trim()
-            );
-            result.flipsInPlace = flipsInPlace(preference);
-            results.add(result);
-            // The row's summary names only the boxes that are ticked, so "counts" found nothing
-            // while Counts under the buttons sat unticked inside it. Every box is a result of
-            // its own, in the row's place, and opening one opens the row's dialog on that box.
-            if (preference instanceof SwitchListPreference) {
-                for (SwitchListPreference.Item item : ((SwitchListPreference) preference).items()) {
-                    results.add(SearchResult.member(section, preference.getKey(), item.setting.key,
-                            item.label, title.toString(), categoryTitle));
-                }
-            }
-            // The profile tabs picker names its tabs only inside its dialog, so "stickers" found
-            // the sticker features and never the Stickers tab (#456). Each tab is a result too.
-            if (preference instanceof ProfileTabChecklistPreference) {
-                for (app.morphe.extension.tiktok.profile.ProfileTabs.Row tab
-                        : app.morphe.extension.tiktok.profile.ProfileTabs.ROWS) {
-                    results.add(SearchResult.member(section, preference.getKey(),
-                            ProfileTabChecklistPreference.memberKey(tab.key),
-                            L10n.t(preference.getContext(), tab.label), title.toString(), categoryTitle));
-                }
-            }
-        }
-    }
-
-    /**
-     * Whether a found row can be flipped in the results. Only a plain switch: one with a handler
-     * of its own (a locked day's refusal, Ghost mode's status line, a background job to stop) or
-     * a parent switch it waits on still opens its page, where that logic lives.
-     */
-    static boolean flipsInPlace(Preference preference) {
-        return preference.getClass() == TogglePreference.class
-                && preference.getOnPreferenceChangeListener() == null
-                && preference.getDependency() == null
-                && Setting.getSettingFromPath(preference.getKey())
-                        instanceof app.morphe.extension.shared.settings.BooleanSetting;
-    }
-
-    /** Bug report templates ask for "debug logs", and "debug" found nothing: Log diagnostics never
-     *  says the word. English stays searchable beside the translation, since that's the word
-     *  the templates and guides use. */
-    static final String LOG_DIAGNOSTICS_KEYWORDS = "debug debugging logs logging";
-
-    /**
-     * The words people use for a feature that its row never says, by setting key: "autoplay"
-     * found nothing, and "picture in picture" missed Keep watching in a small window. Title hits
-     * still rank first, so an alias can't push an exact title down. A setting moved to another
-     * page gets its old page's name here, so the name people remember still finds it. Each
-     * alias needs a row in every l10n table.
-     */
-    static final java.util.Map<String, String> SEARCH_ALIASES = java.util.Map.of(
-            BaseSettings.DEBUG.key, LOG_DIAGNOSTICS_KEYWORDS,
-            Settings.STOP_SEARCH_AUTOPLAY.key, "autoplay auto play",
-            Settings.PICTURE_IN_PICTURE.key, "picture in picture PiP",
-            Settings.HIDE_SEARCH_SUGGESTIONS.key, "search suggestions",
-            Settings.HIDE_INBOX_TAKO.key, "AI chat",
-            Settings.DOWNLOAD_ORIGINAL_PHOTOS.key, "save photos",
-            // The save button's switch sits with the other buttons on videos, on Feed screen, and
-            // people who call it the download button looked for it there in vain (#299).
-            Settings.DOWNLOAD_BUTTON.key, "download button",
-            Settings.STARTUP_MESSAGE.key, "dialog popup greeting");
-
-    /** The red line under a switch TikTok can see, in English, which stays searchable beside its translation. */
-    static final String TIKTOK_SEES_KEYWORDS = "TikTok can see this.";
-
-    private static String searchKeywords(Context context, String key) {
-        StringBuilder words = new StringBuilder();
-        String aliases = SEARCH_ALIASES.get(key);
-        if (aliases != null) words.append(aliases).append(' ').append(L10n.t(context, aliases));
-        // A switch TikTok can see wears that red line on its page, never in its description, so
-        // searching the line found none of them (#635).
-        if (key != null && RowMarks.TIKTOK_SEES.contains(key)) {
-            words.append(' ').append(TIKTOK_SEES_KEYWORDS).append(' ').append(RowMarks.line(context));
-        }
-        return words.toString().trim();
-    }
-
-    private static String normalizeSearchText(String value) {
-        return app.morphe.extension.tiktok.settings.SearchText.normalize(value);
-    }
-
-    private static PreferenceCategory createCategory(
-            Context context,
-            PreferenceScreen screen,
-            Section section
-    ) {
-        switch (section) {
-            case FEED_FILTER:
-                return new FeedFilterPreferenceCategory(context, screen);
-            case FEED_NAVIGATION:
-                return new FeedNavigationPreferenceCategory(context, screen);
-            case INTERFACE:
-                return new InterfacePreferenceCategory(context, screen);
-            case COMMENTS:
-                return new CommentsPreferenceCategory(context, screen);
-            case DOWNLOADS:
-                return new DownloadsPreferenceCategory(context, screen);
-            case PLAYBACK:
-                return new PlaybackPreferenceCategory(context, screen);
-            case SCREEN_TIME:
-                return new ScreenTimePreferenceCategory(context, screen);
-            case BACKUP:
-                // Its four actions are added by expandSection.
-                return null;
-            case INBOX:
-                return new InboxPreferenceCategory(context, screen);
-            case SHARE:
-                return new SharePreferenceCategory(context, screen);
-            case REGION:
-                return new SimSpoofPreferenceCategory(context, screen);
-            case PRIVACY:
-                return new PrivacyPreferenceCategory(context, screen);
-            case DIAGNOSTICS:
-                return new DebugPreferenceCategory(context, screen);
-            case BEHAVIOR:
-            default:
-                return new ExtensionPreferenceCategory(context, screen);
-        }
-    }
-
-    private static void scrollToPreference(ListView list, String key) {
-        scrollToPreference(list, key, true);
-    }
-
-    /** A search result's row is flashed; a restart's return row comes back as it was left. */
-    private static void scrollToPreference(ListView list, String key, boolean highlight) {
-        if (list == null) return;
-        scrollToPreference(list, key, highlight ? SettingsUi.dp(list.getContext(), 24) : 0, highlight);
-    }
-
-    /** Puts [key]'s row [top] pixels under the list's top edge. */
-    private static void scrollToPreference(ListView list, String key, int top, boolean highlight) {
-        if (list == null || list.getAdapter() == null) {
-            return;
-        }
-        for (int position = 0; position < list.getAdapter().getCount(); position++) {
-            Object item = list.getAdapter().getItem(position);
-            if (item instanceof Preference && key.equals(((Preference) item).getKey())) {
-                // Selection skips nonselectable rows outside touch mode, including search
-                // and headings. Scrolling still reveals those rows for accessibility callers.
-                list.setSelectionFromTop(position, top);
-                if (!list.isInTouchMode() && !list.getAdapter().isEnabled(position)) {
-                    int target = position;
-                    list.post(() -> list.smoothScrollToPositionFromTop(target, top, 0));
-                }
-                if (highlight) highlightRow(list, position);
-                return;
-            }
-        }
+        return pages.settingRows();
     }
 
     static void highlightRow(ListView list, int position) {
-        if (list.getAdapter() == null || position < 0 || position >= list.getCount()) return;
-        Object expected = list.getItemAtPosition(position), token = new Object();
-        list.setTag(HIGHLIGHT_OWNER, token);
-        long deadline = android.os.SystemClock.uptimeMillis() + 1000;
-        android.view.ViewTreeObserver observer = list.getViewTreeObserver();
-        observer.addOnPreDrawListener(new android.view.ViewTreeObserver.OnPreDrawListener() {
-            @Override public boolean onPreDraw() {
-                android.view.ViewTreeObserver current = list.getViewTreeObserver();
-                boolean ownsTarget = list.getTag(HIGHLIGHT_OWNER) == token
-                        && list.isAttachedToWindow() && list.getAdapter() != null
-                        && position < list.getCount() && list.getItemAtPosition(position) == expected;
-                int index = position - list.getFirstVisiblePosition();
-                // A nonselectable destination can still be scrolling into view on this frame.
-                if (ownsTarget && (index < 0 || index >= list.getChildCount())
-                        && android.os.SystemClock.uptimeMillis() < deadline) return true;
-                if (current.isAlive()) current.removeOnPreDrawListener(this);
-                if (list.getTag(HIGHLIGHT_OWNER) != token) return true;
-                list.setTag(HIGHLIGHT_OWNER, null);
-                if (!ownsTarget) return true;
-                if (index < 0 || index >= list.getChildCount()) return true;
-                View row = list.getChildAt(index);
-                if (row == null) return true;
-                clearRowHighlight(row);
-                float scale = android.provider.Settings.Global.getFloat(
-                        list.getContext().getContentResolver(),
-                        android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f);
-                if (scale > 0f) {
-                    RowHighlight owned = new RowHighlight(row, expected);
-                    row.setTag(HIGHLIGHT_OWNER, owned);
-                    owned.flash.setBounds(0, 0, row.getWidth(), row.getHeight());
-                    row.getOverlay().add(owned.flash);
-                    row.postDelayed(() -> {
-                        if (row.getTag(HIGHLIGHT_OWNER) != owned) return;
-                        android.animation.ObjectAnimator fade = android.animation.ObjectAnimator
-                                .ofInt(owned.flash, "alpha", 0x26, 0);
-                        fade.setDuration(600);
-                        fade.addListener(new android.animation.AnimatorListenerAdapter() {
-                            @Override public void onAnimationEnd(android.animation.Animator a) {
-                                owned.clear();
-                            }
-                        });
-                        fade.start();
-                    }, 100);
-                }
-                row.performAccessibilityAction(
-                        android.view.accessibility.AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS, null);
-                return true;
-            }
-        });
-        list.invalidate();
-    }
-
-    static void clearRowHighlight(View row) {
-        if (row != null && row.getTag(HIGHLIGHT_OWNER) instanceof RowHighlight)
-            ((RowHighlight) row.getTag(HIGHLIGHT_OWNER)).clear();
+        SettingsPageList.highlightRow(list, position);
     }
 
     static void clearRecycledHighlight(View row, Object preference) {
-        if (row != null && row.getTag(HIGHLIGHT_OWNER) instanceof RowHighlight
-                && ((RowHighlight) row.getTag(HIGHLIGHT_OWNER)).preference != preference)
-            clearRowHighlight(row);
+        SettingsPageList.clearRecycledHighlight(row, preference);
     }
 
-    private static final class RowHighlight {
-        final View row;
-        final Object preference;
-        final android.graphics.drawable.ColorDrawable flash =
-                new android.graphics.drawable.ColorDrawable(SettingsUi.accent());
-        RowHighlight(View row, Object preference) {
-            this.row = row;
-            this.preference = preference;
-            flash.setAlpha(0x26);
-        }
-        void clear() {
-            if (row.getTag(HIGHLIGHT_OWNER) != this) return;
-            row.setTag(HIGHLIGHT_OWNER, null);
-            row.getOverlay().remove(flash);
-        }
+    static Intent anyWebPageIntent() {
+        return SettingsHomePage.anyWebPageIntent();
     }
 
-    /**
-     * The main page, in the order every Hush package's settings share (HushGram's SettingsDialog):
-     * the header, the risk notice until Got it, Search, each group's name over one card of its
-     * categories, then Report a problem, the view switch, Export and Import, If your account gets
-     * suspended and Support. A category's row opens its page in place of all this.
-     */
-    private void createMasterMenu(Context context, PreferenceScreen screen) {
-        // The bar isn't a row: onCreateView pins it above the list, so it stays as the rows scroll.
-        masterHeader = SettingsHeaderPreference.master(context, this::navigateBack);
-        pageHeader = new SettingsHeader(context);
-        pageHeader.setOrder(-1000);
-        screen.addPreference(pageHeader);
-        riskNotice = null;
-        if (!Settings.RISK_NOTICE_DISMISSED.savedValue()) {
-            riskNotice = new RiskNoticePreference(context, this::dismissRiskNotice, this::showTikTokSees,
-                    this::turnOffTikTokSees);
-            screen.addPreference(riskNotice);
-        }
-        searchEntry = new SettingsSearchEntryPreference(context, preference -> {
-            openSearch();
-            return true;
-        });
-        searchEntry.setKey("action_search_settings");
-        searchEntry.setOrder(-900);
-        screen.addPreference(searchEntry);
-        // Right under the search, shown only while a page is open: Search, then the chips.
-        chipsRow = new CategoryStrip.Row(context, () -> chips(getActivity()));
-        screen.addPreference(chipsRow);
-        viewToggle = new SettingsViewTogglePreference(context, preference -> {
-            toggleListView();
-            return true;
-        });
-        screen.addPreference(viewToggle);
-        gridToggle = new SettingsViewTogglePreference(context, SettingsViewTogglePreference.Kind.GRID,
-                preference -> {
-                    toggleGrid();
-                    return true;
-                });
-        if (!settingsAsList()) screen.addPreference(gridToggle);
-        groupLabels.clear();
-        categoryGrid = new CategoryGrid(context, this::gridTiles);
-        // Right before the groups, which it stands in for while the grid is picked.
-        categoryGrid.setOrder(9_999);
-        screen.addPreference(categoryGrid);
-
-        // Search results occupy the space between the field (-900) and the groups (10000 on).
-        int order = 10000;
-        for (Group group : Group.values()) {
-            List<Section> sections = new ArrayList<>();
-            for (Section section : group.sections) if (section.isAvailable()) sections.add(section);
-            boolean app = group == Group.APP;
-            if (sections.isEmpty() && !app) continue;
-            Preference label = SectionHeadingPreference.group(context, group.title);
-            label.setOrder(order++);
-            screen.addPreference(label);
-            groupLabels.add(label);
-            for (Section section : sections) addMenu(screen, section).setOrder(order++);
-            if (app && FeatureGateLabRuntime.isInstalled()) addFeatureGateLab(screen).setOrder(order++);
-            if (app) addAbout(screen).setOrder(order++);
-        }
-        // Detailed state and recovery, with Turn Hushfeed back on while paused.
-        SettingsStatusPreference status = new SettingsStatusPreference(context,
-                () -> openSection(Section.DIAGNOSTICS));
-        status.setTurnBackOnAction(this::turnHushfeedBackOn);
-        status.setOrder(order);
-        screen.addPreference(status);
-        reportRow = addReportProblem(screen);
-        reportRow.setOrder(30_000);
-        // The view switch takes 30 010 here, or its place under the search in the list view.
-        addExportImport(screen);
-        suspendedMenu = addSuspended(screen);
-        suspendedMenu.setOrder(30_030);
-        supportRow = addSupport(screen);
-        supportRow.setOrder(30_040);
-        // Pause and the looks are on their pages, built now so the rows are always there to find.
-        SettingsMenuPreference diagnostics = sectionMenus.get(Section.DIAGNOSTICS);
-        if (diagnostics != null) {
-            Preference pause = pauseRow(context);
-            pause.setOrder(-1);
-            diagnostics.addPreference(pause);
-        }
-        SettingsMenuPreference look = sectionMenus.get(Section.LOOK);
-        if (look != null) {
-            addLookRows(context, look);
-            builtSections.add(Section.LOOK);
-        }
-        if (settingsAsList()) showAsList(true);
+    static Intent browserPageIntent(Context context, String url) {
+        return SettingsHomePage.browserPageIntent(context, url);
     }
 
-    /** The rows of Colors and language: the settings' theme, animated text and Hushfeed's language. */
-    private void addLookRows(Context context, PreferenceGroup group) {
-        group.addPreference(themeRow(context));
-        group.addPreference(animatedTextRow(context));
-        addAnimatedTikTokTextRows(group, context);
-        group.addPreference(languageRow(context));
-        group.addPreference(descriptionsRow(context));
-    }
-
-    /**
-     * Descriptions under each setting (#676): every row prints its description under its name and
-     * the "?" badges go. The rows on screen are drawn again at once with the pick.
-     */
-    private TogglePreference descriptionsRow(Context context) {
-        TogglePreference descriptions = new TogglePreference(context, "Show descriptions under each setting",
-                "Prints what each setting does right under its name, the way these settings used to look, "
-                        + "instead of behind a ? button.",
-                Settings.SETTINGS_DESCRIPTIONS_UNDER_TITLES);
-        mark(descriptions, SettingsIcons.ABOUT);
-        descriptions.setOnPreferenceChangeListener((preference, value) -> {
-            Settings.SETTINGS_DESCRIPTIONS_UNDER_TITLES.save(Boolean.TRUE.equals(value));
-            View root = getView();
-            if (root != null) root.post(() -> {
-                if (styledAdapter != null) styledAdapter.setShown(this::shownOnPage);
-            });
-            return true;
-        });
-        return descriptions;
-    }
-
-    /** Got it on the risk notice: the card goes, and stays gone. */
-    private void dismissRiskNotice() {
-        Settings.RISK_NOTICE_DISMISSED.save(true);
-        PreferenceScreen screen = getPreferenceScreen();
-        if (screen != null && riskNotice != null) screen.removePreference(riskNotice);
-        riskNotice = null;
-    }
-
-    /** Show them, on the account card and in its copy under About (#622). */
-    private void showTikTokSees() {
-        Activity activity = getActivity();
-        if (activity != null && isAdded()) TikTokSeesList.show(activity, tiktokSees(RowMarks.TIKTOK_SEES));
-    }
-
-    /** Turn them all off, on the account card and in its copy under About (#622). */
-    private void turnOffTikTokSees() {
-        Activity activity = getActivity();
-        if (activity != null && isAdded()) TikTokSeesList.turnOff(activity, tiktokSees(RowMarks.TIKTOK_SEES));
+    static String browserPackage(Context context) {
+        return SettingsHomePage.browserPackage(context);
     }
 
     /**
@@ -2306,11 +1094,23 @@ public class TikTokPreferenceFragment extends AbstractPreferenceFragment {
         return rows;
     }
 
-    /** Where a card ends early on the main page: each row of its last part is a card of its own. */
-    private boolean startsCard(Object item) {
-        // The two view switches share a small card: the list switch starts it, the grid one joins.
-        return item != null && (item == reportRow || item == viewToggle || item == exportRow
-                || item == suspendedMenu || item == supportRow || item == resetRow);
+    void resetPage(Section section) {
+        SettingsPageReset.reset(getActivity(), home.sectionMenus.get(section), section);
+    }
+
+    Section currentPage() {
+        return openPage;
+    }
+
+    void selectSection(Section section) {
+        closeSearch();
+        openPage(section);
+        updateUIToSettingValues();
+        refreshRestartPending();
+    }
+
+    void refreshShownRows() {
+        if (styledAdapter != null) styledAdapter.setShown(this::shownOnPage);
     }
 
     /**
@@ -2318,22 +1118,23 @@ public class TikTokPreferenceFragment extends AbstractPreferenceFragment {
      * one card, Reset to defaults at the end and the chips pinned under the bar. The list view has
      * every page open already, so there it only makes sure this one's rows are built.
      */
-    private void openPage(Section section) {
+    void openPage(Section section) {
         if (section == null) return;
-        SettingsMenuPreference menu = sectionMenus.get(section);
+        SettingsMenuPreference menu = home.sectionMenus.get(section);
         if (menu == null) return;
         if (settingsAsList()) {
-            expandSection(section);
+            home.expandSection(section);
             return;
         }
         if (openPage == section) return;
         if (openPage != null) leavePage();
-        expandSection(section);
+        home.expandSection(section);
         openPage = section;
         menu.setHero(true);
         menu.setSelectable(false);
-        addResetRow(menu, section);
-        if (styledAdapter != null) styledAdapter.setShown(this::shownOnPage);
+        resetRow = SettingsPageReset.create(this, section);
+        if (resetRow != null) menu.addPreference(resetRow);
+        refreshShownRows();
         showChips();
         showTitle();
         View view = getView();
@@ -2342,15 +1143,15 @@ public class TikTokPreferenceFragment extends AbstractPreferenceFragment {
     }
 
     /** Back on an open page: the main page again. False when none is open. */
-    private boolean closePage() {
+    boolean closePage() {
         if (openPage == null) return false;
         Section was = openPage;
         leavePage();
-        if (styledAdapter != null) styledAdapter.setShown(this::shownOnPage);
+        refreshShownRows();
         showChips();
         showTitle();
         // The main page comes back at the category the reader came from.
-        SettingsMenuPreference menu = sectionMenus.get(was);
+        SettingsMenuPreference menu = home.sectionMenus.get(was);
         View view = getView();
         ListView list = view == null ? null : view.findViewById(android.R.id.list);
         // In the grid, the tiles are where it came from.
@@ -2360,7 +1161,7 @@ public class TikTokPreferenceFragment extends AbstractPreferenceFragment {
     }
 
     private void leavePage() {
-        SettingsMenuPreference menu = sectionMenus.get(openPage);
+        SettingsMenuPreference menu = home.sectionMenus.get(openPage);
         openPage = null;
         if (menu != null) {
             if (resetRow != null) menu.removePreference(resetRow);
@@ -2378,22 +1179,7 @@ public class TikTokPreferenceFragment extends AbstractPreferenceFragment {
      */
     private boolean shownOnPage(Object item) {
         if (item == restartPending && restartPending != null) return false;
-        // The Region page's check card (#688) has nothing to say while both spoofs are off. Read
-        // each time the list changes, so flipping the SIM switch brings it or takes it away.
-        if (item instanceof RegionCheckPreference && !RegionCheckPreference.shows()) return false;
-        Section page = openPage;
-        if (item == chipsRow && chipsRow != null) return page != null;
-        if (item == categoryGrid && categoryGrid != null) return page == null && gridShown();
-        if (page == null) {
-            // The grid stands in for the categories' rows and their group names.
-            if (!gridShown()) return true;
-            return !(item instanceof SettingsMenuPreference && sectionMenus.containsValue(item)
-                    || groupLabels.contains(item));
-        }
-        SettingsMenuPreference menu = sectionMenus.get(page);
-        if (item == menu || item == searchEntry) return true;
-        SettingsListAdapter adapter = styledAdapter;
-        return adapter != null && adapter.menuOf(item) == menu;
+        return home.showsRow(item, openPage, styledAdapter);
     }
 
     /**
@@ -2401,707 +1187,36 @@ public class TikTokPreferenceFragment extends AbstractPreferenceFragment {
      * over the list once that row scrolls away. Nothing on the main page.
      */
     private void showChips() {
-        if (chipsRow != null) chipsRow.refresh();
+        if (home.chipsRow != null) home.chipsRow.refresh();
         pinnedChipsFor = null;
         if (chipSlot != null) chipSlot.removeAllViews();
         View view = getView();
         if (view != null) view.post(this::showPinnedChips);
     }
 
-    /** A chip per category, the open page's outlined, each opening its page in place. */
-    private List<CategoryStrip.Chip> chips(Context context) {
-        List<CategoryStrip.Chip> chips = new ArrayList<>();
-        if (context == null || openPage == null) return chips;
-        for (Group group : Group.values()) {
-            for (Section section : group.sections) {
-                SettingsMenuPreference menu = sectionMenus.get(section);
-                if (menu == null) continue;
-                chips.add(new CategoryStrip.Chip(sectionKey(section), L10n.t(context, section.title),
-                        section.icon, section == openPage, () -> openPage(section)));
-            }
-        }
-        return chips;
-    }
-
-    /** Reset to defaults at the end of a page that has switches and choices of its own. */
-    private void addResetRow(SettingsMenuPreference menu, Section section) {
-        if (section == Section.DIAGNOSTICS || section == Section.BACKUP) return;
-        Context context = getActivity();
-        Preference reset = new Preference(context);
-        reset.setKey(RESET_PAGE_KEY);
-        reset.setPersistent(false);
-        reset.setTitle(L10n.t(context, "Reset to defaults"));
-        mark(reset, SettingsIcons.UPDATES);
-        reset.setOrder(Integer.MAX_VALUE - 1);
-        reset.setOnPreferenceClickListener(preference -> {
-            resetPage(section);
-            return true;
-        });
-        resetRow = reset;
-        menu.addPreference(reset);
-    }
-
-    /**
-     * Puts this page's switches and choices back to their defaults straight away, with Undo on the
-     * bar that says so. Files, typed text, backups, Pause and diagnostics stay as they are, and so
-     * does a screen time budget while today's is locked.
-     */
-    private void resetPage(Section section) {
-        SettingsMenuPreference menu = sectionMenus.get(section);
-        Activity activity = getActivity();
-        if (menu == null || activity == null) return;
-        boolean budgetHeld = section == Section.SCREEN_TIME && (SessionBudget.lockedToday()
-                || Settings.SESSION_BUDGET_WAIT_TO_LOOSEN.savedValue());
-        if (budgetHeld) {
-            SettingsActionBanner.showNotice(activity, L10n.f(activity,
-                    "Today's budget is locked. This can be changed again at %1$s.",
-                    SessionLockOverlay.resetTimeLabel()));
-            return;
-        }
-        java.util.Map<Setting<?>, Object> before = new java.util.LinkedHashMap<>();
-        for (Preference row : allRows(menu)) {
-            boolean choice = row instanceof android.preference.TwoStatePreference
-                    || row instanceof ChoicePreference || row instanceof android.preference.ListPreference;
-            String key = row.getKey();
-            if (!choice || key == null || key.equals(BaseSettings.PAUSED.key)
-                    || key.equals(BaseSettings.SAFE_MODE.key)) continue;
-            Setting<?> setting = Setting.getSettingFromPath(key);
-            if (setting == null || java.util.Objects.equals(setting.savedValue(), setting.defaultValue)) continue;
-            before.put(setting, setting.savedValue());
-        }
-        if (before.isEmpty()) {
-            SettingsActionBanner.showNotice(activity, L10n.t(activity, "This page is already at its defaults"));
-            return;
-        }
-        for (Setting<?> setting : before.keySet()) setting.resetToDefault();
-        onSettingsBatchChanged(before);
-        SettingsActionBanner.showUndo(activity, L10n.t(activity, "Page reset to defaults"), () -> {
-            java.util.Map<Setting<?>, Object> undone = new java.util.LinkedHashMap<>();
-            for (java.util.Map.Entry<Setting<?>, Object> entry : before.entrySet()) {
-                undone.put(entry.getKey(), entry.getKey().savedValue());
-                put(entry.getKey(), entry.getValue());
-            }
-            onSettingsBatchChanged(undone);
-        });
-    }
-
-    @SuppressWarnings({"rawtypes", "unchecked"})
-    private static void put(Setting setting, Object value) {
-        setting.save(value);
-    }
-
-    /** Whether the home page shows every page's rows in one list. Pause doesn't change it. */
-    private static boolean settingsAsList() {
-        return Settings.SETTINGS_AS_LIST.savedValue();
-    }
-
-    /**
-     * Every page open in place and fixed open, its row a heading over its rows, or every page
-     * folded back under its row. About stays a fold either way: it's links and notes, not settings.
-     */
-    private void showAsList(boolean list) {
-        if (list) closePage();
-        for (java.util.Map.Entry<Section, SettingsMenuPreference> entry : sectionMenus.entrySet()) {
-            SettingsMenuPreference menu = entry.getValue();
-            if (list) {
-                expandSection(entry.getKey());
-                menu.setExpandable(false);
-            } else {
-                // Each page opens on its own again, with nothing left open under its row.
-                menu.setExpandable(true);
-                menu.setExpanded(false);
-            }
-            menu.setSelectable(!list);
-        }
-    }
-
     /** The row under the search: switches the view, saves it, and says what the next tap gives. */
-    private void toggleListView() {
+    void toggleListView() {
         boolean list = !settingsAsList();
         Settings.SETTINGS_AS_LIST.save(list);
         closeSearch();
-        showAsList(list);
+        home.showAsList(list);
         if (list) {
             updateUIToSettingValues();
             refreshRestartPending();
         }
-        if (viewToggle != null) viewToggle.refresh();
-        PreferenceScreen screen = getPreferenceScreen();
-        if (gridToggle != null && screen != null) {
-            if (list) screen.removePreference(gridToggle);
-            else if (screen.findPreference(SettingsViewTogglePreference.GRID_KEY) == null) screen.addPreference(gridToggle);
-            gridToggle.refresh();
-        }
-        if (styledAdapter != null) styledAdapter.setShown(this::shownOnPage);
-    }
-
-    /** Whether the main page shows the categories as tiles now: picked, and not the list view. */
-    private boolean gridShown() {
-        return SettingsViewTogglePreference.grid();
-    }
-
-    /** The grid switch: the categories as tiles, or as rows on cards again. Saved for next time. */
-    private void toggleGrid() {
-        Settings.SETTINGS_CATEGORY_GRID.save(!Settings.SETTINGS_CATEGORY_GRID.savedValue());
-        if (gridToggle != null) gridToggle.refresh();
-        if (categoryGrid != null) categoryGrid.refresh();
-        if (styledAdapter != null) styledAdapter.setShown(this::shownOnPage);
-    }
-
-    /** The categories the grid shows, in the groups' order: every one with a page. */
-    private List<SettingsMenuPreference> gridTiles() {
-        List<SettingsMenuPreference> tiles = new ArrayList<>();
-        for (Group group : Group.values()) {
-            for (Section section : group.sections) {
-                SettingsMenuPreference menu = sectionMenus.get(section);
-                if (menu != null) tiles.add(menu);
-            }
-        }
-        return tiles;
-    }
-
-    /** Report a problem, after the groups: a GitHub bug report with the facts filled in. */
-    private Preference addReportProblem(PreferenceScreen screen) {
-        SettingsMenuPreference row = new SettingsMenuPreference(getActivity(), "Report a problem",
-                "Opens a GitHub report with your versions and settings filled in. Add what happened.",
-                SettingsMenuPreference.Icon.REPORT, preference -> {
-                    reportProblem();
-                    return true;
-                });
-        row.setKey(REPORT_PROBLEM_KEY);
-        row.setCompact(true);
-        row.setTileColor(CategoryTiles.ORANGE);
-        screen.addPreference(row);
-        return row;
-    }
-
-    /** Export settings and Import settings: the backup page's file actions, a tap from the main page. */
-    private void addExportImport(PreferenceScreen screen) {
-        Context context = getActivity();
-        SettingsMenuPreference export = new SettingsMenuPreference(context, "Export settings",
-                "", SettingsMenuPreference.Icon.BACKUP, preference -> {
-                    if (!SettingsBackupPreference.start(this, true)) openSection(Section.BACKUP);
-                    return true;
-                });
-        export.setKey(EXPORT_KEY);
-        export.setCompact(true);
-        export.setTileColor(CategoryTiles.GREEN);
-        export.setOrder(30_020);
-        screen.addPreference(export);
-        exportRow = export;
-        SettingsMenuPreference restore = new SettingsMenuPreference(context, "Import settings",
-                "", SettingsMenuPreference.Icon.DOWNLOADS, preference -> {
-                    if (!SettingsBackupPreference.start(this, false)) openSection(Section.BACKUP);
-                    return true;
-                });
-        restore.setKey(IMPORT_KEY);
-        restore.setCompact(true);
-        restore.setTileColor(CategoryTiles.GREEN);
-        restore.setOrder(30_021);
-        screen.addPreference(restore);
-    }
-
-    /**
-     * If your account gets suspended: a red card of its own that opens where it stands, with
-     * TikTok's appeal steps and a link to TikTok's help page for banned accounts.
-     */
-    private Preference addSuspended(PreferenceScreen screen) {
-        Context context = getActivity();
-        SettingsMenuPreference row = new SettingsMenuPreference(context, "If your account gets suspended",
-                "", SettingsMenuPreference.Icon.BLOCKED, null);
-        row.setOnPreferenceClickListener(preference -> {
-            row.setExpanded(!row.isExpanded());
-            return true;
-        });
-        row.setKey(SUSPENDED_KEY);
-        row.setCompact(true);
-        row.setExpandable(true);
-        row.setTileColor(CategoryTiles.RED);
-        screen.addPreference(row);
-        Preference steps = new Preference(context);
-        steps.setKey("hushfeed_suspended_steps");
-        steps.setPersistent(false);
-        steps.setSelectable(false);
-        steps.setTitle(L10n.t(context, "What to do"));
-        steps.setSummary(L10n.t(context, "Open the ban notice in TikTok and tap Appeal. If it's gone, go to Settings and privacy, then Report a problem, and ask for a review. Pause Hushfeed while you wait."));
-        // An icon like every row in a category, so the two line up (HushGram's first step wears PHONE).
-        mark(steps, SettingsIcons.PHONE);
-        steps.setOrder(0);
-        row.addPreference(steps);
-        Preference help = new Preference(context);
-        help.setKey("hushfeed_suspended_help");
-        help.setPersistent(false);
-        help.setTitle(L10n.t(context, "TikTok's help page for banned accounts"));
-        help.setSummary("support.tiktok.com");
-        mark(help, SettingsIcons.LINKS);
-        help.setOrder(1);
-        help.setOnPreferenceClickListener(preference -> {
-            openWebPage(getActivity(), SUSPENDED_HELP_URL);
-            return true;
-        });
-        row.addPreference(help);
-        return row;
-    }
-
-    /** The last row of the home page: the Ko-fi page, under its title alone. */
-    private Preference addSupport(PreferenceScreen screen) {
-        SettingsMenuPreference row = new SettingsMenuPreference(getActivity(), "Support",
-                "", SettingsMenuPreference.Icon.SUPPORT, preference -> {
-                    openWebPage(getActivity(), SUPPORT_URL);
-                    return true;
-                });
-        row.setKey(SUPPORT_KEY);
-        row.setCompact(true);
-        row.setTileColor(CategoryTiles.PINK);
-        screen.addPreference(row);
-        return row;
-    }
-
-    private void reportProblem() {
-        Activity activity = getActivity();
-        if (activity == null) return;
-        ProblemReport.Facts facts = ProblemReport.collect(activity, switchesOnInEnglish(activity));
-        openInBrowser(activity, ProblemReport.url(facts));
-    }
-
-    /** A web page in the reader's browser, in a task of its own so it never opens inside TikTok's. */
-    static Intent webPageIntent(String url) {
-        return new Intent(Intent.ACTION_VIEW, Uri.parse(url))
-                .addCategory(Intent.CATEGORY_BROWSABLE)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-    }
-
-    static void openWebPage(Context context, String url) {
-        if (context == null) return;
-        try {
-            context.startActivity(webPageIntent(url));
-        } catch (ActivityNotFoundException | SecurityException missing) {
-            // No browser, or none switched on. Uncaught, Android's exception would close TikTok.
-            SettingsActionBanner.showNotice(context, L10n.t(context, "No app on this phone opens web links"));
-        }
-    }
-
-    /**
-     * What Android itself asks to find a browser: a web link with no address on it, which only
-     * an app that opens every link answers. An app that claims one site's links doesn't.
-     */
-    static Intent anyWebPageIntent() {
-        return new Intent(Intent.ACTION_VIEW, Uri.fromParts("https", "", null))
-                .addCategory(Intent.CATEGORY_BROWSABLE);
-    }
-
-    /**
-     * A web page in a browser even when an app claims its address. GitHub's app takes a new-issue
-     * link into its own composer, which keeps the title and drops every field the bug form is
-     * filled through (S25, 2026-10-13), so the report names the browser it goes to: the default
-     * one, or the first that answers when none is the default. With no browser found the link is
-     * left to open the way any other does.
-     */
-    static Intent browserPageIntent(Context context, String url) {
-        Intent page = webPageIntent(url);
-        String browser = browserPackage(context);
-        if (browser != null) page.setPackage(browser);
-        return page;
-    }
-
-    static String browserPackage(Context context) {
-        try {
-            PackageManager packages = context.getPackageManager();
-            Intent anyPage = anyWebPageIntent();
-            String chosen = browserNamed(packages.resolveActivity(anyPage, PackageManager.MATCH_DEFAULT_ONLY));
-            if (chosen != null) return chosen;
-            for (ResolveInfo candidate : packages.queryIntentActivities(anyPage, PackageManager.MATCH_DEFAULT_ONLY)) {
-                String name = browserNamed(candidate);
-                if (name != null) return name;
-            }
-        } catch (RuntimeException unreadable) {
-            // The plain link still opens somewhere.
-        }
-        return null;
-    }
-
-    /** The package that answered, unless it's Android's own chooser standing in for several. */
-    private static String browserNamed(ResolveInfo answer) {
-        if (answer == null || answer.activityInfo == null) return null;
-        String name = answer.activityInfo.packageName;
-        return name == null || "android".equals(name) ? null : name;
-    }
-
-    static void openInBrowser(Context context, String url) {
-        if (context == null) return;
-        try {
-            context.startActivity(browserPageIntent(context, url));
-        } catch (ActivityNotFoundException | SecurityException refused) {
-            // The browser that answered a moment ago is gone or switched off.
-            openWebPage(context, url);
-        }
-    }
-
-    /**
-     * The title of every switch that's on, page by page, for a problem report. Read in English,
-     * which is what the tracker is written in, whatever language the phone shows.
-     */
-    private List<String> switchesOnInEnglish(Context context) {
-        Context english = context;
-        try {
-            android.content.res.Configuration configuration =
-                    new android.content.res.Configuration(context.getResources().getConfiguration());
-            configuration.setLocale(java.util.Locale.ENGLISH);
-            english = context.createConfigurationContext(configuration);
-        } catch (RuntimeException unavailable) {
-            // The phone's own language then: a report in German still says which switches are on.
-        }
-        List<String> titles = new ArrayList<>();
-        java.util.Set<String> seen = new java.util.HashSet<>();
-        PreferenceScreen scratch = getPreferenceManager().createPreferenceScreen(context);
-        for (Section section : Section.values()) {
-            try {
-                PreferenceCategory category = createCategory(english, scratch, section);
-                if (category == null) continue;
-                collectSwitchesOn(category, titles, seen);
-                scratch.removePreference(category);
-            } catch (RuntimeException unreadable) {
-                app.morphe.extension.shared.Logger.printException(
-                        () -> "Couldn't read the switches on " + section + " for the report", unreadable);
-            }
-        }
-        return titles;
-    }
-
-    private static void collectSwitchesOn(PreferenceGroup group, List<String> titles,
-            java.util.Set<String> seen) {
-        for (int index = 0; index < group.getPreferenceCount(); index++) {
-            Preference preference = group.getPreference(index);
-            if (preference instanceof PreferenceGroup) {
-                collectSwitchesOn((PreferenceGroup) preference, titles, seen);
-                continue;
-            }
-            if (preference instanceof SwitchListPreference) {
-                for (SwitchListPreference.Item item : ((SwitchListPreference) preference).items()) {
-                    if (item.setting.savedValue() && seen.add(item.setting.key)) {
-                        titles.add(preference.getTitle() + ": " + item.label);
-                    }
-                }
-                continue;
-            }
-            if (!(preference instanceof android.preference.SwitchPreference) || !preference.hasKey()) continue;
-            Setting<?> setting = Setting.getSettingFromPath(preference.getKey());
-            if (setting instanceof app.morphe.extension.shared.settings.BooleanSetting
-                    && Boolean.TRUE.equals(setting.savedValue()) && seen.add(setting.key)) {
-                titles.add(String.valueOf(preference.getTitle()));
-            }
-        }
-    }
-
-    private Preference addAbout(PreferenceScreen screen) {
-        SettingsMenuPreference row = new SettingsMenuPreference(getActivity(), Hub.ABOUT.title,
-                "", SettingsMenuPreference.Icon.ABOUT, preference -> {
-                    boolean wasExpanded = aboutMenu.isExpanded();
-                    closeSearch();
-                    if (wasExpanded) aboutMenu.setExpanded(false);
-                    else expandAbout();
-                    return true;
-                });
-        row.setKey("hub_" + Hub.ABOUT.name().toLowerCase(java.util.Locale.ROOT));
-        row.setCompact(true);
-        row.setExpandable(true);
-        row.setTileColor(CategoryTiles.INDIGO);
-        aboutMenu = row;
-        screen.addPreference(row);
-        return row;
-    }
-
-    private void createAboutMenu(Context context, PreferenceGroup screen) {
-        screen.addPreference(new BuildDetailsPreference(context));
-        addReleaseNotes(context, screen);
-        screen.addPreference(new MorpheTikTokAboutPreference(context));
-        screen.addPreference(new LicensesPreference(context));
-        screen.addPreference(RiskNoticePreference.againRow(context, this::showTikTokSees, this::turnOffTikTokSees));
-    }
-
-    private Preference addFeatureGateLab(PreferenceScreen screen) {
-        SettingsMenuPreference lab = new SettingsMenuPreference(getActivity(), "Feature Gate Lab",
-                "Advanced. Find and force the hidden switches TikTok uses to test features.",
-                SettingsMenuPreference.Icon.LAB, preference -> {
-                    FeatureGateLabFragment.open(getActivity());
-                    return true;
-                });
-        lab.setKey(FEATURE_GATE_LAB_KEY);
-        lab.setCompact(true);
-        lab.setTileColor(CategoryTiles.TEAL);
-        screen.addPreference(lab);
-        return lab;
-    }
-
-    private void addReleaseNotes(Context context, PreferenceGroup screen) {
-        String releaseVersion = releaseVersion();
-        if (!ReleaseNotes.pending(context, releaseVersion)) return;
-        SettingsMenuPreference notes = new SettingsMenuPreference(context, "What's new",
-                L10n.f(context, "Changes in Hushfeed %1$s", ReleaseNotes.rowVersion(context, releaseVersion)),
-                SettingsMenuPreference.Icon.NEWS, preference -> {
-                    ReleaseNotes.show(context, releaseVersion, () -> screen.removePreference(preference));
-                    return true;
-                });
-        notes.setKey(ReleaseNotes.KEY);
-        // A row in About's card like the others there, not the old tile.
-        notes.setCompact(true);
-        screen.addPreference(notes);
-    }
-
-    /**
-     * Pause Hushfeed. It takes the screen-time budget off with everything else, so a locked
-     * day refuses it the same way it refuses every budget setting, and so does Wait a day to
-     * loosen the budget, the way it refuses Start today over: paused from the next start, the
-     * budget would be gone without waiting for anything.
-     */
-    private TogglePreference pauseRow(Context context) {
-        TogglePreference pause = new TogglePreference(context, "Pause Hushfeed", PAUSE_SUMMARY,
-                BaseSettings.PAUSED);
-        mark(pause, SettingsIcons.PAUSE);
-        pause.setOnPreferenceChangeListener((preference, value) -> {
-            if (!Boolean.TRUE.equals(value)) return true;
-            if (SessionBudget.lockedToday()) {
-                SettingsActionBanner.showNotice(context, L10n.f(context,
-                        "Today's budget is locked. This can be changed again at %1$s.",
-                        SessionLockOverlay.resetTimeLabel()));
-                return false;
-            }
-            if (Settings.SESSION_BUDGET_WAIT_TO_LOOSEN.savedValue()) {
-                SettingsActionBanner.showNotice(context, L10n.t(context,
-                        "Wait a day to loosen the budget is on, so Hushfeed stays on"));
-                return false;
-            }
-            return true;
-        });
-        return pause;
-    }
-
-    /**
-     * Settings theme (#434): these pages and Hushfeed's own pop-ups in TikTok's mode, or always
-     * dark or light. Every surface reads the palette as it paints, so the page is built again to
-     * repaint, and a recreated page comes back on the same rows.
-     */
-    private ChoicePreference themeRow(Context context) {
-        ChoicePreference theme = new ChoicePreference(context, "Settings theme", Settings.SETTINGS_THEME,
-                new String[]{"Match TikTok", "Always dark", "Always light"},
-                new String[]{"tiktok", "dark", "light"})
-                .withNote("Colors these settings and Hushfeed's own pop-ups.");
-        mark(theme, SettingsIcons.MOON);
-        theme.setOnPreferenceChangeListener((preference, value) -> {
-            Settings.SETTINGS_THEME.save(String.valueOf(value));
-            Activity activity = getActivity();
-            if (activity != null) activity.getWindow().getDecorView().post(activity::recreate);
-            return true;
-        });
-        return theme;
-    }
-
-    /**
-     * Animated text (#549): colors that move along the row titles here and, where the build
-     * has Show follow status, along your own name and @username at the top of your profile. The
-     * page is built again so every row it already bound takes the pick.
-     */
-    private ChoicePreference animatedTextRow(Context context) {
-        ChoicePreference animated = new ChoicePreference(context, "Animated text", Settings.ANIMATED_TEXT,
-                new String[]{"Off", "Gradient", "Rainbow"},
-                new String[]{AnimatedText.OFF, AnimatedText.GRADIENT, AnimatedText.RAINBOW})
-                .withNote(SettingsStatus.followStatusEnabled
-                        ? "Moves colors along the row titles in these settings and along your name and @username at the top of your profile. When the phone's animations are off, the colors hold still."
-                        : "Moves colors along the row titles in these settings. When the phone's animations are off, the colors hold still.");
-        mark(animated, SettingsIcons.APPEARANCE);
-        animated.setOnPreferenceChangeListener((preference, value) -> {
-            Settings.ANIMATED_TEXT.save(String.valueOf(value));
-            Activity activity = getActivity();
-            if (activity != null) activity.getWindow().getDecorView().post(activity::recreate);
-            return true;
-        });
-        return animated;
-    }
-
-    /**
-     * Animated text on TikTok's own text (#606), right under its row: comments where the build has
-     * the comment tools, and the counts the build reaches, the ones under a video's buttons and
-     * the view counts on profile grids.
-     */
-    private static void addAnimatedTikTokTextRows(PreferenceGroup screen, Context context) {
-        if (SettingsStatus.commentToolsEnabled) {
-            screen.addPreference(mark(new TogglePreference(context, "Animated comments",
-                    "Moves Animated text's colors along the text of comments too.",
-                    Settings.ANIMATED_TEXT_COMMENTS), SettingsIcons.APPEARANCE));
-        }
-        boolean feed = SettingsStatus.videoOverlaysEnabled;
-        boolean grids = ProfileGridCount.hooked();
-        if (!feed && !grids) return;
-        String summary = feed && grids
-                ? "Moves Animated text's colors along the counts under a video's buttons, and along the view counts on profile grids."
-                : feed ? "Moves Animated text's colors along the counts under a video's buttons."
-                : "Moves Animated text's colors along the view counts on profile grids.";
-        screen.addPreference(mark(new TogglePreference(context, "Animated counts", summary,
-                Settings.ANIMATED_TEXT_COUNTS), SettingsIcons.APPEARANCE));
-    }
-
-    /**
-     * Hushfeed language (#431): these pages and Hushfeed's messages in TikTok's language, or in
-     * one picked here whatever TikTok shows. The page is built again so every row reads the pick.
-     */
-    private ChoicePreference languageRow(Context context) {
-        ChoicePreference language = new ChoicePreference(context, "Hushfeed language", Settings.HUSHFEED_LANGUAGE,
-                L10n.PICK_LABELS, L10n.PICK_VALUES)
-                .withNote("For Hushfeed's settings and messages. TikTok keeps its own language.");
-        language.setIcon(SettingsMenuPreference.lineIconDrawable(context, SettingsMenuPreference.Icon.REGION));
-        language.setOnPreferenceChangeListener((preference, value) -> {
-            Settings.HUSHFEED_LANGUAGE.save(String.valueOf(value));
-            Activity activity = getActivity();
-            if (activity != null) activity.getWindow().getDecorView().post(activity::recreate);
-            return true;
-        });
-        return language;
-    }
-
-    /** The paused status card's action: safe mode, the switch and the marker file all go. */
-    private void turnHushfeedBackOn() {
-        Context context = getActivity();
-        if (context == null) return;
-        boolean pausedBefore = BaseSettings.PAUSED.savedValue();
-        boolean safeModeBefore = BaseSettings.SAFE_MODE.savedValue();
-        // What this process runs with goes on record before the save. The store's listener
-        // reaches this page as soon as the save lands and reads the value "before" the change
-        // from the setting, which by then already holds the new one, so it would record the
-        // switch as never having changed and the restart it owes would go unsaid.
-        noteRestartPending(BaseSettings.PAUSED, pausedBefore);
-        noteRestartPending(BaseSettings.SAFE_MODE, safeModeBefore);
-        boolean turnedOn = HushfeedPause.turnBackOn(context);
-        // A save that didn't land leaves the switch where it was, and the row says so.
-        boolean notSaved = BaseSettings.SAFE_MODE.savedValue() || BaseSettings.PAUSED.savedValue();
-        Preference row = findPreference(BaseSettings.PAUSED.key);
-        if (row instanceof TogglePreference) ((TogglePreference) row).setChecked(BaseSettings.PAUSED.savedValue());
-        noteRestartPending(BaseSettings.PAUSED, pausedBefore);
-        noteRestartPending(BaseSettings.SAFE_MODE, safeModeBefore);
-        if (turnedOn && HushfeedPause.reason() == HushfeedPause.Reason.MARKER_FILE) {
-            // The file is no setting, but the start it paused owes a restart all the same.
-            AbstractPreferenceFragment.restartPending.add(HushfeedPause.MARKER_FILE_NAME);
-            refreshRestartPending();
-        }
-        refreshStatusCard();
-        if (turnedOn) {
-            SettingsActionBanner.showRestart(context,
-                    L10n.t(context, "Hushfeed turns back on when TikTok restarts."));
-        } else if (notSaved) {
-            SettingsActionBanner.showNotice(context, L10n.t(context, "Couldn't save the change. Try again."));
-        } else {
-            SettingsActionBanner.showNotice(context, L10n.t(context,
-                    "The file hushfeed-safe-mode couldn't be removed. Delete it from TikTok's folder under Android/data to turn Hushfeed back on."));
-        }
-    }
-
-    /** The status card says again whether the next start still runs paused. */
-    private void refreshStatusCard() {
-        Preference status = findPreference(SettingsStatusPreference.KEY);
-        if (status instanceof SettingsStatusPreference) ((SettingsStatusPreference) status).refresh();
-    }
-
-    /** A category's row on the main page: its tile and name, opening its page. */
-    private SettingsMenuPreference addMenu(PreferenceScreen screen, Section section) {
-        String description = L10n.t(getActivity(), section == Section.SCREEN_TIME
-                ? "Budgets and reminders" : section.description);
-        if (description.endsWith(".")) {
-            description = description.substring(0, description.length() - 1);
-        }
-        SettingsMenuPreference row = new SettingsMenuPreference(
-                getActivity(),
-                section.title,
-                description,
-                section.icon,
-                preference -> {
-                    closeSearch();
-                    openPage(section);
-                    updateUIToSettingValues();
-                    refreshRestartPending();
-                    return true;
-                }
-        );
-        row.setKey(sectionKey(section));
-        row.setCompact(true);
-        row.setExpandable(true);
-        row.setOpensPage(true);
-        row.setTileColor(section.tile());
-        sectionMenus.put(section, row);
-        screen.addPreference(row);
-        return row;
-    }
-
-    private static String sectionKey(Section section) {
-        return "section_" + section.name().toLowerCase(java.util.Locale.ROOT);
-    }
-
-    /**
-     * Every row the settings show, with the section row it sits under, for the dots on new
-     * settings (#349). A checklist row's boxes are settings of their own, each on that row.
-     */
-    private List<NewSettingDots.Row> newSettingRows() {
-        List<NewSettingDots.Row> rows = new ArrayList<>();
-        for (SearchResult result : buildSearchIndex(getActivity(), FeatureGateLabRuntime.isInstalled())) {
-            rows.add(new NewSettingDots.Row(
-                    result.section == null ? null : sectionKey(result.section),
-                    result.key,
-                    result.member != null ? result.member : result.key));
-        }
-        return rows;
-    }
-
-    private void expandSection(Section section) {
-        SettingsMenuPreference menu = sectionMenus.get(section);
-        if (menu == null) return;
-        if (builtSections.add(section)) {
-            PreferenceScreen scratch = getPreferenceManager().createPreferenceScreen(getActivity());
-            PreferenceCategory category = section == Section.DIAGNOSTICS && !DebugPreferenceCategory.isAvailable()
-                    ? null : createCategory(getActivity(), scratch, section);
-            if (category != null) {
-                while (category.getPreferenceCount() > 0) {
-                    Preference child = category.getPreference(0);
-                    category.removePreference(child);
-                    child.setOrder(menu.getPreferenceCount());
-                    menu.addPreference(child);
-                }
-                scratch.removePreference(category);
-            }
-            if (section == Section.BACKUP) {
-                menu.addPreference(new SectionHeadingPreference(getActivity(), "Your settings"));
-                SettingsBackupPreference.addTo(this, menu);
-                FeedPresetsPreference.addTo(this, menu);
-            }
-        }
-        // Each time it opens: a row a section adds while it's closed gets its icon too.
-        markRows(menu, SettingsIcons.forMenu(section.icon));
-        menu.setExpanded(true);
-    }
-
-    private void expandAbout() {
-        if (aboutMenu == null) return;
-        if (aboutMenu.getPreferenceCount() == 0) createAboutMenu(getActivity(), aboutMenu);
-        markRows(aboutMenu, SettingsIcons.ABOUT);
-        aboutMenu.setExpanded(true);
-    }
-
-    private ArrayList<String> expandedGroups() {
-        ArrayList<String> result = new ArrayList<>();
-        for (Section section : Section.values()) {
-            SettingsMenuPreference menu = sectionMenus.get(section);
-            if (menu != null && menu.isExpanded()) result.add(section.name());
-        }
-        if (aboutMenu != null && aboutMenu.isExpanded()) result.add(Hub.ABOUT.name());
-        return result;
+        home.refreshViewToggles(list);
+        refreshShownRows();
     }
 
     private void restoreExpanded(List<String> groups) {
         if (groups == null) return;
         for (String name : groups) {
-            if (Hub.ABOUT.name().equals(name)) expandAbout();
+            if (Hub.ABOUT.name().equals(name)) home.expandAbout();
             else {
                 Section section;
                 try { section = Section.valueOf(name); }
                 catch (IllegalArgumentException gone) { continue; /* Removed sections stay absent. */ }
-                if (settingsAsList()) expandSection(section);
+                if (settingsAsList()) home.expandSection(section);
                 else openPage(section);
             }
         }
@@ -3110,7 +1225,7 @@ public class TikTokPreferenceFragment extends AbstractPreferenceFragment {
     private void expandOwner(String key) {
         if (BuildDetailsPreference.KEY.equals(key) || ReleaseNotes.KEY.equals(key)
                 || MorpheTikTokAboutPreference.KEY.equals(key) || LicensesPreference.KEY.equals(key)) {
-            expandAbout();
+            home.expandAbout();
             return;
         }
         if (findPreference(key) != null) return;
@@ -3170,7 +1285,7 @@ public class TikTokPreferenceFragment extends AbstractPreferenceFragment {
         current.refreshRestartPending();
     }
 
-    private void openSearch() {
+    void openSearch() {
         if (searchScreen != null) return;
         createSearchMenu(getActivity(), getPreferenceScreen());
         View view = getView();
@@ -3178,14 +1293,12 @@ public class TikTokPreferenceFragment extends AbstractPreferenceFragment {
         if (list != null) list.post(() -> scrollToPreference(list, "action_search_settings", false));
     }
 
-    private boolean closeSearch() {
+    boolean closeSearch() {
         if (searchScreen == null) return false;
         hideKeyboard();
         removeSearchRows();
         searchScreen.removePreference(searchInput);
-        searchScreen.addPreference(searchEntry);
-        if (viewToggle != null) searchScreen.addPreference(viewToggle);
-        if (gridToggle != null && !settingsAsList()) searchScreen.addPreference(gridToggle);
+        home.restoreSearchControls(searchScreen);
         searchScreen = null;
         updateSearchLongClicks();
         searchInput = null;
@@ -3193,14 +1306,14 @@ public class TikTokPreferenceFragment extends AbstractPreferenceFragment {
         shownSearch = "";
         restoreExpanded(searchExpanded);
         searchExpanded = null;
-        if (settingsAsList()) showAsList(true);
+        if (settingsAsList()) home.showAsList(true);
         updateUIToSettingValues();
         refreshRestartPending();
         showTitle();
         return true;
     }
 
-    private void openSection(Section section) { openSection(section, null, null); }
+    void openSection(Section section) { openSection(section, null, null); }
 
     /** A row found by a choice it isn't set to opens with that list showing, so the match is visible. */
     private void openChoices(Section section, String key) {
@@ -3216,8 +1329,8 @@ public class TikTokPreferenceFragment extends AbstractPreferenceFragment {
 
     private void openHub(Hub hub, String targetKey) {
         closeSearch();
-        expandAbout();
-        revealInline(targetKey == null ? aboutMenu.getKey() : targetKey, null);
+        home.expandAbout();
+        revealInline(targetKey == null ? home.aboutMenu.getKey() : targetKey, null);
     }
 
     private void openSection(Section section, String targetKey, String targetMember) {
@@ -3225,7 +1338,7 @@ public class TikTokPreferenceFragment extends AbstractPreferenceFragment {
         openPage(section);
         updateUIToSettingValues();
         refreshRestartPending();
-        SettingsMenuPreference menu = sectionMenus.get(section);
+        SettingsMenuPreference menu = home.sectionMenus.get(section);
         revealInline(targetKey == null && menu != null ? menu.getKey() : targetKey, targetMember);
     }
 
@@ -3249,42 +1362,6 @@ public class TikTokPreferenceFragment extends AbstractPreferenceFragment {
             else if (member != null && row instanceof ProfileTabChecklistPreference)
                 ((ProfileTabChecklistPreference) row).showRowsAt(member);
         });
-    }
-
-    /**
-     * A ListView scroll waits for the next layout, and a data change or a resize before then
-     * (the rows of the opened page arriving, the keyboard closing) makes the list keep the rows
-     * it was showing instead. A row deep in Feed screen opened at the page's top that way. Scroll
-     * again after each layout until the row has been laid out on screen; later changes keep it.
-     */
-    private static void scrollUntilLaidOut(ListView list, String key) {
-        long deadline = android.os.SystemClock.uptimeMillis() + 1000;
-        android.view.ViewTreeObserver.OnGlobalLayoutListener listener =
-                new android.view.ViewTreeObserver.OnGlobalLayoutListener() {
-            @Override public void onGlobalLayout() {
-                int position = -1;
-                if (list.isAttachedToWindow() && list.getAdapter() != null)
-                    for (int i = 0; i < list.getCount(); i++) {
-                        Object item = list.getItemAtPosition(i);
-                        if (item instanceof Preference && key.equals(((Preference) item).getKey())) {
-                            position = i;
-                            break;
-                        }
-                    }
-                boolean shown = position >= list.getFirstVisiblePosition()
-                        && position <= list.getLastVisiblePosition();
-                if (shown || !list.isAttachedToWindow()
-                        || android.os.SystemClock.uptimeMillis() > deadline) {
-                    android.view.ViewTreeObserver observer = list.getViewTreeObserver();
-                    if (observer.isAlive()) observer.removeOnGlobalLayoutListener(this);
-                    return;
-                }
-                // Before the page's rows reach the adapter there is nothing to scroll to yet. The
-                // row keeps the room above it the first scroll gave it, without a second flash.
-                if (position >= 0) scrollToPreference(list, key, SettingsUi.dp(list.getContext(), 24), false);
-            }
-        };
-        list.getViewTreeObserver().addOnGlobalLayoutListener(listener);
     }
 
     /** Search consumes Back; expanded categories never create a navigation history. */

@@ -107,6 +107,7 @@ public class NetworkProxyTest {
         SettingsStatus.simSpoofEnabled = simSpoof;
         SettingsStatus.regionSpoofEnabled = regionSpoof;
         Settings.NETWORK_PROXY.resetToDefault();
+        Settings.DISABLE_QUIC.resetToDefault();
         for (StringSetting field : fields()) field.resetToDefault();
         NetworkProxy.resetForTests();
     }
@@ -122,6 +123,51 @@ public class NetworkProxyTest {
             assertEquals(field.key + " starts empty", field == Settings.NETWORK_PROXY_TYPE ? "http" : "",
                     field.defaultValue);
         }
+    }
+
+    @Test public void disablingQuicLeavesTheProxyOffAndOnlyChangesQuicChoices() {
+        assertFalse(Settings.DISABLE_QUIC.defaultValue);
+        assertTrue(Settings.DISABLE_QUIC.rebootApp);
+        assertStockTransports();
+        Settings.DISABLE_QUIC.save(true);
+        assertTrue(NetworkProxy.disableQuic());
+        assertFalse(NetworkProxy.allowQuic(1));
+        assertFalse(NetworkProxy.allowQuic(0));
+        assertEquals(0, NetworkProxy.quicLoader(7));
+        assertEquals("tls", NetworkProxy.liveProtocol("h2q"));
+        for (String protocol : new String[] {null, "", "tls", "tcp", "h2", "rtmp", "h2q-extra"}) {
+            assertSame(protocol, NetworkProxy.liveProtocol(protocol));
+        }
+        assertNull(NetworkProxy.configured());
+        assertSame("", NetworkProxy.ttnetConfig(""));
+        assertSame(originalSelector, ProxySelector.getDefault());
+
+        Settings.DISABLE_QUIC.save(false);
+        assertStockTransports();
+    }
+
+    @Test public void quicStaysStockWhenPausedMissingOrTooEarly() {
+        Settings.DISABLE_QUIC.save(true);
+        setPaused(true);
+        assertStockTransports();
+        setPaused(false);
+        SettingsStatus.networkProxyEnabled = false;
+        assertStockTransports();
+        SettingsStatus.networkProxyEnabled = true;
+        Utils.setContext(null);
+        try {
+            assertStockTransports();
+        } finally {
+            Utils.setContext(context);
+        }
+    }
+
+    private static void assertStockTransports() {
+        assertFalse(NetworkProxy.disableQuic());
+        assertTrue(NetworkProxy.allowQuic(1));
+        assertFalse(NetworkProxy.allowQuic(0));
+        assertEquals(7, NetworkProxy.quicLoader(7));
+        assertSame("h2q", NetworkProxy.liveProtocol("h2q"));
     }
 
     @Test public void theUserNameAndPasswordStayOutOfBackups() {
@@ -268,6 +314,8 @@ public class NetworkProxyTest {
 
     @Test public void onAConfigKeepsEverythingElseInIt() throws Exception {
         turnOn("socks5", "10.0.0.2", "1080", "", "");
+        Settings.DISABLE_QUIC.save(true);
+        assertFalse(NetworkProxy.allowQuic(1));
         JSONObject handed = new JSONObject(NetworkProxy.ttnetConfig(
                 "{\"boe_proxy_enabled\":false,\"ttnet_proxy\":\"http=old:1;https=old:1\",\"other\":\"x\"}"));
         assertEquals("socks5://10.0.0.2:1080", handed.getString("ttnet_proxy"));
@@ -425,6 +473,86 @@ public class NetworkProxyTest {
 
         Proxy route = ProxySelector.getDefault().select(new URI("https://www.tiktok.com/")).get(0);
         assertEquals(InetSocketAddress.createUnresolved("10.0.0.2", 1080), route.address());
+    }
+
+    @Test public void absoluteLocalNamesAndPublicLookalikesTakeDifferentRoutes() throws Exception {
+        NetworkProxy.Config config = NetworkProxy.parse("http", "proxy.example.com", "8080", "", "");
+        NetworkProxy.Selector selector = new NetworkProxy.Selector(config, config, null);
+        for (String host : new String[]{"printer.local.", "DEVICE.LOCALHOST.", "proxy.example.com."}) {
+            assertEquals(host, Proxy.NO_PROXY, selector.select(new URI("https://" + host + "/")).get(0));
+        }
+        for (String host : new String[]{"printer.local.example.", "10.example.", "192.168.example."}) {
+            assertEquals(host, config.javaProxy(), selector.select(new URI("https://" + host + "/")).get(0));
+        }
+    }
+
+    // Resolve exactly the entry points the injected calls use.
+    private static String nativeValue(String hook, String arg) throws Exception {
+        return (String) NetworkProxy.class.getMethod(hook, String.class).invoke(null, arg);
+    }
+
+    @Test public void nativePropertiesKeepLocalAddressesOutOfTheHttpProxy() throws Exception {
+        turnOn("http", "proxy.example.com", "8080", "", "");
+        NetworkProxy.checker = task -> { };
+        NetworkProxy.install(context);
+        assertEquals("", nativeValue("fixedProxy", "other:3128"));
+        for (String scheme : new String[]{"http", "https"}) {
+            assertEquals("proxy.example.com", nativeValue("proxyProperty", scheme + ".proxyHost"));
+            assertEquals("8080", nativeValue("proxyProperty", scheme + ".proxyPort"));
+            var rules = java.util.Arrays.asList(nativeValue("proxyProperty", scheme + ".nonProxyHosts").split("[|]"));
+            for (String rule : new String[]{"10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "fc00::/7", "*.local", "*.local."}) {
+                assertTrue(rule, rules.contains(rule));
+            }
+            assertFalse(rules.contains("10.*"));
+        }
+        assertNull(nativeValue("proxyProperty", "socksProxyHost"));
+    }
+
+    @Test public void nativeSocksCannotFallBackToTheNetworksGenericProxy() throws Exception {
+        String host = System.getProperty("proxyHost");
+        String port = System.getProperty("proxyPort");
+        try {
+            System.setProperty("proxyHost", "system.invalid");
+            System.setProperty("proxyPort", "3128");
+            assertEquals("system.invalid", nativeValue("proxyProperty", "proxyHost"));
+            turnOn("socks5", "chosen.example", "1080", "", "");
+            NetworkProxy.checker = task -> { };
+            NetworkProxy.install(context);
+            assertEquals("chosen.example", nativeValue("proxyProperty", "socksProxyHost"));
+            assertNull(nativeValue("proxyProperty", "proxyHost"));
+            assertNull(nativeValue("proxyProperty", "proxyPort"));
+            assertEquals("system.invalid", System.getProperty("proxyHost"));
+            assertEquals("3128", System.getProperty("proxyPort"));
+        } finally {
+            if (host != null) System.setProperty("proxyHost", host);
+            else System.clearProperty("proxyHost");
+            if (port != null) System.setProperty("proxyPort", port);
+            else System.clearProperty("proxyPort");
+        }
+    }
+
+    @Test public void nativePasswordRelayUsesOnlyItsOwnEndpoint() throws Exception {
+        turnOn("http", "proxy.example.com", "8080", USER, PASSWORD);
+        NetworkProxy.checker = task -> { };
+        NetworkProxy.install(context);
+        Proxy route = ProxySelector.getDefault().select(new URI("https://www.tiktok.com/")).get(0);
+        assertEquals("127.0.0.1", nativeValue("proxyProperty", "socksProxyHost"));
+        assertEquals(String.valueOf(((InetSocketAddress) route.address()).getPort()),
+                nativeValue("proxyProperty", "socksProxyPort"));
+        assertNull(nativeValue("proxyProperty", "http.proxyHost"));
+        assertNull(nativeValue("proxyProperty", "https.proxyHost"));
+        assertTrue(nativeValue("proxyProperty", "socks.nonProxyHosts").contains("192.168.0.0/16"));
+    }
+
+    @Test public void nativeProxyReadsLeaveAndroidAloneWhenOffOrPaused() throws Exception {
+        String original = System.getProperty("http.proxyHost");
+        assertEquals(original, nativeValue("proxyProperty", "http.proxyHost"));
+        assertEquals("other:3128", nativeValue("fixedProxy", "other:3128"));
+        turnOn("socks5", "proxy.example.com", "1080", "", "");
+        setPaused(true);
+        NetworkProxy.install(context);
+        assertEquals("other:3128", nativeValue("fixedProxy", "other:3128"));
+        assertEquals(original, nativeValue("proxyProperty", "http.proxyHost"));
     }
 
     @Test public void theSelectorCarriesWebTrafficAndLeavesTheLocalNetworkDirect() throws Exception {
@@ -874,7 +1002,8 @@ public class NetworkProxyTest {
             List<String> keys = new ArrayList<>();
             collectKeys(screen, keys);
             assertEquals(java.util.Arrays.asList("network_proxy", "network_proxy_type", "network_proxy_host",
-                    "network_proxy_port", "network_proxy_user", "network_proxy_password"), keys);
+                    "network_proxy_port", "network_proxy_user", "network_proxy_password", "disable_quic"), keys);
+            assertTrue(screen.findPreference("disable_quic").isEnabled());
         } finally {
             Utils.setContext(context);
         }

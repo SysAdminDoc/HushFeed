@@ -12,6 +12,7 @@ import android.content.ContextWrapper;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.os.Build;
+import android.util.LruCache;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
@@ -30,6 +31,8 @@ import java.util.Objects;
 import java.util.WeakHashMap;
 
 public final class CaptionTools {
+    private static final AutoCaptions SOUND = new AutoCaptions();
+    private static final LruCache<String, Boolean> FILTERED_TRACKS = new LruCache<>(16);
     private static final Map<Object, String> OWNERS = new WeakHashMap<>();
     /**
      * The last line each caption view got while its video wasn't the current one, with that
@@ -39,16 +42,26 @@ public final class CaptionTools {
      * a different object from the frame it draws into, so looking the frame up there found
      * nothing and every early line was lost.
      */
-    private static final Map<FrameLayout, EarlyLine> EARLY_LINES = new WeakHashMap<>();
+    private static final Map<FrameLayout, Cue> EARLY_LINES = new WeakHashMap<>();
 
-    /** A line drawn for a video before it was current, and that video's id. */
-    private static final class EarlyLine {
+    /** Keep TikTok's own state and edit hint so a long cue can change mid-sentence. */
+    private static final class Cue {
+        final WeakReference<Object> renderer;
         final String owner;
-        final String line;
+        final Object state, hint;
+        final String text;
+        boolean expandedForSound;
 
-        EarlyLine(String owner, String line) {
+        Cue(Object renderer, String owner, Object state, String text, Object hint) {
+            this.renderer = new WeakReference<>(renderer);
             this.owner = owner;
-            this.line = line;
+            this.state = state;
+            this.text = text;
+            this.hint = hint;
+        }
+
+        String line() {
+            return text != null && (expandedForSound || "EXPANDED".equals(String.valueOf(state))) ? text : "";
         }
     }
 
@@ -58,6 +71,7 @@ public final class CaptionTools {
      */
     interface RendererForTests {
         FrameLayout root();
+        default void redraw(String id, Object state, String text, Object hint) { }
     }
     /** With no strip seen, the kept line sits this fraction of the window up, near TikTok's own spot. */
     private static final int NO_STRIP_DIVISOR = 5;
@@ -68,7 +82,8 @@ public final class CaptionTools {
     /** The progress bar the kept line stays above, once one has been found showing. */
     private static WeakReference<View> seekBar = new WeakReference<>(null);
     private static ViewTreeObserver.OnPreDrawListener preDrawListener;
-    private static String currentId, cueId, cue = "";
+    private static String currentId;
+    private static Cue current;
     private static boolean clear;
     /**
      * TikTok's clear display signal for a video that isn't the current one yet, and what it said.
@@ -104,6 +119,8 @@ public final class CaptionTools {
     static void resetForTests() {
         Utils.runOnMainThreadNowOrLater(() -> {
             detachOverlay();
+            SOUND.bind(null);
+            FILTERED_TRACKS.evictAll();
             OWNERS.clear();
             EARLY_LINES.clear();
             captionSource = new WeakReference<>(null);
@@ -113,8 +130,7 @@ public final class CaptionTools {
             stripGapHeight = 0;
             pendingGap = -1;
             currentId = null;
-            cueId = null;
-            cue = "";
+            current = null;
             clear = false;
             earlyClearId = null;
             earlyClear = false;
@@ -124,9 +140,12 @@ public final class CaptionTools {
     public static void onVideoChanged(String id) {
         Utils.runOnMainThreadNowOrLater(() -> {
             if (Objects.equals(currentId, id)) return;
+            Cue previous = current;
             currentId = id;
-            cueId = null;
-            cue = "";
+            current = null;
+            SOUND.bind(null);
+            leaveCue(previous);
+            captionSource.clear();
             clear = id != null && id.equals(earlyClearId) && earlyClear;
             earlyClearId = null;
             takeEarlyLine(id);
@@ -134,30 +153,79 @@ public final class CaptionTools {
         });
     }
 
+    /** A neighboring page can stay attached without receiving its current line again. */
+    private static void leaveCue(Cue cue) {
+        if (cue == null || (!cue.expandedForSound && !Settings.AUTO_CAPTIONS_SILENT.get()
+                && !Settings.AUTO_CAPTIONS_LOW_VOLUME.get())) return;
+        Object renderer = cue.renderer.get();
+        if (renderer == null || !cue.owner.equals(OWNERS.get(renderer))
+                || !(captionSource.get() instanceof FrameLayout root) || !root.isAttachedToWindow()
+                || EARLY_LINES.containsKey(root) || rootOf(renderer) != root) return;
+        EARLY_LINES.put(root, cue);
+        if (!cue.expandedForSound) return;
+        cue.expandedForSound = false;
+        try {
+            replayNativeCaption(renderer, cue.owner, cue.state, cue.text, cue.hint);
+        } catch (RuntimeException failure) {
+            Logger.printException(() -> "Could not restore the previous caption", failure);
+        }
+    }
+
     /** Picks up what the new video's caption view was given before the video became current. */
     private static void takeEarlyLine(String id) {
         if (id == null) return;
         FrameLayout root = null;
-        String line = "";
-        for (Iterator<Map.Entry<FrameLayout, EarlyLine>> early = EARLY_LINES.entrySet().iterator(); early.hasNext();) {
-            Map.Entry<FrameLayout, EarlyLine> entry = early.next();
+        Cue cue = null;
+        for (Iterator<Map.Entry<FrameLayout, Cue>> early = EARLY_LINES.entrySet().iterator(); early.hasNext();) {
+            Map.Entry<FrameLayout, Cue> entry = early.next();
             FrameLayout candidate = entry.getKey();
             if (candidate == null || !id.equals(entry.getValue().owner)) continue;
             if (root == null || candidate.isAttachedToWindow()) {
                 root = candidate;
-                line = entry.getValue().line;
+                cue = entry.getValue();
             }
             early.remove();
         }
-        if (root != null) keep(root, id, line);
+        if (root != null) {
+            keep(root, cue);
+            onSoundChanged();
+        }
     }
 
-    private static void keep(FrameLayout root, String owner, String line) {
+    private static void keep(FrameLayout root, Cue cue) {
         captionSource = new WeakReference<>(root);
         captionStrip = new WeakReference<>(CaptionStyle.strip(root));
-        cueId = owner;
-        cue = line;
-        if (Settings.KEEP_CAPTIONS_CLEAR_DISPLAY.get()) attach(root);
+        current = cue;
+        SOUND.bind(root);
+        if (keepInClearDisplay()) attach(root);
+    }
+
+    private static boolean keepInClearDisplay() {
+        return Settings.KEEP_CAPTIONS_CLEAR_DISPLAY.get() || SOUND.active();
+    }
+
+    /** A stale translation or duplicate track also arrives as HIDDEN. Leave it that way. */
+    public static void onTrackFiltered(Object aweme, int filtered, int stale) {
+        boolean hide = filtered != 0 || stale != 0;
+        if (aweme == null || (!hide && FILTERED_TRACKS.size() == 0)) return;
+        String id = Reflect.string(aweme, "getAid", "aid");
+        if (id == null) return;
+        if (hide) FILTERED_TRACKS.put(id, true);
+        else FILTERED_TRACKS.remove(id);
+    }
+
+    private static boolean hiddenLine(Object state, String text) {
+        return text != null && !text.isEmpty() && "HIDDEN".equals(String.valueOf(state))
+                && currentId != null && FILTERED_TRACKS.get(currentId) == null;
+    }
+
+    /** TikTok already recorded its own choice. Only its local drawing branch takes this answer. */
+    public static boolean expandForSound(Object renderer, String id, Object state, String text) {
+        if (!hiddenLine(state, text) || !currentId.equals(id != null ? id : OWNERS.get(renderer))) {
+            return false;
+        }
+        SOUND.bind(rootOf(renderer));
+        return SOUND.active();
     }
 
     public static void onClear(Object aweme, boolean enabled) {
@@ -177,6 +245,10 @@ public final class CaptionTools {
     }
 
     public static void onCaption(Object renderer, String id, Object state, String text) {
+        onNativeCaption(renderer, id, state, text, null);
+    }
+
+    public static void onNativeCaption(Object renderer, String id, Object state, String text, Object hint) {
         try {
             FrameLayout root = rootOf(renderer);
             if (root == null) return;
@@ -184,14 +256,14 @@ public final class CaptionTools {
             if (id != null) OWNERS.put(renderer, id);
             String owner = OWNERS.get(renderer);
             if (owner == null) return;
-            // TikTok sends HIDDEN for captions it keeps off this video, text and all.
-            String line = "EXPANDED".equals(String.valueOf(state)) && text != null ? text : "";
+            Cue cue = new Cue(renderer, owner, state, text, hint);
             if (!owner.equals(currentId)) {
-                EARLY_LINES.put(root, new EarlyLine(owner, line));
+                EARLY_LINES.put(root, cue);
                 return;
             }
             EARLY_LINES.remove(root);
-            keep(root, owner, line);
+            keep(root, cue);
+            cue.expandedForSound = SOUND.active() && hiddenLine(state, text);
             refresh();
         } catch (RuntimeException error) { Logger.printException(() -> "Could not update captions", error); }
     }
@@ -199,14 +271,34 @@ public final class CaptionTools {
     /** Applies the clear-display switch immediately, without waiting for another caption cue. */
     public static void onSettingChanged() {
         Utils.runOnMainThreadNowOrLater(() -> {
-            if (!Settings.KEEP_CAPTIONS_CLEAR_DISPLAY.get()) {
-                detachOverlay();
-                return;
-            }
-            View source = captionSource.get();
-            if (source != null) attach(source);
-            refresh();
+            SOUND.recheck(captionSource.get());
+            onSoundChanged();
         });
+    }
+
+    /** Re-enter the renderer with its original arguments. No stored caption or audio choice changes. */
+    static void onSoundChanged() {
+        View source = captionSource.get();
+        Cue cue = current;
+        if (cue != null && source != null && source.isAttachedToWindow() && cue.owner.equals(currentId)
+                && hiddenLine(cue.state, cue.text) && SOUND.active() != cue.expandedForSound) {
+            Object renderer = cue.renderer.get();
+            if (renderer != null && cue.owner.equals(OWNERS.get(renderer)) && rootOf(renderer) == source) {
+                cue.expandedForSound = SOUND.active();
+                try {
+                    replayNativeCaption(renderer, cue.owner, cue.state, cue.text, cue.hint);
+                } catch (RuntimeException failure) {
+                    Logger.printException(() -> "Could not redraw the current caption", failure);
+                }
+            }
+        }
+        if (source != null && keepInClearDisplay()) attach(source);
+        refresh();
+    }
+
+    // Replaced by a call to the same native renderer the draw hook is in.
+    static void replayNativeCaption(Object renderer, String id, Object state, String text, Object hint) {
+        if (renderer instanceof RendererForTests) ((RendererForTests) renderer).redraw(id, state, text, hint);
     }
 
     private static void attach(View source) {
@@ -272,7 +364,7 @@ public final class CaptionTools {
     }
 
     static void refresh() {
-        if (!Settings.KEEP_CAPTIONS_CLEAR_DISPLAY.get()) {
+        if (!keepInClearDisplay()) {
             detachOverlay();
             return;
         }
@@ -281,8 +373,9 @@ public final class CaptionTools {
         View decor = observedDecor.get();
         Activity activity = activity(text.getContext());
         View source = captionSource.get();
+        String cue = current == null ? "" : current.line();
         boolean visible = clear && !cue.isEmpty()
-                && cueId != null && cueId.equals(currentId) && source != null && source.isAttachedToWindow()
+                && current.owner.equals(currentId) && source != null && source.isAttachedToWindow()
                 && activity != null && !activity.isFinishing() && !activity.isDestroyed()
                 && activity.hasWindowFocus() && FeedVisibility.isOnFeed(activity)
                 // It draws on the window's own view, above the daily hold's panel.

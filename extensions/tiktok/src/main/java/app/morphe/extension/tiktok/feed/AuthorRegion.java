@@ -7,6 +7,7 @@
 package app.morphe.extension.tiktok.feed;
 
 import android.app.Activity;
+import android.content.Context;
 import android.graphics.Rect;
 import android.text.Layout;
 import android.text.TextUtils;
@@ -82,6 +83,7 @@ public final class AuthorRegion {
     /** What that text was asked to say, so a name shortened to fit still counts as settled. */
     private static String decoratedHandle;
     private static String decoratedRegion;
+    private static int decoratedStyle;
     private static boolean decoratedIsolated;
 
     /** The row's width when the name was cut to fit, or -1 while no cut of ours is showing. */
@@ -180,6 +182,7 @@ public final class AuthorRegion {
      * back it still looks like the window the hook is on, so nothing installs it again.
      */
     private static void stop() {
+        InlineVideoDetails.clear();
         LAYOUT_HOOK.detach();
         restore();
         CaptionLine.clear();
@@ -213,7 +216,7 @@ public final class AuthorRegion {
      */
     public static void onRowBound(Object row, Object params) {
         // The viewer binds the row again as it opens, so a switch turned on later still finds it.
-        if (!SettingsStatus.authorRegionEnabled || !Settings.SHOW_AUTHOR_REGION.get()) return;
+        if (!SettingsStatus.authorRegionEnabled) return;
         try {
             Object view = Reflect.property(row, "getContainerView", "containerView");
             if (!(view instanceof View)) return;
@@ -245,24 +248,13 @@ public final class AuthorRegion {
         return null;
     }
 
-    /**
-     * Puts the country by the creator's name in TikTok's story viewer (#572), read off the story
-     * the row was bound to. Only the country: the handle and the engagement rate stay on the feed.
-     * False when the viewer isn't up or has nothing to show, which leaves the caller to put the
-     * row back.
-     */
-    private static boolean storyRow(Activity activity) {
-        if (!SettingsStatus.authorRegionEnabled || !Settings.SHOW_AUTHOR_REGION.get()
-                || !FeedVisibility.isStoryVisible(activity)) {
-            return false;
-        }
-        TextView name = findName(activity.findViewById(android.R.id.content));
-        if (name == null) return false;
-        String region = shown(region(boundStory(name)));
-        if (region == null) return false;
-        decorate(name, null, region);
-        HookStatus.bound("story country", "story row");
-        return true;
+    /** Search results have their own videos, independent of the player behind them. */
+    public static CharSequence searchLabel(Context context, String date, Object video) {
+        if (!SettingsStatus.authorRegionEnabled) return date;
+        String country = Settings.SHOW_AUTHOR_REGION.get()
+                ? shown(countryCode(Reflect.string(video, "getRegion", "region"))) : null;
+        String text = country == null ? date : TextUtils.isEmpty(date) ? country : date + SEPARATOR + country;
+        return text == null ? null : InlineVideoDetails.styled(context, text, 0, text.length());
     }
 
     private static void apply() {
@@ -277,30 +269,36 @@ public final class AuthorRegion {
                 return;
             }
 
-            if (!FeedVisibility.isOnFeed(activity)) {
-                if (!storyRow(activity)) restore();
-                return;
-            }
-
-            // Resolving the text first keeps the view tree search off the layout path for
-            // every video that has nothing to show.
-            Object aweme = CurrentVideoAuthor.getAweme();
-            boolean line = CaptionLine.wanted();
-            String[] wanted = decoration(aweme, line);
-            if (wanted == null && !line) {
+            View page = FeedVisibility.visibleVideoPage(activity);
+            if (page == null && !FeedVisibility.isOnFeed(activity)) {
+                CaptionLine.clear();
+                InlineVideoDetails.clear();
                 restore();
-                CaptionLine.clear();
                 return;
             }
 
-            View content = activity.findViewById(android.R.id.content);
+            boolean story = page != null && FeedVisibility.isStoryVisible(activity);
+            View content = page == null ? activity.findViewById(android.R.id.content) : page;
+            // The player can still name the previous feed item on a search result, and it
+            // never names a photo story. The visible row knows its item in both cases.
             TextView name = findName(content);
-            if (line && !CaptionLine.show(name, content, lineCountry(aweme))) {
-                // No caption to go under (#410), so the country stays beside the name.
-                wanted = decoration(aweme, false);
-            } else if (!line) {
-                CaptionLine.clear();
+            Object bound = boundStory(name);
+            Object aweme = bound != null || story ? bound : CurrentVideoAuthor.getAweme();
+            boolean line = !story && CaptionLine.wanted();
+            if (!line) CaptionLine.clear();
+            if (line) InlineVideoDetails.clear();
+            boolean under = line && CaptionLine.show(name, content, lineCountry(aweme));
+            if (!under) {
+                InlineVideoDetails.bind(name == null ? null : CaptionLine.postTimeBeside(name), aweme, story);
             }
+            if (story) {
+                String country = SettingsStatus.authorRegionEnabled && Settings.SHOW_AUTHOR_REGION.get()
+                        ? shown(region(aweme)) : null;
+                decorate(name, null, country);
+                if (country != null) HookStatus.bound("story country", "story row");
+                return;
+            }
+            String[] wanted = decoration(aweme, under);
             if (wanted == null) {
                 restore();
             } else {
@@ -386,7 +384,7 @@ public final class AuthorRegion {
         boolean ours = name == decoratedName.get() && current != null && written != null
                 && current.toString().equals(written.toString());
 
-        if (ours && Objects.equals(handle, decoratedHandle) && Objects.equals(region, decoratedRegion)
+        if (ours && decoratedStyle == InlineVideoDetails.style() && Objects.equals(handle, decoratedHandle) && Objects.equals(region, decoratedRegion)
                 && decoratedIsolated == (region != null && isolate(name, label(originalName, handle), region))) {
             // Already saying this. Every layout pass lands here, and the first one after the
             // write is when a name TikTok cut short can be fitted. A call before that pass, from
@@ -412,6 +410,7 @@ public final class AuthorRegion {
         originalName = text;
         decoratedText = updated;
         decoratedHandle = handle;
+        decoratedStyle = InlineVideoDetails.style();
         decoratedRegion = region;
         decoratedIsolated = region != null && isolate(name, label(text, handle), region);
         name.setText(updated);
@@ -472,7 +471,7 @@ public final class AuthorRegion {
         String cutName = shown.subSequence(isolated ? 1 : 0, shown.length() - tail.length()).toString();
         int gaveUp = Math.max(0, fittedRowWidth - ((View) name.getParent()).getWidth());
         float room = name.getWidth() - name.getCompoundPaddingLeft() - name.getCompoundPaddingRight()
-                + gaveUp - name.getPaint().measureText(tail);
+                + gaveUp - tailWidth(name, region, tail);
         if (room <= 0) return;
         // The same cut again means nothing came free: a row measured afresh also gives back the
         // part of a letter the cut left unused, and writing the whole name for that would only
@@ -502,12 +501,12 @@ public final class AuthorRegion {
         boolean isolated = isolate(name, label, region);
         String tail = tail(region, isolated);
         float room = name.getWidth() - name.getCompoundPaddingLeft() - name.getCompoundPaddingRight()
-                - name.getPaint().measureText(tail);
+                - tailWidth(name, region, tail);
         if (room <= 0) {
             return null;
         }
         CharSequence shortened = TextUtils.ellipsize(label, name.getPaint(), room, TextUtils.TruncateAt.END);
-        return shortened.length() == 0 ? null : join(shortened, tail, isolated);
+        return shortened.length() == 0 ? null : join(shortened, styledTail(name, region, tail), isolated);
     }
 
     /**
@@ -522,7 +521,7 @@ public final class AuthorRegion {
         }
         if (region == null) return text;
         boolean isolated = isolate(name, text, region);
-        return join(text, tail(region, isolated), isolated);
+        return join(text, styledTail(name, region, tail(region, isolated)), isolated);
     }
 
     /** Keep names and suffixes separate, letting their separator follow TikTok's paragraph direction. */
@@ -564,7 +563,24 @@ public final class AuthorRegion {
                 + POP_DIRECTIONAL_ISOLATE : text;
     }
 
-    private static CharSequence join(CharSequence label, String tail, boolean isolated) {
+    private static float tailWidth(TextView name, String region, String tail) {
+        CharSequence styled = styledTail(name, region, tail);
+        return styled == tail ? name.getPaint().measureText(tail) : Layout.getDesiredWidth(styled, name.getPaint());
+    }
+
+    private static CharSequence styledTail(TextView name, String region, String tail) {
+        if (region.isEmpty() || InlineVideoDetails.style() == 0) return tail;
+        // The tail can be just an engagement percentage. Only a country code or flag
+        // before the first separator takes this style, even in a direction isolate.
+        int first = region.codePointAt(0);
+        if (!(first >= 'A' && first <= 'Z') && !(first >= 0x1F1E6 && first <= 0x1F1FF)) return tail;
+        int split = region.indexOf(SEPARATOR);
+        String country = split < 0 ? region : region.substring(0, split);
+        int start = tail.indexOf(country);
+        return InlineVideoDetails.styled(name.getContext(), tail, start, start + country.length());
+    }
+
+    private static CharSequence join(CharSequence label, CharSequence tail, boolean isolated) {
         return isolated ? TextUtils.concat(FIRST_STRONG_ISOLATE, label, tail) : TextUtils.concat(label, tail);
     }
 

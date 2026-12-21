@@ -11,6 +11,7 @@ import app.morphe.patcher.patch.PatchException
 import app.morphe.patches.tiktok.misc.settings.configurableBytecodePatch as bytecodePatch
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.patches.shared.compat.AppCompatibilities
+import app.morphe.patches.tiktok.interaction.blockauthor.NativeFocus
 import app.morphe.patches.tiktok.interaction.blockauthor.PlayerPlayFingerprint
 import app.morphe.patches.tiktok.interaction.blockauthor.awemeParameterRegister
 import app.morphe.patches.tiktok.interaction.blockauthor.blockAuthorPatch
@@ -24,6 +25,7 @@ import app.morphe.util.addInstruction
 import app.morphe.util.addInstructions
 import app.morphe.util.addInstructionsWithLabels
 import app.morphe.util.cloneMutable
+import app.morphe.util.findMutableMethodOf
 import app.morphe.util.singleOrPatchException
 import app.morphe.util.writeRegister
 import com.android.tools.smali.dexlib2.AccessFlags
@@ -264,6 +266,15 @@ private fun requirePublic(what: String, flags: Int) {
     }
 }
 
+private fun sessionRequest(session: ClassDef, focusRequest: Method): Method {
+    val request = session.methods.filter {
+        isInstance(it) && it.returnType == "V" && it.parameterTypes.isEmpty() && it.invokes(focusRequest)
+    }.singleOrPatchException("$PATCH: the player session's focus request in ${session.type}")
+    requirePublic("the player session ${session.type}", session.accessFlags)
+    requirePublic("${session.type}->${request.name}()", request.accessFlags)
+    return request
+}
+
 /**
  * Reads the members off the four fingerprinted methods. [classOf] gives a class or null; the
  * patch reads the app with it and the fixture test the APKs, so both run this code.
@@ -311,9 +322,7 @@ internal fun resolveFeedMuteMembers(
     if (session.methods.any { it.name == SESSION_ABANDON }) {
         throw PatchException("$PATCH: ${session.type} already has a $SESSION_ABANDON.")
     }
-    val request = session.methods.filter {
-        isInstance(it) && it.returnType == "V" && it.parameterTypes.isEmpty() && it.invokes(focusRequest)
-    }.singleOrPatchException("$PATCH: the player session's focus request in ${session.type}")
+    val request = sessionRequest(session, focusRequest)
 
     val engine = classOf(enginePlay.definingClass)!!
     requirePublic("the engine ${engine.type}", engine.accessFlags)
@@ -322,8 +331,6 @@ internal fun resolveFeedMuteMembers(
     requirePublic("TTVideoEngine", engineBase.accessFlags)
     requirePublic("TTVideoEngine->${forwarder.name}(Z)", forwarder.accessFlags)
     requirePublic("TTVideoEngine->isMute()", isMute.accessFlags)
-    requirePublic("the player session ${session.type}", session.accessFlags)
-    requirePublic("${session.type}->${request.name}()", request.accessFlags)
     val declared = generateSequence(engine) { classOf(it.superclass ?: return@generateSequence null) }
         .firstNotNullOfOrNull { owner -> owner.fields.singleOrNull { it.name == field.name && it.type == field.type } }
         ?: throw PatchException("$PATCH: nothing above ${engine.type} declares ${field.name}.")
@@ -391,38 +398,54 @@ val feedMutePatch = bytecodePatch(
                 it.addInstruction(0, "invoke-static/range { p0 .. p0 }, $FEED_MUTE->onEnginePlay(Ljava/lang/Object;)V")
             }
 
-        // The player session's lasting grant and the page helper's transient one, turned down
-        // while muted with a feed video in front.
+        // Giving up a grant and silencing an engine only belong to Mute feed videos.
         val session = mutableClassDefBy(members.session)
         members.sessionAbandonBody?.let { session.methods.add(sessionAbandonMethod(members.session, it)) }
-        session.methods.single { it.name == members.sessionRequest && it.parameterTypes.isEmpty() }
-            .guardAtEntry(PATCH, "invoke-static/range { p0 .. p0 }, $FEED_MUTE->holdSessionFocus(Ljava/lang/Object;)Z", "return-void")
         val page = resolveNativeFocus()
-        requirePublic("the page focus helper ${page.helper}", classDefBy(page.helper).accessFlags)
-        requirePublic("${page.helper}->${page.request.name}(Context)", page.request.accessFlags)
         requirePublic("${page.helper}->${page.abandon.name}(Context)", page.abandon.accessFlags)
-        page.request.guardAtEntry(PATCH, "invoke-static/range { p0 .. p0 }, $FEED_MUTE->holdPageFocus(Ljava/lang/Object;)Z", "return-void")
-
-        installFeedMuteBridges(members, page.helper, page.request.name, page.abandon.name)
+        rewrite("abandonSessionFocus", 1, sessionBridge(members.session, members.sessionAbandon))
+        rewrite("abandonPageFocus", 1, pageBridge(page.helper, page.abandon.name))
+        installEngineBridges(members)
     }
 }
 
+/** Block author installs the page and session request hooks once, before optional mute controls. */
+internal fun installFeedFocusRequests(page: NativeFocus) {
+    val session = classDefBy(readSessionAbandon(SimAudioSessionAbandonFingerprint.method).session)
+    val request = sessionRequest(session, SimAudioFocusRequestFingerprint.method)
+    mutableClassDefBy(session).findMutableMethodOf(request)
+        .guardAtEntry(PATCH, "invoke-static/range { p0 .. p0 }, $FEED_MUTE->holdSessionFocus(Ljava/lang/Object;)Z", "return-void")
+    requirePublic("the page focus helper ${page.helper}", classDefBy(page.helper).accessFlags)
+    requirePublic("${page.helper}->${page.request.name}(Context)", page.request.accessFlags)
+    page.request.guardAtEntry(PATCH, "invoke-static/range { p0 .. p0 }, $FEED_MUTE->holdPageFocus(Ljava/lang/Object;)Z", "return-void")
+    rewrite("requestSessionFocus", 1, sessionBridge(session.type, request.name))
+    rewrite("requestPageFocus", 1, pageBridge(page.helper, page.request.name))
+}
+
 /** Writes TikTok's members into FeedMute's bridge methods, whose own bodies serve the tests. */
-private fun installFeedMuteBridges(
-    members: FeedMuteMembers,
-    pageHelper: String,
-    pageRequest: String,
-    pageAbandon: String,
-) {
+private fun rewrite(name: String, locals: Int, body: String) {
     val feedMute = mutableClassDefBy(FEED_MUTE)
-    fun rewrite(name: String, locals: Int, body: String) {
-        val original = feedMute.methods.filter { it.name == name }
-            .singleOrPatchException("$PATCH: FeedMute's $name bridge")
-        val bridge = original.cloneMutable(additionalRegisters = locals)
-        feedMute.methods.remove(original)
-        feedMute.methods.add(bridge)
-        bridge.addInstructions(0, body)
-    }
+    val original = feedMute.methods.filter { it.name == name }
+        .singleOrPatchException("$PATCH: FeedMute's $name bridge")
+    val bridge = original.cloneMutable(additionalRegisters = locals)
+    feedMute.methods.remove(original)
+    feedMute.methods.add(bridge)
+    bridge.addInstructions(0, body)
+}
+
+private fun sessionBridge(session: String, member: String) = """
+        check-cast p0, $session
+        invoke-virtual { p0 }, $session->$member()V
+        return-void
+    """
+
+private fun pageBridge(page: String, member: String) = """
+        check-cast p0, $page
+        invoke-virtual { p0, p1 }, $page->$member($CONTEXT)V
+        return-void
+    """
+
+private fun installEngineBridges(members: FeedMuteMembers) {
     val field = members.playerField
     rewrite("engineSourceId", 2, """
         check-cast p0, ${members.engine}
@@ -448,18 +471,4 @@ private fun installFeedMuteBridges(
         invoke-virtual { p0, p1 }, $TT_VIDEO_ENGINE->${members.setMute.name}(Z)V
         return-void
     """)
-    for ((name, member) in listOf("abandonSessionFocus" to members.sessionAbandon, "requestSessionFocus" to members.sessionRequest)) {
-        rewrite(name, 1, """
-            check-cast p0, ${members.session}
-            invoke-virtual { p0 }, ${members.session}->$member()V
-            return-void
-        """)
-    }
-    for ((name, member) in listOf("abandonPageFocus" to pageAbandon, "requestPageFocus" to pageRequest)) {
-        rewrite(name, 1, """
-            check-cast p0, $pageHelper
-            invoke-virtual { p0, p1 }, $pageHelper->$member($CONTEXT)V
-            return-void
-        """)
-    }
 }

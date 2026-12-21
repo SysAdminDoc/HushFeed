@@ -150,12 +150,18 @@ public final class InterfacePreferenceCategory extends ConditionalPreferenceCate
                     "Hide the whole column on the right, from the avatar down to the music disc.",
                     Settings.HIDE_FEED_ACTION_BAR
             ));
+            addPreference(new TogglePreference(context, "Move video buttons to the bottom",
+                    "Put Like, Comments, Save and Share below the caption on the main feed.",
+                    Settings.BOTTOM_VIDEO_ACTIONS));
             // Two choices, not four. The right column has no room between its slots, so a
             // glyph grown by more than a quarter lands on the count under it or the button
             // above it (S22, 2026-09-17); 1.5x and 2x were offered before that was measured.
             addPreference(new ChoicePreference(context, "Feed button size", Settings.TOUCH_TARGET_SCALE,
                     new String[]{"Normal", "Larger (1.25x)"},
                     new String[]{"1", "1.25"}));
+            addPreference(new ChoicePreference(context, "Right column colors", Settings.FEED_BUTTON_COLOR,
+                    new String[]{"Native", "Black icons", "Black icons and counts"},
+                    new String[]{"default", "black", "black_counts"}));
         }
         // TikTok 47.1.4 holds the disc still by default (#68); these answer the setting that does.
         if (SettingsStatus.musicDiscSpinEnabled) {
@@ -594,7 +600,7 @@ public final class InterfacePreferenceCategory extends ConditionalPreferenceCate
                     Settings.COUNTRY_DATE_UNDER_CAPTION
             ));
             NumberInputPreference countryDateSize = new NumberInputPreference(context, "Country and date text size",
-                    L10n.f(context, "Use 0 to match the post date's size, or %1$d to %2$d. Sizes only the line under the caption and keeps Android's font scaling.",
+                    L10n.f(context, "Use 0 for the usual size or %1$d to %2$d for the country and date, beside the name or under the caption.",
                             FeedTextSize.MIN_TEXT_SIZE, FeedTextSize.MAX_TEXT_SIZE),
                     Settings.COUNTRY_DATE_TEXT_SIZE, "%1$s point", "%1$s points") {
                 @Override protected int clamp(int value) { return FeedTextSize.clampSize(value); }
@@ -604,7 +610,7 @@ public final class InterfacePreferenceCategory extends ConditionalPreferenceCate
             addPreference(new NumberInputPreference(
                     context,
                     "Country and date opacity",
-                    "How solid the line under the caption is drawn, from 10 to 100. Lower lets more of the video show through.",
+                    "Choose 10 to 100 for the country and date. Lower values let more of the video show through.",
                     Settings.COUNTRY_DATE_OPACITY, "%1$s%%"
             ));
             addPreference(new TogglePreference(
@@ -632,6 +638,14 @@ public final class InterfacePreferenceCategory extends ConditionalPreferenceCate
                     "Show engagement rate",
                     "Show likes, comments, shares and saves as a percentage of views, next to the creator's name and after the view count on profile grids.",
                     Settings.SHOW_ENGAGEMENT_RATE
+            ));
+        }
+        if (SettingsStatus.feedTextSizeEnabled) {
+            addPreference(new TogglePreference(
+                    context,
+                    "Hide the creator's name",
+                    "Hide the name or @username above the caption. The date stays visible.",
+                    Settings.HIDE_FEED_AUTHOR
             ));
         }
         if (SettingsStatus.videoOverlaysEnabled || SettingsStatus.liteFeedOverlaysEnabled) {
@@ -678,6 +692,10 @@ public final class InterfacePreferenceCategory extends ConditionalPreferenceCate
                     "Hide the LIVE button in the top left corner of the feed.",
                     Settings.HIDE_LIVE_ENTRANCE
             ));
+        }
+        if (SettingsStatus.videoOverlaysEnabled) {
+            addPreference(new TogglePreference(context, "Black LIVE button",
+                    "Use black for the LIVE icon above the feed.", Settings.BLACK_LIVE_BUTTON));
         }
         // TikTok builds the side menu button in code with no view id, so only the LIVE patch's
         // toolbar check can take it away; the video overlay hider has nothing to find it by.
@@ -729,6 +747,11 @@ public final class InterfacePreferenceCategory extends ConditionalPreferenceCate
                     "Hide the Full screen button over videos. Playback and automatic rotation keep working as before.",
                     Settings.HIDE_FULLSCREEN_BUTTON
             ));
+            if (SettingsStatus.fullScreenNextVideosEnabled && SettingsStatus.shareSheetEnabled) {
+                addPreference(new TogglePreference(context, "Move Full screen to the hold menu",
+                        "Hide the floating button. Press and hold a video to open it in landscape, even if it's vertical or square.",
+                        Settings.FULL_SCREEN_IN_HOLD_MENU));
+            }
             addPreference(new TogglePreference(
                     context,
                     "Hide the Report button on videos",
@@ -784,7 +807,13 @@ public final class InterfacePreferenceCategory extends ConditionalPreferenceCate
                         "Hide the row of LIVE and story circles across the top of the Following feed, and the pill that counts them. For You is left as it is.",
                         Settings.HIDE_FOLLOWING_LIVE_ROW
                 ));
+                addPreference(new TogglePreference(context, "Hide the story count on Following",
+                        "Hide just the story count at the top of the Following feed. The circles stay visible.",
+                        Settings.HIDE_FOLLOWING_STORY_COUNT));
             }
+            addPreference(new TogglePreference(context, "Glass feed tabs",
+                    "Show glass behind Following, For You and the other tabs at the top of the feed.",
+                    Settings.GLASS_FEED_TABS));
             addPreference(new TogglePreference(
                     context,
                     "Glass Stories button on Following",
@@ -1002,6 +1031,15 @@ public final class InterfacePreferenceCategory extends ConditionalPreferenceCate
                     Settings.KEEP_CAPTIONS_AVAILABLE));
         }
         if (SettingsStatus.subtitleToolsEnabled) {
+            addPreference(new TogglePreference(context, "Show captions on silent or vibrate",
+                    "Show available captions when your phone is on silent or vibrate, even in Clear display.",
+                    Settings.AUTO_CAPTIONS_SILENT));
+            addPreference(new TogglePreference(context, "Show captions at low volume",
+                    "Show available captions at or below your chosen media volume, even in Clear display.",
+                    Settings.AUTO_CAPTIONS_LOW_VOLUME));
+            addPreference(new NumberInputPreference(context, "Caption volume threshold",
+                    "Use 0 for mute only. This won't change your volume.",
+                    Settings.AUTO_CAPTIONS_VOLUME_PERCENT, "%1$s%%").withSlider());
             NumberInputPreference captionSize = new NumberInputPreference(context, "Caption text size",
                     L10n.f(context, "Use 0 for TikTok's size, or %1$d to %2$d. Applies to the next caption.",
                             CaptionStyle.MIN_TEXT_SIZE, CaptionStyle.MAX_TEXT_SIZE),
@@ -1079,6 +1117,12 @@ public final class InterfacePreferenceCategory extends ConditionalPreferenceCate
                     "Hide the Clear display controls leaves the progress bar in sight, so you can still see and drag it.",
                     Settings.KEEP_CLEAR_DISPLAY_SEEK_BAR
             ));
+            addPreference(new TogglePreference(context, "Hide the progress bar",
+                    "Hide the line on videos, even in Clear display. You can still drag to seek. This overrides Keep the progress bar.",
+                    Settings.HIDE_VIDEO_PROGRESS_BAR));
+            addPreference(new TogglePreference(context, "Hide the status bar in Clear display",
+                    "Hide the clock and status icons until you leave Clear display.",
+                    Settings.HIDE_STATUS_BAR_IN_CLEAR_DISPLAY));
         }
         // #232: below the controls row, which stays right under the automatic switch for #84.
         // TikTok Lite (#630) gets this row alone: its clear mode ends at each swipe otherwise.
@@ -1093,13 +1137,25 @@ public final class InterfacePreferenceCategory extends ConditionalPreferenceCate
                     "Fade the video controls",
                     "Fade the buttons, caption and tabs over the video to this level instead of hiding them. 100 leaves them as TikTok draws them. Faded controls still take taps. At 0 the buttons and caption are hidden, and the tabs stay at 10.",
                     Settings.FADE_CONTROLS_OPACITY, "%1$s%%"
-            ));
+            ).withSlider());
             addPreference(new NumberInputPreference(
                     context,
                     "Fade the name, date and caption",
                     "Draws the creator's name, the date, the caption and the music line over the video at this level, and they still take taps. At 100 they follow Fade the video controls. At 0 they're hidden.",
                     Settings.FADE_CAPTION_OPACITY, "%1$s%%"
             ));
+            addPreference(new NumberInputPreference(
+                    context,
+                    "Fade the top tabs",
+                    "Draws the top tabs over the video at this level, and they still take taps. At 100 they follow Fade the video controls.",
+                    Settings.FADE_TOP_TABS_OPACITY, "%1$s%%"
+            ).withSlider());
+            addPreference(new NumberInputPreference(
+                    context,
+                    "Fade the bottom bar",
+                    "Draws the bottom tab bar over the video at this level, and it still takes taps. At 100 it follows Fade the video controls.",
+                    Settings.FADE_BOTTOM_BAR_OPACITY, "%1$s%%"
+            ).withSlider());
             addPreference(new TogglePreference(
                     context,
                     "Keep faded controls in Clear display",
@@ -1116,8 +1172,7 @@ public final class InterfacePreferenceCategory extends ConditionalPreferenceCate
             addPreference(new TogglePreference(
                     context,
                     "Fade out the eye",
-                    "When the controls are invisible, the eye fades away after two seconds. "
-                            + "Tap the same spot to bring everything back.",
+                    "On the main feed, the eye fades after two seconds. Tap the same spot to bring the controls back.",
                     Settings.INVISIBLE_CONTROLS_FADE_EYE
             ));
             addPreference(new TogglePreference(
@@ -1165,7 +1220,7 @@ public final class InterfacePreferenceCategory extends ConditionalPreferenceCate
             addPreference(new ChoicePreference(context, "Pill corners", Settings.GLASS_CORNERS,
                     new String[]{"Standard", "Rounder", "Fully round"},
                     new String[]{"standard", "rounder", "round"})
-                    .withNote("How round the main feed's floating pill and its glass lens are. Fully round gives them half circle ends."));
+                    .withNote("Round the corners of glass sheets, the floating bar and its lens. LIVE panels stay as they are."));
             addPreference(new TogglePreference(
                     context,
                     "Liquid glass look",
@@ -1174,8 +1229,8 @@ public final class InterfacePreferenceCategory extends ConditionalPreferenceCate
             ));
             addPreference(new ChoicePreference(context, "Glass opacity", Settings.GLASS_OPACITY,
                     new String[]{"Most see-through", "More see-through", "Standard", "Frosted"},
-                    new String[]{"clear", "light", "standard", "frosted"})
-                    .withNote("How much of the video shows through the glass pill on the main feed. Most see-through shows the most and Frosted the least."));
+                    new String[]{"clear", "light", "standard", "frosted"}).withSlider()
+                    .withNote("Choose how much shows through glass sheets and the bottom bar. LIVE panels stay as they are."));
             addPreference(new TogglePreference(
                     context,
                     "Glass lens on the current tab",
@@ -1235,7 +1290,7 @@ public final class InterfacePreferenceCategory extends ConditionalPreferenceCate
             addPreference(new TogglePreference(
                     context,
                     "Glass sheets and menus",
-                    "Draws the comment sheet, the share sheet, a video's long-press menu, the profile's side menu and Hushfeed's own windows as glass in their own color, with a thin bright edge. On Android 12 and up what's behind them is blurred. Glass opacity and Pill corners set how solid and how round they are. A LIVE room's own panels stay as they are.",
+                    "Use glass for sheets, long-press menus, message alerts and block warnings. Android 12 and up can blur the background. LIVE panels stay as they are.",
                     Settings.GLASS_SHEETS
             ));
             addPreference(new TogglePreference(

@@ -6,14 +6,25 @@
  */
 package app.morphe.extension.tiktok.misc;
 
+import android.annotation.TargetApi;
 import android.content.Context;
+import android.content.Intent;
+import android.content.pm.ShortcutInfo;
 import android.content.pm.ShortcutManager;
+import android.graphics.drawable.Icon;
+import android.net.Uri;
 import android.os.Build;
 
+import org.json.JSONArray;
+
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
 import app.morphe.extension.shared.Logger;
+import app.morphe.extension.shared.Utils;
+import app.morphe.extension.tiktok.navigation.ShortcutGlyph;
+import app.morphe.extension.tiktok.settings.L10n;
 import app.morphe.extension.tiktok.settings.Settings;
 
 /**
@@ -40,6 +51,10 @@ import app.morphe.extension.tiktok.settings.Settings;
  */
 public final class LauncherShortcuts {
 
+    private static final String RECORDING = "SHOOTING";
+    private static final String COLLECTIONS = "hushfeed_saved_collections";
+    private static final String ALL_COLLECTIONS = "//favorite/videos/collections/all";
+
     private LauncherShortcuts() {}
 
     /**
@@ -52,7 +67,22 @@ public final class LauncherShortcuts {
      */
     public static List<?> publish(List<?> shortcuts) {
         try {
-            if (!Settings.HIDE_LAUNCHER_SHORTCUTS.get()) return shortcuts;
+            if (!Settings.HIDE_LAUNCHER_SHORTCUTS.get()) {
+                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N_MR1 || shortcuts == null
+                        || !Settings.LAUNCHER_SAVED_COLLECTIONS.get()) return shortcuts;
+                for (int i = 0; i < shortcuts.size(); i++) {
+                    Object item = shortcuts.get(i);
+                    if (!(item instanceof ShortcutInfo)) continue;
+                    ShortcutInfo shortcut = (ShortcutInfo) item;
+                    if (!RECORDING.equals(shortcut.getId())) continue;
+                    Context context = Utils.getContext();
+                    if (context == null) return shortcuts;
+                    List<Object> menu = new ArrayList<>(shortcuts);
+                    menu.set(i, savedCollections(context, shortcut));
+                    return menu;
+                }
+                return shortcuts;
+            }
             // Answering with an empty list is itself a removal, so it is recorded as one. Without
             // this, a reader who turns the switch on, has TikTok publish once, and turns it off
             // again in the same sitting is left with an empty menu and nothing that knows to ask
@@ -62,6 +92,65 @@ public final class LauncherShortcuts {
         } catch (Throwable error) {
             Logger.printException(() -> "Could not choose what to offer the launcher", error);
             return shortcuts;
+        }
+    }
+
+    /**
+     * The same package-scoped shortcut proxy as TikTok's recording entry. Its route list
+     * is encoded once before the URI builder encodes the parameter. The host decodes both.
+     * A separate ID leaves any pinned recording icon and its original action alone.
+     */
+    @TargetApi(Build.VERSION_CODES.N_MR1)
+    private static ShortcutInfo savedCollections(Context context, ShortcutInfo recording) {
+        Intent intent = recording.getIntent();
+        Uri proxy = intent == null ? null : intent.getData();
+        if (proxy == null || !"shortcut".equals(proxy.getHost()) || !"/proxy".equals(proxy.getPath())) {
+            proxy = Uri.parse("aweme://shortcut/proxy");
+        }
+        Uri target = proxy.buildUpon().clearQuery().fragment(null)
+                .appendQueryParameter("shortcutRouteUrl", Uri.encode(new JSONArray().put(ALL_COLLECTIONS).toString()))
+                .appendQueryParameter("SHORTCUT_ROUTE_ACTION", "")
+                .appendQueryParameter("SHORTCUT_SINGLE", "")
+                .appendQueryParameter("SHORTCUT_NEED_LOGIN", "SHORTCUT_NEED_LOGIN_YES")
+                .appendQueryParameter("SHORTCUT_ID", COLLECTIONS)
+                .build();
+        String name = L10n.t(context, "Saved collections");
+        ShortcutInfo.Builder shortcut = new ShortcutInfo.Builder(context, COLLECTIONS)
+                .setShortLabel(name).setLongLabel(name)
+                .setIcon(Icon.createWithBitmap(ShortcutGlyph.collectionsIcon(context)))
+                .setRank(recording.getRank())
+                .setIntent(new Intent(Intent.ACTION_VIEW, target).setPackage(context.getPackageName()));
+        if (recording.getActivity() != null) shortcut.setActivity(recording.getActivity());
+        return shortcut.build();
+    }
+
+    /** Only the dynamic entry changes. TikTok can skip publishing on an existing install. */
+    @TargetApi(Build.VERSION_CODES.N_MR1)
+    private static void reconcileCollections(Context context, ShortcutManager manager) {
+        ShortcutInfo recording = null;
+        boolean collections = false;
+        for (ShortcutInfo entry : manager.getDynamicShortcuts()) {
+            if (RECORDING.equals(entry.getId())) recording = entry;
+            if (COLLECTIONS.equals(entry.getId())) collections = true;
+        }
+        if (!Settings.LAUNCHER_SAVED_COLLECTIONS.get()) {
+            if (collections) {
+                manager.removeDynamicShortcuts(Collections.singletonList(COLLECTIONS));
+                if (recording == null) Settings.LAUNCHER_SHORTCUTS_REMOVED.save(true);
+            }
+            return;
+        }
+        if (recording == null || manager.isRateLimitingActive()) return;
+        ShortcutInfo replacement = savedCollections(context, recording);
+        // A launcher can already be at its shortcut limit. Free just this slot first.
+        manager.removeDynamicShortcuts(Collections.singletonList(RECORDING));
+        if (!collections) {
+            boolean added = false;
+            try {
+                added = manager.addDynamicShortcuts(Collections.singletonList(replacement));
+            } finally {
+                if (!added) Settings.LAUNCHER_SHORTCUTS_REMOVED.save(true);
+            }
         }
     }
 
@@ -91,6 +180,8 @@ public final class LauncherShortcuts {
                 Settings.LAUNCHER_SHORTCUTS_REMOVED.save(true);
                 return;
             }
+
+            reconcileCollections(context, manager);
 
             // Off. TikTok only rebuilds what it publishes when it notices a difference, and it
             // will not notice one it did not make, so it has to be asked. Only asked when this

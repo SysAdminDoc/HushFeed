@@ -46,6 +46,8 @@ public class SettingsStatus {
     public static void enableAutoAdvance() { autoAdvanceEnabled = true; }
     public static void enablePlaybackQuality() { playbackQualityEnabled = true; }
     public static boolean sdrPlaybackEnabled;
+    public static boolean videoGrayscaleEnabled;
+    public static void enableVideoGrayscale() { videoGrayscaleEnabled = true; }
     public static void enableSdrPlayback() { sdrPlaybackEnabled = true; }
     public static boolean h264PlaybackEnabled;
     public static void enableH264Playback() { h264PlaybackEnabled = true; }
@@ -74,6 +76,12 @@ public class SettingsStatus {
     public static boolean captchaPopupSuppressionEnabled = false;
     public static boolean promotionalBannersEnabled = false;
     public static boolean profileShortcutsEnabled = false;
+    public static boolean storyHighlightsEnabled = false;
+
+    public static void enableStoryHighlights() {
+        storyHighlightsEnabled = true;
+    }
+
     public static boolean popupLabelsEnabled = false;
     /** Block popups found the wind-down triggers' checks on this build and hooked them. */
     public static boolean windDownScreensEnabled = false;
@@ -103,6 +111,7 @@ public class SettingsStatus {
     public static boolean originalAudioEnabled = false;
     public static boolean pictureInPictureEnabled = false;
     public static boolean resumeVideoAfterScrollEnabled = false;
+    public static boolean videoCoverDelayEnabled = false;
     public static boolean externalBrowserEnabled = false;
     public static boolean alwaysShowPublishDateEnabled = false;
     public static boolean systemFontEnabled = false;
@@ -182,6 +191,7 @@ public class SettingsStatus {
     public static boolean videoFitEnabled = false;
     public static boolean refreshRateEnabled = false;
     public static boolean cameraBrightnessEnabled = false;
+    public static boolean galleryVideoPreviewEnabled = false;
     public static boolean effectDeviceSpoofEnabled = false;
     public static boolean gameLiveDeviceEnabled = false;
     public static boolean launcherShortcutsEnabled = false;
@@ -195,7 +205,9 @@ public class SettingsStatus {
     public static boolean hideSuggestedAccountsEnabled = false;
     public static boolean hideInboxStoriesEnabled = false;
     public static boolean chatDeclutterEnabled = false;
+    public static boolean chatComposerEnabled = false;
     public static boolean expandActivityListEnabled = false;
+    public static boolean fullActivityTextEnabled = false;
     public static boolean bundleActivityLikesEnabled = false;
     public static boolean splitActivityListEnabled = false;
     public static boolean commentToolsEnabled = false;
@@ -437,6 +449,12 @@ public class SettingsStatus {
         offlineFeedReplayEnabled = true;
     }
 
+    public static boolean feedPrefetchEnabled = false;
+
+    public static void enableFeedPrefetch() {
+        feedPrefetchEnabled = true;
+    }
+
     public static void enableSimSpoof() {
         simSpoofEnabled = true;
     }
@@ -618,6 +636,10 @@ public class SettingsStatus {
         resumeVideoAfterScrollEnabled = true;
     }
 
+    public static void enableVideoCoverDelay() {
+        videoCoverDelayEnabled = true;
+    }
+
     public static void enableExternalBrowser() {
         externalBrowserEnabled = true;
     }
@@ -772,8 +794,16 @@ public class SettingsStatus {
         chatDeclutterEnabled = true;
     }
 
+    public static void enableChatComposer() {
+        chatComposerEnabled = true;
+    }
+
     public static void enableExpandActivityList() {
         expandActivityListEnabled = true;
+    }
+
+    public static void enableFullActivityText() {
+        fullActivityTextEnabled = true;
     }
 
     public static void enableBundleActivityLikes() {
@@ -790,6 +820,10 @@ public class SettingsStatus {
 
     public static void enableRefreshRate() {
         refreshRateEnabled = true;
+    }
+
+    public static void enableGalleryVideoPreview() {
+        galleryVideoPreviewEnabled = true;
     }
 
     public static void enableCameraBrightness() {
@@ -1181,6 +1215,12 @@ public class SettingsStatus {
 
     public static void enableStoryTrayLayout() {
         storyTrayLayoutEnabled = true;
+    }
+
+    public static boolean followingStoryOrderEnabled = false;
+
+    public static void enableFollowingStoryOrder() {
+        followingStoryOrderEnabled = true;
     }
 
     /** Hide inbox items found the story ring's colors and their resolver on this build and hooked both. */

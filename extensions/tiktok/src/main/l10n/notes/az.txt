@@ -1,6 +1,406 @@
+## Unreleased
+
+* Videoların altındakı sürətli paylaşım çubuğunu gizlət.
+* Videolarının statistikasını telefonda izlə və CSV faylına köçür.
+* Səni izləməyə başlayanları və izləmədən çıxanları gör, tarixçəni CSV kimi saxla.
+* Şərh menyusuna təkrar paylaşma seçimini qaytar. TikTok sorğunu rədd edə bilər.
+* «Sənin üçün» bütün oflayn videolarını təkrar oynada bilər.
+* Öz videolarında tanıtım təkliflərini gizlət.
+* Lentdəki paylaşımlar üçün hesabın minimum yaşını günlə təyin et.
+* Hazır ayar dəstlərinə bax və onları telefonlar arasında köçür.
+* Bəyənmə, izləmə və şərhlərin saatlıq limitinə çatanda xəbərdarlıq al.
+* Hündürlüyü az olan videoları böyütmədən şəffaf çubuqlar arasında göstər.
+* Çat məsləhətlərini və mesaj sahəsinin üstündəki qısayolları gizlət.
+* Tarixin yanında ölkə adını nöqtə ilə əvəz et.
+* Təmizləmənin gedişini və bəzi elementlərin niyə ötürüldüyünü gör.
+* Şərhlər panelinin hündürlüyünü ekranın 40%-i ilə 90%-i arasında seç.
+* Mahnı adları təsvirin yanındakı boşluğa yayılsın.
+* Lentdə təsviri, mahnı adını və yan düymələri yuxarı çək.
+* Canlı yayımları başlanğıcdan keçən dəqiqələrə görə süz.
+* Avtomatik sürüşdürməni işə salmadan uzun basma menyusuna əlavə et.
+* Şərhini lentdə paylaşmaq təkliflərini gizlət.
+* Hesabları Xəyal rejimindən istisna et. Aktivdirsə, onlayn statusun gizli qalır.
+* Alt çubuğa daha bir qısayol əlavə et.
+* Sevimlilərdə bir kolleksiyanın daxilində video axtar.
+* Sevimlilərdə axtar və bir neçə nəticəni kolleksiyaya əlavə et.
+* Bütün fəaliyyət bildirişlərini sil və ya tarix aralığı seç.
+* Kənarlarda avtomobillə birlikdə hərəkət edən nöqtələr göstər.
+* Hər ayarın təsvirini adının altında göstər.
+* Giriş və təhlükəsizlik sorğularını saxlayıb açılan pəncərələri gizlət.
+* Profil məsləhətlərini gizlədəndə universitet əlavə etmək təklifi də gizlənir.
+* Ekrana uyğunlaşdırılan videoları lentin üst vərəqlərinin altında saxla.
+* TikTok-un aşkar edə bildiyi ayarları tapıb söndür. Dəyişikliyi geri qaytara bilərsən.
+* SIM məlumatlarını əvəz edərkən region ayarlarının uyğunluğunu yoxla.
+* TikTok stiker dəstlərini gizlət, öz dəstlərini saxla.
+* Foto və videoları hər müəllif üçün ayrıca qovluqlarda saxla.
+* Saxlanmış foto və videolara ilkin paylaşım tarixini ver.
+* TikTok açılışda təmizləməni keçsə də, baxılmış oflayn videoların silinməsi işləyir.
+* Oflayn videoları seçərkən təyin etdiyiniz limit üçün endirmələrdəki yaddaş təxmini göstərilir.
+* TikTok ayırdetmə qabiliyyətini axının adından ayrı göstərsə də, oxutma keyfiyyəti üçün 1080p seçilə bilir.
+* İlk videoların sayı seçdiyiniz ön yükləmə sayından azdırsa, «Sizin üçün» daha bir səhifə yükləyə bilər.
+* Oxutma bölməsində canlı yayımı iki barmaqla böyütməyi aktiv edin. Şaquli yayımı böyüdəndə söhbət gizlənir, barmağınızı qaldıranda geri gəlir.
+* Videonu siyahının arxasında görmək üçün şərhlər panelinin qeyri-şəffaflığını azaldın. Adi görünüş üçün 100%-ə qaytarın.
+* İlk videonu başlatmamaq seçimi aktiv olduqda lentə toxunanadək digər tətbiqlər musiqi səsləndirməyə davam edə bilər.
+* Düymə qradiyenti ilə TikTok-un əsas düymələrində vurğu rəngindən ikinci rəngə keçid yarada bilərsiniz.
+* Rənglər və dil bölməsində ayar sətirləri arasındakı boşluğu azalda və ya kateqoriyalar üçün Material ikonlarını seçə bilərsiniz.
+* Tor görünüşündə keçid düymələri TalkBack və ya klaviatura fokusu onların üzərində olduğu müddətdə ekranda qalır.
+* Bərpadan sonra saxlanmış stikerin təsviri yenilənir. Sazlama rejimində gələnlər qutusunu və ya paylaşım menyusunu açanda artıq xəta baş vermir.
+* Boz tonlu videolar seçimi tək quraşdırılsa da, oxutma ayarlarında və axtarışda görünür.
+* Yeni izləyicilərdən qayıdanda Fəaliyyətdə axtarış yenidən görünür.
+* Axtarışı silmək alınmasa da, Fəaliyyəti yeniləyə bilərsiniz.
+* Duet və Birləşdirmə icazəsini söndürəndə hər paylaşımın əvvəlki ayarları bərpa olunur.
+* Canlı yayıma və ya fotoya keçdikdən sonra sürət jestləri əvvəlki videoya təsir etmir.
+* Ayarları bərpa etməzdən əvvəl saat qurşağı yoxlanılır.
+* TalkBack seçdiyiniz bölmədən başlayır.
+* Çin dilindəki bölmə və ekranı təmizləmə adları TikTok ilə eynidir.
+* Daha çox cavab yüklənməsə, qonaqlar bildiriş görür.
+* TikTok-un əvvəl profilinizdə göstərdiyi tarixçə qısayollarını saxlayın.
+* Ayarların tərcümələrini Weblate-dən XLIFF formatında idxal et.
+* Lent və axtarış videolarına boz çalarlarda bax. Batareya daha tez bitə bilər.
+* Dərc edilməmiş foto qaralamalarını saxlayarkən məcburi olmayan su nişanlarını sil.
+* Seriya heyvanını seriya dəvətlərindən ayrı gizlət.
+* Pleylistdə yüklənmiş bütün paylaşımları seç, istəsən saxlanmış videoları ötür.
+* Bəyənmə hesabatı sonradan bəyənmənin görünmədiyi videoları işarələyir.
+* Canlı yayım önizləmələrini müəllifə görə süz. Çıxmazdan əvvəl 2000-dək görünən mesajı adsız saxla.
+* Gizlətmək istədiyin çat qısayollarını seç.
+* TikTok açıq olanda hər hesab üçün 20-dək müəllifin yeni açıq paylaşımlarını arxivlə.
+* Yeni saxlanmış videoları WebDAV-a yedəklə və ya telefonda şifrələ.
+* Ayar səhifələrində əlaqəli seçimlər birlikdə yerləşir.
+* Gələnləri açanda fəaliyyət və izləyici bildirişləri oxunmuş sayıla bilər. Çatlar dəyişmir.
+* Çat mediasını saxlamaq üçün basıb saxla. İtən mesajlar istisnadır.
+* 10 000-dək izləyici arasında axtar və blokladığın hesabların siyahısını aç.
+* Təmiz ekranda iki sürüşdürmə üst-üstə düşəndə paylaşma düyməsi əvvəlki vəziyyətinə qayıdır.
+* Şərhləri başlıqdan və ya şərh idarəetmə ekranından tərcümə et.
+* Thoughts yaratmaq və baxmaq üçün ayrı seçimləri tanıyır.
+* Paylaşım paneli yaması digər yamalarla birlikdə işləyir.
+* TikTok düymələri təkrar istifadə edəndə də Sevimliləri basıb saxlamaq işləyir.
+* Lent yenilənəndə gizlətdiyin Saxla düyməsi geri qayıtmır.
+* Sağ altdakı sabit Tako düyməsini gizlət.
+* Thoughts yenilənmiş profil şəkli düzümündə də gizlənir.
+* Yerli profil fonları yenilənmiş kəsmə seçimini dəstəkləyir.
+* Kamera parlaqlığı ayarı yenilənmiş flaş düymələrini də əhatə edir.
+* Təmiz ekran video sətirləri təkrar istifadə ediləndə gizli düymələri göstərmir.
+* Dəstəklənən cihazlarda baxış tarixçəsi hər hesab üçün 50 000 və ya 100 000 video tuta bilər. Standart hədd 10 000-dir.
+* Lentdə 20-dək videonu əvvəlcədən yüklə. Sıfır seçsən, sayı TikTok müəyyən edir.
+* Oflayn videolar təmizlənərkən baxmağa başladığın videolar silinmir.
+* Region bölməsində proksi ayarlarını dəyişmədən QUIC-i söndür.
+* Yazı böyüdükdə uzun ayar səhifəsi başlıqları alt sətrə keçir.
+* Sonuncu video bitəndə oflayn videolar yenidən oynadıla bilər.
+* Canlı yayımda yalnız səs rejimi hər iki yükləmə üsulunu dəstəkləyir. Ekranı təmizləmə yenilənmiş düzümə uyğundur.
+* Planşetdə avtomatik sürüşdürmə düyməsi ayarına uyğun işləyir.
+* Saxlama menyusunu açmaq üçün istənilən profil şəklini basıb saxla.
+* Avtomatik tərcümə istisna etdiyin dilləri yenə ötürür.
+* «Faktları öyrən» bannerini yenidən gizlədə bilərsən.
+* Şəffaf çubuqlarda düymə və başlıqlar nişanlarla üst-üstə düşmür. Hündür yayım önizləmələri çubuğun arxasına uzanır.
+* Hər toxunuşda cavab sayı ayarların dilinə uyğun rəqəmlərlə göstərilir.
+* Seriya seçicisində stiker nömrələri səsləndirilir. Gələnləri açmaq təklifi kiçik ekranlara sığır.
+* Başlanğıcda aparatla dekodlaşdırmanı sına, lazım olsa proqramla dekodlaşdırmaya keç.
+* Təsvirin altındakı düymələr qismən yenilənmədən sonra da işləyir.
+* Ekrandan kənarda ilişən videoya qayıdanda üzlüyü yenidən görünür.
+* Lent reklamları ilə birlikdə TikTok Lite profil siyahılarındakı sponsorlu videolar da gizlənir.
+* Telefonda saxlanan bəyənmələr video yenidən yüklənəndə silinmir.
+* İzləmədən çıxma önizləməsi say fərqini göstərir və yoxlama ilişəndə seçimi dayandırır.
+* Canlı yayıma görünmədən baxanda aparıcı görünməzdən əvvəl pleyer menyusunu aç. Çat bağlı qalır.
+* Seriyalar üçün son çatlar əvvəl görünür. Saxlanmış stiker göndər. Stiker yoxdursa, heç nə göndərilmir.
+* Şüşə panellər daha çox fonu bulanıqlaşdırır və şəffaflığı tənzimləməyə imkan verir.
+* Adın yanındakı ölkə və tarixin ölçüsünü və şəffaflığını tənzimlə.
+* Kənar zolaqlar axtarışda və mesajlarda sürüşdürməyə mane olmur.
+* «İzlənilənlər» və «Sənin üçün» nişanlarına şüşə görünüş ver. Üzən çubuq altındakı Gələnləri və Profili bulanıqlaşdıra bilər.
+* Bütün kolleksiyaları açmaq üçün Sevimliləri basıb saxla və ya görünəcək sayını seç.
+* Bütün təklifləri gizlədəndə yadda saxladıqdan sonra boş paylaşım paneli açılmır.
+* Tətbiq nişanının çəkiliş qısayolunu saxlanmış kolleksiyalarla əvəz et.
+* Video 1,2 saniyəyə başlamasa, üzlüyü göstər.
+* Profildən açıq şərh şəklinə və cavablarına qayıdanda oxutma yenidən dayanır.
+* Lentdə video düymələrini təsvirin altına keçirin.
+* Sayı yalnız Gələnlər bölməsində saxlayın və bildirişləri tam göstərin.
+* Profil yazısının ölçüsünü dəyişin və izləyici və ya izlədiklərinizin sayını gizlədin.
+* Yükləmədən əvvəl videonu saniyədə 120 kadradək kodlayın. TikTok tezliyi azalda bilər.
+* Dəstəklənən dillərdə avtomatik söhbət tərcüməsi üçün canlı yayımı yenidən açın.
+* Videoları dəyişəndə mətn və gedişat zolağı üzən vərəqlərin üstündə qalır.
+* Foto başlıqları təsvirlərlə birlikdə şərhlərin üstünə keçir.
+* Üfüqi videolar üst-üstə düşəndə təmiz ekran rejimindən çıxa bilərsiniz.
+* Şərhlərdə klassik emojilərdən sonra əlavə olunan boşluqlar qalır.
+* Hər cavabın hansı videoya aid olduğunu görmək üçün paylaşılan postları ayırın.
+* Lentdə adı və ya istifadəçi adını gizlədin, təsvir və tarix qalsın.
+* Paylaş menyusundan açıq fotonu stikerə çevirin.
+* Gedişat zolağının düz üstündə sürüşdürmək kolleksiyaları və ya şərhləri açmır.
+* Şaquli videoları tam ekranda, üfüqi videoları təmiz ekranda açın.
+* 46 klassik emoji üçün gülən üzü basıb saxlayın. Başqaları kodları görə bilər.
+* Təkrar paylaşımlar profil torunun künc və aralıq ayarlarına uyğundur.
+* Söhbət kartlarında yerli saylar, təbriklərdə saxlanmış adlar görünür.
+* TikTok başqa ölçü saxlasa da, şərhlər seçdiyiniz hündürlükdə açılır.
+* İzlədiklərim bölməsində ən son hekayələri əvvəl göstərin.
+* Hər toxunuşda 20 və ya 50 cavab istəyin. TikTok daha az göndərə bilər.
+* Stikeri bloklamaq üçün şərhi basıb saxlayın. Bloku Şərhlərdə açın.
+* Şəffaf zolaqlar hündür pleyerdə geniş videonun kənarlarını örtmür.
+* Seriyanın mərhələ animasiyasını hekayəniz üçün saxlayın.
+* Kartlar yüklənəndə ən yaxşı axtarış nəticələrində reklamlar yenidən yoxlanır.
+* Gələnlərdən gizli baxanda aparıcı menyusu görünə bilər.
+* Video düymələrinin qeyri-şəffaflığını dəqiq seçin. Sürüşdürəndə dəyişməz qalır.
+* Söhbətdə zəng düymələrini gizlədin, ulduzlu mesajlar qalsın.
+* Sizi də izləyənləri yoxlayıb kimi izləməkdən çıxaracağınızı seçin.
+* Hekayə yaratmağı gizlətdikdə tətbiqi yenidən açandan sonra yaxın dost təklifi də gizlənir.
+* Hədəf TikTok versiyası dəyişəndə əvvəlki yığım qeydləri qorunur.
+* Paylaş menyusunda videonu su nişanı ilə və ya onsuz endirin.
+* Keyfiyyət seçimi artıq su nişanı ayarını dəyişmir.
+* Göndərərkən “Maraqlı deyil” seçimlərinizi yerli filtrlərə əlavə edin.
+* Hekayə və ya seçilmiş hekayənin keçidi üçün Paylaşa bir, seçimlər üçün iki dəfə toxunun.
+* Orijinal fotoları endirmə aktiv olsa da, videoya çevrilən fotonun musiqisi qalır.
+* Hekayədəki canlı fotolar MP4 kimi saxlanır, adi fotolar dəyişmir.
+* Eyni təsvir ölçüsündə ən yüksək keyfiyyət daha yüksək kadr tezliyinə üstünlük verir.
+* Paylaş və uzun basma menyularının əməl və hündürlük ayarlarını ayrıca seçin.
+* Həştəqə qoşulma düyməsini səs düymələrindən ayrı gizlədin.
+* Musiqinizi TikTok videosunun səsi ilə birlikdə dinləyin.
+* Sürüşdürəndən və yenidən başladandan sonra menyu yadda saxlanmış sürəti göstərir.
+* Qısa şərhlərdə bloklama işarəsi vaxtla eyni rəngdədir.
+* Şərh bəyənmələrini dərhal gizlədin, istəsəniz öz şərhlərinizin sayını saxlayın.
+* Hekayədə uzun, dəqiq bəyənmə sayı da ürəyin altına sığır.
+* Canlı duel xalları dəstəkçi siyahısında ayrıca ayarla dəqiq göstərilir.
+* Canlı yayım idarələri ortaq aparıcının xalını yenidən tanıyır.
+* Profil videolarında sola sürüşdürməni və iki dəfə toxunmanı ayrıca ayarlayın.
+* Geriyə çəkmək kolleksiyaları açmır. Təmiz ekran yenidən başladıqdan sonra Seçilmişlərin yerini yadda saxlayır.
+* Düymələr gizlənəndən iki saniyə sonra gözü gizlədin. Qaytarmaq üçün həmin yerə toxunun.
+* Canlı duelləri keçin, digər birgə yayımlar qalsın.
+* Bir qatdakı xəta sonrakı videolarda bulanıqlığı dayandırmır.
+* Şərhi basıb saxlayanda Paylaş və ya adi menyunun açılmasını seçin.
+* Heç nə göndərmədən canlı yayım aparıcısı ilə şəxsi söhbət açın.
+* Dilləri seçib ayrı-ayrı şərh və ya cavabları toxunuşla tərcümə edin.
+* Yamaq tətbiq edərkən endirmə və paylaşma ayarlarını seçin. Söhbət sayları telefonda qalır.
+* Telefonda saxladığınız adlar söhbət kartlarında və bloklama bildirişlərində görünür.
+* “Maraqlı deyil” TikTok-a düzgün müəllif və lent məlumatını göndərir.
+* Seriyalar təsdiq gözləyir. Rədd edilənləri yenidən göndərin, cavabsız qalanlar təkrarlanmır.
+* Canlı yayım bildiriş sayları yenidən başladıqdan sonra qalır. Hesabata bildiriş mətni düşmür.
+* Minis oyun kartı və ya keçidi olan paylaşımları gizlədin. Digər mini tətbiqlər görünəcək.
+* Hesabatlar canlı çatda da qəbul edilmiş, uğursuz və təsdiqlənməmiş bəyənmələri ayırır.
+* Oxundu bildirişini dəyişmədən oxunmamış mesaj sayını telefonda düzəltmək üçün söhbəti basıb saxlayın.
+* Yamaqlar registrləri təkrar istifadə etməzdən əvvəl TikTok-a lazım olan dəyərləri yoxlayır.
+* Çatışmayan registr xətası metodun adını və registr sayını göstərir.
+* Ayar mətnləri və buraxılış qeydlərinin sıxılması genişlənmənin ölçüsünü azaltdı.
+* Keçid geciksə də, kənar səhifələrdə TikTok düymələri görünmür.
+* Bərpa zamanı söndürülən məxfilik ayarları, keçid və endirmə ünvanları göstərilir.
+* Proksi yükləmələri kəsmədən beş dəqiqə boş qalan bağlantıları bağlayır.
+* Uzun adlarda uzantılar və albom nömrələri saxlanır. Endirmələr qovluqdan kənara çıxmır.
+* Kilid açılmasa, TikTok gizli qalır. Şəkil içində şəkil vaxtı kilid müddətinə daxildir.
+* Laboratoriya qaydanı tətbiq etməzdən əvvəl növünü və daxilindəki ödənişli funksiyaları yoxlayır.
+* İstifadə olunmayan hesab idarəetmə ekranı və tərcümələri silindi.
+* Registr yoxlaması hər APK-də hər DEX qeydini bir dəfə oxuyur.
+* Buraxılış davam edəndə kod dəyişikliklərinin təsir etdiyi yoxlamalar təkrarlanır.
+* Tətbiq gəzintisi və audit eyni düymələri ötürür.
+* Təkrar yamaq yoxlamaları artıq açılmış APK-dan yenidən istifadə edir.
+* Cihaz yoxlamaları və yamaqlar eyni TikTok yığımını hədəfləyir.
+* Tor idarələri və jestlər əvvəl tapılmış metodlardan yenidən istifadə edir.
+* Laboratoriya hər ayar sinfinin konstruktorunu və sahələrini bir dəfə axtarır.
+* Diaqnostika qeydi əlavə ediləndə jurnal sətirləri yenidən sayılmır.
+* Tünd canlı yayım panelləri rəng nümunələrindən və keşlənmiş rəsm sahələrindən təkrar istifadə edir.
+* Yığım fərqlidirsə, TikTok Lite yoxlaması düzgün APK-nı göstərir.
+* Yalnız TikTok 48.3.2 dəstəklənir. Həmişəki imza açarınızdan istifadə edin.
+* Profildə yüklənmiş 5000-dək paylaşım seçin. Hekayə və bölümlər üçün hədd 50-dir.
+* Toplu saxlamada canlı fotolar MP4 olur, videosu çatışmayan paylaşımlar ötürülür.
+* TikTok Minis oyunlarına keçid verən videoları gizlədin.
+* Canlı yayımın ekran yazısı 2 GB-da yenidən icazə istəmədən başqa faylda davam edir.
+* SIM məlumatları dəyişdiriləndə qeydlər söndürülsə də, hesabatda şəkil yükləmə xətaları görünür.
+* Axtarışı Videolarda və ya növbəti görünən vərəqdə açmaq üçün Ən yaxşılar bölməsini gizlədin.
+* Axtarış nəticələrinin Videolar bölməsində də avtomatik oxutmanı dayandırın.
+* Axtarış təkliflərini gizlədəndə yenidən başlatma xatırlatması görünür.
+* İzləmə diaqnostikası TikTok-un şərhi niyə rədd etdiyini göstərir.
+* Yayımı dayandırmadan menyudan səsini söndürün.
+* Gizli izlədiyiniz yayımda aparıcının bioqrafiyasından üç sətrədək görünür.
+* Sizi izləməyənləri izləmədən çıxaranda say fərqi izah olunur və yenidən cəhd edə bilərsiniz.
+* Hesabatlar TikTok-un son yayım şərhinizi qəbul edib-etmədiyini göstərir.
+* Aparıcını kiçik pəncərədən və ya gizli baxarkən izləyin.
+* Kartı gizlətmək üçün ayarlarda Tanıya biləcəyiniz insanları axtarın.
+* Ayarlarda profil bölmələrini adına görə tapın.
+* Ayarları vərəqləyərkən kateqoriya qısayolları görünür.
+* İstəsəniz, ayar kateqoriyalarını tor şəklində göstərin.
+* Kömək şəkilləri bəzi ayarların təsirini yan-yana göstərir.
+* Söndürülmüş ayarlar üçün də kömək açılır.
+* Tam keşlənmiş videoları internetsiz saxlayın.
+* Tətbiq kilidi kilidlənmə zamanı açılan dialoqları aşkarlayır.
+* Arxa plan tapşırıqları ekran keçidlərini izləyir.
+* Şəbəkə hesabatlarında eyni vaxtdakı sorğuların sayı və ölçüləri uyğun gəlir.
+* Eyni vaxtda bir neçə bağlantı kəsiləndə proksi bir dəfə yoxlanır.
+* Növbəyə yeni fayllar əlavə ediləndə Wi-Fi endirmələri davam edir.
+* Lent filtrinin jurnalı hər keçidin sayını ayrıca göstərir.
+* Ayar bölməsini açmaq əvvəlki ekranın yaddaşını boşaldır.
+* Tünd yayım panelləri bağlananda otaq yaddaşdan silinir.
+* Şərhləri sıralama şablonu yenidən tətbiq olunur.
+* Android 6-da xəyal rejiminin istisnalarında dostlar yenidən görünür.
+* Üzən panel açıq olanda təsvir keçidləri gedişat zolağını örtmür.
+* Ayar səhifələri boşdaykən daha az yenidən çəkilir.
+* Oflayn yaddaş hesablaması yüksək video keyfiyyətini nəzərə alır.
+* Oflayn videolar səhifəsi saxlanmış keyfiyyət məlumatlarını gözləmədən açılır.
+* Mətn böyüyəndə ayar qısayollarının kənarları yumru qalır.
+* SDR və panel bulanıqlığı aktivkən lent daha axıcı sürüşür.
+* Android 13 və sonrakı versiyalarda SDR videoları ayrı qatda göstərilə bilər.
+* TikTok Minis-i profil menyusunun aşağısında da gizlədin.
+* Ayarlarda axtarış zamanı klaviatura artıq titrəmir.
+* SIM məlumatları dəyişdirilsə də, TikTok təhlükəsizlik yoxlamasında əsl şəbəkə kodunu görür.
+* Dostunuz istifadəçi adını dəyişəndə silsilə mesajları davam edir.
+* Android 15 və sonrakı versiyalarda cavabdan sonra bildirişdəki yükləmə işarəsi dayanır.
+* İzləmədən çıxma təsdiqi profil menyusunda da işləyir.
+* Sürətli təkrar paylaşımı təsdiqləmək üçün dörd saniyə ərzində bəyənmə düyməsini yenidən basıb saxlayın.
+* Gündəlik yayım sıralaması tünd panel ayarına uyğundur.
+* Kiçik pəncərədə ağ dairə yayımın yazıldığını bildirir.
+* Tam ekranda keçid edərkən də izləmədiyiniz hesabların hekayələrini gizlədin.
+* Gizli baxış istisna olmaqla kiçik pəncərədə yayımın izləyici sayı yenilənir.
+* Şərhlərin bəyənməmə düyməsini gizlədəndə paylaşma oxu görünür.
+* Bəyənməmə düyməsi şərhçini bloklayanda paylaşma oxu bloklama işarəsi ilə əvəzlənir.
+* Kiçik pəncərənin qara gözləmə ekranı artıq yayımın üstündə qalmır.
+* Təsviri gizlədəndə müəllifin adının altındakı boşluq silinir.
+* Video mətninin fonu ölkə və tarixi də əhatə edir.
+* Tarix görünsün deyə uzun ölkə adları qısaldılır.
+* Üzən alt panelin yuxarı kənarı yumru qalır.
+* Profilinizin tor görünüşü panelin altındakı səhifələr ayarına uyğundur.
+* Şüşə effekti itəndə şərhlərin fonu qalır.
+* Şərhlər yenidən seçilmiş tarix aralığına görə toplu silinir.
+* TikTok-a qayıdanadək toplu silmə dayandırılır.
+* Tətbiqdəki bildiriş zolaqlarını yana sürüşdürüb bağlayın.
+* Sizi bloklayan şəxs üçün telefonda seçdiyiniz şəkil çatda görünür.
+* Genişləndirilmiş şərhlər status sətrinə qədər uzanır.
+* TikTok-u yenidən başlatmadan şərhlər seçilən hündürlüyü doldurur.
+* Şərh sıralamasının adı uzun olsa da, oxa toxunmaq olur.
+* Axtarış sahəsi artıq ilk kolleksiyanı örtmür.
+* Animasiyalar söndürülsə də, bölməyə toxunanda telefon titrəyir.
+* Panelin arxasındakı video mətni də bulanıqlaşır.
+* Uzun basma idarələri ilə bəyənmə düyməsini basılı saxlamaq videonu sürətləndirmir.
+* Gündəlik limit yalnız lenti dayandırır.
+* Ölkə filtrləri TikTok Lite lentində işləyir.
+* TikTok Lite reklam filtri Sizin üçün lentindən başqa şəbəkələrin reklam yerlərini silir.
+* Şəffaf panel Sizin üçün lentindən kənarda da videoları örtmür.
+* Hushfeed oxunmayan çat kontaktları fayllarına toxunmur.
+* Hesab bildirişində qırmızı nida işarələri geri qayıtdı.
+* Ayarların aşağısında bir yaşıl yenidən başlatma düyməsi sabit qalır.
+* Status kartı digər ayar kartları ilə hizalanır.
+* Yalnız video mətninin seçilmiş rəng və fon dəyərləri çəhrayı görünür.
+* Ayarlardakı kömək düymələrinin toxunma sahəsi böyüdü.
+* Tor görünüşündə uzun tarixlər baxış sayının yanına sığmaq üçün kiçilir.
+* Müəllif siyahısındakı xətalar giriş sahəsinin altında görünür.
+* Gələnlər qutusunun açarları seçilmiş sətirləri və adam əlavə etmə işarəsini yenidən gizlədir.
+* Gələnlər qutusunda boş hekayə sətri yığılır.
+* Şərh paneli gizlədiləndə CapCut şablonları gedişat zolağını örtmür.
+* TikTok yenilənəndə hər iki buraxılışın resurs identifikatorları yoxlanır.
+* README faylındakı yamaq sayları yamaq kataloqundan götürülür.
+* Linux quruluşları asılılıqların çatışmayan iki yoxlama cəmini tanıyır.
+* Vahid testləri hər icradan əvvəl müvəqqəti qovluğu təmizləyir.
+* Yamaqların yığılması Gradle konfiqurasiya keşini dəstəkləyir.
+* Registr yoxlamalarında tapılan hər iki tip xətası düzəldildi.
+* İstəyə bağlı yayım diaqnostikası gizli döyüş xallarını dəstəkçilərin kimliyi olmadan qeyd edir.
+* TikTok Lite yoxlaması yalnız uyğun yamaqları işlədir.
+* Yoxlama uğursuz yamaqların adlarını və xətalarını yenidən göstərir.
+* Yeniləmələr yalnız tərtibat fayllarında adı olan görünüşləri uyğunlaşdırır.
+* Video və tor görünüşü testləri vaxt ölçməzdən əvvəl SQLite yükləyir.
+* Cihaz testləri kataloquna çatışmayan beş TikTok yaması əlavə edildi.
+* Diaqnostika videonun ölçüləndirilməsini və keşlənmiş oynatma fayllarını göstərir.
+* Gələnlər qutusunun siyahı yoxlamaları irsi görünüş növlərini tanıyır.
+
 ## 0.81.0 (2026-11-05)
 
+* Hushfeed artıq yalnız TikTok 47.7.2 versiyasını dəstəkləyir.
+* Yaradıcılıq alətlərinin silinməsi və P2P ötürməsinin bloklanması 47.7.2 APKM paketinə toxunmur.
+* Fotohekayəni səsi ilə birlikdə bir MP4 faylında saxlaya bilərsiniz.
+* Tam ekran rejimində növbəti videolara keçidi aktivləşdirə bilərsiniz.
+* Baxış tarixçənizi yalnız bu telefonda saxlayıb orada axtarış edə bilərsiniz.
+* «Sizin üçün» bölməsini basıb saxlamaqla baxış tarixçəsini aça bilərsiniz.
+* Yay vaxtına avtomatik keçən fərqli saat qurşağı seçə bilərsiniz.
+* Gizli rejimdə hekayə baxışlarını, profil ziyarətlərini və yazı göstəricisini ayrı-ayrılıqda gizlədə bilərsiniz.
+* Söhbətləri açdığınız zaman mesajların oxunduğunu gizlədə bilərsiniz.
+* Parametrlər və yeniliklər bölməsi artıq Vyetnam dilində də mövcuddur.
+* İstənilən hesabda gələnlər qutusunun filtr nişanlarını göstərə bilərsiniz.
+* Köhnə mesajları axtarışda tapmaq üçün telefondakı mesajları yenidən indeksləyə bilərsiniz.
+* Təmiz ekran rejimi canlı yayımın yazısını dayandırmadan qeyd düyməsini gizlədir.
+* Eyni canlı yayımı şəkil içində şəkil rejimində izləyərkən qeyd davam edir.
+* Profilin paylaşım menyusundan görünən adı da kopyalaya bilərsiniz.
+* Uzun basma menyusuna tək videonu fonda oynatmaq seçimi əlavə edə bilərsiniz.
+* Canlı yayımları gizlədərkən seçdiyiniz müəlliflərin yayımlarını lentdə saxlaya bilərsiniz.
+* Təkmil endirmələrlə videolara yerini dəyişə bildiyiniz saxlama düyməsi əlavə edə bilərsiniz.
+* Sürət kilidliyikdə sürüşdürüb barmağınızı buraxanda yeni sürət kilidlənir.
+* Sürəti dəyişəndə, kilidləyəndə və ya kilidi açanda görünən bildirişləri gizlədə bilərsiniz.
+* «İzlənilənlər» bölməsində «Hamısı» düyməsini və hekayə sıralarında «Yarat» dairəsini gizlədə bilərsiniz.
+* Şərhlərdə bəyənmə sayını və bəyənməmə düyməsini ayrı-ayrılıqda gizlədə bilərsiniz.
+* Videodakı mətnin rəngini dəyişə və arxasına yarımşəffaf zolaq əlavə edə bilərsiniz.
+* İrəliləyiş zolağının üstündəki kiçik təkrar paylaşım panelini gizlədə bilərsiniz.
+* Hushfeed parametrlərində artıq TikTok rəngləri və küncləri yuvarlaq kvadrat açarlar var.
+* Əsas parametrlər səhifəsinin yuxarısında Hushfeed nişanı, adı və versiyası görünür.
+* Parametr kateqoriyaları bütün eni tutur, uzun adlar iri şriftdə də yeni sətrə keçir.
+* Parametr pəncərələrində uzun başlıqlar yeni sətrə keçir, klaviatura artıq pəncərəni örtmür.
+* Parametrlər kateqoriyalarla vahid siyahı arasındakı seçiminizi yadda saxlayır.
+* Gündəlik limit bitəndə başlığın rəngi firuzəyi ilə qırmızı arasında dəyişir.
+* Gələnlər qutusunu basıb saxlamaqla oxundu bildirişlərini gizlədə və ya göstərə bilərsiniz.
+* Yığcam uzun basma menyusunu «Sizin üçün» bölməsi daxil olmaqla hər yerdə aktivləşdirə bilərsiniz.
+* Serial və kart filtrləri artıq bölümlər arasındakı PineDrama kartını da gizlədir.
+* TikTok Shop-u gizlədəndə bəzi videoların altındakı məhsul axtarışı zolağı da gizlənir.
+* Mesaj seriyası ilə bağlı açılan bildirişləri və söhbətdəki xəbərdarlıqları gizlədə bilərsiniz.
+* Axtarış Əsas səhifəni əvəz etdikdə TikTok Gələnlər və ya Profil bölməsində açılır.
+* Kəşf et bölməsində yalnız axtarış sətrini saxlaya bilərsiniz.
+* Aşağı paneldə Kəşf et varsa, TikTok həmin bölmədə açıla bilər.
+* Səs səhifəsində yüklənmiş videoları sıralayıb eyni ardıcıllıqla sürüşdürərək izləyə bilərsiniz.
+* Basılı saxlayarkən sürəti göstərmək üçün oval göstərici və ya dairəvi şkala seçin.
+* Basılı saxlayıb yuxarı sürüşdürüncə sürət artır, aşağı sürüşdürüncə azalır, yana sürüşdürüncə sabitlənir.
+* LIVE otağındakı bloklama düyməsi aparıcını bloklayır və sizi otaqdan çıxarır.
+* LIVE otaqlarında saniyədə 2, 4, 6 və ya 8 avtomatik toxunuş seçə bilərsiniz.
+* Ayrı səs axını olan LIVE yayımlarını videonu yükləmədən dinləyə bilərsiniz.
+* İndi bütün təkrar paylaşımları və ya bəyənmələri silə, Seçilmişləri təmizləyə bilərsiniz.
+* Hushfeed üçün ən azı Morphe Manager 2.4.0 və ya morphe-desktop 2.0.0 lazımdır.
+* Baxış tarixçəsi qısayolunu söndürdükdə Profili basılı saxlayaraq yenidən hesab dəyişə bilərsiniz.
+* Görüntü az hərəkət etdikdə LIVE ekran yazıları artıq vaxtından əvvəl bitmir.
+* Telefon yüklənəndə LIVE ekran yazılarında səs artıq kəsilmir və görüntüdən geri qalmır.
+* Sizin üçün lentində sürüşdürəndə əvvəlki videonun səsi davam edərkən görüntü artıq donmur.
+* Mesaj seriyalarını gizlətmək seçimi seriya düymələrini və xatırlatmaları yenidən gizlədir.
+* Yadda saxlama başlanğıcda yarımçıq qalsa da, sonrakı cəhdlər artıq uğurlu olur.
+* Fayl köçürülərkən yaddaş tükənsə, yadda saxlama uğursuz olur, TikTok isə bağlanmır.
+* Parollu proksi vasitəçisi boşluqlu host adlarını rədd edir, IPv6 ünvanlarını kvadrat mötərizədə göndərir.
+* Feature Gate Lab oxuma xətalarını jurnala yazır, ekranda növbəti addımı göstərir.
+* Ayarlardakı son axtarışların silmə düyməsi böyüyüb və ekran oxuyucusu onu düymə kimi tanıyır.
+* Gələnlər bölməsində axtarış sətri boş olanda Təmizlə düyməsi solğun görünür.
+* Bildiriş indi LIVE yazısının fayllarının silindiyini aydın göstərir.
+* TikTok ən çox 720p göstərsə də, mövcud 1080p nüsxəsini saxlamaq mümkündür.
+* İndi TikTok yenidən telefonunuzun öz identifikatorlarından istifadə edə bilər.
+* Tünd LIVE panellərində şərh yazarkən mətn AMOLED mövzusu olmadan da oxunur.
+* LIVE yayımının tünd şərh panelində ürək və emoji düymələri indi ağ görünür.
+* Profildən və ya siyahıdan açılan videolarda avtomatik keçid artıq işləyir.
+* Profil və bəyənmə videoları tam yükləndikdən sonra seçilmiş ardıcıllıqla göstərilir.
+* Hekayələr sətri gizlədiləndə Gələnlər bölməsi açılarkən ekran artıq titrəmir.
+* Bioda @ işarəsindən sonra yazılan ad və soyad vahid axtarış keçidinə çevrilir.
+* Bioda @ işarəsindən sonrakı ada bitişik tarix də indi axtarışa daxil edilir.
+* Bəyənməmə düyməsi ilə blokladığınız şəxsin şərhləri dərhal siyahıdan silinir.
+* Şərhlər boş olsa belə, onları açanda profildən və ya Fəaliyyətdən açılan video dayanır.
+* Dostlar sətrini gizlətmə seçimləri şərhi basılı saxladıqda açılan menyuda da işləyir.
+* Qaranlıq AMOLED mövzusunda şərh və uzun basma menyularının fonu və kartları qaradır.
+* Video tez yadda saxlananda tamamlanma bildirişi dərhal əvvəlki bildirişi əvəz edir.
+* Seçim aktivdirsə, videodan çıxanda digər tətbiqlərdə musiqi yenidən səslənir.
+* HTTP və SOCKS5 proksilərində artıq istifadəçi adı və parolla giriş mümkündür.
+* Bir sayt açılmayanda şəbəkə proksisi artıq nasaz kimi göstərilmir.
+* Tərcümə edilmiş sürət və oflayn video ayarları daha iki dəfə yenidən başlatma istəmir.
+* İcra axını çatışmayanda TikTok parollu proksiyə yenidən qoşulmağa çalışır.
+* Hushfeed dialoqları arxalarındakı TikTok ekranı bağlananda avtomatik bağlanır.
+* Mətn böyük olanda lentin üzərindəki paneli sürüşdürüb düymələrə çatmaq olur.
+* Hushfeed dayandırılanda ayarlardakı son axtarışların siyahısı artıq silinmir.
+* Şərh alətləri yenidən öz dilindəki şərhlərdə və cavablarda da işləyir.
+* README faylındakı quraşdırma təlimatı artıq Hushfeed-in dəstəklədiyi TikTok versiyasını göstərir.
+* README faylında 32 bitlik Morphe Manager ilə quraşdırma izah olunur.
+* Ayarın təsviri TikTok-un hər telefonda yeniləmə tezliyi tələb etmədiyini izah edir.
+* Seriyanı davam etdirmək üçün dostlarını gələnlər qutusundakı emojili adla da tapa bilərsən.
+* Şəffaf alt panel aktiv olanda video yenidən vərəqlərin arxasında görünür.
+* Avtomatik sürüşdürmə düyməsini gizlədəndə videonun yuxarısındakı yazı da gizlənir.
+* Axtarışdan, profildən və söhbətdən açılan videoları basıb saxlayanda sürət göstəricisi görünür.
 * Bütün tətbiq gəzintisi Android-in kod yoxlaması bitənə qədər cihazın rezervasiyasını saxlayır və ekranı oxumazdan əvvəl dayandırılmış videonun sakitləşməsini gözləyir. Heç vaxt dayanmayan LIVE sürüşdürülüb keçilir. Emulyatorda gəzinti zamanı animasiyaları da söndürür ki, animasiyalı avatar halqası ekranın oxunmasına mane olmasın.
+* Buraxılış skriptləri dəyişəndə saxlanmış yamaq yoxlamalarının nəticələri artıq köhnəlmiş sayılmır.
+* Buraxılış prosesi yenidən başladıqda yarımçıq qalmış ilk addımı tamamlayır.
+* Tərcümədəki dəyişikliklər siyahısı orijinalla uyğun gəlməyəndə yeniliklər ingiliscə göstərilir.
+* İmza uyğun gəlməyəndə NearestMethodsReport ən yaxın üç metodu və fərqləri göstərir.
+* Yamaqlar tətbiq olunarkən TikTok-da daha doqquz metod daha tez tapılır.
+* TikTok 47.6.3 versiyasına yamaq tətbiq edərkən metod axtarışı təxminən bir saniyə qısalıb.
+* TikTok 47.6.3 versiyasına yamaq tətbiq edərkən daha dörd metod tez tapılır.
+* Yoxlama oxunma bildirişlərini gizlətmə seçiminin aktiv olduğunu artıq düzgün müəyyən edir.
+* Şərh yoxlaması bəyənməmə düyməsinə toxunmadan müəllifi bloklama seçimini aktivləşdirir.
+* Ayar bölmələrinin yoxlanması zamanı siyahı görünüşü söndürülür, sonra əvvəlki seçim bərpa olunur.
+* Sətir əvvəlki şərhin məlumatlarını oxuyursa, şərh alətləri yamağı tətbiq etmir.
+* Dörd yoxlama indi lazımi məzmunu gözləyir və ya ekrandakı elementləri daha dəqiq seçir.
+* Avtomatik keçid sınağı 3 ilə 40 saniyə arasında davam edən adi video seçir.
+* Açar sözlə şərh filtri sınağı 100-dən çox şərhi olan video gözləyir.
+* Yoxlama vurğu rəngi, tətbiq nişanı və ad seçimlərini uyğun yamaqlı versiyalarda sınayır.
+* Galaxy S22-də TikTok 47.6.3 üçün 366 yoxlama uğurla keçdi, 15-i nəticəsiz qaldı.
+* Dəyişiklik siyahısında və buraxılış qeydlərində hər bənd artıq TikTok adı ilə başlamır.
 
 ## 0.80.0 (2026-11-01)
 

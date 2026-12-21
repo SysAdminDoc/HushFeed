@@ -5,6 +5,7 @@ import app.morphe.takes
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
+import app.morphe.util.addInstruction
 import app.morphe.util.getReference
 import com.android.tools.smali.dexlib2.Opcodes
 import com.android.tools.smali.dexlib2.iface.instruction.NarrowLiteralInstruction
@@ -57,6 +58,18 @@ class SharePanelFixturesTest {
             assertEquals(listOf(id), native.implementation!!.instructions.filterIsInstance<NarrowLiteralInstruction>()
                 .map { it.narrowLiteral }.filter { it in SHARE_ACTION_IDS })
 
+            // Another enabled patch can already observe the view at entry.
+            val prefixed = MutableMethod(native)
+            prefixed.addInstruction(0, "invoke-static/range {p0 .. p0}, Lfixture/Observer;->attached(Landroid/view/View;)V")
+            prefixed.notifyPanelBound()
+            prefixed.bindActionOrientation()
+            val managers = prefixed.implementation!!.instructions.filter {
+                it.getReference<MethodReference>()?.name == "actionOrientation"
+            }
+            assertEquals(listOf(4 to 3, 4 to 2), managers.map {
+                val call = it as com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
+                call.registerC to call.registerD
+            })
             val mutable = MutableMethod(native)
             val before = mutable.implementation!!.instructions.toList()
             val targets = before.filterIsInstance<OffsetInstruction>().map { branch ->

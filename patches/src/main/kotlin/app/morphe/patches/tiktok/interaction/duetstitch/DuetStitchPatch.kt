@@ -7,7 +7,12 @@
 package app.morphe.patches.tiktok.interaction.duetstitch
 
 import app.morphe.patcher.Fingerprint
+import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.util.addInstruction
+import app.morphe.util.getReference
+import app.morphe.util.replaceInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patches.tiktok.misc.settings.configurableBytecodePatch as bytecodePatch
 import app.morphe.patches.shared.compat.AppCompatibilities
@@ -45,8 +50,8 @@ private object StitchSettingFingerprint : Fingerprint(
  * one through DuetHelperKt.checkDuetSetting, the stitch one inline in the share sheet's Stitch
  * entry, the stitch status and the Stitch button. A video that allowed friends could still
  * lose Duet to an account that allowed nobody. On every fixture those checks are the only
- * readers of these two getters, so the owner's own settings screen is not among them, and
- * DuetStitchCallersTest holds each build to that.
+ * readers of these two getters, once equality
+ * and hashing read the stored values directly. The owner's own settings screen is not among them.
  */
 private object AuthorDuetSettingFingerprint : Fingerprint(
     definingClass = USER,
@@ -87,6 +92,57 @@ private object AllowAddingToStoryFingerprint : Fingerprint(
     parameters = emptyList(),
 )
 
+private const val UPDATE = "Lcom/ss/android/ugc/aweme/feed/model/AwemeUpdateExtKt;"
+
+private object CopyPost : Fingerprint(
+    definingClass = AWEME, name = "clone", returnType = AWEME, parameters = emptyList(),
+)
+private object UpdatePost : Fingerprint(
+    definingClass = UPDATE, name = "update", returnType = "V", parameters = listOf(AWEME, AWEME),
+)
+private object SameUser : Fingerprint(
+    definingClass = USER, name = "equals", returnType = "Z", parameters = listOf("Ljava/lang/Object;"),
+)
+private object UserHash : Fingerprint(
+    definingClass = USER, name = "hashCode", returnType = "I", parameters = emptyList(),
+)
+
+/**
+ * A copy must not persist the answer given to the share sheet. Likewise changing the
+ * switch cannot change an existing user's hash or equality. On 48.3.2 each getter
+ * reads just the corresponding int field. Keep that read at these four callers.
+ */
+internal fun MutableMethod.preserveDuetStitchCopy() {
+    val owner = if (definingClass == USER) USER else AWEME
+    val code = implementation!!.instructions.toList()
+    val reads = code.indices.mapNotNull { index ->
+        val call = code[index].getReference<MethodReference>() ?: return@mapNotNull null
+        if (call.definingClass != owner || call.returnType != "I" || call.parameterTypes.isNotEmpty()) {
+            return@mapNotNull null
+        }
+        val field = when (call.name) {
+            "getDuetSetting" -> "duetSetting"
+            "getStitchSetting" -> "stitchSetting"
+            else -> return@mapNotNull null
+        }
+        check(code[index].opcode == Opcode.INVOKE_VIRTUAL && code[index + 1].opcode == Opcode.MOVE_RESULT)
+        val receiver = (code[index] as FiveRegisterInstruction).registerC
+        val result = (code[index + 1] as OneRegisterInstruction).registerA
+        check(receiver <= 15 && result <= 15)
+        index to "iget v$result, v$receiver, $owner->$field:I"
+    }
+    val expected = when (name) {
+        "equals" -> 4
+        "hashCode" -> 1
+        else -> 2
+    }
+    check(reads.size == expected) { "Duet and Stitch reads changed in $definingClass->$name" }
+    for ((index, read) in reads.asReversed()) {
+        replaceInstruction(index, read)
+        implementation!!.removeInstruction(index + 1)
+    }
+}
+
 @Suppress("unused")
 val duetStitchPatch = bytecodePatch(
     name = "Allow Duet and Stitch",
@@ -101,6 +157,9 @@ val duetStitchPatch = bytecodePatch(
     compatibleWith(*AppCompatibilities.tiktok())
 
     execute {
+        for (caller in listOf(CopyPost, UpdatePost, SameUser, UserHash)) {
+            caller.method.preserveDuetStitchCopy()
+        }
         for ((fingerprint, answer) in listOf(
             DuetSettingFingerprint to "setting",
             StitchSettingFingerprint to "setting",

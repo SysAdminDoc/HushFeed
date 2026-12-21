@@ -169,7 +169,7 @@ final class LiveStreamSources {
                 } catch (IOException failure) {
                     if (control.stopRequested()) return;
                     lost = failure;
-                    Logger.printDebug(() -> "LIVE recording connection lost, opening it again: " + failure);
+                    Logger.printDebug(() -> "LIVE recording connection lost, opening it again: " + failure.getClass().getSimpleName());
                 }
                 if (tags.written() > before) {
                     tries.succeeded();

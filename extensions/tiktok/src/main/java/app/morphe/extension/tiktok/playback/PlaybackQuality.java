@@ -7,10 +7,12 @@
 package app.morphe.extension.tiktok.playback;
 
 import android.content.Context;
+import android.content.SharedPreferences;
 import android.net.ConnectivityManager;
 import android.os.SystemClock;
 
 import app.morphe.extension.shared.Logger;
+import app.morphe.extension.shared.settings.Setting;
 import app.morphe.extension.shared.Utils;
 import app.morphe.extension.shared.diagnostics.HookStatus;
 import app.morphe.extension.shared.settings.preference.LogBufferManager;
@@ -76,6 +78,11 @@ public final class PlaybackQuality {
     /** Models actually parsed, for tests to tell a cache hit from a second parse. */
     static volatile int parsedForTests;
     private static volatile MeteredState meteredState;
+    private static volatile SharedPreferences observing;
+    private static final SharedPreferences.OnSharedPreferenceChangeListener LIMITS = (prefs, key) -> {
+        if (key == null || key.equals(Settings.PLAYBACK_QUALITY.key)
+                || key.equals(Settings.PLAYBACK_QUALITY_METERED.key)) meteredState = null;
+    };
 
     /**
      * Getters already described in the log, so an unusable model costs one line and not one per
@@ -91,12 +98,32 @@ public final class PlaybackQuality {
     private PlaybackQuality() {}
 
     /**
+     * TikTok marks early play requests for software decoding even when the same video can
+     * play in hardware later. Let its regular decoder selection run from the first play.
+     * This leaves any software requirement already on the request or video model intact.
+     */
+    public static int startupSoftwareLimit(int play, int limit) {
+        if (play < 1 || play >= limit || !SettingsStatus.playbackQualityEnabled
+                || !Settings.HARDWARE_DECODE.get()) return limit;
+        HookStatus.bound(FAMILY, "startup software limit skipped");
+        return 0;
+    }
+
+    /**
      * The quality that applies right now. The mobile data choice is a ceiling: it lowers what
      * plays on a metered connection and never raises it, so setting 360p everywhere and 720p
      * on mobile data still gives 360p.
      */
     public static String mode() {
-        return effectiveMode(Settings.PLAYBACK_QUALITY.get(), Settings.PLAYBACK_QUALITY_METERED.get(), isMetered());
+        String mode = Settings.PLAYBACK_QUALITY.get();
+        String mobile = effectiveMode(mode, Settings.PLAYBACK_QUALITY_METERED.get(), true);
+        if (java.util.Objects.equals(mobile, mode)) {
+            // Don't ask Android about a connection that can't affect playback. The next
+            // time a limit applies we may be on a different network.
+            if (meteredState != null) meteredState = null;
+            return mode;
+        }
+        return isMetered() ? mobile : mode;
     }
 
     static String effectiveMode(String mode, String meteredMode, boolean metered) {
@@ -187,6 +214,12 @@ public final class PlaybackQuality {
 
     private static boolean isMetered() {
         long now = SystemClock.elapsedRealtime();
+        // Both limits can change between two player callbacks.
+        SharedPreferences prefs = Setting.preferences.preferences;
+        if (observing != prefs) {
+            prefs.registerOnSharedPreferenceChangeListener(LIMITS);
+            observing = prefs;
+        }
         MeteredState cached = meteredState;
         if (cached != null && now - cached.atMs <= METERED_CACHE_MS) return cached.metered;
 
@@ -614,7 +647,7 @@ public final class PlaybackQuality {
 
     /** Named fields let the shared gear selector read the same metadata as native BitRate objects. */
     public static final class Variant {
-        public final String gearName;
+        public final String gearName, definition;
         public final long bitRate;
         public final Address playAddr;
         final int index;
@@ -622,6 +655,8 @@ public final class PlaybackQuality {
             this.index = index;
             Object name = value(source, "gear_name");
             gearName = name == null ? "" : name.toString();
+            Object label = value(source, "definition");
+            definition = label == null ? "" : label.toString();
             long actual = number(source, "real_bitrate");
             bitRate = actual > 0 ? actual : number(source, "bitrate");
             playAddr = new Address(source);
@@ -632,7 +667,10 @@ public final class PlaybackQuality {
         public final long size, width, height;
         public final List<String> urlList = new ArrayList<>();
         Address(Object source) {
-            size = number(source, "size"); width = number(source, "vwidth"); height = number(source, "vheight");
+            size = number(source, "size");
+            long w = number(source, "vwidth"), h = number(source, "vheight");
+            width = w > 0 ? w : number(source, "width");
+            height = h > 0 ? h : number(source, "height");
             for (String key : new String[]{"main_url", "backup_url_1", "backup_url_2", "backup_url_3"}) {
                 Object url = value(source, key);
                 if (url instanceof String) urlList.add((String) url);

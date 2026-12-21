@@ -1,0 +1,106 @@
+package app.morphe.extension.tiktok.playback;
+
+import static org.junit.Assert.assertEquals;
+
+import android.app.Activity;
+import android.os.Looper;
+import android.view.View;
+import android.widget.ImageView;
+
+import app.morphe.extension.shared.Utils;
+import app.morphe.extension.tiktok.settings.Settings;
+import java.time.Duration;
+import org.junit.After;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.Robolectric;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.Shadows;
+import org.robolectric.annotation.Config;
+
+@RunWith(RobolectricTestRunner.class)
+@Config(manifest = Config.NONE, sdk = 28)
+public class VideoCoversTest {
+    @After public void reset() {
+        Settings.DELAY_VIDEO_COVERS.resetToDefault();
+    }
+
+    @Test public void fastScrollNeverDrawsTheStillAndAReusedCoverHasItsOwnDelay() {
+        try (var owner = Robolectric.buildActivity(Activity.class).setup().visible()) {
+            Activity activity = owner.get();
+            Utils.setContext(activity);
+            ImageView cover = new ImageView(activity);
+            activity.setContentView(cover);
+            cover.setAlpha(.75f);
+            VideoCovers.onVisibility(cover);
+            assertEquals(.75f, cover.getAlpha(), .001f);
+            Settings.DELAY_VIDEO_COVERS.save(true);
+            VideoCovers.onVisibility(cover);
+            assertEquals(0f, cover.getAlpha(), .001f);
+            waitFor(900);
+            cover.setVisibility(View.GONE);
+            VideoCovers.onVisibility(cover);
+            assertEquals(.75f, cover.getAlpha(), .001f);
+            cover.setVisibility(View.VISIBLE);
+            VideoCovers.onVisibility(cover);
+            waitFor(600);
+            assertEquals("the first video showed the next cover", 0f, cover.getAlpha(), .001f);
+            waitFor(900);
+            assertEquals("a slow load lost its fallback", .75f, cover.getAlpha(), .001f);
+            VideoCovers.onVisibility(cover);
+            cover.setVisibility(View.GONE);
+            VideoCovers.onVisibility(cover);
+            waitFor(1500);
+            assertEquals(View.GONE, cover.getVisibility());
+        }
+    }
+
+    @Test public void repeatedShowEventsDoNotKeepAStalledVideoBlank() {
+        try (var owner = Robolectric.buildActivity(Activity.class).setup().visible()) {
+            Activity activity = owner.get();
+            Utils.setContext(activity);
+            ImageView cover = new ImageView(activity);
+            activity.setContentView(cover);
+            Settings.DELAY_VIDEO_COVERS.save(true);
+            VideoCovers.onVisibility(cover);
+            waitFor(750);
+            VideoCovers.onVisibility(cover);
+            waitFor(500);
+            assertEquals(1f, cover.getAlpha(), 0f);
+            VideoCovers.onVisibility(cover);
+            assertEquals("a stalled video lost its visible fallback", 1f, cover.getAlpha(), 0f);
+        }
+    }
+
+    @Test public void detachRestoresTheFallbackAndForgetsThePreviousDeadline() {
+        try (var owner = Robolectric.buildActivity(Activity.class).setup().visible()) {
+            Activity activity = owner.get();
+            Utils.setContext(activity);
+            ImageView cover = new ImageView(activity);
+            cover.setAlpha(.6f);
+            Settings.DELAY_VIDEO_COVERS.save(true);
+            VideoCovers.onVisibility(cover);
+            assertEquals("no delay can run off screen", .6f, cover.getAlpha(), .001f);
+            activity.setContentView(cover);
+            VideoCovers.onVisibility(cover);
+            assertEquals(0f, cover.getAlpha(), .001f);
+            waitFor(700);
+            activity.setContentView(new View(activity));
+            assertEquals(.6f, cover.getAlpha(), .001f);
+            activity.setContentView(cover);
+            VideoCovers.onVisibility(cover);
+            waitFor(700);
+            assertEquals(0f, cover.getAlpha(), .001f);
+            waitFor(600);
+            assertEquals(.6f, cover.getAlpha(), .001f);
+            activity.setContentView(new View(activity));
+            activity.setContentView(cover);
+            VideoCovers.onVisibility(cover);
+            assertEquals(0f, cover.getAlpha(), .001f);
+        }
+    }
+
+    private static void waitFor(long ms) {
+        Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(ms));
+    }
+}

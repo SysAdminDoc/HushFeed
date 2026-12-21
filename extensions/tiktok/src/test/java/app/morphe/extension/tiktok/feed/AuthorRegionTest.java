@@ -13,6 +13,9 @@ import android.os.Looper;
 import android.text.SpannableString;
 import android.text.TextUtils;
 import android.text.Spanned;
+import android.text.TextPaint;
+import android.text.style.MetricAffectingSpan;
+import android.util.TypedValue;
 import android.text.style.StyleSpan;
 import android.view.View;
 import android.view.ViewGroup;
@@ -23,11 +26,13 @@ import android.widget.TextView;
 import app.morphe.extension.shared.Utils;
 import app.morphe.extension.tiktok.blockauthor.CurrentVideoAuthor;
 import app.morphe.extension.tiktok.blockauthor.FeedVisibility;
+import app.morphe.extension.tiktok.publishdate.AlwaysShowPublishDatePatch;
 import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.settings.SettingsStatus;
 
 import com.ss.android.ugc.aweme.common.widget.VerticalViewPager;
 import com.ss.android.ugc.aweme.detail.ui.DetailActivity;
+import com.ss.android.ugc.aweme.feed.model.Aweme;
 import com.ss.android.ugc.aweme.main.MainActivity;
 
 import java.lang.reflect.Method;
@@ -566,9 +571,9 @@ public class AuthorRegionTest {
 
     /** Stands in for VideoItemParams, which hands the player its Aweme. */
     public static final class Params {
-        public final Clip aweme;
+        public final Object aweme;
 
-        Params(Clip aweme) {
+        Params(Object aweme) {
             this.aweme = aweme;
         }
     }
@@ -1185,6 +1190,116 @@ public class AuthorRegionTest {
             Settings.SHOW_AUTHOR_HANDLE.resetToDefault();
             Settings.SHOW_AUTHOR_REGION.resetToDefault();
             reset.invoke(null);
+        }
+    }
+
+    public static final class BoundVideo extends Aweme {
+        public final String region;
+        final boolean story;
+
+        BoundVideo(String region, boolean story) {
+            this.region = region;
+            this.story = story;
+        }
+
+        @Override public String getAid() { return "123456"; }
+        @Override public long getCreateTime() { return 1_732_000_000L; }
+        @Override public boolean getIsTikTokStory() { return story; }
+        @Override public int getAwemeType() { return 0; }
+    }
+
+    private void assertStyled(CharSequence value, int at) {
+        assertTrue("missing date or country styling on " + value, value instanceof Spanned);
+        TextPaint paint = new TextPaint();
+        paint.setAlpha(200);
+        paint.setTextSize(10);
+        for (MetricAffectingSpan style : ((Spanned) value).getSpans(at, at + 1, MetricAffectingSpan.class)) {
+            style.updateDrawState(paint);
+        }
+        assertEquals(100, paint.getAlpha());
+        assertEquals(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 21,
+                context.getResources().getDisplayMetrics()), paint.getTextSize(), 0.01f);
+    }
+
+    @Test public void inlineControlsStyleOnlyCountryAndDateOnSearchAndStoryRows() throws Exception {
+        boolean dates = SettingsStatus.alwaysShowPublishDateEnabled;
+        SettingsStatus.alwaysShowPublishDateEnabled = true;
+        Settings.ALWAYS_SHOW_PUBLISH_DATE.save(true);
+        Settings.SHOW_AUTHOR_REGION.save(true);
+        Settings.COUNTRY_DATE_UNDER_CAPTION.save(false);
+        Settings.COUNTRY_DATE_TEXT_SIZE.save(21);
+        Settings.COUNTRY_DATE_OPACITY.save(50);
+        String pkg = context.getPackageName();
+        try (var owner = Robolectric.buildActivity(DetailActivity.class).setup().visible()) {
+            Activity activity = owner.get();
+            Utils.setContext(activity);
+            FrameLayout container = new FrameLayout(activity);
+            LinearLayout row = feedRow("Sam");
+            container.addView(row);
+            activity.setContentView(container);
+            TextView name = (TextView) row.getChildAt(0);
+            TextView date = (TextView) row.getChildAt(1);
+            date.setText("");
+            date.setVisibility(View.GONE);
+            AuthorRegion.install(activity);
+            RowComponent component = new RowComponent(container);
+            AuthorRegion.onRowBound(component, new Params(new BoundVideo("jp", false)));
+            Shadows.shadowOf(Looper.getMainLooper()).idle();
+            layOut(container);
+            container.getViewTreeObserver().dispatchOnGlobalLayout();
+            assertEquals("Sam · JP", name.getText().toString());
+            assertStyled(name.getText(), 6);
+            assertEquals(0, ((Spanned) name.getText()).getSpans(0, 3, MetricAffectingSpan.class).length);
+            assertEquals(View.VISIBLE, date.getVisibility());
+            assertTrue(date.length() > 2);
+            assertStyled(date.getText(), 1);
+
+            container.setId(0x7f0a7001);
+            FeedVisibility.resolveForTests(pkg, "vp_story_collection", container.getId());
+            Settings.REGION_AS_FLAG.save(true);
+            AuthorRegion.onRowBound(component, new Params(new BoundVideo("gb", true)));
+            Shadows.shadowOf(Looper.getMainLooper()).idle();
+            assertEquals("Sam · " + AuthorRegion.flag("GB"), name.getText().toString());
+            assertStyled(name.getText(), 6);
+            assertStyled(date.getText(), 1);
+
+            Settings.ALWAYS_SHOW_PUBLISH_DATE.save(false);
+            Settings.COUNTRY_DATE_TEXT_SIZE.save(0);
+            Settings.COUNTRY_DATE_OPACITY.save(100);
+            AuthorRegion.onVideoChanged();
+            Shadows.shadowOf(Looper.getMainLooper()).idle();
+            assertEquals(View.GONE, date.getVisibility());
+            assertEquals("", date.getText().toString());
+            assertTrue(!(name.getText() instanceof Spanned)
+                    || ((Spanned) name.getText()).getSpans(0, name.length(), MetricAffectingSpan.class).length == 0);
+        } finally {
+            FeedVisibility.resolveForTests(pkg, "vp_story_collection", 0);
+            SettingsStatus.alwaysShowPublishDateEnabled = dates;
+            Settings.ALWAYS_SHOW_PUBLISH_DATE.resetToDefault();
+            Settings.SHOW_AUTHOR_REGION.resetToDefault();
+            Settings.REGION_AS_FLAG.resetToDefault();
+            Settings.COUNTRY_DATE_TEXT_SIZE.resetToDefault();
+            Settings.COUNTRY_DATE_OPACITY.resetToDefault();
+            AuthorRegion.restore();
+        }
+    }
+
+    @Test public void aSearchCardUsesItsOwnCountryAndDateRatherThanTheLastPlayingVideo() {
+        boolean dates = SettingsStatus.alwaysShowPublishDateEnabled;
+        SettingsStatus.alwaysShowPublishDateEnabled = true;
+        Settings.SHOW_AUTHOR_REGION.save(true);
+        Settings.COUNTRY_DATE_TEXT_SIZE.save(21);
+        Settings.COUNTRY_DATE_OPACITY.save(50);
+        try {
+            CharSequence label = AlwaysShowPublishDatePatch.searchCardDate("4h ago", new BoundVideo("fr", false));
+            assertEquals("4h ago · FR", label.toString());
+            assertStyled(label, 0);
+            assertStyled(label, label.length() - 1);
+        } finally {
+            SettingsStatus.alwaysShowPublishDateEnabled = dates;
+            Settings.SHOW_AUTHOR_REGION.resetToDefault();
+            Settings.COUNTRY_DATE_TEXT_SIZE.resetToDefault();
+            Settings.COUNTRY_DATE_OPACITY.resetToDefault();
         }
     }
 

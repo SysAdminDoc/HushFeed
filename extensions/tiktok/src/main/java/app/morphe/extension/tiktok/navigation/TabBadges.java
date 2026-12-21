@@ -54,7 +54,7 @@ public final class TabBadges {
     /** Whether the bubble over Inbox stays down this time TikTok would show it. */
     public static boolean hideInboxBubble() {
         HookStatus.bound(FAMILY, "inbox bubble");
-        return Settings.HIDE_TAB_BADGES.get();
+        return Settings.HIDE_TAB_BADGES.get() || Settings.HIDE_INBOX_BUBBLE.get();
     }
 
     /**

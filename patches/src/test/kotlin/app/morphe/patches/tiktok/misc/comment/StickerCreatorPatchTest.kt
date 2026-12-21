@@ -13,6 +13,7 @@ import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.Opcodes
 import com.android.tools.smali.dexlib2.builder.BuilderOffsetInstruction
 import com.android.tools.smali.dexlib2.iface.ClassDef
+import com.android.tools.smali.dexlib2.iface.Method
 import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.Instruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
@@ -20,6 +21,7 @@ import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.RegisterRangeInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
+import com.android.tools.smali.dexlib2.iface.reference.StringReference
 import com.android.tools.smali.dexlib2.immutable.ImmutableClassDef
 import com.android.tools.smali.dexlib2.immutable.ImmutableMethod
 import com.android.tools.smali.dexlib2.immutable.ImmutableMethodImplementation
@@ -49,6 +51,32 @@ class StickerCreatorPatchTest {
             for (fingerprint in fingerprints) {
                 assertEquals("$apk: ${fingerprint.javaClass.simpleName}", 1, taken(fingerprint, classes).size)
             }
+        }
+    }
+
+    @Test
+    fun `the photo selection getter reads the same snapshot as the share link and photo picker`() {
+        fixtures { apk, classes ->
+            val service = classes.single { it.type == "Lcom/ss/android/ugc/aweme/service/PhotoDownloadServiceImpl;" }
+            val methods = service.methods.filter {
+                it.parameterTypes.isEmpty() && AccessFlags.PUBLIC.isSet(it.accessFlags)
+            }
+            assertEquals("$apk: service getter", 1, methods.count {
+                AccessFlags.STATIC.isSet(it.accessFlags) && it.returnType == service.type
+            })
+            val getter = methods.single { !AccessFlags.STATIC.isSet(it.accessFlags) && it.returnType == "I" }
+            fun Method.intReads() = implementation!!.instructions.filter { it.opcode == Opcode.SGET }
+                .map { (it as ReferenceInstruction).reference as FieldReference }.filter { it.type == "I" }
+            val position = getter.intReads().single()
+            val sheet = classes.single { it.type == "Lcom/ss/android/ugc/aweme/share/improve/pkg/AwemeSharePackage;" }
+            val link = sheet.methods.single { method ->
+                method.implementation?.instructions?.any {
+                    ((it as? ReferenceInstruction)?.reference as? StringReference)?.string == "ug_photo_idx"
+                } == true
+            }
+            assertTrue("$apk: shared photo", position in link.intReads())
+            val picker = classes.single { it.type == "Lcom/ss/android/ugc/aweme/photodownload/PhotoModeDownloadFragment;" }
+            assertTrue("$apk: picker selection", picker.methods.any { it.implementation != null && position in it.intReads() })
         }
     }
 

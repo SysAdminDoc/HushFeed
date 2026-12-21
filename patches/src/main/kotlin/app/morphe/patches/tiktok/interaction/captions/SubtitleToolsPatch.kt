@@ -70,10 +70,7 @@ val subtitleToolsPatch = bytecodePatch(
                 "Subtitle tools: ${renderer.type} does not hold exactly one FrameLayout to read " +
                     "the caption root from.",
             )
-        // The fourth parameter is not read. It is a boolean only on 46.2.3; both 46.7.3 and
-        // 46.8.3 pass an edit-hint enum (NONE, TAP_TO_EDIT, EDIT_CTA, EDIT_CTA_HIGHLIGHTED)
-        // there, so pinning it to Z found nothing on either. The hook takes the first four
-        // registers and the extension never wanted the fifth.
+        // Preserve the edit hint as well as the text when a sound change redraws the cue.
         val render = renderer.methods.singleOrNull {
             it.returnType == "V" && it.parameterTypes.size == 4 &&
                 it.parameterTypes[0] == "Ljava/lang/String;" &&
@@ -81,10 +78,12 @@ val subtitleToolsPatch = bytecodePatch(
         } ?: throw PatchException(
             "Subtitle tools: ${renderer.type} has no (String, ?, String, ?)V caption render.",
         )
-        check(mutableClassDefBy(render.parameterTypes[1].toString()).fields.any { it.name == "EXPANDED" }) {
-            "Subtitle tools: ${render.parameterTypes[1]} has no EXPANDED field, so it is not the " +
-                "caption state this reads."
+        val state = mutableClassDefBy(render.parameterTypes[1].toString())
+        check(state.fields.filter { it.type == state.type }.map { it.name }.toSet() == setOf("EXPANDED", "HIDDEN")) {
+            "Subtitle tools: ${state.type} no longer has the two expected caption states."
         }
+        CaptionTrackFilterFingerprint.method.noteFilteredCaption(state.type)
+        render.hookAutoCaptions()
         // The caption's layout goes through CaptionStyle at the render's own call. The setter
         // belongs to TikTok's shared text view (X.09F7 on 47.0.3, which the feed description
         // draws with as well), so a hook inside it gave other text the caption size.
@@ -111,9 +110,10 @@ val subtitleToolsPatch = bytecodePatch(
         render.implementation!!.instructions.withIndex().filter { it.value.opcode == Opcode.RETURN_VOID }
             .map { it.index }.reversed().forEach { index ->
                 render.addInstructionsAtControlFlowLabel(index,
-                    "invoke-static/range { p0 .. p3 }, ${EXTENSION}CaptionTools;->onCaption(Ljava/lang/Object;Ljava/lang/String;Ljava/lang/Object;Ljava/lang/String;)V")
+                    "invoke-static/range { p0 .. p4 }, ${EXTENSION}CaptionTools;->onNativeCaption(Ljava/lang/Object;Ljava/lang/String;Ljava/lang/Object;Ljava/lang/String;Ljava/lang/Object;)V")
             }
         val extension = mutableClassDefBy("${EXTENSION}CaptionTools;")
+        extension.methods.single { it.name == "replayNativeCaption" }.replayCaption(render)
         val original = extension.methods.singleOrNull { it.name == "rootOf" }
             ?: throw PatchException("Subtitle tools: the extension has no rootOf to rewrite.")
         val bridge = original.cloneMutable(additionalRegisters = 1)

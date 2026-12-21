@@ -24,10 +24,34 @@ import app.morphe.extension.tiktok.settings.Settings;
 public final class NotificationControls {
     /** The channel a new follower notification goes out on, from PushService's own list. */
     private static final String FOLLOWER_CHANNEL = "follow_push";
+    // TikTok adds the selected sound ID before handing the push to Android.
+    private static final java.util.regex.Pattern FOLLOWER_SOUND =
+            java.util.regex.Pattern.compile(FOLLOWER_CHANNEL + "_associated_[0-9]+");
     /** How the server's notice codes for the Inbox's streak banners begin. */
     private static final String STREAK_BANNER = "streak";
 
     private NotificationControls() {}
+
+    /**
+     * TikTok can intercept a message before it reaches the notification handler. The same
+     * event also reports later outcomes such as no_permission, so count only known early
+     * branches. Neither the message nor the reason goes into the report.
+     */
+    public static void nativePushIntercepted(Object message, String reason) {
+        if (message == null || reason == null) return;
+        switch (reason) {
+            case "intercepted_by_inner_push":
+            case "is_processing_one":
+            case "intercept_silent_messages":
+            case "filter_by_uid":
+            case "live_multi_guest_push":
+            case "consent_status_block":
+            case "compile_error_or_freq_ctrl":
+                PushDeliveryReport.record(PushDeliveryReport.Stage.NATIVE_SKIPPED,
+                        PushDeliveryReport.family(channelOf(message)));
+                break;
+        }
+    }
 
     /**
      * True when this push should never reach the notification drawer: every one while Turn off
@@ -50,7 +74,8 @@ public final class NotificationControls {
             PushDeliveryReport.record(PushDeliveryReport.Stage.HANDLER_ALLOWED, family);
             return false;
         }
-        boolean drop = FOLLOWER_CHANNEL.equals(channel);
+        boolean drop = FOLLOWER_CHANNEL.equals(channel)
+                || (channel != null && FOLLOWER_SOUND.matcher(channel).matches());
         PushDeliveryReport.record(drop ? PushDeliveryReport.Stage.HANDLER_FOLLOWER
                 : PushDeliveryReport.Stage.HANDLER_ALLOWED, family);
         return drop;

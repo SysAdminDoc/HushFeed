@@ -8,10 +8,13 @@ import app.morphe.Fixtures
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.takes
 import app.morphe.util.getReference
+import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.Opcodes
 import com.android.tools.smali.dexlib2.iface.ClassDef
 import com.android.tools.smali.dexlib2.iface.Method
+import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.NarrowLiteralInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.RegisterRangeInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
@@ -76,7 +79,7 @@ class ProfileThoughtsAnchorsTest {
     }
 
     @Test
-    fun `one callback carries the visibility log and its third argument is rewritten at entry`() {
+    fun `only the profile note callback case has its third argument rewritten at entry`() {
         Fixtures.forEachDeclared { apk ->
             val version = Fixtures.versionOf(apk)
             val taken = methodsOf(apk) { classDef, method -> ThoughtVisibilityCallbackFingerprint.takes(method, classDef) }
@@ -86,6 +89,30 @@ class ProfileThoughtsAnchorsTest {
             assertTrue("$version: $registers registers leave no local", registers - 4 >= 1)
 
             val before = native.implementation!!.instructions.toList()
+            assertTrue(AccessFlags.STATIC.isSet(native.accessFlags))
+            val creation = methodsOf(apk) { owner, method ->
+                owner.type == PROFILE_AVATAR_ASSEM && method.implementation?.instructions?.any {
+                    val call = it.getReference<MethodReference>()
+                    call?.name == "<init>" && call.definingClass == native.definingClass &&
+                        call.parameterTypes.map(CharSequence::toString) == listOf(PROFILE_AVATAR_ASSEM, "I")
+                } == true
+            }.single().second.implementation!!.instructions.toList()
+            val init = creation.indexOfFirst {
+                val call = it.getReference<MethodReference>()
+                call?.name == "<init>" && call.definingClass == native.definingClass
+            }
+            val id = creation[init - 1] as NarrowLiteralInstruction
+            assertEquals((creation[init] as FiveRegisterInstruction).registerE, (id as OneRegisterInstruction).registerA)
+            assertEquals("invoke\$${id.narrowLiteral}", native.name)
+            val read = before.indices.single {
+                before[it].getReference<MethodReference>()?.name == "booleanValue" &&
+                    (before[it] as FiveRegisterInstruction).registerC == registers - 1
+            }
+            val visible = (before[read + 1] as OneRegisterInstruction).registerA
+            assertTrue(before.any {
+                it.opcode == Opcode.IPUT_BOOLEAN && (it as TwoRegisterInstruction).registerA == visible &&
+                    it.getReference<FieldReference>()?.definingClass == PROFILE_AVATAR_ASSEM
+            })
             val patched = MutableMethod(native)
             patched.keepThoughtSpaceClosed(PATCH)
             val after = patched.implementation!!.instructions.toList()

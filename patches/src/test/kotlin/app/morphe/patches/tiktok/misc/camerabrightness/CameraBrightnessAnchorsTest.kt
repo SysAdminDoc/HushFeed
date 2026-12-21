@@ -12,6 +12,7 @@ import com.android.tools.smali.dexlib2.iface.ClassDef
 import com.android.tools.smali.dexlib2.iface.Method
 import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.Instruction
+import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OffsetInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
@@ -82,7 +83,23 @@ class CameraBrightnessAnchorsTest {
                 // Everything else is TikTok's, in its own order (the payload's alignment nop can move).
                 fun rest(code: List<Instruction>, skip: Int) =
                     code.filterIndexed { index, instruction -> index != skip && instruction.opcode != Opcode.NOP }.map { it.opcode }
-                assertEquals("$label: TikTok's code moved", rest(before, storeAt), rest(after, callAt))
+                val scene = fingerprint == FrontFlashSceneFingerprint || fingerprint == FillLightFullBrightnessFingerprint
+                val extra = after.indices.filter { after[it].getReference<MethodReference>()?.name == "allowFlashBrightness" }
+                assertEquals("$label: coordinator flags filtered", if (scene) 1 else 0, extra.size)
+                if (scene) {
+                    val i = extra.single()
+                    val coordinator = after[i + 2] as FiveRegisterInstruction
+                    assertEquals(Opcode.INVOKE_STATIC, coordinator.opcode)
+                    assertEquals(listOf("Landroid/app/Activity;", "Z"),
+                        coordinator.getReference<MethodReference>()!!.parameterTypes.map(CharSequence::toString))
+                    assertEquals(Opcode.RETURN_VOID, after[i + 3].opcode)
+                    assertEquals(coordinator.registerD, (after[i] as FiveRegisterInstruction).registerC)
+                    assertEquals(Opcode.MOVE_RESULT, after[i + 1].opcode)
+                    assertEquals(coordinator.registerD, (after[i + 1] as OneRegisterInstruction).registerA)
+                    assertEquals(0, branchesOnto(after, i + 2))
+                }
+                val stock = rest(after, callAt).filterIndexed { i, _ -> extra.none { i == it || i == it + 1 } }
+                assertEquals("$label: TikTok's code moved", rest(before, storeAt), stock)
 
                 // A branch that landed on the store lands on the call.
                 assertEquals("$label: a branch lost its target", branchesOnto(before, storeAt), branchesOnto(after, callAt))

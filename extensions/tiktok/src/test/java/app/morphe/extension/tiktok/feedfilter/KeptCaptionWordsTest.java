@@ -102,6 +102,24 @@ public class KeptCaptionWordsTest {
                 new Item("a", "dance"), new Item("b", "prank"), new Item("c", "")));
     }
 
+    @Test public void theVideoPlayingStaysWhenTheFirstMatchingCaptionArrives() {
+        FeedItemList page = new FeedItemList();
+        Item playing = new Item("a", "dance");
+        page.items = new ArrayList<>(List.of(playing, new Item("b", "prank")));
+        FeedItemsFilter.filter(page);
+        assertEquals(List.of(playing), page.items);
+
+        Item match = new Item("pasta", "pasta #recipe");
+        page.items.add(new Item("c", "vlog"));
+        page.items.add(match);
+        FeedItemsFilter.filterOnRead(page);
+        assertEquals(List.of(playing, match), page.items);
+
+        Settings.BLOCKED_CAPTION_WORDS.save("dance");
+        FeedItemsFilter.filterOnRead(page);
+        assertEquals(List.of(match), page.items);
+    }
+
     @Test public void theBatchFallbackNeverPutsBackWhatAnotherRuleTookOut() {
         Settings.BLOCKED_CAPTION_WORDS.save("prank");
         assertEquals(List.of("b"), forYou(

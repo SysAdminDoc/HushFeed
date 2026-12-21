@@ -258,6 +258,15 @@ final class FakeTikTok {
             account.log("doGet " + url + " " + query + (addCommonParam ? "" : " without the app's query"));
             if (account.dropping.getAsBoolean()) return new Call(null, Account.dropped());
             if ("/aweme/v1/notice/multi/".equals(url)) return new Call(new RenamedResponse(account.noticeList(query)));
+            if ("/tiktok/notice/system_notice_box/v1/".equals(url)) {
+                try {
+                    org.json.JSONObject group = new org.json.JSONObject(query.get("group"));
+                    account.systemGets.add(group);
+                    return new Call(new RenamedResponse(account.systemPages.get(group.optString("cursor", ""))));
+                } catch (org.json.JSONException failure) {
+                    throw new AssertionError(failure);
+                }
+            }
             return new Call(new RenamedResponse(account.commentHistory(url, query)));
         }
 
@@ -455,6 +464,9 @@ final class FakeTikTok {
         final List<String> comments = new ArrayList<>();
         /** Your Activity page's notifications, newest first, each made a minute before the one above. */
         final List<String> notices = new ArrayList<>();
+        final Map<String, String> systemPages = new java.util.HashMap<>();
+        boolean activityUnavailable;
+        final List<org.json.JSONObject> systemGets = new ArrayList<>();
         /** When each notification was made, by nid, in seconds. */
         final Map<String, Long> noticeTimes = new java.util.concurrent.ConcurrentHashMap<>();
         /** What deleting a notification answers instead of deleting it, by nid, as a JSON body. */
@@ -569,6 +581,7 @@ final class FakeTikTok {
          * one's time as min_time for the next page.
          */
         String noticeList(Map<String, String> query) {
+            if (activityUnavailable) return "{}";
             if (!"0".equals(query.get("scenario"))) throw new AssertionError("scenario " + query);
             org.json.JSONObject asked;
             try {

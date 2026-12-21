@@ -18,6 +18,34 @@ import org.junit.Test
 
 class ExpandActivityListTest {
     @Test
+    fun keepWidthAndSuffixWhenExpandingSeparateAndCombinedActivityText() {
+        val method = MutableMethod(
+            ImmutableMethod(
+                "Lcom/example/Row;", "bind", emptyList(), "V", AccessFlags.PUBLIC.value,
+                null, null, ImmutableMethodImplementation(28, emptyList(), null, null),
+            ),
+        )
+        // Separate and combined Activity text, as on 48.3.2. The width and suffix must survive.
+        method.addInstructions(
+            """
+                invoke-static/range {v18 .. v24}, LX/b;->a(Landroid/widget/TextView;Landroid/text/SpannableStringBuilder;Lcom/ss/android/ugc/aweme/notice/repo/list/bean/BaseNotice;IILX/c;LX/d;)V
+                invoke-static/range {v11 .. v16}, LX/b;->b(Landroid/text/SpannableStringBuilder;Landroid/text/TextPaint;IIII)Landroid/text/SpannableStringBuilder;
+                invoke-static/range {v7 .. v13}, LX/b;->a(Landroid/widget/TextView;Landroid/text/SpannableStringBuilder;Lcom/ss/android/ugc/aweme/notice/repo/list/bean/BaseNotice;IILX/c;LX/d;)V
+                return-void
+            """,
+        )
+        method.expandActivityText()
+        val code = method.implementation!!.instructions
+        val calls = code.filterIsInstance<RegisterRangeInstruction>().filter {
+            ((it as ReferenceInstruction).reference as MethodReference).definingClass.endsWith("/InboxControls;")
+        }
+        assertEquals(listOf(18, 21, 14, 7, 10), calls.map { it.startRegister })
+        assertEquals(listOf(21, 14, 10), code.filter { it.opcode == Opcode.MOVE_RESULT }.map {
+            (it as OneRegisterInstruction).registerA
+        })
+    }
+
+    @Test
     fun `native field and constructor flags survive when expansion is off`() {
         for (atomic in listOf(false, true)) {
             for (native in listOf(false, true)) {

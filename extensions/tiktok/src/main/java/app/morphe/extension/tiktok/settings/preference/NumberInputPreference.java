@@ -8,13 +8,17 @@ import app.morphe.extension.tiktok.settings.L10n;
 import android.app.AlertDialog;
 import android.content.Context;
 import android.content.DialogInterface;
+import android.content.res.ColorStateList;
 import android.os.Bundle;
 import android.preference.EditTextPreference;
+import android.text.Editable;
 import android.text.InputType;
+import android.text.TextWatcher;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.EditText;
 import android.widget.LinearLayout;
+import android.widget.SeekBar;
 import android.widget.TextView;
 
 import app.morphe.extension.shared.settings.IntegerSetting;
@@ -30,6 +34,8 @@ public class NumberInputPreference extends EditTextPreference {
     private final String pluralUnit;
     /** Non-null means "show this label instead of the value and unit when the value is zero." */
     private String zeroLabel;
+    private boolean useSlider;
+    private TextWatcher sliderWatcher;
 
     public NumberInputPreference(Context context, String title, String summary,
                                  IntegerSetting setting) {
@@ -87,6 +93,11 @@ public class NumberInputPreference extends EditTextPreference {
     public NumberInputPreference zeroMeans(String label) {
         zeroLabel = label;
         setValue(getText());
+        return this;
+    }
+
+    public NumberInputPreference withSlider() {
+        useSlider = true;
         return this;
     }
 
@@ -245,12 +256,44 @@ public class NumberInputPreference extends EditTextPreference {
         editText.setSelectAllOnFocus(true);
         SettingsUi.styleEditText(editText);
         SettingsUi.labelEditor(title, editText);
+        if (useSlider) addSlider(dialogView, editText);
         dialogView.addView(editText, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT
         ));
 
         return dialogView;
+    }
+
+    /** Both inputs edit the same draft. The usual Save button still validates and commits it. */
+    private void addSlider(LinearLayout dialogView, EditText field) {
+        SeekBar slider = new SeekBar(getContext());
+        slider.setMax(maxValue - minValue);
+        slider.setContentDescription(getTitle());
+        ColorStateList tint = ColorStateList.valueOf(SettingsUi.accent());
+        slider.setProgressTintList(tint);
+        slider.setThumbTintList(tint);
+        slider.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override public void onProgressChanged(SeekBar bar, int progress, boolean fromUser) {
+                if (!fromUser) return;
+                field.setText(String.valueOf(minValue + progress));
+                field.setSelection(field.length());
+            }
+
+            @Override public void onStartTrackingTouch(SeekBar bar) { }
+            @Override public void onStopTrackingTouch(SeekBar bar) { }
+        });
+        // EditTextPreference binds the saved text after creating the dialog view.
+        sliderWatcher = new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) { }
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) { }
+            @Override public void afterTextChanged(Editable text) {
+                slider.setProgress(parseAndClamp(text.toString()) - minValue);
+            }
+        };
+        field.addTextChangedListener(sliderWatcher);
+        dialogView.addView(slider, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, SettingsUi.dp(getContext(), 48)));
     }
 
     @Override
@@ -282,6 +325,10 @@ public class NumberInputPreference extends EditTextPreference {
 
     @Override
     protected void onDialogClosed(boolean positiveResult) {
+        if (sliderWatcher != null) {
+            getEditText().removeTextChangedListener(sliderWatcher);
+            sliderWatcher = null;
+        }
         if (positiveResult) saveTypedValue();
     }
 

@@ -172,6 +172,14 @@ public final class PlayerCache {
         if (key != null && !key.contains("bytevc2") && !keys.contains(key)) keys.add(key);
     }
 
+    /** Even a partial first segment means the player already has a head start. */
+    public static boolean hasBufferedBytes(String key) throws ReflectiveOperationException {
+        Object loader = loader();
+        if (loader == null) throw new IllegalStateException("Player cache unavailable");
+        Object info = loader.getClass().getMethod("getCacheInfo", String.class).invoke(loader, key);
+        return info != null && info.getClass().getField("mCacheSize").getLong(info) > 0;
+    }
+
     private static Object loader() throws ReflectiveOperationException {
         Class<?> type = Class.forName(LOADER, false, PlayerCache.class.getClassLoader());
         return type.getMethod("getInstance").invoke(null);

@@ -9,6 +9,7 @@ import android.view.ViewGroup;
 import android.widget.TextView;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.WeakHashMap;
 
@@ -28,7 +29,9 @@ import app.morphe.extension.tiktok.settings.Settings;
  * height follow, and the cell stops clipping what now reaches past its old edges. Everything
  * written is put back when the size goes back to TikTok's.
  */
-final class StoryTray {
+public final class StoryTray {
+    /** FollowingFeedSkylightProtocol's homepage_follow scene on 48.3.2. */
+    private static final int FOLLOWING = 2;
     static final String SHOWS_STORIES = "stories";
     static final String SHOWS_LIVES = "lives";
     static final String SIZE_SMALL = "small";
@@ -39,6 +42,76 @@ final class StoryTray {
     private static final int UNDER_SLOP = 2;
 
     private StoryTray() {
+    }
+
+    private static final class Circle {
+        final int position;
+        final Object item;
+        final long posted;
+
+        Circle(int position, Object item, long posted) {
+            this.position = position;
+            this.item = item;
+            this.posted = posted;
+        }
+    }
+
+    /**
+     * The tray and the viewer share the list published by FeedSkylightListViewModel (#738).
+     * Only exchange dated, followed story circles. A LIVE, the viewer's own circle and any
+     * unfamiliar item keep their positions. Never edit the cache or a creator's playback list.
+     */
+    public static List<?> newestFirst(List<?> items, int scene) {
+        try {
+            if (scene != FOLLOWING || items == null || items.size() < 2
+                    || !Settings.SHOW_NEWEST_FOLLOWING_STORIES.get()) return items;
+            String own = SignedInUser.id();
+            if (own == null || own.isEmpty()) return items;
+            List<Circle> circles = new ArrayList<>();
+            int position = 0;
+            for (Object item : items) {
+                long posted = latestStory(item, own);
+                if (posted > 0) circles.add(new Circle(position, item, posted));
+                position++;
+            }
+            if (circles.size() < 2) return items;
+            List<Circle> sorted = new ArrayList<>(circles);
+            Collections.sort(sorted, (a, b) -> Long.compare(b.posted, a.posted));
+            if (sorted.equals(circles)) return items;
+            List<Object> result = new ArrayList<>(items);
+            for (int i = 0; i < circles.size(); i++) {
+                result.set(circles.get(i).position, sorted.get(i).item);
+            }
+            HookStatus.bound("story tray", "Following stories sorted");
+            return result;
+        } catch (Throwable ex) {
+            HookStatus.threw("story tray", "Following order", ex);
+            Logger.printException(() -> "Could not sort Following stories", ex);
+            return items;
+        }
+    }
+
+    private static long latestStory(Object item, String own) {
+        if (!"story".equals(Reflect.invoke(item, "getCellType"))
+                || !Boolean.FALSE.equals(Reflect.invoke(item, "isUnfollow"))) return 0;
+        Object uid = Reflect.invoke(item, "getUid");
+        if (!(uid instanceof String) || ((String) uid).isEmpty() || own.equals(uid)) return 0;
+        Object collection = Reflect.invoke(item, "getStoryCollection");
+        Object story = Reflect.invoke(collection, "getUserStory");
+        if (story == null || Boolean.TRUE.equals(Reflect.invoke(story, "isStoryGuideCard"))
+                || Boolean.TRUE.equals(Reflect.invoke(story, "getFakeSelfStoryCollection"))) return 0;
+        // StoryFeedViewModel compares the collection's milliseconds with a post's seconds * 1000.
+        Object latest = Reflect.invoke(story, "getLastStoryCreatedAt");
+        long millis = latest instanceof Long ? (long) latest : 0L;
+        Object posts = Reflect.invoke(story, "getStories");
+        long seconds = 0;
+        if (posts instanceof Iterable) {
+            for (Object post : (Iterable<?>) posts) {
+                Object created = Reflect.invoke(post, "getCreateTime");
+                if (created instanceof Long) seconds = Math.max(seconds, (long) created);
+            }
+        }
+        return Math.max(millis, seconds * 1000L);
     }
 
     /** Stories only: the LIVE circles leave both trays. */

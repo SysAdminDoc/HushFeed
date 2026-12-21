@@ -447,6 +447,21 @@ public class AlwaysShowPublishDatePatchTest {
     }
 
     @Test
+    public void japaneseAndChinesePutTheDayPeriodBeforeTheHourOnATwelveHourClock() {
+        TimeZone utc = TimeZone.getTimeZone("UTC");
+        for (Locale locale : new Locale[]{Locale.JAPAN, Locale.CHINA}) {
+            String pm = java.text.DateFormatSymbols.getInstance(locale).getAmPmStrings()[1];
+            for (boolean dayFirst : new boolean[]{false, true}) {
+                String text = AlwaysShowPublishDatePatch.exactTime(POSTED, locale, utc, false, true, false, dayFirst);
+                int marker = text.indexOf(pm);
+                assertTrue(text, marker >= 0 && marker < text.indexOf("3:04:05"));
+                String clock24 = AlwaysShowPublishDatePatch.exactTime(POSTED, locale, utc, true, true, false, dayFirst);
+                assertTrue(clock24, clock24.contains("15:04:05") && !clock24.contains(pm));
+            }
+        }
+    }
+
+    @Test
     public void theClockRewriteLeavesQuotesAndMatchingPatternsAlone() {
         assertEquals("MMM d, y, HH:mm:ss z", AlwaysShowPublishDatePatch.hourStyle("MMM d, y, h:mm:ss a z", true));
         assertEquals("MMM d, y, h:mm:ss a z", AlwaysShowPublishDatePatch.hourStyle("MMM d, y, h:mm:ss a z", false));

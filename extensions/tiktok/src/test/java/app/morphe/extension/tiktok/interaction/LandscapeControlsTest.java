@@ -1,0 +1,346 @@
+/*
+ * Copyright 2026 Hushfeed contributors
+ * https://github.com/SysAdminDoc/hushfeed
+ */
+package app.morphe.extension.tiktok.interaction;
+
+import static org.junit.Assert.*;
+
+import android.app.Activity;
+import android.graphics.Color;
+import android.graphics.drawable.ColorDrawable;
+import android.view.ContextThemeWrapper;
+import android.view.View;
+import android.widget.FrameLayout;
+import android.widget.TextView;
+
+import com.ss.android.ugc.aweme.common.widget.VerticalViewPager;
+import com.ss.android.ugc.aweme.feed.landscape.LandscapeFeedActivity;
+import com.ss.android.ugc.aweme.feed.model.Aweme;
+import com.ss.android.ugc.aweme.feed.model.VideoItemParams;
+
+import org.junit.After;
+import org.junit.Rule;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.Robolectric;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.annotation.Config;
+
+import app.morphe.extension.shared.Utils;
+import app.morphe.extension.tiktok.SettingsContextRule;
+import app.morphe.extension.tiktok.settings.Settings;
+import app.morphe.extension.tiktok.settings.SettingsStatus;
+
+@RunWith(RobolectricTestRunner.class)
+@Config(sdk = 28)
+public class LandscapeControlsTest {
+    @Rule public final SettingsContextRule settings = new SettingsContextRule();
+
+    private static class Clip extends Aweme {
+        int width = 720;
+        int height = 1280;
+        @Override public String getAid() { return "42"; }
+        @Override public int getAwemeType() { return 0; }
+        @Override public boolean isAd() { return false; }
+        @Override public boolean isSoftAd() { return false; }
+        @Override public boolean getIsTikTokStory() { return false; }
+        @Override public long getLiveId() { return 0; }
+        public Object getVideo() { return this; }
+        public int getWidth() { return width; }
+        public int getHeight() { return height; }
+    }
+
+    @After public void reset() {
+        Settings.FULL_SCREEN_IN_HOLD_MENU.resetToDefault();
+        SettingsStatus.fullScreenNextVideosEnabled = false;
+        SettingsStatus.shareSheetEnabled = false;
+        SettingsStatus.videoOverlaysEnabled = false;
+        Settings.FULL_SCREEN_BUTTON.resetToDefault();
+        Settings.FULL_SCREEN_CLEAR.resetToDefault();
+        Settings.FULL_SCREEN_COLLECTIONS.resetToDefault();
+        Settings.FULL_SCREEN_BLACK_MENU.resetToDefault();
+        Utils.setActivity(null);
+    }
+
+    private static void enableHoldMenu() {
+        SettingsStatus.fullScreenNextVideosEnabled = true;
+        SettingsStatus.shareSheetEnabled = true;
+        SettingsStatus.videoOverlaysEnabled = true;
+        Settings.FULL_SCREEN_IN_HOLD_MENU.save(true);
+    }
+
+    @Test public void holdMenuKeepsTheNativeEntranceBoundForEveryVideoShape() {
+        enableHoldMenu();
+        Clip clip = new Clip();
+        for (int[] size : new int[][] {{720, 1280}, {720, 720}, {1280, 720}}) {
+            clip.width = size[0];
+            clip.height = size[1];
+            assertTrue(LandscapeControls.offer(false, clip));
+        }
+        assertFalse(LandscapeControls.offer(false, new Clip() {
+            @Override public int getAwemeType() { return 150; }
+        }));
+        assertFalse(LandscapeControls.offer(false, new Clip() {
+            @Override public boolean getIsTikTokStory() { return true; }
+        }));
+        SettingsStatus.shareSheetEnabled = false;
+        assertFalse(LandscapeControls.offer(false, clip));
+    }
+
+    @Test public void aHiddenButtonOpensOnlyTheCurrentlyBoundVideoInTheSameWindow() {
+        Activity activity = Robolectric.buildActivity(Activity.class).setup().visible().get();
+        Utils.setActivity(activity);
+        enableHoldMenu();
+        Clip clip = new Clip();
+        clip.height = clip.width;
+        VerticalViewPager pager = new VerticalViewPager(activity);
+        FrameLayout cell = new FrameLayout(activity);
+        View button = new View(activity);
+        button.setVisibility(View.GONE);
+        cell.addView(button);
+        pager.addView(cell);
+        show(activity, pager);
+        int orientation = activity.getRequestedOrientation();
+        int[] launched = {0};
+        Cell binding = new Cell(clip);
+        button.setOnClickListener(v -> {
+            assertSame(clip, binding.getItem().getAweme());
+            launched[0]++;
+        });
+        LandscapeControls.entrance(binding, button);
+        assertTrue(LandscapeControls.openVideo(activity, clip));
+        assertEquals(orientation, activity.getRequestedOrientation());
+        assertEquals(View.GONE, button.getVisibility());
+        cell.offsetTopAndBottom(cell.getHeight() * 3 / 4);
+        assertFalse(LandscapeControls.openVideo(activity, clip));
+        cell.offsetTopAndBottom(-cell.getTop());
+        cell.setVisibility(View.GONE);
+        assertFalse(LandscapeControls.openVideo(activity, clip));
+        cell.setVisibility(View.VISIBLE);
+        assertFalse(LandscapeControls.openVideo(activity, new Clip() {
+            @Override public String getAid() { return "43"; }
+        }));
+        Settings.FULL_SCREEN_IN_HOLD_MENU.save(false);
+        assertFalse(LandscapeControls.openVideo(activity, clip));
+        Settings.FULL_SCREEN_IN_HOLD_MENU.save(true);
+        cell.removeView(button);
+        assertFalse(LandscapeControls.openVideo(activity, clip));
+        // An outgoing cell can remain attached while being moved out of the pager.
+        FrameLayout stash = new FrameLayout(activity);
+        stash.addView(button);
+        show(activity, stash);
+        stash.offsetTopAndBottom(stash.getHeight());
+        assertFalse(LandscapeControls.openVideo(activity, clip));
+        assertEquals(1, launched[0]);
+    }
+
+    @Test public void theMenuNeverOffersAViewerForAnAdLiveOrMissingClip() {
+        assertFalse(LandscapeControls.eligibleVideo(null));
+        assertFalse(LandscapeControls.eligibleVideo(new Clip() {
+            @Override public String getAid() { return ""; }
+        }));
+        assertFalse(LandscapeControls.eligibleVideo(new Clip() {
+            @Override public boolean isSoftAd() { return true; }
+        }));
+        assertFalse(LandscapeControls.eligibleVideo(new Clip() {
+            @Override public boolean isAd() { return true; }
+        }));
+        assertFalse(LandscapeControls.eligibleVideo(new Clip() {
+            @Override public long getLiveId() { return 1; }
+        }));
+        assertFalse(LandscapeControls.eligibleVideo(new Clip() {
+            @Override public Object getVideo() { return null; }
+        }));
+    }
+
+    @Test public void theButtonCanStartLandscapeFromAnOrdinaryClip() {
+        Clip clip = new Clip();
+        assertFalse(LandscapeControls.offer(false, clip));
+        assertTrue(LandscapeControls.offer(true, null));
+        Settings.FULL_SCREEN_BUTTON.save(true);
+        assertTrue(LandscapeControls.offer(false, clip));
+        assertFalse(LandscapeControls.offer(false, new Clip() {
+            @Override public int getAwemeType() { return 150; }
+        }));
+        assertFalse(LandscapeControls.offer(false, new Clip() {
+            @Override public boolean isAd() { return true; }
+        }));
+        assertFalse(LandscapeControls.offer(false, new Clip() {
+            @Override public long getLiveId() { return 5; }
+        }));
+        assertFalse(LandscapeControls.offer(false, new Clip() {
+            @Override public Object getVideo() { return null; }
+        }));
+        assertFalse(LandscapeControls.offer(false, null));
+    }
+
+    @Test public void landscapeMenuLetsYouLeaveAutomaticClearDisplayWithoutDuplicatingTheRow() {
+        Activity viewer = Robolectric.buildActivity(LandscapeFeedActivity.class).setup().visible().get();
+        Utils.setActivity(viewer);
+        FrameLayout panel = new FrameLayout(new ContextThemeWrapper(viewer, android.R.style.Theme_Material));
+        FrameLayout window = new FrameLayout(viewer);
+        FrameLayout sheet = new FrameLayout(viewer);
+        sheet.setTag("SKELETON_SHARE_FRAGMENT_ROOT_VIEW");
+        window.addView(sheet);
+        sheet.addView(panel);
+        View actions = new View(viewer);
+        panel.addView(actions);
+        assertTrue(LandscapeControls.showTitle(true));
+        LandscapeControls.menu(panel);
+        assertEquals(1, panel.getChildCount());
+        Settings.FULL_SCREEN_CLEAR.save(true);
+        Settings.FULL_SCREEN_BLACK_MENU.save(true);
+        assertFalse(LandscapeControls.showTitle(true));
+        LandscapeControls.menu(panel);
+        LandscapeControls.menu(panel);
+        assertEquals(Color.BLACK, ((ColorDrawable) panel.getBackground()).getColor());
+        assertEquals(Color.BLACK, ((ColorDrawable) sheet.getBackground()).getColor());
+        assertNull(window.getBackground());
+        assertEquals(2, panel.getChildCount());
+        assertSame(actions, panel.getChildAt(0));
+        TextView exit = (TextView) panel.getChildAt(1);
+        assertEquals("Exit clear display", exit.getText().toString());
+        assertTrue(exit.performClick());
+        assertFalse(Settings.FULL_SCREEN_CLEAR.get());
+        assertEquals(1, panel.getChildCount());
+        assertEquals(0, ((FrameLayout.LayoutParams) actions.getLayoutParams()).topMargin);
+        assertTrue(LandscapeControls.showTitle(true));
+        assertFalse(LandscapeControls.showTitle(false));
+        assertTrue(Settings.FULL_SCREEN_BLACK_MENU.get());
+    }
+
+    @Test public void theExtraButtonNeedsKnownPortraitMediaButStockAlwaysWins() {
+        Settings.FULL_SCREEN_BUTTON.save(true);
+        Clip video = new Clip();
+        for (int[] size : new int[][] {{1280, 720}, {720, 720}, {0, 720}, {720, -1}}) {
+            video.width = size[0];
+            video.height = size[1];
+            assertTrue(LandscapeControls.offer(true, video));
+            assertFalse(LandscapeControls.offer(false, video));
+        }
+        assertFalse(LandscapeControls.offer(false, new Clip() {
+            @Override public Object getVideo() { return new Object(); }
+        }));
+    }
+
+    private static final class Cell {
+        final VideoItemParams item;
+        final Controls model = new Controls();
+        Cell(Clip post) { item = new VideoItemParams(post); }
+        public VideoItemParams getItem() { return item; }
+        public Controls controls() { return model; }
+    }
+
+    private static final class Controls {
+        int restores;
+        public void show() { restores++; }
+    }
+
+    @Test public void exitImmediatelyRestoresOnlyTheCurrentPostBehindTheOpenMenu() {
+        Activity viewer = Robolectric.buildActivity(LandscapeFeedActivity.class).setup().visible().get();
+        Utils.setActivity(viewer);
+        Settings.FULL_SCREEN_CLEAR.save(true);
+        FrameLayout window = new FrameLayout(viewer);
+        VerticalViewPager pager = new VerticalViewPager(viewer);
+        Adapter adapter = new Adapter();
+        pager.current = 0;
+        pager.adapter = adapter;
+        window.addView(pager);
+        Cell current = new Cell(adapter.clip);
+        Cell next = new Cell(new Clip() { @Override public String getAid() { return "43"; } });
+        View first = new View(viewer);
+        View second = new View(viewer);
+        pager.addView(first);
+        pager.addView(second);
+        FrameLayout panel = new FrameLayout(viewer);
+        panel.setBackgroundColor(Color.BLACK);
+        panel.addView(new View(viewer));
+        window.addView(panel);
+        show(viewer, window);
+        LandscapeControls.controls(current, first, "controls", "show");
+        LandscapeControls.controls(next, second, "controls", "show");
+        LandscapeControls.menu(panel);
+        VerticalViewPager leaving = new VerticalViewPager(viewer);
+        leaving.adapter = new Adapter();
+        leaving.current = 0;
+        window.addView(leaving);
+        show(viewer, window);
+        assertTrue(panel.getChildAt(1).performClick());
+        assertTrue("Exit is still available during a page change", Settings.FULL_SCREEN_CLEAR.get());
+        assertEquals(2, panel.getChildCount());
+        window.removeView(leaving);
+        assertEquals(0, current.model.restores);
+        assertTrue(panel.getChildAt(1).performClick());
+        assertEquals(1, current.model.restores);
+        assertEquals(0, next.model.restores);
+    }
+
+    @Test public void ordinarySharePanelStaysStockEvenOnAWideScreen() {
+        Activity ordinary = Robolectric.buildActivity(Activity.class).setup().visible().get();
+        Utils.setActivity(ordinary);
+        FrameLayout panel = new FrameLayout(ordinary);
+        Settings.FULL_SCREEN_CLEAR.save(true);
+        Settings.FULL_SCREEN_BLACK_MENU.save(true);
+        LandscapeControls.menu(panel);
+        assertNull(panel.getBackground());
+        assertEquals(0, panel.getChildCount());
+    }
+
+    private static final class Adapter {
+        final Clip clip = new Clip();
+        public Aweme getItem(int at) { return at == 0 ? clip : null; }
+    }
+
+    private static void show(Activity viewer, View content) {
+        viewer.setContentView(content);
+        View root = content.getRootView();
+        root.measure(View.MeasureSpec.makeMeasureSpec(800, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(400, View.MeasureSpec.EXACTLY));
+        root.layout(0, 0, 800, 400);
+    }
+
+    @Test public void aLateSaveDuringAPagerTransitionNeverPromptsOnTheWrongVideo() throws Exception {
+        Activity viewer = Robolectric.buildActivity(LandscapeFeedActivity.class).setup().visible().get();
+        Utils.setActivity(viewer);
+        Settings.FULL_SCREEN_COLLECTIONS.save(true);
+        FrameLayout window = new FrameLayout(viewer);
+        VerticalViewPager outgoing = new VerticalViewPager(viewer);
+        outgoing.adapter = new Adapter();
+        outgoing.current = 0;
+        VerticalViewPager incoming = new VerticalViewPager(viewer);
+        incoming.adapter = new Object() {
+            public Aweme getItem(int at) {
+                return new Clip() { @Override public String getAid() { return "43"; } };
+            }
+        };
+        incoming.current = 0;
+        window.addView(outgoing);
+        window.addView(incoming);
+        show(viewer, window);
+        assertNull(LandscapeControls.savedPost(viewer, "42"));
+        assertNull(LandscapeControls.savedPost(viewer, "43"));
+        outgoing.setVisibility(View.GONE);
+        assertNotNull(LandscapeControls.savedPost(viewer, "43"));
+    }
+
+    @Test public void onlyOfferCollectionsForTheSaveThatStillMatchesTheViewer() throws Exception {
+        Activity viewer = Robolectric.buildActivity(LandscapeFeedActivity.class).setup().visible().get();
+        Utils.setActivity(viewer);
+        VerticalViewPager pager = new VerticalViewPager(viewer);
+        Adapter adapter = new Adapter();
+        pager.current = 0;
+        pager.adapter = adapter;
+        show(viewer, pager);
+        assertNull(LandscapeControls.savedPost(viewer, "42"));
+        Settings.FULL_SCREEN_COLLECTIONS.save(true);
+        assertSame(adapter.clip, LandscapeControls.savedPost(viewer, "42"));
+        assertNull(LandscapeControls.savedPost(viewer, ""));
+        assertNull(LandscapeControls.savedPost(viewer, "45"));
+        pager.current = 1;
+        assertNull(LandscapeControls.savedPost(viewer, "42"));
+        pager.current = 0;
+        Utils.setActivity(null);
+        assertNull(LandscapeControls.savedPost(viewer, "42"));
+    }
+}

@@ -1050,6 +1050,49 @@ public class PauseSwitchPlaybackTest {
         idle();
     }
 
+    @Test public void returningThroughAPhotoToTheSameInlineCommentsPausesAgainWithoutABind() {
+        returnToDetailComments(false);
+    }
+
+    @Test public void returningThroughAPhotoToTheSameDialogPausesAgainWithoutABind() {
+        returnToDetailComments(true);
+    }
+
+    private void returnToDetailComments(boolean dialog) {
+        Settings.PAUSE_ON_COMMENTS.save(true);
+        Object page = new Object();
+        try (var owner = Robolectric.buildActivity(HostActivity.class).setup().visible()) {
+            Activity activity = owner.get();
+            Utils.setActivity(activity);
+            addNativeDetailPage(activity, page);
+            NativeController video = playing("activity-video");
+            Dialog sheet = dialog ? openSheet(activity) : null;
+            FrameLayout panel = dialog ? null : panelIn(activity, true);
+            PausePlayback.onCommentCellBound(dialog ? cellIn(sheet) : panel.getChildAt(1));
+            idle();
+            assertEquals(1, video.manager.pauses);
+
+            // Opening the photo and its profile hides the detail fragment. Closing both
+            // returns to the same sheet without binding another comment or doing a layout.
+            FeedVisibility.onDetailPause(page);
+            FeedVisibility.onDetailVisibility(page, false);
+            NativeController profile = playing("profile-video");
+            assertEquals(0, profile.manager.pauses);
+            video.manager.nativeResume();
+            video.reportProgress();
+            idle();
+            FeedVisibility.onDetailResume(page);
+            FeedVisibility.onDetailVisibility(page, true);
+            video.reportProgress();
+            idle();
+            assertFalse("the video played behind the same sheet on Back", video.manager.isPlaying());
+            if (dialog) sheet.dismiss();
+            else park(panel);
+            idleFor(300);
+            assertTrue("closing comments left the same video stuck", video.manager.isPlaying());
+        } finally { FeedVisibility.onDetailDestroyed(page); }
+    }
+
     @Test public void leavingDetailWhileCommentsCloseDoesNotHoldTheDestination() {
         assertDetailExitClearsItsHold("pause");
     }

@@ -7,7 +7,6 @@
 package app.morphe.patches.tiktok.interaction.videofit
 
 import app.morphe.patcher.patch.mutableClassDefBy
-import app.morphe.patcher.patch.packageMetadata
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.patcher.methodCall
@@ -154,7 +153,7 @@ val videoFitPatch = bytecodePatch(
         "the top and bottom. Starts off. Turn it on in Hushfeed settings > Playback.",
 ) {
     category("Playback")
-    dependsOn(settingsPatch, sharedExtensionPatch)
+    dependsOn(settingsPatch, sharedExtensionPatch, photoSlideFitPatch)
 
     compatibleWith(*AppCompatibilities.tiktok())
 
@@ -273,8 +272,6 @@ val videoFitPatch = bytecodePatch(
                 ExternalLabel("morphe_fit_leave", getInstruction(0)),
             )
         }
-
-        hookPhotoSlides(packageMetadata.versionName)
 
         // Keep the middle unstretched draws over the video with a shader, which only reaches a
         // video TikTok draws in its window. Its App AB key for the player's view is answered

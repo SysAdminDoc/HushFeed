@@ -115,8 +115,9 @@ public final class LiveUnseenRoomBar {
     private static WeakReference<Activity> pausedOn = new WeakReference<>(null);
     /** The host the bar on screen shows, which a tap opens. */
     private static Host drawnHost;
-    /** The room the bar on screen shows, which its menu button opens Hushfeed's menu for. */
-    private static WeakReference<Object> drawnRoom = new WeakReference<>(null);
+    /** A pager may reuse the same room object when it changes the playing stream. */
+    private static String drawnKey;
+    private static WeakReference<Object> drawnPage = new WeakReference<>(null);
     /** Whether the bar on screen is laid out for the small window, or null before it's laid out. */
     private static Boolean drawnSmall;
     private static boolean noImageView;
@@ -148,6 +149,21 @@ public final class LiveUnseenRoomBar {
     private static final String ROOM_CLASS = "com.bytedance.android.livesdkapi.depend.model.live.Room";
     /** Rooms the log said where their host came from, or that none was found, once each. */
     private static final Set<String> HOST_NOTED = new HashSet<>();
+
+    /** Just the display data for this visit. Don't retain the notice or add it to the host history. */
+    private static InboxHost inboxHost;
+
+    private static final class InboxHost {
+        final String room;
+        final String owner;
+        final Host host;
+
+        InboxHost(String room, String owner, Host host) {
+            this.room = room;
+            this.owner = owner;
+            this.host = host;
+        }
+    }
 
     /**
      * The room's host as the bar and its card show them; 0 followers when the room doesn't say,
@@ -215,11 +231,16 @@ public final class LiveUnseenRoomBar {
         if (small && unseen) PictureInPicture.fitLiveVideos(activity.getWindow().getDecorView());
         else if (!small) PictureInPicture.unfitLiveVideos();
         Host host = unseen && !small ? host(room, page) : null;
-        String line = wanted ? line(room, nowMs, small ? "\n" : SEPARATOR) : "";
-        if (host == null && line.isEmpty()) {
+        // The profile shortcut can supply just a room ID and a playing stream. Its menu
+        // still works even if TikTok never supplies a name or viewer count (#744).
+        boolean offerMenu = unseen && !small && menuOffered();
+        String line = wanted ? line(room, page, nowMs, small ? "\n" : SEPARATOR) : "";
+        if (!offerMenu && host == null && line.isEmpty()) {
             remove();
             return;
         }
+        String key = LiveRecordChip.roomKey(room);
+        if (drawnKey != null && !drawnKey.equals(key)) remove();
         FrameLayout window = small ? liveWindowContent(activity, page) : null;
         FrameLayout content = window != null ? window : roomContent(activity);
         LinearLayout bar = barReference.get();
@@ -241,11 +262,12 @@ public final class LiveUnseenRoomBar {
         LinearLayout pill = (LinearLayout) bar.getChildAt(0);
         TextView text = (TextView) bar.getChildAt(1);
         if (!Boolean.valueOf(small).equals(drawnSmall)) shape(text, small);
-        if (host != null && !host.equals(drawnHost)) drawHost(pill, host);
-        pill.setVisibility(host == null ? View.GONE : View.VISIBLE);
-        drawnRoom = new WeakReference<>(host == null ? null : room);
+        if (placed || !Objects.equals(host, drawnHost)) drawHost(pill, host);
+        pill.setVisibility(host != null || offerMenu ? View.VISIBLE : View.GONE);
+        drawnKey = key;
+        if (drawnPage.get() != page) drawnPage = new WeakReference<>(page);
         View menu = pill.getChildAt(2);
-        int menuShown = host != null && menuOffered() ? View.VISIBLE : View.GONE;
+        int menuShown = offerMenu ? View.VISIBLE : View.GONE;
         if (menu.getVisibility() != menuShown) menu.setVisibility(menuShown);
         if (!line.contentEquals(text.getText())) text.setText(line);
         text.setVisibility(line.isEmpty() ? View.GONE : View.VISIBLE);
@@ -275,7 +297,8 @@ public final class LiveUnseenRoomBar {
         View bar = barReference.get();
         barReference = new WeakReference<>(null);
         drawnHost = null;
-        drawnRoom = new WeakReference<>(null);
+        drawnKey = null;
+        drawnPage = new WeakReference<>(null);
         drawnSmall = null;
         // Its menu and its host's card act on the room the bar showed, which has left the screen.
         if (bar != null) {
@@ -385,9 +408,52 @@ public final class LiveUnseenRoomBar {
             found = known(key, ownerId);
             source[0] = "the host shown for it before";
         }
+        if (found == null) {
+            Host inbox = inboxHost(key, ownerId);
+            if (inbox != null) return inbox;
+        }
         noteSource(key, found, source[0]);
         if (found != null) know(key, ownerId, found);
         return found;
+    }
+
+    /**
+     * The Inbox copies the room and owner IDs into the enter config, but leaves the name on
+     * the tapped notice's profile user (#744). A recycled row must agree with both IDs.
+     */
+    static void noteInboxHost(String room, Object config, Object notice) {
+        if (room == null || notice == null) return;
+        Object user = Reflect.readField(notice, "user");
+        if (!room.equals(idText(Reflect.readField(user, "roomId")))) return;
+        String owner = idText(Reflect.readField(user, "uid"));
+        Object rooms = Reflect.readField(config, "mRoomsData");
+        if (owner == null || !owner.equals(idText(Reflect.readField(rooms, "userId")))) return;
+        Object info = Reflect.readField(notice, "roomInfo");
+        if (info != null) {
+            String id = idText(LiveRecordChip.roomKey(info));
+            String host = ownerIdOf(info);
+            if ((id != null && !room.equals(id)) || (host != null && !owner.equals(host))) return;
+        }
+        String handle = Reflect.string(user, "getUniqueId", "uniqueId");
+        String name = Reflect.firstNonBlank(Reflect.string(user, "getNickname", "nickname"), handle);
+        if (name == null) return;
+        Object avatar = Reflect.property(user, "getAvatarThumb", "avatarThumb");
+        Object urls = Reflect.property(avatar, "getUrlList", "urlList");
+        String picture = secure(urls instanceof List ? (List<?>) urls : null);
+        Object count = Reflect.property(user, "getFollowerCount", "followerCount");
+        long followers = count instanceof Number ? ((Number) count).longValue() : 0;
+        String bio = Reflect.string(user, "getSignature", "signature");
+        inboxHost = new InboxHost(room, owner, new Host(name, handle, picture, followers, bio));
+    }
+
+    static void forgetInboxHost(String room) {
+        if (room == null || (inboxHost != null && inboxHost.room.equals(room))) inboxHost = null;
+    }
+
+    private static Host inboxHost(String room, String owner) {
+        InboxHost inbox = inboxHost;
+        return inbox != null && inbox.room.equals(room) && (owner == null || inbox.owner.equals(owner))
+                && LiveUnseen.unbuilt(room) ? inbox.host : null;
     }
 
     /** The host's ID as {@code room} has it: its owner's, else the room's own owner_user_id. */
@@ -620,7 +686,10 @@ public final class LiveUnseenRoomBar {
      * for the menu's Copy username and Share (#554). Null when the bar has none.
      */
     public static String knownUsername(Object room) {
-        Host host = known(LiveRecordChip.roomKey(room), ownerIdOf(room));
+        String key = LiveRecordChip.roomKey(room);
+        String ownerId = ownerIdOf(room);
+        Host host = known(key, ownerId);
+        if (host == null) host = inboxHost(key, ownerId);
         return host == null || host.handle == null || host.handle.trim().isEmpty() ? null : host.handle;
     }
 
@@ -657,10 +726,21 @@ public final class LiveUnseenRoomBar {
      * {@code separator}. Empty when it has neither.
      */
     static String line(Object room, long nowMs, String separator) {
+        return line(room, null, nowMs, separator);
+    }
+
+    private static String line(Object room, Object page, long nowMs, String separator) {
         List<String> parts = new ArrayList<>(2);
-        long started = startedAtMs(room, nowMs);
-        if (started > 0) parts.add(L10n.f("LIVE for %1$s", LiveRoomInfo.runningTime(nowMs - started)));
+        long started = LiveRoomInfo.startedAtMs(room);
         long viewers = viewers(room);
+        // Re-read the matching cache on each tick. A widget count, including zero, wins.
+        if (page != null && (started == 0 || viewers <= 0)) {
+            Object cached = LiveRoomStream.cachedRoom(page, room);
+            if (started == 0) started = LiveRoomInfo.startedAtMs(cached);
+            if (viewers <= 0 && cached != null) viewers = viewers(cached);
+        }
+        if (started == 0) started = startedAtMs(room, nowMs);
+        if (started > 0) parts.add(L10n.f("LIVE for %1$s", LiveRoomInfo.runningTime(nowMs - started)));
         if (viewers > 0) {
             parts.add(L10n.f("%1$s watching", viewerCount(viewers, exactViewers(), Locale.getDefault())));
         }
@@ -768,11 +848,13 @@ public final class LiveUnseenRoomBar {
      * room watched unseen, and the menu sends nothing, so the room stays unentered.
      */
     private static void openMenu(View button) {
-        Object room = drawnRoom.get();
+        Object page = drawnPage.get();
+        Object room = LiveRecordChip.roomOf(page);
         Context context = button.getContext();
-        if (room == null || !(context instanceof Activity)) return;
+        if (drawnKey == null || !drawnKey.equals(LiveRecordChip.roomKey(room))
+                || !LiveUnseen.unbuilt(drawnKey) || !(context instanceof Activity)) return;
         button.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
-        if (LiveMenuSheet.showOver((Activity) context, room)) {
+        if (LiveMenuSheet.showOver((Activity) context, room, page)) {
             HookStatus.bound(LiveUnseen.HOOK_FAMILY, "LIVE menu over a room watched unseen");
         }
     }
@@ -870,15 +952,25 @@ public final class LiveUnseenRoomBar {
         drawnHost = host;
         Context context = pill.getContext();
         FrameLayout picture = (FrameLayout) pill.getChildAt(0);
-        ((TextView) picture.getChildAt(0)).setText(initial(host.name));
+        TextView name = (TextView) pill.getChildAt(1);
+        picture.setVisibility(host == null ? View.GONE : View.VISIBLE);
+        name.setVisibility(host == null ? View.GONE : View.VISIBLE);
+        name.setText(host == null ? null : host.name);
         while (picture.getChildCount() > 1) picture.removeViewAt(1);
+        if (host == null) {
+            pill.setClickable(false);
+            pill.setFocusable(false);
+            pill.setContentDescription(null);
+            return;
+        }
+        ((TextView) picture.getChildAt(0)).setText(initial(host.name));
         View image = pictureView(context, host.picture);
         if (image != null) {
             picture.addView(image, new FrameLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         }
-        ((TextView) pill.getChildAt(1)).setText(host.name);
         boolean opens = LiveHostCard.username(host) != null;
+        pill.setFocusable(opens);
         pill.setClickable(opens);
         pill.setContentDescription(opens ? L10n.f(context, "Show %1$s's profile card", host.name) : host.name);
     }
@@ -963,6 +1055,7 @@ public final class LiveUnseenRoomBar {
     }
 
     static void resetForTests() {
+        forgetInboxHost(null);
         remove();
         pausedOn = new WeakReference<>(null);
         noImageView = false;

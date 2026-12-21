@@ -58,6 +58,10 @@ public final class OriginalPhotos {
         // or the choice says Save again, so Open doesn't leave a second cover behind.
         if (!VideoDownloads.savesTheCover()) CoverSaver.beside(context, aweme);
         if (VideoDownloads.start(aweme, context)) return true;
+        if (VideoStore.privateSave(context) && Reflect.property(aweme, "getPhotoModeImageInfo", "photoModeImageInfo") == null) {
+            Utils.showToastShort(L10n.t("Couldn't save this one. Try again."));
+            return true;
+        }
         // Nothing here is handling the video, so the sound has to fetch its own bytes. When
         // the quality download above took it, it saved the sound from what it already had.
         AudioDownloads.start(aweme, context);
@@ -636,6 +640,16 @@ public final class OriginalPhotos {
         }
         Object shared = Reflect.property(photo, "getUserWatermarkImage", "userWatermarkImage");
         return VideoDownloads.urls(shared).isEmpty() ? null : shared;
+    }
+
+    /** Mirrors for just the displayed slide. Missing images elsewhere in the album don't matter. */
+    public static List<String> stickerUrls(Object slide) {
+        List<String> shown = saveOrder(addresses(slide, "getDisplayImageNoWatermark", "displayImageNoWatermark"));
+        List<String> fallback = addresses(slide, "getTargetMultiRateImageUrl", "targetMultiRateImageUrl");
+        if (fallback.isEmpty()) fallback = addresses(slide, "getDisplayImage", "displayImage");
+        fallback.removeAll(shown);
+        shown.addAll(saveOrder(fallback));
+        return List.copyOf(shown);
     }
 
     static List<List<String>> sources(Object aweme) {

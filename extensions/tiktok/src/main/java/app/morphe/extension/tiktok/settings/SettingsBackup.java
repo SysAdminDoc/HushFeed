@@ -17,6 +17,7 @@ import app.morphe.extension.tiktok.feedfilter.FeedRuleLimits;
 import app.morphe.extension.shared.settings.SettingsJson;
 import app.morphe.extension.tiktok.featuregatelab.FeatureGateLabStore;
 import app.morphe.extension.tiktok.download.DownloadDestination;
+import app.morphe.extension.tiktok.spoof.region.RegionSpoof;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.IOException;
@@ -637,6 +638,7 @@ public final class SettingsBackup {
         if (setting == Settings.BLOCKED_CREATORS) return "Blocked creators";
         if (setting == Settings.LOCAL_HIDDEN_CREATORS) return "Creators hidden on this phone";
         if (setting == Settings.LIVE_KEPT_CREATORS) return "Keep LIVEs from these creators";
+        if (setting == Settings.LIVE_HIDDEN_CREATORS) return "Hide LIVEs from these creators";
         if (setting == Settings.GHOST_MODE_EXCLUSIONS) return "Excluded accounts";
         return "Creator exceptions";
     }
@@ -778,6 +780,10 @@ public final class SettingsBackup {
             keys.remove(setting.key);
             if (values.has(setting.key)) {
                 Object converted = convert(setting.defaultValue, values.get(setting.key), setting.key);
+                if (pickedFile && setting == Settings.SIM_SPOOF_TIME_ZONE
+                        && !RegionSpoof.validTimeZoneSetting((String) converted)) {
+                    throw new RejectedBackup(Reason.VALUE, "Invalid value for " + setting.key);
+                }
                 if (holdRuleLists && feedRuleProblem(setting, converted) != null) {
                     throw new RejectedBackup(Reason.RULE_LIST,
                             "Feed rule list exceeds its storage limit");
@@ -877,6 +883,7 @@ public final class SettingsBackup {
         if (setting == Settings.BLOCKED_CREATORS || setting == Settings.LOCAL_HIDDEN_CREATORS
                 || setting == Settings.CREATOR_FILTER_EXCEPTIONS
                 || setting == Settings.LIVE_KEPT_CREATORS
+                || setting == Settings.LIVE_HIDDEN_CREATORS
                 || setting == Settings.GHOST_MODE_EXCLUSIONS) {
             return FeedRuleLimits.creatorProblem(text);
         }

@@ -18,6 +18,7 @@ import android.view.WindowMetrics;
 import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.Utils;
 import app.morphe.extension.shared.diagnostics.HookStatus;
+import app.morphe.extension.tiktok.blockauthor.FeedVisibility;
 import app.morphe.extension.tiktok.seen.SeenVideoHistory;
 import app.morphe.extension.tiktok.settings.Settings;
 
@@ -42,6 +43,7 @@ public final class FoldableSplitView {
     private static final class Built {
         final boolean wide;
         final int threshold;
+        boolean waitingForComments;
 
         Built(boolean wide, int threshold) {
             this.wide = wide;
@@ -221,7 +223,25 @@ public final class FoldableSplitView {
         if (built == null) return;
         int width = widthDp(activity, configuration);
         if (width <= 0 || (width >= built.threshold) == built.wide) return;
+        // Recreating the activity also destroys the open discussion and any draft.
+        // The sheet stays attached offscreen on dismissal, so wait for it to slide
+        // away. A second resize can take us back to the original layout meanwhile.
+        if (FeedVisibility.isCommentSheetVisible(activity)) {
+            if (!built.waitingForComments) {
+                View decor = activity.getWindow().getDecorView();
+                built.waitingForComments = decor.postDelayed(() -> {
+                    built.waitingForComments = false;
+                    if (activity.isFinishing() || activity.isDestroyed() || !decor.isAttachedToWindow()) return;
+                    synchronized (BUILT_FOR) {
+                        if (BUILT_FOR.get(activity) != built) return;
+                    }
+                    onConfigurationChanged(activity, null);
+                }, 250);
+            }
+            return;
+        }
         synchronized (BUILT_FOR) {
+            if (BUILT_FOR.get(activity) != built) return;
             BUILT_FOR.remove(activity);
         }
         Logger.printInfo(() -> "Split view: the window crossed the width threshold, so the feed is built again");

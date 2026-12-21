@@ -44,6 +44,146 @@ Every Hushfeed release, newest first.
 
 ### Changes
 
+* You can now hide TikTok's floating Auto scroll icon on videos without removing Auto scroll from the hold menu (#732).
+* You can now fade TikTok's top tabs and bottom bar independently in Feed screen (#145).
+* With the time or bigger handle on, TalkBack can move playback along the progress bar.
+* Shop images can load through a proxy that requires a password.
+* Local addresses stay off your proxy, even when you switch networks.
+* After changing a comment filter, use the restart button to refresh comments TikTok already loaded.
+* Videos and LIVEs stay in view as they shrink into picture-in-picture. Android could briefly cover them with the app icon.
+* If text gets cut off on a tall phone, turn on Fit the video to the screen in Playback.
+* You can rename For You and Following, hide the underline or turn the buttons on the right black.
+* Comments stay open when you unfold your phone.
+* A single tap no longer starts the vehicle motion cues.
+* For You keeps playing the current video when a new batch matches your caption or recommendation filters.
+* The mobile video quality limit now uses your current connection when you turn it on.
+* Playback skips account checks when both watch history options are off.
+* App settings now open when Story Highlights is the only option you picked.
+* You can move Full screen to the menu you get by holding a video.
+* Japanese and Chinese post times now put AM or PM before the hour on a 12-hour clock.
+* Import rejects time zones with hidden control characters and keeps your previous Undo.
+* Changing your local badge picture now updates it beside your username even without a display name.
+* You can hide the progress bar on videos or hide the status bar just in Clear display.
+* The push delivery report counts LIVE alerts TikTok skipped before notification handling.
+* You can delete Activity and system notifications together. Switching accounts cancels the countdown.
+* Clear old profile views on this phone and restore them later. New visits still appear.
+* You can hide your profile photo on this phone without changing it for everyone else.
+* Tall photos keep their edges when you open Clear display, swipe and return to the feed.
+* Captions can turn on automatically when your phone is on silent, vibrate or low volume.
+* You can hide the story count on Following and keep the circles.
+* Glass settings now say which panels they change.
+* With Stop video looping on, tap once to replay a finished video.
+* Hide follower notifications now works with custom notification sounds too.
+* Hide Settings and privacy rows now lists Close Friends in the right place and uses the names you see in TikTok.
+* Preview a video from your gallery on the camera or LIVE setup screen. Only you can see it.
+* Turn on Story Highlights under Profile to bring back the missing row on eligible accounts.
+* If your Material You icon still shows the old colors after a wallpaper or dark mode change, your launcher may have kept a copy. The new colors appear when it refreshes the icon.
+* Hold Record in a LIVE to schedule up to two streams. They can keep recording when you leave. Stop either one from the notification.
+* Delete watched offline videos now runs even when TikTok skips its usual cleanup at startup.
+* The Offline videos picker now includes your best quality saves when it estimates how much space a custom limit needs.
+* Video playback quality can now pick 1080p when TikTok lists the resolution separately from the stream name.
+* For You can load another page when the first batch falls short of your preload count.
+* Turn on Pinch to zoom in LIVEs under Playback to hide chat while you zoom in on a portrait stream. Lift a finger to bring chat back.
+* Use Comment sheet opacity in Comments to see the video behind the list. Set it back to 100% for the usual look.
+* Don't start the first video now leaves other apps' music playing until you tap to start the feed.
+* Button gradient lets you pick a second color for TikTok's primary buttons. Leave it off to keep a solid color.
+* In Colors and language, you can make settings rows more compact or switch the category icons to Material.
+* Top, Back and End stay visible while TalkBack or the keyboard is on a grid button.
+* Restoring a backup updates the saved sticker shown in Inbox. Opening Inbox or Share sheet no longer interrupts TalkBack with a settings error.
+* You can find Grayscale videos in Playback and search even if you install it on its own.
+* Activity search stays available when you switch to New followers and back.
+* If TikTok can't clear an Activity search, you can still refresh and load more notifications.
+* Turning off Allow Duet and Stitch restores the original settings even on posts TikTok copied or refreshed.
+* Swiping up to a LIVE or a photo post no longer lets a speed gesture change the previous video.
+* Restore checks the time zone before changing any settings. The Time zone row now tells you when to restart.
+* TalkBack starts on the tab you chose when TikTok opens, so Inbox comes before Add people.
+* Simplified Chinese now uses 推荐 for For You, 关注 for Following and 清屏 for Clear display. The filter for unpersonalized videos also says which videos it hides.
+* When you open replies while signed out, a message tells you if TikTok didn't load any more. Replies already on screen stay there.
+* Keep Watch history and Keep Search history can put the shortcuts back on your profile if TikTok has shown them on this account before.
+* Translators can edit a settings file in Weblate and bring it back as XLIFF. A local test with Russian kept every source key, placeholder and plural form intact.
+* Grayscale videos in Playback turns feed and search videos black and white. The controls keep their colors. This can use more battery.
+* Remove watermark also works when you save your own unpublished photo draft to this phone. Required marks stay in place.
+* Hide Streak Pet removes its chat shortcuts and floating widget. Streak invitations have a separate switch.
+* Pick all now works in playlists. It selects loaded posts and skips videos already saved when that check is on.
+* The like report shows when a later reply for the same video comes back with the heart off. A successful tap alone leaves the result unconfirmed.
+* You can hide LIVE previews by creator and start a chat log for one room. Save it before leaving to keep up to 2,000 displayed messages without sender names.
+* You can hide individual chat shortcuts without changing how you type or send a message.
+* Archive new posts can watch up to 20 creators per account. It saves eligible new public posts while TikTok is open and keeps your copies if a post disappears.
+* Uploads to WebDAV can back up new video saves. Locked vault keeps them encrypted on this phone instead. Both start off.
+* Settings pages now keep their controls together. Search and the restart button stay in the same place.
+* Mark notifications as read clears Activity and New followers when you open Inbox. Chats keep their unread counts.
+* Turn on Save chat media under Downloads, then hold a photo, video or voice message to save it. Disappearing messages stay out of the menu.
+* Search your followers checks up to 10,000 names and handles. Blocked accounts opens TikTok's list so you can unblock one person at a time.
+* Share goes back to its original state when two swipes overlap in Clear display.
+* Translate comments works from both the regular header and the comment management screen on 48.3.2.
+* Turn on Thoughts recognizes the separate creation and viewing options on 48.3.2.
+* The Share panel patch can run alongside the other 48.3.2 patches.
+* Your Favorites hold action works when TikTok reuses the buttons.
+* The feed Save button stays hidden after a video row refreshes.
+* Hiding the bottom right Tako button covers the new fixed layout.
+* Hide Thoughts on profiles covers the 48.3.2 avatar layout.
+* Local profile backgrounds work with the new crop option on 48.3.2.
+* The camera brightness setting covers the new flash controls on 48.3.2.
+* Clear display no longer brings back a hidden button when TikTok reuses a video row.
+* Seen history can keep 50,000 or 100,000 videos per account on supported devices. The default stays at 10,000.
+* Choose how many upcoming feed videos to preload, up to 20. Leave it at zero to use TikTok's choice.
+* Delete watched offline videos keeps the video you started while cleanup was running.
+* Disable QUIC is available under Region. It leaves your proxy settings alone.
+* Long settings page names wrap when you use large text.
+* Offline videos can play again after you reach the end on 48.3.2.
+* LIVE Audio only handles both ways a room can load its stream. Clear screen also follows the new room layout.
+* The tablet Auto scroll button respects your setting on 48.3.2.
+* Holding a profile picture opens the save menu on your profile and other profiles on 48.3.2.
+* Languages you excluded from automatic translation stay excluded on 48.3.2.
+* On TikTok 48.3.2, hiding the Know the facts banner works again.
+* With see-through bars on, recommendation controls and shop or drama titles stay clear of the tabs. Tall LIVE previews reach behind the bar.
+* Replies per tap uses the digits of your settings language.
+* The streak picker reads out a number for each saved sticker. The prompt to open Inbox fits on smaller screens.
+* Allow hardware decoding at startup lets TikTok try your phone's video decoder right away. It can still fall back to software.
+* When you put the buttons below the caption, a partial refresh of the row keeps the other buttons available.
+* Returning to a video that stalled off screen brings its cover back.
+* Remove feed ads now covers sponsored videos added to profile lists in TikTok Lite.
+* With Keep likes on this phone on, loading a fresh copy of a video no longer erases your local like.
+* The unfollow preview shows the difference between your profile counts and the accounts TikTok returned. Inactive accounts stay hidden unless you choose to show them. A stalled follower scan stops before you can select anyone.
+* You can open the player menu while watching a LIVE unseen, even before the host appears. It uses the quality choices and viewer count available for that room. Chat stays off.
+* Choose streak friends shows your recent chats first. You can send a saved sticker instead of text. If the sticker is gone, nothing goes out.
+* Glass sheets can blur photo posts and short videos behind comments. The effect also covers held messages, Inbox menus, message banners and the block prompt. A slider sets the opacity for sheets and the floating bar.
+* Country and date text size and opacity now work beside the name too. Search and stories use the details TikTok supplies for that post.
+* The edge strips leave swipes in Search, messages and other pages alone.
+* Glass feed tabs adds a glass background behind Following and For You. The floating glass bar can blur Inbox and Profile when the page runs under it.
+* Hold Favorites to go straight to all your collections, or choose how many appear before More. You can put your favorites first and hide Create new collection.
+* Saving a video no longer brings up an empty share sheet when all the suggestions are hidden.
+* You can replace Start recording with Saved collections in the menu you get by holding TikTok's app icon.
+* Turn on Delay video covers in Playback to avoid a flash of the cover as you swipe. If playback takes a while, the cover appears after 1.2 seconds.
+* Pause on comments takes effect again when you return from a profile to an open comment photo and its replies.
+* Move video buttons to the bottom puts Like, Comments, Save and Share in a row below the caption on the main feed.
+* Hide the floating Inbox count keeps the number on the tab. Show full Activity text lets long notifications wrap without opening them.
+* Change the size of profile text and hide Followers or Following counts without losing the lists. You can hide those entries entirely too. Profile headers show the country when available, and hidden Reposts and Stickers tabs stay hidden.
+* In Posting, Keep the original frame rate on upload lets your phone encode up to 120 fps. TikTok may still lower it after upload.
+* To translate LIVE comments as they arrive, set Translate LIVE chat to Automatic in Playback and reopen the room. Manual only turns off automatic translation. TikTok still decides which languages it supports.
+* Text and the progress bar stay above the floating tabs as you swipe between videos.
+* Caption above comments now handles photo titles too. The title and translation button move with the description so they don't leave a gap on the feed.
+* Exit clear display stays available if you tap it while two landscape videos overlap.
+* Picking a classic emoji leaves any spaces the comment editor adds after it.
+* Turn on Show shared posts separately in Inbox and reopen the chat to see which video each reply goes with.
+* Feed screen can hide the creator's name or @username without hiding the caption or date.
+* Open Share on a photo post and tap Make sticker to use the photo you're looking at.
+* A drag that TikTok accepts just above the progress bar no longer opens Collections or comments.
+* Playback adds a Full screen button for vertical videos. In landscape you can start with Clear display, make the menu black or choose a collection after saving. Leave Clear display from the three dots.
+* Turn on Classic comment emoji in Comments and hold the smiley to pick from 46 faces. Codes like [proud] appear as emoji on your phone. Other people may see the code.
+* The Reposts tab now follows your profile grid corner and spacing settings.
+* The card above a chat uses your local follower and following counts. An opened greeting card shows the sender's name as you saved it.
+* On TikTok 48.3.2 the comment sheet uses your chosen height even when TikTok has already saved its own measurement.
+* Turn on Newest stories first in Following under Inbox to sort story circles by the latest post from each account.
+* Set Replies per tap under Comments to request 20 or 50 replies at a time. TikTok may send fewer.
+* Hold a comment to block its sticker. You can undo a block or edit the list under Comments. The Trending tab and comments with trending stickers have separate switches.
+* See-through bars keep the sides of a wide video in view when TikTok draws it inside a taller player.
+* Missed a streak milestone? Hold More in a private chat or open Create a streak card in Inbox settings. Save the animation to your gallery and pick it when you make a Story.
+* Top search results get a second ad check when TikTok adds cards after the page first loads.
+* The host menu can now appear on a LIVE opened unseen from the Inbox even when TikTok leaves the host out of the stream details.
+* Drag the slider in Fade the video controls or type an exact percentage. The controls keep that opacity while you scroll.
+* Hiding call buttons in a chat works with TikTok 48.3.2's new title bar and leaves Starred in place.
+* You can now pick who to unfollow after checking who follows you back. Everyone starts unchecked. A retry only includes people you picked.
 * In Inbox, `Hide the Create a story page` now hides the Add close friends prompt too. Restart TikTok after changing it.
 * Updating the TikTok target keeps older build notes intact. If a name still needs checking, its version label stays put.
 * Turn on Separate download buttons in Downloads to choose a video with or without the watermark each time you open Share.

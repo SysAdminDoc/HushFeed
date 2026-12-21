@@ -22,6 +22,7 @@ import app.morphe.patches.tiktok.misc.settings.isTikTokLite
 import app.morphe.patches.tiktok.misc.settings.settingsPatch
 import app.morphe.patches.tiktok.misc.theme.declaredVersions
 import app.morphe.patches.tiktok.interaction.blockauthor.PlayerProgressAidFingerprint
+import app.morphe.patches.tiktok.interaction.videofit.photoSlideFitPatch
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.util.cloneMutable
 import app.morphe.util.findMutableMethodOf
@@ -46,7 +47,7 @@ val rememberClearDisplayPatch = bytecodePatch(
     default = true,
 ) {
     category("Playback")
-    dependsOn(settingsPatch, sharedExtensionPatch)
+    dependsOn(settingsPatch, sharedExtensionPatch, photoSlideFitPatch)
     compatibleWith(*AppCompatibilities.tiktokAndLite())
     execute {
         // TikTok Lite (#630) ends its clear mode at each new video and has no automatic clear

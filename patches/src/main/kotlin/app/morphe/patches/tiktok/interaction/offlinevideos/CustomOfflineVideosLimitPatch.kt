@@ -8,6 +8,7 @@ import app.morphe.patcher.patch.classDefByOrNull
 import app.morphe.patcher.patch.mutableClassDefBy
 import app.morphe.patcher.patch.packageMetadata
 import app.morphe.patches.shared.compat.AppCompatibilities
+import app.morphe.patches.tiktok.feedfilter.FeedCheckLoadMoreFingerprint
 import app.morphe.patches.tiktok.misc.extension.sharedExtensionPatch
 import app.morphe.patches.tiktok.misc.settings.SettingsStatusLoadFingerprint
 import app.morphe.util.addInstruction
@@ -258,6 +259,35 @@ val customOfflineVideosLimitPatch = bytecodePatch(
             null
         }
 
+        val prefetch = try {
+            val player = FeedPlayerTasksFingerprint.method
+            val bridges = mutableClassDefBy(FEED_BUFFER).methods
+            val bind = prepareFeedBuffer(
+                player,
+                FeedSegmentFingerprint.method,
+                FeedSaverFingerprint.method,
+                bridges.single { it.name == "loadSegment" },
+                bridges.single { it.name == "saverMode" },
+            )
+            val connect = prepareFeedPrefetch(
+                FeedStrategyFingerprint.method,
+                player,
+                FeedRequestFingerprint.method,
+                FeedCheckLoadMoreFingerprint.method,
+                ForYouRefreshFingerprint.method,
+                ForYouAppendFingerprint.method,
+            )
+            val apply: () -> Unit = {
+                bind()
+                connect()
+            }
+            apply
+        } catch (problem: Exception) {
+            if (packageMetadata.versionName in declaredVersions()) throw problem
+            println("[$PATCH_NAME] Left out feed preloading on ${packageMetadata.versionName}: ${problem.message}")
+            null
+        }
+
         settingsStatus.addInstruction(
             0,
             "invoke-static {}, " +
@@ -352,6 +382,15 @@ val customOfflineVideosLimitPatch = bytecodePatch(
                 0,
                 "invoke-static {}, " +
                     "Lapp/morphe/extension/tiktok/settings/SettingsStatus;->enableOfflineBestQuality()V",
+            )
+        }
+
+        prefetch?.let { install ->
+            install()
+            settingsStatus.addInstruction(
+                0,
+                "invoke-static {}, " +
+                    "Lapp/morphe/extension/tiktok/settings/SettingsStatus;->enableFeedPrefetch()V",
             )
         }
 

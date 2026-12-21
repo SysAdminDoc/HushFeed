@@ -11,6 +11,7 @@ import android.graphics.Rect;
 import android.graphics.drawable.Drawable;
 import android.view.View;
 
+import app.morphe.extension.shared.settings.BooleanSetting;
 import app.morphe.extension.tiktok.settings.Settings;
 
 import java.util.Map;
@@ -49,17 +50,24 @@ final class StoriesPillGlass {
      * of its own is a layout this wasn't written for, and keeps TikTok's look.
      */
     static void apply(View pill, boolean glass) {
+        apply(pill, glass, Settings.GLASS_STORIES_PILL);
+    }
+
+    static void apply(View pill, boolean glass, BooleanSetting toggle) {
         if (pill == null) return;
         Drawable current = pill.getBackground();
         if (glass) {
-            if (current == null || current instanceof Glass) return;
+            if (current instanceof Glass || current == null && toggle == Settings.GLASS_STORIES_PILL) return;
             ORIGINALS.put(pill, current);
-            pill.setBackground(new Glass(pill.getResources().getDisplayMetrics().density));
+            pill.setBackground(new Glass(pill.getResources().getDisplayMetrics().density, toggle));
             return;
         }
         if (!ORIGINALS.containsKey(pill)) return;
         Drawable original = ORIGINALS.remove(pill);
-        if (current instanceof Glass) pill.setBackground(original);
+        if (current instanceof Glass ours) {
+            if (ours.blur != null) ours.blur.release();
+            pill.setBackground(original);
+        }
     }
 
     /** The pill's glass: the blurred video behind it where there is one, the glass over that. */
@@ -68,10 +76,10 @@ final class StoriesPillGlass {
         final GlassVideoBlur blur;
         private final SeeThroughBottomBar.GlassPill pill;
 
-        Glass(float density) {
+        Glass(float density, BooleanSetting toggle) {
             pill = new SeeThroughBottomBar.GlassPill(density, false);
             blur = GlassVideoBlur.supported()
-                    ? new GlassVideoBlur(density, this, Settings.GLASS_STORIES_PILL, false)
+                    ? new GlassVideoBlur(density, this, toggle, false)
                     : null;
         }
 

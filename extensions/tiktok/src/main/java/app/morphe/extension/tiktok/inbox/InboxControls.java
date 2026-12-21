@@ -7,6 +7,10 @@
  */
 package app.morphe.extension.tiktok.inbox;
 
+import android.widget.TextView;
+
+import java.util.WeakHashMap;
+
 import app.morphe.extension.shared.diagnostics.HookStatus;
 import app.morphe.extension.tiktok.settings.Settings;
 
@@ -21,6 +25,11 @@ public final class InboxControls {
 
     public static boolean shouldShowSuggestedAccounts() {
         return !Settings.HIDE_INBOX_SUGGESTED_ACCOUNTS.get();
+    }
+
+    /** Leave TikTok's normal chat list and animator in place when stacks are off. */
+    public static boolean shouldStackChatPosts() {
+        return !Settings.SEPARATE_CHAT_POSTS.get();
     }
 
     /** Answers the sticker suggestion banner's enable check in a chat. */
@@ -47,6 +56,27 @@ public final class InboxControls {
         boolean hide = Settings.HIDE_INBOX_EMAIL_BANNER.get();
         HookStatus.bound("email banner", hide ? "resume skipped" : "resume left");
         return hide;
+    }
+
+    /** The Activity formatter clips the spannable before passing it to the row's TextView. */
+    public static int activityLineLimit(int original) {
+        return Settings.FULL_ACTIVITY_TEXT.get() ? Integer.MAX_VALUE : original;
+    }
+
+    /** Binds run on the UI thread. Keep the XML limit for recycled rows when the switch goes off. */
+    private static final WeakHashMap<TextView, Integer> activityLimits = new WeakHashMap<>();
+
+    public static void prepareActivityText(TextView view) {
+        int lines = view.getMaxLines();
+        if (Settings.FULL_ACTIVITY_TEXT.get()) {
+            if (lines > 0 && lines < Integer.MAX_VALUE) {
+                activityLimits.put(view, lines);
+                view.setMaxLines(Integer.MAX_VALUE);
+            }
+        } else {
+            Integer saved = activityLimits.remove(view);
+            if (saved != null && lines == Integer.MAX_VALUE) view.setMaxLines(saved);
+        }
     }
 
     public static boolean shouldCollapseActivityList(boolean original) {

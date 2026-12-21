@@ -6,7 +6,12 @@ import static org.junit.Assert.assertTrue;
 
 import android.app.Activity;
 import android.graphics.Color;
+import android.graphics.Rect;
+import android.graphics.SurfaceTexture;
 import android.view.Gravity;
+import android.view.Surface;
+import android.view.SurfaceControl;
+import android.view.SurfaceHolder;
 import android.view.SurfaceView;
 import android.view.View;
 import android.view.WindowManager;
@@ -15,6 +20,7 @@ import android.widget.LinearLayout;
 
 import app.morphe.extension.shared.Utils;
 import app.morphe.extension.shared.settings.PausedProcess;
+import app.morphe.extension.tiktok.download.PlayerLayers;
 import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.settings.SettingsStatus;
 import com.ss.android.ugc.aweme.detail.ui.DetailActivity;
@@ -27,6 +33,7 @@ import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
+import org.robolectric.shadows.ShadowSurfaceView;
 
 /**
  * See-through status bar (#145): on the main feed the spacer TikTok keeps above each video for
@@ -189,6 +196,78 @@ public class SeeThroughStatusBarTest {
             VideoOverlayHider.applyTo(activity);
             assertEquals(View.INVISIBLE, band.getVisibility());
         }
+    }
+
+    /** A wide video can play with black bands inside the same portrait surface as the last video. */
+    @Test
+    @Config(sdk = 33)
+    public void aWideLayerInAPortraitSurfaceKeepsBothEdgesUnderTheClock() {
+        try (var controller = Robolectric.buildActivity(Activity.class).setup().visible()) {
+            Activity activity = controller.get();
+            Utils.setContext(activity);
+            feedCell(activity, View.INVISIBLE);
+            FrameLayout cell = activity.findViewById(CELL_ID);
+            FrameLayout player = new FrameLayout(activity);
+            player.setId(PLAYER_ID);
+            cell.addView(player, new FrameLayout.LayoutParams(1440, 2966));
+            SurfaceControl parent = new SurfaceControl.Builder().setName("feed").build();
+            SurfaceTexture texture = new SurfaceTexture(0);
+            Surface layer = new Surface(texture);
+            try {
+                SurfaceView surface = new SurfaceView(activity) {
+                    @Override public SurfaceControl getSurfaceControl() { return parent; }
+                };
+                player.addView(surface, new FrameLayout.LayoutParams(1440, 2560, Gravity.CENTER));
+                View cover = new View(activity);
+                cover.setId(COVER_ID);
+                cell.addView(cover, new FrameLayout.LayoutParams(1440, 2966));
+                layOut(cell, 1440, 2966);
+                Settings.SEE_THROUGH_STATUS_BAR.save(true);
+                PlayerLayers.shown(layer, parent, 720, 1280);
+                VideoOverlayHider.applyTo(activity);
+                assertTrue(surface.getScaleX() > 1f);
+
+                // The player can replace the layer without laying out the surface again.
+                PlayerLayers.shown(layer, parent, 960, 720);
+                assertEquals(960, PlayerLayers.under(surface).width);
+                surface.getViewTreeObserver().dispatchOnPreDraw();
+                assertEquals("the 4:3 picture lost both edges", 1f, surface.getScaleX(), 0f);
+                assertEquals(1f, surface.getScaleY(), 0f);
+                assertEquals(1f, cover.getScaleX(), 0f);
+                VideoOverlayHider.applyTo(activity);
+                assertEquals("the next layout cropped it again", 1f, surface.getScaleX(), 0f);
+
+                PlayerLayers.detached(layer);
+                VideoOverlayHider.applyTo(activity);
+                assertTrue("no layer size, keep the usual fill", surface.getScaleX() > 1f);
+                assertEquals(surface.getScaleX(), cover.getScaleX(), 0f);
+            } finally {
+                PlayerLayers.detached(layer);
+                layer.release();
+                texture.release();
+                parent.release();
+            }
+        }
+    }
+
+    @Test
+    public void aDirectSurfaceUsesItsBufferShapeWhenKnown() {
+        Rect frame = new Rect();
+        SurfaceHolder holder = new ShadowSurfaceView.FakeSurfaceHolder() {
+            @Override public Rect getSurfaceFrame() { return frame; }
+        };
+        SurfaceView surface = new SurfaceView(RuntimeEnvironment.getApplication()) {
+            @Override public SurfaceHolder getHolder() { return holder; }
+        };
+        surface.layout(0, 106, 1080, 2074);
+        float fill = SeeThroughStatusBar.fillScale(2180, surface);
+        assertTrue("empty frame, use the view", fill > 1f);
+        frame.set(0, 0, 960, 720);
+        assertEquals(1f, SeeThroughStatusBar.fillScale(2180, surface), 0f);
+        frame.set(0, 0, 720, 720);
+        assertEquals(1f, SeeThroughStatusBar.fillScale(2180, surface), 0f);
+        frame.set(0, 0, 720, 1280);
+        assertEquals(fill, SeeThroughStatusBar.fillScale(2180, surface), 0f);
     }
 
     /**

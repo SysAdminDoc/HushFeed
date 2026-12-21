@@ -5,12 +5,16 @@
 package app.morphe.patches.tiktok.misc.proxy
 
 import app.morphe.Fixtures
+import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.patch.PatchException
+import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.patches.tiktok.misc.extension.HostApplicationAttachBaseContextFingerprint
 import app.morphe.takes
+import app.morphe.util.getReference
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.Opcodes
+import com.android.tools.smali.dexlib2.builder.BuilderOffsetInstruction
 import com.android.tools.smali.dexlib2.iface.ClassDef
 import com.android.tools.smali.dexlib2.iface.Method
 import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
@@ -18,8 +22,11 @@ import com.android.tools.smali.dexlib2.iface.instruction.Instruction
 import com.android.tools.smali.dexlib2.iface.instruction.OffsetInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.RegisterRangeInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.SwitchPayload
+import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
+import com.android.tools.smali.dexlib2.iface.reference.StringReference
 import com.android.tools.smali.dexlib2.immutable.ImmutableMethod
 import com.android.tools.smali.dexlib2.immutable.ImmutableMethodImplementation
 import com.android.tools.smali.dexlib2.immutable.ImmutableMethodParameter
@@ -54,6 +61,126 @@ private const val OPT_STRING = "Lorg/json/JSONObject;->optString(Ljava/lang/Stri
  * the context setter ahead of it in its finalize.
  */
 class NetworkProxyAnchorsTest {
+    @Test
+    fun bothFixedRulesYieldToTheListenerAndNetworkChangesRereadItsProperties() {
+        Fixtures.forEachDeclared { apk ->
+            val container = Fixtures.dexContainer(apk)
+            val classes = container.dexEntryNames.flatMap { container.getEntry(it)!!.dexFile.classes }
+            val listener = classes.single { it.type == "Lcom/ttnet/org/chromium/net/ProxyChangeListener;" }
+            val engine = MutableMethod(classes.flatMap { owner ->
+                owner.methods.filter { CronetEngineCreateFingerprint.takes(it, owner) }
+            }.single())
+            val hooks = mutableListOf<MutableMethod>()
+            assertThrows(PatchException::class.java) {
+                localProxyHooks(engine, null) { error("Missing listener must fail before any edits") }
+            }
+            val apply = localProxyHooks(engine, listener) { MutableMethod(it).also(hooks::add) }
+            apply()
+            fun calls(method: MutableMethod) = method.implementation!!.instructions.mapNotNull {
+                it.getReference<MethodReference>()?.takeIf { ref -> ref.definingClass == NETWORK_PROXY }?.name
+            }
+            assertEquals(listOf("fixedProxy", "fixedProxy"), calls(engine))
+            assertEquals(listOf("proxyProperty", "routes"), hooks.flatMap { calls(it) }.sorted())
+            val change = hooks.single { "routes" in calls(it) }
+            val code = change.implementation!!.instructions
+            val branch = code[2] as BuilderOffsetInstruction
+            assertEquals(Opcode.IF_EQZ, branch.opcode)
+            assertEquals(4, branch.target.location.index)
+            assertEquals(Opcode.CONST_4, code[3].opcode)
+            assertEquals(change.implementation!!.registerCount - 1, (code[3] as OneRegisterInstruction).registerA)
+        }
+    }
+
+    @Test
+    fun `both Cronet choices and the separate video LIVE and websocket transports honor Disable QUIC`() {
+        Fixtures.forEachDeclared { apk ->
+            val container = Fixtures.dexContainer(apk)
+            val classes = container.dexEntryNames.flatMap { container.getEntry(it)!!.dexFile.classes }
+            fun one(fingerprint: Fingerprint): MutableMethod {
+                val methods = classes.flatMap { owner -> owner.methods.filter { fingerprint.takes(it, owner) } }
+                assertEquals("${apk.name}: $fingerprint", 1, methods.size)
+                return MutableMethod(methods.single())
+            }
+            val engine = one(CronetEngineCreateFingerprint)
+            val loader = one(VideoLoaderFingerprint)
+            val selector = one(LiveProtocolFingerprint)
+            val preload = one(LivePreloadFingerprint)
+            val channel = one(WebSocketTransportFingerprint)
+            val methods = listOf(engine, loader, selector, preload, channel)
+            val sizes = methods.map { it.implementation!!.instructions.size }
+            assertThrows(PatchException::class.java) { hookQuic(engine, loader, selector, preload, loader) }
+            assertEquals("a missing TLS arm must leave all five methods alone",
+                sizes, methods.map { it.implementation!!.instructions.size })
+            hookQuic(engine, loader, selector, preload, channel)
+            assertEquals(listOf(4, 2, 4, 2, 3), methods.mapIndexed { i, m -> m.implementation!!.instructions.size - sizes[i] })
+
+            fun MutableMethod.calls(name: String): List<Int> {
+                val code = implementation!!.instructions
+                return code.indices.filter { i ->
+                    code[i].getReference<MethodReference>()?.toString() ==
+                        "Lapp/morphe/extension/tiktok/network/NetworkProxy;->$name"
+                }
+            }
+            fun MutableMethod.filter(at: Int, register: Int, result: Opcode) {
+                val code = implementation!!.instructions
+                assertEquals(Opcode.INVOKE_STATIC_RANGE, code[at].opcode)
+                val call = code[at] as RegisterRangeInstruction
+                assertEquals(1, call.registerCount)
+                assertEquals(register, call.startRegister)
+                assertEquals(result, code[at + 1].opcode)
+                assertEquals(register, (code[at + 1] as OneRegisterInstruction).registerA)
+                assertFalse("a path skips the filter", addresses(code)[at + 2] in branchTargets(this))
+            }
+
+            val code = engine.implementation!!.instructions
+            val choices = engine.calls("allowQuic(I)Z")
+            assertEquals(listOf(Opcode.MOVE_FROM16, Opcode.CONST_4), choices.map { code[it - 1].opcode })
+            val setter = code[choices.last() + 2].getReference<MethodReference>()!!
+            assertEquals(listOf("Z"), setter.parameterTypes.map(CharSequence::toString))
+            assertEquals(setter.definingClass, setter.returnType)
+            val provider = code.indexOfFirst { it.getReference<StringReference>()?.string == "isEnableQuic" }
+            val http2 = code.indexOfFirst { it.getReference<StringReference>()?.string == "isEnableHttp2" }
+            assertTrue(provider in (choices.first() + 1) until choices.last() && choices.last() < http2)
+            choices.forEach {
+                assertEquals(setter, code[it + 2].getReference<MethodReference>())
+                engine.filter(it, (code[it + 2] as FiveRegisterInstruction).registerD, Opcode.MOVE_RESULT)
+            }
+            assertEquals(1, ttnetConfigReads(engine).size)
+
+            val video = loader.implementation!!.instructions
+            val flag = loader.calls("quicLoader(I)I").single()
+            assertEquals("mEnableTTQuicHeLoader", video[flag - 1].getReference<FieldReference>()!!.name)
+            assertEquals("_setIntValue", video[flag + 2].getReference<MethodReference>()!!.name)
+            loader.filter(flag, (video[flag + 2] as FiveRegisterInstruction).registerF, Opcode.MOVE_RESULT)
+
+            val live = selector.calls("liveProtocol(Ljava/lang/String;)Ljava/lang/String;")
+            assertEquals(listOf(Opcode.IGET_OBJECT, Opcode.MOVE_RESULT_OBJECT), live.map {
+                selector.implementation!!.instructions[it - 1].opcode
+            })
+            for (at in live) {
+                val source = selector.implementation!!.instructions[at - 1] as OneRegisterInstruction
+                selector.filter(at, source.registerA, Opcode.MOVE_RESULT_OBJECT)
+            }
+            val at = preload.calls("liveProtocol(Ljava/lang/String;)Ljava/lang/String;").single()
+            val protocol = preload.implementation!!.instructions[at + 2]
+            assertEquals("protocol", protocol.getReference<FieldReference>()!!.name)
+            preload.filter(at, (protocol as OneRegisterInstruction).registerA, Opcode.MOVE_RESULT_OBJECT)
+
+            val ws = channel.implementation!!.instructions
+            val gate = channel.calls("disableQuic()Z").single()
+            assertFalse("a path skips the websocket gate", addresses(ws)[gate + 3] in branchTargets(channel))
+            assertEquals(Opcode.MOVE_RESULT, ws[gate + 1].opcode)
+            assertEquals(Opcode.IF_NEZ, ws[gate + 2].opcode)
+            val tls = (ws[gate + 2] as BuilderOffsetInstruction).target.location.index
+            assertEquals("TLS", ws[tls].getReference<FieldReference>()!!.name)
+            assertEquals("QUIC", ws[gate + 3].getReference<FieldReference>()!!.name)
+            assertEquals("TLS rejoins immediately after QUIC", gate + 4,
+                (ws[tls + 1] as BuilderOffsetInstruction).target.location.index)
+            val target = (ws[tls] as OneRegisterInstruction).registerA
+            for (i in 1..3) assertEquals(target, (ws[gate + i] as OneRegisterInstruction).registerA)
+        }
+    }
+
     @Test
     fun `each declared build reads TTNet's config once, in the shape the hook rewrites`() {
         val shapes = mutableMapOf<String, String>()

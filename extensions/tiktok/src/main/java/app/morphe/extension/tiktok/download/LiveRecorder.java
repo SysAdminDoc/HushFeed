@@ -244,6 +244,8 @@ public final class LiveRecorder {
     private volatile long endedAtMs;
     private volatile End sourceEnd;
     private Thread thread;
+    private long deadline = Long.MAX_VALUE;
+    private long elapsedDeadline = Long.MAX_VALUE;
 
     LiveRecorder(Target target, File spoolFile, Source source, Finisher finisher, Listener listener,
             Clock clock, long maxBytes) {
@@ -300,10 +302,21 @@ public final class LiveRecorder {
 
     /** Begins recording now. Does nothing if it was started already. */
     public void start() {
+        startUntil(Long.MAX_VALUE);
+    }
+
+    /** A scheduled stream must stop even if its service sleeps or the wall clock is set back. */
+    public void startUntil(long end) {
         synchronized (lock) {
             if (started) return;
-            started = true;
             startedAtMs = clock.now();
+            deadline = end;
+            if (end != Long.MAX_VALUE) {
+                long now = android.os.SystemClock.elapsedRealtime();
+                long remaining = end <= startedAtMs ? 0 : end - startedAtMs;
+                elapsedDeadline = now + Math.min(remaining, Long.MAX_VALUE - now);
+            }
+            started = true;
             pumping = true;
             thread = new Thread(this::run, "hushfeed-live-record");
             thread.setPriority(Thread.NORM_PRIORITY - 1);
@@ -341,9 +354,16 @@ public final class LiveRecorder {
         return !running.isAlive();
     }
 
+    private long remainingMs() {
+        if (deadline == Long.MAX_VALUE) return Long.MAX_VALUE;
+        long wall = clock.now();
+        if (wall >= deadline) return 0;
+        return Math.min(deadline - wall, elapsedDeadline - android.os.SystemClock.elapsedRealtime());
+    }
+
     private final Control control = new Control() {
         @Override public boolean stopRequested() {
-            return requested != null;
+            return requested != null || remainingMs() <= 0;
         }
 
         @Override public void onStop(Closeable closeable) {
@@ -371,7 +391,9 @@ public final class LiveRecorder {
             long until = clock.now() + millis;
             synchronized (lock) {
                 while (requested == null) {
-                    long left = until - clock.now();
+                    long remaining = remainingMs();
+                    if (remaining <= 0) return false;
+                    long left = Math.min(until - clock.now(), remaining);
                     if (left <= 0) return true;
                     try {
                         lock.wait(left);
@@ -395,8 +417,8 @@ public final class LiveRecorder {
         Spool spool = null;
         try {
             spool = new Spool(spoolFile);
-            source.pump(spool, control);
-            end = requested != null ? requested : End.DISCONNECTED;
+            if (deadline == Long.MAX_VALUE || !control.stopRequested()) source.pump(spool, control);
+            end = requested != null ? requested : remainingMs() <= 0 ? End.STOPPED : End.DISCONNECTED;
         } catch (SpoolFull full) {
             end = full.reason;
             detail = full.getMessage();
@@ -410,7 +432,7 @@ public final class LiveRecorder {
                 end = End.DISCONNECTED;
                 detail = failure.getMessage();
             }
-            if (requested == null) Logger.printDebug(() -> "LIVE recording source ended: " + failure);
+            if (requested == null) Logger.printDebug(() -> "LIVE recording source ended: " + failure.getClass().getSimpleName());
         } finally {
             endedAtMs = clock.now();
             pumping = false;
@@ -497,6 +519,9 @@ public final class LiveRecorder {
         }
 
         @Override public void write(byte[] data, int offset, int length) throws IOException {
+            if (deadline != Long.MAX_VALUE && control.stopRequested()) {
+                throw new SpoolFull(requested != null ? requested : End.STOPPED, "Recording window ended");
+            }
             if (bytes + length > maxBytes) {
                 throw new SpoolFull(End.SIZE_LIMIT, "The recording reached its size limit");
             }

@@ -62,10 +62,48 @@ import com.android.tools.smali.dexlib2.iface.instruction.RegisterRangeInstructio
 import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
+import com.android.tools.smali.dexlib2.iface.reference.TypeReference
 import com.android.tools.smali.dexlib2.iface.reference.StringReference
 import com.android.tools.smali.dexlib2.immutable.reference.ImmutableMethodReference
 
 private const val EXTENSION_CLASS_DESCRIPTOR = "Lapp/morphe/extension/tiktok/feedfilter/FeedItemsFilter;"
+
+private const val SEARCH_TOP_FRAGMENT =
+    "Lcom/ss/android/ugc/aweme/search/pages/result/topsearch/core/ui/jedi/SearchJediMixFeedFragment;"
+
+// Top builds a new list out of streamed chunks after setRequestId. Its four delivery
+// paths read that list before handing it to the ad service, so filter at entry (#745).
+internal fun installSearchFilters(
+    request: MutableMethod,
+    fragment: Collection<MutableMethod>,
+    required: Boolean = true,
+) {
+    request.addInstructions(
+        0,
+        "invoke-static/range {p0 .. p0}, $EXTENSION_CLASS_DESCRIPTOR->filterSearchAds(Ljava/lang/Object;)V",
+    )
+    val adPass = fragment.singleOrNull { method ->
+        val code = method.implementation?.instructions ?: return@singleOrNull false
+        code.any { it.getReference<FieldReference>()?.name == "awemeCards" } &&
+            code.any { it.getReference<TypeReference>()?.type?.endsWith("/ISearchAdMainService;") == true }
+    }
+    val arrivals = fragment.filter { method ->
+        adPass != null && method.returnType == "V" && !AccessFlags.STATIC.isSet(method.accessFlags) &&
+            method.parameterTypes.map { it.toString() } == listOf(request.definingClass) &&
+            method.implementation?.instructions?.any {
+                it.getReference<MethodReference>()?.toString() == adPass.toString()
+            } == true
+    }
+    if (required && arrivals.size != 4) {
+        throw PatchException("Feed filter: found ${arrivals.size} of the four Top results deliveries.")
+    }
+    for (arrival in arrivals) {
+        arrival.addInstructions(
+            0,
+            "invoke-static/range {p1 .. p1}, $EXTENSION_CLASS_DESCRIPTOR->filterSearchDelivery(Ljava/lang/Object;)V",
+        )
+    }
+}
 private const val PROFILE_DETAIL_PANEL_DESCRIPTOR =
     "Lcom/ss/android/ugc/aweme/detail/panel/ProfileDetailFragmentPanel;"
 private const val FOLLOWING_LATEST_FIRST_CLASS_DESCRIPTOR =
@@ -300,32 +338,14 @@ val feedFilterPatch = bytecodePatch(
             "invoke-static {}, $EXTENSION_CLASS_DESCRIPTOR->midAdInstalled()V",
         )
 
-        // Issue #2 as it stood on 0.40.0. A creator's video pager asks a commerce endpoint of
-        // its own for ads and splices the answer between the creator's videos, so those ads are
-        // in none of the lists above and the mid-roll splice never sees them either. TikTok first
-        // asks itself whether this profile should get ads; that answer is filtered at every
-        // return, and a no means the request is never sent.
-        ProfileAdEligibilityFingerprint.method.apply {
-            findInstructionIndicesReversedOrThrow { opcode == Opcode.RETURN }.forEach { index ->
-                val register = getInstruction<OneRegisterInstruction>(index).registerA
-                addInstructionsAtControlFlowLabel(
-                    index,
-                    """
-                        invoke-static/range {v$register .. v$register}, $EXTENSION_CLASS_DESCRIPTOR->allowProfileAdRequest(Z)Z
-                        move-result v$register
-                    """,
-                )
-            }
-        }
-        // And every read of the response's ad list, wherever it is (the request, the coroutine
-        // that inserts the ads, the ad measurement), for a request that gets out some other way.
-        filterProfileAdResponseReads()
+        filterProfileAdRequests(ProfileAdResponseReadFingerprint(PROFILE_AD_RESPONSE_DESCRIPTOR))
 
         // The search grids are not Aweme lists, so their cards are filtered on the parsed
         // response instead, before the forty places that read them get a look.
-        SearchResultRequestIdFingerprint.method.addInstructions(
-            0,
-            "invoke-static/range {p0 .. p0}, $EXTENSION_CLASS_DESCRIPTOR->filterSearchAds(Ljava/lang/Object;)V",
+        installSearchFilters(
+            SearchResultRequestIdFingerprint.method,
+            classDefByOrNull(SEARCH_TOP_FRAGMENT)?.let { mutableClassDefBy(it.type).methods }.orEmpty(),
+            required = packageMetadata.versionName in declaredVersions(),
         )
         // The server-drawn Lynx cards in search, TikTok's Short Drama block among them, are built
         // from a results chunk's patches and never pass through the list above, so each one is
@@ -946,42 +966,15 @@ val feedFilterPatch = bytecodePatch(
             )
         }
 
-        // The Tako bubble at the bottom right of a feed video (discussion #115), drawn by one of
-        // two subclasses of a shared entrance and none of the components above. Each bind only
-        // tells the entrance's view model whether to show, so the guard returns before it does.
-        // Each onViewCreated launches the coroutine that applies that answer once the base has
-        // laid the view out, so the view is hidden right there and the coroutine never starts.
-        listOf(
-            TakoRightBottomFixedEntranceBindFingerprint,
-            TakoRightBottomInCellEntranceBindFingerprint,
-        ).forEach {
-            it.method.guardAtEntry(
+        // The fixed Tako bubble and the other entrance shipped alongside it (#115).
+        // Stop both the per-video bind and the observer that would show it again.
+        takoRightBottomVariants { classDefByOrNull(it) != null }.forEachIndexed { ordinal, (bind, created) ->
+            bind.method.guardAtEntry(
                 "Feed filter",
                 "invoke-static {}, $TAKO_AI_FILTER_CLASS_DESCRIPTOR->shouldHideRightBottomEntrance()Z",
                 "return-void",
             )
-        }
-        listOf(
-            TakoRightBottomFixedEntranceCreatedFingerprint,
-            TakoRightBottomInCellEntranceCreatedFingerprint,
-        ).forEachIndexed { ordinal, fingerprint ->
-            fingerprint.method.apply {
-                requireLocals("Feed filter", 1)
-                val superIndex = indexOfFirstInstructionOrThrow {
-                    opcode == Opcode.INVOKE_SUPER &&
-                        getReference<MethodReference>()?.name == "onViewCreated"
-                }
-                addInstructionsWithLabels(
-                    superIndex + 1,
-                    """
-                        invoke-static/range {p1 .. p1}, $TAKO_AI_FILTER_CLASS_DESCRIPTOR->hideRightBottomEntrance(Landroid/view/View;)Z
-                        move-result v0
-                        if-eqz v0, :morphe_tako_entrance_kept_$ordinal
-                        return-void
-                    """,
-                    ExternalLabel("morphe_tako_entrance_kept_$ordinal", getInstruction(superIndex + 1)),
-                )
-            }
+            created.method.hideTakoCornerAfterSuper(ordinal)
         }
 
         // The share prompt that pops up after a like, asking the reader to share the video
@@ -1374,6 +1367,34 @@ internal fun selectRecUserCardInsertion(
 }
 
 /**
+ * The profile pager fetches ads separately and inserts them after it gets the posts (#2, #668).
+ * TikTok and Lite share the same eligibility check but use different response classes.
+ */
+internal fun filterProfileAdRequests(reader: ProfileAdResponseReadFingerprint) {
+    ProfileAdEligibilityFingerprint.method.filterProfileAdDecision()
+    val matches = reader.matchAllOrNull()
+        ?.filterNot { it.originalClassDef.type.startsWith("Lapp/morphe/extension/") }
+        .orEmpty()
+    if (matches.isEmpty()) {
+        throw PatchException("Feed filter: nothing reads awemeList of ${reader.response} any more.")
+    }
+    matches.forEach { it.method.filterProfileAdReads(reader.response) }
+}
+
+internal fun MutableMethod.filterProfileAdDecision() {
+    findInstructionIndicesReversedOrThrow { opcode == Opcode.RETURN }.forEach { index ->
+        val register = getInstruction<OneRegisterInstruction>(index).registerA
+        addInstructionsAtControlFlowLabel(
+            index,
+            """
+                invoke-static/range {v$register .. v$register}, $EXTENSION_CLASS_DESCRIPTOR->allowProfileAdRequest(Z)Z
+                move-result v$register
+            """,
+        )
+    }
+}
+
+/**
  * Every read of the profile ad response's `awemeList`, answered by the extension instead.
  *
  * <p>The field keeps its real name because gson fills it, and the three methods reading it on
@@ -1382,37 +1403,26 @@ internal fun selectRecUserCardInsertion(
  * hook goes after the read, on the fall-through, and a branch into the next instruction keeps
  * its target: the register holds the list only on the path that read it.
  */
-internal fun filterProfileAdResponseReads() {
-    val matches = ProfileAdResponseReadFingerprint.matchAllOrNull()
-        ?.filterNot { it.originalClassDef.type.startsWith("Lapp/morphe/extension/") }
-        .orEmpty()
-    if (matches.isEmpty()) {
-        throw PatchException(
-            "Feed filter: nothing reads awemeList of $PROFILE_AD_RESPONSE_DESCRIPTOR any more.",
-        )
-    }
-    matches.forEach { match ->
-        val reader = match.method
-        reader.implementation!!.instructions.withIndex()
-            .filter { it.value.readsProfileAdList() }
-            .map { it.index }
-            .asReversed()
-            .forEach { index ->
-                val register = reader.getInstruction<TwoRegisterInstruction>(index).registerA
-                reader.addInstructions(
-                    index + 1,
-                    """
-                        invoke-static/range {v$register .. v$register}, $EXTENSION_CLASS_DESCRIPTOR->filterProfileAdResponse(Ljava/util/List;)Ljava/util/List;
-                        move-result-object v$register
-                    """,
-                )
-            }
-    }
+internal fun MutableMethod.filterProfileAdReads(response: String) {
+    implementation!!.instructions.withIndex()
+        .filter { it.value.readsProfileAdList(response) }
+        .map { it.index }
+        .asReversed()
+        .forEach { index ->
+            val register = getInstruction<TwoRegisterInstruction>(index).registerA
+            addInstructions(
+                index + 1,
+                """
+                    invoke-static/range {v$register .. v$register}, $EXTENSION_CLASS_DESCRIPTOR->filterProfileAdResponse(Ljava/util/List;)Ljava/util/List;
+                    move-result-object v$register
+                """,
+            )
+        }
 }
 
-private fun Instruction.readsProfileAdList(): Boolean =
+private fun Instruction.readsProfileAdList(response: String): Boolean =
     opcode == Opcode.IGET_OBJECT && getReference<FieldReference>()?.let { field ->
-        field.definingClass == PROFILE_AD_RESPONSE_DESCRIPTOR &&
+        field.definingClass == response &&
             field.name == "awemeList" &&
             field.type == "Ljava/util/List;"
     } == true
@@ -1871,4 +1881,37 @@ private fun findColdStartOrchestrators(golden: Method, offline: Method): List<Mu
             group.map { it.target }.toSet()
     }
     return coldStartOrchestrators(golden, offline, calls)
+}
+
+/** The original fixed bubble still ships. 48.3.2 replaced the in-cell one with an optimized one. */
+internal fun takoRightBottomVariants(present: (String) -> Boolean): List<Pair<Fingerprint, Fingerprint>> = buildList {
+    add(TakoRightBottomFixedEntranceBindFingerprint to TakoRightBottomFixedEntranceCreatedFingerprint)
+    if (present(TAKO_CELL)) {
+        add(TakoRightBottomInCellEntranceBindFingerprint to TakoRightBottomInCellEntranceCreatedFingerprint)
+    }
+    if (present(TAKO_OPT)) {
+        add(TakoRightBottomOptBindFingerprint to TakoRightBottomOptCreatedFingerprint)
+    }
+    if (size == 1) throw PatchException("Feed filter: missing the second bottom-right Tako entrance.")
+}
+
+internal fun MutableMethod.hideTakoCornerAfterSuper(ordinal: Int) {
+    val next = indexOfFirstInstructionOrThrow {
+        opcode == Opcode.INVOKE_SUPER && getReference<MethodReference>()?.name == "onViewCreated"
+    } + 1
+    // The optimized entrance saves the view in v0 before super and uses it later.
+    val live = RegisterLiveness.of(this).liveInto(next)
+    val locals = implementation!!.registerCount - numberOfParameterRegisters
+    val answer = (0 until minOf(locals, 256)).firstOrNull { it !in live }
+        ?: throw PatchException("Feed filter: no spare register after $definingClass->$name calls super.")
+    addInstructionsWithLabels(
+        next,
+        """
+            invoke-static/range {p1 .. p1}, $TAKO_AI_FILTER_CLASS_DESCRIPTOR->hideRightBottomEntrance(Landroid/view/View;)Z
+            move-result v$answer
+            if-eqz v$answer, :morphe_tako_entrance_kept_$ordinal
+            return-void
+        """,
+        ExternalLabel("morphe_tako_entrance_kept_$ordinal", getInstruction(next)),
+    )
 }

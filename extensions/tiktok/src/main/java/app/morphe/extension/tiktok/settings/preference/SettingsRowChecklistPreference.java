@@ -108,7 +108,11 @@ public final class SettingsRowChecklistPreference extends DialogPreference {
         rows.removeAllViews();
         for (SettingsRows.Row row : offered) {
             CheckBox check = new CheckBox(getContext());
-            check.setText(L10n.t(getContext(), row.label));
+            // The native page uses the verb "Display" in some languages. Keep this page's
+            // terminology out of unrelated controls and fall back for unlisted rows.
+            String key = row.translationKey();
+            String label = L10n.t(getContext(), key);
+            check.setText(key.equals(label) ? L10n.t(getContext(), row.label) : label);
             SettingsUi.styleCheckBoxRow(check);
             check.setTag("settings_row_" + row.key);
             check.setChecked(selected.contains(row.key));

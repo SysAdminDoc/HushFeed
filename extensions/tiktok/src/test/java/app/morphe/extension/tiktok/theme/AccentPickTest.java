@@ -329,6 +329,7 @@ public class AccentPickTest {
             var without = activity.getPreferenceManager().createPreferenceScreen(activity);
             new ExtensionPreferenceCategory(activity, without);
             assertNull(without.findPreference(Settings.ACCENT_PICK.key));
+            assertNull(without.findPreference(Settings.ACCENT_GRADIENT_END.key));
             assertNull(without.findPreference(Settings.LYNX_TEXT_PICK.key));
 
             SettingsStatus.accentPickEnabled = true;
@@ -336,6 +337,9 @@ public class AccentPickTest {
             var with = activity.getPreferenceManager().createPreferenceScreen(activity);
             new ExtensionPreferenceCategory(activity, with);
             assertTrue(with.findPreference(Settings.ACCENT_PICK.key) instanceof ColorPickPreference);
+            assertTrue(with.findPreference(Settings.ACCENT_GRADIENT_END.key) instanceof ColorPickPreference);
+            assertEquals("", Settings.ACCENT_GRADIENT_END.defaultValue);
+            assertTrue(Settings.ACCENT_GRADIENT_END.rebootApp);
             ColorPickPreference row = (ColorPickPreference) with.findPreference(Settings.ACCENT_PICK.key);
             assertEquals("Accent color", row.getTitle().toString());
             assertTrue(row.getSummary().toString(), row.getSummary().toString().contains("Restart TikTok"));

@@ -175,6 +175,9 @@ Series	Séries
 Stickers	Figurinhas
 # context: Checklist row for the profile tab TikTok calls AI theater, with the account's AI-made videos
 AI theater	Teatro de IA
+Keep Watch history on my profile	Manter o histórico de vídeos no meu perfil
+Keep Search history on my profile	Manter o histórico de pesquisa no meu perfil
+Keeps this shortcut once TikTok shows it for this account. Hidden shortcuts stay hidden.	Mantém o atalho depois que o TikTok o exibir nesta conta. Os atalhos ocultos continuam ocultos.
 Hide profile shortcuts by name	Ocultar atalhos do perfil pelo nome
 Hide the status bar in LIVE rooms	Ocultar a barra de status nas LIVEs
 How much of a video you watch before it's hidden next time. Zero counts it after a few seconds.	Quanto de um vídeo você assiste antes que ele seja ocultado na próxima vez. Com zero, conta depois de alguns segundos.
@@ -1140,7 +1143,6 @@ Sound position	Posição no som
 %1$s of %2$s	%1$s de %2$s
 Show the progress bar thumbnail	Mostrar a miniatura da barra de progresso
 Show the whole Activity and New followers lists instead of stopping at a View all button.	Mostrar as listas completas de Atividade e Novos seguidores em vez de parar num botão de Ver tudo.
-Show the whole video instead of cropping it to the window. Nothing changes on a tall phone, where it already fits. On a folding phone opened up, a squarer screen or a split view the sides or the ends stop being cut off. Photo slideshows get the same treatment on a squarer screen.	Mostrar o vídeo inteiro em vez de cortá-lo para a janela. Num celular alto nada muda, porque já cabe. Num dobrável aberto, numa tela mais quadrada ou numa tela dividida, as laterais ou as pontas deixam de ser cortadas. As apresentações de fotos recebem o mesmo tratamento numa tela mais quadrada.
 Show what is left of the budget	Mostrar o que resta do limite
 Show when the camera or microphone is in use	Mostrar quando a câmera ou o microfone estiver em uso
 Show where a video was posted	Mostrar de onde o vídeo foi publicado
@@ -2288,9 +2290,9 @@ LIVE chat auto-translate	Tradução automática do chat da LIVE
 The Translate comments button in a LIVE room also needs a Japanese SIM. Turn on Override SIM details in Hushfeed settings > Region, set SIM country preset to Japan, NTT DOCOMO (44010), then restart TikTok.	O botão Traduzir comentários numa sala LIVE também precisa de um SIM japonês. Ative Substituir os dados do SIM nas configurações do Hushfeed > Região, defina País predefinido do SIM como Japan, NTT DOCOMO (44010) e reinicie o TikTok.
 Wide videos TikTok allows it on get an Add one-liner button under the video and a one-liner bar in full screen. Other videos stay the same.	Vídeos horizontais em que o TikTok permite ganham um botão para adicionar comentários de uma linha abaixo do vídeo e uma barra para eles em tela cheia. Os outros vídeos continuam iguais.
 
-Pick videos to save from profile grids	Escolher vídeos para salvar nas grades de perfil
+Pick posts to save from grids and playlists	Escolher publicações de grades e playlists para salvar
 Pick what to leave off the small line with the room ID and your connection. The rest stays on it.	Escolha o que sai da linha pequena com o ID da sala e sua conexão. O resto continua nela.
-Puts a circle on each video in a profile, Liked or Favorites grid. Pick up to %1$s, then tap Save to save them one after another, with a count and Cancel.	Coloca um círculo em cada vídeo de uma grade de perfil, Curtidos ou Favoritos. Escolha até %1$s e toque em Salvar para salvá-los um após o outro, com uma contagem e Cancelar.
+Tap a circle in a playlist or a profile, Liked or Favorites grid. Pick all selects up to %1$s loaded posts. Tap Save to see progress or cancel.	Toque em um círculo na playlist ou na grade do perfil, das curtidas ou dos favoritos. Selecionar tudo marca até %1$s publicações já carregadas. Toque em Salvar para ver o progresso ou cancelar.
 Pick for saving	Escolher para salvar
 You can pick up to %1$s at a time	Você pode escolher até %1$s de uma vez
 One picked	Um escolhido
@@ -2378,12 +2380,10 @@ How tall the main feed's floating pill is inside the bar. Compact leaves more of
 Pill corners	Cantos da pílula
 Rounder	Mais arredondados
 Fully round	Totalmente redondos
-How round the main feed's floating pill and its glass lens are. Fully round gives them half circle ends.	O quanto a pílula flutuante do feed principal e a sua lente de vidro são arredondadas. Totalmente redondos dá a elas pontas em meio círculo.
 Glass opacity	Opacidade do vidro
 Most see-through	O mais transparente
 More see-through	Mais transparente
 Frosted	Fosco
-How much of the video shows through the glass pill on the main feed. Most see-through shows the most and Frosted the least.	Quanto do vídeo aparece através da pílula de vidro no feed principal. O mais transparente mostra mais e Fosco mostra menos.
 On the main feed, a raised bubble of glass sits behind the tab you're on and slides to the next tab you pick. Works on any bottom bar, with or without Liquid glass look.	No feed principal, uma bolha de vidro em relevo fica atrás da aba em que você está e desliza para a próxima aba que você escolher. Funciona com qualquer barra inferior, com ou sem Visual de vidro líquido.
 Slide across the tabs	Deslizar pelas abas
 On the main feed, slide a finger along the tabs and the lens follows it. Let go and that tab opens. Taps and long presses work as before. Needs Glass lens on the current tab.	No feed principal, deslize um dedo pelas abas e a lente acompanha. Solte e essa aba abre. Toques e toques longos funcionam como antes. Precisa de Lente de vidro na aba atual.
@@ -2754,7 +2754,9 @@ Pick comments from your comment history to delete.	Escolha no seu histórico os 
 Removing all comments in %1$d	Removendo todos os comentários em %1$d
 Removing the picked comments in %1$d	Removendo os comentários escolhidos em %1$d
 Unfollow accounts that don't follow you back	Deixar de seguir contas que não seguem você
-Checks your followers first and says how many it found, then unfollows them one after another. Accounts that follow you back stay.	Confere seus seguidores primeiro e diz quantas encontrou, depois deixa de seguir uma por uma. Contas que seguem você continuam.
+Check who doesn't follow you back, then pick who to unfollow.	Veja quem não segue você de volta e escolha quem deixar de seguir.
+Pick who to unfollow	Escolha quem deixar de seguir
+Unfollow (%1$d)	Deixar de seguir (%1$d)
 Checking who you follow: %1$d	Conferindo quem você segue: %1$d
 Checking your followers: %1$d	Conferindo seus seguidores: %1$d
 Everyone you follow follows you back	Todo mundo que você segue também segue você
@@ -3278,10 +3280,10 @@ Promo words	Palavras promocionais
 Separate words or phrases with commas, like casino, promo code. Capital letters don't matter, and "a" & "b" or "a" !& "b" work as they do for Blocked caption words.	Separe palavras ou frases com vírgulas, como casino, promo code. Maiúsculas não fazem diferença, e "a" & "b" ou "a" !& "b" funcionam como em Palavras bloqueadas nas legendas.
 Skipped a promo line	Linha promocional pulada
 Country and date text size	Tamanho do texto do país e da data
-Use 0 to match the post date's size, or %1$d to %2$d. Sizes only the line under the caption and keeps Android's font scaling.	Use 0 para igualar o tamanho da data da publicação, ou de %1$d a %2$d. Muda só a linha abaixo da legenda e mantém a escala de fonte do Android.
+Use 0 for the usual size or %1$d to %2$d for the country and date, beside the name or under the caption.	Use 0 para o tamanho habitual ou de %1$d a %2$d para o país e a data ao lado do nome ou abaixo da legenda.
 Post date's size	Tamanho da data da publicação
 Country and date opacity	Opacidade do país e da data
-How solid the line under the caption is drawn, from 10 to 100. Lower lets more of the video show through.	O quanto a linha abaixo da legenda fica sólida, de 10 a 100. Menos deixa aparecer mais do vídeo.
+Choose 10 to 100 for the country and date. Lower values let more of the video show through.	Escolha de 10 a 100 para o país e a data. Valores menores deixam o vídeo mais visível por trás do texto.
 Shadow under the country and date	Sombra sob o país e a data
 Draws a dark shadow under the line's letters so it stays readable on bright videos.	Desenha uma sombra escura sob as letras da linha para ela continuar legível em vídeos claros.
 Tap brings the controls back	Tocar traz os controles de volta
@@ -3435,7 +3437,7 @@ Blur the video behind Hushfeed's notices so they look like frosted glass. Needs 
 # context: Settings toggle title: draws TikTok's comment, share and long-press sheets, the profile's side menu and Hushfeed's dialogs as see-through frosted glass
 Glass sheets and menus	Painéis e menus de vidro
 # context: Settings toggle summary for Glass sheets and menus; Glass opacity and Pill corners are the names of two rows just above it, LIVE stays as written
-Draws the comment sheet, the share sheet, a video's long-press menu, the profile's side menu and Hushfeed's own windows as glass in their own color, with a thin bright edge. On Android 12 and up what's behind them is blurred. Glass opacity and Pill corners set how solid and how round they are. A LIVE room's own panels stay as they are.	Mostra a aba de comentários, a aba de compartilhar, o menu de toque longo de um vídeo, o menu lateral do perfil e as janelas do próprio Hushfeed como vidro na cor de cada um, com uma borda clara e fina. No Android 12 ou mais recente, o que fica atrás deles é desfocado. Opacidade do vidro e Cantos da pílula definem o quanto são sólidos e arredondados. Os painéis próprios de uma sala LIVE ficam como estão.
+Use glass for sheets, long-press menus, message alerts and block warnings. Android 12 and up can blur the background. LIVE panels stay as they are.	Use o efeito de vidro nos painéis, nos menus ao tocar e segurar, nos alertas de mensagens e nos avisos de bloqueio. O Android 12 e versões mais recentes podem desfocar o fundo. Os painéis de LIVE não mudam.
 # context: Settings toggle title under Show follow status: edit counts and pictures of someone else's profile, shown only on this phone
 Local edits on other profiles	Edições locais em outros perfis
 # context: Settings toggle summary for Local edits on other profiles; Edit on this phone and Use TikTok's are button labels and must match their own rows
@@ -3951,6 +3953,7 @@ Missed messages	Mensagens perdidas
 Each try that didn't go through, newest first, with the chat and why.	Cada tentativa que não deu certo, da mais recente para a mais antiga, com a conversa e o motivo.
 Nothing was missed	Nada foi perdido
 Try %1$d of %2$d.	Tentativa %1$d de %2$d.
+No more replies loaded	Nenhuma outra resposta foi carregada
 No more tries that day.	Sem mais tentativas naquele dia.
 The chat didn't turn up on this account.	A conversa não apareceu nesta conta.
 Nobody was signed in to TikTok.	Ninguém estava conectado ao TikTok.
@@ -4295,7 +4298,6 @@ Open TikTok's share panel instead of the usual menu. Turn this off to use Block 
 Hide LIVE battles	Ocultar batalhas de LIVE
 Skip LIVEs with a battle in progress. Other co-hosted LIVEs stay in the feed.	Pule as LIVEs com uma batalha em andamento. As outras LIVEs com mais de um apresentador continuam no feed.
 Fade out the eye	Ocultar o olho aos poucos
-When the controls are invisible, the eye fades away after two seconds. Tap the same spot to bring everything back.	Quando os controles ficam invisíveis, o olho desaparece após dois segundos. Toque no mesmo lugar para mostrar tudo de novo.
 Same as feed	Igual ao feed
 Double tap on profile videos	Toque duplo nos vídeos de perfis
 When to use double tap	Quando usar o toque duplo
@@ -4324,3 +4326,283 @@ Separate download buttons	Botões de download separados
 Replace Download in Share with two choices for this video. Your usual watermark setting stays the same.	Substitua Baixar no menu Compartilhar por duas opções para este vídeo. A configuração da marca d'água continua igual.
 Download with watermark	Baixar com marca d'água
 Download without watermark	Baixar sem marca d'água
+Create a streak card	Criar cartão de sequência
+Make a video for your gallery. You can also hold More in a private chat to open the editor.	Crie um vídeo para sua galeria. Você também pode abrir o editor mantendo Mais pressionado em uma conversa privada.
+Streak days	Dias seguidos
+Days as friends	Dias de amizade
+Messages	Mensagens
+Your handle	Seu nome de usuário
+Friend's handle	Usuário do amigo
+Streak Pet	Pet da sequência
+Replay	Repetir
+Use the video from your gallery to add it to your Story. Only streak days are required.	Adicione o vídeo da galeria ao seu Story. Só os dias seguidos são obrigatórios.
+Your photo	Sua foto
+Friend's photo	Foto do amigo
+Block stickers from comments	Bloquear figurinhas pelos comentários
+Press and hold a comment to block its sticker. Other comments by that person stay.	Pressione e segure um comentário para bloquear a figurinha. Os outros comentários da pessoa continuam visíveis.
+Blocked sticker IDs	IDs das figurinhas bloqueadas
+Remove an ID to unblock a sticker. Separate IDs with commas.	Apague um ID para desbloquear a figurinha. Separe os IDs por vírgulas.
+Hide the Trending stickers tab	Ocultar a aba de figurinhas em alta
+Remove Trending from the sticker panel in comments and chats.	Remova a aba Em alta do painel de figurinhas nos comentários e nas conversas.
+Hide comments with trending stickers	Ocultar comentários com figurinhas em alta
+Hide comments and replies with stickers TikTok marks as trending or loads in Trending. Your own stay.	Oculte comentários e respostas com figurinhas que o TikTok marca como populares ou carrega na aba Em alta. Os seus continuam visíveis.
+Block this sticker	Bloquear esta figurinha
+Sticker blocked	Figurinha bloqueada
+Sticker unblocked	Figurinha desbloqueada
+Replies per tap	Respostas por toque
+TikTok may show fewer replies.	O TikTok pode mostrar menos respostas.
+Newest stories first in Following	Stories mais recentes primeiro em Seguindo
+Sort the circles by each account's latest story. Your circle and LIVEs stay in place.	Ordene os círculos pelo story mais recente de cada conta. Seu círculo e as LIVEs ficam no mesmo lugar.
+Classic comment emoji	Emojis clássicos nos comentários
+Hold the emoji button while writing a comment to pick a face. Codes like [proud] show as emoji on your phone. Other people may see the code.	Ao escrever um comentário, mantenha o botão de emojis pressionado para escolher uma carinha. No seu celular, códigos como [proud] aparecem como emojis. Outras pessoas podem ver o código.
+That emoji won't fit in this comment	Este emoji não cabe no comentário
+Landscape	Modo paisagem
+Full screen button on vertical videos	Botão de tela cheia em vídeos verticais
+Open a vertical video in landscape. On For You, swipe up for wide videos.	Abra um vídeo vertical no modo paisagem. Em Para você, deslize para cima para ver vídeos largos.
+Clear display in landscape	Tela limpa no modo paisagem
+Hide controls right away. Tap the video and use the three-dot menu to turn this off.	Oculte os controles na hora. Toque no vídeo e use o menu de três pontos para desativar essa opção.
+Choose a collection in landscape	Escolher coleção no modo paisagem
+Pick a collection when you add a video to Favorites.	Escolha uma coleção ao adicionar um vídeo aos Favoritos.
+Black landscape menu	Menu preto no modo paisagem
+Give the three-dot menu a solid black background.	Use um fundo preto opaco no menu de três pontos.
+Exit clear display	Sair da tela limpa
+Hide the creator's name	Ocultar o nome do criador
+Hide the name or @username above the caption. The date stays visible.	Oculte o nome ou @username acima da legenda. A data continua visível.
+Show shared posts separately	Mostrar publicações compartilhadas separadamente
+Reopen a private chat to see each shared post on its own, so you can tell which one a reply goes with.	Abra a conversa privada de novo para ver cada publicação separadamente e saber a qual delas cada resposta se refere.
+Translate LIVE chat	Traduzir o chat da LIVE
+Manual only	Apenas manualmente
+Reopen the LIVE to apply. Automatic uses TikTok's translator for new comments in supported languages. You can still translate individual comments.	Abra a LIVE novamente para aplicar a mudança. No modo automático, o TikTok traduz os novos comentários nos idiomas disponíveis. Você ainda pode traduzir comentários individuais.
+Keep the original frame rate on upload	Manter a taxa de quadros original ao enviar
+Keep up to 120 fps on supported phones. TikTok may still lower it after upload.	Mantém até 120 fps em celulares compatíveis. O TikTok ainda pode reduzir a taxa após o envio.
+Profile text size	Tamanho do texto do perfil
+Use 0 for the usual size, or %1$d to %2$d for bios, counts and details under the @username.	Use 0 para o tamanho habitual ou um valor de %1$d a %2$d para a bio, os números e os detalhes abaixo de @username.
+Hide profile counts or tabs	Ocultar números ou abas do perfil
+Hide just the number to keep the list available. Hiding a tab removes its number too.	Oculte só o número para continuar acessando a lista. Se ocultar a aba, o número também desaparece.
+Follower count	Número de seguidores
+Following count	Número de contas seguidas
+Followers tab	Aba Seguidores
+Following tab	Aba Seguindo
+Show the country under the @username. If TikTok only gives a posting location, you'll see that instead. You can also check in the share sheet.	Mostra o país abaixo de @username. Se o TikTok só informar de onde os vídeos foram publicados, você verá esse local. Também dá para consultar no menu de compartilhamento.
+Hide the floating Inbox count	Ocultar o contador flutuante da Caixa de entrada
+Hide the bubble above Inbox and keep the count on the tab.	Oculte o balão acima da Caixa de entrada e mantenha o contador na aba.
+Show full Activity text	Mostrar o texto completo em Atividade
+Read long notifications in Activity without opening them.	Leia notificações longas em Atividade sem precisar abri-las.
+Move video buttons to the bottom	Mover os botões do vídeo para baixo
+Put Like, Comments, Save and Share below the caption on the main feed.	Coloque Curtir, Comentários, Salvar e Compartilhar abaixo da legenda no feed principal.
+Delay video covers	Atrasar a exibição das capas dos vídeos
+Stop cover images from flashing as you swipe. They still appear if a video takes a while to load.	Evite que as capas pisquem ao deslizar. Elas ainda aparecem se o vídeo demorar para carregar.
+Saved collections	Coleções salvas
+Saved collections on the app icon	Coleções salvas no ícone do app
+Replace Start recording with Saved collections. Hold TikTok's icon and tap the shortcut to open all your collections. Hidden shortcuts stay hidden.	Troca Iniciar gravação por Coleções salvas. Pressione e segure o ícone do TikTok e toque no atalho para abrir todas as suas coleções. Os atalhos ocultos continuam ocultos.
+Open all collections directly	Abrir todas as coleções diretamente
+Hold Favorites to open the full list without tapping More.	Mantenha Favoritos pressionado para abrir a lista completa sem tocar em Mais.
+Quick collection count	Coleções na lista rápida
+How many collections to show before More.	Quantas coleções mostrar antes de Mais.
+Collection order	Ordem das coleções
+Separate names with | to show them first in both lists. Other collections keep their order.	Separe os nomes com | para exibi-los primeiro nas duas listas. As outras coleções mantêm a ordem.
+Hide Create new collection	Ocultar Criar nova coleção
+Remove the create button from the full list.	Remove o botão de criar da lista completa.
+Glass feed tabs	Abas de vidro no feed
+Show glass behind Following, For You and the other tabs at the top of the feed.	Mostre um fundo de vidro em Seguindo, Para você e nas outras abas no topo do feed.
+Choose streak friends	Escolher amigos para a sequência
+Pick from your message contacts, recent chats first.	Escolha entre seus contatos de mensagens. As conversas recentes aparecem primeiro.
+Saved sticker	Figurinha salva
+Choose a saved sticker for your streaks.	Escolha uma figurinha salva para suas sequências.
+Your sticker replaces the message while sparks are off.	A figurinha substitui a mensagem quando as faíscas estão desativadas.
+Use message instead	Usar a mensagem
+Open your Inbox first	Abra primeiro a caixa de entrada
+Couldn't load the list. Try again.	A lista não carregou. Tente de novo.
+Sticker %1$d	Figurinha %1$d
+Chat is off while you watch unseen.	O chat fica desativado enquanto você assiste sem ser visto.
+Following: %1$d reported, %2$d scanned.	Seguindo: %1$d na contagem, %2$d verificados.
+Following scanned: %1$d	Contas que você segue verificadas: %1$d
+Followers: %1$d on your profile, %2$d scanned. %3$d missing.	Seguidores: %1$d no seu perfil, %2$d verificados. Faltam %3$d.
+No one to unfollow in the scanned list.	Não há ninguém para deixar de seguir na lista verificada.
+Show inactive or restricted accounts (%1$d)	Mostrar contas inativas ou restritas (%1$d)
+Inactive or restricted (%1$s)	Conta inativa ou restrita (%1$s)
+Allow hardware decoding at startup	Permitir decodificação por hardware ao iniciar
+Lets TikTok use your phone's video decoder from the first video. It can still switch to software when needed.	O TikTok pode usar o decodificador do celular desde o primeiro vídeo e mudar para a decodificação por software se necessário.
+Disable QUIC	Desativar QUIC
+Asks TikTok to use TCP. Works with or without a proxy.	Pede ao TikTok que use TCP. Funciona com ou sem proxy.
+Feed videos to preload	Vídeos do feed para pré-carregar
+Choose how many upcoming videos to preload (1 to 20). Use 0 for TikTok's default. Higher counts use more data. Restart TikTok to apply this.	Escolha quantos dos próximos vídeos pré-carregar (de 1 a 20). Use 0 para manter o padrão do TikTok. Quanto mais vídeos, maior o consumo de dados. Reinicie o TikTok para aplicar a mudança.
+All accounts share a limit of %1$s videos. A lower limit removes older videos from this account. You can undo right away.	Todas as contas compartilham um limite de %1$s vídeos. Reduzir o limite remove os vídeos mais antigos do histórico desta conta. Você pode desfazer na hora.
+Couldn't change the seen history limit. Try again.	Não foi possível alterar o limite do histórico. Tente de novo.
+Days to remember a video. Zero removes the age limit.	Dias para lembrar um vídeo. Zero remove o limite de tempo.
+Seen history is full. Lower a limit.	Histórico cheio. Reduza o limite.
+Seen history limit (experimental)	Limite do histórico de vídeos vistos (experimental)
+Larger limits need more app memory.	Limites maiores exigem mais memória para o aplicativo.
+Search your followers	Buscar nos seus seguidores
+Search up to %1$s followers on this phone by name or @username.	Pesquise por nome ou @usuário entre até %1$s seguidores neste celular.
+Search stopped at %1$s followers.	A busca parou em %1$s seguidores.
+TikTok returned fewer followers than it counted.	O TikTok mostrou menos seguidores do que contou.
+Matches (%1$s)	Resultados (%1$s)
+Open TikTok's list to unblock one account at a time.	Abra a lista do TikTok para desbloquear uma conta por vez.
+Save chat media	Salvar mídia do chat
+Hold a photo, video or voice message to save it. Disappearing messages stay private.	Toque e segure uma foto, um vídeo ou uma mensagem de voz para salvar. As mensagens temporárias continuam privadas.
+Mark notifications as read	Marcar notificações como lidas
+Opening the Inbox marks Activity and New followers as read. Chats keep their unread counts.	Ao abrir a Caixa de entrada, Atividade e Novos seguidores são marcados como lidos. A contagem de mensagens não lidas nos chats continua igual.
+Upload to WebDAV	Enviar para o WebDAV
+WebDAV folder (HTTPS)	Pasta do WebDAV (HTTPS)
+Password	Senha
+Couldn't set up WebDAV. Check the folder and credentials.	Não foi possível configurar o WebDAV. Confira a pasta e os dados de acesso.
+Saved locally. WebDAV failed.	Salvo aqui. Falha no WebDAV.
+Upload new gallery videos saved by Hushfeed to an HTTPS folder. Temporary failures get two retries.	Envie para uma pasta HTTPS os vídeos novos que o Hushfeed salva na galeria. Em caso de falha temporária, o app tenta mais duas vezes.
+Locked vault	Cofre bloqueado
+Saved to the locked vault	Salvo no cofre bloqueado
+Copy a video to your gallery	Copiar um vídeo para a galeria
+Encrypt Hushfeed videos here instead of saving to the gallery or WebDAV. LIVE recordings stay in the gallery. Export before uninstalling.	Criptografe aqui os vídeos do Hushfeed em vez de salvá-los na galeria ou no WebDAV. As gravações de LIVE ficam na galeria. Exporte antes de desinstalar.
+Archive new posts	Arquivar novas publicações
+Tap Watch creator in a profile's share sheet to save new public posts that allow downloads. TikTok checks while you use the app. This doesn't follow anyone.	Toque em Monitorar criador ao compartilhar um perfil para salvar novas publicações públicas que permitem downloads. O TikTok faz a verificação enquanto você usa o app. Isso não faz você seguir ninguém.
+Watch creator	Monitorar criador
+Stop watching	Parar de monitorar
+Stop watching a creator first	Remova um criador primeiro
+Hide the camera button	Ocultar o botão da câmera
+Hide the gallery button	Ocultar o botão da galeria
+Hide the emoji button	Ocultar o botão de emojis
+Hide the voice message button	Ocultar o botão de mensagem de voz
+Hide Try effect	Ocultar Experimentar efeito
+Hide the reaction tray	Ocultar a barra de reações
+Reopen the chat to update the message box.	Abra o chat de novo para atualizar a caixa de mensagem.
+Shared posts stay visible.	As publicações compartilhadas continuam visíveis.
+Long press a message to see the menu without the row of emoji.	Toque e segure uma mensagem para ver o menu sem a fileira de emojis.
+Hide LIVEs from these creators	Ocultar LIVEs destes criadores
+Hide their rooms in feed posts and LIVE lists on this phone. Separate handles or user IDs with commas.	Oculte as salas deles no feed e nas listas de LIVE deste celular. Separe os nomes ou IDs de usuário com vírgulas.
+Start chat log	Iniciar registro do chat
+Save the log before leaving this LIVE	Salve o registro antes de sair desta LIVE
+Save chat log	Salvar registro do chat
+Up to 2,000 visible messages without sender names.	Até 2.000 mensagens visíveis sem os nomes dos remetentes.
+Discard chat log	Descartar registro do chat
+Hide Streak Pet	Esconder o pet da sequência
+Hide the pet and its shortcuts on this device when you open a chat.	Esconda o pet e os atalhos dele neste dispositivo ao abrir uma conversa.
+Grayscale videos	Vídeos em tons de cinza
+Plays feed and search videos in black and white. The controls keep their colors. This can use more battery.	Reproduz os vídeos do feed e da busca em preto e branco. Os controles continuam coloridos. Isso pode gastar mais bateria.
+Compact settings rows	Linhas compactas nas configurações
+Leave less space above and below each setting. The text stays the same size.	Reduz o espaço acima e abaixo de cada configuração sem mudar o tamanho do texto.
+Material icons for categories	Ícones do Material para categorias
+Use Material icons on the settings home page and in the category bar.	Usa ícones do Material na página inicial das configurações e na barra de categorias.
+Button gradient	Degradê dos botões
+Choose a second color for TikTok's primary buttons. The gradient starts with your accent color.	Escolha uma segunda cor para os botões principais do TikTok. O degradê começa com a cor de destaque.
+Comment sheet opacity	Opacidade do painel de comentários
+Lower this to see the full-size video behind comments. At 100 the sheet keeps its usual look.	Diminua o valor para ver o vídeo em tamanho normal atrás dos comentários. Com 100, o painel mantém a aparência de sempre.
+Pinch to zoom in LIVEs	Ampliar LIVEs com dois dedos
+Reopen a portrait LIVE. Spread two fingers to zoom in and hide chat. Lift a finger to go back.	Abra novamente uma LIVE na vertical. Afaste dois dedos para ampliar o vídeo e ocultar o chat. Levante um dedo para voltar.
+Timed LIVE recording	Gravação de LIVE com temporizador
+Interrupted	Interrompida
+Start failed	Não foi possível iniciar
+Canceled	Cancelada
+Scheduled	Agendada
+Recording	Gravando
+Missed	Perdida
+Saved part of the LIVE	Parte da LIVE foi salva
+Nothing saved	Nada foi salvo
+Allow notifications to see the Stop button.	Permita as notificações para ver o botão Parar.
+Open a LIVE while signed in to schedule a recording.	Entre na sua conta e abra uma LIVE para agendar uma gravação.
+The LIVE changed. Open the recorder again.	A LIVE mudou. Abra o gravador de novo.
+Start in	Começar em
+Record for	Gravar por
+Now	Agora
+%d min	%d min
+Record @%s	Gravar a LIVE de @%s
+Only this stream will be saved, even if you leave. Use the notification to stop it.	Só esta transmissão será salva, mesmo que você saia da LIVE. Você pode parar a gravação pela notificação.
+Schedule	Agendar
+Couldn't schedule this LIVE. You can record up to two different streams.	Não foi possível agendar a gravação desta LIVE. Você pode gravar até duas transmissões diferentes.
+Story Highlights	Destaques dos Stories
+Show the Highlights row on your profile when TikTok offers it. TikTok decides which stories you can add and whether it saves your changes.	Mostre a linha de destaques no seu perfil quando o TikTok a disponibilizar. O TikTok decide quais Stories você pode adicionar e se as alterações serão salvas.
+LIVE %1$d scheduled	LIVE %1$d agendada
+Gallery video preview	Prévia de vídeos da galeria
+Show a Preview video button on the camera and LIVE preview screens. The video plays only on your device. It won't be recorded or broadcast.	Mostre o botão Ver prévia do vídeo na tela da câmera e na tela de prévia da LIVE. O vídeo só será reproduzido no seu dispositivo. Ele não será gravado nem transmitido.
+Preview video	Ver prévia do vídeo
+Local preview	Prévia local
+Close preview	Fechar prévia
+Couldn't open your videos. Try again.	Não foi possível abrir seus vídeos. Tente de novo.
+Couldn't play this video. Try another one.	Não foi possível reproduzir este vídeo. Tente outro.
+Settings and privacy / Content preferences	Preferências de conteúdo
+Settings and privacy / LIVE	LIVE
+Settings and privacy / Family Pairing	Sincronização Familiar
+Settings and privacy / Sign up	Criar conta
+Settings and privacy / Inbox & Messaging	Caixa de Entrada e mensagens
+Settings and privacy / Playback	Reprodução
+Settings and privacy / Display	Exibir
+Settings and privacy / Free up space	Liberar espaço
+Settings and privacy / Data Saver	Economizador de Dados
+Settings and privacy / Help Center	Central de Ajuda
+Settings and privacy / Privacy Center	Central de Privacidade
+Settings and privacy / Terms and Policies	Termos e Políticas
+Settings and privacy / Policy updates	Atualizações da política
+Settings and privacy / Manage posts	Gerenciar publicações
+Settings and privacy / Time and well-being	Tempo e bem-estar
+Settings and privacy / Security & permissions	Segurança e permissões
+Settings and privacy / Share profile	Compartilhar perfil
+Settings and privacy / Private account	Conta Privada
+Close Friends	Amigos próximos
+Settings and privacy / Blocked accounts	Contas bloqueadas
+Settings and privacy / Comments	Comentários
+Settings and privacy / Reuse of content	Reutilização de conteúdo
+Settings and privacy / Display profile when sharing links	Exibir perfil ao compartilhar links
+Settings and privacy / Downloads	Downloads
+Settings and privacy / Following list	Lista de usuários seguidos
+Settings and privacy / Liked videos	Vídeos curtidos
+Settings and privacy / Viewers	Espectadores
+Settings and privacy / Music	Música
+Settings and privacy / Activity center	Centro de atividade
+Settings and privacy / Ads	Anúncios
+Settings and privacy / Accessibility	Acessibilidade
+Settings and privacy / Contacts and location	Contatos e localização
+Settings and privacy / Offline videos	Vídeos off-line
+Settings and privacy / Safety Center	Centro de Segurança
+Settings and privacy / Switch account	Mudar de conta
+Settings and privacy / Log out	Sair
+Choose how much shows through glass sheets and the bottom bar. LIVE panels stay as they are.	Escolha a transparência dos painéis de vidro e da barra inferior. Os painéis de LIVE não mudam.
+Round the corners of glass sheets, the floating bar and its lens. LIVE panels stay as they are.	Arredonde os cantos dos painéis de vidro, da barra flutuante e da lente dela. Os painéis de LIVE não mudam.
+On the main feed, the eye fades after two seconds. Tap the same spot to bring the controls back.	No feed principal, o olho some após dois segundos. Toque no mesmo lugar para ver os controles de novo.
+Hide the story count on Following	Esconder a contagem de stories em Seguindo
+Hide just the story count at the top of the Following feed. The circles stay visible.	Esconde só o número de stories no topo do feed Seguindo. Os círculos continuam visíveis.
+Show captions on silent or vibrate	Mostrar legendas no modo silencioso ou vibratório
+Show available captions when your phone is on silent or vibrate, even in Clear display.	Mostra as legendas disponíveis quando o celular está no modo silencioso ou vibratório, mesmo com a tela limpa.
+Show captions at low volume	Mostrar legendas com volume baixo
+Show available captions at or below your chosen media volume, even in Clear display.	Mostra as legendas disponíveis quando o volume de mídia está no nível escolhido ou abaixo dele, mesmo com a tela limpa.
+Caption volume threshold	Limite de volume para legendas
+Use 0 for mute only. This won't change your volume.	Escolha 0 para mostrar só quando o som estiver desligado. O volume não muda.
+Remove Activity and system notifications	Excluir notificações de atividade e do sistema
+Deleting Activity and system notifications in %1$d	As notificações de atividade e do sistema serão excluídas em %1$d segundos
+Open Inbox first to load System notifications	Abra a Caixa de entrada primeiro para carregar as notificações do sistema
+A notification list is unavailable. Removed %1$d.	Lista indisponível. %1$d excluídas.
+Delete notifications from both lists in this account. This also removes them on your other devices.	Exclua as notificações das duas listas desta conta. Elas também serão excluídas dos seus outros dispositivos.
+Hide my profile photo on this phone	Ocultar minha foto de perfil neste celular
+Show a placeholder for your picture here. Other people still see your photo.	Mostra um ícone padrão no lugar da sua foto aqui. As outras pessoas continuam vendo sua foto.
+Clear profile views on this phone	Limpar as visualizações do perfil neste celular
+Hide past visits for this account. New visits still appear.	Oculta as visitas anteriores ao perfil desta conta. As novas visitas continuam aparecendo.
+Restore profile views	Restaurar visualizações do perfil
+Show past visits that TikTok still has for this account.	Mostra as visitas anteriores que o TikTok ainda guarda para esta conta.
+Reopen Profile views to see the change	Abra Visualizações do perfil de novo para ver a mudança
+Sign in to change profile views	Entre na sua conta para alterar as visualizações do perfil
+Hide the progress bar	Esconder a barra de progresso
+Hide the line on videos, even in Clear display. You can still drag to seek. This overrides Keep the progress bar.	Esconde a linha nos vídeos mesmo com a tela limpa. Você ainda pode arrastar o dedo para avançar ou voltar. Esta opção tem prioridade sobre “Manter a barra de progresso”.
+Hide the status bar in Clear display	Esconder a barra de status com a tela limpa
+Hide the clock and status icons until you leave Clear display.	Esconde o relógio e os ícones de status até você sair da tela limpa.
+Full screen	Tela cheia
+Couldn't open full screen. Try again.	Não abriu em tela cheia. Tente de novo.
+Move Full screen to the hold menu	Mover Tela cheia para o menu ao pressionar e segurar
+Hide the floating button. Press and hold a video to open it in landscape, even if it's vertical or square.	Oculta o botão flutuante. Pressione e segure um vídeo para abri-lo na horizontal, mesmo que ele seja vertical ou quadrado.
+For You tab name	Nome da aba “Para você”
+Following tab name	Nome da aba “Seguindo”
+Leave this blank to keep TikTok's name.	Deixe em branco para manter o nome usado pelo TikTok.
+Hide the line under the selected feed tab	Ocultar a linha sob a aba selecionada do feed
+The tab names stay visible.	Os nomes das abas continuam visíveis.
+Right column colors	Cores da coluna da direita
+Native	Padrão do TikTok
+Black icons	Ícones pretos
+Black icons and counts	Ícones e números em preto
+Black LIVE button	Botão LIVE preto
+Use black for the LIVE icon above the feed.	Mostra em preto o ícone LIVE acima do feed.
+Black feed tab names	Nomes das abas em preto
+Show For You and Following in black.	Mostra Para você e Seguindo em preto.
+TikTok can crop the sides even on a tall phone. Turn this on to see the whole video. It also fits photo slideshows on squarer screens.	O TikTok pode cortar as laterais do vídeo mesmo em celulares com tela alongada. Ative esta opção para ver o vídeo inteiro. Ela também ajusta as apresentações de fotos às telas mais quadradas.
+Fade the top tabs	Esmaecer as abas superiores
+Draws the top tabs over the video at this level, and they still take taps. At 100 they follow Fade the video controls.	Mostra as abas superiores sobre o vídeo nesse nível, e elas continuam recebendo toques. Em 100 seguem Esmaecer os controles do vídeo.
+Fade the bottom bar	Esmaecer a barra inferior
+Draws the bottom tab bar over the video at this level, and it still takes taps. At 100 it follows Fade the video controls.	Mostra a barra de abas inferior sobre o vídeo nesse nível, e ela continua recebendo toques. Em 100 segue Esmaecer os controles do vídeo.
+Hide the Auto scroll icon on videos	Ocultar o ícone de Auto scroll nos vídeos
+Hides TikTok's floating Auto scroll icon on videos while leaving Auto scroll in the hold menu alone.	Oculta o ícone flutuante de Auto scroll do TikTok nos vídeos sem tirar a opção do menu ao segurar.

@@ -7,6 +7,7 @@ package app.morphe.extension.tiktok.settings.preference.categories;
 import android.content.Context;
 import android.preference.PreferenceScreen;
 
+import app.morphe.extension.tiktok.feed.GlassSheets;
 import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.settings.SettingsStatus;
 import app.morphe.extension.tiktok.settings.preference.ChoicePreference;
@@ -43,6 +44,7 @@ public class CommentsPreferenceCategory extends ConditionalPreferenceCategory {
                 || SettingsStatus.hideTikTokStickerSetsEnabled
                 || SettingsStatus.commentSortControlsEnabled
                 || SettingsStatus.commentsFullHeightEnabled
+                || GlassSheets.canAdjustComments()
                 || SettingsStatus.lengthLimitsEnabled
                 || SettingsStatus.voiceCommentsEnabled
                 || SettingsStatus.commenterDetailsEnabled;
@@ -65,6 +67,7 @@ public class CommentsPreferenceCategory extends ConditionalPreferenceCategory {
                 || SettingsStatus.feedTranslationsEnabled
                 || SettingsStatus.commentSortControlsEnabled
                 || SettingsStatus.commentsFullHeightEnabled
+                || GlassSheets.canAdjustComments()
                 || SettingsStatus.commentToolsEnabled
                 || SettingsStatus.copyCommentsWithoutUsernameEnabled
                 || SettingsStatus.commenterDetailsEnabled;
@@ -148,6 +151,14 @@ public class CommentsPreferenceCategory extends ConditionalPreferenceCategory {
                     Settings.COMMENT_SORT_CONTROLS
             ));
         }
+        if (GlassSheets.canAdjustComments()) {
+            addPreference(new NumberInputPreference(
+                    context,
+                    "Comment sheet opacity",
+                    "Lower this to see the full-size video behind comments. At 100 the sheet keeps its usual look.",
+                    Settings.COMMENT_SHEET_OPACITY, "%1$s%%"
+            ).withSlider());
+        }
         if (SettingsStatus.commentsFullHeightEnabled) {
             addPreference(new TogglePreference(
                     context,
@@ -173,6 +184,13 @@ public class CommentsPreferenceCategory extends ConditionalPreferenceCategory {
                             + "at full height wins while it's on."));
         }
         if (SettingsStatus.commentToolsEnabled) {
+            java.text.NumberFormat number = java.text.NumberFormat.getIntegerInstance(
+                    app.morphe.extension.tiktok.settings.L10n.shownLocale(context));
+            String[] labels = {"TikTok default", number.format(20), number.format(50)};
+            String[] limits = {"off", "20", "50"};
+            addPreference(new ChoicePreference(context, "Replies per tap", Settings.COMMENT_REPLY_PAGE_SIZE,
+                    labels, limits)
+                    .withNote("TikTok may show fewer replies."));
             addPreference(new TogglePreference(
                     context,
                     "Easier comment likes",
@@ -203,6 +221,13 @@ public class CommentsPreferenceCategory extends ConditionalPreferenceCategory {
                             + "within comments must be on. They save the comments loaded so far "
                             + "to a file you pick, and load every reply under them first.",
                     Settings.COMMENT_EXPORT
+            ));
+            addPreference(new TogglePreference(
+                    context,
+                    "Classic comment emoji",
+                    "Hold the emoji button while writing a comment to pick a face. Codes like [proud] "
+                            + "show as emoji on your phone. Other people may see the code.",
+                    Settings.COMMENT_BRACKET_EMOJI
             ));
             addPreference(new TogglePreference(
                     context,
@@ -412,6 +437,30 @@ public class CommentsPreferenceCategory extends ConditionalPreferenceCategory {
                     "Hide picture comments",
                     "Hide comments made of an image or a sticker instead of words.",
                     Settings.HIDE_COMMENT_MEDIA
+            ));
+            addPreference(new TogglePreference(
+                    context,
+                    "Block stickers from comments",
+                    "Press and hold a comment to block its sticker. Other comments by that person stay.",
+                    Settings.BLOCK_STICKER_FROM_COMMENT
+            ));
+            addPreference(new InputTextPreference(
+                    context,
+                    "Blocked sticker IDs",
+                    "Remove an ID to unblock a sticker. Separate IDs with commas.",
+                    Settings.BLOCKED_STICKER_IDS
+            ).withNameKeyboard());
+            addPreference(new TogglePreference(
+                    context,
+                    "Hide the Trending stickers tab",
+                    "Remove Trending from the sticker panel in comments and chats.",
+                    Settings.HIDE_TRENDING_STICKER_TAB
+            ));
+            addPreference(new TogglePreference(
+                    context,
+                    "Hide comments with trending stickers",
+                    "Hide comments and replies with stickers TikTok marks as trending or loads in Trending. Your own stay.",
+                    Settings.HIDE_TRENDING_STICKER_COMMENTS
             ));
             addPreference(new TogglePreference(
                     context,

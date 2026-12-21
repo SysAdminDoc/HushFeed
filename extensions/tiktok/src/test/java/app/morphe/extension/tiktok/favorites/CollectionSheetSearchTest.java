@@ -137,6 +137,68 @@ public class CollectionSheetSearchTest {
     @After public void tearDown() {
         owner.pause().stop().destroy();
         Settings.COLLECTION_SHEET_SEARCH.resetToDefault();
+        Settings.COLLECTION_ORDER.resetToDefault();
+        Settings.QUICK_COLLECTION_COUNT.resetToDefault();
+        Settings.HIDE_CREATE_COLLECTION.resetToDefault();
+        Settings.OPEN_ALL_COLLECTIONS.resetToDefault();
+    }
+
+    @Test public void shortListUsesTheSameLimitForItemsAndMore() {
+        assertEquals(3, CollectionPicker.count());
+        assertEquals(4, CollectionPicker.moreAt());
+        assertFalse(CollectionPicker.openAll());
+        Settings.QUICK_COLLECTION_COUNT.save(1);
+        assertEquals(1, CollectionPicker.count());
+        assertEquals(2, CollectionPicker.moreAt());
+        Settings.QUICK_COLLECTION_COUNT.save(5);
+        assertEquals(5, CollectionPicker.count());
+        assertEquals(6, CollectionPicker.moreAt());
+        Settings.OPEN_ALL_COLLECTIONS.save(true);
+        assertTrue(CollectionPicker.openAll());
+    }
+
+    @Test public void quickListMovesExactNamesBeforeTakingTheFirstPageAndKeepsTiesStable() {
+        List<Object> rows = new ArrayList<>(Arrays.asList(
+                food.LIZ, roadTrip.LIZ, new CollectionDetail("Food"), cats.LIZ));
+        CollectionPicker.orderQuick(rows);
+        assertEquals(food.LIZ, rows.get(0));
+        Settings.COLLECTION_ORDER.save(" cats |Food|Cats|Unknown");
+        CollectionPicker.orderQuick(rows);
+        assertEquals(cats.LIZ, rows.get(0));
+        assertEquals("Food", ((CollectionDetail) rows.get(1)).name);
+        assertEquals(food.LIZ, rows.get(2));
+        assertEquals(roadTrip.LIZ, rows.get(3));
+    }
+
+    @Test public void moreCanHideCreateAndOrderNamedRowsWithoutTurningOnSearch() {
+        Settings.COLLECTION_SHEET_SEARCH.save(false);
+        Settings.HIDE_CREATE_COLLECTION.save(true);
+        Settings.COLLECTION_ORDER.save("Cats\nRoad trip");
+        Row create = new Row(null, 0);
+        list.adapter.mmItems = new ArrayList<>(Arrays.asList(create, food, roadTrip, cats));
+        CollectionSheetSearch.sheet(root);
+        idle();
+        assertNull(field());
+        assertEquals(Arrays.asList(cats, roadTrip, food), list.adapter.mmItems);
+        View button = new View(activity);
+        CollectionPicker.hideCreate(button);
+        assertEquals(View.GONE, button.getVisibility());
+    }
+
+    @Test public void aNewPageAndClearingSearchKeepTheChosenOrderAndTilePolicy() {
+        Settings.HIDE_CREATE_COLLECTION.save(true);
+        Settings.COLLECTION_ORDER.save("New\nCats");
+        list.adapter.mmItems = new ArrayList<>(Arrays.asList(new Row(null, 0), food, roadTrip, cats));
+        CollectionSheetSearch.sheet(root);
+        idle();
+        type("trip");
+        assertEquals(Arrays.asList(roadTrip), list.adapter.mmItems);
+        Row next = new Row("New");
+        list.adapter.mmItems.add(next);
+        root.getViewTreeObserver().dispatchOnGlobalLayout();
+        idle();
+        type("");
+        assertEquals(Arrays.asList(next, cats, food, roadTrip), list.adapter.mmItems);
     }
 
     private void idle() {

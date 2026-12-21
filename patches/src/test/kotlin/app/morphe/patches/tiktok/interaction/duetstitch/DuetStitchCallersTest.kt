@@ -26,7 +26,7 @@ class DuetStitchCallersTest {
         for (apk in Fixtures.apks()) {
             val callers = callersOf(apk, setOf("getDuetSetting", "getStitchSetting"))
 
-            val duet = callers.getValue("getDuetSetting")
+            val duet = standardReaders(apk, callers.getValue("getDuetSetting"))
             assertEquals("${apk.name}: ${duet.map(::label)}", 1, duet.size)
             val (duetClass, duetMethod) = duet.single()
             assertEquals("${apk.name}: the duet getter's reader moved",
@@ -120,15 +120,34 @@ class DuetStitchCallersTest {
                     }
                 }
             }
-            assertEquals("${apk.name}: ${readers.map(::label)}", 1, readers.size)
-            val method = readers.single().second
+            val story = standardReaders(apk, readers)
+            assertEquals("${apk.name}: ${story.map(::label)}", 1, story.size)
+            val method = story.single().second
             assertEquals("${apk.name}: return type", "Z", method.returnType)
             assertEquals("${apk.name}: parameters", listOf("Lcom/ss/android/ugc/aweme/feed/model/Aweme;", "Z"),
                 method.parameterTypes.map { it.toString() })
         }
     }
 
+    // 48.3.2 checks both permissions together for a single post. An additional
+    // reader is safe here only if it checks this video's author and reuse rules.
+    private fun standardReaders(apk: File, methods: List<Pair<ClassDef, Method>>): List<Pair<ClassDef, Method>> {
+        if (!apk.name.contains("_48.3.2-")) return methods
+        val combined = methods.single { (_, method) ->
+            method.parameterTypes.map { it.toString() } == listOf(AWEME) && method.returnType == "Z" &&
+                method.implementation!!.instructions.mapNotNull {
+                    it.getReference<MethodReference>()?.let { ref -> ref.definingClass to ref.name }
+                }.toSet().containsAll(setOf(
+                    AWEME to "getAuthor", AWEME to "getInteractPermission", AWEME to "getDuetSetting",
+                    USER to "getDuetSetting", USER to "getFollowStatus",
+                    INTERACT_PERMISSION to "getDuet", INTERACT_PERMISSION to "getAllowAddingToStory",
+                ))
+        }
+        return methods - combined
+    }
+
     private companion object {
+        const val AWEME = "Lcom/ss/android/ugc/aweme/feed/model/Aweme;"
         const val INTERACT_PERMISSION = "Lcom/ss/android/ugc/aweme/feed/model/InteractPermission;"
     }
 

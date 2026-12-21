@@ -136,7 +136,16 @@ final class StartCover {
                 // Taken off on the next turn of the main thread: a frame being drawn keeps its views.
                 if (!lifting && BottomTabLabels.tabSelected(key)) {
                     lifting = true;
-                    post(() -> lift("tab up"));
+                    post(() -> {
+                        View window = getRootView();
+                        lift("tab up");
+                        if (!window.isAttachedToWindow()) return;
+                        try {
+                            BottomTabLabels.focusStartTab(window, key);
+                        } catch (RuntimeException failure) {
+                            Logger.printException(() -> "Start page could not focus the selected tab", failure);
+                        }
+                    });
                 }
             } catch (Throwable failure) {
                 lifting = true;

@@ -33,6 +33,7 @@ import android.widget.TextView;
 import androidx.annotation.ColorInt;
 
 import app.morphe.extension.shared.settings.preference.ImmediateAction;
+import app.morphe.extension.tiktok.settings.Settings;
 
 /**
  * The settings screen's colour roles, in TikTok's red and cyan: the black page by default and the
@@ -309,10 +310,11 @@ public final class ScreenColors {
         // After the background: a view takes its background's padding, and an InsetDrawable's is
         // its insets. The main page's text starts where the header's logo does.
         int horizontal = overview ? SettingsHeader.SIDE_DP : 30;
-        int vertical = overview ? 6 : 10;
+        boolean compact = Settings.SETTINGS_COMPACT_ROWS.get();
+        int vertical = compact ? 3 : overview ? 6 : 10;
         row.setPaddingRelative(dp(row, horizontal), dp(row, vertical + (first ? 4 : 0)),
                 dp(row, horizontal), dp(row, vertical + (last ? 4 : 0)));
-        row.setMinimumHeight(dp(row, SettingsViewTogglePreference.KEY.equals(preference.getKey()) ? 48
+        row.setMinimumHeight(dp(row, compact || SettingsViewTogglePreference.KEY.equals(preference.getKey()) ? 48
                 : overview ? 56 : 64));
     }
 

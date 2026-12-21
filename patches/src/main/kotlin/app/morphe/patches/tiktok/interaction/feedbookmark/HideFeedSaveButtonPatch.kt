@@ -7,8 +7,10 @@
 package app.morphe.patches.tiktok.interaction.feedbookmark
 
 import app.morphe.patcher.Fingerprint
+import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.util.addInstruction
-import app.morphe.util.addInstructions
+import app.morphe.util.addInstructionsAtControlFlowLabel
+import app.morphe.util.findInstructionIndicesReversedOrThrow
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patches.tiktok.misc.settings.configurableBytecodePatch as bytecodePatch
 import app.morphe.patches.shared.compat.AppCompatibilities
@@ -18,6 +20,7 @@ import app.morphe.patches.tiktok.misc.settings.settingsPatch
 import app.morphe.util.getReference
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.Instruction
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 
 private const val VIDEO_FAVORITE_ASSEM_DESCRIPTOR =
@@ -25,19 +28,19 @@ private const val VIDEO_FAVORITE_ASSEM_DESCRIPTOR =
 private const val FEATURE_CONTROLS_DESCRIPTOR =
     "Lapp/morphe/extension/tiktok/featurecontrols/FeatureControls;"
 
-private fun MethodReference.isFavoriteRootVisibilityCall() =
-    parameterTypes == listOf("I", "Landroid/widget/LinearLayout;") && returnType == "V"
+private fun Instruction.showsFavoriteRoot() =
+    opcode == Opcode.INVOKE_STATIC && getReference<MethodReference>()?.let {
+        it.parameterTypes.map(CharSequence::toString) == listOf("I", "Landroid/widget/LinearLayout;") &&
+            it.returnType == "V"
+    } == true
 
-private object FeedFavoriteStateFingerprint : Fingerprint(
+internal object FeedFavoriteStateFingerprint : Fingerprint(
     definingClass = VIDEO_FAVORITE_ASSEM_DESCRIPTOR,
     returnType = "V",
     strings = listOf("VideoFavoriteAssem showFavoriteState "),
     custom = { method, _ ->
         method.parameterTypes.size == 1 &&
-            method.implementation?.instructions?.count { instruction ->
-                instruction.opcode == Opcode.INVOKE_STATIC &&
-                    instruction.getReference<MethodReference>()?.isFavoriteRootVisibilityCall() == true
-            } == 1
+            (method.implementation?.instructions?.count { it.showsFavoriteRoot() } ?: 0) in 1..2
     },
 )
 
@@ -59,20 +62,19 @@ val hideFeedSaveButtonPatch = bytecodePatch(
                 "Lapp/morphe/extension/tiktok/settings/SettingsStatus;->enableHideFeedSaveButton()V",
         )
 
-        val visibilityCallIndex = FeedFavoriteStateFingerprint.method.implementation!!.instructions
-            .indexOfFirst { instruction ->
-                instruction.opcode == Opcode.INVOKE_STATIC &&
-                    instruction.getReference<MethodReference>()?.isFavoriteRootVisibilityCall() == true
-            }
-        val visibilityRegister = FeedFavoriteStateFingerprint.method
-            .getInstruction<FiveRegisterInstruction>(visibilityCallIndex)
-            .registerC
+        FeedFavoriteStateFingerprint.method.hideFeedSaveButton()
+    }
+}
 
-        FeedFavoriteStateFingerprint.method.addInstructions(
-            visibilityCallIndex,
+/** 48.3.2 can draw from cached views or look them up again. Both paths show the same root. */
+internal fun MutableMethod.hideFeedSaveButton() {
+    findInstructionIndicesReversedOrThrow { showsFavoriteRoot() }.forEach { index ->
+        val visibility = getInstruction<FiveRegisterInstruction>(index).registerC
+        addInstructionsAtControlFlowLabel(
+            index,
             """
-                invoke-static {v$visibilityRegister}, $FEATURE_CONTROLS_DESCRIPTOR->hideFeedSaveButtonVisibility(I)I
-                move-result v$visibilityRegister
+                invoke-static {v$visibility}, $FEATURE_CONTROLS_DESCRIPTOR->hideFeedSaveButtonVisibility(I)I
+                move-result v$visibility
             """,
         )
     }

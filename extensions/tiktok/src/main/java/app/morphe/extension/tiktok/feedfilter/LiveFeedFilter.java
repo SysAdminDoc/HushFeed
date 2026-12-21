@@ -17,6 +17,7 @@ import app.morphe.extension.tiktok.settings.SettingsStatus;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
@@ -125,9 +126,12 @@ public final class LiveFeedFilter {
         PAGES.incrementAndGet();
         boolean followRow = isFollowRow(requestType);
         if (followRow) FOLLOW_ROW_PAGES.incrementAndGet();
-        if (!Settings.LIVE_FEED_FILTER.get()) return items;
         try {
-            Rules rules = followRow ? Rules.blockedCreatorsOnly() : Rules.fromSettings();
+            boolean filtering = Settings.LIVE_FEED_FILTER.get();
+            Set<String> hiddenHosts = CreatorExceptions.hiddenLiveNames();
+            if (!filtering && hiddenHosts.isEmpty()) return items;
+            Rules rules = !filtering ? new Rules() : followRow ? Rules.blockedCreatorsOnly() : Rules.fromSettings();
+            rules.hiddenHosts = hiddenHosts;
             String[] reasons = new String[items.size()];
             int rooms = 0;
             int roomsKept = 0;
@@ -221,6 +225,7 @@ public final class LiveFeedFilter {
     @Nullable
     static String reason(LiveRoom room, Rules rules) {
         CreatorIdentity who = CreatorIdentity.of(room.uid, room.secUid, room.handle, room.nickname);
+        if (who.namedIn(rules.hiddenHosts)) return BLOCKED_CREATOR;
         if (rules.creators && AdvancedFeedRules.blocks(who)) return BLOCKED_CREATOR;
         if (!rules.titleWords.isEmpty() && KeywordRules.anyMatches(rules.titleWords, room.title)) return TITLE_WORD;
         if (rules.shopping && room.shopping) return SHOPPING;
@@ -255,6 +260,7 @@ public final class LiveFeedFilter {
     /** The settings as they stand for one page. */
     static final class Rules {
         boolean creators;
+        Set<String> hiddenHosts = Set.of();
         List<KeywordRules.Rule> titleWords = new ArrayList<>();
         boolean shopping;
         boolean sponsored;

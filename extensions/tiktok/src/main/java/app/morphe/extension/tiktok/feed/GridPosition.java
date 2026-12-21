@@ -36,7 +36,7 @@ public final class GridPosition {
     static final String RAIL_TAG = "hushfeed_grid_position";
     /** About three screens of a three-column grid. A shorter one has nothing to jump over. */
     static final int MIN_ITEMS = 30;
-    static final long IDLE_MS = 2500;
+    static final int IDLE_MS = 2500;
     private static final long FADE_MS = 150;
     private static final String HOOK = "grid position";
     private static final int NOWHERE = -1;
@@ -122,6 +122,7 @@ public final class GridPosition {
         private float downY;
         private int trackTop;
         private int trackBottom;
+        private long idleTimeout = IDLE_MS;
         /** The spot Back goes to, or -1 for none. */
         int remembered = NOWHERE;
 
@@ -361,19 +362,29 @@ public final class GridPosition {
             removeCallbacks(hide);
             animate().cancel();
             if (getVisibility() != VISIBLE) {
+                idleTimeout = SettingsUi.feedbackTimeout(getContext(), IDLE_MS, true);
                 setAlpha(0f);
                 setVisibility(VISIBLE);
             }
             animate().alpha(1f).setDuration(FADE_MS);
-            postDelayed(hide, IDLE_MS);
+            postDelayed(hide, idleTimeout);
+        }
+
+        private boolean inUse() {
+            return dragging || hasFocus() || top.isAccessibilityFocused()
+                    || back.isAccessibilityFocused() || end.isAccessibilityFocused();
         }
 
         private void fadeOut() {
-            if (dragging) {
-                postDelayed(hide, IDLE_MS);
+            if (inUse()) {
+                postDelayed(hide, idleTimeout);
                 return;
             }
-            animate().alpha(0f).setDuration(FADE_MS).withEndAction(() -> setVisibility(INVISIBLE));
+            animate().alpha(0f).setDuration(FADE_MS).withEndAction(() -> {
+                // TalkBack can reach a button during the fade itself.
+                if (inUse()) wake();
+                else setVisibility(INVISIBLE);
+            });
         }
 
         private void hideNow() {

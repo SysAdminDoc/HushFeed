@@ -18,6 +18,8 @@ import android.os.SystemClock;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.accessibility.AccessibilityManager;
+import android.view.accessibility.AccessibilityNodeInfo;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 
@@ -212,6 +214,10 @@ public class GridPositionTest {
     @Test public void theControlsComeUpWhenALongGridMovesAndLeaveWhenItStops() {
         try (var controller = Robolectric.buildActivity(Activity.class).setup()) {
             RecyclerView grid = gridOnScreen(controller.get(), 200);
+            // Keep focus on the grid. Otherwise the test window gives the first
+            // focusable view it finds (Top) keyboard focus as soon as it appears.
+            grid.setFocusableInTouchMode(true);
+            assertTrue(grid.requestFocus());
             GridPosition.Rail rail = shownRail(grid);
             assertEquals("hidden until the grid moves", View.INVISIBLE, rail.getVisibility());
 
@@ -219,6 +225,77 @@ public class GridPositionTest {
             scroll(rail, grid, 300);
             assertEquals(View.VISIBLE, rail.getVisibility());
 
+            idle(GridPosition.IDLE_MS + 500);
+            assertEquals(View.INVISIBLE, rail.getVisibility());
+        }
+    }
+
+    @Test public void theReaderKeepsEachJumpButtonUntilItMovesAway() {
+        try (var controller = Robolectric.buildActivity(Activity.class).setup().visible()) {
+            Activity activity = controller.get();
+            var manager = activity.getSystemService(AccessibilityManager.class);
+            Shadows.shadowOf(manager).setEnabled(true);
+            Shadows.shadowOf(manager).setTouchExplorationEnabled(true);
+            RecyclerView grid = gridOnScreen(activity, 200);
+            controller.windowFocusChanged(true);
+            grid.setFocusableInTouchMode(true);
+            assertTrue(grid.requestFocus());
+            GridPosition.Rail rail = shownRail(grid);
+            scroll(rail, grid, 0);
+            scroll(rail, grid, 300);
+            grid.first = 20;
+            rail.goTop();
+            idle(250);
+            // Deliver the scheduled callback while the reader is on the button. Unlike a
+            // real reader, the test window drops accessibility focus on the next traversal.
+            Runnable timeout = ReflectionHelpers.getField(rail, "hide");
+            for (View jump : new View[]{rail.top, rail.back, rail.end}) {
+                assertTrue(jump.performAccessibilityAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS, null));
+                rail.removeCallbacks(timeout);
+                timeout.run();
+                assertTrue(jump.isAccessibilityFocused());
+                assertTrue(jump.performAccessibilityAction(
+                        AccessibilityNodeInfo.ACTION_CLEAR_ACCESSIBILITY_FOCUS, null));
+                idle(350);
+                assertEquals(View.VISIBLE, rail.getVisibility());
+            }
+            idle(GridPosition.IDLE_MS + 500);
+            assertEquals(View.INVISIBLE, rail.getVisibility());
+        }
+    }
+
+    @Test public void keyboardFocusHoldsTheRailButPauseStillHidesIt() {
+        try (var controller = Robolectric.buildActivity(Activity.class).setup().visible()) {
+            RecyclerView grid = gridOnScreen(controller.get(), 200);
+            controller.windowFocusChanged(true);
+            GridPosition.Rail rail = shownRail(grid);
+            scroll(rail, grid, 0);
+            scroll(rail, grid, 300);
+            assertTrue(rail.top.requestFocusFromTouch());
+            idle(GridPosition.IDLE_MS + 500);
+            assertEquals(View.VISIBLE, rail.getVisibility());
+            setPaused(true);
+            rail.place();
+            assertEquals(View.INVISIBLE, rail.getVisibility());
+        }
+    }
+
+    @Test public void aTemporaryWindowDoesNotTakeTheKeyboardJumpAway() {
+        try (var controller = Robolectric.buildActivity(Activity.class).setup().visible()) {
+            RecyclerView grid = gridOnScreen(controller.get(), 200);
+            controller.windowFocusChanged(true);
+            GridPosition.Rail rail = shownRail(grid);
+            scroll(rail, grid, 0);
+            scroll(rail, grid, 300);
+            assertTrue(rail.end.requestFocusFromTouch());
+            controller.windowFocusChanged(false);
+            assertTrue(rail.end.isFocused());
+            idle(GridPosition.IDLE_MS + 500);
+            controller.windowFocusChanged(true);
+            assertEquals(View.VISIBLE, rail.getVisibility());
+            assertTrue(rail.end.isFocused());
+            grid.setFocusableInTouchMode(true);
+            assertTrue(grid.requestFocus());
             idle(GridPosition.IDLE_MS + 500);
             assertEquals(View.INVISIBLE, rail.getVisibility());
         }

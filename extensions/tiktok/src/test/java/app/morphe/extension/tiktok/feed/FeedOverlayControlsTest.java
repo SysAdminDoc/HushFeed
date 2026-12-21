@@ -12,6 +12,7 @@ import app.morphe.extension.shared.diagnostics.HookStatus;
 import app.morphe.extension.shared.settings.PausedProcess;
 import app.morphe.extension.tiktok.SettingsContextRule;
 import app.morphe.extension.tiktok.settings.Settings;
+import app.morphe.extension.tiktok.settings.SettingsStatus;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Rule;
@@ -484,6 +485,42 @@ public class FeedOverlayControlsTest {
             FrameLayout outside=new FrameLayout(f.activity);
             f.activity.setContentView(outside); outside.addView(f.card); idle();
             assertEquals(View.VISIBLE,f.card.getVisibility());
+        }
+    }
+
+    @Test public void movingFullScreenToTheHoldMenuRequiresTheWholeActionAndRestoresThePill() {
+        boolean overlays = SettingsStatus.videoOverlaysEnabled;
+        boolean menu = SettingsStatus.shareSheetEnabled;
+        boolean landscape = SettingsStatus.fullScreenNextVideosEnabled;
+        try (Fixture f = new Fixture()) {
+            Settings.HIDE_FULLSCREEN_BUTTON.save(false);
+            SettingsStatus.videoOverlaysEnabled = true;
+            SettingsStatus.fullScreenNextVideosEnabled = true;
+            SettingsStatus.shareSheetEnabled = false;
+            Settings.FULL_SCREEN_IN_HOLD_MENU.save(true);
+            FeedOverlayControls.bindFullscreen(f.fullscreen);
+            idle();
+            assertEquals(View.VISIBLE, f.fullscreen.getVisibility());
+            SettingsStatus.shareSheetEnabled = true;
+            FeedOverlayControls.bindFullscreen(f.fullscreen);
+            idle();
+            assertEquals(View.GONE, f.fullscreen.getVisibility());
+            assertEquals(View.VISIBLE, f.other.getVisibility());
+            PausedProcess.set(true);
+            f.layout();
+            assertEquals(View.VISIBLE, f.fullscreen.getVisibility());
+            PausedProcess.set(false);
+            f.layout();
+            assertEquals(View.GONE, f.fullscreen.getVisibility());
+            Settings.FULL_SCREEN_IN_HOLD_MENU.save(false);
+            f.layout();
+            assertEquals(View.VISIBLE, f.fullscreen.getVisibility());
+        } finally {
+            PausedProcess.set(false);
+            Settings.FULL_SCREEN_IN_HOLD_MENU.save(false);
+            SettingsStatus.videoOverlaysEnabled = overlays;
+            SettingsStatus.fullScreenNextVideosEnabled = landscape;
+            SettingsStatus.shareSheetEnabled = menu;
         }
     }
 

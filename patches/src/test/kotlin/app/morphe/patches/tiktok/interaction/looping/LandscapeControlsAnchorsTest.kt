@@ -54,6 +54,22 @@ class LandscapeControlsAnchorsTest {
                     if (method?.definingClass != LANDSCAPE_CONTROLS) return@forEachIndexed
                     names += method.name
                     when (method.name) {
+                        "entrance" -> {
+                            assertEquals(FULL_SCREEN_ENTRANCE, patched.definingClass)
+                            assertEquals("onViewCreated", patched.name)
+                            val click = code[i - 1] as FiveRegisterInstruction
+                            val hookCall = instruction as FiveRegisterInstruction
+                            assertEquals((code[i - 2] as FiveRegisterInstruction).registerD, hookCall.registerC)
+                            assertEquals(click.registerD, hookCall.registerD)
+                            val listenerType = code[i - 2].getReference<MethodReference>()!!.definingClass
+                            val listener = all.single { it.type == listenerType }.methods.single { it.name == "onClick" }
+                            val clickCode = listener.implementation!!.instructions.toList()
+                            assertTrue(clickCode.any {
+                                it.getReference<StringReference>()?.string == "click_landscape_entrance"
+                            })
+                            val open = entrance.methods.single { it.fullScreenListSet() != null }
+                            assertTrue(clickCode.any { it.getReference<MethodReference>() == open })
+                        }
                         "controls" -> {
                             assertEquals("onViewCreated", patched.name)
                             val cell = all.single { it.type == patched.definingClass }
@@ -101,7 +117,7 @@ class LandscapeControlsAnchorsTest {
                     }
                 }
             }
-            assertEquals(listOf("controls", "menu", "menu", "offer", "offer", "saved", "showTitle"), names.sorted())
+            assertEquals(listOf("controls", "entrance", "menu", "menu", "offer", "offer", "saved", "showTitle"), names.sorted())
         }
     }
 }

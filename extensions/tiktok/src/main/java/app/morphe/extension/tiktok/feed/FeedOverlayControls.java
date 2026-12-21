@@ -233,10 +233,14 @@ public final class FeedOverlayControls {
         return hide ? View.GONE : visibility;
     }
 
+    private static boolean hidden(BooleanSetting setting) {
+        return setting.get() || setting == Settings.HIDE_FULLSCREEN_BUTTON && Settings.fullScreenInHoldMenu();
+    }
+
     private static void bind(View view, BooleanSetting setting, boolean location, String name) {
         if (view == null) return;
         HookStatus.bound(name, "native control bind");
-        if (!setting.get()) return;
+        if (!hidden(setting)) return;
         try {
             WeakReference<Binding> ref = BINDINGS.get(view);
             Binding binding = ref == null ? null : ref.get();
@@ -284,7 +288,7 @@ public final class FeedOverlayControls {
             View view = root.get();
             if (view == null) return;
             try {
-                if (!setting.get() || !view.isAttachedToWindow() || !insideFeedCell(view)) {
+                if (!hidden(setting) || !view.isAttachedToWindow() || !insideFeedCell(view)) {
                     restoreExcept(null, null);
                     return;
                 }

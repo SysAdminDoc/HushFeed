@@ -4001,3 +4001,7 @@ Hide the progress bar,隐藏进度条
 "Hide the line on videos, even in Clear display. You can still drag to seek. This overrides Keep the progress bar.",隐藏视频上的进度线，清屏时也会隐藏。你仍可拖动来快进或快退。此设置优先于“保留进度条”.
 Hide the status bar in Clear display,清屏时隐藏状态栏
 Hide the clock and status icons until you leave Clear display.,隐藏时钟和状态图标，直到退出清屏.
+Full screen,全屏
+Couldn't open full screen.,无法进入全屏模式.
+Move Full screen to the hold menu,将全屏移到长按菜单
+"Hide the floating button. Press and hold a video to open it in landscape, even if it's vertical or square.",隐藏悬浮按钮。长按视频即可横屏播放，竖屏和方形视频也可以.

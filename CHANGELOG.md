@@ -43,6 +43,7 @@ Every Hushfeed release, newest first.
 
 ### Changes
 
+* You can move Full screen to the menu you get by holding a video.
 * Japanese and Chinese post times now put AM or PM before the hour on a 12-hour clock.
 * Import rejects time zones with hidden control characters and keeps your previous Undo.
 * Changing your local badge picture now updates it beside your username even without a display name.

@@ -4581,3 +4581,7 @@ Hide the progress bar	ซ่อนแถบความคืบหน้า
 Hide the line on videos, even in Clear display. You can still drag to seek. This overrides Keep the progress bar.	ซ่อนเส้นบนวิดีโอแม้จะเปิดโหมดล้างหน้าจอ คุณยังลากเพื่อเลื่อนไปยังช่วงที่ต้องการได้ การตั้งค่านี้มีผลเหนือกว่า “เก็บแถบความคืบหน้าไว้”
 Hide the status bar in Clear display	ซ่อนแถบสถานะในโหมดล้างหน้าจอ
 Hide the clock and status icons until you leave Clear display.	ซ่อนนาฬิกาและไอคอนสถานะจนกว่าคุณจะออกจากโหมดล้างหน้าจอ
+Full screen	เต็มหน้าจอ
+Couldn't open full screen.	เปิดโหมดเต็มหน้าจอไม่ได้
+Move Full screen to the hold menu	ย้ายปุ่มเต็มหน้าจอไปที่เมนูกดค้าง
+Hide the floating button. Press and hold a video to open it in landscape, even if it's vertical or square.	ซ่อนปุ่มลอย กดวิดีโอค้างไว้เพื่อเปิดในแนวนอน แม้ว่าวิดีโอจะเป็นแนวตั้งหรือสี่เหลี่ยมจัตุรัส

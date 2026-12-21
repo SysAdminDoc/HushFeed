@@ -257,6 +257,7 @@ public class FeedScreenCoverageTest {
         // Whether an opened video shows a search button of its own is the open part.
         put("hide_feed_search_button", YES, UNCHECKED, NONE);
         put("hide_fullscreen_button", YES, YES, NONE);
+        put("full_screen_in_hold_menu", YES, YES, NONE);
         put("hide_feed_report_button", YES, YES, NONE);
         put("hide_location_labels", YES, YES, NONE);
         put("hide_creation_tags", YES, YES, NONE);

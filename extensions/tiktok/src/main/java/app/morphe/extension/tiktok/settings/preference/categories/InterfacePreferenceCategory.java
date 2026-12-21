@@ -740,6 +740,11 @@ public final class InterfacePreferenceCategory extends ConditionalPreferenceCate
                     "Hide the Full screen button over videos. Playback and automatic rotation keep working as before.",
                     Settings.HIDE_FULLSCREEN_BUTTON
             ));
+            if (SettingsStatus.fullScreenNextVideosEnabled && SettingsStatus.shareSheetEnabled) {
+                addPreference(new TogglePreference(context, "Move Full screen to the hold menu",
+                        "Hide the floating button. Press and hold a video to open it in landscape, even if it's vertical or square.",
+                        Settings.FULL_SCREEN_IN_HOLD_MENU));
+            }
             addPreference(new TogglePreference(
                     context,
                     "Hide the Report button on videos",

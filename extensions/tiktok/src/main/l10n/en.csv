@@ -734,6 +734,7 @@ Couldn't load the list. Try again.,Couldn't load the list. Try again.
 Couldn't load your comments. Try again.,Couldn't load your comments. Try again.
 Couldn't make the sticker. Try again.,Couldn't make the sticker. Try again.
 Couldn't make the video. Try again.,Couldn't make the video. Try again.
+Couldn't open full screen.,Couldn't open full screen.
 Couldn't open that video. Try again.,Couldn't open that video. Try again.
 Couldn't open the file picker to export. Try again.,Couldn't open the file picker to export. Try again.
 Couldn't open the file picker to import. Try again.,Couldn't open the file picker to import. Try again.
@@ -1131,6 +1132,7 @@ Full link copied,Full link copied
 Full long-press menu in search results,Full long-press menu in search results
 Full long-press menu on a creator's videos,Full long-press menu on a creator's videos
 Full report saved to %1$s,Full report saved to %1$s
+Full screen,Full screen
 Full screen button on vertical videos,Full screen button on vertical videos
 "Full screen opens with just your video on most pages, so there's nothing to swipe to. This brings the videos after it along.","Full screen opens with just your video on most pages, so there's nothing to swipe to. This brings the videos after it along."
 Full tick,Full tick
@@ -1392,6 +1394,7 @@ Hide the expand button in comments,Hide the expand button in comments
 "Hide the fill-in videos TikTok sends to For You without picking them for you. When a whole batch is fill-in, only its first video stays so the feed doesn't run dry.","Hide the fill-in videos TikTok sends to For You without picking them for you. When a whole batch is fill-in, only its first video stays so the feed doesn't run dry."
 Hide the flag button TikTok puts above the creator's picture in some regions. You can still report a video from the share menu.,Hide the flag button TikTok puts above the creator's picture in some regions. You can still report a video from the share menu.
 Hide the floating Inbox count,Hide the floating Inbox count
+"Hide the floating button. Press and hold a video to open it in landscape, even if it's vertical or square.","Hide the floating button. Press and hold a video to open it in landscape, even if it's vertical or square."
 Hide the floating promotional badge over the feed.,Hide the floating promotional badge over the feed.
 Hide the follow button on the feed,Hide the follow button on the feed
 Hide the gallery button,Hide the gallery button
@@ -1913,6 +1916,7 @@ More see-through,More see-through
 Most liked first,Most liked first
 Most see-through,Most see-through
 Most viewed first,Most viewed first
+Move Full screen to the hold menu,Move Full screen to the hold menu
 Move down,Move down
 Move left,Move left
 Move right,Move right

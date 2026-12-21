@@ -4001,3 +4001,7 @@ Hide the progress bar,Ẩn thanh tiến trình
 "Hide the line on videos, even in Clear display. You can still drag to seek. This overrides Keep the progress bar.",Ẩn đường kẻ trên video ngay cả khi bật Xóa hiển thị. Bạn vẫn có thể kéo để tua. Tùy chọn này được ưu tiên hơn “Giữ lại thanh tiến trình”.
 Hide the status bar in Clear display,Ẩn thanh trạng thái khi bật Xóa hiển thị
 Hide the clock and status icons until you leave Clear display.,Ẩn đồng hồ và các biểu tượng trạng thái cho đến khi bạn tắt Xóa hiển thị.
+Full screen,Toàn màn hình
+Couldn't open full screen.,Không thể mở video ở chế độ toàn màn hình.
+Move Full screen to the hold menu,Chuyển Toàn màn hình vào menu nhấn giữ
+"Hide the floating button. Press and hold a video to open it in landscape, even if it's vertical or square.","Ẩn nút nổi. Nhấn giữ video để mở ở chế độ ngang, kể cả khi video có khung hình dọc hoặc vuông."

@@ -130,8 +130,15 @@ public final class ShareBlockAuthor {
         return enabled() && !hidden();
     }
 
-    /** Finished native row. Remove stale owned actions even when disabled or on another surface. */
+    /** The Share sheet tools patch calls this as TikTok finishes its snapshot. */
     public static List<?> actions(Object sharePackage, List<?> actions) {
+        List<?> row = withBlock(sharePackage, actions);
+        // The native panel skips an empty snapshot before its adapter can pin Full screen.
+        return row != null && row.isEmpty() ? ShareFullScreen.pin(sharePackage, row) : row;
+    }
+
+    /** Remove stale owned actions even when disabled or on another surface. */
+    private static List<?> withBlock(Object sharePackage, List<?> actions) {
         // A Report the share filter hid but kept for this: it leaves the row here either way (#367).
         Object heldReport = ShareModelFilter.takeHeldReport();
         if (actions == null) return null;

@@ -60,7 +60,7 @@ public final class ShareModelFilter {
     private ShareModelFilter() {}
 
     /** Only post packages have these two layouts. A comment also uses ShareSurface.VIDEO. */
-    private static Boolean longPress(Object pkg) {
+    static Boolean longPress(Object pkg) {
         if (!ShareSurface.isPost(Reflect.string(pkg, "getItemType", "itemType"))) return null;
         Object extras = Reflect.readField(pkg, "extras");
         return extras instanceof Bundle && "long_press".equals(((Bundle) extras).getString("panel_source"));
@@ -68,6 +68,10 @@ public final class ShareModelFilter {
 
     /** Runs at the adapter, after TikTok sorts the list and Hushfeed adds its own actions. */
     public static List<?> menuActions(Object pkg, List<?> items) {
+        return ShareFullScreen.pin(pkg, arrange(pkg, items));
+    }
+
+    private static List<?> arrange(Object pkg, List<?> items) {
         if (items == null || items.isEmpty()) return items;
         try {
             Boolean press = longPress(pkg);

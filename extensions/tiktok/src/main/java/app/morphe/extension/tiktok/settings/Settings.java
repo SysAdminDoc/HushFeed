@@ -2449,6 +2449,12 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting HIDE_PROFILE_MENU_MINIS_ICONS = new BooleanSetting("hide_profile_menu_minis_icons", FALSE);
     public static final BooleanSetting HIDE_VISUAL_SEARCH = new BooleanSetting("hide_visual_search", FALSE);
     public static final BooleanSetting HIDE_FULLSCREEN_BUTTON = new BooleanSetting("hide_fullscreen_button", FALSE, true);
+    public static final BooleanSetting FULL_SCREEN_IN_HOLD_MENU = new BooleanSetting("full_screen_in_hold_menu", FALSE, true);
+
+    public static boolean fullScreenInHoldMenu() {
+        return SettingsStatus.fullScreenNextVideosEnabled && SettingsStatus.shareSheetEnabled
+                && SettingsStatus.videoOverlaysEnabled && FULL_SCREEN_IN_HOLD_MENU.get();
+    }
     // Read each time TikTok asks, so it doesn't need a restart.
     public static final BooleanSetting HIDE_FEED_REPORT_BUTTON = new BooleanSetting("hide_feed_report_button", FALSE);
     // Each rewards service getter keeps its first answer until TikTok restarts (#21).

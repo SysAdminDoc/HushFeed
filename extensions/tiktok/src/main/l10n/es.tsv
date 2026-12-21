@@ -4578,3 +4578,7 @@ Hide the progress bar	Ocultar la barra de progreso
 Hide the line on videos, even in Clear display. You can still drag to seek. This overrides Keep the progress bar.	Oculta la línea de los vídeos incluso con los controles ocultos. Puedes seguir arrastrando el dedo para avanzar o retroceder. Esta opción tiene prioridad sobre «Mantener la barra de progreso».
 Hide the status bar in Clear display	Ocultar la barra de estado con los controles ocultos
 Hide the clock and status icons until you leave Clear display.	Oculta la hora y los iconos de estado hasta que salgas del modo «Controles ocultos».
+Full screen	Pantalla completa
+Couldn't open full screen.	No se pudo abrir el vídeo en pantalla completa.
+Move Full screen to the hold menu	Mover Pantalla completa al menú de pulsación larga
+Hide the floating button. Press and hold a video to open it in landscape, even if it's vertical or square.	Oculta el botón flotante. Mantén pulsado un vídeo para abrirlo en horizontal, aunque sea vertical o cuadrado.

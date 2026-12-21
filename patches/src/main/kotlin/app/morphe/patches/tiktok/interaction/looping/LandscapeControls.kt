@@ -67,6 +67,29 @@ private fun ClassDef.buttonGate(playable: MethodReference): LandscapeHook {
     }
 }
 
+/** Keep the exact view TikTok wires to the full screen action. Video overlays can prepend
+ * their own onViewCreated hook, so resolve the listener assignment at installation time. */
+private fun ClassDef.entrance(): LandscapeHook {
+    val create = methods.single { it.name == "onViewCreated" &&
+        it.parameterTypes.map(CharSequence::toString) == listOf("Landroid/view/View;") }
+    return LandscapeHook(create) { mutable ->
+        val code = mutable.implementation!!.instructions.toList()
+        val at = code.indices.single { i ->
+            val method = code[i].getReference<MethodReference>()
+            code[i].opcode == Opcode.INVOKE_STATIC && method?.parameterTypes?.map(CharSequence::toString) ==
+                listOf("Landroid/view/View\$OnClickListener;", "Landroid/view/View;")
+        }
+        val click = code[at] as FiveRegisterInstruction
+        val listener = code[at - 1].getReference<MethodReference>()!!
+        check(code[at - 1].opcode == Opcode.INVOKE_DIRECT && listener.name == "<init>" &&
+            listener.parameterTypes.map(CharSequence::toString) == listOf(type) &&
+            (code[at - 1] as FiveRegisterInstruction).registerC == click.registerC)
+        val cell = (code[at - 1] as FiveRegisterInstruction).registerD
+        mutable.addInstruction(at + 1,
+            "invoke-static {v$cell, v${click.registerD}}, $LANDSCAPE_CONTROLS->entrance(Ljava/lang/Object;Landroid/view/View;)V")
+    }
+}
+
 /** The ordinary first frame can show the title for three seconds. Take TikTok's immediate
  * FULL_CLEAN branch instead. The earlier screen-recording guard and tap gestures stay native. */
 private fun ClassDef.cleanMode(): LandscapeHook {
@@ -170,6 +193,7 @@ private fun ClassDef.confirmedSave(playable: MethodReference): LandscapeHook {
 internal fun landscapeHooks(playable: MethodReference, panel: Method, lookup: (String) -> ClassDef) = listOf(
     lookup(SERVICE).buttonGate(playable),
     lookup(FULL_SCREEN_ENTRANCE).buttonGate(playable),
+    lookup(FULL_SCREEN_ENTRANCE).entrance(),
     lookup(CLEAN).cleanMode(),
     lookup(CLEAN).controls(lookup(CLEAN_MODEL)),
     lookup(lookup(FAVORITES).saveCallback()).confirmedSave(playable),

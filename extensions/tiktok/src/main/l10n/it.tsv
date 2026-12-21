@@ -4578,3 +4578,7 @@ Hide the progress bar	Nascondi la barra di avanzamento
 Hide the line on videos, even in Clear display. You can still drag to seek. This overrides Keep the progress bar.	Nasconde la linea sui video anche nella vista pulita. Puoi ancora trascinare il dito per andare avanti o indietro. Questa opzione ha la precedenza su «Mantieni la barra di avanzamento».
 Hide the status bar in Clear display	Nascondi la barra di stato nella vista pulita
 Hide the clock and status icons until you leave Clear display.	Nasconde l'ora e le icone di stato finché non esci dalla vista pulita.
+Full screen	Schermo intero
+Couldn't open full screen.	Impossibile aprire il video a schermo intero.
+Move Full screen to the hold menu	Sposta Schermo intero nel menu di pressione prolungata
+Hide the floating button. Press and hold a video to open it in landscape, even if it's vertical or square.	Nasconde il pulsante mobile. Tieni premuto un video per aprirlo in orizzontale, anche se è verticale o quadrato.

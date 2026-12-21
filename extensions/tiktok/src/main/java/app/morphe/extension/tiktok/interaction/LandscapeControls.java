@@ -8,6 +8,7 @@ import android.app.Activity;
 import android.content.Context;
 import android.content.ContextWrapper;
 import android.graphics.Color;
+import android.graphics.Rect;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.FrameLayout;
@@ -37,15 +38,73 @@ public final class LandscapeControls {
     public static boolean offer(boolean stock, Object post) {
         if (stock) return true;
         try {
-            return Settings.FULL_SCREEN_BUTTON.get() && post instanceof Aweme clip
-                    && clip.getAwemeType() == 0 && !clip.isAd() && !clip.isSoftAd()
-                    && !clip.getIsTikTokStory() && clip.getLiveId() <= 0
-                    && clip.getAid() != null && !clip.getAid().isEmpty()
+            if (!(post instanceof Aweme clip)) return false;
+            if (Settings.fullScreenInHoldMenu()) return eligibleVideo(clip);
+            return Settings.FULL_SCREEN_BUTTON.get() && ordinary(clip)
                     && portrait(Reflect.invoke(clip, "getVideo"));
         } catch (RuntimeException | LinkageError failure) {
             HookStatus.threw(FAMILY, "full screen button", failure);
             return false;
         }
+    }
+
+    private static boolean ordinary(Aweme clip) {
+        return clip != null && clip.getAwemeType() == 0 && !clip.isAd() && !clip.isSoftAd()
+                && !clip.getIsTikTokStory() && clip.getLiveId() <= 0
+                && clip.getAid() != null && !clip.getAid().isEmpty();
+    }
+
+    public static boolean eligibleVideo(Aweme clip) {
+        try {
+            return ordinary(clip) && Reflect.invoke(clip, "getVideo") != null;
+        } catch (RuntimeException | LinkageError failure) {
+            HookStatus.threw(FAMILY, "full screen video", failure);
+            return false;
+        }
+    }
+
+    private static final Map<View, WeakReference<Object>> ENTRANCES = new WeakHashMap<>();
+
+    public static void entrance(Object cell, View button) {
+        ENTRANCES.put(button, new WeakReference<>(cell));
+    }
+
+    /** The native button hands the player and its position to the viewer. Its container is
+     * hidden in menu mode, so check the feed cell above it and read the binding after reuse. */
+    public static boolean openVideo(Activity activity, Aweme clip) {
+        try {
+            if (!Settings.fullScreenInHoldMenu() || !eligibleVideo(clip)
+                    || activity == null || activity != Utils.getVisibleActivity()
+                    || activity.isFinishing() || activity.isDestroyed() || viewer(activity) != null) return false;
+            View root = activity.getWindow().getDecorView();
+            View match = null;
+            for (Map.Entry<View, WeakReference<Object>> entry : ENTRANCES.entrySet()) {
+                View button = entry.getKey();
+                if (!button.isAttachedToWindow() || button.getRootView() != root) continue;
+                Object item = Reflect.invoke(entry.getValue().get(), "getItem");
+                Object post = Reflect.invoke(item, "getAweme");
+                if (!(post instanceof Aweme bound) || !clip.getAid().equals(bound.getAid())) continue;
+                View cell = GestureActions.cellOf(button);
+                if (cell == button || !currentPage(cell)) continue;
+                if (match != null) return false;
+                match = button;
+            }
+            return match != null && match.callOnClick();
+        } catch (RuntimeException | LinkageError failure) {
+            HookStatus.threw(FAMILY, "open full screen", failure);
+            return false;
+        }
+    }
+
+    // A resize can clip the whole pager, even when this page fills the visible window.
+    // Require a majority of the visible pager so a partial swipe can't choose a neighbor.
+    private static boolean currentPage(View cell) {
+        Rect page = new Rect();
+        if (GestureActions.onScreenShare(cell, page) <= 0f) return false;
+        Rect viewport = new Rect();
+        if (!(cell.getParent() instanceof View pager) || !pager.getGlobalVisibleRect(viewport)
+                || !page.intersect(viewport)) return false;
+        return 2L * page.width() * page.height() > (long) viewport.width() * viewport.height();
     }
 
     private static boolean portrait(Object video) {
@@ -105,7 +164,7 @@ public final class LandscapeControls {
         }
     }
 
-    private static Activity viewer(Context context) {
+    public static Activity viewer(Context context) {
         Activity activity = Utils.getVisibleActivity();
         if (activity == null || activity.isFinishing() || activity.isDestroyed()) return null;
         while (context instanceof ContextWrapper wrapper && context != activity) {

@@ -4578,3 +4578,7 @@ Hide the progress bar	Esconder a barra de progresso
 Hide the line on videos, even in Clear display. You can still drag to seek. This overrides Keep the progress bar.	Esconde a linha nos vídeos mesmo com a tela limpa. Você ainda pode arrastar o dedo para avançar ou voltar. Esta opção tem prioridade sobre “Manter a barra de progresso”.
 Hide the status bar in Clear display	Esconder a barra de status com a tela limpa
 Hide the clock and status icons until you leave Clear display.	Esconde o relógio e os ícones de status até você sair da tela limpa.
+Full screen	Tela cheia
+Couldn't open full screen.	Não foi possível abrir o vídeo em tela cheia.
+Move Full screen to the hold menu	Mover Tela cheia para o menu ao pressionar e segurar
+Hide the floating button. Press and hold a video to open it in landscape, even if it's vertical or square.	Oculta o botão flutuante. Pressione e segure um vídeo para abri-lo na horizontal, mesmo que ele seja vertical ou quadrado.

@@ -4581,3 +4581,7 @@ Hide the progress bar	Скриване на лентата за напредък
 Hide the line on videos, even in Clear display. You can still drag to seek. This overrides Keep the progress bar.	Скрива линията върху видеата дори в „Изчистен изглед“. Пак можеш да превърташ с плъзгане. Тази настройка има предимство пред „Запазване на лентата за напредъка“.
 Hide the status bar in Clear display	Скриване на лентата на състоянието при изчистен изглед
 Hide the clock and status icons until you leave Clear display.	Скрива часовника и иконите за състояние, докато не излезеш от „Изчистен изглед“.
+Full screen	Цял екран
+Couldn't open full screen.	Видеото не можа да се отвори на цял екран.
+Move Full screen to the hold menu	Преместване на бутона за цял екран в менюто при задържане
+Hide the floating button. Press and hold a video to open it in landscape, even if it's vertical or square.	Скрива плаващия бутон. Натисни и задръж видеото, за да го отвориш в хоризонтален режим, дори да е вертикално или квадратно.

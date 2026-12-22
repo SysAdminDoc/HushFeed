@@ -1956,7 +1956,9 @@ public final class PictureInPicture {
         boolean gone = false;
         for (WeakReference<View> held : asideKept) {
             View view = held.get();
-            if (view != null && view.isAttachedToWindow()) kept.add(view);
+            // Hushfeed's LIVE line moves into the dialog TikTok shows a small LIVE in. Kept from
+            // here after that, it had the dialog's picture hidden beside it (#413).
+            if (view != null && view.isAttachedToWindow() && view.getRootView() == root.getRootView()) kept.add(view);
             else gone = true;
         }
         if (liveWindow.get() != null) {
@@ -1968,8 +1970,8 @@ public final class PictureInPicture {
                 gone = true;
             }
             if (gone || kept.isEmpty()) {
-                // TikTok swapped the room's player: everything comes back and the new one is
-                // kept, once it shows.
+                // TikTok swapped the room's player, or a kept line left this window: everything
+                // comes back and what this window shows now is kept.
                 restore();
                 asideKept = Collections.emptyList();
                 setAside(root);

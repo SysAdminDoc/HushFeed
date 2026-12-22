@@ -10,6 +10,7 @@ import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
 import android.app.Activity;
+import android.app.Dialog;
 import android.app.PictureInPictureParams;
 import android.app.RemoteAction;
 import android.content.Context;
@@ -909,6 +910,49 @@ public class PictureInPictureTest {
         PictureInPicture.onModeChanged(activity, false);
         assertEquals(View.VISIBLE, bannerText.getVisibility());
         assertEquals(View.VISIBLE, caption.getVisibility());
+    }
+
+    /**
+     * #413: a LIVE watched unseen already has Hushfeed's line up when it goes small. TikTok then
+     * shows the LIVE in a dialog of its own over the room, and the line moves in there with it. The
+     * line was still kept as one of the room's, so what's beside it went: the dialog's picture,
+     * which left the room's last frame standing still under it (48.3.2 on the S22).
+     */
+    @Test public void theLineMovingIntoTikToksDialogLeavesTheDialogsPictureShowing() {
+        Settings.PICTURE_IN_PICTURE.save(true);
+        Activity activity = owner.get();
+        FrameLayout content = (FrameLayout) cell.getParent();
+        TextView line = new TextView(activity);
+        content.addView(line, new FrameLayout.LayoutParams(400, 20));
+        PictureInPicture.keepInLiveWindow(line);
+        relayout();
+        PictureInPicture.onModeChanged(activity, true);
+        assertEquals("kept with the room's video", View.VISIBLE, line.getVisibility());
+        assertEquals(View.INVISIBLE, caption.getVisibility());
+
+        Dialog dialog = new Dialog(activity);
+        FrameLayout picture = new FrameLayout(activity);
+        picture.addView(new TextureView(activity), new FrameLayout.LayoutParams(400, 800));
+        dialog.setContentView(picture);
+        dialog.show();
+        try {
+            Shadows.shadowOf(Looper.getMainLooper()).idle();
+            content.removeView(line);
+            ((ViewGroup) picture.getParent()).addView(line, new FrameLayout.LayoutParams(400, 20));
+            assertTrue("the line moves once the dialog is up", line.isAttachedToWindow());
+            decor.getViewTreeObserver().dispatchOnPreDraw();
+            decor.getViewTreeObserver().dispatchOnPreDraw();
+            assertEquals("the picture TikTok shows the LIVE in", View.VISIBLE, picture.getVisibility());
+            assertEquals(View.VISIBLE, line.getVisibility());
+            assertEquals("the room under it keeps only its video", View.VISIBLE, video.getVisibility());
+            assertEquals(View.INVISIBLE, caption.getVisibility());
+
+            PictureInPicture.onModeChanged(activity, false);
+            assertEquals(View.VISIBLE, picture.getVisibility());
+            assertEquals(View.VISIBLE, caption.getVisibility());
+        } finally {
+            dialog.dismiss();
+        }
     }
 
     /**

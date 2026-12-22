@@ -171,6 +171,18 @@ public class ChatDeclutterTest {
         assertEquals("the avatar sticker card stayed with Hide chat tips on", 1, ChatTips.hide(card));
     }
 
+    /**
+     * "Create your own avatar now or in the sticker panel later" stayed under a sticker with Hide
+     * chat tips on (S22, 48.3.2): it's the message's own notice line, not a note of its own.
+     */
+    @Test public void theStickerHintsUnderAMessageGoWithTheTips() {
+        assertFalse("hidden with the switch off", ChatTips.hideStickerHint());
+        Settings.HIDE_CHAT_TIPS.save(true);
+        assertTrue(ChatTips.hideStickerHint());
+        PausedProcess.set(true);
+        assertFalse("hidden while Hushfeed is paused", ChatTips.hideStickerHint());
+    }
+
     @Test public void theShortcutRowIsKeptOutOfSightOnlyWhileItsSwitchIsOn() {
         try (var owner = Robolectric.buildActivity(Activity.class).setup()) {
             Activity activity = owner.get();

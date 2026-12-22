@@ -358,6 +358,7 @@ val inboxFilterPatch = bytecodePatch(
         gestures.skipChatGestures(gestureRegister)
         // TikTok's own notes among a chat's messages, and the shortcuts above its message box (#681).
         ChatTipInsertFingerprint.method.hideChatTips()
+        ChatStickerHintFingerprint.method.hideStickerHints()
         ChatActionBarViewCreatedFingerprint.method.hideChatActionBar()
         if (composer.isNotEmpty()) {
             composer.forEach { (control, method) -> method.bindComposerControl(control) }

@@ -19,6 +19,10 @@ import app.morphe.extension.tiktok.settings.Settings;
  * whether something intercepts the note before inserting it. The hook adds this class's answer
  * to that check, so a hidden note is never inserted, the same as one TikTok intercepts itself.
  *
+ * <p>TikTok's hints about stickers ("Create your own avatar now or in the sticker panel later")
+ * aren't fake messages. They fill the notice line under a message somebody sent, all of them
+ * through one method, which asks {@link #hideStickerHint()} first.
+ *
  * <p>Only the notes listed here are hidden. Typing dots, the unread marker, a Streak that's
  * about to end or has ended, group and business chat notes and anything a person sent stay.
  */
@@ -59,5 +63,14 @@ public final class ChatTips {
     public static int hide(Object protocol) {
         if (protocol == null || !Settings.HIDE_CHAT_TIPS.get()) return 0;
         return TIP_PROTOCOLS.contains(protocol.getClass().getName()) ? 1 : 0;
+    }
+
+    /**
+     * Asked before TikTok writes a sticker hint under a message. The line is empty by then, and
+     * true leaves it that way. What else TikTok says there, like why a message wasn't sent, takes
+     * another path.
+     */
+    public static boolean hideStickerHint() {
+        return Settings.HIDE_CHAT_TIPS.get();
     }
 }

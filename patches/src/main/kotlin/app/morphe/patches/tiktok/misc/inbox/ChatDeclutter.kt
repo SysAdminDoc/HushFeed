@@ -291,6 +291,38 @@ internal fun MutableMethod.hideChatTips() {
     )
 }
 
+private const val CHAT_SESSION_INFO = "Lcom/ss/android/ugc/aweme/im/chatroom/api/model/SessionInfo;"
+private const val CHAT_CHECK_MESSAGE = "Lcom/ss/android/ugc/aweme/im/sdk/chat/data/model/CheckMessage;"
+
+/**
+ * Where a chat writes a hint about stickers under a message (#681): make your own avatar, turn a
+ * photo or a video into a sticker. The notice line's helper takes the finished text and which
+ * hint it is, asks TikTok's frequency limit and shows it. The line's other texts, like a message
+ * that couldn't be sent, never come through here.
+ */
+internal object ChatStickerHintFingerprint : Fingerprint(
+    returnType = "V",
+    parameters = listOf("Landroid/text/Spannable;", "L"),
+    custom = { _, classDef ->
+        val types = classDef.fields.map { it.type }
+        CHAT_SESSION_INFO in types && CHAT_CHECK_MESSAGE in types
+    },
+)
+
+/** Leaves the line under the message empty, as its row did before asking for the hint. */
+internal fun MutableMethod.hideStickerHints() {
+    addInstructionsWithLabels(
+        0,
+        """
+            invoke-static {}, $CHAT_TIPS_EXTENSION->hideStickerHint()Z
+            move-result v0
+            if-eqz v0, :tiktok_hint
+            return-void
+        """,
+        ExternalLabel("tiktok_hint", getInstruction(0)),
+    )
+}
+
 /**
  * The row of shortcuts above a chat's message box (#681): Share post, Saved replies, a wave, a
  * sticker and the like. The chat's action bar slot builds its view here.

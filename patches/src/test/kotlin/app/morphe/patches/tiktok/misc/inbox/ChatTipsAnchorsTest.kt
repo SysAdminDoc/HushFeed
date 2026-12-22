@@ -17,6 +17,7 @@ import com.android.tools.smali.dexlib2.iface.Method
 import com.android.tools.smali.dexlib2.iface.instruction.OffsetInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.RegisterRangeInstruction
+import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -26,6 +27,8 @@ import org.junit.Test
 import java.io.File
 
 private const val CHAT_TIPS = "Lapp/morphe/extension/tiktok/inbox/ChatTips;"
+private const val NOTICE_LINE =
+    "Lcom/ss/android/ugc/aweme/im/sdk/chat/ui/base/assems/skeleton/slot/NoticeReusedSkeletonUIContent;"
 private const val CHAT_ACTION_BAR = "Lapp/morphe/extension/tiktok/inbox/ChatActionBar;"
 
 /**
@@ -105,6 +108,52 @@ class ChatTipsAnchorsTest {
             names.forEach { name ->
                 assertTrue("$version: $name is no longer a chat note", "L${name.replace('.', '/')};" in notes)
             }
+        }
+    }
+
+    @Test
+    fun `every sticker hint under a message goes through one method that asks the extension first`() {
+        Fixtures.forEachDeclared { apk ->
+            val version = Fixtures.versionOf(apk)
+            val classes = classesOf(apk)
+            val taken = matches(classes) { method, classDef -> ChatStickerHintFingerprint.takes(method, classDef) }
+            assertEquals("$version: sticker hint writers", 1, taken.size)
+            val native = taken.single()
+
+            // The chat's notice line is what calls it, once per hint, and each call names a hint kind.
+            val callers = classes.flatMap { it.methods }.flatMap { method ->
+                val code = method.implementation?.instructions?.toList().orEmpty()
+                code.indices.filter { index ->
+                    code[index].getReference<MethodReference>()?.let {
+                        it.definingClass == native.definingClass && it.name == native.name &&
+                            it.parameterTypes.map(CharSequence::toString) == native.parameterTypes.map(CharSequence::toString)
+                    } == true
+                }.map { index -> Triple(method, code, index) }
+            }
+            assertEquals("$version: callers", setOf(NOTICE_LINE), callers.map { it.first.definingClass }.toSet())
+            val kinds = callers.map { (_, code, index) ->
+                (index downTo 0).firstNotNullOf { at ->
+                    code[at].getReference<FieldReference>()?.takeIf { it.type == it.definingClass }?.name
+                }
+            }
+            assertEquals("$version: hint kinds", setOf("SA_RECEIVE_INLINE_MESSAGE", "RECEIVING_PHOTO_STICKER",
+                "SENDING_PHOTO_STICKER", "SENDING_LOCAL_VIDEO_STICKER"), kinds.toSet())
+
+            val hooked = MutableMethod(native)
+            val before = hooked.implementation!!.instructions.toList()
+            hooked.hideStickerHints()
+            val after = hooked.implementation!!.instructions.toList()
+            assertEquals(before.size + 4, after.size)
+            before.indices.forEach { assertSame(before[it], after[it + 4]) }
+            assertEquals(listOf(Opcode.INVOKE_STATIC, Opcode.MOVE_RESULT, Opcode.IF_EQZ, Opcode.RETURN_VOID),
+                after.take(4).map { it.opcode })
+            assertEquals("$version: off goes to TikTok's own first line",
+                4, (after[2] as BuilderOffsetInstruction).target.location.index)
+            val reference = after[0].getReference<MethodReference>()!!
+            assertEquals(CHAT_TIPS, reference.definingClass)
+            assertEquals("hideStickerHint", reference.name)
+            assertEquals("Z", reference.returnType)
+            assertEquals("$version: register types", emptyList<BridgeTypeFlow.Problem>(), BridgeTypeFlow.check(hooked))
         }
     }
 

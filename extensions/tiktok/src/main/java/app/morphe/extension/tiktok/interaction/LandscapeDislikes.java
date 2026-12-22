@@ -14,6 +14,7 @@ import java.util.Map;
 import java.util.Set;
 
 import app.morphe.extension.shared.diagnostics.HookStatus;
+import app.morphe.extension.tiktok.settings.Settings;
 
 /**
  * Videos marked Not interested in TikTok's full screen player (#732). TikTok takes one out of the
@@ -38,6 +39,14 @@ public final class LandscapeDislikes {
         synchronized (HIDDEN) {
             HIDDEN.add(aid);
         }
+    }
+
+    /**
+     * Whether Not interested moves on to the next video. TikTok decides that by account, and
+     * closes the player for the others. With Keep the next videos in full screen on it stays.
+     */
+    public static boolean staysOpen(boolean stock) {
+        return stock || Settings.FULL_SCREEN_NEXT_VIDEOS.get();
     }
 
     /** The player is opening on this video, so the reader wants to see it after all. */

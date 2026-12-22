@@ -4,6 +4,7 @@ import app.morphe.Fixtures
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.util.getReference
 import com.android.tools.smali.dexlib2.Opcode
+import com.android.tools.smali.dexlib2.builder.BuilderOffsetInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
@@ -17,7 +18,7 @@ import org.junit.Test
 /** A video marked Not interested leaves the full screen player's pager and its later pages (#732). */
 class LandscapeDislikesAnchorsTest {
     @Test
-    fun `the delete event, the opened video and each load reach the extension`() {
+    fun `the delete event, its answer, the opened video and each load reach the extension`() {
         Fixtures.forEachDeclared { apk ->
             val container = Fixtures.dexContainer(apk)
             val all = container.dexEntryNames.flatMap { container.getEntry(it)!!.dexFile.classes }
@@ -31,6 +32,16 @@ class LandscapeDislikesAnchorsTest {
                 val call = code[at] as FiveRegisterInstruction
                 val self = patched.implementation!!.registerCount - 1 - patched.parameterTypes.size
                 when (val name = code[at].getReference<MethodReference>()!!.name) {
+                    "staysOpen" -> {
+                        assertEquals(Opcode.MOVE_RESULT, code[at - 1].opcode)
+                        assertEquals((code[at - 1] as OneRegisterInstruction).registerA, call.registerC)
+                        assertEquals(call.registerC, (code[at + 1] as OneRegisterInstruction).registerA)
+                        assertEquals(Opcode.IF_EQZ, code[at + 2].opcode)
+                        assertEquals(call.registerC, (code[at + 2] as OneRegisterInstruction).registerA)
+                        // No leads to the player closing.
+                        val no = (code[at + 2] as BuilderOffsetInstruction).target.location.index
+                        assertTrue(code.drop(no).take(6).any { it.getReference<MethodReference>()?.name == "finish" })
+                    }
                     "notInterested" -> {
                         // The video TikTok goes on to take out of the pager.
                         val read = code[at - 1] as TwoRegisterInstruction
@@ -67,7 +78,7 @@ class LandscapeDislikesAnchorsTest {
                 }
                 code[at].getReference<MethodReference>()!!.name
             }
-            assertEquals(listOf("notInterested", "opened", "without"), names)
+            assertEquals(listOf("staysOpen", "notInterested", "opened", "without"), names)
         }
     }
 }

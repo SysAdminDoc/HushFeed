@@ -5,8 +5,10 @@
 package app.morphe.extension.tiktok.interaction;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
+import static org.junit.Assert.assertTrue;
 
 import com.ss.android.ugc.aweme.feed.model.Aweme;
 import com.ss.android.ugc.aweme.feed.model.FeedItemList;
@@ -25,6 +27,7 @@ import java.util.List;
 
 import app.morphe.extension.tiktok.SettingsContextRule;
 import app.morphe.extension.tiktok.feedfilter.FeedItemsFilter;
+import app.morphe.extension.tiktok.settings.Settings;
 
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 28)
@@ -81,6 +84,17 @@ public class LandscapeDislikesTest {
         page.items = new ArrayList<>(Arrays.asList(OPENED, DISLIKED, NEXT));
         FeedItemsFilter.filterLandscapePage(page, OPENED);
         assertEquals(Arrays.asList(OPENED, NEXT), page.items);
+    }
+
+    @Test public void notInterestedKeepsThePlayerOpenOnlyWithTheOptionOn() {
+        assertFalse(LandscapeDislikes.staysOpen(false));
+        assertTrue(LandscapeDislikes.staysOpen(true));
+        Settings.FULL_SCREEN_NEXT_VIDEOS.save(true);
+        try {
+            assertTrue(LandscapeDislikes.staysOpen(false));
+        } finally {
+            Settings.FULL_SCREEN_NEXT_VIDEOS.resetToDefault();
+        }
     }
 
     @Test public void onlyTheLastFiveHundredAreRemembered() {

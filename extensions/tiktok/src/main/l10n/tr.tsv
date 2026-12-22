@@ -4308,7 +4308,6 @@ Comment translation languages	Yorum çeviri dilleri
 Enter codes like am, en. Tap Translate under a comment or reply to see each language. Leave blank to turn it off.	am, en gibi kodlar girin. Her dili görmek için yorumun veya yanıtın altındaki Çevir seçeneğine dokunun. Kapatmak için boş bırakın.
 Translate	Çevir
 Hold a comment to share	Paylaşmak için yoruma basılı tut
-Open TikTok's share panel instead of the usual menu. Turn this off to use Block or Show account country.	Normal menü yerine TikTok paylaşım panelini açar. Engellemek veya hesabın ülkesini görmek için kapatın.
 Hide LIVE battles	LIVE mücadelelerini gizle
 Skip LIVEs with a battle in progress. Other co-hosted LIVEs stay in the feed.	Devam eden bir mücadele içeren LIVE yayınlarını atla. Diğer ortak yayınlar akışta kalır.
 Fade out the eye	Göz simgesini soldur
@@ -4641,3 +4640,23 @@ Seen in the Inbox shows the time your message was read, instead of counting from
 Seen %s	Görüldü: %s
 # context: The Inbox line under a chat when it was read some time before %s, a time like 3:40 PM, or a date and time
 Seen by %s	Görüldü, en geç %s
+# context: Comments settings, a switch that adds two rows to the menu a long press on a comment opens
+Find one person's comments	Bir kişinin yorumlarını bul
+# context: Comments settings, under Find one person's comments. Only comments by @name and Highlight @name are the two menu rows
+Press and hold a comment, then tap Only comments by that person. It covers the comments that have loaded, so open a thread to include its replies. Highlight, in the same menu, marks their comments on every video.	Bir yoruma basılı tut, sonra yalnızca o kişinin yorumlarını gösteren satıra dokun. Yüklenmiş yorumları kapsar, yanıtları da eklemek için onları aç. Aynı menüdeki vurgulama, o kişinin yorumlarını her videoda işaretler.
+# context: Comments settings, the list of usernames whose comments get a colored edge
+Highlighted commenters	Vurgulanan yorumcular
+# context: Comments settings, under Highlighted commenters
+Separate usernames with commas. Their comments and replies get a colored edge on every video.	Kullanıcı adlarını virgülle ayır. Yorumları ve yanıtları her videoda renkli bir kenar alır.
+# context: Comment menu row and the bar above the comments. %1$s is a username such as @name
+Only comments by %1$s	Yalnızca %1$s yorumları
+# context: Comment menu row and the X of the bar above the comments, both end Only comments by @name
+Show all comments	Tüm yorumları göster
+# context: Comment menu row. %1$s is a username such as @name
+Highlight %1$s	%1$s vurgulansın
+# context: Comment menu row. %1$s is a username such as @name
+Stop highlighting %1$s	%1$s artık vurgulanmasın
+# context: Toast when Only comments by @name found no open comment list to narrow
+Couldn't filter these comments. Open them again.	Bu yorumlar filtrelenemedi. Tekrar aç.
+# context: Comments settings, under Hold a comment to share. That menu is the one a long press on a comment opens
+Open TikTok's share panel instead of the usual menu. Turn this off to use the rows Hushfeed adds to that menu.	Normal menü yerine TikTok paylaşım panelini açar. Hushfeed'in o menüye eklediği satırları kullanmak için kapatın.

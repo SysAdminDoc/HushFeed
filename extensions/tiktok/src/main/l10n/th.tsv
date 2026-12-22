@@ -4311,7 +4311,6 @@ Comment translation languages	ภาษาสำหรับแปลควา�
 Enter codes like am, en. Tap Translate under a comment or reply to see each language. Leave blank to turn it off.	ใส่รหัสภาษา เช่น am, en แตะแปลใต้ความคิดเห็นหรือคำตอบเพื่อดูคำแปลแต่ละภาษา เว้นว่างไว้เพื่อปิด
 Translate	แปล
 Hold a comment to share	แตะความคิดเห็นค้างไว้เพื่อแชร์
-Open TikTok's share panel instead of the usual menu. Turn this off to use Block or Show account country.	เปิดแผงแชร์ของ TikTok แทนเมนูปกติ ปิดตัวเลือกนี้เพื่อบล็อกหรือดูประเทศของบัญชี
 Hide LIVE battles	ซ่อนการต่อสู้ใน LIVE
 Skip LIVEs with a battle in progress. Other co-hosted LIVEs stay in the feed.	ข้าม LIVE ที่กำลังต่อสู้กันอยู่ ส่วน LIVE ร่วมกับโฮสต์คนอื่นยังคงแสดงในฟีด
 Fade out the eye	ซ่อนไอคอนรูปตาอัตโนมัติ
@@ -4644,3 +4643,23 @@ Seen in the Inbox shows the time your message was read, instead of counting from
 Seen %s	ดูแล้ว %s
 # context: The Inbox line under a chat when it was read some time before %s, a time like 3:40 PM, or a date and time
 Seen by %s	ดูแล้วก่อน %s
+# context: Comments settings, a switch that adds two rows to the menu a long press on a comment opens
+Find one person's comments	ค้นหาความคิดเห็นของคนเดียว
+# context: Comments settings, under Find one person's comments. Only comments by @name and Highlight @name are the two menu rows
+Press and hold a comment, then tap Only comments by that person. It covers the comments that have loaded, so open a thread to include its replies. Highlight, in the same menu, marks their comments on every video.	กดความคิดเห็นค้างไว้ แล้วแตะเฉพาะความคิดเห็นของคนนั้น ใช้กับความคิดเห็นที่โหลดแล้ว จึงต้องเปิดการตอบกลับก่อนหากอยากให้รวมด้วย ส่วนไฮไลต์ในเมนูเดียวกันจะทำเครื่องหมายความคิดเห็นของคนนั้นในทุกวิดีโอ
+# context: Comments settings, the list of usernames whose comments get a colored edge
+Highlighted commenters	ผู้แสดงความคิดเห็นที่ไฮไลต์
+# context: Comments settings, under Highlighted commenters
+Separate usernames with commas. Their comments and replies get a colored edge on every video.	คั่นชื่อผู้ใช้ด้วยเครื่องหมายจุลภาค ความคิดเห็นและการตอบกลับของพวกเขาจะมีขอบสีในทุกวิดีโอ
+# context: Comment menu row and the bar above the comments. %1$s is a username such as @name
+Only comments by %1$s	เฉพาะความคิดเห็นของ %1$s
+# context: Comment menu row and the X of the bar above the comments, both end Only comments by @name
+Show all comments	แสดงความคิดเห็นทั้งหมด
+# context: Comment menu row. %1$s is a username such as @name
+Highlight %1$s	ไฮไลต์ %1$s
+# context: Comment menu row. %1$s is a username such as @name
+Stop highlighting %1$s	เลิกไฮไลต์ %1$s
+# context: Toast when Only comments by @name found no open comment list to narrow
+Couldn't filter these comments. Open them again.	กรองความคิดเห็นเหล่านี้ไม่ได้ เปิดใหม่อีกครั้ง
+# context: Comments settings, under Hold a comment to share. That menu is the one a long press on a comment opens
+Open TikTok's share panel instead of the usual menu. Turn this off to use the rows Hushfeed adds to that menu.	เปิดแผงแชร์ของ TikTok แทนเมนูปกติ ปิดตัวเลือกนี้เพื่อใช้แถวที่ Hushfeed เพิ่มในเมนูนั้น

@@ -3733,7 +3733,6 @@ Comment translation languages,Bahasa terjemahan komentar
 "Enter codes like am, en. Tap Translate under a comment or reply to see each language. Leave blank to turn it off.","Masukkan kode seperti am, en. Ketuk Terjemahkan di bawah komentar atau balasan untuk melihat setiap bahasa. Kosongkan untuk menonaktifkannya."
 Translate,Terjemahkan
 Hold a comment to share,Tekan lama komentar untuk membagikannya
-Open TikTok's share panel instead of the usual menu. Turn this off to use Block or Show account country.,Buka panel berbagi TikTok sebagai ganti menu biasa. Nonaktifkan untuk memblokir atau melihat negara akun.
 Hide LIVE battles,Sembunyikan pertandingan LIVE
 Skip LIVEs with a battle in progress. Other co-hosted LIVEs stay in the feed.,Lewati LIVE dengan pertandingan yang sedang berlangsung. LIVE bersama lainnya tetap muncul di feed.
 Fade out the eye,Pudarkan ikon mata
@@ -4057,3 +4056,13 @@ Show when messages were seen,Tampilkan kapan pesan dilihat
 "Seen in the Inbox shows the time your message was read, instead of counting from when you sent it. Seen by 3:40 PM means it was read some time before then, while TikTok was closed or in the background. Messages read before you turn this on only say Seen. The times stay on this phone.","""Dilihat"" di Kotak Masuk menampilkan jam pesanmu dibaca, bukan menghitung dari saat kamu mengirimnya. ""Dilihat sebelum 15.40"" berarti pesan dibaca sebelum jam itu, saat TikTok ditutup atau di latar belakang. Pesan yang dibaca sebelum opsi ini diaktifkan hanya bertuliskan ""Dilihat"". Jamnya tetap di ponsel ini."
 Seen %s,Dilihat %s
 Seen by %s,Dilihat sebelum %s
+Find one person's comments,Temukan komentar satu orang
+"Press and hold a comment, then tap Only comments by that person. It covers the comments that have loaded, so open a thread to include its replies. Highlight, in the same menu, marks their comments on every video.","Tekan lama sebuah komentar, lalu ketuk Hanya komentar dari orang itu. Ini mencakup komentar yang sudah dimuat, jadi buka balasannya agar ikut disertakan. Sorot, di menu yang sama, menandai komentarnya di setiap video."
+Highlighted commenters,Pengomentar yang disorot
+Separate usernames with commas. Their comments and replies get a colored edge on every video.,Pisahkan nama pengguna dengan koma. Komentar dan balasan mereka diberi tepi berwarna di setiap video.
+Only comments by %1$s,Hanya komentar dari %1$s
+Show all comments,Tampilkan semua komentar
+Highlight %1$s,Sorot %1$s
+Stop highlighting %1$s,Berhenti menyorot %1$s
+Couldn't filter these comments. Open them again.,Komentar ini tidak bisa disaring. Buka lagi.
+Open TikTok's share panel instead of the usual menu. Turn this off to use the rows Hushfeed adds to that menu.,Buka panel berbagi TikTok sebagai ganti menu biasa. Nonaktifkan untuk memakai baris yang ditambahkan Hushfeed ke menu itu.

@@ -125,6 +125,7 @@ public final class Sketches {
         toggle("show_commenter_handle", PageSketches::commenterHandles);
         toggle("show_commenter_region", PageSketches::commenterRegions);
         toggle("color_commenter_names", PageSketches::commenterColors);
+        toggle("find_commenter", PageSketches::onePersonsComments);
         toggle("hide_comment_quick_reactions", PageSketches::hideQuickReactions);
         toggle("hide_comment_eggs", PageSketches::hideCommentAds);
         toggle("enable_voice_comments", PageSketches::voiceComments);

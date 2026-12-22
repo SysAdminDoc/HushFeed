@@ -4311,7 +4311,6 @@ Comment translation languages	Sprachen für Kommentarübersetzungen
 Enter codes like am, en. Tap Translate under a comment or reply to see each language. Leave blank to turn it off.	Gib Sprachcodes wie am, en ein. Tippe unter einem Kommentar oder einer Antwort auf Übersetzen, um jede Sprache zu sehen. Zum Ausschalten leer lassen.
 Translate	Übersetzen
 Hold a comment to share	Kommentar zum Teilen gedrückt halten
-Open TikTok's share panel instead of the usual menu. Turn this off to use Block or Show account country.	Öffnet TikToks Teilen-Menü. Schalte die Option aus, um jemanden zu blockieren oder das Land des Kontos anzuzeigen.
 Hide LIVE battles	LIVE-Matches ausblenden
 Skip LIVEs with a battle in progress. Other co-hosted LIVEs stay in the feed.	Überspringe LIVEs mit einem laufenden Match. Andere gemeinsame LIVEs bleiben im Feed.
 Fade out the eye	Auge ausblenden
@@ -4644,3 +4643,23 @@ Seen in the Inbox shows the time your message was read, instead of counting from
 Seen %s	Gesehen %s
 # context: The Inbox line under a chat when it was read some time before %s, a time like 3:40 PM, or a date and time
 Seen by %s	Gesehen vor %s
+# context: Comments settings, a switch that adds two rows to the menu a long press on a comment opens
+Find one person's comments	Kommentare einer Person finden
+# context: Comments settings, under Find one person's comments. Only comments by @name and Highlight @name are the two menu rows
+Press and hold a comment, then tap Only comments by that person. It covers the comments that have loaded, so open a thread to include its replies. Highlight, in the same menu, marks their comments on every video.	Halte einen Kommentar gedrückt und tippe auf Nur Kommentare dieser Person. Das umfasst die geladenen Kommentare. Öffne die Antworten, damit sie auch dabei sind. Hervorheben im selben Menü markiert die Kommentare dieser Person in jedem Video.
+# context: Comments settings, the list of usernames whose comments get a colored edge
+Highlighted commenters	Hervorgehobene Kommentierende
+# context: Comments settings, under Highlighted commenters
+Separate usernames with commas. Their comments and replies get a colored edge on every video.	Trenne Benutzernamen mit Kommas. Ihre Kommentare und Antworten bekommen in jedem Video einen farbigen Rand.
+# context: Comment menu row and the bar above the comments. %1$s is a username such as @name
+Only comments by %1$s	Nur Kommentare von %1$s
+# context: Comment menu row and the X of the bar above the comments, both end Only comments by @name
+Show all comments	Alle Kommentare anzeigen
+# context: Comment menu row. %1$s is a username such as @name
+Highlight %1$s	%1$s hervorheben
+# context: Comment menu row. %1$s is a username such as @name
+Stop highlighting %1$s	%1$s nicht mehr hervorheben
+# context: Toast when Only comments by @name found no open comment list to narrow
+Couldn't filter these comments. Open them again.	Diese Kommentare lassen sich nicht filtern. Öffne sie noch einmal.
+# context: Comments settings, under Hold a comment to share. That menu is the one a long press on a comment opens
+Open TikTok's share panel instead of the usual menu. Turn this off to use the rows Hushfeed adds to that menu.	Öffnet TikToks Teilen-Menü statt des üblichen Menüs. Schalte die Option aus, um die Einträge zu nutzen, die Hushfeed dort hinzufügt.

@@ -5,6 +5,7 @@
 package app.morphe.extension.tiktok.comment;
 
 import android.app.Activity;
+import android.text.BidiFormatter;
 import android.view.ViewGroup;
 
 import app.morphe.extension.shared.Logger;
@@ -37,8 +38,8 @@ import java.util.Map;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
- * Block this commenter (#169), Show account country (#417) and Block this sticker (#640)
- * in the menu a long press on a comment opens.
+ * Block this commenter (#169), Show account country (#417), Block this sticker (#640), Only
+ * comments by @name and Highlight @name (#763) in the menu a long press on a comment opens.
  *
  * <p>TikTok builds that menu as a list of action rows and hands the finished list to the panel's
  * adapter in one place, which the patch routes through {@link #items}. The owned rows are built
@@ -55,6 +56,8 @@ public final class CommentMenuBlock {
     /** The country row's key. TikTok has no row of its own for this. */
     static final String COUNTRY_KEY = "hushfeed_account_country";
     static final String STICKER_KEY = "hushfeed_block_sticker";
+    static final String ONLY_KEY = "hushfeed_only_commenter";
+    static final String HIGHLIGHT_KEY = "hushfeed_highlight_commenter";
     static final String FAMILY = "comment menu block";
     private static final String COMMENT = "com.ss.android.ugc.aweme.comment.model.Comment";
     private static final String DELETE_VM =
@@ -105,24 +108,70 @@ public final class CommentMenuBlock {
     }
 
     /** The owned rows, in the order they follow Report. */
-    enum Kind { BLOCK, STICKER, COUNTRY }
+    enum Kind {
+        BLOCK(KEY), STICKER(STICKER_KEY), COUNTRY(COUNTRY_KEY), ONLY(ONLY_KEY), HIGHLIGHT(HIGHLIGHT_KEY);
+
+        final String key;
+
+        Kind(String key) {
+            this.key = key;
+        }
+
+        /** Whether the row acts on someone else's account from yours, so it needs both. */
+        boolean needsAccount() {
+            return this != ONLY && this != HIGHLIGHT;
+        }
+    }
 
     private static boolean anyEnabled() {
-        return enabled(Kind.BLOCK) || enabled(Kind.STICKER) || enabled(Kind.COUNTRY);
+        for (Kind kind : Kind.values()) if (enabled(kind)) return true;
+        return false;
     }
 
     private static boolean enabled(Kind kind) {
         if (!SettingsStatus.commentToolsEnabled) return false;
-        if (kind == Kind.STICKER) return Settings.BLOCK_STICKER_FROM_COMMENT.get();
-        return kind == Kind.BLOCK ? Settings.BLOCK_FROM_COMMENT_MENU.get()
-                : Settings.COUNTRY_FROM_COMMENT_MENU.get();
+        switch (kind) {
+            case BLOCK: return Settings.BLOCK_FROM_COMMENT_MENU.get();
+            case STICKER: return Settings.BLOCK_STICKER_FROM_COMMENT.get();
+            case COUNTRY: return Settings.COUNTRY_FROM_COMMENT_MENU.get();
+            default: return OneCommenter.offered();
+        }
+    }
+
+    private static String label(Kind kind, String name, String handle, String uid) {
+        switch (kind) {
+            case BLOCK: return L10n.t("Block this commenter");
+            case STICKER: return L10n.t("Block this sticker");
+            case COUNTRY: return L10n.t("Show account country");
+            case ONLY: return OneCommenter.showing(uid) ? L10n.t("Show all comments")
+                    : OneCommenter.label(Utils.getContext(), name);
+            default:
+                String shown = BidiFormatter.getInstance().unicodeWrap(name);
+                return CommentHighlight.listed(handle) ? L10n.f("Stop highlighting %1$s", shown)
+                        : L10n.f("Highlight %1$s", shown);
+        }
+    }
+
+    /** The row's glyph, or none for Report's. */
+    private static int glyph(Kind kind, String handle) {
+        switch (kind) {
+            case COUNTRY: return globe();
+            case ONLY: return raw("icon_filter");
+            case HIGHLIGHT: return raw(CommentHighlight.listed(handle) ? "icon_star_slash" : "icon_star");
+            default: return icon;
+        }
+    }
+
+    /** TikTok's icons are raw resources. Zero when this build has none by that name. */
+    private static int raw(String name) {
+        return Math.max(0, ResourceUtils.getIdentifier(ResourceType.RAW, name));
     }
 
     private static int globe() {
         int id = globe;
         if (id < 0) {
-            // TikTok's icons are raw resources; icon_globe is the outline globe its menus draw.
-            id = Math.max(0, ResourceUtils.getIdentifier(ResourceType.RAW, "icon_globe"));
+            // icon_globe is the outline globe TikTok's menus draw.
+            id = raw("icon_globe");
             globe = id;
         }
         return id;
@@ -176,12 +225,18 @@ public final class CommentMenuBlock {
         if (user == null) return 0;
         String uid = uid(Reflect.string(user, "getUid", "uid"));
         String account = uid(SignedInUser.id());
-        // Signed out, no readable commenter, or your own comment: no row.
-        if (uid == null || account == null || account.equals(uid)) return 0;
+        if (uid == null) return 0;
+        // Signed out, or your own comment: nobody to block or look up.
+        boolean someoneElse = account != null && !account.equals(uid);
+        String handle = Reflect.firstNonBlank(Reflect.string(user, "getUniqueId", "uniqueId"));
+        String name = handle != null ? "@" + handle
+                : Reflect.firstNonBlank(Reflect.string(user, "getNickname", "nickname"), uid);
         String sticker = enabled(Kind.STICKER) ? StickerFilter.id(comment) : null;
-        List<Kind> kinds = new ArrayList<>(3);
+        List<Kind> kinds = new ArrayList<>(Kind.values().length);
         for (Kind kind : Kind.values()) {
-            if (!enabled(kind)) continue;
+            if (!enabled(kind) || kind.needsAccount() && !someoneElse) continue;
+            // The list of highlighted commenters goes by username.
+            if (kind == Kind.HIGHLIGHT && handle == null) continue;
             if (kind == Kind.STICKER && (sticker == null || StickerFilter.blocked(sticker))) continue;
             kinds.add(kind);
         }
@@ -204,14 +259,11 @@ public final class CommentMenuBlock {
             Kind kind = kinds.get(i);
             // Only the last owned row closes the group, and only when Report did.
             Object style = shape.newStyle(reportStyle, i == kinds.size() - 1 ? corners & BOTTOM : 0);
-            int own = kind == Kind.COUNTRY ? globe() : icon;
+            int own = glyph(kind, handle);
             Integer glyph = own != 0 ? Integer.valueOf(own) : fallback;
-            String key = kind == Kind.BLOCK ? KEY : kind == Kind.STICKER ? STICKER_KEY : COUNTRY_KEY;
-            String label = kind == Kind.BLOCK ? L10n.t("Block this commenter")
-                    : kind == Kind.STICKER ? L10n.t("Block this sticker") : L10n.t("Show account country");
-            Built built = new Built(kind, panel, comment, user, author, account, sticker);
-            Object owned = shape.constructor.newInstance(key, glyph,
-                    label, clickFor(shape, built), style, null);
+            Built built = new Built(kind, panel, comment, user, author, account, sticker, handle, name);
+            Object owned = shape.constructor.newInstance(kind.key, glyph,
+                    label(kind, name, handle, uid), clickFor(shape, built), style, null);
             built.row = new WeakReference<>(owned);
             remember(built);
             row.add(++at, owned);
@@ -231,23 +283,28 @@ public final class CommentMenuBlock {
                 (proxy, method, arguments) -> {
                     switch (method.getName()) {
                         case "invoke":
-                            if (arguments == null || arguments.length == 0) {
-                                if (built.kind == Kind.BLOCK) click(built);
-                                else if (built.kind == Kind.STICKER) blockSticker(built);
-                                else lookUp(built);
-                            }
+                            if (arguments == null || arguments.length == 0) tapped(built);
                             return null;
                         case "hashCode":
                             return System.identityHashCode(proxy);
                         case "equals":
                             return arguments != null && arguments.length == 1 && proxy == arguments[0];
                         case "toString":
-                            return built.kind == Kind.BLOCK ? "Block this commenter"
-                                    : built.kind == Kind.STICKER ? "Block this sticker" : "Show account country";
+                            return built.kind.key;
                         default:
                             return null;
                     }
                 });
+    }
+
+    private static void tapped(Built built) {
+        switch (built.kind) {
+            case BLOCK: click(built); break;
+            case STICKER: blockSticker(built); break;
+            case COUNTRY: lookUp(built); break;
+            case ONLY: narrow(built); break;
+            case HIGHLIGHT: highlight(built); break;
+        }
     }
 
     /** The row whose key is TikTok's "report". */
@@ -287,7 +344,7 @@ public final class CommentMenuBlock {
         return found;
     }
 
-    private static String uidOf(Object comment) {
+    static String uidOf(Object comment) {
         Object user = Reflect.property(comment, "getUser", "user");
         return uid(Reflect.string(user, "getUid", "uid"));
     }
@@ -443,10 +500,14 @@ public final class CommentMenuBlock {
         final VideoAuthor author;
         final String account;
         final String sticker;
+        /** The username, without its @, or null when the comment carries none. */
+        final String handle;
+        final String name;
         WeakReference<Object> row = new WeakReference<>(null);
         volatile boolean retired;
 
-        Built(Kind kind, Object panel, Object comment, Object user, VideoAuthor author, String account, String sticker) {
+        Built(Kind kind, Object panel, Object comment, Object user, VideoAuthor author, String account,
+                String sticker, String handle, String name) {
             this.kind = kind;
             this.panel = new WeakReference<>(panel);
             this.comment = new WeakReference<>(comment);
@@ -454,6 +515,8 @@ public final class CommentMenuBlock {
             this.author = author;
             this.account = account;
             this.sticker = sticker;
+            this.handle = handle;
+            this.name = name;
         }
     }
 
@@ -505,8 +568,38 @@ public final class CommentMenuBlock {
         Object comment = commentOf(panel);
         if (comment == null || comment != built.comment.get()
                 || !built.author.uid.equals(uidOf(comment))) return null;
-        if (!built.account.equals(uid(SignedInUser.id()))) return null;
+        if (built.kind.needsAccount() && !built.account.equals(uid(SignedInUser.id()))) return null;
         return panel;
+    }
+
+    /** The Only comments by @name row's tap, or Show all comments while they're the one shown. */
+    private static void narrow(Built built) {
+        try {
+            Object panel = stillFor(built);
+            if (panel == null) return;
+            built.retired = true;
+            dismiss(panel);
+            if (OneCommenter.showing(built.author.uid)) OneCommenter.clear();
+            else if (!OneCommenter.show(built.comment.get(), built.author.uid, built.name)) {
+                notice(L10n.t("Couldn't filter these comments. Open them again."));
+            }
+        } catch (Throwable failure) {
+            Logger.printException(() -> "Could not narrow the comments to one person", failure);
+            notice(L10n.t("Couldn't filter these comments. Open them again."));
+        }
+    }
+
+    /** The Highlight row's tap. The list is a setting, so it holds on every video. */
+    private static void highlight(Built built) {
+        try {
+            Object panel = stillFor(built);
+            if (panel == null || built.handle == null) return;
+            built.retired = true;
+            dismiss(panel);
+            CommentHighlight.change(built.handle, !CommentHighlight.listed(built.handle));
+        } catch (Throwable failure) {
+            Logger.printException(() -> "Could not change who is highlighted", failure);
+        }
     }
 
     /** Changes only the local sticker list. Never post TikTok's user-blocked event for this row. */

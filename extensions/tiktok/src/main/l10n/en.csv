@@ -729,6 +729,7 @@ Couldn't confirm unblocking %1$s. Check their profile.,Couldn't confirm unblocki
 Couldn't copy the report. Use Save report instead.,Couldn't copy the report. Use Save report instead.
 Couldn't copy. Use Save build details instead.,Couldn't copy. Use Save build details instead.
 Couldn't delete that preset. Try again.,Couldn't delete that preset. Try again.
+Couldn't filter these comments. Open them again.,Couldn't filter these comments. Open them again.
 Couldn't finish wiping TikTok's data. Tap to try again.,Couldn't finish wiping TikTok's data. Tap to try again.
 Couldn't follow. Try again.,Couldn't follow. Try again.
 Couldn't forget the saved videos. Try again.,Couldn't forget the saved videos. Try again.
@@ -1069,6 +1070,7 @@ Filter: %1$s,Filter: %1$s
 "Filters, translation and copy options","Filters, translation and copy options"
 Find and reopen the videos you liked only on this phone,Find and reopen the videos you liked only on this phone
 Find and reopen the videos you've watched on this phone,Find and reopen the videos you've watched on this phone
+Find one person's comments,Find one person's comments
 Find the sound on YouTube Music,Find the sound on YouTube Music
 First caller,First caller
 First rejection:,First rejection:
@@ -1517,6 +1519,8 @@ Hides the chat messages that scroll over a LIVE's video. The comment box and the
 "Hides the comment count, the sort, translate and close buttons and the suggestions above them. Use Back or swipe down to close comments.","Hides the comment count, the sort, translate and close buttons and the suggestions above them. Use Back or swipe down to close comments."
 Hiding,Hiding
 Highest,Highest
+Highlight %1$s,Highlight %1$s
+Highlighted commenters,Highlighted commenters
 Historical,Historical
 Historical values,Historical values
 History,History
@@ -2164,6 +2168,7 @@ One was already saved,One was already saved
 One you saved before is left out,One you saved before is left out
 Only a watermarked copy existed. Saved to %1$s,Only a watermarked copy existed. Saved to %1$s
 Only bottom tabs TikTok has loaded on this device are shown here. This doesn't force unavailable tabs to appear.,Only bottom tabs TikTok has loaded on this device are shown here. This doesn't force unavailable tabs to appear.
+Only comments by %1$s,Only comments by %1$s
 Only fields the Lab can check and copy safely are shown.,Only fields the Lab can check and copy safely are shown.
 Only from these countries,Only from these countries
 Only in Clear display,Only in Clear display
@@ -2189,7 +2194,7 @@ Open Inbox first to load System notifications,Open Inbox first to load System no
 Open Share at full height,Open Share at full height
 Open TikTok on,Open TikTok on
 Open TikTok's list to unblock one account at a time.,Open TikTok's list to unblock one account at a time.
-Open TikTok's share panel instead of the usual menu. Turn this off to use Block or Show account country.,Open TikTok's share panel instead of the usual menu. Turn this off to use Block or Show account country.
+Open TikTok's share panel instead of the usual menu. Turn this off to use the rows Hushfeed adds to that menu.,Open TikTok's share panel instead of the usual menu. Turn this off to use the rows Hushfeed adds to that menu.
 Open a LIVE while signed in to schedule a recording.,Open a LIVE while signed in to schedule a recording.
 "Open a share sheet once, then return here to choose its actions.","Open a share sheet once, then return here to choose its actions."
 "Open a vertical video in landscape. On For You, swipe up for wide videos.","Open a vertical video in landscape. On For You, swipe up for wide videos."
@@ -2383,6 +2388,7 @@ Press and hold a comment to block its sticker. Other comments by that person sta
 Press and hold a comment to find Block this commenter in its menu. Their comments leave the list right away and an undo banner follows.,Press and hold a comment to find Block this commenter in its menu. Their comments leave the list right away and an undo banner follows.
 "Press and hold a comment to find Show account country in its menu. It asks TikTok where that account is based, or where its latest videos were posted from.","Press and hold a comment to find Show account country in its menu. It asks TikTok where that account is based, or where its latest videos were posted from."
 "Press and hold a comment to find TikTok's Repost in its menu, on accounts TikTok doesn't offer it to. TikTok can still turn a repost down.","Press and hold a comment to find TikTok's Repost in its menu, on accounts TikTok doesn't offer it to. TikTok can still turn a repost down."
+"Press and hold a comment, then tap Only comments by that person. It covers the comments that have loaded, so open a thread to include its replies. Highlight, in the same menu, marks their comments on every video.","Press and hold a comment, then tap Only comments by that person. It covers the comments that have loaded, so open a thread to include its replies. Highlight, in the same menu, marks their comments on every video."
 Press and hold a profile picture to save the full size original to your photo destination.,Press and hold a profile picture to save the full size original to your photo destination.
 "Press and hold a story to save it. Stories have no save button of their own, and holding one is how TikTok pauses it, so this takes that gesture over.","Press and hold a story to save it. Stories have no save button of their own, and holding one is how TikTok pauses it, so this takes that gesture over."
 Press and hold the Home tab to open these settings. A tap on Home works as before.,Press and hold the Home tab to open these settings. A tap on Home works as before.
@@ -2874,6 +2880,7 @@ Separate download buttons,Separate download buttons
 Separate names with | to show them first in both lists. Other collections keep their order.,Separate names with | to show them first in both lists. Other collections keep their order.
 "Separate the titles of any other Inbox rows you want to hide with commas, spelled exactly. Use this for anything not listed above.","Separate the titles of any other Inbox rows you want to hide with commas, spelled exactly. Use this for anything not listed above."
 Separate usernames or display names with commas. Their comments are hidden.,Separate usernames or display names with commas. Their comments are hidden.
+Separate usernames with commas. Their comments and replies get a colored edge on every video.,Separate usernames with commas. Their comments and replies get a colored edge on every video.
 "Separate words or phrases with commas, like casino, promo code. Capital letters don't matter, and ""a"" & ""b"" or ""a"" !& ""b"" work as they do for Blocked caption words.","Separate words or phrases with commas, like casino, promo code. Capital letters don't matter, and ""a"" & ""b"" or ""a"" !& ""b"" work as they do for Blocked caption words."
 "Separate words or phrases with commas. Videos whose caption matches are hidden. Capital letters don't matter. Write ""a"" & ""b"" to need both phrases, or ""a"" !& ""b"" to need the first without the second.","Separate words or phrases with commas. Videos whose caption matches are hidden. Capital letters don't matter. Write ""a"" & ""b"" to need both phrases, or ""a"" !& ""b"" to need the first without the second."
 "Separate words with commas, like music, chat. A LIVE is hidden when its category, topic tags or game name contains one. Capital letters don't matter.","Separate words with commas, like music, chat. A LIVE is hidden when its category, topic tags or game name contains one. Capital letters don't matter."
@@ -2974,6 +2981,7 @@ Show a progress bar while a video saves.,Show a progress bar while a video saves
 Show a verified badge on your own profile on this phone. Other people see your real status.,Show a verified badge on your own profile on this phone. Other people see your real status.
 Show a video preview thumbnail while dragging the progress bar.,Show a video preview thumbnail while dragging the progress bar.
 Show account country,Show account country
+Show all comments,Show all comments
 Show all settings as a list,Show all settings as a list
 "Show available captions at or below your chosen media volume, even in Clear display.","Show available captions at or below your chosen media volume, even in Clear display."
 "Show available captions when your phone is on silent or vibrate, even in Clear display.","Show available captions when your phone is on silent or vibrate, even in Clear display."
@@ -3213,6 +3221,7 @@ Stop analytics and tracking,Stop analytics and tracking
 Stop and save the feed capture,Stop and save the feed capture
 Stop cover images from flashing as you swipe. They still appear if a video takes a while to load.,Stop cover images from flashing as you swipe. They still appear if a video takes a while to load.
 Stop feature gate recording,Stop feature gate recording
+Stop highlighting %1$s,Stop highlighting %1$s
 Stop on-device AI profiling,Stop on-device AI profiling
 Stop recording this LIVE,Stop recording this LIVE
 Stop search results playing on their own,Stop search results playing on their own

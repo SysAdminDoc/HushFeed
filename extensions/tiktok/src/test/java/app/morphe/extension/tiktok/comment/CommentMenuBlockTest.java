@@ -5,9 +5,12 @@
 package app.morphe.extension.tiktok.comment;
 
 import static org.junit.Assert.*;
+import static org.robolectric.Shadows.shadowOf;
 
 import android.app.Activity;
+import android.os.Looper;
 import android.view.View;
+import android.widget.LinearLayout;
 
 import app.morphe.extension.shared.Utils;
 import app.morphe.extension.shared.settings.BooleanSetting;
@@ -606,6 +609,116 @@ public class CommentMenuBlockTest {
         assertSame(noReport, CommentMenuBlock.items(new Panel(new UserComment("c7", user("200"))), noReport));
         assertEquals(TOP | BOTTOM, ((Row) noReport.get(0)).style.corners);
         assertEquals(BOTTOM, ((Row) nativeRows.get(2)).style.corners);
+    }
+
+    private static final String ONLY = "hushfeed_only_commenter";
+    private static final String HIGHLIGHT = "hushfeed_highlight_commenter";
+
+    @Test public void oneSwitchAddsOnlyTheirCommentsAndHighlightAfterTheOtherRows() {
+        UserComment theirs = new UserComment("c1", user("200"));
+        Panel panel = new Panel(theirs);
+        assertNull(keyed(CommentMenuBlock.items(panel, menu()), ONLY));
+        Settings.FIND_COMMENTER.save(true);
+        try {
+            List<Object> stock = menu();
+            Row report = (Row) stock.get(2);
+            List<?> rows = CommentMenuBlock.items(panel, stock);
+            assertEquals(6, rows.size());
+            assertSame(owned(rows), rows.get(3));
+            Row only = (Row) rows.get(4);
+            Row highlight = (Row) rows.get(5);
+            assertEquals(ONLY, only.key);
+            assertEquals("Only comments by @commenter200", only.label);
+            assertEquals(HIGHLIGHT, highlight.key);
+            assertEquals("Highlight @commenter200", highlight.label);
+            assertEquals(0, only.style.corners);
+            assertEquals("the last one closes the group", BOTTOM, highlight.style.corners);
+            assertEquals(0, report.style.corners);
+
+            // Neither one acts on an account, so your own comment gets them, and so does signed out.
+            Settings.BLOCK_FROM_COMMENT_MENU.save(false);
+            assertEquals("the long press keeps the menu they are in", 2,
+                    CommentMenuBlock.panelGate(CommentMenuBlock.PANEL_GATE, 3));
+            assertNotNull(keyed(CommentMenuBlock.items(new Panel(new UserComment("c2", user("100"))), menu()), ONLY));
+            SignedInUser.idForTests = null;
+            List<?> signedOut = CommentMenuBlock.items(panel, menu());
+            assertNotNull(keyed(signedOut, ONLY));
+            assertNotNull(keyed(signedOut, HIGHLIGHT));
+            Settings.BLOCK_FROM_COMMENT_MENU.save(true);
+            assertNull(owned(CommentMenuBlock.items(panel, menu())));
+
+            // The list goes by username, so an account without one has nothing to put on it.
+            User nameless = user("300");
+            nameless.uniqueId = "";
+            nameless.nickname = "Sam";
+            List<?> named = CommentMenuBlock.items(new Panel(new UserComment("c3", nameless)), menu());
+            assertEquals("Only comments by Sam", keyed(named, ONLY).label);
+            assertNull(keyed(named, HIGHLIGHT));
+        } finally {
+            Settings.FIND_COMMENTER.resetToDefault();
+        }
+        assertNull(keyed(CommentMenuBlock.items(panel, menu()), ONLY));
+    }
+
+    @Test public void theirRowNarrowsTheOpenCommentsAndThenBringsThemBack() {
+        Settings.FIND_COMMENTER.save(true);
+        try {
+            UserComment theirs = new UserComment("c1", user("200"));
+            Panel panel = new Panel(theirs);
+            // No comment section on screen to narrow.
+            keyed(CommentMenuBlock.items(panel, menu()), ONLY).click.invoke();
+            assertEquals(List.of("Couldn't filter these comments. Open them again."), notices);
+
+            LinearLayout column = new LinearLayout(activity);
+            column.setOrientation(LinearLayout.VERTICAL);
+            LinearLayout list = new LinearLayout(activity);
+            column.addView(list);
+            activity.setContentView(column);
+            View shown = new View(activity);
+            View stranger = new View(activity);
+            list.addView(shown);
+            list.addView(stranger);
+            CommentTools.registerCommentCell(shown, theirs);
+            CommentTools.registerCommentCell(stranger, new UserComment("c2", user("300")));
+            shadowOf(Looper.getMainLooper()).idle();
+
+            Row only = keyed(CommentMenuBlock.items(panel, menu()), ONLY);
+            only.click.invoke();
+            assertEquals(View.VISIBLE, shown.getVisibility());
+            assertEquals(View.GONE, stranger.getVisibility());
+            assertNotNull(column.findViewWithTag(OneCommenter.BAR_TAG));
+
+            Row all = keyed(CommentMenuBlock.items(panel, menu()), ONLY);
+            assertEquals("Show all comments", all.label);
+            assertEquals("someone else's comment offers them instead", "Only comments by @commenter300",
+                    keyed(CommentMenuBlock.items(new Panel(new UserComment("c2", user("300"))), menu()), ONLY).label);
+            only.click.invoke();
+            assertEquals("a row answers one tap", View.GONE, stranger.getVisibility());
+            all.click.invoke();
+            assertEquals(View.VISIBLE, stranger.getVisibility());
+            assertNull(column.findViewWithTag(OneCommenter.BAR_TAG));
+            assertEquals("nothing more was said", 1, notices.size());
+            assertTrue("and TikTok was asked for nothing", requests.isEmpty() && lookups.isEmpty());
+        } finally {
+            OneCommenter.clear();
+            Settings.FIND_COMMENTER.resetToDefault();
+        }
+    }
+
+    @Test public void theHighlightRowPutsTheUsernameOnTheListAndTakesItOff() {
+        Settings.FIND_COMMENTER.save(true);
+        try {
+            Panel panel = new Panel(new UserComment("c1", user("200")));
+            keyed(CommentMenuBlock.items(panel, menu()), HIGHLIGHT).click.invoke();
+            assertEquals("commenter200", Settings.HIGHLIGHTED_COMMENTERS.get());
+            Row off = keyed(CommentMenuBlock.items(panel, menu()), HIGHLIGHT);
+            assertEquals("Stop highlighting @commenter200", off.label);
+            off.click.invoke();
+            assertEquals("", Settings.HIGHLIGHTED_COMMENTERS.get());
+        } finally {
+            Settings.HIGHLIGHTED_COMMENTERS.resetToDefault();
+            Settings.FIND_COMMENTER.resetToDefault();
+        }
     }
 
     @Test public void aTapBlocksTheCommenterTakesTheirCommentsOutAndUndoUnblocks() {

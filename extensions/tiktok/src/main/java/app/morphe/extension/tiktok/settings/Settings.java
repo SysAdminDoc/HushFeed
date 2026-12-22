@@ -2581,6 +2581,10 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting BLOCK_FROM_COMMENT_MENU = new BooleanSetting("block_from_comment_menu", FALSE);
     /** Adds Show account country to the same menu, asking TikTok where the commenter is based (#417). */
     public static final BooleanSetting COUNTRY_FROM_COMMENT_MENU = new BooleanSetting("country_from_comment_menu", FALSE);
+    /** Adds Only comments by @name and Highlight @name to the same menu (#763). */
+    public static final BooleanSetting FIND_COMMENTER = new BooleanSetting("find_commenter", FALSE);
+    /** Usernames whose comments get a colored edge on every video, separated by commas (#763). */
+    public static final StringSetting HIGHLIGHTED_COMMENTERS = new StringSetting("highlighted_commenters", "");
     /** Takes the number beside the heart off each comment (#317). A row isn't handed it back until a restart. */
     public static final BooleanSetting HIDE_COMMENT_LIKE_COUNT = new BooleanSetting("hide_comment_like_count", FALSE, true);
     public static final BooleanSetting KEEP_OWN_COMMENT_LIKE_COUNT = new BooleanSetting("keep_own_comment_like_count",

@@ -185,6 +185,8 @@
       "comment_keyword_filter",
       "comment_blocked_keywords",
       "comment_blocked_users",
+      "find_commenter",
+      "highlighted_commenters",
       "block_from_comment",
       "block_from_comment_menu",
       "country_from_comment_menu",
@@ -2878,6 +2880,12 @@
       "type": "boolean",
       "default": false
     },
+    "find_commenter": {
+      "field": "FIND_COMMENTER",
+      "key": "find_commenter",
+      "type": "boolean",
+      "default": false
+    },
     "fit_below_top_tabs": {
       "field": "FIT_BELOW_TOP_TABS",
       "key": "fit_below_top_tabs",
@@ -4431,6 +4439,12 @@
       "key": "hide_wind_down_screens",
       "type": "boolean",
       "default": false
+    },
+    "highlighted_commenters": {
+      "field": "HIGHLIGHTED_COMMENTERS",
+      "key": "highlighted_commenters",
+      "type": "string",
+      "default": ""
     },
     "hold_home_following": {
       "field": "HOLD_HOME_FOLLOWING",

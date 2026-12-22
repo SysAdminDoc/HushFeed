@@ -118,8 +118,11 @@ abstract class TikTokPreferenceBinding extends AbstractPreferenceFragment {
             BlockAuthorOverlay.refresh();
         }
         if (!applySettingToPreference && (setting == Settings.COMMENT_SEARCH || setting == Settings.COMMENT_EXPORT
-                || setting == Settings.COMMENT_SEARCH_FOLDED)) {
+                || setting == Settings.COMMENT_SEARCH_FOLDED || setting == Settings.FIND_COMMENTER)) {
             CommentSearch.onSettingChanged();
+        }
+        if (!applySettingToPreference && setting == Settings.HIGHLIGHTED_COMMENTERS) {
+            app.morphe.extension.tiktok.comment.CommentHighlight.refresh();
         }
         if (!applySettingToPreference && (setting == Settings.HIDE_FOLLOWING_STORY_COUNT
                 || setting == Settings.HIDE_VIDEO_PROGRESS_BAR

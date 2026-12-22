@@ -83,6 +83,16 @@ public class CommentSearchTest {
         assertTrue(CommentSearch.matches(new Comment("filmed here", null, null), "filmed"));
     }
 
+    @Test public void aHandleTypedWithItsAtSignFindsItsOwner() {
+        Comment theirs = new Comment("Great recipe", "cook", "Sam");
+        assertTrue(CommentSearch.matches(theirs, "@cook"));
+        assertTrue(CommentSearch.matches(theirs, "@co"));
+        assertFalse(CommentSearch.matches(theirs, "@sam"));
+        assertTrue("and comments that mention them", CommentSearch.matches(
+                new Comment("ask @cook", "someone", "Someone"), "@cook"));
+        assertFalse(CommentSearch.matches(new Comment("Hi", null, "Sam"), "@null"));
+    }
+
     @Test public void theBoxIsTrimmedAndFoldedOnce() {
         try {
             CommentSearch.setQuery("  Filmed  ");
@@ -636,6 +646,8 @@ public class CommentSearchTest {
             new CommentsPreferenceCategory(activity, screen);
             assertNotNull(screen.findPreference("comment_search"));
             assertNotNull(screen.findPreference("comment_search_folded"));
+            assertNotNull(screen.findPreference("find_commenter"));
+            assertNotNull(screen.findPreference("highlighted_commenters"));
         } finally {
             SettingsStatus.commentToolsEnabled = false;
         }

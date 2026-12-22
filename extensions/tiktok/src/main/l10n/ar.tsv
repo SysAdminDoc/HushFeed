@@ -4595,7 +4595,6 @@ Comment translation languages	لغات ترجمة التعليقات
 Enter codes like am, en. Tap Translate under a comment or reply to see each language. Leave blank to turn it off.	أدخل رموزًا مثل am, en. اضغط على ترجمة أسفل تعليق أو رد لرؤية كل لغة. اترك الحقل فارغًا لإيقاف الميزة.
 Translate	ترجمة
 Hold a comment to share	اضغط مطولاً على تعليق لمشاركته
-Open TikTok's share panel instead of the usual menu. Turn this off to use Block or Show account country.	افتح لوحة المشاركة في TikTok بدلاً من القائمة المعتادة. عطّل هذا الخيار لاستخدام الحظر أو إظهار بلد الحساب.
 Hide LIVE battles	إخفاء معارك LIVE
 Skip LIVEs with a battle in progress. Other co-hosted LIVEs stay in the feed.	تخطَّ بثوث LIVE التي تجري فيها معركة. تبقى البثوث المشتركة الأخرى في الموجز.
 Fade out the eye	إخفاء العين تدريجيًا
@@ -4928,3 +4927,23 @@ Seen in the Inbox shows the time your message was read, instead of counting from
 Seen %s	شوهدت %s
 # context: The Inbox line under a chat when it was read some time before %s, a time like 3:40 PM, or a date and time
 Seen by %s	شوهدت قبل %s
+# context: Comments settings, a switch that adds two rows to the menu a long press on a comment opens
+Find one person's comments	البحث عن تعليقات شخص واحد
+# context: Comments settings, under Find one person's comments. Only comments by @name and Highlight @name are the two menu rows
+Press and hold a comment, then tap Only comments by that person. It covers the comments that have loaded, so open a thread to include its replies. Highlight, in the same menu, marks their comments on every video.	اضغط مطولاً على تعليق، ثم اضغط على عرض تعليقات هذا الشخص فقط. يشمل ذلك التعليقات التي تم تحميلها، لذا افتح الردود لتشملها أيضاً. أما خيار التمييز في القائمة نفسها فيُبرز تعليقاته في كل فيديو.
+# context: Comments settings, the list of usernames whose comments get a colored edge
+Highlighted commenters	المعلقون المميزون بلون
+# context: Comments settings, under Highlighted commenters
+Separate usernames with commas. Their comments and replies get a colored edge on every video.	افصل أسماء المستخدمين بفواصل. تظهر تعليقاتهم وردودهم بحافة ملونة في كل فيديو.
+# context: Comment menu row and the bar above the comments. %1$s is a username such as @name
+Only comments by %1$s	تعليقات %1$s فقط
+# context: Comment menu row and the X of the bar above the comments, both end Only comments by @name
+Show all comments	إظهار كل التعليقات
+# context: Comment menu row. %1$s is a username such as @name
+Highlight %1$s	تمييز %1$s
+# context: Comment menu row. %1$s is a username such as @name
+Stop highlighting %1$s	إيقاف تمييز %1$s
+# context: Toast when Only comments by @name found no open comment list to narrow
+Couldn't filter these comments. Open them again.	تعذرت تصفية هذه التعليقات. افتحها مرة أخرى.
+# context: Comments settings, under Hold a comment to share. That menu is the one a long press on a comment opens
+Open TikTok's share panel instead of the usual menu. Turn this off to use the rows Hushfeed adds to that menu.	افتح لوحة المشاركة في TikTok بدلاً من القائمة المعتادة. عطّل هذا الخيار لاستخدام ما يضيفه Hushfeed إلى تلك القائمة.

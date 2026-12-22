@@ -3731,7 +3731,6 @@ Comment translation languages,Ngôn ngữ dịch bình luận
 "Enter codes like am, en. Tap Translate under a comment or reply to see each language. Leave blank to turn it off.","Nhập mã như am, en. Nhấn Dịch bên dưới bình luận hoặc câu trả lời để xem từng ngôn ngữ. Để trống để tắt."
 Translate,Dịch
 Hold a comment to share,Nhấn giữ bình luận để chia sẻ
-Open TikTok's share panel instead of the usual menu. Turn this off to use Block or Show account country.,Mở bảng chia sẻ của TikTok thay cho trình đơn thông thường. Tắt tùy chọn này để chặn hoặc xem quốc gia của tài khoản.
 Hide LIVE battles,Ẩn trận đấu LIVE
 Skip LIVEs with a battle in progress. Other co-hosted LIVEs stay in the feed.,Bỏ qua LIVE đang có trận đấu. Các LIVE khác có nhiều chủ phòng vẫn hiện trên bảng tin.
 Fade out the eye,Làm mờ dần biểu tượng mắt
@@ -4055,3 +4054,13 @@ Show when messages were seen,Hiện thời điểm tin nhắn được xem
 "Seen in the Inbox shows the time your message was read, instead of counting from when you sent it. Seen by 3:40 PM means it was read some time before then, while TikTok was closed or in the background. Messages read before you turn this on only say Seen. The times stay on this phone.","“Đã xem” trong Hộp thư đến hiện giờ tin nhắn của bạn được đọc, thay vì tính từ lúc bạn gửi. “Đã xem trước 15:40” nghĩa là tin nhắn được đọc trước giờ đó, khi TikTok đang đóng hoặc chạy nền. Tin nhắn được đọc trước khi bạn bật mục này chỉ ghi “Đã xem”. Các mốc giờ chỉ lưu trên điện thoại này."
 Seen %s,Đã xem %s
 Seen by %s,Đã xem trước %s
+Find one person's comments,Tìm bình luận của một người
+"Press and hold a comment, then tap Only comments by that person. It covers the comments that have loaded, so open a thread to include its replies. Highlight, in the same menu, marks their comments on every video.","Nhấn giữ một bình luận rồi chạm vào Chỉ bình luận của người đó. Tính năng này áp dụng cho các bình luận đã tải, nên hãy mở phần trả lời để gồm cả chúng. Mục làm nổi bật trong cùng trình đơn sẽ đánh dấu bình luận của họ trên mọi video."
+Highlighted commenters,Người bình luận được làm nổi bật
+Separate usernames with commas. Their comments and replies get a colored edge on every video.,Phân tách tên người dùng bằng dấu phẩy. Bình luận và trả lời của họ có viền màu trên mọi video.
+Only comments by %1$s,Chỉ bình luận của %1$s
+Show all comments,Hiện tất cả bình luận
+Highlight %1$s,Làm nổi bật %1$s
+Stop highlighting %1$s,Ngừng làm nổi bật %1$s
+Couldn't filter these comments. Open them again.,Không lọc được các bình luận này. Hãy mở lại.
+Open TikTok's share panel instead of the usual menu. Turn this off to use the rows Hushfeed adds to that menu.,Mở bảng chia sẻ của TikTok thay cho trình đơn thông thường. Tắt tùy chọn này để dùng các mục Hushfeed thêm vào trình đơn đó.

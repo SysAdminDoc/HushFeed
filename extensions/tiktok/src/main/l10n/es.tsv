@@ -4308,7 +4308,6 @@ Comment translation languages	Idiomas de traducción de comentarios
 Enter codes like am, en. Tap Translate under a comment or reply to see each language. Leave blank to turn it off.	Escribe códigos como am, en. Toca Traducir debajo de un comentario o una respuesta para ver cada idioma. Déjalo en blanco para desactivar la opción.
 Translate	Traducir
 Hold a comment to share	Mantén pulsado un comentario para compartirlo
-Open TikTok's share panel instead of the usual menu. Turn this off to use Block or Show account country.	Abre el panel para compartir de TikTok en lugar del menú habitual. Desactívalo para bloquear o ver el país de la cuenta.
 Hide LIVE battles	Ocultar batallas LIVE
 Skip LIVEs with a battle in progress. Other co-hosted LIVEs stay in the feed.	Omite los LIVE con una batalla en curso. Los demás LIVE con varios anfitriones siguen en el feed.
 Fade out the eye	Desvanecer el ojo
@@ -4641,3 +4640,23 @@ Seen in the Inbox shows the time your message was read, instead of counting from
 Seen %s	Visto %s
 # context: The Inbox line under a chat when it was read some time before %s, a time like 3:40 PM, or a date and time
 Seen by %s	Visto antes de %s
+# context: Comments settings, a switch that adds two rows to the menu a long press on a comment opens
+Find one person's comments	Buscar los comentarios de una persona
+# context: Comments settings, under Find one person's comments. Only comments by @name and Highlight @name are the two menu rows
+Press and hold a comment, then tap Only comments by that person. It covers the comments that have loaded, so open a thread to include its replies. Highlight, in the same menu, marks their comments on every video.	Mantén pulsado un comentario y toca Solo comentarios de esa persona. Abarca los comentarios ya cargados, así que abre las respuestas para incluirlas. Destacar, en el mismo menú, marca sus comentarios en todos los videos.
+# context: Comments settings, the list of usernames whose comments get a colored edge
+Highlighted commenters	Comentaristas destacados
+# context: Comments settings, under Highlighted commenters
+Separate usernames with commas. Their comments and replies get a colored edge on every video.	Separa los nombres de usuario con comas. Sus comentarios y respuestas llevan un borde de color en todos los videos.
+# context: Comment menu row and the bar above the comments. %1$s is a username such as @name
+Only comments by %1$s	Solo comentarios de %1$s
+# context: Comment menu row and the X of the bar above the comments, both end Only comments by @name
+Show all comments	Mostrar todos los comentarios
+# context: Comment menu row. %1$s is a username such as @name
+Highlight %1$s	Destacar a %1$s
+# context: Comment menu row. %1$s is a username such as @name
+Stop highlighting %1$s	Dejar de destacar a %1$s
+# context: Toast when Only comments by @name found no open comment list to narrow
+Couldn't filter these comments. Open them again.	No se pudieron filtrar los comentarios. Ábrelos de nuevo.
+# context: Comments settings, under Hold a comment to share. That menu is the one a long press on a comment opens
+Open TikTok's share panel instead of the usual menu. Turn this off to use the rows Hushfeed adds to that menu.	Abre el panel para compartir de TikTok en lugar del menú habitual. Desactívalo para usar las opciones que Hushfeed añade a ese menú.

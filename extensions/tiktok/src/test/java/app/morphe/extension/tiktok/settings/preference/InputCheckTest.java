@@ -649,6 +649,7 @@ public class InputCheckTest {
                 {"FEED_FILTER", Settings.REGION_NEVER_FROM.key},
                 {"FEED_FILTER", Settings.CAPTION_LANGUAGES.key},
                 {"COMMENTS", Settings.COMMENT_BLOCKED_USERS.key},
+                {"COMMENTS", Settings.HIGHLIGHTED_COMMENTERS.key},
                 {"REGION", Settings.SIM_SPOOF_ISO.key},
                 {"DOWNLOADS", Settings.DOWNLOAD_VIDEO_FILENAME_TEMPLATE.key},
                 {"DOWNLOADS", Settings.DOWNLOAD_PHOTO_FILENAME_TEMPLATE.key},

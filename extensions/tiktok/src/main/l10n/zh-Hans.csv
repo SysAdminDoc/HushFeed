@@ -3731,7 +3731,6 @@ Comment translation languages,评论翻译语言
 "Enter codes like am, en. Tap Translate under a comment or reply to see each language. Leave blank to turn it off.","输入语言代码，如 am, en。点按评论或回复下方的翻译，即可查看每种语言的译文。留空可关闭此功能."
 Translate,翻译
 Hold a comment to share,长按评论即可分享
-Open TikTok's share panel instead of the usual menu. Turn this off to use Block or Show account country.,打开 TikTok 分享面板，替代常用菜单。关闭此选项即可屏蔽用户或查看账号所在国家或地区.
 Hide LIVE battles,隐藏直播对战
 Skip LIVEs with a battle in progress. Other co-hosted LIVEs stay in the feed.,跳过正在对战的直播，其他连麦直播仍会显示在推荐中.
 Fade out the eye,淡出眼睛图标
@@ -4055,3 +4054,13 @@ Show when messages were seen,显示消息何时已读
 "Seen in the Inbox shows the time your message was read, instead of counting from when you sent it. Seen by 3:40 PM means it was read some time before then, while TikTok was closed or in the background. Messages read before you turn this on only say Seen. The times stay on this phone.",收件箱里的“已读”会显示消息被阅读的时间，而不是从发送时算起。“15:40 前已读”表示消息在这个时间之前就读过了，当时 TikTok 已关闭或在后台。开启之前已读的消息只显示“已读”。时间只保存在这部手机上.
 Seen %s,%s 已读
 Seen by %s,%s 前已读
+Find one person's comments,查找某个人的评论
+"Press and hold a comment, then tap Only comments by that person. It covers the comments that have loaded, so open a thread to include its replies. Highlight, in the same menu, marks their comments on every video.",长按一条评论，然后点按只看此人的评论。范围是已加载的评论，所以要包含回复，请先展开回复。同一菜单中的高亮会在每个视频里标出此人的评论.
+Highlighted commenters,高亮的评论者
+Separate usernames with commas. Their comments and replies get a colored edge on every video.,用逗号分隔用户名。他们的评论和回复会在每个视频里带有彩色边缘.
+Only comments by %1$s,只看 %1$s 的评论
+Show all comments,显示所有评论
+Highlight %1$s,高亮 %1$s
+Stop highlighting %1$s,取消高亮 %1$s
+Couldn't filter these comments. Open them again.,无法筛选这些评论。请重新打开.
+Open TikTok's share panel instead of the usual menu. Turn this off to use the rows Hushfeed adds to that menu.,打开 TikTok 分享面板，替代常用菜单。关闭此选项即可使用 Hushfeed 在该菜单中添加的选项.

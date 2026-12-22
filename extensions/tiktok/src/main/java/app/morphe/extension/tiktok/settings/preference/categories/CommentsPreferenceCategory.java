@@ -309,6 +309,20 @@ public class CommentsPreferenceCategory extends ConditionalPreferenceCategory {
             ));
             addPreference(new TogglePreference(
                     context,
+                    "Find one person's comments",
+                    "Press and hold a comment, then tap Only comments by that person. It covers the "
+                            + "comments that have loaded, so open a thread to include its replies. "
+                            + "Highlight, in the same menu, marks their comments on every video.",
+                    Settings.FIND_COMMENTER
+            ));
+            addPreference(new InputTextPreference(
+                    context,
+                    "Highlighted commenters",
+                    "Separate usernames with commas. Their comments and replies get a colored edge on every video.",
+                    Settings.HIGHLIGHTED_COMMENTERS
+            ).withNameKeyboard());
+            addPreference(new TogglePreference(
+                    context,
                     "Share any comment",
                     "Share a comment or send it in a chat even when TikTok says it can't be shared.",
                     Settings.SHARE_ANY_COMMENT
@@ -316,8 +330,8 @@ public class CommentsPreferenceCategory extends ConditionalPreferenceCategory {
             addPreference(new TogglePreference(
                     context,
                     "Hold a comment to share",
-                    "Open TikTok's share panel instead of the usual menu. Turn this off to use Block "
-                            + "or Show account country.",
+                    "Open TikTok's share panel instead of the usual menu. Turn this off to use the "
+                            + "rows Hushfeed adds to that menu.",
                     Settings.COMMENT_SHARE_PANEL
             ));
             addPreference(new TogglePreference(

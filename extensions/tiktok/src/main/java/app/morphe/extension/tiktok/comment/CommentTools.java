@@ -487,7 +487,8 @@ public final class CommentTools {
         // collapsed gets its size back on a bind once the filter is off.
         boolean judging = TranslatedCommentFilter.active() || TranslatedCommentFilter.anyCollapsed()
                 || StickerFilter.watches(itemView);
-        if (!block && !links && !fold && !emoji && !CommentSearch.enabled() && !judging) {
+        boolean highlight = CommentHighlight.watches();
+        if (!block && !links && !fold && !emoji && !CommentSearch.watching() && !judging && !highlight) {
             CommentSearch.onCellBound(itemView, null);
             return;
         }
@@ -501,6 +502,7 @@ public final class CommentTools {
 
             if (judging) TranslatedCommentFilter.onCellBound(itemView, comment);
             CommentSearch.onCellBound(itemView, comment);
+            if (highlight) CommentHighlight.onCellBound(itemView, comment);
             // Posted for the same reason the takeover is: the text view is not laid out while
             // the cell is being bound, and a link cannot be placed on a line that has no
             // width yet. Links go first: the fold no longer carries the whole comment, so

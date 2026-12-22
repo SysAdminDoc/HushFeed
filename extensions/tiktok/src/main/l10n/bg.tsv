@@ -4311,7 +4311,6 @@ Comment translation languages	Езици за превод на коментар
 Enter codes like am, en. Tap Translate under a comment or reply to see each language. Leave blank to turn it off.	Въведете кодове като am, en. Докоснете „Превод“ под коментар или отговор, за да видите всеки език. Оставете празно за изключване.
 Translate	Превод
 Hold a comment to share	Задръжте коментар за споделяне
-Open TikTok's share panel instead of the usual menu. Turn this off to use Block or Show account country.	Отваря панела за споделяне на TikTok вместо обичайното меню. Изключете, за да блокирате или да видите държавата на профила.
 Hide LIVE battles	Скриване на LIVE битките
 Skip LIVEs with a battle in progress. Other co-hosted LIVEs stay in the feed.	Пропуска предаванията LIVE с текуща битка. Останалите съвместни предавания остават в потока.
 Fade out the eye	Плавно скриване на окото
@@ -4644,3 +4643,23 @@ Seen in the Inbox shows the time your message was read, instead of counting from
 Seen %s	Видяно %s
 # context: The Inbox line under a chat when it was read some time before %s, a time like 3:40 PM, or a date and time
 Seen by %s	Видяно преди %s
+# context: Comments settings, a switch that adds two rows to the menu a long press on a comment opens
+Find one person's comments	Намери коментарите на един човек
+# context: Comments settings, under Find one person's comments. Only comments by @name and Highlight @name are the two menu rows
+Press and hold a comment, then tap Only comments by that person. It covers the comments that have loaded, so open a thread to include its replies. Highlight, in the same menu, marks their comments on every video.	Задръж коментар и докосни реда за коментари само от този човек. Обхваща вече заредените коментари, затова отвори отговорите, за да влязат и те. Открояването в същото меню отбелязва коментарите му във всяко видео.
+# context: Comments settings, the list of usernames whose comments get a colored edge
+Highlighted commenters	Откроени коментиращи
+# context: Comments settings, under Highlighted commenters
+Separate usernames with commas. Their comments and replies get a colored edge on every video.	Раздели потребителските имена със запетаи. Коментарите и отговорите им получават цветен ръб във всяко видео.
+# context: Comment menu row and the bar above the comments. %1$s is a username such as @name
+Only comments by %1$s	Само коментари от %1$s
+# context: Comment menu row and the X of the bar above the comments, both end Only comments by @name
+Show all comments	Показване на всички коментари
+# context: Comment menu row. %1$s is a username such as @name
+Highlight %1$s	Откроявай %1$s
+# context: Comment menu row. %1$s is a username such as @name
+Stop highlighting %1$s	Не откроявай повече %1$s
+# context: Toast when Only comments by @name found no open comment list to narrow
+Couldn't filter these comments. Open them again.	Коментарите не можаха да се филтрират. Отвори ги пак.
+# context: Comments settings, under Hold a comment to share. That menu is the one a long press on a comment opens
+Open TikTok's share panel instead of the usual menu. Turn this off to use the rows Hushfeed adds to that menu.	Отваря панела за споделяне на TikTok вместо обичайното меню. Изключете, за да ползвате редовете, които Hushfeed добавя в него.

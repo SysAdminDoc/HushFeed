@@ -282,7 +282,12 @@ public final class CommentLanguages extends LinearLayout {
             if (requestId != generation || !id.equals(Reflect.string(comment, "getCid", "cid"))) return;
             String translated = null;
             try {
-                translated = result(translator.request(comment, code, group), id);
+                Object response = translator.request(comment, code, group);
+                translated = result(response, id);
+                if (translated == null) {
+                    String answered = codes(response);
+                    Logger.printInfo(() -> "Comment translation into " + code + " came back empty, " + answered);
+                }
             } catch (RuntimeException | LinkageError unavailable) {
                 // An exception from TikTok's service can contain the comment itself.
                 Logger.printInfo(() -> "Comment translation unavailable");
@@ -310,6 +315,15 @@ public final class CommentLanguages extends LinearLayout {
             label.setText(L10n.t(getContext(), "Translating…"));
             start(List.of(code), index, requestId);
         });
+    }
+
+    /** TikTok's codes for an answer without a translation. Its own message can quote the comment, so it stays out. */
+    static String codes(Object response) {
+        Object values = Reflect.readField(response, "results");
+        int count = values instanceof List ? ((List<?>) values).size() : 0;
+        Object value = count == 0 ? null : ((List<?>) values).get(0);
+        return "status " + Reflect.readField(response, "status_code") + ", " + count + " results, item status "
+                + Reflect.readField(value, "translationStatusCode");
     }
 
     static String result(Object response, String id) {

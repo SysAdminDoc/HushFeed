@@ -212,6 +212,16 @@ public class CommentLanguagesTest {
         assertNull(CommentLanguages.result(value, "one"));
     }
 
+    @Test public void anEmptyAnswerIsDescribedByItsCodesAlone() {
+        Response value = new Response("one", "Private words");
+        value.status_code = 7;
+        value.results.get(0).translationStatusCode = 3;
+        assertEquals("status 7, 1 results, item status 3", CommentLanguages.codes(value));
+        value.results = List.of();
+        assertEquals("status 7, 0 results, item status null", CommentLanguages.codes(value));
+        assertEquals("status null, 0 results, item status null", CommentLanguages.codes(null));
+    }
+
     @Test public void configuredLanguagesAllowAmharicAndRejectInvalidCodes() {
         assertNull(CommentLanguages.problem("am, en, zh-TW"));
         assertNull(CommentLanguages.problem(""));

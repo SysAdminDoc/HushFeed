@@ -23,6 +23,9 @@ import java.lang.reflect.Method;
 import java.nio.charset.Charset;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.Future;
+import java.util.concurrent.FutureTask;
+import java.util.concurrent.TimeUnit;
 import java.util.zip.GZIPInputStream;
 import java.util.zip.GZIPOutputStream;
 
@@ -53,6 +56,9 @@ import com.ss.android.ugc.aweme.feed.model.FeedItemList;
  *
  * <p>The file is used once: it goes before the list is handed over, so a list TikTok can't take
  * can't spoil the start after it.
+ *
+ * <p>TikTok swiped out of Recents often keeps its process, and it asks for a cold start list only
+ * once per process. The next opening is a start to whoever left, so TikTok is made to ask again.
  */
 @SuppressWarnings("unused")
 public final class KeptFeed {
@@ -67,6 +73,8 @@ public final class KeptFeed {
     static final int MOST_BYTES = 8 * 1024 * 1024;
     /** A list older than this is dropped, and the feed starts over. */
     static final long MOST_AGE_MS = 48 * 60 * 60 * 1000L;
+    /** How long a quick return waits for the list to be written. TikTok holds its own request for 1.5 s. */
+    private static final int SAVE_WAIT_MS = 1200;
     /** What TikTok marks a video read back from its feed cache with. */
     private static final int FROM_CACHE = 1;
     private static final Charset UTF_8 = Charset.forName("UTF-8");
@@ -92,8 +100,13 @@ public final class KeptFeed {
 
     /** The video the first delivery opens at, or null when there's nothing to put back. */
     private static volatile String opening;
+    /** Whether For You's activity was closed in this process, and no list has gone in since. */
+    private static volatile boolean closed;
+    /** The latest write, which may still be going. */
+    private static volatile Future<?> saving;
 
     // The main thread's own.
+    private static WeakReference<Activity> home = new WeakReference<>(null);
     private static WeakReference<Object> panel = new WeakReference<>(null);
     private static WeakReference<Application> followed = new WeakReference<>(null);
     private static Activity front;
@@ -130,11 +143,24 @@ public final class KeptFeed {
     }
 
     /**
+     * Called on the main thread before For You's first request, which asks for the cold start list
+     * only once per process. True makes TikTok ask as it does on a start.
+     */
+    public static boolean opensAgain() {
+        return closed && isOn();
+    }
+
+    /**
      * Called on a worker thread as the feed takes its cold start list. Answers the kept list, once,
      * or {@code own}.
      */
     public static Object coldStart(Object own) {
         try {
+            if (closed) {
+                closed = false;
+                awaitSave();
+                startOver();
+            }
             if (!look(true)) return own;
             FeedItemList list;
             synchronized (LOCK) {
@@ -155,6 +181,27 @@ public final class KeptFeed {
             HookStatus.threw(FAMILY, "hand over", problem);
             opening = null;
             return own;
+        }
+    }
+
+    /** Forgets that this process already looked for a list. */
+    private static void startOver() {
+        synchronized (LOCK) {
+            looked = false;
+            unpacked = null;
+            ready = null;
+            readyId = null;
+        }
+    }
+
+    /** A return right after closing the app can get here before the list is written. */
+    private static void awaitSave() {
+        Future<?> write = saving;
+        if (write == null) return;
+        try {
+            write.get(SAVE_WAIT_MS, TimeUnit.MILLISECONDS);
+        } catch (Exception late) {
+            Logger.printInfo(() -> "The kept For You list isn't written yet: " + late);
         }
     }
 
@@ -259,6 +306,8 @@ public final class KeptFeed {
     public static void arrived(Object forYou, List<?> videos, String setCurrentItem) {
         try {
             panel = new WeakReference<>(forYou);
+            home = new WeakReference<>(Utils.getActivity());
+            closed = false;
             follow();
             String wanted = opening;
             opening = null;
@@ -301,7 +350,15 @@ public final class KeptFeed {
         @Override public void onActivityCreated(Activity activity, Bundle state) { }
         @Override public void onActivityStarted(Activity activity) { }
         @Override public void onActivitySaveInstanceState(Activity activity, Bundle state) { }
-        @Override public void onActivityDestroyed(Activity activity) { }
+
+        @Override public void onActivityDestroyed(Activity activity) {
+            if (activity != home.get() || activity.isChangingConfigurations()) return;
+            home = new WeakReference<>(null);
+            panel = new WeakReference<>(null);
+            // The list goes to the next opening, so the place it's left at next is new again.
+            lastSaved = null;
+            closed = true;
+        }
     };
 
     /** Takes what's on screen on the main thread and writes it on another. */
@@ -326,7 +383,9 @@ public final class KeptFeed {
             String state = account + ' ' + id + ' ' + videos.size() + ' ' + id(videos.get(videos.size() - 1));
             if (state.equals(lastSaved)) return;
             lastSaved = state;
-            Utils.runOnBackgroundThread(() -> save(videos, at, account));
+            FutureTask<?> write = new FutureTask<>(() -> save(videos, at, account), null);
+            saving = write;
+            if (!Utils.runOnBackgroundThread(write)) write.cancel(false);
         } catch (Throwable problem) {
             HookStatus.threw(FAMILY, "leaving the app", problem);
         }
@@ -514,13 +573,11 @@ public final class KeptFeed {
 
     /** So a test starts as a new process does. */
     static void restartForTests() {
-        synchronized (LOCK) {
-            looked = false;
-            unpacked = null;
-            ready = null;
-            readyId = null;
-        }
+        startOver();
         opening = null;
+        closed = false;
+        saving = null;
+        home = new WeakReference<>(null);
         panel = new WeakReference<>(null);
         front = null;
         lastSaved = null;

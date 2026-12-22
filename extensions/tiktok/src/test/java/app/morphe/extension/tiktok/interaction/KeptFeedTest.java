@@ -121,6 +121,7 @@ public class KeptFeedTest {
         Settings.KEEP_FOR_YOU_LIST.save(true);
         KeptFeed.file().delete();
         main = Robolectric.buildActivity(Activity.class).setup();
+        Utils.setActivity(main.get());
     }
 
     @After
@@ -186,6 +187,58 @@ public class KeptFeedTest {
         // A pull to refresh afterwards is TikTok's own.
         KeptFeed.arrived(panel, panel.videos, "moveTo");
         assertEquals(1, panel.moves.size());
+    }
+
+    /** TikTok swiped out of Recents keeps its process, and only asks for a cached list once in it. */
+    @Test
+    public void closingTikTokWithoutEndingItsProcessBringsTheListBack() throws Exception {
+        KeptFeed.replacesColdStart();
+        assertNull("the start before it had nothing kept", KeptFeed.coldStart(null));
+        leaveAt(videos(0, 79), 40);
+        assertFalse("TikTok is only in the background", KeptFeed.opensAgain());
+        main.destroy();
+        assertTrue("TikTok wouldn't ask for the list again", KeptFeed.opensAgain());
+
+        FeedItemList list = (FeedItemList) KeptFeed.coldStart(null);
+        assertEquals(ids(videos(20, 70)), ids(list.items));
+        assertFalse("it would take the list twice", KeptFeed.opensAgain());
+        main = Robolectric.buildActivity(Activity.class).setup();
+        Utils.setActivity(main.get());
+        shown = new Panel(new ArrayList<>(list.items), 20);
+        KeptFeed.arrived(shown, list.items, "moveTo");
+        assertEquals(List.of("20 false"), shown.moves);
+
+        // Closed again on the same video, with the same videos around it.
+        assertFalse(KeptFeed.file().exists());
+        main.pause().stop().destroy();
+        assertTrue(KeptFeed.opensAgain());
+        assertEquals("the write was still going", ids(videos(20, 70)), ids(((FeedItemList) KeptFeed.coldStart(null)).items));
+    }
+
+    @Test
+    public void onlyTikTokClosingCountsAsClosing() throws Exception {
+        leaveAt(videos(0, 9), 4);
+        ActivityController<Activity> profile = Robolectric.buildActivity(Activity.class).setup();
+        profile.pause().stop().destroy();
+        assertFalse("another screen closed", KeptFeed.opensAgain());
+
+        main.start().resume();
+        main.recreate();
+        assertFalse("the phone was turned", KeptFeed.opensAgain());
+    }
+
+    @Test
+    public void withTheOptionOffTikTokIsntAskedAgain() throws Exception {
+        leaveAt(videos(0, 9), 4);
+        main.destroy();
+        Settings.KEEP_FOR_YOU_LIST.save(false);
+        assertFalse(KeptFeed.opensAgain());
+        // For You opened without the list, so turning it on now has nothing to bring back.
+        Panel panel = new Panel(videos(20, 29), 0);
+        KeptFeed.arrived(panel, panel.videos, "moveTo");
+        Settings.KEEP_FOR_YOU_LIST.save(true);
+        assertFalse(KeptFeed.opensAgain());
+        assertEquals(List.of(), panel.moves);
     }
 
     @Test

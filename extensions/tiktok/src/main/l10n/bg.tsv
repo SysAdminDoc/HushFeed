@@ -2716,6 +2716,19 @@ Long-press Inbox for read receipts	Дълго натискане на „Вхо�
 Press and hold the Inbox tab to turn Hide read receipts on or off. A message says which. A tap on Inbox works as before. If holding Inbox does something for you already, this takes that press.	Натисни и задръж раздела „Входящи“, за да включиш или изключиш „Скриване на потвържденията за прочитане“. Съобщение показва кое от двете. Докосването на „Входящи“ работи както преди. Ако задържането на „Входящи“ вече прави нещо, тази настройка поема това натискане.
 Read receipts hidden	Потвържденията за прочитане са скрити
 Read receipts shown	Потвържденията за прочитане се показват
+Menu on a held bottom tab	Меню при задържане на долен раздел
+Press and hold Home, Inbox or Profile for a small menu above the tab. Pick what's in each one below. While it's on, it takes the place of the other long presses on those tabs.	Натисни и задръж „Начало“, „Входящи“ или „Профил“ за малко меню над раздела. Избери по-долу какво има във всяко. Докато е включено, то заменя другите дълги натискания на тези раздели.
+In the Home menu	В менюто на „Начало“
+In the Inbox menu	В менюто на „Входящи“
+In the Profile menu	В менюто на „Профил“
+With nothing picked, holding the tab does what it did before.	Ако нищо не е избрано, задържането на раздела прави същото като преди.
+In the menu: %1$s	В менюто: %1$s
+Nothing in the menu.	Нищо в менюто.
+Your other feed tabs	Другите ти раздели в лентата
+Hidden feed tabs in the Home menu	Скритите раздели на лентата в менюто на „Начало“
+Feed tabs you turned off above stay in the Home menu, with no name above the feed. Swiping between the feeds reaches them too. Restart TikTok to apply this.	Разделите на лентата, които изключи по-горе, остават в менюто на „Начало“, без име над лентата. До тях се стига и с плъзгане между лентите. Рестартирай TikTok, за да се приложи това.
+Show read receipts	Показване на потвържденията за прочитане
+Hushfeed settings	Настройки на Hushfeed
 Compact long-press menu everywhere	Компактно меню при дълго натискане навсякъде
 A long press on a video opens TikTok's small share sheet on For You too, the same one a creator's videos get. It wins over the two full-menu switches above. It needs Long press on TikTok default.	Дълго натискане на видео отваря малкото меню за споделяне на TikTok и в „За вас“, същото като при видеата на създател. Има предимство пред двата превключвателя за пълното меню по-горе. Изисква „Дълго натискане“ да е на „По подразбиране на TikTok“.
 Hide streak pop-ups	Скриване на изскачащите прозорци за поредици

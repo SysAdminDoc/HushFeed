@@ -1334,7 +1334,7 @@ public final class SettingsUi {
      * stays a step up from the black page, so the panel's fields, buttons and choice cards,
      * which are drawn in the page's own colour, read as controls set into it.
      */
-    static GradientDrawable dialogPanel(Context context) {
+    public static GradientDrawable dialogPanel(Context context) {
         ScreenColors colors = ScreenColors.current();
         GradientDrawable panel = new GradientDrawable();
         panel.setColor(liftedSurface());

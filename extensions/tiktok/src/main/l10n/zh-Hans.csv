@@ -2642,6 +2642,19 @@ Long-press Inbox for read receipts,长按收件箱切换已读回执
 "Press and hold the Inbox tab to turn Hide read receipts on or off. A message says which. A tap on Inbox works as before. If holding Inbox does something for you already, this takes that press.",按住收件箱标签可开启或关闭“隐藏已读回执”，并会弹出提示说明当前状态。点按收件箱仍和以前一样。如果按住收件箱在你的账号上已有其他作用，此功能会接管该操作.
 Read receipts hidden,已隐藏已读回执
 Read receipts shown,已显示已读回执
+Menu on a held bottom tab,长按底部标签页时显示菜单
+"Press and hold Home, Inbox or Profile for a small menu above the tab. Pick what's in each one below. While it's on, it takes the place of the other long presses on those tabs.",长按“首页”、“收件箱”或“个人主页”，标签页上方会显示一个小菜单。在下方选择每个菜单包含的内容。开启后，它会取代这些标签页上的其他长按操作.
+In the Home menu,“首页”菜单中
+In the Inbox menu,“收件箱”菜单中
+In the Profile menu,“个人主页”菜单中
+"With nothing picked, holding the tab does what it did before.",如果什么都不选，长按标签页的作用与之前相同.
+In the menu: %1$s,菜单中：%1$s
+Nothing in the menu.,菜单中没有任何内容.
+Your other feed tabs,其他信息流标签页
+Hidden feed tabs in the Home menu,在“首页”菜单中显示隐藏的信息流标签页
+"Feed tabs you turned off above stay in the Home menu, with no name above the feed. Swiping between the feeds reaches them too. Restart TikTok to apply this.",你在上方关闭的信息流标签页会保留在“首页”菜单中，但信息流上方不显示其名称。在信息流之间滑动也能到达这些标签页。重新启动 TikTok 以应用此更改.
+Show read receipts,显示已读回执
+Hushfeed settings,Hushfeed 设置
 Compact long-press menu everywhere,处处使用紧凑的长按菜单
 "A long press on a video opens TikTok's small share sheet on For You too, the same one a creator's videos get. It wins over the two full-menu switches above. It needs Long press on TikTok default.",长按视频时，推荐页也会打开 TikTok 的小分享面板，与创作者主页的视频相同。它的优先级高于上面两个完整菜单开关。需要将“长按”设为 TikTok 默认.
 Hide streak pop-ups,隐藏连续互动弹窗

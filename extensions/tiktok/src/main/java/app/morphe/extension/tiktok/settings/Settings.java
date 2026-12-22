@@ -996,6 +996,28 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting PROFILE_TAB_SWITCHES_ACCOUNTS = new BooleanSetting("profile_tab_switches_accounts", FALSE, true);
     /** A long press on the Inbox tab flips Hide read receipts and toasts the new state (#333). */
     public static final BooleanSetting INBOX_TAB_FLIPS_READ_RECEIPTS = new BooleanSetting("inbox_tab_flips_read_receipts", FALSE);
+    /**
+     * Holding Home, Inbox or Profile opens a small menu above the tab (#762), with the actions
+     * picked for it in the settings under this one. Off, each hold does what it did before.
+     */
+    public static final BooleanSetting TAB_HOLD_MENU = new BooleanSetting("tab_hold_menu", FALSE);
+    public static final BooleanSetting HOLD_HOME_SEARCH = new BooleanSetting("hold_home_search", TRUE);
+    public static final BooleanSetting HOLD_HOME_FOLLOWING = new BooleanSetting("hold_home_following", TRUE);
+    public static final BooleanSetting HOLD_HOME_FRIENDS = new BooleanSetting("hold_home_friends", TRUE);
+    /** Every other feed tab TikTok's Home has: Community, STEM, Shop and the like. */
+    public static final BooleanSetting HOLD_HOME_OTHER_TABS = new BooleanSetting("hold_home_other_tabs", TRUE);
+    /** On, since holding Home opens these settings without the menu. */
+    public static final BooleanSetting HOLD_HOME_SETTINGS = new BooleanSetting("hold_home_settings", TRUE);
+    /**
+     * Feed tabs the reader turned off stay in Home for the menu, without their names over the
+     * feed. TikTok builds a page only for the tabs it's handed as Home starts, so it needs a restart.
+     */
+    public static final BooleanSetting HOLD_HOME_HIDDEN_TABS = new BooleanSetting("hold_home_hidden_tabs", FALSE, true);
+    public static final BooleanSetting HOLD_INBOX_READ_RECEIPTS = new BooleanSetting("hold_inbox_read_receipts", TRUE);
+    public static final BooleanSetting HOLD_PROFILE_SETTINGS = new BooleanSetting("hold_profile_settings", TRUE);
+    public static final BooleanSetting HOLD_PROFILE_WATCH_HISTORY = new BooleanSetting("hold_profile_watch_history", TRUE);
+    public static final BooleanSetting HOLD_PROFILE_ACTIVITY_CENTER = new BooleanSetting("hold_profile_activity_center", TRUE);
+    public static final BooleanSetting HOLD_PROFILE_SWITCH_ACCOUNT = new BooleanSetting("hold_profile_switch_account", TRUE);
     /** The tab TikTok opens on from its icon: tiktok (its own pick), for_you, following, friends, inbox or profile. */
     public static final StringSetting START_PAGE = new StringSetting("start_page", "tiktok");
     /** Back on Home leaves TikTok at once, with no "Tap again to exit" (#489). */

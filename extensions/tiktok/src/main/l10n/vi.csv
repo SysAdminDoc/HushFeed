@@ -2642,6 +2642,19 @@ Long-press Inbox for read receipts,Nhấn giữ Hộp thư để bật tắt xá
 "Press and hold the Inbox tab to turn Hide read receipts on or off. A message says which. A tap on Inbox works as before. If holding Inbox does something for you already, this takes that press.","Nhấn giữ tab Hộp thư để bật hoặc tắt Ẩn trạng thái đã đọc. Một thông báo cho biết đang ở trạng thái nào. Chạm vào Hộp thư vẫn hoạt động như trước. Nếu nhấn giữ Hộp thư đã làm gì đó cho bạn, tùy chọn này sẽ lấy lần nhấn đó."
 Read receipts hidden,Đã ẩn xác nhận đã đọc
 Read receipts shown,Đã hiện xác nhận đã đọc
+Menu on a held bottom tab,Menu khi nhấn giữ thẻ dưới cùng
+"Press and hold Home, Inbox or Profile for a small menu above the tab. Pick what's in each one below. While it's on, it takes the place of the other long presses on those tabs.","Nhấn giữ Trang chủ, Hộp thư đến hoặc Hồ sơ để mở một menu nhỏ phía trên thẻ. Chọn nội dung của từng menu bên dưới. Khi đang bật, menu này thay cho các thao tác nhấn giữ khác trên những thẻ đó."
+In the Home menu,Trong menu Trang chủ
+In the Inbox menu,Trong menu Hộp thư đến
+In the Profile menu,Trong menu Hồ sơ
+"With nothing picked, holding the tab does what it did before.","Nếu không chọn mục nào, nhấn giữ thẻ vẫn hoạt động như trước."
+In the menu: %1$s,Trong menu: %1$s
+Nothing in the menu.,Không có gì trong menu.
+Your other feed tabs,Các thẻ bảng tin khác của bạn
+Hidden feed tabs in the Home menu,Thẻ bảng tin đã ẩn trong menu Trang chủ
+"Feed tabs you turned off above stay in the Home menu, with no name above the feed. Swiping between the feeds reaches them too. Restart TikTok to apply this.","Các thẻ bảng tin bạn đã tắt ở trên vẫn có trong menu Trang chủ, không có tên phía trên bảng tin. Vuốt giữa các bảng tin cũng đến được các thẻ đó. Khởi động lại TikTok để áp dụng."
+Show read receipts,Hiện trạng thái đã đọc
+Hushfeed settings,Cài đặt Hushfeed
 Compact long-press menu everywhere,Menu nhấn giữ gọn ở mọi nơi
 "A long press on a video opens TikTok's small share sheet on For You too, the same one a creator's videos get. It wins over the two full-menu switches above. It needs Long press on TikTok default.","Nhấn giữ một video sẽ mở bảng chia sẻ nhỏ của TikTok cả ở Dành cho bạn, giống video của nhà sáng tạo. Nó được ưu tiên hơn hai công tắc menu đầy đủ ở trên. Cần đặt Nhấn giữ ở mặc định của TikTok."
 Hide streak pop-ups,Ẩn cửa sổ bật lên chuỗi

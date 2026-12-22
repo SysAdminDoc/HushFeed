@@ -100,6 +100,7 @@ public final class Sketches {
         choice("bottom_bar_height", HushfeedSketches::bottomBarHeight,
                 () -> L10n.t("Shorter"), () -> L10n.t("Taller"));
         toggle("hide_bottom_tab_labels", HushfeedSketches::hideBottomTabLabels);
+        toggle("tab_hold_menu", HushfeedSketches::tabHoldMenu);
         toggle("hide_tako_ai", HushfeedSketches::hideTakoBubble);
         // Playback: the progress bar and how a video fills the screen.
         toggle("auto_advance_hide_panel_action", FeedSketches::hideAutoScroll);

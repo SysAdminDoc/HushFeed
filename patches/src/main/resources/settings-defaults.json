@@ -453,6 +453,18 @@
       "profile_tab_opens_activity_center",
       "profile_tab_switches_accounts",
       "inbox_tab_flips_read_receipts",
+      "tab_hold_menu",
+      "hold_home_search",
+      "hold_home_following",
+      "hold_home_friends",
+      "hold_home_other_tabs",
+      "hold_home_settings",
+      "hold_home_hidden_tabs",
+      "hold_inbox_read_receipts",
+      "hold_profile_settings",
+      "hold_profile_watch_history",
+      "hold_profile_activity_center",
+      "hold_profile_switch_account",
       "search_instead_of_home",
       "search_bottom_tab",
       "bottom_shortcut_tab",
@@ -4418,6 +4430,72 @@
       "type": "boolean",
       "default": false
     },
+    "hold_home_following": {
+      "field": "HOLD_HOME_FOLLOWING",
+      "key": "hold_home_following",
+      "type": "boolean",
+      "default": true
+    },
+    "hold_home_friends": {
+      "field": "HOLD_HOME_FRIENDS",
+      "key": "hold_home_friends",
+      "type": "boolean",
+      "default": true
+    },
+    "hold_home_hidden_tabs": {
+      "field": "HOLD_HOME_HIDDEN_TABS",
+      "key": "hold_home_hidden_tabs",
+      "type": "boolean",
+      "default": false
+    },
+    "hold_home_other_tabs": {
+      "field": "HOLD_HOME_OTHER_TABS",
+      "key": "hold_home_other_tabs",
+      "type": "boolean",
+      "default": true
+    },
+    "hold_home_search": {
+      "field": "HOLD_HOME_SEARCH",
+      "key": "hold_home_search",
+      "type": "boolean",
+      "default": true
+    },
+    "hold_home_settings": {
+      "field": "HOLD_HOME_SETTINGS",
+      "key": "hold_home_settings",
+      "type": "boolean",
+      "default": true
+    },
+    "hold_inbox_read_receipts": {
+      "field": "HOLD_INBOX_READ_RECEIPTS",
+      "key": "hold_inbox_read_receipts",
+      "type": "boolean",
+      "default": true
+    },
+    "hold_profile_activity_center": {
+      "field": "HOLD_PROFILE_ACTIVITY_CENTER",
+      "key": "hold_profile_activity_center",
+      "type": "boolean",
+      "default": true
+    },
+    "hold_profile_settings": {
+      "field": "HOLD_PROFILE_SETTINGS",
+      "key": "hold_profile_settings",
+      "type": "boolean",
+      "default": true
+    },
+    "hold_profile_switch_account": {
+      "field": "HOLD_PROFILE_SWITCH_ACCOUNT",
+      "key": "hold_profile_switch_account",
+      "type": "boolean",
+      "default": true
+    },
+    "hold_profile_watch_history": {
+      "field": "HOLD_PROFILE_WATCH_HISTORY",
+      "key": "hold_profile_watch_history",
+      "type": "boolean",
+      "default": true
+    },
     "hold_save_to_download": {
       "field": "HOLD_SAVE_TO_DOWNLOAD",
       "key": "hold_save_to_download",
@@ -6725,6 +6803,12 @@
     "system_font": {
       "field": "SYSTEM_FONT",
       "key": "system_font",
+      "type": "boolean",
+      "default": false
+    },
+    "tab_hold_menu": {
+      "field": "TAB_HOLD_MENU",
+      "key": "tab_hold_menu",
       "type": "boolean",
       "default": false
     },

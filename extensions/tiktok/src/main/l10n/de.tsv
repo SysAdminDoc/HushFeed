@@ -2716,6 +2716,19 @@ Long-press Inbox for read receipts	Posteingang lang drücken für Lesebestätigu
 Press and hold the Inbox tab to turn Hide read receipts on or off. A message says which. A tap on Inbox works as before. If holding Inbox does something for you already, this takes that press.	Halte den Tab „Posteingang“ gedrückt, um „Lesebestätigungen verbergen“ ein- oder auszuschalten. Eine Meldung zeigt, wie es jetzt steht. Ein Tippen auf den Posteingang funktioniert wie gewohnt. Wenn das Gedrückthalten bei dir schon etwas auslöst, übernimmt dies diesen Druck.
 Read receipts hidden	Lesebestätigungen ausgeblendet
 Read receipts shown	Lesebestätigungen sichtbar
+Menu on a held bottom tab	Menü beim Halten eines unteren Tabs
+Press and hold Home, Inbox or Profile for a small menu above the tab. Pick what's in each one below. While it's on, it takes the place of the other long presses on those tabs.	Halte Startseite, Posteingang oder Profil gedrückt, um ein kleines Menü über dem Tab zu öffnen. Wähle unten aus, was in jedem steht. Solange es an ist, ersetzt es das übrige lange Drücken auf diesen Tabs.
+In the Home menu	Im Menü von Startseite
+In the Inbox menu	Im Menü von Posteingang
+In the Profile menu	Im Menü von Profil
+With nothing picked, holding the tab does what it did before.	Ist nichts ausgewählt, macht das Halten des Tabs dasselbe wie vorher.
+In the menu: %1$s	Im Menü: %1$s
+Nothing in the menu.	Nichts im Menü.
+Your other feed tabs	Deine anderen Feed-Tabs
+Hidden feed tabs in the Home menu	Ausgeblendete Feed-Tabs im Menü von Startseite
+Feed tabs you turned off above stay in the Home menu, with no name above the feed. Swiping between the feeds reaches them too. Restart TikTok to apply this.	Feed-Tabs, die du oben ausgeschaltet hast, bleiben im Menü von Startseite, ohne Namen über dem Feed. Auch durch Wischen zwischen den Feeds erreichst du sie. Starte TikTok neu, damit das gilt.
+Show read receipts	Lesebestätigungen anzeigen
+Hushfeed settings	Hushfeed-Einstellungen
 Compact long-press menu everywhere	Kompaktes Menü beim langen Drücken überall
 A long press on a video opens TikTok's small share sheet on For You too, the same one a creator's videos get. It wins over the two full-menu switches above. It needs Long press on TikTok default.	Ein langes Drücken auf ein Video öffnet auch auf „Für dich“ das kleine Teilen-Menü von TikTok, dasselbe wie bei den Videos eines Creators. Es hat Vorrang vor den beiden Schaltern für das volle Menü oben. Dafür muss „Langes Drücken“ auf TikTok-Standard stehen.
 Hide streak pop-ups	Streak-Pop-ups ausblenden

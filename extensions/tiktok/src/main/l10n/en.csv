@@ -1045,6 +1045,7 @@ Feed filter,Feed filter
 Feed screen,Feed screen
 Feed tabs,Feed tabs
 Feed tabs to keep,Feed tabs to keep
+"Feed tabs you turned off above stay in the Home menu, with no name above the feed. Swiping between the feeds reaches them too. Restart TikTok to apply this.","Feed tabs you turned off above stay in the Home menu, with no name above the feed. Swiping between the feeds reaches them too. Restart TikTok to apply this."
 Feed videos to preload,Feed videos to preload
 Festival honors,Festival honors
 "Field %1$s can't be changed on this build. Take it out of the override, or reset the override.","Field %1$s can't be changed on this build. Take it out of the override, or reset the override."
@@ -1203,6 +1204,7 @@ Hid a CAPTCHA. Stuck? Turn off Hide CAPTCHA popups.,Hid a CAPTCHA. Stuck? Turn o
 Hidden %1$s on this phone,Hidden %1$s on this phone
 Hidden LIVE categories,Hidden LIVE categories
 Hidden commenters,Hidden commenters
+Hidden feed tabs in the Home menu,Hidden feed tabs in the Home menu
 Hidden: %1$s,Hidden: %1$s
 Hide,Hide
 Hide AI-generated videos,Hide AI-generated videos
@@ -1573,6 +1575,7 @@ Hushfeed menu,Hushfeed menu
 Hushfeed menu in a LIVE's share panel,Hushfeed menu in a LIVE's share panel
 Hushfeed menu in the small window,Hushfeed menu in the small window
 "Hushfeed menu, recording","Hushfeed menu, recording"
+Hushfeed settings,Hushfeed settings
 Hushfeed turns back on when TikTok restarts.,Hushfeed turns back on when TikTok restarts.
 "Hushfeed's downloader doesn't fill this in, so it's kept as typed: %1$s","Hushfeed's downloader doesn't fill this in, so it's kept as typed: %1$s"
 Hushfeed's downloader: %1$s,Hushfeed's downloader: %1$s
@@ -1598,6 +1601,10 @@ Importing new history ended Undo for the earlier clear. You can clear the import
 Importing watch history,Importing watch history
 "In a LIVE battle, TikTok caps the big scores viewers see while the host sees the whole number. This shows the whole score in the battle bar and the co-host windows.","In a LIVE battle, TikTok caps the big scores viewers see while the host sees the whole number. This shows the whole score in the battle bar and the co-host windows."
 In a chat,In a chat
+In the Home menu,In the Home menu
+In the Inbox menu,In the Inbox menu
+In the Profile menu,In the Profile menu
+In the menu: %1$s,In the menu: %1$s
 "In use: TikTok sees the identity you made here, and it stays the same on every start. Tap to make another one, which wipes TikTok's data again.","In use: TikTok sees the identity you made here, and it stays the same on every start. Tap to make another one, which wipes TikTok's data again."
 "In your own Liked videos, Favorites and Reposts, a tap takes the video off that list instead of opening it.","In your own Liked videos, Favorites and Reposts, a tap takes the video off that list instead of opening it."
 Inactive or restricted (%1$s),Inactive or restricted (%1$s)
@@ -1915,6 +1922,7 @@ Media config (VE),Media config (VE)
 Media save,Media save
 Medium,Medium
 Mentions,Mentions
+Menu on a held bottom tab,Menu on a held bottom tab
 Message,Message
 "Message bubble colors, Inbox archive and sharing to more chats","Message bubble colors, Inbox archive and sharing to more chats"
 Message search isn't on for this account,Message search isn't on for this account
@@ -2083,6 +2091,7 @@ Nothing has been kept,Nothing has been kept
 "Nothing has been looked up yet. Use the app for a moment, then come back.","Nothing has been looked up yet. Use the app for a moment, then come back."
 Nothing hidden.,Nothing hidden.
 Nothing in that preset can be changed here,Nothing in that preset can be changed here
+Nothing in the menu.,Nothing in the menu.
 Nothing is in the history yet. Update now reads both of your lists to start it.,Nothing is in the history yet. Update now reads both of your lists to start it.
 Nothing is noted yet. Open your profile and your videos' counts are noted as they load.,Nothing is noted yet. Open your profile and your videos' counts are noted as they load.
 Nothing is playing to seek,Nothing is playing to seek
@@ -2366,6 +2375,7 @@ Preset saved,Preset saved
 Preset saved to %1$s,Preset saved to %1$s
 Preset saved. Turn on overrides to use it.,Preset saved. Turn on overrides to use it.
 Presets,Presets
+"Press and hold Home, Inbox or Profile for a small menu above the tab. Pick what's in each one below. While it's on, it takes the place of the other long presses on those tabs.","Press and hold Home, Inbox or Profile for a small menu above the tab. Pick what's in each one below. While it's on, it takes the place of the other long presses on those tabs."
 Press and hold a chat to change its count on this phone. Read receipts stay the same.,Press and hold a chat to change its count on this phone. Read receipts stay the same.
 Press and hold a comment to block its sticker. Other comments by that person stay.,Press and hold a comment to block its sticker. Other comments by that person stay.
 Press and hold a comment to find Block this commenter in its menu. Their comments leave the list right away and an undo banner follows.,Press and hold a comment to find Block this commenter in its menu. Their comments leave the list right away and an undo banner follows.
@@ -3011,6 +3021,7 @@ Show only videos with this many views.,Show only videos with this many views.
 Show original,Show original
 Show past visits that TikTok still has for this account.,Show past visits that TikTok still has for this account.
 Show poll results before voting,Show poll results before voting
+Show read receipts,Show read receipts
 Show search in LIVE,Show search in LIVE
 Show settings by category,Show settings by category
 Show shared posts separately,Show shared posts separately
@@ -3947,6 +3958,7 @@ Window width needed to enable the layout. Restart TikTok to apply this.,Window w
 "With Hide sharing apps on, Repost stays in the Share via row and only the apps go.","With Hide sharing apps on, Repost stays in the Share via row and only the apps go."
 "With Sideways, slide left or right to change the speed and pull down to lock it. With Up and down, slide up for faster and down for slower, and slide to the side to lock it, so a hold near the edge still reaches every speed.","With Sideways, slide left or right to change the speed and pull down to lock it. With Up and down, slide up for faster and down for slower, and slide to the side to lock it, so a hold near the edge still reaches every speed."
 "With TikTok in dark mode, a LIVE room still opens its share menu, fan club and other panels in light colors. This opens them dark.","With TikTok in dark mode, a LIVE room still opens its share menu, fan club and other panels in light colors. This opens them dark."
+"With nothing picked, holding the tab does what it did before.","With nothing picked, holding the tab does what it did before."
 "With the SIM changed, TikTok can keep showing videos you've already watched. Turn this on to stop that. Sticker search and the rest of TikTok still see the SIM above, while For You asks for videos with your phone's own SIM country and carrier. Your IP address and account history still count.","With the SIM changed, TikTok can keep showing videos you've already watched. Turn this on to stop that. Sticker search and the rest of TikTok still see the SIM above, while For You asks for videos with your phone's own SIM country and carrier. Your IP address and account history still count."
 "With the fade below 100, the buttons and caption stay on screen at that level in Clear display, and taps go through them to the video. Off, Clear display hides them the way it does at 100.","With the fade below 100, the buttons and caption stay on screen at that level in Clear display, and taps go through them to the video. Off, Clear display hides them the way it does at 100."
 "With the long press save on, holding a profile picture opens it full screen at full size, with a Save button under it.","With the long press save on, holding a profile picture opens it full screen at full size, with a Save button under it."
@@ -4001,6 +4013,7 @@ Your name came up in a LIVE,Your name came up in a LIVE
 "Your operator's numeric code, like 310260.","Your operator's numeric code, like 310260."
 Your other app,Your other app
 "Your other app is the one set in Send links to another app. With Hushfeed, the hold saves here even when that's set. With Your other app, only the hold sends the link there and every other save stays here.","Your other app is the one set in Send links to another app. With Hushfeed, the hold saves here even when that's set. With Your other app, only the hold sends the link there and every other save stays here."
+Your other feed tabs,Your other feed tabs
 "Your own settings point to more than one country. Set them all to the same country, or turn the overrides off.","Your own settings point to more than one country. Set them all to the same country, or turn the overrides off."
 Your phone's share sheet,Your phone's share sheet
 Your photo,Your photo

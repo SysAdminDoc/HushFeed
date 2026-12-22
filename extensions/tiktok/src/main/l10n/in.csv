@@ -2644,6 +2644,19 @@ Long-press Inbox for read receipts,Tekan lama Kotak masuk untuk tanda dibaca
 "Press and hold the Inbox tab to turn Hide read receipts on or off. A message says which. A tap on Inbox works as before. If holding Inbox does something for you already, this takes that press.","Tekan dan tahan tab Kotak masuk untuk mengaktifkan atau mematikan Sembunyikan tanda sudah dibaca. Sebuah pesan menunjukkan statusnya. Ketukan biasa pada Kotak masuk tetap berfungsi seperti biasa. Jika menahan Kotak masuk sudah melakukan sesuatu untukmu, ini mengambil alih tekanan itu."
 Read receipts hidden,Tanda dibaca disembunyikan
 Read receipts shown,Tanda dibaca ditampilkan
+Menu on a held bottom tab,Menu saat tab bawah ditekan lama
+"Press and hold Home, Inbox or Profile for a small menu above the tab. Pick what's in each one below. While it's on, it takes the place of the other long presses on those tabs.","Tekan lama Beranda, Kotak Masuk, atau Profil untuk membuka menu kecil di atas tab. Pilih isi setiap menu di bawah. Selama aktif, menu ini menggantikan tekan lama lainnya di tab tersebut."
+In the Home menu,Di menu Beranda
+In the Inbox menu,Di menu Kotak Masuk
+In the Profile menu,Di menu Profil
+"With nothing picked, holding the tab does what it did before.","Jika tidak ada yang dipilih, menekan lama tab berfungsi seperti sebelumnya."
+In the menu: %1$s,Di menu: %1$s
+Nothing in the menu.,Tidak ada apa pun di menu.
+Your other feed tabs,Tab feed Anda yang lain
+Hidden feed tabs in the Home menu,Tab feed tersembunyi di menu Beranda
+"Feed tabs you turned off above stay in the Home menu, with no name above the feed. Swiping between the feeds reaches them too. Restart TikTok to apply this.","Tab feed yang Anda matikan di atas tetap ada di menu Beranda, tanpa nama di atas feed. Menggeser antar feed juga sampai ke tab itu. Mulai ulang TikTok agar berlaku."
+Show read receipts,Tampilkan tanda sudah dibaca
+Hushfeed settings,Pengaturan Hushfeed
 Compact long-press menu everywhere,Menu tekan lama ringkas di mana saja
 "A long press on a video opens TikTok's small share sheet on For You too, the same one a creator's videos get. It wins over the two full-menu switches above. It needs Long press on TikTok default.","Tekan lama pada video membuka lembar bagikan kecil TikTok juga di For You, sama seperti video kreator. Ini mengalahkan dua sakelar menu lengkap di atas. Perlu Tekan lama di bawaan TikTok."
 Hide streak pop-ups,Sembunyikan pop-up streak

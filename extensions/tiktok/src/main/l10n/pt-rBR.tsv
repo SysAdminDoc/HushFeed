@@ -2713,6 +2713,19 @@ Long-press Inbox for read receipts	Toque longo na Caixa de entrada para confirma
 Press and hold the Inbox tab to turn Hide read receipts on or off. A message says which. A tap on Inbox works as before. If holding Inbox does something for you already, this takes that press.	Mantenha pressionada a aba Caixa de entrada para ligar ou desligar Ocultar confirmações de leitura. Uma mensagem diz qual ficou. Um toque na Caixa de entrada funciona como antes. Se manter a Caixa de entrada pressionada já faz algo para você, isso assume esse toque.
 Read receipts hidden	Confirmações de leitura ocultas
 Read receipts shown	Confirmações de leitura visíveis
+Menu on a held bottom tab	Menu ao segurar uma aba de baixo
+Press and hold Home, Inbox or Profile for a small menu above the tab. Pick what's in each one below. While it's on, it takes the place of the other long presses on those tabs.	Toque e segure Início, Caixa de entrada ou Perfil para ver um pequeno menu acima da aba. Escolha abaixo o que fica em cada um. Enquanto estiver ativado, ele substitui os outros toques longos nessas abas.
+In the Home menu	No menu de Início
+In the Inbox menu	No menu de Caixa de entrada
+In the Profile menu	No menu de Perfil
+With nothing picked, holding the tab does what it did before.	Sem nada escolhido, segurar a aba faz o que fazia antes.
+In the menu: %1$s	No menu: %1$s
+Nothing in the menu.	Nada no menu.
+Your other feed tabs	Suas outras abas do feed
+Hidden feed tabs in the Home menu	Abas ocultas do feed no menu de Início
+Feed tabs you turned off above stay in the Home menu, with no name above the feed. Swiping between the feeds reaches them too. Restart TikTok to apply this.	As abas do feed que você desativou acima ficam no menu de Início, sem nome acima do feed. Deslizar entre os feeds também chega a elas. Reinicie o TikTok para aplicar.
+Show read receipts	Mostrar confirmações de leitura
+Hushfeed settings	Configurações do Hushfeed
 Compact long-press menu everywhere	Menu compacto no toque longo em todo lugar
 A long press on a video opens TikTok's small share sheet on For You too, the same one a creator's videos get. It wins over the two full-menu switches above. It needs Long press on TikTok default.	Um toque longo em um vídeo abre a pequena folha de compartilhamento do TikTok também em Para você, a mesma que os vídeos de um criador têm. Ela vale mais que os dois botões de menu completo acima. Precisa de Toque longo no padrão do TikTok.
 Hide streak pop-ups	Ocultar pop-ups de ofensiva

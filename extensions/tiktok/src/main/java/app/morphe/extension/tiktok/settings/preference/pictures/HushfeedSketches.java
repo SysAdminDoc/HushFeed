@@ -70,6 +70,21 @@ final class HushfeedSketches {
         FeedSketches.hides(p, on, FeedSketches.NAMES);
     }
 
+    /** The menu over a held Home tab, its rows a mark and a name, and the tab pressed under it. */
+    static void tabHoldMenu(Phone p, boolean on) {
+        FeedSketches.feed(p, FeedSketches.USUAL, 0);
+        tabs(p, TAB_BAR, false, p.line, p.bar);
+        if (!on) return;
+        float bottom = HEIGHT - NAVIGATION - TAB_BAR - 2.5f;
+        float left = 3.5f;
+        p.rect(left, bottom - 33, left + 42, bottom, 3, p.accent);
+        for (int row = 0; row < 3; row++) {
+            float middle = bottom - 27.5f + row * 11;
+            p.circle(left + 6.5f, middle, 2.2f, p.screen);
+            p.text(left + 12, middle, 22, p.screen);
+        }
+    }
+
     /**
      * A wide video in the feed, black above and below it, with TikTok's Full screen pill under it
      * in the accent while it shows.

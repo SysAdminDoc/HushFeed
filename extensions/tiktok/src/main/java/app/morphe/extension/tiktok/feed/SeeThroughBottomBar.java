@@ -174,7 +174,7 @@ public final class SeeThroughBottomBar {
      * How far the pill {@code bar}'s background draws reaches above the bar, 0 without a pill.
      * Worked out from the bar's size, so it holds before the pill's first draw.
      */
-    static int riseOver(View bar) {
+    public static int riseOver(View bar) {
         if (bar == null || !(bar.getBackground() instanceof FloatingBackground) || bar.getHeight() <= 0) return 0;
         Rect pill = new Rect();
         pillBounds(new Rect(0, 0, bar.getWidth(), bar.getHeight()), ((FloatingBackground) bar.getBackground()).density,

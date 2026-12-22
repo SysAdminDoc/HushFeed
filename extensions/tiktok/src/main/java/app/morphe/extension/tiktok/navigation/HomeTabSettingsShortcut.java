@@ -60,6 +60,7 @@ public final class HomeTabSettingsShortcut {
 
         @Override public void onGone(Activity activity) {
             LAYOUT.detach();
+            TabHoldMenu.dismiss();
             ProfileTabWatchHistory.release();
             InboxTabReadReceipts.release();
             SearchInsteadOfHome.release();
@@ -77,6 +78,9 @@ public final class HomeTabSettingsShortcut {
             // Search instead of Home takes the tab's release: this one ends a long press.
             SearchInsteadOfHome.noteLongPress();
             Haptics.performHapticFeedback(view, HapticFeedbackConstants.LONG_PRESS);
+            // The menu picked for this tab (#762) comes first, and has a settings row of its own.
+            if (TabHoldMenu.show(TabHoldMenu.Tab.HOME)) return true;
+            if (!Settings.HOME_TAB_OPENS_SETTINGS.get()) return false;
             TikTokActivityHook.openSettings();
         } catch (Throwable error) {
             Logger.printException(() -> "Could not open Hushfeed settings from the Home tab", error);
@@ -147,7 +151,7 @@ public final class HomeTabSettingsShortcut {
             ShortcutBottomTab.apply(activity);
             View home = FeedVisibility.homeTabView(activity);
             View current = attached.get();
-            boolean wanted = Settings.HOME_TAB_OPENS_SETTINGS.get();
+            boolean wanted = Settings.HOME_TAB_OPENS_SETTINGS.get() || TabHoldMenu.isOn(TabHoldMenu.Tab.HOME);
             if (current != null && (current != home || !wanted)) {
                 current.setOnLongClickListener(null);
                 current.setLongClickable(false);
@@ -183,16 +187,19 @@ public final class HomeTabSettingsShortcut {
         return view != null && attached.get() == view;
     }
 
-    /** Whether a long press on Home opens the settings right now (#244). */
+    /** Whether a long press on Home opens the settings right now, or a menu with a row for them (#244). */
     public static boolean opensSettingsNow() {
         View home = attached.get();
-        return home != null && Settings.HOME_TAB_OPENS_SETTINGS.get()
-                && ForYouTabSettingsShortcut.reachable(home);
+        boolean leads = TabHoldMenu.isOn(TabHoldMenu.Tab.HOME) ? TabHoldMenu.leadsToSettings(TabHoldMenu.Tab.HOME)
+                : Settings.HOME_TAB_OPENS_SETTINGS.get();
+        return home != null && leads && ForYouTabSettingsShortcut.reachable(home);
     }
 
     static void resetForTests() {
         LAYOUT.detach();
         FRONT.resetForTests();
+        TabHoldMenu.dismiss();
+        FeedTabs.resetForTests();
         ProfileTabWatchHistory.resetForTests();
         InboxTabReadReceipts.resetForTests();
         SearchInsteadOfHome.resetForTests();

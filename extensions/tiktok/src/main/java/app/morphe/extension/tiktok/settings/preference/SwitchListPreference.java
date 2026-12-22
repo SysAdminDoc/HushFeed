@@ -47,6 +47,9 @@ public final class SwitchListPreference extends Preference {
 
     private final List<Item> items;
     private final String description;
+    /** The second line's wording, English keys: with some boxes on, and with none. */
+    private final String someOn;
+    private final String noneOn;
     /** The dialog on screen and its unsaved boxes, kept so a recreated screen can reopen both. */
     private AlertDialog openDialog;
     private boolean[] openChoices;
@@ -57,7 +60,20 @@ public final class SwitchListPreference extends Preference {
      */
     public SwitchListPreference(Context context, String key, String title, String description,
             List<Item> items) {
+        this(context, key, title, description, items, "Hidden: %1$s", "Nothing hidden.");
+    }
+
+    /**
+     * A checklist whose boxes don't hide anything.
+     *
+     * @param someOn the second line over the boxes that are on, an English key with %1$s for them
+     * @param noneOn the second line with every box off, an English key
+     */
+    public SwitchListPreference(Context context, String key, String title, String description,
+            List<Item> items, String someOn, String noneOn) {
         super(context);
+        this.someOn = someOn;
+        this.noneOn = noneOn;
         setKey(key);
         setTitle(L10n.t(context, title));
         this.description = L10n.t(context, description);
@@ -82,8 +98,8 @@ public final class SwitchListPreference extends Preference {
         for (Item item : items) if (item.setting.savedValue()) on.add(item.label);
         String joined = String.join(", ", on);
         String state = on.isEmpty()
-                ? L10n.t(getContext(), "Nothing hidden.")
-                : L10n.f(getContext(), "Hidden: %1$s", joined);
+                ? L10n.t(getContext(), noneOn)
+                : L10n.f(getContext(), someOn, joined);
         return description + "\n" + state;
     }
 

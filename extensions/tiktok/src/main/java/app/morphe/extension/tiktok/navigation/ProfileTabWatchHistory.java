@@ -93,6 +93,9 @@ public final class ProfileTabWatchHistory {
             // Still on a tab after the switches went off (see takeOff): the release is a tap again.
             if (!wanted()) return false;
             Haptics.performHapticFeedback(view, HapticFeedbackConstants.LONG_PRESS);
+            // The menu picked for this tab (#762) comes first.
+            if (TabHoldMenu.show(TabHoldMenu.Tab.PROFILE)) return true;
+            if (!holdOpensAPage()) return false;
             open(view.getContext());
         } catch (Throwable error) {
             Logger.printException(() -> "Could not open Watch history from the Profile tab", error);
@@ -104,11 +107,16 @@ public final class ProfileTabWatchHistory {
     private ProfileTabWatchHistory() {
     }
 
+    /** The hold has something of ours to do: the menu on the held tab (#762), or a page. */
+    static boolean wanted() {
+        return TabHoldMenu.isOn(TabHoldMenu.Tab.PROFILE) || holdOpensAPage();
+    }
+
     /**
      * Any switch sends the hold somewhere: TikTok's Watch history, the list kept on the phone, or
      * TikTok's Activity center, which only gets the press while the other two are off.
      */
-    static boolean wanted() {
+    private static boolean holdOpensAPage() {
         return Settings.PROFILE_TAB_OPENS_WATCH_HISTORY.get() || opensLocalHistory()
                 || Settings.PROFILE_TAB_OPENS_ACTIVITY_CENTER.get();
     }
@@ -210,6 +218,9 @@ public final class ProfileTabWatchHistory {
     public static boolean takesSwitcherPress(Object tag) {
         try {
             if (!PROFILE_TAG.equals(tag) || !wanted()) return false;
+            if (TabHoldMenu.show(TabHoldMenu.Tab.PROFILE)) return true;
+            // The menu couldn't show and no page is picked: TikTok's own sheet.
+            if (!holdOpensAPage()) return false;
             Context context = HomeTabSettingsShortcut.front();
             // The list shows as a dialog, which needs the screen; TikTok's page opens from any context.
             if (context == null && !opensLocalHistory()) context = Utils.getContext();

@@ -2713,6 +2713,19 @@ Long-press Inbox for read receipts	Gələnlər qutusunu uzun basaraq oxundu bild
 Press and hold the Inbox tab to turn Hide read receipts on or off. A message says which. A tap on Inbox works as before. If holding Inbox does something for you already, this takes that press.	Gələnlər qutusu tabını basıb saxlayaraq “Oxundu bildirişlərini gizlət” funksiyasını aça və ya söndürə bilərsiniz. Mesaj hansının olduğunu göstərir. Gələnlər qutusuna toxunmaq əvvəlki kimi işləyir. Gələnlər qutusunu basıb saxlamaq sizdə artıq nəsə edirsə, bu funksiya həmin basışı götürür.
 Read receipts hidden	Oxundu bildirişləri gizlədildi
 Read receipts shown	Oxundu bildirişləri göstərilir
+Menu on a held bottom tab	Basıb saxlanan alt nişanda menyu
+Press and hold Home, Inbox or Profile for a small menu above the tab. Pick what's in each one below. While it's on, it takes the place of the other long presses on those tabs.	Nişanın üstündə kiçik menyu üçün Ana səhifəni, Gələnləri və ya Profili basıb saxlayın. Hər menyuda nə olacağını aşağıda seçin. Açıq olduqda bu nişanlardakı digər uzun basmaları əvəz edir.
+In the Home menu	Ana səhifə menyusunda
+In the Inbox menu	Gələnlər menyusunda
+In the Profile menu	Profil menyusunda
+With nothing picked, holding the tab does what it did before.	Heç nə seçilmədikdə nişanı basıb saxlamaq əvvəlki kimi işləyir.
+In the menu: %1$s	Menyuda: %1$s
+Nothing in the menu.	Menyuda heç nə yoxdur.
+Your other feed tabs	Digər lent nişanlarınız
+Hidden feed tabs in the Home menu	Gizlədilmiş lent nişanları Ana səhifə menyusunda
+Feed tabs you turned off above stay in the Home menu, with no name above the feed. Swiping between the feeds reaches them too. Restart TikTok to apply this.	Yuxarıda söndürdüyünüz lent nişanları lentin üstündə adı olmadan Ana səhifə menyusunda qalır. Lentlər arasında sürüşdürmə ilə də onlara çatmaq olur. Tətbiq etmək üçün TikTok-u yenidən başladın.
+Show read receipts	Oxundu bildirişlərini göstər
+Hushfeed settings	Hushfeed ayarları
 Compact long-press menu everywhere	Hər yerdə yığcam uzun basma menyusu
 A long press on a video opens TikTok's small share sheet on For You too, the same one a creator's videos get. It wins over the two full-menu switches above. It needs Long press on TikTok default.	Videoya uzun basmaq For You-da da TikTok-un kiçik paylaşma panelini açır, yaradıcının videolarında olan eyni paneli. Yuxarıdakı iki tam menyu seçimindən üstündür. “Uzun basma” TikTok defoltunda olmalıdır.
 Hide streak pop-ups	Seriya bildirişlərini gizlət

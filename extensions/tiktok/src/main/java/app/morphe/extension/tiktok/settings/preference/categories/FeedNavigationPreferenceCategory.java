@@ -7,15 +7,21 @@ package app.morphe.extension.tiktok.settings.preference.categories;
 import android.content.Context;
 import android.preference.PreferenceScreen;
 
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
+
 import app.morphe.extension.shared.settings.StringSetting;
 import app.morphe.extension.tiktok.navigation.BottomBarHeight;
 import app.morphe.extension.tiktok.navigation.BottomTabIcons;
 import app.morphe.extension.tiktok.navigation.ShortcutBottomTab;
 import app.morphe.extension.tiktok.navigation.StartPage;
+import app.morphe.extension.tiktok.settings.L10n;
 import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.settings.SettingsStatus;
 import app.morphe.extension.tiktok.settings.preference.ChoicePreference;
 import app.morphe.extension.tiktok.settings.preference.InputTextPreference;
+import app.morphe.extension.tiktok.settings.preference.SwitchListPreference;
 import app.morphe.extension.tiktok.settings.preference.TabSelectionPreference;
 import app.morphe.extension.tiktok.settings.preference.TogglePreference;
 
@@ -214,6 +220,7 @@ public class FeedNavigationPreferenceCategory extends ConditionalPreferenceCateg
                     Settings.INBOX_TAB_FLIPS_READ_RECEIPTS
             ));
         }
+        addHoldMenu(context);
         addPreference(new TogglePreference(
                 context,
                 "Keep For You on a Home tap",
@@ -312,6 +319,46 @@ public class FeedNavigationPreferenceCategory extends ConditionalPreferenceCateg
                 "Hide bottom tabs TikTok adds later unless you allow them.",
                 Settings.BOTTOM_NAVIGATION_BLOCK_NEW_TABS
         ));
+    }
+
+    /** The menu on a held Home, Inbox or Profile tab (#762), and what's in each tab's. */
+    private void addHoldMenu(Context context) {
+        if (!SettingsStatus.feedNavigationEnabled) return;
+        addPreference(new TogglePreference(
+                context,
+                "Menu on a held bottom tab",
+                "Press and hold Home, Inbox or Profile for a small menu above the tab. Pick what's in each "
+                        + "one below. While it's on, it takes the place of the other long presses on those tabs.",
+                Settings.TAB_HOLD_MENU
+        ));
+        addHoldMenuItems(context, "tab_hold_menu_home", "In the Home menu", Arrays.asList(
+                new SwitchListPreference.Item(L10n.t(context, "Search"), Settings.HOLD_HOME_SEARCH),
+                new SwitchListPreference.Item(L10n.t(context, "Following"), Settings.HOLD_HOME_FOLLOWING),
+                new SwitchListPreference.Item(L10n.t(context, "Friends"), Settings.HOLD_HOME_FRIENDS),
+                new SwitchListPreference.Item(L10n.t(context, "Your other feed tabs"), Settings.HOLD_HOME_OTHER_TABS),
+                new SwitchListPreference.Item(L10n.t(context, "Hushfeed settings"), Settings.HOLD_HOME_SETTINGS)));
+        addPreference(new TogglePreference(
+                context,
+                "Hidden feed tabs in the Home menu",
+                "Feed tabs you turned off above stay in the Home menu, with no name above the feed. "
+                        + "Swiping between the feeds reaches them too. Restart TikTok to apply this.",
+                Settings.HOLD_HOME_HIDDEN_TABS
+        ));
+        if (SettingsStatus.hideReadReceiptsEnabled) {
+            addHoldMenuItems(context, "tab_hold_menu_inbox", "In the Inbox menu", Collections.singletonList(
+                    new SwitchListPreference.Item(L10n.t(context, "Hide read receipts"), Settings.HOLD_INBOX_READ_RECEIPTS)));
+        }
+        addHoldMenuItems(context, "tab_hold_menu_profile", "In the Profile menu", Arrays.asList(
+                new SwitchListPreference.Item(L10n.t(context, "Hushfeed settings"), Settings.HOLD_PROFILE_SETTINGS),
+                new SwitchListPreference.Item(L10n.t(context, "Watch history"), Settings.HOLD_PROFILE_WATCH_HISTORY),
+                new SwitchListPreference.Item(L10n.t(context, "Activity center"), Settings.HOLD_PROFILE_ACTIVITY_CENTER),
+                new SwitchListPreference.Item(L10n.t(context, "Switch account"), Settings.HOLD_PROFILE_SWITCH_ACCOUNT)));
+    }
+
+    private void addHoldMenuItems(Context context, String key, String title, List<SwitchListPreference.Item> items) {
+        addPreference(new SwitchListPreference(context, key, title,
+                "With nothing picked, holding the tab does what it did before.", items,
+                "In the menu: %1$s", "Nothing in the menu."));
     }
 
     private void addTabName(Context context, String title, StringSetting setting) {

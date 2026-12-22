@@ -2716,6 +2716,19 @@ Long-press Inbox for read receipts	แตะกล่องขาเข้าค
 Press and hold the Inbox tab to turn Hide read receipts on or off. A message says which. A tap on Inbox works as before. If holding Inbox does something for you already, this takes that press.	แตะแท็บกล่องขาเข้าค้างไว้เพื่อเปิดหรือปิด "ซ่อนสถานะการอ่าน" จะมีข้อความแจ้งสถานะ การแตะกล่องขาเข้าจะทำงานเหมือนเดิม หากการแตะกล่องขาเข้าค้างไว้มีคำสั่งอื่นอยู่แล้ว คำสั่งนี้จะแทนที่การแตะนั้น
 Read receipts hidden	ซ่อนสถานะการอ่านแล้ว
 Read receipts shown	แสดงสถานะการอ่านแล้ว
+Menu on a held bottom tab	เมนูเมื่อกดแท็บด้านล่างค้างไว้
+Press and hold Home, Inbox or Profile for a small menu above the tab. Pick what's in each one below. While it's on, it takes the place of the other long presses on those tabs.	กดหน้าแรก กล่องขาเข้า หรือโปรไฟล์ค้างไว้เพื่อเปิดเมนูเล็กเหนือแท็บ เลือกสิ่งที่อยู่ในแต่ละเมนูได้ด้านล่าง ขณะที่เปิดอยู่ เมนูนี้จะแทนที่การกดค้างแบบอื่นบนแท็บเหล่านั้น
+In the Home menu	ในเมนูหน้าแรก
+In the Inbox menu	ในเมนูกล่องขาเข้า
+In the Profile menu	ในเมนูโปรไฟล์
+With nothing picked, holding the tab does what it did before.	หากไม่ได้เลือกอะไรไว้ การกดแท็บค้างไว้จะทำงานเหมือนเดิม
+In the menu: %1$s	ในเมนู: %1$s
+Nothing in the menu.	ไม่มีอะไรในเมนู
+Your other feed tabs	แท็บฟีดอื่นๆ ของคุณ
+Hidden feed tabs in the Home menu	แท็บฟีดที่ซ่อนไว้ในเมนูหน้าแรก
+Feed tabs you turned off above stay in the Home menu, with no name above the feed. Swiping between the feeds reaches them too. Restart TikTok to apply this.	แท็บฟีดที่คุณปิดไว้ด้านบนจะยังอยู่ในเมนูหน้าแรก โดยไม่มีชื่อเหนือฟีด การปัดระหว่างฟีดก็ไปถึงแท็บเหล่านั้นได้เช่นกัน รีสตาร์ท TikTok เพื่อนำการเปลี่ยนแปลงนี้ไปใช้
+Show read receipts	แสดงสถานะการอ่าน
+Hushfeed settings	การตั้งค่า Hushfeed
 Compact long-press menu everywhere	เมนูกะทัดรัดเมื่อแตะค้างทุกที่
 A long press on a video opens TikTok's small share sheet on For You too, the same one a creator's videos get. It wins over the two full-menu switches above. It needs Long press on TikTok default.	การแตะค้างที่วิดีโอจะเปิดแผ่นเมนูแชร์ขนาดเล็กของ TikTok บนฟีดสำหรับคุณด้วย เช่นเดียวกับวิดีโอของครีเอเตอร์ โดยจะมีผลเหนือสวิตช์เมนูเต็มรูปแบบสองตัวด้านบน ต้องตั้งค่าการแตะค้างเป็นค่าเริ่มต้นของ TikTok
 Hide streak pop-ups	ซ่อนป๊อปอัป Streak

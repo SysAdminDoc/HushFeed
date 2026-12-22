@@ -2964,6 +2964,19 @@ Long-press Inbox for read receipts	اضغط باستمرار على صندوق �
 Press and hold the Inbox tab to turn Hide read receipts on or off. A message says which. A tap on Inbox works as before. If holding Inbox does something for you already, this takes that press.	اضغط باستمرار على تبويب صندوق الوارد لتشغيل إخفاء إيصالات القراءة أو إيقافه. تظهر رسالة توضح أيهما حدث. النقر على صندوق الوارد يعمل كما في السابق. إذا كان الضغط المطول على صندوق الوارد يقوم بشيء لديك بالفعل، فهذه الميزة تأخذ هذه الضغطة.
 Read receipts hidden	تم إخفاء إيصالات القراءة
 Read receipts shown	إيصالات القراءة ظاهرة
+Menu on a held bottom tab	قائمة عند الضغط باستمرار على تبويب سفلي
+Press and hold Home, Inbox or Profile for a small menu above the tab. Pick what's in each one below. While it's on, it takes the place of the other long presses on those tabs.	اضغط باستمرار على «الرئيسية» أو «صندوق الوارد» أو «الملف الشخصي» لتظهر قائمة صغيرة فوق التبويب. اختر أدناه ما تحتويه كل قائمة. أثناء تفعيلها تحل محل الضغطات المطولة الأخرى على هذه التبويبات.
+In the Home menu	في قائمة «الرئيسية»
+In the Inbox menu	في قائمة «صندوق الوارد»
+In the Profile menu	في قائمة «الملف الشخصي»
+With nothing picked, holding the tab does what it did before.	إذا لم تختر شيئًا، يعمل الضغط باستمرار على التبويب كما كان.
+In the menu: %1$s	في القائمة: %1$s
+Nothing in the menu.	لا شيء في القائمة.
+Your other feed tabs	تبويبات الخلاصة الأخرى لديك
+Hidden feed tabs in the Home menu	تبويبات الخلاصة المخفية في قائمة «الرئيسية»
+Feed tabs you turned off above stay in the Home menu, with no name above the feed. Swiping between the feeds reaches them too. Restart TikTok to apply this.	تبقى تبويبات الخلاصة التي أوقفتها أعلاه في قائمة «الرئيسية» من دون اسم فوق الخلاصة. ويصل إليها التمرير بين الخلاصات أيضًا. أعد تشغيل TikTok لتطبيق هذا.
+Show read receipts	إظهار إيصالات القراءة
+Hushfeed settings	إعدادات Hushfeed
 Compact long-press menu everywhere	قائمة ضغط مطول مضغوطة في كل مكان
 A long press on a video opens TikTok's small share sheet on For You too, the same one a creator's videos get. It wins over the two full-menu switches above. It needs Long press on TikTok default.	الضغط المطول على فيديو يفتح قائمة المشاركة الصغيرة من TikTok في تبويب لك أيضًا، نفس القائمة التي تحصل عليها فيديوهات صانعي المحتوى. لها الأولوية على مفتاحي القائمة الكاملة أعلاه. يتطلب أن يكون الضغط المطول على افتراضي TikTok.
 Hide streak pop-ups	إخفاء نوافذ السلاسل

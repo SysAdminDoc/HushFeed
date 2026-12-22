@@ -2713,6 +2713,19 @@ Long-press Inbox for read receipts	Mantener pulsado Bandeja para confirmaciones 
 Press and hold the Inbox tab to turn Hide read receipts on or off. A message says which. A tap on Inbox works as before. If holding Inbox does something for you already, this takes that press.	Mantén pulsada la pestaña Bandeja de entrada para activar o desactivar Ocultar confirmaciones de lectura. Un aviso indica cuál es el estado. Tocar Bandeja de entrada funciona como siempre. Si mantenerla pulsada ya hace algo en tu cuenta, esto toma esa pulsación.
 Read receipts hidden	Confirmaciones de lectura ocultas
 Read receipts shown	Confirmaciones de lectura visibles
+Menu on a held bottom tab	Menú al mantener pulsada una pestaña inferior
+Press and hold Home, Inbox or Profile for a small menu above the tab. Pick what's in each one below. While it's on, it takes the place of the other long presses on those tabs.	Mantén pulsada Inicio, Bandeja de entrada o Perfil para ver un pequeño menú sobre la pestaña. Elige abajo qué hay en cada uno. Mientras esté activado, sustituye a las demás pulsaciones largas de esas pestañas.
+In the Home menu	En el menú de Inicio
+In the Inbox menu	En el menú de Bandeja de entrada
+In the Profile menu	En el menú de Perfil
+With nothing picked, holding the tab does what it did before.	Si no eliges nada, mantener pulsada la pestaña hace lo mismo que antes.
+In the menu: %1$s	En el menú: %1$s
+Nothing in the menu.	Nada en el menú.
+Your other feed tabs	Tus otras pestañas del feed
+Hidden feed tabs in the Home menu	Pestañas ocultas del feed en el menú de Inicio
+Feed tabs you turned off above stay in the Home menu, with no name above the feed. Swiping between the feeds reaches them too. Restart TikTok to apply this.	Las pestañas del feed que desactivaste arriba siguen en el menú de Inicio, sin nombre sobre el feed. También se llega a ellas deslizando entre los feeds. Reinicia TikTok para que se aplique.
+Show read receipts	Mostrar confirmaciones de lectura
+Hushfeed settings	Ajustes de Hushfeed
 Compact long-press menu everywhere	Menú compacto al mantener pulsado en todas partes
 A long press on a video opens TikTok's small share sheet on For You too, the same one a creator's videos get. It wins over the two full-menu switches above. It needs Long press on TikTok default.	Mantener pulsado un video abre la hoja pequeña de compartir de TikTok también en Para ti, la misma que tienen los videos de un creador. Tiene prioridad sobre los dos interruptores de menú completo de arriba. Necesita que Pulsación larga esté en el valor de TikTok.
 Hide streak pop-ups	Ocultar avisos de rachas

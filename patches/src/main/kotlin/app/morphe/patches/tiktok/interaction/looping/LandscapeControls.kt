@@ -207,7 +207,8 @@ internal fun landscapeHooks(playable: MethodReference, panel: Method, lookup: (S
 
 internal fun hookLandscapeControls(playable: MethodReference) {
     val panel = resolveSharePanel(classDefByStrings("share_panel_action"))
-    for (hook in landscapeHooks(playable, panel) { classDefBy(it) } + landscapeDislikeHooks { classDefBy(it) }) {
+    for (hook in landscapeHooks(playable, panel) { classDefBy(it) } + landscapeDislikeHooks { classDefBy(it) } +
+        landscapeSignalHook { classDefBy(it) }) {
         hook.install(mutableClassDefBy(hook.method.definingClass).findMutableMethodOf(hook.method))
     }
 }

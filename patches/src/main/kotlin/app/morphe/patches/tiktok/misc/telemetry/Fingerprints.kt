@@ -295,6 +295,16 @@ internal object MonitoringErrorSendFingerprint : Fingerprint(
     custom = { method, _ -> takesMonitoringBatch(method) },
 )
 
+/**
+ * Where the monitoring SDK reports an exception of its own as an event, under app ID 44444 and not
+ * TikTok's: the address and the event's bytes in, nothing out. On 48.3.3 it is LX/03wX;->LIZIZ.
+ */
+internal object MonitoringSelfReportFingerprint : Fingerprint(
+    returnType = "V",
+    parameters = listOf("Ljava/lang/String;", "[B"),
+    strings = listOf("Content-Encoding", "44444"),
+)
+
 /** A string and the SDK's own holder of the bytes to send. */
 internal fun takesMonitoringBatch(method: Method): Boolean =
     method.parameterTypes.size == 2 && method.parameterTypes[0].toString() == "Ljava/lang/String;" &&

@@ -297,6 +297,7 @@ internal val TELEMETRY_SEND_GUARDS = listOf(
             return v$register
         """
     },
-    // The same SDK's reports about its own errors, posted once each and never kept.
+    // The same SDK's two reports about its own errors, posted once each and never kept.
     TelemetrySendGuard(MonitoringErrorSendFingerprint) { "return-void" },
+    TelemetrySendGuard(MonitoringSelfReportFingerprint) { "return-void" },
 )

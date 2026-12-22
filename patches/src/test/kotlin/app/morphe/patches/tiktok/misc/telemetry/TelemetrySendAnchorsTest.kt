@@ -109,7 +109,7 @@ class TelemetrySendAnchorsTest {
             assertEquals(
                 "the guarded sends",
                 setOf(AppLogSendPackFingerprint, AppLogForwardSendFingerprint, InstallActiveCheckFingerprint, AppLogPrioritySendFingerprint,
-                    MonitoringBatchSendFingerprint, MonitoringErrorSendFingerprint),
+                    MonitoringBatchSendFingerprint, MonitoringErrorSendFingerprint, MonitoringSelfReportFingerprint),
                 TELEMETRY_SEND_GUARDS.map { it.fingerprint }.toSet(),
             )
             fun answer(fingerprint: Any) = TELEMETRY_SEND_GUARDS.single { it.fingerprint == fingerprint }.answer(7)
@@ -244,8 +244,8 @@ class TelemetrySendAnchorsTest {
     /**
      * The monitoring SDK has the number of batch uploads the guard expects, each posts through its
      * HTTP service, and every caller that keeps the answer branches on it, so true ends the batch
-     * there. Nothing else posts to that service with a batch in hand but the error report, which
-     * answers nothing.
+     * there. Nothing else posts what it was handed to that service but the SDK's two reports about
+     * its own errors, which answer nothing.
      */
     @Test
     fun `each declared build uploads monitoring batches through the guarded sends alone`() {
@@ -256,20 +256,23 @@ class TelemetrySendAnchorsTest {
                 guards.getValue(MonitoringBatchSendFingerprint).answer(7).lines().map(String::trim).filter(String::isNotEmpty),
             )
             assertEquals("return-void", guards.getValue(MonitoringErrorSendFingerprint).answer(7))
+            assertEquals("return-void", guards.getValue(MonitoringSelfReportFingerprint).answer(7))
 
+            // The bytes, or the SDK's own holder of them.
             val posters = methods().filter { method ->
-                takesMonitoringBatch(method) && method.calls().any { it.definingClass == MONITORING_HTTP && it.name == "doPost" } &&
-                    // The SDK's own holder of the bytes, not a byte array or a plain map.
-                    method.parameterTypes[1].toString().startsWith("LX/")
+                method.parameterTypes.size == 2 && method.parameterTypes[0].toString() == "Ljava/lang/String;" &&
+                    method.parameterTypes[1].toString().let { it == "[B" || it.startsWith("LX/") } &&
+                    method.calls().any { it.definingClass == MONITORING_HTTP && it.name == "doPost" }
             }.map { it.signature() to it.strings() }.toList()
             val batches = posters.filter { (send, strings) ->
                 send.returnType == "Z" && strings.containsAll(listOf("dict_interval", "force_zstd_timestamp"))
             }.map { it.first }
             assertEquals("batch uploads: $batches", guards.getValue(MonitoringBatchSendFingerprint).sends, batches.size)
             val rest = posters.filter { it.first !in batches }
-            assertEquals("other posts of a batch: ${rest.map { it.first }}", 1, rest.size)
-            assertEquals("V", rest.single().first.returnType)
-            assertTrue(rest.single().second.containsAll(listOf("APM-CustomException", "http request:url:")))
+            assertEquals("other posts of what they were handed: ${rest.map { it.first }}", 2, rest.size)
+            assertTrue(rest.all { it.first.returnType == "V" })
+            assertEquals(1, rest.count { it.second.containsAll(listOf("APM-CustomException", "http request:url:")) })
+            assertEquals(1, rest.count { "44444" in it.second && it.first.parameters.last() == "[B" })
 
             for (send in batches) {
                 val callers = methods().filter { method -> method.signature() != send && method.calls().any { it.matches(send) } }.toList()

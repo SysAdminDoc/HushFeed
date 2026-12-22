@@ -4311,7 +4311,7 @@ Refresh your Inbox	รีเฟรชกล่องข้อความ
 200 chats saved. Reset one first.	ครบ 200 แชทแล้ว คืนค่าหนึ่งแชทก่อน
 0 to 999	0 ถึง 999
 Comment translation languages	ภาษาสำหรับแปลความคิดเห็น
-Enter codes like am, en. Tap Translate under a comment or reply to see each language. Leave blank to turn it off.	ใส่รหัสภาษา เช่น am, en แตะแปลใต้ความคิดเห็นหรือคำตอบเพื่อดูคำแปลแต่ละภาษา เว้นว่างไว้เพื่อปิด
+Enter codes like es, en. Tap Translate under a comment or reply to see each language. Leave blank to turn it off.	ใส่รหัสภาษา เช่น es, en แตะแปลใต้ความคิดเห็นหรือคำตอบเพื่อดูคำแปลแต่ละภาษา เว้นว่างไว้เพื่อปิด
 Translate	แปล
 Hold a comment to share	แตะความคิดเห็นค้างไว้เพื่อแชร์
 Hide LIVE battles	ซ่อนการต่อสู้ใน LIVE
@@ -4706,3 +4706,5 @@ Find song	ค้นหาเพลง
 The picture couldn't be read. Try again.	อ่านภาพไม่ได้ ลองอีกครั้ง
 # context: A short message after a tap on Translate, when the phone has no app that takes a picture
 No app here reads pictures. Install the Google app.	ไม่มีแอปที่อ่านภาพได้ ติดตั้งแอป Google
+# context: Shown under a comment, beside the language's name, when TikTok answers a Translate tap with no text (it doesn't translate into every language)
+TikTok has no translation for this comment.	TikTok ไม่มีคำแปลสำหรับความคิดเห็นนี้

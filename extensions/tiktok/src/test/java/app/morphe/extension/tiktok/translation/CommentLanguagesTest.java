@@ -212,6 +212,23 @@ public class CommentLanguagesTest {
         assertNull(CommentLanguages.result(value, "one"));
     }
 
+    /** What TikTok 48.3.3 answered for Amharic, Persian and Nepali on a phone (D#704). */
+    @Test public void anAnswerWithNoTextSaysTikTokHasNoTranslation() throws Exception {
+        CommentLanguages.Translator works = CommentLanguages.translator;
+        CommentLanguages.translator = (value, language, group) -> language.equals("en")
+                ? new Response(((Comment) value).cid, "") : works.request(value, language, group);
+        bind("c1", "Bonjour");
+        find(row, "Translate").performClick();
+        await("¿Cómo estás hoy?");
+        TextView empty = await("TikTok has no translation for this comment.");
+        assertFalse("asking again changes nothing", empty.isClickable());
+        assertFalse(empty.isFocusable());
+        assertNull(find(row, "Couldn't translate this message. Try again."));
+        find(row, "Show original").performClick();
+        idle();
+        assertNull(find(row, "TikTok has no translation for this comment."));
+    }
+
     @Test public void anEmptyAnswerIsDescribedByItsCodesAlone() {
         Response value = new Response("one", "Private words");
         value.status_code = 7;

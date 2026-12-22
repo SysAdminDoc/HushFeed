@@ -4311,7 +4311,7 @@ Refresh your Inbox	Обновете входящата кутия
 200 chats saved. Reset one first.	Има 200 чата. Нулирайте един.
 0 to 999	От 0 до 999
 Comment translation languages	Езици за превод на коментари
-Enter codes like am, en. Tap Translate under a comment or reply to see each language. Leave blank to turn it off.	Въведете кодове като am, en. Докоснете „Превод“ под коментар или отговор, за да видите всеки език. Оставете празно за изключване.
+Enter codes like es, en. Tap Translate under a comment or reply to see each language. Leave blank to turn it off.	Въведете кодове като es, en. Докоснете „Превод“ под коментар или отговор, за да видите всеки език. Оставете празно за изключване.
 Translate	Превод
 Hold a comment to share	Задръжте коментар за споделяне
 Hide LIVE battles	Скриване на LIVE битките
@@ -4706,3 +4706,5 @@ Find song	Намери песента
 The picture couldn't be read. Try again.	Картината не се прочете. Опитай пак.
 # context: A short message after a tap on Translate, when the phone has no app that takes a picture
 No app here reads pictures. Install the Google app.	Няма приложение за картини. Инсталирай Google.
+# context: Shown under a comment, beside the language's name, when TikTok answers a Translate tap with no text (it doesn't translate into every language)
+TikTok has no translation for this comment.	TikTok няма превод за този коментар.

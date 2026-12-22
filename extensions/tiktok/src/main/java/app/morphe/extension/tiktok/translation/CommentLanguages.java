@@ -284,7 +284,7 @@ public final class CommentLanguages extends LinearLayout {
             try {
                 Object response = translator.request(comment, code, group);
                 translated = result(response, id);
-                if (translated == null) {
+                if (translated == null || translated.isEmpty()) {
                     String answered = codes(response);
                     Logger.printInfo(() -> "Comment translation into " + code + " came back empty, " + answered);
                 }
@@ -303,7 +303,9 @@ public final class CommentLanguages extends LinearLayout {
         if (requestId != generation || getParent() == null) return;
         TextView label = (TextView) getChildAt(index);
         if (translated != null) {
-            label.setText(translated);
+            // Asking again gets the same empty answer, so this one isn't a button.
+            label.setText(translated.isEmpty()
+                    ? L10n.t(getContext(), "TikTok has no translation for this comment.") : translated);
             return;
         }
         label.setText(L10n.t(getContext(), "Couldn't translate this message. Try again."));
@@ -326,6 +328,11 @@ public final class CommentLanguages extends LinearLayout {
                 + Reflect.readField(value, "translationStatusCode");
     }
 
+    /**
+     * The translation {@code response} holds for comment {@code id}: null when it failed or is for
+     * another comment, and empty when TikTok took the comment and has no text for it, which is
+     * how it answers every comment in a language it doesn't translate into (Amharic, Persian, Nepali).
+     */
     static String result(Object response, String id) {
         if (!Integer.valueOf(0).equals(Reflect.readField(response, "status_code"))) return null;
         Object values = Reflect.readField(response, "results");
@@ -334,6 +341,7 @@ public final class CommentLanguages extends LinearLayout {
         if (!Integer.valueOf(0).equals(Reflect.readField(value, "translationStatusCode"))) return null;
         String received = Reflect.string(value, "getContentId", "contentId");
         if (received != null && !received.equals(id)) return null;
-        return Reflect.string(value, "getTranslatedContent", "translatedContent");
+        String text = Reflect.string(value, "getTranslatedContent", "translatedContent");
+        return text == null ? "" : text;
     }
 }

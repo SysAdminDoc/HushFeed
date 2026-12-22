@@ -4308,7 +4308,7 @@ Refresh your Inbox	Aggiorna la posta in arrivo
 200 chats saved. Reset one first.	Hai 200 chat. Ripristinane una.
 0 to 999	Da 0 a 999
 Comment translation languages	Lingue di traduzione dei commenti
-Enter codes like am, en. Tap Translate under a comment or reply to see each language. Leave blank to turn it off.	Inserisci codici come am, en. Tocca Traduci sotto un commento o una risposta per vedere ogni lingua. Lascia vuoto per disattivare.
+Enter codes like es, en. Tap Translate under a comment or reply to see each language. Leave blank to turn it off.	Inserisci codici come es, en. Tocca Traduci sotto un commento o una risposta per vedere ogni lingua. Lascia vuoto per disattivare.
 Translate	Traduci
 Hold a comment to share	Tieni premuto un commento per condividerlo
 Hide LIVE battles	Nascondi le sfide LIVE
@@ -4703,3 +4703,5 @@ Find song	Trova canzone
 The picture couldn't be read. Try again.	Impossibile leggere l'immagine. Riprova.
 # context: A short message after a tap on Translate, when the phone has no app that takes a picture
 No app here reads pictures. Install the Google app.	Nessuna app legge immagini. Installa l'app Google.
+# context: Shown under a comment, beside the language's name, when TikTok answers a Translate tap with no text (it doesn't translate into every language)
+TikTok has no translation for this comment.	TikTok non ha una traduzione per questo commento.

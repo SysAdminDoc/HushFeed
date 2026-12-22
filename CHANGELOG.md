@@ -224,7 +224,7 @@ Every Hushfeed release, newest first.
 * If a layer behind the glass bar fails to draw, captions on other layers and later videos can still blur with the video.
 * Turn on Hold a comment to share in Comments to always get TikTok’s full menu on a long press, where you can send the comment to a chat. Block and Show account country stay in it.
 * Message in the LIVE menu opens a private chat with the host. You can open it while watching unseen. Nothing is sent until you send it yourself.
-* Set Comment translation languages in Comments to a list like `am, en`. Tap Translate under a comment or reply to see it in Amharic and English. Tap a language to fold it or Show original to hide both. Leave the list blank to keep the button off.
+* Set Comment translation languages in Comments to a list like `es, en`. Tap Translate under a comment or reply to see it in Spanish and English. Tap a language to fold it or Show original to hide both. Leave the list blank to keep the button off. TikTok has no text for some languages, Amharic among them right now, and then the line says so (#704).
 * You can set defaults for creator folders, post dates, the Share with bar and the unread count editor when patching. Your chat counts stay on your phone.
 * Names you set with Edit on this phone also appear on the card above a chat and in the notice when you’ve blocked that account.
 * Not interested now tells TikTok which creator and feed the video came from, even if you opened the same video in two places.

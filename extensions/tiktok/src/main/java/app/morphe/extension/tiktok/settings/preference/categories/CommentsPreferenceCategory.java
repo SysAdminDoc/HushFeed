@@ -86,7 +86,7 @@ public class CommentsPreferenceCategory extends ConditionalPreferenceCategory {
             addPreference(new InputTextPreference(
                     context,
                     "Comment translation languages",
-                    "Enter codes like am, en. Tap Translate under a comment or reply to see each language. "
+                    "Enter codes like es, en. Tap Translate under a comment or reply to see each language. "
                             + "Leave blank to turn it off.",
                     Settings.COMMENT_TRANSLATION_LANGUAGES)
                     .withCheck(app.morphe.extension.tiktok.translation.CommentLanguages::problem)

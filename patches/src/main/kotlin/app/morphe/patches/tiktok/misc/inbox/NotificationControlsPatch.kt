@@ -203,6 +203,19 @@ val notificationControlsPatch = bytecodePatch(
             println("[Notification controls] Left out the sideways alert swipe on ${packageMetadata.versionName}: ${problem.message}")
         }
 
+        // The alert's card in the app's own theme and corners (#758), held the same way by
+        // InAppAlertCardAnchorsTest.
+        try {
+            themeAlertCard(
+                "Notification controls",
+                InAppAlertBackgroundFingerprint.method,
+                InAppAlertRadiusFingerprint.method,
+            )
+        } catch (problem: Exception) {
+            if (packageMetadata.versionName in declaredVersions()) throw problem
+            println("[Notification controls] Left out the themed alert card on ${packageMetadata.versionName}: ${problem.message}")
+        }
+
         // Turn off push notifications. TikTok's push setup is one startup task, so a guard at its
         // entry keeps the push service from starting for a launch with the switch on, and the
         // first launch after it goes off sets push up as usual. Limit background traffic's Skip

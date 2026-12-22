@@ -134,6 +134,16 @@ val inboxFilterPatch = bytecodePatch(
             println("[$PATCH_NAME] Left out the email prompt switch on ${packageMetadata.versionName}: ${problem.message}")
             null
         }
+        // The header's icons under its back arrow (#758), held the same way by InboxHeaderArrowAnchorsTest.
+        val headerIcons = try {
+            InboxHeaderIconsFingerprint.method.also {
+                inboxHeaderIds(it) ?: throw PatchException("$PATCH_NAME: the Inbox header's back arrow lookup changed.")
+            }
+        } catch (problem: Exception) {
+            if (packageMetadata.versionName in declaredVersions()) throw problem
+            println("[$PATCH_NAME] Left out the Inbox header fix on ${packageMetadata.versionName}: ${problem.message}")
+            null
+        }
         // The On this day cell in the stories tray, held the same way by InboxOnThisDayAnchorsTest.
         val onThisDay = try {
             StoryOnThisDayBindFingerprint.method
@@ -442,6 +452,9 @@ val inboxFilterPatch = bytecodePatch(
                 "invoke-static {}, Lapp/morphe/extension/tiktok/settings/SettingsStatus;->enableStoryRingColor()V",
             )
         }
+
+        // Not a switch: the header's icons only move when TikTok's back arrow is drawn over them.
+        headerIcons?.clearInboxHeaderArrow(PATCH_NAME)
 
         // TikTok's own filter tabs above the chat list, which it gives creator and business
         // accounts. The Inbox is told the creator mode while the stored mode stays personal.

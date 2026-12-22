@@ -15,6 +15,7 @@ import android.content.res.Resources;
 import android.graphics.Typeface;
 import android.os.Looper;
 import android.text.StaticLayout;
+import android.text.TextDirectionHeuristics;
 import android.text.TextPaint;
 import android.util.TypedValue;
 import android.widget.Toast;
@@ -106,6 +107,33 @@ public class ToastTextTest {
         }
         assertTrue(wrong.size() + ": " + wrong.subList(0, Math.min(10, wrong.size())), wrong.isEmpty());
         assertTrue("nothing was long enough to split", split > 100);
+    }
+
+    /**
+     * Android lays a toast out in the direction of its first letter, so an Arabic message's second
+     * toast that starts with "TikTok" would have its words in the wrong order.
+     */
+    @Test public void everyToastOfAMessageReadsTheWayTheMessageDoes() {
+        List<String> turned = new ArrayList<>();
+        int split = 0;
+        for (String text : L10nTranslations.of("ar").values()) {
+            List<String> parts = ToastText.parts(context, text);
+            if (parts.size() < 2) continue;
+            split++;
+            for (String part : parts) {
+                if (rightToLeft(part) != rightToLeft(text)) turned.add(part);
+            }
+        }
+        assertTrue("nothing was long enough to split", split > 100);
+        assertTrue(turned.size() + " toasts turned around, such as " + turned.subList(0, Math.min(3, turned.size())),
+                turned.isEmpty());
+        for (String part : ToastText.parts(context, LONG_NAME)) {
+            assertTrue("a message in one direction needs no mark: " + part, LONG_NAME.contains(part));
+        }
+    }
+
+    private static boolean rightToLeft(String text) {
+        return TextDirectionHeuristics.FIRSTSTRONG_LTR.isRtl(text, 0, text.length());
     }
 
     /** Hushfeed's own toasts go through the split, in order. */
@@ -236,7 +264,10 @@ public class ToastTextTest {
     /** What {@code parts} left out of {@code text} or ran together, or nothing when it's all there. */
     private static String left(String text, List<String> parts) {
         int at = 0;
-        for (String part : parts) {
+        for (String shown : parts) {
+            // A part can start with a direction mark of its own, which shows nothing.
+            boolean marked = text.indexOf(shown, at) < 0 && (shown.charAt(0) == 0x200E || shown.charAt(0) == 0x200F);
+            String part = marked ? shown.substring(1) : shown;
             int start = text.indexOf(part, at);
             if (start < 0) return "\"" + part + "\" isn't in: " + text;
             if (!text.substring(at, start).trim().isEmpty()) return "lost \"" + text.substring(at, start) + "\" of: " + text;

@@ -13,6 +13,7 @@ import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 import android.text.StaticLayout;
+import android.text.TextDirectionHeuristics;
 import android.text.TextPaint;
 import android.util.DisplayMetrics;
 import android.util.TypedValue;
@@ -51,6 +52,9 @@ public final class ToastText {
 
     /** Any size does, since the width above is counted in it. Large, so rounding doesn't matter. */
     private static final float TEXT_SIZE = 100f;
+
+    /** Unicode's left-to-right and right-to-left marks. Neither shows, and each counts as a letter of its direction. */
+    private static final char LEFT_TO_RIGHT = (char) 0x200E, RIGHT_TO_LEFT = (char) 0x200F;
 
     /**
      * Android keeps five of an app's toasts at a time and drops any after that without a word, so
@@ -166,7 +170,25 @@ public final class ToastText {
             }
         }
         add(parts, held);
+        keepDirection(parts, message);
         return parts;
+    }
+
+    /**
+     * Android lays a toast out in the direction of its first letter. An Arabic message's second toast
+     * can start with "TikTok", which would put its words in the wrong order, so a part that would
+     * turn around starts with a mark of the message's own direction.
+     */
+    private static void keepDirection(List<String> parts, String message) {
+        boolean rightToLeft = isRightToLeft(message);
+        for (int i = 0; i < parts.size(); i++) {
+            String part = parts.get(i);
+            if (isRightToLeft(part) != rightToLeft) parts.set(i, (rightToLeft ? RIGHT_TO_LEFT : LEFT_TO_RIGHT) + part);
+        }
+    }
+
+    private static boolean isRightToLeft(String text) {
+        return TextDirectionHeuristics.FIRSTSTRONG_LTR.isRtl(text, 0, text.length());
     }
 
     private static void add(List<String> parts, String part) {

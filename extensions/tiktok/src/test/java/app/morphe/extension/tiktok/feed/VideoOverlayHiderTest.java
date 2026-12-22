@@ -1445,6 +1445,67 @@ public class VideoOverlayHiderTest {
         }
     }
 
+    /** The Auto scroll button sits in the panel, outside the rail the walk goes through (#732). */
+    @Test
+    public void theAutoScrollButtonGoesBlackWithoutItsPillAndComesBack() {
+        boolean overlays = SettingsStatus.videoOverlaysEnabled;
+        SettingsStatus.videoOverlaysEnabled = true;
+        try (var controller = Robolectric.buildActivity(Activity.class).setup();
+                var other = Robolectric.buildActivity(Activity.class).setup()) {
+            Activity activity = controller.get();
+            Utils.setContext(activity);
+            FrameLayout panel = new FrameLayout(activity);
+            FrameLayout pill = new FrameLayout(activity);
+            ColorDrawable dark = new ColorDrawable(0x99252525);
+            pill.setBackground(dark);
+            TextView text = new TextView(activity);
+            text.setTextColor(Color.WHITE);
+            ImageView icon = new ImageView(activity);
+            icon.setImageDrawable(new ColorDrawable(Color.WHITE));
+            TextView beside = new TextView(activity);
+            beside.setTextColor(Color.WHITE);
+            pill.addView(text);
+            pill.addView(icon);
+            panel.addView(pill);
+            panel.addView(beside);
+            activity.setContentView(panel);
+            View elsewhere = new FrameLayout(other.get());
+            elsewhere.setBackground(new ColorDrawable(0x99252525));
+            other.get().setContentView(elsewhere);
+            AutoScrollLabel.part(null);
+            for (View part : new View[]{text, icon, pill, elsewhere}) AutoScrollLabel.part(part);
+
+            VideoOverlayHider.applyTo(activity);
+            assertEquals(Color.WHITE, text.getCurrentTextColor());
+            assertEquals(0x99, dark.getAlpha());
+
+            for (String colors : new String[]{"black", "black_counts"}) {
+                Settings.FEED_BUTTON_COLOR.save(colors);
+                VideoOverlayHider.applyTo(activity);
+                assertEquals(Color.BLACK, text.getCurrentTextColor());
+                assertEquals(new PorterDuffColorFilter(Color.BLACK, PorterDuff.Mode.SRC_IN), icon.getColorFilter());
+                assertEquals("black on the dark pill can't be read", 0, dark.getAlpha());
+                assertEquals("only the button's own text", Color.WHITE, beside.getCurrentTextColor());
+                assertEquals("another window", 0x99, elsewhere.getBackground().getAlpha());
+            }
+
+            // TikTok draws the pill anew when auto scroll starts again.
+            ColorDrawable again = new ColorDrawable(0x80252525);
+            pill.setBackground(again);
+            VideoOverlayHider.applyTo(activity);
+            assertEquals(0, again.getAlpha());
+
+            Settings.FEED_BUTTON_COLOR.resetToDefault();
+            VideoOverlayHider.applyTo(activity);
+            assertEquals(Color.WHITE, text.getCurrentTextColor());
+            assertNull(icon.getColorFilter());
+            assertEquals(0x80, again.getAlpha());
+        } finally {
+            Settings.FEED_BUTTON_COLOR.resetToDefault();
+            SettingsStatus.videoOverlaysEnabled = overlays;
+        }
+    }
+
     @Test
     public void blackRailCountsAreOptionalAndReturnTheirNativeColorsAndAnimation() {
         boolean overlays = SettingsStatus.videoOverlaysEnabled;

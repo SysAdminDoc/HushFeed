@@ -19,6 +19,7 @@ import app.morphe.patches.tiktok.misc.settings.configurableBytecodePatch as byte
 import app.morphe.patches.shared.compat.AppCompatibilities
 import app.morphe.patches.tiktok.interaction.authorregion.DetailActivityOnCreateFingerprint
 import app.morphe.patches.tiktok.interaction.gesture.playerLayerPatch
+import app.morphe.patches.tiktok.interaction.looping.INDICATOR_BASE
 import app.morphe.patches.tiktok.misc.absettings.hookAppAbIntBoundary
 import app.morphe.patches.tiktok.misc.extension.sharedExtensionPatch
 import app.morphe.patches.tiktok.misc.inbox.MainActivityOnCreateFingerprint
@@ -223,6 +224,17 @@ val hideVideoOverlaysPatch = bytecodePatch(
             println("[$PATCH_NAME] Left out the pause icon on ${packageMetadata.versionName}: ${problem.message}")
             null
         }
+        // The Auto scroll button (#732), the same way: required where AutoScrollLabelAnchorsTest
+        // holds its three parts, left out with a note anywhere else.
+        val autoScrollLabel = try {
+            mutableClassDefBy(INDICATOR_BASE).let { button ->
+                button.methods.single { button.isAutoScrollLabel(it) }
+            }.also { autoScrollParts(it) }
+        } catch (problem: Exception) {
+            if (packageMetadata.versionName in declaredVersions()) throw problem
+            println("[$PATCH_NAME] Left out the Auto scroll button on ${packageMetadata.versionName}: ${problem.message}")
+            null
+        }
         // The music disc's two switches (#68), the same way: required where MusicDiscSpinAnchorsTest
         // holds every hold on the disc's way, left out with a note anywhere else.
         val musicDisc = try {
@@ -296,6 +308,7 @@ val hideVideoOverlaysPatch = bytecodePatch(
                 "invoke-static {}, Lapp/morphe/extension/tiktok/settings/SettingsStatus;->enableMayKnowTag()V",
             )
         }
+        autoScrollLabel?.hookAutoScrollLabel()
         // A tap still pauses and plays; only the icon's alpha goes to zero, and the switch is read
         // on every pause, so it needs no restart.
         if (pauseIcon != null) {

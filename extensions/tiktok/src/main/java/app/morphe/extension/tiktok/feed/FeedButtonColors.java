@@ -42,6 +42,9 @@ final class FeedButtonColors {
     private boolean usual;
     private ColorFilter imageFilter;
     private ColorStateList textColors;
+    /** The background {@link #clear} took away, and how solid it was. */
+    private Drawable ground;
+    private int groundAlpha;
 
     private FeedButtonColors() {}
 
@@ -75,6 +78,12 @@ final class FeedButtonColors {
         hold(text).found = true;
     }
 
+    /** Takes away the background under black ink, which can't be read on a dark one. */
+    static void ground(View view) {
+        if (view instanceof ImageView || view instanceof TextView) return;
+        hold(view).found = true;
+    }
+
     /** The walk drops recycled views. The frame pass catches selections that don't trigger layout. */
     static void refresh(View walked) {
         View window = walked == null ? null : walked.getRootView();
@@ -91,6 +100,8 @@ final class FeedButtonColors {
             if (!keep) it.remove();
             if (view instanceof ImageView) {
                 ink.paint((ImageView) view, keep);
+            } else if (!(view instanceof TextView)) {
+                ink.clear(view, keep);
             } else {
                 TextView text = (TextView) view;
                 if (text.getTextColors() != COUNT) ink.textColors = text.getTextColors();
@@ -98,6 +109,21 @@ final class FeedButtonColors {
                 if (text.getTextColors() != wanted) text.setTextColor(wanted);
             }
         }
+    }
+
+    private void clear(View view, boolean keep) {
+        Drawable now = view.getBackground();
+        if (now != ground) {
+            // Shared with every other view that has this background until it's mutated.
+            ground = now == null ? null : now.mutate();
+            groundAlpha = now == null ? 255 : now.getAlpha();
+        }
+        if (ground == null) return;
+        int wanted = keep ? 0 : groundAlpha;
+        if (ground.getAlpha() == wanted) return;
+        ground.setAlpha(wanted);
+        // A plain color reports its own alpha here, then takes that share of whatever it's given.
+        if (ground.getAlpha() != wanted) ground.setAlpha(255);
     }
 
     private static boolean selected(ImageView image) {

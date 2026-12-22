@@ -823,6 +823,7 @@ public final class VideoOverlayHider {
             if (overlaysOn && !detailPager && Settings.BLACK_LIVE_BUTTON.get() && !Settings.HIDE_LIVE_ENTRANCE.get()) {
                 FeedButtonColors.icon(view(activity, activity.getPackageName(), LIVE_ENTRANCE_IDS), false, true, 0);
             }
+            if (blackIcons) AutoScrollLabel.blacken(activity);
             boolean anyRail = counts || bottomActions || BottomVideoActions.active()
                     || blackIcons || outlines || FeedButtonColors.active();
             for (boolean one : rail) {

@@ -4870,7 +4870,7 @@ Highlight %1$s	Выделять %1$s
 # context: Comment menu row. %1$s is a username such as @name
 Stop highlighting %1$s	Больше не выделять %1$s
 # context: Toast when Only comments by @name found no open comment list to narrow
-Couldn't filter these comments. Open them again.	Не удалось отфильтровать комментарии. Откройте их ещё раз.
+Couldn't filter these comments. Open them again.	Фильтр не сработал. Откройте комментарии снова.
 # context: Comments settings, under Hold a comment to share. That menu is the one a long press on a comment opens
 Open TikTok's share panel instead of the usual menu. Turn this off to use the rows Hushfeed adds to that menu.	Вместо обычного меню откроется панель «Поделиться» в TikTok. Отключите эту настройку, чтобы пользоваться пунктами, которые Hushfeed добавляет в это меню.
 # context: Inbox settings, the heading over two rows about people who blocked your account

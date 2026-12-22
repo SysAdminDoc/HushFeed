@@ -4660,7 +4660,7 @@ Highlight %1$s	%1$s hervorheben
 # context: Comment menu row. %1$s is a username such as @name
 Stop highlighting %1$s	%1$s nicht mehr hervorheben
 # context: Toast when Only comments by @name found no open comment list to narrow
-Couldn't filter these comments. Open them again.	Diese Kommentare lassen sich nicht filtern. Öffne sie noch einmal.
+Couldn't filter these comments. Open them again.	Kommentare nicht gefiltert. Öffne sie noch einmal.
 # context: Comments settings, under Hold a comment to share. That menu is the one a long press on a comment opens
 Open TikTok's share panel instead of the usual menu. Turn this off to use the rows Hushfeed adds to that menu.	Öffnet TikToks Teilen-Menü statt des üblichen Menüs. Schalte die Option aus, um die Einträge zu nutzen, die Hushfeed dort hinzufügt.
 # context: Inbox settings, the heading over two rows about people who blocked your account

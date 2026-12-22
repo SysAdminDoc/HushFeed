@@ -239,6 +239,7 @@ Every Hushfeed release, newest first.
 * Dark LIVE panels reuse their color sample and look up each type of view's paint fields once.
 * Hushfeed checks the TikTok Lite file before patching. If the file has the right version but a different build, the message tells you which APK to use.
 * Hushfeed moves to TikTok 48.3.2, and only that one. 48.2.1 isn't supported anymore. Get the 48.3.2 bundle or APK from APKMirror and patch it with your usual signing key so your login and settings come along.
+* Bundles from here on need Morphe Manager 2.12.0 or newer, or morphe-desktop 2.8.0 on a computer. Hushfeed is now built against Morphe patcher 2.9.1, the one those two ship, and older Managers won't load it.
 * `Pick videos to save from profile grids` takes up to 5,000 posts in one run now, where it stopped at 50. `Pick all` picks that many of the posts TikTok has loaded, so scroll down to load more before you tap it again. Picking stories or drama episodes still stops at 50. pbzin sent it in a pull request (#702).
 * A Live Photo in a photo post you save from a grid, or with a whole profile save, comes out as its own MP4 next to the other photos, the way a single save does. Only its still picture was kept before. When its video can't be found, the post counts as skipped instead of going out as a still. pbzin sent it in a pull request (#701).
 * `Hide playable games` also hides videos that link to a TikTok Minis game, the ones with a game's icon and name over the caption. Marking them Not interested didn't stop them (#697).

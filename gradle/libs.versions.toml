@@ -4,6 +4,8 @@
 # Patcher-Version gate and it refuses the bundle: the gate is patcher's own
 # PatchBundleManifest.requiresNewerPatcher, a full semantic-version compare, so even a patch-level
 # step is refused (patcher 2.8.0's gate, run 2026-12-02, refuses a bundle that declares 2.8.1).
+# Stable Manager 2.12.0 and morphe-desktop/cli 2.8.0 bundle 2.9.1 (2026-12-20). 2.9.1 moves ARSCLib to
+# 07bc67108b and keeps 2.9.0's smali, apksig and Kotlin.
 # Stable Manager 2.11.0 and morphe-desktop/cli 2.7.0 bundle 2.9.0 (2026-12-11). 2.9.0 keeps 2.8.2's smali,
 # ARSCLib and Kotlin, fails a patch whose added registers would split explicit ones, and leaves the
 # method untouched when adding instructions with temporary registers fails.
@@ -36,16 +38,16 @@
 # constructor takes the bundle's OBB files after the signature block, DEX files are compressed
 # unless the app runs them from the APK, and every APK it writes is signed with v2 alone. 2.3.0
 # replaced the typed patch builders with patch().
-morphe-patcher = "2.9.0"
+morphe-patcher = "2.9.1"
 # First stable Manager release that bundled the patcher above. Nothing reads it since the release
 # fact check went (9f6217088), so the README's install step and the bug form have to match by hand.
-manager-floor = "2.11.0"
+manager-floor = "2.12.0"
 # Read by the software.morphe.patches settings plugin, not by anything in this repo: remove it and
 # configuration fails with "Library or version with alias smali not found in version catalog"
 # (plugin 2.2.0 and later take a library entry first and fall back to a bare version like this one). The commit
 # resolves as com.github.MorpheApp.smali through JitPack. It is not waiting on an official
 # release, which google/smali 3.0.10 delivered on 2026-08-20: the pin has to match whatever the
-# patcher above was built against (2.9.0 and 2.8.2 ask for a68ae1212f, 2.8.0 and 2.7.0 for aee934e659, 2.6.0 for 5a5249e22f, 2.5.0 and 2.4.0 asked for 5eaff5a2c9, 2.0.1 to 2.3.0 asked for ac700e1942,
+# patcher above was built against (2.9.1, 2.9.0 and 2.8.2 ask for a68ae1212f, 2.8.0 and 2.7.0 for aee934e659, 2.6.0 for 5a5249e22f, 2.5.0 and 2.4.0 asked for 5eaff5a2c9, 2.0.1 to 2.3.0 asked for ac700e1942,
 # 2.0.0 for 4220ae75f7), because a mismatch puts two copies of dexlib2 on the R8 classpath and
 # buildAndroid fails with "Classpath type already present".
 #noinspection GradleDependency

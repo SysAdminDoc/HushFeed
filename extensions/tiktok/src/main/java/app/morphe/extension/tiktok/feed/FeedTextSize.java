@@ -371,14 +371,15 @@ public final class FeedTextSize {
                 // A feed window coming to the front is FRONT's; anything else gives the sizes back.
                 @Override public void onActivityResumed(Activity resumed) {
                     if (FRONT.follows(resumed)) return;
-                    restoreAll();
+                    // The full screen player shows the same rows, and nothing binds them again here.
+                    restoreAll(resumed.getWindow().peekDecorView());
                     LAYOUT_HOOK.detach();
                     activityReference = new WeakReference<>(null);
                 }
 
                 @Override public void onActivityDestroyed(Activity destroyed) {
                     if (activityReference.get() == destroyed) {
-                        restoreAll();
+                        restoreAll(null);
                         LAYOUT_HOOK.detach();
                         activityReference = new WeakReference<>(null);
                     }
@@ -422,6 +423,7 @@ public final class FeedTextSize {
                 View view = state == null ? null : state.view.get();
                 if (view != null && view.isAttachedToWindow()) refresh(owner, state, view);
             }
+            LandscapeDescription.refresh();
         });
     }
 
@@ -443,8 +445,10 @@ public final class FeedTextSize {
         }
     }
 
-    private static void restoreAll() {
+    /** Gives every row back but the ones in {@code spared}, a window's own view. */
+    private static void restoreAll(View spared) {
         for (Map.Entry<TextView, AuthorSize> entry : AUTHORS.entrySet()) {
+            if (spared != null && entry.getKey().getRootView() == spared) continue;
             restore(entry.getKey(), entry.getValue());
             restoreStyle(entry.getKey(), entry.getValue());
         }
@@ -455,7 +459,8 @@ public final class FeedTextSize {
     }
 
     static void resetForTests() {
-        restoreAll();
+        restoreAll(null);
+        LandscapeDescription.resetForTests();
         AUTHORS.clear();
         DESCRIPTIONS.clear();
         BUILDERS.clear();

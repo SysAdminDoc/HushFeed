@@ -595,6 +595,12 @@ val autoAdvancePatch = bytecodePatch(
             )
         }
 
+        // A page that turns by itself starts from a standstill, and TikTok's slide is timed for a
+        // swipe that's already moving (#732).
+        val pager = mutableClassDefBy(VIDEO_PAGER)
+        val mark = pager.autoPlayMark()
+        pager.findMutableMethodOf(pager.pageSlide(mark)).chooseSlide(mark)
+
         // Search results' own flag, answered through the child switch. Their feed builds the
         // same component, so the hooks above start it there once the flag lets it exist. The
         // starting state read has to be answered too: left alone it says STOP, and the host's

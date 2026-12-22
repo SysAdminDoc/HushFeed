@@ -1826,8 +1826,7 @@ public final class PictureInPicture {
      * save reads down this list.
      */
     public static List<View> videoViews(View root) {
-        List<View> found = new ArrayList<>();
-        collect(root, found);
+        List<View> found = everyVideo(root);
         List<View> shown = new ArrayList<>();
         List<Long> areas = new ArrayList<>();
         Rect bounds = new Rect();
@@ -1841,6 +1840,13 @@ public final class PictureInPicture {
             areas.add(at, area);
         }
         return shown;
+    }
+
+    /** Every TextureView and SurfaceView under {@code root}, on screen or not, in tree order. */
+    public static List<View> everyVideo(View root) {
+        List<View> found = new ArrayList<>();
+        collect(root, found);
+        return found;
     }
 
     private static void collect(View view, List<View> found) {

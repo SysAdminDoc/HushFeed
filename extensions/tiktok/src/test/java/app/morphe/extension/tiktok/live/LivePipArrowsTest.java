@@ -299,6 +299,74 @@ public class LivePipArrowsTest {
         }
     }
 
+    /**
+     * #413: a guest room opened with Next LIVE was sized for the small window, 495x880 px on the
+     * S22, and kept that size after Expand: the picture sat in the top left of a black screen. It
+     * takes the full width once the window has grown back, and so does the room loaded beside it.
+     * The room the window opened with, one TikTok sized again itself, a guest's own small picture
+     * and a video that fills its box keep their layouts.
+     */
+    @Test public void aRoomLoadedInTheSmallWindowFillsTheScreenOnceItGrowsBack() {
+        PagedRoom paged = pagedRoom();
+        try {
+            RoomPage first = new RoomPage(paged, "1", false);
+            RoomPage second = new RoomPage(paged, "2", false);
+            paged.current = first;
+            LivePipRecord.addTo(new ArrayList<>());
+            FrameLayout box = new FrameLayout(paged);
+            ((ViewGroup) paged.pager.getParent()).addView(box, new FrameLayout.LayoutParams(1080, 2199));
+            paged.inWindow = true;
+            idle(100);
+            // The window's own width here; the S22's was 495.
+            int window = paged.getWindow().getDecorView().getWidth();
+            assertTrue("a small window: " + window, window > 0 && window < 800);
+            int tall = window * 16 / 9;
+            LivePipRecord.onMove(1);
+            paged.current = second;
+            android.view.SurfaceView loaded = video(box, window, tall, 150);
+            android.view.SurfaceView beside = video(box, window, window, 150);
+            beside.setTranslationX(5000);
+            android.view.SurfaceView sizedByTikTok = video(box, 1080, 1920, 150);
+            android.view.SurfaceView guest = video(box, window / 2, window / 2, 0);
+            android.view.SurfaceView filling = video(box, ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.MATCH_PARENT, 0);
+            idle(1000);
+            assertLayout("small while the window is", loaded, window, tall);
+
+            paged.inWindow = false;
+            PictureInPicture.onModeChanged(paged, false);
+            idle(LivePipRecord.LEFT_DIALOG_CHECKS_MS[0]);
+            int full = Math.round(tall * 1080f / window);
+            assertLayout("the room it shows", loaded, 1080, full);
+            assertEquals("its place from the top", 150,
+                    ((FrameLayout.LayoutParams) loaded.getLayoutParams()).topMargin);
+            assertLayout("the room loaded beside it", beside, 1080, 1080);
+            assertLayout("sized by TikTok since", sizedByTikTok, 1080, 1920);
+            assertLayout("a guest's own picture", guest, window / 2, window / 2);
+            assertLayout("a video that fills its box", filling, ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.MATCH_PARENT);
+
+            // TikTok puts the layout it kept back once more, a second on: the next look catches it.
+            loaded.setLayoutParams(new FrameLayout.LayoutParams(window, tall));
+            idle(3000);
+            assertLayout("put back small", loaded, 1080, full);
+        } finally {
+            LivePipRecord.forget(paged);
+        }
+    }
+
+    private static android.view.SurfaceView video(FrameLayout box, int width, int height, int top) {
+        android.view.SurfaceView video = new android.view.SurfaceView(box.getContext());
+        FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(width, height);
+        params.topMargin = top;
+        box.addView(video, params);
+        return video;
+    }
+
+    private static void assertLayout(String what, android.view.View video, int width, int height) {
+        assertEquals(what, width + "x" + height, video.getLayoutParams().width + "x" + video.getLayoutParams().height);
+    }
+
     private PagedRoom pagedRoom() {
         PagedRoom paged = Robolectric.buildActivity(PagedRoom.class).setup().get();
         ReflectionHelpers.setStaticField(LiveRecordChip.class, "host", new WeakReference<>(paged));

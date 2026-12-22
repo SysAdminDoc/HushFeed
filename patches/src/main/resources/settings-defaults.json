@@ -611,6 +611,7 @@
       "pin_more_chats",
       "unread_count_edits",
       "show_message_times",
+      "show_seen_times",
       "keep_chat_place"
     ],
     "Hide inbox stories": [
@@ -6448,6 +6449,12 @@
       "key": "show_seekbar_thumbnail",
       "type": "boolean",
       "default": true
+    },
+    "show_seen_times": {
+      "field": "SHOW_SEEN_TIMES",
+      "key": "show_seen_times",
+      "type": "boolean",
+      "default": false
     },
     "show_translation_settings": {
       "field": "SHOW_TRANSLATION_SETTINGS",

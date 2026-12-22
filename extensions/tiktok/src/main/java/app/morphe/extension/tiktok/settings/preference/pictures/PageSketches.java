@@ -320,6 +320,21 @@ final class PageSketches {
         p.navigationBar();
     }
 
+    /** The chats, with a clock in the Seen line of the first where a count of hours was. */
+    static void seenTimes(Phone p, boolean on) {
+        int usual = ALL_INBOX & ~TAKO & ~SHOP & ~BULLETIN & ~GROUP_BANNER & ~SUGGESTED;
+        inbox(p, usual & ~NEW_FOLLOWERS & ~ACTIVITY & ~REQUESTS & ~ARCHIVE, 0);
+        float line = STATUS + 14 + 6.5f + 2.2f;
+        p.rect(16, line - 1.8f, 60, line + 1.8f, 0, p.screen);
+        p.text(17, line, 10, p.accent);
+        if (on) {
+            p.ring(31, line, 1.9f, 0.7f, p.accent);
+            p.text(35, line, 14, p.accent);
+        } else {
+            p.text(29, line, 5, p.accent);
+        }
+    }
+
     // A chat.
 
     static final int CALLS = 1;

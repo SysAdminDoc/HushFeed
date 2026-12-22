@@ -187,6 +187,7 @@ public class SettingsStatus {
     public static boolean pinMoreChatsEnabled = false;
     public static boolean unreadCountsEnabled = false;
     public static boolean messageTimesEnabled = false;
+    public static boolean seenTimesEnabled = false;
     public static boolean keepChatPlaceEnabled = false;
     public static boolean activityLogEnabled = false;
     public static boolean videoFitEnabled = false;
@@ -899,6 +900,11 @@ public class SettingsStatus {
     /** Both chat message row slots were found and hooked, for Show message times. */
     public static void enableMessageTimes() {
         messageTimesEnabled = true;
+    }
+
+    /** The Inbox's Seen line and both ways TikTok learns of a read were found and hooked (#754). */
+    public static void enableSeenTimes() {
+        seenTimesEnabled = true;
     }
 
     /** The chat list's move to its newest message was found and hooked (#503). */

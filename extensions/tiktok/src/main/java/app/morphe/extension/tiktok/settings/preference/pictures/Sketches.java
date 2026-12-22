@@ -143,6 +143,7 @@ public final class Sketches {
         toggle("hide_inbox_group_chat_banner", PageSketches::hideGroupChatPrompt);
         toggle("hide_inbox_suggested_accounts", PageSketches::hideSuggestedAccounts);
         toggle("expand_activity_list", PageSketches::expandActivityList);
+        toggle("show_seen_times", PageSketches::seenTimes);
         toggle("hide_chat_call_buttons", PageSketches::hideCallButtons);
         toggle("hide_chat_sticker_banner", PageSketches::hideStickerSuggestions);
         toggle("hide_message_streaks", PageSketches::hideMessageStreaks);

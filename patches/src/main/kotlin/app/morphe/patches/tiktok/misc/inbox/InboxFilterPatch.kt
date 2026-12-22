@@ -276,6 +276,14 @@ val inboxFilterPatch = bytecodePatch(
             println("[$PATCH_NAME] Left out Show message times on ${packageMetadata.versionName}: ${problem.message}")
             null
         }
+        // Show when messages were seen (#754), held the same way by SeenTimesAnchorsTest.
+        val seenTimes = try {
+            seenTimeHooks(PATCH_NAME)
+        } catch (problem: Exception) {
+            if (packageMetadata.versionName in declaredVersions()) throw problem
+            println("[$PATCH_NAME] Left out Show when messages were seen on ${packageMetadata.versionName}: ${problem.message}")
+            null
+        }
         // Keep your place in chats, held the same way by KeepChatPlaceAnchorsTest.
         val chatPlace = try {
             val hook = chatScrollHook(
@@ -500,6 +508,15 @@ val inboxFilterPatch = bytecodePatch(
             SettingsStatusLoadFingerprint.method.addInstruction(
                 0,
                 "invoke-static {}, Lapp/morphe/extension/tiktok/settings/SettingsStatus;->enableMessageTimes()V",
+            )
+        }
+
+        // The time a message was read, in the Seen line under its chat (#754).
+        if (seenTimes != null) {
+            seenTimes.install(PATCH_NAME)
+            SettingsStatusLoadFingerprint.method.addInstruction(
+                0,
+                "invoke-static {}, Lapp/morphe/extension/tiktok/settings/SettingsStatus;->enableSeenTimes()V",
             )
         }
 

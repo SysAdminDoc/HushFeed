@@ -168,7 +168,7 @@ public final class ActivityLog {
         return L10n.f(context, "%1$s to %2$s", start, end);
     }
 
-    private static String moment(Context context, long millis, long nowMillis, boolean withDate) {
+    static String moment(Context context, long millis, long nowMillis, boolean withDate) {
         Locale locale = context.getResources().getConfiguration().locale;
         TimeZone zone = TimeZone.getDefault();
         Calendar then = Calendar.getInstance(zone, locale);
@@ -182,7 +182,7 @@ public final class ActivityLog {
         return format.format(new Date(millis));
     }
 
-    private static String day(long millis) {
+    static String day(long millis) {
         Calendar calendar = Calendar.getInstance();
         calendar.setTimeInMillis(millis);
         return calendar.get(Calendar.YEAR) + "-" + calendar.get(Calendar.DAY_OF_YEAR);

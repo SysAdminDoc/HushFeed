@@ -2247,6 +2247,12 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting SHOW_MESSAGE_TIMES =
             new BooleanSetting("show_message_times", FALSE);
     /**
+     * #754: the time a message was read in the Inbox's Seen line, which TikTok counts from when it was
+     * sent. While it's on, when each read was learned is kept on this phone. See SeenTimes.
+     */
+    public static final BooleanSetting SHOW_SEEN_TIMES =
+            new BooleanSetting("show_seen_times", FALSE);
+    /**
      * Keeps a chat you scrolled up in where it is when TikTok would move it to the newest message
      * on its own, like coming back from a video or sending a reply. Read on each change to the
      * chat's list. See KeepChatPlace.

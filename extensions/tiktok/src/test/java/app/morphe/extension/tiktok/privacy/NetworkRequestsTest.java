@@ -65,6 +65,15 @@ public class NetworkRequestsTest {
                 new java.util.HashSet<>(lines.subList(1, lines.size())));
     }
 
+    /** The monitoring SDK's settings lookup and its uploads share a host, so only the path tells them apart. */
+    @Test public void withDebugOnAMonitoringHostRequestLeavesItsPathToo() {
+        BaseSettings.DEBUG.save(true);
+        NetworkRequests.onCall(new Call(new PathRequest("mon16-normal-c-useast1a.tiktokv.com",
+                "/monitor/appmonitor/v5/batch_settings?device_id=123")));
+        assertEquals(List.of("[Morphe NetworkRequests] log host path: tiktokv.com monitoring "
+                + "/monitor/appmonitor/v5/batch_settings"), pathLines());
+    }
+
     @Test public void withDebugOffNoPathIsLogged() {
         NetworkRequests.onCall(new Call(new PathRequest("log16-normal-c-useast1a.tiktokv.com", "/service/2/app_log/")));
         assertEquals(List.of(), pathLines());

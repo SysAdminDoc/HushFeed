@@ -87,7 +87,7 @@ public final class NetworkRequests implements LogBufferManager.ReportSection {
                 bound = true;
                 HookStatus.bound("api requests", "SsHttpCall chain");
             }
-            if (BaseSettings.DEBUG.get() && isLogHost(host)) notePath(read, request, bucket(host));
+            if (BaseSettings.DEBUG.get() && isReportHost(host)) notePath(read, request, bucket(host));
         } catch (Throwable failure) {
             if (!warned) {
                 warned = true;
@@ -115,8 +115,8 @@ public final class NetworkRequests implements LogBufferManager.ReportSection {
     }
 
     /**
-     * With debug on, the path of a request to a log host, in the log: which SDK sends to those
-     * hosts is what a reader of the report wants to know, and the path names it where the count
+     * With debug on, the path of a request to a log or monitoring host, in the log: which SDK sends
+     * to those hosts is what a reader of the report wants to know, and the path names it where the count
      * cannot. The path only, never the query, and the host only as its domain and kind. Read on
      * its own so a build whose request has no path getter still counts the request.
      */
@@ -132,10 +132,11 @@ public final class NetworkRequests implements LogBufferManager.ReportSection {
         }
     }
 
-    /** Whether the host's first label says log: the kind the telemetry patches are about. */
-    static boolean isLogHost(String host) {
+    /** Whether the host's first label says log or mon: the kinds the telemetry patches are about. */
+    static boolean isReportHost(String host) {
         if (host == null || host.trim().isEmpty()) return false;
-        return "log".equals(kind(host.trim().toLowerCase(Locale.ROOT).split("\\.")));
+        String kind = kind(host.trim().toLowerCase(Locale.ROOT).split("\\."));
+        return "log".equals(kind) || "monitoring".equals(kind);
     }
 
     /** "tiktokv.com api": the registrable domain and the kind the first label names. */

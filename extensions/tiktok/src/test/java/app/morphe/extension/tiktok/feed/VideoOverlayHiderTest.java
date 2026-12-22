@@ -5103,6 +5103,38 @@ public class VideoOverlayHiderTest {
         }
     }
 
+    /** The Tako bubble in the corner stayed at full strength while the controls around it faded. */
+    @Test
+    public void theTakoBubbleFadesWithTheControls() {
+        boolean overlays = app.morphe.extension.tiktok.settings.SettingsStatus.videoOverlaysEnabled;
+        app.morphe.extension.tiktok.settings.SettingsStatus.videoOverlaysEnabled = true;
+        try (var controller = Robolectric.buildActivity(Activity.class).setup()) {
+            Activity activity = controller.get();
+            Utils.setContext(activity);
+            FrameLayout root = new FrameLayout(activity);
+            View bubble = new View(activity);
+            root.addView(bubble);
+            activity.setContentView(root);
+            Settings.HIDE_TAKO_AI.save(false);
+            assertFalse(app.morphe.extension.tiktok.feedfilter.TakoAiFilter.hideRightBottomEntrance(bubble));
+
+            Settings.FADE_CONTROLS_OPACITY.save(30);
+            VideoOverlayHider.applyTo(activity);
+            assertEquals(0.3f, bubble.getAlpha(), 0.0001f);
+            Settings.FADE_CONTROLS_OPACITY.save(0);
+            VideoOverlayHider.applyTo(activity);
+            assertEquals(View.INVISIBLE, bubble.getVisibility());
+            Settings.FADE_CONTROLS_OPACITY.save(100);
+            VideoOverlayHider.applyTo(activity);
+            assertEquals(View.VISIBLE, bubble.getVisibility());
+            assertEquals(1f, bubble.getAlpha(), 0f);
+        } finally {
+            Settings.HIDE_TAKO_AI.resetToDefault();
+            Settings.FADE_CONTROLS_OPACITY.save(100);
+            app.morphe.extension.tiktok.settings.SettingsStatus.videoOverlaysEnabled = overlays;
+        }
+    }
+
     /**
      * The Full screen button has no id to look up, so the patch hands the view over as TikTok binds
      * it. It fades with the controls, lets a finger through it in the faded Clear display, goes out

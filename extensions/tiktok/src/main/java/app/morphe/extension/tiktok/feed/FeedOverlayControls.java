@@ -32,7 +32,7 @@ public final class FeedOverlayControls {
             Collections.newSetFromMap(new ConcurrentHashMap<>());
 
     public static void bindFullscreen(View view) {
-        VideoOverlayHider.noteFullscreenEntry(view);
+        VideoOverlayHider.noteControl(view);
         bind(view, Settings.HIDE_FULLSCREEN_BUTTON, false, "full screen entry");
     }
 

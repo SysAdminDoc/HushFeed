@@ -1067,7 +1067,7 @@ public final class VideoOverlayHider {
                     liftLiveCaptions(activity, root, seeThroughBar, cellId);
                     if (detailPager && detailCommentBar) noteColumnChildren(strips);
                     alignBarRows(found, TRAVERSAL.selected, hidden, cellId);
-                    fadeFullscreenEntries();
+                    fadeNotedControls();
                     int photoExit = TRAVERSAL.selected[CLEAR_PHOTO_EXIT_TARGET];
                     TapThroughControls.photoExits(activity, !clearControls && photoExit >= 0 ? found.get(photoExit) : null);
                     if (fadedClear && TapThroughControls.anyMarked()) TapThroughControls.watch(activity);
@@ -3190,30 +3190,31 @@ public final class VideoOverlayHider {
     }
 
     /**
-     * The Full screen buttons TikTok has bound, by the patch that hands each one to
-     * {@link FeedOverlayControls#bindFullscreen}. The hider looks up no id for it, so the faded
-     * look reaches it through the view the patch proved is the entry.
+     * Controls the patches hand over as TikTok binds them: the Full screen button
+     * ({@link FeedOverlayControls#bindFullscreen}) and the Tako bubble in the bottom right corner.
+     * The hider looks up no id for them, so the faded look reaches them through the view the patch
+     * proved is the one.
      */
-    private static final Map<View, Boolean> FULLSCREEN_ENTRIES = new WeakHashMap<>();
+    private static final Map<View, Boolean> NOTED_CONTROLS = new WeakHashMap<>();
 
-    /** Called as TikTok binds a Full screen button; the next pass fades it with the controls. */
-    static void noteFullscreenEntry(View entry) {
-        if (entry != null) FULLSCREEN_ENTRIES.put(entry, Boolean.TRUE);
+    /** Called as TikTok binds one of them; the next pass fades it with the controls. */
+    public static void noteControl(View control) {
+        if (control != null) NOTED_CONTROLS.put(control, Boolean.TRUE);
     }
 
     /**
-     * Fades every noted Full screen button to the chosen level, whole in the faded Clear display
+     * Fades every noted control to the chosen level, whole in the faded Clear display
      * where a finger goes through it, and out of sight at 0 without moving what is beside it.
      * Put back to what TikTok had given it once the fade is off.
      */
-    private static void fadeFullscreenEntries() {
-        if (FULLSCREEN_ENTRIES.isEmpty()) return;
+    private static void fadeNotedControls() {
+        if (NOTED_CONTROLS.isEmpty()) return;
         boolean gone = fadeLevel == 0 && !ghostNow;
-        for (View entry : new ArrayList<>(FULLSCREEN_ENTRIES.keySet())) {
-            if (entry == null || !entry.isAttachedToWindow()) continue;
-            setFaded(entry, gone ? 100 : fadeLevel, fadedClear);
-            TapThroughControls.mark(entry, !gone && fadedClear);
-            setHidden(entry, gone, View.INVISIBLE);
+        for (View control : new ArrayList<>(NOTED_CONTROLS.keySet())) {
+            if (control == null || !control.isAttachedToWindow()) continue;
+            setFaded(control, gone ? 100 : fadeLevel, fadedClear);
+            TapThroughControls.mark(control, !gone && fadedClear);
+            setHidden(control, gone, View.INVISIBLE);
         }
     }
 

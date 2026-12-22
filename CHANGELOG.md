@@ -361,6 +361,7 @@ Every Hushfeed release, newest first.
 * The row of category names stays at the top of a settings page after `Tap to apply changes`. When TikTok came back partway down the page, the row was missing until you changed something.
 * Searching the settings now finds the home page's `Report a problem`, `If your account gets suspended` and `Support`, also by words like bug, banned or coffee. Tapping one opens it, and so does Build details when the search started on another page.
 * A message that comes up while TikTok plays in the small window, like the one for a saved LIVE recording, shows on your screen instead of squeezed into that window.
+* Tako's bubble in the bottom right corner fades with the other controls. It used to stay bright with the controls set to invisible or dimmed.
 
 ### Build
 

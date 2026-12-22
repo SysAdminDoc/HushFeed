@@ -100,10 +100,14 @@ public final class TakoAiFilter {
 
     /**
      * The same entrance's view, just laid out by its base class. With the switch on it goes GONE
-     * and the true answer skips the coroutine that would show it again.
+     * and the true answer skips the coroutine that would show it again. Left up, it fades with the
+     * other controls: it stayed bright with the invisible controls on and under the burn-in dim.
      */
     public static boolean hideRightBottomEntrance(View view) {
-        if (!shouldHideRightBottomEntrance()) return false;
+        if (!shouldHideRightBottomEntrance()) {
+            app.morphe.extension.tiktok.feed.VideoOverlayHider.noteControl(view);
+            return false;
+        }
         if (view != null) view.setVisibility(View.GONE);
         return true;
     }

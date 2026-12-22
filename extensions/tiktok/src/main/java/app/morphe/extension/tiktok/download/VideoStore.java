@@ -33,7 +33,8 @@ import app.morphe.extension.tiktok.settings.L10n;
 import app.morphe.extension.tiktok.settings.SettingsStatus;
 
 /** Opt-in destinations for finished MP4s. The vault and an ordinary gallery publication are exclusive. */
-final class VideoStore {
+public final class VideoStore {
+    public static final String PREFS_NAME = "hushfeed_video_storage";
     interface Keys { SecretKey get() throws GeneralSecurityException, IOException; }
     interface Gallery { MediaFileWriter.Saved publish(File file, String name) throws IOException; }
     interface Upload { void send(File source, String token); }
@@ -47,7 +48,7 @@ final class VideoStore {
     VideoStore(Context context, Keys keys) {
         app = context.getApplicationContext() == null ? context : context.getApplicationContext();
         // Separate from settings imports, exports and presets. Only ciphertext and the vault switch.
-        preferences = app.getSharedPreferences("hushfeed_video_storage", Context.MODE_PRIVATE);
+        preferences = app.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
         this.keys = keys;
     }
 

@@ -16,6 +16,8 @@ import app.morphe.extension.tiktok.inbox.SuggestedAccountCells;
 
 /** One local cutoff per account. TikTok keeps the visits and the list's paging cursors. */
 public final class ProfileViewHistory {
+    public static final String PREFS_NAME = "hushfeed_profile_visits";
+
     private ProfileViewHistory() {}
 
     public static boolean clear() {
@@ -37,7 +39,7 @@ public final class ProfileViewHistory {
 
     private static SharedPreferences store() {
         Context context = Utils.getContext();
-        return context == null ? null : context.getSharedPreferences("hushfeed_profile_visits", Context.MODE_PRIVATE);
+        return context == null ? null : context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
     }
 
     private static boolean save(long time) {

@@ -34,7 +34,8 @@ import app.morphe.extension.tiktok.settings.Settings;
  * labels, so it is never a source of components. Remember at most two per account separately
  * from settings backups, with just their local presentation and one observed history action.
  */
-final class ProfileHistoryShortcuts {
+public final class ProfileHistoryShortcuts {
+    public static final String PREFS_NAME = "hushfeed_history_shortcuts";
     private static final String BASE = "advanced_feature_base_item";
     private static final String WATCH = "watch_history";
     private static final String SEARCH = "search_history";
@@ -71,7 +72,7 @@ final class ProfileHistoryShortcuts {
         if (context != null) {
             String kind = entry.key.substring(entry.key.indexOf('.') + 1);
             if (!entry.restoredRecord.equals(record(item, kind))) {
-                SharedPreferences store = context.getSharedPreferences("hushfeed_history_shortcuts", Context.MODE_PRIVATE);
+                SharedPreferences store = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
                 if (entry.restoredRecord.equals(store.getAll().get(entry.key))) store.edit().remove(entry.key).apply();
             }
         }
@@ -90,7 +91,7 @@ final class ProfileHistoryShortcuts {
             Object common = Reflect.property(user, "getCommon", "common");
             Object info = Reflect.property(common, "getUserProfileInfo", "userProfileInfo");
             if (!owner.equals(Reflect.string(info, "getUid", "uid"))) return;
-            SharedPreferences store = context.getSharedPreferences("hushfeed_history_shortcuts", Context.MODE_PRIVATE);
+            SharedPreferences store = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
             List<Object> pending = new ArrayList<>(2);
             reconcile(store, owner, WATCH, watch ? reader : null, children, hidden, pending);
             reconcile(store, owner, SEARCH, search ? reader : null, children, hidden, pending);

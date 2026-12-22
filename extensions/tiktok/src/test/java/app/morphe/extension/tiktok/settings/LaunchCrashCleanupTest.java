@@ -71,7 +71,10 @@ public class LaunchCrashCleanupTest {
                         "hushfeed_picture_in_picture", "hushfeed_local_likes", "hushfeed_profile_changes",
                         "hushfeed_lite_regions", "hushfeed_suggested_pushes", "hushfeed_offline_gears",
                         "hushfeed_offline_sizes", "hushfeed_activity_log", "hushfeed_saved_stickers", "hushfeed_like_follow_counts",
-                        "hushfeed_presets"),
+                        "hushfeed_presets",
+                        "hushfeed_creator_watches", "creator_folders", "hushfeed_video_storage",
+                        "hushfeed_favorites_position", "hushfeed_timed_live", "hushfeed_profile_visits",
+                        "hushfeed_history_shortcuts"),
                 Arrays.asList(kept).subList(TIKTOK_KEEPS.length, kept.length));
         assertArrayEquals(LaunchCrashCleanup.HUSHFEED_FILES, LaunchCrashCleanup.keepHushfeedFiles(null));
     }
@@ -108,6 +111,12 @@ public class LaunchCrashCleanupTest {
         expected.put("shared/settings/Setting.java", Arrays.asList("PREFERENCES_NAME"));
         expected.put("shared/settings/preference/AbstractPreferenceFragment.java", Arrays.asList("Setting.preferences.name"));
         expected.put("shared/settings/preference/SharedPrefCategory.java", Arrays.asList("name"));
+        expected.put("download/CreatorArchive.java", Arrays.asList("WATCHES_NAME", "FOLDERS_NAME"));
+        expected.put("download/VideoStore.java", Arrays.asList("PREFS_NAME"));
+        expected.put("interaction/GestureActions.java", Arrays.asList("FAVORITES_PREFS_NAME"));
+        expected.put("live/TimedLiveService.java", Arrays.asList("CHANNEL"));
+        expected.put("privacy/ProfileViewHistory.java", Arrays.asList("PREFS_NAME"));
+        expected.put("profile/ProfileHistoryShortcuts.java", Arrays.asList("PREFS_NAME", "PREFS_NAME"));
         // TikTok's own store-region file, only read for the image report, so it isn't Hushfeed's to keep.
         expected.put("spoof/sim/ImageLoads.java", Arrays.asList("STORE_PREFS"));
         assertEquals("a call opens preferences that TikTok's launch-crash cleanup would delete; "
@@ -133,6 +142,13 @@ public class LaunchCrashCleanupTest {
         assertTrue(kept.contains(app.morphe.extension.tiktok.download.SavedStickerSaves.PREFS_NAME));
         assertTrue(kept.contains(app.morphe.extension.tiktok.interaction.LikeFollowCount.PREFS_NAME));
         assertTrue(kept.contains(FeedPresets.PREFS_NAME));
+        assertTrue(kept.contains(app.morphe.extension.tiktok.download.CreatorArchive.WATCHES_NAME));
+        assertTrue(kept.contains(app.morphe.extension.tiktok.download.CreatorArchive.FOLDERS_NAME));
+        assertTrue(kept.contains(app.morphe.extension.tiktok.download.VideoStore.PREFS_NAME));
+        assertTrue(kept.contains(app.morphe.extension.tiktok.interaction.GestureActions.FAVORITES_PREFS_NAME));
+        assertTrue(kept.contains(app.morphe.extension.tiktok.live.TimedLiveService.CHANNEL));
+        assertTrue(kept.contains(app.morphe.extension.tiktok.privacy.ProfileViewHistory.PREFS_NAME));
+        assertTrue(kept.contains(app.morphe.extension.tiktok.profile.ProfileHistoryShortcuts.PREFS_NAME));
         assertFalse("TikTok's store-region file stays off Hushfeed's list",
                 kept.contains(constant(app.morphe.extension.tiktok.spoof.sim.ImageLoads.class, "STORE_PREFS")));
     }

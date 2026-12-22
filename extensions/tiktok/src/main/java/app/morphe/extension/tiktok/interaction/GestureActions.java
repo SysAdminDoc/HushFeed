@@ -52,6 +52,8 @@ import java.util.Map;
 import java.util.WeakHashMap;
 
 public final class GestureActions {
+    /** Where the Favorites button sat, per screen size, for when the real one is hidden. */
+    public static final String FAVORITES_PREFS_NAME = "hushfeed_favorites_position";
     private static final Map<Object, CommentControl> COMMENTS = new WeakHashMap<>();
     private GestureActions() {}
 
@@ -1552,7 +1554,7 @@ public final class GestureActions {
         if (favorites == null && cell != null) favorites = laidOut(cell, FAVORITE_BUTTON_IDS);
         Context context = button == null ? Utils.getContext() : button.getContext();
         SharedPreferences saved = context == null ? null
-                : context.getSharedPreferences("hushfeed_favorites_position", Context.MODE_PRIVATE);
+                : context.getSharedPreferences(FAVORITES_PREFS_NAME, Context.MODE_PRIVATE);
         String layout = width + "x" + height + ".";
         if (favorites != null && showing(favorites, cell)) {
             int[] place = placeOf(favorites);

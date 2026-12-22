@@ -26,6 +26,7 @@ import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.settings.SettingsStatus;
 
 import java.io.File;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
@@ -37,6 +38,12 @@ import org.json.JSONObject;
 
 /** Local subscriptions only. TikTok's public profile list supplies each post and its permissions. */
 public final class CreatorArchive {
+    /**
+     * Every account's watches in one file. TikTok's launch-crash cleanup keeps a file by its exact
+     * name, so a file named after the account could never be on the list.
+     */
+    public static final String WATCHES_NAME = "hushfeed_creator_watches";
+    public static final String FOLDERS_NAME = "creator_folders";
     private static final int MAX_CREATORS = 20, MAX_PAGES = 5;
     static final String KEY = "creator archive";
     private static final long FIRST_CHECK_MS = 10_000;
@@ -67,8 +74,37 @@ public final class CreatorArchive {
         return owner != null && enabled() && owner.equals(SignedInUser.id());
     }
 
-    private static SharedPreferences watches(Context app, String owner) {
-        return app.getSharedPreferences("creator_watches_" + owner, Context.MODE_PRIVATE);
+    /** One account's watches, by the creator's id. */
+    static final class Watches {
+        private final SharedPreferences store;
+        private final String prefix;
+
+        private Watches(SharedPreferences store, String owner) {
+            this.store = store;
+            prefix = owner + ".";
+        }
+
+        Map<String, String> all() {
+            Map<String, String> mine = new HashMap<>();
+            for (Map.Entry<String, ?> entry : store.getAll().entrySet()) {
+                if (entry.getKey().startsWith(prefix) && entry.getValue() instanceof String) {
+                    mine.put(entry.getKey().substring(prefix.length()), (String) entry.getValue());
+                }
+            }
+            return mine;
+        }
+
+        boolean contains(String uid) { return store.contains(prefix + uid); }
+
+        String get(String uid) { return store.getString(prefix + uid, null); }
+
+        void put(String uid, String value) { store.edit().putString(prefix + uid, value).apply(); }
+
+        void remove(String uid) { store.edit().remove(prefix + uid).apply(); }
+    }
+
+    static Watches watches(Context app, String owner) {
+        return new Watches(app.getSharedPreferences(WATCHES_NAME, Context.MODE_PRIVATE), owner);
     }
 
     /** Bind a tap to the account that opened the sheet, even across an account switch. */
@@ -112,16 +148,16 @@ public final class CreatorArchive {
 
     static synchronized boolean change(Context app, String owner, String uid, String secure, boolean watch, long now) {
         if (!current(owner) || uid == null || !uid.matches("[0-9]{1,30}") || uid.equals(owner)) return false;
-        SharedPreferences saved = watches(app, owner);
+        Watches saved = watches(app, owner);
         if (!watch) {
-            saved.edit().remove(uid).apply();
+            saved.remove(uid);
         } else if (!saved.contains(uid)) {
-            if (saved.getAll().size() >= MAX_CREATORS) return false;
+            if (saved.all().size() >= MAX_CREATORS) return false;
             try {
                 // Only the lookup id and the time of the tap, never the profile or its posts.
                 String value = new JSONObject().put("secure", secure == null ? "" : secure)
                         .put("since", now).put("token", UUID.randomUUID().toString()).toString();
-                saved.edit().putString(uid, value).apply();
+                saved.put(uid, value);
             } catch (org.json.JSONException invalid) {
                 return false;
             }
@@ -158,7 +194,7 @@ public final class CreatorArchive {
         String owner = SignedInUser.id();
         Context app = Utils.getContext();
         boolean front = owner != null && app != null && foreground();
-        if (front && !watches(app, owner).getAll().isEmpty() && QUEUED.compareAndSet(false, true)) {
+        if (front && !watches(app, owner).all().isEmpty() && QUEUED.compareAndSet(false, true)) {
             MediaJobScheduler.submit(KEY, KEY, () -> {
                 if (!foreground()) return;
                 sync(app, owner, (uid, secure, cursor) -> AccountCountry.publicPosts(uid, secure, cursor, 20),
@@ -170,7 +206,7 @@ public final class CreatorArchive {
 
     /** A separate folder for each signed-in account without putting the uid in a public path. */
     private static synchronized String directory(Context app, String owner, String handle) {
-        SharedPreferences names = app.getSharedPreferences("creator_folders", Context.MODE_PRIVATE);
+        SharedPreferences names = app.getSharedPreferences(FOLDERS_NAME, Context.MODE_PRIVATE);
         String name = names.getString(owner, null);
         if (name == null) {
             name = "Watch-" + UUID.randomUUID().toString().substring(0, 8);
@@ -190,20 +226,20 @@ public final class CreatorArchive {
 
     static int sync(Context app, String owner, Pages pages, Writer writer) {
         if (!current(owner) || !SaveNetwork.allowed()) return 0;
-        SharedPreferences subscriptions = watches(app, owner);
-        Map<String, ?> snapshot = subscriptions.getAll();
+        Watches subscriptions = watches(app, owner);
+        Map<String, String> snapshot = subscriptions.all();
         if (snapshot.isEmpty()) return 0;
         int total = 0;
         try (Receipts receipts = new Receipts(app)) {
             SQLiteDatabase db = receipts.getWritableDatabase();
             Set<String> prior = SavedVideoArchive.queryIds(app);
-            for (Map.Entry<String, ?> entry : snapshot.entrySet()) {
+            for (Map.Entry<String, String> entry : snapshot.entrySet()) {
                 if (!current(owner) || !SaveNetwork.allowed()) break;
                 String uid = entry.getKey();
-                String watch = (String) entry.getValue();
+                String watch = entry.getValue();
                 MediaBudget.Deadline budget = MediaBudget.deadline();
                 MediaBudget.Guard original = budget.guard;
-                budget.guard = () -> current(owner) && watch.equals(subscriptions.getString(uid, null));
+                budget.guard = () -> current(owner) && watch.equals(subscriptions.get(uid));
                 try {
                     total += collect(app, db, owner, uid, watch, prior, pages, writer, budget);
                 } catch (MediaBudget.StopException stop) {
@@ -296,7 +332,7 @@ public final class CreatorArchive {
             if (retrySince != Long.MAX_VALUE) state.put("retrySince", retrySince);
         }
         synchronized (CreatorArchive.class) {
-            if (budget.guard.active()) watches(app, owner).edit().putString(uid, state.toString()).apply();
+            if (budget.guard.active()) watches(app, owner).put(uid, state.toString());
         }
         return saved;
     }
@@ -377,7 +413,7 @@ public final class CreatorArchive {
     }
 
     private static void record(SQLiteDatabase db, String owner, String creator, String id, String link,
-                               long created, MediaFileWriter.Saved file, SharedPreferences watched) {
+                               long created, MediaFileWriter.Saved file, Watches watched) {
         db.beginTransaction();
         try {
             db.execSQL("INSERT OR IGNORE INTO posts VALUES (?,?,?,?,?,?,?,?)", new Object[]{owner, id, creator, link,

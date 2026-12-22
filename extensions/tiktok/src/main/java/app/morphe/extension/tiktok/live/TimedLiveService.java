@@ -33,7 +33,8 @@ import java.util.UUID;
 
 /** Bounded stream captures selected while viewing a room. Only the main thread changes slots. */
 public final class TimedLiveService extends Service {
-    private static final String CHANNEL = "hushfeed_timed_live";
+    /** The notification channel, and the preferences file the saved windows are kept in. */
+    public static final String CHANNEL = "hushfeed_timed_live";
     private static final int NOTICE = 3702;
     private static final Window[] slots = new Window[2];
     private static final Window[] pending = new Window[slots.length];

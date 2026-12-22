@@ -292,7 +292,21 @@ public class CreatorArchiveTest {
         // Without focus it must schedule a foreground check instead of a transfer.
         main.idleFor(java.time.Duration.ofSeconds(10));
         assertEquals(60_000L, main.getNextScheduledTaskTime().toMillis() - android.os.SystemClock.uptimeMillis());
-        assertTrue(app.getSharedPreferences("creator_watches_" + OWNER, Context.MODE_PRIVATE).contains(CREATOR));
+        assertTrue(CreatorArchive.watches(app, OWNER).contains(CREATOR));
+    }
+
+    /** Both accounts' watches share the one file TikTok's launch-crash cleanup keeps, and stay apart in it. */
+    @Test public void eachAccountSeesOnlyItsOwnWatches() {
+        watch();
+        String other = OWNER + "1";
+        assertTrue(CreatorArchive.watches(app, other).all().isEmpty());
+        assertFalse(CreatorArchive.watches(app, other).contains(CREATOR));
+        assertEquals(java.util.Set.of(CREATOR), CreatorArchive.watches(app, OWNER).all().keySet());
+        assertTrue(app.getSharedPreferences(CreatorArchive.WATCHES_NAME, Context.MODE_PRIVATE)
+                .contains(OWNER + "." + CREATOR));
+
+        assertTrue(CreatorArchive.change(app, OWNER, CREATOR, "sec", false, START));
+        assertTrue(CreatorArchive.watches(app, OWNER).all().isEmpty());
     }
 
     @Test public void anInitiallyOffArchiveRestartsWithoutAnotherWatchTapAndCancelsTheOldWait() {

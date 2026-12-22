@@ -43,6 +43,13 @@ public final class LaunchCrashCleanup {
             app.morphe.extension.tiktok.download.SavedStickerSaves.PREFS_NAME,
             app.morphe.extension.tiktok.interaction.LikeFollowCount.PREFS_NAME,
             FeedPresets.PREFS_NAME,
+            app.morphe.extension.tiktok.download.CreatorArchive.WATCHES_NAME,
+            app.morphe.extension.tiktok.download.CreatorArchive.FOLDERS_NAME,
+            app.morphe.extension.tiktok.download.VideoStore.PREFS_NAME,
+            app.morphe.extension.tiktok.interaction.GestureActions.FAVORITES_PREFS_NAME,
+            app.morphe.extension.tiktok.live.TimedLiveService.CHANNEL,
+            app.morphe.extension.tiktok.privacy.ProfileViewHistory.PREFS_NAME,
+            app.morphe.extension.tiktok.profile.ProfileHistoryShortcuts.PREFS_NAME,
     };
 
     private LaunchCrashCleanup() {

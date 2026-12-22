@@ -280,6 +280,7 @@ Every Hushfeed release, newest first.
 
 * A LIVE you watch with `Watch LIVEs unseen` keeps moving when it goes to the small window. The picture froze there while the LIVE played on, because Hushfeed's own line about the LIVE hid the view TikTok shows the video in (#413).
 * `Swipe left on profile videos` now works on a video you open from its creator's profile, and on your own videos. TikTok never swipes there itself, so the setting did nothing before (#445).
+* With `Swipe left` set to open comments, a left swipe on Following works while the stories and LIVE row is open at the top. TikTok hides the video's buttons then, so nothing opened. The row now folds away first and the comments open right after (#445).
 * Videos you've already watched don't come back in the full screen player anymore when `Hide videos you have already seen` is on. The player loads its own pages, and those never went through the filter (#732).
 * A video you marked Not interested in the full screen player stays gone. TikTok only took it off the screen, so it came back at the end of the next load or when you opened the player again (#732).
 * With `Keep the next videos in full screen` on, marking a video Not interested in the full screen player moves on to the next video. It used to close the player and drop you back in the feed (#732).

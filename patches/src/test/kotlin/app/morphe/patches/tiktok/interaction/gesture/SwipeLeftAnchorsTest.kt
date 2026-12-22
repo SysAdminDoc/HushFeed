@@ -176,6 +176,49 @@ class SwipeLeftAnchorsTest {
         }
     }
 
+    /**
+     * With the stories tray open on Following, a press of the comment button opens nothing, so
+     * the swipe folds the tray first the way TikTok's own upward swipe does (#445). The tray's
+     * owner makes one controller and hands it to the view around its feed, and exactly one of
+     * that controller's methods only asks whether the tray is open and folds it.
+     */
+    @Test
+    fun `the stories tray folds through one method of the controller its owner makes`() {
+        Fixtures.forEachDeclared { apk ->
+            val classes = HashMap<String, ClassDef>()
+            val container = Fixtures.dexContainer(apk, Opcodes.getDefault())
+            container.dexEntryNames.forEach { entry ->
+                container.getEntry(entry)!!.dexFile.classes.forEach { classes.putIfAbsent(it.type, it) }
+            }
+            val owner = classes.getValue(SKYLIGHT_MASK)
+            val created = owner.methods.single { it.name == "onViewCreated" }
+            val (index, controller) = created.trayListenerSite()!!
+            val ops = created.implementation!!.instructions.toList()
+            val call = ops[index] as FiveRegisterInstruction
+            val listened = ((call as ReferenceInstruction).reference as MethodReference).definingClass
+            val chain = generateSequence(listened) { classes[it]?.superclass }.toList()
+            assertTrue("the tray's feed sits in a view: $chain", chain.any { it.startsWith("Landroid/widget/") || it == "Landroid/view/ViewGroup;" })
+            val self = created.implementation!!.registerCount - 2
+            assertTrue("the registers fit a plain call", maxOf(self, call.registerC) <= 15)
+            assertTrue("nothing jumps over the hook", ops.none { it is OffsetInstruction })
+
+            val calls = classes.getValue(controller).trayCalls()!!
+            val show = owner.methods.single { it.name == calls.show.name && it.parameterTypes.size == 1 }
+            assertTrue("the fold is TikTok's own gesture toggle", show.implementation!!.instructions.any { op ->
+                ((op as? ReferenceInstruction)?.reference as? com.android.tools.smali.dexlib2.iface.reference.StringReference)
+                    ?.string?.startsWith("toggleSkylightListShowStatus changes the skylight visibility by gesture") == true
+            })
+            listOf(owner to calls.viewModel, owner to calls.show, classes.getValue(calls.shown.definingClass) to calls.shown)
+                .forEach { (type, reference) ->
+                    val method = type.methods.single { it.name == reference.name &&
+                        it.parameterTypes.map { p -> p.toString() } == reference.parameterTypes.map { p -> p.toString() } }
+                    assertTrue("${reference.name} can be called from the extension",
+                        com.android.tools.smali.dexlib2.AccessFlags.PUBLIC.isSet(method.accessFlags) &&
+                            com.android.tools.smali.dexlib2.AccessFlags.PUBLIC.isSet(type.accessFlags))
+                }
+        }
+    }
+
     private fun touchMethod(classDef: ClassDef, name: String): Method =
         classDef.methods.single { it.name == name && it.parameterTypes.map { p -> p.toString() } == listOf(MOTION_EVENT) }
 

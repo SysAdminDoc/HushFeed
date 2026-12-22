@@ -459,6 +459,77 @@ public class DoubleTapCommentsTest {
         assertEquals(1, onScreen.presses);
     }
 
+    /** The Following stories tray, by TikTok's two calls on it. */
+    private static final class FakeTray implements GestureActions.Tray {
+        boolean shown = true;
+        int folds;
+
+        @Override public boolean shown(Object owner) { return shown; }
+        @Override public void fold(Object owner) { folds++; }
+    }
+
+    /**
+     * #445: with the stories tray open on Following, a swipe pressed the comment button and
+     * nothing opened. TikTok hides the video's buttons while the tray is out, so the tray folds
+     * first, the way an upward swipe folds it, and the press waits for the buttons to be back.
+     */
+    @Test public void withTheStoriesTrayOpenASwipeFoldsItAndThenOpensTheComments() {
+        GestureActions.Tray original = GestureActions.tray;
+        FakeTray tray = new FakeTray();
+        GestureActions.tray = tray;
+        try {
+            FrameLayout elsewhere = new FrameLayout(activity);
+            root.addView(elsewhere, new FrameLayout.LayoutParams(1, 1));
+            FrameLayout following = new FrameLayout(activity);
+            root.addView(following, new FrameLayout.LayoutParams(PAGE_WIDTH, PAGE_HEIGHT));
+            VerticalViewPager pager = feed(following, "one");
+            CommentAssem onScreen = assem(pager, 0, "one");
+            Object otherOwner = new Object();
+            Object owner = new Object();
+            cellBindings.add(otherOwner);
+            cellBindings.add(owner);
+            GestureActions.registerTray(otherOwner, elsewhere);
+            layOut(root);
+
+            // A tray over some other feed is none of this video's business.
+            GestureActions.swipeCommentsOpener.run();
+            assertEquals(0, tray.folds);
+            assertEquals(1, onScreen.presses);
+
+            GestureActions.registerTray(owner, following);
+            View buttons = rail(pager, 0);
+            buttons.setVisibility(View.INVISIBLE);
+            GestureActions.swipeCommentsOpener.run();
+            // A second swipe while the tray folds is the same request.
+            GestureActions.swipeCommentsOpener.run();
+            Shadows.shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(200));
+            assertEquals(1, tray.folds);
+            assertEquals("pressed while the buttons were still hidden", 1, onScreen.presses);
+
+            tray.shown = false;
+            buttons.setVisibility(View.VISIBLE);
+            Shadows.shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(200));
+            assertEquals(2, onScreen.presses);
+            Shadows.shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofSeconds(5));
+            assertEquals("one swipe, one press", 2, onScreen.presses);
+
+            // Folded, it's pressed at once.
+            GestureActions.swipeCommentsOpener.run();
+            assertEquals(1, tray.folds);
+            assertEquals(3, onScreen.presses);
+
+            // Clear display keeps the buttons hidden for good, so the wait has an end.
+            tray.shown = true;
+            buttons.setVisibility(View.INVISIBLE);
+            GestureActions.swipeCommentsOpener.run();
+            assertEquals(3, onScreen.presses);
+            Shadows.shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofSeconds(2));
+            assertEquals(4, onScreen.presses);
+        } finally {
+            GestureActions.tray = original;
+        }
+    }
+
     @Test public void aSwipeSetToCommentsGoesByTheScreen() {
         // The left swipe's own tests stand in their own opener; this is the one it ships with.
         VerticalViewPager pager = feed(root, "one", "two");

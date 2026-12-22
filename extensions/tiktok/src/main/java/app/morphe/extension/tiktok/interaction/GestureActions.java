@@ -378,10 +378,105 @@ public final class GestureActions {
      * or with no button bound to it Hushfeed's toast did (#63). The id now only breaks a tie.
      */
     static void openOnScreenComments() {
+        if (trayFolding) return;
         String playing = Reflect.string(CurrentVideoAuthor.getAweme(), "getAid", "aid");
+        View button = onScreen(playing).view;
+        if (button != null && foldTrayOver(button)) {
+            trayFolding = true;
+            openCommentsOnceShown(Utils.getVisibleActivity(), button, SystemClock.uptimeMillis() + TRAY_WAIT_MS);
+            return;
+        }
+        pressOnScreenComments(playing);
+    }
+
+    private static void pressOnScreenComments(String playing) {
         if (!openVisibleComments(playing)) {
             Utils.showToastShort(L10n.t("Comments aren't available for this video"));
         }
+    }
+
+    /** TikTok's own two calls on the stories tray over the Following feed; a test stands in its own. */
+    interface Tray {
+        boolean shown(Object owner);
+        void fold(Object owner);
+    }
+
+    static Tray tray = new Tray() {
+        @Override public boolean shown(Object owner) {
+            return isTrayShown(owner);
+        }
+
+        @Override public void fold(Object owner) {
+            showTray(owner, false);
+        }
+    };
+
+    /** Each stories tray's owner, and the view that holds the tray's feed. */
+    private static final Map<Object, WeakReference<View>> TRAYS = new WeakHashMap<>();
+    /** The Hook status family the tray reports under. */
+    static final String TRAY_FAMILY = "stories tray";
+    /** How long the buttons get to come back once the tray folds, and how often they're looked at. */
+    private static final long TRAY_WAIT_MS = 800;
+    private static final long TRAY_POLL_MS = 50;
+    /** A gesture folded the tray and its press is still to come. */
+    private static boolean trayFolding;
+
+    /** {@code FeedSkylightMaskAssem.onViewCreated}, with the view it puts around the Following feed. */
+    public static void registerTray(Object owner, View view) {
+        TRAYS.put(owner, new WeakReference<>(view));
+    }
+
+    /** Replaced at patch time with TikTok's own answer to whether this tray is open. */
+    public static boolean isTrayShown(Object owner) {
+        return false;
+    }
+
+    /** Replaced at patch time with TikTok's own opening and folding of this tray. */
+    public static void showTray(Object owner, boolean show) {
+    }
+
+    /**
+     * Folds the stories tray open over this button's feed, or answers false when none is. While
+     * the tray is out TikTok hides the buttons of the video under it, and a press of the comment
+     * button there opens nothing (#445).
+     */
+    private static boolean foldTrayOver(View button) {
+        try {
+            for (Map.Entry<Object, WeakReference<View>> entry : TRAYS.entrySet()) {
+                View feed = entry.getValue().get();
+                if (feed == null || !holds(feed, button) || !tray.shown(entry.getKey())) continue;
+                tray.fold(entry.getKey());
+                HookStatus.bound(TRAY_FAMILY, "fold");
+                return true;
+            }
+        } catch (Throwable failure) {
+            HookStatus.threw(TRAY_FAMILY, "fold", failure);
+        }
+        return false;
+    }
+
+    private static boolean holds(View ancestor, View view) {
+        for (ViewParent parent = view.getParent(); parent != null; parent = parent.getParent()) {
+            if (parent == ancestor) return true;
+        }
+        return false;
+    }
+
+    /**
+     * Presses once the button is back on screen. Clear display keeps it hidden, so after the wait
+     * it's pressed either way. A page opened in the meantime ends it.
+     */
+    private static void openCommentsOnceShown(Activity front, View button, long deadline) {
+        Utils.runOnMainThreadDelayed(() -> {
+            if (Utils.getVisibleActivity() == front && !button.isShown()
+                    && SystemClock.uptimeMillis() < deadline) {
+                openCommentsOnceShown(front, button, deadline);
+                return;
+            }
+            trayFolding = false;
+            if (Utils.getVisibleActivity() != front) return;
+            pressOnScreenComments(Reflect.string(CurrentVideoAuthor.getAweme(), "getAid", "aid"));
+        }, TRAY_POLL_MS);
     }
 
     /** Eligibility callback from the native edge-speedup component before its 300 ms timer. */

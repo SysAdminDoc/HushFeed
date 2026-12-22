@@ -34,6 +34,8 @@ public final class SettingsContextRule extends ExternalResource {
     @Override
     protected void before() {
         Utils.setContext(RuntimeEnvironment.getApplication());
+        // Robolectric never takes a toast down, so the last test's would hold up this one's.
+        Utils.cancelToasts();
         // Robolectric hands every test method a fresh application and preference cache, but
         // Setting's store is a static captured when its class first loaded in this sandbox,
         // which is whichever class ran first. A fragment resolves its own store from the

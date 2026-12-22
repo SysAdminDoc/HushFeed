@@ -1299,7 +1299,7 @@ public class SettingsL10nTest {
      * The width of a toast's line, in text sizes. An S22 at font scale 1 cut toasts at 15.1 text
      * sizes, and the rest is room for a phone with a wider font.
      */
-    private static final float TOAST_LINE = 14.5f;
+    static final float TOAST_LINE = 14.5f;
 
     /** The lines {@code message} takes in a toast, with each value shown as five characters. */
     static int toastLines(String message) {

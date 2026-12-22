@@ -35,6 +35,7 @@ public class SettingsActionBannerTest {
     @Before public void setUp() {
         activity = Robolectric.buildActivity(Activity.class).setup().visible().get();
         Utils.setContext(activity);
+        Utils.cancelToasts(); // The last test's, which nothing here takes down.
         content = new FrameLayout(activity);
         content.setTag(SettingsActionBanner.CONTENT_ROOT_TAG);
         activity.setContentView(content);

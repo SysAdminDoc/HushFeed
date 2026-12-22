@@ -57,6 +57,7 @@ public class GateReportExportTest {
     public void emptyReportUsesSharedSensitiveClipboardHandlingWhereSupported() {
         Context context = RuntimeEnvironment.getApplication();
         Utils.setContext(context);
+        Utils.cancelToasts(); // The last test's, which nothing here takes down.
         ShadowToast.reset();
 
         assertTrue(GateReportExport.copy(context, ""));

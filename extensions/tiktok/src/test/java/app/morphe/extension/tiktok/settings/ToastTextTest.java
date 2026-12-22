@@ -10,7 +10,14 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
 import android.content.Context;
+import android.content.res.Configuration;
+import android.content.res.Resources;
+import android.graphics.Typeface;
 import android.os.Looper;
+import android.text.StaticLayout;
+import android.text.TextPaint;
+import android.util.TypedValue;
+import android.widget.Toast;
 
 import org.junit.Before;
 import org.junit.Rule;
@@ -22,7 +29,9 @@ import org.robolectric.Shadows;
 import org.robolectric.annotation.Config;
 import org.robolectric.annotation.GraphicsMode;
 import org.robolectric.shadows.ShadowToast;
+import org.robolectric.util.ReflectionHelpers;
 
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -77,7 +86,7 @@ public class ToastTextTest {
         for (String message : new String[]{LONG_NAME, "One line\nanother line\na third line that would be cut"}) {
             List<String> parts = ToastText.parts(context, message);
             assertTrue(message, parts.size() > 1);
-            assertEquals(letters(message), letters(String.join("", parts)));
+            assertEquals("", left(message, parts));
             for (String part : parts) assertTrue(part, SettingsL10nTest.toastLines(part) <= 2);
         }
     }
@@ -91,7 +100,8 @@ public class ToastTextTest {
                 if (text.trim().isEmpty()) continue;
                 List<String> parts = ToastText.parts(context, text);
                 if (parts.size() > 1) split++;
-                if (!letters(text).equals(letters(String.join("", parts)))) wrong.add(language + " lost some of: " + text);
+                String left = left(text, parts);
+                if (!left.isEmpty()) wrong.add(language + ": " + left);
             }
         }
         assertTrue(wrong.size() + ": " + wrong.subList(0, Math.min(10, wrong.size())), wrong.isEmpty());
@@ -110,7 +120,128 @@ public class ToastTextTest {
         assertEquals(parts.get(parts.size() - 1), ShadowToast.getTextOfLatestToast());
     }
 
-    private static String letters(String text) {
-        return text.replaceAll("\\s+", "");
+    /** The rest of a sentence cut in two shares its toast with the next one, with the space between them. */
+    @Test public void aSentenceCutInTwoKeepsTheSpaceAfterIt() {
+        List<String> parts = ToastText.parts(context, LONG_NAME);
+        String last = parts.get(parts.size() - 1);
+        assertTrue(last, last.endsWith("Holidays. Tap it to watch."));
+    }
+
+    /** Android's own font size table, which from Android 14 makes small text grow by more than the setting says. */
+    @Test public void theFontSizeCountsAsAndroidDrawsIt() {
+        RuntimeEnvironment.setFontScale(1.5f);
+        Resources resources = context.getResources();
+        float drawn = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 14, resources.getDisplayMetrics())
+                / (14 * resources.getDisplayMetrics().density);
+        assertTrue("the table isn't in use: " + drawn, drawn > 1.55f);
+        assertEveryPartFits(SettingsL10nTest.TOAST_LINE / drawn, 400);
+    }
+
+    /** Android's Bold text setting draws a toast's letters wider. */
+    @Test public void boldTextLeavesLessInEachToast() {
+        Resources resources = context.getResources();
+        Configuration bold = new Configuration(resources.getConfiguration());
+        bold.fontWeightAdjustment = 300;
+        resources.updateConfiguration(bold, resources.getDisplayMetrics());
+        assertEveryPartFits(SettingsL10nTest.TOAST_LINE, 700);
+    }
+
+    private void assertEveryPartFits(float line, int weight) {
+        TextPaint paint = new TextPaint();
+        paint.setTextSize(100);
+        paint.setTypeface(Typeface.create(Typeface.DEFAULT, weight, false));
+        List<String> cut = new ArrayList<>();
+        for (String text : L10nTranslations.of("de").values()) {
+            for (String part : ToastText.parts(context, text)) {
+                if (StaticLayout.Builder.obtain(part, 0, part.length(), paint, Math.round(100 * line)).build()
+                        .getLineCount() > 2) cut.add(part);
+            }
+        }
+        assertTrue(cut.size() + " toasts are cut: " + cut.subList(0, Math.min(5, cut.size())), cut.isEmpty());
+    }
+
+    /** Ten sentences that each take a toast of their own. */
+    private static final String TEN = "The first of ten sentences, each of them a toast of its own. "
+            + "The second of ten sentences, each of them a toast of its own. "
+            + "The third of ten sentences, each of them a toast of its own. "
+            + "The fourth of ten sentences, each of them a toast of its own. "
+            + "The fifth of ten sentences, each of them a toast of its own. "
+            + "The sixth of ten sentences, each of them a toast of its own. "
+            + "The seventh of ten sentences, each of them a toast of its own. "
+            + "The eighth of ten sentences, each of them a toast of its own. "
+            + "The ninth of ten sentences, each of them a toast of its own. "
+            + "The tenth of ten sentences, each of them a toast of its own.";
+
+    /** Android drops an app's sixth toast without a word, so the rest wait until one is gone. */
+    @Test public void aMessageOfTenToastsNeverHasMoreThanFourWaitingInAndroid() {
+        List<String> parts = ToastText.parts(context, TEN);
+        assertEquals(10, parts.size());
+        ShadowToast.reset();
+        Utils.showToastLong(TEN);
+        List<String> shown = new ArrayList<>();
+        for (int gone = 0; gone < parts.size(); gone++) {
+            idle(Duration.ZERO);
+            assertEquals(Math.min(parts.size(), gone + 4), ShadowToast.shownToastCount());
+            Toast oldest = Shadows.shadowOf(RuntimeEnvironment.getApplication()).getShownToasts().get(gone);
+            shown.add(ShadowToast.getTextOfLatestToast());
+            hide(oldest);
+        }
+        idle(Duration.ofMinutes(5));
+        assertEquals(parts.size(), ShadowToast.shownToastCount());
+        for (String part : parts) assertTrue(part, ShadowToast.showedToast(part));
+        assertEquals(parts.subList(3, 10), shown.subList(0, 7));
+    }
+
+    /** A toast Android dropped is never hidden, and the ones behind it come up all the same. */
+    @Test public void aToastThatNeverGoesDoesNotHoldUpTheRest() {
+        ShadowToast.reset();
+        Utils.showToastLong(TEN);
+        idle(Duration.ofSeconds(7));
+        assertEquals("the four were given up on while they could still be up", 4, ShadowToast.shownToastCount());
+        idle(Duration.ofMinutes(5));
+        assertEquals(10, ShadowToast.shownToastCount());
+        assertEquals("The tenth of ten sentences, each of them a toast of its own.",
+                ShadowToast.getTextOfLatestToast());
+    }
+
+    /** The save banner takes the toasts down, and the ones still waiting would come up over it. */
+    @Test public void takingTheToastsDownDropsTheOnesStillWaiting() {
+        ShadowToast.reset();
+        Utils.showToastLong(TEN);
+        idle(Duration.ZERO);
+        List<Toast> up = new ArrayList<>(Shadows.shadowOf(RuntimeEnvironment.getApplication()).getShownToasts());
+        Utils.cancelToasts();
+        for (Toast toast : up) {
+            assertTrue("a toast stayed up", Shadows.shadowOf(toast).isCancelled());
+            hide(toast);
+        }
+        idle(Duration.ofMinutes(5));
+        assertEquals(4, ShadowToast.shownToastCount());
+
+        Utils.showToastLong(TEN);
+        idle(Duration.ZERO);
+        assertEquals("the ones taken down still count", 8, ShadowToast.shownToastCount());
+    }
+
+    private static void idle(Duration time) {
+        Shadows.shadowOf(Looper.getMainLooper()).idleFor(time);
+    }
+
+    /** What Android does when {@code toast} has left the screen; the test's Android never takes one down. */
+    private static void hide(Toast toast) {
+        List<Toast.Callback> callbacks = ReflectionHelpers.getField(toast, "mCallbacks");
+        for (Toast.Callback callback : new ArrayList<>(callbacks)) callback.onToastHidden();
+    }
+
+    /** What {@code parts} left out of {@code text} or ran together, or nothing when it's all there. */
+    private static String left(String text, List<String> parts) {
+        int at = 0;
+        for (String part : parts) {
+            int start = text.indexOf(part, at);
+            if (start < 0) return "\"" + part + "\" isn't in: " + text;
+            if (!text.substring(at, start).trim().isEmpty()) return "lost \"" + text.substring(at, start) + "\" of: " + text;
+            at = start + part.length();
+        }
+        return text.substring(at).trim().isEmpty() ? "" : "lost \"" + text.substring(at) + "\" of: " + text;
     }
 }

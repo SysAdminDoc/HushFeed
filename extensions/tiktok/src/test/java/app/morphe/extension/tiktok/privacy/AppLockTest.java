@@ -72,6 +72,7 @@ public class AppLockTest {
     @Before public void setUp() {
         application = RuntimeEnvironment.getApplication();
         Utils.setContext(application);
+        Utils.cancelToasts(); // The last test's, which nothing here takes down.
         AppLock.resetForTests(application);
         Settings.APP_LOCK.save(true);
         Settings.APP_LOCK_TIMEOUT.save("5");

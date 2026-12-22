@@ -83,6 +83,7 @@ public class LivePipShareTest {
 
     @Before public void setUp() {
         Utils.setContext(RuntimeEnvironment.getApplication());
+        Utils.cancelToasts(); // The last test's, which nothing here takes down.
         SettingsStatus.liveControlsEnabled = true;
         SettingsStatus.pictureInPictureEnabled = true;
         Settings.RECORD_LIVE.save(true);

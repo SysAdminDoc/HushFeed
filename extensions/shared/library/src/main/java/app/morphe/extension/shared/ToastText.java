@@ -7,19 +7,30 @@
 package app.morphe.extension.shared;
 
 import android.content.Context;
+import android.content.res.Configuration;
+import android.graphics.Typeface;
 import android.os.Build;
+import android.os.Handler;
+import android.os.Looper;
 import android.text.StaticLayout;
 import android.text.TextPaint;
+import android.util.DisplayMetrics;
+import android.util.TypedValue;
+import android.view.accessibility.AccessibilityManager;
+import android.widget.Toast;
+
+import androidx.annotation.RequiresApi;
 
 import java.text.BreakIterator;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 
 /**
- * Splits a message into toasts Android shows whole. From Android 12 the system draws a text toast
- * and cuts it after two lines, so a longer message goes out as several toasts, which queue.
+ * Shows a message in toasts Android shows whole. From Android 12 the system draws a text toast
+ * and cuts it after two lines, so a longer message goes out as several toasts, one after another.
  */
 public final class ToastText {
 
@@ -35,8 +46,83 @@ public final class ToastText {
      */
     private static final float LINE_WIDTH = 14.5f;
 
+    /** The size of a toast's text, in sp. */
+    private static final float TOAST_SP = 14f;
+
     /** Any size does, since the width above is counted in it. Large, so rounding doesn't matter. */
     private static final float TEXT_SIZE = 100f;
+
+    /**
+     * Android keeps five of an app's toasts at a time and drops any after that without a word, so
+     * the rest wait here. One place is left for a toast of TikTok's own.
+     */
+    private static final int MOST_AT_ONCE = 4;
+
+    /** How long a long toast stays up, unless the phone's accessibility settings give more time to read. */
+    private static final int LONG_TOAST_MS = 3_500;
+
+    /**
+     * Below Android 12 nothing says a toast has gone, so this many are remembered for
+     * {@link #cancel()}. Plenty for one save's worth, and older ones have long since gone.
+     */
+    private static final int REMEMBERED = 8;
+
+    /** The toasts Android has, up or behind the one that is, oldest first. Main thread only. */
+    private static final ArrayDeque<Toast> given = new ArrayDeque<>();
+
+    /** The toasts Android hasn't been given yet, oldest first. Main thread only. */
+    private static final ArrayDeque<Toast> waiting = new ArrayDeque<>();
+
+    /**
+     * Shows [message], in as many toasts as it takes, after any still to come. Main thread only.
+     *
+     * @param duration Either {@link Toast#LENGTH_SHORT} or {@link Toast#LENGTH_LONG}.
+     */
+    static void show(Context context, String message, int duration) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
+            Toast toast = Toast.makeText(context, message, duration);
+            given.add(toast);
+            while (given.size() > REMEMBERED) given.remove();
+            toast.show();
+            return;
+        }
+        for (String part : parts(context, message)) waiting.add(Toast.makeText(context, part, duration));
+        handOver(context);
+    }
+
+    /** Gives Android the next toasts, up to its share, and again each time one of them is gone. */
+    @RequiresApi(Build.VERSION_CODES.S)
+    private static void handOver(Context context) {
+        while (given.size() < MOST_AT_ONCE && !waiting.isEmpty()) {
+            Toast toast = waiting.remove();
+            given.add(toast);
+            Handler main = new Handler(Looper.getMainLooper());
+            Runnable gone = () -> {
+                if (given.remove(toast)) handOver(context);
+            };
+            toast.addCallback(new Toast.Callback() {
+                @Override public void onToastHidden() {
+                    main.removeCallbacks(gone);
+                    main.post(gone);
+                }
+            });
+            // Android can also drop a toast, which is then never hidden. Go on without it well after
+            // it and the ones before it would have been.
+            long stays = context.getSystemService(AccessibilityManager.class)
+                    .getRecommendedTimeoutMillis(LONG_TOAST_MS, AccessibilityManager.FLAG_CONTENT_TEXT);
+            main.postDelayed(gone, given.size() * 3 * stays);
+            toast.show();
+        }
+    }
+
+    /**
+     * Takes these toasts off the screen, with any behind them and any still to come. Harmless for
+     * those already gone. Main thread only.
+     */
+    static void cancel() {
+        waiting.clear();
+        while (!given.isEmpty()) given.remove().cancel();
+    }
 
     /** [message] as the toasts to show one after another: itself alone where it fits. */
     public static List<String> parts(Context context, String message) {
@@ -46,8 +132,16 @@ public final class ToastText {
         TextPaint paint = new TextPaint();
         paint.setTextSize(TEXT_SIZE);
         paint.setTextLocale(locale);
-        // The toast's text grows with the phone's font size and its width doesn't.
-        float scale = Math.max(1f, context.getResources().getConfiguration().fontScale);
+        // Android's Bold text setting makes a toast's letters wider too.
+        int bolder = context.getResources().getConfiguration().fontWeightAdjustment;
+        if (bolder != 0 && bolder != Configuration.FONT_WEIGHT_ADJUSTMENT_UNDEFINED) {
+            paint.setTypeface(Typeface.create(Typeface.DEFAULT, Math.max(1, Math.min(1000, 400 + bolder)), false));
+        }
+        // The toast's text grows with the phone's font size and its width doesn't. From Android 14
+        // text this small grows by more than the font size says, so ask for the size it comes out at.
+        DisplayMetrics metrics = context.getResources().getDisplayMetrics();
+        float scale = Math.max(1f, TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, TOAST_SP, metrics)
+                / (TOAST_SP * metrics.density));
         int width = Math.round(TEXT_SIZE * LINE_WIDTH / scale);
         if (cutAt(message, paint, width) < 0) return Collections.singletonList(message);
 
@@ -63,8 +157,9 @@ public final class ToastText {
                 continue;
             }
             add(parts, held);
-            // A sentence too long for a toast of its own goes on in the next one.
-            held = sentence.trim();
+            // A sentence too long for a toast of its own goes on in the next one. It keeps the space
+            // after it, for a next sentence that shares its last toast.
+            held = sentence;
             for (int cut = cutAt(held, paint, width); cut > 0; cut = cutAt(held, paint, width)) {
                 add(parts, held.substring(0, cut));
                 held = held.substring(cut);

@@ -829,34 +829,19 @@ public class Utils {
                 Logger.printException(() -> "Cannot show toast (context is null): " + messageToToast);
             } else {
                 Logger.printDebug(() -> "Showing toast: " + messageToToast);
-                for (String part : ToastText.parts(currentContext, messageToToast)) {
-                    Toast toast = Toast.makeText(currentContext, part, toastDuration);
-                    shownToasts.addLast(toast);
-                    while (shownToasts.size() > SHOWN_TOASTS_KEPT) shownToasts.removeFirst();
-                    toast.show();
-                }
+                ToastText.show(currentContext, messageToToast, toastDuration);
             }
         });
     }
 
     /**
-     * The toasts that may still be up or waiting their turn, oldest first, for
-     * {@link #cancelToasts()}. Android shows an app's toasts one after another, so keeping only
-     * the newest missed the one on screen: a toast queued behind "Saving" was the one cancelled,
-     * and "Saving" stayed on top of the banner that replaced it. Main thread only.
-     */
-    private static final java.util.ArrayDeque<Toast> shownToasts = new java.util.ArrayDeque<>();
-
-    /** Plenty for one save's worth of toasts. Older ones have long since gone. */
-    private static final int SHOWN_TOASTS_KEPT = 8;
-
-    /**
      * Takes this app's toasts off the screen, the one up and any queued behind it, for something
-     * about to say the next thing in the same spot. Harmless for those already gone. Main thread
-     * only.
+     * about to say the next thing in the same spot. Android shows them one after another, so
+     * cancelling only the newest left "Saving" on top of the banner that replaced it. Harmless for
+     * those already gone. Main thread only.
      */
     public static void cancelToasts() {
-        while (!shownToasts.isEmpty()) shownToasts.removeFirst().cancel();
+        ToastText.cancel();
     }
 
     /**

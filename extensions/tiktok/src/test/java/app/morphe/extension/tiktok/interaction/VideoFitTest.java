@@ -9,8 +9,10 @@ import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
 import android.content.Context;
+import android.os.Looper;
 import android.preference.PreferenceActivity;
 import android.preference.PreferenceScreen;
+import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
@@ -28,6 +30,7 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
+import org.robolectric.Shadows;
 import org.robolectric.annotation.Config;
 
 /** What size a video is laid out at once the whole of it has to be on screen. */
@@ -795,6 +798,95 @@ public class VideoFitTest {
             assertSame(visible, VideoFit.fitted(video, visible));
             Settings.FIT_VIDEO_TO_SCREEN.save(false);
             assertSame(nativeCrop, VideoFit.fitted(video, nativeCrop));
+        } finally {
+            Settings.FIT_VIDEO_TO_SCREEN.resetToDefault();
+        }
+    }
+
+    /**
+     * What TikTok 48.3.3 does to a portrait video while its comments are open: it keeps the scale
+     * and offsets the view has, draws it smaller and higher, and writes those back at the end. The
+     * view's own size is never touched, so a crop is gone while the sheet is up and back after it.
+     */
+    private static final class CommentSheet {
+        private final View video;
+        private final float scale, across, down;
+        CommentSheet(View video) {
+            this.video = video;
+            scale = video.getScaleX();
+            across = video.getTranslationX();
+            down = video.getTranslationY();
+        }
+        void open(int room) {
+            float small = (float) room / video.getHeight();
+            video.setScaleX(small);
+            video.setScaleY(small);
+            video.setTranslationY((room - ((View) video.getParent()).getHeight()) / 2f);
+        }
+        void close() {
+            video.setScaleX(scale);
+            video.setScaleY(scale);
+            video.setTranslationX(across);
+            video.setTranslationY(down);
+        }
+    }
+
+    /** Hands the view a result the way TikTok's cell does, then lays its space out. */
+    private static void apply(FrameLayout space, View video, Result result) {
+        Result given = (Result) VideoFit.fitted(video, result);
+        FrameLayout.LayoutParams params = (FrameLayout.LayoutParams) video.getLayoutParams();
+        params.width = given.getWidth();
+        params.height = given.getHeight();
+        video.setLayoutParams(params);
+        video.setTranslationX(given.getTranslateX());
+        video.setTranslationY(given.getTranslateY());
+        space.measure(View.MeasureSpec.makeMeasureSpec(1440, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(2783, View.MeasureSpec.EXACTLY));
+        space.layout(0, 0, 1440, 2783);
+    }
+
+    /** The pixels of the video's width cut off at the two edges of a 1440 wide screen. */
+    private static float cutOff(View video) {
+        return Math.max(0f, video.getWidth() * video.getScaleX() - 1440);
+    }
+
+    // #737: the S23 Ultra's screenshot is 1440 x 2783. A 9:16 video is 1565 wide at that height and
+    // loses 8% of it, under the 15% TikTok allows itself, so its sides are off the screen.
+    @Test public void aFittedVideoStaysWholeAfterItsCommentsClose() {
+        try (var controller = Robolectric.buildActivity(android.app.Activity.class).setup().visible()) {
+            var activity = controller.get();
+            Utils.setContext(activity);
+            FrameLayout space = new FrameLayout(activity);
+            View video = new View(activity);
+            space.addView(video, new FrameLayout.LayoutParams(1, 1, Gravity.CENTER));
+            space.layout(0, 0, 1440, 2783);
+            Result crop = new Result(1565, 2783, 0f, 0f, new Object());
+
+            Settings.FIT_VIDEO_TO_SCREEN.save(false);
+            apply(space, video, crop);
+            assertEquals("TikTok's own crop", 125f, cutOff(video), 0f);
+            CommentSheet comments = new CommentSheet(video);
+            comments.open(1150);
+            assertEquals(0f, cutOff(video), 0f);
+            comments.close();
+            assertEquals(125f, cutOff(video), 0f);
+
+            Settings.FIT_VIDEO_TO_SCREEN.save(true);
+            apply(space, video, crop);
+            assertEquals(0f, cutOff(video), 0f);
+            comments = new CommentSheet(video);
+            comments.open(1150);
+            // The cell can size its video again with the sheet up, for a skylight or a new layout.
+            apply(space, video, crop);
+            comments.open(1150);
+            Shadows.shadowOf(Looper.getMainLooper()).idle();
+            comments.close();
+            Shadows.shadowOf(Looper.getMainLooper()).idle();
+            assertEquals("the sides went again as the comments closed", 0f, cutOff(video), 0f);
+            assertEquals(1440, video.getWidth());
+            assertEquals(2560, video.getHeight(), 1);
+            assertEquals("whole, and in the middle", (2783 - 2560) / 2, video.getTop(), 1);
+            assertEquals(0f, video.getTranslationY(), 0f);
         } finally {
             Settings.FIT_VIDEO_TO_SCREEN.resetToDefault();
         }

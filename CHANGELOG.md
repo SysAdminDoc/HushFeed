@@ -56,7 +56,7 @@ Every Hushfeed release, newest first.
 ### Changes
 
 * `Right column colors` set to black paints TikTok's Auto scroll button too, and takes the dark pill behind it away so you can read it (#732).
-* `Video text color` and `Backdrop behind video text` reach the description in the full screen player. They stopped at the creator's name there (#732).
+* `Video text color` and `Backdrop behind video text` work in the full screen player too. The creator's name and the description both kept TikTok's look there (#732).
 * `Block popups` can now stop the sheet that asks you to rate TikTok with stars. It joins the checklist as `rate_your_experience` the first time TikTok tries to show it, and `Hide every pop-up` hides it too.
 * See-through bars now fill 9:16 videos edge to edge on phones using gesture navigation too (#145).
 * You can now hide TikTok's floating Auto scroll icon on videos without removing Auto scroll from the hold menu (#732).

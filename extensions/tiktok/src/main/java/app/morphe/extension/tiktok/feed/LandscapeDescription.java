@@ -7,6 +7,7 @@ package app.morphe.extension.tiktok.feed;
 import android.graphics.Paint;
 import android.text.Layout;
 import android.view.View;
+import android.widget.TextView;
 
 import java.lang.ref.WeakReference;
 import java.util.ArrayList;
@@ -16,14 +17,26 @@ import java.util.WeakHashMap;
 import app.morphe.extension.shared.Logger;
 
 /**
- * The full screen player shares the feed's creator name but writes the description through a view
- * of its own, so the video text color and backdrop stopped at the name there (#732). Its text size
- * stays TikTok's, since the player folds the text at a height measured for that size.
+ * The full screen player writes the description and the creator's name into views of its own, so the
+ * video text color and backdrop never reached them there (#732). Their text size stays TikTok's: the
+ * player folds the description at a height measured for that size, and the name sits in a small pill.
  */
 public final class LandscapeDescription {
     private static final Map<View, LandscapeDescription> SHOWN = new WeakHashMap<>();
     /** Each paint we colored: TikTok's color, then ours. The folded and full text come and go. */
     private static final Map<Paint, int[]> COLORED = new WeakHashMap<>();
+
+    private static final Map<TextView, Name> NAMES = new WeakHashMap<>();
+
+    private static final class Name {
+        final FeedTextStyle.Tint tint = new FeedTextStyle.Tint();
+        final FeedTextStyle.Band band = new FeedTextStyle.Band();
+
+        void style(TextView view) {
+            tint.apply(view);
+            band.apply(view);
+        }
+    }
 
     private final FeedTextStyle.Band band = new FeedTextStyle.Band();
     private WeakReference<Layout> lines = new WeakReference<>(null);
@@ -46,10 +59,29 @@ public final class LandscapeDescription {
         }
     }
 
+    /** The player is about to write the creator's name here, for a new video too. */
+    public static void name(TextView view) {
+        if (view == null) return;
+        try {
+            Name shown = NAMES.get(view);
+            if (shown == null) {
+                shown = new Name();
+                NAMES.put(view, shown);
+            }
+            shown.style(view);
+        } catch (Throwable error) {
+            Logger.printException(() -> "Could not style the full screen player's creator name", error);
+        }
+    }
+
     /** A setting or Pause changed behind the player. */
     static void refresh() {
         for (View view : new ArrayList<>(SHOWN.keySet())) {
             LandscapeDescription shown = SHOWN.get(view);
+            if (shown != null) shown.style(view);
+        }
+        for (TextView view : new ArrayList<>(NAMES.keySet())) {
+            Name shown = NAMES.get(view);
             if (shown != null) shown.style(view);
         }
     }
@@ -73,6 +105,7 @@ public final class LandscapeDescription {
 
     static void resetForTests() {
         SHOWN.clear();
+        NAMES.clear();
         COLORED.clear();
     }
 }

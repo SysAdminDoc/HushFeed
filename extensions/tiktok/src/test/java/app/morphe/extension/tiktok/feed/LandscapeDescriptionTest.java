@@ -122,6 +122,42 @@ public class LandscapeDescriptionTest {
         LandscapeDescription.lines(null, next);
     }
 
+    /** The name is in a pill of the player's own, with a view the feed never binds. */
+    @Test public void theCreatorsNameTakesTheColorAndBackdropAndGivesBothBack() {
+        TextView name = new TextView(RuntimeEnvironment.getApplication());
+        name.setTextColor(TIKTOK);
+        float size = name.getTextSize();
+        Drawable own = new ColorDrawable(Color.TRANSPARENT);
+        name.setBackground(own);
+        LandscapeDescription.name(name);
+        assertEquals("off", TIKTOK, name.getCurrentTextColor());
+        assertSame(own, name.getBackground());
+
+        Settings.FEED_TEXT_COLOR.save("yellow");
+        Settings.FEED_TEXT_BACKDROP.save("black");
+        changed();
+        assertEquals("the name that's already up", YELLOW, name.getCurrentTextColor());
+        assertEquals(0x99000000, ((android.graphics.drawable.GradientDrawable) name.getBackground()).getColor().getDefaultColor());
+
+        // The next video writes a name into the same pill, and TikTok's own color with it.
+        name.setTextColor(Color.RED);
+        LandscapeDescription.name(name);
+        assertEquals("the next video's name", YELLOW, name.getCurrentTextColor());
+        assertEquals("the pill has no room for a bigger one", size, name.getTextSize(), 0);
+
+        PausedProcess.set(true);
+        changed();
+        assertEquals("TikTok's newest color", Color.RED, name.getCurrentTextColor());
+        assertSame(own, name.getBackground());
+        PausedProcess.set(false);
+        Settings.FEED_TEXT_COLOR.save("off");
+        Settings.FEED_TEXT_BACKDROP.save("off");
+        changed();
+        assertEquals(Color.RED, name.getCurrentTextColor());
+        assertSame(own, name.getBackground());
+        LandscapeDescription.name(null);
+    }
+
     /** Coming back to the player from Hushfeed's settings binds nothing, so its names keep their look. */
     @Test public void theNameBesideItStaysStyledWhenThePlayerComesBack() {
         Settings.FEED_TEXT_BACKDROP.save("black");

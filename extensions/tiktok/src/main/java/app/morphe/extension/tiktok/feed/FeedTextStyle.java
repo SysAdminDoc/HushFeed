@@ -4,10 +4,12 @@
  */
 package app.morphe.extension.tiktok.feed;
 
+import android.content.res.ColorStateList;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.util.TypedValue;
 import android.view.View;
+import android.widget.TextView;
 
 import app.morphe.extension.tiktok.settings.Settings;
 
@@ -39,6 +41,31 @@ final class FeedTextStyle {
             case "gray": return 0x99707070;
             case "white": return 0xCCFFFFFF;
             default: return 0;
+        }
+    }
+
+    /** One text view's color, and the colors to give back when it goes. */
+    static final class Tint {
+        private ColorStateList nativeColors;
+        private int written;
+
+        void apply(TextView text) {
+            int color = color();
+            if (color == 0) {
+                restore(text);
+                return;
+            }
+            // A color TikTok wrote since ours is the newer one to go back to.
+            if (written == 0 || text.getCurrentTextColor() != written) nativeColors = text.getTextColors();
+            if (text.getCurrentTextColor() != color) text.setTextColor(color);
+            written = color;
+        }
+
+        void restore(TextView text) {
+            if (written == 0) return;
+            if (text.getCurrentTextColor() == written) text.setTextColor(nativeColors);
+            nativeColors = null;
+            written = 0;
         }
     }
 

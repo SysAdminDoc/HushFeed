@@ -60,6 +60,7 @@ internal fun MutableMethod.bindAuthorSize() {
 internal fun installFeedText() {
     val native = resolveFeedText { classDefByOrNull(it) }
     val landscape = resolveLandscapeLines { classDefByOrNull(it) }
+    val landscapeName = resolveLandscapeName { classDefByOrNull(it) }
     val extension = mutableClassDefBy(FEED_TEXT)
     fun bridge(name: String) = extension.methods.singleOrNull { it.name == name }
         ?: throw PatchException("Feed text sizes: missing $name bridge")
@@ -150,6 +151,7 @@ internal fun installFeedText() {
         "invoke-static/range { p0 .. p0 }, $FEED_TEXT->authorOwnerBound(Ljava/lang/Object;)V")
     mutableClassDefBy(AUTHOR).findMutableMethodOf(native.authorBind).bindAuthorSize()
     mutableClassDefBy(landscape.method.definingClass).findMutableMethodOf(landscape.method).styleLandscapeLines(landscape)
+    mutableClassDefBy(LANDSCAPE_AVATAR_ASSEM).findMutableMethodOf(landscapeName.method).styleLandscapeName(landscapeName)
 }
 
 @Suppress("unused")

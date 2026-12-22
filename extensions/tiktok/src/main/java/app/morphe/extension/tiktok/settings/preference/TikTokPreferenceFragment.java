@@ -335,7 +335,7 @@ public class TikTokPreferenceFragment extends TikTokPreferenceBinding {
         reasonSummaries.clear();
         // The bar isn't a row: onCreateView pins it above the list, so it stays as the rows scroll.
         masterHeader = SettingsHeaderPreference.master(context, this::navigateBack);
-        home.build(context, preferenceScreen);
+        createMasterMenu(context, preferenceScreen);
         if (settingsAsList()) home.showAsList(true);
         Bundle arguments = getArguments();
         ArrayList<String> expanded = restoringState ? restoredExpanded
@@ -1416,6 +1416,14 @@ public class TikTokPreferenceFragment extends TikTokPreferenceBinding {
             budgetTicks.postDelayed(this, 60_000L);
         }
     };
+
+    /**
+     * Builds the home page. An add-on bundle wraps this method by name to put its own row on the
+     * page (Add-on bundles in the README), so it stays on the fragment with this signature.
+     */
+    private void createMasterMenu(Context context, PreferenceScreen screen) {
+        home.build(context, screen);
+    }
 
     @Override
     public void onResume() {

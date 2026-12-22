@@ -220,7 +220,7 @@ public class FeedNavigationPreferenceCategory extends ConditionalPreferenceCateg
                     Settings.INBOX_TAB_FLIPS_READ_RECEIPTS
             ));
         }
-        addHoldMenu(context);
+        if (SettingsStatus.feedNavigationEnabled) addHoldMenu(context);
         addPreference(new TogglePreference(
                 context,
                 "Keep For You on a Home tap",
@@ -323,7 +323,6 @@ public class FeedNavigationPreferenceCategory extends ConditionalPreferenceCateg
 
     /** The menu on a held Home, Inbox or Profile tab (#762), and what's in each tab's. */
     private void addHoldMenu(Context context) {
-        if (!SettingsStatus.feedNavigationEnabled) return;
         addPreference(new TogglePreference(
                 context,
                 "Menu on a held bottom tab",

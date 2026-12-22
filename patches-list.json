@@ -1465,6 +1465,15 @@
           "values": null
         },
         {
+          "key": "auto_advance_hide_indicator",
+          "title": "Default: auto advance hide indicator",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
           "key": "auto_scroll_in_menu",
           "title": "Default: auto scroll in menu",
           "description": null,
@@ -4723,7 +4732,7 @@
     },
     {
       "name": "Feed filter",
-      "description": "Hides ads in the feed, and lets you hide other things you don't want to see, like LIVEs, Shop posts, AI videos or videos with words, creators or sounds you pick. Hiding ads is on by default. Everything else starts off in Hushfeed settings > Feed filter.",
+      "description": "Hides ads in the feed, and lets you hide other things you don't want to see, like LIVEs, Shop posts, AI videos or videos with words, creators or sounds you pick. Hiding ads and creator commission posts is on by default. Everything else starts off in Hushfeed settings > Feed filter.",
       "category": "Feed",
       "use": true,
       "dependencies": [
@@ -5182,6 +5191,24 @@
         {
           "key": "hide_paid_partnership",
           "title": "Default: hide paid partnership",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "hide_creator_commission",
+          "title": "Default: hide creator commission",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": true,
+          "values": null
+        },
+        {
+          "key": "hide_promotion_on_profiles",
+          "title": "Default: hide promotion on profiles",
           "description": null,
           "required": false,
           "type": "kotlin.Boolean",

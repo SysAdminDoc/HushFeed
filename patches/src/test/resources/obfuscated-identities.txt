@@ -403,10 +403,10 @@ patches/src/main/kotlin/app/morphe/patches/tiktok/profile/LocalProfileAppearance
 patches/src/main/kotlin/app/morphe/patches/tiktok/profile/LocalProfileAppearanceHooks.kt|LLLLLJIL
 patches/src/main/kotlin/app/morphe/patches/tiktok/profile/LocalProfileAppearanceHooks.kt|LX/0TL6;
 patches/src/main/kotlin/app/morphe/patches/tiktok/profile/LocalProfileAppearanceHooks.kt|LY/
-patches/src/main/kotlin/app/morphe/patches/tiktok/profile/LocalProfileAppearanceHooks.kt|LY/ARunnableS1S1201000_15_I1;
 patches/src/main/kotlin/app/morphe/patches/tiktok/profile/LocalProfileAppearanceHooks.kt|LY/ARunnableS0S1401000_13_I1;
 patches/src/main/kotlin/app/morphe/patches/tiktok/profile/LocalProfileAppearanceHooks.kt|LLFF
 patches/src/main/kotlin/app/morphe/patches/tiktok/profile/LocalProfileAppearanceHooks.kt|LX/0UTr;
+patches/src/main/kotlin/app/morphe/patches/tiktok/profile/LocalProfileAppearanceHooks.kt|LX/0TL8;
 # The supported 48.3.3 compile's own names, on purpose: TargetBuildPatch refuses an APK that
 # doesn't define them, which is how it tells a separately compiled file of the same version (#402).
 patches/src/main/kotlin/app/morphe/patches/tiktok/misc/diagnostics/TargetBuildPatch.kt|LX/

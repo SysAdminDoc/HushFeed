@@ -65,8 +65,8 @@ class LocalProfileAppearanceAnchorsTest {
             assertEquals("V", found.legacy.first.returnType)
             assertTrue(found.legacy.first.parameterTypes.isEmpty())
             assertEquals(PROTOCOL_BIND, found.nickname.first.name)
-            // Lambda group case bodies for the header and the Add name repaint (keys 0 and 1), a class of its own for the navbar's name.
-            assertEquals("LIZ\$0", found.repaint.first.name)
+            // Classes of their own for the header's repaint and the navbar's name, a lambda group case body for the Add name repaint.
+            assertEquals("LIZ", found.repaint.first.name)
             assertEquals(PROTOCOL_BIND, found.navbar.first.name)
             assertEquals("LIZ", found.navbarRepaint.first.name)
             assertEquals("LIZ\$0", found.navbarAddRepaint.name)
@@ -123,7 +123,7 @@ class LocalProfileAppearanceAnchorsTest {
             val capture = before[site.capture]
             patched.replaceNicknameAppearance(site)
             val after = patched.implementation!!.instructions.toList()
-            assertEquals(17, patched.implementation!!.registerCount)
+            assertEquals(13, patched.implementation!!.registerCount)
             assertEquals(before.size + 2, after.size)
             before.forEachIndexed { index, instruction ->
                 if (index != site.branch && index !in site.render..site.render + 2) {
@@ -131,27 +131,26 @@ class LocalProfileAppearanceAnchorsTest {
                 }
             }
             assertEquals(APPEARANCE_SELECT, after[site.branch].getReference<MethodReference>()!!.name)
-            // `this` is p0's low copy (p0 is v16, which no plain invoke can name) and the badge its own register.
-            assertEquals(listOf(12, 13), after[site.branch].namedRegisters())
+            // `this` is p0 itself in this frame, and the badge its own register.
+            assertEquals(listOf(12, 6), after[site.branch].namedRegisters())
             assertEquals(Opcode.MOVE_RESULT_OBJECT, after[site.branch + 1].opcode)
             assertEquals(listOf(0), after[site.branch + 1].namedRegisters())
             val branch = after[site.branch + 2] as OffsetInstruction
             val address = after.take(site.branch + 2).sumOf { it.codeUnits } + branch.codeOffset
             assertSame(target, after[addressIndex(after, address)])
             assertEquals(APPEARANCE_RENDER, after[site.render + 2].getReference<MethodReference>()!!.name)
-            assertEquals(listOf(12, 13, 11, 14), after[site.render + 2].namedRegisters())
+            assertEquals(listOf(12, 6, 1, 7), after[site.render + 2].namedRegisters())
             assertSame(capture, after[site.capture + 2])
-            // The lambda group's range constructor: the new repaint, the int, `this`, the badge, the text and case key 0.
-            assertEquals((10..15).toList(), capture.namedRegisters())
-            assertEquals(listOf("I", "Ljava/lang/Object;", "Ljava/lang/Object;", STRING, "I"),
+            // The repaint's own constructor: the new repaint, the int, `this`, the badge and the text.
+            assertEquals(listOf(0, 1, 12, 6, 7), capture.namedRegisters())
+            assertEquals(listOf("I", NICKNAME_OWNER, INTEGER, STRING),
                 capture.getReference<MethodReference>()!!.parameterTypes.map(CharSequence::toString))
-            assertEquals(0L, (before[site.capture - 1] as WideLiteralInstruction).wideLiteral)
         }
     }
 
     /**
      * #549: with no name set, the bind hands the measured header (48.3.2 `LJJZZI`, 48.2.3 `LJJZZIII`) TikTok's
-     * own badge straight from its register (v13, v6 on 48.2.3), so neither the local check nor the picked picture reached it. That one call
+     * own badge straight from its register (v6, v13 on 48.3.2), so neither the local check nor the picked picture reached it. That one call
      * goes through the bridge, which selects the badge and marks the render the way the named header does.
      */
     @Test fun `a profile with no name set hands the measured header the selected badge under the render mark`() {
@@ -168,7 +167,7 @@ class LocalProfileAppearanceAnchorsTest {
                 ref.definingClass == NICKNAME_OWNER && ref.name == measured.name } == true }
             assertTrue(calls.size > 1)
             assertTrue(noName in calls)
-            assertEquals(listOf(12, 13), stock[noName].namedRegisters().take(2))
+            assertEquals(listOf(12, 6), stock[noName].namedRegisters().take(2))
             assertEquals(listOf(INTEGER, STRING, "I", "Z"), measured.parameterTypes.map(CharSequence::toString))
 
             val patched = MutableMethod(original)
@@ -259,7 +258,7 @@ class LocalProfileAppearanceAnchorsTest {
             val found = find(apk)
             val constructor = found.classes.getValue(NICKNAME_REPAINT).methods.single { it.name == "<init>" }
             assertTrue(constructor.nullableNicknameCapture())
-            // p3 is the badge: the int, `this` and the badge come first, the case key last.
+            // p3 is the badge: the int and the protocol come first, the text last.
             val nullRejecting = MutableMethod(constructor).apply {
                 addInstructionsWithLabels(2, "invoke-static { p3 }, Lkotlin/jvm/internal/Intrinsics;->checkNotNull(Ljava/lang/Object;)V")
             }
@@ -574,7 +573,7 @@ class LocalProfileAppearanceAnchorsTest {
                     val at = after.indexOfFirst { it === capture }
                     assertTrue(at >= 0)
                     assertEquals("captureNicknameRepaint", after[at + 1].getReference<MethodReference>()!!.name)
-                    assertEquals(if (owner == NICKNAME_OWNER) listOf(10, 12) else listOf(7, 10), after[at + 1].namedRegisters())
+                    assertEquals(if (owner == NICKNAME_OWNER) listOf(0, 12) else listOf(7, 10), after[at + 1].namedRegisters())
                     assertEquals("viewPost", after[at + 2].getReference<MethodReference>()!!.name)
                 }
             }
@@ -628,7 +627,7 @@ class LocalProfileAppearanceAnchorsTest {
             val after = patched.implementation!!.instructions.toList()
             assertEquals(before.size, after.size)
             before.forEachIndexed { at, instruction -> if (at != index) assertSame(instruction, after[at]) }
-            assertEquals(listOf(12, 0, 6), after[index].namedRegisters())
+            assertEquals(listOf(12, 0, 7), after[index].namedRegisters())
             val header = nicknameAddNameBridge().implementation!!.instructions.toList()
             val calls = header.mapNotNull { it.getReference<MethodReference>() }
             assertEquals("setAddNameText", calls.first().name)
@@ -786,8 +785,8 @@ class LocalProfileAppearanceAnchorsTest {
             val found = find(apk)
             val (original, site) = found.nickname
             val wrongCapture = MutableMethod(original).apply {
-                replaceInstruction(site.capture, "invoke-direct/range { v9 .. v14 }, $NICKNAME_REPAINT-><init>(I" +
-                    "Ljava/lang/Object;Ljava/lang/Object;${STRING}I)V")
+                // The badge and the text in each other's place.
+                replaceInstruction(site.capture, "invoke-direct { v0, v1, v12, v7, v6 }, $NICKNAME_REPAINT-><init>(I$NICKNAME_OWNER$INTEGER$STRING)V")
             }
             assertNull(wrongCapture.nicknameAppearanceSite())
             val before = wrongCapture.implementation!!.instructions.toList()
@@ -826,7 +825,7 @@ class LocalProfileAppearanceAnchorsTest {
                 .flatMap { container.getEntry(it)!!.dexFile.classes }.associateBy { it.type }
             val legacy = classes.getValue(LEGACY_NICKNAME_OWNER).methods.mapNotNull { method -> method.legacyAppearanceSite()?.let { method to it } }.single()
             val nickname = classes.getValue(NICKNAME_OWNER).methods.mapNotNull { method -> method.nicknameAppearanceSite()?.let { method to it } }.single()
-            // The header repaint is the lambda group case its constructor's key leads to, the way the patch finds it.
+            // The header repaint is the body its own constructor call leads to, the way the patch finds it.
             val repaint = checkNotNull(callbackBody(nickname.first, nickname.second.capture) { classes[it] }) {
                 "no single repaint body behind the header's capture"
             }.let { method -> method to checkNotNull(method.nicknameRepaintSite()) { "${method.name} isn't the header repaint" } }

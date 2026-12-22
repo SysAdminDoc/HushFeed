@@ -32,7 +32,7 @@ Most switches start off, so a freshly patched TikTok looks and works the way it 
 
 Hushfeed v0.88.0 contains 162 patches for TikTok 48.2.1. New in this one: TikTok 48.2.1, a clearer glass bar, `Hide the heart on comments`, `Search in Add to collection`, and tab filters, Clear display and `Double tap` in TikTok Lite. It needs Morphe Manager 2.11.0 or newer.
 
-The main branch contains 164 patches. Translate one comment is new since v0.88.0.
+The main branch contains 165 patches, with `Gallery video preview` and `Translate one comment` new since v0.88.0.
 
 ## What it changes
 

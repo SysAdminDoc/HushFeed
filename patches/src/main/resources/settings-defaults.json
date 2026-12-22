@@ -694,7 +694,6 @@
       "only_full_videos_under_bars",
       "floating_bottom_bar",
       "collapse_bottom_bar",
-      "bottom_bar_collapsed",
       "liquid_glass_bottom_bar",
       "glass_tab_lens",
       "glass_sheets",
@@ -1774,12 +1773,6 @@
     "blocked_words_in_stickers": {
       "field": "BLOCKED_WORDS_IN_STICKERS",
       "key": "blocked_words_in_stickers",
-      "type": "boolean",
-      "default": false
-    },
-    "bottom_bar_collapsed": {
-      "field": "BOTTOM_BAR_COLLAPSED",
-      "key": "bottom_bar_collapsed",
       "type": "boolean",
       "default": false
     },

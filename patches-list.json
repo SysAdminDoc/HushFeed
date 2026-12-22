@@ -8741,6 +8741,15 @@
           "values": null
         },
         {
+          "key": "collapse_bottom_bar",
+          "title": "Default: collapse bottom bar",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
           "key": "liquid_glass_bottom_bar",
           "title": "Default: liquid glass bottom bar",
           "description": null,
@@ -9157,6 +9166,24 @@
         {
           "key": "hide_video_progress_bar",
           "title": "Default: hide video progress bar",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "hide_loading_line",
+          "title": "Default: hide loading line",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "see_through_search_bar",
+          "title": "Default: see through search bar",
           "description": null,
           "required": false,
           "type": "kotlin.Boolean",

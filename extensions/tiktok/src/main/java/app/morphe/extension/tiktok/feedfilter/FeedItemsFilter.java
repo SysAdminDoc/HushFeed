@@ -9,6 +9,7 @@ import app.morphe.extension.shared.diagnostics.HookStatus;
 import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.settings.BaseSettings;
 import app.morphe.extension.tiktok.SignedInUser;
+import app.morphe.extension.tiktok.interaction.LandscapeDislikes;
 import app.morphe.extension.tiktok.profile.OwnVideoStats;
 import app.morphe.extension.tiktok.seen.SeenVideoHistory;
 import app.morphe.extension.tiktok.settings.Settings;
@@ -304,6 +305,8 @@ public final class FeedItemsFilter {
             String aid = opened == null ? null : opened.getAid();
             markMainFeed(page, aid == null ? "" : aid);
             filterList(page);
+            // A player opened again later asks TikTok afresh, and gets the same videos.
+            if (page != null) page.items = LandscapeDislikes.without(page.items, true);
         } catch (Throwable ex) {
             HookStatus.threw("main feed", "landscape page", ex);
         }

@@ -1363,6 +1363,12 @@ public final class BlockAuthorOverlay {
                     toastInstead(message, ranItsTime);
                     return;
                 }
+                // Android takes every tap on a small window, so its button could never be
+                // pressed, and the words beside it broke in the middle.
+                if (android.os.Build.VERSION.SDK_INT >= 24 && activity.isInPictureInPictureMode()) {
+                    toastInstead(message, ranItsTime);
+                    return;
+                }
 
                 dismissUndo();
 

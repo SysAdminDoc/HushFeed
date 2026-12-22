@@ -398,4 +398,29 @@ public class NoticesTest {
     private static void idle() {
         Shadows.shadowOf(Looper.getMainLooper()).idle();
     }
+
+    /**
+     * Android takes every tap on the small window, so a button in it can't be pressed, and there's
+     * no room for words beside one.
+     */
+    @Test public void aSmallWindowGetsTheWordsAsAToast() {
+        Activity activity = Robolectric.buildActivity(Activity.class).setup().get();
+        Utils.setContext(activity);
+        FrameLayout root = new FrameLayout(activity);
+        activity.setContentView(root);
+        org.robolectric.shadows.ShadowToast.reset();
+        org.robolectric.util.ReflectionHelpers.setField(org.robolectric.Shadows.shadowOf(activity),
+                "isInPictureInPictureMode", true);
+        BlockAuthorOverlay.showActionBanner(root, "LIVE recording saved to DCIM/TikTok", "Open", () -> {});
+        org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
+        assertEquals("nothing goes into the small window", 0, root.getChildCount());
+        assertEquals("LIVE recording saved to DCIM/TikTok",
+                org.robolectric.shadows.ShadowToast.getTextOfLatestToast());
+
+        org.robolectric.util.ReflectionHelpers.setField(org.robolectric.Shadows.shadowOf(activity),
+                "isInPictureInPictureMode", false);
+        BlockAuthorOverlay.showActionBanner(root, "LIVE recording saved to DCIM/TikTok", "Open", () -> {});
+        org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
+        assertEquals("the full screen still gets the button", 1, root.getChildCount());
+    }
 }

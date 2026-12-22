@@ -360,6 +360,7 @@ Every Hushfeed release, newest first.
 * With `Hide the comment bar on opened videos` on, a post opened from a sound's page keeps the dark strip under its "Use CapCut template with this sound" bar. The strip went from under that bar, so the progress bar ran right through it. The plain "Use sound" bar was fine.
 * The row of category names stays at the top of a settings page after `Tap to apply changes`. When TikTok came back partway down the page, the row was missing until you changed something.
 * Searching the settings now finds the home page's `Report a problem`, `If your account gets suspended` and `Support`, also by words like bug, banned or coffee. Tapping one opens it, and so does Build details when the search started on another page.
+* A message that comes up while TikTok plays in the small window, like the one for a saved LIVE recording, shows on your screen instead of squeezed into that window.
 
 ### Build
 

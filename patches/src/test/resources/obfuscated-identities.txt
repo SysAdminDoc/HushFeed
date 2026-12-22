@@ -114,7 +114,7 @@ extensions/tiktok/src/main/java/app/morphe/extension/tiktok/inbox/InboxQueryOwne
 extensions/tiktok/src/main/java/app/morphe/extension/tiktok/inbox/InboxQueryOwners.java|LLJJJJJIL
 extensions/tiktok/src/main/java/app/morphe/extension/tiktok/inbox/InboxQueryOwners.java|LLJL
 extensions/tiktok/src/main/java/app/morphe/extension/tiktok/inbox/InboxQueryOwners.java|LLLFFI
-extensions/tiktok/src/main/java/app/morphe/extension/tiktok/inbox/InboxQueryOwners.java|LLLLJI
+extensions/tiktok/src/main/java/app/morphe/extension/tiktok/inbox/InboxQueryOwners.java|LLLLJ
 extensions/tiktok/src/main/java/app/morphe/extension/tiktok/inbox/InboxRenderedModels.java|LIZIZ
 extensions/tiktok/src/main/java/app/morphe/extension/tiktok/inbox/InboxRenderedModels.java|LJ
 extensions/tiktok/src/main/java/app/morphe/extension/tiktok/inbox/InboxRenderedModels.java|X.0923

@@ -532,16 +532,21 @@ public class TikTokPreferenceFragment extends TikTokPreferenceBinding {
             View top = list.getChildAt(0);
             pin = at >= 0 && (at < first || at == first && top != null && top.getTop() < list.getPaddingTop());
         }
-        if (!pin || context == null) {
-            if (chipSlot.getChildCount() > 0) chipSlot.removeAllViews();
-            pinnedChipsFor = null;
+        boolean show = pin && context != null;
+        boolean shown = chipSlot.getChildCount() > 0;
+        if (show ? shown && pinnedChipsFor == openPage : !shown) return;
+        // The list calls this from inside a layout too, after the slot was measured. Chips added
+        // then stay 0 px high until something else lays the page out, so they wait for its end.
+        if (chipSlot.isInLayout()) {
+            chipSlot.post(this::showPinnedChips);
             return;
         }
-        if (chipSlot.getChildCount() > 0 && pinnedChipsFor == openPage) return;
         chipSlot.removeAllViews();
-        chipSlot.addView(CategoryStrip.build(context, home.chips(context, openPage), true),
-                new android.widget.FrameLayout.LayoutParams(-1, -2));
-        pinnedChipsFor = openPage;
+        pinnedChipsFor = show ? openPage : null;
+        if (show) {
+            chipSlot.addView(CategoryStrip.build(context, home.chips(context, openPage), true),
+                    new android.widget.FrameLayout.LayoutParams(-1, -2));
+        }
     }
 
     /**

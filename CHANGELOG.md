@@ -358,6 +358,7 @@ Every Hushfeed release, newest first.
 * The Inbox switches work again on TikTok 48.2.1 and 48.2.3. Hushfeed mistook the Inbox's top bar for the list under it, so `Hide the add people icon` came right back and `Hide stories tray`, `Hide TikTok Shop` and the other row switches never reached their rows (#679).
 * A stories tray your own switches emptied closes up instead of leaving a blank gap at the top of the Inbox. That happens when `Hide the Create circle in story rows`, the two "from accounts you don't follow" switches, `Hide the Widget circle` and `Stories tray shows` together leave no circle. It opens again as soon as one shows (#679).
 * With `Hide the comment bar on opened videos` on, a post opened from a sound's page keeps the dark strip under its "Use CapCut template with this sound" bar. The strip went from under that bar, so the progress bar ran right through it. The plain "Use sound" bar was fine.
+* The row of category names stays at the top of a settings page after `Tap to apply changes`. When TikTok came back partway down the page, the row was missing until you changed something.
 
 ### Build
 

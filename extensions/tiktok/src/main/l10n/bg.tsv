@@ -4708,3 +4708,5 @@ The picture couldn't be read. Try again.	Картината не се проче
 No app here reads pictures. Install the Google app.	Няма приложение за картини. Инсталирай Google.
 # context: Shown under a comment, beside the language's name, when TikTok answers a Translate tap with no text (it doesn't translate into every language)
 TikTok has no translation for this comment.	TikTok няма превод за този коментар.
+# context: Settings > Share, Share actions in view. The actions run sideways, so a row holds only so many
+Choose how many actions to show at first, or as many as fit side by side. Zero keeps TikTok's layout. Full height takes priority.	Избери колко действия да се виждат в началото или колкото се побират едно до друго. Нула запазва изгледа на TikTok. Пълната височина е с предимство.

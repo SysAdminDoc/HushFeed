@@ -83,7 +83,8 @@ public final class SharePreferenceCategory extends ConditionalPreferenceCategory
             addPreference(new ShareActionChecklistPreference(context, false));
             addPreference(new TogglePreference(context, "Open Share at full height", null, Settings.SHARE_FULL_HEIGHT));
             addPreference(new NumberInputPreference(context, "Share actions in view",
-                    "Choose how many actions to show at first. Zero keeps TikTok's layout. Full height takes priority.",
+                    "Choose how many actions to show at first, or as many as fit side by side. "
+                            + "Zero keeps TikTok's layout. Full height takes priority.",
                     Settings.SHARE_VISIBLE_ACTIONS, "").zeroMeans("Default"));
             addPreference(new ShareActionChecklistPreference(context));
             addPreference(new ShareActionChecklistPreference(context, ShareSurface.PROFILE));

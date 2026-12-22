@@ -76,7 +76,7 @@ public class ShareModelFilterTest {
         assertEquals("the next label pass must leave a visible cell alone", 250, cell.getLayoutParams().width);
     }
 
-    @Test public void aShortVerticalBarIsNeverNarrowedAndTheMaximumFitsOnASmallScreen() {
+    @Test public void aShortVerticalBarIsNeverNarrowedAndACountWithNoRoomShowsWhatFits() {
         android.content.Context context = org.robolectric.RuntimeEnvironment.getApplication();
         android.widget.FrameLayout row = new android.widget.FrameLayout(context);
         android.view.View cell = new android.view.View(context);
@@ -89,7 +89,12 @@ public class ShareModelFilterTest {
         assertEquals(390, cell.getLayoutParams().width);
         ShareSheetTools.actionOrientation(row, 0);
         ShareSheetTools.sizeActions(row);
-        assertEquals(32, cell.getLayoutParams().width);
+        assertEquals("the circles and labels ran into each other",
+                ShareSheetTools.NARROWEST_ACTION_DP, cell.getLayoutParams().width);
+        Settings.SHARE_VISIBLE_ACTIONS.save(6);
+        ShareSheetTools.actionBar(new Post("click_share_button"), row);
+        ShareSheetTools.sizeActions(row);
+        assertEquals(65, cell.getLayoutParams().width);
     }
 
     @Test public void horizontalCellsFitTheChosenCountAndRecoverOnReuse() {

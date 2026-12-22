@@ -73,6 +73,9 @@ public final class ShareSheetTools {
     /** Original layout width of each cell this class has shrunk, so it can be restored. */
     private static final WeakHashMap<View, Integer> ORIGINAL_WIDTHS = new WeakHashMap<>();
 
+    /** The narrowest an action gets: TikTok's 48dp circle, and a label like Download on one line. */
+    static final int NARROWEST_ACTION_DP = 56;
+
     private static final WeakHashMap<View, Integer> ACTION_COUNTS = new WeakHashMap<>();
     private static final WeakHashMap<View, Integer> ACTION_WIDTHS = new WeakHashMap<>();
 
@@ -107,6 +110,7 @@ public final class ShareSheetTools {
             at = at.getParent() instanceof View ? (View) at.getParent() : null;
         }
         int width = row.getWidth() - row.getPaddingLeft() - row.getPaddingRight();
+        int narrowest = Math.round(NARROWEST_ACTION_DP * row.getResources().getDisplayMetrics().density);
         for (int i = 0; i < row.getChildCount(); i++) {
             View cell = row.getChildAt(i);
             if (cell.getVisibility() != View.VISIBLE) continue;
@@ -120,7 +124,8 @@ public final class ShareSheetTools {
             } else {
                 if (!ACTION_WIDTHS.containsKey(cell)) ACTION_WIDTHS.put(cell, params.width);
                 int margins = params instanceof ViewGroup.MarginLayoutParams m ? m.leftMargin + m.rightMargin : 0;
-                target = Math.max(1, width / count - margins);
+                // A count the row has no room for shows as many as fit, and the rest scroll.
+                target = Math.max(1, Math.max(narrowest, width / count) - margins);
             }
             if (params.width != target) {
                 params.width = target;

@@ -4705,3 +4705,5 @@ The picture couldn't be read. Try again.	Görüntü okunamadı. Tekrar dene.
 No app here reads pictures. Install the Google app.	Görüntü okuyan uygulama yok. Google uygulamasını yükle.
 # context: Shown under a comment, beside the language's name, when TikTok answers a Translate tap with no text (it doesn't translate into every language)
 TikTok has no translation for this comment.	TikTok'ta bu yorumun çevirisi yok.
+# context: Settings > Share, Share actions in view. The actions run sideways, so a row holds only so many
+Choose how many actions to show at first, or as many as fit side by side. Zero keeps TikTok's layout. Full height takes priority.	İlk başta kaç eylem görüneceğini seç, ya da yan yana sığdığı kadarı görünsün. Sıfır, TikTok düzenini korur. Tam yükseklik önceliklidir.

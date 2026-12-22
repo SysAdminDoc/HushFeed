@@ -266,14 +266,46 @@ public final class FeedItemsFilter {
      * collection opens in TikTok's profile list model, whose list carries no profile uid, so the
      * read took the reader's own saved videos out of the pager they had just tapped into, and it
      * played the wrong one or nothing (#135). FeedItemList keeps Object's equals and hashCode, so
-     * the map keys by identity, and an entry goes when its list does.
+     * the map keys by identity, and an entry goes when its list does. A list's value is the video
+     * the landscape player was opened on, which stays although it has been watched, or "".
      */
-    private static final Map<FeedItemList, Boolean> MAIN_FEED_LISTS = new WeakHashMap<>();
+    private static final Map<FeedItemList, String> MAIN_FEED_LISTS = new WeakHashMap<>();
 
     private static void markMainFeed(FeedItemList list) {
+        markMainFeed(list, "");
+    }
+
+    private static void markMainFeed(FeedItemList list, String openedAid) {
         if (list == null) return;
         synchronized (MAIN_FEED_LISTS) {
-            MAIN_FEED_LISTS.put(list, Boolean.TRUE);
+            MAIN_FEED_LISTS.put(list, openedAid);
+        }
+    }
+
+    /** The video the landscape player was opened on, for one of its own pages, or null. */
+    private static String openedAid(Object owner) {
+        if (!(owner instanceof FeedItemList)) return null;
+        synchronized (MAIN_FEED_LISTS) {
+            String aid = MAIN_FEED_LISTS.get(owner);
+            return aid == null || aid.isEmpty() ? null : aid;
+        }
+    }
+
+    /**
+     * A page TikTok's landscape player asked for. From For You it plays recommendations of its
+     * own, fetched from its own address, so the page met every rule as it was read except Hide
+     * already seen videos, which waits for a list the main feed handed over (#135), and videos
+     * the reader had watched kept coming back in it (#732). {@code opened} is the video the
+     * player was opened on. The feed just played it, so it's seen, and it stays.
+     */
+    public static void filterLandscapePage(FeedItemList page, Aweme opened) {
+        try {
+            HookStatus.bound("main feed", "landscape page");
+            String aid = opened == null ? null : opened.getAid();
+            markMainFeed(page, aid == null ? "" : aid);
+            filterList(page);
+        } catch (Throwable ex) {
+            HookStatus.threw("main feed", "landscape page", ex);
         }
     }
 
@@ -1722,7 +1754,8 @@ public final class FeedItemsFilter {
 
         List<IFilter> steadyContentFilters = keptBefore.isEmpty()
             ? activeContentFilters : withoutDrifting(activeContentFilters);
-        List<IFilter> watchedContentFilters = keptBefore.isEmpty()
+        String openedAid = openedAid(owner);
+        List<IFilter> watchedContentFilters = keptBefore.isEmpty() && openedAid == null
             ? activeContentFilters : withoutSeen(activeContentFilters);
 
         List snapshot = new ArrayList(list);
@@ -1746,7 +1779,7 @@ public final class FeedItemsFilter {
 
             String aid = keptAid(item);
             boolean steady = aid != null && keptBefore.steady.contains(aid);
-            boolean watched = steady || aid != null && keptBefore.ever.contains(aid);
+            boolean watched = steady || aid != null && (aid.equals(openedAid) || keptBefore.ever.contains(aid));
             String contentReason = getFilterReason(steady ? steadyContentFilters
                 : watched ? watchedContentFilters : activeContentFilters, item,
                 putBack != null && putBack.aid.equals(aid) ? putBack.rule : null);

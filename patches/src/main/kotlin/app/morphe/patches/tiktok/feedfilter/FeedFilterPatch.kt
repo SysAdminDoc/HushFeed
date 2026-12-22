@@ -242,6 +242,11 @@ val feedFilterPatch = bytecodePatch(
                 "$EXTENSION_CLASS_DESCRIPTOR->filterOnRead(Lcom/ss/android/ugc/aweme/feed/model/FeedItemList;)V",
         )
 
+        // Off For You the landscape player pages through recommendations of its own, which no
+        // main feed route hands over, so a watched video was never held back there (#732).
+        val landscape = mutableClassDefBy(LANDSCAPE_FEED_MODEL)
+        landscape.methods.single { it.loadsLandscapePage() }.filterLandscapePage(landscape)
+
         // A profile's list is read before its model stamps dataUserId on it (the advance request
         // and the feed author preload read getItems first), so it is marked where it is parsed.
         // Unmarked, the feed's preferences emptied someone else's profile page by page, and each

@@ -302,6 +302,42 @@ public class ContentShapeFilterTest {
     }
 
     @Test
+    public void theLandscapePlayersOwnPageDropsAWatchedVideoButKeepsTheOneItOpenedOn() {
+        Settings.HIDE_SEEN_VIDEOS.save(true);
+        SeenVideoHistory.onPlayProgressChange("opened", 9_000, 10_000);
+        SeenVideoHistory.onPlayProgressChange("watched", 9_000, 10_000);
+
+        // The player asks for this page itself, so no main feed route hands it over (#732).
+        FeedItemList page = page(new Item("opened"), new Item("watched"), new Item("fresh"));
+        FeedItemsFilter.filterLandscapePage(page, new Item("opened"));
+        assertEquals(Arrays.asList("opened", "fresh"), aids(page));
+
+        // Every later read goes through getItems, and what has played by then stays.
+        SeenVideoHistory.onPlayProgressChange("fresh", 9_000, 10_000);
+        FeedItemsFilter.filterOnRead(page);
+        assertEquals(Arrays.asList("opened", "fresh"), aids(page));
+
+        // The next page was asked for later, and "fresh" has been watched since.
+        FeedItemList next = page(new Item("fresh"), new Item("newer"));
+        FeedItemsFilter.filterLandscapePage(next, new Item("opened"));
+        assertEquals(Arrays.asList("newer"), aids(next));
+    }
+
+    @Test
+    public void theLandscapePlayersPageIsWholeWithHideSeenOffOrNothingToFilter() {
+        SeenVideoHistory.onPlayProgressChange("watched", 9_000, 10_000);
+        FeedItemList page = page(new Item("watched"), new Item("fresh"));
+        FeedItemsFilter.filterLandscapePage(page, null);
+        assertEquals(Arrays.asList("watched", "fresh"), aids(page));
+
+        Settings.HIDE_SEEN_VIDEOS.save(true);
+        FeedItemsFilter.filterLandscapePage(null, new Item("opened"));
+        FeedItemList unnamed = page(new Item("watched"), new Item("fresh"));
+        FeedItemsFilter.filterLandscapePage(unnamed, null);
+        assertEquals(Arrays.asList("fresh"), aids(unnamed));
+    }
+
+    @Test
     public void aFeedPageReadBeforeTheFetchHandsItOverStillDropsAWatchedVideo() {
         Settings.HIDE_SEEN_VIDEOS.save(true);
         // Another rule on (on a phone Remove ads, on by default) keeps that early read running

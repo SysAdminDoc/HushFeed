@@ -326,6 +326,39 @@ public class SaveNoticeTest {
     }
 
     /**
+     * Record, stopped from a LIVE's small window: the feed is the screen we know about, the LIVE's
+     * window is the one on top, and Android takes every tap on it. The banner went in there.
+     */
+    @Test public void aRecordingSavedInTheSmallWindowSaysSoInAToast() {
+        try (var feed = Robolectric.buildActivity(HostActivity.class).setup().visible();
+                var live = Robolectric.buildActivity(HostActivity.class).setup().visible()) {
+            for (boolean feedShown : new boolean[]{false, true}) {
+                live.get().setContentView(new android.widget.FrameLayout(live.get()));
+                assertTrue(live.get().enterPictureInPictureMode(
+                        new android.app.PictureInPictureParams.Builder().build()));
+                Utils.setActivity(feed.get());
+                View under = feed.get().getWindow().getDecorView(), small = live.get().getWindow().getDecorView();
+                // Android hides the window of a screen the reader left.
+                under.setVisibility(feedShown ? View.VISIBLE : View.INVISIBLE);
+                SaveNotice.windowRootsForTests = java.util.List.of(under, small);
+                ShadowToast.reset();
+
+                SaveNotice.saved("LIVE recording saved to DCIM/TikTok",
+                        new MediaFileWriter.Saved("a.mp4", Uri.parse("content://media/external/video/media/11")));
+                idlePastTheSheetSettle();
+
+                assertNull("a banner in the small window", find(small, "Open"));
+                if (feedShown) {
+                    assertNotNull("TikTok is open under the small window", find(under, "Open"));
+                } else {
+                    assertNull("a banner nobody sees", find(under, "Open"));
+                    assertEquals("LIVE recording saved to DCIM/TikTok", ShadowToast.getTextOfLatestToast());
+                }
+            }
+        }
+    }
+
+    /**
      * A toast or any other system-range window on top must not take the banner: it goes down
      * with that window in a couple of seconds, Open never reachable.
      */

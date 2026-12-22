@@ -79,7 +79,7 @@ final class SaveNotice {
         }, SHEET_SETTLE_MS);
     }
 
-    /** The banner on the top window, or the toast when there's no row, no Retry or no screen. */
+    /** The banner on the top window, or the toast when there's no row, no Retry or no room for one. */
     private static void announce(String message, Uri uri, Runnable retry) {
         Activity activity = Utils.getActivity();
         if ((uri == null && retry == null)
@@ -91,8 +91,11 @@ final class SaveNotice {
         // sheet is a window of its own: a banner on the activity stood underneath it, where
         // the old toast would have floated above. The banner goes on the top window instead,
         // which is the sheet while it is up and the activity's own decor otherwise.
-        ViewGroup root = topWindowRoot(activity);
-        if (root == null) root = activity.findViewById(android.R.id.content);
+        ViewGroup root = noticeRoot(activity);
+        if (root == null) {
+            Utils.showToastShort(message);
+            return;
+        }
         // A quick save lands inside the two seconds of its own "Saving" toast, and the banner
         // drew over the toast's text (#299). It says the newer thing, so the toasts go: the one
         // up and any queued behind it, which would come up over the banner next.
@@ -162,12 +165,28 @@ final class SaveNotice {
     /** How long TikTok gets to finish swapping its share sheet before the banner picks a window. */
     static final long SHEET_SETTLE_MS = 800;
 
+    /**
+     * Where a notice about a save goes, or null when nothing on the screen can hold one: Android
+     * takes every tap on a small window, and a window that isn't showing keeps it to itself.
+     */
+    static ViewGroup noticeRoot(Activity activity) {
+        ViewGroup top = topWindowRoot(activity);
+        if (top != null) return top;
+        View own = activity.getWindow() == null ? null : activity.getWindow().peekDecorView();
+        if (own == null || !own.isShown() || inSmallWindow(activity)) return null;
+        return activity.findViewById(android.R.id.content);
+    }
+
+    private static boolean inSmallWindow(Activity activity) {
+        return activity != null && android.os.Build.VERSION.SDK_INT >= 24 && activity.isInPictureInPictureMode();
+    }
+
     /** For the tests, which have no WindowManagerGlobal to read; null uses the real windows. */
     static volatile List<View> windowRootsForTests;
 
     /**
-     * The topmost attached window root, the way the verification probe reads them, or null when
-     * the host keeps its windows somewhere this Android does not expose.
+     * The topmost attached window root that isn't a small window's, the way the verification probe
+     * reads them, or null when the host keeps its windows somewhere this Android does not expose.
      */
     static ViewGroup topWindowRoot(Activity activity) {
         try {
@@ -207,6 +226,7 @@ final class SaveNotice {
                                 >= android.view.WindowManager.LayoutParams.FIRST_SYSTEM_WINDOW) {
                     continue;
                 }
+                if (inSmallWindow(BlockAuthorOverlay.ownerOf(root))) continue;
                 return (ViewGroup) root;
             }
             return null;

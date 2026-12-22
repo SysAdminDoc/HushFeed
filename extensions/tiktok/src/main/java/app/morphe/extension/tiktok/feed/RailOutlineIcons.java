@@ -67,18 +67,27 @@ final class RailOutlineIcons {
     }
 
     private static String nameOf(Resources resources, Drawable drawable) {
+        if (!isIcon(drawable)) return null;
         try {
-            if (iconClass != drawable.getClass()) {
-                iconClass = drawable.getClass();
-                iconRes = null;
-                iconRes = iconClass.getField("iconRes");
-            }
-            if (iconRes == null) return null;
             int id = iconRes.getInt(drawable);
             return id == 0 ? null : resources.getResourceEntryName(id);
-        } catch (NoSuchFieldException | IllegalAccessException | Resources.NotFoundException ignored) {
+        } catch (IllegalAccessException | Resources.NotFoundException ignored) {
             return null;
         }
+    }
+
+    /** Whether {@code drawable} is one of TikTok's icons, drawn from a resource in a color it's told. */
+    static boolean isIcon(Drawable drawable) {
+        if (drawable == null) return false;
+        if (iconClass != drawable.getClass()) {
+            iconClass = drawable.getClass();
+            iconRes = null;
+            try {
+                iconRes = iconClass.getField("iconRes");
+            } catch (NoSuchFieldException ignored) {
+            }
+        }
+        return iconRes != null;
     }
 
     /** The button's outline, read once, or null on a TikTok without it. */

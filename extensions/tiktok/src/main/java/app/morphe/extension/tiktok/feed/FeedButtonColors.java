@@ -8,6 +8,7 @@ import android.content.res.ColorStateList;
 import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.graphics.ColorFilter;
+import android.graphics.Paint;
 import android.graphics.PorterDuff;
 import android.graphics.PorterDuffColorFilter;
 import android.graphics.drawable.Drawable;
@@ -29,6 +30,8 @@ final class FeedButtonColors {
     private static final ColorFilter CLEAR = new PorterDuffColorFilter(Color.TRANSPARENT, PorterDuff.Mode.SRC_IN);
     private static final ColorStateList COUNT = new ColorStateList(new int[][]{new int[0]}, new int[]{Color.BLACK});
     private static final Map<View, FeedButtonColors> HELD = new WeakHashMap<>();
+    private static final Paint BLACK_LAYER = new Paint();
+    static { BLACK_LAYER.setColorFilter(BLACK); }
 
     private boolean found;
     private boolean reaction;
@@ -41,6 +44,9 @@ final class FeedButtonColors {
     private Drawable asked;
     private boolean usual;
     private ColorFilter imageFilter;
+    /** Whether the view draws through {@link #BLACK_LAYER}, and the layer it had before. */
+    private boolean layered;
+    private int imageLayer;
     private ColorStateList textColors;
     /** The background {@link #clear} took away, and how solid it was. */
     private Drawable ground;
@@ -164,6 +170,19 @@ final class FeedButtonColors {
         return over != null;
     }
 
+    /** Black over everything the view draws, with its picture left alone. */
+    private void layer(ImageView image, boolean on) {
+        if (on) {
+            if (!layered) imageLayer = image.getLayerType();
+            // An animation that ran on a layer hands it back without its paint. The same paint
+            // again redraws nothing.
+            image.setLayerType(View.LAYER_TYPE_HARDWARE, BLACK_LAYER);
+        } else if (layered) {
+            image.setLayerType(imageLayer, null);
+        }
+        layered = on;
+    }
+
     private void paint(ImageView image, boolean keep) {
         // Like and Save both use a state list for the idle and selected pictures. A Lottie
         // animation temporarily replaces it. Never tint that sequence or the picked color.
@@ -172,7 +191,11 @@ final class FeedButtonColors {
         ColorFilter current = image.getColorFilter();
         if (current != BLACK && current != CLEAR) imageFilter = current;
         boolean outlined = outlined(image, keep);
-        ColorFilter wanted = outlined ? CLEAR : idle ? BLACK : imageFilter;
+        // TikTok's icons keep their own color as a filter inside. One on the view wipes it, and goes
+        // on wiping it from every later icon even once it's off, which left Auto scroll's black.
+        boolean icon = idle && !outlined && RailOutlineIcons.isIcon(image.getDrawable());
+        layer(image, icon);
+        ColorFilter wanted = outlined ? CLEAR : idle && !icon ? BLACK : imageFilter;
         if (current != wanted) image.setColorFilter(wanted);
         Drawable foreground = image.getForeground();
         if (outlined) {

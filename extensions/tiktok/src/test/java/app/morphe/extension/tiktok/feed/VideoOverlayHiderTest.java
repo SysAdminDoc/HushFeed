@@ -5,6 +5,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertNotSame;
+import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
@@ -1249,13 +1250,71 @@ public class VideoOverlayHiderTest {
         }
     }
 
-    /** Stands in for the icon drawable TikTok makes from a raw picture. */
+    /** Stands in for the icon drawable TikTok makes from a raw picture. Its color is a filter inside. */
     public static final class IconDrawable extends ColorDrawable {
         public final int iconRes;
+        ColorFilter inside;
 
         IconDrawable(int iconRes) {
             super(Color.WHITE);
             this.iconRes = iconRes;
+        }
+
+        @Override public void setColorFilter(ColorFilter filter) {
+            inside = filter;
+            super.setColorFilter(filter);
+        }
+    }
+
+    private static Object layerPaint(View view) {
+        return org.robolectric.util.ReflectionHelpers.getField(view, "mLayerPaint");
+    }
+
+    /**
+     * TikTok's icons are black pictures under a filter of their own. Black set on the view took that
+     * filter away, and Android then took it from every icon the view got next: Auto scroll's stayed
+     * black with the colors back on default (#732).
+     */
+    @Test
+    public void theAutoScrollIconKeepsTikToksColorUnderTheBlack() {
+        boolean overlays = SettingsStatus.videoOverlaysEnabled;
+        SettingsStatus.videoOverlaysEnabled = true;
+        try (var controller = Robolectric.buildActivity(Activity.class).setup()) {
+            Activity activity = controller.get();
+            Utils.setContext(activity);
+            ColorFilter white = new PorterDuffColorFilter(Color.WHITE, PorterDuff.Mode.SRC_IN);
+            FrameLayout panel = new FrameLayout(activity);
+            ImageView icon = new ImageView(activity);
+            IconDrawable first = new IconDrawable(1), next = new IconDrawable(2), last = new IconDrawable(3);
+            for (IconDrawable each : new IconDrawable[]{first, next, last}) each.inside = white;
+            icon.setImageDrawable(first);
+            panel.addView(icon);
+            activity.setContentView(panel);
+            AutoScrollLabel.part(icon);
+
+            Settings.FEED_BUTTON_COLOR.save("black");
+            VideoOverlayHider.applyTo(activity);
+            assertEquals(View.LAYER_TYPE_HARDWARE, icon.getLayerType());
+            assertEquals(new PorterDuffColorFilter(Color.BLACK, PorterDuff.Mode.SRC_IN),
+                    ((android.graphics.Paint) layerPaint(icon)).getColorFilter());
+            assertSame("TikTok's color is still in the picture", white, first.inside);
+
+            // Auto scroll turned on: another icon, and an animation that gives the layer back bare.
+            icon.setImageDrawable(next);
+            icon.setLayerType(View.LAYER_TYPE_HARDWARE, null);
+            VideoOverlayHider.applyTo(activity);
+            assertNotNull("the black went with the animation", layerPaint(icon));
+            assertSame(white, next.inside);
+
+            Settings.FEED_BUTTON_COLOR.resetToDefault();
+            VideoOverlayHider.applyTo(activity);
+            assertEquals(View.LAYER_TYPE_NONE, icon.getLayerType());
+            icon.setImageDrawable(last);
+            assertSame("the icon the view gets next", white, last.inside);
+            assertSame(white, next.inside);
+        } finally {
+            Settings.FEED_BUTTON_COLOR.resetToDefault();
+            SettingsStatus.videoOverlaysEnabled = overlays;
         }
     }
 

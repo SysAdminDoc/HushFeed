@@ -97,8 +97,8 @@ class ObfuscatedIdentityTest {
                 fields[2].split(',').map { "$EXTENSION/${fields[0]}|${it.substringAfter(':')}" }
             }.toSet()
         val viewIds = recorded().filter { it.startsWith("$EXTENSION/") }.filterNot { line ->
-            val name = line.substringAfter('|')
-            MEMBER_NAME.matches(name) || JAVA_BINARY_TYPE.matches(name) || '/' in name
+            val (path, name) = line.split('|')
+            MEMBER_NAME.matches(name) || JAVA_BINARY_TYPE.matches(name) || '/' in name || isCalledMethod(path, name)
         }
         assertTrue("the record holds no view id for the extension, so this compares nothing", viewIds.isNotEmpty())
         val unanchored = viewIds - anchored
@@ -108,6 +108,12 @@ class ObfuscatedIdentityTest {
             unanchored.isEmpty(),
         )
     }
+
+    /** Whether [path] calls [name] through `Reflect.invoke`: `ri1` is a method there, not a view id. */
+    private fun isCalledMethod(path: String, name: String) =
+        Regex("""Reflect\.invoke\([^"]*"${Regex.escape(name)}"""").containsMatchIn(File(repo(), path).readText())
+
+    private fun repo() = if (File("src/main/kotlin").isDirectory) File("..") else File(".")
 
     private fun recorded(): Set<String> {
         val text = javaClass.getResourceAsStream("/obfuscated-identities.txt")
@@ -119,7 +125,7 @@ class ObfuscatedIdentityTest {
     }
 
     private fun scan(): Set<String> {
-        val repo = if (File("src/main/kotlin").isDirectory) File("..") else File(".")
+        val repo = repo()
         val patches = File(repo, "patches/src/main/kotlin")
         val extension = File(repo, "extensions/tiktok/src/main/java")
         assertTrue("could not find the sources from ${File(".").absolutePath}", patches.isDirectory && extension.isDirectory)

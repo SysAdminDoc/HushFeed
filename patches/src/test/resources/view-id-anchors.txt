@@ -78,7 +78,7 @@ feed/VideoOverlayHider.java|FOLLOWING_BAND_IDS|48.3.3:ye8|app|com.ss.android.ugc
 feed/VideoOverlayHider.java|DETAIL_COMMENT_BAR_IDS|48.3.3:s8j|app|com.ss.android.ugc.aweme.comment.service.CommentDetailInputLayoutIdsImpl|at:2
 feed/VideoOverlayHider.java|DETAIL_COMMENT_STRIP_IDS|48.3.3:ee8|app|com.by.andInflater.common_feed_fragment_feed_base_opt|on:View#2
 feed/VideoOverlayHider.java|DETAIL_MESSAGE_BAR_IDS|48.3.3:mfu|app|com.ss.android.ugc.aweme.im.sdk.chat.feature.reply.feature.feed.DetailFeedQuickDMFragment|at:1
-feed/VideoOverlayHider.java|DETAIL_SOUND_BAR_IDS|48.3.3:e_5|app|com.ss.android.ugc.aweme.detail.component.bottom.shoot.ShootButtonBottomComponent|at:1
+feed/VideoOverlayHider.java|DETAIL_SOUND_BAR_IDS|48.3.3:e_5|app|com.ss.android.ugc.aweme.detail.component.bottom.shoot.ShootButtonBottomComponent|at:4
 feed/VideoOverlayHider.java|TOP_SEARCH_BAR_IDS|48.3.3:knd|app|com.by.andInflater.detail_feed_fragment_detail_page_opt|on:ConstraintLayout#1
 feed/VideoOverlayHider.java|TOP_SEARCH_SCRIM_IDS|48.3.3:hug|app|com.by.andInflater.detail_feed_fragment_detail_page_opt|on:View#1
 feed/VideoOverlayHider.java|DETAIL_SEARCH_BOX_IDS|48.3.3:ps4|app|com.ss.android.ugc.aweme.search.entry.core.viewmodel.DetailFeedSearchHelper|at:4

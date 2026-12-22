@@ -114,6 +114,8 @@ public final class LandscapeSignal {
         }
 
         @Override public void run() {
+            // A frame since the last tick may have read it, which would leave this tick just short.
+            readAt = 0;
             refresh();
             view.postDelayed(this, AGAIN_MS);
         }

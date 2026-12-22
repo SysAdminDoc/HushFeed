@@ -1,12 +1,12 @@
 # App and patch development map
 
-This guide maps the TikTok app Hushfeed modifies to the code and release checks that make a patch. Its version and patch counts were last synced with the source on 2026-12-12. The generated [patch catalog](../patches-list.json) is the current source of truth for patch names and compatibility.
+This guide maps the TikTok app Hushfeed modifies to the code and release checks that make a patch. Its version and patch counts were last synced with the source on 2026-12-22. The generated [patch catalog](../patches-list.json) is the current source of truth for patch names and compatibility.
 
 ## What Hushfeed ships
 
 Hushfeed is a Morphe patch bundle, not a TikTok APK. Morphe Manager takes a TikTok APK chosen by the user, applies the selected patches, and signs the result with the user's existing key. The patch definitions and the runtime code they inject live in separate Gradle modules.
 
-Source snapshot: version 0.88.0, 163 patch entries. Those come from gradle.properties and patches-list.json.
+Source snapshot: version 0.89.0, 166 patch entries. Those come from gradle.properties and patches-list.json.
 
 Published bundle: version 0.88.0, 163 patches. Those come from patches-bundle.json and the release it names.
 
@@ -90,16 +90,16 @@ The Morphe Gradle plugin and the default extension namespace are configured in s
 
 The runtime code is grouped by feature under extensions/tiktok/src/main/java/app/morphe/extension/tiktok/. Current package folders are accountmanagement, blockauthor, captions, capture, cleardisplay, comment, commentsort, diagnostics, download, externalbrowser, favorites, featurecontrols, featuregatelab, feed, feedfilter, foldable, follow, font, ghostmode, inbox, interaction, live, misc, navigation, network, notinterested, offline, playback, popups, privacy, profile, publishdate, repost, search, seekbar, seen, settings, share, speed, spoof, storage, telemetry, theme, translation, upload, and wellbeing. Search the generated patch catalog by display name first, then follow its dependencies into the Kotlin and Java sources.
 
-The current catalog's 163 patches are grouped as follows:
+The current catalog's 166 patches are grouped as follows:
 
 | Manager category | Patches |
 | --- | ---: |
-| Comments | 17 |
+| Comments | 18 |
 | Downloads | 5 |
 | Feed | 21 |
 | Inbox | 13 |
 | Interaction | 21 |
-| Interface | 15 |
+| Interface | 17 |
 | Performance | 11 |
 | Playback | 22 |
 | Privacy | 17 |

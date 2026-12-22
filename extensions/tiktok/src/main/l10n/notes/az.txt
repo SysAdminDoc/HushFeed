@@ -1,4 +1,4 @@
-## Unreleased
+## 0.89.0 (2026-12-22)
 
 * Aşağı sürüşdürəndə 2x sürətin kilidlənməsinin qarşısını al.
 * Bəyənmə, şərh, saxlama və paylaşma düymələrini konturlu göstər.

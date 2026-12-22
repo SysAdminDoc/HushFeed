@@ -1,4 +1,4 @@
-## Unreleased
+## 0.89.0 (2026-12-22)
 
 * Stop a downward slide from locking 2x speed.
 * Draw Like, Comments, Save and Share as outlined buttons.

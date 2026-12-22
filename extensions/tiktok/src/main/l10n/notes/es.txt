@@ -1,4 +1,4 @@
-## Unreleased
+## 0.89.0 (2026-12-22)
 
 * Evita que la velocidad 2x se bloquee al deslizar hacia abajo.
 * Muestra Me gusta, Comentarios, Guardar y Compartir como botones con contorno.

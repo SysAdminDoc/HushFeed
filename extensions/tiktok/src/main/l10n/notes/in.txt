@@ -1,4 +1,4 @@
-## Unreleased
+## 0.89.0 (2026-12-22)
 
 * Cegah geseran ke bawah mengunci kecepatan 2x.
 * Tampilkan tombol Suka, Komentar, Simpan, dan Bagikan bergaris tepi.

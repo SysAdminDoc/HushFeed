@@ -1,4 +1,4 @@
-## Unreleased
+## 0.89.0 (2026-12-22)
 
 * Aşağı kaydırınca 2x hızın kilitlenmesini önle.
 * Beğen, Yorumlar, Kaydet ve Paylaş düğmelerini ana hatlı göster.

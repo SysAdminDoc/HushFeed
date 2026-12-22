@@ -1,4 +1,4 @@
-## Unreleased
+## 0.89.0 (2026-12-22)
 
 * Ngăn thao tác vuốt xuống khóa tốc độ 2x.
 * Hiện các nút Thích, Bình luận, Lưu và Chia sẻ dạng viền.

@@ -1,4 +1,4 @@
-## Unreleased
+## 0.89.0 (2026-12-22)
 
 * Verhindere, dass 2x beim Ziehen nach unten einrastet.
 * Zeige Gefällt mir, Kommentare, Speichern und Teilen als Umriss-Buttons.

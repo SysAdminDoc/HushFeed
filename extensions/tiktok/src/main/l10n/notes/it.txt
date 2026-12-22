@@ -1,4 +1,4 @@
-## Unreleased
+## 0.89.0 (2026-12-22)
 
 * Evita che scorrere verso il basso blocchi la velocità a 2x.
 * Mostra Mi piace, Commenti, Salva e Condividi come pulsanti con solo contorno.

@@ -1,4 +1,4 @@
-## Unreleased
+## 0.89.0 (2026-12-22)
 
 * Evite que deslizar para baixo trave a velocidade em 2x.
 * Mostre Curtir, Comentários, Salvar e Compartilhar como botões em contorno.

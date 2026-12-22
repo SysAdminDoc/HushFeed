@@ -142,13 +142,13 @@ extensions/tiktok/src/main/java/app/morphe/extension/tiktok/profile/ProfileShort
 extensions/tiktok/src/main/java/app/morphe/extension/tiktok/profile/ProfileShortcuts.java|LLJL
 extensions/tiktok/src/main/java/app/morphe/extension/tiktok/profile/ProfileShortcuts.java|LLJLLIL
 extensions/tiktok/src/main/java/app/morphe/extension/tiktok/profile/ProfileShortcuts.java|LLLFF
+extensions/tiktok/src/main/java/app/morphe/extension/tiktok/profile/ProfileShortcuts.java|ri1
 extensions/tiktok/src/main/java/app/morphe/extension/tiktok/profile/ProfileTopBar.java|rcb
 extensions/tiktok/src/main/java/app/morphe/extension/tiktok/profile/ProfileTopBar.java|uxb
 extensions/tiktok/src/main/java/app/morphe/extension/tiktok/repost/RepostDiagnostics.java|LIZ
 extensions/tiktok/src/main/java/app/morphe/extension/tiktok/repost/RepostDiagnostics.java|LIZIZ
 extensions/tiktok/src/main/java/app/morphe/extension/tiktok/repost/RepostDiagnostics.java|LIZJ
 extensions/tiktok/src/main/java/app/morphe/extension/tiktok/seekbar/SeekbarAccessibility.java|LIZ
-extensions/tiktok/src/main/java/app/morphe/extension/tiktok/seekbar/SeekbarAccessibility.java|LJLJL
 extensions/tiktok/src/main/java/app/morphe/extension/tiktok/seekbar/SeekbarAccessibility.java|LL
 extensions/tiktok/src/main/java/app/morphe/extension/tiktok/seekbar/SeekbarAccessibility.java|LLJLIL
 extensions/tiktok/src/main/java/app/morphe/extension/tiktok/seekbar/SeekbarAccessibility.java|LLJLLL
@@ -160,6 +160,7 @@ extensions/tiktok/src/main/java/app/morphe/extension/tiktok/seekbar/SeekbarAcces
 extensions/tiktok/src/main/java/app/morphe/extension/tiktok/seekbar/SeekbarAccessibility.java|LLLIILIL
 extensions/tiktok/src/main/java/app/morphe/extension/tiktok/seekbar/SeekbarAccessibility.java|X.03Ll
 extensions/tiktok/src/main/java/app/morphe/extension/tiktok/seekbar/SeekbarAccessibility.java|X.050x
+extensions/tiktok/src/main/java/app/morphe/extension/tiktok/seekbar/SeekbarAccessibility.java|LJLJLJ
 extensions/tiktok/src/main/java/app/morphe/extension/tiktok/share/ShareSheetTools.java|bxc
 extensions/tiktok/src/main/java/app/morphe/extension/tiktok/share/ShareSheetTools.java|fn9
 extensions/tiktok/src/main/java/app/morphe/extension/tiktok/share/ShareSheetTools.java|kc3
@@ -183,9 +184,8 @@ extensions/tiktok/src/main/java/app/morphe/extension/tiktok/translation/NativeDm
 extensions/tiktok/src/main/java/app/morphe/extension/tiktok/translation/NativeDmTranslation.java|X.0E8y
 extensions/tiktok/src/main/java/app/morphe/extension/tiktok/translation/NativeDmTranslation.java|X.0GOz
 extensions/tiktok/src/main/java/app/morphe/extension/tiktok/translation/NativeDmTranslation.java|LIZLLL
-extensions/tiktok/src/main/java/app/morphe/extension/tiktok/translation/NativeDmTranslation.java|LIZJ
-extensions/tiktok/src/main/java/app/morphe/extension/tiktok/translation/NativeDmTranslation.java|LJJJJZI
-extensions/tiktok/src/main/java/app/morphe/extension/tiktok/translation/NativeDmTranslation.java|LJJLIIIJL
+extensions/tiktok/src/main/java/app/morphe/extension/tiktok/translation/NativeDmTranslation.java|LJJJJZ
+extensions/tiktok/src/main/java/app/morphe/extension/tiktok/translation/NativeDmTranslation.java|LJJLIIIJJIZ
 extensions/tiktok/src/main/java/app/morphe/extension/tiktok/translation/ReceivedDmTranslationPreview.java|LIZ
 extensions/tiktok/src/main/java/app/morphe/extension/tiktok/translation/ReceivedDmTranslationPreview.java|LIZIZ
 extensions/tiktok/src/main/java/app/morphe/extension/tiktok/translation/ReceivedDmTranslationPreview.java|LJIIZILJ
@@ -240,7 +240,6 @@ patches/src/main/kotlin/app/morphe/patches/tiktok/interaction/sharesheet/ShareMo
 patches/src/main/kotlin/app/morphe/patches/tiktok/interaction/sharesheet/ShareModelHooks.kt|LX/0wbY;
 patches/src/main/kotlin/app/morphe/patches/tiktok/interaction/sharesheet/ShareModelHooks.kt|LX/0wbX;
 patches/src/main/kotlin/app/morphe/patches/tiktok/interaction/sharesheet/ShareModelHooks.kt|LX/0wXd;
-patches/src/main/kotlin/app/morphe/patches/tiktok/interaction/sharesheet/ShareModelHooks.kt|LX/0Kw0;
 patches/src/main/kotlin/app/morphe/patches/tiktok/interaction/videooverlays/GlassSheets.kt|LX/
 patches/src/main/kotlin/app/morphe/patches/tiktok/misc/featuregatelab/FeatureGateLabPatch.kt|LIZ
 patches/src/main/kotlin/app/morphe/patches/tiktok/misc/featuregatelab/FeatureGateLabPatch.kt|LIZIZ
@@ -339,12 +338,11 @@ patches/src/main/kotlin/app/morphe/patches/tiktok/misc/translation/DmTranslation
 patches/src/main/kotlin/app/morphe/patches/tiktok/misc/translation/DmTranslationHooks.kt|LX/0GOz;
 patches/src/main/kotlin/app/morphe/patches/tiktok/misc/translation/DmTranslationHooks.kt|LIZLLL
 patches/src/main/kotlin/app/morphe/patches/tiktok/misc/translation/DmTranslationHooks.kt|LL
-patches/src/main/kotlin/app/morphe/patches/tiktok/misc/translation/DmTranslationHooks.kt|LIZJ
-patches/src/main/kotlin/app/morphe/patches/tiktok/misc/translation/DmTranslationHooks.kt|LJJJJZI
-patches/src/main/kotlin/app/morphe/patches/tiktok/misc/translation/DmTranslationHooks.kt|LJJLIIIJL
 patches/src/main/kotlin/app/morphe/patches/tiktok/misc/translation/DmTranslationHooks.kt|LLJJJJ
 patches/src/main/kotlin/app/morphe/patches/tiktok/misc/translation/DmTranslationHooks.kt|LLJJJJJIL
 patches/src/main/kotlin/app/morphe/patches/tiktok/misc/translation/DmTranslationHooks.kt|LLJJJJLIIL
+patches/src/main/kotlin/app/morphe/patches/tiktok/misc/translation/DmTranslationHooks.kt|LJJJJZ
+patches/src/main/kotlin/app/morphe/patches/tiktok/misc/translation/DmTranslationHooks.kt|LJJLIIIJJIZ
 patches/src/main/kotlin/app/morphe/patches/tiktok/misc/translation/ReceivedDmTranslationHooks.kt|LIZ
 patches/src/main/kotlin/app/morphe/patches/tiktok/misc/translation/ReceivedDmTranslationHooks.kt|LIZIZ
 patches/src/main/kotlin/app/morphe/patches/tiktok/misc/translation/ReceivedDmTranslationHooks.kt|LJII
@@ -398,10 +396,8 @@ patches/src/main/kotlin/app/morphe/patches/tiktok/profile/LocalProfileAppearance
 patches/src/main/kotlin/app/morphe/patches/tiktok/profile/LocalProfileAppearanceHooks.kt|LX/0ERW;
 patches/src/main/kotlin/app/morphe/patches/tiktok/profile/LocalProfileAppearanceHooks.kt|LX/0JAj;
 patches/src/main/kotlin/app/morphe/patches/tiktok/profile/LocalProfileAppearanceHooks.kt|LX/0TYU;
-patches/src/main/kotlin/app/morphe/patches/tiktok/profile/LocalProfileAppearanceHooks.kt|LLFFF
 patches/src/main/kotlin/app/morphe/patches/tiktok/profile/LocalProfileAppearanceHooks.kt|LJJLJLI
 patches/src/main/kotlin/app/morphe/patches/tiktok/profile/LocalProfileAppearanceHooks.kt|LJLJJLL
-patches/src/main/kotlin/app/morphe/patches/tiktok/profile/LocalProfileAppearanceHooks.kt|LLF
 patches/src/main/kotlin/app/morphe/patches/tiktok/profile/LocalProfileAppearanceHooks.kt|LLJJL
 patches/src/main/kotlin/app/morphe/patches/tiktok/profile/LocalProfileAppearanceHooks.kt|LLJLLIL
 patches/src/main/kotlin/app/morphe/patches/tiktok/profile/LocalProfileAppearanceHooks.kt|LLLLLJIL
@@ -409,7 +405,8 @@ patches/src/main/kotlin/app/morphe/patches/tiktok/profile/LocalProfileAppearance
 patches/src/main/kotlin/app/morphe/patches/tiktok/profile/LocalProfileAppearanceHooks.kt|LY/
 patches/src/main/kotlin/app/morphe/patches/tiktok/profile/LocalProfileAppearanceHooks.kt|LY/ARunnableS1S1201000_15_I1;
 patches/src/main/kotlin/app/morphe/patches/tiktok/profile/LocalProfileAppearanceHooks.kt|LY/ARunnableS0S1401000_13_I1;
-patches/src/main/kotlin/app/morphe/patches/tiktok/profile/LocalProfileAppearanceHooks.kt|LX/1C5S;
+patches/src/main/kotlin/app/morphe/patches/tiktok/profile/LocalProfileAppearanceHooks.kt|LLFF
+patches/src/main/kotlin/app/morphe/patches/tiktok/profile/LocalProfileAppearanceHooks.kt|LX/0UTr;
 # The supported 48.3.3 compile's own names, on purpose: TargetBuildPatch refuses an APK that
 # doesn't define them, which is how it tells a separately compiled file of the same version (#402).
 patches/src/main/kotlin/app/morphe/patches/tiktok/misc/diagnostics/TargetBuildPatch.kt|LX/

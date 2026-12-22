@@ -752,7 +752,7 @@ public final class VideoFit {
             float drift = WideVideo.shift(watch.place, width, height, WideVideo.top(height, spaceHeight, shift, false),
                     spaceHeight, view.getResources().getDisplayMetrics().density);
             boolean moved = shift + drift != watch.shift + watch.drift
-                    && SeeThroughStatusBar.ownTranslation(view) == watch.shift + watch.drift;
+                    && view.getTranslationY() == watch.shift + watch.drift;
             if (width == params.width && height == params.height && !moved) return;
             if (moved) {
                 view.setTranslationY(shift + drift);

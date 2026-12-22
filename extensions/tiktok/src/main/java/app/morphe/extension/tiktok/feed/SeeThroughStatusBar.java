@@ -50,8 +50,8 @@ import app.morphe.extension.tiktok.interaction.VideoFit;
  * or from the point that covers both edges when TikTok moved the surface ({@link #fillPivot}).
  * See-through bottom bar asks for the same fill on its own, for the band under the picture (#218).
  *
- * <p>A picture too short to be grown only got a taller space to be centered in, so it dropped by half
- * the bar's height. It goes back up to where TikTok puts it over a solid bar (#771).
+ * <p>A picture too short to be grown stays where TikTok puts it over a solid bar, which is
+ * {@link PicturePlace}'s work (#771).
  */
 public final class SeeThroughStatusBar {
     /**
@@ -76,21 +76,6 @@ public final class SeeThroughStatusBar {
     private static final List<View> REFILLING = new ArrayList<>();
     /** How many scales {@link #grow} has written, so the pre-draw pass can tell whether it changed any. */
     private static int scaleWrites;
-    /**
-     * The windows whose video runs on under a bar at the bottom, by their root view, with where the
-     * bars are there. The main feed's window and an opened video's each have their own, and the
-     * pre-draw pass fills players of both.
-     */
-    private static final Map<View, Bars> BARS = new WeakHashMap<>();
-    /**
-     * Pictures and covers this moved clear of the bars, with the translation it wrote and the part
-     * of that which is its own. A translation TikTok writes since is TikTok's, and the move goes
-     * on top of it.
-     */
-    private static final Map<View, float[]> LIFTED = new WeakHashMap<>();
-    /** A picture within this many px of its space's height fills it. */
-    private static final int FILLS_SLACK_PX = 2;
-
     private SeeThroughStatusBar() {
     }
 
@@ -196,217 +181,57 @@ public final class SeeThroughStatusBar {
      * on every swipe (#232). The cover takes the picture's scale, and goes back with it. It grows
      * from the point that keeps its still on the grown picture ({@link #coverPivot}).
      *
-     * <p>With Only videos that fill the screen go under the bars (#582), a picture shorter than
-     * its space isn't grown: it sits between the bars instead, centered in the rows clear of them
-     * the way it is when the bars aren't see-through, and the cover goes with it. One as tall as
-     * the space fills it as before. The caption and the buttons stay where they are for both.
-     *
-     * <p>Without that switch, a picture that isn't grown keeps the place TikTok gives it over a
-     * solid bar ({@link #backUp}), one Fit the video to the screen shows whole included (#771).
+     * <p>A picture that keeps TikTok's place over a solid bar isn't grown ({@link PicturePlace}):
+     * one too short for it, and with Only videos that fill the screen go under the bars (#582)
+     * every one shorter than its cell.
      */
     static void fill(View player, boolean wanted, int coverId) {
         if (!(player instanceof ViewGroup)) return;
-        Bars bars = wanted ? BARS.get(player.getRootView()) : null;
-        if (wanted && fitWins()) wanted = false;
-        if (wanted || bars != null) PLAYERS.put(player, coverId);
+        if (wanted && (VideoFit.fitsWhole() || PicturePlace.keeps(player))) wanted = false;
+        if (wanted) PLAYERS.put(player, coverId);
         else PLAYERS.remove(player);
         ViewGroup group = (ViewGroup) player;
         ViewParent space = player.getParent();
         boolean surfaces = false;
         float scale = 1f;
         float middle = Float.NaN;
-        float moved = 0f;
         for (int i = 0, count = group.getChildCount(); i < count; i++) {
             View surface = group.getChildAt(i);
-            if (!(surface instanceof SurfaceView) && !(surface instanceof TextureView)) continue;
+            if (!isSurface(surface)) continue;
             surfaces = true;
-            boolean clear = wanted && staysClear(bars, surface, group.getHeight());
-            float grown = wanted && !clear ? fillScale(group.getHeight(), surface) : 1f;
+            float grown = wanted ? fillScale(group.getHeight(), surface) : 1f;
             float pivot = fillPivot(surface, grown);
             scale = grow(surface, grown, pivot);
-            moved = lift(surface, clear ? clearLift(bars, surface, player)
-                    : grown == 1f ? backUp(bars, surface, player) : 0f);
             middle = middle(surface, space, scale, pivot);
         }
         // A player this grew keeps getting a pass after a surface shows up in it, so it goes back.
-        if (!surfaces || FILLED.containsKey(player) || LIFTED.containsKey(player)) {
-            boolean pictures = !surfaces && space instanceof View;
-            boolean clear = pictures && wanted && staysClear(bars, player, ((View) space).getHeight());
-            float grown = pictures && wanted && !clear ? fillScale(((View) space).getHeight(), player, true) : 1f;
-            float own = grow(player, grown);
-            float ownMove = lift(player, clear ? clearLift(bars, player, (View) space)
-                    : pictures && grown == 1f ? backUp(bars, player, (View) space) : 0f);
+        if (!surfaces || FILLED.containsKey(player)) {
+            float own = grow(player, wanted && !surfaces && space instanceof View
+                    ? fillScale(((View) space).getHeight(), player, true) : 1f);
             if (!surfaces) {
                 scale = own;
-                moved = ownMove;
                 middle = middle(player, space, own, Float.NaN);
             }
         }
         View cover = cover(space, coverId);
-        if (cover != null) {
-            grow(cover, scale, coverPivot(cover, space, scale, middle));
-            lift(cover, moved);
-        }
+        if (cover != null) grow(cover, scale, coverPivot(cover, space, scale, middle));
     }
 
-    /** Where a window's bars are over its video. */
-    private static final class Bars {
-        /** Whether only videos that fill the screen go under them (#582). */
-        boolean onlyFull;
-        /** The status bar's bottom, or negative infinity with no clear status bar over the video. */
-        float top;
-        /** The tabs' top, or the pill's over them, or positive infinity without them. */
-        float bottom;
-        /**
-         * The top of the bar the video used to stop at, there or not: Clear display hides the tabs
-         * and TikTok leaves the picture where it was. Positive infinity where there's no bar.
-         */
-        float floor;
-        /** The bottom of the tabs at the top, for a picture Fit shows whole. */
-        float tabs;
-        /** The feed cell's id, so a cell still sliding in is placed for where it settles; 0 for none. */
-        int cellId;
-    }
-
-    /** One overlay pass's say that the video in the window of {@code root} runs on under no bar. */
-    static void noBarsOver(View root) {
-        BARS.remove(root.getRootView());
-    }
-
-    /**
-     * One overlay pass's say on the bars over the video in the window of {@code root}: the top of
-     * the one it used to stop at ({@code floor}) and the bottom of the tabs at the top ({@code
-     * tabs}). {@code cellId} is the feed cell's id.
-     */
-    static void barsOver(View root, float floor, float tabs, int cellId) {
-        View window = root.getRootView();
-        Bars bars = BARS.get(window);
-        if (bars == null) {
-            bars = new Bars();
-            BARS.put(window, bars);
-        }
-        bars.onlyFull = false;
-        bars.floor = floor;
-        bars.tabs = tabs;
-        bars.cellId = cellId;
-    }
-
-    /**
-     * Only videos that fill the screen go under the bars (#582) is on for the bars {@link #barsOver}
-     * just gave: the window's rows clear of both run from {@code top} to {@code bottom} (see
-     * {@link Bars}).
-     */
-    static void keepClearOfBars(View root, float top, float bottom) {
-        Bars bars = BARS.get(root.getRootView());
-        if (bars == null) return;
-        bars.onlyFull = true;
-        bars.top = top;
-        bars.bottom = bottom;
-    }
-
-    /**
-     * How far {@code picture}, shorter than its space and not grown, goes up so it stays where
-     * TikTok puts it over a solid bar (#771). TikTok works its place out for the space over the bar
-     * and leaves the centering to the layout, so in a space that runs on under the bar the picture
-     * sat lower by half the rows under it. The rest of its place is TikTok's and stays. A picture
-     * never leaves the top of its space, and one that Fit the video to the screen shows whole never
-     * goes up under the tabs there.
-     */
-    private static float backUp(Bars bars, View picture, View space) {
-        if (bars == null || picture.getWidth() <= 0) return 0f;
-        int height = space.getHeight();
-        int tall = pictureHeight(picture);
-        if (height <= 0 || tall <= 0 || tall + FILLS_SLACK_PX >= height) return 0f;
-        float at = settledTop(space, bars.cellId);
-        float under = Math.min(height, height - (bars.floor - at));
-        if (!(under > 0f)) return 0f;
-        float highest = fitWins() ? Math.max(0f, bars.tabs - at) : 0f;
-        float top = picture.getTop() + ownTranslation(picture) + (picture.getHeight() - tall) / 2f;
-        return Math.round(Math.max(-under / 2f, Math.min(0f, highest - top)));
+    /** Whether {@code view} is one a video plays in. */
+    static boolean isSurface(View view) {
+        return view instanceof SurfaceView || view instanceof TextureView;
     }
 
     /**
      * How tall the picture in {@code view} is. TikTok can give a video the whole space and let the
      * player leave the bars inside it, so the view alone doesn't say (see {@link #widePicture}).
      */
-    private static int pictureHeight(View view) {
+    static int pictureHeight(View view) {
         int height = VideoFit.pictureHeight(view);
         if (height < view.getHeight() || !(view instanceof SurfaceView)) return height;
         PlayerLayers.Layer layer = PlayerLayers.under((SurfaceView) view);
         if (layer == null || layer.height <= 0 || layer.width < layer.height) return height;
         return Math.min(height, Math.round(view.getWidth() * (float) layer.height / layer.width));
-    }
-
-    /** Whether {@code picture} stays between the {@code bars}: the switch is on and it's shorter than its space. */
-    private static boolean staysClear(Bars bars, View picture, int spaceHeight) {
-        if (bars == null || !bars.onlyFull) return false;
-        int height = picture.getHeight();
-        return picture.getWidth() > 0 && height > 0 && height + FILLS_SLACK_PX < spaceHeight;
-    }
-
-    /**
-     * How far {@code picture} moves so it's centered in the rows of {@code space} clear of the
-     * {@code bars}, or as near that as it fits inside the space. TikTok centers it in the whole
-     * space, which runs on under the clear bars. A space still sliding in with the pager is
-     * measured where it will settle, so the picture doesn't drift while it slides.
-     */
-    private static float clearLift(Bars bars, View picture, View space) {
-        int height = space.getHeight();
-        int tall = picture.getHeight();
-        if (height <= 0 || tall <= 0) return 0f;
-        float at = settledTop(space, bars.cellId);
-        float top = Math.max(0f, bars.top - at);
-        float bottom = Math.min(height, bars.bottom - at);
-        if (!(bottom > top)) return 0f;
-        float want = top + (bottom - top - tall) / 2f;
-        want = Math.max(0f, Math.min(height - tall, want));
-        return Math.round(want - (picture.getTop() + ownTranslation(picture)));
-    }
-
-    /** The top of {@code view} in its window once the feed cell ({@code cellId}) it's in has settled in its pager. */
-    private static float settledTop(View view, int cellId) {
-        float top = SeeThroughBottomBar.topInWindow(view);
-        if (cellId == 0) return top;
-        for (View at = view; ; ) {
-            ViewParent parent = at.getParent();
-            if (!(parent instanceof View)) return top;
-            if (at.getId() == cellId) {
-                View pager = (View) parent;
-                return top - (at.getTop() + at.getTranslationY() - pager.getScrollY() - pager.getPaddingTop());
-            }
-            at = (View) parent;
-        }
-    }
-
-    /** The translation TikTok gave {@code view}, without the part {@link #lift} wrote. */
-    public static float ownTranslation(View view) {
-        float[] ours = LIFTED.get(view);
-        float now = view.getTranslationY();
-        return ours != null && now == ours[0] ? now - ours[1] : now;
-    }
-
-    /**
-     * Moves {@code view} by {@code by} px from where TikTok put it, and answers the move it now
-     * holds. 0 puts it back where TikTok left it, unless TikTok has moved it since.
-     */
-    private static float lift(View view, float by) {
-        float[] ours = LIFTED.get(view);
-        float now = view.getTranslationY();
-        boolean still = ours != null && now == ours[0];
-        float own = still ? now - ours[1] : now;
-        if (by == 0f) {
-            LIFTED.remove(view);
-            if (still && now != own) view.setTranslationY(own);
-            return 0f;
-        }
-        float want = own + by;
-        if (now != want) view.setTranslationY(want);
-        if (ours == null) LIFTED.put(view, new float[] {want, by});
-        else {
-            ours[0] = want;
-            ours[1] = by;
-        }
-        return by;
     }
 
     /**
@@ -459,11 +284,6 @@ public final class SeeThroughStatusBar {
             }
         }
         return null;
-    }
-
-    /** Whether Fit the video to the screen is on, so a picture it shrank stays whole. */
-    private static boolean fitWins() {
-        return VideoFit.fitsWhole();
     }
 
     /** {@link #grow(View, float, float)} from the view's center. */
@@ -526,7 +346,7 @@ public final class SeeThroughStatusBar {
      */
     static float fillPivot(View picture, float scale) {
         if (scale <= 1f) return Float.NaN;
-        float above = picture.getTop() + ownTranslation(picture);
+        float above = picture.getTop() + picture.getTranslationY();
         float pivot = (above + 1f) / (scale - 1f);
         int height = picture.getHeight();
         if (pivot < 0f || pivot > height || Math.abs(pivot - height / 2f) <= 1f) return Float.NaN;
@@ -562,7 +382,7 @@ public final class SeeThroughStatusBar {
         int width = picture.getWidth();
         int height = picture.getHeight();
         if (width <= 0 || height <= width || spaceHeight <= height) return 1f;
-        float shift = ownTranslation(picture);
+        float shift = picture.getTranslationY();
         float above = picture.getTop() + shift;
         float below = spaceHeight - picture.getBottom() - shift;
         if (above < 0f || below < 0f) return 1f;
@@ -572,9 +392,24 @@ public final class SeeThroughStatusBar {
         return scale > MAX_FILL_SCALE ? 1f : scale;
     }
 
-    /** Whether a surface still carries a scale or a move this wrote, so the pass runs to put it back. */
+    /**
+     * How much a picture this size would grow to cover a space {@code spaceHeight} tall it's
+     * centered in, or 1 for one that isn't grown. {@link #fillScale} asks the same of a picture
+     * laid out in the space already. {@code sized} is a player TikTok sized to the picture.
+     */
+    static float coverScale(int spaceHeight, View picture, boolean sized) {
+        int width = picture.getWidth();
+        int height = picture.getHeight();
+        if (width <= 0 || height <= width || spaceHeight <= height) return 1f;
+        if (picture instanceof SurfaceView && widePicture((SurfaceView) picture)) return 1f;
+        float over = sized ? 2f * Math.abs(picture.getTranslationY()) : 0f;
+        float scale = (spaceHeight + over + 2f) / height;
+        return scale > MAX_FILL_SCALE ? 1f : scale;
+    }
+
+    /** Whether a surface still carries a scale this wrote, so the pass runs to put it back. */
     static boolean anyFilled() {
-        return !FILLED.isEmpty() || !LIFTED.isEmpty();
+        return !FILLED.isEmpty();
     }
 
     /**

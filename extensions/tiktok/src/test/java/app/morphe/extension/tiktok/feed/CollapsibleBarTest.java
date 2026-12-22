@@ -332,6 +332,8 @@ public class CollapsibleBarTest {
     @Test
     public void aShortPictureComesDownWithTheBar() {
         VideoOverlayHider.resolveForTests("player_view", 0x7f0a7690);
+        VideoOverlayHider.resolveForTests("48.3.3:fkz", FeedCellTree.TOP_ID);
+        VideoOverlayHider.resolveForTests("48.3.3:fkj", FeedCellTree.BOTTOM_ID);
         try {
             for (boolean seeThrough : new boolean[] {true, false}) {
                 CollapsibleBar.resetForTests();
@@ -341,7 +343,8 @@ public class CollapsibleBarTest {
                 player.setId(0x7f0a7690);
                 android.view.SurfaceView video = new android.view.SurfaceView(activity);
                 player.addView(video, new FrameLayout.LayoutParams(WIDTH, WIDTH, Gravity.CENTER));
-                cell.root.addView(player, 0);
+                LinearLayout column = FeedCellTree.videoColumn(activity, player);
+                cell.root.addView(column, 0);
                 Settings.SEE_THROUGH_BOTTOM_BAR.save(seeThrough);
                 turnOn();
                 float up = (HEIGHT - BAR - WIDTH) / 2f;
@@ -375,10 +378,13 @@ public class CollapsibleBarTest {
                 Settings.COLLAPSE_BOTTOM_BAR.save(false);
                 Settings.SEE_THROUGH_BOTTOM_BAR.save(false);
                 settle();
-                assertFalse("the video was left moved", SeeThroughStatusBar.anyFilled());
+                assertEquals("the video's column was left padded", 0, column.getPaddingBottom());
+                assertEquals("a blank was left hidden", View.INVISIBLE, column.getChildAt(2).getVisibility());
             }
         } finally {
-            VideoOverlayHider.resolveForTests("player_view", 0);
+            for (String name : new String[] {"player_view", "48.3.3:fkz", "48.3.3:fkj"}) {
+                VideoOverlayHider.resolveForTests(name, 0);
+            }
         }
     }
 

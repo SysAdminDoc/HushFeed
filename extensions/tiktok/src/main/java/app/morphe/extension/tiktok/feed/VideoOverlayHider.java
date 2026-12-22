@@ -302,6 +302,11 @@ public final class VideoOverlayHider {
      */
     private static final String COVER_STILL_ID = "cover";
     /**
+     * The column that lays a creator's stickers over the picture, beside the video's own column in
+     * the cell and with the same blanks around its space. See {@link PicturePlace}.
+     */
+    private static final String STICKER_COLUMN_ID = "video_sticker_container_area";
+    /**
      * The column the detail pager shares with the comment strip under it. The strip's id isn't
      * its own: on 47.1.4 it also names a Space in twenty other layouts, any of which
      * may be inflated in the detail window, so only the column's own child counts as the strip.
@@ -873,7 +878,7 @@ public final class VideoOverlayHider {
                     || skylight || hideStoryCount || storiesGlassNow || Settings.GLASS_FEED_TABS.get() || StoriesPillGlass.holdsAny()
                     || clearControls || hideProgress || detailSearchBox
                     || hideLoading || clearSearchBand || !SEARCH_BANDS_CLEARED.isEmpty()
-                    || statusBar || seeThroughStatusBar || SeeThroughStatusBar.anyFilled()
+                    || statusBar || seeThroughStatusBar || SeeThroughStatusBar.anyFilled() || PicturePlace.holdsAny()
                     || seeThroughBar || lensBarNow || fillUnderBar || SeeThroughBottomBar.holdsBackground()
                     || openedBar != null || VideoUnderGestureBar.holdsAny() || PageUnderBar.holds()
                     || anyRail || animatedCounts || !HIDDEN_HERE.isEmpty() || !FADED_HERE.isEmpty() || !WIDGETS_LIFTED.isEmpty()
@@ -1072,25 +1077,27 @@ public final class VideoOverlayHider {
                             ? identifier(activity, activity.getPackageName(), COVER_STILL_ID) : 0;
                     // A picture too short to be grown stays where TikTok puts it over a solid bar,
                     // and comes down to the middle as the bar is put away (#771).
+                    PicturePlace.Bars bars = new PicturePlace.Bars();
                     View floorBar = fillUnderBar ? openedBar : stripForBar && !detailPager ? bottomTabs : null;
-                    boolean overBar = floorBar != null && floorBar.getHeight() > 0;
+                    if (floorBar != null && floorBar.getHeight() > 0) {
+                        bars.floor = detailPager ? SeeThroughBottomBar.topInWindow(floorBar) : CollapsibleBar.edge(floorBar);
+                    }
                     // Only videos that fill the screen go under the bars (#582): a picture shorter
                     // than its cell keeps to the rows between a clear status bar and the tabs, or
                     // the pill over them. Fill the video to the screen wins, as it asks for the fill.
-                    boolean onlyFull = seeThroughBar && Settings.ONLY_FULL_VIDEOS_UNDER_BARS.get() && !VideoFit.fillsScreen();
-                    if (overBar || onlyFull) {
-                        SeeThroughStatusBar.barsOver(root, !overBar ? Float.POSITIVE_INFINITY
-                                        : detailPager ? SeeThroughBottomBar.topInWindow(floorBar) : CollapsibleBar.edge(floorBar),
-                                VideoFit.fitsWhole() ? VideoFit.topTabsBottom(activity, root) : 0f, cellId);
-                    } else {
-                        SeeThroughStatusBar.noBarsOver(root);
+                    bars.onlyFull = seeThroughBar && Settings.ONLY_FULL_VIDEOS_UNDER_BARS.get() && !VideoFit.fillsScreen();
+                    if (bars.onlyFull && bottomTabs != null && bottomTabs.isShown()) {
+                        bars.cover = CollapsibleBar.edge(bottomTabs) - rise;
                     }
-                    if (onlyFull) {
-                        SeeThroughStatusBar.keepClearOfBars(root,
-                                seeThroughStatusBar ? SeeThroughStatusBar.statusBarHeight(root) : Float.NEGATIVE_INFINITY,
-                                bottomTabs != null && bottomTabs.isShown()
-                                        ? CollapsibleBar.edge(bottomTabs) - rise : Float.POSITIVE_INFINITY);
-                    }
+                    if (VideoFit.fitsWhole()) bars.tabs = VideoFit.topTabsBottom(activity, root);
+                    bars.topGoes = hides(hidden, TRAVERSAL.selected, STATUS_BAR_SPACER_TARGET);
+                    bars.bottomGoes = hides(hidden, TRAVERSAL.selected, BOTTOM_SPACER_TARGET);
+                    bars.fills = wanted[PLAYER_VIEW_TARGET];
+                    bars.strips = strips;
+                    bars.cellId = cellId;
+                    bars.stickersId = bars.topGoes || bars.bottomGoes
+                            ? resolveIdentifier(activity, activity.getPackageName(), STICKER_COLUMN_ID, false) : 0;
+                    placePictures(root, bars, found, TRAVERSAL.selected);
                     applySelectedTargets(ids, hidden, found, TRAVERSAL.selected,
                             touchScale != 1f, detailPager, coverId);
                     // After every target, so the like count is already gone when its row is weighed.
@@ -1100,9 +1107,14 @@ public final class VideoOverlayHider {
                     // layers down. With the room given back here, they go up again before this
                     // frame is drawn, or the caption, the buttons and the search bar sat a strip's
                     // height low over the tabs until a later layout (#232).
+                    // A short picture's own room under it is judged by the same height.
                     if (settleStripColumns(strips) && liftForStrip) {
                         liftWidgetLayers(strips, true, layerId, cellId, infoIds, cardHintId, pillLift, roomLayers,
                                 roomAbove, raise, seeThroughStatusBar, bottoms, bottomTabs);
+                        placePictures(root, bars, found, TRAVERSAL.selected);
+                        for (View player : selectedViews(found, TRAVERSAL.selected, PLAYER_VIEW_TARGET)) {
+                            SeeThroughStatusBar.fill(player, bars.fills, coverId);
+                        }
                     }
                     // Both the LIVE picture and its caption need the final pager height.
                     liftLiveCaptions(activity, root, seeThroughBar || barAway, cellId);
@@ -3245,6 +3257,21 @@ public final class VideoOverlayHider {
         }
     }
 
+    /** Whether the view {@code target} settled on goes in this pass; the pass's own say, the guard's included. */
+    private static boolean hides(boolean[] hidden, int[] selected, int target) {
+        return selected[target] >= 0 && hidden[selected[target]];
+    }
+
+    private static void placePictures(View root, PicturePlace.Bars bars, List<List<View>> found, int[] selected) {
+        PicturePlace.apply(root, bars, selectedViews(found, selected, STATUS_BAR_SPACER_TARGET),
+                selectedViews(found, selected, BOTTOM_SPACER_TARGET), selectedViews(found, selected, PLAYER_VIEW_TARGET));
+    }
+
+    /** Whether a view this class hid is still hidden by it, whatever TikTok has made of it since. */
+    static boolean hidesHere(View view) {
+        return HIDDEN_HERE.containsKey(view);
+    }
+
     /** Applies each logical switch only to its selected version-specific candidate. */
     private static void applySelectedTargets(int[] ids, boolean[] hidden,
             List<List<View>> found, int[] selected, boolean scaling, boolean detailPager, int coverId) {
@@ -3263,6 +3290,8 @@ public final class VideoOverlayHider {
                     // so the pre-draw pass keeps the transparent row out of sight too.
                     if (target == PLAYER_VIEW_TARGET) {
                         SeeThroughStatusBar.fill(view, wanted, coverId);
+                    } else if (target == STATUS_BAR_SPACER_TARGET || target == BOTTOM_SPACER_TARGET) {
+                        setHidden(view, wanted && !PicturePlace.keepsBlank(view));
                     } else if (target == CLEAR_SEEK_BAR_TARGET) {
                         // TikTok lays the progress line on the bar's top edge, so a floating pill
                         // standing above the bar would cover it: it goes up by the pill's rise

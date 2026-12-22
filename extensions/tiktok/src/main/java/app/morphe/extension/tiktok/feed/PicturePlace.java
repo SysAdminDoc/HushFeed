@@ -1,0 +1,327 @@
+/*
+ * Copyright 2026 Hushfeed contributors
+ * https://github.com/SysAdminDoc/hushfeed
+ */
+package app.morphe.extension.tiktok.feed;
+
+import android.view.View;
+import android.view.ViewGroup;
+import android.view.ViewParent;
+import android.widget.LinearLayout;
+
+import androidx.annotation.Nullable;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.WeakHashMap;
+
+import app.morphe.extension.tiktok.interaction.VideoFit;
+
+/**
+ * Keeps a picture too short to fill the screen where TikTok puts it over a solid bar (#771).
+ *
+ * <p>TikTok lays a feed cell out as a column: a blank at the top, the picture's space, a blank at
+ * the bottom. Under a 9:16 video the blanks are the status bar's height and nothing. Around a square,
+ * a 4:5 or a wide one both are as tall as the tabs at the top (S22, 48.3.3: 238 px each in a cell
+ * of 2136), so the picture sits midway between the tabs and the bar. See-through bottom bar took the
+ * lower blank away and gave the cell the bar's rows too, and the picture dropped by half of both.
+ * Moved back up with a translation it came loose from what the layout places: the still shown while
+ * a video loads, the stickers over it, and TikTok's own copy of the translation, which it wrote
+ * back after the comments closed so that the move counted twice.
+ *
+ * <p>So such a cell keeps its blanks, and the rows the bar gave it become padding under the column.
+ * TikTok lays everything out as it does over a solid bar, and nothing is moved. The stickers sit in
+ * a second column beside the first, with the same blanks, and get the same padding. As the bar is
+ * put away (#766) the padding goes with it, and the picture comes down to the middle of the screen.
+ *
+ * <p>A picture that fills the screen, or is grown to ({@link SeeThroughStatusBar#fill}), gets the
+ * whole cell as before. With Only videos that fill the screen go under the bars (#582) none is
+ * grown, so a picture shorter than its cell keeps its place too, clear of a floating pill.
+ */
+final class PicturePlace {
+    /** A picture within this many px of its space's height fills it. */
+    private static final int FILLS_SLACK_PX = 2;
+    /** Columns whose picture keeps TikTok's place. */
+    private static final Set<View> KEPT = Collections.newSetFromMap(new WeakHashMap<>());
+    /** Columns this padded, with the padding TikTok had under them. */
+    private static final Map<View, Integer> PADDED = new WeakHashMap<>();
+
+    /** One overlay pass's say on the bars around the video. */
+    static final class Bars {
+        /** Whether the blank over each picture goes, for a hidden or see-through status bar. */
+        boolean topGoes;
+        /** Whether the blank under each picture goes, for a bar that's see-through or put away. */
+        boolean bottomGoes;
+        /** Whether a picture that nearly fills the cell is grown to. */
+        boolean fills;
+        /** Whether only videos that fill the screen go under the bars (#582). */
+        boolean onlyFull;
+        /** The top of the bar the video used to stop at, in the window, or infinity without one. */
+        float floor = Float.POSITIVE_INFINITY;
+        /** The top of what covers the video at the bottom, a floating pill over the bar included, or infinity. */
+        float cover = Float.POSITIVE_INFINITY;
+        /** The bottom of the tabs at the top, for a picture Fit the video to the screen shows whole. */
+        float tabs;
+        /** The feed cell's id, so a cell still sliding in is placed for where it settles; 0 for none. */
+        int cellId;
+        /** The id of the column that holds the stickers, or 0. */
+        int stickersId;
+        /** The strips under the pager this app hid. */
+        List<View> strips = Collections.emptyList();
+    }
+
+    private PicturePlace() {
+    }
+
+    /** Whether {@code player} is in a cell whose picture keeps TikTok's place, so it isn't grown. */
+    static boolean keeps(View player) {
+        if (KEPT.isEmpty()) return false;
+        ViewParent space = player.getParent();
+        return space != null && space.getParent() instanceof View && KEPT.contains((View) space.getParent());
+    }
+
+    /** Whether a column still carries padding this wrote, so a pass has to come by to put it back. */
+    static boolean holdsAny() {
+        return !PADDED.isEmpty();
+    }
+
+    /**
+     * One overlay pass over the cells in the window of {@code root}: hides the blanks around a
+     * picture that takes the whole cell, and keeps them, over the bar's rows, around one that
+     * doesn't. A column that changed is laid out again right here, so its picture is never drawn
+     * in the wrong place first.
+     */
+    static void apply(View root, Bars bars, List<View> tops, List<View> bottoms, List<View> players) {
+        List<View> columns = new ArrayList<>();
+        for (View blank : tops) addColumn(columns, blank);
+        for (View blank : bottoms) addColumn(columns, blank);
+        for (View column : columns) {
+            place((LinearLayout) column, bars, childIn(column, tops), childIn(column, bottoms),
+                    playerIn(column, players));
+        }
+        if (PADDED.isEmpty()) return;
+        boolean wanted = bars.topGoes || bars.bottomGoes;
+        for (View padded : new ArrayList<>(PADDED.keySet())) {
+            if (columns.contains(padded) || isStickers(padded, columns, bars.stickersId)) continue;
+            // A cell the pager keeps aside is placed again as it comes back.
+            if (padded.isAttachedToWindow() ? padded.getRootView() == root.getRootView() : !wanted) {
+                KEPT.remove(padded);
+                pad(padded, 0);
+            }
+        }
+    }
+
+    private static void addColumn(List<View> columns, View blank) {
+        if (!(blank.getParent() instanceof LinearLayout)) return;
+        View column = (View) blank.getParent();
+        if (!columns.contains(column)) columns.add(column);
+    }
+
+    /** Whether {@code blank} is one kept around a picture, so the switch that hides the others leaves it. */
+    static boolean keepsBlank(View blank) {
+        return !KEPT.isEmpty() && blank.getParent() instanceof View && KEPT.contains((View) blank.getParent());
+    }
+
+    private static void place(LinearLayout column, Bars bars, @Nullable View top, @Nullable View bottom,
+                              @Nullable View player) {
+        boolean keep = (bars.topGoes || bars.bottomGoes) && keep(column, bars, top, bottom, player);
+        if (keep) KEPT.add(column);
+        else KEPT.remove(column);
+        int under = keep ? under(column, bars, top, bottom, player) : 0;
+        boolean changed = hide(top, bars.topGoes && !keep) | hide(bottom, bars.bottomGoes && !keep) | pad(column, under);
+        if (changed) layOutAgain(column);
+        View stickers = stickersBeside(column, bars.stickersId);
+        if (stickers != null && pad(stickers, under)) layOutAgain(stickers);
+    }
+
+    /**
+     * Whether the picture in {@code column} is one TikTok's own place is kept for: it's shorter
+     * than the cell and isn't grown to fill it. Judged by the space it would have with the blanks
+     * gone, never by the one it has now, or keeping the blanks would answer for keeping them.
+     *
+     * <p>Before a video's own view is there the blanks tell: TikTok makes the upper one taller than
+     * the status bar only for a picture it keeps between the tabs and the bar. They tell for a
+     * photo too, and with only the status bar hidden, where nothing is grown.
+     */
+    private static boolean keep(LinearLayout column, Bars bars, @Nullable View top, @Nullable View bottom,
+                                @Nullable View player) {
+        int height = column.getHeight();
+        if (height <= 0) return KEPT.contains(column);
+        int over = rows(top);
+        int below = rows(bottom);
+        boolean between = between(column, over);
+        View picture = pictureIn(player);
+        int tall = tall(picture, player);
+        if (tall <= 0) return between && !VideoFit.fillsScreen();
+        if (!bars.fills) return between;
+        int most = height - (bars.topGoes ? 0 : over) - (bars.bottomGoes ? 0 : below);
+        if (tall + FILLS_SLACK_PX >= most) return false;
+        if (VideoFit.fitsWhole() || VideoFit.fillsScreen()) {
+            // Sized to the space it has, so it takes the larger one too once that's there.
+            View space = (View) player.getParent();
+            if (tall + 2f * Math.abs(moved(picture, player)) + FILLS_SLACK_PX >= space.getHeight()) return false;
+        } else if (!bars.onlyFull && SeeThroughStatusBar.coverScale(most, picture, picture == player) > 1f) {
+            return false;
+        }
+        return tall + FILLS_SLACK_PX < height - over - below;
+    }
+
+    /** Whether TikTok keeps the picture between the tabs at the top and the bar, by the blank {@code over} it. */
+    private static boolean between(View column, int over) {
+        return over > SeeThroughStatusBar.statusBarHeight(column) + FILLS_SLACK_PX;
+    }
+
+    /**
+     * How many rows {@code column} is padded by: what the bar's rows gave its cell, as far as the
+     * bar still stands over them. A picture stays inside its space, and one that Fit the video to
+     * the screen shows whole never goes up under the tabs at the top.
+     *
+     * <p>TikTok moves a picture it gives the whole cell up by half the strip that's gone from under
+     * the pager, to where it was with the strip there. The padding has done that already, so it's
+     * less by as much.
+     */
+    private static int under(LinearLayout column, Bars bars, @Nullable View top, @Nullable View bottom,
+                             @Nullable View player) {
+        float at = settledTop(column, bars.cellId);
+        float end = at + column.getHeight();
+        float gained = VideoUnderGestureBar.reachOver(column);
+        float strip = 0f;
+        for (View view : bars.strips) strip = Math.max(strip, VideoOverlayHider.roomReached(view, column));
+        float under = Math.max(0f, Math.min(gained + strip, end - bars.floor));
+        int over = rows(top);
+        int below = rows(bottom);
+        if (bars.onlyFull) under = Math.max(under, end - bars.cover - below);
+        View picture = pictureIn(player);
+        int tall = tall(picture, player);
+        if (tall > 0) {
+            int spare = column.getHeight() - over - below - tall;
+            float moved = moved(picture, player);
+            if (VideoFit.fitsWhole()) under = Math.min(under, spare + 2f * (at + over + moved - bars.tabs));
+            else if (!between(column, over)) under += 2f * moved;
+            under = Math.min(under, spare - 2f * Math.abs(moved) - FILLS_SLACK_PX - 1f);
+        }
+        return Math.max(0, Math.round(under));
+    }
+
+    /** The rows TikTok gives a blank, there or hidden here; 0 for one it took away itself. */
+    private static int rows(@Nullable View blank) {
+        if (blank == null || blank.getVisibility() == View.GONE && !VideoOverlayHider.hidesHere(blank)) return 0;
+        ViewGroup.LayoutParams params = blank.getLayoutParams();
+        if (params != null && params.height >= 0) return params.height;
+        return blank.getVisibility() == View.GONE ? 0 : blank.getHeight();
+    }
+
+    /** The video's own view in {@code player}, or the player itself when it is the picture. */
+    @Nullable
+    private static View pictureIn(@Nullable View player) {
+        if (!(player instanceof ViewGroup)) return null;
+        ViewGroup group = (ViewGroup) player;
+        for (int i = 0; i < group.getChildCount(); i++) {
+            if (SeeThroughStatusBar.isSurface(group.getChildAt(i))) return group.getChildAt(i);
+        }
+        return player;
+    }
+
+    /** How tall the picture is, or 0 while nothing says: a player with no video in it is as tall as its space. */
+    private static int tall(@Nullable View picture, @Nullable View player) {
+        if (picture == null || picture.getWidth() <= 0) return 0;
+        int tall = SeeThroughStatusBar.pictureHeight(picture);
+        if (picture == player && player.getParent() instanceof View
+                && tall + FILLS_SLACK_PX >= ((View) player.getParent()).getHeight()) return 0;
+        return tall;
+    }
+
+    /** How far TikTok moved the picture from where the layout puts it. */
+    private static float moved(View picture, View player) {
+        return picture.getTranslationY() + (picture == player ? 0f : player.getTranslationY());
+    }
+
+    private static boolean hide(@Nullable View blank, boolean hidden) {
+        if (blank == null) return false;
+        int before = blank.getVisibility();
+        VideoOverlayHider.setHidden(blank, hidden);
+        return blank.getVisibility() != before;
+    }
+
+    /** Pads {@code column} by {@code under} over TikTok's own padding, and answers whether that changed it. */
+    private static boolean pad(View column, int under) {
+        Integer own = PADDED.get(column);
+        if (own == null) {
+            if (under == 0) return false;
+            own = column.getPaddingBottom();
+            PADDED.put(column, own);
+        }
+        if (under == 0) PADDED.remove(column);
+        if (column.getPaddingBottom() == own + under) return false;
+        column.setPadding(column.getPaddingLeft(), column.getPaddingTop(), column.getPaddingRight(), own + under);
+        return true;
+    }
+
+    /** Measures and lays {@code column} out again inside the bounds it has. */
+    private static void layOutAgain(View column) {
+        if (!column.isAttachedToWindow() || column.getWidth() <= 0 || column.getHeight() <= 0) return;
+        if (column.isInLayout()) {
+            column.requestLayout();
+            return;
+        }
+        column.forceLayout();
+        column.measure(View.MeasureSpec.makeMeasureSpec(column.getWidth(), View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(column.getHeight(), View.MeasureSpec.EXACTLY));
+        column.layout(column.getLeft(), column.getTop(), column.getRight(), column.getBottom());
+        column.invalidate();
+    }
+
+    @Nullable
+    private static View childIn(View column, List<View> views) {
+        for (View view : views) {
+            if (view.getParent() == column) return view;
+        }
+        return null;
+    }
+
+    /** The player in {@code column}: a child of the space between its blanks. */
+    @Nullable
+    private static View playerIn(View column, List<View> players) {
+        for (View player : players) {
+            ViewParent space = player.getParent();
+            if (space instanceof View && space.getParent() == column) return player;
+        }
+        return null;
+    }
+
+    @Nullable
+    private static View stickersBeside(View column, int stickersId) {
+        if (stickersId == 0 || !(column.getParent() instanceof ViewGroup)) return null;
+        ViewGroup cell = (ViewGroup) column.getParent();
+        for (int i = 0; i < cell.getChildCount(); i++) {
+            if (cell.getChildAt(i).getId() == stickersId) return cell.getChildAt(i);
+        }
+        return null;
+    }
+
+    private static boolean isStickers(View view, List<View> columns, int stickersId) {
+        if (stickersId == 0 || view.getId() != stickersId) return false;
+        for (View column : columns) {
+            if (column.getParent() != null && column.getParent() == view.getParent()) return true;
+        }
+        return false;
+    }
+
+    /** The top of {@code view} in its window once the feed cell ({@code cellId}) it's in has settled in its pager. */
+    private static float settledTop(View view, int cellId) {
+        float top = SeeThroughBottomBar.topInWindow(view);
+        if (cellId == 0) return top;
+        for (View at = view; ; ) {
+            ViewParent parent = at.getParent();
+            if (!(parent instanceof View)) return top;
+            if (at.getId() == cellId) {
+                View pager = (View) parent;
+                return top - (at.getTop() + at.getTranslationY() - pager.getScrollY() - pager.getPaddingTop());
+            }
+            at = (View) parent;
+        }
+    }
+}

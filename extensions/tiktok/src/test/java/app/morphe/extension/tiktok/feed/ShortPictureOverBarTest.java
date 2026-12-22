@@ -5,22 +5,25 @@
 package app.morphe.extension.tiktok.feed;
 
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
+
+import static app.morphe.extension.tiktok.feed.FeedCellTree.BAR_TOP;
+import static app.morphe.extension.tiktok.feed.FeedCellTree.BLANK;
+import static app.morphe.extension.tiktok.feed.FeedCellTree.HEIGHT;
+import static app.morphe.extension.tiktok.feed.FeedCellTree.STATUS;
+import static app.morphe.extension.tiktok.feed.FeedCellTree.WIDTH;
 
 import android.app.Activity;
 import android.graphics.SurfaceTexture;
-import android.view.Gravity;
 import android.view.Surface;
 import android.view.SurfaceControl;
 import android.view.SurfaceView;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.FrameLayout;
-import android.widget.LinearLayout;
 
 import app.morphe.extension.shared.Utils;
 import app.morphe.extension.shared.settings.PausedProcess;
+import app.morphe.extension.shared.settings.Setting;
 import app.morphe.extension.tiktok.SettingsContextRule;
 import app.morphe.extension.tiktok.download.PlayerLayers;
 import app.morphe.extension.tiktok.settings.Settings;
@@ -37,205 +40,170 @@ import org.robolectric.android.controller.ActivityController;
 import org.robolectric.annotation.Config;
 
 /**
- * See-through bottom bar and a picture too short to be grown under it (#771): square, 4:3 and 4:5
- * videos sat lower by half the bar's height, since the bar's strip under the feed went to a page
- * whose layout centers the picture. Laid out as TikTok does it on the S22, a 2181 px frame whose
- * last 150 px are the strip, so the place a picture has to keep is read off the page with the
- * switch off.
+ * See-through bottom bar and a picture too short to be grown under it (#771): square, 4:5 and wide
+ * videos sat lower than over a solid bar, by half of the bar's rows and half of the blank TikTok
+ * keeps under such a picture. Laid out on TikTok's own cell ({@link FeedCellTree}), so the place a
+ * picture has to keep is read off the page with the switch off.
  */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 28, qualifiers = "xxhdpi")
 public class ShortPictureOverBarTest {
     @Rule public final SettingsContextRule settingsContext = new SettingsContextRule();
 
-    private static final int CELL_ID = 0x7f0a0311, PLAYER_ID = 0x7f0a6f5e, COVER_ID = 0x7f0a606c;
-    private static final int BAR_ID = 0x7f0a0c32, STRIP_ID = 0x7f0a0c33, PAGER_ID = 0x7f0a0c34;
-    private static final int WIDTH = 1080, HEIGHT = 2181, BAR = 150;
     /** 1:1, 4:3 on its side, 4:5 and 16:9 on its side, at the width of the screen. */
     private static final int[] SHORT = {1080, 810, 1350, 608};
+    /** The middle of the rows between the tabs at the top and the bar, less the blanks around them. */
+    private static final float SOLID = BAR_TOP / 2f;
 
     private boolean fits;
     private ActivityController<Activity> controller;
-    private Activity activity;
-    private FrameLayout root;
-    private FrameLayout cell;
-    private FrameLayout player;
-    private SurfaceView surface;
-    private View cover;
-    private View bar;
+    private FeedCellTree feed;
 
     @Before
     public void setUp() {
         fits = SettingsStatus.videoFitEnabled;
-        VideoOverlayHider.resolveForTests("view_rootview", CELL_ID);
-        VideoOverlayHider.resolveForTests("player_view", PLAYER_ID);
-        VideoOverlayHider.resolveForTests("cover", COVER_ID);
-        VideoOverlayHider.resolveForTests("viewpager_container", PAGER_ID);
-        VideoOverlayHider.resolveForTests("48.3.3:q7i", BAR_ID);
-        VideoOverlayHider.resolveForTests("48.3.3:ee8", STRIP_ID);
+        FeedCellTree.resolve();
         SeeThroughBottomBar.reset();
         controller = Robolectric.buildActivity(Activity.class);
-        activity = controller.get();
+        Activity activity = controller.get();
         // From the very top of the window, as the feed is.
         activity.setTheme(android.R.style.Theme_Material_NoActionBar_Fullscreen);
         controller.setup().visible();
         Utils.setContext(activity);
-        root = new FrameLayout(activity);
-        LinearLayout column = new LinearLayout(activity);
-        column.setId(PAGER_ID);
-        column.setOrientation(LinearLayout.VERTICAL);
-        cell = new FrameLayout(activity);
-        cell.setId(CELL_ID);
-        player = new FrameLayout(activity);
-        player.setId(PLAYER_ID);
-        cell.addView(player);
-        cover = new View(activity);
-        cover.setId(COVER_ID);
-        cell.addView(cover);
-        column.addView(cell, new LinearLayout.LayoutParams(WIDTH, 0, 1f));
-        View strip = new View(activity);
-        strip.setId(STRIP_ID);
-        column.addView(strip, new LinearLayout.LayoutParams(WIDTH, BAR));
-        root.addView(column, new FrameLayout.LayoutParams(WIDTH, HEIGHT));
-        bar = new FrameLayout(activity);
-        bar.setId(BAR_ID);
-        root.addView(bar, new FrameLayout.LayoutParams(WIDTH, BAR, Gravity.BOTTOM));
-        activity.setContentView(root, new ViewGroup.LayoutParams(WIDTH, HEIGHT));
-        play(new SurfaceView(activity), WIDTH, 1080);
-        assertEquals(0f, SeeThroughBottomBar.topInWindow(root), 0f);
+        feed = new FeedCellTree(activity);
+        feed.playShort(WIDTH, 1080);
+        assertEquals(0f, SeeThroughBottomBar.topInWindow(feed.root), 0f);
     }
 
     @After
     public void tearDown() {
         PausedProcess.set(false);
-        for (var setting : new app.morphe.extension.shared.settings.Setting<?>[] {Settings.SEE_THROUGH_BOTTOM_BAR,
-                Settings.SEE_THROUGH_STATUS_BAR, Settings.FIT_VIDEO_TO_SCREEN, Settings.FIT_BELOW_TOP_TABS,
-                Settings.ONLY_FULL_VIDEOS_UNDER_BARS, Settings.FLOATING_BOTTOM_BAR}) setting.resetToDefault();
-        settle();
-        // Only this test's own views: the list of grown views is shared by every test in the process.
-        boolean left = false;
-        for (View view : new View[] {surface, cover, player}) {
-            left |= view.getScaleX() != 1f || view.getScaleY() != 1f
-                    || SeeThroughStatusBar.ownTranslation(view) != view.getTranslationY();
-        }
+        for (Setting<?> setting : new Setting<?>[] {Settings.SEE_THROUGH_BOTTOM_BAR,
+                Settings.SEE_THROUGH_STATUS_BAR, Settings.HIDE_STATUS_BAR, Settings.FIT_VIDEO_TO_SCREEN,
+                Settings.FIT_BELOW_TOP_TABS, Settings.ONLY_FULL_VIDEOS_UNDER_BARS, Settings.FLOATING_BOTTOM_BAR}) setting.resetToDefault();
+        feed.settle();
+        boolean back = feed.asTikTokHasIt();
         SettingsStatus.videoFitEnabled = fits;
         SeeThroughBottomBar.reset();
-        for (String name : new String[] {"view_rootview", "player_view", "cover", "viewpager_container",
-                "48.3.3:q7i", "48.3.3:ee8"}) VideoOverlayHider.resolveForTests(name, 0);
+        FeedCellTree.forget();
         controller.pause().stop().destroy();
-        assertFalse("a view was left grown or moved", left);
+        assertTrue("something was left grown, padded or hidden", back);
     }
 
-    /** TikTok sizes the video's view to the picture and centers it in the player. */
-    private void play(SurfaceView video, int width, int height) {
-        if (surface != null) player.removeView(surface);
-        surface = video;
-        player.addView(surface, new FrameLayout.LayoutParams(width, height, Gravity.CENTER));
-        layOut();
-    }
-
-    private void size(int width, int height) {
-        surface.setLayoutParams(new FrameLayout.LayoutParams(width, height, Gravity.CENTER));
-        layOut();
-    }
-
-    private void layOut() {
-        root.measure(View.MeasureSpec.makeMeasureSpec(WIDTH, View.MeasureSpec.EXACTLY),
-                View.MeasureSpec.makeMeasureSpec(HEIGHT, View.MeasureSpec.EXACTLY));
-        root.layout(0, 0, WIDTH, HEIGHT);
-    }
-
-    /** The pass runs on each layout in the app; here by hand, until what it asked for is laid out. */
-    private void settle() {
-        for (int i = 0; i < 3; i++) {
-            VideoOverlayHider.applyTo(activity);
-            layOut();
+    /** The picture, its still and its stickers all have their middle at {@code at}, in place and not moved there. */
+    private void assertPlace(String what, float at) {
+        assertEquals(what + ": the picture", at, feed.middle(feed.surface), 1f);
+        assertEquals(what + ": its still", at, feed.middle(feed.cover), 1f);
+        assertEquals(what + ": its stickers", at, feed.middle(feed.sticker), 1f);
+        for (View view : new View[] {feed.surface, feed.cover, feed.player, feed.sticker}) {
+            assertEquals(what + ": grown", 1f, view.getScaleY(), 0f);
+            assertEquals(what + ": moved by a translation", 0f, view.getTranslationY(), 0f);
         }
-    }
-
-    /** Where the picture's middle is drawn in the frame. */
-    private float middle() {
-        assertEquals(1f, surface.getScaleY(), 0f);
-        return SeeThroughBottomBar.topInWindow(surface) - SeeThroughBottomBar.topInWindow(root) + surface.getHeight() / 2f;
     }
 
     @Test
     public void aShortPictureKeepsThePlaceItHasOverASolidBar() {
         for (int height : SHORT) {
-            size(WIDTH, height);
-            settle();
-            float solid = middle();
-            assertEquals("the page isn't laid out as TikTok's", (HEIGHT - BAR) / 2f, solid, 1f);
+            feed.playShort(WIDTH, height);
+            feed.settle();
+            assertPlace(height + " over a solid bar", SOLID);
 
             Settings.SEE_THROUGH_BOTTOM_BAR.save(true);
-            settle();
-            assertEquals("the video doesn't run on under the bar", HEIGHT, player.getHeight());
-            assertEquals(height + " px tall, lower than over a solid bar", solid, middle(), 1f);
-            assertEquals("its cover stayed behind", surface.getTranslationY(), cover.getTranslationY(), 0f);
-            assertEquals(1f, cover.getScaleY(), 0f);
+            feed.settle();
+            assertEquals("the cell doesn't run on under the bar", HEIGHT, feed.cell.getHeight());
+            assertPlace(height + " over a clear bar", SOLID);
 
             // Neither another pass nor the check before each frame moves it on.
-            float at = surface.getTranslationY();
-            settle();
-            surface.getViewTreeObserver().dispatchOnPreDraw();
-            assertEquals(at, surface.getTranslationY(), 0f);
+            feed.settle();
+            feed.surface.getViewTreeObserver().dispatchOnPreDraw();
+            assertPlace(height + " a pass later", SOLID);
 
             Settings.SEE_THROUGH_BOTTOM_BAR.save(false);
-            settle();
-            assertEquals("off left it moved", 0f, surface.getTranslationY(), 0f);
-            assertEquals(0f, cover.getTranslationY(), 0f);
-            assertEquals(solid, middle(), 1f);
+            feed.settle();
+            assertPlace(height + " with the switch off again", SOLID);
+            assertTrue(height + " px: off left the cell changed", feed.asTikTokHasIt());
+        }
+    }
+
+    /** The next video slides in placed by the pass itself, before any layout TikTok runs after it. */
+    @Test
+    public void onePassPutsItInPlaceWithNoLayoutAfterIt() {
+        Settings.SEE_THROUGH_BOTTOM_BAR.save(true);
+        feed.playFull(WIDTH, 1920);
+        feed.settle();
+        feed.playShort(WIDTH, 1080);
+        VideoOverlayHider.applyTo(feed.activity);
+        assertPlace("right after the pass", SOLID);
+    }
+
+    @Test
+    public void theStatusBarSwitchesLeaveItInPlaceToo() {
+        Setting<?>[][] ways = {{Settings.SEE_THROUGH_STATUS_BAR}, {Settings.HIDE_STATUS_BAR},
+                {Settings.SEE_THROUGH_STATUS_BAR, Settings.SEE_THROUGH_BOTTOM_BAR},
+                {Settings.HIDE_STATUS_BAR, Settings.SEE_THROUGH_BOTTOM_BAR}};
+        for (Setting<?>[] way : ways) {
+            for (Setting<?> setting : way) ((app.morphe.extension.shared.settings.BooleanSetting) setting).save(true);
+            for (int height : SHORT) {
+                feed.playShort(WIDTH, height);
+                feed.settle();
+                assertPlace(height + " with " + way[0].key + " and " + (way.length - 1) + " more", SOLID);
+            }
+            for (Setting<?> setting : way) setting.resetToDefault();
+            feed.settle();
         }
     }
 
     @Test
     public void aFullPictureStillCoversTheSpaceUnderTheBar() {
         Settings.SEE_THROUGH_BOTTOM_BAR.save(true);
-        size(WIDTH, 810);
-        settle();
-        assertTrue(surface.getTranslationY() < 0f);
+        feed.settle();
+        assertPlace("the short one first", SOLID);
         // The next video in the same cell is 9:16.
-        size(WIDTH, 1920);
-        settle();
-        assertEquals("it kept the short one's place", 0f, surface.getTranslationY(), 0f);
-        assertEquals(0f, cover.getTranslationY(), 0f);
-        assertTrue("it isn't grown to the bottom", surface.getHeight() * surface.getScaleY() >= HEIGHT);
-        size(WIDTH, 810);
-        settle();
-        assertEquals((HEIGHT - BAR) / 2f, middle(), 1f);
+        feed.playFull(WIDTH, 1920);
+        feed.settle();
+        assertTrue("it stops short of the bottom: " + feed.drawnBottom(), feed.drawnBottom() >= HEIGHT);
+        assertTrue("it went up under the clock: " + feed.drawnTop(), feed.drawnTop() >= STATUS - 2);
+        assertEquals("its still kept the short one's size", feed.surface.getScaleY(), feed.cover.getScaleY(), 0f);
+        feed.playShort(WIDTH, 810);
+        feed.settle();
+        assertPlace("a short one again", SOLID);
     }
 
-    /** TikTok's own offset, for a picture it keeps clear of the caption, stays under ours. */
+    /** TikTok's own offset, for a picture it keeps clear of the caption, is TikTok's alone. */
     @Test
     public void tikToksOwnOffsetIsKept() {
-        surface.setTranslationY(-60f);
-        settle();
-        float solid = middle();
+        feed.surface.setTranslationY(-60f);
+        feed.settle();
+        float solid = feed.middle(feed.surface);
         Settings.SEE_THROUGH_BOTTOM_BAR.save(true);
-        settle();
-        assertEquals(solid, middle(), 1f);
-        // TikTok writes a new one as the next video's first frame is drawn.
-        surface.setTranslationY(20f);
-        surface.getViewTreeObserver().dispatchOnPreDraw();
-        assertEquals(solid + 80f, middle(), 1f);
+        feed.settle();
+        assertEquals(solid, feed.middle(feed.surface), 1f);
+        // After the comments TikTok writes back the offset it read off the view before them.
+        float read = feed.surface.getTranslationY();
+        feed.surface.setTranslationY(0f);
+        feed.settle();
+        feed.surface.setTranslationY(read);
+        feed.surface.getViewTreeObserver().dispatchOnPreDraw();
+        feed.settle();
+        assertEquals("the move counted twice", solid, feed.middle(feed.surface), 1f);
         Settings.SEE_THROUGH_BOTTOM_BAR.save(false);
-        settle();
-        assertEquals("off took TikTok's own offset away", 20f, surface.getTranslationY(), 0f);
+        feed.settle();
+        assertEquals("off took TikTok's own offset away", -60f, feed.surface.getTranslationY(), 0f);
+        feed.surface.setTranslationY(0f);
     }
 
     /** Clear display hides the tabs, and TikTok leaves the picture where it was. */
     @Test
     public void aHiddenBarLeavesThePictureAlone() {
         Settings.SEE_THROUGH_BOTTOM_BAR.save(true);
-        settle();
-        float at = middle();
-        assertEquals((HEIGHT - BAR) / 2f, at, 1f);
-        bar.setVisibility(View.INVISIBLE);
-        settle();
-        assertEquals("the picture dropped as the bar went", at, middle(), 0f);
-        bar.setVisibility(View.VISIBLE);
-        settle();
-        assertEquals(at, middle(), 0f);
+        feed.settle();
+        assertPlace("before", SOLID);
+        feed.bar.setVisibility(View.INVISIBLE);
+        feed.settle();
+        assertPlace("with the tabs hidden", SOLID);
+        feed.bar.setVisibility(View.VISIBLE);
+        feed.settle();
+        assertPlace("with the tabs back", SOLID);
     }
 
     /** The pill floats over the video. Only its place on the screen is new, so the picture stays. */
@@ -243,45 +211,61 @@ public class ShortPictureOverBarTest {
     public void aFloatingBarLeavesThePictureAlone() {
         Settings.SEE_THROUGH_BOTTOM_BAR.save(true);
         Settings.FLOATING_BOTTOM_BAR.save(true);
-        settle();
-        assertEquals((HEIGHT - BAR) / 2f, middle(), 1f);
+        feed.settle();
+        assertPlace("under a floating bar", SOLID);
     }
 
     @Test
-    public void pauseGivesThePictureBack() {
+    public void pauseGivesTheCellBack() {
         Settings.SEE_THROUGH_BOTTOM_BAR.save(true);
-        settle();
-        assertTrue(surface.getTranslationY() < 0f);
+        feed.settle();
         PausedProcess.set(true);
-        settle();
-        assertEquals(0f, surface.getTranslationY(), 0f);
-        assertEquals(0f, cover.getTranslationY(), 0f);
+        feed.settle();
+        assertPlace("paused", SOLID);
+        assertTrue("Pause left the cell changed", feed.asTikTokHasIt());
+    }
+
+    /** A cell sliding in from below is laid out for where it will settle, so its picture doesn't drift as it comes. */
+    @Test
+    public void aCellStillSlidingInIsPlacedForWhereItSettles() {
+        Settings.SEE_THROUGH_BOTTOM_BAR.save(true);
+        feed.settle();
+        int settled = feed.column.getPaddingBottom();
+        assertEquals(HEIGHT - BAR_TOP, settled);
+        feed.cell.setTranslationY(900f);
+        feed.settle();
+        assertEquals("a sliding cell got another place", settled, feed.column.getPaddingBottom());
+        feed.cell.setTranslationY(0f);
     }
 
     /**
-     * Fit the video to the screen shows every picture whole. A short one goes back up as well, and
-     * a tall one no further than the tabs at the top, 82 dp down: under them already, it stays.
+     * Fit the video to the screen shows every picture whole. A short one keeps its place, and a
+     * tall one goes up no further than the tabs at the top, 82 dp down.
      */
     @Test
     public void fitTheVideoGoesUpOnlyAsFarAsTheTopTabs() {
         SettingsStatus.videoFitEnabled = true;
         Settings.SEE_THROUGH_BOTTOM_BAR.save(true);
         Settings.FIT_VIDEO_TO_SCREEN.save(true);
-        settle();
-        assertEquals((HEIGHT - BAR) / 2f, middle(), 1f);
+        feed.settle();
+        assertPlace("a square one", SOLID);
 
-        size(WIDTH, 1920);
-        settle();
-        assertEquals("a tall picture went up under the tabs", 0f, surface.getTranslationY(), 0f);
+        // As tall as the rows under the status bar leave: the tabs are over it already.
+        int whole = 1920;
+        feed.playFull(WIDTH, whole);
+        feed.settle();
+        float lowest = (STATUS + HEIGHT) / 2f;
+        assertEquals("a tall picture went up under the tabs", lowest, feed.middle(feed.surface), 1f);
 
         int tabs = 82 * 3;
-        int tall = HEIGHT - 2 * tabs - 40;
-        size(WIDTH, tall);
-        settle();
-        assertEquals("not right under the tabs", tabs, middle() - tall / 2f, 1f);
+        int tall = 1750;
+        feed.playFull(WIDTH, tall);
+        feed.settle();
+        assertEquals("not right under the tabs", tabs, feed.middle(feed.surface) - tall / 2f, 1f);
+        assertEquals("its stickers stayed behind", feed.middle(feed.surface), feed.middle(feed.sticker), 1f);
     }
 
-    /** A landscape video in a view as tall as the screen, with TikTok's player leaving the bars inside it. */
+    /** A landscape video in a view as tall as the space, with TikTok's player leaving the bars inside it. */
     @Test
     @Config(sdk = 33)
     public void aWidePictureInAFullViewIsMeasuredByItsLayer() {
@@ -289,21 +273,35 @@ public class ShortPictureOverBarTest {
         SurfaceTexture texture = new SurfaceTexture(0);
         Surface layer = new Surface(texture);
         try {
-            play(new SurfaceView(activity) {
+            feed.play(new SurfaceView(feed.activity) {
                 @Override public SurfaceControl getSurfaceControl() { return parent; }
-            }, WIDTH, ViewGroup.LayoutParams.MATCH_PARENT);
+            }, WIDTH, ViewGroup.LayoutParams.MATCH_PARENT, BLANK, BLANK);
             PlayerLayers.shown(layer, parent, 1920, 1080);
-            settle();
-            float solid = middle();
+            feed.settle();
+            assertPlace("over a solid bar", SOLID);
             Settings.SEE_THROUGH_BOTTOM_BAR.save(true);
-            settle();
-            assertEquals(HEIGHT, surface.getHeight());
-            assertEquals("its picture sits lower than over a solid bar", solid, middle(), 1f);
+            feed.settle();
+            assertEquals(HEIGHT, feed.cell.getHeight());
+            assertPlace("over a clear bar", SOLID);
         } finally {
             PlayerLayers.detached(layer);
             layer.release();
             texture.release();
             parent.release();
         }
+    }
+
+    /** Before the video's view is there, and for a photo post, TikTok's blanks say which kind it is. */
+    @Test
+    public void withNoVideoYetTheBlanksTell() {
+        Settings.SEE_THROUGH_BOTTOM_BAR.save(true);
+        feed.settle();
+        feed.player.removeView(feed.surface);
+        feed.settle();
+        assertEquals("the still of a short one moved", SOLID, feed.middle(feed.cover), 1f);
+        feed.blanks(STATUS, 0);
+        feed.settle();
+        assertEquals("a full one stops at the bar", HEIGHT, feed.space.getBottom());
+        feed.player.addView(feed.surface);
     }
 }

@@ -1,0 +1,175 @@
+/*
+ * Copyright 2026 Hushfeed contributors
+ * https://github.com/SysAdminDoc/hushfeed
+ */
+package app.morphe.patches.tiktok.interaction.resume
+
+import app.morphe.BridgeTypeFlow
+import app.morphe.Fixtures
+import app.morphe.classesOf
+import app.morphe.patcher.Fingerprint
+import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
+import app.morphe.patches.tiktok.feedfilter.FeedCheckLoadMoreFingerprint
+import app.morphe.patches.tiktok.interaction.offlinevideos.FeedPlayerTasksFingerprint
+import app.morphe.patches.tiktok.interaction.offlinevideos.FeedRequestFingerprint
+import app.morphe.patches.tiktok.interaction.offlinevideos.FeedStrategyFingerprint
+import app.morphe.patches.tiktok.interaction.offlinevideos.ForYouAppendFingerprint
+import app.morphe.patches.tiktok.interaction.offlinevideos.ForYouRefreshFingerprint
+import app.morphe.patches.tiktok.interaction.offlinevideos.prepareFeedPrefetch
+import app.morphe.takes
+import app.morphe.util.getReference
+import com.android.tools.smali.dexlib2.AccessFlags
+import com.android.tools.smali.dexlib2.Opcode
+import com.android.tools.smali.dexlib2.iface.ClassDef
+import com.android.tools.smali.dexlib2.iface.Method
+import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.reference.FieldReference
+import com.android.tools.smali.dexlib2.iface.reference.MethodReference
+import com.android.tools.smali.dexlib2.iface.reference.StringReference
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/**
+ * TikTok's cold start list on each declared build: read early on a worker thread, handed to For
+ * You's first refresh once, and shown by the For You panel (#761).
+ */
+class KeepForYouListTest {
+    private val extension = "Lapp/morphe/extension/tiktok/interaction/KeptFeed;"
+    private val aweme = "Lcom/ss/android/ugc/aweme/feed/model/Aweme;"
+
+    private fun List<ClassDef>.the(fingerprint: Fingerprint, version: String): Method {
+        val found = flatMap { classDef -> classDef.methods.filter { fingerprint.takes(it, classDef) } }
+        assertEquals("$version: ${fingerprint::class.simpleName} takes ${found.map { it.definingClass + "->" + it.name }}", 1, found.size)
+        return found.single()
+    }
+
+    private fun Method.code() = implementation!!.instructions.toList()
+
+    private fun MethodReference.smali() =
+        "$definingClass->$name(${parameterTypes.joinToString("")})$returnType"
+
+    @Test
+    fun `the kept list takes the place of the cached one and the pager goes to its video`() {
+        Fixtures.forEachDeclared { apk ->
+            val version = Fixtures.versionOf(apk)
+            val classes = classesOf(apk)
+            val stockLoad = classes.the(ColdStartListLoadFingerprint, version)
+            val stockTake = classes.the(ColdStartListTakeFingerprint, version)
+            val stockDelivery = classes.the(ForYouRefreshFingerprint, version)
+            val move = classes.the(FeedPanelMoveFingerprint, version)
+
+            val load = MutableMethod(stockLoad)
+            val take = MutableMethod(stockTake)
+            val delivery = MutableMethod(stockDelivery)
+            prepareKeepForYouList(load, take, delivery, move)()
+
+            val loadCode = load.code()
+            assertEquals("$extension->replacesColdStart()Z", loadCode[0].getReference<MethodReference>()?.smali())
+            assertEquals(listOf(Opcode.MOVE_RESULT, Opcode.IF_EQZ, Opcode.RETURN_VOID), loadCode.subList(1, 4).map { it.opcode })
+            assertEquals(stockLoad.code().map { it.opcode }, loadCode.drop(4).map { it.opcode })
+
+            // The list is swapped after TikTok's lock lets go of it and before anything looks at it.
+            val takeCode = take.code()
+            val call = takeCode.indexOfFirst { it.getReference<MethodReference>()?.definingClass == extension }
+            assertEquals("$extension->coldStart(Ljava/lang/Object;)Ljava/lang/Object;",
+                takeCode[call].getReference<MethodReference>()?.smali())
+            assertEquals(Opcode.MONITOR_EXIT, takeCode[call - 1].opcode)
+            val read = takeCode[call - 2]
+            assertEquals("Lcom/ss/android/ugc/aweme/feed/model/FeedItemList;", read.getReference<FieldReference>()?.type)
+            val list = (read as OneRegisterInstruction).registerA
+            assertEquals(listOf(list, list, list), listOf(
+                (takeCode[call] as FiveRegisterInstruction).registerC,
+                (takeCode[call + 1] as OneRegisterInstruction).registerA,
+                (takeCode[call + 2] as OneRegisterInstruction).registerA,
+            ))
+            // Taking a list is what makes TikTok add the server's first page below it.
+            val stockTakeCode = stockTake.code()
+            val after = stockTakeCode.drop(call)
+            val test = after.indexOfFirst { it.opcode == Opcode.IF_EQZ && (it as OneRegisterInstruction).registerA == list }
+            val flag = after.indexOfFirst { it.opcode == Opcode.SPUT_BOOLEAN }
+            assertTrue("$version: a taken list no longer sets the append flag", test in 0 until flag)
+            assertEquals(stockTakeCode.map { it.opcode }, (takeCode.take(call) + takeCode.drop(call + 3)).map { it.opcode })
+
+            val deliveryCode = delivery.code()
+            val handoff = deliveryCode.indexOfFirst { it.opcode == Opcode.INVOKE_SUPER }
+            assertEquals(move.name, deliveryCode[handoff + 1].getReference<StringReference>()?.string)
+            assertEquals("$extension->arrived(Ljava/lang/Object;Ljava/util/List;Ljava/lang/String;)V",
+                deliveryCode[handoff + 2].getReference<MethodReference>()?.smali())
+
+            for ((stock, patched) in listOf(stockLoad to load, stockTake to take, stockDelivery to delivery)) {
+                assertEquals("$version: ${stock.name} takes what its registers hold",
+                    BridgeTypeFlow.check(stock).map { it.message }, BridgeTypeFlow.check(patched).map { it.message })
+            }
+        }
+    }
+
+    @Test
+    fun `the feed preload patch fits beside it in either order`() {
+        Fixtures.forEachDeclared { apk ->
+            val version = Fixtures.versionOf(apk)
+            val classes = classesOf(apk)
+            for (first in listOf("list", "preload")) {
+                val delivery = MutableMethod(classes.the(ForYouRefreshFingerprint, version))
+                val keep = {
+                    prepareKeepForYouList(
+                        MutableMethod(classes.the(ColdStartListLoadFingerprint, version)),
+                        MutableMethod(classes.the(ColdStartListTakeFingerprint, version)),
+                        delivery,
+                        classes.the(FeedPanelMoveFingerprint, version),
+                    )()
+                }
+                val preload = {
+                    prepareFeedPrefetch(
+                        MutableMethod(classes.the(FeedStrategyFingerprint, version)),
+                        MutableMethod(classes.the(FeedPlayerTasksFingerprint, version)),
+                        MutableMethod(classes.the(FeedRequestFingerprint, version)),
+                        MutableMethod(classes.the(FeedCheckLoadMoreFingerprint, version)),
+                        delivery,
+                        MutableMethod(classes.the(ForYouAppendFingerprint, version)),
+                    )()
+                }
+                if (first == "list") { keep(); preload() } else { preload(); keep() }
+                val calls = delivery.code().mapNotNull { it.getReference<MethodReference>() }
+                    .filter { it.definingClass.startsWith("Lapp/morphe/") }.map { it.name }
+                assertEquals("$version, $first first", setOf("arrived", "refreshed"), calls.toSet())
+                assertEquals(2, calls.size)
+            }
+        }
+    }
+
+    @Test
+    fun `everything the extension asks TikTok for by name is there`() {
+        Fixtures.forEachDeclared { apk ->
+            val version = Fixtures.versionOf(apk)
+            val byType = classesOf(apk).associateBy { it.type }
+            val panel = generateSequence(byType["Lcom/ss/android/ugc/aweme/feed/panel/RecommendFeedFragmentPanel;"]) {
+                it.superclass?.let(byType::get)
+            }.toList()
+            val move = classesOf(apk).the(FeedPanelMoveFingerprint, version)
+            assertTrue("$version: the panel doesn't have the move", panel.any { it.type == move.definingClass })
+            assertTrue(AccessFlags.PUBLIC.isSet(move.accessFlags))
+            for ((name, type) in listOf("getAwemeList" to "Ljava/util/List;", "getCurrentAweme" to aweme)) {
+                assertTrue("$version: $name", panel.any { owner ->
+                    owner.methods.any { it.name == name && it.parameterTypes.isEmpty() && it.returnType == type }
+                })
+            }
+
+            val gson = byType.getValue("Lcom/google/gson/Gson;").methods
+                .filter { AccessFlags.PUBLIC.isSet(it.accessFlags) }
+            assertEquals("$version: toJson(Object)", 1, gson.count {
+                it.returnType == "Ljava/lang/String;" && it.parameterTypes.map(CharSequence::toString) == listOf("Ljava/lang/Object;")
+            })
+            assertEquals("$version: fromJson(String, Class)", 1, gson.count {
+                it.returnType == "Ljava/lang/Object;" &&
+                    it.parameterTypes.map(CharSequence::toString) == listOf("Ljava/lang/String;", "Ljava/lang/Class;")
+            })
+            assertTrue("$version: the cache mark", byType.getValue("Lcom/ss/android/ugc/aweme/feed/model/AwemeBizOptExtKt;").methods.any {
+                it.name == "setAwemeCacheType" && it.returnType == "V" &&
+                    AccessFlags.PUBLIC.isSet(it.accessFlags) && AccessFlags.STATIC.isSet(it.accessFlags) &&
+                    it.parameterTypes.map(CharSequence::toString) == listOf(aweme, "I")
+            })
+        }
+    }
+}

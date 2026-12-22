@@ -1550,6 +1550,17 @@ public final class FeedItemsFilter {
         return false;
     }
 
+    /** The second type TikTok's own cold start list leaves out, next to the inserted card. */
+    private static final int UNKEPT_AWEME_TYPE = 260;
+
+    /** Whether an item is a creator's own video or photo post, not a LIVE, a story, an ad or a card. */
+    public static boolean isPlainVideo(Aweme item) {
+        return !LiveFilter.isLive(item) && !item.getIsTikTokStory()
+                && !item.isAd() && !item.isSoftAd() && item.getAwemeRawAd() == null
+                && item.getAwemeType() != AdsFilter.INSERT_CARD_AWEME_TYPE
+                && item.getAwemeType() != UNKEPT_AWEME_TYPE;
+    }
+
     public static boolean shouldKeepCachedAweme(Aweme item) {
         return cachedRejection(item) == null;
     }

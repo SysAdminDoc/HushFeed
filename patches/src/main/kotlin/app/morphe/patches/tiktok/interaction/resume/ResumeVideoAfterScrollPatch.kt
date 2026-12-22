@@ -6,6 +6,7 @@ package app.morphe.patches.tiktok.interaction.resume
 
 import app.morphe.patcher.patch.classDefByOrNull
 import app.morphe.patcher.patch.mutableClassDefBy
+import app.morphe.patcher.patch.packageMetadata
 import app.morphe.util.addInstruction
 import app.morphe.util.addInstructions
 import app.morphe.util.addInstructionsWithLabels
@@ -14,9 +15,11 @@ import app.morphe.patcher.patch.PatchException
 import app.morphe.patches.tiktok.misc.settings.configurableBytecodePatch as bytecodePatch
 import app.morphe.patcher.util.smali.ExternalLabel
 import app.morphe.patches.shared.compat.AppCompatibilities
+import app.morphe.patches.tiktok.interaction.offlinevideos.ForYouRefreshFingerprint
 import app.morphe.patches.tiktok.misc.extension.sharedExtensionPatch
 import app.morphe.patches.tiktok.misc.settings.SettingsStatusLoadFingerprint
 import app.morphe.patches.tiktok.misc.settings.settingsPatch
+import app.morphe.patches.tiktok.misc.theme.declaredVersions
 import app.morphe.patches.tiktok.shared.requireLocals
 import app.morphe.util.RegisterLiveness
 import app.morphe.util.getReference
@@ -103,11 +106,35 @@ val resumeVideoAfterScrollPatch = bytecodePatch(
         // renamed per build.
         val store = progressStoreAt(progress, cachePutIndex) { classDefByOrNull(it) }
 
+        // The For You list and place kept across a restart (#761). Required on a declared build,
+        // where KeepForYouListTest holds it, and left out with a note on any other.
+        val keepList = try {
+            prepareKeepForYouList(
+                ColdStartListLoadFingerprint.method,
+                ColdStartListTakeFingerprint.method,
+                ForYouRefreshFingerprint.method,
+                FeedPanelMoveFingerprint.method,
+            )
+        } catch (problem: Exception) {
+            if (packageMetadata.versionName in declaredVersions()) throw problem
+            println("[Resume videos after scrolling] Left out Keep the For You list on ${packageMetadata.versionName}: ${problem.message}")
+            null
+        }
+
         settingsStatus.addInstruction(
             0,
             "invoke-static {}, " +
                 "Lapp/morphe/extension/tiktok/settings/SettingsStatus;->enableResumeVideoAfterScroll()V",
         )
+
+        if (keepList != null) {
+            keepList()
+            settingsStatus.addInstruction(
+                0,
+                "invoke-static {}, " +
+                    "Lapp/morphe/extension/tiktok/settings/SettingsStatus;->enableKeepForYouList()V",
+            )
+        }
 
         val covers = "Lcom/ss/android/ugc/feed/platform/cell/component/cover/VideoCoverComponent"
         val coverWrites = listOf("$covers;", "${covers}Temp;").mapNotNull { classDefByOrNull(it) }

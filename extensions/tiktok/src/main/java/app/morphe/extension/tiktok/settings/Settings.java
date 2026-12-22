@@ -1459,6 +1459,8 @@ public class Settings extends BaseSettings {
             TRUE,
             true
     );
+    /** Read as the app leaves the screen and again on the next start, so no restart (#761). */
+    public static final BooleanSetting KEEP_FOR_YOU_LIST = new BooleanSetting("keep_for_you_list", FALSE);
     public static final BooleanSetting OPEN_EXTERNAL_LINKS = new BooleanSetting("open_external_links", TRUE);
     public static final BooleanSetting ALWAYS_SHOW_PUBLISH_DATE = new BooleanSetting("always_show_publish_date", TRUE, true);
     public static final BooleanSetting PUBLISH_DATE_EXACT_TIME = new BooleanSetting("publish_date_exact_time", FALSE);

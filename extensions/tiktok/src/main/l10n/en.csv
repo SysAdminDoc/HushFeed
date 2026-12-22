@@ -1107,6 +1107,7 @@ For Hushfeed's settings and messages. TikTok keeps its own language.,For Hushfee
 "For OLED screens. Each landscape or square video sits a little higher or lower than the last, so its edges don't stay on the same pixels. The buttons and the caption stay put.","For OLED screens. Each landscape or square video sits a little higher or lower than the last, so its edges don't stay on the same pixels. The buttons and the caption stay put."
 For You,For You
 "For You only. Separate words or phrases with commas, like #recipe, cooking. A video stays only when its caption or hashtags match one, with the same rules as Blocked caption words. A batch with no match keeps one video so the feed keeps moving. Leave it empty to show everything.","For You only. Separate words or phrases with commas, like #recipe, cooking. A video stays only when its caption or hashtags match one, with the same rules as Blocked caption words. A batch with no match keeps one video so the feed keeps moving. Leave it empty to show everything."
+"For You opens at the video you left, even after TikTok was closed. The videos around it come back too, and new ones follow below. Kept for two days.","For You opens at the video you left, even after TikTok was closed. The videos around it come back too, and new ones follow below. Kept for two days."
 "For You plays your saved offline videos when it can't load new ones, but only the ones you haven't watched, and it holds some of those back. This hands it every one, and once you've watched them all, it starts over.","For You plays your saved offline videos when it can't load new ones, but only the ones you haven't watched, and it holds some of those back. This hands it every one, and once you've watched them all, it starts over."
 For You tab name,For You tab name
 "For You, Following and the other feed tabs stay behind a calm panel and won't swipe. Messages, profiles and search work as usual, a link to one video still opens that video, and the app opens on Inbox instead of the feed.","For You, Following and the other feed tabs stay behind a calm panel and won't swipe. Messages, profiles and search work as usual, a link to one video still opens that video, and the app opens on Inbox instead of the feed."
@@ -1670,6 +1671,7 @@ Keep stats of your videos,Keep stats of your videos
 Keep suggestions on profiles,Keep suggestions on profiles
 Keep the Favorites tab,Keep the Favorites tab
 Keep the For You feed on your real SIM,Keep the For You feed on your real SIM
+Keep the For You list after a restart,Keep the For You list after a restart
 Keep the LIVE quality after TikTok restarts,Keep the LIVE quality after TikTok restarts
 "Keep the TikTok Minis entry in the menu your profile's top right button opens, and hide the row of app icons under it so the menu is shorter.","Keep the TikTok Minis entry in the menu your profile's top right button opens, and hide the row of app icons under it so the menu is shorter."
 Keep the caption in sight,Keep the caption in sight

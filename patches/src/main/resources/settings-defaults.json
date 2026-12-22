@@ -1001,6 +1001,7 @@
     ],
     "Resume videos after scrolling": [
       "resume_video_after_scroll",
+      "keep_for_you_list",
       "delay_video_covers"
     ],
     "SIM spoof": [
@@ -4685,6 +4686,12 @@
       "key": "keep_favorites_tab",
       "type": "boolean",
       "default": true
+    },
+    "keep_for_you_list": {
+      "field": "KEEP_FOR_YOU_LIST",
+      "key": "keep_for_you_list",
+      "type": "boolean",
+      "default": false
     },
     "keep_for_you_on_pull_down": {
       "field": "KEEP_FOR_YOU_ON_PULL_DOWN",

@@ -263,7 +263,7 @@ public final class DramaEpisodes {
     }
 
     /** TikTok's API Gson, or a plain one where this build has no holder. */
-    private static Object tiktokGson() throws ReflectiveOperationException {
+    public static Object tiktokGson() throws ReflectiveOperationException {
         try {
             Class<?> holder = Class.forName(GSON_HOLDER);
             Object gson = holder.getMethod("getGson").invoke(holder.getConstructor().newInstance());
@@ -275,7 +275,7 @@ public final class DramaEpisodes {
     }
 
     /** Gson's fromJson(String, Class), found by shape since its name is shortened. */
-    static Method fromJson(Class<?> type) throws NoSuchMethodException {
+    public static Method fromJson(Class<?> type) throws NoSuchMethodException {
         Method found = null;
         for (Method method : type.getMethods()) {
             Class<?>[] parameters = method.getParameterTypes();

@@ -12,13 +12,13 @@ import app.morphe.patcher.string
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.patcher.util.smali.ExternalLabel
 import app.morphe.patches.tiktok.misc.optimizer.isBranchTarget
+import app.morphe.util.RegisterLiveness
 import app.morphe.util.addInstructions
 import app.morphe.util.addInstructionsWithLabels
 import app.morphe.util.getReference
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.Instruction
-import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
@@ -142,14 +142,8 @@ internal fun prepareFeedPrefetch(
         if (args.registerCount != 3 || args.registerC != panel ||
             args.registerD != panel + 1 || args.registerE != panel + 2
         ) missing("the original For You delivery arguments")
-        // v0 is dead on return or overwritten by the very next isViewValid call.
-        val next = ops[handoff + 1]
-        val result = ops.getOrNull(handoff + 2)
-        val free = next.opcode == Opcode.RETURN_VOID ||
-            (next.opcode == Opcode.INVOKE_VIRTUAL && next is FiveRegisterInstruction &&
-                next.registerCount == 1 && next.registerC == panel &&
-                next.getReference<MethodReference>()?.name == "isViewValid" &&
-                result?.opcode == Opcode.MOVE_RESULT && (result as OneRegisterInstruction).registerA == 0)
+        // Asked of the whole method, since Keep the For You list writes a call of its own here.
+        val free = 0 !in RegisterLiveness.of(method).liveInto(handoff + 1)
         if (!free || delivery.registerCount !in 4..16) missing("a scratch register after the For You handoff")
         handoff + 1
     }

@@ -377,6 +377,15 @@ public final class PlaybackPreferenceCategory extends ConditionalPreferenceCateg
                     Settings.RESUME_VIDEO_AFTER_SCROLL
             ));
         }
+        if (SettingsStatus.keepForYouListEnabled) {
+            addPreference(new TogglePreference(
+                    context,
+                    "Keep the For You list after a restart",
+                    "For You opens at the video you left, even after TikTok was closed. The videos "
+                            + "around it come back too, and new ones follow below. Kept for two days.",
+                    Settings.KEEP_FOR_YOU_LIST
+            ));
+        }
         if (SettingsStatus.videoCoverDelayEnabled) {
             addPreference(new TogglePreference(context, "Delay video covers",
                     "Stop cover images from flashing as you swipe. They still appear if a video takes a while to load.",

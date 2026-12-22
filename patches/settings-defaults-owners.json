@@ -1001,6 +1001,7 @@
     ],
     "Resume videos after scrolling": [
       "RESUME_VIDEO_AFTER_SCROLL",
+      "KEEP_FOR_YOU_LIST",
       "DELAY_VIDEO_COVERS"
     ],
     "Sanitize sharing links": [

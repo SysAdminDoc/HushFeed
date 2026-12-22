@@ -386,7 +386,10 @@ public final class LiveUnseenButton {
         Rect area = new Rect();
         for (int i = 0; i < content.getChildCount(); i++) {
             View child = content.getChildAt(i);
-            if (LiveRecordChip.isStacked(child) && child.isShown() && child.getGlobalVisibleRect(area)
+            // The host's pill, its menu and the close button too: a double tap on the close button
+            // would otherwise let the host see you on the way out (#744).
+            boolean own = LiveRecordChip.isStacked(child) || LiveUnseenRoomBar.isOwn(child);
+            if (own && child.isShown() && child.getGlobalVisibleRect(area)
                     && area.contains((int) x, (int) y)) {
                 return true;
             }

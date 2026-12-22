@@ -8,6 +8,7 @@
 package app.morphe.patches.tiktok.interaction.ghostmode
 
 import app.morphe.patcher.Fingerprint
+import app.morphe.patcher.methodCall
 import app.morphe.patcher.patch.classDefByOrNull
 import app.morphe.patcher.patch.mutableClassDefBy
 import app.morphe.patcher.patch.packageMetadata
@@ -215,6 +216,30 @@ internal fun MutableMethod.noteLiveList() {
     addInstruction(
         0,
         "invoke-static/range {p0 .. p0}, $LIVE_UNSEEN_BAR_EXTENSION->noteLiveList(Ljava/lang/Object;)V",
+    )
+}
+
+/**
+ * TikTok's open of someone's LIVE from that person (#744): their picture on their profile, on a
+ * video or in a list. It takes the Context, the person and a new enter config, copies the room's
+ * and the person's IDs into the config, and opens the room with the person's room data for its
+ * stream. The person's name and picture go no further, so the room page names no host until its
+ * enter is answered. The only method of that shape with a body that reads the room data on 48.3.3;
+ * the stub TikTok uses without LIVE has the shape too.
+ */
+internal object ProfileLiveOpenFingerprint : Fingerprint(
+    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.FINAL),
+    returnType = "Z",
+    parameters = listOf("Landroid/content/Context;", STORY_USER, ENTER_ROOM_CONFIG),
+    filters = listOf(methodCall(definingClass = STORY_USER, name = "getRoomData")),
+)
+
+/** Hands the person (p2) and the enter config (p3) to the bar's host lookup first; nothing is read back. */
+internal fun MutableMethod.noteProfileLiveHost() {
+    addInstruction(
+        0,
+        "invoke-static/range {p2 .. p3}, " +
+            "$LIVE_UNSEEN_BAR_EXTENSION->noteProfileHost(Ljava/lang/Object;Ljava/lang/Object;)V",
     )
 }
 
@@ -756,6 +781,11 @@ val ghostModePatch = bytecodePatch(
         if (inboxOpen == null) {
             println("[Ghost mode] LIVEs opened from the Inbox keep TikTok's player handover on ${packageMetadata.versionName}: no Inbox LIVE open found.")
         }
+        val profileOpen = if (packageMetadata.versionName in declaredVersions()) ProfileLiveOpenFingerprint.method
+        else ProfileLiveOpenFingerprint.methodOrNull
+        if (profileOpen == null) {
+            println("[Ghost mode] LIVEs opened from a profile picture name no host while unseen on ${packageMetadata.versionName}: no such open found.")
+        }
         val reEnter = planLiveReEnter(roomEnters.single(), roomResets.single()) { classDefByOrNull(it) }
         val unseen = mutableClassDefBy(LIVE_UNSEEN_EXTENSION)
         val reEnterStub = unseen.methods.filter { it.name == "enterAgain" }
@@ -885,6 +915,8 @@ val ghostModePatch = bytecodePatch(
         // A hidden room opened from the Inbox's LIVE row opens the way a profile opens it, with
         // no handover of the Inbox's own player to the room page (#620).
         if (inboxOpen != null && inboxHandover != null) inboxOpen.openHiddenInboxLivesWithoutHandover(inboxHandover)
+        // The host of a LIVE opened from their picture, for a room page that names none (#744).
+        profileOpen?.noteProfileLiveHost()
 
         // Open shared links privately (#613). A link from outside gets the extension before
         // TikTok reads it: the startup check, which sends a cold start's short link to TikTok's

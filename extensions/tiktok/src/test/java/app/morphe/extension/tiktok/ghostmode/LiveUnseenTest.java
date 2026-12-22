@@ -6,6 +6,7 @@ package app.morphe.extension.tiktok.ghostmode;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertThrows;
@@ -452,7 +453,6 @@ public class LiveUnseenTest {
         android.app.Activity activity = org.robolectric.Robolectric.buildActivity(android.app.Activity.class).setup().get();
         android.view.ViewGroup content = activity.findViewById(android.R.id.content);
         try {
-            int before = content.getChildCount();
             assertThrows(IOException.class, () -> LiveUnseen.holdEnter(new Interceptor(ENTER), "chain"));
             LiveUnseenButton.noteRoomFragment(new RoomPage(activity, ROOM));
             Shadows.shadowOf(Looper.getMainLooper()).idle();
@@ -460,25 +460,25 @@ public class LiveUnseenTest {
             assertFalse(LiveUnseenButton.inMenu());
             assertFalse("Record and Auto tap stay on the video too",
                     app.morphe.extension.tiktok.live.LiveRecordChip.buttonsInMenu());
-            assertEquals("held, the eye is on the video", before + 1, content.getChildCount());
+            assertEquals("held, the eye is on the video", 1, eyes(content));
 
             // Sent as it was, the held enter builds nothing, so the room still has no menu.
             assertEquals(LiveUnseen.Reveal.SENT, reveal(ROOM));
             LiveUnseenButton.refresh(activity);
             assertFalse(LiveUnseenButton.inMenu());
-            assertEquals(before + 1, content.getChildCount());
+            assertEquals(1, eyes(content));
 
             // TikTok's own enter for the room goes out, and the room gets its widgets.
             LiveUnseen.holdEnter(new Interceptor(ENTER), "chain");
             assertFalse(LiveUnseenButton.roomUnbuilt());
             assertTrue(LiveUnseenButton.inMenu());
             LiveUnseenButton.refresh(activity);
-            assertEquals("the eye is in the menu instead", before, content.getChildCount());
+            assertEquals("the eye is in the menu instead", 0, eyes(content));
 
             Settings.LIVE_BUTTONS_IN_MENU.save(false);
             assertFalse(LiveUnseenButton.inMenu());
             LiveUnseenButton.refresh(activity);
-            assertEquals("the switch off puts it back", before + 1, content.getChildCount());
+            assertEquals("the switch off puts it back", 1, eyes(content));
 
             // Leaving ends the visit, and the next one is held again.
             assertFalse(LiveUnseen.keepRoom(new Page(ROOM), Leave.USER_CLOSE_CLICK));
@@ -507,6 +507,56 @@ public class LiveUnseenTest {
         assertTrue(LiveUnseen.unbuilt(ROOM));
         assertThrows(IOException.class, () -> LiveUnseen.holdEnter(new Interceptor(ENTER), "chain"));
         assertTrue(LiveUnseen.unbuilt(ROOM));
+    }
+
+    /** How many eyes are on the video, crossed out or open. */
+    private static int eyes(android.view.ViewGroup content) {
+        int eyes = 0;
+        for (int i = 0; i < content.getChildCount(); i++) {
+            String says = String.valueOf(content.getChildAt(i).getContentDescription());
+            if (says.equals("Let the host see you") || says.equals("The host can see you")) eyes++;
+        }
+        return eyes;
+    }
+
+    /** A room's activity whose Back says so and stays. */
+    public static class StayingActivity extends android.app.Activity {
+        int backs;
+        @Override public void onBackPressed() { backs++; }
+    }
+
+    /**
+     * #744: with a double tap standing in for the eye, a quick second tap on the close button is
+     * still the close button's. It would have let the host see you on the way out.
+     */
+    @Test public void aDoubleTapOnTheCloseButtonNeverLetsTheHostSeeYou() throws Exception {
+        on();
+        Settings.GHOST_LIVE_DOUBLE_TAP.save(true);
+        StayingActivity activity = org.robolectric.Robolectric.buildActivity(StayingActivity.class).setup().get();
+        android.view.ViewGroup content = activity.findViewById(android.R.id.content);
+        try {
+            assertThrows(IOException.class, () -> LiveUnseen.holdEnter(new Interceptor(ENTER), "chain"));
+            LiveUnseenButton.noteRoomFragment(new RoomPage(activity, ROOM));
+            Shadows.shadowOf(Looper.getMainLooper()).idle();
+            android.view.View close = null;
+            for (int i = 0; i < content.getChildCount(); i++) {
+                if ("Close".equals(String.valueOf(content.getChildAt(i).getContentDescription()))) close = content.getChildAt(i);
+            }
+            assertNotNull("the close button", close);
+            android.graphics.Rect area = new android.graphics.Rect();
+            assertTrue("it's on screen", close.getGlobalVisibleRect(area));
+            long at = SystemClock.uptimeMillis();
+            tapWindow(activity, area.centerX(), area.centerY(), at);
+            tapWindow(activity, area.centerX(), area.centerY(), at + 150);
+            Shadows.shadowOf(Looper.getMainLooper()).idle();
+            assertTrue("the taps reached it", activity.backs > 0);
+            assertFalse(LiveUnseen.revealed(ROOM));
+        } finally {
+            Settings.GHOST_LIVE_DOUBLE_TAP.resetToDefault();
+            LiveUnseen.hideAgain(ROOM);
+            LiveUnseenButton.resetForTests();
+            activity.finish();
+        }
     }
 
     /** Sends a tap at ({@code x}, {@code y}) through the window's callback, as a finger's would arrive. */
@@ -541,12 +591,11 @@ public class LiveUnseenTest {
         android.view.ViewGroup content = activity.findViewById(android.R.id.content);
         RoomPage page = new RoomPage(activity, ROOM);
         try {
-            int before = content.getChildCount();
             assertThrows(IOException.class, () -> LiveUnseen.holdEnter(new Interceptor(ENTER), "chain"));
             LiveUnseenButton.noteRoomFragment(page);
             Shadows.shadowOf(Looper.getMainLooper()).idle();
             assertTrue("the room is held", LiveUnseenButton.roomUnbuilt());
-            assertEquals("no eye on the video", before, content.getChildCount());
+            assertEquals("no eye on the video", 0, eyes(content));
 
             // A tap on Hushfeed's own button in the room, twice, is that button's.
             android.view.View record = new android.view.View(activity);
@@ -586,7 +635,7 @@ public class LiveUnseenTest {
 
             Settings.GHOST_LIVE_DOUBLE_TAP.save(false);
             LiveUnseenButton.refresh(activity);
-            assertEquals("the switch off puts the eye back", before + 1, content.getChildCount());
+            assertEquals("the switch off puts the eye back", 1, eyes(content));
         } finally {
             Settings.GHOST_LIVE_DOUBLE_TAP.resetToDefault();
             LiveUnseen.hideAgain(ROOM);

@@ -34,7 +34,8 @@ import java.util.concurrent.ConcurrentHashMap;
  * from the room TikTok already loaded with the feed.
  *
  * <p>While hidden, the room shows the video and the eye, and nothing a successful enter builds
- * (the chat, the host bar, the close button). The eye in the room ({@code LiveUnseenButton})
+ * (the chat, the host bar, the close button). Hushfeed draws its own host pill, menu and close
+ * button there ({@link LiveUnseenRoomBar}). The eye in the room ({@code LiveUnseenButton})
  * lets the room you're in see you: the room page enters again through TikTok's own enter, which
  * builds the rest of the room, and the room's later enters go out as usual for the rest of that
  * visit. Leaving the room, or tapping the eye again, hides you from it again (#491).
@@ -224,7 +225,7 @@ public final class LiveUnseen {
         } catch (Throwable unreadable) {
             room = null;
         }
-        LiveUnseenRoomBar.forgetInboxHost(room);
+        LiveUnseenRoomBar.forgetOpenedHost(room);
         if (room == null) return;
         BUILT.remove(room);
         if (ENTERED.remove(room)) REVEALED.remove(room);

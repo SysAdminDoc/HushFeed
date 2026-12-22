@@ -1010,14 +1010,168 @@ public class LiveUnseenRoomBarTest {
         }
     }
 
-    @Test public void aHeldRoomNamingNoOneAndNoCountsDrawsNothing() {
+    /** The cross a room watched unseen gets, by what a screen reader hears, or null. */
+    private static View close(ViewGroup content) {
+        for (int i = 0; i < content.getChildCount(); i++) {
+            if ("Close".contentEquals(String.valueOf(content.getChildAt(i).getContentDescription()))) return content.getChildAt(i);
+        }
+        return null;
+    }
+
+    /** A room's activity that says whether Back reached it. */
+    public static class BackActivity extends Activity {
+        int backs;
+        @Override public void onBackPressed() { backs++; }
+    }
+
+    /**
+     * #744: TikTok builds a room's close button from the answer to its enter, so a room watched
+     * unseen had none. Hushfeed's does what Back does, sends nothing, keeps to the pill's row at
+     * the other side, and leaves once TikTok's own enter went out.
+     */
+    @Test public void aHeldRoomGetsACloseButtonThatDoesWhatBackDoes() throws Exception {
+        on();
+        BackActivity activity = Robolectric.buildActivity(BackActivity.class).setup().get();
+        ViewGroup content = activity.findViewById(android.R.id.content);
+        LiveUnseenTest.RoomPage page = new LiveUnseenTest.RoomPage(activity, ROOM);
+        User owner = new User(7_000_000_001L, "A host whose name is far too long for the pill");
+        owner.username = "some.host";
+        page.room.owner = owner;
+        LiveUnseenTest.Interceptor enter = new LiveUnseenTest.Interceptor(ENTER);
+        try {
+            assertThrows(IOException.class, () -> LiveUnseen.holdEnter(enter, "chain"));
+            LiveUnseenRoomBar.refresh(activity, page);
+            for (int i = 0; i < 3; i++) {
+                layOut(activity);
+                LiveUnseenRoomBar.refresh(activity, page);
+            }
+            layOut(activity);
+            View close = close(content);
+            assertNotNull(close);
+            LinearLayout bar = bar(content);
+            assertTrue("beside the pill: " + bar.getRight() + ", " + close.getLeft(), bar.getRight() <= close.getLeft());
+            assertEquals("in the pill's row", bar.getTop() + bar.getChildAt(0).getHeight() / 2,
+                    close.getTop() + close.getHeight() / 2, 1);
+            assertTrue(LiveUnseenRoomBar.isOwn(close));
+            assertTrue(LiveUnseenRoomBar.isOwn(bar));
+
+            assertTrue(close.performClick());
+            assertEquals(1, activity.backs);
+            assertTrue("nothing was sent", enter.sentWith.isEmpty());
+
+            // The switch goes off inside the room, and the cross goes with it.
+            Settings.GHOST_HIDE_LIVE_VIEWS.save(false);
+            LiveUnseenRoomBar.refresh(activity, page);
+            assertNull(close(content));
+        } finally {
+            activity.finish();
+        }
+    }
+
+    /** #744: TikTok's enter went out for this room, so TikTok drew its own close button. */
+    @Test public void aRoomTikTokEnteredKeepsOnlyItsOwnCloseButton() throws Exception {
+        on();
+        Activity activity = Robolectric.buildActivity(Activity.class).setup().get();
+        ViewGroup content = activity.findViewById(android.R.id.content);
+        LiveUnseenTest.RoomPage page = new LiveUnseenTest.RoomPage(activity, ROOM);
+        try {
+            LiveUnseenRoomBar.refresh(activity, page);
+            assertNotNull(close(content));
+            Settings.GHOST_HIDE_LIVE_VIEWS.save(false);
+            LiveUnseen.holdEnter(new LiveUnseenTest.Interceptor(ENTER), "chain");
+            Settings.GHOST_HIDE_LIVE_VIEWS.save(true);
+            LiveUnseenRoomBar.refresh(activity, page);
+            assertNull(close(content));
+        } finally {
+            activity.finish();
+        }
+    }
+
+    private static final class Creator extends com.ss.android.ugc.aweme.profile.model.User {
+        long roomId = Long.parseLong(ROOM);
+        long followerCount = 1_900;
+        String signature = "Songs at nine";
+
+        Creator() {
+            uid = "7000000001";
+            nickname = "Profile Host";
+            uniqueId = "profile.host";
+        }
+    }
+
+    /**
+     * #744: a LIVE opened from its creator's picture. TikTok hands the room page the room's ID and
+     * a stream and nothing about the creator, so the room showed no name and no picture. The one it was
+     * opened from is kept for that room only, and nothing is sent.
+     */
+    @Test public void aRoomOpenedFromAProfilePictureNamesThatProfilesHost() throws Exception {
+        on();
+        Activity activity = Robolectric.buildActivity(Activity.class).setup().get();
+        ViewGroup content = activity.findViewById(android.R.id.content);
+        ConfigPage page = new ConfigPage(activity, ROOM);
+        Creator creator = new Creator();
+        LiveUnseenTest.Interceptor enter = new LiveUnseenTest.Interceptor(ENTER);
+        try {
+            LiveUnseenRoomBar.noteProfileHost(creator, new EnterRoomConfig());
+            assertThrows(IOException.class, () -> LiveUnseen.holdEnter(enter, "chain"));
+            LiveUnseenRoomBar.refresh(activity, page);
+            LinearLayout pill = (LinearLayout) bar(content).getChildAt(0);
+            assertEquals("Profile Host", ((TextView) pill.getChildAt(1)).getText().toString());
+            assertEquals(View.VISIBLE, pill.getChildAt(1).getVisibility());
+            assertTrue("the pill opens the host's card", pill.isClickable());
+            LiveUnseenRoomBar.Host host = LiveUnseenRoomBar.host(page.room, page);
+            assertEquals(1_900, host.followers);
+            assertEquals("Songs at nine", host.bio);
+            assertEquals("the menu's Copy username and Share too", "profile.host",
+                    LiveUnseenRoomBar.knownUsername(page.room));
+            assertTrue("nothing was sent", enter.sentWith.isEmpty());
+            assertEquals(1, LiveUnseen.heldForTests());
+
+            LiveUnseen.endVisit(page);
+            assertNull("the visit is over", LiveUnseenRoomBar.host(page.room, page));
+        } finally {
+            activity.finish();
+        }
+    }
+
+    @Test public void aProfilesHostIsNeverShownForAnotherRoomOrWithTheSwitchOff() {
+        ConfigPage page = new ConfigPage(null, ROOM);
+        Creator creator = new Creator();
+        LiveUnseenRoomBar.noteProfileHost(creator, new EnterRoomConfig());
+        on();
+        assertNull("noted with the switch off", LiveUnseenRoomBar.host(page.room, page));
+
+        creator.roomId++;
+        LiveUnseenRoomBar.noteProfileHost(creator, new EnterRoomConfig());
+        assertNull("another room of theirs", LiveUnseenRoomBar.host(page.room, page));
+
+        creator.roomId--;
+        LiveUnseenRoomBar.noteProfileHost(creator, new EnterRoomConfig());
+        page.room.ownerUserId = 412;
+        assertNull("somebody else's room", LiveUnseenRoomBar.host(page.room, page));
+        page.room.ownerUserId = 0;
+        assertNotNull(LiveUnseenRoomBar.host(page.room, page));
+
+        // A config already made out to someone else isn't this person's LIVE.
+        EnterRoomConfig other = new EnterRoomConfig();
+        other.mRoomsData.userId = "412";
+        LiveUnseenRoomBar.noteProfileHost(creator, other);
+        assertNull(LiveUnseenRoomBar.host(page.room, page));
+        LiveUnseenRoomBar.noteProfileHost(null, null);
+        LiveUnseenRoomBar.noteProfileHost(new Object(), new Object());
+        assertNull(LiveUnseenRoomBar.host(page.room, page));
+    }
+
+    @Test public void aHeldRoomNamingNoOneAndNoCountsDrawsOnlyItsCloseButton() {
         on();
         Activity activity = Robolectric.buildActivity(Activity.class).setup().get();
         ViewGroup content = activity.findViewById(android.R.id.content);
         try {
             int before = content.getChildCount();
             LiveUnseenRoomBar.refresh(activity, new LiveUnseenTest.RoomPage(activity, ROOM));
-            assertEquals(before, content.getChildCount());
+            assertNull(bar(content));
+            assertNotNull(close(content));
+            assertEquals(before + 1, content.getChildCount());
             LiveUnseenRoomBar.refresh(activity, null);
             assertEquals(before, content.getChildCount());
         } finally {

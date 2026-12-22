@@ -41,7 +41,7 @@ public final class LiveUnseenInbox {
      * with the switch off, or when the config can't be read.
      */
     public static int handover(Object config, int asked, Object notice) {
-        LiveUnseenRoomBar.forgetInboxHost(null);
+        LiveUnseenRoomBar.forgetOpenedHost(null);
         if (!LiveUnseen.enabled()) return asked;
         String room;
         String stream;

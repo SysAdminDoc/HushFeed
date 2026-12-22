@@ -168,8 +168,8 @@ public final class PrivacyPreferenceCategory extends ConditionalPreferenceCatego
                 addPreference(new TogglePreference(
                         context,
                         "Watch LIVEs unseen",
-                        "You stay off the viewer list of LIVEs you open. Tap the eye in a LIVE to let "
-                                + "that host see you. Needs Ghost mode on.",
+                        "You stay off the viewer list of LIVEs you open. The chat and gifts only load "
+                                + "once you tap the eye to let that host see you. Needs Ghost mode on.",
                         Settings.GHOST_HIDE_LIVE_VIEWS
                 ));
                 addPreference(new TogglePreference(

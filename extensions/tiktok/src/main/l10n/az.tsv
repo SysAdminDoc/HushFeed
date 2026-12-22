@@ -4600,8 +4600,8 @@ Black feed tab names	Lent bölmələrinin adları qara rəngdə
 Show For You and Following in black.	«Sizin üçün» və «İzlədikləriniz» qara rəngdə görünsün.
 TikTok can crop the sides even on a tall phone. Turn this on to see the whole video. It also fits photo slideshows on squarer screens.	TikTok hətta uzun ekranlı telefonda da videonun kənarlarını kəsə bilər. Videonu bütöv görmək üçün bu seçimi aktiv edin. Kvadrata yaxın ekranlarda foto slayd şouları da ekrana sığır.
 Fade the top tabs	Üst vərəqləri solğunlaşdır
-Draws the top tabs over the video at this level, and they still take taps. At 100 they follow Fade the video controls.	Üst vərəqləri videonun üzərində bu səviyyədə göstərir, onlara toxunmaq yenə mümkündür. 100 olduqda Video idarəetmələrini solğunlaşdır ayarına uyğun olur.
+Draws the top tabs over the feed at this level, and they still take taps. At 100 they follow Fade the video controls.	Üst vərəqləri videonun üzərində bu səviyyədə göstərir, onlara toxunmaq yenə mümkündür. 100 olduqda Video idarəetmələrini solğunlaşdır ayarına uyğun olur.
 Fade the bottom bar	Alt paneli solğunlaşdır
-Draws the bottom tab bar over the video at this level, and it still takes taps. At 100 it follows Fade the video controls.	Alt vərəq panelini videonun üzərində bu səviyyədə göstərir, ona toxunmaq yenə mümkündür. 100 olduqda Video idarəetmələrini solğunlaşdır ayarına uyğun olur.
+Draws the bottom tab bar over the feed at this level, and it still takes taps. At 100 it follows Fade the video controls.	Alt vərəq panelini videonun üzərində bu səviyyədə göstərir, ona toxunmaq yenə mümkündür. 100 olduqda Video idarəetmələrini solğunlaşdır ayarına uyğun olur.
 Hide the Auto scroll icon on videos	Videolarda Auto scroll işarəsini gizlət
 Hides TikTok's floating Auto scroll icon on videos while leaving Auto scroll in the hold menu alone.	Videolarda TikTok-un üzən Auto scroll işarəsini gizlədir və basılı saxlama menyusundakı Auto scroll seçiminə toxunmur.

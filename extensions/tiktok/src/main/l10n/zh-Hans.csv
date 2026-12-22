@@ -4023,8 +4023,8 @@ Black feed tab names,黑色信息流标签名
 Show For You and Following in black.,用黑色显示“推荐”和“关注”.
 TikTok can crop the sides even on a tall phone. Turn this on to see the whole video. It also fits photo slideshows on squarer screens.,即使手机屏幕较长，TikTok 也可能裁掉视频的左右两侧。开启此选项即可看到完整画面。在接近方形的屏幕上，照片幻灯片也会自动适应屏幕大小.
 Fade the top tabs,淡入淡出顶部标签页
-"Draws the top tabs over the video at this level, and they still take taps. At 100 they follow Fade the video controls.",按此透明度在视频上方显示顶部标签页，仍可正常点击。设为 100 时跟随淡入淡出视频控件.
+"Draws the top tabs over the feed at this level, and they still take taps. At 100 they follow Fade the video controls.",按此透明度在视频上方显示顶部标签页，仍可正常点击。设为 100 时跟随淡入淡出视频控件.
 Fade the bottom bar,淡入淡出底部栏
-"Draws the bottom tab bar over the video at this level, and it still takes taps. At 100 it follows Fade the video controls.",按此透明度在视频上方显示底部标签栏，仍可正常点击。设为 100 时跟随淡入淡出视频控件.
+"Draws the bottom tab bar over the feed at this level, and it still takes taps. At 100 it follows Fade the video controls.",按此透明度在视频上方显示底部标签栏，仍可正常点击。设为 100 时跟随淡入淡出视频控件.
 Hide the Auto scroll icon on videos,在视频上隐藏自动滚动图标
 Hides TikTok's floating Auto scroll icon on videos while leaving Auto scroll in the hold menu alone.,隐藏视频上 TikTok 悬浮的自动滚动图标，同时保留长按菜单中的自动滚动选项.

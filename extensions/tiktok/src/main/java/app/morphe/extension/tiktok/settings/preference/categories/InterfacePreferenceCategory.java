@@ -1147,13 +1147,13 @@ public final class InterfacePreferenceCategory extends ConditionalPreferenceCate
             addPreference(new NumberInputPreference(
                     context,
                     "Fade the top tabs",
-                    "Draws the top tabs over the video at this level, and they still take taps. At 100 they follow Fade the video controls.",
+                    "Draws the top tabs over the feed at this level, and they still take taps. At 100 they follow Fade the video controls.",
                     Settings.FADE_TOP_TABS_OPACITY, "%1$s%%"
             ).withSlider());
             addPreference(new NumberInputPreference(
                     context,
                     "Fade the bottom bar",
-                    "Draws the bottom tab bar over the video at this level, and it still takes taps. At 100 it follows Fade the video controls.",
+                    "Draws the bottom tab bar over the feed at this level, and it still takes taps. At 100 it follows Fade the video controls.",
                     Settings.FADE_BOTTOM_BAR_OPACITY, "%1$s%%"
             ).withSlider());
             addPreference(new TogglePreference(

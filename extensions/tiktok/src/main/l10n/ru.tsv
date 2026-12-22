@@ -4813,8 +4813,8 @@ Black feed tab names	Чёрные названия вкладок ленты
 Show For You and Following in black.	Названия «Рекомендации» и «Подписки» будут чёрными.
 TikTok can crop the sides even on a tall phone. Turn this on to see the whole video. It also fits photo slideshows on squarer screens.	TikTok может обрезать видео по бокам даже на телефоне с вытянутым экраном. Включите эту настройку, чтобы видеть видео целиком. На экранах, близких к квадратным, она также подгоняет размер слайд-шоу из фотографий.
 Fade the top tabs	Приглушить верхние вкладки
-Draws the top tabs over the video at this level, and they still take taps. At 100 they follow Fade the video controls.	Показывает верхние вкладки поверх видео на этом уровне, и на них по-прежнему можно нажимать. При 100 они следуют настройке Приглушить кнопки поверх видео.
+Draws the top tabs over the feed at this level, and they still take taps. At 100 they follow Fade the video controls.	Показывает верхние вкладки поверх видео на этом уровне, и на них по-прежнему можно нажимать. При 100 они следуют настройке Приглушить кнопки поверх видео.
 Fade the bottom bar	Приглушить нижнюю панель
-Draws the bottom tab bar over the video at this level, and it still takes taps. At 100 it follows Fade the video controls.	Показывает нижнюю панель вкладок поверх видео на этом уровне, и на неё по-прежнему можно нажимать. При 100 она следует настройке Приглушить кнопки поверх видео.
+Draws the bottom tab bar over the feed at this level, and it still takes taps. At 100 it follows Fade the video controls.	Показывает нижнюю панель вкладок поверх видео на этом уровне, и на неё по-прежнему можно нажимать. При 100 она следует настройке Приглушить кнопки поверх видео.
 Hide the Auto scroll icon on videos	Скрывать значок автопрокрутки на видео
 Hides TikTok's floating Auto scroll icon on videos while leaving Auto scroll in the hold menu alone.	Скрывает плавающий значок автопрокрутки TikTok на видео, оставляя пункт в меню удержания.

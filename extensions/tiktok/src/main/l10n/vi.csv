@@ -4023,8 +4023,8 @@ Black feed tab names,Tên thẻ bảng tin màu đen
 Show For You and Following in black.,Hiển thị Dành cho bạn và Đang Follow bằng màu đen.
 TikTok can crop the sides even on a tall phone. Turn this on to see the whole video. It also fits photo slideshows on squarer screens.,"TikTok có thể cắt hai bên video ngay cả trên điện thoại màn hình dài. Bật tùy chọn này để xem trọn khung hình. Trên màn hình gần vuông, tùy chọn này cũng điều chỉnh trình chiếu ảnh cho vừa màn hình."
 Fade the top tabs,Làm mờ các tab trên cùng
-"Draws the top tabs over the video at this level, and they still take taps. At 100 they follow Fade the video controls.",Hiển thị các tab trên cùng trên video ở mức này và vẫn chạm được. Ở mức 100 sẽ theo Làm mờ điều khiển video.
+"Draws the top tabs over the feed at this level, and they still take taps. At 100 they follow Fade the video controls.",Hiển thị các tab trên cùng trên video ở mức này và vẫn chạm được. Ở mức 100 sẽ theo Làm mờ điều khiển video.
 Fade the bottom bar,Làm mờ thanh dưới cùng
-"Draws the bottom tab bar over the video at this level, and it still takes taps. At 100 it follows Fade the video controls.",Hiển thị thanh tab dưới cùng trên video ở mức này và vẫn chạm được. Ở mức 100 sẽ theo Làm mờ điều khiển video.
+"Draws the bottom tab bar over the feed at this level, and it still takes taps. At 100 it follows Fade the video controls.",Hiển thị thanh tab dưới cùng trên video ở mức này và vẫn chạm được. Ở mức 100 sẽ theo Làm mờ điều khiển video.
 Hide the Auto scroll icon on videos,Ẩn biểu tượng Tự động cuộn trên video
 Hides TikTok's floating Auto scroll icon on videos while leaving Auto scroll in the hold menu alone.,Ẩn biểu tượng Tự động cuộn nổi của TikTok trên video mà vẫn giữ tùy chọn trong menu nhấn giữ.

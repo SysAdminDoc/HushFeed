@@ -513,6 +513,54 @@ public class SeeThroughStatusBarTest {
     }
 
     /**
+     * As the comments open TikTok reads the scale off the video, shrinks it above the sheet, and
+     * writes back what it read once they've closed (#766). That's the scale this wrote, but it was
+     * taken for a zoom of TikTok's own: left alone, it grew from the center again and a 70 px band
+     * showed under the picture until the next video.
+     */
+    @Test
+    public void theScaleTikTokGivesBackAfterTheCommentsIsOurOwn() {
+        try (var controller = Robolectric.buildActivity(Activity.class).setup().visible()) {
+            Activity activity = controller.get();
+            Utils.setContext(activity);
+            feedCell(activity, View.INVISIBLE);
+            FrameLayout cell = activity.findViewById(CELL_ID);
+            FrameLayout player = new FrameLayout(activity);
+            player.setId(PLAYER_ID);
+            SurfaceView surface = new SurfaceView(activity);
+            player.addView(surface, new FrameLayout.LayoutParams(1080, 1920, Gravity.CENTER));
+            cell.addView(player, new FrameLayout.LayoutParams(1080, 2199));
+            layOut(player, 1080, 2199);
+            surface.setTranslationY(-70.5f);
+            Settings.SEE_THROUGH_BOTTOM_BAR.save(true);
+            VideoOverlayHider.applyTo(activity);
+            float read = surface.getScaleY();
+            assertTrue("never grown", read > 1f);
+
+            surface.setScaleX(0.4f);
+            surface.setScaleY(0.4f);
+            surface.setTranslationY(-600f);
+            VideoOverlayHider.applyTo(activity);
+            assertEquals("TikTok's own size over the comments was changed", 0.4f, surface.getScaleY(), 0f);
+
+            surface.setScaleX(read);
+            surface.setScaleY(read);
+            surface.setTranslationY(-70.5f);
+            VideoOverlayHider.applyTo(activity);
+            float scale = surface.getScaleY();
+            float top = surface.getTop() + surface.getTranslationY() + surface.getPivotY() * (1f - scale);
+            float bottom = top + 1920 * scale;
+            assertTrue("a band over the picture: " + top, top <= 0f);
+            assertTrue("a band under the picture: " + bottom, bottom >= 2199f);
+
+            Settings.SEE_THROUGH_BOTTOM_BAR.save(false);
+            VideoOverlayHider.applyTo(activity);
+            assertEquals("off didn't put the picture back", 1f, surface.getScaleY(), 0f);
+            assertFalse(SeeThroughStatusBar.anyFilled());
+        }
+    }
+
+    /**
      * S22 on Android 16 with gesture navigation (48.3.2, 1080x2316): TikTok lays a 9:16 surface out
      * at top=107, bottom=2027 (off-center inside the 2316 px full-height player) and shifts it up
      * by -91.5 px, needing 1.207x scale (up to 1.251x on 1080x2400). Both fill cleanly from the

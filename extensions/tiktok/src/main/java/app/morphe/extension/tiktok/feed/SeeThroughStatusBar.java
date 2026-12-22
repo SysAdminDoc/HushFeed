@@ -74,6 +74,13 @@ public final class SeeThroughStatusBar {
     private static final Map<View, Integer> PLAYERS = new WeakHashMap<>();
     /** The pre-draw pass's copy of {@link #PLAYERS}, kept so a frame allocates nothing. */
     private static final List<View> REFILLING = new ArrayList<>();
+    /**
+     * The last few scales this wrote on a view. TikTok reads the scale off the video as the comments
+     * open and writes it back once they've closed, with its own place for the picture under it. That
+     * scale is this one's, so it isn't taken for a zoom of TikTok's and left without its pivot (#766).
+     */
+    private static final Map<View, float[]> WROTE = new WeakHashMap<>();
+    private static final int WROTE_KEPT = 4;
     /** How many scales {@link #grow} has written, so the pre-draw pass can tell whether it changed any. */
     private static int scaleWrites;
     private SeeThroughStatusBar() {
@@ -295,13 +302,15 @@ public final class SeeThroughStatusBar {
      * Writes {@code scale} on {@code view} unless TikTok has written a scale of its own there, and
      * answers the scale this now holds on it, 1 when none. It grows from {@code pivotY}, or from
      * the center when that's NaN, and a pivot this wrote goes back with the scale. A 1 written over
-     * this one's scale is TikTok putting the view back, not a zoom of its own (#390).
+     * this one's scale is TikTok putting the view back, not a zoom of its own (#390), and a scale
+     * this wrote before is TikTok giving back what it read ({@link #WROTE}).
      */
     private static float grow(View view, float scale, float pivotY) {
         Float ours = FILLED.get(view);
         float current = view.getScaleY();
         boolean reset = ours != null && current == 1f && view.getScaleX() == 1f;
-        if (!reset && (current != (ours == null ? 1f : ours) || view.getScaleX() != current)) {
+        boolean ourOwn = view.getScaleX() == current && (current == (ours == null ? 1f : ours) || wrote(view, current));
+        if (!reset && !ourOwn) {
             FILLED.remove(view);
             pivot(view, Float.NaN);
             return 1f;
@@ -309,12 +318,30 @@ public final class SeeThroughStatusBar {
         if (scale != current) {
             view.setScaleX(scale);
             view.setScaleY(scale);
+            noteWritten(view, scale);
             scaleWrites++;
         }
         pivot(view, scale == 1f ? Float.NaN : pivotY);
         if (scale == 1f) FILLED.remove(view);
         else FILLED.put(view, scale);
         return scale;
+    }
+
+    private static boolean wrote(View view, float scale) {
+        float[] written = WROTE.get(view);
+        if (written == null) return false;
+        for (float before : written) {
+            if (before == scale) return true;
+        }
+        return false;
+    }
+
+    private static void noteWritten(View view, float scale) {
+        if (scale == 1f || wrote(view, scale)) return;
+        float[] written = WROTE.get(view);
+        if (written == null) WROTE.put(view, written = new float[WROTE_KEPT]);
+        System.arraycopy(written, 0, written, 1, WROTE_KEPT - 1);
+        written[0] = scale;
     }
 
     /** Puts {@code view}'s pivot at {@code y}, or gives back the center when this moved it and {@code y} is NaN. */

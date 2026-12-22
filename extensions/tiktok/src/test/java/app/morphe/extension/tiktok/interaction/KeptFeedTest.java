@@ -132,6 +132,7 @@ public class KeptFeedTest {
         KeptFeed.file().delete();
         SignedInUser.idForTests = null;
         Settings.REMOVE_ADS.resetToDefault();
+        Settings.HIDE_PAID_PARTNERSHIP.resetToDefault();
         Settings.KEEP_FOR_YOU_LIST.resetToDefault();
     }
 
@@ -282,7 +283,7 @@ public class KeptFeedTest {
         videos.set(7, new Video("v7", "partnership"));
         leaveAt(videos, 4);
 
-        Settings.REMOVE_ADS.save(true);
+        Settings.HIDE_PAID_PARTNERSHIP.save(true);
         FeedItemList list = restart(null);
         assertEquals(List.of("v0", "v1", "v2", "v3", "v6", "v8", "v9"), ids(list.items));
         // The one on screen is gone, so it's the next one that's left.
@@ -294,7 +295,7 @@ public class KeptFeedTest {
     @Test
     public void aListTheFiltersHideWholeLeavesTheStartToTikTok() throws Exception {
         leaveAt(new ArrayList<>(Arrays.asList(new Video("a", "partnership"), new Video("b", "partnership"))), 1);
-        Settings.REMOVE_ADS.save(true);
+        Settings.HIDE_PAID_PARTNERSHIP.save(true);
         FeedItemList own = new FeedItemList();
         assertSame(own, restart(own));
     }

@@ -232,6 +232,35 @@ public class ToastTextTest {
                 ShadowToast.getTextOfLatestToast());
     }
 
+    /** Twenty saves in a row don't keep old messages coming up for a minute after the last of them. */
+    @Test public void onlyTheNewestMessageWaitsBehindTheOnesAndroidHas() {
+        ShadowToast.reset();
+        for (int save = 1; save <= 20; save++) Utils.showToastShort("Saved video " + save);
+        idle(Duration.ofMinutes(5));
+        assertEquals(Arrays.asList("Saved video 1", "Saved video 2", "Saved video 3", "Saved video 4",
+                "Saved video 20"), shown());
+    }
+
+    /** A message that has begun is finished, whatever comes after it. */
+    @Test public void aMessageThatHasBegunIsFinishedBeforeTheNewestOne() {
+        ShadowToast.reset();
+        Utils.showToastLong(TEN);
+        Utils.showToastShort("Saved video 1");
+        Utils.showToastShort("Saved video 2");
+        idle(Duration.ofMinutes(5));
+        List<String> expected = new ArrayList<>(ToastText.parts(context, TEN));
+        expected.add("Saved video 2");
+        assertEquals(expected, shown());
+    }
+
+    private static List<String> shown() {
+        List<String> shown = new ArrayList<>();
+        for (Toast toast : Shadows.shadowOf(RuntimeEnvironment.getApplication()).getShownToasts()) {
+            shown.add(ReflectionHelpers.getField(Shadows.shadowOf(toast), "text"));
+        }
+        return shown;
+    }
+
     /** The save banner takes the toasts down, and the ones still waiting would come up over it. */
     @Test public void takingTheToastsDownDropsTheOnesStillWaiting() {
         ShadowToast.reset();

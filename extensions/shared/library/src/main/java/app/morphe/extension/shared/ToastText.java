@@ -74,11 +74,18 @@ public final class ToastText {
     /** The toasts Android has, up or behind the one that is, oldest first. Main thread only. */
     private static final ArrayDeque<Toast> given = new ArrayDeque<>();
 
-    /** The toasts Android hasn't been given yet, oldest first. Main thread only. */
+    /** The rest of a message Android has the start of, oldest first. Main thread only. */
     private static final ArrayDeque<Toast> waiting = new ArrayDeque<>();
 
     /**
-     * Shows [message], in as many toasts as it takes, after any still to come. Main thread only.
+     * The newest message, while Android has no room for it. Only one waits, so twenty saves in a
+     * row don't keep old messages coming up long after the last of them. Main thread only.
+     */
+    private static final ArrayDeque<Toast> newest = new ArrayDeque<>();
+
+    /**
+     * Shows [message], in as many toasts as it takes, once the ones already begun are done. It takes
+     * the place of a message that was still waiting to begin. Main thread only.
      *
      * @param duration Either {@link Toast#LENGTH_SHORT} or {@link Toast#LENGTH_LONG}.
      */
@@ -90,15 +97,21 @@ public final class ToastText {
             toast.show();
             return;
         }
-        for (String part : parts(context, message)) waiting.add(Toast.makeText(context, part, duration));
+        newest.clear();
+        for (String part : parts(context, message)) newest.add(Toast.makeText(context, part, duration));
         handOver(context);
     }
 
     /** Gives Android the next toasts, up to its share, and again each time one of them is gone. */
     @RequiresApi(Build.VERSION_CODES.S)
     private static void handOver(Context context) {
-        while (given.size() < MOST_AT_ONCE && !waiting.isEmpty()) {
-            Toast toast = waiting.remove();
+        while (given.size() < MOST_AT_ONCE) {
+            if (waiting.isEmpty()) {
+                waiting.addAll(newest);
+                newest.clear();
+            }
+            Toast toast = waiting.poll();
+            if (toast == null) return;
             given.add(toast);
             Handler main = new Handler(Looper.getMainLooper());
             Runnable gone = () -> {
@@ -125,6 +138,7 @@ public final class ToastText {
      */
     static void cancel() {
         waiting.clear();
+        newest.clear();
         while (!given.isEmpty()) given.remove().cancel();
     }
 

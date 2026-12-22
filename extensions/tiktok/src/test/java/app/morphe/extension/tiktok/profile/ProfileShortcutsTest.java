@@ -79,7 +79,7 @@ public class ProfileShortcutsTest {
         }
 
         public Header getValue() { return this; }
-        public Header Fi1() { return this; }
+        public Header ri1() { return this; }
         public Header getUserProfileInfo() { return this; }
     }
 

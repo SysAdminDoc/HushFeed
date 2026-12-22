@@ -28,8 +28,8 @@ internal class ComposerControl(
 )
 
 internal val composerControls = listOf(
-    ComposerControl("${INPUT}misc/InputIconBtn;", "Gt", "icon"),
-    ComposerControl("Lcom/ss/android/ugc/aweme/input/DynamicCameraInputBtnAssem;", "Gt", "camera"),
+    ComposerControl("${INPUT}misc/InputIconBtn;", "Dt", "icon"),
+    ComposerControl("Lcom/ss/android/ugc/aweme/input/DynamicCameraInputBtnAssem;", "Dt", "camera"),
     ComposerControl("${INPUT}stickerbtn/InputEmojiButtonUIAssem;", "onViewCreated", "emoji"),
     ComposerControl("${INPUT}record/RecordBtnAssem;", "onViewCreated", "voice"),
     ComposerControl(
@@ -54,7 +54,7 @@ internal object TryEffectButtonFingerprint : Fingerprint(
 
 internal object ComposerRoleFingerprint : Fingerprint(
     definingClass = ICON_BASE,
-    name = "V7",
+    name = "b8",
     parameters = emptyList(),
     returnType = "Ljava/lang/String;",
 )
@@ -71,7 +71,7 @@ internal fun MutableMethod.bindComposerControl(control: ComposerControl) {
             if (code.registerCount > 16) throw PatchException("Hide inbox items: chat control registers moved.")
             if (control.callback == "icon") {
                 addInstructions(0, """
-                    invoke-virtual {p0}, $ICON_BASE->V7()Ljava/lang/String;
+                    invoke-virtual {p0}, $ICON_BASE->b8()Ljava/lang/String;
                     move-result-object v0
                     invoke-static {v0, p1}, $callback(Ljava/lang/String;Landroid/view/View;)V
                 """)

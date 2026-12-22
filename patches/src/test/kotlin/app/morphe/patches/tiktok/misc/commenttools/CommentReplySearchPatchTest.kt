@@ -141,7 +141,7 @@ class CommentReplySearchPatchTest {
         val references = method.implementation!!.instructions
             .mapNotNull { (it as? ReferenceInstruction)?.reference?.toString() }
         assertTrue(references.toString(), "LX/0b7c;" in references)
-        assertTrue(references.toString(), "LX/0bfR;->LIZ()I" in references)
+        assertTrue(references.toString(), "LX/0b7c;->LIZ()I" in references)
         assertTrue(references.toString(), "LX/0b7c;->LLJILLL:LX/1CzF;" in references)
         assertTrue(
             references.toString(),

@@ -110,8 +110,9 @@ class LiveAiSummaryAnchorsTest {
                         val code = method.implementation ?: continue
                         if (LiveAiSummaryNewCountdownFingerprint.takes(method, classDef)) countdowns += classDef to method
                         if (LiveAiSummaryNewHideFingerprint.takes(method, classDef)) hides += classDef to method
+                        // The preview registers the newer card by class, and TikTok's widget host makes it.
                         if (code.instructions.any {
-                                it.opcode == Opcode.NEW_INSTANCE &&
+                                (it.opcode == Opcode.NEW_INSTANCE || it.opcode == Opcode.CONST_CLASS) &&
                                     ((it as ReferenceInstruction).reference as TypeReference).type == LIVE_AI_SUMMARY_NEW_WIDGET
                             }
                         ) {

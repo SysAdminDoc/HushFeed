@@ -62,12 +62,12 @@ internal const val NAVBAR_ADD_NAME_REPAINT = "LY/ARunnableS0S1401000_13_I1;"
  * 48.0.4 and 48.3.2, `LLJL`, `LLJJJIL` on 48.0.2, 48.1.3, 48.2.1 and 48.2.3). 48.2.1 moved the bind to
  * `LJJLL`, which was 48.1.3's measured header, and both renderers to `LLFII`; 48.3.2 has the bind at
  * `LJJLJLI`, both renderers at `LLFFF`, and the Add name builder and its flag at `LLF` and `LLLLLJIL`
- * (48.2.3 `LLFFF` and `LLLLJI`).
+ * (48.2.3 `LLFFF` and `LLLLJI`). 48.3.3 only renames the renderers, to `LLFF`, and the builder, to `LL`.
  */
 internal const val PROTOCOL_BIND = "LJJLJLI"
-internal const val NICKNAME_RENDER = "LLFFF"
-internal const val NAVBAR_RENDER = "LLFFF"
-internal const val NAVBAR_ADD_NAME = "LLF"
+internal const val NICKNAME_RENDER = "LLFF"
+internal const val NAVBAR_RENDER = "LLFF"
+internal const val NAVBAR_ADD_NAME = "LL"
 internal const val NAVBAR_ADD_NAME_CACHED = "LLLLLJIL"
 internal const val PROTOCOL_DATA = "LLJLLIL"
 internal const val PROTOCOL_ROOT = "LLJJL"

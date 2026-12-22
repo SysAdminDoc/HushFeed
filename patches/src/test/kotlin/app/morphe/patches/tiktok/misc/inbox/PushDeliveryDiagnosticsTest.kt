@@ -13,7 +13,6 @@ import app.morphe.util.getReference
 import com.android.tools.smali.dexlib2.builder.instruction.BuilderInstruction21t
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.Opcodes
-import com.android.tools.smali.dexlib2.dexbacked.DexBackedDexFile
 import com.android.tools.smali.dexlib2.iface.ClassDef
 import com.android.tools.smali.dexlib2.iface.Method
 import com.android.tools.smali.dexlib2.iface.instruction.*
@@ -22,13 +21,11 @@ import com.android.tools.smali.dexlib2.iface.reference.Reference
 import com.android.tools.smali.dexlib2.iface.reference.StringReference
 import org.junit.Assert.*
 import org.junit.Test
-import java.util.zip.ZipFile
 
 /**
- * Reads only the DEX entries that define the native owners, then applies the real insertion
- * function. On 48.3.3 those are classes2 (InitPushTask), classes9 (the FCM token helper, its
- * completion and SendTokenTask), classes25 (MessageHandler), classes13 (SSGcmListenerService)
- * and classes10/39 (the native interception event and its caller).
+ * Finds the native owners in whichever DEX entry this build keeps them, then applies the real
+ * insertion function: InitPushTask, the FCM token helper, its completion and SendTokenTask,
+ * MessageHandler, SSGcmListenerService, and the native interception event and its caller.
  */
 class PushDeliveryDiagnosticsTest {
     private val intercept = "LX/0JgS;->LJIJ(LX/0Kou;ILjava/lang/String;)V"
@@ -36,13 +33,8 @@ class PushDeliveryDiagnosticsTest {
     private val controls = "Lapp/morphe/extension/tiktok/inbox/NotificationControls;"
     private val classes: List<ClassDef> by lazy {
         val owners = PUSH_NATIVE_METHODS.map { it.substringBefore("->") }.toSet() + intercept.substringBefore("->") + showHandler
-        ZipFile(Fixtures.apkOf("48.3.3")).use { apk ->
-            listOf("classes2.dex", "classes9.dex", "classes13.dex", "classes25.dex", "classes10.dex", "classes39.dex").flatMap { name ->
-                apk.getInputStream(apk.getEntry(name)).buffered().use { input ->
-                    DexBackedDexFile.fromInputStream(Opcodes.getDefault(), input).classes.filter { it.type in owners }
-                }
-            }
-        }
+        val container = Fixtures.dexContainer(Fixtures.apkOf("48.3.3"), Opcodes.getDefault())
+        container.dexEntryNames.flatMap { name -> container.getEntry(name)!!.dexFile.classes.filter { it.type in owners } }
     }
     private fun native(descriptor: String): Method = classes.flatMap { it.methods }.single { it.pushDescriptor() == descriptor }
     private fun probe(instruction: Instruction) = instruction.getReference<MethodReference>()?.let {

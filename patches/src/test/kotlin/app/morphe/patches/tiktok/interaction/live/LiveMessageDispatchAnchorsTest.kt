@@ -65,7 +65,7 @@ class LiveMessageDispatchAnchorsTest {
             assertEquals("LX/1ALo;", classes.getValue("LX/1AKG;").superclass)
             assertEquals("LX/1AKr;", classes.getValue("LX/1ALo;").superclass)
             assertEquals("LX/1AKw;", classes.getValue("LX/1AKr;").superclass)
-            val bind = classes.getValue("LX/1ANI;").methods.single { it.name == "q6" }
+            val bind = classes.getValue("LX/1ANI;").methods.single { it.name == "v6" }
             assertTrue(bind.implementation!!.instructions.any {
                 it.opcode == Opcode.IPUT_OBJECT &&
                     ((it as ReferenceInstruction).reference as FieldReference).name == "LLJJJIL"

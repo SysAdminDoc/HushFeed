@@ -479,7 +479,7 @@ class LiveDarkPanelsAnchorsTest {
                 // 48.3.3 inlines the tile into the user bind again. The three branches
                 // paint the same lazy View. Another background belongs to a different View.
                 assertEquals("${apk.name}: the badge module", "LX/16TY;", bind.definingClass)
-                assertEquals("${apk.name}: the badge bind", "LJJIIZI", bind.name)
+                assertEquals("${apk.name}: the badge bind", "LJJIJ", bind.name)
                 assertEquals("${apk.name}: the badge bind takes the user", listOf(LIVE_USER), bind.parameterTypes.map { it.toString() })
                 assertEquals("${apk.name}: the user bind returns a boolean", "Z", bind.returnType)
                 assertEquals("${apk.name}: one background call per path", 3, calls.size)

@@ -77,12 +77,12 @@ internal fun hookGalleryVideoPreview(methods: (String) -> Iterable<MutableMethod
             it.opcode == Opcode.CONST_CLASS && it.getReference<TypeReference>()?.type == GO_LIVE
         }) throw PatchException("$PATCH: can't locate the Go LIVE click event")
     val exits = listOf(
-        target("LX/0tP0;", "wB0(LX/0sUJ;)V", "RecordControl dispatchStartRecording"),
-        target("LX/0tP0;", "Z9(LX/0tP6;)V", "RecordControl startRecording"),
+        target("LX/0tP0;", "sv2(LX/0sUJ;)V", "RecordControl dispatchStartRecording"),
+        target("LX/0tP0;", "O9(LX/0tP6;)V", "RecordControl startRecording"),
         goLive,
     )
     val departures = listOf(
-        target(PREVIEW, "mG()V", "onHideTab"),
+        target(PREVIEW, "dG()V", "onHideTab"),
         target(PREVIEW, "onDestroyView()V"),
         target(RECORDER, "onDestroyView()V"),
     )

@@ -40,14 +40,14 @@ class ForYouShowRepairTest {
     private val bundleType = "Landroid/os/Bundle;"
 
     /**
-     * Home's own switch to For You and For You's show as 48.3.2 names them, the members the S22
+     * Home's own switch to For You and For You's show as 48.3.3 names them, the members the S22
      * trace proved on 47.6.3 found again by the same reads. A change in what the reads land on
      * shows here before it reaches a phone.
      */
     private val proved4773 = mapOf(
-        "nodeOf" to "Va3", "container" to "LL", "current" to "LLJJJIL", "shown" to "LLJJJJ",
-        "dispatch" to "LJJIFFI", "visibleListeners" to "LLJJJJJIL", "switchListeners" to "LLJJJJLIIL",
-        "hoxOf" to "Pa3", "containerTagOf" to "Wa3", "panel" to "LLJJJJJIL",
+        "nodeOf" to "Yb3", "container" to "LL", "current" to "LLJJL", "shown" to "LLJJLIIIJLLLLLLLZ",
+        "dispatch" to "LJJIFFI", "visibleListeners" to "LLJL", "switchListeners" to "LLJLIL",
+        "hoxOf" to "Sb3", "containerTagOf" to "Zb3", "panel" to "LLJL",
     )
 
     /** Each stub as the extension declares it: parameter types, then the return type. */

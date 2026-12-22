@@ -27,10 +27,10 @@ internal const val RECEIVED_CELL = "${RECEIVED_CONTENT}TextTranslateReceiveCell;
 internal const val RECEIVED_MENU = "${RECEIVED_CONTENT}TextTranslateReceiveCell\$createAssemAttached2Cell\$1;"
 /** The row's no-argument job cancellation, called by the bind and by unBind (47.7.3's zq, 47.8.3's Gq, 47.9.3's er, 48.0.4's Pr, 48.1.3's Ys, 48.2.1's Nt, 48.2.3's Dt). */
 internal const val RECEIVED_CANCEL = "ru"
-/** On 48.3.2, the received menu's builder and the row's bind, current-model getter and session lazy (48.2.3's St, lt, Vt and LLJJL, 48.2.1's Zt, nt, du and LLJJL, 48.1.3's ft, Qs, jt and LLJJL, 48.0.4's as, Dr, es and LLJL, 47.9.3's lr, Uq, mr and LLJL). */
-internal const val RECEIVED_MENU_BUILD = "yu"
-internal const val RECEIVED_BIND = "eu"
-internal const val RECEIVED_BODY = "Cu"
+/** On 48.3.3, the received menu's builder and the row's bind, current-model getter and session lazy (48.3.2's yu, eu, Cu and the same lazy, 48.2.3's St, lt, Vt and LLJJL, 48.2.1's Zt, nt, du and LLJJL, 48.1.3's ft, Qs, jt and LLJJL, 48.0.4's as, Dr, es and LLJL, 47.9.3's lr, Uq, mr and LLJL). */
+internal const val RECEIVED_MENU_BUILD = "xu"
+internal const val RECEIVED_BIND = "bu"
+internal const val RECEIVED_BODY = "Au"
 internal const val RECEIVED_SESSION_LAZY = "LLJLILLLLZIIL"
 /** The menu's cell (48.2.3's LLLIIIL, 48.1.3's LLLIIIIL, 48.0.4's LLLJ, 47.9.3's LLLILZLLLI). */
 internal const val RECEIVED_MENU_CELL = "LLLILZ"

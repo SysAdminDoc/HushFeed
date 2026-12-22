@@ -90,7 +90,7 @@ final class SeekbarAccessibility extends View.AccessibilityDelegate {
         } else {
             return null;
         }
-        Object holder = Reflect.invoke(Reflect.invoke(component, "It"), "LJLJL");
+        Object holder = Reflect.invoke(Reflect.invoke(component, "Et"), "LJLJLJ");
         Object current = Reflect.invoke(holder, "getAweme");
         return matches(listener, cell ? "LLJZIJLIL" : "LLLFFI", current, aid) ? component : null;
     }
@@ -102,7 +102,7 @@ final class SeekbarAccessibility extends View.AccessibilityDelegate {
 
     @Nullable
     private static Object landscapePlayer(Object panel) {
-        Object scope = Reflect.invoke(panel, "r3");
+        Object scope = Reflect.invoke(panel, "t3");
         if (scope == null) return null;
         try {
             ClassLoader loader = panel.getClass().getClassLoader();

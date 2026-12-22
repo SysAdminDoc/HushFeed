@@ -64,8 +64,8 @@ final class NativeDmTranslation implements DmTranslationPreview.Transport {
                 }
                 Class<?> language = type(loader, "X.03lb");
                 Object languages = language.getField("LIZIZ").get(null);
-                String target = (String) language.getMethod("LJJLIIIJL").invoke(languages);
-                String[] excluded = (String[]) language.getMethod("LJJJJZI").invoke(languages);
+                String target = (String) language.getMethod("LJJLIIIJJIZ").invoke(languages);
+                String[] excluded = (String[]) language.getMethod("LJJJJZ").invoke(languages);
                 if (target == null || target.isEmpty() || !allowed()) { finish(null); return; }
                 String original;
                 synchronized (this) { original = source; }
@@ -92,7 +92,7 @@ final class NativeDmTranslation implements DmTranslationPreview.Transport {
                     }
                 });
                 if (!allowed()) { finish(null); return; }
-                type(loader, "X.02sc").getMethod("LIZJ", observerType).invoke(observable, observer);
+                type(loader, "X.02sc").getMethod("LIZIZ", observerType).invoke(observable, observer);
             } catch (InterruptedException interrupted) {
                 Thread.currentThread().interrupt();
                 finish(null);

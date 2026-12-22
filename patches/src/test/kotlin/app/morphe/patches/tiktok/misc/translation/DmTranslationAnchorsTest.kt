@@ -154,7 +154,7 @@ class DmTranslationAnchorsTest {
             assertTrue(origin.implementation!!.instructions.any { it.getReference<FieldReference>()?.definingClass == "LX/02np;" })
             val caller = owners.getValue("LX/0vuy;").methods.single { it.name == "LJIILJJIL" }
             assertTrue(calls(caller).any { it.definingClass == "LX/0E8y;" && it.name == "LIZLLL" })
-            assertTrue(calls(caller).any { it.definingClass == "LX/03lb;" && it.name == "LJJJJZI" })
+            assertTrue(calls(caller).any { it.definingClass == "LX/03lb;" && it.name == "LJJJJZ" })
         }
     }
 
@@ -184,17 +184,18 @@ class DmTranslationAnchorsTest {
     @Test fun `native Send still owns message construction and the ordinary text watcher only updates input state`() {
         Fixtures.forEachDeclared { apk ->
             val owners = owners(apk)
-            // 48.1.3's kb3, r82 and qz1, 48.2.1's Na3, o72 and dy1, 48.2.3's Oa3, F72 and sy1.
+            // 48.1.3's kb3, r82 and qz1, 48.2.1's Na3, o72 and dy1, 48.2.3's Oa3, F72 and sy1,
+            // 48.3.2's Rb3, X82 and Oz1.
             val send = owners.getValue(DM_COMPOSER).methods.single { it.name == "Rb3" }
-            assertTrue(calls(send).any { it.definingClass == DM_ABILITY && it.name == "X82" })
-            assertTrue(calls(send).any { it.definingClass == "LX/0Khr;" && it.name == "Oz1" })
+            assertTrue(calls(send).any { it.definingClass == DM_ABILITY && it.name == "P82" })
+            assertTrue(calls(send).any { it.definingClass == "LX/0Khr;" && it.name == "Fz1" })
             // 48.0.2 through 48.3.2 give this composer's text watcher a class of its own (48.1.3's As).
             val watcher = owners.getValue("LX/13Ct;").methods.single { it.name == "afterTextChanged" }
-            // 48.2.1's Vs, 48.2.3's Ts.
-            assertTrue(calls(watcher).any { it.definingClass == DM_ASSEM && it.name == "Gt" })
-            assertFalse(calls(watcher).any { it.name in setOf("Rb3", "Oz1", "Tt", "Ob3") })
-            // The assembly's send is Tt on 48.3.2 (et on 48.2.1 and 48.2.3, Is on 48.1.3, tr on 48.0.4, rr on 48.0.2, Pq on 47.9.3, Lq on 47.9.2, Cq on 47.9.1); the CharSequence parameter is what pins it.
-            val assemblySend = owners.getValue("Lcom/ss/android/ugc/aweme/im/sdk/chat/ui/base/assems/input/sendmsg/SendMessageAssem;").methods.single { it.name == "Tt" && it.parameterTypes.map(CharSequence::toString) == listOf("Ljava/lang/CharSequence;") }
+            // 48.2.1's Vs, 48.2.3's Ts, 48.3.2's Gt.
+            assertTrue(calls(watcher).any { it.definingClass == DM_ASSEM && it.name == "Dt" })
+            assertFalse(calls(watcher).any { it.name in setOf("Rb3", "Fz1", "Pt", "Ob3") })
+            // The assembly's send is Pt on 48.3.3 (Tt on 48.3.2, et on 48.2.1 and 48.2.3, Is on 48.1.3, tr on 48.0.4, rr on 48.0.2, Pq on 47.9.3, Lq on 47.9.2, Cq on 47.9.1); the CharSequence parameter is what pins it.
+            val assemblySend = owners.getValue("Lcom/ss/android/ugc/aweme/im/sdk/chat/ui/base/assems/input/sendmsg/SendMessageAssem;").methods.single { it.name == "Pt" && it.parameterTypes.map(CharSequence::toString) == listOf("Ljava/lang/CharSequence;") }
             // SendMessageVM's send (48.1.3's hb3, 48.2.1's Ka3, 48.2.3's La3).
             assertTrue(calls(assemblySend).any { it.name == "Ob3" })
             assertFalse(listOf(findDmPreviewTargets(owners::get).viewCreated, findDmPreviewTargets(owners::get).constructor).contains(send))

@@ -60,12 +60,20 @@ class PauseIconAnchorsTest {
                     it.getReference<MethodReference>()?.let { call -> call.definingClass == "Landroid/view/View;" && call.name == "animate" } == true
                 })
                 if (type == PLAY_BUTTON_COMPONENT) {
-                    // The component fades in to its own getter's answer.
+                    // The component asks its own getter, then fades in to its answer, or on 48.3.3 to the
+                    // same 0.3 R8 folded in for the answer it proved constant.
                     val getter = getters.single()
-                    val read = code[at - 2].getReference<MethodReference>()
-                    assertEquals("$version: the fade reads the getter", getter.name, read?.name)
-                    assertEquals(Opcode.MOVE_RESULT, code[at - 1].opcode)
-                    assertEquals(alpha, (code[at - 1] as OneRegisterInstruction).registerA)
+                    val asked = (at - 1 downTo 0).firstOrNull { code[it].getReference<MethodReference>()?.name == getter.name }
+                    assertNotNull("$version: the fade never reads the getter", asked)
+                    val into = code.subList(asked!! + 1, at).lastOrNull {
+                        it.opcode.setsRegister() && (it as? OneRegisterInstruction)?.registerA == alpha
+                    }
+                    if (into is NarrowLiteralInstruction) {
+                        assertEquals("$version: the fade's own alpha", 0.3f, Float.fromBits(into.narrowLiteral), 0f)
+                    } else {
+                        assertEquals("$version: the fade's alpha isn't the getter's answer", Opcode.MOVE_RESULT, into?.opcode)
+                        assertEquals(asked + 1, code.indexOfFirst { it === into })
+                    }
                 } else {
                     // The stand-in fades in to TikTok's 0.3, a float constant.
                     val literal = code[at - 1] as? NarrowLiteralInstruction

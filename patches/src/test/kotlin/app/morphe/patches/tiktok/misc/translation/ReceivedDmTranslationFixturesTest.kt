@@ -101,8 +101,8 @@ class ReceivedDmTranslationFixturesTest {
 
     @Test fun `native text session and current model remain distinct from alignment and sent row owners`() = withClasses { classes ->
         val assem = classes.getValue(RECEIVED_ASSEM)
-        // 48.2.3's pt, 48.2.1's It, 48.1.3's Us, 48.0.4's Mr, 48.0.2's Jr, 47.9.3's Yq.
-        val rendering = assem.methods.single { it.name == "nu" }
+        // 48.3.2's nu, 48.2.3's pt, 48.2.1's It, 48.1.3's Us, 48.0.4's Mr, 48.0.2's Jr, 47.9.3's Yq.
+        val rendering = assem.methods.single { it.name == "iu" }
         assertTrue(rendering.fields().any { it.definingClass == RECEIVED_ASSEM && it.name == RECEIVED_SESSION_LAZY && it.type == "LX/04fA;" })
         assertTrue(rendering.fields().any { it.definingClass == "LX/12ix;" && it.name == "LL" && it.type.endsWith("/SessionInfo;") })
         val getter = assem.methods.single { it.name == RECEIVED_BODY }
@@ -193,10 +193,10 @@ class ReceivedDmTranslationFixturesTest {
 
     @Test fun `incoming qualification independently requires the shared request language cancellation and response ABIs`() = withClasses { classes ->
         val defects = listOf(
-            "LX/03lb;" to replace(classes.getValue("LX/03lb;"), methods = classes.getValue("LX/03lb;").methods.filterNot { it.name == "LJJJJZI" }),
+            "LX/03lb;" to replace(classes.getValue("LX/03lb;"), methods = classes.getValue("LX/03lb;").methods.filterNot { it.name == "LJJJJZ" }),
             "LX/0E5E;" to replace(classes.getValue("LX/0E5E;"), methods = classes.getValue("LX/0E5E;").methods.filterNot { it.name == "LIZ" }),
             "LX/0E8y;" to replace(classes.getValue("LX/0E8y;"), methods = classes.getValue("LX/0E8y;").methods.filterNot { it.name == "LIZLLL" }),
-            "LX/02sc;" to replace(classes.getValue("LX/02sc;"), methods = classes.getValue("LX/02sc;").methods.filterNot { it.name == "LIZJ" }),
+            "LX/02sc;" to replace(classes.getValue("LX/02sc;"), methods = classes.getValue("LX/02sc;").methods.filterNot { it.name == "LIZIZ" }),
             "LX/02s6;" to replace(classes.getValue("LX/02s6;"), methods = classes.getValue("LX/02s6;").methods.filterNot { it.name == "onSubscribe" }),
             "LX/02rU;" to replace(classes.getValue("LX/02rU;"), methods = classes.getValue("LX/02rU;").methods.filterNot { it.name == "dispose" }),
             "Lcom/ss/android/ugc/aweme/translation/model/MultiTranslationResultDM;".let { type ->

@@ -21,17 +21,17 @@ class ProgressStoreTest {
     /** The names on one build: the holder, its Lazy and its record type. */
     private class Build(val holder: String, val lazy: String, val record: String)
 
-    private val v4623 = Build("LX/167u;", "LX/01rg;", "LX/1LXz;")
-    private val v4683 = Build("LX/0e34;", "LX/014r;", "LX/0JPr;")
+    private val v4623 = Build("LX/1CPU;", "LX/01rh;", "LX/1HxR;")
+    private val v4683 = Build("LX/1I0x;", "LX/014v;", "LX/0JPK;")
 
     @Test
     fun `the store is read off the put that ends the progress callback`() {
         val store = storeOf(v4623)
-        assertEquals("LX/167u;->LIZLLL:LX/01rg;", store.cache.smali())
-        assertEquals("LX/01rg;->getValue()Ljava/lang/Object;", store.cacheValue.smali())
+        assertEquals("LX/1CPU;->LIZLLL:LX/01rh;", store.cache.smali())
+        assertEquals("LX/01rh;->getValue()Ljava/lang/Object;", store.cacheValue.smali())
         assertEquals("invoke-interface", store.cacheValueInvoke)
-        assertEquals("LX/167u;->LJ:LX/1LXz;", store.lastRecord.smali())
-        assertEquals("LX/167u;->LJFF:Ljava/lang/String;", store.lastAid.smali())
+        assertEquals("LX/1CPU;->LJ:LX/1HxR;", store.lastRecord.smali())
+        assertEquals("LX/1CPU;->LJFF:Ljava/lang/String;", store.lastAid.smali())
     }
 
     @Test
@@ -40,9 +40,9 @@ class ProgressStoreTest {
         // class with no fields at all.
         val store = storeOf(v4683)
         assertEquals("LX/1I0x;->LIZLLL:LX/014v;", store.cache.smali())
-        assertEquals("LX/014r;->getValue()Ljava/lang/Object;", store.cacheValue.smali())
+        assertEquals("LX/014v;->getValue()Ljava/lang/Object;", store.cacheValue.smali())
         assertEquals("LX/1I0x;->LJ:LX/0JPK;", store.lastRecord.smali())
-        assertEquals("LX/0e34;->LJFF:Ljava/lang/String;", store.lastAid.smali())
+        assertEquals("LX/1I0x;->LJFF:Ljava/lang/String;", store.lastAid.smali())
     }
 
     @Test

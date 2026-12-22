@@ -202,7 +202,8 @@ class ShareAnyCommentAnchorsTest {
             )
 
             val touches = build.methods.filter { (_, method) ->
-                method.name == "onTouch" && method.implementation?.instructions?.any {
+                // R8 files a grouped listener's handler under its case number (48.3.3's onTouch$7).
+                (method.name == "onTouch" || method.name.startsWith("onTouch\$")) && method.implementation?.instructions?.any {
                     it.getReference<MethodReference>()?.name == "getOnExposeShareClick"
                 } == true
             }.toList()

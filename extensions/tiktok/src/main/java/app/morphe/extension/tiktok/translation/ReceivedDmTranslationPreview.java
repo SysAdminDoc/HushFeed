@@ -387,7 +387,7 @@ public final class ReceivedDmTranslationPreview {
         Object sender = messageType.getMethod("getSender").invoke(message);
         if (!valid(conversation) || !conversation.equals(messageType.getMethod("getConversationId").invoke(message))
                 || !(sender instanceof Long) || ((Long) sender) <= 0 || !Long.toString((Long) sender).equals(peer)) return null;
-        Object body = owner.getMethod("Cu").invoke(assem);
+        Object body = owner.getMethod("Au").invoke(assem);
         Class<?> bodyType = NativeDmTranslation.type(loader, "X.12uc");
         if (!bodyType.isInstance(body)) return null;
         Object view = NativeDmTranslation.field(bodyType, "LL", View.class).get(body);

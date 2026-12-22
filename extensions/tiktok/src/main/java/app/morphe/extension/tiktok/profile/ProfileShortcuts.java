@@ -116,7 +116,7 @@ public final class ProfileShortcuts {
             if (!(bound instanceof ProfileUser)) return rows;
             ProfileComponents headerTree = ((ProfileUser) bound).headerComponents;
             if (headerTree == null || headerTree.components != rows) return rows;
-            Object info = Reflect.property(Reflect.invoke(root, "Fi1"), "getUserProfileInfo", "userProfileInfo");
+            Object info = Reflect.property(Reflect.invoke(root, "ri1"), "getUserProfileInfo", "userProfileInfo");
             if (!viewer.equals(Reflect.string(info, "getUid", "uid")) || !viewer.equals(SignedInUser.id())) return rows;
             ProfileComponents collection = new ProfileComponents();
             collection.componentName = "story_highlight_collection_list";

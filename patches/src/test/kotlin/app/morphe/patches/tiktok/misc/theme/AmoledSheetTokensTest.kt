@@ -123,7 +123,8 @@ class AmoledSheetTokensTest {
     /**
      * Inbox, profiles and TikTok's other full pages fill with UIPageFlat1 (a0u) or
      * UIPageGrouped1 (a10), named so by TikTok's own token table (a profile's background
-     * component and Inbox's activity and followers pages load them by id). The dark themes send them to
+     * component and Inbox's activity pages load the first by id). Inbox's followers page has filled
+     * with cc since 48.3.2, which the patch rewrites too. The dark themes send the two to
      * ah6 and ahb, #000000 in three themes and #101316 in the tinted one, so a picked color
      * left those pages black until the patch rewrote them too (#348). Their raised forms (ah7,
      * ahc) and UIPageFlat2 (a0w, ah8) go with them.
@@ -140,7 +141,8 @@ class AmoledSheetTokensTest {
             val activity = "Lcom/ss/android/ugc/aweme/notification/aggnotice/AggregateNoticeFragment;"
             assertTrue("Inbox's activity pages fill with UIPageFlat1", loadsConstant(apk, activity, "onViewCreated", idOf("a0u")))
             val followers = "Lcom/ss/android/ugc/aweme/inbox/followerv2/InboxFollowerFragmentV2;"
-            assertTrue("Inbox's followers page fills with UIPageGrouped1", loadsConstant(apk, followers, "onViewCreated", idOf("a10")))
+            assertTrue("Inbox's followers page fills with cc", loadsConstant(apk, followers, "onCreateView", idOf("cc")))
+            assertTrue("the patch rewrites cc", "cc" in rewritten)
 
             val pages = mapOf(
                 "a0u" to ("ah6" to "awi"),

@@ -21,7 +21,7 @@ class NativePlaybackFixturesTest {
     fun `the hold's current video, pause and resume resolve on every fixture`() {
         val expected = mapOf(
             // version to (current-video getter, player manager, pause, resume)
-            "48.3.3" to listOf("LLJILJILJ", "LX/03EE;", "LJIILLIIL", "LJIILL"),
+            "48.3.3" to listOf("LIZLLL", "LX/03EE;", "LJIILLIIL", "LJIILL"),
         )
         assertEquals("a row for each declared build", Fixtures.declaredVersions().toSet(), expected.keys)
         Fixtures.forEachDeclared { apk ->

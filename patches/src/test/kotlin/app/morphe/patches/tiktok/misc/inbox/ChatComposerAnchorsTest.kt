@@ -37,7 +37,7 @@ class ChatComposerAnchorsTest {
             assertTrue(strings(found.getValue("LX/0fsc;")).containsAll(listOf("camera_btn", "scaling_album_btn",
                 "emoji_btn", "voice_record_btn", "scaling_send_btn", "voice_record_delete_btn")))
             val base = found.getValue("Lcom/ss/android/ugc/aweme/im/marshal/UiStateViewAssem;")
-            assertTrue(base.methods.any { it.name == "V7" && it.returnType == "Ljava/lang/String;" })
+            assertTrue(base.methods.any { it.name == "b8" && it.returnType == "Ljava/lang/String;" })
             val key = found.getValue("Lkotlin/jvm/internal/AwS591S0100000_18_I1;").methods.single { it.name == "invoke\$120" }
             val keyCode = key.implementation!!.instructions
             assertTrue(keyCode.any { it.getReference<StringReference>()?.string == "TRACK_PERF_KEY" })
@@ -75,7 +75,7 @@ class ChatComposerAnchorsTest {
                     })
                     "icon" -> {
                         assertEquals(base.type, owner.superclass)
-                        assertTrue(code.any { it.getReference<MethodReference>()?.name == "V7" })
+                        assertTrue(code.any { it.getReference<MethodReference>()?.name == "b8" })
                     }
                     "reaction" -> assertEquals(Opcode.INVOKE_STATIC_RANGE, code[code.lastIndex - 1].opcode)
                 }

@@ -132,7 +132,7 @@ public final class GalleryVideoPreview implements View.OnAttachStateChangeListen
     private boolean eligible() {
         if (!Settings.GALLERY_VIDEO_PREVIEW.get() || !visible()) return false;
         if (broadcast) {
-            return Reflect.invoke(owner, "getView") == root && Boolean.TRUE.equals(Reflect.invoke(owner, "lT"));
+            return Reflect.invoke(owner, "getView") == root && Boolean.TRUE.equals(Reflect.invoke(owner, "pT"));
         }
         GalleryVideoPreview host = live.get();
         if (host != null && host.activity == activity && host.visible()) return false;

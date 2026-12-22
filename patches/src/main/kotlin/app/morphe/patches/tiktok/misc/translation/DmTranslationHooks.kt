@@ -84,8 +84,8 @@ internal fun findDmPreviewTargets(classOf: (String) -> ClassDef?): DmPreviewTarg
     val input = owner(DM_INPUT)
     if (DM_ABILITY !in input.interfaces) throw PatchException("$DM: changed native input ability owner")
     input.field("LLJJJJ", EDITOR)
-    // The cached editor's getter (48.1.3's r82, 48.2.1's o72, 48.2.3's F72, 48.3.2's X82).
-    input.abi("X82", EDITOR, emptyList())
+    // The cached editor's getter (48.1.3's r82, 48.2.1's o72, 48.2.3's F72, 48.3.2's X82, 48.3.3's P82).
+    input.abi("P82", EDITOR, emptyList())
     val assem = owner(DM_ASSEM)
     assem.field("LLJJJJJIL", "LX/02xo;")
     val created = assem.abi("onViewCreated", "V", listOf(VIEW))
@@ -134,17 +134,18 @@ internal fun validateNativeDmTranslation(classOf: (String) -> ClassDef?) {
     // The target language and the do-not-translate list (48.0.2's LJJLIIIJJIZ and LJJJJZ).
     // 48.2.1 moved the target language back to 48.0.4's LJJLIIIJLLLLLLLZ; 48.1.3's
     // LJJLIIIJLJLI now returns LX/03M0; instead of a String. 48.3.2 names them LJJLIIIJL and LJJJJZI
-    // (the getter keeps its MethodIDManager id, 0x316b3; LJJJLIIL is now an Aweme check).
-    language.abi("LJJLIIIJL", STRING, emptyList())
-    language.abi("LJJJJZI", "[Ljava/lang/String;", emptyList())
+    // (the getter keeps its MethodIDManager id, 0x316b3; LJJJLIIL is now an Aweme check), and
+    // 48.3.3 goes back to 48.0.2's LJJLIIIJJIZ and LJJJJZ.
+    language.abi("LJJLIIIJJIZ", STRING, emptyList())
+    language.abi("LJJJJZ", "[Ljava/lang/String;", emptyList())
     owner("LX/0E5E;").abi("LIZ", "LX/0E8y;", emptyList(), true)
     val api = owner("LX/0E8y;")
     if (!AccessFlags.INTERFACE.isSet(api.accessFlags)) throw PatchException("$DM: changed native request interface")
     // The DM translation request (47.9.3's LJ; 48.0.2's LJ is another request with a fourth int).
     api.abi("LIZLLL", "LX/02sc;", listOf(STRING, STRING, STRING))
     // The Observable's subscribe(Observer) (48.1.3's LX/03Ip;->LIZJ, 48.2.1's LX/03VK;->LIZ, LIZIZ on 48.2.3,
-    // LIZJ again on 48.3.2).
-    owner("LX/02sc;").abi("LIZJ", "V", listOf("LX/02s6;"))
+    // LIZJ again on 48.3.2, LIZIZ on 48.3.3).
+    owner("LX/02sc;").abi("LIZIZ", "V", listOf("LX/02s6;"))
     val observer = owner("LX/02s6;")
     if (!AccessFlags.INTERFACE.isSet(observer.accessFlags)) throw PatchException("$DM: changed native observer")
     observer.abi("onSubscribe", "V", listOf("LX/02rU;"))

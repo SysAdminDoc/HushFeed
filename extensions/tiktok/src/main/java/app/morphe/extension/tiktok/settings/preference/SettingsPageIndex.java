@@ -254,6 +254,32 @@ final class SettingsPageIndex {
                     "release notes changelog"
             ));
         }
+        // The home page's last rows. Whoever wants to say thanks types "coffee" or "donate", and a
+        // banned account is what brings a reader to the suspended card.
+        results.add(new SearchResult(
+                null,
+                TikTokPreferenceFragment.REPORT_PROBLEM_KEY,
+                L10n.t(context, "Report a problem"),
+                L10n.t(context, SettingsHomePage.REPORT_SUMMARY),
+                homeTitle,
+                L10n.t(context, "bug issue broken crash")
+        ));
+        results.add(new SearchResult(
+                null,
+                TikTokPreferenceFragment.SUSPENDED_KEY,
+                L10n.t(context, "If your account gets suspended"),
+                "",
+                homeTitle,
+                L10n.t(context, "banned ban appeal")
+        ));
+        results.add(new SearchResult(
+                null,
+                TikTokPreferenceFragment.SUPPORT_KEY,
+                L10n.t(context, "Support"),
+                "",
+                homeTitle,
+                "Ko-fi " + L10n.t(context, "buy me a coffee donate donation")
+        ));
         // Somebody looking for "licence" or "notice" is looking for exactly one thing.
         results.add(new SearchResult(
                 null,

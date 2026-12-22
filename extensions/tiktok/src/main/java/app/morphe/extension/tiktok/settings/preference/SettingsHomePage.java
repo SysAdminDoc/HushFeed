@@ -273,11 +273,13 @@ final class SettingsHomePage {
         return tiles;
     }
 
+    static final String REPORT_SUMMARY =
+            "Opens a GitHub report with your versions and settings filled in. Add what happened.";
+
     /** Report a problem, after the groups: a GitHub bug report with the facts filled in. */
     private Preference addReportProblem(PreferenceScreen screen) {
         SettingsMenuPreference row = new SettingsMenuPreference(fragment.getActivity(), "Report a problem",
-                "Opens a GitHub report with your versions and settings filled in. Add what happened.",
-                SettingsMenuPreference.Icon.REPORT, preference -> {
+                REPORT_SUMMARY, SettingsMenuPreference.Icon.REPORT, preference -> {
                     reportProblem();
                     return true;
                 });
@@ -370,7 +372,7 @@ final class SettingsHomePage {
         return row;
     }
 
-    private void reportProblem() {
+    void reportProblem() {
         Activity activity = fragment.getActivity();
         if (activity == null) return;
         ProblemReport.Facts facts = ProblemReport.collect(activity, fragment.pages.switchesOnInEnglish(activity));

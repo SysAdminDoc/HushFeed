@@ -158,7 +158,11 @@ val disableTelemetryPatch = bytecodePatch(
         NpthSecondInitTaskFingerprint.method.returnEarlyIfTelemetryDisabled { "return-void" }
 
         TELEMETRY_SEND_GUARDS.forEach { guard ->
-            guard.fingerprint.method.returnEarlyIfTelemetryDisabled(guard.answer)
+            val sends = guard.fingerprint.matchAllOrNull().orEmpty().map { it.method }
+            if (sends.size != guard.sends) {
+                throw PatchException("${guard.fingerprint::class.simpleName}: expected ${guard.sends} sends, found $sends")
+            }
+            sends.forEach { it.returnEarlyIfTelemetryDisabled(guard.answer) }
         }
 
         // Orbu's log upload (#379). It answers Unit when it's done, and both callers only compare
@@ -233,14 +237,17 @@ internal fun MutableMethod.redirectResolverLookups() {
         }
 }
 
-/** What a guarded send answers with the switch on, in place of its request. */
-internal class TelemetrySendGuard(val fingerprint: Fingerprint, val answer: (register: Int) -> String)
+/** What a guarded send answers with the switch on, in place of its request, and how many the build has of it. */
+internal class TelemetrySendGuard(val fingerprint: Fingerprint, val sends: Int = 1, val answer: (register: Int) -> String)
 
 /** The status the AppLog pack send answers with, which both of its callers read as sent. */
 internal const val PACK_SENT_STATUS = 200
 
 /** What the install SDK's activation helper answers with: true, the job's success. */
 internal const val ACTIVE_CHECK_PASSED = 1
+
+/** What a monitoring batch upload answers with: true, which its callers read as delivered. */
+internal const val MONITORING_BATCH_DELIVERED = 1
 
 /**
  * The sends that still reached the log hosts with every entry point above guarded (10 requests,
@@ -281,4 +288,15 @@ internal val TELEMETRY_SEND_GUARDS = listOf(
             return-object v$register
         """
     },
+    // The performance monitoring SDK's batches, which go to the mon hosts and not the log hosts.
+    // It answers true without a request itself when its own test flag is set, and its callers
+    // write a batch to a file to send again only on false, so nothing piles up.
+    TelemetrySendGuard(MonitoringBatchSendFingerprint, sends = 2) { register ->
+        """
+            const/16 v$register, $MONITORING_BATCH_DELIVERED
+            return v$register
+        """
+    },
+    // The same SDK's reports about its own errors, posted once each and never kept.
+    TelemetrySendGuard(MonitoringErrorSendFingerprint) { "return-void" },
 )

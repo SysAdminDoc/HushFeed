@@ -272,6 +272,34 @@ internal object InstallActiveCheckFingerprint : Fingerprint(
     },
 )
 
+/**
+ * The performance monitoring SDK's two batch uploads, an older and a newer copy of one method:
+ * the batch's log types and the batch in, whether it was delivered out. Both post to
+ * /monitor/collect/batch/ and its siblings on the mon hosts, traces included. Named by the two
+ * settings a reply can make them store, which no other method taking a batch reads together. On
+ * 48.3.3 they are LX/0pTk;->LJFF and LX/0pTl;->LJFF. Found by the HushPine telemetry check.
+ */
+internal object MonitoringBatchSendFingerprint : Fingerprint(
+    returnType = "Z",
+    strings = listOf("dict_interval", "force_zstd_timestamp"),
+    custom = { method, _ -> takesMonitoringBatch(method) },
+)
+
+/**
+ * Where the monitoring SDK posts the exceptions it caught in itself, straight through its HTTP
+ * service. Named by the two parts of its debug line. On 48.3.3 it is LX/0pTr;->LIZJ.
+ */
+internal object MonitoringErrorSendFingerprint : Fingerprint(
+    returnType = "V",
+    strings = listOf("APM-CustomException", "http request:url:"),
+    custom = { method, _ -> takesMonitoringBatch(method) },
+)
+
+/** A string and the SDK's own holder of the bytes to send. */
+internal fun takesMonitoringBatch(method: Method): Boolean =
+    method.parameterTypes.size == 2 && method.parameterTypes[0].toString() == "Ljava/lang/String;" &&
+        method.parameterTypes[1].toString().startsWith("L")
+
 internal const val ORBU_LOG_PARAMS = "Lttp/orbu/sdk/logging/LogParams;"
 internal const val ORBU_LOG_BODY = "Lttp/orbu/sdk/network/request/APIPutLogsDetailsBody;"
 internal const val RESOLVER_LOOKUP_HOST = "whoami.akamai.net"

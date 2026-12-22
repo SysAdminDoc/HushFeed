@@ -265,6 +265,7 @@ Every Hushfeed release, newest first.
 
 ### Bug Fixes
 
+* `Disable telemetry` now stops TikTok's performance monitoring uploads too. Speed, network and error statistics still went out in batches with the switch on, because that part of TikTok sends them its own way.
 * The colored tiles beside the categories in Hushfeed settings show whole again. Their top and bottom edges were cut off.
 * App lock keeps track of dialogs that open as the lock comes on. On phones that hide the window lock, it checks for dialogs when the screen lays out.
 * Background work sees the current screen when you switch activities.

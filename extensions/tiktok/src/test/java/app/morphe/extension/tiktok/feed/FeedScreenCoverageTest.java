@@ -125,7 +125,7 @@ public class FeedScreenCoverageTest {
         // both windows (#47). A LIVE room has its own screen with no rail.
         for (String rail : new String[]{"hide_rail_follow", "hide_rail_like", "hide_rail_comments",
                 "hide_rail_favourite", "hide_rail_share", "hide_rail_music", "hide_rail_counts",
-                "feed_button_color"}) {
+                "feed_button_color", "outline_feed_buttons"}) {
             put(rail, YES, YES, NONE);
         }
         put("hide_feed_action_bar", YES, YES, NONE);

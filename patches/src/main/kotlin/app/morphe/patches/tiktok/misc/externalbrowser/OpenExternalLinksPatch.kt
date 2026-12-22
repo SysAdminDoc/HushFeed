@@ -10,6 +10,7 @@ import app.morphe.util.addInstruction
 import app.morphe.util.addInstructionsWithLabels
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patches.tiktok.misc.settings.configurableBytecodePatch as bytecodePatch
+import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.patcher.util.smali.ExternalLabel
 import app.morphe.patches.shared.compat.AppCompatibilities
 import app.morphe.patches.tiktok.misc.extension.sharedExtensionPatch
@@ -25,8 +26,8 @@ private const val EXTENSION_CLASS_DESCRIPTOR =
 @Suppress("unused")
 val openExternalLinksPatch = bytecodePatch(
     name = "Open external links directly",
-    description = "Opens website links from profiles and stories in your phone's own browser " +
-        "instead of TikTok's built-in one. On by default. Turn it off in Hushfeed settings > " +
+    description = "Opens website links from profiles, stories, chats and videos in your phone's own " +
+        "browser instead of TikTok's built-in one. On by default. Turn it off in Hushfeed settings > " +
         "Privacy.",
     default = true,
 ) {
@@ -72,6 +73,10 @@ val openExternalLinksPatch = bytecodePatch(
             ),
         )
 
+        NewsLinkOpenFingerprint.method.openInBrowserFirst("openNewsLink", "Ljava/lang/String;")
+        ArticleStickerOpenFingerprint.method.openInBrowserFirst("openArticleSticker", "Ljava/lang/String;")
+        ChatLinkOpenFingerprint.method.openInBrowserFirst("openChatLink", "Ljava/lang/String;Z")
+
         val superOnCreateIndex = SparkActivityOnCreateFingerprint.method.implementation!!.instructions
             .indexOfFirst { it.opcode == Opcode.INVOKE_SUPER }
         check(superOnCreateIndex >= 0) {
@@ -95,4 +100,23 @@ val openExternalLinksPatch = bytecodePatch(
             ),
         )
     }
+}
+
+/**
+ * Asks the extension before anything in this method runs, and leaves when it opened the link.
+ * [arguments] are the parameters handed over after the context, which are the method's first ones.
+ */
+internal fun MutableMethod.openInBrowserFirst(hook: String, arguments: String) {
+    requireLocals("Open links in external browser", 1)
+    val last = if (arguments.endsWith("Z")) "p3" else "p2"
+    addInstructionsWithLabels(
+        0,
+        """
+            invoke-static/range {p1 .. $last}, $EXTENSION_CLASS_DESCRIPTOR->$hook(Landroid/content/Context;$arguments)Z
+            move-result v0
+            if-eqz v0, :external_browser_original
+            return-void
+        """,
+        ExternalLabel("external_browser_original", getInstruction(0)),
+    )
 }

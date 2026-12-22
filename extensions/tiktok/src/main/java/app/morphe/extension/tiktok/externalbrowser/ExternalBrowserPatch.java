@@ -15,6 +15,7 @@ import java.lang.reflect.Method;
 import java.util.Map;
 
 import app.morphe.extension.tiktok.blockauthor.Reflect;
+import app.morphe.extension.tiktok.privacy.BrowserPrivacyGuard;
 import app.morphe.extension.tiktok.settings.Settings;
 
 public final class ExternalBrowserPatch {
@@ -55,6 +56,47 @@ public final class ExternalBrowserPatch {
             activity.finish();
         }
         return opened;
+    }
+
+    /** The link a news account puts on a video, shown above the caption (#764). */
+    public static boolean openNewsLink(Context context, String source) {
+        return isEnabled() && open(context, newsPage(source));
+    }
+
+    /** The article sticker in a story, which opens the page in a sheet of its own. */
+    public static boolean openArticleSticker(Context context, String source) {
+        return isEnabled() && open(context, source);
+    }
+
+    /**
+     * A link tapped in a chat. {@code website} is TikTok's own flag for a web address: its cards
+     * open app pages through the same method without it. A link to TikTok stays in the app.
+     */
+    public static boolean openChatLink(Context context, String source, boolean website) {
+        if (!isEnabled() || !website) return false;
+        Uri uri = resolveTarget(source);
+        return uri != null && !isTikTokPage(uri) && open(context, uri.toString());
+    }
+
+    /**
+     * The page behind a news link. The link names a page of TikTok's own, with the address in its
+     * url parameter, and TikTok decodes that once more after reading it. An address that is
+     * already readable is left as it is, so an escape inside it survives.
+     */
+    static String newsPage(String source) {
+        if (source == null) return null;
+        String page;
+        try {
+            page = Uri.parse(source).getQueryParameter("url");
+        } catch (RuntimeException ignored) {
+            return null;
+        }
+        return page == null || page.contains("://") ? page : Uri.decode(page);
+    }
+
+    private static boolean isTikTokPage(Uri uri) {
+        return BrowserPrivacyGuard.isTrustedAppPage(
+                uri.buildUpon().scheme("https").build().toString());
     }
 
     private static boolean isEnabled() {

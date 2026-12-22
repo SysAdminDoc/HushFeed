@@ -355,7 +355,8 @@ public final class PrivacyPreferenceCategory extends ConditionalPreferenceCatego
             addPreference(new TogglePreference(
                     context,
                     "Open external links directly",
-                    "Open profile and story website links in your system browser instead of TikTok's in-app browser.",
+                    "Open website links from profiles, stories, chats and videos in your "
+                            + "system browser instead of TikTok's in-app browser.",
                     Settings.OPEN_EXTERNAL_LINKS
             ));
         }

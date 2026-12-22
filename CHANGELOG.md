@@ -362,6 +362,7 @@ Every Hushfeed release, newest first.
 * Searching the settings now finds the home page's `Report a problem`, `If your account gets suspended` and `Support`, also by words like bug, banned or coffee. Tapping one opens it, and so does Build details when the search started on another page.
 * A message that comes up while TikTok plays in the small window, like the one for a saved LIVE recording, shows on your screen instead of squeezed into that window.
 * Tako's bubble in the bottom right corner fades with the other controls. It used to stay bright with the controls set to invisible or dimmed.
+* `Open external links directly` covers more links. The news link on a video, the article sticker and website links in chats now open in your phone's browser. Before, only links on profiles and in stories did. Links to TikTok itself stay in the app (#764).
 
 ### Build
 

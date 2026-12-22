@@ -25,6 +25,30 @@ internal object StoryLinkSheetFingerprint : Fingerprint(
     strings = listOf("external_website_security_pop_up_window_show"),
 )
 
+/**
+ * Opens the page behind a video's news link. The chip on a video, the one in the photo viewer and
+ * the news_anchor_iab route all end here.
+ */
+internal object NewsLinkOpenFingerprint : Fingerprint(
+    returnType = "V",
+    parameters = listOf("Landroid/content/Context;", "Ljava/lang/String;", "L"),
+    strings = listOf("author_id", "anchor_id"),
+)
+
+/** Opens the page behind a story's article sticker, in a sheet over the story. */
+internal object ArticleStickerOpenFingerprint : Fingerprint(
+    returnType = "V",
+    parameters = listOf("Landroid/content/Context;", "Ljava/lang/String;", "Ljava/util/Map;"),
+    strings = listOf("article_sticker_h5_page"),
+)
+
+/** Opens a link tapped in a chat. The last parameter is true for a web address. */
+internal object ChatLinkOpenFingerprint : Fingerprint(
+    returnType = "V",
+    parameters = listOf("Landroid/content/Context;", "Ljava/lang/String;", "Z"),
+    strings = listOf("openUrl: ", "need_sec_link"),
+)
+
 internal object SparkActivityOnCreateFingerprint : Fingerprint(
     definingClass = "Lcom/bytedance/hybrid/spark/page/SparkActivity;",
     returnType = "V",

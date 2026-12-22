@@ -70,6 +70,8 @@ final class FeedSketches {
     static final int MORE_TABS = 1 << 21;
     /** The tab bar with only Home, Inbox and Profile, as a bottom-tab filter leaves it. */
     static final int FILTERED_TABS = 1 << 22;
+    /** The tag above the creator's name that says what a video is about. */
+    static final int TAG = 1 << 23;
 
     /** What the feed shows when nothing's changed. */
     static final int USUAL = NAMES | SEARCH | FOLLOW | SAVE | CONTROLS;
@@ -197,6 +199,10 @@ final class FeedSketches {
                 p.circle(8.5f, name - 8, 1.8f, marks);
                 p.text(12.5f, name - 8, 30, marks);
             }
+            if ((shown & TAG) != 0) {
+                p.rect(4, name - 10, 38, name - 4, 1.6f, color(p, changed, TAG, p.bar));
+                p.text(12, name - 7, 22, (changed & TAG) != 0 ? p.screen : p.line);
+            }
             if ((shown & SAVING) != 0) {
                 float top = name - 26;
                 p.rect(18, top, 66, top + 9, 4.5f, p.bar);
@@ -289,6 +295,28 @@ final class FeedSketches {
 
     static void shortDate(Phone p, boolean on) {
         dated(p, on ? 8 : 14, 14, 0, true, false);
+    }
+
+    /** Where the mark in front of a tag's words sits. */
+    private static final float TAG_MARK_X = 8;
+    private static final float TAG_MARK_Y = TABS - 6 - 12 - 7;
+
+    /** The tag naming a place, with a dot for its pin, then none. */
+    static void hidePlaceTag(Phone p, boolean on) {
+        hides(p, on, TAG);
+        if (!on) p.circle(TAG_MARK_X, TAG_MARK_Y, 1.7f, p.screen);
+    }
+
+    /** The tag offering an effect, with a plus in front, then none. */
+    static void hideEffectTag(Phone p, boolean on) {
+        hides(p, on, TAG);
+        if (!on) p.plus(TAG_MARK_X, TAG_MARK_Y, 3.6f, p.screen);
+    }
+
+    /** The tag naming a film or a game, with a play mark in front, then none. */
+    static void hideTitleTag(Phone p, boolean on) {
+        hides(p, on, TAG);
+        if (!on) p.play(TAG_MARK_X, TAG_MARK_Y, 3.4f, p.screen);
     }
 
     static void hideSearchButton(Phone p, boolean on) {

@@ -4935,3 +4935,6 @@ Show the bottom bar	Показать нижнюю панель
 # context: Settings > Feed tabs, a switch. Shop is TikTok's own bottom tab with that name, TikTok Shop the service it opens
 Shop in the bottom bar	Shop в нижней панели
 Shop takes the second spot in the bottom bar, in place of Friends, Discover or Community. What it shows is up to TikTok Shop, so it can be empty in a country that doesn't have it.	Shop занимает второе место в нижней панели вместо «Друзей», «Интересного» или «Сообщества». Что там показано, решает TikTok Shop, поэтому в стране без него вкладка может быть пустой.
+# context: Settings > Feed screen, a switch. TikTok's small tag above a caption that names the film, TV show, anime, book or game in the video
+Hide film, show and game tags	Скрывать теги фильмов, сериалов и игр
+Hide the tags above a video's description that name the film, series, anime, book, podcast or game it's about. Location labels and effect tags have their own switches.	Скрывать теги над описанием видео с названием фильма, сериала, аниме, книги, подкаста или игры, о которых оно. У меток геолокации и тегов эффектов свои переключатели.

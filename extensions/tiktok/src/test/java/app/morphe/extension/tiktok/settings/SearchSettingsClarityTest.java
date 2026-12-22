@@ -87,6 +87,13 @@ public class SearchSettingsClarityTest {
         assertRow("INTERFACE", "hide_creation_tags", "Hide effect and template tags", "Location labels");
     }
 
+    /** #774: searching for any of the things such a tag names finds its switch. */
+    @Test public void titleTagsNameWhatTheyHide() {
+        for (String word : new String[]{"anime", "book", "game", "Location labels"}) {
+            assertRow("INTERFACE", "hide_title_tags", "Hide film, show and game tags", word);
+        }
+    }
+
     @Test public void bottomSearchNamesItsStripAndExplainsSpaceRecovery() {
         assertRow("INTERFACE", "hide_bottom_search_bar", "Hide the search bar below videos", "space");
         assertRow("INTERFACE", "hide_bottom_search_bar", "Hide the search bar below videos", "comments");

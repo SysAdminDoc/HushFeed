@@ -30,8 +30,8 @@ public final class LocationBadgeFilter implements IFilter {
      * Strips that ask the viewer to make something with a tool: an effect, a template, an editing
      * app (CapCut and its siblings) or an AI style (#51). Every key is one TikTok 47.1.4's own code
      * names; anchor_effect, anchor_ucg_template, anchor_pugc_template and anchor_capcut were seen
-     * served on 47.0.3 and 47.1.4. Films, dramas, places and other apps' promotions
-     * (Lemon8, the photo app) stay, so a tag that links to what the video is about keeps working.
+     * served on 47.0.3 and 47.1.4. Films, dramas and places have their own switches, and other
+     * apps' promotions (Lemon8, the photo app) stay.
      */
     static final Set<String> CREATION_TOOL_KEYS = Set.of(
             "anchor_effect", "anchor_edit_effect", "anchor_voice_filter_anchor", "anchor_tts_voice",
@@ -40,6 +40,16 @@ public final class LocationBadgeFilter implements IFilter {
             "anchor_capcut", "anchor_hypic", "anchor_editor_pro", "anchor_auto_cut",
             "anchor_ai_style", "anchor_ai_group_shot", "anchor_ai_portrait", "anchor_ai_remix",
             "anchor_aigc_avatar", "anchor_text_to_image");
+    static final String TITLE_REASON = "titleTag";
+    /**
+     * Strips that name the film, show, short drama, book, podcast or game a video is about (#774).
+     * Every key is one TikTok 48.3.3's own code names. News, encyclopedia, sport, ticket and event
+     * strips stay.
+     */
+    static final Set<String> TITLE_KEYS = Set.of(
+            "anchor_movie_tok", "anchor_mini_drama_reservation", "anchor_pine_drama", "anchor_vertical_solution",
+            "anchor_book_tok", "anchor_podcast",
+            "anchor_game", "anchor_tiktok_game", "anchor_tiktok_game_creator", "anchor_minigame");
     static final String SHOP_REASON = "shopTag";
     /**
      * Strips that sell something: a TikTok Shop link, a product, a "Find ..." shop search with the
@@ -129,6 +139,17 @@ public final class LocationBadgeFilter implements IFilter {
             case 94: return "anchor_ai_group_shot";
             case 70: return "anchor_aigc_avatar";
             case 102: return "anchor_text_to_image";
+            case 61: return "anchor_movie_tok";
+            case 126: return "anchor_mini_drama_reservation";
+            case 117: return "anchor_pine_drama";
+            case 51: return "anchor_vertical_solution";
+            case 57: return "anchor_book_tok";
+            case 129: return "anchor_podcast";
+            case 24:
+            case 139: return "anchor_game";
+            case 79: return "anchor_tiktok_game";
+            case 119: return "anchor_tiktok_game_creator";
+            case 48: return "anchor_minigame";
             case 33: return "anchor_shop";
             case 35: return "anchor_complex_shop";
             case 89: return "anchor_shop_showcase";
@@ -153,23 +174,27 @@ public final class LocationBadgeFilter implements IFilter {
         countStrips(anchors);
         boolean places = Settings.HIDE_LOCATION_LABELS.get();
         boolean tools = Settings.HIDE_CREATION_TAGS.get();
+        boolean titles = Settings.HIDE_TITLE_TAGS.get();
         boolean shops = Settings.HIDE_SHOP.get();
-        if (!places && !tools && !shops || anchors == null || anchors.isEmpty()) return anchors;
+        if (!places && !tools && !titles && !shops || anchors == null || anchors.isEmpty()) return anchors;
         try {
             ArrayList<Object> kept = null;
             int placesHidden = 0;
             int toolsHidden = 0;
+            int titlesHidden = 0;
             int shopsHidden = 0;
             for (int i = 0; i < anchors.size(); i++) {
                 Object anchor = anchors.get(i);
                 String key = stripKey(anchor);
                 boolean place = places && PLACE_KEY.equals(key);
                 boolean tool = tools && key != null && CREATION_TOOL_KEYS.contains(key);
+                boolean title = titles && key != null && TITLE_KEYS.contains(key);
                 boolean shop = shops && key != null && SHOP_KEYS.contains(key);
-                if (place || tool || shop) {
+                if (place || tool || title || shop) {
                     if (kept == null) kept = new ArrayList<>(anchors.subList(0, i));
                     if (place) placesHidden++;
                     else if (tool) toolsHidden++;
+                    else if (title) titlesHidden++;
                     else shopsHidden++;
                 } else if (kept != null) {
                     kept.add(anchor);
@@ -183,6 +208,10 @@ public final class LocationBadgeFilter implements IFilter {
             if (toolsHidden > 0) {
                 HookStatus.bound(FAMILY, "creation tags hidden");
                 FeedFilterCounters.removed(STRIP_SOURCE, toolsHidden, TOOL_REASON);
+            }
+            if (titlesHidden > 0) {
+                HookStatus.bound(FAMILY, "title tags hidden");
+                FeedFilterCounters.removed(STRIP_SOURCE, titlesHidden, TITLE_REASON);
             }
             if (shopsHidden > 0) {
                 HookStatus.bound(FAMILY, "shop tags hidden");

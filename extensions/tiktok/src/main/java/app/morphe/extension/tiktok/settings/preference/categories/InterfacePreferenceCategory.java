@@ -787,6 +787,12 @@ public final class InterfacePreferenceCategory extends ConditionalPreferenceCate
             ));
             addPreference(new TogglePreference(
                     context,
+                    "Hide film, show and game tags",
+                    "Hide the tags above a video's description that name the film, series, anime, book, podcast or game it's about. Location labels and effect tags have their own switches.",
+                    Settings.HIDE_TITLE_TAGS
+            ));
+            addPreference(new TogglePreference(
+                    context,
                     "Hide surveys",
                     "Hide the question cards TikTok slides over a video near its end, and the buttons that ask if you're interested in it.",
                     Settings.HIDE_FEED_SURVEYS

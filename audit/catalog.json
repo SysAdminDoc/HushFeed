@@ -9923,6 +9923,12 @@
     "row": "Hide effect and template tags"
    },
    {
+    "key": "hide_title_tags",
+    "default": false,
+    "type": "bool",
+    "row": "Hide film, show and game tags"
+   },
+   {
     "key": "hide_fullscreen_button",
     "default": false,
     "type": "bool",

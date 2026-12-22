@@ -739,6 +739,7 @@
       "hide_feed_report_button",
       "hide_location_labels",
       "hide_creation_tags",
+      "hide_title_tags",
       "hide_live_entrance",
       "hide_following_story_count",
       "hide_video_progress_bar",
@@ -4398,6 +4399,12 @@
     "hide_tiktok_sticker_sets": {
       "field": "HIDE_TIKTOK_STICKER_SETS",
       "key": "hide_tiktok_sticker_sets",
+      "type": "boolean",
+      "default": false
+    },
+    "hide_title_tags": {
+      "field": "HIDE_TITLE_TAGS",
+      "key": "hide_title_tags",
       "type": "boolean",
       "default": false
     },

@@ -4722,3 +4722,6 @@ Show the bottom bar	Alt çubuğu göster
 # context: Settings > Feed tabs, a switch. Shop is TikTok's own bottom tab with that name, TikTok Shop the service it opens
 Shop in the bottom bar	Alt çubukta Mağaza
 Shop takes the second spot in the bottom bar, in place of Friends, Discover or Community. What it shows is up to TikTok Shop, so it can be empty in a country that doesn't have it.	Mağaza, alt çubukta Arkadaşlar, Keşfet ya da Topluluk yerine ikinci sırayı alır. Ne göstereceğine TikTok Shop karar verir, bu yüzden hizmetin olmadığı bir ülkede boş olabilir.
+# context: Settings > Feed screen, a switch. TikTok's small tag above a caption that names the film, TV show, anime, book or game in the video
+Hide film, show and game tags	Film, dizi ve oyun etiketlerini gizle
+Hide the tags above a video's description that name the film, series, anime, book, podcast or game it's about. Location labels and effect tags have their own switches.	Bir videonun açıklamasının üstünde, videonun konusu olan filmin, dizinin, animenin, kitabın, podcast'in veya oyunun adını veren etiketleri gizle. Konum ve efekt etiketlerinin kendi anahtarları var.

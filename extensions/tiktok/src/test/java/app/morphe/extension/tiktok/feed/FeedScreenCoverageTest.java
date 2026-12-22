@@ -268,6 +268,7 @@ public class FeedScreenCoverageTest {
         put("hide_feed_report_button", YES, YES, NONE);
         put("hide_location_labels", YES, YES, NONE);
         put("hide_creation_tags", YES, YES, NONE);
+        put("hide_title_tags", YES, YES, NONE);
         put("hide_feed_surveys", YES, YES, NONE);
         put("hide_footnotes", YES, YES, NONE);
         put("hide_may_know_tag", YES, YES, NONE);

@@ -2556,6 +2556,8 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting HIDE_LOCATION_LABELS = new BooleanSetting("hide_location_labels", FALSE, true);
     // Read each time TikTok builds a video's caption strips, so no restart.
     public static final BooleanSetting HIDE_CREATION_TAGS = new BooleanSetting("hide_creation_tags", FALSE);
+    // The same strips' film, show, book and game tags (#774).
+    public static final BooleanSetting HIDE_TITLE_TAGS = new BooleanSetting("hide_title_tags", FALSE);
     // Restart: the search page keeps the "You may like" list and the trending card it loaded
     // before the switch changed. Only the hint word in the box follows it straight away.
     public static final BooleanSetting HIDE_SEARCH_SUGGESTIONS = new BooleanSetting("hide_search_suggestions", FALSE, true);

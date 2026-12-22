@@ -25,7 +25,7 @@ import org.robolectric.annotation.Config;
 @Config(sdk = {23, 35})
 public class LocationBadgeFilterTest {
     @Rule public final SettingsContextRule context = new SettingsContextRule();
-    private boolean hide, filter, tools, shop;
+    private boolean hide, filter, tools, shop, titles;
     public static class Anchor {
         String key;
         public String getComponentKey() { return key; }
@@ -68,9 +68,11 @@ public class LocationBadgeFilterTest {
         filter = Settings.FILTER_LOCATION_VIDEOS.get();
         tools = Settings.HIDE_CREATION_TAGS.get();
         shop = Settings.HIDE_SHOP.get();
+        titles = Settings.HIDE_TITLE_TAGS.get();
         Settings.HIDE_LOCATION_LABELS.save(false);
         Settings.HIDE_CREATION_TAGS.save(false);
         Settings.HIDE_SHOP.save(false);
+        Settings.HIDE_TITLE_TAGS.save(false);
         Settings.FILTER_LOCATION_VIDEOS.save(false);
         FeedItemsFilter.resetDiagnosticsForTests();
         LocationBadgeFilter.resetStripKindsForTests();
@@ -81,6 +83,7 @@ public class LocationBadgeFilterTest {
         Settings.FILTER_LOCATION_VIDEOS.save(filter);
         Settings.HIDE_CREATION_TAGS.save(tools);
         Settings.HIDE_SHOP.save(shop);
+        Settings.HIDE_TITLE_TAGS.save(titles);
         BaseSettings.DEBUG.resetToDefault();
         FeedItemsFilter.resetDiagnosticsForTests();
         LocationBadgeFilter.resetStripKindsForTests();
@@ -352,6 +355,43 @@ public class LocationBadgeFilterTest {
 
         String report = String.join("|", FeedFilterCounters.report());
         assertTrue(report, report.contains("CaptionStrip: 1 lists, 2 items, 1 removed. Last reason: creationTag."));
+    }
+
+    /** #774: the tag that names the film, anime, book or game a video is about. */
+    @Test public void titleTagsGoWithTheirOwnSwitchAndTheOtherStripsKeepTheirOrder() {
+        assertFalse(Settings.HIDE_TITLE_TAGS.defaultValue);
+        Anchor place = new Anchor("anchor_poi"), effect = new Anchor("anchor_effect"), shop = new Anchor("anchor_shop");
+        Anchor search = new Anchor("anchor_search"), news = new Anchor("anchor_news");
+        List<?> anchors = Arrays.asList(new Anchor("anchor_movie_tok"), place, new Anchor("anchor_book_tok"), effect,
+                new Anchor("anchor_game"), null, new Anchor("anchor_pine_drama"), shop, new Anchor("anchor_podcast"),
+                search, new Anchor("anchor_tiktok_game"), news);
+        Video video = new Video(anchors);
+        assertSame(anchors, LocationBadgeFilter.visibleAnchors(anchors));
+
+        Settings.HIDE_TITLE_TAGS.save(true);
+        assertEquals(Arrays.asList(place, effect, null, shop, search, news), LocationBadgeFilter.visibleAnchors(anchors));
+        assertSame(anchors, video.anchors);
+        assertEquals("the video's own list was edited", 12, anchors.size());
+        String report = String.join("|", FeedFilterCounters.report());
+        assertTrue(report, report.contains("CaptionStrip: 2 lists, 24 items, 6 removed. Last reason: titleTag. "));
+    }
+
+    @Test public void titleTagsSentWithoutTheirKeyAreKnownByTheirTypeNumber() {
+        Settings.HIDE_TITLE_TAGS.save(true);
+        Anchor place = new TypedAnchor(null, 45), effect = new TypedAnchor("", 28), unknown = new TypedAnchor(null, 9999);
+        List<Object> anchors = new ArrayList<>(List.of(place, effect, unknown));
+        for (int type : new int[]{61, 57, 24, 79, 119, 48, 51, 126, 117, 129, 139}) anchors.add(new TypedAnchor(null, type));
+        assertEquals(List.of(place, effect, unknown), LocationBadgeFilter.visibleAnchors(anchors));
+        // A key TikTok did send is what says what the strip is.
+        List<?> named = List.of(new TypedAnchor("anchor_search", 61));
+        assertSame(named, LocationBadgeFilter.visibleAnchors(named));
+    }
+
+    @Test public void onlyExactTitleKeysCount() {
+        Settings.HIDE_TITLE_TAGS.save(true);
+        List<?> lookalikes = Arrays.asList(new Anchor("movie_tok"), new Anchor("ANCHOR_GAME"), new Anchor("anchor_games"),
+                new Anchor("anchor_movie_tok_more"), new Anchor(null), new Object());
+        assertSame(lookalikes, LocationBadgeFilter.visibleAnchors(lookalikes));
     }
 
     @Test public void shopStripsStayWhileHideTikTokShopIsOff() {

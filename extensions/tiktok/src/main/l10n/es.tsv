@@ -4722,3 +4722,6 @@ Show the bottom bar	Mostrar la barra inferior
 # context: Settings > Feed tabs, a switch. Shop is TikTok's own bottom tab with that name, TikTok Shop the service it opens
 Shop in the bottom bar	Tienda en la barra inferior
 Shop takes the second spot in the bottom bar, in place of Friends, Discover or Community. What it shows is up to TikTok Shop, so it can be empty in a country that doesn't have it.	Tienda ocupa el segundo lugar de la barra inferior, en vez de Amigos, Descubrir o Comunidad. Lo que muestra depende de TikTok Shop, así que puede estar vacía en un país donde no existe.
+# context: Settings > Feed screen, a switch. TikTok's small tag above a caption that names the film, TV show, anime, book or game in the video
+Hide film, show and game tags	Ocultar etiquetas de películas, series y juegos
+Hide the tags above a video's description that name the film, series, anime, book, podcast or game it's about. Location labels and effect tags have their own switches.	Oculta las etiquetas sobre la descripción de un video que nombran la película, la serie, el anime, el libro, el podcast o el juego del que trata. Las etiquetas de ubicación y de efectos tienen sus propios interruptores.

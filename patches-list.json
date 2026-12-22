@@ -9155,6 +9155,15 @@
           "values": null
         },
         {
+          "key": "hide_title_tags",
+          "title": "Default: hide title tags",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
           "key": "hide_live_entrance",
           "title": "Default: hide live entrance",
           "description": null,

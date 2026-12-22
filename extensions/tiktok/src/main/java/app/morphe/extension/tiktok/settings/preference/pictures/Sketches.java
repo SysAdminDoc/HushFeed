@@ -90,6 +90,9 @@ public final class Sketches {
         toggle("see_through_search_bar", FeedSketches::seeThroughSearchBar);
         toggle("hide_loading_line", FeedSketches::hideLoadingLine);
         toggle("hide_playlist_bar", FeedSketches::hidePlaylistBar);
+        toggle("hide_location_labels", FeedSketches::hidePlaceTag);
+        toggle("hide_creation_tags", FeedSketches::hideEffectTag);
+        toggle("hide_title_tags", FeedSketches::hideTitleTag);
         toggle("hide_event_badge", FeedSketches::hideEventBadge);
         toggle("hide_inserted_cards", FeedSketches::hideInsertedCards);
         toggle("hide_homepage_coin", FeedSketches::hideFloatingPromotions);

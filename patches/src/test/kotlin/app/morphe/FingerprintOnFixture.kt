@@ -28,9 +28,6 @@ import com.android.tools.smali.dexlib2.iface.reference.StringReference
  * its `superclass` and `interfaces` on [classDef].
  */
 internal fun Fingerprint.takes(method: Method, classDef: ClassDef): Boolean {
-    classFingerprint?.let { cf ->
-        if (classDef.methods.none { cf.takes(it, classDef) }) return false
-    }
     val ordered = filters.orEmpty().also { all ->
         require(all.all { it.location is InstructionLocation.MatchAfterAnywhere }) {
             "only instruction filters placed anywhere are modelled: $this"
@@ -73,6 +70,11 @@ internal fun Fingerprint.takes(method: Method, classDef: ClassDef): Boolean {
                 ?: return false
             from = at + 1
         }
+    }
+    // Asked late on purpose. It reads every method of the class, and asked first it did so once per
+    // method: TikTok's generated classes hold thousands, and one whole-app scan ran past 20 minutes.
+    classFingerprint?.let { cf ->
+        if (classDef.methods.none { cf.takes(it, classDef) }) return false
     }
     custom?.let { if (!it(method, classDef)) return false }
     return true

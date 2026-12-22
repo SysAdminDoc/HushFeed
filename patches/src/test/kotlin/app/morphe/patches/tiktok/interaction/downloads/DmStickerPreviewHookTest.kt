@@ -92,7 +92,7 @@ class DmStickerPreviewHookTest {
         const-string v0, "chat_general_sticker_click"
         invoke-interface {v0}, Lcom/ss/android/ugc/aweme/im/sticker/api/IMStickerApi;->getImStickerInputPanelService()LX/Service;
         move-result-object v0
-        invoke-interface {v0, v4, v5, v6, v7}, LX/Service;->preview(LX/Context;LX/Preview;LX/Click;Lkotlin/jvm/functions/Function1;)V
+        invoke-interface {v0, v1, v2, v3, v4}, LX/Service;->preview(LX/Context;LX/Preview;LX/Click;Lkotlin/jvm/functions/Function1;)V
         $tail
     """)
 

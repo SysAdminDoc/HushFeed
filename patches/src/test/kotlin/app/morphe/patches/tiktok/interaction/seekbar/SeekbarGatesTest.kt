@@ -35,9 +35,9 @@ class SeekbarGatesTest {
         )).apply { addInstructionsWithLabels(0, smali) }
 
     /** The reasons method, two checks of the shape TikTok writes: call, move-result, branch, log line. */
-    private fun reasons(dragOwner: String = "LX/05Wb;", inverseCall: String = "invoke-static {p1}, LX/0PdI;->LIZ($AWEME)Z") =
+    private fun reasons(dragOwner: String = "LX/05Wb;", inverseCall: String = "invoke-static {p0}, LX/0PXq;->LIZ($AWEME)Z") =
         method("LX/06Si;", "LJII", listOf(AWEME), "Z", 4, """
-            invoke-static {p1}, $dragOwner->LIZIZ($AWEME)Z
+            invoke-static {p0}, $dragOwner->LIZIZ($AWEME)Z
             move-result v0
             if-nez v0, :draggable
             const-string v0, "$CANNOT_DRAG_LOG"
@@ -112,7 +112,7 @@ class SeekbarGatesTest {
     fun `a missing line and a call of another shape are refused by name`() {
         assertThrows(PatchException::class.java) { reasons().gateBefore("can not show seekbar, state: 9, no such line") }
         // The call above the inverse line takes a String: not the video's gate.
-        val other = reasons(inverseCall = "invoke-static {p1}, LX/0PdI;->LIZ(Ljava/lang/String;)Z")
+        val other = reasons(inverseCall = "invoke-static {p0}, LX/0PXq;->LIZ(Ljava/lang/String;)Z")
         assertThrows(PatchException::class.java) { other.gateBefore(INVERSE_EXPERIMENT_LOG) }
     }
 

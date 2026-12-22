@@ -57,7 +57,7 @@ class CompactCommentHeaderPatchTest {
         ImmutableMethodImplementation(registers, emptyList(), null, null),
     )).apply {
         addInstructions(0, """
-            invoke-super/range { p0 .. p1 }, $nativeParent->onViewCreated(Landroid/view/View;)V
+            invoke-super/range { v${registers - 2} .. v${registers - 1} }, $nativeParent->onViewCreated(Landroid/view/View;)V
             return-void
         """)
     }

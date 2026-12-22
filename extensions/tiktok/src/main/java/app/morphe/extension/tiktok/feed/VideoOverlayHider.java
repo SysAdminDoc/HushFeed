@@ -1066,9 +1066,10 @@ public final class VideoOverlayHider {
                             bottoms.addAll(selectedViews(found, TRAVERSAL.selected, target));
                         }
                     }
+                    int captionId = resolveIdentifier(activity, activity.getPackageName(), ANCHOR_IDS[0], false);
                     // Before the guard, so it measures the caption where this pass leaves it.
                     liftWidgetLayers(strips, liftForStrip, layerId, cellId, infoIds, cardHintId, pillLift, roomLayers,
-                            roomAbove, raise, seeThroughStatusBar, bottoms, bottomTabs);
+                            roomAbove, raise, seeThroughStatusBar, bottoms, bottomTabs, captionId);
                     // With the bar away there's nothing for the caption to end up under.
                     guardBottomSpacer(hidden, found, TRAVERSAL.selected, seeThroughBar && !barAway, cellId);
                     gateClearControls(hidden, found, TRAVERSAL.selected, carry || hideProgress, hideLoading);
@@ -1110,7 +1111,7 @@ public final class VideoOverlayHider {
                     // A short picture's own room under it is judged by the same height.
                     if (settleStripColumns(strips) && liftForStrip) {
                         liftWidgetLayers(strips, true, layerId, cellId, infoIds, cardHintId, pillLift, roomLayers,
-                                roomAbove, raise, seeThroughStatusBar, bottoms, bottomTabs);
+                                roomAbove, raise, seeThroughStatusBar, bottoms, bottomTabs, captionId);
                         placePictures(root, bars, found, TRAVERSAL.selected);
                         for (View player : selectedViews(found, TRAVERSAL.selected, PLAYER_VIEW_TARGET)) {
                             SeeThroughStatusBar.fill(player, bars.fills, coverId);
@@ -2068,7 +2069,7 @@ public final class VideoOverlayHider {
     private static void liftWidgetLayers(List<View> strips, boolean liftForStrip, int layerId, int cellId,
                                          int[] infoIds, int cardHintId, int pillLift, List<View> roomLayers,
                                          int room, int raise, boolean seeThroughStatusBar,
-                                         List<View> bottoms, @Nullable View bar) {
+                                         List<View> bottoms, @Nullable View bar, int captionId) {
         Map<View, Float> lifts = new HashMap<>();
         // How far layers that TikTok holds up over the bar itself come down once it's away.
         Map<View, Float> drops = new HashMap<>();
@@ -2142,6 +2143,7 @@ public final class VideoOverlayHider {
                 if (roomAtTop < 0) lifts.put(control, (float) roomAtTop);
             }
         }
+        FullScreenEntry.stayUnderPicture(lifts, captionId);
         for (Map.Entry<View, Float> lift : lifts.entrySet()) {
             offsetOwned(WIDGETS_LIFTED, lift.getKey(), -lift.getValue());
         }

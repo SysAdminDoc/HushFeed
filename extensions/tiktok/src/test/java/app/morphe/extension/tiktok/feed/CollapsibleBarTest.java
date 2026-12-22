@@ -329,6 +329,14 @@ public class CollapsibleBarTest {
      * the middle of the whole page. It gets from one to the other with the bar, whether the page
      * already ran on under a see-through bar or grew as the bar went (#771).
      */
+    /** TikTok hangs the button again on each layout. */
+    private void hang(FullScreenPill pill, View video) {
+        for (int i = 0; i < 2; i++) {
+            pill.place(video, FeedCellTree.BLANK);
+            settle();
+        }
+    }
+
     @Test
     public void aShortPictureComesDownWithTheBar() {
         VideoOverlayHider.resolveForTests("player_view", 0x7f0a7690);
@@ -345,9 +353,12 @@ public class CollapsibleBarTest {
                 player.addView(video, new FrameLayout.LayoutParams(WIDTH, WIDTH, Gravity.CENTER));
                 LinearLayout column = FeedCellTree.videoColumn(activity, player);
                 cell.root.addView(column, 0);
+                FullScreenPill pill = new FullScreenPill(activity, cell.layer, id("48.3.3:dis"), 161, 0);
                 Settings.SEE_THROUGH_BOTTOM_BAR.save(seeThrough);
                 turnOn();
                 float up = (HEIGHT - BAR - WIDTH) / 2f;
+                hang(pill, video);
+                assertEquals("the full screen button isn't under it", up + WIDTH + pill.gap, top(pill.pill), 1f);
                 assertEquals("see-through " + seeThrough, up, top(video), 1f);
 
                 ShadowChoreographer.setPaused(true);
@@ -371,6 +382,8 @@ public class CollapsibleBarTest {
                 assertTrue("it didn't move with the bar", moves > 2);
                 assertAway();
                 assertEquals("not in the middle of the page", (HEIGHT - WIDTH) / 2f, top(video), 1f);
+                hang(pill, video);
+                assertEquals("the full screen button didn't come along", top(video) + WIDTH + pill.gap, top(pill.pill), 1f);
 
                 tapArrow();
                 assertUp();

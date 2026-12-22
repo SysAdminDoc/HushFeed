@@ -33,6 +33,7 @@ public final class FeedOverlayControls {
 
     public static void bindFullscreen(View view) {
         VideoOverlayHider.noteControl(view);
+        FullScreenEntry.note(view);
         bind(view, Settings.HIDE_FULLSCREEN_BUTTON, false, "full screen entry");
     }
 

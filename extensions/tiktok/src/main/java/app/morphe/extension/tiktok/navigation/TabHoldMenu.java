@@ -179,10 +179,15 @@ public final class TabHoldMenu {
             }
         }
         if (Settings.HOLD_HOME_OTHER_TABS.get()) {
-            for (String key : FeedTabs.keys()) {
+            List<String> keys = FeedTabs.keys();
+            // Alone on the strip, For You's name is taken off, and then the other tabs here are
+            // ones kept for this menu.
+            boolean forYouNamed = !Settings.HIDE_FEED_TAB_STRIP.get()
+                    && !(keys.size() > 1 && NavigationTabsFilter.shouldHideLoneForYouHeader());
+            for (String key : keys) {
                 if (NavigationTabOptions.FOLLOWING.equals(key) || NavigationTabOptions.FRIENDS.equals(key)) continue;
                 // With its name on screen For You is one tap away, and Home itself goes back to it.
-                if (NavigationTabOptions.HOT.equals(key) && !Settings.HIDE_FEED_TAB_STRIP.get()) continue;
+                if (NavigationTabOptions.HOT.equals(key) && forYouNamed) continue;
                 items.add(feedTab(activity, key, ShortcutGlyph.Kind.FEED));
             }
         }

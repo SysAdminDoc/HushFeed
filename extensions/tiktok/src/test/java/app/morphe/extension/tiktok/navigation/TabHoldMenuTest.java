@@ -393,10 +393,61 @@ public class TabHoldMenuTest {
         ForYouTabSettingsShortcut.onTopTab(stem, "For You");
         assertEquals("a reused name stayed hidden", View.VISIBLE, stem.getVisibility());
         home.performLongClick();
-        assertEquals(Arrays.asList("Search", "Following", "STEM", "Hushfeed settings"), rows());
+        assertEquals("For You has no name over the feed and no row either",
+                Arrays.asList("Search", "Following", "STEM", "For You", "Hushfeed settings"), rows());
+        tap("For You");
+        assertEquals(Collections.singletonList("For You"), Host.opened);
 
         Settings.TAB_HOLD_MENU.save(false);
         assertEquals("the menu is off and the tabs stayed", 1, NavigationTabsFilter.filterTopTabs(all).size());
+    }
+
+    @Test public void aTabTurnedOffStaysInHomeOnlyWithItsOwnRowPicked() {
+        onlyForYouOnTheStrip();
+        List<Tab> all = tabs("STEM", "Following", "FRIENDS_FEED", "For You");
+        turnOn();
+        Settings.HOLD_HOME_HIDDEN_TABS.save(true);
+        Settings.HOLD_HOME_OTHER_TABS.save(false);
+        assertEquals(Arrays.asList("Following", "FRIENDS_FEED", "For You"), kept(all));
+        home.performLongClick();
+        assertEquals(Arrays.asList("Search", "Following", "Friends", "Hushfeed settings"), rows());
+
+        Settings.HOLD_HOME_FOLLOWING.save(false);
+        assertEquals(Arrays.asList("FRIENDS_FEED", "For You"), kept(all));
+
+        Settings.HOLD_HOME_FRIENDS.save(false);
+        Settings.HOLD_HOME_OTHER_TABS.save(true);
+        assertEquals("a tab stayed in Home with no row to reach it", Arrays.asList("STEM", "For You"), kept(all));
+
+        Settings.HOLD_HOME_OTHER_TABS.save(false);
+        assertEquals("the menu has rows, none of them a feed", Collections.singletonList("For You"), kept(all));
+    }
+
+    /** For You can't be turned off, so nothing is left to name only when TikTok hands over a list without it. */
+    @Test public void withNoTabLeftToNameTheStripKeepsTikToksNames() {
+        onlyForYouOnTheStrip();
+        List<Tab> all = tabs("STEM", "Following");
+        turnOn();
+        assertEquals("with no hidden tab kept", Arrays.asList("STEM", "Following"), kept(all));
+
+        Settings.HOLD_HOME_HIDDEN_TABS.save(true);
+        assertEquals(Arrays.asList("STEM", "Following"), kept(all));
+        View stem = new View(activity);
+        ForYouTabSettingsShortcut.onTopTab(stem, "STEM");
+        assertEquals("every name went off the strip", View.VISIBLE, stem.getVisibility());
+    }
+
+    private static void onlyForYouOnTheStrip() {
+        Settings.FEED_NAVIGATION.save(true);
+        Settings.FEED_NAVIGATION_TABS.save("HOT");
+        Settings.FEED_NAVIGATION_OBSERVED_TABS.save("HOT,FOLLOWING,STEM," + NavigationTabOptions.FRIENDS);
+        Settings.FEED_NAVIGATION_BLOCK_NEW_TABS.save(true);
+    }
+
+    private static List<String> kept(List<Tab> all) {
+        List<String> tags = new ArrayList<>();
+        for (Object tab : NavigationTabsFilter.filterTopTabs(all)) tags.add(((Tab) tab).tag());
+        return tags;
     }
 
     private void turnOn() {

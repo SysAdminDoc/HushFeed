@@ -233,7 +233,7 @@ public final class NavigationTabsFilter {
             boolean keepFriends = Settings.FRIENDS_TOP_TAB.get();
             CopyOnWriteArrayList filtered = new CopyOnWriteArrayList();
             Object hotTab = null;
-            boolean keepForMenu = FeedTabs.keepsHiddenTabs();
+            int named = 0;
             LinkedHashSet<String> forMenu = new LinkedHashSet<>();
             boolean sawLiveTopTab = false;
             boolean keptLiveTopTab = false;
@@ -250,17 +250,18 @@ public final class NavigationTabsFilter {
                 if ((keepFriends && NavigationTabOptions.FRIENDS.equals(key))
                         || shouldKeepTab(key, enabledKeys, previousObservedKeys, observedKeys, blockNewTabs)) {
                     filtered.add(tab);
+                    named++;
                     if (NavigationTabOptions.LIVE.equals(key)) {
                         keptLiveTopTab = true;
                     }
-                } else if (keepForMenu && key != null) {
+                } else if (FeedTabs.keepsHiddenTab(key)) {
                     filtered.add(tab);
                     forMenu.add(key);
                 }
             }
-            keptForMenu = forMenu;
 
-            if (filtered.isEmpty()) {
+            // Tabs kept for the menu have no name on the strip, so they don't count here.
+            if (named == 0) {
                 if (hotTab != null) {
                     filtered.add(hotTab);
                 } else {
@@ -270,6 +271,7 @@ public final class NavigationTabsFilter {
                 }
             }
 
+            keptForMenu = forMenu;
             liveTopTabHidden = sawLiveTopTab && !keptLiveTopTab;
             debugTabs("filtered", tabs, filtered);
             return filtered;

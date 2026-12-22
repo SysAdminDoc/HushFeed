@@ -52,10 +52,16 @@ final class FeedTabs {
     private FeedTabs() {
     }
 
-    /** Whether tabs the reader turned off stay in Home for the menu. */
-    static boolean keepsHiddenTabs() {
-        return Settings.HOLD_HOME_HIDDEN_TABS.get() && Settings.HOLD_HOME_OTHER_TABS.get()
-                && TabHoldMenu.isOn(TabHoldMenu.Tab.HOME);
+    /**
+     * Whether a tab the reader turned off stays in Home for the menu. Only one whose row is picked
+     * does: Home's pager swipes to every tab it has, so any other would be a page with no name and
+     * no row.
+     */
+    static boolean keepsHiddenTab(@Nullable String key) {
+        if (key == null || !Settings.HOLD_HOME_HIDDEN_TABS.get() || !TabHoldMenu.isOn(TabHoldMenu.Tab.HOME)) return false;
+        return NavigationTabOptions.FOLLOWING.equals(key) ? Settings.HOLD_HOME_FOLLOWING.get()
+                : NavigationTabOptions.FRIENDS.equals(key) ? Settings.HOLD_HOME_FRIENDS.get()
+                : Settings.HOLD_HOME_OTHER_TABS.get();
     }
 
     /** What the filter just handed Home: every tab's key and tag, and the ones kept for the menu. */

@@ -6,9 +6,7 @@
  */
 package app.morphe.extension.tiktok.share;
 
-import android.content.Context;
 import android.os.Bundle;
-import android.util.DisplayMetrics;
 
 import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.diagnostics.HookStatus;
@@ -108,23 +106,6 @@ public final class ShareModelFilter {
         Boolean press = longPress(pkg);
         if (press == null || (press ? Settings.LONG_PRESS_FULL_HEIGHT : Settings.SHARE_FULL_HEIGHT).get()) return 0;
         return (press ? Settings.LONG_PRESS_VISIBLE_ACTIONS : Settings.SHARE_VISIBLE_ACTIONS).get();
-    }
-
-    public static float initialRatio(Object pkg, Context context) {
-        try {
-            Boolean press = longPress(pkg);
-            if (press == null) return 0f;
-            if ((press ? Settings.LONG_PRESS_FULL_HEIGHT : Settings.SHARE_FULL_HEIGHT).get()) return 1f;
-            int count = Settings.LONG_PRESS_VISIBLE_ACTIONS.get();
-            if (!press || count == 0 || context == null) return 0f;
-            DisplayMetrics screen = context.getResources().getDisplayMetrics();
-            if (screen.heightPixels <= 0) return 0f;
-            // The long-press header includes the Share row and the drag handle.
-            return Math.min(1f, (124 + 52 * count) * screen.density / screen.heightPixels);
-        } catch (RuntimeException | LinkageError error) {
-            Logger.printException(() -> "Could not size the post menu", error);
-            return 0f;
-        }
     }
 
     /** Called with the {@code BaseSharePackage} the share model is being built from. */

@@ -110,27 +110,30 @@ public class ShareModelFilterTest {
         assertEquals(130, cell.getLayoutParams().width);
     }
 
-    @Test public void postMenusSizeOnlyTheRequestedSheetAndKeepEveryActionReachable() {
+    @Test public void onlyTheRequestedMenuIsSizedAndEveryActionStaysInIt() {
         Post share = new Post("click_share_button");
         Post press = new Post("long_press");
         android.content.Context context = org.robolectric.RuntimeEnvironment.getApplication();
         List<?> values = List.of(new Item("report"), new Item("save"), new Item("copy"));
-        assertEquals(0f, ShareModelFilter.initialRatio(share, context), 0f);
+        assertEquals(0, ShareSheetHeight.start(share, context));
+        assertEquals(0, ShareSheetHeight.start(press, context));
         Settings.SHARE_VISIBLE_ACTIONS.save(2);
         Settings.LONG_PRESS_VISIBLE_ACTIONS.save(3);
         assertEquals(2, ShareModelFilter.visibleActions(share));
         assertEquals(3, ShareModelFilter.visibleActions(press));
         assertSame(values, ShareModelFilter.menuActions(share, values));
-        float part = ShareModelFilter.initialRatio(press, context);
-        assertTrue(part > 0 && part < 1);
+        int tallest = ShareSheetHeight.tallest(context);
+        int part = ShareSheetHeight.start(press, context);
+        assertTrue(part + " of " + tallest, part > 0 && part < tallest);
+        assertEquals("Share's actions run sideways", 0, ShareSheetHeight.start(share, context));
         Settings.SHARE_FULL_HEIGHT.save(true);
-        assertEquals(1f, ShareModelFilter.initialRatio(share, context), 0f);
-        assertEquals(part, ShareModelFilter.initialRatio(press, context), 0f);
+        assertEquals(tallest, ShareSheetHeight.start(share, context));
+        assertEquals(part, ShareSheetHeight.start(press, context));
         Settings.LONG_PRESS_FULL_HEIGHT.save(true);
-        assertEquals(1f, ShareModelFilter.initialRatio(press, context), 0f);
+        assertEquals(tallest, ShareSheetHeight.start(press, context));
         assertEquals(0, ShareModelFilter.visibleActions(press));
         share.itemType = "live";
-        assertEquals(0f, ShareModelFilter.initialRatio(share, context), 0f);
+        assertEquals(0, ShareSheetHeight.start(share, context));
         assertEquals(0, ShareModelFilter.visibleActions(share));
     }
 

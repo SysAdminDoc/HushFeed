@@ -82,6 +82,7 @@ public final class ShareSheetTools {
             int count = ShareModelFilter.visibleActions(pkg);
             if (count == 0) ACTION_COUNTS.remove(bar);
             else ACTION_COUNTS.put(bar, count);
+            ShareSheetHeight.bound(pkg, bar);
         } catch (RuntimeException | LinkageError error) {
             ACTION_COUNTS.remove(bar);
             Logger.printException(() -> "Could not size the action row", error);
@@ -304,6 +305,7 @@ public final class ShareSheetTools {
         hideByLabel("channels", channels, hidden);
         hideByLabel("actions", actions, hidden);
         sizeActions(actions);
+        ShareSheetHeight.settle(actions);
     }
 
     /**

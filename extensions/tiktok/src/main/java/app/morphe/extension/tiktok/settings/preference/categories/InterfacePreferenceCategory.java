@@ -162,6 +162,10 @@ public final class InterfacePreferenceCategory extends ConditionalPreferenceCate
             addPreference(new ChoicePreference(context, "Right column colors", Settings.FEED_BUTTON_COLOR,
                     new String[]{"Native", "Black icons", "Black icons and counts"},
                     new String[]{"default", "black", "black_counts"}));
+            addPreference(new TogglePreference(context, "Outlined video buttons",
+                    "Draw Like, Comments, Save and Share as outlines. A video you've liked or saved "
+                            + "fills its button in with the usual color. Works with Right column colors.",
+                    Settings.OUTLINE_FEED_BUTTONS));
         }
         // TikTok 47.1.4 holds the disc still by default (#68); these answer the setting that does.
         if (SettingsStatus.musicDiscSpinEnabled) {

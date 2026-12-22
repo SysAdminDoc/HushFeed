@@ -4609,3 +4609,6 @@ Hides TikTok's floating Auto scroll icon on videos while leaving Auto scroll in 
 Turn off the pull-down speed lock	Desativar a trava de velocidade ao puxar para baixo
 # context: note under 'Turn off the pull-down speed lock' (#755). 'Holding still speeds it up' means a hold keeps speeding the video up as before; 'Lock the hold speed with a pull down' is the opposite switch on the Feed screen page and keeps its translated name
 Pulling down while you hold a video won't lock its speed anymore. Holding still speeds it up, and letting go always ends it. Turns off Lock the hold speed with a pull down in Feed screen.	Puxar para baixo enquanto você segura um vídeo não trava mais a velocidade. Segurar continua acelerando o vídeo, e soltar sempre encerra. Desativa Travar a velocidade de segurar puxando para baixo em Tela do feed.
+# context: Interface page: a switch that draws the Like, Comments, Save and Share buttons beside a video as outlines (#760)
+Outlined video buttons	Botões do vídeo em contorno
+Draw Like, Comments, Save and Share as outlines. A video you've liked or saved fills its button in with the usual color. Works with Right column colors.	Desenha Curtir, Comentários, Salvar e Compartilhar como contornos. Em um vídeo que você curtiu ou salvou, o botão é preenchido com a cor de sempre. Funciona com as cores da coluna da direita.

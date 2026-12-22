@@ -4030,3 +4030,5 @@ Hide the Auto scroll icon on videos,在视频上隐藏自动滚动图标
 Hides TikTok's floating Auto scroll icon on videos while leaving Auto scroll in the hold menu alone.,隐藏视频上 TikTok 悬浮的自动滚动图标，同时保留长按菜单中的自动滚动选项.
 Turn off the pull-down speed lock,关闭下拉锁定速度
 "Pulling down while you hold a video won't lock its speed anymore. Holding still speeds it up, and letting go always ends it. Turns off Lock the hold speed with a pull down in Feed screen.",按住视频时下拉不再锁定速度。按住视频仍会加速播放，松手后总会恢复正常。会关闭信息流界面中的“通过下拉锁定保持速度”.
+Outlined video buttons,空心视频按钮
+"Draw Like, Comments, Save and Share as outlines. A video you've liked or saved fills its button in with the usual color. Works with Right column colors.",将点赞、评论、收藏和分享画成空心图标。点赞或收藏过的视频，其按钮会以平常的颜色填充。可与右栏颜色一起使用.

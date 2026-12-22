@@ -1998,6 +1998,8 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting HIDE_SHARE_GUIDE = new BooleanSetting("hide_share_guide", FALSE);
     public static final BooleanSetting BLACK_LIVE_BUTTON = new BooleanSetting("black_live_button", FALSE);
     public static final StringSetting FEED_BUTTON_COLOR = new StringSetting("feed_button_color", "default");
+    /** Like, Comment, Save and Share as outlines until they're liked or saved (#760, RailOutlineIcons). */
+    public static final BooleanSetting OUTLINE_FEED_BUTTONS = new BooleanSetting("outline_feed_buttons", FALSE);
     public static final BooleanSetting HIDE_RAIL_FOLLOW = new BooleanSetting("hide_rail_follow", FALSE);
     public static final BooleanSetting BOTTOM_VIDEO_ACTIONS = new BooleanSetting("bottom_video_actions", FALSE);
     public static final BooleanSetting HIDE_RAIL_LIKE = new BooleanSetting("hide_rail_like", FALSE);

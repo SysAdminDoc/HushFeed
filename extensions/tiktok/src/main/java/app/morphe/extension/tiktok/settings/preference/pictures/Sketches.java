@@ -76,6 +76,7 @@ public final class Sketches {
         // Interface: the feed's buttons, dates and banners.
         toggle("hide_feed_follow_button", FeedSketches::hideFollowButton);
         toggle("hide_feed_save_button", FeedSketches::hideSaveButton);
+        toggle("outline_feed_buttons", FeedSketches::outlineButtons);
         toggle("always_show_publish_date", FeedSketches::alwaysShowDate);
         toggle("publish_date_exact_time", FeedSketches::exactTime);
         toggle("publish_date_time_zone", FeedSketches::timeZone);

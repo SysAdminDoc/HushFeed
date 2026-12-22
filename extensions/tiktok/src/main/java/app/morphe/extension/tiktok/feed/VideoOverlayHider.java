@@ -819,11 +819,12 @@ public final class VideoOverlayHider {
             String colors = overlaysOn ? Settings.FEED_BUTTON_COLOR.get() : "default";
             boolean blackCounts = "black_counts".equals(colors);
             boolean blackIcons = blackCounts || "black".equals(colors);
+            boolean outlines = overlaysOn && Settings.OUTLINE_FEED_BUTTONS.get();
             if (overlaysOn && !detailPager && Settings.BLACK_LIVE_BUTTON.get() && !Settings.HIDE_LIVE_ENTRANCE.get()) {
-                FeedButtonColors.icon(view(activity, activity.getPackageName(), LIVE_ENTRANCE_IDS), false);
+                FeedButtonColors.icon(view(activity, activity.getPackageName(), LIVE_ENTRANCE_IDS), false, true, 0);
             }
             boolean anyRail = counts || bottomActions || BottomVideoActions.active()
-                    || blackIcons || FeedButtonColors.active();
+                    || blackIcons || outlines || FeedButtonColors.active();
             for (boolean one : rail) {
                 anyRail |= one;
             }
@@ -1085,9 +1086,10 @@ public final class VideoOverlayHider {
                         for (View button : found.get(selected)) {
                             int first = scaled.size();
                             collectIcons(button, scaled);
-                            if (blackIcons && i != 0) {
+                            int outline = outlines && RailOutlineIcons.has(i) ? i : 0;
+                            if (blackIcons && i != 0 || outline != 0) {
                                 for (int j = first; j < scaled.size(); j++) {
-                                    FeedButtonColors.icon(scaled.get(j), i == 1 || i == 3);
+                                    FeedButtonColors.icon(scaled.get(j), i == 1 || i == 3, blackIcons, outline);
                                 }
                             }
                         }

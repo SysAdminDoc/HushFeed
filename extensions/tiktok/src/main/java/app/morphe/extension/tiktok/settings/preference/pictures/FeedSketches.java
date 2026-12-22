@@ -488,6 +488,16 @@ final class FeedSketches {
         p.navigationBar();
     }
 
+    /** The four buttons down the right, solid, then as rings with the video showing through. */
+    static void outlineButtons(Phone p, boolean on) {
+        feed(p, USUAL, 0);
+        for (int button = 0; button < 4; button++) {
+            float middle = TABS - 44 + button * 9;
+            p.circle(72, middle, 3.2f, on ? p.block : p.accent);
+            if (on) p.ring(72, middle, 3.2f, 1, p.accent);
+        }
+    }
+
     static void fillVideo(Phone p, boolean on) {
         if (on) {
             feed(p, USUAL, 0);

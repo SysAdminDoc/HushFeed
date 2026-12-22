@@ -725,6 +725,7 @@
       "hide_status_bar_in_clear_display",
       "black_live_button",
       "feed_button_color",
+      "outline_feed_buttons",
       "fade_top_tabs_opacity",
       "fade_bottom_bar_opacity"
     ],
@@ -5456,6 +5457,12 @@
     "original_audio": {
       "field": "ORIGINAL_AUDIO",
       "key": "original_audio",
+      "type": "boolean",
+      "default": false
+    },
+    "outline_feed_buttons": {
+      "field": "OUTLINE_FEED_BUTTONS",
+      "key": "outline_feed_buttons",
       "type": "boolean",
       "default": false
     },

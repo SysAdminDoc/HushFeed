@@ -4612,3 +4612,6 @@ Hides TikTok's floating Auto scroll icon on videos while leaving Auto scroll in 
 Turn off the pull-down speed lock	ปิดการล็อกความเร็วด้วยการดึงลง
 # context: note under 'Turn off the pull-down speed lock' (#755). 'Holding still speeds it up' means a hold keeps speeding the video up as before; 'Lock the hold speed with a pull down' is the opposite switch on the Feed screen page and keeps its translated name
 Pulling down while you hold a video won't lock its speed anymore. Holding still speeds it up, and letting go always ends it. Turns off Lock the hold speed with a pull down in Feed screen.	การดึงลงขณะกดวิดีโอค้างไว้จะไม่ล็อกความเร็วอีกต่อไป การกดค้างยังเร่งวิดีโอได้เหมือนเดิม และจะหยุดเร่งทุกครั้งที่ปล่อยนิ้ว ปิดล็อกความเร็วเมื่อกดค้างด้วยการดึงลงในหน้าจอฟีด
+# context: Interface page: a switch that draws the Like, Comments, Save and Share buttons beside a video as outlines (#760)
+Outlined video buttons	ปุ่มวิดีโอแบบเส้นขอบ
+Draw Like, Comments, Save and Share as outlines. A video you've liked or saved fills its button in with the usual color. Works with Right column colors.	วาดปุ่มถูกใจ ความคิดเห็น บันทึก และแชร์เป็นเส้นขอบ วิดีโอที่คุณถูกใจหรือบันทึกแล้วจะเติมสีปกติในปุ่มนั้น ใช้ร่วมกับสีคอลัมน์ขวาได้

@@ -4609,3 +4609,6 @@ Hides TikTok's floating Auto scroll icon on videos while leaving Auto scroll in 
 Turn off the pull-down speed lock	Aşağı çəkmə ilə sürət kilidini söndür
 # context: note under 'Turn off the pull-down speed lock' (#755). 'Holding still speeds it up' means a hold keeps speeding the video up as before; 'Lock the hold speed with a pull down' is the opposite switch on the Feed screen page and keeps its translated name
 Pulling down while you hold a video won't lock its speed anymore. Holding still speeds it up, and letting go always ends it. Turns off Lock the hold speed with a pull down in Feed screen.	Videonu basıb saxlayarkən aşağı çəkmək artıq sürəti kilidləməyəcək. Basıb saxlamaq videonu yenə sürətləndirir və barmağınızı çəkəndə həmişə bitir. Lent ekranındakı Basıb saxlama sürətini aşağı çəkməklə kilidləyin seçimini söndürür.
+# context: Interface page: a switch that draws the Like, Comments, Save and Share buttons beside a video as outlines (#760)
+Outlined video buttons	Konturlu video düymələri
+Draw Like, Comments, Save and Share as outlines. A video you've liked or saved fills its button in with the usual color. Works with Right column colors.	Bəyənmə, Şərhlər, Yadda saxla və Paylaş düymələrini kontur kimi çəkir. Bəyəndiyiniz və ya saxladığınız videonun düyməsi adi rəngi ilə dolur. Sağ sütunun rəngləri ilə birlikdə işləyir.

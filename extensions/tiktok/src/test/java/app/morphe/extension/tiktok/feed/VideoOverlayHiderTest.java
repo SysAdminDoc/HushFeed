@@ -11,11 +11,13 @@ import static org.junit.Assert.assertTrue;
 
 import android.content.Context;
 import android.app.Activity;
+import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.graphics.ColorFilter;
 import android.graphics.PorterDuff;
 import android.graphics.PorterDuffColorFilter;
 import android.graphics.drawable.ColorDrawable;
+import android.graphics.drawable.Drawable;
 import android.graphics.drawable.StateListDrawable;
 import android.view.View;
 import android.widget.FrameLayout;
@@ -1245,6 +1247,165 @@ public class VideoOverlayHiderTest {
             VideoOverlayHider.resolveForTests("view_rootview", 0);
             for (String button : buttons) VideoOverlayHider.resolveForTests(button, 0);
         }
+    }
+
+    /** Stands in for the icon drawable TikTok makes from a raw picture. */
+    public static final class IconDrawable extends ColorDrawable {
+        public final int iconRes;
+
+        IconDrawable(int iconRes) {
+            super(Color.WHITE);
+            this.iconRes = iconRes;
+        }
+    }
+
+    /** TikTok's own raw icons, by the names 48.3.3 gives them. */
+    private static Context withRailIcons(Activity activity, int first, String... names) {
+        var resources = new android.content.res.Resources(activity.getAssets(),
+                activity.getResources().getDisplayMetrics(), activity.getResources().getConfiguration()) {
+            @Override public String getResourceEntryName(int id) {
+                int index = id - first;
+                return index >= 0 && index < names.length ? names[index] : super.getResourceEntryName(id);
+            }
+        };
+        return new android.content.ContextWrapper(activity) {
+            @Override public android.content.res.Resources getResources() {
+                return resources;
+            }
+        };
+    }
+
+    private static StateListDrawable reactionIcon() {
+        StateListDrawable reaction = new StateListDrawable();
+        reaction.addState(new int[]{-android.R.attr.state_selected}, new ColorDrawable(Color.WHITE));
+        reaction.addState(new int[]{android.R.attr.state_selected}, new ColorDrawable(Color.MAGENTA));
+        return reaction;
+    }
+
+    @Test
+    @org.robolectric.annotation.GraphicsMode(org.robolectric.annotation.GraphicsMode.Mode.NATIVE)
+    public void outlinedRailIconsFillInOnceReactedAndLeaveSwappedPicturesAlone() {
+        boolean overlays = SettingsStatus.videoOverlaysEnabled;
+        SettingsStatus.videoOverlaysEnabled = true;
+        // Like, Comment, Save, Share, the avatar and the sound disc.
+        String[] buttons = {"48.3.3:hxa", "48.3.3:gev", "48.3.3:jv0", "48.3.3:xxq", "48.3.3:jwh", "48.3.3:r7t"};
+        int cellId = 0x7f0a0530;
+        int comment = 0x7f010001, share = 0x7f010002, dots = 0x7f010003;
+        VideoOverlayHider.resolveForTests("view_rootview", cellId);
+        for (int i = 0; i < buttons.length; i++) VideoOverlayHider.resolveForTests(buttons[i], cellId + 1 + i);
+        // A ring: red on its edge, see-through in the middle.
+        Bitmap ring = Bitmap.createBitmap(8, 8, Bitmap.Config.ARGB_8888);
+        ring.eraseColor(Color.RED);
+        for (int x = 2; x < 6; x++) for (int y = 2; y < 6; y++) ring.setPixel(x, y, Color.TRANSPARENT);
+        for (int button : new int[]{1, 2, 3, 5}) RailOutlineIcons.pictureForTests(button, ring);
+        try (var controller = Robolectric.buildActivity(Activity.class).setup().visible()) {
+            Activity activity = controller.get();
+            Utils.setContext(activity);
+            Context context = withRailIcons(activity, comment, "icon_color_comment_shadow_alt_1",
+                    "icon_color_share_shadow_alt_2", "icon_ellipsis_horizontal");
+            FrameLayout feed = new FrameLayout(activity);
+            ImageView[] icons = new ImageView[buttons.length + 1];
+            for (int i = 0; i < icons.length; i++) {
+                FrameLayout cell = new FrameLayout(activity);
+                cell.setId(cellId);
+                FrameLayout button = new FrameLayout(activity);
+                button.setId(cellId + 1 + i % buttons.length);
+                ImageView icon = icons[i] = new ImageView(context);
+                icon.setScaleType(ImageView.ScaleType.FIT_XY);
+                icon.setImageDrawable(i == 1 ? new IconDrawable(comment) : i == 3 ? new IconDrawable(share)
+                        : reactionIcon());
+                button.addView(icon, 40, 40);
+                cell.addView(button);
+                feed.addView(cell);
+            }
+            activity.setContentView(feed);
+            feed.measure(View.MeasureSpec.makeMeasureSpec(400, View.MeasureSpec.EXACTLY),
+                    View.MeasureSpec.makeMeasureSpec(720, View.MeasureSpec.EXACTLY));
+            feed.layout(0, 0, 400, 720);
+            Drawable[] own = new Drawable[icons.length];
+            for (int i = 0; i < icons.length; i++) own[i] = icons[i].getDrawable();
+            Drawable ripple = new ColorDrawable(Color.TRANSPARENT);
+            icons[3].setForeground(ripple);
+            icons[6].setSelected(true);
+            Settings.TOUCH_TARGET_SCALE.resetToDefault();
+
+            VideoOverlayHider.applyTo(activity);
+            for (int i = 0; i < 4; i++) assertEquals("off", Color.WHITE, pixel(icons[i], 20));
+
+            Settings.OUTLINE_FEED_BUTTONS.save(true);
+            VideoOverlayHider.applyTo(activity);
+            for (int i = 0; i < 4; i++) {
+                assertEquals(buttons[i] + " middle", Color.TRANSPARENT, pixel(icons[i], 20));
+                assertEquals(buttons[i] + " edge", Color.RED, pixel(icons[i], 2));
+                // Like is a Lottie view, and a new drawable cancels the animation it's loading.
+                assertSame("the view's own picture is never replaced", own[i], icons[i].getDrawable());
+            }
+            assertNull("avatar", icons[4].getForeground());
+            assertNull("sound disc", icons[5].getForeground());
+            assertEquals("the next cell is already liked", Color.MAGENTA, pixel(icons[6], 20));
+
+            // Liking and saving pick TikTok's solid picture without a layout, and undoing it goes back.
+            icons[0].setSelected(true);
+            icons[2].setSelected(true);
+            icons[6].setSelected(false);
+            feed.getViewTreeObserver().dispatchOnPreDraw();
+            assertEquals("liked", Color.MAGENTA, pixel(icons[0], 20));
+            assertEquals("saved", Color.MAGENTA, pixel(icons[2], 20));
+            assertEquals("a recycled cell", Color.TRANSPARENT, pixel(icons[6], 20));
+            icons[0].setSelected(false);
+            // The like and save animations and Share's three dots stay TikTok's.
+            icons[2].setImageDrawable(new ColorDrawable(Color.YELLOW));
+            icons[3].setImageDrawable(new IconDrawable(dots));
+            feed.getViewTreeObserver().dispatchOnPreDraw();
+            assertEquals("unliked", Color.TRANSPARENT, pixel(icons[0], 20));
+            assertEquals("animation", Color.YELLOW, pixel(icons[2], 20));
+            assertEquals("three dots", Color.WHITE, pixel(icons[3], 20));
+            assertSame(ripple, icons[3].getForeground());
+            icons[2].setImageDrawable(own[2]);
+            icons[2].setSelected(false);
+            icons[3].setImageDrawable(own[3]);
+
+            // Black buttons color the outline, not the picture under it.
+            Settings.FEED_BUTTON_COLOR.save("black");
+            VideoOverlayHider.applyTo(activity);
+            for (int i = 0; i < 4; i++) {
+                assertEquals(buttons[i] + " black middle", Color.TRANSPARENT, pixel(icons[i], 20));
+                assertEquals(buttons[i] + " black edge", Color.BLACK, pixel(icons[i], 2));
+            }
+            icons[0].setSelected(true);
+            feed.getViewTreeObserver().dispatchOnPreDraw();
+            assertEquals("a liked video keeps the like color", Color.MAGENTA, pixel(icons[0], 20));
+            icons[0].setSelected(false);
+            Settings.OUTLINE_FEED_BUTTONS.save(false);
+            VideoOverlayHider.applyTo(activity);
+            assertEquals("solid black again", Color.BLACK, pixel(icons[0], 20));
+
+            Settings.OUTLINE_FEED_BUTTONS.save(true);
+            Settings.FEED_BUTTON_COLOR.resetToDefault();
+            VideoOverlayHider.applyTo(activity);
+            assertEquals(Color.TRANSPARENT, pixel(icons[0], 20));
+            Settings.OUTLINE_FEED_BUTTONS.save(false);
+            VideoOverlayHider.applyTo(activity);
+            for (int i = 0; i < 4; i++) {
+                assertEquals("off again", Color.WHITE, pixel(icons[i], 20));
+                assertNull(icons[i].getColorFilter());
+                assertSame(i == 3 ? ripple : null, icons[i].getForeground());
+            }
+        } finally {
+            for (int button : new int[]{1, 2, 3, 5}) RailOutlineIcons.pictureForTests(button, null);
+            Settings.OUTLINE_FEED_BUTTONS.resetToDefault();
+            Settings.FEED_BUTTON_COLOR.resetToDefault();
+            SettingsStatus.videoOverlaysEnabled = overlays;
+            VideoOverlayHider.resolveForTests("view_rootview", 0);
+            for (String button : buttons) VideoOverlayHider.resolveForTests(button, 0);
+        }
+    }
+
+    /** What the view draws at {@code at}, {@code at} of its 40 pixels. */
+    private static int pixel(View view, int at) {
+        Bitmap drawn = Bitmap.createBitmap(40, 40, Bitmap.Config.ARGB_8888);
+        view.draw(new android.graphics.Canvas(drawn));
+        return drawn.getPixel(at, at);
     }
 
     @Test public void blackLiveCornerRestoresItsIconAndDoesNotTintTheSearchButton() {

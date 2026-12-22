@@ -790,6 +790,7 @@ public final class InboxFilter {
                 return;
             }
 
+            StoryTray.refresh();
             ViewGroup rows = (ViewGroup) list;
             for (int index = 0; index < rows.getChildCount(); index++) {
                 View row = rows.getChildAt(index);
@@ -1378,11 +1379,13 @@ public final class InboxFilter {
                 skipThisFrame(row);
             }
         } else {
-            int restored = original != null ? original : ViewGroup.LayoutParams.WRAP_CONTENT;
+            int own = original != null ? original : ViewGroup.LayoutParams.WRAP_CONTENT;
+            int restored = StoryTray.trayHeight(row, own);
             if (row.getVisibility() != View.VISIBLE || params.height != restored) {
                 row.setVisibility(View.VISIBLE);
                 params.height = restored;
                 row.setLayoutParams(params);
+                if (restored != own) skipThisFrame(row);
             }
         }
     }

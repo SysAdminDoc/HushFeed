@@ -15,6 +15,7 @@ import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -47,7 +48,8 @@ import app.morphe.extension.tiktok.settings.Settings;
  * saves the server's unsent copy over the stored one. Each of those is caught at its own step, by
  * the same rule of whose unsend it was. A message sent and unsent while TikTok wasn't syncing
  * arrives already unsent, and is caught as TikTok builds it from the server's copy, when that copy
- * still holds what was sent.
+ * still holds what was sent. TikTok also has an unsend that leaves no notice: the message is only
+ * hidden, from the person who sent it as well, and that one is caught at the same steps (#757).
  *
  * <p>Clearing hands each written-down recall to the updater again, with the guard stood down, so
  * TikTok does what it would have done at the time: the message becomes the usual notice that it
@@ -65,11 +67,22 @@ public final class KeepUnsent {
     private static final String IS_RECALLED = "s:is_recalled";
     private static final String RECALLED = "s:recalled";
     private static final String RECALL_UID = "s:recall_uid";
+    /** The extension keys that name who a message is shown to and who it is hidden from, as uids split by commas. */
+    private static final String VISIBLE = "s:visible";
+    private static final String INVISIBLE = "s:invisible";
+
+    /**
+     * Content fields that say how a message is handled and not what was sent. TikTok's content
+     * classes all share them, so content with only these has nothing to show.
+     */
+    private static final Set<String> HOUSEKEEPING = new HashSet<>(Arrays.asList(
+            "aweType", "ext", "is_card", "prev_conv_id", "prev_id", "reference_scene", "reference_video",
+            "root_conv_id", "root_id", "root_relation_tag", "sendStartTime"));
 
     /** True on the thread that is replaying a recall, so the guard lets it through. */
     private static final ThreadLocal<Boolean> REPLAYING = new ThreadLocal<>();
 
-    /** What {@link #arriving} saw of the message TikTok's converter is building on this thread: whether its stored copy was unsent, and the server's copy. */
+    /** What {@link #arriving} saw of the message TikTok's converter is building on this thread: whether its stored copy was unsent, the server's copy, and whether the stored copy was hidden. */
     private static final ThreadLocal<Object[]> ARRIVING = new ThreadLocal<>();
     /** Ids of messages whose arrival already unsent was logged, so a chat that syncs again doesn't repeat the line. */
     private static final Set<Long> ARRIVALS_LOGGED = new HashSet<>();
@@ -132,19 +145,20 @@ public final class KeepUnsent {
      *
      * <p>An unsend doesn't always arrive as a recall. After the phone has been offline TikTok can
      * send the message's newer extensions instead, and a message reads as unsent from its
-     * extensions alone, so the recall updater never hears of it (#568).
+     * extensions alone, so the recall updater never hears of it (#568). An unsend without a notice
+     * comes this way too, as extensions that hide a message the chat shows now.
      */
     public static Map<?, ?> keepExtUpdate(Map<?, ?> ext, Object message, Object body) {
         try {
-            if (ext == null || !marksUnsent(ext) || !mayKeep(message)) return ext;
+            if (ext == null || !mayKeep(message)) return ext;
+            // A status other than 0 has TikTok hide the message whatever its extensions say.
+            boolean hidden = statusOf(body) == 0 && hidesAnotherPersonsMessage(ext, message) && isShown(message);
+            if (!hidden && !marksUnsent(ext)) return ext;
             String recaller = unsentByAnotherPerson(ext, message);
             if (recaller == null) return ext;
             writeDown(message, recaller, body);
-            Map<Object, Object> kept = new LinkedHashMap<>(ext);
-            kept.remove(IS_RECALLED);
-            kept.remove(RECALLED);
-            kept.remove(RECALL_UID);
-            return kept;
+            if (hidden) logHidden();
+            return withoutUnsend(ext, hidden);
         } catch (Throwable error) {
             return ext;
         }
@@ -164,13 +178,17 @@ public final class KeepUnsent {
         try {
             if (callback == null || !(result instanceof List) || ((List<?>) result).isEmpty()) return result;
             Object fetched = ((List<?>) result).get(0);
-            if (fetched == null || !Boolean.TRUE.equals(call(fetched, "isRecalled"))) return result;
+            if (fetched == null || !Settings.KEEP_UNSENT_MESSAGES.get()) return result;
+            boolean unsent = Boolean.TRUE.equals(call(fetched, "isRecalled"));
+            Object read = call(fetched, "getExt");
+            Map<?, ?> ext = read instanceof Map ? (Map<?, ?>) read : Collections.emptyMap();
+            if (!unsent && !hidesAnotherPersonsMessage(ext, fetched)) return result;
             Object stored = fieldHolding(callback, fetched.getClass());
-            if (stored == null || !mayKeep(stored)) return result;
-            Object ext = call(fetched, "getExt");
-            String recaller = unsentByAnotherPerson(ext instanceof Map ? (Map<?, ?>) ext : Collections.emptyMap(), stored);
+            if (stored == null || !mayKeep(stored) || !unsent && !isShown(stored)) return result;
+            String recaller = unsentByAnotherPerson(ext, stored);
             if (recaller == null) return result;
             writeDown(stored, recaller, fieldNamed(callback, MESSAGE_BODY_TYPE));
+            if (!unsent) logHidden();
             List<Object> kept = new ArrayList<>((List<?>) result);
             kept.set(0, stored);
             return kept;
@@ -192,7 +210,8 @@ public final class KeepUnsent {
                 return;
             }
             boolean storedUnsent = stored != null && Boolean.TRUE.equals(call(stored, "isRecalled"));
-            ARRIVING.set(new Object[] {storedUnsent, body});
+            boolean storedHidden = stored != null && !isShown(stored);
+            ARRIVING.set(new Object[] {storedUnsent, body, storedHidden});
         } catch (Throwable error) {
             ARRIVING.remove();
         }
@@ -205,48 +224,141 @@ public final class KeepUnsent {
      *
      * <p>This is the unsend none of the other steps see: the message was sent and unsent while
      * TikTok wasn't syncing, so the phone's first copy of it is an unsent one (#568). It only
-     * shows when the server's copy still holds what was sent. One with no text left stays unsent,
-     * since an empty bubble would be worse than the notice. Either way it is logged once, by the
-     * names of the content's fields and never their values.
+     * shows when the server's copy still holds what was sent. One with nothing left stays unsent,
+     * since an empty bubble would be worse than the notice, and one that was unsent without a
+     * notice gets TikTok's own, so the chat still says something was there (#757). Either way it
+     * is logged once, by the names of the content's fields and never their values.
      */
     public static void keepArrived(Object message) {
         Object[] arrival = ARRIVING.get();
         ARRIVING.remove();
-        if (arrival == null || message == null || Boolean.TRUE.equals(arrival[0])) return;
+        if (arrival == null || message == null) return;
         try {
-            Object ext = call(message, "getExt");
-            if (!(ext instanceof Map) || !marksUnsent((Map<?, ?>) ext)) return;
-            String recaller = unsentByAnotherPerson((Map<?, ?>) ext, message);
+            Object read = call(message, "getExt");
+            if (!(read instanceof Map)) return;
+            Map<?, ?> ext = (Map<?, ?>) read;
+            boolean unsent = marksUnsent(ext) && !Boolean.TRUE.equals(arrival[0]);
+            // Only the key TikTok's own unsend writes counts here. A message can name the few it is
+            // shown to for other reasons, and nobody has seen this one yet.
+            boolean hidden = !Boolean.TRUE.equals(arrival[0]) && !Boolean.TRUE.equals(arrival[2])
+                    && !ext.containsKey(VISIBLE) && statusOf(arrival[1]) == 0 && hidesAnotherPersonsMessage(ext, message);
+            if (!unsent && !hidden) return;
+            String recaller = unsentByAnotherPerson(ext, message);
             if (recaller == null) return;
             Object content = call(message, "getContent");
             String text = content instanceof String ? (String) content : null;
-            boolean held = holdsWhatWasSent(text);
-            logArrival(message, text, held);
-            if (!held) return;
-            Map<Object, Object> kept = new LinkedHashMap<>((Map<?, ?>) ext);
-            kept.remove(IS_RECALLED);
-            kept.remove(RECALLED);
-            kept.remove(RECALL_UID);
+            int template = templateSize(message);
+            boolean held = holdsWhatWasSent(text, template);
+            logArrival(message, text, template, held, hidden);
+            if (!held && !hidden) return;
+            Map<Object, Object> kept = withoutUnsend(ext, hidden);
+            if (!held) {
+                kept.put(IS_RECALLED, "1");
+                kept.put(RECALL_UID, recaller);
+            }
             message.getClass().getMethod("setExt", Map.class).invoke(message, kept);
-            writeDown(message, recaller, arrival[1]);
+            if (hidden) message.getClass().getMethod("setSvrStatus", int.class).invoke(message, 0);
+            if (held) writeDown(message, recaller, arrival[1]);
         } catch (Throwable error) {
             // Anything unexpected leaves the message as TikTok built it.
         }
     }
 
-    /** True when a message's content still holds something to show: a JSON object with fields, and its text when it has a text field. */
-    static boolean holdsWhatWasSent(String content) {
-        if (content == null) return false;
+    /** The extensions without the keys that make a message read as unsent, and without the ones that hide it when those are the unsend. */
+    private static Map<Object, Object> withoutUnsend(Map<?, ?> ext, boolean hidden) {
+        Map<Object, Object> kept = new LinkedHashMap<>(ext);
+        kept.remove(IS_RECALLED);
+        kept.remove(RECALLED);
+        kept.remove(RECALL_UID);
+        if (hidden) {
+            kept.remove(VISIBLE);
+            kept.remove(INVISIBLE);
+        }
+        return kept;
+    }
+
+    /**
+     * True when a message still holds something to show. Text is in the content, a JSON object, as
+     * is an older sticker or a shared video. A sticker, a photo card and most newer kinds keep
+     * what was sent in the message's template data instead, and leave that JSON empty (#757).
+     */
+    static boolean holdsWhatWasSent(String content, int templateSize) {
+        JSONObject json = null;
         try {
-            JSONObject json = new JSONObject(content.trim());
-            if (json.length() == 0) return false;
-            return !json.has("text") || !json.optString("text", "").trim().isEmpty();
+            if (content != null) json = new JSONObject(content.trim());
         } catch (Throwable notJson) {
-            return false;
+            // Whatever it is, the chat has no use for it. The template data can still be there.
+        }
+        if (json != null) {
+            if (json.has("text")) return !json.optString("text", "").trim().isEmpty();
+            for (java.util.Iterator<String> it = json.keys(); it.hasNext(); ) {
+                String name = it.next();
+                if (!HOUSEKEEPING.contains(name) && !isEmpty(json.opt(name))) return true;
+            }
+        }
+        return templateSize > 0;
+    }
+
+    private static boolean isEmpty(Object value) {
+        if (value == null || value == JSONObject.NULL || Boolean.FALSE.equals(value)) return true;
+        if (value instanceof Number) return ((Number) value).doubleValue() == 0;
+        String text = value.toString().trim();
+        return text.isEmpty() || text.equals("{}") || text.equals("[]");
+    }
+
+    /** How many bytes of template data the message carries, 0 when it has none or can't say. */
+    private static int templateSize(Object message) {
+        try {
+            Object data = call(message, "getContentPB");
+            return data == null ? 0 : ((Number) call(data, "size")).intValue();
+        } catch (Throwable error) {
+            return 0;
         }
     }
 
-    private static void logArrival(Object message, String content, boolean held) {
+    /**
+     * True when these extensions hide somebody else's message from the signed-in account and from
+     * its sender too. That is what TikTok's unsend without a notice writes. A message you deleted
+     * for yourself is hidden from you alone, and one TikTok held back is still shown to its sender,
+     * so neither of those counts.
+     */
+    private static boolean hidesAnotherPersonsMessage(Map<?, ?> ext, Object message) throws Exception {
+        if (!ext.containsKey(VISIBLE) && !ext.containsKey(INVISIBLE)) return false;
+        String self = self();
+        String sender = String.valueOf(call(message, "getSender"));
+        return self != null && !self.equals(sender) && !"0".equals(sender)
+                && isHiddenFrom(self, ext) && isHiddenFrom(sender, ext);
+    }
+
+    /** TikTok's own rule for who a message is shown to: the list of who can see it when there is one, else the list of who can't. */
+    static boolean isHiddenFrom(String uid, Map<?, ?> ext) {
+        return ext.containsKey(VISIBLE) ? !names(ext.get(VISIBLE), uid) : names(ext.get(INVISIBLE), uid);
+    }
+
+    private static boolean names(Object uids, String uid) {
+        return uids instanceof String && Arrays.asList(((String) uids).split(",")).contains(uid);
+    }
+
+    /** True when the chat shows this stored message now. TikTok leaves out any with a status other than 0. */
+    private static boolean isShown(Object message) throws Exception {
+        return ((Number) call(message, "getSvrStatus")).intValue() == 0;
+    }
+
+    /** The status the server gave a message, 0 for an ordinary one, or -1 when it doesn't say. */
+    private static int statusOf(Object body) {
+        try {
+            Object status = body == null ? null : body.getClass().getField("status").get(body);
+            return status instanceof Number ? ((Number) status).intValue() : -1;
+        } catch (Throwable error) {
+            return -1;
+        }
+    }
+
+    private static void logHidden() {
+        Logger.printInfo(() -> "Keep unsent: kept a message that was unsent without a notice");
+    }
+
+    private static void logArrival(Object message, String content, int templateSize, boolean held, boolean hidden) {
         try {
             long id = ((Number) call(message, "getMsgId")).longValue();
             synchronized (ARRIVALS_LOGGED) {
@@ -254,9 +366,10 @@ public final class KeepUnsent {
                 if (!ARRIVALS_LOGGED.add(id)) return;
             }
             String fields = fieldNamesOf(content);
-            Logger.printInfo(() -> "Keep unsent: a message arrived already unsent, "
+            Object type = call(message, "getMsgType");
+            Logger.printInfo(() -> "Keep unsent: a message arrived already unsent" + (hidden ? " without a notice, " : ", ")
                     + (held ? "with what was sent, so it stays in the chat" : "with nothing left to show, so it stays unsent")
-                    + " (content fields: " + fields + ")");
+                    + " (type " + type + ", content fields: " + fields + ", template data: " + templateSize + " bytes)");
         } catch (Throwable ignored) {
             // A missing log line changes nothing in the chat.
         }

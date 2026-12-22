@@ -15,6 +15,7 @@ import com.android.tools.smali.dexlib2.iface.ClassDef
 import com.android.tools.smali.dexlib2.iface.Method
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
+import com.android.tools.smali.dexlib2.iface.reference.StringReference
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -151,12 +152,59 @@ class KeepUnsentAnchorsTest {
             val messageClass = container.dexEntryNames.firstNotNullOfOrNull { entry ->
                 container.getEntry(entry)!!.dexFile.classes.firstOrNull { it.type == message }
             } ?: error("$version: the message type $message is not in the APK")
-            for (getter in listOf("getExt", "getContent", "getSender", "getMsgId", "getMsgType", "isRecalled")) {
+            for (getter in listOf("getExt", "getContent", "getContentPB", "getSender", "getMsgId", "getMsgType", "getSvrStatus", "isRecalled")) {
                 assertTrue("$version: $message has no $getter", messageClass.methods.any { it.name == getter && it.parameterTypes.isEmpty() })
             }
             assertTrue("$version: $message has no setExt(Map)", messageClass.methods.any {
                 it.name == "setExt" && it.parameterTypes.map { type -> type.toString() } == listOf("Ljava/util/Map;")
             })
+            assertTrue("$version: $message has no setSvrStatus(int)", messageClass.methods.any {
+                it.name == "setSvrStatus" && it.parameterTypes.map { type -> type.toString() } == listOf("I")
+            })
+
+            // A sticker's own data is measured through these two names (#757).
+            fun classNamed(type: String) = container.dexEntryNames.firstNotNullOfOrNull { entry ->
+                container.getEntry(entry)!!.dexFile.classes.firstOrNull { it.type == type }
+            } ?: error("$version: $type is not in the APK")
+            assertEquals("$version: the template data's type", "Lokio/ByteString;",
+                messageClass.methods.single { it.name == "getContentPB" }.returnType)
+            assertTrue("$version: the template data can't say its size",
+                classNamed("Lokio/ByteString;").methods.any { it.name == "size" && it.parameterTypes.isEmpty() && it.returnType == "I" })
+            assertTrue("$version: the server's copy has no status",
+                classNamed("Lcom/bytedance/im/core/proto/MessageBody;").fields.any { it.name == "status" && it.type == "Ljava/lang/Integer;" })
+        }
+    }
+
+    /**
+     * An unsend without a notice only hides the message, so the keep steps go by the two extension
+     * keys TikTok's own rule for who sees a message reads (#757). It is one small method that takes
+     * a uid and the extensions, and the converter asks it before the keep step runs.
+     */
+    @Test
+    fun `the converter hides a message by the two keys the keep step reads`() {
+        Fixtures.forEachDeclared { apk ->
+            val version = Fixtures.versionOf(apk)
+            val container = Fixtures.dexContainer(apk, Opcodes.getDefault())
+            val rules = ArrayList<String>()
+            var converter: Method? = null
+            for (entry in container.dexEntryNames) {
+                for (classDef in container.getEntry(entry)!!.dexFile.classes) {
+                    for (method in classDef.methods) {
+                        val parameters = method.parameterTypes.map { it.toString() }
+                        if (parameters == listOf("Ljava/lang/String;", "Ljava/util/Map;") && method.returnType == "Z") {
+                            val strings = method.implementation?.instructions?.toList().orEmpty()
+                                .mapNotNull { it.getReference<StringReference>()?.string }
+                            if ("s:visible" in strings && "s:invisible" in strings) rules.add("${classDef.type}->${method.name}")
+                        } else if (parameters.size == 6 && parameters[3] == "Lcom/bytedance/im/core/proto/MessageBody;" &&
+                            ServerMessageConvertFingerprint.takes(method, classDef)
+                        ) converter = method
+                    }
+                }
+            }
+            assertEquals("$version: visibility rules matched: $rules", 1, rules.size)
+            val calls = converter!!.implementation!!.instructions.mapNotNull { it.getReference<MethodReference>() }
+            assertTrue("$version: the converter no longer asks ${rules.single()}",
+                calls.any { "${it.definingClass}->${it.name}" == rules.single() })
         }
     }
 

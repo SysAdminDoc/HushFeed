@@ -45,11 +45,13 @@ public class KeepUnsentTest {
         private final long id;
         private final long sender;
         private final Map<String, String> ext;
+        private int status;
         FakeStoredMessage(long id, long sender, Map<String, String> ext) { this.id = id; this.sender = sender; this.ext = ext; }
         public long getMsgId() { return id; }
         public int getMsgType() { return 7; }
         public long getSender() { return sender; }
         public Map<String, String> getExt() { return ext; }
+        public int getSvrStatus() { return status; }
         public boolean isRecalled() { return "1".equals(ext.get("s:is_recalled")) || "true".equals(ext.get("s:recalled")); }
     }
 
@@ -60,6 +62,19 @@ public class KeepUnsentTest {
         private final long startedAt = 1L;
         private final FakeStoredMessage stored;
         FakeRefreshCallback(FakeStoredMessage stored) { this.stored = stored; }
+    }
+
+    /** The server's copy of a message, with the status that says whether it still stands. */
+    public static final class FakeBody {
+        public final Integer status;
+        FakeBody(Integer status) { this.status = status; }
+    }
+
+    /** What a message's template data is held in, which can say how many bytes it is. */
+    public static final class FakeBytes {
+        private final int size;
+        FakeBytes(int size) { this.size = size; }
+        public int size() { return size; }
     }
 
     private static Map<String, String> ext(String... pairs) {
@@ -214,13 +229,13 @@ public class KeepUnsentTest {
     @Test public void anUnsendThatArrivesAsNewerExtensionsLeavesTheMessageAsItWas() {
         Settings.KEEP_UNSENT_MESSAGES.save(true);
         FakeStoredMessage stored = new FakeStoredMessage(5001, 2000, ext("s:server_message_id", "5001"));
-        Map<String, String> update = ext("s:server_message_id", "5001", "s:is_recalled", "1", "s:recall_uid", "2000", "s:visible", "1");
+        Map<String, String> update = ext("s:server_message_id", "5001", "s:is_recalled", "1", "s:recall_uid", "2000", "s:visible", "1000,2000");
 
         Map<?, ?> given = KeepUnsent.keepExtUpdate(update, stored, null);
 
         assertFalse(given.containsKey("s:is_recalled"));
         assertFalse(given.containsKey("s:recall_uid"));
-        assertEquals("1", given.get("s:visible"));
+        assertEquals("1000,2000", given.get("s:visible"));
         assertEquals(1, KeptUnsentStore.count());
         assertEquals("{\"text\":\"hi  (unsent)\"}", KeepUnsent.markContent(new FakeMessage(5001), "{\"text\":\"hi\"}"));
     }
@@ -249,7 +264,7 @@ public class KeepUnsentTest {
         Map<String, String> yours = ext("s:is_recalled", "1", "s:recall_uid", "1000");
         assertSame(yours, KeepUnsent.keepExtUpdate(yours, stored, null));
         // Extensions that don't say it was unsent.
-        Map<String, String> plain = ext("s:visible", "1");
+        Map<String, String> plain = ext("s:visible", "1000,2000");
         assertSame(plain, KeepUnsent.keepExtUpdate(plain, stored, null));
         // A message that is unsent already.
         assertSame(unsent, KeepUnsent.keepExtUpdate(unsent, new FakeStoredMessage(5001, 2000, ext("s:is_recalled", "1")), null));
@@ -280,7 +295,7 @@ public class KeepUnsentTest {
         assertSame(unsent, KeepUnsent.keepRefreshed(callback, unsent));
 
         Settings.KEEP_UNSENT_MESSAGES.save(true);
-        List<FakeStoredMessage> edited = Collections.singletonList(new FakeStoredMessage(5001, 2000, ext("s:visible", "1")));
+        List<FakeStoredMessage> edited = Collections.singletonList(new FakeStoredMessage(5001, 2000, ext("s:visible", "1000,2000")));
         assertSame(edited, KeepUnsent.keepRefreshed(callback, edited));
         List<FakeStoredMessage> yours = Collections.singletonList(new FakeStoredMessage(5001, 2000, ext("s:is_recalled", "1", "s:recall_uid", "1000")));
         assertSame(yours, KeepUnsent.keepRefreshed(callback, yours));
@@ -297,7 +312,15 @@ public class KeepUnsentTest {
         private final long sender;
         private final String content;
         private Map<?, ?> ext;
+        private Object template;
+        private int status;
         FakeArrivedMessage(long id, long sender, String content, Map<String, String> ext) { this.id = id; this.sender = sender; this.content = content; this.ext = ext; }
+        FakeArrivedMessage withTemplate(int bytes) { template = new FakeBytes(bytes); return this; }
+        /** The converter gives a message the signed-in account can't see a status of 1. */
+        FakeArrivedMessage hidden() { status = 1; return this; }
+        public Object getContentPB() { return template; }
+        public int getSvrStatus() { return status; }
+        public void setSvrStatus(int status) { this.status = status; }
         public long getMsgId() { return id; }
         public int getMsgType() { return 7; }
         public long getSender() { return sender; }
@@ -317,11 +340,11 @@ public class KeepUnsentTest {
     @Test public void aMessageThatArrivesUnsentStaysInTheChatWhenItsTextCameWithIt() {
         Settings.KEEP_UNSENT_MESSAGES.save(true);
         FakeArrivedMessage message = arrive(new FakeArrivedMessage(6001, 2000, "{\"text\":\"hi\",\"aweType\":0}",
-                ext("s:is_recalled", "1", "s:recall_uid", "2000", "s:visible", "1")));
+                ext("s:is_recalled", "1", "s:recall_uid", "2000", "s:visible", "1000,2000")));
 
         assertFalse(message.isRecalled());
         assertFalse(message.getExt().containsKey("s:recall_uid"));
-        assertEquals("1", message.getExt().get("s:visible"));
+        assertEquals("1000,2000", message.getExt().get("s:visible"));
         assertEquals(1, KeptUnsentStore.count());
         assertEquals("{\"text\":\"hi  (unsent)\"}", KeepUnsent.markContent(new FakeMessage(6001), "{\"text\":\"hi\"}"));
 
@@ -341,6 +364,125 @@ public class KeepUnsentTest {
         assertFalse(arrive(new FakeArrivedMessage(6003, 2000, "{\"sticker_id\":\"9\"}", ext("s:is_recalled", "1"))).isRecalled());
     }
 
+    /**
+     * A sticker carries what was sent in the message's template data, with nothing in its JSON
+     * content, so one sent and unsent while the phone was offline was taken for an empty one and
+     * left unsent (#757).
+     */
+    @Test public void aStickerThatArrivesUnsentStaysInTheChatWhenItsTemplateCameWithIt() {
+        Settings.KEEP_UNSENT_MESSAGES.save(true);
+        long id = 7001;
+        for (String content : new String[] {null, "", "{}", "{\"aweType\":0}", "{\"is_card\":false,\"root_id\":\"5\"}"}) {
+            FakeArrivedMessage sticker = new FakeArrivedMessage(id++, 2000, content, ext("s:is_recalled", "1", "s:recall_uid", "2000"));
+            assertFalse(String.valueOf(content), arrive(sticker.withTemplate(212)).isRecalled());
+        }
+        assertEquals(5, KeptUnsentStore.count());
+
+        // With the template gone too there is nothing to show, so TikTok's notice stays.
+        for (String content : new String[] {null, "{}", "{\"aweType\":0}", "{\"sticker_id\":\"\",\"image_id\":0,\"url\":{}}"}) {
+            FakeArrivedMessage empty = new FakeArrivedMessage(id++, 2000, content, ext("s:is_recalled", "1", "s:recall_uid", "2000"));
+            assertTrue(String.valueOf(content), arrive(empty.withTemplate(0)).isRecalled());
+        }
+        // A text message with its text taken out has nothing to show either, whatever else it carries.
+        assertTrue(arrive(new FakeArrivedMessage(id, 2000, "{\"text\":\"\"}", ext("s:is_recalled", "1")).withTemplate(9)).isRecalled());
+        assertEquals(5, KeptUnsentStore.count());
+    }
+
+    /** TikTok can unsend a message without a notice, by hiding it from everybody, its sender included. */
+    @Test public void aMessageThatArrivesHiddenByAnUnsendIsShownOrGetsTheNotice() {
+        Settings.KEEP_UNSENT_MESSAGES.save(true);
+        Map<String, String> hidden = ext("s:invisible", "2000,1000", "a:other", "x");
+
+        FakeArrivedMessage text = arriveWithBody(new FakeArrivedMessage(7101, 2000, "{\"text\":\"hi\"}", hidden).hidden(), 0);
+        assertEquals(0, text.getSvrStatus());
+        assertFalse(text.isRecalled());
+        assertFalse(text.getExt().containsKey("s:invisible"));
+        assertEquals("x", text.getExt().get("a:other"));
+        assertEquals(1, KeptUnsentStore.count());
+
+        // Nothing came with it: the chat says it was unsent, in place of nothing at all.
+        FakeArrivedMessage empty = arriveWithBody(new FakeArrivedMessage(7102, 2000, "{}", hidden).hidden(), 0);
+        assertEquals(0, empty.getSvrStatus());
+        assertTrue(empty.isRecalled());
+        assertEquals("2000", empty.getExt().get("s:recall_uid"));
+        assertFalse(empty.getExt().containsKey("s:invisible"));
+        assertEquals("a notice isn't a kept message", 1, KeptUnsentStore.count());
+    }
+
+    @Test public void aMessageHiddenForAnotherReasonStaysHidden() {
+        Settings.KEEP_UNSENT_MESSAGES.save(true);
+        String content = "{\"text\":\"hi\"}";
+        // Deleted for yourself, held back from you alone, shown only to one person in a group,
+        // and your own message.
+        FakeArrivedMessage[] others = {
+                new FakeArrivedMessage(7201, 2000, content, ext("s:invisible", "1000")),
+                new FakeArrivedMessage(7202, 2000, content, ext("s:visible", "2000")),
+                new FakeArrivedMessage(7203, 2000, content, ext("s:visible", "3000", "s:invisible", "1000,2000")),
+                new FakeArrivedMessage(7204, 1000, content, ext("s:invisible", "1000")),
+        };
+        for (FakeArrivedMessage message : others) {
+            Object before = message.getExt();
+            assertEquals(1, arriveWithBody(message.hidden(), 0).getSvrStatus());
+            assertSame(before, message.getExt());
+        }
+        // The server says the message itself is gone, or doesn't say how it stands.
+        Map<String, String> unsent = ext("s:invisible", "1000,2000");
+        assertEquals(1, arriveWithBody(new FakeArrivedMessage(7205, 2000, content, unsent).hidden(), 1).getSvrStatus());
+        assertEquals(1, arriveWithBody(new FakeArrivedMessage(7206, 2000, content, unsent).hidden(), null).getSvrStatus());
+        // The stored copy was hidden already.
+        FakeArrivedMessage stored = new FakeArrivedMessage(7207, 2000, content, unsent).hidden();
+        KeepUnsent.arriving(stored, new FakeBody(0));
+        KeepUnsent.keepArrived(stored);
+        assertEquals(1, stored.getSvrStatus());
+        // The switch is off.
+        Settings.KEEP_UNSENT_MESSAGES.save(false);
+        assertEquals(1, arriveWithBody(new FakeArrivedMessage(7208, 2000, content, unsent).hidden(), 0).getSvrStatus());
+        assertEquals(0, KeptUnsentStore.count());
+    }
+
+    private static FakeArrivedMessage arriveWithBody(FakeArrivedMessage message, Integer status) {
+        KeepUnsent.arriving(null, new FakeBody(status));
+        KeepUnsent.keepArrived(message);
+        return message;
+    }
+
+    @Test public void newerExtensionsThatHideAShownMessageFromItsSenderTooAreKeptOut() {
+        FakeStoredMessage stored = new FakeStoredMessage(5001, 2000, ext("s:server_message_id", "5001"));
+        Map<String, String> update = ext("s:server_message_id", "5001", "s:invisible", "1000,2000");
+        assertSame("the switch is off", update, KeepUnsent.keepExtUpdate(update, stored, new FakeBody(0)));
+
+        Settings.KEEP_UNSENT_MESSAGES.save(true);
+        assertEquals(ext("s:server_message_id", "5001"), KeepUnsent.keepExtUpdate(update, stored, new FakeBody(0)));
+        assertEquals(ext(), KeepUnsent.keepExtUpdate(ext("s:visible", ""), new FakeStoredMessage(5002, 2000, ext()), new FakeBody(0)));
+        assertEquals(2, KeptUnsentStore.count());
+        // A kept one says so, the same as any other.
+        assertEquals("{\"text\":\"hi  (unsent)\"}", KeepUnsent.markContent(new FakeMessage(5001), "{\"text\":\"hi\"}"));
+
+        // Deleted for yourself, your own message, one that is hidden already, and one the server took down.
+        Map<String, String> forMe = ext("s:invisible", "1000");
+        assertSame(forMe, KeepUnsent.keepExtUpdate(forMe, stored, new FakeBody(0)));
+        FakeStoredMessage mine = new FakeStoredMessage(5003, 1000, ext());
+        assertSame(update, KeepUnsent.keepExtUpdate(update, mine, new FakeBody(0)));
+        FakeStoredMessage gone = new FakeStoredMessage(5004, 2000, ext());
+        gone.status = 1;
+        assertSame(update, KeepUnsent.keepExtUpdate(update, gone, new FakeBody(0)));
+        assertSame(update, KeepUnsent.keepExtUpdate(update, stored, new FakeBody(1)));
+        assertEquals(2, KeptUnsentStore.count());
+    }
+
+    @Test public void aRefreshThatHidesAShownMessageFromItsSenderTooSavesTheStoredOne() {
+        Settings.KEEP_UNSENT_MESSAGES.save(true);
+        FakeStoredMessage stored = new FakeStoredMessage(5001, 2000, ext());
+        List<FakeStoredMessage> hidden = Collections.singletonList(new FakeStoredMessage(5001, 2000, ext("s:invisible", "1000,2000")));
+        assertEquals(Collections.singletonList(stored), KeepUnsent.keepRefreshed(new FakeRefreshCallback(stored), hidden));
+        assertEquals(1, KeptUnsentStore.count());
+
+        List<FakeStoredMessage> forMe = Collections.singletonList(new FakeStoredMessage(5001, 2000, ext("s:invisible", "1000")));
+        assertSame(forMe, KeepUnsent.keepRefreshed(new FakeRefreshCallback(stored), forMe));
+        stored.status = 1;
+        assertSame(hidden, KeepUnsent.keepRefreshed(new FakeRefreshCallback(stored), hidden));
+    }
+
     @Test public void aMessageThatArrivesUnsentIsLeftAloneWhenNothingIsKept() {
         Map<String, String> unsent = ext("s:is_recalled", "1", "s:recall_uid", "2000");
         // The switch is off.
@@ -351,7 +493,7 @@ public class KeepUnsentTest {
         assertTrue(arrive(new FakeArrivedMessage(6001, 1000, "{\"text\":\"hi\"}", ext("s:is_recalled", "1", "s:recall_uid", "1000"))).isRecalled());
         assertTrue(arrive(new FakeArrivedMessage(6001, 1000, "{\"text\":\"hi\"}", ext("s:is_recalled", "1"))).isRecalled());
         // A message that isn't unsent goes through as it came.
-        Map<String, String> plain = ext("s:visible", "1");
+        Map<String, String> plain = ext("s:visible", "1000,2000");
         FakeArrivedMessage ordinary = arrive(new FakeArrivedMessage(6002, 2000, "{\"text\":\"hi\"}", plain));
         assertSame(plain, ordinary.getExt());
 
@@ -373,9 +515,9 @@ public class KeepUnsentTest {
     @Test public void aStoredMessageTheServerNowSaysWasUnsentIsKeptToo() {
         Settings.KEEP_UNSENT_MESSAGES.save(true);
         // The converter starts on the stored copy, then writes the server's unsent extensions into it.
-        FakeArrivedMessage stored = new FakeArrivedMessage(6001, 2000, "{\"text\":\"hi\"}", ext("s:visible", "1"));
+        FakeArrivedMessage stored = new FakeArrivedMessage(6001, 2000, "{\"text\":\"hi\"}", ext("s:visible", "1000,2000"));
         KeepUnsent.arriving(stored, null);
-        stored.setExt(ext("s:visible", "1", "s:is_recalled", "1", "s:recall_uid", "2000"));
+        stored.setExt(ext("s:visible", "1000,2000", "s:is_recalled", "1", "s:recall_uid", "2000"));
         KeepUnsent.keepArrived(stored);
 
         assertFalse(stored.isRecalled());

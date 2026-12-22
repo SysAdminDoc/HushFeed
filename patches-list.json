@@ -11509,6 +11509,65 @@
       ]
     },
     {
+      "name": "Paused video buttons",
+      "description": "Adds Find song and Translate buttons on either side of the play icon while a video is paused. Find song names the song with Shazam. Translate opens the picture in Google Translate or Google Lens, and the screen where you crop a picture gets a Translate button too. Starts off. Turn it on in Hushfeed settings > Feed screen.",
+      "category": "Interface",
+      "use": true,
+      "dependencies": [
+        "Block author button",
+        "Patch",
+        "Settings"
+      ],
+      "compatiblePackages": {
+        "com.zhiliaoapp.musically": [
+          "48.3.3"
+        ]
+      },
+      "compatibility": [
+        {
+          "name": "TikTok",
+          "packageName": "com.zhiliaoapp.musically",
+          "description": null,
+          "appIconColor": 16657493,
+          "signatures": [
+            "9041803e91bcb814b4b4399fb5c85a91640b755e5e8ba76813814bf4cf2ab5ba"
+          ],
+          "targets": [
+            {
+              "version": "48.3.3",
+              "experimental": false,
+              "versionCodes": {
+                "ARM64_V8A": 2024803030,
+                "ARMEABI_V7A": 2024803030,
+                "X86": 2024803030,
+                "X86_64": 2024803030
+              }
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "key": "paused_find_song",
+          "title": "Default: paused find song",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "paused_translate",
+          "title": "Default: paused translate",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        }
+      ]
+    },
+    {
       "name": "Picture-in-picture",
       "description": "Keeps the video playing in a small window when you leave TikTok, so you can keep watching while you use other apps. Starts off. Turn it on in Hushfeed settings > Playback.",
       "category": "Playback",

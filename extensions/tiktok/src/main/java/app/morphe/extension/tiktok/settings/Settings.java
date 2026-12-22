@@ -1749,6 +1749,10 @@ public class Settings extends BaseSettings {
     public static final StringSetting VIDEO_BUTTON_SIZE = new StringSetting("video_button_size", "48");
     /** Those buttons stand in a column over TikTok's own on the right, not where they were dragged (#433). */
     public static final BooleanSetting VIDEO_BUTTONS_OVER_RAIL = new BooleanSetting("video_buttons_over_rail", FALSE);
+    /** Find song beside the play icon while a video is paused (#765). */
+    public static final BooleanSetting PAUSED_FIND_SONG = new BooleanSetting("paused_find_song", FALSE);
+    /** Translate beside the play icon while a video is paused, and on the screen that crops its picture (#765). */
+    public static final BooleanSetting PAUSED_TRANSLATE = new BooleanSetting("paused_translate", FALSE);
     /** Holding TikTok's own save button in the right column downloads the video (#433). */
     public static final BooleanSetting HOLD_SAVE_TO_DOWNLOAD = new BooleanSetting("hold_save_to_download", FALSE);
     /**

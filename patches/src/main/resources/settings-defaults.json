@@ -923,6 +923,10 @@
       "comments_full_height",
       "comment_sheet_height"
     ],
+    "Paused video buttons": [
+      "paused_find_song",
+      "paused_translate"
+    ],
     "Picture-in-picture": [
       "picture_in_picture",
       "picture_in_picture_menu",
@@ -5598,6 +5602,18 @@
     "pause_on_comments": {
       "field": "PAUSE_ON_COMMENTS",
       "key": "pause_on_comments",
+      "type": "boolean",
+      "default": false
+    },
+    "paused_find_song": {
+      "field": "PAUSED_FIND_SONG",
+      "key": "paused_find_song",
+      "type": "boolean",
+      "default": false
+    },
+    "paused_translate": {
+      "field": "PAUSED_TRANSLATE",
+      "key": "paused_translate",
       "type": "boolean",
       "default": false
     },

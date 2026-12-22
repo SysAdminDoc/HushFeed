@@ -195,6 +195,7 @@ public class SettingsStatus {
     public static boolean refreshRateEnabled = false;
     public static boolean cameraBrightnessEnabled = false;
     public static boolean galleryVideoPreviewEnabled = false;
+    public static boolean pausedVideoButtonsEnabled = false;
     public static boolean effectDeviceSpoofEnabled = false;
     public static boolean gameLiveDeviceEnabled = false;
     public static boolean launcherShortcutsEnabled = false;
@@ -831,6 +832,10 @@ public class SettingsStatus {
 
     public static void enableGalleryVideoPreview() {
         galleryVideoPreviewEnabled = true;
+    }
+
+    public static void enablePausedVideoButtons() {
+        pausedVideoButtonsEnabled = true;
     }
 
     public static void enableCameraBrightness() {

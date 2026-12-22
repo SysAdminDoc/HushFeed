@@ -4082,3 +4082,10 @@ Unblocked you,取消了拉黑
 Noticed %1$s,发现于 %1$s
 "Blocked you, noticed %1$s",拉黑了你，发现于 %1$s
 "Unblocked you, noticed %1$s",取消了拉黑，发现于 %1$s
+Show Find song on paused videos,在暂停的视频上显示“查找歌曲”
+Add a Find song button beside the play icon while a video is paused. It names the song with Shazam.,视频暂停时，在播放图标旁添加“查找歌曲”按钮。它用 Shazam 识别歌曲.
+Show Translate on paused videos,在暂停的视频上显示“翻译”
+"Add a Translate button beside the play icon while a video is paused, and one on the screen where you crop its picture. The picture opens in Google Translate or Google Lens, so it goes to Google.",视频暂停时，在播放图标旁添加“翻译”按钮，在裁剪其画面的屏幕上也添加一个。画面会在 Google 翻译或 Google 智能镜头中打开，因此会发送给 Google.
+Find song,查找歌曲
+The picture couldn't be read. Try again.,无法读取图片。请重试.
+No app here reads pictures. Install the Google app.,没有可读取图片的应用。请安装 Google 应用.

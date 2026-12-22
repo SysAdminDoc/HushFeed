@@ -4693,3 +4693,13 @@ Noticed %1$s	Fark edildi: %1$s
 Blocked you, noticed %1$s	Seni engelledi, fark edildi: %1$s
 # context: A line under a person's name. %1$s is the date and time this phone first saw it
 Unblocked you, noticed %1$s	Engelini kaldırdı, fark edildi: %1$s
+Show Find song on paused videos	Duraklatılan videolarda Şarkıyı bul düğmesini göster
+Add a Find song button beside the play icon while a video is paused. It names the song with Shazam.	Video duraklatılmışken oynatma simgesinin yanına bir Şarkıyı bul düğmesi ekler. Şarkıyı Shazam ile tanır.
+Show Translate on paused videos	Duraklatılan videolarda Çevir düğmesini göster
+Add a Translate button beside the play icon while a video is paused, and one on the screen where you crop its picture. The picture opens in Google Translate or Google Lens, so it goes to Google.	Video duraklatılmışken oynatma simgesinin yanına bir Çevir düğmesi ekler, bir tane de görüntüsünü kırptığın ekrana. Görüntü Google Çeviri veya Google Lens'te açılır, yani Google'a gider.
+# context: The label under a round button on a paused video, about 12 characters wide. A tap names the song that's playing
+Find song	Şarkıyı bul
+# context: A short message after a tap on Translate, when the paused picture couldn't be copied
+The picture couldn't be read. Try again.	Görüntü okunamadı. Tekrar dene.
+# context: A short message after a tap on Translate, when the phone has no app that takes a picture
+No app here reads pictures. Install the Google app.	Görüntü okuyan uygulama yok. Google uygulamasını yükle.

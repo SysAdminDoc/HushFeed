@@ -4082,3 +4082,10 @@ Unblocked you,Đã bỏ chặn bạn
 Noticed %1$s,Nhận thấy lúc %1$s
 "Blocked you, noticed %1$s","Đã chặn bạn, nhận thấy lúc %1$s"
 "Unblocked you, noticed %1$s","Đã bỏ chặn bạn, nhận thấy lúc %1$s"
+Show Find song on paused videos,Hiển thị Tìm bài hát trên video đang tạm dừng
+Add a Find song button beside the play icon while a video is paused. It names the song with Shazam.,Thêm nút Tìm bài hát cạnh biểu tượng phát khi video đang tạm dừng. Nút này nhận diện bài hát bằng Shazam.
+Show Translate on paused videos,Hiển thị Dịch trên video đang tạm dừng
+"Add a Translate button beside the play icon while a video is paused, and one on the screen where you crop its picture. The picture opens in Google Translate or Google Lens, so it goes to Google.","Thêm nút Dịch cạnh biểu tượng phát khi video đang tạm dừng, và một nút trên màn hình nơi bạn cắt hình của video. Hình mở trong Google Dịch hoặc Google Lens, nên sẽ được gửi đến Google."
+Find song,Tìm bài hát
+The picture couldn't be read. Try again.,Không đọc được hình. Hãy thử lại.
+No app here reads pictures. Install the Google app.,Không có ứng dụng đọc hình. Hãy cài ứng dụng Google.

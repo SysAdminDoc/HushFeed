@@ -4980,3 +4980,13 @@ Noticed %1$s	لوحظ %1$s
 Blocked you, noticed %1$s	حظرك، ولوحظ ذلك %1$s
 # context: A line under a person's name. %1$s is the date and time this phone first saw it
 Unblocked you, noticed %1$s	ألغى حظرك، ولوحظ ذلك %1$s
+Show Find song on paused videos	إظهار «العثور على الأغنية» على الفيديوهات المتوقفة
+Add a Find song button beside the play icon while a video is paused. It names the song with Shazam.	أضف زر «العثور على الأغنية» بجانب أيقونة التشغيل عندما يكون الفيديو متوقفًا مؤقتًا. يتعرف على الأغنية عبر Shazam.
+Show Translate on paused videos	إظهار «ترجمة» على الفيديوهات المتوقفة
+Add a Translate button beside the play icon while a video is paused, and one on the screen where you crop its picture. The picture opens in Google Translate or Google Lens, so it goes to Google.	أضف زر «ترجمة» بجانب أيقونة التشغيل عندما يكون الفيديو متوقفًا مؤقتًا، وزرًا آخر على الشاشة التي تقص فيها صورته. تُفتح الصورة في ترجمة Google أو عدسة Google، لذا تصل إلى Google.
+# context: The label under a round button on a paused video, about 12 characters wide. A tap names the song that's playing
+Find song	ابحث عن الأغنية
+# context: A short message after a tap on Translate, when the paused picture couldn't be copied
+The picture couldn't be read. Try again.	تعذرت قراءة الصورة. حاول مرة أخرى.
+# context: A short message after a tap on Translate, when the phone has no app that takes a picture
+No app here reads pictures. Install the Google app.	لا تطبيق هنا يقرأ الصور. ثبّت تطبيق Google.

@@ -391,7 +391,7 @@ public final class BlockAuthorOverlay {
     }
 
     /** Hushfeed button size (#433), in dp: the standard 48 for anything it doesn't offer. */
-    static int buttonSizeDp() {
+    public static int buttonSizeDp() {
         try {
             int dp = Integer.parseInt(Settings.VIDEO_BUTTON_SIZE.get().trim());
             if (dp >= MIN_BUTTON_SIZE_DP && dp <= MAX_BUTTON_SIZE_DP) return dp;

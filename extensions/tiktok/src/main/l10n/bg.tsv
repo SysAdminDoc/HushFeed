@@ -4696,3 +4696,13 @@ Noticed %1$s	Забелязано %1$s
 Blocked you, noticed %1$s	Блокира те, забелязано %1$s
 # context: A line under a person's name. %1$s is the date and time this phone first saw it
 Unblocked you, noticed %1$s	Отблокира те, забелязано %1$s
+Show Find song on paused videos	Показване на „Намери песента“ върху спрени видеа
+Add a Find song button beside the play icon while a video is paused. It names the song with Shazam.	Добавя бутон „Намери песента“ до иконата за пускане, докато видеото е на пауза. Разпознава песента с Shazam.
+Show Translate on paused videos	Показване на „Превод“ върху спрени видеа
+Add a Translate button beside the play icon while a video is paused, and one on the screen where you crop its picture. The picture opens in Google Translate or Google Lens, so it goes to Google.	Добавя бутон „Превод“ до иконата за пускане, докато видеото е на пауза, и още един на екрана, където изрязваш картината му. Картината се отваря в Google Преводач или Google Lens, така че отива при Google.
+# context: The label under a round button on a paused video, about 12 characters wide. A tap names the song that's playing
+Find song	Намери песента
+# context: A short message after a tap on Translate, when the paused picture couldn't be copied
+The picture couldn't be read. Try again.	Картината не се прочете. Опитай пак.
+# context: A short message after a tap on Translate, when the phone has no app that takes a picture
+No app here reads pictures. Install the Google app.	Няма приложение за картини. Инсталирай Google.

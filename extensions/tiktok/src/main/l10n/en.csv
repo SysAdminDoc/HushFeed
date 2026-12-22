@@ -283,6 +283,8 @@ Activity log cleared,Activity log cleared
 Activity status,Activity status
 Add,Add
 "Add a Block sound button under Save on a sound's page, the one the spinning record on a video opens. It skips every video that uses that sound.","Add a Block sound button under Save on a sound's page, the one the spinning record on a video opens. It skips every video that uses that sound."
+Add a Find song button beside the play icon while a video is paused. It names the song with Shazam.,Add a Find song button beside the play icon while a video is paused. It names the song with Shazam.
+"Add a Translate button beside the play icon while a video is paused, and one on the screen where you crop its picture. The picture opens in Google Translate or Google Lens, so it goes to Google.","Add a Translate button beside the play icon while a video is paused, and one on the screen where you crop its picture. The picture opens in Google Translate or Google Lens, so it goes to Google."
 Add a button beside the block control that saves the video on screen in one tap. Drag it wherever you like.,Add a button beside the block control that saves the video on screen in one tap. Drag it wherever you like.
 Add a button beside the block control that turns the feed's sound off and on.,Add a button beside the block control that turns the feed's sound off and on.
 Add a button beside the block control to send feedback about the current video.,Add a button beside the block control to send feedback about the current video.
@@ -1077,6 +1079,7 @@ Filter: %1$s,Filter: %1$s
 Find and reopen the videos you liked only on this phone,Find and reopen the videos you liked only on this phone
 Find and reopen the videos you've watched on this phone,Find and reopen the videos you've watched on this phone
 Find one person's comments,Find one person's comments
+Find song,Find song
 Find the sound on YouTube Music,Find the sound on YouTube Music
 First caller,First caller
 First rejection:,First rejection:
@@ -2013,6 +2016,7 @@ No LIVE found. Reopen the LIVE.,No LIVE found. Reopen the LIVE.
 No Wi-Fi for 30 minutes. Save again on Wi-Fi.,No Wi-Fi for 30 minutes. Save again on Wi-Fi.
 No accounts are excluded yet. Add a handle or user ID above.,No accounts are excluded yet. Add a handle or user ID above.
 No accounts are showing in this list,No accounts are showing in this list
+No app here reads pictures. Install the Google app.,No app here reads pictures. Install the Google app.
 No app on this phone opens that file,No app on this phone opens that file
 No app on this phone opens web links,No app on this phone opens web links
 No apps match this search,No apps match this search
@@ -2976,12 +2980,14 @@ Show %1$s's profile card,Show %1$s's profile card
 Show @username beside a video instead of the display name the creator chose.,Show @username beside a video instead of the display name the creator chose.
 Show Auto scroll in the hold menu,Show Auto scroll in the hold menu
 Show Block sound on sound pages,Show Block sound on sound pages
+Show Find song on paused videos,Show Find song on paused videos
 Show For You and Following in black.,Show For You and Following in black.
 Show See translation,Show See translation
 "Show Thoughts on profiles and in your inbox, and the prompt to share one, for accounts TikTok hasn't turned them on for. TikTok's servers may still refuse to post one. Restart TikTok to apply this.","Show Thoughts on profiles and in your inbox, and the prompt to share one, for accounts TikTok hasn't turned them on for. TikTok's servers may still refuse to post one. Restart TikTok to apply this."
 "Show TikTok's button for recording a spoken comment, on accounts that don't have it yet. Other people can play what you post.","Show TikTok's button for recording a spoken comment, on accounts that don't have it yet. Other people can play what you post."
 Show TikTok's feed buttons,Show TikTok's feed buttons
 Show TikTok's own progress bar on videos where it's normally hidden.,Show TikTok's own progress bar on videos where it's normally hidden.
+Show Translate on paused videos,Show Translate on paused videos
 Show a LIVE under the status bar,Show a LIVE under the status bar
 Show a Preview video button on the camera and LIVE preview screens. The video plays only on your device. It won't be recorded or broadcast.,Show a Preview video button on the camera and LIVE preview screens. The video plays only on your device. It won't be recorded or broadcast.
 Show a message of your own each time TikTok opens.,Show a message of your own each time TikTok opens.
@@ -3504,6 +3510,7 @@ The note after a comment warns you once this many went out in the last hour. The
 "The override couldn't be applied: %1$s. Edit the field values, or reset the override.","The override couldn't be applied: %1$s. Edit the field values, or reset the override."
 "The override doesn't say what list to return. Edit the field values, or reset the override.","The override doesn't say what list to return. Edit the field values, or reset the override."
 The partial file couldn't be removed. Delete it from the folder you chose.,The partial file couldn't be removed. Delete it from the folder you chose.
+The picture couldn't be read. Try again.,The picture couldn't be read. Try again.
 "The port the proxy listens on, like 8080 or 1080.","The port the proxy listens on, like 8080 or 1080."
 The preset couldn't be saved. Try again.,The preset couldn't be saved. Try again.
 The presets couldn't load. Open the Lab again.,The presets couldn't load. Open the Lab again.

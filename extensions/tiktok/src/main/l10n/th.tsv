@@ -4696,3 +4696,13 @@ Noticed %1$s	พบเมื่อ %1$s
 Blocked you, noticed %1$s	บล็อกคุณแล้ว พบเมื่อ %1$s
 # context: A line under a person's name. %1$s is the date and time this phone first saw it
 Unblocked you, noticed %1$s	เลิกบล็อกคุณแล้ว พบเมื่อ %1$s
+Show Find song on paused videos	แสดงปุ่มค้นหาเพลงบนวิดีโอที่หยุดชั่วคราว
+Add a Find song button beside the play icon while a video is paused. It names the song with Shazam.	เพิ่มปุ่มค้นหาเพลงข้างไอคอนเล่นขณะที่วิดีโอหยุดชั่วคราว ปุ่มนี้ระบุเพลงด้วย Shazam
+Show Translate on paused videos	แสดงปุ่มแปลบนวิดีโอที่หยุดชั่วคราว
+Add a Translate button beside the play icon while a video is paused, and one on the screen where you crop its picture. The picture opens in Google Translate or Google Lens, so it goes to Google.	เพิ่มปุ่มแปลข้างไอคอนเล่นขณะที่วิดีโอหยุดชั่วคราว และอีกปุ่มบนหน้าจอที่คุณครอบตัดภาพของวิดีโอ ภาพจะเปิดใน Google แปลภาษาหรือ Google Lens ภาพจึงถูกส่งไปยัง Google
+# context: The label under a round button on a paused video, about 12 characters wide. A tap names the song that's playing
+Find song	ค้นหาเพลง
+# context: A short message after a tap on Translate, when the paused picture couldn't be copied
+The picture couldn't be read. Try again.	อ่านภาพไม่ได้ ลองอีกครั้ง
+# context: A short message after a tap on Translate, when the phone has no app that takes a picture
+No app here reads pictures. Install the Google app.	ไม่มีแอปที่อ่านภาพได้ ติดตั้งแอป Google

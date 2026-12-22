@@ -157,6 +157,11 @@ public class FeedScreenCoverageTest {
                 "block_sound_button", "not_interested_button", "feed_mute_button", "download_button"}) {
             put(button, YES, YES, NONE);
         }
+        // Beside the play icon of whichever cell just paused, in either window. A LIVE room has no
+        // play icon.
+        for (String paused : new String[]{"paused_find_song", "paused_translate"}) {
+            put(paused, YES, YES, NONE);
+        }
         // The chooser after a Not interested tap, so it reaches where that button does.
         put("not_interested_also_filter", YES, YES, NONE);
         // Their size and the line over TikTok's column go wherever the buttons do (#433). TikTok's

@@ -133,6 +133,9 @@ extensions/tiktok/src/main/java/app/morphe/extension/tiktok/inbox/InboxRenderedM
 extensions/tiktok/src/main/java/app/morphe/extension/tiktok/inbox/InboxRenderedModels.java|LLLFF
 extensions/tiktok/src/main/java/app/morphe/extension/tiktok/inbox/InboxRenderedModels.java|LLLI
 extensions/tiktok/src/main/java/app/morphe/extension/tiktok/inbox/InboxRenderedModels.java|LLLIIII
+extensions/tiktok/src/main/java/app/morphe/extension/tiktok/interaction/CropTranslateButton.java|q0
+extensions/tiktok/src/main/java/app/morphe/extension/tiktok/interaction/CropTranslateButton.java|q1
+extensions/tiktok/src/main/java/app/morphe/extension/tiktok/interaction/CropTranslateButton.java|qw
 extensions/tiktok/src/main/java/app/morphe/extension/tiktok/interaction/GestureActions.java|jtw
 extensions/tiktok/src/main/java/app/morphe/extension/tiktok/interaction/GestureActions.java|jv0
 extensions/tiktok/src/main/java/app/morphe/extension/tiktok/live/LiveChatLog.java|LJIL

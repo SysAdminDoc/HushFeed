@@ -46,6 +46,8 @@ public final class OverlayGlyphDrawable extends Drawable {
         EYE,
         /** An eye with a slash through it: the controls are invisible. */
         EYE_OFF,
+        /** A character of one script beside the letter A: translate the picture. */
+        TRANSLATE,
     }
 
     /** Each glyph sits inside this fraction of the shorter side. */
@@ -145,6 +147,22 @@ public final class OverlayGlyphDrawable extends Drawable {
                     float slash = r * 0.85f;
                     canvas.drawLine(cx - slash, cy - slash, cx + slash, cy + slash, paint);
                 }
+                break;
+            }
+
+            case TRANSLATE: {
+                // The character stands up and left, the letter down and right, clear of each other.
+                float middle = cx - r * 0.42f;
+                float bar = cy - r * 0.65f;
+                canvas.drawLine(middle, cy - r * 0.95f, middle, bar, paint);
+                canvas.drawLine(middle - r * 0.55f, bar, middle + r * 0.55f, bar, paint);
+                canvas.drawLine(middle + r * 0.3f, bar, middle - r * 0.5f, cy + r * 0.3f, paint);
+                canvas.drawLine(middle - r * 0.3f, bar, middle + r * 0.3f, cy + r * 0.1f, paint);
+                float top = cx + r * 0.5f;
+                float foot = cy + r * 0.95f;
+                canvas.drawLine(top, cy - r * 0.1f, top - r * 0.45f, foot, paint);
+                canvas.drawLine(top, cy - r * 0.1f, top + r * 0.45f, foot, paint);
+                canvas.drawLine(top - r * 0.27f, cy + r * 0.55f, top + r * 0.27f, cy + r * 0.55f, paint);
                 break;
             }
 

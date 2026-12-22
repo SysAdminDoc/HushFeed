@@ -923,6 +923,10 @@
       "COMMENTS_FULL_HEIGHT",
       "COMMENT_SHEET_HEIGHT"
     ],
+    "Paused video buttons": [
+      "PAUSED_FIND_SONG",
+      "PAUSED_TRANSLATE"
+    ],
     "Picture-in-picture": [
       "PICTURE_IN_PICTURE",
       "PICTURE_IN_PICTURE_MENU",

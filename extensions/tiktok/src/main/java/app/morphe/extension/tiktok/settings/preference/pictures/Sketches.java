@@ -77,6 +77,8 @@ public final class Sketches {
         toggle("hide_feed_follow_button", FeedSketches::hideFollowButton);
         toggle("hide_feed_save_button", FeedSketches::hideSaveButton);
         toggle("outline_feed_buttons", FeedSketches::outlineButtons);
+        toggle("paused_find_song", FeedSketches::pausedFindSong);
+        toggle("paused_translate", FeedSketches::pausedTranslate);
         toggle("always_show_publish_date", FeedSketches::alwaysShowDate);
         toggle("publish_date_exact_time", FeedSketches::exactTime);
         toggle("publish_date_time_zone", FeedSketches::timeZone);

@@ -4693,3 +4693,13 @@ Noticed %1$s	Notato: %1$s
 Blocked you, noticed %1$s	Ti ha bloccato, notato: %1$s
 # context: A line under a person's name. %1$s is the date and time this phone first saw it
 Unblocked you, noticed %1$s	Ti ha sbloccato, notato: %1$s
+Show Find song on paused videos	Mostra Trova canzone sui video in pausa
+Add a Find song button beside the play icon while a video is paused. It names the song with Shazam.	Aggiunge un pulsante Trova canzone accanto all'icona di riproduzione mentre un video è in pausa. Identifica la canzone con Shazam.
+Show Translate on paused videos	Mostra Traduci sui video in pausa
+Add a Translate button beside the play icon while a video is paused, and one on the screen where you crop its picture. The picture opens in Google Translate or Google Lens, so it goes to Google.	Aggiunge un pulsante Traduci accanto all'icona di riproduzione mentre un video è in pausa, e uno nella schermata in cui ne ritagli l'immagine. L'immagine si apre in Google Traduttore o Google Lens, quindi arriva a Google.
+# context: The label under a round button on a paused video, about 12 characters wide. A tap names the song that's playing
+Find song	Trova canzone
+# context: A short message after a tap on Translate, when the paused picture couldn't be copied
+The picture couldn't be read. Try again.	Impossibile leggere l'immagine. Riprova.
+# context: A short message after a tap on Translate, when the phone has no app that takes a picture
+No app here reads pictures. Install the Google app.	Nessuna app legge immagini. Installa l'app Google.

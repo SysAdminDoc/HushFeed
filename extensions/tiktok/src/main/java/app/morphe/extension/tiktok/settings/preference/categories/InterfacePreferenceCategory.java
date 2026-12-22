@@ -76,6 +76,7 @@ public final class InterfacePreferenceCategory extends ConditionalPreferenceCate
                 || SettingsStatus.notInterestedEnabled
                 || SettingsStatus.feedMuteEnabled
                 || SettingsStatus.advancedDownloadsEnabled
+                || SettingsStatus.pausedVideoButtonsEnabled
                 || SettingsStatus.hideSoundPageButtonsEnabled
                 || SettingsStatus.automaticClearDisplayEnabled
                 || SettingsStatus.liteClearDisplayEnabled
@@ -262,7 +263,7 @@ public final class InterfacePreferenceCategory extends ConditionalPreferenceCate
         boolean any = SettingsStatus.blockAuthorEnabled || SettingsStatus.notInterestedEnabled
                 || SettingsStatus.feedMuteEnabled || SettingsStatus.advancedDownloadsEnabled
                 || (SettingsStatus.soundPageBlockEnabled && SettingsStatus.feedFilterEnabled)
-                || SettingsStatus.hideSoundPageButtonsEnabled;
+                || SettingsStatus.hideSoundPageButtonsEnabled || SettingsStatus.pausedVideoButtonsEnabled;
         if (!any) return;
         addPreference(new SectionHeadingPreference(context, "Buttons on videos"));
         if (SettingsStatus.blockAuthorEnabled) {
@@ -329,6 +330,16 @@ public final class InterfacePreferenceCategory extends ConditionalPreferenceCate
             addPreference(new TogglePreference(context, "Show the save button on videos",
                     "Add a button beside the block control that saves the video on screen in one tap. Drag it wherever you like.",
                     Settings.DOWNLOAD_BUTTON));
+        }
+        // #765: these two only show while a video is paused, on either side of the play icon.
+        if (SettingsStatus.pausedVideoButtonsEnabled) {
+            addPreference(new TogglePreference(context, "Show Find song on paused videos",
+                    "Add a Find song button beside the play icon while a video is paused. It names the song with Shazam.",
+                    Settings.PAUSED_FIND_SONG));
+            addPreference(new TogglePreference(context, "Show Translate on paused videos",
+                    "Add a Translate button beside the play icon while a video is paused, and one on the screen where you crop its picture. "
+                            + "The picture opens in Google Translate or Google Lens, so it goes to Google.",
+                    Settings.PAUSED_TRANSLATE));
         }
         // #433: how big this card's buttons are, and where they stand.
         addPreference(new ChoicePreference(context, "Size of the buttons on videos", Settings.VIDEO_BUTTON_SIZE,

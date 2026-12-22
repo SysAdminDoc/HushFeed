@@ -4084,3 +4084,10 @@ Unblocked you,Membuka blokir Anda
 Noticed %1$s,Terdeteksi %1$s
 "Blocked you, noticed %1$s","Memblokir Anda, terdeteksi %1$s"
 "Unblocked you, noticed %1$s","Membuka blokir Anda, terdeteksi %1$s"
+Show Find song on paused videos,Tampilkan Cari lagu di video yang dijeda
+Add a Find song button beside the play icon while a video is paused. It names the song with Shazam.,Menambahkan tombol Cari lagu di samping ikon putar saat video dijeda. Tombol ini mengenali lagunya dengan Shazam.
+Show Translate on paused videos,Tampilkan Terjemahkan di video yang dijeda
+"Add a Translate button beside the play icon while a video is paused, and one on the screen where you crop its picture. The picture opens in Google Translate or Google Lens, so it goes to Google.","Menambahkan tombol Terjemahkan di samping ikon putar saat video dijeda, dan satu lagi di layar tempat kamu memotong gambarnya. Gambar dibuka di Google Terjemahan atau Google Lens, jadi gambarnya dikirim ke Google."
+Find song,Cari lagu
+The picture couldn't be read. Try again.,Gambar tidak bisa dibaca. Coba lagi.
+No app here reads pictures. Install the Google app.,Tak ada pembaca gambar. Pasang aplikasi Google.

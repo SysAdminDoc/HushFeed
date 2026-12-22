@@ -174,3 +174,6 @@ feed/LiteFeedOverlays.java|MUSIC_DISC_ID|47.8.2:fia|df_edit_filter|class-string:
 feed/LiteFeedOverlays.java|COUNT_ID|47.8.2:eir|df_edit_filter|class-string:right_container_comment|on:TuxTextView
 feed/LiteFeedOverlays.java|CAPTION_ID|47.8.2:desc|df_edit_filter|class-string:VideoDescView|at:3
 feed/LiteFeedOverlays.java|RELATED_SEARCH_ID|47.8.2:ev4|df_edit_filter|class-string:VideoPermanentBottomBar replace music for video|on:View
+interaction/CropTranslateButton.java|MORE_IDS|48.3.3:qw|df_search_biz|com.ss.android.ugc.aweme.search.pages.visualsearch.landingpage.assem.VisualSearchHeaderContainerAssem|on:TuxIconView#2
+interaction/CropTranslateButton.java|FRAME_IDS|48.3.3:q0|df_search_biz|com.ss.android.ugc.aweme.search.pages.visualsearch.landingpage.fragment.VisualSearchBackgroundFragmentV2|at:2
+interaction/CropTranslateButton.java|PICTURE_IDS|48.3.3:q1|df_search_biz|com.ss.android.ugc.aweme.search.pages.visualsearch.landingpage.fragment.VisualSearchBackgroundFragmentV2|on:ImageView

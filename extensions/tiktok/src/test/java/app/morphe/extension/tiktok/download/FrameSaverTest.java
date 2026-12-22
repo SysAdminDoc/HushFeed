@@ -324,6 +324,37 @@ public class FrameSaverTest {
         assertNothingSaved();
     }
 
+    /** #765: Translate reads the frame on screen the way a save does, held to a size, and keeps no file. */
+    @Test public void theFrameOnScreenIsReadForTranslateWithoutASave() throws Exception {
+        Post post = new Post("7350000000000000765", 1440, 2560);
+        List<Bitmap> stills = new ArrayList<>();
+        FrameSaver.onScreen(activity, post, 1600, stills::add);
+        assertNull("no video is up", stills.get(0));
+
+        SurfaceView empty = new SurfaceView(activity);
+        content.addView(empty, new FrameLayout.LayoutParams(400, 780));
+        ShowingTexture video = new ShowingTexture(activity);
+        show(video);
+        List<View> read = new ArrayList<>();
+        FrameSaver.surfaceReader = (view, into, copied) -> {
+            read.add(view);
+            copied.copied(false);
+        };
+        FrameSaver.onScreen(activity, post, 1600, stills::add);
+        assertEquals("the larger, empty surface is tried once", List.of(empty), read);
+        assertEquals(1, video.asked.size());
+        assertArrayEquals(new int[]{900, 1600}, video.asked.get(0));
+        assertEquals(900, stills.get(1).getWidth());
+        assertEquals(1600, stills.get(1).getHeight());
+
+        // A frame already inside the limit keeps its size.
+        FrameSaver.onScreen(activity, new Post("7350000000000000766", 576, 1024), 1600, stills::add);
+        assertArrayEquals(new int[]{576, 1024}, video.asked.get(1));
+        assertEquals("each read is answered once", 3, stills.size());
+        assertNothingSaved();
+        assertNull("a read says nothing", ShadowToast.getTextOfLatestToast());
+    }
+
     @Test public void aSurfaceWithNoFrameHandsTheReadToTheNextViewDown() throws Exception {
         // A SurfaceView PixelCopy answers with no data, the largest view showing, passes the read
         // on to the next view down rather than giving up.

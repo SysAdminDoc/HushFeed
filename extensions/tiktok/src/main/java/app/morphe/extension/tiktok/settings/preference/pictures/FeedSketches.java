@@ -567,4 +567,21 @@ final class FeedSketches {
         p.text(6, 150, 30, p.line);
         p.navigationBar();
     }
+
+    static void pausedFindSong(Phone p, boolean on) {
+        paused(p, on, WIDTH / 2f - 21);
+    }
+
+    static void pausedTranslate(Phone p, boolean on) {
+        paused(p, on, WIDTH / 2f + 21);
+    }
+
+    /** A paused video's play icon, with a button and its name [on] one side of it. */
+    private static void paused(Phone p, boolean on, float center) {
+        feed(p, USUAL, 0);
+        p.play(WIDTH / 2f, 76, 14, p.line);
+        if (!on) return;
+        p.circle(center, 76, 6, p.accent);
+        p.text(center - 6, 86, 12, p.accent);
+    }
 }

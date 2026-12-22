@@ -265,6 +265,7 @@ Every Hushfeed release, newest first.
 
 ### Bug Fixes
 
+* The colored tiles beside the categories in Hushfeed settings show whole again. Their top and bottom edges were cut off.
 * App lock keeps track of dialogs that open as the lock comes on. On phones that hide the window lock, it checks for dialogs when the screen lays out.
 * Background work sees the current screen when you switch activities.
 * The network report keeps request counts and sizes together when different kinds of requests arrive at once.

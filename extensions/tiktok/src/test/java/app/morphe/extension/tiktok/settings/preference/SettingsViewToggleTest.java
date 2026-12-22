@@ -253,6 +253,17 @@ public class SettingsViewToggleTest {
         assertNull("the grid switch promises a page with a chevron", chevron(render(grid)));
     }
 
+    @Test public void aCategorysTileIsNotCutOffByItsFrame() {
+        openHome();
+        for (SettingsMenuPreference menu : pages()) {
+            View icon = render(menu).findViewById(android.R.id.icon);
+            View frame = (View) icon.getParent();
+            assertEquals(menu.getTitle() + "'s tile", dp(CategoryTiles.TILE_DP), icon.getHeight());
+            assertTrue(menu.getTitle() + "'s tile starts above its frame", icon.getTop() >= 0);
+            assertTrue(menu.getTitle() + "'s tile runs out of its frame", icon.getBottom() <= frame.getHeight());
+        }
+    }
+
     /**
      * The grid shows a tile per category in place of their rows and group names, a tile opens its
      * page, and the choice is saved. The list view has no grid switch, since it has no categories.

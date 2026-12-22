@@ -265,8 +265,11 @@ public final class ScreenColors {
         // Android's own row pulls its frame 4 dp toward the edge, off the line the text starts on.
         boolean pulled = room instanceof ViewGroup.MarginLayoutParams
                 && ((ViewGroup.MarginLayoutParams) room).getMarginStart() != 0;
-        if (room.width != size + dp(icon, 14) || pulled) {
+        // A page row's frame is as tall as its plain icon, which would cut a category's taller tile.
+        boolean cut = room.height >= 0 && room.height != size;
+        if (room.width != size + dp(icon, 14) || cut || pulled) {
             room.width = size + dp(icon, 14);
+            if (cut) room.height = size;
             if (pulled) ((ViewGroup.MarginLayoutParams) room).setMarginStart(0);
             frame.setLayoutParams(room);
         }

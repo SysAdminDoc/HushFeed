@@ -240,7 +240,7 @@ internal fun MutableMethod.sizePostSheet() {
     val load = code[store - 1] as TwoRegisterInstruction
     check(implementation!!.registerCount == 20 && code[store - 1].opcode == Opcode.IGET_OBJECT &&
         load.registerA == 1 && load.registerB == 5 &&
-        code[store - 1].getReference<FieldReference>()?.toString() == "LX/0Kw0;->LIZ:$SHEET" &&
+        code[store - 1].getReference<FieldReference>()?.toString() == "LX/0KwV;->LIZ:$SHEET" &&
         code.any { it.getReference<MethodReference>()?.toString() == "LX/0KwV;->LJIIL(I)V" }) {
         "Share actions: the native sheet builder changed"
     }
@@ -259,7 +259,7 @@ internal fun MutableMethod.sizePostSheet() {
         invoke-virtual {v5, v0}, LX/0KwV;->LJIIL(I)V
         invoke-static {v2}, Ljava/lang/Float;->valueOf(F)Ljava/lang/Float;
         move-result-object v2
-        iget-object v1, v5, LX/0Kw0;->LIZ:$SHEET
+        iget-object v1, v5, LX/0KwV;->LIZ:$SHEET
         iput-object v2, v1, $SHEET->LLLL:Ljava/lang/Float;
         :native_size
         nop

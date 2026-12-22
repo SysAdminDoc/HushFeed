@@ -604,7 +604,7 @@ internal fun Method.navbarAddNameSite(): Int? {
         (index - 3 until index).all { before -> code[before].setsSpan() && code[before].registers()?.first() == 4 }
     } ?: return null
     val publication = code.indices.filter { code[it].getReference<FieldReference>()?.toString() in listOf(
-        "LX/1C5S;->LIZJ:$SPANNABLE", "$NAVBAR_NICKNAME_OWNER->LLLJIL:$SPANNABLE", "LX/0JAj;->LIZJ:Ljava/lang/CharSequence;") }
+        "LX/0UTr;->LIZJ:$SPANNABLE", "$NAVBAR_NICKNAME_OWNER->LLLJIL:$SPANNABLE", "LX/0JAj;->LIZJ:Ljava/lang/CharSequence;") }
     if (publication.isEmpty() || publication.any { it <= at } ||
         code.indices.count { before -> before < at && code[before].opcode == Opcode.NEW_INSTANCE &&
             code[before].getReference<com.android.tools.smali.dexlib2.iface.reference.TypeReference>()?.type == SPANNABLE &&

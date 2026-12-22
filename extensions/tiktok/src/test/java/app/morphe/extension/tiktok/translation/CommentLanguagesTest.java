@@ -246,6 +246,118 @@ public class CommentLanguagesTest {
         }
     }
 
+    /** TikTok's reply row (48.3.3 res/b/aht.xml): the comment, and a grey thread line as tall as the row. */
+    private android.widget.FrameLayout replyRow(TextView text, int start) {
+        android.widget.FrameLayout reply = new android.widget.FrameLayout(activity.get());
+        android.widget.FrameLayout comment = new android.widget.FrameLayout(activity.get());
+        ViewGroup.MarginLayoutParams at = new android.widget.FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        at.setMarginStart(start);
+        comment.addView(text, at);
+        reply.addView(comment, ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        ViewGroup.MarginLayoutParams thread = new android.widget.FrameLayout.LayoutParams(1, ViewGroup.LayoutParams.MATCH_PARENT);
+        thread.topMargin = 12;
+        thread.setMarginStart(66);
+        reply.addView(new View(activity.get()), thread);
+        return reply;
+    }
+
+    /** One pass the way a list lays a row out, with no limit on its height. */
+    private static void layOut(View reply) {
+        reply.measure(View.MeasureSpec.makeMeasureSpec(310, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+        reply.layout(0, 0, 310, reply.getMeasuredHeight());
+    }
+
+    @Test public void aReplysThreadLineLeavesTheTranslationInsideItsRow() throws Exception {
+        TextView text = new TextView(activity.get());
+        text.setText("Hola");
+        android.widget.FrameLayout reply = replyRow(text, 94);
+        row.addView(reply);
+        layOut(reply);
+        int alone = reply.getHeight();
+        CommentLanguages.bind(reply, new Comment("reply", "Hola"));
+        View panel = reply.getChildAt(2);
+        for (String shown : new String[]{"Translate", "¿Cómo estás hoy?"}) {
+            await(shown);
+            // New words mark the lines for a fresh measure, which every pass of the row's then gives them.
+            panel.requestLayout();
+            for (int pass = 0; pass < 2; pass++) {
+                layOut(reply);
+                assertEquals(shown + ": right under the reply", alone, panel.getTop());
+                assertEquals(shown + ": and in its row", reply.getHeight(), panel.getBottom());
+                assertEquals("the thread line runs on beside it", reply.getHeight(), reply.getChildAt(1).getBottom());
+            }
+            if (shown.equals("Translate")) find(reply, "Translate").performClick();
+        }
+    }
+
+    @Test public void theLinesStartWhereTheCommentTextDoes() {
+        for (int direction : new int[]{View.LAYOUT_DIRECTION_LTR, View.LAYOUT_DIRECTION_RTL}) {
+            TextView text = new TextView(activity.get());
+            text.setText("Hola");
+            android.widget.FrameLayout reply = replyRow(text, 94);
+            reply.setLayoutDirection(direction);
+            row.addView(reply);
+            CommentLanguages.bind(reply, new Comment("reply", "Hola"));
+            for (int pass = 0; pass < 2; pass++) {
+                idle();
+                layOut(reply);
+            }
+            TextView translate = find(reply, "Translate");
+            android.graphics.Rect line = new android.graphics.Rect(0, 0, translate.getWidth(), translate.getHeight());
+            reply.offsetDescendantRectToMyCoords(translate, line);
+            int start = direction == View.LAYOUT_DIRECTION_RTL ? 310 - line.right : line.left;
+            assertEquals("direction " + direction, 94, start + translate.getPaddingStart());
+            assertTrue(line.left >= 0 && line.right <= 310);
+            row.removeView(reply);
+        }
+    }
+
+    @Test public void tryAgainAsksForThatLanguageOnly() throws Exception {
+        CommentLanguages.Translator works = CommentLanguages.translator;
+        java.util.concurrent.atomic.AtomicBoolean refused = new java.util.concurrent.atomic.AtomicBoolean();
+        CommentLanguages.translator = (value, language, group) -> {
+            Object answer = works.request(value, language, group);
+            return refused.getAndSet(true) ? answer : new Response("another", "?");
+        };
+        bind("c1", "Bonjour");
+        find(row, "Translate").performClick();
+        await("¿Cómo estás hoy?");
+        assertFalse("a translation isn't a button", find(row, "¿Cómo estás hoy?").isClickable());
+        TextView failed = await("Couldn't translate this message. Try again.");
+        requests.clear();
+        assertTrue(failed.performClick());
+        await("How are you today?");
+        assertEquals(List.of("c1/item/en"), requests);
+        assertFalse(failed.isClickable());
+        assertNotNull(find(row, "¿Cómo estás hoy?"));
+    }
+
+    @Test public void languagesChangedInSettingsShowWhenTheCommentsAreBack() throws Exception {
+        bind("c1", "Bonjour");
+        find(row, "Translate").performClick();
+        await("¿Cómo estás hoy?");
+        row.dispatchWindowVisibilityChanged(View.GONE);
+        row.dispatchWindowVisibilityChanged(View.VISIBLE);
+        idle();
+        assertNotNull("nothing changed, so the answers stay", find(row, "¿Cómo estás hoy?"));
+        row.dispatchWindowVisibilityChanged(View.GONE);
+        Settings.COMMENT_TRANSLATION_LANGUAGES.save("en");
+        row.dispatchWindowVisibilityChanged(View.VISIBLE);
+        idle();
+        assertNull(find(row, "¿Cómo estás hoy?"));
+        requests.clear();
+        find(row, "Translate").performClick();
+        await("How are you today?");
+        assertEquals(List.of("c1/item/en"), requests);
+        row.dispatchWindowVisibilityChanged(View.GONE);
+        Settings.COMMENT_TRANSLATION_LANGUAGES.save("");
+        row.dispatchWindowVisibilityChanged(View.VISIBLE);
+        idle();
+        assertEquals("no languages, no line", 1, row.getChildCount());
+    }
+
     @Test public void aFrameRowLeavesRoomForTranslationsAndRestoresItsInsets() throws Exception {
         android.widget.FrameLayout frame = new android.widget.FrameLayout(activity.get());
         frame.setPadding(8, 4, 8, 10);

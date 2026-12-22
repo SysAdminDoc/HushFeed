@@ -1,5 +1,6 @@
 %1$s isn't a language code. Use two letters, like en, es or de.	%1$s bir dil kodu değil. en, es veya de gibi iki harf kullan.
 Adds Save cover next to Download when you share a video, so you save the cover only when you want it. While this is on, Download saves just the video, even with Save the cover as well on.	Bir videoyu paylaşırken İndir'in yanına Kapağı kaydet ekler, böylece kapağı yalnızca istediğinde kaydedersin. Bu açıkken, Kapağı da kaydet açık olsa bile İndir yalnızca videoyu kaydeder.
+Also hide them on profiles	Profillerde de gizle
 Applies to Save the sound as well and to Save the original sound on a long press. Opus makes a smaller file. Opus and MP3 are encoded again from TikTok's copy, unless it's an MP3 already.	Sesi de kaydet ve uzun basmadaki Orijinal sesi kaydet için geçerlidir. Opus daha küçük bir dosya oluşturur. Opus ve MP3, TikTok'un kopyasından yeniden kodlanır, ama kopya zaten MP3 ise olduğu gibi kaydedilir.
 As TikTok sent it (M4A or MP3)	TikTok'un gönderdiği gibi (M4A veya MP3)
 Burn-in guard	Ekran yanması koruması
@@ -7,6 +8,7 @@ Couldn't add the caption. Saving without it.	Açıklama eklenemedi. Açıklamas�
 Dim when idle	Boştayken karart
 Dim when idle and shift	Boştayken karart ve kaydır
 Hashtags	Hashtagler
+Takes creator commission posts, paid partnerships and promotional music off profile pages too, each under its own switch above. Your own posts and the ones you liked or saved stay.	İçerik üreticisi komisyon gönderilerini, ücretli iş birliklerini ve tanıtım müziğini profil sayfalarında da gizler, her biri yukarıdaki kendi anahtarıyla. Kendi gönderilerin ve beğendiğin ya da kaydettiğin gönderiler kalır.
 Importing new history ended Undo for the earlier clear. You can clear the imported history.	Yeni geçmişi içe aktarmak önceki temizlemeyi geri alma seçeneğini sonlandırdı. İçe aktarılan geçmişi temizleyebilirsiniz.
 %1$d setting in that file can't be restored here and was skipped	Dosyadaki %1$d ayar burada geri yüklenemedi ve atlandı
 %1$d settings in that file can't be restored here and were skipped	Dosyadaki %1$d ayar burada geri yüklenemedi ve atlandı
@@ -624,6 +626,8 @@ Hide message streaks	Mesajlaşma serilerini gizle
 Hide new follower notifications	Yeni takipçi bildirimlerini gizle
 Hide new followers	Yeni takipçileri gizle
 Hide paid partnerships	Ücretli ortaklıkları gizle
+Hide creator commission posts	İçerik üreticisi komisyon gönderilerini gizle
+Hide creator posts labeled as earning a commission, including location-affiliate labels.	İçerik üreticisinin komisyon kazandığı belirtilen gönderileri, konum ortaklığı etiketleri dahil gizle.
 Hide parts of the room line	Oda satırının bölümlerini gizle
 Hide people and options by name	Kişileri ve seçenekleri ada göre gizle
 Hide photo posts	Fotoğraf gönderilerini gizle
@@ -945,6 +949,7 @@ Overrides are disabled in the Feature Gate Lab.	Geçersiz kılmalar Feature Gate
 Overrides disabled. Restart TikTok to apply.	Geçersiz kılmalar kapatıldı. TikTok'u yeniden başlat.
 Overrides enabled. Restart TikTok to apply.	Geçersiz kılmalar açıldı. TikTok'u yeniden başlat.
 Paid partnerships	Ücretli ortaklıklar
+Creator commission posts	İçerik üreticisi komisyon gönderileri
 People, shortcuts and sending controls	Kişiler, kısayollar ve gönderme kontrolleri
 Photo	Fotoğraf
 Photo and image posts	Fotoğraf ve görsel gönderileri
@@ -989,7 +994,7 @@ Remove	Kaldır
 Remove %1$s	Kaldır: %1$s
 Remove all overrides	Tüm geçersiz kılmaları kaldır
 Remove feed ads	Akış reklamlarını kaldır
-Remove feed ads, creator commission posts, paid partnerships, and branded content.	Akış reklamlarını, içerik üreticisi komisyon gönderilerini, ücretli ortaklıkları ve markalı içerikleri kaldır.
+Remove sponsored videos and the ad cards TikTok inserts into feeds.	TikTok'un akışlara eklediği sponsorlu videoları ve reklam kartlarını kaldır.
 Hide the Share via row.	Şununla paylaş satırını gizle.
 # context: Share sheet page: a switch under Hide sharing apps that keeps TikTok's Repost button in the hidden Share via row (#622)
 Keep Repost	Yeniden gönder kalsın

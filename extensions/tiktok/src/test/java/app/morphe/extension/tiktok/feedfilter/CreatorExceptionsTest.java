@@ -156,7 +156,7 @@ public class CreatorExceptionsTest {
         boolean ad, promotionalMusic, liveReplay, story, paidContent, subOnly;
         long liveId;
         int awemeType;
-        String shareUrl, region, captionLanguage, distributeSource;
+        String shareUrl, region, captionLanguage, distributeSource, anchorsExtras;
         String desc = "";
         List<Object> images;
         List<?> anchors, stickers;
@@ -172,6 +172,7 @@ public class CreatorExceptionsTest {
         @Override public boolean isAd() { return ad; }
         @Override public boolean isSoftAd() { return false; }
         @Override public AwemeRawAd getAwemeRawAd() { return null; }
+        public String getAnchorsExtras() { return anchorsExtras; }
         @Override public boolean isLiveReplay() { return liveReplay; }
         @Override public long getLiveId() { return liveId; }
         @Override public String getLiveType() { return null; }
@@ -191,7 +192,6 @@ public class CreatorExceptionsTest {
         public Object getAnchor() { return anchor; }
         public Object getMicroAppInfo() { return microAppInfo; }
         public List<?> getInteractStickerStructs() { return stickers; }
-        public String getAnchorsExtras() { return null; }
         public Object getContentModel() { return null; }
         public Object getAigcInfo() { return aigcInfo; }
         public Object getMixInfo() { return mixInfo; }
@@ -268,6 +268,9 @@ public class CreatorExceptionsTest {
     private static List<Case> hardCases() {
         return List.of(
                 new Case("AdsFilter", () -> Settings.REMOVE_ADS.save(true), item -> item.ad = true),
+                new Case("CreatorCommissionFilter", () -> Settings.HIDE_CREATOR_COMMISSION.save(true),
+                        item -> item.anchorsExtras = "{\"panel_top_disclosure_label\":"
+                                + "{\"display_text\":\"Creator earns commission\"}}"),
                 new Case("LiveFilter", () -> Settings.HIDE_LIVE.save(true), item -> item.liveId = 42),
                 new Case("ShopFilter", () -> Settings.HIDE_SHOP.save(true),
                         item -> item.shareUrl = "https://www.tiktok.com/x?placeholder_product_id=1"),
@@ -311,6 +314,7 @@ public class CreatorExceptionsTest {
         return new BooleanSetting[]{
                 Settings.REMOVE_ADS, Settings.HIDE_LIVE, Settings.HIDE_STORY, Settings.HIDE_IMAGE,
                 Settings.HIDE_SHOP, Settings.HIDE_BLOCKED_SOUNDS, Settings.HIDE_PAID_PARTNERSHIP,
+                Settings.HIDE_CREATOR_COMMISSION,
                 Settings.FILTER_LOCATION_VIDEOS, Settings.HIDE_AI_GENERATED, Settings.HIDE_VERIFIED,
                 Settings.HIDE_SERIES, Settings.HIDE_MINI_DRAMAS, Settings.HIDE_PLAYLIST_VIDEOS,
                 Settings.HIDE_INSERTED_CARDS, Settings.HIDE_SEEN_VIDEOS, Settings.HIDE_PROMOTIONAL_MUSIC,

@@ -1,5 +1,6 @@
 %1$s isn't a language code. Use two letters, like en, es or de.	%1$s dil kodu deyil. İki hərf yazın, məsələn en, es və ya de.
 Adds Save cover next to Download when you share a video, so you save the cover only when you want it. While this is on, Download saves just the video, even with Save the cover as well on.	Videonu paylaşanda Endir düyməsinin yanına Örtüyü saxla əlavə edir, beləliklə örtüyü yalnız istədiyiniz zaman saxlayırsınız. Bu açıq olduqca, Örtüyü də saxla açıq olsa belə, Endir yalnız videonu saxlayır.
+Also hide them on profiles	Profillərdə də gizlədin
 Applies to Save the sound as well and to Save the original sound on a long press. Opus makes a smaller file. Opus and MP3 are encoded again from TikTok's copy, unless it's an MP3 already.	Səsi də saxla və uzun basmada Orijinal səsi saxlayın üçün keçərlidir. Opus daha kiçik fayl yaradır. Opus və MP3 TikTok-un nüsxəsindən yenidən kodlanır, nüsxə artıq MP3 deyilsə.
 As TikTok sent it (M4A or MP3)	TikTok-un göndərdiyi kimi (M4A və ya MP3)
 Burn-in guard	Ekran yanmasından qoruma
@@ -7,6 +8,7 @@ Couldn't add the caption. Saving without it.	Açıqlama əlavə olunmadı. Onsuz
 Dim when idle	Toxunulmayanda solğunlaşdır
 Dim when idle and shift	Toxunulmayanda solğunlaşdır və sürüşdür
 Hashtags	Heşteqlər
+Takes creator commission posts, paid partnerships and promotional music off profile pages too, each under its own switch above. Your own posts and the ones you liked or saved stay.	Yaradıcı komissiyalı paylaşımları, ödənişli tərəfdaşlıqları və tanıtım musiqisini profil səhifələrində də gizlədin, hər biri yuxarıdakı öz açarı ilə. Öz paylaşımlarınız və bəyəndiyiniz və ya saxladığınız paylaşımlar qalır.
 Importing new history ended Undo for the earlier clear. You can clear the imported history.	Yeni tarixçənin idxalı əvvəlki təmizləməni geri qaytarmaq imkanını bitirdi. İdxal olunmuş tarixçəni təmizləyə bilərsiniz.
 %1$d setting in that file can't be restored here and was skipped	Bu fayldakı %1$d ayar burada bərpa edilə bilmir və ötürüldü
 %1$d settings in that file can't be restored here and were skipped	Bu fayldakı %1$d ayar burada bərpa edilə bilmir və ötürüldü
@@ -624,6 +626,8 @@ Hide message streaks	Mesaj seriyalarını gizlədin
 Hide new follower notifications	Yeni izləyici bildirişlərini gizlədin
 Hide new followers	Yeni izləyiciləri gizlədin
 Hide paid partnerships	Ödənişli tərəfdaşlıqları gizlədin
+Hide creator commission posts	Yaradıcı komissiyalı paylaşımları gizlədin
+Hide creator posts labeled as earning a commission, including location-affiliate labels.	Komissiya qazandığı qeyd olunan yaradıcı paylaşımlarını, məkan tərəfdaşlığı etiketləri daxil olmaqla, gizlədin.
 Hide parts of the room line	Otaq sətrinin hissələrini gizlət
 Hide people and options by name	İnsanları və seçimləri adına görə gizlədin
 Hide photo posts	Foto paylaşımlarını gizlədin
@@ -945,6 +949,7 @@ Overrides are disabled in the Feature Gate Lab.	Feature Gate Lab-da əvəzləmə
 Overrides disabled. Restart TikTok to apply.	Əvəzləmələr söndürüldü. TikTok-u yenidən başladın.
 Overrides enabled. Restart TikTok to apply.	Əvəzləmələr yandırıldı. TikTok-u yenidən başladın.
 Paid partnerships	Ödənişli tərəfdaşlıqlar
+Creator commission posts	Yaradıcı komissiyalı paylaşımlar
 People, shortcuts and sending controls	İnsanlar, qısayollar və göndərmə idarəetmələri
 Photo	Foto
 Photo and image posts	Foto və şəkil paylaşımları
@@ -989,7 +994,7 @@ Remove	Silin
 Remove %1$s	%1$s silin
 Remove all overrides	Bütün əvəzləmələri silin
 Remove feed ads	Lent reklamlarını silin
-Remove feed ads, creator commission posts, paid partnerships, and branded content.	Lent reklamlarını, yaradıcı komissiyalı paylaşımları, ödənişli tərəfdaşlıqları və brendli məzmunu silin.
+Remove sponsored videos and the ad cards TikTok inserts into feeds.	TikTok-un lentlərə əlavə etdiyi sponsorlu videoları və reklam kartlarını silin.
 Hide the Share via row.	Share via sətrini gizlədin.
 # context: Share sheet page: a switch under Hide sharing apps that keeps TikTok's Repost button in the hidden Share via row (#622)
 Keep Repost	Repost qalsın

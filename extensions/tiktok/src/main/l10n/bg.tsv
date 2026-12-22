@@ -1,12 +1,17 @@
 %1$s isn't a language code. Use two letters, like en, es or de.	%1$s не е езиков код. Използвай две букви, например en, es или de.
 Adds Save cover next to Download when you share a video, so you save the cover only when you want it. While this is on, Download saves just the video, even with Save the cover as well on.	Добавя „Запази корицата“ до „Изтегляне“, когато споделяш видео, така че запазваш корицата само когато искаш. Докато това е включено, „Изтегляне“ запазва само видеото, дори ако „Запазване и на корицата“ е включено.
+Also hide them on profiles	Скриване и в профилите
 Applies to Save the sound as well and to Save the original sound on a long press. Opus makes a smaller file. Opus and MP3 are encoded again from TikTok's copy, unless it's an MP3 already.	Важи за „Запазване и на звука“ и за „Запазване на оригиналния звук“ при дълго натискане. Opus прави по-малък файл. Opus и MP3 се кодират наново от копието на TikTok, освен ако вече не е MP3.
 As TikTok sent it (M4A or MP3)	Както го е изпратил TikTok (M4A или MP3)
 Burn-in guard	Защита от прегаряне на екрана
 Couldn't add the caption. Saving without it.	Описанието не можа да се добави. Запазва се без него.
+Creator commission posts	Публикации с комисиона за създателя
 Dim when idle	Затъмняване при бездействие
 Dim when idle and shift	Затъмняване и изместване при бездействие
 Hashtags	Хаштагове
+Hide creator commission posts	Скриване на публикации с комисиона за създателя
+Takes creator commission posts, paid partnerships and promotional music off profile pages too, each under its own switch above. Your own posts and the ones you liked or saved stay.	Скрива публикациите с комисиона за създателя, платените партньорства и промоционалната музика и в профилните страници, всяко според своя превключвател по-горе. Вашите публикации и тези, които сте харесали или запазили, остават.
+Hide creator posts labeled as earning a commission, including location-affiliate labels.	Скрива публикации на създатели, отбелязани като носещи комисиона, включително етикети за партньорство с места.
 Importing new history ended Undo for the earlier clear. You can clear the imported history.	Импортирането на нова история премахна възможността за отмяна на предишното изчистване. Можеш да изчистиш импортираната история.
 %1$d setting in that file can't be restored here and was skipped	%1$d настройка в този файл не може да се възстанови тук и беше пропусната
 %1$d settings in that file can't be restored here and were skipped	%1$d настройки в този файл не могат да се възстановят тук и бяха пропуснати
@@ -15,6 +20,7 @@ Keep the language picked in TikTok	Запазване на езика, избр�
 Freeze TikTok's experiments	Замразяване на експериментите на TikTok
 Photos	Снимки
 Places	Места
+Remove sponsored videos and the ad cards TikTok inserts into feeds.	Премахва спонсорираните видеоклипове и рекламните карти, които TikTok вмъква в лентите.
 Sounds	Звуци
 TikTok's servers keep sending it new settings, which is how it tests new layouts and features on people. With this on, TikTok keeps the ones it has now and ignores new ones. If something in TikTok stops working, turn this off so it can get fixes.	Сървърите на TikTok постоянно му изпращат нови настройки. Така той тества нови оформления и функции върху хората. Когато това е включено, TikTok запазва сегашните и пренебрегва новите. Ако нещо в TikTok спре да работи, изключи това, за да може да получава поправки.
 Nothing is playing to speed up	Нищо не се възпроизвежда, няма какво да се ускори
@@ -970,7 +976,6 @@ Remove	Премахни
 Remove %1$s	Премахни %1$s
 Remove all overrides	Премахни всички замени
 Remove feed ads	Премахване на рекламите от лентата
-Remove feed ads, creator commission posts, paid partnerships, and branded content.	Премахва рекламите от лентата, публикациите с комисиона за създатели, платените партньорства и брандираното съдържание.
 Hide voting cards and poll results above the comments, including polls that have ended.	Скрива картите за гласуване и резултатите от анкети над коментарите, включително приключилите анкети.
 Hide the Share via row.	Скрива реда „Споделяне чрез“.
 # context: Share sheet page: a switch under Hide sharing apps that keeps TikTok's Repost button in the hidden Share via row (#622)

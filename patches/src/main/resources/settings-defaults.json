@@ -399,6 +399,8 @@
       "blocked_sound_ids",
       "blocked_sound_names",
       "hide_paid_partnership",
+      "hide_creator_commission",
+      "hide_promotion_on_profiles",
       "filter_location_videos",
       "hide_ai_generated",
       "hide_verified",
@@ -3482,6 +3484,12 @@
       "type": "boolean",
       "default": false
     },
+    "hide_creator_commission": {
+      "field": "HIDE_CREATOR_COMMISSION",
+      "key": "hide_creator_commission",
+      "type": "boolean",
+      "default": true
+    },
     "hide_detail_comment_bar": {
       "field": "HIDE_DETAIL_COMMENT_BAR",
       "key": "hide_detail_comment_bar",
@@ -4049,6 +4057,12 @@
     "hide_promote_offers": {
       "field": "HIDE_PROMOTE_OFFERS",
       "key": "hide_promote_offers",
+      "type": "boolean",
+      "default": false
+    },
+    "hide_promotion_on_profiles": {
+      "field": "HIDE_PROMOTION_ON_PROFILES",
+      "key": "hide_promotion_on_profiles",
       "type": "boolean",
       "default": false
     },

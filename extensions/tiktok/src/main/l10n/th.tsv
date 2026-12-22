@@ -1,12 +1,17 @@
 %1$s isn't a language code. Use two letters, like en, es or de.	%1$s ไม่ใช่รหัสภาษา โปรดใช้ตัวอักษรสองตัว เช่น en, es หรือ de
 Adds Save cover next to Download when you share a video, so you save the cover only when you want it. While this is on, Download saves just the video, even with Save the cover as well on.	เพิ่มตัวเลือกบันทึกหน้าปกไว้ข้างๆ ดาวน์โหลดเมื่อคุณแชร์วิดีโอ เพื่อให้คุณบันทึกหน้าปกเฉพาะเมื่อต้องการ ในขณะที่เปิดตัวเลือกนี้ไว้ ดาวน์โหลดจะบันทึกเฉพาะวิดีโอเท่านั้น แม้ว่าจะเปิด "บันทึกภาพหน้าปกด้วย" ไว้ก็ตาม
+Also hide them on profiles	ซ่อนในโปรไฟล์ด้วย
 Applies to Save the sound as well and to Save the original sound on a long press. Opus makes a smaller file. Opus and MP3 are encoded again from TikTok's copy, unless it's an MP3 already.	ใช้กับบันทึกเสียงด้วยเช่นกัน และบันทึกเสียงต้นฉบับเมื่อกดค้าง Opus จะได้ไฟล์ขนาดเล็กลง Opus และ MP3 จะถูกเข้ารหัสใหม่อีกครั้งจากสำเนาของ TikTok เว้นแต่จะเป็น MP3 อยู่แล้ว
 As TikTok sent it (M4A or MP3)	ตามที่ TikTok ส่งมา (M4A หรือ MP3)
 Burn-in guard	ป้องกันภาพหน้าจอเบิร์น
 Couldn't add the caption. Saving without it.	ไม่สามารถเพิ่มคำบรรยายได้ กำลังบันทึกโดยไม่มีคำบรรยาย
+Creator commission posts	โพสต์ค่าคอมมิชชันของครีเอเตอร์
 Dim when idle	หรี่แสงเมื่อไม่ได้ใช้งาน
 Dim when idle and shift	หรี่แสงเมื่อไม่ได้ใช้งานและเลื่อนตำแหน่ง
 Hashtags	แฮชแท็ก
+Hide creator commission posts	ซ่อนโพสต์ที่ครีเอเตอร์ได้รับค่าคอมมิชชัน
+Takes creator commission posts, paid partnerships and promotional music off profile pages too, each under its own switch above. Your own posts and the ones you liked or saved stay.	ซ่อนโพสต์ค่าคอมมิชชันของครีเอเตอร์ พาร์ทเนอร์ชิปแบบชำระเงิน และเพลงโปรโมตในหน้าโปรไฟล์ด้วย ตามสวิตช์ของแต่ละรายการด้านบน โพสต์ของคุณเองและโพสต์ที่คุณถูกใจหรือบันทึกไว้จะยังอยู่
+Hide creator posts labeled as earning a commission, including location-affiliate labels.	ซ่อนโพสต์ของครีเอเตอร์ที่มีป้ายว่าได้รับค่าคอมมิชชัน รวมถึงป้ายพันธมิตรสถานที่
 Importing new history ended Undo for the earlier clear. You can clear the imported history.	การนำเข้าประวัติใหม่ทำให้การเลิกทำสำหรับการล้างก่อนหน้านี้สิ้นสุดลง คุณสามารถล้างประวัติที่นำเข้ามาได้
 %1$d setting in that file can't be restored here and was skipped	การตั้งค่า %1$d รายการในไฟล์นั้นไม่สามารถกู้คืนที่นี่ได้และถูกข้ามไป
 %1$d settings in that file can't be restored here and were skipped	การตั้งค่า %1$d รายการในไฟล์นั้นไม่สามารถกู้คืนที่นี่ได้และถูกข้ามไป
@@ -15,6 +20,7 @@ Keep the language picked in TikTok	รักษาภาษาที่เลื
 Freeze TikTok's experiments	ตรึงการทดลองของ TikTok
 Photos	รูปภาพ
 Places	สถานที่
+Remove sponsored videos and the ad cards TikTok inserts into feeds.	ลบวิดีโอที่ได้รับการสนับสนุนและการ์ดโฆษณาที่ TikTok แทรกลงในฟีด
 Sounds	เสียง
 TikTok's servers keep sending it new settings, which is how it tests new layouts and features on people. With this on, TikTok keeps the ones it has now and ignores new ones. If something in TikTok stops working, turn this off so it can get fixes.	เซิร์ฟเวอร์ของ TikTok ส่งการตั้งค่าใหม่มาอย่างต่อเนื่อง ซึ่งเป็นวิธีที่ TikTok ใช้ทดสอบเลย์เอาต์และฟีเจอร์ใหม่ๆ กับผู้ใช้ เมื่อเปิดตัวเลือกนี้ไว้ TikTok จะคงค่าที่มีอยู่ในปัจจุบันและละเว้นค่าใหม่ หากมีบางอย่างใน TikTok ใช้งานไม่ได้ ให้ปิดตัวเลือกนี้เพื่อให้สามารถรับการแก้ไขได้
 Nothing is playing to speed up	ไม่มีสิ่งที่กำลังเล่นอยู่ให้เร่งความเร็ว
@@ -970,7 +976,6 @@ Remove	ลบ
 Remove %1$s	ลบ %1$s
 Remove all overrides	ลบการแทนที่ค่าทั้งหมด
 Remove feed ads	ลบโฆษณาในฟีด
-Remove feed ads, creator commission posts, paid partnerships, and branded content.	ลบโฆษณาในฟีด โพสต์ที่มีค่าคอมมิชชันของครีเอเตอร์ ความร่วมมือแบบชำระเงิน และเนื้อหาที่มีแบรนด์
 Hide voting cards and poll results above the comments, including polls that have ended.	ซ่อนการ์ดโหวตและผลโพลที่อยู่เหนือความคิดเห็น รวมถึงโพลที่สิ้นสุดแล้ว
 Hide the Share via row.	ซ่อนแถว "แชร์ผ่าน"
 # context: Share sheet page: a switch under Hide sharing apps that keeps TikTok's Repost button in the hidden Share via row (#622)

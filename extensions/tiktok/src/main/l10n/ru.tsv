@@ -1,5 +1,6 @@
 %1$s isn't a language code. Use two letters, like en, es or de.	%1$s не является кодом языка. Используйте две буквы, например en, es или de.
 Adds Save cover next to Download when you share a video, so you save the cover only when you want it. While this is on, Download saves just the video, even with Save the cover as well on.	Добавляет «Сохранить обложку» рядом со «Скачать», когда вы делитесь видео, чтобы сохранять обложку, только когда она нужна. Пока это включено, «Скачать» сохраняет только видео, даже если включено «Сохранять обложку тоже».
+Also hide them on profiles	Скрывать и в профилях
 Applies to Save the sound as well and to Save the original sound on a long press. Opus makes a smaller file. Opus and MP3 are encoded again from TikTok's copy, unless it's an MP3 already.	Относится к «Сохранять звук тоже» и к «Сохранять оригинальный звук» по долгому нажатию. Opus даёт файл поменьше. Opus и MP3 заново кодируются из копии TikTok, если она ещё не MP3.
 As TikTok sent it (M4A or MP3)	Как прислал TikTok (M4A или MP3)
 Burn-in guard	Защита от выгорания экрана
@@ -7,6 +8,7 @@ Couldn't add the caption. Saving without it.	Описание не добавл�
 Dim when idle	Затемнять при бездействии
 Dim when idle and shift	Затемнять при бездействии и сдвигать
 Hashtags	Хештеги
+Takes creator commission posts, paid partnerships and promotional music off profile pages too, each under its own switch above. Your own posts and the ones you liked or saved stay.	Скрывать публикации с комиссией автора, платные партнёрства и рекламную музыку и на страницах профилей, каждое по своему переключателю выше. Ваши публикации и те, что вы лайкнули или сохранили, остаются.
 Importing new history ended Undo for the earlier clear. You can clear the imported history.	После импорта новой истории нельзя отменить предыдущую очистку. Вы можете очистить импортированную историю.
 %1$d setting in that file can't be restored here and was skipped	%1$d настройку из файла нельзя восстановить здесь, и она пропущена
 %1$d settings in that file can't be restored here and were skipped	%1$d настроек из файла нельзя восстановить здесь, и они пропущены
@@ -681,6 +683,8 @@ Hide message streaks	Скрывать серии сообщений
 Hide new follower notifications	Скрывать уведомления о новых подписчиках
 Hide new followers	Скрывать новых подписчиков
 Hide paid partnerships	Скрывать платные партнёрства
+Hide creator commission posts	Скрывать публикации с комиссией автора
+Hide creator posts labeled as earning a commission, including location-affiliate labels.	Скрывать публикации, где указано, что автор получает комиссию, включая партнёрские метки мест.
 Hide parts of the room line	Скрывать части строки комнаты
 Hide people and options by name	Скрывать людей и варианты по названию
 Hide photo posts	Скрывать фотопубликации
@@ -985,6 +989,7 @@ Overrides are disabled in the Feature Gate Lab.	Переопределения �
 Overrides disabled. Restart TikTok to apply.	Переопределения отключены. Перезапустите TikTok.
 Overrides enabled. Restart TikTok to apply.	Переопределения включены. Перезапустите TikTok.
 Paid partnerships	Платные партнёрства
+Creator commission posts	Публикации с комиссией автора
 People, shortcuts and sending controls	Люди, ярлыки и настройки отправки
 Photo	Фото
 Photo and image posts	Публикации с фото и изображениями
@@ -1030,7 +1035,7 @@ Remove	Удалить
 Remove %1$s	Удалить %1$s
 Remove all overrides	Удалить все переопределения
 Remove feed ads	Убирать рекламу из ленты
-Remove feed ads, creator commission posts, paid partnerships, and branded content.	Убирать рекламу из ленты, публикации с комиссией автора, платные партнёрства и брендированный контент.
+Remove sponsored videos and the ad cards TikTok inserts into feeds.	Убирать спонсорские видео и рекламные карточки, которые TikTok вставляет в ленты.
 Hide voting cards and poll results above the comments, including polls that have ended.	Скрывать карточки голосования и результаты опросов над комментариями, включая уже завершённые опросы.
 Hide the Share via row.	Скрывать строку «Поделиться через».
 # context: Share sheet page: a switch under Hide sharing apps that keeps TikTok's Repost button in the hidden Share via row (#622)

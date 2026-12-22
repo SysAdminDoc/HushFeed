@@ -5698,10 +5698,24 @@
     "restart": true
    },
    {
+    "key": "hide_creator_commission",
+    "default": true,
+    "type": "bool",
+    "row": "Hide creator commission posts",
+    "restart": true
+   },
+   {
     "key": "hide_promotional_music",
     "default": false,
     "type": "bool",
     "row": "Hide promotional music"
+   },
+   {
+    "key": "hide_promotion_on_profiles",
+    "default": false,
+    "type": "bool",
+    "row": "Also hide them on profiles",
+    "restart": true
    },
    {
     "key": "min_video_seconds",

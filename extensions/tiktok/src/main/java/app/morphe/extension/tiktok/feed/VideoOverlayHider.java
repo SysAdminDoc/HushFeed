@@ -1068,15 +1068,27 @@ public final class VideoOverlayHider {
                     // Looked up while the picture is grown or still carries a scale to put back.
                     int coverId = wanted[PLAYER_VIEW_TARGET] || SeeThroughStatusBar.anyFilled()
                             ? identifier(activity, activity.getPackageName(), COVER_STILL_ID) : 0;
+                    // A picture too short to be grown stays where TikTok puts it over a solid bar,
+                    // and comes down to the middle as the bar is put away (#771).
+                    View floorBar = fillUnderBar ? openedBar : stripForBar && !detailPager ? bottomTabs : null;
+                    boolean overBar = floorBar != null && floorBar.getHeight() > 0;
                     // Only videos that fill the screen go under the bars (#582): a picture shorter
                     // than its cell keeps to the rows between a clear status bar and the tabs, or
                     // the pill over them. Fill the video to the screen wins, as it asks for the fill.
-                    SeeThroughStatusBar.keepClearOfBars(root,
-                            seeThroughBar && Settings.ONLY_FULL_VIDEOS_UNDER_BARS.get() && !VideoFit.fillsScreen(),
-                            seeThroughStatusBar ? SeeThroughStatusBar.statusBarHeight(root) : Float.NEGATIVE_INFINITY,
-                            bottomTabs != null && bottomTabs.isShown()
-                                    ? CollapsibleBar.edge(bottomTabs) - rise : Float.POSITIVE_INFINITY,
-                            cellId);
+                    boolean onlyFull = seeThroughBar && Settings.ONLY_FULL_VIDEOS_UNDER_BARS.get() && !VideoFit.fillsScreen();
+                    if (overBar || onlyFull) {
+                        SeeThroughStatusBar.barsOver(root, !overBar ? Float.POSITIVE_INFINITY
+                                        : detailPager ? SeeThroughBottomBar.topInWindow(floorBar) : CollapsibleBar.edge(floorBar),
+                                VideoFit.fitsWhole() ? VideoFit.topTabsBottom(activity, root) : 0f, cellId);
+                    } else {
+                        SeeThroughStatusBar.noBarsOver(root);
+                    }
+                    if (onlyFull) {
+                        SeeThroughStatusBar.keepClearOfBars(root,
+                                seeThroughStatusBar ? SeeThroughStatusBar.statusBarHeight(root) : Float.NEGATIVE_INFINITY,
+                                bottomTabs != null && bottomTabs.isShown()
+                                        ? CollapsibleBar.edge(bottomTabs) - rise : Float.POSITIVE_INFINITY);
+                    }
                     applySelectedTargets(ids, hidden, found, TRAVERSAL.selected,
                             touchScale != 1f, detailPager, coverId);
                     // After every target, so the like count is already gone when its row is weighed.

@@ -243,6 +243,24 @@ public class WideVideoTest {
         assertSame(tall, sized(aid, video, tall));
     }
 
+    /** See-through bottom bar asks how tall the picture is, and a view that fills its space doesn't say (#771). */
+    @Test public void aVideoGivenItsWholeSpaceIsAsTallAsItsPicture() {
+        space.layout(0, 0, WIDTH, SPACE);
+        video.layout(0, 0, WIDTH, SPACE);
+        VideoFitTest.Result whole = new VideoFitTest.Result(WIDTH, SPACE, 0f, 0f, new Operator(Align.MATCH_PARENT));
+        VideoFit.fitted(video, whole);
+        assertEquals("noted with the bar solid", SPACE, VideoFit.pictureHeight(video));
+        Settings.SEE_THROUGH_BOTTOM_BAR.save(true);
+        VideoFit.fitted(video, whole);
+        assertEquals(HEIGHT, VideoFit.pictureHeight(video));
+        // The view laid out at another size, for a video that hasn't been handed over yet.
+        video.layout(0, 0, WIDTH, 1920);
+        assertEquals(1920, VideoFit.pictureHeight(video));
+        video.layout(0, 0, WIDTH, SPACE);
+        VideoFit.fitted(video, new VideoFitTest.Result(WIDTH, SPACE, 0f, 0f, new Operator(Align.WIDTH)));
+        assertEquals("the last video's height stayed", SPACE, VideoFit.pictureHeight(video));
+    }
+
     /** Fit sized the video for a space that then changed: the shift follows it into the new one. */
     @Test public void aFittedWideVideoKeepsItsShiftWhenItsSpaceChanges() {
         Settings.SHIFT_WIDE_VIDEOS.save(true);

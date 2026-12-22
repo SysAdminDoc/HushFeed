@@ -324,6 +324,64 @@ public class CollapsibleBarTest {
         assertEquals("the bar is faded", 1f, bar.getAlpha(), 0f);
     }
 
+    /**
+     * A square video's place over the bar is the middle of the room above it, and with the bar away
+     * the middle of the whole page. It gets from one to the other with the bar, whether the page
+     * already ran on under a see-through bar or grew as the bar went (#771).
+     */
+    @Test
+    public void aShortPictureComesDownWithTheBar() {
+        VideoOverlayHider.resolveForTests("player_view", 0x7f0a7690);
+        try {
+            for (boolean seeThrough : new boolean[] {true, false}) {
+                CollapsibleBar.resetForTests();
+                Settings.BOTTOM_BAR_COLLAPSED.save(false);
+                open(BAR, 0);
+                FrameLayout player = new FrameLayout(activity);
+                player.setId(0x7f0a7690);
+                android.view.SurfaceView video = new android.view.SurfaceView(activity);
+                player.addView(video, new FrameLayout.LayoutParams(WIDTH, WIDTH, Gravity.CENTER));
+                cell.root.addView(player, 0);
+                Settings.SEE_THROUGH_BOTTOM_BAR.save(seeThrough);
+                turnOn();
+                float up = (HEIGHT - BAR - WIDTH) / 2f;
+                assertEquals("see-through " + seeThrough, up, top(video), 1f);
+
+                ShadowChoreographer.setPaused(true);
+                press(arrow());
+                float last = top(video);
+                assertEquals("it jumped as the bar set off", up, last, 6f);
+                int moves = 0;
+                for (int at = 0; at < 400; at += 20) {
+                    frames(20);
+                    VideoOverlayHider.applyTo(activity);
+                    idle();
+                    float now = top(video);
+                    assertTrue("it went back up", now >= last - 1f);
+                    assertTrue("it jumped from " + last + " to " + now, now - last <= 30f);
+                    if (now > last) moves++;
+                    last = now;
+                }
+                ShadowChoreographer.setPaused(false);
+                idleFor(400);
+                settle();
+                assertTrue("it didn't move with the bar", moves > 2);
+                assertAway();
+                assertEquals("not in the middle of the page", (HEIGHT - WIDTH) / 2f, top(video), 1f);
+
+                tapArrow();
+                assertUp();
+                assertEquals("not back over the bar", up, top(video), 1f);
+                Settings.COLLAPSE_BOTTOM_BAR.save(false);
+                Settings.SEE_THROUGH_BOTTOM_BAR.save(false);
+                settle();
+                assertFalse("the video was left moved", SeeThroughStatusBar.anyFilled());
+            }
+        } finally {
+            VideoOverlayHider.resolveForTests("player_view", 0);
+        }
+    }
+
     @Test
     public void offLeavesEverythingAlone() {
         String before = page();

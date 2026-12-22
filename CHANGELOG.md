@@ -372,6 +372,7 @@ Every Hushfeed release, newest first.
 * `Story circle size` set to Small no longer leaves an empty gap between the circles and your chats in the Inbox, and Large no longer cuts off the names under them. A new size also shows as soon as you're back in the Inbox (#768).
 * `Hide tips on your profile` also hides the post ideas TikTok puts in a row above your own videos, like "Design a creative triangle banner" with a Create button (#767).
 * With `Hide tips on your profile` on and no bio, the blank strip the Add bio prompt left between your name and the rest of your profile closes up too (#769).
+* With `See-through bottom bar` on, square, 4:3, 4:5 and landscape videos no longer sit too low. They keep the place they have over a solid bar, with `Fit the video to the screen` on too, and only move to the middle of the screen when `Collapse the bottom bar` puts the bar away (#771).
 
 ### Build
 

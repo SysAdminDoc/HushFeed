@@ -162,10 +162,15 @@ public final class VideoFit {
             pager.getLocationInWindow(at);
             top += at[1];
         }
-        float density = view.getResources().getDisplayMetrics().density;
+        return topReserve(topTabsBottom(activity, measured), top, spaceHeight);
+    }
+
+    /** How far down {@code activity}'s window TikTok's strip of top tabs ends. {@code measured} is a view in it. */
+    public static int topTabsBottom(android.app.Activity activity, View measured) {
+        float density = measured.getResources().getDisplayMetrics().density;
         int guess = SeeThroughStatusBar.statusBarHeight(measured) + Math.round(TOP_TABS_DP * density);
         View window = activity.getWindow() != null ? activity.getWindow().getDecorView() : measured;
-        return topReserve(tabsBottom(ForYouTabSettingsShortcut.shownTopTab(window), guess), top, spaceHeight);
+        return tabsBottom(ForYouTabSettingsShortcut.shownTopTab(window), guess);
     }
 
     /**
@@ -353,12 +358,33 @@ public final class VideoFit {
         if (view == null || result == null) return result;
         Object sized = sized(view, result);
         try {
+            notePicture(view, sized);
             // An offset worked out here for a view its container can't centre counts from the top.
             return WideVideo.placed(view, sized, sized != result && !centred(view));
         } catch (Exception exception) {
             Logger.printException(() -> "Could not place the wide video", exception);
             return sized;
         }
+    }
+
+    /**
+     * Video views taller than the picture in them, with the height each was given and the picture's,
+     * for See-through bottom bar, which has to know a short picture from one that fills its view.
+     */
+    private static final Map<View, int[]> PICTURES = Collections.synchronizedMap(new WeakHashMap<>());
+
+    private static void notePicture(View view, Object result) {
+        int height = Settings.SEE_THROUGH_BOTTOM_BAR.get() ? size(result, "getHeight") : 0;
+        int picture = height <= 0 ? 0 : WideVideo.pictureHeight(result, size(result, "getWidth"), height);
+        if (picture > 0 && picture < height) PICTURES.put(view, new int[]{height, picture});
+        else PICTURES.remove(view);
+    }
+
+    /** How tall the picture in a video view is: the view's height, unless TikTok left bars inside it. */
+    public static int pictureHeight(View view) {
+        int height = view.getHeight();
+        int[] noted = PICTURES.get(view);
+        return noted != null && noted[0] == height ? noted[1] : height;
     }
 
     private static Object sized(View view, Object result) {
@@ -726,7 +752,7 @@ public final class VideoFit {
             float drift = WideVideo.shift(watch.place, width, height, WideVideo.top(height, spaceHeight, shift, false),
                     spaceHeight, view.getResources().getDisplayMetrics().density);
             boolean moved = shift + drift != watch.shift + watch.drift
-                    && view.getTranslationY() == watch.shift + watch.drift;
+                    && SeeThroughStatusBar.ownTranslation(view) == watch.shift + watch.drift;
             if (width == params.width && height == params.height && !moved) return;
             if (moved) {
                 view.setTranslationY(shift + drift);

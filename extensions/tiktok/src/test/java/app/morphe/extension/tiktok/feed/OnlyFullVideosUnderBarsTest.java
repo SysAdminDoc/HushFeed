@@ -251,9 +251,12 @@ public class OnlyFullVideosUnderBarsTest {
     }
 
     @Test
+    @Config(sdk = 28, qualifiers = "xxhdpi")
     public void pauseAndFitTheVideoGiveTikToksPlaceBack() {
-        try (var controller = Robolectric.buildActivity(Activity.class).setup().visible()) {
-            Activity activity = started(controller);
+        try (var controller = Robolectric.buildActivity(Activity.class)) {
+            // From the top of the window at the S22's density, so its tabs end 246 px down.
+            controller.get().setTheme(android.R.style.Theme_Material_NoActionBar_Fullscreen);
+            Activity activity = started(controller.setup().visible());
             Feed feed = new Feed(activity);
             Settings.SEE_THROUGH_BOTTOM_BAR.save(true);
             Settings.ONLY_FULL_VIDEOS_UNDER_BARS.save(true);
@@ -268,7 +271,8 @@ public class OnlyFullVideosUnderBarsTest {
             VideoOverlayHider.applyTo(activity);
             assertTrue(feed.surface.getTranslationY() < 0f);
 
-            // Fit the video to the screen shows the picture whole where TikTok put it.
+            // Fit the video to the screen shows the picture whole where TikTok put it. This one
+            // starts 106 px down, so the tabs are over it already and it goes no further up (#771).
             SettingsStatus.videoFitEnabled = true;
             Settings.FIT_VIDEO_TO_SCREEN.save(true);
             VideoOverlayHider.applyTo(activity);
@@ -292,7 +296,8 @@ public class OnlyFullVideosUnderBarsTest {
             // 1871 rows between the bars, so a 1700 px picture fits with room on both sides.
             feed.showPicture(1107, 1700);
 
-            SeeThroughStatusBar.keepClearOfBars(feed.root, true, statusBottom, barTop, CELL_ID);
+            SeeThroughStatusBar.barsOver(feed.root, barTop, 0f, CELL_ID);
+            SeeThroughStatusBar.keepClearOfBars(feed.root, statusBottom, barTop);
             SeeThroughStatusBar.fill(feed.player, true, COVER_ID);
             assertEquals(1f, feed.surface.getScaleY(), 0f);
             float above = feed.pictureTop() - 160f;
@@ -308,7 +313,7 @@ public class OnlyFullVideosUnderBarsTest {
             assertEquals("not centered on the rows between the bars",
                     (160f + BAR_TOP) / 2f, (feed.pictureTop() + feed.pictureBottom()) / 2f, 1f);
 
-            SeeThroughStatusBar.keepClearOfBars(feed.root, false, 0f, 0f, 0);
+            SeeThroughStatusBar.noBarsOver(feed.root);
             SeeThroughStatusBar.fill(feed.player, false, COVER_ID);
             assertEquals(0f, feed.surface.getTranslationY(), 0f);
             assertFalse(SeeThroughStatusBar.anyFilled());

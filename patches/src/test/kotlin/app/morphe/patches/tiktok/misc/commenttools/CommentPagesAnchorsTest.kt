@@ -7,34 +7,42 @@ package app.morphe.patches.tiktok.misc.commenttools
 import app.morphe.BridgeTypeFlow
 import app.morphe.Fixtures
 import app.morphe.patcher.patch.PatchException
+import app.morphe.patcher.util.proxy.mutableTypes.MutableClass
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.util.getReference
+import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.Opcodes
 import com.android.tools.smali.dexlib2.builder.BuilderOffsetInstruction
 import com.android.tools.smali.dexlib2.iface.ClassDef
+import com.android.tools.smali.dexlib2.iface.Method
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.RegisterRangeInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
+import com.android.tools.smali.dexlib2.immutable.ImmutableClassDef
+import com.android.tools.smali.dexlib2.immutable.ImmutableMethod
+import com.android.tools.smali.dexlib2.immutable.ImmutableMethodImplementation
+import com.android.tools.smali.dexlib2.immutable.ImmutableMethodParameter
+import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-private const val COMMENT_LIST_MODEL =
-    "Lcom/ss/android/ugc/aweme/commentv2/commentlist/viewmodel/CommentListAssemVM;"
-private const val LIST_VIEW = "Landroidx/recyclerview/widget/RecyclerView;"
 private const val COMMENT = "Lcom/ss/android/ugc/aweme/comment/model/Comment;"
+private const val AWEME = "Lcom/ss/android/ugc/aweme/feed/model/Aweme;"
+private const val LIST_VIEW = "Landroidx/recyclerview/widget/RecyclerView;"
 
 /**
- * Only comments by @name (#763), held to each declared build: a row near the end of a list loads the
- * next page by itself, the comment list is one of the lists that do, and the names the extension
- * reads are still there.
+ * Load more on a narrowed comment list (#763), held to each declared build: TikTok's own page load
+ * still names everything it needs, the extension may call it, and the three moments the screen
+ * reports are hooked before anything else of theirs runs.
  */
 class CommentPagesAnchorsTest {
-    private fun classes(apk: java.io.File, vararg types: String): Map<String, ClassDef> {
+    private fun classes(apk: File, types: Collection<String>): Map<String, ClassDef> {
         val found = HashMap<String, ClassDef>()
         val container = Fixtures.dexContainer(apk, Opcodes.getDefault())
         for (entry in container.dexEntryNames) {
@@ -46,82 +54,165 @@ class CommentPagesAnchorsTest {
         return found
     }
 
+    /** The extension's stubs, as CommentListScreen declares them. */
+    private fun extension() = MutableClass(
+        ImmutableClassDef(
+            COMMENT_LIST_EXTENSION, AccessFlags.PUBLIC.value or AccessFlags.FINAL.value, "Ljava/lang/Object;",
+            null, null, null, null,
+            listOf("listOf" to "Ljava/lang/Object;", "nextPageOf" to "I", "loadNextPageOf" to "V").map { (name, answer) ->
+                ImmutableMethod(
+                    COMMENT_LIST_EXTENSION, name, listOf(ImmutableMethodParameter("Ljava/lang/Object;", null, null)),
+                    answer, AccessFlags.PRIVATE.value or AccessFlags.STATIC.value, null, null,
+                    ImmutableMethodImplementation(2, emptyList(), null, null),
+                )
+            },
+        ),
+    )
+
+    private fun MutableClass.resolve(reuse: ClassDef?, extension: MutableClass) =
+        resolveCommentPages(this, reuse, extension, extension.methods.toList())
+
+    private fun Method.code() = implementation?.instructions?.toList() ?: emptyList()
+
+    /** A list's onScrolled, or the static body R8 moved one of several into, which takes the listener too. */
+    private fun Method.takesScroll(owner: String): Boolean {
+        val types = parameterTypes.map(CharSequence::toString)
+        return LIST_VIEW in types && (types.first() == LIST_VIEW || types.first() == owner)
+    }
+
     @Test
-    fun `a row near the end asks before it loads the next page`() {
+    fun `the next page is asked for the way TikTok's scroll listener does`() {
         Fixtures.forEachDeclared { apk ->
             val version = Fixtures.versionOf(apk)
-            val lists = classes(apk, LIST_ADAPTER, LIST_PAGE_LOADER)
-            val load = lists.getValue(LIST_ADAPTER).pageLoadType()
-            assertNotNull("$version: what a bound row posts", load)
-            val next = lists.getValue(LIST_PAGE_LOADER).nextPageName()
-            assertNotNull("$version: the next page", next)
-            val runnable = classes(apk, load!!).getValue(load)
-            assertTrue("$version: Load more runs it again", "Ljava/lang/Runnable;" in runnable.interfaces)
-            // The extension tells whose load it is by the one page loader it holds.
-            assertEquals(1, runnable.fields.count { it.type == LIST_PAGE_LOADER })
-            assertEquals(1, lists.getValue(LIST_ADAPTER).fields.count { it.type == LIST_PAGE_LOADER })
+            val screen = classes(apk, setOf(COMMENT_LIST_SCREEN)).getValue(COMMENT_LIST_SCREEN)
+            val members = screen.commentPageMembers()
+            assertNotNull("$version: the page load", members)
+            members!!
+            val calls = listOf(members.list, members.model, members.state, members.load)
+            val fields = listOf(members.more, members.loading)
+            val owners = classes(apk, (calls + fields).map { it.substringBefore("->") }.toSet())
+            fun open(flags: Int) = AccessFlags.PUBLIC.isSet(flags)
+            owners.values.forEach { assertTrue("$version: ${it.type} is public", open(it.accessFlags)) }
+            calls.forEach { call ->
+                val method = owners.getValue(call.substringBefore("->")).methods.singleOrNull { "$it" == call }
+                assertNotNull("$version: $call is declared where it is called", method)
+                assertTrue("$version: $call is public", open(method!!.accessFlags))
+                assertTrue("$version: $call has a this", !AccessFlags.STATIC.isSet(method.accessFlags))
+            }
+            fields.forEach { name ->
+                val field = owners.getValue(name.substringBefore("->")).fields.singleOrNull { "$it" == name }
+                assertNotNull("$version: $name", field)
+                assertTrue("$version: $name is public", open(field!!.accessFlags))
+                assertTrue("$version: $name can be written", !AccessFlags.FINAL.isSet(field.accessFlags))
+            }
 
-            val stock = runnable.methods.single { it.nextPageCall(next!!) != null }
-            val call = stock.nextPageCall(next!!)!!
-            val before = stock.implementation!!.instructions.toList()
-            // Only once TikTok has found the last page loaded and a next one to ask for.
-            assertTrue("$version: the page before it is in", before.take(call.index).any {
-                it.opcode == Opcode.SGET_OBJECT && it.getReference<FieldReference>()?.name == "Loaded"
+            // The scroll listener, which is what loads a page on a list that is long enough,
+            // reads the same two flags and makes the same call once it has set the second.
+            val container = Fixtures.dexContainer(apk, Opcodes.getDefault())
+            val wanted = setOf(
+                Opcode.IGET_BOOLEAN to members.more, Opcode.IGET_BOOLEAN to members.loading,
+                Opcode.IPUT_BOOLEAN to members.loading, Opcode.INVOKE_VIRTUAL to members.load,
+            )
+            assertTrue("$version: a scroll loads through it", container.dexEntryNames.any { entry ->
+                container.getEntry(entry)!!.dexFile.classes.any { classDef ->
+                    classDef.type != COMMENT_LIST_SCREEN && classDef.methods.any { method ->
+                        method.takesScroll(classDef.type) && method.code()
+                            .mapNotNull { (it as? ReferenceInstruction)?.let { on -> it.opcode to "${on.reference}" } }
+                            .containsAll(wanted)
+                    }
+                }
             })
-
-            val patched = MutableMethod(stock)
-            resolveNextPageHold(lists.getValue(LIST_ADAPTER), lists.getValue(LIST_PAGE_LOADER)) { listOf(patched) }.invoke()
-            val code = patched.implementation!!.instructions.toList()
-            assertEquals(before.size + 3, code.size)
-            val hook = code.subList(call.index, call.index + 3)
-            assertEquals(listOf(Opcode.INVOKE_STATIC_RANGE, Opcode.MOVE_RESULT, Opcode.IF_NEZ), hook.map { it.opcode })
-            assertEquals("$ONE_COMMENTER_DESCRIPTOR->holdsNextPage(Ljava/lang/Object;)Z",
-                hook[0].getReference<MethodReference>().toString())
-            assertEquals("$version: this", patched.implementation!!.registerCount - 1,
-                (hook[0] as RegisterRangeInstruction).startRegister)
-            assertEquals(call.register, (hook[1] as OneRegisterInstruction).registerA)
-            assertEquals("$version: held means no load", Opcode.RETURN_VOID,
-                code[(hook[2] as BuilderOffsetInstruction).target.location.index].opcode)
-            assertEquals("$version: and let through means TikTok's own", next,
-                code[call.index + 3].getReference<MethodReference>()?.name)
-            // Every other way out of TikTok's checks still goes past the hook.
-            assertTrue(code.withIndex().none { (at, instruction) ->
-                at !in call.index until call.index + 3 &&
-                    (instruction as? BuilderOffsetInstruction)?.target?.location?.index in call.index..call.index + 3
-            })
-            assertEquals(BridgeTypeFlow.check(MutableMethod(stock)).size, BridgeTypeFlow.check(patched).size)
         }
     }
 
     @Test
-    fun `the comment list pages through that loader and keeps the names the bar reads`() {
+    fun `the screen reports in and the extension's questions get answers`() {
         Fixtures.forEachDeclared { apk ->
             val version = Fixtures.versionOf(apk)
-            val found = classes(apk, COMMENT_LIST_MODEL, LIST_VIEW, COMMENT)
-            assertTrue("$version: the comment list's pages", found.getValue(COMMENT_LIST_MODEL).methods.any { method ->
-                method.implementation?.instructions?.any {
-                    it.opcode == Opcode.CHECK_CAST && it.getReference<com.android.tools.smali.dexlib2.iface.reference.TypeReference>()?.type == LIST_PAGE_LOADER
-                } == true
-            })
-            val list = found.getValue(LIST_VIEW).methods.filter { it.parameterTypes.isEmpty() }.associate { it.name to it.returnType }
-            assertEquals("$version: whether the list is moving", "I", list["getScrollState"])
-            assertNotNull("$version: the list's adapter", list["getAdapter"])
-            assertEquals("$version: which video a comment is on", "Ljava/lang/String;",
-                found.getValue(COMMENT).methods.single { it.name == "getAwemeId" }.returnType)
+            val found = classes(apk, setOf(COMMENT_LIST_SCREEN, COMMENT_PAGE_REUSE))
+            val stock = found.getValue(COMMENT_LIST_SCREEN)
+            val screen = MutableClass(stock)
+            val extension = extension()
+            assertTrue("$version: the screen is what an open panel is moved on through",
+                COMMENT_PAGE_REUSE in stock.interfaces)
+            screen.resolve(found.getValue(COMMENT_PAGE_REUSE), extension).invoke()
+
+            val hooked = screen.methods.mapNotNull { method ->
+                val first = method.implementation?.instructions?.firstOrNull() ?: return@mapNotNull null
+                val call = first.getReference<MethodReference>()?.takeIf { it.definingClass == COMMENT_LIST_EXTENSION }
+                call?.let { Triple(method, first, it) }
+            }
+            assertEquals(
+                mapOf("onCreated" to listOf("Landroid/view/View;"), "onReused" to listOf(AWEME), "onDismissed" to emptyList()),
+                hooked.associate { (method, _, call) -> call.name to method.parameterTypes.map(CharSequence::toString) },
+            )
+            hooked.forEach { (method, first, call) ->
+                val at = "$version: ${method.name}"
+                assertEquals(at, Opcode.INVOKE_STATIC_RANGE, first.opcode)
+                val self = method.implementation!!.registerCount - method.parameterTypes.size - 1
+                assertEquals("$at starts at this", self, (first as RegisterRangeInstruction).startRegister)
+                assertEquals(at, call.parameterTypes.size, first.registerCount)
+                val before = stock.methods.single { it.name == method.name && it.parameterTypes == method.parameterTypes }
+                assertEquals("$at only gained the call", before.code().size + 1, method.code().size)
+                assertTrue("$at: nothing jumps back over it", method.code().none {
+                    (it as? BuilderOffsetInstruction)?.target?.location?.index == 0
+                })
+                assertEquals("$at still verifies",
+                    BridgeTypeFlow.check(MutableMethod(before)).size, BridgeTypeFlow.check(method).size)
+            }
+
+            val members = stock.commentPageMembers()!!
+            assertEquals(3, extension.methods.size)
+            extension.methods.forEach { bridge ->
+                assertEquals("$version: ${bridge.name}", emptyList<Any>(), BridgeTypeFlow.check(bridge))
+            }
+            fun references(name: String) = extension.methods.single { it.name == name }.code()
+                .mapNotNull { (it as? ReferenceInstruction)?.reference?.toString() }
+            assertEquals(listOf(COMMENT_LIST_SCREEN, members.list), references("listOf"))
+            assertEquals(listOf(COMMENT_LIST_SCREEN, members.model, members.state, members.more, members.loading),
+                references("nextPageOf"))
+            assertEquals("$version: marked as loading before it is asked for",
+                listOf(COMMENT_LIST_SCREEN, members.model, members.state, members.loading, members.load),
+                references("loadNextPageOf"))
+            // Another page is bit 1 and one on its way bit 2, the way CommentListScreen reads them.
+            val answer = extension.methods.single { it.name == "nextPageOf" }.code()
+            val shifted = answer.single { it.opcode == Opcode.SHL_INT_LIT8 } as OneRegisterInstruction
+            val loading = answer.last { it.opcode == Opcode.IGET_BOOLEAN }
+            assertEquals(members.loading, loading.getReference<FieldReference>().toString())
+            assertEquals((loading as OneRegisterInstruction).registerA, shifted.registerA)
+        }
+    }
+
+    @Test
+    fun `the video a comment and a panel are on kept their names`() {
+        Fixtures.forEachDeclared { apk ->
+            val version = Fixtures.versionOf(apk)
+            val found = classes(apk, setOf(COMMENT, AWEME))
+            fun getter(owner: String, name: String) =
+                found.getValue(owner).methods.singleOrNull { it.name == name && it.parameterTypes.isEmpty() }?.returnType
+            assertEquals("$version: a comment's", "Ljava/lang/String;", getter(COMMENT, "getAwemeId"))
+            assertEquals("$version: a panel's", "Ljava/lang/String;", getter(AWEME, "getAid"))
         }
     }
 
     @Test
     fun `a build that pages some other way is refused before anything is written`() {
-        assertThrows(PatchException::class.java) { resolveNextPageHold(null, null) { emptyList() } }
+        assertThrows(PatchException::class.java) { resolveCommentPages(null, null, extension(), emptyList()) }
         Fixtures.forEachDeclared { apk ->
-            val lists = classes(apk, LIST_ADAPTER, LIST_PAGE_LOADER)
-            assertThrows(PatchException::class.java) {
-                resolveNextPageHold(lists.getValue(LIST_ADAPTER), null) { emptyList() }
+            val found = classes(apk, setOf(COMMENT_LIST_SCREEN, COMMENT_PAGE_REUSE))
+            val reuse = found.getValue(COMMENT_PAGE_REUSE)
+            fun refused(reuse: ClassDef?, change: (MutableClass) -> Unit) {
+                val screen = MutableClass(found.getValue(COMMENT_LIST_SCREEN))
+                val extension = extension()
+                change(screen)
+                val before = (screen.methods + extension.methods).associate { "$it" to (it.implementation?.instructions?.count() ?: 0) }
+                assertThrows(PatchException::class.java) { screen.resolve(reuse, extension) }
+                assertEquals(before, (screen.methods + extension.methods).associate { "$it" to (it.implementation?.instructions?.count() ?: 0) })
             }
-            assertThrows(PatchException::class.java) {
-                resolveNextPageHold(lists.getValue(LIST_ADAPTER), lists.getValue(LIST_PAGE_LOADER)) { emptyList() }
-            }
+            refused(null) {}
+            refused(reuse) { screen -> screen.methods.removeAll { it.name == "onDismiss" } }
+            refused(reuse) { screen -> screen.methods.removeAll { it.name == "onViewCreated" } }
+            refused(reuse) { screen -> screen.methods.removeAll { it.parameterTypes.map(CharSequence::toString) == listOf("I") } }
         }
     }
 }

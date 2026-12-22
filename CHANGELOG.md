@@ -364,6 +364,7 @@ Every Hushfeed release, newest first.
 * A message that comes up while TikTok plays in the small window, like the one for a saved LIVE recording, shows on your screen instead of squeezed into that window.
 * Tako's bubble in the bottom right corner fades with the other controls. It used to stay bright with the controls set to invisible or dimmed.
 * `Open external links directly` covers more links. The news link on a video, the article sticker and website links in chats now open in your phone's browser. Before, only links on profiles and in stories did. Links to TikTok itself stay in the app (#764).
+* The comment search box starts empty when you open the comments of the next video, and the keyboard goes away with the comments instead of staying up over the video. A search with few results also gets a `Load more` button, since a short list has nothing to scroll (#763).
 
 ### Build
 

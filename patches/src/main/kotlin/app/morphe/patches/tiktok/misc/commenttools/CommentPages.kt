@@ -5,98 +5,171 @@
 package app.morphe.patches.tiktok.misc.commenttools
 
 import app.morphe.patcher.patch.PatchException
+import app.morphe.patcher.patch.classDefByOrNull
+import app.morphe.patcher.patch.mutableClassDefBy
+import app.morphe.patcher.util.proxy.mutableTypes.MutableClass
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
-import app.morphe.patcher.util.smali.ExternalLabel
-import app.morphe.patches.tiktok.misc.optimizer.isBranchTarget
-import app.morphe.util.addInstructionsWithLabels
+import app.morphe.util.addInstruction
+import app.morphe.util.addInstructions
+import app.morphe.util.cloneMutable
 import app.morphe.util.getReference
-import app.morphe.util.registersUsed
-import app.morphe.util.writeRegister
+import app.morphe.util.singleOrPatchException
+import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.ClassDef
 import com.android.tools.smali.dexlib2.iface.Method
-import com.android.tools.smali.dexlib2.iface.instruction.Instruction
-import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 
-internal const val ONE_COMMENTER_DESCRIPTOR = "Lapp/morphe/extension/tiktok/comment/OneCommenter;"
-internal const val LIST_ADAPTER = "Lcom/bytedance/ies/powerlist/PowerAdapter;"
-internal const val LIST_PAGE_LOADER = "Lcom/bytedance/ies/powerlist/page/PowerPageLoader;"
+/** TikTok's screen around one list of comments. */
+internal const val COMMENT_LIST_SCREEN =
+    "Lcom/ss/android/ugc/aweme/commentv2/commentlist/ui/CommentPowerListAssem;"
+/** What TikTok calls on that screen to move an open panel on to another video. */
+internal const val COMMENT_PAGE_REUSE = "Lcom/ss/android/ugc/aweme/comment/api/ICommentPageReusedProtocol;"
+internal const val COMMENT_LIST_EXTENSION = "Lapp/morphe/extension/tiktok/comment/CommentListScreen;"
+private const val SCROLLING_LIST = "Landroidx/recyclerview/widget/RecyclerView;"
+private const val VIDEO = "Lcom/ss/android/ugc/aweme/feed/model/Aweme;"
 
-private fun Method.code(): List<Instruction> = implementation?.instructions?.toList() ?: emptyList()
+private fun Method.takes(vararg types: String) = parameterTypes.map(CharSequence::toString) == types.toList()
 
-/**
- * The Runnable TikTok's list adapter posts for every row it binds. It carries the page loader, the
- * row's place and how many rows there are, and loads the next page when the row is near the end.
- */
-internal fun ClassDef.pageLoadType(): String? = methods.flatMap { it.code() }
-    .mapNotNull { it.getReference<MethodReference>() }
-    .filter {
-        it.name == "<init>" &&
-            it.parameterTypes.map(CharSequence::toString) == listOf(LIST_PAGE_LOADER, "I", "I")
-    }
-    .map { it.definingClass }.distinct().singleOrNull()
-
-/** The page loader's own load of the next page, told from the previous one by the Next it reports. */
-internal fun ClassDef.nextPageName(): String? = methods.filter { method ->
-    method.returnType == "V" &&
-        method.parameterTypes.map(CharSequence::toString) == listOf("Ljava/lang/Object;") &&
-        method.code().any { it.opcode == Opcode.SGET_OBJECT && it.getReference<FieldReference>()?.name == "Next" }
-}.map { it.name }.singleOrNull()
-
-/** Where a bound row loads the next page: the call, and a register nothing reads any more. */
-internal class NextPageCall(val index: Int, val register: Int)
+/** What the screen's own page load goes through, as smali references. */
+internal class CommentPageMembers(
+    /** On the screen: its list. */
+    val list: String,
+    /** On the screen: the model behind it. */
+    val model: String,
+    /** On the model: where the paging stands. */
+    val state: String,
+    /** On that: whether there is another page, and whether one is loading. */
+    val more: String,
+    val loading: String,
+    /** On the model: loads the next page, once [loading] is set. */
+    val load: String,
+)
 
 /**
- * The call in the Runnable's method. It sits right behind the check that there is a next page, so
- * the register that check read is free, and nothing follows it but the return.
+ * TikTok loads the next page of comments as the list scrolls, and from one method that jumps to a
+ * comment further down. That one marks a page as loading and asks the model for it, so it names
+ * everything the extension needs. Null when any of it is missing or could be two things.
  */
-internal fun Method.nextPageCall(nextPage: String): NextPageCall? {
-    if (returnType != "V" || parameterTypes.isNotEmpty()) return null
-    val code = code()
-    val at = code.withIndex().filter { (_, instruction) ->
-        instruction.getReference<MethodReference>()?.let {
-            it.definingClass == LIST_PAGE_LOADER && it.name == nextPage &&
-                it.parameterTypes.map(CharSequence::toString) == listOf("Ljava/lang/Object;")
-        } == true
-    }.map { it.index }.singleOrNull() ?: return null
-    if (at < 1 || code.getOrNull(at + 1)?.opcode != Opcode.RETURN_VOID || isBranchTarget(at)) return null
-    val check = code[at - 1]
-    if (check.opcode != Opcode.IF_EQZ) return null
-    val register = (check as OneRegisterInstruction).registerA
-    val self = implementation!!.registerCount - 1
-    if (register == self || register in code[at].registersUsed || code.any { it.writeRegister == self }) return null
-    return NextPageCall(at, register)
+internal fun ClassDef.commentPageMembers(): CommentPageMembers? {
+    val jump = methods.filter { method ->
+        method.returnType == "V" && method.takes("I") &&
+            method.implementation?.instructions?.count { it.opcode == Opcode.IPUT_BOOLEAN } == 1
+    }.singleOrNull() ?: return null
+    val code = jump.implementation!!.instructions.toList()
+    fun call(at: Int) = code.getOrNull(at)?.getReference<MethodReference>()
+
+    val marked = code.indexOfFirst { it.opcode == Opcode.IPUT_BOOLEAN }
+    val loading = code[marked].getReference<FieldReference>() ?: return null
+    // The model is fetched once more in between, so this is the first call with no answer.
+    val load = (marked + 1 until code.size).mapNotNull(::call).firstOrNull { it.returnType == "V" }
+        ?.takeIf { it.parameterTypes.isEmpty() } ?: return null
+    val calls = code.indices.mapNotNull(::call).filter { it.parameterTypes.isEmpty() }
+    val model = calls.filter { it.definingClass == type && it.returnType == load.definingClass }
+        .distinctBy { it.toString() }.singleOrNull() ?: return null
+    val state = calls.filter { it.definingClass == load.definingClass && it.returnType == loading.definingClass }
+        .distinctBy { it.toString() }.singleOrNull() ?: return null
+    val more = code.filter { it.opcode == Opcode.IGET_BOOLEAN }.mapNotNull { it.getReference<FieldReference>() }
+        .filter { it.definingClass == loading.definingClass && it.name != loading.name }
+        .distinctBy { it.toString() }.singleOrNull() ?: return null
+    // The screen's own getter, whose answer the very next call asks for its layout.
+    val list = code.indices.filter { at ->
+        call(at)?.let { it.definingClass == type && it.parameterTypes.isEmpty() && it.returnType.startsWith("L") } == true &&
+            (at + 1 until code.size).firstNotNullOfOrNull(::call)
+                ?.let { it.definingClass == SCROLLING_LIST && it.name == "getLayoutManager" } == true
+    }.mapNotNull(::call).distinctBy { it.toString() }.singleOrNull() ?: return null
+
+    return CommentPageMembers("$list", "$model", "$state", "$more", "$loading", "$load")
 }
 
+/** The extension's three questions about a comment screen, answered from the members TikTok uses. */
+internal fun CommentPageMembers.bodies() = mapOf(
+    "listOf" to """
+        check-cast p0, $COMMENT_LIST_SCREEN
+        invoke-virtual { p0 }, $list
+        move-result-object v0
+        return-object v0
+    """,
+    "nextPageOf" to """
+        check-cast p0, $COMMENT_LIST_SCREEN
+        invoke-virtual { p0 }, $model
+        move-result-object v0
+        invoke-virtual { v0 }, $state
+        move-result-object v0
+        iget-boolean v1, v0, $more
+        iget-boolean v0, v0, $loading
+        shl-int/lit8 v0, v0, 0x1
+        or-int/2addr v0, v1
+        return v0
+    """,
+    "loadNextPageOf" to """
+        check-cast p0, $COMMENT_LIST_SCREEN
+        invoke-virtual { p0 }, $model
+        move-result-object v0
+        invoke-virtual { v0 }, $state
+        move-result-object v1
+        const/4 v2, 0x1
+        iput-boolean v2, v1, $loading
+        invoke-virtual { v0 }, $load
+        return-void
+    """,
+)
+
 /**
- * Leaves the next page of a narrowed comment section for the reader to ask for (#763). Every list
- * of TikTok's loads pages here, so the extension answers yes only for that one.
+ * Lets the extension load the next page of a comment list that is narrowed too short to scroll, and
+ * tells it when the panel closes or moves on to another video (#763). Everything is found before
+ * anything is written, the way every Comment tools hook does.
  */
-internal fun MutableMethod.holdNextPage(call: NextPageCall) {
-    addInstructionsWithLabels(
-        call.index,
-        """
-            invoke-static/range { p0 .. p0 }, $ONE_COMMENTER_DESCRIPTOR->holdsNextPage(Ljava/lang/Object;)Z
-            move-result v${call.register}
-            if-nez v${call.register}, :held
-        """,
-        ExternalLabel("held", implementation!!.instructions.elementAt(call.index + 1)),
+internal fun resolveCommentPages(): CommentToolsWrite {
+    val extension = mutableClassDefBy(COMMENT_LIST_EXTENSION)
+    fun bridge(name: String) = extension.methods.filter { it.name == name }
+        .singleOrPatchException("Comment tools: extension bridge $name")
+    return resolveCommentPages(
+        classDefByOrNull(COMMENT_LIST_SCREEN)?.let { mutableClassDefBy(it) },
+        classDefByOrNull(COMMENT_PAGE_REUSE),
+        extension,
+        listOf(bridge("listOf"), bridge("nextPageOf"), bridge("loadNextPageOf")),
     )
 }
 
-/** Finds the place before anything is written, the way every Comment tools hook does. */
-internal fun resolveNextPageHold(
-    adapter: ClassDef?,
-    loader: ClassDef?,
-    methodsOf: (String) -> Iterable<MutableMethod>,
+internal fun resolveCommentPages(
+    screen: MutableClass?,
+    reuse: ClassDef?,
+    extension: MutableClass,
+    stubs: List<MutableMethod>,
 ): CommentToolsWrite {
-    val load = adapter?.pageLoadType()
-        ?: throw PatchException("Comment tools: the list adapter no longer posts its page load.")
-    val next = loader?.nextPageName()
-        ?: throw PatchException("Comment tools: the page loader no longer has one next page.")
-    val (method, call) = methodsOf(load).mapNotNull { method -> method.nextPageCall(next)?.let { method to it } }
-        .singleOrNull() ?: throw PatchException("Comment tools: could not find where a row loads the next page.")
-    return { method.holdNextPage(call) }
+    fun refuse(what: String): Nothing = throw PatchException("Comment tools: the comment list $what.")
+    if (screen == null) refuse("screen is gone")
+    val members = screen.commentPageMembers() ?: refuse("no longer loads its next page the way it did")
+    fun own(name: String, vararg takes: String): MutableMethod = screen.methods.filter {
+        it.name == name && it.returnType == "V" && it.takes(*takes) &&
+            !AccessFlags.STATIC.isSet(it.accessFlags) && it.implementation != null
+    }.singleOrNull() ?: refuse("screen has no single $name")
+
+    val created = own("onViewCreated", "Landroid/view/View;")
+    val dismissed = own("onDismiss")
+    val reused = own(
+        reuse?.methods?.filter { it.takes(VIDEO) }?.map { it.name }?.singleOrNull()
+            ?: refuse("no longer says when it moves to another video"),
+        VIDEO,
+    )
+    val bodies = members.bodies()
+    val bridges = stubs.map { it to bodies.getValue(it.name) }
+
+    return {
+        bridges.forEach { (stub, smali) ->
+            val bridge = stub.cloneMutable(additionalRegisters = 3)
+            bridge.addInstructions(0, smali)
+            extension.methods.remove(stub)
+            extension.methods.add(bridge)
+        }
+        created.addInstruction(
+            0, "invoke-static/range { p0 .. p0 }, $COMMENT_LIST_EXTENSION->onCreated(Ljava/lang/Object;)V")
+        reused.addInstruction(
+            0, "invoke-static/range { p0 .. p1 }, " +
+                "$COMMENT_LIST_EXTENSION->onReused(Ljava/lang/Object;Ljava/lang/Object;)V")
+        dismissed.addInstruction(
+            0, "invoke-static/range { p0 .. p0 }, $COMMENT_LIST_EXTENSION->onDismissed(Ljava/lang/Object;)V")
+    }
 }

@@ -17,6 +17,7 @@ import android.content.Context;
 import android.os.Looper;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.inputmethod.InputMethodManager;
 import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
@@ -27,7 +28,6 @@ import app.morphe.extension.tiktok.SettingsContextRule;
 import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.settings.SettingsStatus;
 
-import com.bytedance.ies.powerlist.page.PowerPageLoader;
 import com.ss.android.ugc.aweme.comment.model.Comment;
 import com.ss.android.ugc.aweme.profile.model.User;
 
@@ -39,11 +39,10 @@ import org.junit.runner.RunWith;
 import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.annotation.Config;
-import org.robolectric.shadows.ShadowSystemClock;
 
 import java.time.Duration;
 
-/** Only comments by @name (#763): who stays, how it ends, and which pages still load by themselves. */
+/** Only comments by @name (#763): who stays, how it ends, and how the rest of the comments load. */
 @RunWith(RobolectricTestRunner.class)
 @Config(manifest = Config.NONE, sdk = 28, qualifiers = "en")
 public class OneCommenterTest {
@@ -51,34 +50,30 @@ public class OneCommenterTest {
 
     private static final int ROW_HEIGHT = 120;
 
-    /** TikTok's list: a RecyclerView, whose adapter and scroll state kept their names. */
+    /** TikTok's list. */
     public static final class ListView extends LinearLayout {
-        final ListAdapter adapter = new ListAdapter();
-        int scrollState;
-
         ListView(Context context) {
             super(context);
             setOrientation(VERTICAL);
         }
-
-        public Object getAdapter() { return adapter; }
-        public int getScrollState() { return scrollState; }
     }
 
-    public static final class ListAdapter {
-        final PowerPageLoader loader = new PowerPageLoader();
+    /** TikTok's screen around one list, with the two flags its scroll listener goes by. */
+    private static final class Screen {
+        ListView list;
+        boolean more = true, loading;
+        int pages;
+
+        Screen(ListView list) { this.list = list; }
     }
 
-    /** What the adapter posts for a bound row near the end, hooked where the patch hooks it. */
-    public static final class PageLoad implements Runnable {
-        final PowerPageLoader loader;
+    /** A video, whose id kept its getter's name. */
+    public static final class Video {
+        private final String aid;
 
-        PageLoad(ListView list) { loader = list.adapter.loader; }
+        Video(String aid) { this.aid = aid; }
 
-        @Override public void run() {
-            if (OneCommenter.holdsNextPage(this)) return;
-            loader.next++;
-        }
+        public String getAid() { return aid; }
     }
 
     public static final class Said extends Comment {
@@ -100,6 +95,7 @@ public class OneCommenterTest {
     private Activity activity;
     private LinearLayout column;
     private ListView list;
+    private Screen screen;
     private boolean oldTools;
 
     @Before public void setUp() {
@@ -113,14 +109,31 @@ public class OneCommenterTest {
         list = new ListView(activity);
         column.addView(list);
         activity.setContentView(column);
+        CommentListScreen.host = new CommentListScreen.Host() {
+            @Override Object list(Object at) { return ((Screen) at).list; }
+            @Override int nextPage(Object at) {
+                Screen on = (Screen) at;
+                return (on.more ? 1 : 0) | (on.loading ? 2 : 0);
+            }
+            @Override void load(Object at) {
+                ((Screen) at).loading = true;
+                ((Screen) at).pages++;
+            }
+        };
+        screen = new Screen(list);
+        CommentListScreen.onCreated(screen);
     }
 
     @After public void tearDown() {
         OneCommenter.clear();
+        CommentListScreen.forgetForTests();
         CommentSearch.setQuery("");
         Settings.COMMENT_SEARCH.save(false);
         Settings.FIND_COMMENTER.save(false);
         SettingsStatus.commentToolsEnabled = oldTools;
+        // Finishing leaves the views attached, and the next test's comments share these ids.
+        column.removeAllViews();
+        shadowOf(Looper.getMainLooper()).idle();
         activity.finish();
     }
 
@@ -192,8 +205,7 @@ public class OneCommenterTest {
         assertShown(comment);
         assertShown(stranger);
         assertEquals(1, column.getChildCount());
-        new PageLoad(list).run();
-        assertEquals(1, list.adapter.loader.next);
+        assertEquals(0, screen.pages);
     }
 
     @Test public void turningItOffInSettingsBringsEverythingBack() {
@@ -250,7 +262,7 @@ public class OneCommenterTest {
         shadowOf(Looper.getMainLooper()).idle();
         assertNull(bar());
         assertTrue(OneCommenter.show(theirs, "200", "@name200"));
-        assertEquals(column.indexOfChild(under) - 1, column.indexOfChild(bar()));
+        assertSame(bar(), column.getChildAt(column.indexOfChild(under) - 1));
         assertCollapsed(stranger);
         assertEquals("1 result so far", words(OneCommenter.COUNT_TAG));
 
@@ -259,7 +271,7 @@ public class OneCommenterTest {
         column.addView(list);
         rebind(stranger, new Said("2", "300", "v1"));
         assertTrue(OneCommenter.show(theirs, "200", "@name200"));
-        assertEquals(column.indexOfChild(under) - 1, column.indexOfChild(bar()));
+        assertSame(bar(), column.getChildAt(column.indexOfChild(under) - 1));
         assertCollapsed(stranger);
     }
 
@@ -301,60 +313,164 @@ public class OneCommenterTest {
         assertFalse(OneCommenter.showing("200"));
     }
 
-    /**
-     * With most rows collapsed every loaded comment is near the end of the list, so TikTok would
-     * load page after page until the section ran out.
-     */
-    @Test public void aPageWaitsForTheReader() {
-        Said theirs = new Said("1", "200", "v1");
-        bind(theirs);
-        PowerPageLoader loader = list.adapter.loader;
-        PageLoad load = new PageLoad(list);
-        load.run();
-        assertEquals("nobody is picked, so TikTok pages as it always does", 1, loader.next);
-
-        OneCommenter.show(theirs, "200", "@name200");
-        View more = column.findViewWithTag(OneCommenter.MORE_TAG);
-        assertEquals("no page is waiting yet", View.GONE, more.getVisibility());
-        load.run();
-        load.run();
-        assertEquals("nothing loads while the list stands still", 1, loader.next);
-        assertEquals(View.VISIBLE, more.getVisibility());
-
-        more.performClick();
-        assertEquals("one tap, one page", 2, loader.next);
-        assertEquals(View.GONE, more.getVisibility());
-        load.run();
-        assertEquals(2, loader.next);
-        assertEquals(View.VISIBLE, more.getVisibility());
-
-        // Scrolling brings a page in, and then not another for a moment.
-        ShadowSystemClock.advanceBy(Duration.ofMillis(OneCommenter.PAGE_GAP_MS));
-        list.scrollState = 1;
-        load.run();
-        assertEquals(3, loader.next);
-        assertEquals(View.GONE, more.getVisibility());
-        load.run();
-        assertEquals(3, loader.next);
-        ShadowSystemClock.advanceBy(Duration.ofMillis(OneCommenter.PAGE_GAP_MS));
-        load.run();
-        assertEquals(4, loader.next);
-
-        // Every list in TikTok loads through the same place. The others aren't this one's to hold.
-        list.scrollState = 0;
-        ListView other = new ListView(activity);
-        new PageLoad(other).run();
-        assertEquals(1, other.adapter.loader.next);
-        assertEquals(4, loader.next);
+    private TextView more(String tag) {
+        return column.findViewWithTag(tag);
     }
 
-    @Test public void showingEveryoneAgainLoadsThePageThatWaited() {
+    private static void assertReady(View more) {
+        assertEquals(View.VISIBLE, more.getVisibility());
+        assertTrue(more.isEnabled());
+    }
+
+    private void waitFor(long millis) {
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(millis));
+    }
+
+    /**
+     * TikTok loads the next page only as the list scrolls, and a list narrowed shorter than the
+     * screen can't. No row is bound and nothing moves here, which is what the reader is looking at.
+     */
+    @Test public void aListTooShortToScrollOffersTheNextPage() {
+        Said theirs = new Said("1", "200", "v1");
+        bind(theirs);
+        bind(new Said("2", "300", "v1"));
+        OneCommenter.show(theirs, "200", "@name200");
+        TextView more = more(OneCommenter.MORE_TAG);
+        assertReady(more);
+        assertEquals("nothing loads until it is asked for", 0, screen.pages);
+
+        more.performClick();
+        assertEquals("one tap, one page", 1, screen.pages);
+        assertEquals(View.VISIBLE, more.getVisibility());
+        assertFalse("it waits while that page loads", more.isEnabled());
+        waitFor(CommentListScreen.LOOK_AGAIN_MS * 3);
+        assertFalse(more.isEnabled());
+
+        // The page is in, and none of its comments are theirs, so every row it binds is hidden.
+        screen.loading = false;
+        bind(new Said("3", "400", "v1"));
+        assertReady(more);
+        assertEquals("1 result so far", words(OneCommenter.COUNT_TAG));
+
+        // The last page.
+        more.performClick();
+        screen.loading = screen.more = false;
+        bind(new Said("4", "200", "v1"));
+        assertEquals("2 results so far", words(OneCommenter.COUNT_TAG));
+        assertEquals("there is nothing more to load", View.GONE, more.getVisibility());
+        assertEquals(2, screen.pages);
+    }
+
+    @Test public void aPageThatFailsBringsTheButtonBack() {
         Said theirs = new Said("1", "200", "v1");
         bind(theirs);
         OneCommenter.show(theirs, "200", "@name200");
-        new PageLoad(list).run();
-        assertEquals(0, list.adapter.loader.next);
+        TextView more = more(OneCommenter.MORE_TAG);
+        more.performClick();
+        assertFalse(more.isEnabled());
+        // No connection: TikTok says it stopped loading, and no row is bound.
+        screen.loading = false;
+        waitFor(CommentListScreen.LOOK_AGAIN_MS);
+        assertReady(more);
+
+        // And one TikTok never finishes doesn't take the button with it.
+        more.performClick();
+        waitFor(CommentListScreen.LOAD_WAIT_MS - CommentListScreen.LOOK_AGAIN_MS);
+        assertFalse(more.isEnabled());
+        waitFor(CommentListScreen.LOOK_AGAIN_MS * 2);
+        assertReady(more);
+        more.performClick();
+        assertEquals(3, screen.pages);
+        assertFalse("the new try gets its own wait", more.isEnabled());
+    }
+
+    @Test public void aTypedNameLoadsMoreTheSameWay() {
+        Settings.COMMENT_SEARCH.save(true);
+        Said theirs = new Said("1", "200", "v1");
+        bind(theirs);
+        bind(new Said("2", "300", "v1"));
+        EditText box = column.findViewWithTag(CommentSearch.FIELD_TAG);
+        TextView more = more(CommentSearch.MORE_TAG);
+        assertEquals("every comment is showing, so the list scrolls", View.GONE, more.getVisibility());
+
+        box.setText("@name200");
+        assertReady(more);
+        more.performClick();
+        assertEquals(1, screen.pages);
+        assertFalse(more.isEnabled());
+        screen.loading = false;
+        waitFor(CommentListScreen.LOOK_AGAIN_MS);
+        assertReady(more);
+
+        // Narrowed to one person as well, the bar has the button and the box leaves it to it.
+        OneCommenter.show(theirs, "200", "@name200");
+        assertReady(more(OneCommenter.MORE_TAG));
+        assertEquals(View.GONE, more.getVisibility());
         OneCommenter.clear();
-        assertEquals("nothing else would ask for it again", 1, list.adapter.loader.next);
+        assertReady(more);
+
+        box.setText("");
+        assertEquals(View.GONE, more.getVisibility());
+        assertEquals(View.GONE, ((View) more.getParent()).getVisibility());
+    }
+
+    /** A list no screen owns, a build whose screen moved: the bar still works, without the button. */
+    @Test public void aListOfAnotherScreenHasNoButton() {
+        screen.list = new ListView(activity);
+        Said theirs = new Said("1", "200", "v1");
+        bind(theirs);
+        assertTrue(OneCommenter.show(theirs, "200", "@name200"));
+        assertEquals(View.GONE, more(OneCommenter.MORE_TAG).getVisibility());
+    }
+
+    /** TikTok keeps the panel and moves it to the next video, whose comments it binds later. */
+    @Test public void theNextVideoInTheSamePanelStartsOver() {
+        Settings.COMMENT_SEARCH.save(true);
+        Said theirs = new Said("1", "200", "v1");
+        View row = bind(theirs);
+        View stranger = bind(new Said("2", "300", "v1"));
+        EditText box = column.findViewWithTag(CommentSearch.FIELD_TAG);
+        OneCommenter.show(theirs, "200", "@name200");
+        box.setText("said");
+
+        // The same video opened again keeps what the reader set up.
+        CommentListScreen.onReused(screen, new Video("v1"));
+        shadowOf(Looper.getMainLooper()).idle();
+        assertEquals("said", box.getText().toString());
+        assertTrue(OneCommenter.showing("200"));
+
+        CommentListScreen.onReused(screen, new Video("v2"));
+        shadowOf(Looper.getMainLooper()).idle();
+        assertEquals("", box.getText().toString());
+        assertEquals("", CommentSearch.query());
+        assertFalse(OneCommenter.showing("200"));
+        assertNull(bar());
+        assertShown(stranger);
+
+        // One comment on the new video, and the last one's don't count with it.
+        rebind(row, new Said("9", "300", "v2"));
+        box.setText("said");
+        assertShown(row);
+        assertEquals("1 result so far", words(CommentSearch.STATUS_TAG));
+    }
+
+    /** TikTok hides the panel without taking it apart, so the box kept the keyboard over the video. */
+    @Test public void closingThePanelPutsTheKeyboardAway() {
+        Settings.COMMENT_SEARCH.save(true);
+        bind(new Said("1", "200", "v1"));
+        EditText box = column.findViewWithTag(CommentSearch.FIELD_TAG);
+        InputMethodManager keyboard = activity.getSystemService(InputMethodManager.class);
+        // Out of touch mode Android hands a dropped focus to the first view that takes it, which
+        // would be the box again. On a phone it goes nowhere.
+        column.setFocusable(true);
+        assertTrue(box.requestFocus());
+        keyboard.showSoftInput(box, 0);
+        assertTrue(shadowOf(keyboard).isSoftInputVisible());
+        box.setText("said");
+
+        CommentListScreen.onDismissed(screen);
+        assertFalse(shadowOf(keyboard).isSoftInputVisible());
+        assertFalse(box.hasFocus());
+        assertEquals("what was typed stays for the same video", "said", box.getText().toString());
     }
 }

@@ -9,7 +9,6 @@ import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Handler;
 import android.os.Looper;
-import android.os.SystemClock;
 import android.text.BidiFormatter;
 import android.text.TextUtils;
 import android.util.TypedValue;
@@ -20,7 +19,6 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.diagnostics.HookStatus;
 import app.morphe.extension.tiktok.blockauthor.Reflect;
 import app.morphe.extension.tiktok.settings.L10n;
@@ -29,8 +27,6 @@ import app.morphe.extension.tiktok.settings.SettingsStatus;
 import app.morphe.extension.tiktok.settings.preference.SettingsUi;
 
 import java.lang.ref.WeakReference;
-import java.lang.reflect.Field;
-import java.lang.reflect.Modifier;
 
 /**
  * Only comments by @name (#763): the open comment section narrowed to one account, from the menu
@@ -40,10 +36,8 @@ import java.lang.reflect.Modifier;
  * TikTok's own list is never touched and Show all comments brings every row straight back. The
  * bar above the list says who it is narrowed to, counts what has loaded and is the way out.
  *
- * <p>Hiding rows makes room, and TikTok loads the next page as soon as a row near the end of the
- * list is bound. With most rows hidden that would run through a whole comment section by itself,
- * page after page, so while the list is narrowed a page loads only when the reader is scrolling,
- * one at a time, or taps Load more ({@link #holdsNextPage}).
+ * <p>Hiding rows can leave the list shorter than the screen, and then nothing scrolls and TikTok
+ * never loads the next page, so the bar carries a Load more button ({@link CommentListScreen}).
  */
 public final class OneCommenter {
     static final String FAMILY = "one person's comments";
@@ -52,9 +46,6 @@ public final class OneCommenter {
     static final String COUNT_TAG = "one_commenter_count";
     static final String MORE_TAG = "one_commenter_more";
     static final String CLOSE_TAG = "one_commenter_close";
-    /** The least time between two pages one scroll can bring in. */
-    static final long PAGE_GAP_MS = 1000L;
-    private static final String PAGE_LOADER = "com.bytedance.ies.powerlist.page.PowerPageLoader";
 
     /** Who the open comment section is narrowed to, or null. */
     private static volatile Shown shown;
@@ -100,14 +91,13 @@ public final class OneCommenter {
         return true;
     }
 
-    /** Every comment is back, and a page TikTok was held from loading loads now. */
+    /** Every comment is back. */
     static void clear() {
         Shown last = shown;
         if (last == null) return;
         shown = null;
         last.leave(false);
         CommentSearch.narrowShownRows();
-        run(last.held);
     }
 
     /** Another video's comments in the same list are a different comment section. */
@@ -124,7 +114,13 @@ public final class OneCommenter {
         if (now != null && now.list.get() != list) end(now);
     }
 
-    /** The comment section is gone. Nothing it was held from loading is wanted any more. */
+    /** TikTok moved the panel this list is in on to another video's comments. */
+    static void onListReused(ViewGroup list) {
+        Shown now = shown;
+        if (now != null && now.list.get() == list) end(now);
+    }
+
+    /** The comment section is gone. */
     private static void end(Shown last) {
         if (shown != last) return;
         shown = null;
@@ -140,79 +136,16 @@ public final class OneCommenter {
                 L10n.quantity(count.getContext(), found, "1 result so far", "%1$d results so far"));
     }
 
-    // ---- pages ------------------------------------------------------------------------
-
-    /**
-     * TikTok is about to load the next page of a list because a row near its end was bound.
-     * {@code load} is the Runnable that decided so, which loads that page when it runs again.
-     *
-     * @return true to leave the page for the reader to ask for
-     */
-    public static boolean holdsNextPage(Object load) {
+    /** Whether the bar over this list has the Load more button, which the search box leaves to it. */
+    static boolean narrows(ViewGroup list) {
         Shown now = shown;
-        if (now == null || now.loading) return false;
-        try {
-            ViewGroup list = now.list.get();
-            if (list == null || !(load instanceof Runnable) || !loadsFor(list, load)) return false;
-            long at = SystemClock.uptimeMillis();
-            boolean first = now.lastPage == 0;
-            if (scrolling(list) && (first || at - now.lastPage >= PAGE_GAP_MS)) {
-                now.lastPage = at;
-                now.hold(null);
-                return false;
-            }
-            now.hold((Runnable) load);
-            HookStatus.bound(FAMILY, "page held");
-            return true;
-        } catch (Throwable failure) {
-            HookStatus.threw(FAMILY, "page held", failure);
-            Logger.printException(() -> "Could not hold back the next page of comments", failure);
-            return false;
-        }
+        return now != null && list != null && now.list.get() == list;
     }
 
-    /** Whether the list's own page loader is the one behind this load. */
-    private static boolean loadsFor(ViewGroup list, Object load) {
-        Object adapter = Reflect.property(list, "getAdapter", "mAdapter");
-        Object own = pageLoader(adapter);
-        if (own == null) {
-            HookStatus.missingMember(FAMILY, "field",
-                    adapter == null ? list.getClass().getName() : adapter.getClass().getName(), PAGE_LOADER);
-            return false;
-        }
-        return own == pageLoader(load);
-    }
-
-    /** The page loader an adapter or a pending load holds, by its type, which kept its name. */
-    private static Object pageLoader(Object holder) {
-        for (Class<?> at = holder == null ? null : holder.getClass(); at != null; at = at.getSuperclass()) {
-            for (Field field : at.getDeclaredFields()) {
-                if (Modifier.isStatic(field.getModifiers())
-                        || !PAGE_LOADER.equals(field.getType().getName())) continue;
-                try {
-                    field.setAccessible(true);
-                    return field.get(holder);
-                } catch (IllegalAccessException ignored) {
-                    return null;
-                }
-            }
-        }
-        return null;
-    }
-
-    /** Whether a finger or a fling is moving the list. */
-    private static boolean scrolling(ViewGroup list) {
-        Object state = Reflect.property(list, "getScrollState", "mScrollState");
-        return state instanceof Integer && (Integer) state != 0;
-    }
-
-    private static void run(Runnable load) {
-        if (load == null) return;
-        try {
-            load.run();
-        } catch (Throwable failure) {
-            Logger.printException(() -> "Could not load the next page of comments", failure);
-        }
+    static void refreshMore() {
+        Shown now = shown;
+        if (now == null) return;
+        CommentListScreen.showMore(now.bar.findViewWithTag(MORE_TAG), now.list.get(), true);
     }
 
     // ---- the bar ----------------------------------------------------------------------
@@ -256,20 +189,7 @@ public final class OneCommenter {
         bar.addView(words, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
         int touch = SettingsUi.dp(context, 48);
-        TextView more = new TextView(context);
-        more.setTag(MORE_TAG);
-        more.setText(L10n.t(context, "Load more"));
-        more.setTextSize(TypedValue.COMPLEX_UNIT_SP, SettingsUi.TEXT_BODY_SMALL);
-        more.setTextColor(SettingsUi.accentOn(dark));
-        more.setGravity(Gravity.CENTER);
-        more.setPadding(gap, 0, gap, 0);
-        more.setMinimumHeight(touch);
-        more.setMinimumWidth(touch);
-        more.setClickable(true);
-        more.setFocusable(true);
-        more.setVisibility(View.GONE);
-        more.setOnClickListener(view -> loadMore());
-        bar.addView(more);
+        bar.addView(CommentListScreen.moreButton(context, dark, MORE_TAG, list));
 
         ImageView close = new ImageView(context);
         close.setTag(CLOSE_TAG);
@@ -288,21 +208,8 @@ public final class OneCommenter {
         return L10n.f(context, "Only comments by %1$s", BidiFormatter.getInstance().unicodeWrap(name));
     }
 
-    private static void loadMore() {
-        Shown now = shown;
-        if (now == null || now.held == null) return;
-        Runnable load = now.held;
-        now.hold(null);
-        now.lastPage = SystemClock.uptimeMillis();
-        now.loading = true;
-        try {
-            run(load);
-        } finally {
-            now.loading = false;
-        }
-    }
-
-    private static String postOf(Object comment) {
+    /** The video a comment is on, or null. */
+    static String postOf(Object comment) {
         String id = Reflect.string(comment, "getAwemeId", "awemeId");
         return id == null || id.isEmpty() ? null : id;
     }
@@ -313,29 +220,12 @@ public final class OneCommenter {
         final String post;
         final WeakReference<ViewGroup> list;
         final LinearLayout bar;
-        /** The load TikTok would have made by now. Kept whole, since nothing else holds it. */
-        volatile Runnable held;
-        /** True only while Load more runs the load it was held from. */
-        volatile boolean loading;
-        volatile long lastPage;
 
         Shown(String uid, String post, ViewGroup list, LinearLayout bar) {
             this.uid = uid;
             this.post = post;
             this.list = new WeakReference<>(list);
             this.bar = bar;
-        }
-
-        void hold(Runnable load) {
-            held = load;
-            if (Looper.myLooper() == Looper.getMainLooper()) showMore();
-            else new Handler(Looper.getMainLooper()).post(this::showMore);
-        }
-
-        private void showMore() {
-            View more = bar.findViewWithTag(MORE_TAG);
-            int wanted = held != null ? View.VISIBLE : View.GONE;
-            if (more.getVisibility() != wanted) more.setVisibility(wanted);
         }
 
         /** Takes the bar away. During a detach that waits, since the parent is walking its children. */

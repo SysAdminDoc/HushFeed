@@ -288,11 +288,7 @@ val commentToolsPatch = bytecodePatch(
                 write
             },
             { CommentSearchHeaderFactoryFingerprint.method.resolveCommentSearchSuggestions() },
-            {
-                resolveNextPageHold(classDefByOrNull(LIST_ADAPTER), classDefByOrNull(LIST_PAGE_LOADER)) {
-                    mutableClassDefBy(it).methods
-                }
-            },
+            { resolveCommentPages() },
             {
                 val api = classDefByOrNull(COMMENT_REPLY_API)
                     ?: throw PatchException("Comment tools: missing reply API")

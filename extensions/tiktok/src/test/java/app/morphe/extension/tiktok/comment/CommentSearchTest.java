@@ -211,7 +211,7 @@ public class CommentSearchTest {
             EditText box = (EditText) column.getChildAt(0);
             TextView status = column.findViewWithTag("comment_search_status");
             assertNotNull("the search field has no result status", status);
-            assertEquals("the status is not directly below the field", status, column.getChildAt(1));
+            assertEquals("the status is not directly below the field", status.getParent(), column.getChildAt(1));
             assertEquals(listView, column.getChildAt(2));
             assertEquals(View.ACCESSIBILITY_LIVE_REGION_POLITE,
                     status.getAccessibilityLiveRegion());

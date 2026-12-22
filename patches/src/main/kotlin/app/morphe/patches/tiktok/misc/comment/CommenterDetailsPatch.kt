@@ -34,6 +34,7 @@ import com.android.tools.smali.dexlib2.iface.Method
 import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.Instruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 
 private const val WHAT = "Show commenter handle and region"
@@ -348,7 +349,9 @@ internal fun Method.replyLabelSite(): ReplyLabelSite {
  * runs right after that write and asks the getter again, into a local nothing reads from there on,
  * so it gets the comment the time was read from without needing a register to hold it across the
  * write: 47.9.3 reuses the comment's register for a flag and a Context before its second layout's
- * write. That getter call has to sit on every path to the write, the cell (p0) is never written,
+ * write. 48.3.3's row copies the cell into a local first and asks that, so a local whose one write
+ * in the whole method is a copy of the cell counts as the cell. The getter call has to sit on
+ * every path to the write, the cell (p0) is never written,
  * and the write has to fall through to the hook. A jump straight to the instruction after the
  * write skips the hook, which is the cell's own path for a missing time view.
  */
@@ -364,6 +367,10 @@ internal fun Method.commentTimeSites(getter: String): List<TimeSite> {
         throw PatchException("$WHAT: the time row writes over the cell it reads the comment from.")
     }
     if (cell > 15) throw PatchException("$WHAT: the cell, v$cell, doesn't fit a short invoke.")
+    val cells = setOf(cell) + (0 until cell).filter { local ->
+        val only = instructions.filter { writes(it, local) }.singleOrNull()
+        only != null && only.opcode in OBJECT_MOVES && (only as TwoRegisterInstruction).registerB == cell
+    }
     val flow = ControlFlow.of(this)
     val liveness = RegisterLiveness.of(this)
 
@@ -378,7 +385,7 @@ internal fun Method.commentTimeSites(getter: String): List<TimeSite> {
         val source = instructions.getOrNull(load - 1)
         val reference = source?.getReference<MethodReference>()
         val fromGetter = source is FiveRegisterInstruction && source.opcode == Opcode.INVOKE_VIRTUAL &&
-            source.registerC == cell && reference != null && reference.definingClass == COMMENT_CELL &&
+            source.registerC in cells && reference != null && reference.definingClass == COMMENT_CELL &&
             reference.name == getter && reference.returnType == COMMENT_MODEL && reference.parameterTypes.isEmpty()
         if (instructions[load].opcode != Opcode.MOVE_RESULT_OBJECT || !fromGetter) {
             throw PatchException("$WHAT: the comment at $read isn't the one the cell's $getter just answered.")
@@ -396,6 +403,8 @@ internal fun Method.commentTimeSites(getter: String): List<TimeSite> {
         TimeSite(write, local, view)
     }
 }
+
+private val OBJECT_MOVES = setOf(Opcode.MOVE_OBJECT, Opcode.MOVE_OBJECT_FROM16, Opcode.MOVE_OBJECT_16)
 
 /** Every instruction reachable from the method's entry along paths that never run [avoided]. */
 private fun ControlFlow.reachableAvoiding(avoided: Int): Set<Int> {

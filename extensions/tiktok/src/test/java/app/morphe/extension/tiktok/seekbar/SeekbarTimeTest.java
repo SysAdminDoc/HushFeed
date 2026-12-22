@@ -211,8 +211,8 @@ public class SeekbarTimeTest {
             LLLFFI = row.LLJZIJLIL;
         }
         public Landscape getValue() { return this; }
-        public Landscape It() { return this; }
-        public Landscape LJLJL() { return this; }
+        public Landscape Et() { return this; }
+        public Landscape LJLJLJ() { return this; }
         public Post getAweme() { return LL.LLLIIIIL.current; }
         public Player getPlayerManager() { return LL.LLLIIIIL; }
     }

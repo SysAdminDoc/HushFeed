@@ -553,7 +553,7 @@ class GhostModeCallSitesTest {
         assertEquals(listOf("Ljava/lang/String;"), ref.parameterTypes.map(CharSequence::toString))
     }
 
-    // 48.3.2's StoryApi.reportStoryViewed(story_id, author_id): both ids reach the guard, in
+    // 48.3.3's StoryApi.reportStoryViewed(story_id, author_id): both ids reach the guard, in
     // the range form once the call names registers above v15, and nothing past the second.
     @Test
     fun `a story view guard takes the story and author ids, in range form above v15`() {

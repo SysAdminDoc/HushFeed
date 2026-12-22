@@ -44,7 +44,7 @@ public class PushQuickActionReceiver extends BroadcastReceiver {
         ANSWER = sent();
     }
 
-    /** The send went: TikTok 48.3.2's result holding its send result, not retrying. */
+    /** The send went: TikTok 48.3.3's result holding its send result, not retrying. */
     public static Object sent() {
         return new SendResult(new SendMessageResult(new Message(true), false), null);
     }
@@ -64,7 +64,7 @@ public class PushQuickActionReceiver extends BroadcastReceiver {
         return new Failure(new IllegalStateException("IMSDK proxy unavailable"));
     }
 
-    /** Shaped like TikTok 48.3.2's IM result: the outcome, an error, and extras. */
+    /** Shaped like TikTok 48.3.3's IM result: the outcome, an error, and extras. */
     public static final class SendResult {
         private final Object outcome;
         private final ImError error;

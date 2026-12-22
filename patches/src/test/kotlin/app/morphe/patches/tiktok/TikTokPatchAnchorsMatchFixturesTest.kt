@@ -384,7 +384,7 @@ class TikTokPatchAnchorsMatchFixturesTest {
             val classes = container.dexEntryNames.asSequence()
                 .flatMap { container.getEntry(it)!!.dexFile.classes.asSequence() }
                 .filter { it.type in listOf(fixed, cell, opt) }.associateBy { it.type }
-            val expected = setOf(fixed, if (Fixtures.versionOf(apk) == "48.3.2") opt else cell)
+            val expected = setOf(fixed, if (Fixtures.versionOf(apk) == "48.3.3") opt else cell)
             assertEquals("${apk.name}: bottom right Tako entrances", expected, classes.keys)
             val variants = takoRightBottomVariants(classes::containsKey)
             assertEquals(expected.size, variants.size)

@@ -193,7 +193,7 @@
 * Bei Diagnoseeinträgen werden nicht mehr alle Protokollzeilen neu gezählt.
 * Dunkle LIVE-Panels verwenden Farbmuster und zwischengespeicherte Zeichenfelder erneut.
 * Bei abweichendem TikTok-Lite-Build zeigt die Prüfung die richtige APK an.
-* Nur TikTok 48.3.2 wird unterstützt. Verwende deinen bisherigen Signaturschlüssel.
+* Nur TikTok 48.3.3 wird unterstützt. Verwende deinen bisherigen Signaturschlüssel.
 * Wähle bis zu 5000 geladene Profilbeiträge. Bei Storys und Folgen bleibt das Limit 50.
 * Beim Sammelspeichern werden Live Photos zu MP4. Fehlt das zugehörige Video, wird der Beitrag übersprungen.
 * Blende Videos mit Links zu TikTok-Minis-Spielen aus.

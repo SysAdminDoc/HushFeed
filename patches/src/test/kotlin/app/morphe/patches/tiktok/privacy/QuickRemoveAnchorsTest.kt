@@ -59,7 +59,7 @@ class QuickRemoveAnchorsTest {
             assertEquals(parts.rowType, parts.video.definingClass)
             // The injection's four locals and the view all fit a five-register invoke.
             val registers = tap.implementation!!.registerCount
-            // 48.3.2's tap is an instance method, whose lambda takes a register of its own.
+            // 48.3.3's tap is an instance method, whose lambda takes a register of its own.
             val parameters = tap.parameterTypes.size + if (AccessFlags.STATIC.isSet(tap.accessFlags)) 0 else 1
             assertTrue("$version: locals ${registers - parameters}", registers - parameters >= 4)
             assertTrue("$version: registers $registers", registers <= 16)

@@ -25,7 +25,7 @@ class ExpandActivityListTest {
                 null, null, ImmutableMethodImplementation(28, emptyList(), null, null),
             ),
         )
-        // Separate and combined Activity text, as on 48.3.2. The width and suffix must survive.
+        // Separate and combined Activity text, as on 48.3.3. The width and suffix must survive.
         method.addInstructions(
             """
                 invoke-static/range {v18 .. v24}, LX/b;->a(Landroid/widget/TextView;Landroid/text/SpannableStringBuilder;Lcom/ss/android/ugc/aweme/notice/repo/list/bean/BaseNotice;IILX/c;LX/d;)V

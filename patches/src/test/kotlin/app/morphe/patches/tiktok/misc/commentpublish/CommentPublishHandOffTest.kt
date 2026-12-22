@@ -30,7 +30,7 @@ class CommentPublishHandOffTest {
                 method.implementation!!.instructions.filter { it.isHandOff(owner) }
             }
             assertTrue("${apk.name}: the publish entry never hands the comment on", handOffs.isNotEmpty())
-            if (apk.name.contains("_48.3.2-")) {
+            if (apk.name.contains("_48.3.3-")) {
                 assertEquals(
                     "${apk.name}: the text route's coroutine block and the gift route",
                     listOf(Opcode.INVOKE_VIRTUAL, Opcode.INVOKE_DIRECT_RANGE),

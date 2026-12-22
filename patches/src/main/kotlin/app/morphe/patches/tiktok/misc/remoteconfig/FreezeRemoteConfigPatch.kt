@@ -44,7 +44,7 @@ internal object ChunkStoreFingerprint : Fingerprint(
 )
 
 /**
- * The store of a chunk on the optimized path (`X.08Kn.LIZLLL`), which the chunk observer's onNext
+ * The store of a chunk on the optimized path (`X.08LS.LIZLLL`), which the chunk observer's onNext
  * calls with the parsed chunk. It writes the typed values itself or hands them to the main AB
  * store, so it's the one point every optimized chunk passes.
  */

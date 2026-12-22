@@ -451,7 +451,7 @@ class PictureInPictureAnchorsTest {
             assertEquals(EXTENSION, ask.definingClass)
             assertEquals("pageSelectPaused", ask.name)
             assertEquals(listOf("I"), ask.parameterTypes.map(CharSequence::toString))
-            // 48.3.2 logs the answer with StringBuilder.append(boolean): an int there fails the class.
+            // 48.3.3 logs the answer with StringBuilder.append(boolean): an int there fails the class.
             assertEquals("Z", ask.returnType)
             assertEquals("${apk.name}: register types", emptyList<String>(),
                 BridgeTypeFlow.check(mutable).map { it.message }.filter { it !in known })

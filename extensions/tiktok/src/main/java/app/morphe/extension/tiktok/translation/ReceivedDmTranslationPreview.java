@@ -133,7 +133,7 @@ public final class ReceivedDmTranslationPreview {
             if (binding == null || binding.model.get() != owner.model) return nativeItems;
             Snapshot snapshot = binding.snapshot();
             if (snapshot == null || snapshot.message.get() != message) return nativeItems;
-            for (Object item : nativeItems) if (item != null && item.getClass().getName().equals("X.0sPc")
+            for (Object item : nativeItems) if (item != null && item.getClass().getName().equals("X.12n0")
                     && ITEM_KEY.equals(NativeDmTranslation.field(item.getClass(), "LIZ", String.class).get(item)))
                 return nativeItems;
             Object item = itemFactory.create(snapshot.view.get().getContext(), () -> binding.preview(snapshot));
@@ -339,7 +339,7 @@ public final class ReceivedDmTranslationPreview {
         ClassLoader loader = menu.getClass().getClassLoader();
         Class<?> receive = NativeDmTranslation.type(loader, CONTENT + "TextTranslateReceiveAssem");
         Object child = null;
-        Object children = NativeDmTranslation.type(loader, "X.03LN").getMethod("getChildren").invoke(menu);
+        Object children = NativeDmTranslation.type(loader, "X.03M8").getMethod("getChildren").invoke(menu);
         if (!(children instanceof List) || ((List<?>) children).size() > 128) return null;
         for (Object candidate : (List<?>) children) if (candidate != null && candidate.getClass() == receive) {
             if (child != null) return null;
@@ -349,36 +349,36 @@ public final class ReceivedDmTranslationPreview {
                 NativeDmTranslation.type(loader, CONTENT + "TextTranslateReceiveCell")).get(menu);
         if (child == null || cell == null) return null;
         Object model = NativeDmTranslation.type(loader, "com.bytedance.ies.powerlist.PowerCell").getMethod("getItem").invoke(cell);
-        Class<?> received = NativeDmTranslation.type(loader, "X.0t0K");
+        Class<?> received = NativeDmTranslation.type(loader, "X.12xk");
         if (model == null || model.getClass() != received) return null;
-        Object actual = NativeDmTranslation.type(loader, "X.0sHo").getMethod("LIZ", NativeDmTranslation.type(loader, "X.0JOu")).invoke(null, model);
+        Object actual = NativeDmTranslation.type(loader, "X.12v2").getMethod("LIZ", NativeDmTranslation.type(loader, "X.0JPR")).invoke(null, model);
         return actual == message ? new MenuOwner(child, model) : null;
     }
 
     private static Row nativeRow(Object assem, Object model) throws ReflectiveOperationException {
         if (assem == null || model == null || !assem.getClass().getName().equals(CONTENT + "TextTranslateReceiveAssem")
-                || !model.getClass().getName().equals("X.0t0K")) return null;
+                || !model.getClass().getName().equals("X.12xk")) return null;
         ClassLoader loader = assem.getClass().getClassLoader();
-        Object current = NativeDmTranslation.type(loader, "X.08NP").getMethod("LIZ",
+        Object current = NativeDmTranslation.type(loader, "X.08O4").getMethod("LIZ",
                 NativeDmTranslation.type(loader, "com.bytedance.assem.arch.reused.ReusedAssem")).invoke(null, assem);
         if (current != model) return null;
-        Object message = NativeDmTranslation.type(loader, "X.0sHo").getMethod("LIZ", NativeDmTranslation.type(loader, "X.0JOu")).invoke(null, model);
-        Class<?> messageType = NativeDmTranslation.type(loader, "X.0Do9");
+        Object message = NativeDmTranslation.type(loader, "X.12v2").getMethod("LIZ", NativeDmTranslation.type(loader, "X.0JPR")).invoke(null, model);
+        Class<?> messageType = NativeDmTranslation.type(loader, "X.0Doh");
         if (!messageType.isInstance(message) || !Integer.valueOf(7).equals(messageType.getMethod("getMsgType").invoke(message))
-                || Boolean.TRUE.equals(NativeDmTranslation.type(loader, "X.0H2C").getMethod("LJFF", messageType).invoke(null, message))) return null;
-        Class<?> action = NativeDmTranslation.type(loader, "X.0sbF");
-        if (!Boolean.TRUE.equals(NativeDmTranslation.type(loader, "X.0GvE").getMethod("LJIIJ", messageType, action)
+                || Boolean.TRUE.equals(NativeDmTranslation.type(loader, "X.0H2k").getMethod("LJFF", messageType).invoke(null, message))) return null;
+        Class<?> action = NativeDmTranslation.type(loader, "X.12nr");
+        if (!Boolean.TRUE.equals(NativeDmTranslation.type(loader, "X.0Gvm").getMethod("LJIIJ", messageType, action)
                 .invoke(null, message, action.getField("TRANSLATE").get(null)))) return null;
-        Class<?> service = NativeDmTranslation.type(loader, "X.0GOR");
+        Class<?> service = NativeDmTranslation.type(loader, "X.0GOz");
         if (!Boolean.TRUE.equals(service.getMethod("LJIIZILJ").invoke(service.getField("LIZIZ").get(null)))) return null;
         Class<?> owner = NativeDmTranslation.type(loader, CONTENT + "TextTranslateAssem");
-        Object lazy = NativeDmTranslation.field(owner, "LLJLILLLLZIIL", NativeDmTranslation.type(loader, "X.04eM")).get(assem);
-        Object holder = NativeDmTranslation.type(loader, "X.04eM").getMethod("getValue").invoke(lazy);
-        Class<?> holderType = NativeDmTranslation.type(loader, "X.0sWv");
+        Object lazy = NativeDmTranslation.field(owner, "LLJLILLLLZIIL", NativeDmTranslation.type(loader, "X.04fA")).get(assem);
+        Object holder = NativeDmTranslation.type(loader, "X.04fA").getMethod("getValue").invoke(lazy);
+        Class<?> holderType = NativeDmTranslation.type(loader, "X.12ix");
         if (!holderType.isInstance(holder)) return null;
         Class<?> sessionType = NativeDmTranslation.type(loader, "com.ss.android.ugc.aweme.im.chatroom.api.model.SessionInfo");
         Object session = NativeDmTranslation.field(holderType, "LL", sessionType).get(holder);
-        Class<?> single = NativeDmTranslation.type(loader, "X.0KvA");
+        Class<?> single = NativeDmTranslation.type(loader, "X.0Kvf");
         if (!single.isInstance(session) || !Boolean.TRUE.equals(sessionType.getMethod("isSingleChat").invoke(session))
                 || Boolean.TRUE.equals(sessionType.getMethod("isPreviewMode").invoke(session))
                 || Boolean.TRUE.equals(sessionType.getMethod("isReportPage").invoke(session))) return null;
@@ -388,12 +388,12 @@ public final class ReceivedDmTranslationPreview {
         if (!valid(conversation) || !conversation.equals(messageType.getMethod("getConversationId").invoke(message))
                 || !(sender instanceof Long) || ((Long) sender) <= 0 || !Long.toString((Long) sender).equals(peer)) return null;
         Object body = owner.getMethod("Cu").invoke(assem);
-        Class<?> bodyType = NativeDmTranslation.type(loader, "X.0szX");
+        Class<?> bodyType = NativeDmTranslation.type(loader, "X.12uc");
         if (!bodyType.isInstance(body)) return null;
         Object view = NativeDmTranslation.field(bodyType, "LL", View.class).get(body);
         return !(view instanceof View) ? null : new Row(model, message, session, (View) view,
                 (String) messageType.getMethod("getUuid").invoke(message), conversation, peer,
-                (String) NativeDmTranslation.type(loader, "X.0t0N").getMethod("LLLLLIL").invoke(model),
+                (String) NativeDmTranslation.type(loader, "X.12xn").getMethod("LLLLLIL").invoke(model),
                 (String) messageType.getMethod("getContent").invoke(message));
     }
 
@@ -410,12 +410,12 @@ public final class ReceivedDmTranslationPreview {
                 default: throw new IllegalStateException("Unexpected received translation callback");
             }
         });
-        Class<?> icon = NativeDmTranslation.type(loader, "X.1B4V"), text = NativeDmTranslation.type(loader, "X.1B4W");
-        Class<?> style = NativeDmTranslation.type(loader, "X.1B4S"), size = NativeDmTranslation.type(loader, "X.1B4U");
-        return NativeDmTranslation.type(loader, "X.0sPc").getConstructor(String.class, Enum.class, icon, text, style, size, boolean.class, function)
-                .newInstance(ITEM_KEY, NativeDmTranslation.type(loader, "X.0sPi").getField("TRANSLATE").get(null),
-                        NativeDmTranslation.type(loader, "X.1B4P").getConstructor(int.class).newInstance(LANGUAGES_ICON),
-                        NativeDmTranslation.type(loader, "X.1B4M").getConstructor(String.class).newInstance(L10n.t(context, "Preview translation")),
+        Class<?> icon = NativeDmTranslation.type(loader, "X.13TX"), text = NativeDmTranslation.type(loader, "X.13TY");
+        Class<?> style = NativeDmTranslation.type(loader, "X.13TQ"), size = NativeDmTranslation.type(loader, "X.13TW");
+        return NativeDmTranslation.type(loader, "X.12n0").getConstructor(String.class, Enum.class, icon, text, style, size, boolean.class, function)
+                .newInstance(ITEM_KEY, NativeDmTranslation.type(loader, "X.12nR").getField("TRANSLATE").get(null),
+                        NativeDmTranslation.type(loader, "X.13TT").getConstructor(int.class).newInstance(LANGUAGES_ICON),
+                        NativeDmTranslation.type(loader, "X.13TR").getConstructor(String.class).newInstance(L10n.t(context, "Preview translation")),
                         style.getField("PRIMARY").get(null), size.getConstructor().newInstance(), false, callback);
     }
 

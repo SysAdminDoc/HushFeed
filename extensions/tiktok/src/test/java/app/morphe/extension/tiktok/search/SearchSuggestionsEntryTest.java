@@ -41,7 +41,7 @@ public class SearchSuggestionsEntryTest {
     }
 
     /**
-     * The search page keeps the lists it loaded before the switch changed: on 48.3.2 "You may
+     * The search page keeps the lists it loaded before the switch changed: on 48.3.3 "You may
      * like" and the trending card stayed until TikTok was restarted, and only the hint word in the
      * box went at once. So the switch asks for the restart, while the hooks still answer from the
      * saved value the moment it changes.

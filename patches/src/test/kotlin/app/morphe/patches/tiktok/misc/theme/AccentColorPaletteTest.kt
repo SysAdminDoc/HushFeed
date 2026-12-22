@@ -304,6 +304,6 @@ class AccentColorPaletteTest {
         const val PRE_DRAWABLE_INFLATE = "Lcom/ss/android/ugc/aweme/homepage/ui/inflate/PreDrawableInflate;"
 
         /** Per build, the attr some themes point UIShapePrimary at instead: a green that stays. */
-        val THEME_GREEN = mapOf("48.3.2" to "em")
+        val THEME_GREEN = mapOf("48.3.3" to "em")
     }
 }

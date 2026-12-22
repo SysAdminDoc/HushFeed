@@ -16,7 +16,7 @@ import com.android.tools.smali.dexlib2.iface.instruction.NarrowLiteralInstructio
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 
-// UIShapePrimary on 48.3.2, the fill of variant zero. Others share the same final setter.
+// UIShapePrimary on 48.3.3, the fill of variant zero. Others share the same final setter.
 private const val PRIMARY_FILL = 0x7f0603be
 private const val DRAWABLE = "Landroid/graphics/drawable/Drawable;"
 

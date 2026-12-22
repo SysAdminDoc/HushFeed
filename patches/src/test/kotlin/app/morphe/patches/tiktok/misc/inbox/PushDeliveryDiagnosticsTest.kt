@@ -26,17 +26,17 @@ import java.util.zip.ZipFile
 
 /**
  * Reads only the DEX entries that define the native owners, then applies the real insertion
- * function. On 48.3.2 those are classes2 (InitPushTask), classes9 (the FCM token helper, its
+ * function. On 48.3.3 those are classes2 (InitPushTask), classes9 (the FCM token helper, its
  * completion and SendTokenTask), classes25 (MessageHandler), classes13 (SSGcmListenerService)
  * and classes10/39 (the native interception event and its caller).
  */
 class PushDeliveryDiagnosticsTest {
-    private val intercept = "LX/0Jfv;->LJIJ(LX/0KoP;ILjava/lang/String;)V"
+    private val intercept = "LX/0JgS;->LJIJ(LX/0Kou;ILjava/lang/String;)V"
     private val showHandler = "Lcom/ss/android/ugc/awemepushlib/manager/MessageShowHandler;"
     private val controls = "Lapp/morphe/extension/tiktok/inbox/NotificationControls;"
     private val classes: List<ClassDef> by lazy {
         val owners = PUSH_NATIVE_METHODS.map { it.substringBefore("->") }.toSet() + intercept.substringBefore("->") + showHandler
-        ZipFile(Fixtures.apkOf("48.3.2")).use { apk ->
+        ZipFile(Fixtures.apkOf("48.3.3")).use { apk ->
             listOf("classes2.dex", "classes9.dex", "classes13.dex", "classes25.dex", "classes10.dex", "classes39.dex").flatMap { name ->
                 apk.getInputStream(apk.getEntry(name)).buffered().use { input ->
                     DexBackedDexFile.fromInputStream(Opcodes.getDefault(), input).classes.filter { it.type in owners }
@@ -55,10 +55,10 @@ class PushDeliveryDiagnosticsTest {
     }
 
     @Test fun onlyTheExactGlobalProfileUsesNativeAnchors() {
-        assertTrue(supportsNativePushProfile("com.zhiliaoapp.musically", "48.3.2"))
-        assertFalse(supportsNativePushProfile("com.ss.android.ugc.trill", "48.3.2"))
+        assertTrue(supportsNativePushProfile("com.zhiliaoapp.musically", "48.3.3"))
+        assertFalse(supportsNativePushProfile("com.ss.android.ugc.trill", "48.3.3"))
         assertFalse(supportsNativePushProfile("com.zhiliaoapp.musically", "47.4.3"))
-        assertFalse(supportsNativePushProfile(null, "48.3.2"))
+        assertFalse(supportsNativePushProfile(null, "48.3.3"))
         assertFalse(supportsNativePushProfile("com.zhiliaoapp.musically", null))
     }
 

@@ -109,7 +109,7 @@ private object UserHash : Fingerprint(
 
 /**
  * A copy must not persist the answer given to the share sheet. Likewise changing the
- * switch cannot change an existing user's hash or equality. On 48.3.2 each getter
+ * switch cannot change an existing user's hash or equality. On 48.3.3 each getter
  * reads just the corresponding int field. Keep that read at these four callers.
  */
 internal fun MutableMethod.preserveDuetStitchCopy() {

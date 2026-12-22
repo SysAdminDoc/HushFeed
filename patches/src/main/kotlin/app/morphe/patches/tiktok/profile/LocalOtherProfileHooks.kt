@@ -151,7 +151,7 @@ private const val CLASS = "Ljava/lang/Class;"
 private const val STRING = "Ljava/lang/String;"
 
 /**
- * The profile root's slot reader (`Zt` on 48.3.2): handed a slot's name (header, nav_bar,
+ * The profile root's slot reader (`Zt` on 48.3.3): handed a slot's name (header, nav_bar,
  * profile_tab, profile_background) and answering the components the profile has for it. TikTok
  * builds the slot's component only when this answers something.
  */
@@ -191,7 +191,7 @@ internal fun Method.coverSlotSite(): CoverSlotSite? {
 }
 
 /**
- * TikTok's JSON reader for profile data (`X.0JBz` on 48.3.2): the class of the one static
+ * TikTok's JSON reader for profile data (`X.0JCW` on 48.3.3): the class of the one static
  * `(String, Class) -> Object` call ProfileBackgroundComponent's static parser of a background's
  * data makes. The extension reads the cover's background with it, the way the server's is read.
  */

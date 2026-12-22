@@ -63,7 +63,7 @@ public class SearchBottomTabTest {
         content.addView(bar, new FrameLayout.LayoutParams(-1, 138, Gravity.BOTTOM));
         activity.setContentView(content);
         fillBar();
-        FeedVisibility.resolveForTests(activity.getPackageName(), "48.3.2:q7a", HOME_ID);
+        FeedVisibility.resolveForTests(activity.getPackageName(), "48.3.3:q7a", HOME_ID);
         Settings.SEARCH_BOTTOM_TAB.save(true);
     }
 
@@ -88,7 +88,7 @@ public class SearchBottomTabTest {
     @After public void tearDown() {
         PausedProcess.set(false);
         HomeTabSettingsShortcut.resetForTests();
-        FeedVisibility.resolveForTests(activity.getPackageName(), "48.3.2:q7a", 0);
+        FeedVisibility.resolveForTests(activity.getPackageName(), "48.3.3:q7a", 0);
         ReflectionHelpers.setStaticField(SettingsStatus.class, "feedNavigationEnabled", false);
         Settings.SEARCH_BOTTOM_TAB.resetToDefault();
         Settings.SEARCH_INSTEAD_OF_HOME.resetToDefault();

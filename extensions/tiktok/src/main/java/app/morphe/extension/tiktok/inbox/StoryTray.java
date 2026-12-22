@@ -30,7 +30,7 @@ import app.morphe.extension.tiktok.settings.Settings;
  * written is put back when the size goes back to TikTok's.
  */
 public final class StoryTray {
-    /** FollowingFeedSkylightProtocol's homepage_follow scene on 48.3.2. */
+    /** FollowingFeedSkylightProtocol's homepage_follow scene on 48.3.3. */
     private static final int FOLLOWING = 2;
     static final String SHOWS_STORIES = "stories";
     static final String SHOWS_LIVES = "lives";

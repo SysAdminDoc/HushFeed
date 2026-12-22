@@ -244,7 +244,7 @@ internal const val LIVE_PREVIEW_HIGHLIGHT_KEY = "live_preview_highlight_enable"
 /**
  * Whether a feed LIVE preview plays its highlight (#625): a clip TikTok's server picked from
  * earlier in the stream (LiveRoomStruct.aiLivePreviewHighlight), played with TikTok's highlight
- * label over it until the preview is opened. X.0INQ.LIZLLL on 48.3.2, a static that takes the
+ * label over it until the preview is opened. X.0INw.LIZLLL on 48.3.3, a static that takes the
  * preview's room and answers Pair(play, reasons). Its first check reads the
  * live_preview_highlight_enable experiment and adds "ab_miss" when that's off. The preview's
  * holder (bind and view model) copies the answer into its session item, which the highlight
@@ -1531,7 +1531,7 @@ private const val COLOR_SPAN = "Landroid/text/style/ForegroundColorSpan;"
 /**
  * The profile card's bio being shown (HeaderCell.LJIJJLI on 47.4.3, #159). A translated bio ends
  * in a "See original" link. Its ForegroundColorSpan gets the right color from the card's theme,
- * but the link also carries a replacement span (X.0LrZ), which Android draws without color spans,
+ * but the link also carries a replacement span (X.0LpC), which Android draws without color spans,
  * in the view's own text color: the light theme's dark one, on the dark card.
  */
 internal object LiveProfileBioFingerprint : Fingerprint(

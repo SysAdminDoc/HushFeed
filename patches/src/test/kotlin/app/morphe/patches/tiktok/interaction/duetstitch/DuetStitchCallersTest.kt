@@ -129,10 +129,10 @@ class DuetStitchCallersTest {
         }
     }
 
-    // 48.3.2 checks both permissions together for a single post. An additional
+    // 48.3.3 checks both permissions together for a single post. An additional
     // reader is safe here only if it checks this video's author and reuse rules.
     private fun standardReaders(apk: File, methods: List<Pair<ClassDef, Method>>): List<Pair<ClassDef, Method>> {
-        if (!apk.name.contains("_48.3.2-")) return methods
+        if (!apk.name.contains("_48.3.3-")) return methods
         val combined = methods.single { (_, method) ->
             method.parameterTypes.map { it.toString() } == listOf(AWEME) && method.returnType == "Z" &&
                 method.implementation!!.instructions.mapNotNull {

@@ -15,7 +15,7 @@ import java.util.regex.Pattern;
  * switch and puts a listener in the field that writes each line to logcat under HushfeedTTPlayer
  * and hands it on to the listener TikTok had, if any; {@code -e on false} puts both back. The
  * holder and its fields are renamed on every build, so they come in as extras:
- * {@code -e action playerlog -e holder X.03FQ -e flag LIZ -e sink LIZIZ -e on true}.
+ * {@code -e action playerlog -e holder X.03GB -e flag LIZ -e sink LIZIZ -e on true}.
  * Addresses in a line are masked, so a video's URL and its tokens don't reach the log, and
  * {@code -e match bytevc1,decod} keeps only lines holding one of those words, in any case.
  */

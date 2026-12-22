@@ -21,20 +21,20 @@ class SharePanelFixturesTest {
     @Test
     fun `every declared native panel safely reports its action row in both layouts`() {
         val expected = mapOf(
-            "48.3.2" to ("LX/0x0f;" to 0x7f0a0141),
+            "48.3.3" to ("LX/0wbX;" to 0x7f0a0141),
         )
         assertEquals(Fixtures.declaredVersions().toSet(), expected.keys)
         Fixtures.forEachDeclared { apk ->
             val version = Fixtures.versionOf(apk)
             val container = Fixtures.dexContainer(apk, Opcodes.getDefault())
             val classes = container.dexEntryNames.flatMap { container.getEntry(it)!!.dexFile.classes }
-            val bar = classes.single { it.type == "LX/0x0d;" }
+            val bar = classes.single { it.type == "LX/0wbY;" }
             val bind = MutableMethod(bar.methods.single { PostActionRowFingerprint.takes(it, bar) })
             bind.arrangePostActions()
             val rowCalls = bind.implementation!!.instructions.mapNotNull { it.getReference<MethodReference>()?.name }
             assertEquals(listOf("actionBar", "menuActions", "setData"),
                 rowCalls.filter { it in listOf("actionBar", "menuActions", "setData") })
-            val ownerOfSheet = classes.single { it.type == "LX/0AJ7;" }
+            val ownerOfSheet = classes.single { it.type == "LX/0AJm;" }
             val show = MutableMethod(ownerOfSheet.methods.single { PostSheetFingerprint.takes(it, ownerOfSheet) })
             assertEquals(false, AccessFlags.STATIC.isSet(show.accessFlags))
             show.sizePostSheet()

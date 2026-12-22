@@ -767,7 +767,7 @@ public class AutoStreakTest {
     }
 
     /**
-     * TikTok's answer is read by the names its message and error kept, the way TikTok 48.3.2's
+     * TikTok's answer is read by the names its message and error kept, the way TikTok 48.3.3's
      * quick reply returns it and its send listener is told.
      */
     @Test public void tikToksAnswerIsReadFromWhatTheSendReturns() {

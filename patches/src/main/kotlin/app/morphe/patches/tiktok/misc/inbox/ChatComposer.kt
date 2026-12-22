@@ -36,18 +36,18 @@ internal val composerControls = listOf(
         "Lcom/ss/android/ugc/aweme/im/sdk/chat/feature/reaction/reactioncontainer/view/ReactionContainerFrameLayout;",
         "<init>", "reaction", listOf("Landroid/content/Context;", "Landroid/util/AttributeSet;", "I"),
     ),
-    ComposerControl("LX/17Rr;", "LIZIZ", "effect", listOf("LX/02ws;", "LX/17Rs;")),
+    ComposerControl("LX/13JV;", "LIZIZ", "effect", listOf("LX/02xe;", "LX/13JW;")),
 )
 
 private const val COMPOSER = "Lapp/morphe/extension/tiktok/inbox/ChatComposer;"
 private const val ICON_BASE = "Lcom/ss/android/ugc/aweme/im/marshal/UiStateViewAssem;"
 
-// 48.3.2. Both AwemeCardAssem and the other card holder pass this implementation into the
+// 48.3.3. Both AwemeCardAssem and the other card holder pass this implementation into the
 // shared button binder. The binder also handles unrelated actions on the very same view.
 internal object TryEffectButtonFingerprint : Fingerprint(
-    definingClass = "LX/17Cf;",
+    definingClass = "LX/13MX;",
     name = "LIZJ",
-    parameters = listOf("LX/02ws;"),
+    parameters = listOf("LX/02xe;"),
     returnType = "V",
     strings = listOf("try_effect"),
 )
@@ -77,7 +77,7 @@ internal fun MutableMethod.bindComposerControl(control: ComposerControl) {
                 """)
             } else {
                 addInstructions(0, """
-                    instance-of v0, p1, LX/17Cf;
+                    instance-of v0, p1, LX/13MX;
                     invoke-static {p0, v0}, $callback(Landroid/view/View;Z)V
                 """)
             }

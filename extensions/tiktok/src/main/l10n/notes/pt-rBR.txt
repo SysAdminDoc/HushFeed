@@ -193,7 +193,7 @@
 * Adicionar um registro de diagnóstico não exige mais recontar todas as linhas do log.
 * Os painéis escuros de LIVE reutilizam amostras de cores e campos de desenho em cache.
 * Se a compilação do TikTok Lite for diferente, a verificação indica o APK certo.
-* Só o TikTok 48.3.2 é compatível. Use sua chave de assinatura habitual.
+* Só o TikTok 48.3.3 é compatível. Use sua chave de assinatura habitual.
 * Escolha até 5.000 publicações já carregadas do perfil. Stories e episódios continuam com limite de 50.
 * Ao salvar em lote, Live Photos viram MP4 e publicações sem o vídeo correspondente são ignoradas.
 * Oculte vídeos com links para jogos do TikTok Minis.

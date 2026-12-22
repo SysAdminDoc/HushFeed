@@ -317,8 +317,8 @@ public class FoldableSplitViewTest {
             title.setId(View.generateViewId());
             sheet.addView(title, new FrameLayout.LayoutParams(200, 80));
             content.addView(sheet, new FrameLayout.LayoutParams(300, 500, Gravity.BOTTOM));
-            FeedVisibility.resolveForTests(activity.getPackageName(), "48.3.2:rf9", sheet.getId());
-            FeedVisibility.resolveForTests(activity.getPackageName(), "48.3.2:y9_", title.getId());
+            FeedVisibility.resolveForTests(activity.getPackageName(), "48.3.3:rf9", sheet.getId());
+            FeedVisibility.resolveForTests(activity.getPackageName(), "48.3.3:y9_", title.getId());
             var main = Shadows.shadowOf(Looper.getMainLooper());
             main.idle();
             assertTrue(FeedVisibility.isCommentSheetVisible(activity));
@@ -666,7 +666,7 @@ public class FoldableSplitViewTest {
     }
 
     /**
-     * TikTok's split as its constructor leaves it (layout fn8 on 48.3.2): the video's frame,
+     * TikTok's split as its constructor leaves it (layout fn8 on 48.3.3): the video's frame,
      * full size, holding the feed, which TikTok narrows to make room, and the comments panel laid
      * at the end. Laid out at a fixed size once it's on screen.
      */

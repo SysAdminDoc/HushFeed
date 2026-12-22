@@ -30,8 +30,8 @@ import org.junit.Test
  * registers, nine of them locals, so p1 is v10 and iget-object names it directly.
  */
 class ShareSurfaceHookTest {
-    private val model = "LX/1CSf;"
-    private val builder = "LX/0VEe;"
+    private val model = "LX/16AK;"
+    private val builder = "LX/0VPB;"
     private val field = "$builder->LJJIIJ:Lcom/ss/android/ugc/aweme/share/base/model/BaseSharePackage;"
 
     @Test

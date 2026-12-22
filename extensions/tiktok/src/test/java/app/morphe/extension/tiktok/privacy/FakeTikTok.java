@@ -52,7 +52,7 @@ final class FakeTikTok {
                 @Query("count") int count, @Query("scene") int scene, @Query("creator_id") String creator);
 
         /**
-         * The profile's Reposts tab's own list request, in 48.3.2's shape: the same path with the
+         * The profile's Reposts tab's own list request, in 48.3.3's shape: the same path with the
          * tab's scene, carrier types and experiment flags, and two parameters without a name.
          */
         @Get("tiktok/v1/upvote/item/list")
@@ -387,7 +387,7 @@ final class FakeTikTok {
         }
     }
 
-    /** The upvote_scene 48.3.2's Reposts tab sends on your own profile (its MY_UPVOTE_TAB). */
+    /** The upvote_scene 48.3.3's Reposts tab sends on your own profile (its MY_UPVOTE_TAB). */
     static final int OWN_REPOSTS_TAB = 201;
 
     /** The reposts list body. */
@@ -502,7 +502,7 @@ final class FakeTikTok {
          */
         final Map<String, Long> made = new java.util.concurrent.ConcurrentHashMap<>();
         /**
-         * Comments with no text, by id: "sticker" or "audio" lists that flag the way 48.3.2's history
+         * Comments with no text, by id: "sticker" or "audio" lists that flag the way 48.3.3's history
          * does, anything else (a photo) neither.
          */
         final Map<String, String> media = new java.util.concurrent.ConcurrentHashMap<>();
@@ -516,7 +516,7 @@ final class FakeTikTok {
 
         /** What TikTok's network layer fails a dropped request with. */
         static RuntimeException dropped() {
-            return new IllegalStateException("X.0Gqn: Drop background requests when went background for 1 minutes");
+            return new IllegalStateException("X.0GrL: Drop background requests when went background for 1 minutes");
         }
 
         /**

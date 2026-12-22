@@ -365,8 +365,8 @@ public class FeedOverlaySettingsTest {
         title.setId(0x7f0a2002);
         comments.addView(title, new FrameLayout.LayoutParams(400, 100));
         content.addView(comments, new FrameLayout.LayoutParams(1080, 1200));
-        FeedVisibility.resolveForTests(activity.getPackageName(), "48.3.2:rf9", comments.getId());
-        FeedVisibility.resolveForTests(activity.getPackageName(), "48.3.2:y9_", title.getId());
+        FeedVisibility.resolveForTests(activity.getPackageName(), "48.3.3:rf9", comments.getId());
+        FeedVisibility.resolveForTests(activity.getPackageName(), "48.3.3:y9_", title.getId());
         layoutRoot(content);
         content.getViewTreeObserver().dispatchOnGlobalLayout();
 

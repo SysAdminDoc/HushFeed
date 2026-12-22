@@ -109,7 +109,7 @@ class HideTikTokStickerSetsAnchorsTest {
     /**
      * The split is TikTok's curated check: the enum whose CURATED a method compares with
      * StickerSetInfo.setKind builds CURATED with kind 1, so every other kind (TikTok's own sets on
-     * 48.3.2 among them) goes to the sticker sets section, past where the old hook sat.
+     * 48.3.3 among them) goes to the sticker sets section, past where the old hook sat.
      */
     @Test
     fun `the split is by setKind against CURATED, kind 1`() {

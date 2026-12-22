@@ -25,7 +25,7 @@ class FeedSaveButtonAnchorsTest {
                 code[index].getReference<MethodReference>()?.parameterTypes?.map(CharSequence::toString) ==
                     listOf("I", "Landroid/widget/LinearLayout;")
             }
-            assertEquals(if (Fixtures.versionOf(apk) == "48.3.2") 2 else 1, roots.size)
+            assertEquals(if (Fixtures.versionOf(apk) == "48.3.3") 2 else 1, roots.size)
             for (root in roots) {
                 val visibility = (code[root] as FiveRegisterInstruction).registerC
                 assertEquals(Opcode.MOVE_RESULT, code[root - 1].opcode)

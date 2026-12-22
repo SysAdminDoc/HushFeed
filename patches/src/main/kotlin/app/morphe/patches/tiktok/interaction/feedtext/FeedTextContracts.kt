@@ -35,7 +35,7 @@ private const val TEXT_VIEW = "Landroid/widget/TextView;"
 private const val PAINT = "Landroid/graphics/Paint;"
 private const val VIDEO_ITEM_PARAMS = "Lcom/ss/android/ugc/aweme/feed/model/VideoItemParams;"
 private const val WHAT = "Feed text sizes"
-// 48.3.2's ids for the caption text, the creator name (`title`) and the post date beside it.
+// 48.3.3's ids for the caption text, the creator name (`title`) and the post date beside it.
 internal val DESCRIPTION_IDS = setOf(0x7f0a2017)
 internal val TITLE_IDS = setOf(0x7f0a8835)
 internal val POST_TIME_IDS = setOf(0x7f0a93c1)

@@ -564,7 +564,7 @@ public final class FollowDiagnostics {
 
     /**
      * A failure by the first class up its chain that kept its name: TikTok's own network errors
-     * are renamed by R8 (X.0Sni), and the Java or Cronet class they extend says what went wrong.
+     * are renamed by R8 (X.0TRV), and the Java or Cronet class they extend says what went wrong.
      */
     static String failureName(Throwable throwable) {
         if (throwable == null) return "no error given";

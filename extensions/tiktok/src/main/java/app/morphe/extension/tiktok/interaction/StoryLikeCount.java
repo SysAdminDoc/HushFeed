@@ -47,7 +47,7 @@ import app.morphe.extension.tiktok.settings.Settings;
  *
  * <p>Someone else's story usually comes with its like count empty. For one of those the story's
  * post is read once from {@link #DETAIL_PATH}, the one-post GET TikTok opens a shared link with
- * (DetailApi$IDetailApi.queryAweme in 48.3.2), and its {@code statistics.digg_count} is shown.
+ * (DetailApi$IDetailApi.queryAweme in 48.3.3), and its {@code statistics.digg_count} is shown.
  * That GET carries only the post id and where the request came from. A story view is a separate
  * request TikTok makes itself: the story view report POST ({@code /tiktok/story/view/report/v1})
  * and the play report on {@code /aweme/v1/aweme/stats/}, the two Ghost mode holds back (#39).

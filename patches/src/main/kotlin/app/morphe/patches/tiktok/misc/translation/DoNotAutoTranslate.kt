@@ -21,7 +21,7 @@ private const val PATCH_NAME = "Translate comments"
 /** The service every automatic translation decision goes through. The name survives obfuscation. */
 internal const val TRANSLATION_SERVICE = "Lcom/ss/android/ugc/aweme/translation/service/TranslationServiceImpl;"
 
-/** How many times that service reads TikTok's Don't translate list on 48.3.2: six decisions and one accessor. */
+/** How many times that service reads TikTok's Don't translate list on 48.3.3: six decisions and one accessor. */
 internal const val DO_NOT_TRANSLATE_READS = 7
 
 internal object SelectedLanguagesFingerprint : Fingerprint(

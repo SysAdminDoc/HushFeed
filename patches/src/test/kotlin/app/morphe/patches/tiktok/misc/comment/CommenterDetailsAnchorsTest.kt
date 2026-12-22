@@ -29,7 +29,7 @@ import org.junit.Test
  * anything pass on it: the name setter hands its parameter straight to the name view and falls
  * from that write straight into its return, where the name's color goes on, the reply
  * label has one write whose text register is free after it, and the time row has its time write
- * (one on 48.3.2, one per layout before). None of the three is the cell's bind, the method Comment
+ * (one on 48.3.3, one per layout before). None of the three is the cell's bind, the method Comment
  * translation and Comment tools hook, so the patches edit different methods and the order they
  * are applied in can't matter. A cell that overrides the name setter or the time row still runs
  * the cell's own, so the hooks reach the reply cells too.

@@ -18,8 +18,8 @@ import org.junit.Assert.assertThrows
 import org.junit.Test
 
 private const val AWEME = "Lcom/ss/android/ugc/aweme/feed/model/Aweme;"
-private const val SEEKBAR = "LX/06ZB;"
-private const val LOADER = "LX/0IkC;"
+private const val SEEKBAR = "LX/06Zw;"
+private const val LOADER = "LX/0Iki;"
 private const val EXTENSION = "Lapp/morphe/extension/tiktok/seekbar/SeekbarPatch;"
 
 /** How the seek bar's preview check is told apart from its other boolean getters, on 47.1.4's shapes. */

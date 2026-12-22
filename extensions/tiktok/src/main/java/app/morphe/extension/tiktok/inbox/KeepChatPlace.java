@@ -24,7 +24,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * <p>Every change to a chat's message list goes through one consumer in TikTok's message list
  * ability. It hands the event behind the change to a decider, which answers whether the list
  * should move to the newest message once the change is drawn (a decision object or null on
- * 48.3.2). A yes queues TikTok's
+ * 48.3.3). A yes queues TikTok's
  * {@code scrollToPositionWithOffset(0, 0)} for the next list commit. Two of those yeses move a
  * reader who never asked to go anywhere:
  *

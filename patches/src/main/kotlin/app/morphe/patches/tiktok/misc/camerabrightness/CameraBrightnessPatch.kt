@@ -85,7 +85,7 @@ internal object OldBrightnessBoostStartFingerprint : Fingerprint(
  */
 
 /**
- * The fill light's automatic full brightness on the record screen (`LX/0HNa;->LLLLLLZ()V`), made
+ * The fill light's automatic full brightness on the record screen (`LX/0HO8;->LLLLLLZ()V`), made
  * by FrontFlashAdjustmentCoordinator. It runs only while the fill light config allows it.
  */
 internal object FillLightFullBrightnessFingerprint : Fingerprint(
@@ -100,7 +100,7 @@ internal object FillLightFullBrightnessFingerprint : Fingerprint(
 
 /**
  * The front flash first reads its own "already raised" flag. The fill light first reads its
- * config. On 48.3.2 a branch to the window coordinator precedes the front flash's own flag.
+ * config. On 48.3.3 a branch to the window coordinator precedes the front flash's own flag.
  */
 internal object FrontFlashSceneFingerprint : Fingerprint(
     accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.FINAL),
@@ -116,7 +116,7 @@ internal object FrontFlashSceneFingerprint : Fingerprint(
 )
 
 /**
- * The screen flash behind a camera's flash button (`LX/1VZP;->gp(Z)V`), which then fades its
+ * The screen flash behind a camera's flash button (`LX/1V1W;->gp(Z)V`), which then fades its
  * white overlay in with an alpha animator.
  */
 internal object ScreenFlashOnFingerprint : Fingerprint(
@@ -137,7 +137,7 @@ internal object TakoFlashOnFingerprint : Fingerprint(
 )
 
 /**
- * The avatar camera's flash (`LX/0Qfg;->LIZIZ(...)Ljava/lang/Object;`, a suspend function). It
+ * The avatar camera's flash (`LX/0ZRC;->LIZIZ(...)Ljava/lang/Object;`, a suspend function). It
  * stores the brighter of the phone's brightness setting and its own config value, not a plain
  * 1.0, so it's told by the int-to-float of that setting before the store and its alpha fade.
  */

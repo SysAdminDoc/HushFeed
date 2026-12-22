@@ -193,7 +193,7 @@
 * Adding a diagnostic entry no longer recounts every log line.
 * Dark LIVE panels reuse sampled colors and cached paint fields.
 * TikTok Lite checks point you to the right APK if builds differ.
-* Only TikTok 48.3.2 is supported. Reuse your usual signing key.
+* Only TikTok 48.3.3 is supported. Reuse your usual signing key.
 * Pick up to 5,000 loaded profile posts. Stories and episodes stay at 50.
 * Bulk saves keep Live Photos as MP4 and skip posts missing the video.
 * Hide videos that link to TikTok Minis games.

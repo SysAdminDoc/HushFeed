@@ -37,7 +37,7 @@ class GridPickHookFixturesTest {
             val cell = "Lcom/ss/android/ugc/aweme/mix/mixdetail/viewholder/MixFeedCell;"
             val dialog = "Lcom/ss/android/ugc/aweme/mix/mixdetail/MixVideosDialog;"
             val base = "Lcom/bytedance/ies/powerlist/PowerCell;"
-            val names = setOf(cell, dialog, base, "LX/0jcw;", "LX/02zJ;",
+            val names = setOf(cell, dialog, base, "LX/0kGU;", "LX/0304;",
                 "Lcom/bytedance/tux/sheet/BaseSheet;", "Lcom/bytedance/tux/sheet/sheet/TuxSheet;")
             val container = Fixtures.dexContainer(apk, Opcodes.getDefault())
             val classes = container.dexEntryNames.asSequence()
@@ -51,15 +51,15 @@ class GridPickHookFixturesTest {
             assertEquals(true, sheet.methods.any { method ->
                 val calls = method.implementation?.instructions?.toList().orEmpty()
                 calls.any { it.opcode == Opcode.CONST_CLASS && it.getReference<TypeReference>()?.type == cell } &&
-                    calls.any { it.getReference<MethodReference>()?.returnType == "LX/02zJ;" }
+                    calls.any { it.getReference<MethodReference>()?.returnType == "LX/0304;" }
             })
-            val list = classes.getValue("LX/02zJ;")
+            val list = classes.getValue("LX/0304;")
             assertEquals("Landroidx/recyclerview/widget/RecyclerView;", list.superclass)
             val items = list.methods.single { it.name == "getListItems" && it.parameterTypes.isEmpty() }
             assertEquals("Ljava/util/List;", items.returnType)
             assertEquals(listOf(Opcode.IGET_OBJECT, Opcode.IGET_OBJECT, Opcode.RETURN_OBJECT),
                 items.implementation!!.instructions.map { it.opcode })
-            val row = classes.getValue("LX/0jcw;")
+            val row = classes.getValue("LX/0kGU;")
             assertEquals("LL", row.fields.single { it.type == GRID_AWEME }.name)
             val holder = classes.getValue(cell)
             val bind = MutableMethod(holder.methods.single { PlaylistRowFingerprint.takes(it, holder) })

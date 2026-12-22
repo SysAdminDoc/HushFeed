@@ -70,7 +70,7 @@ public final class LivePanelTheme {
     static final String THEMED_FRAGMENT = "com.bytedance.android.live.design.resource.theme.LiveThemeAwareFragment";
     /**
      * The daily ranking. Its sheet is a fixed white rounded shape it sets on its root itself (dt0,
-     * dsz, dsy and dt1 on 48.3.2, solid #FFFFFF or a theme color), so it was left stock light until
+     * dsz, dsy and dt1 on 48.3.3, solid #FFFFFF or a theme color), so it was left stock light until
      * #159 came back for it (2026-12-12). It's a dark panel now: the white sheet goes black like
      * the guest panel's, found by its width, and its pages and lists take its dark context.
      */

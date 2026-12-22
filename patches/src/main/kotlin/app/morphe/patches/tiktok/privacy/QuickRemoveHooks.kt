@@ -74,7 +74,7 @@ private fun Method.callsNamed(name: String) =
 
 /**
  * The cell, read from a field of the lambda and cast to [REPOST_LIST_CELL] (or read from a field
- * of that type, 48.3.2), whose view model getter follows; and the row, read from another field of
+ * of that type, 48.3.3), whose view model getter follows; and the row, read from another field of
  * the lambda, cast or typed, and its video read. Null when the method has another shape.
  */
 internal fun repostTapParts(method: Method): RepostTapParts? {
@@ -88,7 +88,7 @@ internal fun repostTapParts(method: Method): RepostTapParts? {
     var video: FieldReference? = null
     for (index in 0 until code.size - 1) {
         val instruction = code[index]
-        // A field of the lambda's own, cast to the type it holds, or (48.3.2) declared as that type.
+        // A field of the lambda's own, cast to the type it holds, or (48.3.3) declared as that type.
         val (field, type) = when (instruction.opcode) {
             Opcode.CHECK_CAST -> (ownField(index - 1) ?: continue) to (instruction.getReference<TypeReference>()?.type ?: continue)
             Opcode.IGET_OBJECT -> (ownField(index) ?: continue).let { it to it.type }

@@ -44,7 +44,7 @@ public final class FeedPrefetch {
      * through this setter. Leave the other scenes and each task's byte budget alone.
      */
     public static String strategy(int id, String json) {
-        // 48.3.2 sends a separate preload policy for the home feed. Its scene_feed
+        // 48.3.3 sends a separate preload policy for the home feed. Its scene_feed
         // sibling belongs to other panels, including their own backward preload rules.
         if ((id != 0x7919 && id != 0x7922) || json == null) return json;
         String scene = id == 0x7922 ? "scene_home_page" : "feed";

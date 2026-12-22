@@ -149,7 +149,7 @@ class SearchRewardsStorageTest {
 
     /**
      * A body's opcodes for comparing stock code before and after an insert: the insert can move a
-     * payload's alignment nop (48.3.2's reader gains one) and widen a goto past its reach.
+     * payload's alignment nop (48.3.3's reader gains one) and widen a goto past its reach.
      */
     private fun stockKinds(code: List<Instruction>): List<Opcode> = code.filter { it.opcode != Opcode.NOP }.map {
         if (it.opcode == Opcode.GOTO_16 || it.opcode == Opcode.GOTO_32) Opcode.GOTO else it.opcode
@@ -171,7 +171,7 @@ class SearchRewardsStorageTest {
     ): Method {
         val flags = AccessFlags.PUBLIC.value or AccessFlags.FINAL.value or (if (static) AccessFlags.STATIC.value else 0)
         val method = MutableMethod(ImmutableMethod(
-            "LX/0Kcc;", "LIZLLL", parameters.map { ImmutableMethodParameter(it, null, null) },
+            "LX/0Kd7;", "LIZLLL", parameters.map { ImmutableMethodParameter(it, null, null) },
             "Ljava/lang/Object;", flags, null, null, ImmutableMethodImplementation(registers, emptyList(), null, null),
         ))
         val ask = if (asksTheFile) {
@@ -193,23 +193,23 @@ class SearchRewardsStorageTest {
 
     private fun task(feature: String = "coin", boxed: Int = 3, key: String = COIN_PLUGIN_INSTALLED_KEY): Method {
         val method = MutableMethod(ImmutableMethod(
-            "LX/06so;", "invoke", emptyList(), "Ljava/lang/Object;", AccessFlags.PUBLIC.value or AccessFlags.FINAL.value,
+            "LX/06tZ;", "invoke", emptyList(), "Ljava/lang/Object;", AccessFlags.PUBLIC.value or AccessFlags.FINAL.value,
             null, null, ImmutableMethodImplementation(6, emptyList(), null, null),
         ))
         method.addInstructionsWithLabels(
             0,
             """
-                sget-object v4, LX/0ADm;->LIZIZ:LX/0ADm;
+                sget-object v4, LX/0AER;->LIZIZ:LX/0AER;
                 const/4 v2, 0x0
                 const-string v1, "$feature"
                 const/4 v0, 0x0
-                invoke-virtual {v4, v2, v1, v0}, LX/0ADm;->LJI(Landroidx/fragment/app/Fragment;Ljava/lang/String;Z)Z
+                invoke-virtual {v4, v2, v1, v0}, LX/0AER;->LJI(Landroidx/fragment/app/Fragment;Ljava/lang/String;Z)Z
                 move-result v3
                 const/4 v2, 0x0
                 const-string v1, "$key"
                 invoke-static {v$boxed}, Ljava/lang/Boolean;->valueOf(Z)Ljava/lang/Boolean;
                 move-result-object v0
-                invoke-interface {v2, v0, v1}, LX/0EHD;->LIZJ(Ljava/lang/Object;Ljava/lang/String;)Z
+                invoke-interface {v2, v0, v1}, LX/0EHl;->LIZJ(Ljava/lang/Object;Ljava/lang/String;)Z
                 sget-object v0, Lkotlin/Unit;->LIZ:Lkotlin/Unit;
                 return-object v0
             """,

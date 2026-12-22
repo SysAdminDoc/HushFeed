@@ -193,7 +193,7 @@
 * Aggiungere una voce di diagnostica non richiede più il conteggio di tutte le righe del registro.
 * I pannelli LIVE scuri riutilizzano campioni di colore e campi di disegno in cache.
 * Se la build di TikTok Lite non corrisponde, il controllo indica quale APK usare.
-* È supportato solo TikTok 48.3.2. Usa la solita chiave di firma.
+* È supportato solo TikTok 48.3.3. Usa la solita chiave di firma.
 * Scegli fino a 5000 post caricati del profilo. Per storie ed episodi il limite resta 50.
 * Il salvataggio in blocco conserva le Live Photo in MP4 e salta i post senza il video associato.
 * Nascondi i video con link ai giochi di TikTok Minis.

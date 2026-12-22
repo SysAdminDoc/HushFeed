@@ -23,7 +23,7 @@ import org.junit.Test
 
 private const val SCENE = "Lcom/ss/android/ugc/aweme/shortvideo/ui/VideoRecordContainerScene;"
 private const val LIVE = "Lcom/bytedance/android/livesdk/broadcast/preview/LiveBroadcastPreviewFragment;"
-private const val CLICK = "LX/0aPJ;->LIZ(Ljava/lang/Integer;Ljava/lang/Boolean;LX/0aPL;LX/0331;" +
+private const val CLICK = "LX/0aPJ;->LIZ(Ljava/lang/Integer;Ljava/lang/Boolean;LX/0aHk;LX/033m;" +
     "Lcom/bytedance/android/livesdkapi/depend/model/live/LiveMode;ZLkotlin/jvm/functions/Function0;" +
     "Lkotlin/jvm/functions/Function0;)V"
 private const val BRIDGE = "Lapp/morphe/extension/tiktok/camera/GalleryVideoPreview;"
@@ -33,7 +33,7 @@ class GalleryVideoPreviewAnchorsTest {
     private val recorder = "$SCENE->onActivityCreated(Landroid/os/Bundle;)V"
     private val live = "$LIVE->onViewCreated(Landroid/view/View;Landroid/os/Bundle;)V"
     private val dismiss = setOf(
-        "LX/0upj;->wB0(LX/0tPV;)V", "LX/0upj;->Z9(LX/0taf;)V", CLICK,
+        "LX/0tP0;->wB0(LX/0sUJ;)V", "LX/0tP0;->Z9(LX/0tP6;)V", CLICK,
         "$LIVE->mG()V", "$LIVE->onDestroyView()V", "$SCENE->onDestroyView()V",
     )
 
@@ -114,7 +114,7 @@ class GalleryVideoPreviewAnchorsTest {
     private fun MutableMethod.code() = implementation?.instructions?.filter { it.opcode != Opcode.NOP }.orEmpty()
 
     private fun hosts(apk: File): Map<String, List<MutableMethod>> {
-        val wanted = setOf(SCENE, LIVE, "LX/0upj;", "LX/0aPJ;")
+        val wanted = setOf(SCENE, LIVE, "LX/0tP0;", "LX/0aHh;")
         val found = mutableMapOf<String, List<MutableMethod>>()
         val dex = Fixtures.dexContainer(apk)
         for (entry in dex.dexEntryNames) {

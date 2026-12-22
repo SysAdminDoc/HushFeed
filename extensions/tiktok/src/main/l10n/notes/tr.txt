@@ -193,7 +193,7 @@
 * Tanılama kaydı eklenirken günlük satırları artık yeniden sayılmıyor.
 * Koyu canlı yayın panelleri renk örneklerini ve önbellekteki çizim alanlarını yeniden kullanır.
 * TikTok Lite derlemesi farklıysa denetim doğru APK’yi gösterir.
-* Yalnızca TikTok 48.3.2 desteklenir. Mevcut imzalama anahtarınızı kullanın.
+* Yalnızca TikTok 48.3.3 desteklenir. Mevcut imzalama anahtarınızı kullanın.
 * Profilde yüklenmiş en fazla 5.000 gönderi seçin. Hikâye ve bölümlerde sınır hâlâ 50.
 * Toplu kayıtta canlı fotoğraflar MP4 olur, ilgili videosu eksik gönderiler atlanır.
 * TikTok Minis oyunlarına bağlantı veren videoları gizleyin.

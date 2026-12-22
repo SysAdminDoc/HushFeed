@@ -126,7 +126,7 @@ public class StoriesPillGlassTest {
             tabs.setId(id);
             tabs.setBackground(null);
             tabs.setPadding(7, 9, 11, 13);
-            VideoOverlayHider.resolveForTests("48.3.2:wi2", id);
+            VideoOverlayHider.resolveForTests("48.3.3:wi2", id);
             assertFalse(Settings.GLASS_FEED_TABS.get());
             Settings.GLASS_FEED_TABS.save(true);
             VideoOverlayHider.applyTo(controller.get());
@@ -143,7 +143,7 @@ public class StoriesPillGlassTest {
             assertEquals(13, tabs.getPaddingBottom());
         } finally {
             Settings.GLASS_FEED_TABS.resetToDefault();
-            VideoOverlayHider.resolveForTests("48.3.2:wi2", 0);
+            VideoOverlayHider.resolveForTests("48.3.3:wi2", 0);
         }
     }
 

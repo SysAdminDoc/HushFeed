@@ -48,10 +48,10 @@ internal const val NICKNAME_OWNER = "Lcom/ss/android/ugc/profile/business/ur/nic
  * (48.2.3 `LX/0Xip;`, a class of its own), which keeps its arguments in Object fields and runs the repaint
  * for one case key, so the patch follows the key from the bind ([callbackBody]).
  */
-internal const val NICKNAME_REPAINT = "LY/ARunnableS0S1201000_13_I1;"
+internal const val NICKNAME_REPAINT = "LY/ARunnableS1S1201000_15_I1;"
 internal const val NAVBAR_NICKNAME_OWNER = "Lcom/ss/android/ugc/profile/business/ur/ProfileNavbarNickNameProtocol;"
 /** The navbar's nickname repaint, still a class of its own on 48.3.2 (48.2.3 `LX/0UPl;`). */
-internal const val NAVBAR_NICKNAME_REPAINT = "LX/0Sd5;"
+internal const val NAVBAR_NICKNAME_REPAINT = "LX/0TL6;"
 /** The navbar's Add name repaint, a lambda group case on 48.3.2 like the header's (48.2.3 `LX/0WY9;`). */
 internal const val NAVBAR_ADD_NAME_REPAINT = "LY/ARunnableS0S1401000_13_I1;"
 /**
@@ -83,14 +83,14 @@ internal val REPAINT_OWNERS = mapOf(NICKNAME_REPAINT to ("l1:Ljava/lang/Object;"
     NAVBAR_ADD_NAME_REPAINT to ("l3:Ljava/lang/Object;" to NAVBAR_NICKNAME_OWNER))
 internal const val NAVBAR_ACTION_ABILITY = "Lcom/ss/android/ugc/profile/platform/business/navbar/base/INavBarActionAbility;"
 internal const val NICKNAME_DATA = "Lcom/ss/android/ugc/profile/business/ur/platform/NickNameData;"
-internal const val ADD_NAME_VIEW = "LX/0TZn;"
-internal const val BADGE_ICON = "LX/05CU;"
-internal const val BADGE_SPAN = "LX/0EXf;"
+internal const val ADD_NAME_VIEW = "LX/0TYU;"
+internal const val BADGE_ICON = "LX/05DI;"
+internal const val BADGE_SPAN = "LX/0EYD;"
 /** Kotlin's Ref.ObjectRef, which R8 renames (47.4.3 `LX/02xT;`). */
-internal const val OBJECT_REF = "LX/034z;"
+internal const val OBJECT_REF = "LX/035k;"
 /** The host's dp-to-pixel and pixel rounding helpers the native badge icon sizes itself with. */
-internal const val DIMENSION_DP = "LX/03qQ;"
-internal const val PIXEL_ROUND = "LX/05Bv;"
+internal const val DIMENSION_DP = "LX/03r8;"
+internal const val PIXEL_ROUND = "LX/05Cj;"
 internal const val RESTRICTION_OWNER = "Lcom/ss/android/ugc/profile/business/pns/account/AccountAGSWarningProtocol;"
 internal const val NATIVE_BLUE_BADGE = 0x7f010270
 internal const val APPEARANCE_SELECT = "hushfeedLocalNicknameBadge"
@@ -273,13 +273,13 @@ internal fun Method.thisRegister(): Int? {
 
 /** The boxing of the native badge: the icon resolver's resource read straight into Integer.valueOf, then its register. */
 private fun List<Instruction>.badgeBox(): Int? = indices.singleOrNull { at -> at >= 1 && at + 1 < size &&
-    this[at - 1].getReference<FieldReference>()?.toString() == "LX/0EQy;->LIZ:I" && this[at].calls("$INTEGER->valueOf(I)$INTEGER") &&
+    this[at - 1].getReference<FieldReference>()?.toString() == "LX/0ERW;->LIZ:I" && this[at].calls("$INTEGER->valueOf(I)$INTEGER") &&
     this[at + 1].opcode == Opcode.MOVE_RESULT_OBJECT
 }
 
 /**
  * The method a posted repaint runs, from the bind's constructor call at [capture]. A Runnable of its own
- * runs `LIZ()V` from its run(). 48.3.2's R8 merges look-alike Runnables into lambda groups whose run()
+ * runs `LIZ()V` from its run(). 48.3.3's R8 merges look-alike Runnables into lambda groups whose run()
  * switches on the case key the constructor takes last (`$t`), each case calling a static `run$<n>` that
  * calls the case's body, so the key is read off the bind's constant and followed through that switch,
  * never matched by the class alone. The body must belong to that case only, since the hooks guard it.
@@ -428,7 +428,7 @@ internal fun Method.nicknameRepaintSite(): Int? {
 
 /**
  * The original constructor only stores its arguments, each once, so it accepts a null native badge. A
- * lambda group's (48.3.2) also stores its case key and copies `this` first.
+ * lambda group's (48.3.3) also stores its case key and copies `this` first.
  */
 private fun Method.storesArgumentsOnly(parameters: List<String>): Boolean {
     if (name != "<init>" || returnType != "V" || parameterTypes.map(CharSequence::toString) != parameters ||
@@ -503,7 +503,7 @@ internal fun Method.navbarAppearanceSite(): NavbarAppearanceSite? {
     val staging = (code[render + 7] as RegisterRangeInstruction).startRegister
     val branch = code.indices.singleOrNull { at -> at < render && code[at].opcode == Opcode.IF_EQZ &&
         code[at].namedRegisters() == listOf(badge) && target(code, at)?.let { to -> to > render &&
-            code[to].calls("LX/03Ur;->LIZJ()Lcom/ss/android/ugc/aweme/ILoginService;") } == true
+            code[to].calls("LX/03Vc;->LIZJ()Lcom/ss/android/ugc/aweme/ILoginService;") } == true
     } ?: return null
     // Both callbacks take the text view, the name holder, the navbar and the badge first.
     fun capture(owner: String, parameters: String) = code.indices.singleOrNull { at ->
@@ -604,7 +604,7 @@ internal fun Method.navbarAddNameSite(): Int? {
         (index - 3 until index).all { before -> code[before].setsSpan() && code[before].registers()?.first() == 4 }
     } ?: return null
     val publication = code.indices.filter { code[it].getReference<FieldReference>()?.toString() in listOf(
-        "LX/1C5S;->LIZJ:$SPANNABLE", "$NAVBAR_NICKNAME_OWNER->LLLJIL:$SPANNABLE", "LX/0JAD;->LIZJ:Ljava/lang/CharSequence;") }
+        "LX/1C5S;->LIZJ:$SPANNABLE", "$NAVBAR_NICKNAME_OWNER->LLLJIL:$SPANNABLE", "LX/0JAj;->LIZJ:Ljava/lang/CharSequence;") }
     if (publication.isEmpty() || publication.any { it <= at } ||
         code.indices.count { before -> before < at && code[before].opcode == Opcode.NEW_INSTANCE &&
             code[before].getReference<com.android.tools.smali.dexlib2.iface.reference.TypeReference>()?.type == SPANNABLE &&

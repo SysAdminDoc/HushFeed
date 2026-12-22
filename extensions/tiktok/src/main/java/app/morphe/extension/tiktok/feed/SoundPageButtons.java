@@ -39,8 +39,8 @@ public final class SoundPageButtons {
     private static final long SEARCH_GAP_MS = 250;
     /** How far above the button its tappable box may start, in views. */
     private static final int BOX_LEVELS = 3;
-    private static final String SHOOT_BUTTON_ID = "48.3.2:z2b";
-    private static final String JAM_BUTTON_ID = "48.3.2:vbc";
+    private static final String SHOOT_BUTTON_ID = "48.3.3:z2b";
+    private static final String JAM_BUTTON_ID = "48.3.3:vbc";
     private static final ResourceIdCache RESOURCE_IDS = new ResourceIdCache();
 
     private static final Map<Activity, Watcher> WATCHERS = new WeakHashMap<>();
@@ -64,7 +64,7 @@ public final class SoundPageButtons {
     private static void resume(Activity activity, boolean hashtag) {
         if (activity == null) return;
         try {
-            // In 48.3.2 both pages use the same shoot container, even for the icon-only layout.
+            // In 48.3.3 both pages use the same shoot container, even for the icon-only layout.
             int shoot = RESOURCE_IDS.resolve(activity.getResources(), activity.getPackageName(),
                     SHOOT_BUTTON_ID, false);
             int jam = hashtag ? 0 : RESOURCE_IDS.resolve(activity.getResources(), activity.getPackageName(),

@@ -81,7 +81,7 @@ public class CommentSheetHeightTest {
         assertEquals("a mode of 0 never asks for the height, so it becomes one that does",
                 1, CommentSheetHeight.heightMode(0));
         assertEquals(1, CommentSheetHeight.heightMode(-3));
-        // 48.3.2 opens the tall sheet only at exactly 1.
+        // 48.3.3 opens the tall sheet only at exactly 1.
         for (int mode = 1; mode <= 5; mode++) {
             assertEquals(1, CommentSheetHeight.heightMode(mode));
         }

@@ -254,7 +254,7 @@ internal const val COMMENT_HEADER_PAGE = "Lcom/ss/android/ugc/aweme/commentv2/ac
 
 internal const val MANAGEMENT_HEADER = "Lcom/ss/android/ugc/aweme/comment/commentlist/managementv2/CommentManagementTitleAssem;"
 
-// 48.3.2 merges the click listeners into shared groups. A field there is an Object,
+// 48.3.3 merges the click listeners into shared groups. A field there is an Object,
 // and only the individual branch casts it back to the comment header that owns it.
 private fun Method.isHeaderListener(owner: ClassDef): Boolean {
     if (owner.fields.any { it.type == COMMENT_HEADER_PAGE }) return true

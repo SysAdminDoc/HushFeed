@@ -41,7 +41,7 @@ internal class ReactionFiles(
  * build's fixture to its entry here.
  */
 internal val LIKE_FILES: Map<String, ReactionFiles> = linkedMapOf(
-    "48.3.2" to ReactionFiles(
+    "48.3.3" to ReactionFiles(
         rawIcons = listOf(
             "icon_color_like_red_shadow",
             "icon_color_like_red_shadow_2",
@@ -70,7 +70,7 @@ internal val LIKE_FILES: Map<String, ReactionFiles> = linkedMapOf(
  * favorite animation.
  */
 internal val SAVE_FILES: Map<String, ReactionFiles> = linkedMapOf(
-    "48.3.2" to ReactionFiles(
+    "48.3.3" to ReactionFiles(
         rawIcons = listOf(
             "icon_color_bookmark_yellow_shadow",
             "icon_color_bookmark_yellow_shadow_alt_1",

@@ -193,7 +193,7 @@
 * Thêm mục chẩn đoán không còn phải đếm lại mọi dòng nhật ký.
 * Bảng LIVE tối dùng lại mẫu màu và các trường vẽ đã lưu đệm.
 * Nếu bản dựng TikTok Lite không khớp, bước kiểm tra sẽ chỉ ra APK cần dùng.
-* Chỉ hỗ trợ TikTok 48.3.2. Hãy dùng lại khóa ký cũ.
+* Chỉ hỗ trợ TikTok 48.3.3. Hãy dùng lại khóa ký cũ.
 * Chọn tối đa 5.000 bài đã tải trên hồ sơ. Tin và tập phim vẫn giới hạn ở 50.
 * Khi lưu hàng loạt, ảnh động được lưu thành MP4 và bài thiếu video tương ứng bị bỏ qua.
 * Ẩn video liên kết đến trò chơi TikTok Minis.

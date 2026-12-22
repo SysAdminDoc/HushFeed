@@ -1617,7 +1617,7 @@ public class LivePanelThemeTest {
 
     /**
      * A rounded row that paints its own fill from gradient colors and has no background, the way
-     * the daily ranking's rows are built on 48.3.2 (#159).
+     * the daily ranking's rows are built on 48.3.3 (#159).
      */
     public static final class GradientRow extends FrameLayout {
         int[] colors;
@@ -1927,7 +1927,7 @@ public class LivePanelThemeTest {
     }
 
     /**
-     * #362 (48.3.2): the "Block these keywords from your LIVEs?" prompt's sheet fills from the
+     * #362 (48.3.3): the "Block these keywords from your LIVEs?" prompt's sheet fills from the
      * dark theme, but the page in it draws its title, the line under it, the keyword chips and
      * the footer in fixed #161823 inks, and each chip sits on TikTok's white at 12%.
      */

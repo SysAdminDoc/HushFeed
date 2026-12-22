@@ -25,14 +25,14 @@ class TargetBuildTest {
     }
 
     @Test fun `another compile of the same version is refused with the files to use`() {
-        // A different compile of 48.3.2 defines LX/0HP6; with other members, and the others not at all.
-        val other = ImmutableClassDef("LX/0HP6;", AccessFlags.PUBLIC.value, "Ljava/lang/Object;", emptyList(), null,
-            emptySet(), emptyList(), listOf(ImmutableMethod("LX/0HP6;", "LIZ", listOf(ImmutableMethodParameter("LX/0EG6;", null, null)),
+        // A different compile of 48.3.3 defines LX/0HPe; with other members, and the others not at all.
+        val other = ImmutableClassDef("LX/0HPe;", AccessFlags.PUBLIC.value, "Ljava/lang/Object;", emptyList(), null,
+            emptySet(), emptyList(), listOf(ImmutableMethod("LX/0HPe;", "LIZ", listOf(ImmutableMethodParameter("LX/0EGe;", null, null)),
                 "V", AccessFlags.PUBLIC.value, emptySet(), emptySet(), null)))
-        val lookup: (String) -> ClassDef? = { if (it == "LX/0HP6;") other else null }
+        val lookup: (String) -> ClassDef? = { if (it == "LX/0HPe;") other else null }
         assertEquals(TARGET_BUILD_ANCHORS, missingTargetAnchors(lookup))
-        val refusal = assertThrows(PatchException::class.java) { checkTargetBuild("48.3.2", lookup) }
-        assertTrue(refusal.message!!, refusal.message!!.startsWith("This TikTok 48.3.2 file is a different build"))
+        val refusal = assertThrows(PatchException::class.java) { checkTargetBuild("48.3.3", lookup) }
+        assertTrue(refusal.message!!, refusal.message!!.startsWith("This TikTok 48.3.3 file is a different build"))
         assertTrue(refusal.message!!, TARGET_BUILD_FILES in refusal.message!!)
     }
 
@@ -40,14 +40,14 @@ class TargetBuildTest {
         val owners = TARGET_BUILD_ANCHORS.groupBy({ it.substringBefore("->") }, { it.substringAfter("->") })
         val classes = owners.mapValues { (type, members) ->
             ImmutableClassDef(type, AccessFlags.PUBLIC.value, "Ljava/lang/Object;", emptyList(), null, emptySet(), emptyList(),
-                members.drop(if (type == "LX/03Ur;") 1 else 0).map { member ->
+                members.drop(if (type == "LX/03Vc;") 1 else 0).map { member ->
                     val parameters = Regex("L[^;]+;|\\[*[ZBSCIJFD]").findAll(member.substringAfter('(').substringBefore(')'))
                         .map { ImmutableMethodParameter(it.value, null, null) }.toList()
                     ImmutableMethod(type, member.substringBefore('('), parameters, member.substringAfter(')'),
                         AccessFlags.PUBLIC.value, emptySet(), emptySet(), null)
                 })
         }
-        assertEquals(listOf("LX/03Ur;->LIZJ()Lcom/ss/android/ugc/aweme/ILoginService;"), missingTargetAnchors { classes[it] })
+        assertEquals(listOf("LX/03Vc;->LIZJ()Lcom/ss/android/ugc/aweme/ILoginService;"), missingTargetAnchors { classes[it] })
         assertThrows(PatchException::class.java) { checkTargetBuild(null) { classes[it] } }
     }
 
@@ -62,7 +62,7 @@ class TargetBuildTest {
         assertTrue(refusal.message!!, LITE_TARGET_BUILD_FILES in refusal.message!!)
         assertFalse(refusal.message!!, TARGET_BUILD_FILES in refusal.message!!)
         // The same lookup is TikTok's supported compile.
-        checkTargetBuild(AppCompatibilities.TIKTOK_PACKAGE, "48.3.2") { tiktok[it] }
+        checkTargetBuild(AppCompatibilities.TIKTOK_PACKAGE, "48.3.3") { tiktok[it] }
         // Lite's anchors are the Feed filter's opened-list builders, and having them is enough.
         val lite = LITE_OPENED_LIST_BUILDERS.associate { builder ->
             builder.definingClass to owner(builder.definingClass,

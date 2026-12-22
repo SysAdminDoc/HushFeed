@@ -189,7 +189,7 @@ internal fun Instruction.setsTouch(): Boolean =
     } == true
 
 /**
- * Favorites either gets a plain click or a native touch listener (#499). 48.3.2 inlines
+ * Favorites either gets a plain click or a native touch listener (#499). 48.3.3 inlines
  * both a cached path and the original one. Each has a clear and an install on its own
  * button. The cached path shares its null register with the original and wraps the
  * assem's click lambda in a listener instead of passing the assem to it directly.
@@ -355,7 +355,7 @@ internal fun likeHitTest(lookup: (String) -> ClassDef?): Method {
 /**
  * The index of the move of the hit test's first answer, its own class's static yes-or-no call that
  * takes nothing: whether a hold on Like does anything on this account (VideoDiggAssem.du on
- * 48.3.2, the held-Like repost's gates). Its long press asks the same call. Refused when the call
+ * 48.3.3, the held-Like repost's gates). Its long press asks the same call. Refused when the call
  * isn't the hit test's first, or a jump lands right after it, where the hook goes.
  */
 internal fun Method.likeHoldGateAnswer(): Int {

@@ -283,7 +283,7 @@ internal object BattleTeamUserArmiesDecodeFingerprint : Fingerprint(
 )
 
 /**
- * A co-host window's score update (X.0o0k.r2 on 48.3.2), given the score and the hidden Enigma
+ * A co-host window's score update (X.10Ql.t2 on 48.3.3), given the score and the hidden Enigma
  * score. It writes TikTok's own log a line saying whether the hidden score may be revealed, whether
  * a periodic reveal runs and whether the viewer is an Enigma themselves.
  */

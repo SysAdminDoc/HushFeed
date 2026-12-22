@@ -329,7 +329,7 @@ internal fun renamedPathCollisions(
  * one would have painted other colors. The block's pure black is a token of its own and stays.
  */
 internal val DARK_BACKGROUND_COLORS: Map<String, Set<String>> = linkedMapOf(
-    "48.3.2" to setOf("a2d", "a2f", "a2g", "a2i", "a2q"),
+    "48.3.3" to setOf("a2d", "a2f", "a2g", "a2i", "a2q"),
 )
 
 /** This build's background grays, or a refusal: a name carried over from another build is a guess. */
@@ -389,7 +389,7 @@ internal fun declaredVersions(): Set<String> =
  * another surface tier, which is why only a build whose names were read is patched.
  */
 internal val SURFACE_STYLE_ITEMS: Map<String, Set<String>> = linkedMapOf(
-    "48.3.2" to setOf("aha", "ci", "aj1", "aj7", "aj9", "cc", "ahd", "ah6", "ah7", "ah8", "ahb", "ahc", "aj5", "aj3"),
+    "48.3.3" to setOf("aha", "ci", "aj1", "aj7", "aj9", "cc", "ahd", "ah6", "ah7", "ah8", "ahb", "ahc", "aj5", "aj3"),
 )
 
 /**
@@ -399,7 +399,7 @@ internal val SURFACE_STYLE_ITEMS: Map<String, Set<String>> = linkedMapOf(
  * up to [RAISED_SURFACE_CEILING]; every value they hold is a raised sheet gray, never text.
  */
 internal val RAISED_STYLE_ITEMS: Map<String, Set<String>> = linkedMapOf(
-    "48.3.2" to setOf("aj5"),
+    "48.3.3" to setOf("aj5"),
 )
 
 internal const val RAISED_SURFACE_CEILING = 0x50

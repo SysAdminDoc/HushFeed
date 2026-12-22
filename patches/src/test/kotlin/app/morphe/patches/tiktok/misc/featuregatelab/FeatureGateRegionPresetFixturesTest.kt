@@ -21,12 +21,12 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * The native readers behind the scrolling comments and several-photos presets on TikTok 48.3.2
+ * The native readers behind the scrolling comments and several-photos presets on TikTok 48.3.3
  * (#98): which key each reads, through which AB read, and which values turn the feature on.
  */
 class FeatureGateRegionPresetFixturesTest {
     private val app by lazy {
-        val container = Fixtures.dexContainer(Fixtures.apkOf("48.3.2"), Opcodes.getDefault())
+        val container = Fixtures.dexContainer(Fixtures.apkOf("48.3.3"), Opcodes.getDefault())
         val owners = setOf(
             DANMAKU_READ, DANMAKU_HOLDER, DANMAKU_MASTER, LANDSCAPE_READ, DANMAKU_SERVICE, AWEME,
             PHOTOS_READ, PHOTOS_GATE, PHOTO_COUNT, PUBLISH, KEYBOARD, TAB_READ, AB_READS, AB_CALLBACK,
@@ -45,7 +45,7 @@ class FeatureGateRegionPresetFixturesTest {
 
         val holder = method(DANMAKU_HOLDER, "<clinit>")
         assertTrue("the holder's lazy group and master", holder.created().containsAll(listOf(DANMAKU_READ, DANMAKU_MASTER)))
-        assertEquals("the master is read back as a boolean", listOf("$DANMAKU_HOLDER->LIZLLL:LX/02m7;"),
+        assertEquals("the master is read back as a boolean", listOf("$DANMAKU_HOLDER->LIZLLL:LX/02mt;"),
             method(DANMAKU_HOLDER, "LIZIZ").fields())
         assertEquals("the service asks the master", "$DANMAKU_HOLDER->LIZIZ()Z",
             method(DANMAKU_SERVICE, "LJFF").calls().single().toString())
@@ -78,8 +78,8 @@ class FeatureGateRegionPresetFixturesTest {
         for (master in listOf(false, true)) for (value in -1..3) {
             assertEquals("master=$master value=$value", master && value == 1, run(read) { call, _ ->
                 when (call.toString()) {
-                    "LX/08Lm;->LJFF()Z" -> if (master) 1 else 0
-                    "Lzu4/m;->LJIIIZ()Lzu4/m;" -> Any()
+                    "LX/08MR;->LJFF()Z" -> if (master) 1 else 0
+                    "Lbv4/m;->LJIIIZ()Lbv4/m;" -> Any()
                     AB_INT_READ -> value
                     "Ljava/lang/Boolean;->valueOf(Z)Ljava/lang/Boolean;" -> null
                     else -> error("Unexpected call: $call")
@@ -102,7 +102,7 @@ class FeatureGateRegionPresetFixturesTest {
         val read = method(PHOTOS_READ, "invoke\$$PHOTOS_CASE")
         assertEquals(listOf("comment_multi_photo_group"), read.strings())
         assertEquals(AB_INT_READ, read.calls().single { it.returnType == "I" }.toString())
-        // 48.3.2 folds the reader into one of R8's lambda groups: the gate asks the group for its case,
+        // 48.3.3 folds the reader into one of R8's lambda groups: the gate asks the group for its case,
         // and that case's body is the group's invoke$<case>.
         val init = method(PHOTOS_GATE, "<clinit>").implementation!!.instructions.toList()
         val fetch = init.indexOfFirst { it.getReference<MethodReference>()?.toString() == "$PHOTOS_READ->get\$arr\$(I)$PHOTOS_READ" }
@@ -113,7 +113,7 @@ class FeatureGateRegionPresetFixturesTest {
         for (group in -1..4) {
             assertEquals("group $group", group == 2, run(gate) { call, _ ->
                 when (call.toString()) {
-                    "LX/02m7;->getValue()Ljava/lang/Object;" -> group
+                    "LX/02mt;->getValue()Ljava/lang/Object;" -> group
                     "Ljava/lang/Number;->intValue()I" -> group
                     else -> error("Unexpected call: $call")
                 }
@@ -175,7 +175,7 @@ class FeatureGateRegionPresetFixturesTest {
         for (value in -1..3) {
             assertEquals("enable_vision_search=$value", value == 1, run(vision) { call, args ->
                 when (call.toString()) {
-                    "LX/02m7;->getValue()Ljava/lang/Object;" -> value
+                    "LX/02mt;->getValue()Ljava/lang/Object;" -> value
                     "Ljava/lang/Number;->intValue()I" -> args.single()
                     else -> error("Unexpected call: $call")
                 }
@@ -196,9 +196,9 @@ class FeatureGateRegionPresetFixturesTest {
             }
             assertEquals("feedTag=$feedTag blocked=$blocked after=$after crowd=$crowd", expected, run(gate, field) { call, args ->
                 when (call.toString()) {
-                    "LX/02m7;->getValue()Ljava/lang/Object;" -> when (args.single()) {
-                        "$FEED_TAG_GATE->LIZ:LX/02m7;" -> feedTag
-                        "$AFTER_BLOCK_HOLDER->LIZ:LX/02m7;" -> after
+                    "LX/02mt;->getValue()Ljava/lang/Object;" -> when (args.single()) {
+                        "$FEED_TAG_GATE->LIZ:LX/02mt;" -> feedTag
+                        "$AFTER_BLOCK_HOLDER->LIZ:LX/02mt;" -> after
                         else -> error("Unexpected lazy: ${args.single()}")
                     }
                     "Ljava/lang/Number;->intValue()I" -> args.single()
@@ -342,34 +342,34 @@ class FeatureGateRegionPresetFixturesTest {
     }
 
     private companion object {
-        const val AB_INT_READ = "Lzu4/m;->LJIIJJI(IILjava/lang/String;Z)I"
-        const val DANMAKU_READ = "LX/0EOU;"
-        const val DANMAKU_HOLDER = "LX/0EOT;"
-        const val DANMAKU_MASTER = "LX/0EOZ;"
-        // Both native reads are cases of R8 lambda groups on 48.3.2.
-        const val LANDSCAPE_READ = "Lkotlin/jvm/internal/AFwS187S0000000_34_I1;"
-        const val LANDSCAPE_METHOD = "invoke\$492"
+        const val AB_INT_READ = "Lbv4/m;->LJIIJJI(IILjava/lang/String;Z)I"
+        const val DANMAKU_READ = "LX/0EP2;"
+        const val DANMAKU_HOLDER = "LX/0EP1;"
+        const val DANMAKU_MASTER = "LX/0EP7;"
+        // Both native reads are cases of R8 lambda groups on 48.3.3.
+        const val LANDSCAPE_READ = "Lkotlin/jvm/internal/AFwS193S0000000_40_I1;"
+        const val LANDSCAPE_METHOD = "invoke\$329"
         const val DANMAKU_SERVICE = "Lcom/ss/android/ugc/aweme/service/DanmakuServiceImpl;"
         const val AWEME = "Lcom/ss/android/ugc/aweme/feed/model/Aweme;"
-        const val PHOTOS_READ = "Lkotlin/jvm/internal/AFwS178S0000000_26_I1;"
-        const val PHOTOS_CASE = 45
-        const val PHOTOS_GATE = "LX/0vei;"
-        const val PHOTO_COUNT = "LX/0veN;"
+        const val PHOTOS_READ = "Lkotlin/jvm/internal/AFwS175S0000000_26_I1;"
+        const val PHOTOS_CASE = 63
+        const val PHOTOS_GATE = "LX/0vdl;"
+        const val PHOTO_COUNT = "LX/0vdB;"
         const val PUBLISH = "Lcom/ss/android/ugc/aweme/commentv2/commentlist/viewmodel/CommentPublishViewModel;"
         const val KEYBOARD = "Lcom/ss/android/ugc/aweme/comment/keyboard/keyboardv2/refactor/PortraitInputKeyboard;"
-        const val TAB_READ = "LX/03p7;"
+        const val TAB_READ = "LX/03pr;"
         const val TAB_CONFIG = "Lcom/ss/android/ugc/aweme/experiment/TabConfig;"
-        const val AB_READS = "Lzu4/m;"
-        const val AB_CALLBACK = "LX/03GN;"
+        const val AB_READS = "Lbv4/m;"
+        const val AB_CALLBACK = "LX/03H8;"
         const val TAG_TRIGGER = "Lcom/ss/android/ugc/aweme/search/entry/visualsearch/ui/SearchVisualTagComponentTrigger;"
-        const val VISUAL_SEARCH_LOADED = "LX/091n;"
-        const val TAG_SKIP_REASON = "LX/0Bal;"
-        const val FEED_TAG_GATE = "LX/08pq;"
-        const val FEED_TAG_READ = "LX/08pt;"
-        const val AFTER_BLOCK_HOLDER = "LX/0CJ0;"
-        const val AFTER_BLOCK_READ = "LX/0CJF;"
-        const val VISION_GATE = "LX/08ih;"
-        const val VISION_READ = "LX/08j1;"
+        const val VISUAL_SEARCH_LOADED = "LX/092S;"
+        const val TAG_SKIP_REASON = "LX/0BbO;"
+        const val FEED_TAG_GATE = "LX/08qV;"
+        const val FEED_TAG_READ = "LX/08qY;"
+        const val AFTER_BLOCK_HOLDER = "LX/0CJd;"
+        const val AFTER_BLOCK_READ = "LX/0CJs;"
+        const val VISION_GATE = "LX/08jM;"
+        const val VISION_READ = "LX/08jg;"
         const val CROWD = "Lcom/ss/android/ugc/aweme/config/Crowd;"
         const val SERVICES = "Lcom/ss/android/ugc/aweme/framework/services/ServiceManager;"
     }

@@ -106,7 +106,7 @@ class LiveRowBinderHookTest {
             """
                 sget-object v0, $LIVE_ROW_PRELOAD->INSTANCE:$LIVE_ROW_PRELOAD
                 iget v0, p0, $BINDER->layout:I
-                invoke-static {v0, p2}, LX/0gLb;->LJ(ILandroid/view/ViewGroup;)Landroid/view/View;
+                invoke-static {v0, p2}, LX/0g4o;->LJ(ILandroid/view/ViewGroup;)Landroid/view/View;
                 move-result-object v0
                 invoke-virtual {p0, v0, p2}, $MAKE_HOLDER
                 move-result-object v0
@@ -127,7 +127,7 @@ class LiveRowBinderHookTest {
                 $READ_PRELOAD
                 iget v1, p0, $BINDER->layout:I
                 move-object/from16 v2, p2
-                invoke-static {v1, v2}, LX/0gLb;->LJ(ILandroid/view/ViewGroup;)Landroid/view/View;
+                invoke-static {v1, v2}, LX/0g4o;->LJ(ILandroid/view/ViewGroup;)Landroid/view/View;
                 move-result-object v15
                 invoke-virtual/range {v14 .. v16}, $MAKE_HOLDER
                 move-result-object v0
@@ -231,7 +231,7 @@ class LiveRowBinderHookTest {
             iget v1, p0, $layout
             $preload
             const/4 v2, 0x0
-            invoke-static {v1, p2, v2}, LX/0gLb;->LJIILL(ILandroid/view/ViewGroup;Z)Landroid/view/View;
+            invoke-static {v1, p2, v2}, LX/0g4o;->LJIILL(ILandroid/view/ViewGroup;Z)Landroid/view/View;
             move-result-object v0
             $make
             $handBack

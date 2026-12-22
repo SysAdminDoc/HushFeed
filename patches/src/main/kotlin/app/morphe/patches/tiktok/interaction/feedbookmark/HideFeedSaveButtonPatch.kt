@@ -66,7 +66,7 @@ val hideFeedSaveButtonPatch = bytecodePatch(
     }
 }
 
-/** 48.3.2 can draw from cached views or look them up again. Both paths show the same root. */
+/** 48.3.3 can draw from cached views or look them up again. Both paths show the same root. */
 internal fun MutableMethod.hideFeedSaveButton() {
     findInstructionIndicesReversedOrThrow { showsFavoriteRoot() }.forEach { index ->
         val visibility = getInstruction<FiveRegisterInstruction>(index).registerC

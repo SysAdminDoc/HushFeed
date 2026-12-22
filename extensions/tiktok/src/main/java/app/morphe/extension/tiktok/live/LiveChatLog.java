@@ -195,7 +195,7 @@ final class LiveChatLog {
                 || !view.getGlobalVisibleRect(bounds)) return;
         Object holder = Reflect.readField(view.getLayoutParams(), "mViewHolder");
         if (holder != null && Reflect.readField(holder, "itemView") == view) {
-            // 48.3.2: the public-screen holder's comment view and current message model.
+            // 48.3.3: the public-screen holder's comment view and current message model.
             Object line = Reflect.readField(holder, "LLL");
             if (line instanceof TextView && fullyVisible((TextView) line, view, bounds)) {
                 Object model = Reflect.readField(holder, "LLJJJIL");

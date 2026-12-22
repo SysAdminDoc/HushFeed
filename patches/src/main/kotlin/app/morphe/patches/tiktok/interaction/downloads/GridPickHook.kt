@@ -25,11 +25,11 @@ private const val COLLECTION_CONTENT_ASSEM =
 internal object PlaylistRowFingerprint : Fingerprint(
     definingClass = "Lcom/ss/android/ugc/aweme/mix/mixdetail/viewholder/MixFeedCell;",
     name = "onBindItemView",
-    parameters = listOf("LX/08TR;"),
+    parameters = listOf("LX/08U6;"),
     returnType = "V",
 )
 
-/** 48.3.2 uses v17 and v18 for the holder and row. Move both low before iget and invoke. */
+/** 48.3.3 uses v17 and v18 for the holder and row. Move both low before iget and invoke. */
 internal fun MutableMethod.hookPlaylistPick(superclassOf: (String) -> String?) {
     gridHolderProblem(superclassOf)?.let { throw PatchException("Advanced downloads: $it.") }
     addInstructions(

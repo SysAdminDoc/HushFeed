@@ -134,7 +134,7 @@ private fun ClassDef.controls(model: ClassDef): LandscapeHook {
         }) { "Full screen: the share button no longer restores the controls" }
     val create = methods.single { it.name == "onViewCreated" &&
         it.parameterTypes.map(CharSequence::toString) == listOf("Landroid/view/View;") }
-    // p0 and p1 are above v15 in 48.3.2. Four locals are free until the first instruction.
+    // p0 and p1 are above v15 in 48.3.3. Four locals are free until the first instruction.
     check(create.implementation!!.registerCount >= 6)
     return LandscapeHook(create) {
         it.addInstructions(0, """

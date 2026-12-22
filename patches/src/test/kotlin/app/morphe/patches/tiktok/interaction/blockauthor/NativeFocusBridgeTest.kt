@@ -19,8 +19,8 @@ import org.junit.Assert.assertSame
 import org.junit.Test
 
 class NativeFocusBridgeTest {
-    private val owner = "LX/1ACT;"
-    private val nativeListener = "LX/0tWo;"
+    private val owner = "LX/1556;"
+    private val nativeListener = "LX/155O;"
     private val audio = "Landroid/media/AudioManager;"
     private val listener = "Landroid/media/AudioManager${'$'}OnAudioFocusChangeListener;"
     private val extension = "Lapp/morphe/extension/tiktok/wellbeing/SessionPlaybackHold;"
@@ -30,10 +30,10 @@ class NativeFocusBridgeTest {
         val method = nativeOwnerMethod("LIZIZ", 6, """
             iget-object v0, p0, $owner->LIZ:$audio
             if-nez v0, :ready
-            invoke-static {p1}, LX/0eFZ;->F3(Landroid/content/Context;)Landroid/content/Context;
+            invoke-static {p1}, LX/0djr;->F3(Landroid/content/Context;)Landroid/content/Context;
             move-result-object v1
             const-string v0, "audio"
-            invoke-static {v1, v0}, LX/0eFZ;->z2(Landroid/content/Context;Ljava/lang/String;)Ljava/lang/Object;
+            invoke-static {v1, v0}, LX/0djr;->z2(Landroid/content/Context;Ljava/lang/String;)Ljava/lang/Object;
             move-result-object v0
             check-cast v0, $audio
             iput-object v0, p0, $owner->LIZ:$audio
@@ -44,7 +44,7 @@ class NativeFocusBridgeTest {
             if-eqz v2, :done
             const/4 v1, 3
             const/4 v0, 2
-            invoke-static {v3, v2, v1, v0}, LX/0eFZ;->j4($audio${listener}II)I
+            invoke-static {v3, v2, v1, v0}, LX/0djr;->j4($audio${listener}II)I
             :done
             return-void
         """, 16)
@@ -59,7 +59,7 @@ class NativeFocusBridgeTest {
             if (index != 15) assertSame(instruction, code[index + if (index > 15) 2 else 0])
         }
         assertEquals(Opcode.INVOKE_STATIC, code[15].opcode)
-        assertCall(code[15] as ReferenceInstruction, "LX/0eFZ;", "j4",
+        assertCall(code[15] as ReferenceInstruction, "LX/0djr;", "j4",
             listOf(audio, listener, "I", "I"), "I", listOf(3, 2, 1, 0))
         assertEquals(Opcode.MOVE_RESULT, code[16].opcode)
         assertEquals(0, (code[16] as OneRegisterInstruction).registerA)
@@ -104,10 +104,10 @@ class NativeFocusBridgeTest {
         val method = nativeOwnerMethod("LIZ", 4, """
             iget-object v0, p0, $owner->LIZ:$audio
             if-nez v0, :ready
-            invoke-static {p1}, LX/0eFZ;->F3(Landroid/content/Context;)Landroid/content/Context;
+            invoke-static {p1}, LX/0djr;->F3(Landroid/content/Context;)Landroid/content/Context;
             move-result-object v1
             const-string v0, "audio"
-            invoke-static {v1, v0}, LX/0eFZ;->z2(Landroid/content/Context;Ljava/lang/String;)Ljava/lang/Object;
+            invoke-static {v1, v0}, LX/0djr;->z2(Landroid/content/Context;Ljava/lang/String;)Ljava/lang/Object;
             move-result-object v0
             check-cast v0, $audio
             iput-object v0, p0, $owner->LIZ:$audio

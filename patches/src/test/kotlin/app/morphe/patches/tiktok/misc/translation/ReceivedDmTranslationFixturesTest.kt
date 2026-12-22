@@ -49,7 +49,7 @@ class ReceivedDmTranslationFixturesTest {
 
     @Test fun `ordinary untranslated text uses the same received model with nullable translation metadata`() = withClasses { classes ->
         // 47.5.3 obfuscates TextTranslateProtocol, so pin it by the skeleton protocol it implements and the cell it registers.
-        val protocol = classes.getValue("LX/0sd2;")
+        val protocol = classes.getValue("LX/12wX;")
         assertTrue("Lcom/ss/android/ugc/aweme/im/sdk/chat/messagelist/skeleton/protocol/SkeletonMessageListProtocol;" in protocol.interfaces)
         assertTrue(protocol.methods.single { it.name == "<init>" }.implementation!!.instructions.any {
             it.opcode == Opcode.CONST_CLASS && it.getReference<TypeReference>()?.type == RECEIVED_CELL
@@ -57,11 +57,11 @@ class ReceivedDmTranslationFixturesTest {
         val enabled = protocol.methods.single { it.name == "isEnabled" }
         assertEquals(listOf(Opcode.CONST_4, Opcode.RETURN), enabled.implementation!!.instructions.map { it.opcode })
         // The received row's builder (47.9.3's LJII, 48.0.2's LIZLLL), the one that makes the received model.
-        val receive = protocol.methods.single { method -> method.calls().any { it.definingClass == "LX/0t0K;" && it.name == "<init>" } }
+        val receive = protocol.methods.single { method -> method.calls().any { it.definingClass == "LX/12xk;" && it.name == "<init>" } }
         val code = receive.implementation!!.instructions.toList()
         val offsets = code.runningFold(0) { offset, instruction -> offset + instruction.codeUnits }
         val metadata = code.indexOfFirst { it.getReference<MethodReference>()?.let { reference ->
-            reference.definingClass == "LX/0GOR;" && reference.returnType == "Lcom/ss/android/ugc/aweme/IMTranslationData;"
+            reference.definingClass == "LX/0GOz;" && reference.returnType == "Lcom/ss/android/ugc/aweme/IMTranslationData;"
         } == true }
         assertTrue(metadata >= 0)
         assertEquals(Opcode.MOVE_RESULT_OBJECT, code[metadata + 1].opcode)
@@ -70,30 +70,31 @@ class ReceivedDmTranslationFixturesTest {
         val destination = offsets[metadata + 2] + (code[metadata + 2] as OffsetInstruction).codeOffset
         val language = code.indexOfFirst { it.getReference<FieldReference>()?.name == "sourceLanguage" }
         assertTrue(language > metadata && destination > offsets[language])
-        val constructor = code.indexOfFirst { it.getReference<MethodReference>()?.let { reference -> reference.definingClass == "LX/0t0K;" && reference.name == "<init>" } == true }
+        val constructor = code.indexOfFirst { it.getReference<MethodReference>()?.let { reference -> reference.definingClass == "LX/12xk;" && reference.name == "<init>" } == true }
         assertTrue(destination < offsets[constructor])
-        val model = classes.getValue("LX/0t0K;")
-        assertTrue("LX/0t0N;" in model.interfaces)
+        val model = classes.getValue("LX/12xk;")
+        assertTrue("LX/12xn;" in model.interfaces)
         // The model's CharSequence getter (48.1.3's LJIILJJIL, 48.2.3's LJIILIIL reading LLJJJ).
         assertTrue(model.methods.single { it.name == "LJIILJJIL" }.fields().any { it.name == "LLJJJJLIIL" && it.type == "Ljava/lang/CharSequence;" })
-        assertTrue(model.methods.single { it.name == RECEIVED_TRANSLATED_TEXT }.calls().any { it.definingClass == "LX/0t0M;" && it.name == "LIZJ" })
+        assertTrue(model.methods.single { it.name == RECEIVED_TRANSLATED_TEXT }.calls().any { it.definingClass == "LX/12xm;" && it.name == "LIZJ" })
     }
 
     @Test fun `native menu styles custom text and invokes only the added callback`() = withClasses { classes ->
-        for (owner in listOf("LX/1B4L;", "LX/1B4N;")) {
+        for (owner in listOf("LX/13TN;", "LX/13TO;")) {
             val binder = classes.getValue(owner).methods.single { it.name == "onBindViewHolder" }
-            assertTrue(binder.implementation!!.instructions.any { it.opcode == Opcode.CHECK_CAST && it.getReference<TypeReference>()?.type == "LX/1B4M;" })
-            assertTrue(binder.fields().any { it.definingClass == "LX/1B4M;" && it.name == "LIZ" && it.type == "Ljava/lang/String;" })
+            assertTrue(binder.implementation!!.instructions.any { it.opcode == Opcode.CHECK_CAST && it.getReference<TypeReference>()?.type == "LX/13TR;" })
+            assertTrue(binder.fields().any { it.definingClass == "LX/13TR;" && it.name == "LIZ" && it.type == "Ljava/lang/String;" })
             assertTrue(binder.calls().any { it.definingClass == "Landroid/widget/TextView;" && it.name == "setText" })
             assertTrue(binder.calls().any { it.definingClass == "Lcom/bytedance/tux/icon/TuxIconView;" && it.name == "setIconRes" })
         }
         // 48.1.3's Ljv6/AbS538S0100000_26_I1; LIZ$0 and LIZ$21, 48.2.1's Lux6/AbS678S0100000_39_I1; LIZ$5 and LIZ$9,
-        // 48.2.3's Lux6/AbS653S0100000_25_I1; LIZ$14 and LIZ$16. The binders above pass the case keys, 17 and 0.
-        val dispatch = classes.getValue("Lvx6/AbS763S0100000_33_I1;")
-        for (name in listOf("LIZ\$17", "LIZ\$0")) {
+        // 48.2.3's Lux6/AbS653S0100000_25_I1; LIZ$14 and LIZ$16, 48.3.2's Lvx6/AbS763S0100000_33_I1; LIZ$17 and LIZ$0.
+        // The binders above pass the case keys, 6 and 5.
+        val dispatch = classes.getValue("Lxx6/AbS758S0100000_29_I1;")
+        for (name in listOf("LIZ\$6", "LIZ\$5")) {
             val method = dispatch.methods.single { it.name == name }
             assertEquals(listOf("Lkotlin/jvm/functions/Function1;->invoke"), method.calls().map { "${it.definingClass}->${it.name}" })
-            assertEquals(listOf("LJII"), method.fields().filter { it.definingClass == "LX/0sPc;" }.map { it.name })
+            assertEquals(listOf("LJII"), method.fields().filter { it.definingClass == "LX/12n0;" }.map { it.name })
             assertFalse(method.calls().any { it.name.contains("send", true) || it.name.contains("translate", true) })
         }
     }
@@ -102,18 +103,18 @@ class ReceivedDmTranslationFixturesTest {
         val assem = classes.getValue(RECEIVED_ASSEM)
         // 48.2.3's pt, 48.2.1's It, 48.1.3's Us, 48.0.4's Mr, 48.0.2's Jr, 47.9.3's Yq.
         val rendering = assem.methods.single { it.name == "nu" }
-        assertTrue(rendering.fields().any { it.definingClass == RECEIVED_ASSEM && it.name == RECEIVED_SESSION_LAZY && it.type == "LX/04eM;" })
-        assertTrue(rendering.fields().any { it.definingClass == "LX/0sWv;" && it.name == "LL" && it.type.endsWith("/SessionInfo;") })
+        assertTrue(rendering.fields().any { it.definingClass == RECEIVED_ASSEM && it.name == RECEIVED_SESSION_LAZY && it.type == "LX/04fA;" })
+        assertTrue(rendering.fields().any { it.definingClass == "LX/12ix;" && it.name == "LL" && it.type.endsWith("/SessionInfo;") })
         val getter = assem.methods.single { it.name == RECEIVED_BODY }
-        assertTrue(getter.fields().any { it.name == "LLJLL" && it.type == "LX/04eM;" })
-        assertTrue(classes.getValue("LX/0szX;").fields.any { it.name == "LL" && it.type == "Landroid/view/View;" })
+        assertTrue(getter.fields().any { it.name == "LLJLL" && it.type == "LX/04fA;" })
+        assertTrue(classes.getValue("LX/12uc;").fields.any { it.name == "LL" && it.type == "Landroid/view/View;" })
         // The skeleton's own body (48.0.4's Xr, 48.0.2's as, 47.9.3's hr) wraps the view it finds in its own
         // container. 48.0.4 built it in place and kept it in a field, with the lazy as the other path;
         // 48.1.3's bt, 48.2.1's Xt, 48.2.3's Mt and 48.3.2's vu only read the lazy, and the lazy's builder makes the body.
         val skeletonType = "Lcom/ss/android/ugc/aweme/im/sdk/chat/messagelist/skeleton/cell/IMSkeletonLayoutReusedUISlotAssem;"
         val skeleton = classes.getValue(skeletonType)
-        val alignment = skeleton.methods.single { it.name == "vu" && it.returnType == "LX/0szX;" }
-        val alignmentLazy = alignment.fields().single { it.definingClass == skeletonType && it.type == "LX/02m7;" }.name
+        val alignment = skeleton.methods.single { it.name == "vu" && it.returnType == "LX/12uc;" }
+        val alignmentLazy = alignment.fields().single { it.definingClass == skeletonType && it.type == "LX/02mt;" }.name
         val skeletonInit = skeleton.methods.single { it.name == "<init>" }.implementation!!.instructions.toList()
         val stored = skeletonInit.indexOfFirst { it.opcode == Opcode.IPUT_OBJECT && it.getReference<FieldReference>()?.name == alignmentLazy }
         val created = skeletonInit.subList(0, stored).indexOfLast { it.opcode == Opcode.NEW_INSTANCE }
@@ -122,17 +123,17 @@ class ReceivedDmTranslationFixturesTest {
         // that switches on the case key its constructor takes (313 for this lazy), so read that case's invoke$<key>.
         val case = skeletonInit.subList(created, stored).firstNotNullOfOrNull { (it as? NarrowLiteralInstruction)?.narrowLiteral }
         val build = classes.getValue(builder).methods.singleOrNull { method -> method.name == "invoke" &&
-            method.calls().any { it.definingClass == "LX/0szX;" } } ?: classes.getValue(builder).methods.single { it.name == "invoke\$$case" }
-        assertTrue(build.calls().any { it.definingClass == "LX/0szX;" && it.name == "<init>" && it.parameterTypes.first().toString() == "Landroid/view/View;" })
+            method.calls().any { it.definingClass == "LX/12uc;" } } ?: classes.getValue(builder).methods.single { it.name == "invoke\$$case" }
+        assertTrue(build.calls().any { it.definingClass == "LX/12uc;" && it.name == "<init>" && it.parameterTypes.first().toString() == "Landroid/view/View;" })
         assertTrue(build.fields().any { it.definingClass == builder && it.type == skeletonType } || build.implementation!!.instructions.any {
             it.opcode == Opcode.CHECK_CAST && it.getReference<TypeReference>()?.type == skeletonType })
         val unbind = assem.methods.single { it.name == "unBind" }
         // 48.1.3's unBind only cancelled. 48.2.1's cancels first, then clears the row's own LX/0Dvo; lazy
         // (LLJLIL), which is still nothing the preview owns.
         assertEquals(listOf(RECEIVED_CANCEL, "getValue", "clear"), unbind.calls().map { it.name })
-        assertEquals(listOf("LX/0sa8;"), unbind.calls().filter { it.name == "clear" }.map { it.definingClass })
+        assertEquals(listOf("LX/12vs;"), unbind.calls().filter { it.name == "clear" }.map { it.definingClass })
         val cancel = assem.methods.single { it.name == RECEIVED_CANCEL }
-        assertTrue(cancel.calls().any { it.name == "dispose" && it.definingClass == "LX/068H;" })
+        assertTrue(cancel.calls().any { it.name == "dispose" && it.definingClass == "LX/0692;" })
         assertTrue(cancel.calls().any { it.definingClass == "Lkotlinx/coroutines/JobSupport;" && it.name == "LIZ" })
         assertTrue(classes.getValue(RECEIVED_ROW).superclass == RECEIVED_ASSEM)
         assertFalse(RECEIVED_ROW == "${RECEIVED_CONTENT}TextTranslateSendAssem;")
@@ -145,10 +146,10 @@ class ReceivedDmTranslationFixturesTest {
         val received = classes.getValue(RECEIVED_ROW)
         val wrongRow = replace(received, superclass = "${RECEIVED_CONTENT}TextTranslateSendAssem;")
         assertThrows(PatchException::class.java) { findReceivedPreviewTargets((classes + (received.type to wrongRow))::get) }
-        val holder = classes.getValue("LX/0sWv;")
+        val holder = classes.getValue("LX/12ix;")
         val noSession = replace(holder, fields = holder.fields.filterNot { it.name == "LL" })
         assertThrows(PatchException::class.java) { findReceivedPreviewTargets((classes + (holder.type to noSession))::get) }
-        val item = classes.getValue("LX/0sPc;")
+        val item = classes.getValue("LX/12n0;")
         val noFactory = replace(item, methods = item.methods.filterNot { it.name == "<init>" })
         assertThrows(PatchException::class.java) { findReceivedPreviewTargets((classes + (item.type to noFactory))::get) }
     }
@@ -192,12 +193,12 @@ class ReceivedDmTranslationFixturesTest {
 
     @Test fun `incoming qualification independently requires the shared request language cancellation and response ABIs`() = withClasses { classes ->
         val defects = listOf(
-            "LX/03kr;" to replace(classes.getValue("LX/03kr;"), methods = classes.getValue("LX/03kr;").methods.filterNot { it.name == "LJJJJZI" }),
-            "LX/0E4g;" to replace(classes.getValue("LX/0E4g;"), methods = classes.getValue("LX/0E4g;").methods.filterNot { it.name == "LIZ" }),
-            "LX/0E8Q;" to replace(classes.getValue("LX/0E8Q;"), methods = classes.getValue("LX/0E8Q;").methods.filterNot { it.name == "LIZLLL" }),
-            "LX/02rq;" to replace(classes.getValue("LX/02rq;"), methods = classes.getValue("LX/02rq;").methods.filterNot { it.name == "LIZJ" }),
-            "LX/02rK;" to replace(classes.getValue("LX/02rK;"), methods = classes.getValue("LX/02rK;").methods.filterNot { it.name == "onSubscribe" }),
-            "LX/02qi;" to replace(classes.getValue("LX/02qi;"), methods = classes.getValue("LX/02qi;").methods.filterNot { it.name == "dispose" }),
+            "LX/03lb;" to replace(classes.getValue("LX/03lb;"), methods = classes.getValue("LX/03lb;").methods.filterNot { it.name == "LJJJJZI" }),
+            "LX/0E5E;" to replace(classes.getValue("LX/0E5E;"), methods = classes.getValue("LX/0E5E;").methods.filterNot { it.name == "LIZ" }),
+            "LX/0E8y;" to replace(classes.getValue("LX/0E8y;"), methods = classes.getValue("LX/0E8y;").methods.filterNot { it.name == "LIZLLL" }),
+            "LX/02sc;" to replace(classes.getValue("LX/02sc;"), methods = classes.getValue("LX/02sc;").methods.filterNot { it.name == "LIZJ" }),
+            "LX/02s6;" to replace(classes.getValue("LX/02s6;"), methods = classes.getValue("LX/02s6;").methods.filterNot { it.name == "onSubscribe" }),
+            "LX/02rU;" to replace(classes.getValue("LX/02rU;"), methods = classes.getValue("LX/02rU;").methods.filterNot { it.name == "dispose" }),
             "Lcom/ss/android/ugc/aweme/translation/model/MultiTranslationResultDM;".let { type ->
                 type to replace(classes.getValue(type), fields = classes.getValue(type).fields.filterNot { it.name == "results" })
             },
@@ -252,7 +253,7 @@ class ReceivedDmTranslationFixturesTest {
     }
 
     @Test fun `independent previews share one account plan and never depend on late SDK logout`() = withClasses { classes ->
-        for (missing in listOf(DM_ASSEM, RECEIVED_MENU, "LX/0DyQ;")) {
+        for (missing in listOf(DM_ASSEM, RECEIVED_MENU, "LX/0Dyy;")) {
             val plans = findDmPreviewPlans(false, { if (it == missing) null else classes[it] })
             assertNotNull(plans.accounts)
             assertEquals(missing != DM_ASSEM, plans.outgoing != null)

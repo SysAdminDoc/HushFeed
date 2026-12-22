@@ -84,7 +84,7 @@ public final class NotInterested {
     }
 
     /**
-     * The fields TikTok's own Not interested sends beside the video's id (#731, 48.3.2's feed
+     * The fields TikTok's own Not interested sends beside the video's id (#731, 48.3.3's feed
      * menu): the creator's id, read from the post's author the way TikTok reads it (Aweme has no
      * author id of its own, so it went missing), and the feed the post was on, as TikTok numbers
      * feeds. The sound id and a reason belong to the follow-up call TikTok makes when a reason is

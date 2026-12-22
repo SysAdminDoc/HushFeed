@@ -48,7 +48,7 @@ internal object ProfileAvatarViewCreatedFingerprint : Fingerprint(
 /**
  * The callback the Thoughts builder calls with whether the bubble shows, handed in by the
  * profile picture's note binding. With true it opens a spacer above the picture, moves the
- * header down and logs the bubble as shown. On 48.3.2 several callbacks share one dispatcher.
+ * header down and logs the bubble as shown. On 48.3.3 several callbacks share one dispatcher.
  * Its static case takes the lambda, then the original three arguments. Only this case hands
  * the last Boolean to the avatar's layout method and stores it in the avatar itself.
  */

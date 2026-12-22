@@ -193,7 +193,7 @@
 * Diaqnostika qeydi əlavə ediləndə jurnal sətirləri yenidən sayılmır.
 * Tünd canlı yayım panelləri rəng nümunələrindən və keşlənmiş rəsm sahələrindən təkrar istifadə edir.
 * Yığım fərqlidirsə, TikTok Lite yoxlaması düzgün APK-nı göstərir.
-* Yalnız TikTok 48.3.2 dəstəklənir. Həmişəki imza açarınızdan istifadə edin.
+* Yalnız TikTok 48.3.3 dəstəklənir. Həmişəki imza açarınızdan istifadə edin.
 * Profildə yüklənmiş 5000-dək paylaşım seçin. Hekayə və bölümlər üçün hədd 50-dir.
 * Toplu saxlamada canlı fotolar MP4 olur, videosu çatışmayan paylaşımlar ötürülür.
 * TikTok Minis oyunlarına keçid verən videoları gizlədin.

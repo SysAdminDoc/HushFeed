@@ -74,7 +74,7 @@ public class EdgeSwipeLevelsTest {
 
     @After
     public void tearDown() {
-        FeedVisibility.resolveForTests(activity.getPackageName(), "48.3.2:q7a", 0);
+        FeedVisibility.resolveForTests(activity.getPackageName(), "48.3.3:q7a", 0);
         SettingsStatus.videoOverlaysEnabled = previousOverlays;
         SettingsStatus.liveSpeedEnabled = previousSpeedPatch;
         setPaused(previousPaused);
@@ -101,7 +101,7 @@ public class EdgeSwipeLevelsTest {
         page.addView(pager);
         page.addView(home);
         activity.setContentView(page);
-        FeedVisibility.resolveForTests(activity.getPackageName(), "48.3.2:q7a", HOME);
+        FeedVisibility.resolveForTests(activity.getPackageName(), "48.3.3:q7a", HOME);
     }
 
     @Test public void bothEdgesPassThroughInSearchMessagesAndNonVideoTabs() {
@@ -719,8 +719,8 @@ public class EdgeSwipeLevelsTest {
         title.setId(0x7f0a1002);
         sheet.addView(title, new FrameLayout.LayoutParams(200, 80));
         content.addView(sheet, new FrameLayout.LayoutParams(500, 700));
-        FeedVisibility.resolveForTests(shown.getPackageName(), "48.3.2:rf9", sheet.getId());
-        FeedVisibility.resolveForTests(shown.getPackageName(), "48.3.2:y9_", title.getId());
+        FeedVisibility.resolveForTests(shown.getPackageName(), "48.3.3:rf9", sheet.getId());
+        FeedVisibility.resolveForTests(shown.getPackageName(), "48.3.3:y9_", title.getId());
         sheetOut[0] = sheet;
         return shown;
     }

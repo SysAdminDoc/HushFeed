@@ -24,17 +24,17 @@ import org.junit.Test
  */
 class TakoTopIconHookTest {
     private val stock = """
-        invoke-super {p0}, LX/03LN;->onCreate()V
-        invoke-static {}, LX/035Q;->LIZLLL()LX/035Q;
+        invoke-super {p0}, LX/03M8;->onCreate()V
+        invoke-static {}, LX/036B;->LIZJ()LX/036B;
         move-result-object v2
-        iget-object v0, p0, $TAKO_TOP_ICON_ASSEM->LL:LX/02m7;
-        invoke-interface {v0}, LX/02m7;->getValue()Ljava/lang/Object;
+        iget-object v0, p0, $TAKO_TOP_ICON_ASSEM->LL:LX/02mt;
+        invoke-interface {v0}, LX/02mt;->getValue()Ljava/lang/Object;
         move-result-object v1
         if-nez v1, :add
         invoke-virtual {v2}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
         return-void
         :add
-        iget-object v0, v2, LX/035Q;->LJFF:Ljava/util/concurrent/ConcurrentLinkedDeque;
+        iget-object v0, v2, LX/036B;->LJFF:Ljava/util/concurrent/ConcurrentLinkedDeque;
         invoke-virtual {v0, v1}, Ljava/util/concurrent/ConcurrentLinkedDeque;->add(Ljava/lang/Object;)Z
         return-void
     """
@@ -73,9 +73,9 @@ class TakoTopIconHookTest {
     @Test
     fun `a build whose onCreate no longer opens with the super call goes without the hook`() {
         val body = """
-            invoke-static {}, LX/035Q;->LIZLLL()LX/035Q;
+            invoke-static {}, LX/036B;->LIZJ()LX/036B;
             move-result-object v0
-            invoke-super {p0}, LX/03LN;->onCreate()V
+            invoke-super {p0}, LX/03M8;->onCreate()V
             return-void
         """
         val refused = assertThrows(PatchException::class.java) {
@@ -88,7 +88,7 @@ class TakoTopIconHookTest {
     @Test
     fun `a build with no local for the answer goes without the hook`() {
         val body = """
-            invoke-super {p0}, LX/03LN;->onCreate()V
+            invoke-super {p0}, LX/03M8;->onCreate()V
             return-void
         """
         val refused = assertThrows(PatchException::class.java) {
@@ -101,8 +101,8 @@ class TakoTopIconHookTest {
     @Test
     fun `a local read immediately after the super call must survive`() {
         val body = """
-            invoke-super {p0}, LX/03LN;->onCreate()V
-            invoke-static {v0}, LX/035Q;->use(I)V
+            invoke-super {p0}, LX/03M8;->onCreate()V
+            invoke-static {v0}, LX/036B;->use(I)V
             return-void
         """
         val refused = assertThrows(PatchException::class.java) {

@@ -54,8 +54,8 @@ public final class CaptionStyle {
      * method, which loads dlr, and CLACaptionAssemV2, which loads dlk. 47.1.3 renamed them again,
      * the text dmb and the strip dm5, the names 47.1.4 keeps, so the names are written for the build.
      */
-    private static final String[] TEXT_IDS = {"48.3.2:fd2"};
-    private static final String[] BACKGROUND_IDS = {"48.3.2:fcv"};
+    private static final String[] TEXT_IDS = {"48.3.3:fd2"};
+    private static final String[] BACKGROUND_IDS = {"48.3.3:fcv"};
     /** The feed's progress bar, which the line kept in Clear display stays above. */
     private static final String[] SEEK_BAR_IDS = {"video_seek_bar"};
     private static final String TEXT = String.join("|", TEXT_IDS);

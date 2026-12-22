@@ -885,7 +885,7 @@ internal object TakoFeedTriggerBindFingerprint : Fingerprint(
 /**
  * The roof variant of the feed-level Tako trigger, which sits above the normal trigger and
  * covers the same slot from the "roof" layout position. Same (VideoItemParams)V pattern. Gone on
- * 48.3.2, which keeps only the normal trigger.
+ * 48.3.3, which keeps only the normal trigger.
  */
 internal object TakoFeedTriggerRoofBindFingerprint : Fingerprint(
     definingClass = "Lcom/ss/android/ugc/aweme/feed/assem/tikbot/TakoTriggerRoof;",
@@ -933,7 +933,7 @@ internal object TakoRightBottomInCellEntranceCreatedFingerprint : Fingerprint(
     parameters = listOf("Landroid/view/View;"),
 )
 
-/** 48.3.2's second entrance binds the item itself, casting it from Object at entry. */
+/** 48.3.3's second entrance binds the item itself, casting it from Object at entry. */
 internal object TakoRightBottomOptBindFingerprint : Fingerprint(
     definingClass = TAKO_OPT,
     returnType = "V",
@@ -1495,7 +1495,7 @@ internal object ShareGuideFingerprint : Fingerprint(
  * search is narrowed by the page's log_pb read, which about fifteen methods make on each build.
  *
  * <p>48.1.3 ({@code LX/0NO4;->LJLIIL}) added an object between that int and the mask, so whatever
- * follows the booleans may be an int or an object. 48.3.2 ({@code LX/0Urx;->LJLIIL}) also puts a
+ * follows the booleans may be an int or an object. 48.3.3 ({@code LX/0Uyx;->LJLIIL}) also puts a
  * long and two more booleans after the first four, so past the first boolean any of those follow.
  */
 internal object LiveDrawRoomPageFingerprint : Fingerprint(

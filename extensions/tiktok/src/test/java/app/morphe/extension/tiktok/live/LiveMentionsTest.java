@@ -96,7 +96,7 @@ public class LiveMentionsTest {
         return new User(42L, "Big Host");
     }
 
-    /** The public screen's row, current model and comment view, with the fields used in 48.3.2. */
+    /** The public screen's row, current model and comment view, with the fields used in 48.3.3. */
     private static final class Model {
         ChatMessage LJIL;
     }

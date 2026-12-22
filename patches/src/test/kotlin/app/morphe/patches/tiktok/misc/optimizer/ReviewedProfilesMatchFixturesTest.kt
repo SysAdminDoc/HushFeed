@@ -84,10 +84,9 @@ class ReviewedProfilesMatchFixturesTest {
     fun `creation tools empty the effect plugins and leave the face model and effect editor whole`() {
         // Emptied, the face model left face effects and Beauty unable to find a face, and an empty
         // effect creator library closed TikTok on All effects (#285). The universal APK carries the
-        // effect plugins. 48.2.3's split bundle did too, for arm64-v8a (its df_camera split), and
-        // 48.3.2's carries none, so on it the strip has nothing to empty and leaves the rest whole.
+        // effect plugins. 48.3.3's split bundle does too, for arm64-v8a (48.3.2's carried none).
         val apks = fixtures()
-        assertTrue("no 48.3.2 universal APK and split bundle to compare", apks.map { it.extension }.toSet() == setOf("apk", "apkm"))
+        assertTrue("no 48.3.3 universal APK and split bundle to compare", apks.map { it.extension }.toSet() == setOf("apk", "apkm"))
         for (apk in apks) {
             val root = temporary.newFolder("creation-${apk.extension}")
             val kept = { path: String -> path.startsWith(FACE_MODEL) || path.endsWith(EFFECT_EDITOR) }
@@ -104,9 +103,7 @@ class ReviewedProfilesMatchFixturesTest {
             )
 
             val libraries = studioNativeFiles.map(root::resolve).filter(File::exists)
-            if (apk.extension == "apk") {
-                assertTrue("${apk.name}: nothing was emptied", result.files > 0 && !result.alreadyStripped)
-            }
+            assertTrue("${apk.name}: nothing was emptied", result.files > 0 && !result.alreadyStripped)
             assertEquals("${apk.name}: the face model or effect editor changed", whole, digestsUnder(root, "").filterKeys(kept))
             assertEquals(apk.name, result.files, libraries.size)
             libraries.forEach { assertEquals("${apk.name}: ${it.name}", 0L, it.length()) }
@@ -119,7 +116,7 @@ class ReviewedProfilesMatchFixturesTest {
         // so friends' invitations, co-hosting and joining as a guest stopped working (#382, #132).
         // The match templates draw the battle score bar and the guest names (#107).
         val apks = fixtures()
-        assertTrue("no 48.3.2 universal APK and split bundle to compare", apks.map { it.extension }.toSet() == setOf("apk", "apkm"))
+        assertTrue("no 48.3.3 universal APK and split bundle to compare", apks.map { it.extension }.toSet() == setOf("apk", "apkm"))
         for (apk in apks) {
             val root = temporary.newFolder("live-${apk.extension}")
             val guestCalls = { path: String -> path.endsWith(GUEST_CALL_LIBRARY) || path.startsWith(MATCH_SCREENS) }

@@ -140,7 +140,7 @@ private fun Method.containsString(value: String) =
 private const val AVATAR = "Lcom/ss/android/ugc/profile/business/avatar/"
 
 /**
- * 48.3.2 passes the actual image preview to a zero-argument lambda. The View needed for the
+ * 48.3.3 passes the actual image preview to a zero-argument lambda. The View needed for the
  * save menu still belongs to the outer long-press listener. Match its receiver and the call
  * that schedules the preview. The ordinary tap and the social avatar have different actions.
  */

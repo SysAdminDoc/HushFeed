@@ -108,7 +108,7 @@ final class SeekbarAccessibility extends View.AccessibilityDelegate {
             ClassLoader loader = panel.getClass().getClassLoader();
             Class<?> ability = loader.loadClass(
                     "com.ss.android.ugc.aweme.feed.landscape.component.ability.LandscapeFeedPlayerAbility");
-            return loader.loadClass("X.050A").getMethod("LIZ", loader.loadClass("X.03L0"), Class.class, String.class)
+            return loader.loadClass("X.050x").getMethod("LIZ", loader.loadClass("X.03Ll"), Class.class, String.class)
                     .invoke(null, scope, ability, null);
         } catch (ReflectiveOperationException | RuntimeException unavailable) {
             Logger.printException(() -> "Could not find the current landscape player", unavailable);

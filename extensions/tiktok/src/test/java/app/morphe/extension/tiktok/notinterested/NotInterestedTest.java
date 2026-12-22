@@ -12,7 +12,7 @@ public class NotInterestedTest {
         assertFalse(NotInterested.succeeded(null));
     }
     /**
-     * #731: the fields TikTok 48.3.2's own Not interested sends. The creator's id is the post's
+     * #731: the fields TikTok 48.3.3's own Not interested sends. The creator's id is the post's
      * author's (a post has no author id of its own, so it went missing), the feed is TikTok's
      * number for it, and the sound id belongs to the reason TikTok asks for afterwards.
      */

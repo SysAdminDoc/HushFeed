@@ -193,7 +193,7 @@
 * Penambahan entri diagnostik tak lagi menghitung ulang semua baris log.
 * Panel LIVE gelap memakai ulang sampel warna dan kolom gambar dalam cache.
 * Pemeriksaan TikTok Lite menunjukkan APK yang tepat jika build berbeda.
-* Hanya TikTok 48.3.2 yang didukung. Gunakan kunci penandatanganan yang biasa dipakai.
+* Hanya TikTok 48.3.3 yang didukung. Gunakan kunci penandatanganan yang biasa dipakai.
 * Pilih hingga 5.000 postingan profil yang sudah dimuat. Cerita dan episode tetap dibatasi 50.
 * Penyimpanan massal menyimpan Live Photo sebagai MP4 dan melewati postingan yang kehilangan videonya.
 * Sembunyikan video yang menautkan game TikTok Minis.

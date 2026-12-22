@@ -188,7 +188,7 @@ class RailHoldAnchorsTest {
             val plain = hooks("favoritesClickOnly")
             val reset = hooks("favoritesBound")
             val touches = code.indices.filter { code[it].setsTouch() }
-            val routes = if (Fixtures.versionOf(apk) == "48.3.2") 2 else 1
+            val routes = if (Fixtures.versionOf(apk) == "48.3.3") 2 else 1
             assertEquals(routes, plain.size)
             assertEquals(routes * 2, touches.size)
             assertEquals(if (routes == 2) 3 else 1, reset.size)

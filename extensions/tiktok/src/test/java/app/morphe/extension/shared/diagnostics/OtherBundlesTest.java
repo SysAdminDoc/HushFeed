@@ -46,7 +46,7 @@ public class OtherBundlesTest {
     @Rule public final TemporaryFolder temporary = new TemporaryFolder();
 
     private static final String[] TIKTOK = {
-            "LX/1Dnq;", "Lcom/ss/android/ugc/aweme/main/MainActivity;", "Ljava/lang/String;", "run",
+            "LX/0WWA;", "Lcom/ss/android/ugc/aweme/main/MainActivity;", "Ljava/lang/String;", "run",
     };
     private static final String[] HUSHFEED = {
             "Lapp/morphe/extension/R;", "Lapp/morphe/extension/shared/Utils;",
@@ -173,7 +173,7 @@ public class OtherBundlesTest {
     @Test
     public void stringDataBeforeTheIdsTableIsReadAgainFromTheStart() throws Exception {
         List<byte[]> strings = new ArrayList<>();
-        for (String name : new String[]{"LX/1Dnq;", "Lapp/rvx/extension/Patch;", "Lcom/ss/A;"}) {
+        for (String name : new String[]{"LX/0WWA;", "Lapp/rvx/extension/Patch;", "Lcom/ss/A;"}) {
             strings.add(name.getBytes("ISO-8859-1"));
         }
         byte[] dataFirst = dexWithDataFirst(strings);
@@ -208,7 +208,7 @@ public class OtherBundlesTest {
         // it looks like it comes after "Lapp/", and stopping there would miss every bundle.
         List<byte[]> strings = new ArrayList<>();
         strings.add(new byte[]{(byte) 0xC0, (byte) 0x80, 'x'});
-        for (String name : new String[]{"LX/1Dnq;", "Lapp/rvx/extension/Patch;", "Lcom/ss/A;"}) {
+        for (String name : new String[]{"LX/0WWA;", "Lapp/rvx/extension/Patch;", "Lcom/ss/A;"}) {
             strings.add(name.getBytes("ISO-8859-1"));
         }
         Set<String> classes = new HashSet<>();

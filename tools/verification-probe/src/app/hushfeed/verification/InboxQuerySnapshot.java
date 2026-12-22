@@ -112,9 +112,9 @@ final class InboxQuerySnapshot {
         Object query = required(owner, "query");
         Object root = required(fragment, "mView");
         if (!(root instanceof View)) throw new SchemaFailure("fragment view missing");
-        // Read the 48.3.2 caches directly. Calling native getters can initialize lazy state.
+        // Read the 48.3.3 caches directly. Calling native getters can initialize lazy state.
         Object lazy = required(stub, "LLJLILLLLZIIL");
-        if (!"X.02m8".equals(lazy.getClass().getName())) throw new SchemaFailure("native state cache schema changed");
+        if (!"X.02mu".equals(lazy.getClass().getName())) throw new SchemaFailure("native state cache schema changed");
         Object cachedState = required(lazy, "LLJJJIL");
         boolean closed = bool(owner, "closed"), attached = list.isAttachedToWindow();
         boolean fragmentList = required(fragment, "LLJJJJ") == list;

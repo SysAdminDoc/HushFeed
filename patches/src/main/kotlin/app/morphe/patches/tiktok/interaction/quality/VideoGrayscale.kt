@@ -20,13 +20,13 @@ internal class VideoTexture(val holder: String, parameters: List<String>) : Fing
     returnType = "V",
 )
 
-// 48.3.2. The feed factory creates either holder, search wraps an existing texture in
+// 48.3.3. The feed factory creates either holder, search wraps an existing texture in
 // the second constructor, and the reusable surface factory uses TextureViewHolder.
 internal val videoTextures = listOf(
-    VideoTexture("LX/0Bmf;", listOf("Landroid/view/ViewGroup;", "Z")),
-    VideoTexture("LX/0Bmf;", listOf("LX/09z5;")),
-    VideoTexture("LX/1RzN;", listOf("Landroid/view/ViewGroup;")),
-    VideoTexture("Lcom/ss/android/ugc/aweme/simkit/impl/player/TextureViewHolder;", listOf("LX/1Tyt;", "Z")),
+    VideoTexture("LX/0BnI;", listOf("Landroid/view/ViewGroup;", "Z")),
+    VideoTexture("LX/0BnI;", listOf("LX/09zk;")),
+    VideoTexture("LX/1QXI;", listOf("Landroid/view/ViewGroup;")),
+    VideoTexture("Lcom/ss/android/ugc/aweme/simkit/impl/player/TextureViewHolder;", listOf("LX/1QW6;", "Z")),
 )
 
 /** The receiver here is the actual video texture. No hook on generic TextureViews or their parents. */

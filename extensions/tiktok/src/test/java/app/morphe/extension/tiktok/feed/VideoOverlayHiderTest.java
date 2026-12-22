@@ -90,9 +90,9 @@ public class VideoOverlayHiderTest {
 
     private void assertHiddenSeekbarDefeatsNativeAlphaWrites(int fade, boolean rebind) {
         int exitId = 0x7f0a0f41, seekId = 0x7f0a0f42, railId = 0x7f0a0f43;
-        VideoOverlayHider.resolveForTests("48.3.2:fyu", exitId);
+        VideoOverlayHider.resolveForTests("48.3.3:fyu", exitId);
         VideoOverlayHider.resolveForTests("video_seek_bar", seekId);
-        VideoOverlayHider.resolveForTests("48.3.2:n1g", railId);
+        VideoOverlayHider.resolveForTests("48.3.3:n1g", railId);
         boolean previousHide = Settings.HIDE_CLEAR_DISPLAY_CONTROLS.get();
         int previousFade = Settings.FADE_CONTROLS_OPACITY.get();
         Settings.HIDE_CLEAR_DISPLAY_CONTROLS.save(true);
@@ -157,9 +157,9 @@ public class VideoOverlayHiderTest {
         } finally {
             Settings.HIDE_CLEAR_DISPLAY_CONTROLS.save(previousHide);
             Settings.FADE_CONTROLS_OPACITY.save(previousFade);
-            VideoOverlayHider.resolveForTests("48.3.2:fyu", 0);
+            VideoOverlayHider.resolveForTests("48.3.3:fyu", 0);
             VideoOverlayHider.resolveForTests("video_seek_bar", 0);
-            VideoOverlayHider.resolveForTests("48.3.2:n1g", 0);
+            VideoOverlayHider.resolveForTests("48.3.3:n1g", 0);
         }
     }
 
@@ -243,7 +243,7 @@ public class VideoOverlayHiderTest {
         int surveyId = 0x7f0a0a11;
         int cellId = 0x7f0a0a12;
         int captionId = 0x7f0a0a13;
-        VideoOverlayHider.resolveForTests("48.3.2:gwf", surveyId);
+        VideoOverlayHider.resolveForTests("48.3.3:gwf", surveyId);
         VideoOverlayHider.resolveForTests("desc", captionId);
         VideoOverlayHider.resolveForTests("view_rootview", cellId);
         try (var controller = Robolectric.buildActivity(Activity.class).setup()) {
@@ -319,8 +319,8 @@ public class VideoOverlayHiderTest {
     }
 
     @Test public void bottomActionsKeepTheNativeButtonsAndLeaveTheAvatarAlone() {
-        String[] ids = {"view_rootview", "48.3.2:n1g", "48.3.2:gl_", "48.3.2:jwh", "48.3.2:hxa",
-                "48.3.2:gev", "48.3.2:jv0", "48.3.2:xxq", "widget_container"};
+        String[] ids = {"view_rootview", "48.3.3:n1g", "48.3.3:gl_", "48.3.3:jwh", "48.3.3:hxa",
+                "48.3.3:gev", "48.3.3:jv0", "48.3.3:xxq", "widget_container"};
         int base = 0x7f0a0630;
         for (int i = 0; i < ids.length; i++) VideoOverlayHider.resolveForTests(ids[i], base + i);
         try (var controller = Robolectric.buildActivity(Activity.class).setup().visible()) {
@@ -522,11 +522,11 @@ public class VideoOverlayHiderTest {
         // hold through a reset and stop holding once Normal is chosen again. The music row
         // spans the width and is left alone. Before 2026-09-17 none of this reached a phone:
         // the cell root the walk scoped to was a sibling of the rail, so it found nothing.
-        String[] names = {"48.3.2:jwh", "48.3.2:hxa", "48.3.2:gev", "48.3.2:jv0", "48.3.2:r7t", "48.3.2:xxq"};
+        String[] names = {"48.3.3:jwh", "48.3.3:hxa", "48.3.3:gev", "48.3.3:jv0", "48.3.3:r7t", "48.3.3:xxq"};
         int cellId = 0x7f0a0a31;
         int actionBarId = 0x7f0a0a32;
         VideoOverlayHider.resolveForTests("view_rootview", cellId);
-        VideoOverlayHider.resolveForTests("48.3.2:n1g", actionBarId);
+        VideoOverlayHider.resolveForTests("48.3.3:n1g", actionBarId);
         for (int i = 0; i < names.length; i++) {
             VideoOverlayHider.resolveForTests(names[i], 0x7f0a0a40 + i);
         }
@@ -610,7 +610,7 @@ public class VideoOverlayHiderTest {
         } finally {
             Settings.TOUCH_TARGET_SCALE.resetToDefault();
             VideoOverlayHider.resolveForTests("view_rootview", 0);
-            VideoOverlayHider.resolveForTests("48.3.2:n1g", 0);
+            VideoOverlayHider.resolveForTests("48.3.3:n1g", 0);
             for (String name : names) {
                 VideoOverlayHider.resolveForTests(name, 0);
             }
@@ -622,7 +622,7 @@ public class VideoOverlayHiderTest {
         // A build that renames the cell root must not turn every hide switch off; the walk
         // falls back to the whole window and the hook status names the miss.
         int surveyId = 0x7f0a0a21;
-        VideoOverlayHider.resolveForTests("48.3.2:gwf", surveyId);
+        VideoOverlayHider.resolveForTests("48.3.3:gwf", surveyId);
         VideoOverlayHider.resolveForTests("view_rootview", 0);
         try (var controller = Robolectric.buildActivity(Activity.class).setup()) {
             Activity activity = controller.get();
@@ -650,7 +650,7 @@ public class VideoOverlayHiderTest {
         int surveyId = 0x7f0a0a52;
         int oldNameId = 0x7f0a0a53;
         VideoOverlayHider.resolveForTests("view_rootview", cellId);
-        VideoOverlayHider.resolveForTests("48.3.2:gwf", surveyId);
+        VideoOverlayHider.resolveForTests("48.3.3:gwf", surveyId);
         VideoOverlayHider.resolveForTests("ezp", oldNameId);
         try (var controller = Robolectric.buildActivity(Activity.class).setup()) {
             Activity activity = controller.get();
@@ -676,7 +676,7 @@ public class VideoOverlayHiderTest {
         } finally {
             Settings.HIDE_FEED_SURVEYS.save(false);
             VideoOverlayHider.resolveForTests("view_rootview", 0);
-            VideoOverlayHider.resolveForTests("48.3.2:gwf", 0);
+            VideoOverlayHider.resolveForTests("48.3.3:gwf", 0);
             VideoOverlayHider.resolveForTests("ezp", 0);
         }
     }
@@ -690,8 +690,8 @@ public class VideoOverlayHiderTest {
         int pillId = 0x7e0a0a62;
         int cameraRowId = 0x7e0a0a63;
         int floatingCardRowId = 0x7e0a0a64;
-        VideoOverlayHider.resolveSearchModuleForTests("48.3.2:pw", layerId);
-        VideoOverlayHider.resolveSearchModuleForTests("48.3.2:lw", pillId);
+        VideoOverlayHider.resolveSearchModuleForTests("48.3.3:pw", layerId);
+        VideoOverlayHider.resolveSearchModuleForTests("48.3.3:lw", pillId);
         VideoOverlayHider.resolveSearchModuleForTests("fb", cameraRowId);
         VideoOverlayHider.resolveSearchModuleForTests("cn", floatingCardRowId);
         try (var controller = Robolectric.buildActivity(Activity.class).setup()) {
@@ -726,7 +726,7 @@ public class VideoOverlayHiderTest {
             assertEquals(View.VISIBLE, floatingCardRow.getVisibility());
         } finally {
             Settings.HIDE_VISUAL_SEARCH.save(false);
-            for (String name : new String[]{"48.3.2:pw", "48.3.2:lw", "fb", "cn"}) {
+            for (String name : new String[]{"48.3.3:pw", "48.3.3:lw", "fb", "cn"}) {
                 VideoOverlayHider.resolveSearchModuleForTests(name, 0);
             }
         }
@@ -737,7 +737,7 @@ public class VideoOverlayHiderTest {
         int cellId = 0x7f0a0a22;
         int surveyId = 0x7f0a0a23;
         VideoOverlayHider.resolveForTests("view_rootview", cellId);
-        VideoOverlayHider.resolveForTests("48.3.2:gwf", surveyId);
+        VideoOverlayHider.resolveForTests("48.3.3:gwf", surveyId);
         HookStatus.clear();
         try (var controller = Robolectric.buildActivity(Activity.class).setup()) {
             Activity activity = controller.get();
@@ -751,11 +751,11 @@ public class VideoOverlayHiderTest {
 
             assertTrue("a survey is optional content, not a required build anchor: "
                             + HookStatus.missing("overlay"),
-                    HookStatus.missing("overlay").stream().noneMatch(line -> line.contains("48.3.2:gwf")));
+                    HookStatus.missing("overlay").stream().noneMatch(line -> line.contains("48.3.3:gwf")));
         } finally {
             Settings.HIDE_FEED_SURVEYS.save(false);
             VideoOverlayHider.resolveForTests("view_rootview", 0);
-            VideoOverlayHider.resolveForTests("48.3.2:gwf", 0);
+            VideoOverlayHider.resolveForTests("48.3.3:gwf", 0);
             HookStatus.clear();
         }
     }
@@ -769,7 +769,7 @@ public class VideoOverlayHiderTest {
     public void anAccountWithoutTheStoriesButtonDoesNotReportTheBuildBroken() {
         int cellId = 0x7f0a0b11;
         VideoOverlayHider.resolveForTests("view_rootview", cellId);
-        VideoOverlayHider.resolveForTests("48.3.2:ye9", 0x7f0a0b10);
+        VideoOverlayHider.resolveForTests("48.3.3:ye9", 0x7f0a0b10);
         HookStatus.clear();
         try (var controller = Robolectric.buildActivity(Activity.class).setup()) {
             Activity activity = controller.get();
@@ -783,17 +783,17 @@ public class VideoOverlayHiderTest {
             VideoOverlayHider.applyTo(activity);
             assertTrue("an account without stories called the overlay hooks broken: "
                             + HookStatus.missing("overlay"),
-                    HookStatus.missing("overlay").stream().noneMatch(line -> line.contains("48.3.2:ye9")));
+                    HookStatus.missing("overlay").stream().noneMatch(line -> line.contains("48.3.3:ye9")));
 
-            VideoOverlayHider.resolveForTests("48.3.2:ye9", 0);
+            VideoOverlayHider.resolveForTests("48.3.3:ye9", 0);
             VideoOverlayHider.applyTo(activity);
             assertTrue("a build without the stories button's id went unreported",
-                    HookStatus.missing("overlay").stream().anyMatch(line -> line.contains("48.3.2:ye9")));
+                    HookStatus.missing("overlay").stream().anyMatch(line -> line.contains("48.3.3:ye9")));
         } finally {
             app.morphe.extension.tiktok.cleardisplay.RememberClearDisplayPatch
                     .rememberClearDisplayEvent(new ClearEvent(false, 2));
             VideoOverlayHider.resolveForTests("view_rootview", 0);
-            VideoOverlayHider.resolveForTests("48.3.2:ye9", 0);
+            VideoOverlayHider.resolveForTests("48.3.3:ye9", 0);
             HookStatus.clear();
         }
     }
@@ -809,8 +809,8 @@ public class VideoOverlayHiderTest {
         int rowId = 0x7f0a0b22;
         int pillId = 0x7f0a0b23;
         VideoOverlayHider.resolveForTests("view_rootview", cellId);
-        VideoOverlayHider.resolveForTests("48.3.2:jyt", rowId);
-        VideoOverlayHider.resolveForTests("48.3.2:ye9", pillId);
+        VideoOverlayHider.resolveForTests("48.3.3:jyt", rowId);
+        VideoOverlayHider.resolveForTests("48.3.3:ye9", pillId);
         HookStatus.clear();
         try (var controller = Robolectric.buildActivity(Activity.class).setup()) {
             Activity activity = controller.get();
@@ -825,7 +825,7 @@ public class VideoOverlayHiderTest {
             VideoOverlayHider.applyTo(activity);
             assertTrue("For You, which has no row, called the overlay hooks broken: "
                             + HookStatus.missing("overlay"),
-                    HookStatus.missing("overlay").stream().noneMatch(line -> line.contains("48.3.2:jyt")));
+                    HookStatus.missing("overlay").stream().noneMatch(line -> line.contains("48.3.3:jyt")));
 
             FrameLayout row = new FrameLayout(activity);
             row.setId(rowId);
@@ -853,8 +853,8 @@ public class VideoOverlayHiderTest {
             Settings.HIDE_FOLLOWING_LIVE_ROW.resetToDefault();
             Settings.HIDE_FEED_SURVEYS.resetToDefault();
             VideoOverlayHider.resolveForTests("view_rootview", 0);
-            VideoOverlayHider.resolveForTests("48.3.2:jyt", 0);
-            VideoOverlayHider.resolveForTests("48.3.2:ye9", 0);
+            VideoOverlayHider.resolveForTests("48.3.3:jyt", 0);
+            VideoOverlayHider.resolveForTests("48.3.3:ye9", 0);
             HookStatus.clear();
         }
     }
@@ -863,10 +863,10 @@ public class VideoOverlayHiderTest {
     public void hideFollowingStoryCountLeavesTheLiveRowAvailable() {
         boolean overlays = SettingsStatus.videoOverlaysEnabled;
         SettingsStatus.videoOverlaysEnabled = true;
-        VideoOverlayHider.resolveForTests("48.3.2:jyt", 0x7f0a0eb1);
-        VideoOverlayHider.resolveForTests("48.3.2:ye9", 0x7f0a0eb2);
-        VideoOverlayHider.resolveForTests("48.3.2:luz", 0x7f0a0eb3);
-        FeedVisibility.resolveForTests(context.getPackageName(), "48.3.2:q7a", 0x7f0a0eb4);
+        VideoOverlayHider.resolveForTests("48.3.3:jyt", 0x7f0a0eb1);
+        VideoOverlayHider.resolveForTests("48.3.3:ye9", 0x7f0a0eb2);
+        VideoOverlayHider.resolveForTests("48.3.3:luz", 0x7f0a0eb3);
+        FeedVisibility.resolveForTests(context.getPackageName(), "48.3.3:q7a", 0x7f0a0eb4);
         try (var controller = Robolectric.buildActivity(Activity.class).setup().visible()) {
             Activity activity = controller.get();
             Utils.setContext(activity);
@@ -931,10 +931,10 @@ public class VideoOverlayHiderTest {
             SettingsStatus.videoOverlaysEnabled = overlays;
             Settings.HIDE_FOLLOWING_LIVE_ROW.resetToDefault();
             Settings.HIDE_FOLLOWING_STORY_COUNT.resetToDefault();
-            VideoOverlayHider.resolveForTests("48.3.2:jyt", 0);
-            VideoOverlayHider.resolveForTests("48.3.2:ye9", 0);
-            VideoOverlayHider.resolveForTests("48.3.2:luz", 0);
-            FeedVisibility.resolveForTests(context.getPackageName(), "48.3.2:q7a", 0);
+            VideoOverlayHider.resolveForTests("48.3.3:jyt", 0);
+            VideoOverlayHider.resolveForTests("48.3.3:ye9", 0);
+            VideoOverlayHider.resolveForTests("48.3.3:luz", 0);
+            FeedVisibility.resolveForTests(context.getPackageName(), "48.3.3:q7a", 0);
             HookStatus.clear();
         }
     }
@@ -952,8 +952,8 @@ public class VideoOverlayHiderTest {
     private void checkFollowingCountRefresh(boolean lateShow) {
         boolean overlays = SettingsStatus.videoOverlaysEnabled;
         SettingsStatus.videoOverlaysEnabled = true;
-        VideoOverlayHider.resolveForTests("48.3.2:jyt", 0x7f0a0eb1);
-        VideoOverlayHider.resolveForTests("48.3.2:ye9", 0x7f0a0eb2);
+        VideoOverlayHider.resolveForTests("48.3.3:jyt", 0x7f0a0eb1);
+        VideoOverlayHider.resolveForTests("48.3.3:ye9", 0x7f0a0eb2);
         try (var controller = Robolectric.buildActivity(Activity.class).setup().visible()) {
             Activity activity = controller.get();
             Utils.setContext(activity);
@@ -999,8 +999,8 @@ public class VideoOverlayHiderTest {
         } finally {
             SettingsStatus.videoOverlaysEnabled = overlays;
             Settings.HIDE_FOLLOWING_STORY_COUNT.resetToDefault();
-            VideoOverlayHider.resolveForTests("48.3.2:jyt", 0);
-            VideoOverlayHider.resolveForTests("48.3.2:ye9", 0);
+            VideoOverlayHider.resolveForTests("48.3.3:jyt", 0);
+            VideoOverlayHider.resolveForTests("48.3.3:ye9", 0);
             HookStatus.clear();
         }
     }
@@ -1012,7 +1012,7 @@ public class VideoOverlayHiderTest {
         int captionId = 0x7f0a0001;
         int columnId = 0x7f0a0002;
         VideoOverlayHider.resolveForTests("desc", captionId);
-        VideoOverlayHider.resolveForTests("48.3.2:n1g", columnId);
+        VideoOverlayHider.resolveForTests("48.3.3:n1g", columnId);
         try (var controller = Robolectric.buildActivity(Activity.class).setup()) {
             Activity activity = controller.get();
             Utils.setContext(activity);
@@ -1076,13 +1076,13 @@ public class VideoOverlayHiderTest {
         int currentCountTextId = 0x7f0a0507;
         int oldCountTextId = 0x7f0a0508;
         VideoOverlayHider.resolveForTests("view_rootview", cellId);
-        VideoOverlayHider.resolveForTests("48.3.2:n1g", currentColumnId);
+        VideoOverlayHider.resolveForTests("48.3.3:n1g", currentColumnId);
         VideoOverlayHider.resolveForTests("kzj", oldColumnId);
-        VideoOverlayHider.resolveForTests("48.3.2:hxa", currentLikeId);
+        VideoOverlayHider.resolveForTests("48.3.3:hxa", currentLikeId);
         VideoOverlayHider.resolveForTests("fws", oldLikeId);
-        VideoOverlayHider.resolveForTests("48.3.2:hxc", currentCountRowId);
+        VideoOverlayHider.resolveForTests("48.3.3:hxc", currentCountRowId);
         VideoOverlayHider.resolveForTests("fwu", oldCountRowId);
-        VideoOverlayHider.resolveForTests("48.3.2:hxb", currentCountTextId);
+        VideoOverlayHider.resolveForTests("48.3.3:hxb", currentCountTextId);
         VideoOverlayHider.resolveForTests("fwt", oldCountTextId);
 
         try (var controller = Robolectric.buildActivity(Activity.class).setup()) {
@@ -1151,8 +1151,8 @@ public class VideoOverlayHiderTest {
             Settings.HIDE_FEED_ACTION_BAR.save(false);
             Settings.HIDE_RAIL_LIKE.save(false);
             Settings.HIDE_RAIL_COUNTS.save(false);
-            String[] names = {"view_rootview", "48.3.2:n1g", "kzj", "48.3.2:hxa", "fws",
-                    "48.3.2:hxc", "fwu", "48.3.2:hxb", "fwt"};
+            String[] names = {"view_rootview", "48.3.3:n1g", "kzj", "48.3.3:hxa", "fws",
+                    "48.3.3:hxc", "fwu", "48.3.3:hxb", "fwt"};
             for (String name : names) VideoOverlayHider.resolveForTests(name, 0);
         }
     }
@@ -1161,7 +1161,7 @@ public class VideoOverlayHiderTest {
     public void blackRailIconsLeaveSelectedReactionsAndAnimationsAloneThroughReuse() {
         boolean overlays = SettingsStatus.videoOverlaysEnabled;
         SettingsStatus.videoOverlaysEnabled = true;
-        String[] buttons = {"48.3.2:hxa", "48.3.2:gev", "48.3.2:jv0", "48.3.2:xxq", "48.3.2:jwh", "48.3.2:r7t"};
+        String[] buttons = {"48.3.3:hxa", "48.3.3:gev", "48.3.3:jv0", "48.3.3:xxq", "48.3.3:jwh", "48.3.3:r7t"};
         int cellId = 0x7f0a0530;
         VideoOverlayHider.resolveForTests("view_rootview", cellId);
         for (int i = 0; i < buttons.length; i++) VideoOverlayHider.resolveForTests(buttons[i], cellId + 1 + i);
@@ -1256,7 +1256,7 @@ public class VideoOverlayHiderTest {
             FrameLayout row = new FrameLayout(activity);
             ImageView live = new ImageView(activity);
             ImageView search = new ImageView(activity);
-            VideoOverlayHider.resolveForTests("48.3.2:luz", 0x7f0a0531);
+            VideoOverlayHider.resolveForTests("48.3.3:luz", 0x7f0a0531);
             live.setId(0x7f0a0531);
             live.setImageDrawable(new ColorDrawable(Color.WHITE));
             search.setImageDrawable(new ColorDrawable(Color.WHITE));
@@ -1288,7 +1288,7 @@ public class VideoOverlayHiderTest {
     public void blackRailCountsAreOptionalAndReturnTheirNativeColorsAndAnimation() {
         boolean overlays = SettingsStatus.videoOverlaysEnabled;
         SettingsStatus.videoOverlaysEnabled = true;
-        String[] names = {"48.3.2:hxb", "48.3.2:g9s", "48.3.2:jty", "48.3.2:xtw"};
+        String[] names = {"48.3.3:hxb", "48.3.3:g9s", "48.3.3:jty", "48.3.3:xtw"};
         try (var controller = Robolectric.buildActivity(Activity.class).setup()) {
             Activity activity = controller.get();
             Utils.setContext(activity);
@@ -1337,8 +1337,8 @@ public class VideoOverlayHiderTest {
         int likeCountId = 0x7f0a0511;
         int shareCountId = 0x7f0a0512;
         VideoOverlayHider.resolveForTests("view_rootview", cellId);
-        VideoOverlayHider.resolveForTests("48.3.2:hxb", likeCountId);
-        VideoOverlayHider.resolveForTests("48.3.2:xtw", shareCountId);
+        VideoOverlayHider.resolveForTests("48.3.3:hxb", likeCountId);
+        VideoOverlayHider.resolveForTests("48.3.3:xtw", shareCountId);
         try (var controller = Robolectric.buildActivity(Activity.class).setup()) {
             Activity activity = controller.get();
             Utils.setContext(activity);
@@ -1392,7 +1392,7 @@ public class VideoOverlayHiderTest {
         } finally {
             Settings.ANIMATED_TEXT_COUNTS.resetToDefault();
             Settings.ANIMATED_TEXT.resetToDefault();
-            for (String name : new String[]{"view_rootview", "48.3.2:hxb", "48.3.2:xtw"}) {
+            for (String name : new String[]{"view_rootview", "48.3.3:hxb", "48.3.3:xtw"}) {
                 VideoOverlayHider.resolveForTests(name, 0);
             }
         }
@@ -1423,7 +1423,7 @@ public class VideoOverlayHiderTest {
     public void eachRailButtonHasItsOwnSwitchInEveryCell() {
         // The column keeps its six buttons under fixed ids, and the feed keeps the cells on
         // either side inflated with the same ones.
-        String[] names = {"48.3.2:jwh", "48.3.2:hxa", "48.3.2:gev", "48.3.2:jv0", "48.3.2:r7t", "48.3.2:xxq"};
+        String[] names = {"48.3.3:jwh", "48.3.3:hxa", "48.3.3:gev", "48.3.3:jv0", "48.3.3:r7t", "48.3.3:xxq"};
         int[] ids = new int[names.length];
         for (int i = 0; i < names.length; i++) {
             ids[i] = 0x7f0a0100 + i;
@@ -1485,9 +1485,9 @@ public class VideoOverlayHiderTest {
      */
     @Test
     public void aHiddenButtonTakesItsOwnCountWithIt() {
-        String[] rowNames = {"48.3.2:hxc", "48.3.2:g9t", "48.3.2:jtz", "48.3.2:xtx"};
-        String[] textNames = {"48.3.2:hxb", "48.3.2:g9s", "48.3.2:jty", "48.3.2:xtw"};
-        String[] buttonNames = {"48.3.2:hxa", "48.3.2:gev", "48.3.2:jv0", "48.3.2:xxq"};
+        String[] rowNames = {"48.3.3:hxc", "48.3.3:g9t", "48.3.3:jtz", "48.3.3:xtx"};
+        String[] textNames = {"48.3.3:hxb", "48.3.3:g9s", "48.3.3:jty", "48.3.3:xtw"};
+        String[] buttonNames = {"48.3.3:hxa", "48.3.3:gev", "48.3.3:jv0", "48.3.3:xxq"};
         for (int i = 0; i < rowNames.length; i++) {
             VideoOverlayHider.resolveForTests(rowNames[i], 0x7f0a0300 + i);
             VideoOverlayHider.resolveForTests(textNames[i], 0x7f0a0310 + i);
@@ -1555,10 +1555,10 @@ public class VideoOverlayHiderTest {
      */
     @Test
     public void theLikeButtonsRowGoesWithItSoTheRailClosesUp() {
-        VideoOverlayHider.resolveForTests("48.3.2:gl_", 0x7f0a0340);
-        VideoOverlayHider.resolveForTests("48.3.2:hxa", 0x7f0a0341);
-        VideoOverlayHider.resolveForTests("48.3.2:hxc", 0x7f0a0342);
-        VideoOverlayHider.resolveForTests("48.3.2:gev", 0x7f0a0343);
+        VideoOverlayHider.resolveForTests("48.3.3:gl_", 0x7f0a0340);
+        VideoOverlayHider.resolveForTests("48.3.3:hxa", 0x7f0a0341);
+        VideoOverlayHider.resolveForTests("48.3.3:hxc", 0x7f0a0342);
+        VideoOverlayHider.resolveForTests("48.3.3:gev", 0x7f0a0343);
         try (var controller = Robolectric.buildActivity(Activity.class).setup()) {
             Activity activity = controller.get();
             Utils.setContext(activity);
@@ -1615,18 +1615,18 @@ public class VideoOverlayHiderTest {
         } finally {
             Settings.HIDE_RAIL_LIKE.save(false);
             Settings.HIDE_RAIL_COMMENTS.save(false);
-            VideoOverlayHider.resolveForTests("48.3.2:gl_", 0);
-            VideoOverlayHider.resolveForTests("48.3.2:hxa", 0);
-            VideoOverlayHider.resolveForTests("48.3.2:hxc", 0);
-            VideoOverlayHider.resolveForTests("48.3.2:gev", 0);
+            VideoOverlayHider.resolveForTests("48.3.3:gl_", 0);
+            VideoOverlayHider.resolveForTests("48.3.3:hxa", 0);
+            VideoOverlayHider.resolveForTests("48.3.3:hxc", 0);
+            VideoOverlayHider.resolveForTests("48.3.3:gev", 0);
         }
     }
 
     @Test
     public void countRowsAndTheirInnerTextAnchorsGoWithoutTheButtons() {
-        String[] rowNames = {"48.3.2:hxc", "48.3.2:g9t", "48.3.2:jtz", "48.3.2:xtx"};
-        String[] textNames = {"48.3.2:hxb", "48.3.2:g9s", "48.3.2:jty", "48.3.2:xtw"};
-        String[] buttonNames = {"48.3.2:hxa", "48.3.2:gev", "48.3.2:jv0", "48.3.2:xxq"};
+        String[] rowNames = {"48.3.3:hxc", "48.3.3:g9t", "48.3.3:jtz", "48.3.3:xtx"};
+        String[] textNames = {"48.3.3:hxb", "48.3.3:g9s", "48.3.3:jty", "48.3.3:xtw"};
+        String[] buttonNames = {"48.3.3:hxa", "48.3.3:gev", "48.3.3:jv0", "48.3.3:xxq"};
         int[] rowIds = new int[rowNames.length];
         int[] textIds = new int[textNames.length];
         int[] buttonIds = new int[buttonNames.length];
@@ -1710,7 +1710,7 @@ public class VideoOverlayHiderTest {
     @Test
     public void clearDisplayKeepsTheTabStripAwayUntilItEnds() {
         int tabStripId = 0x7f0a0011;
-        VideoOverlayHider.resolveForTests("48.3.2:wi2", tabStripId);
+        VideoOverlayHider.resolveForTests("48.3.3:wi2", tabStripId);
         try (var controller = Robolectric.buildActivity(Activity.class).setup()) {
             Activity activity = controller.get();
             Utils.setContext(activity);
@@ -1757,7 +1757,7 @@ public class VideoOverlayHiderTest {
     public void clearDisplayTakesTheBottomTabsAwayOnTheMainFeedOnly() {
         int tabsId = 0x7f0a0b20;
         int cellId = 0x7f0a0b21;
-        VideoOverlayHider.resolveForTests("48.3.2:q7i", tabsId);
+        VideoOverlayHider.resolveForTests("48.3.3:q7i", tabsId);
         VideoOverlayHider.resolveForTests("view_rootview", cellId);
         try (var main = Robolectric.buildActivity(Activity.class).setup();
              var detail = Robolectric.buildActivity(
@@ -1804,7 +1804,7 @@ public class VideoOverlayHiderTest {
         int tabsId = 0x7f0a0b25;
         int homeId = 0x7f0a0b26;
         int cellId = 0x7f0a0b27;
-        VideoOverlayHider.resolveForTests("48.3.2:q7i", tabsId);
+        VideoOverlayHider.resolveForTests("48.3.3:q7i", tabsId);
         VideoOverlayHider.resolveForTests("view_rootview", cellId);
         try (var main = Robolectric.buildActivity(Activity.class).setup().visible()) {
             Activity activity = main.get();
@@ -1828,7 +1828,7 @@ public class VideoOverlayHiderTest {
             org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
             assertTrue("the window never laid out", home.getWidth() > 0 && pager.getWidth() > 0);
             app.morphe.extension.tiktok.blockauthor.FeedVisibility.resolveForTests(
-                    activity.getPackageName(), "48.3.2:q7a", homeId);
+                    activity.getPackageName(), "48.3.3:q7a", homeId);
 
             app.morphe.extension.tiktok.cleardisplay.RememberClearDisplayPatch
                     .rememberClearDisplayEvent(new ClearEvent(true, 0));
@@ -1854,7 +1854,7 @@ public class VideoOverlayHiderTest {
             app.morphe.extension.tiktok.cleardisplay.RememberClearDisplayPatch
                     .rememberClearDisplayEvent(new ClearEvent(false, 2));
             app.morphe.extension.tiktok.blockauthor.FeedVisibility.resolveForTests(
-                    RuntimeEnvironment.getApplication().getPackageName(), "48.3.2:q7a", 0);
+                    RuntimeEnvironment.getApplication().getPackageName(), "48.3.3:q7a", 0);
         }
     }
 
@@ -1868,8 +1868,8 @@ public class VideoOverlayHiderTest {
         int tabsId = 0x7f0a0b22;
         int lineId = 0x7f0a0b23;
         int cellId = 0x7f0a0b24;
-        VideoOverlayHider.resolveForTests("48.3.2:q7i", tabsId);
-        VideoOverlayHider.resolveForTests("48.3.2:eed", lineId);
+        VideoOverlayHider.resolveForTests("48.3.3:q7i", tabsId);
+        VideoOverlayHider.resolveForTests("48.3.3:eed", lineId);
         VideoOverlayHider.resolveForTests("view_rootview", cellId);
         try (var main = Robolectric.buildActivity(Activity.class).setup()) {
             Utils.setContext(main.get());
@@ -1925,7 +1925,7 @@ public class VideoOverlayHiderTest {
         int tabsId = 0x7f0a0b28;
         int homeId = 0x7f0a0b29;
         int cellId = 0x7f0a0b2a;
-        VideoOverlayHider.resolveForTests("48.3.2:q7i", tabsId);
+        VideoOverlayHider.resolveForTests("48.3.3:q7i", tabsId);
         VideoOverlayHider.resolveForTests("view_rootview", cellId);
         try (var main = Robolectric.buildActivity(Activity.class).setup().visible()) {
             Activity activity = main.get();
@@ -1948,7 +1948,7 @@ public class VideoOverlayHiderTest {
             root.addView(tabs, new FrameLayout.LayoutParams(
                     FrameLayout.LayoutParams.MATCH_PARENT, 40, android.view.Gravity.BOTTOM));
             app.morphe.extension.tiktok.blockauthor.FeedVisibility.resolveForTests(
-                    activity.getPackageName(), "48.3.2:q7a", homeId);
+                    activity.getPackageName(), "48.3.3:q7a", homeId);
             activity.setContentView(root);
 
             // The automatic clear lands before the window's first layout pass.
@@ -1982,7 +1982,7 @@ public class VideoOverlayHiderTest {
             app.morphe.extension.tiktok.cleardisplay.RememberClearDisplayPatch
                     .rememberClearDisplayEvent(new ClearEvent(false, 2));
             app.morphe.extension.tiktok.blockauthor.FeedVisibility.resolveForTests(
-                    RuntimeEnvironment.getApplication().getPackageName(), "48.3.2:q7a", 0);
+                    RuntimeEnvironment.getApplication().getPackageName(), "48.3.3:q7a", 0);
         }
     }
 
@@ -2004,7 +2004,7 @@ public class VideoOverlayHiderTest {
     public void clearDisplayHidesFollowingStoriesOutsideTheCellsAndRestoresNativeVisibility() {
         int storyId = 0x7f0a0b10;
         int cellId = 0x7f0a0b11;
-        VideoOverlayHider.resolveForTests("48.3.2:ye9", storyId);
+        VideoOverlayHider.resolveForTests("48.3.3:ye9", storyId);
         VideoOverlayHider.resolveForTests("view_rootview", cellId);
         try (var controller = Robolectric.buildActivity(Activity.class).setup()) {
             Activity activity = controller.get();
@@ -2047,7 +2047,7 @@ public class VideoOverlayHiderTest {
     @Test
     public void nativeClearExitRestoresFollowingStoriesWithoutAnotherLayout() {
         int storyId = 0x7f0a0b10;
-        VideoOverlayHider.resolveForTests("48.3.2:ye9", storyId);
+        VideoOverlayHider.resolveForTests("48.3.3:ye9", storyId);
         try (var controller = Robolectric.buildActivity(Activity.class).setup()) {
             Activity activity = controller.get();
             Utils.setContext(activity);
@@ -2086,7 +2086,7 @@ public class VideoOverlayHiderTest {
             viewer.setVisibility(View.GONE);
             root.addView(viewer, new FrameLayout.LayoutParams(400, 600));
             activity.setContentView(root);
-            VideoOverlayHider.resolveForTests("48.3.2:ye9", stories.getId());
+            VideoOverlayHider.resolveForTests("48.3.3:ye9", stories.getId());
             app.morphe.extension.tiktok.blockauthor.FeedVisibility.resolveForTests(
                     activity.getPackageName(), "vp_story_collection", viewer.getId());
             app.morphe.extension.tiktok.cleardisplay.RememberClearDisplayPatch
@@ -2114,8 +2114,8 @@ public class VideoOverlayHiderTest {
     public void pauseRestoresTheClearDisplayChromeAndDetailPagesKeepTheirStoryControls() {
         int storyId = 0x7f0a0b10;
         int tabStripId = 0x7f0a0b12;
-        VideoOverlayHider.resolveForTests("48.3.2:ye9", storyId);
-        VideoOverlayHider.resolveForTests("48.3.2:wi2", tabStripId);
+        VideoOverlayHider.resolveForTests("48.3.3:ye9", storyId);
+        VideoOverlayHider.resolveForTests("48.3.3:wi2", tabStripId);
         try (var main = Robolectric.buildActivity(Activity.class).setup();
              var detail = Robolectric.buildActivity(
                      com.ss.android.ugc.aweme.detail.ui.DetailActivity.class).setup()) {
@@ -2156,7 +2156,7 @@ public class VideoOverlayHiderTest {
     public void theHidesFollowAVideoOpenedFromAProfile() {
         int likeId = 0x7f0a0200;
         int cellId = 0x7f0a0201;
-        VideoOverlayHider.resolveForTests("48.3.2:hxa", likeId);
+        VideoOverlayHider.resolveForTests("48.3.3:hxa", likeId);
         VideoOverlayHider.resolveForTests("view_rootview", cellId);
         Settings.HIDE_RAIL_LIKE.save(true);
         Settings.HIDE_STATUS_BAR.save(true);
@@ -2202,7 +2202,7 @@ public class VideoOverlayHiderTest {
     @Test
     public void aBuriedMainActivityResumedForAMomentHandsTheHidesBack() {
         int liveId = 0x7f0a0e41;
-        VideoOverlayHider.resolveForTests("48.3.2:luz", liveId);
+        VideoOverlayHider.resolveForTests("48.3.3:luz", liveId);
         Settings.HIDE_LIVE_ENTRANCE.save(true);
         try (var feed = Robolectric.buildActivity(
                      com.ss.android.ugc.aweme.main.MainActivity.class).create();
@@ -2304,8 +2304,8 @@ public class VideoOverlayHiderTest {
     private static final int CELL_ID = 0x7f0a0201;
 
     private static void resolveCommentBarIds() {
-        VideoOverlayHider.resolveForTests("48.3.2:s8j", BAR_ID);
-        VideoOverlayHider.resolveForTests("48.3.2:ee8", STRIP_ID);
+        VideoOverlayHider.resolveForTests("48.3.3:s8j", BAR_ID);
+        VideoOverlayHider.resolveForTests("48.3.3:ee8", STRIP_ID);
         VideoOverlayHider.resolveForTests("viewpager_container", COLUMN_ID);
         // With the cell root known, furniture is looked for inside cells only; the bar and its
         // strip sit outside every cell, under the pager, as on the phone.
@@ -2657,7 +2657,7 @@ public class VideoOverlayHiderTest {
     public void theProgressBarComesDownWithTheCaptionWhenTheCommentBarGoes() {
         resolveCommentBarIds();
         VideoOverlayHider.resolveForTests("video_seek_bar", SEEK_ROW_ID);
-        VideoOverlayHider.resolveForTests("48.3.2:dis", CAPTION_FRAME_ID);
+        VideoOverlayHider.resolveForTests("48.3.3:dis", CAPTION_FRAME_ID);
         VideoOverlayHider.resolveForTests("videomusiccoverblock", DISC_ID);
         Settings.HIDE_DETAIL_COMMENT_BAR.save(true);
         try (var detailController = Robolectric.buildActivity(
@@ -2697,7 +2697,7 @@ public class VideoOverlayHiderTest {
         } finally {
             Settings.HIDE_DETAIL_COMMENT_BAR.save(false);
             VideoOverlayHider.resolveForTests("video_seek_bar", 0);
-            VideoOverlayHider.resolveForTests("48.3.2:dis", 0);
+            VideoOverlayHider.resolveForTests("48.3.3:dis", 0);
             VideoOverlayHider.resolveForTests("videomusiccoverblock", 0);
         }
     }
@@ -2863,7 +2863,7 @@ public class VideoOverlayHiderTest {
     public void theNextVideosCaptionIsLiftedBeforeItArrives() {
         resolveCommentBarIds();
         VideoOverlayHider.resolveForTests("video_seek_bar", SEEK_ROW_ID);
-        VideoOverlayHider.resolveForTests("48.3.2:dis", CAPTION_FRAME_ID);
+        VideoOverlayHider.resolveForTests("48.3.3:dis", CAPTION_FRAME_ID);
         VideoOverlayHider.resolveForTests("videomusiccoverblock", DISC_ID);
         Settings.HIDE_DETAIL_COMMENT_BAR.save(true);
         try (var detailController = Robolectric.buildActivity(
@@ -2903,7 +2903,7 @@ public class VideoOverlayHiderTest {
         } finally {
             Settings.HIDE_DETAIL_COMMENT_BAR.save(false);
             VideoOverlayHider.resolveForTests("video_seek_bar", 0);
-            VideoOverlayHider.resolveForTests("48.3.2:dis", 0);
+            VideoOverlayHider.resolveForTests("48.3.3:dis", 0);
             VideoOverlayHider.resolveForTests("videomusiccoverblock", 0);
         }
     }
@@ -2919,7 +2919,7 @@ public class VideoOverlayHiderTest {
     public void aFeedGoneBehindAnOpenedVideoDoesNotPlaceItsProgressBar() {
         resolveCommentBarIds();
         VideoOverlayHider.resolveForTests("video_seek_bar", SEEK_ROW_ID);
-        VideoOverlayHider.resolveForTests("48.3.2:dis", CAPTION_FRAME_ID);
+        VideoOverlayHider.resolveForTests("48.3.3:dis", CAPTION_FRAME_ID);
         Settings.HIDE_DETAIL_COMMENT_BAR.save(true);
         try (var detailController = Robolectric.buildActivity(
                 com.ss.android.ugc.aweme.detail.ui.DetailActivity.class).create().start()) {
@@ -2948,7 +2948,7 @@ public class VideoOverlayHiderTest {
         } finally {
             Settings.HIDE_DETAIL_COMMENT_BAR.save(false);
             VideoOverlayHider.resolveForTests("video_seek_bar", 0);
-            VideoOverlayHider.resolveForTests("48.3.2:dis", 0);
+            VideoOverlayHider.resolveForTests("48.3.3:dis", 0);
         }
     }
 
@@ -2961,7 +2961,7 @@ public class VideoOverlayHiderTest {
     public void theDiscIsLiftedOverTikToksOwnOffset() {
         resolveCommentBarIds();
         VideoOverlayHider.resolveForTests("video_seek_bar", SEEK_ROW_ID);
-        VideoOverlayHider.resolveForTests("48.3.2:dis", CAPTION_FRAME_ID);
+        VideoOverlayHider.resolveForTests("48.3.3:dis", CAPTION_FRAME_ID);
         VideoOverlayHider.resolveForTests("videomusiccoverblock", DISC_ID);
         Settings.HIDE_DETAIL_COMMENT_BAR.save(true);
         try (var detailController = Robolectric.buildActivity(
@@ -2995,7 +2995,7 @@ public class VideoOverlayHiderTest {
         } finally {
             Settings.HIDE_DETAIL_COMMENT_BAR.save(false);
             VideoOverlayHider.resolveForTests("video_seek_bar", 0);
-            VideoOverlayHider.resolveForTests("48.3.2:dis", 0);
+            VideoOverlayHider.resolveForTests("48.3.3:dis", 0);
             VideoOverlayHider.resolveForTests("videomusiccoverblock", 0);
         }
     }
@@ -3011,9 +3011,9 @@ public class VideoOverlayHiderTest {
     public void theRailClearsTheRowWhenShareIsItsLowestButton() {
         resolveCommentBarIds();
         VideoOverlayHider.resolveForTests("video_seek_bar", SEEK_ROW_ID);
-        VideoOverlayHider.resolveForTests("48.3.2:dis", CAPTION_FRAME_ID);
-        VideoOverlayHider.resolveForTests("48.3.2:hxa", 0x7f0a0216);
-        VideoOverlayHider.resolveForTests("48.3.2:xxq", 0x7f0a0217);
+        VideoOverlayHider.resolveForTests("48.3.3:dis", CAPTION_FRAME_ID);
+        VideoOverlayHider.resolveForTests("48.3.3:hxa", 0x7f0a0216);
+        VideoOverlayHider.resolveForTests("48.3.3:xxq", 0x7f0a0217);
         Settings.HIDE_DETAIL_COMMENT_BAR.save(true);
         try (var detailController = Robolectric.buildActivity(
                 com.ss.android.ugc.aweme.detail.ui.DetailActivity.class).create().start()) {
@@ -3053,9 +3053,9 @@ public class VideoOverlayHiderTest {
         } finally {
             Settings.HIDE_DETAIL_COMMENT_BAR.save(false);
             VideoOverlayHider.resolveForTests("video_seek_bar", 0);
-            VideoOverlayHider.resolveForTests("48.3.2:dis", 0);
-            VideoOverlayHider.resolveForTests("48.3.2:hxa", 0);
-            VideoOverlayHider.resolveForTests("48.3.2:xxq", 0);
+            VideoOverlayHider.resolveForTests("48.3.3:dis", 0);
+            VideoOverlayHider.resolveForTests("48.3.3:hxa", 0);
+            VideoOverlayHider.resolveForTests("48.3.3:xxq", 0);
         }
     }
 
@@ -3069,10 +3069,10 @@ public class VideoOverlayHiderTest {
     public void theRailClearsTheRowWithTheLikeCountWhenLikeIsItsLowestButton() {
         resolveCommentBarIds();
         VideoOverlayHider.resolveForTests("video_seek_bar", SEEK_ROW_ID);
-        VideoOverlayHider.resolveForTests("48.3.2:dis", CAPTION_FRAME_ID);
-        VideoOverlayHider.resolveForTests("48.3.2:hxa", 0x7f0a0216);
-        VideoOverlayHider.resolveForTests("48.3.2:xxq", 0x7f0a0217);
-        VideoOverlayHider.resolveForTests("48.3.2:hxc", 0x7f0a0218);
+        VideoOverlayHider.resolveForTests("48.3.3:dis", CAPTION_FRAME_ID);
+        VideoOverlayHider.resolveForTests("48.3.3:hxa", 0x7f0a0216);
+        VideoOverlayHider.resolveForTests("48.3.3:xxq", 0x7f0a0217);
+        VideoOverlayHider.resolveForTests("48.3.3:hxc", 0x7f0a0218);
         Settings.HIDE_DETAIL_COMMENT_BAR.save(true);
         try (var detailController = Robolectric.buildActivity(
                 com.ss.android.ugc.aweme.detail.ui.DetailActivity.class).create().start()) {
@@ -3115,10 +3115,10 @@ public class VideoOverlayHiderTest {
         } finally {
             Settings.HIDE_DETAIL_COMMENT_BAR.save(false);
             VideoOverlayHider.resolveForTests("video_seek_bar", 0);
-            VideoOverlayHider.resolveForTests("48.3.2:dis", 0);
-            VideoOverlayHider.resolveForTests("48.3.2:hxa", 0);
-            VideoOverlayHider.resolveForTests("48.3.2:xxq", 0);
-            VideoOverlayHider.resolveForTests("48.3.2:hxc", 0);
+            VideoOverlayHider.resolveForTests("48.3.3:dis", 0);
+            VideoOverlayHider.resolveForTests("48.3.3:hxa", 0);
+            VideoOverlayHider.resolveForTests("48.3.3:xxq", 0);
+            VideoOverlayHider.resolveForTests("48.3.3:hxc", 0);
         }
     }
 
@@ -3133,10 +3133,10 @@ public class VideoOverlayHiderTest {
     public void theRailClearsTheRowWhenTheDiscIsItsLowestButton() {
         resolveCommentBarIds();
         VideoOverlayHider.resolveForTests("video_seek_bar", SEEK_ROW_ID);
-        VideoOverlayHider.resolveForTests("48.3.2:dis", CAPTION_FRAME_ID);
-        VideoOverlayHider.resolveForTests("48.3.2:hxa", 0x7f0a0216);
-        VideoOverlayHider.resolveForTests("48.3.2:xxq", 0x7f0a0217);
-        VideoOverlayHider.resolveForTests("48.3.2:r7t", 0x7f0a0219);
+        VideoOverlayHider.resolveForTests("48.3.3:dis", CAPTION_FRAME_ID);
+        VideoOverlayHider.resolveForTests("48.3.3:hxa", 0x7f0a0216);
+        VideoOverlayHider.resolveForTests("48.3.3:xxq", 0x7f0a0217);
+        VideoOverlayHider.resolveForTests("48.3.3:r7t", 0x7f0a0219);
         Settings.HIDE_DETAIL_COMMENT_BAR.save(true);
         try (var detailController = Robolectric.buildActivity(
                 com.ss.android.ugc.aweme.detail.ui.DetailActivity.class).create().start()) {
@@ -3191,10 +3191,10 @@ public class VideoOverlayHiderTest {
         } finally {
             Settings.HIDE_DETAIL_COMMENT_BAR.save(false);
             VideoOverlayHider.resolveForTests("video_seek_bar", 0);
-            VideoOverlayHider.resolveForTests("48.3.2:dis", 0);
-            VideoOverlayHider.resolveForTests("48.3.2:hxa", 0);
-            VideoOverlayHider.resolveForTests("48.3.2:xxq", 0);
-            VideoOverlayHider.resolveForTests("48.3.2:r7t", 0);
+            VideoOverlayHider.resolveForTests("48.3.3:dis", 0);
+            VideoOverlayHider.resolveForTests("48.3.3:hxa", 0);
+            VideoOverlayHider.resolveForTests("48.3.3:xxq", 0);
+            VideoOverlayHider.resolveForTests("48.3.3:r7t", 0);
         }
     }
 
@@ -3209,9 +3209,9 @@ public class VideoOverlayHiderTest {
     @Test
     public void theMessageBarGoesWithTheCommentBarOnAFriendsVideo() {
         resolveCommentBarIds();
-        VideoOverlayHider.resolveForTests("48.3.2:mfu", MESSAGE_BAR_ID);
+        VideoOverlayHider.resolveForTests("48.3.3:mfu", MESSAGE_BAR_ID);
         VideoOverlayHider.resolveForTests("video_seek_bar", SEEK_ROW_ID);
-        VideoOverlayHider.resolveForTests("48.3.2:dis", CAPTION_FRAME_ID);
+        VideoOverlayHider.resolveForTests("48.3.3:dis", CAPTION_FRAME_ID);
         Settings.HIDE_DETAIL_COMMENT_BAR.save(true);
         try (var detailController = Robolectric.buildActivity(
                 com.ss.android.ugc.aweme.detail.ui.DetailActivity.class).create().start()) {
@@ -3241,9 +3241,9 @@ public class VideoOverlayHiderTest {
             assertEquals(View.VISIBLE, views[2].getVisibility());
         } finally {
             Settings.HIDE_DETAIL_COMMENT_BAR.save(false);
-            VideoOverlayHider.resolveForTests("48.3.2:mfu", 0);
+            VideoOverlayHider.resolveForTests("48.3.3:mfu", 0);
             VideoOverlayHider.resolveForTests("video_seek_bar", 0);
-            VideoOverlayHider.resolveForTests("48.3.2:dis", 0);
+            VideoOverlayHider.resolveForTests("48.3.3:dis", 0);
         }
     }
 
@@ -3259,9 +3259,9 @@ public class VideoOverlayHiderTest {
     @Test
     public void theStripStaysUnderTheUseSoundBar() {
         resolveCommentBarIds();
-        VideoOverlayHider.resolveForTests("48.3.2:e_5", SOUND_BAR_ID);
+        VideoOverlayHider.resolveForTests("48.3.3:e_5", SOUND_BAR_ID);
         VideoOverlayHider.resolveForTests("video_seek_bar", SEEK_ROW_ID);
-        VideoOverlayHider.resolveForTests("48.3.2:dis", CAPTION_FRAME_ID);
+        VideoOverlayHider.resolveForTests("48.3.3:dis", CAPTION_FRAME_ID);
         Settings.HIDE_DETAIL_COMMENT_BAR.save(true);
         HookStatus.clear();
         try (var detailController = Robolectric.buildActivity(
@@ -3283,7 +3283,7 @@ public class VideoOverlayHiderTest {
             assertEquals(View.VISIBLE, soundBar.getVisibility());
             assertEquals("the progress bar moved under a bar that stayed", 0f, views[1].getTranslationY(), 0f);
             assertTrue("a sound's page called the comment bar missing: " + HookStatus.missing("overlay"),
-                    HookStatus.missing("overlay").stream().noneMatch(line -> line.contains("48.3.2:s8j")));
+                    HookStatus.missing("overlay").stream().noneMatch(line -> line.contains("48.3.3:s8j")));
 
             // TikTok puts the bar away: a photo with no bar of either kind loses its strip.
             soundBar.setVisibility(View.GONE);
@@ -3292,14 +3292,14 @@ public class VideoOverlayHiderTest {
         } finally {
             Settings.HIDE_DETAIL_COMMENT_BAR.save(false);
             HookStatus.clear();
-            VideoOverlayHider.resolveForTests("48.3.2:e_5", 0);
+            VideoOverlayHider.resolveForTests("48.3.3:e_5", 0);
             VideoOverlayHider.resolveForTests("video_seek_bar", 0);
-            VideoOverlayHider.resolveForTests("48.3.2:dis", 0);
+            VideoOverlayHider.resolveForTests("48.3.3:dis", 0);
         }
     }
 
     /**
-     * On 48.3.2 the Use sound frame shares a row with the template bars, one shown at a time. A
+     * On 48.3.3 the Use sound frame shares a row with the template bars, one shown at a time. A
      * post whose sound offers a CapCut template has the frame GONE and "Use CapCut template with
      * this sound" up beside it, and the strip went from under that bar, so the progress bar ran
      * through it (S22). Any bar shown in that row keeps the strip now, and a row with none
@@ -3308,9 +3308,9 @@ public class VideoOverlayHiderTest {
     @Test
     public void theStripStaysUnderATemplateBarBesideTheUseSoundFrame() {
         resolveCommentBarIds();
-        VideoOverlayHider.resolveForTests("48.3.2:e_5", SOUND_BAR_ID);
+        VideoOverlayHider.resolveForTests("48.3.3:e_5", SOUND_BAR_ID);
         VideoOverlayHider.resolveForTests("video_seek_bar", SEEK_ROW_ID);
-        VideoOverlayHider.resolveForTests("48.3.2:dis", CAPTION_FRAME_ID);
+        VideoOverlayHider.resolveForTests("48.3.3:dis", CAPTION_FRAME_ID);
         Settings.HIDE_DETAIL_COMMENT_BAR.save(true);
         HookStatus.clear();
         try (var detailController = Robolectric.buildActivity(
@@ -3351,9 +3351,9 @@ public class VideoOverlayHiderTest {
         } finally {
             Settings.HIDE_DETAIL_COMMENT_BAR.save(false);
             HookStatus.clear();
-            VideoOverlayHider.resolveForTests("48.3.2:e_5", 0);
+            VideoOverlayHider.resolveForTests("48.3.3:e_5", 0);
             VideoOverlayHider.resolveForTests("video_seek_bar", 0);
-            VideoOverlayHider.resolveForTests("48.3.2:dis", 0);
+            VideoOverlayHider.resolveForTests("48.3.3:dis", 0);
         }
     }
 
@@ -3367,7 +3367,7 @@ public class VideoOverlayHiderTest {
     public void theDiscClearsTheRowOverAShortCaption() {
         resolveCommentBarIds();
         VideoOverlayHider.resolveForTests("video_seek_bar", SEEK_ROW_ID);
-        VideoOverlayHider.resolveForTests("48.3.2:dis", CAPTION_FRAME_ID);
+        VideoOverlayHider.resolveForTests("48.3.3:dis", CAPTION_FRAME_ID);
         VideoOverlayHider.resolveForTests("videomusiccoverblock", DISC_ID);
         Settings.HIDE_DETAIL_COMMENT_BAR.save(true);
         try (var detailController = Robolectric.buildActivity(
@@ -3394,7 +3394,7 @@ public class VideoOverlayHiderTest {
         } finally {
             Settings.HIDE_DETAIL_COMMENT_BAR.save(false);
             VideoOverlayHider.resolveForTests("video_seek_bar", 0);
-            VideoOverlayHider.resolveForTests("48.3.2:dis", 0);
+            VideoOverlayHider.resolveForTests("48.3.3:dis", 0);
             VideoOverlayHider.resolveForTests("videomusiccoverblock", 0);
         }
     }
@@ -3407,7 +3407,7 @@ public class VideoOverlayHiderTest {
     public void theCaptionStaysDownWithNoProgressBarOnScreen() {
         resolveCommentBarIds();
         VideoOverlayHider.resolveForTests("video_seek_bar", SEEK_ROW_ID);
-        VideoOverlayHider.resolveForTests("48.3.2:dis", CAPTION_FRAME_ID);
+        VideoOverlayHider.resolveForTests("48.3.3:dis", CAPTION_FRAME_ID);
         Settings.HIDE_DETAIL_COMMENT_BAR.save(true);
         try (var detailController = Robolectric.buildActivity(
                 com.ss.android.ugc.aweme.detail.ui.DetailActivity.class).create().start()) {
@@ -3425,7 +3425,7 @@ public class VideoOverlayHiderTest {
         } finally {
             Settings.HIDE_DETAIL_COMMENT_BAR.save(false);
             VideoOverlayHider.resolveForTests("video_seek_bar", 0);
-            VideoOverlayHider.resolveForTests("48.3.2:dis", 0);
+            VideoOverlayHider.resolveForTests("48.3.3:dis", 0);
         }
     }
 
@@ -3444,13 +3444,13 @@ public class VideoOverlayHiderTest {
             main.get().setContentView(pagerColumn(main.get(), new View(main.get())));
             VideoOverlayHider.applyTo(main.get());
             assertTrue("the main feed called the comment bar missing: " + HookStatus.missing("overlay"),
-                    HookStatus.missing("overlay").stream().noneMatch(line -> line.contains("48.3.2:s8j")));
+                    HookStatus.missing("overlay").stream().noneMatch(line -> line.contains("48.3.3:s8j")));
 
             Activity detail = detailController.get();
             detail.setContentView(pagerColumn(detail, new View(detail)));
             VideoOverlayHider.applyTo(detail);
             assertTrue("an opened video without the bar went unreported",
-                    HookStatus.missing("overlay").stream().anyMatch(line -> line.contains("48.3.2:s8j")));
+                    HookStatus.missing("overlay").stream().anyMatch(line -> line.contains("48.3.3:s8j")));
         } finally {
             Settings.HIDE_DETAIL_COMMENT_BAR.save(false);
             HookStatus.clear();
@@ -3466,7 +3466,7 @@ public class VideoOverlayHiderTest {
     public void theProgressBarComesDownOnlyToACaptionThatEndsHigher() {
         resolveCommentBarIds();
         VideoOverlayHider.resolveForTests("video_seek_bar", SEEK_ROW_ID);
-        VideoOverlayHider.resolveForTests("48.3.2:dis", CAPTION_FRAME_ID);
+        VideoOverlayHider.resolveForTests("48.3.3:dis", CAPTION_FRAME_ID);
         Settings.HIDE_DETAIL_COMMENT_BAR.save(true);
         try (var detailController = Robolectric.buildActivity(
                 com.ss.android.ugc.aweme.detail.ui.DetailActivity.class).create().start()) {
@@ -3491,7 +3491,7 @@ public class VideoOverlayHiderTest {
         } finally {
             Settings.HIDE_DETAIL_COMMENT_BAR.save(false);
             VideoOverlayHider.resolveForTests("video_seek_bar", 0);
-            VideoOverlayHider.resolveForTests("48.3.2:dis", 0);
+            VideoOverlayHider.resolveForTests("48.3.3:dis", 0);
         }
     }
 
@@ -3590,7 +3590,7 @@ public class VideoOverlayHiderTest {
         int cellId = 0x7f0a0c71;
         int anchorId = 0x7f0a0c72;
         VideoOverlayHider.resolveForTests("view_rootview", cellId);
-        VideoOverlayHider.resolveForTests("48.3.2:dis", anchorId);
+        VideoOverlayHider.resolveForTests("48.3.3:dis", anchorId);
         try (var controller = Robolectric.buildActivity(Activity.class).setup()) {
             Activity activity = controller.get();
             Utils.setContext(activity);
@@ -3640,7 +3640,7 @@ public class VideoOverlayHiderTest {
     @Test
     public void halfTheCommentBarIsNeverHidden() {
         resolveCommentBarIds();
-        VideoOverlayHider.resolveForTests("48.3.2:s8j", 0);
+        VideoOverlayHider.resolveForTests("48.3.3:s8j", 0);
         Settings.HIDE_DETAIL_COMMENT_BAR.save(true);
         try (var noBar = Robolectric.buildActivity(
                      com.ss.android.ugc.aweme.detail.ui.DetailActivity.class).create().start();
@@ -3753,8 +3753,8 @@ public class VideoOverlayHiderTest {
         boolean enabled = SettingsStatus.videoOverlaysEnabled;
         SettingsStatus.videoOverlaysEnabled = true;
         VideoOverlayHider.resolveForTests("video_seek_bar", 0x7f0a0ec1);
-        VideoOverlayHider.resolveForTests("48.3.2:ow1", 0x7f0a0ec2);
-        VideoOverlayHider.resolveForTests("48.3.2:fyu", 0x7f0a0ec3);
+        VideoOverlayHider.resolveForTests("48.3.3:ow1", 0x7f0a0ec2);
+        VideoOverlayHider.resolveForTests("48.3.3:fyu", 0x7f0a0ec3);
         try (var controller = Robolectric.buildActivity(Activity.class).setup().visible()) {
             Activity activity = controller.get();
             Utils.setContext(activity);
@@ -3852,8 +3852,8 @@ public class VideoOverlayHiderTest {
         int exitId = 0x7f0a0c01;
         int playbackId = 0x7f0a0c02;
         int seekBarId = 0x7f0a0c03;
-        VideoOverlayHider.resolveForTests("48.3.2:fyu", exitId);
-        VideoOverlayHider.resolveForTests("48.3.2:mnf", playbackId);
+        VideoOverlayHider.resolveForTests("48.3.3:fyu", exitId);
+        VideoOverlayHider.resolveForTests("48.3.3:mnf", playbackId);
         VideoOverlayHider.resolveForTests("video_seek_bar", seekBarId);
         Settings.HIDE_CLEAR_DISPLAY_CONTROLS.save(true);
         try (var controller = Robolectric.buildActivity(Activity.class).setup().visible()) {
@@ -3931,8 +3931,8 @@ public class VideoOverlayHiderTest {
         int exitId = 0x7f0a0c01;
         int playbackId = 0x7f0a0c02;
         int seekBarId = 0x7f0a0c03;
-        VideoOverlayHider.resolveForTests("48.3.2:fyu", exitId);
-        VideoOverlayHider.resolveForTests("48.3.2:mnf", playbackId);
+        VideoOverlayHider.resolveForTests("48.3.3:fyu", exitId);
+        VideoOverlayHider.resolveForTests("48.3.3:mnf", playbackId);
         VideoOverlayHider.resolveForTests("video_seek_bar", seekBarId);
         Settings.HIDE_CLEAR_DISPLAY_CONTROLS.save(true);
         Settings.KEEP_CLEAR_DISPLAY_SEEK_BAR.save(true);
@@ -3980,8 +3980,8 @@ public class VideoOverlayHiderTest {
     public void theLoadingLineGoesWithTheClearDisplayControls() {
         int exitId = 0x7f0a0c11;
         int lineId = 0x7f0a0c12;
-        VideoOverlayHider.resolveForTests("48.3.2:fyu", exitId);
-        VideoOverlayHider.resolveForTests("48.3.2:ow1", lineId);
+        VideoOverlayHider.resolveForTests("48.3.3:fyu", exitId);
+        VideoOverlayHider.resolveForTests("48.3.3:ow1", lineId);
         Settings.HIDE_CLEAR_DISPLAY_CONTROLS.save(true);
         try (var controller = Robolectric.buildActivity(Activity.class).setup().visible()) {
             Activity activity = controller.get();
@@ -4038,7 +4038,7 @@ public class VideoOverlayHiderTest {
     @Test
     public void aPhotoPostsClearDisplayCloseButtonGoesToo() {
         int photoExitId = 0x7f0a0c04;
-        VideoOverlayHider.resolveForTests("48.3.2:wjw", photoExitId);
+        VideoOverlayHider.resolveForTests("48.3.3:wjw", photoExitId);
         VideoOverlayHider.resolveForTests("view_rootview", CELL_ID);
         Settings.HIDE_CLEAR_DISPLAY_CONTROLS.save(true);
         try (var controller = Robolectric.buildActivity(Activity.class).setup().visible()) {
@@ -4135,7 +4135,7 @@ public class VideoOverlayHiderTest {
     @Test
     public void theBlankAboveTheVideoGoesWithTheStatusBar() {
         int spacerId = 0x7f0a0c11;
-        VideoOverlayHider.resolveForTests("48.3.2:fkz", spacerId);
+        VideoOverlayHider.resolveForTests("48.3.3:fkz", spacerId);
         VideoOverlayHider.resolveForTests("view_rootview", CELL_ID);
         Settings.HIDE_STATUS_BAR.save(true);
         try (var controller = Robolectric.buildActivity(Activity.class).setup()) {
@@ -4194,14 +4194,14 @@ public class VideoOverlayHiderTest {
 
     private static void resolveFadeIds() {
         VideoOverlayHider.resolveForTests("view_rootview", FADE_CELL_ID);
-        VideoOverlayHider.resolveForTests("48.3.2:n1g", FADE_COLUMN_ID);
-        VideoOverlayHider.resolveForTests("48.3.2:wi2", FADE_TABS_ID);
+        VideoOverlayHider.resolveForTests("48.3.3:n1g", FADE_COLUMN_ID);
+        VideoOverlayHider.resolveForTests("48.3.3:wi2", FADE_TABS_ID);
     }
 
     private static void clearFadeIds() {
         VideoOverlayHider.resolveForTests("view_rootview", 0);
-        VideoOverlayHider.resolveForTests("48.3.2:n1g", 0);
-        VideoOverlayHider.resolveForTests("48.3.2:wi2", 0);
+        VideoOverlayHider.resolveForTests("48.3.3:n1g", 0);
+        VideoOverlayHider.resolveForTests("48.3.3:wi2", 0);
     }
 
     @Test
@@ -4262,7 +4262,7 @@ public class VideoOverlayHiderTest {
     public void topTabsAndBottomBarFadeIndependentlyAndRestoreWhenOffOrPaused() {
         int bottomBarId = 0x7f0a0d19;
         resolveFadeIds();
-        VideoOverlayHider.resolveForTests("48.3.2:q7i", bottomBarId);
+        VideoOverlayHider.resolveForTests("48.3.3:q7i", bottomBarId);
         boolean overlays = app.morphe.extension.tiktok.settings.SettingsStatus.videoOverlaysEnabled;
         app.morphe.extension.tiktok.settings.SettingsStatus.videoOverlaysEnabled = true;
         try (var controller = Robolectric.buildActivity(Activity.class).setup().visible()) {
@@ -4330,8 +4330,8 @@ public class VideoOverlayHiderTest {
     public void theCaptionFrameAndMusicDiscFadeBesideTheColumn() {
         int column471 = 0x7f0a0d11, frame471 = 0x7f0a0d12, disc = 0x7f0a0d13;
         resolveFadeIds();
-        VideoOverlayHider.resolveForTests("48.3.2:n1g", column471);
-        VideoOverlayHider.resolveForTests("48.3.2:dis", frame471);
+        VideoOverlayHider.resolveForTests("48.3.3:n1g", column471);
+        VideoOverlayHider.resolveForTests("48.3.3:dis", frame471);
         VideoOverlayHider.resolveForTests("videomusiccoverblock", disc);
         boolean overlays = app.morphe.extension.tiktok.settings.SettingsStatus.videoOverlaysEnabled;
         app.morphe.extension.tiktok.settings.SettingsStatus.videoOverlaysEnabled = true;
@@ -4378,8 +4378,8 @@ public class VideoOverlayHiderTest {
             Settings.FADE_CONTROLS_OPACITY.save(100);
             app.morphe.extension.tiktok.settings.SettingsStatus.videoOverlaysEnabled = overlays;
             clearFadeIds();
-            VideoOverlayHider.resolveForTests("48.3.2:n1g", 0);
-            VideoOverlayHider.resolveForTests("48.3.2:dis", 0);
+            VideoOverlayHider.resolveForTests("48.3.3:n1g", 0);
+            VideoOverlayHider.resolveForTests("48.3.3:dis", 0);
             VideoOverlayHider.resolveForTests("videomusiccoverblock", 0);
         }
     }
@@ -4394,7 +4394,7 @@ public class VideoOverlayHiderTest {
     public void theSearchBarUnderTheCaptionFadesAndLeavesWithClearDisplay() {
         int barId = 0x7f0a0d15;
         resolveFadeIds();
-        VideoOverlayHider.resolveForTests("48.3.2:n15", barId);
+        VideoOverlayHider.resolveForTests("48.3.3:n15", barId);
         boolean overlays = app.morphe.extension.tiktok.settings.SettingsStatus.videoOverlaysEnabled;
         app.morphe.extension.tiktok.settings.SettingsStatus.videoOverlaysEnabled = true;
         try (var controller = Robolectric.buildActivity(Activity.class).setup()) {
@@ -4440,7 +4440,7 @@ public class VideoOverlayHiderTest {
             Settings.FADE_CONTROLS_OPACITY.save(100);
             app.morphe.extension.tiktok.settings.SettingsStatus.videoOverlaysEnabled = overlays;
             clearFadeIds();
-            VideoOverlayHider.resolveForTests("48.3.2:n15", 0);
+            VideoOverlayHider.resolveForTests("48.3.3:n15", 0);
         }
     }
 
@@ -4453,7 +4453,7 @@ public class VideoOverlayHiderTest {
     public void theFadeComesBackOnTheNextFrameAfterTikTokWritesItsOwnOpacity() {
         int barId = 0x7f0a0d16;
         resolveFadeIds();
-        VideoOverlayHider.resolveForTests("48.3.2:n15", barId);
+        VideoOverlayHider.resolveForTests("48.3.3:n15", barId);
         boolean overlays = app.morphe.extension.tiktok.settings.SettingsStatus.videoOverlaysEnabled;
         app.morphe.extension.tiktok.settings.SettingsStatus.videoOverlaysEnabled = true;
         try (var controller = Robolectric.buildActivity(Activity.class).setup()) {
@@ -4492,7 +4492,7 @@ public class VideoOverlayHiderTest {
             Settings.FADE_CONTROLS_OPACITY.save(100);
             app.morphe.extension.tiktok.settings.SettingsStatus.videoOverlaysEnabled = overlays;
             clearFadeIds();
-            VideoOverlayHider.resolveForTests("48.3.2:n15", 0);
+            VideoOverlayHider.resolveForTests("48.3.3:n15", 0);
         }
     }
 
@@ -4644,8 +4644,8 @@ public class VideoOverlayHiderTest {
     public void theSearchBarAcrossTheTopOfAnOpenedVideoFades() {
         int barId = 0x7f0a0e02;
         int scrimId = 0x7f0a0e03;
-        VideoOverlayHider.resolveForTests("48.3.2:knd", barId);
-        VideoOverlayHider.resolveForTests("48.3.2:hug", scrimId);
+        VideoOverlayHider.resolveForTests("48.3.3:knd", barId);
+        VideoOverlayHider.resolveForTests("48.3.3:hug", scrimId);
         boolean overlays = app.morphe.extension.tiktok.settings.SettingsStatus.videoOverlaysEnabled;
         app.morphe.extension.tiktok.settings.SettingsStatus.videoOverlaysEnabled = true;
         try (var controller = Robolectric.buildActivity(Activity.class).setup()) {
@@ -4693,8 +4693,8 @@ public class VideoOverlayHiderTest {
             Settings.CLEAR_DISPLAY.save(false);
             Settings.FADE_CONTROLS_OPACITY.save(100);
             app.morphe.extension.tiktok.settings.SettingsStatus.videoOverlaysEnabled = overlays;
-            VideoOverlayHider.resolveForTests("48.3.2:knd", 0);
-            VideoOverlayHider.resolveForTests("48.3.2:hug", 0);
+            VideoOverlayHider.resolveForTests("48.3.3:knd", 0);
+            VideoOverlayHider.resolveForTests("48.3.3:hug", 0);
         }
     }
 
@@ -4708,8 +4708,8 @@ public class VideoOverlayHiderTest {
     public void theTopBarOfAnOpenedVideoWaitsForItsClear() {
         int barId = 0x7f0a0e22;
         int scrimId = 0x7f0a0e23;
-        VideoOverlayHider.resolveForTests("48.3.2:knd", barId);
-        VideoOverlayHider.resolveForTests("48.3.2:hug", scrimId);
+        VideoOverlayHider.resolveForTests("48.3.3:knd", barId);
+        VideoOverlayHider.resolveForTests("48.3.3:hug", scrimId);
         boolean overlays = app.morphe.extension.tiktok.settings.SettingsStatus.videoOverlaysEnabled;
         boolean automatic = app.morphe.extension.tiktok.settings.SettingsStatus.automaticClearDisplayEnabled;
         app.morphe.extension.tiktok.settings.SettingsStatus.videoOverlaysEnabled = true;
@@ -4748,8 +4748,8 @@ public class VideoOverlayHiderTest {
             Settings.AUTOMATIC_CLEAR_DISPLAY_DELAY.save(1000);
             app.morphe.extension.tiktok.settings.SettingsStatus.videoOverlaysEnabled = overlays;
             app.morphe.extension.tiktok.settings.SettingsStatus.automaticClearDisplayEnabled = automatic;
-            VideoOverlayHider.resolveForTests("48.3.2:knd", 0);
-            VideoOverlayHider.resolveForTests("48.3.2:hug", 0);
+            VideoOverlayHider.resolveForTests("48.3.3:knd", 0);
+            VideoOverlayHider.resolveForTests("48.3.3:hug", 0);
         }
     }
 
@@ -4764,8 +4764,8 @@ public class VideoOverlayHiderTest {
     public void theSearchBoxAtTheTopOfAnOpenedVideoHidesAndComesBack() {
         int barId = 0x7f0a0e12;
         int boxId = 0x7f0a0e13;
-        VideoOverlayHider.resolveForTests("48.3.2:knd", barId);
-        VideoOverlayHider.resolveForTests("48.3.2:ps4", boxId);
+        VideoOverlayHider.resolveForTests("48.3.3:knd", barId);
+        VideoOverlayHider.resolveForTests("48.3.3:ps4", boxId);
         try (var controller = Robolectric.buildActivity(Activity.class).setup()) {
             Activity activity = controller.get();
             Utils.setContext(activity);
@@ -4810,8 +4810,8 @@ public class VideoOverlayHiderTest {
         } finally {
             Settings.HIDE_FEED_SEARCH_BUTTON.resetToDefault();
             Settings.HIDE_OPENED_VIDEO_SEARCH.resetToDefault();
-            VideoOverlayHider.resolveForTests("48.3.2:knd", 0);
-            VideoOverlayHider.resolveForTests("48.3.2:ps4", 0);
+            VideoOverlayHider.resolveForTests("48.3.3:knd", 0);
+            VideoOverlayHider.resolveForTests("48.3.3:ps4", 0);
         }
     }
 
@@ -4825,9 +4825,9 @@ public class VideoOverlayHiderTest {
         int barId = 0x7f0a0e12;
         int boxId = 0x7f0a0e13;
         int backId = 0x7f0a0e14;
-        VideoOverlayHider.resolveForTests("48.3.2:knd", barId);
-        VideoOverlayHider.resolveForTests("48.3.2:ps4", boxId);
-        VideoOverlayHider.resolveForTests("48.3.2:dk7", backId);
+        VideoOverlayHider.resolveForTests("48.3.3:knd", barId);
+        VideoOverlayHider.resolveForTests("48.3.3:ps4", boxId);
+        VideoOverlayHider.resolveForTests("48.3.3:dk7", backId);
         try (var controller = Robolectric.buildActivity(Activity.class).setup()) {
             Activity activity = controller.get();
             Utils.setContext(activity);
@@ -4875,9 +4875,9 @@ public class VideoOverlayHiderTest {
             Settings.HIDE_FEED_SEARCH_BUTTON.resetToDefault();
             Settings.HIDE_OPENED_VIDEO_SEARCH.resetToDefault();
             Settings.HIDE_OPENED_VIDEO_BACK.resetToDefault();
-            VideoOverlayHider.resolveForTests("48.3.2:knd", 0);
-            VideoOverlayHider.resolveForTests("48.3.2:ps4", 0);
-            VideoOverlayHider.resolveForTests("48.3.2:dk7", 0);
+            VideoOverlayHider.resolveForTests("48.3.3:knd", 0);
+            VideoOverlayHider.resolveForTests("48.3.3:ps4", 0);
+            VideoOverlayHider.resolveForTests("48.3.3:dk7", 0);
         }
     }
 
@@ -5001,7 +5001,7 @@ public class VideoOverlayHiderTest {
     @Test
     public void theFollowingStoriesPillFadesWithTheTabs() {
         int storyId = 0x7f0a0e04;
-        VideoOverlayHider.resolveForTests("48.3.2:ye9", storyId);
+        VideoOverlayHider.resolveForTests("48.3.3:ye9", storyId);
         boolean overlays = app.morphe.extension.tiktok.settings.SettingsStatus.videoOverlaysEnabled;
         app.morphe.extension.tiktok.settings.SettingsStatus.videoOverlaysEnabled = true;
         try (var controller = Robolectric.buildActivity(Activity.class).setup()) {
@@ -5039,7 +5039,7 @@ public class VideoOverlayHiderTest {
             Settings.CLEAR_DISPLAY.save(false);
             Settings.FADE_CONTROLS_OPACITY.save(100);
             app.morphe.extension.tiktok.settings.SettingsStatus.videoOverlaysEnabled = overlays;
-            VideoOverlayHider.resolveForTests("48.3.2:ye9", 0);
+            VideoOverlayHider.resolveForTests("48.3.3:ye9", 0);
         }
     }
 
@@ -5095,7 +5095,7 @@ public class VideoOverlayHiderTest {
      */
     @Test
     public void theCandidateTableIsKeptAcrossPassesUntilAnIdChanges() {
-        BuildNames.setRunningBuildForTests("48.3.2");
+        BuildNames.setRunningBuildForTests("48.3.3");
         try (var controller = Robolectric.buildActivity(Activity.class).setup()) {
             Activity activity = controller.get();
             VideoOverlayHider.resolveForTests("desc", 0x7f0a1001);

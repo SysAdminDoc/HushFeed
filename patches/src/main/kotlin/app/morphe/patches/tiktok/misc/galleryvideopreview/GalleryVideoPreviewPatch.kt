@@ -68,8 +68,8 @@ internal fun hookGalleryVideoPreview(methods: (String) -> Iterable<MutableMethod
     val range = live.parameterInvoke("invoke-static", 0, 1)
 
     val goLive = target(
-        "LX/0aPJ;",
-        "LIZ(Ljava/lang/Integer;Ljava/lang/Boolean;LX/0aPL;LX/0331;" +
+        "LX/0aHh;",
+        "LIZ(Ljava/lang/Integer;Ljava/lang/Boolean;LX/0aHk;LX/033m;" +
             "Lcom/bytedance/android/livesdkapi/depend/model/live/LiveMode;ZLkotlin/jvm/functions/Function0;" +
             "Lkotlin/jvm/functions/Function0;)V",
     )
@@ -77,8 +77,8 @@ internal fun hookGalleryVideoPreview(methods: (String) -> Iterable<MutableMethod
             it.opcode == Opcode.CONST_CLASS && it.getReference<TypeReference>()?.type == GO_LIVE
         }) throw PatchException("$PATCH: can't locate the Go LIVE click event")
     val exits = listOf(
-        target("LX/0upj;", "wB0(LX/0tPV;)V", "RecordControl dispatchStartRecording"),
-        target("LX/0upj;", "Z9(LX/0taf;)V", "RecordControl startRecording"),
+        target("LX/0tP0;", "wB0(LX/0sUJ;)V", "RecordControl dispatchStartRecording"),
+        target("LX/0tP0;", "Z9(LX/0tP6;)V", "RecordControl startRecording"),
         goLive,
     )
     val departures = listOf(

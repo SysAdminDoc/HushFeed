@@ -44,7 +44,7 @@ import org.robolectric.shadows.ShadowLooper;
 public class FeedTabLabelsTest {
     @Rule public final SettingsContextRule settingsContext = new SettingsContextRule();
 
-    // The top tab and the sliding strip that draws its underline in 48.3.2.
+    // The top tab and the sliding strip that draws its underline in 48.3.3.
     public static class Tab extends LinearLayout {
         final TextView label;
 

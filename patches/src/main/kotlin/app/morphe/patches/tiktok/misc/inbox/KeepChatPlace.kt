@@ -97,7 +97,7 @@ internal const val CHAT_SUBMIT_LOG = "MessageListSubmitListAbilityImpl [IMessage
  * decider, and its `p0` is the ability the hook reaches the list through. 47.9.3 had the body
  * inline in the consumer (`LX/0YgJ.accept`), reading the ability from a field.
  *
- * <p>48.3.2 answers with a decision object instead of a boolean: `LX/0sGH.LIZIZ(event, list,
+ * <p>48.3.3 answers with a decision object instead of a boolean: `LX/0sGH.LIZIZ(event, list,
  * state, flag)` in `LJIILLIIL(event)` returns an `LX/0sGI` or null. Null leaves the list alone;
  * a decision queues the timestamp with the decision's own flag, and the commit that reads it
  * scrolls the same way.

@@ -12,7 +12,7 @@ import app.morphe.extension.tiktok.settings.SettingsStatus;
  * Repost in a comment's menu (#694).
  *
  * <p>A long press on a comment offers Repost only while TikTok's comment repost experiment is on
- * for the account. The check behind that row (48.3.2 {@code LX/0Bds;->LIZIZ()Z}) asks two App AB
+ * for the account. The check behind that row (48.3.3 {@code LX/0BeV;->LIZIZ()Z}) asks two App AB
  * ints, {@code tt_comment_repost} for one group of accounts and
  * {@code tt_comment_repost_interaction} for the group TikTok's upvote service puts in its newer
  * repost style, and either one at 1 builds the row. An account left at 0 on its group's key has no

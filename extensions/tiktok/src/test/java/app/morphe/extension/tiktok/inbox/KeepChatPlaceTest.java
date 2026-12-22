@@ -71,7 +71,7 @@ public class KeepChatPlaceTest {
 
     @Test
     public void theDecisionTikTokAnswersPassesThroughOrBecomesNull() {
-        // 48.3.2's decider answers a decision object, null for no move. The hook takes this answer.
+        // 48.3.3's decider answers a decision object, null for no move. The hook takes this answer.
         Object decision = new Object();
         assertSame("off, TikTok's decision stands", decision,
                 KeepChatPlace.scrollDecision(decision, SCROLLED_UP, event("OnQueryMessageEvent")));

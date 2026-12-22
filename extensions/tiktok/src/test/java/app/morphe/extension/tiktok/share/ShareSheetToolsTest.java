@@ -63,10 +63,10 @@ public class ShareSheetToolsTest {
         Object cache = ReflectionHelpers.getStaticField(ShareSheetTools.class, "RESOURCE_IDS");
         ((ResourceIdCache) cache).clear();
         Map<String, Integer> ids = ReflectionHelpers.getField(cache, "ids");
-        ids.put(context.getPackageName() + ":48.3.2:kc3", 0x7f000201);
+        ids.put(context.getPackageName() + ":48.3.3:kc3", 0x7f000201);
         ids.put(context.getPackageName() + ":ibc", 0x7f000101);
-        ids.put(context.getPackageName() + ":48.3.2:won", 0x7f000301);
-        ids.put(context.getPackageName() + ":48.3.2:bxc", 0x7f000401);
+        ids.put(context.getPackageName() + ":48.3.3:won", 0x7f000301);
+        ids.put(context.getPackageName() + ":48.3.3:bxc", 0x7f000401);
     }
 
     @After public void tearDown() {

@@ -32,7 +32,7 @@ private const val MUS_NOTICE = "Lcom/ss/android/ugc/aweme/notice/repo/list/bean/
 class InboxQueryOwnerFixturesTest {
     @Test
     fun `both current native bind variants capture after success without replacing a listener or model`() {
-        assertEquals(listOf("48.3.2"), Fixtures.declaredVersions())
+        assertEquals(listOf("48.3.3"), Fixtures.declaredVersions())
         Fixtures.forEachDeclared { apk ->
             val dex = Fixtures.dexContainer(apk, Opcodes.getDefault())
             val cell = dex.classOf(TEMPLATE_NOTIFICATION_CELL)
@@ -96,24 +96,24 @@ class InboxQueryOwnerFixturesTest {
             // extension itself: the 47.4.3 retarget left them on 47.1.4 and search went quiet.
             val names = extensionNames()
             val stub = dex.classOf(STUB)
-            assertEquals("LX/092M;", stub.method(names.getValue("STUB_STATE")).returnType)
-            assertEquals("LX/091I;", stub.fields.single { it.name == names.getValue("STUB_ADAPTER") }.type)
+            assertEquals("LX/0931;", stub.method(names.getValue("STUB_STATE")).returnType)
+            assertEquals("LX/091x;", stub.fields.single { it.name == names.getValue("STUB_ADAPTER") }.type)
             val adapter = dex.classOf(ADAPTER)
             assertEquals(STUB, adapter.methods.single { it.name == names.getValue("ADAPTER_PRIMARY_STUB") && it.parameterTypes.isEmpty() }.returnType)
-            assertEquals("LX/091w;", adapter.fields.single { it.name == names.getValue("ADAPTER_DIFF") }.type)
+            assertEquals("LX/092b;", adapter.fields.single { it.name == names.getValue("ADAPTER_DIFF") }.type)
             assertEquals("Lcom/bytedance/ies/powerlist/page/PowerPageLoader;",
                 adapter.fields.single { it.name == names.getValue("ADAPTER_PAGER") }.type)
-            val recycler = dex.classOf("LX/02zJ;")
-            assertEquals("LX/092M;", recycler.method("getState").returnType)
-            val state = dex.classOf("LX/092M;")
+            val recycler = dex.classOf("LX/0304;")
+            assertEquals("LX/0931;", recycler.method("getState").returnType)
+            val state = dex.classOf("LX/0931;")
             assertEquals("Lcom/bytedance/ies/powerlist/ListState;", state.superclass)
             assertEquals("Ljava/util/List;", state.fields.single { it.name == "LJ" }.type)
             assertEquals("Ljava/util/concurrent/locks/ReentrantLock;", state.fields.single { it.name == "LJFF" }.type)
             val fragment = dex.classOf(FRAGMENT)
             assertEquals(recycler.type, fragment.method(names.getValue("FRAGMENT_LIST")).returnType)
-            val spring = dex.classOf("LX/07oS;")
+            val spring = dex.classOf("LX/07p8;")
             assertEquals(spring.type, fragment.method(names.getValue("FRAGMENT_SPRING")).returnType)
-            assertEquals("LX/07oQ;", spring.superclass)
+            assertEquals("LX/07p6;", spring.superclass)
             val constrainedParent = dex.classOf(spring.superclass!!)
             assertEquals("Landroid/widget/FrameLayout;", constrainedParent.superclass)
             assertTrue(constrainedParent.method("getNestedChild").references<MethodReference>()

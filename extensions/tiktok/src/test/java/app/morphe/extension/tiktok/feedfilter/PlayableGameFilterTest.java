@@ -46,7 +46,7 @@ import org.robolectric.annotation.Config;
 public class PlayableGameFilterTest {
     private static final String FEED = "FeedItemList:response";
     private static final int PLAYABLE = 260;
-    /** MINIS_ANCHOR's type in TikTok's anchor type enum (48.3.2's LX/08v4;, "tt_minis"). */
+    /** MINIS_ANCHOR's type in TikTok's anchor type enum (48.3.3's LX/08vj;, "tt_minis"). */
     private static final int MINIS = 96;
     /** The mini app type MicroAppInfo.isGame() answers yes for, in 48.2.3 and 48.3.2. */
     private static final int MICRO_APP_GAME = 2;
@@ -115,7 +115,7 @@ public class PlayableGameFilterTest {
     }
 
     /**
-     * #697 on 48.3.2: the Minis anchor can come as the post's single anchor, and a game can be
+     * #697 on 48.3.3: the Minis anchor can come as the post's single anchor, and a game can be
      * linked through TikTok's mini app card, whose type 2 is a game. Both go with the switch on.
      * A mini app that isn't a game, and another single anchor, stay. The game posts carry the
      * reporter's three video ids.

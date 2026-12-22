@@ -55,6 +55,7 @@ public final class PlaybackPreferenceCategory extends ConditionalPreferenceCateg
                 || SettingsStatus.liteBackgroundPlayEnabled
                 || SettingsStatus.showSeekbarEnabled || SettingsStatus.seekbarThumbnailEnabled
                 || SettingsStatus.stopVideoLoopingEnabled || SettingsStatus.resumeVideoAfterScrollEnabled
+                || SettingsStatus.keepForYouListEnabled
                 // The comment sheet switch is a playback switch, and on a bundle with the
                 // comment tools and none of the players it is the only thing on this page.
                 || SettingsStatus.commentToolsEnabled;
@@ -121,7 +122,8 @@ public final class PlaybackPreferenceCategory extends ConditionalPreferenceCateg
         // picked up where you left it.
         if (SettingsStatus.commentToolsEnabled || SettingsStatus.fullScreenHoldEnabled
                 || SettingsStatus.storyControlsEnabled || SettingsStatus.liveControlsEnabled
-                || SettingsStatus.stopVideoLoopingEnabled || SettingsStatus.resumeVideoAfterScrollEnabled) {
+                || SettingsStatus.stopVideoLoopingEnabled || SettingsStatus.resumeVideoAfterScrollEnabled
+                || SettingsStatus.keepForYouListEnabled) {
             addPreference(new SectionHeadingPreference(context, "Staying on a video"));
         }
         if (SettingsStatus.commentToolsEnabled) {

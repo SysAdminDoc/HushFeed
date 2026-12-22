@@ -39,6 +39,11 @@ import app.morphe.extension.tiktok.settings.Settings;
  * <p>Community goes in the same spot (#558). TikTok has a bottom Community tab of its own, with its
  * own icon, that turns on when a spot of this layout lists "explore", and its top tab turns off
  * when the top row doesn't. TikTok only lets that tab sit in the second spot.
+ *
+ * <p>Shop has the same two tabs under "mall", and TikTok hands its spot to Friends for some accounts
+ * (#772). It asks three things before showing one: whether the bottom bar offers it, whether the top
+ * row does, each from this layout or an older experiment, and whether the account has a Shop at all.
+ * {@link #shopInBottomBar}, {@link #shopOnTop} and {@link #accountHasShop} answer those.
  */
 public final class DiscoverTab {
     static final String GATE_KEY = "tab_fcp_config_v2";
@@ -48,6 +53,8 @@ public final class DiscoverTab {
     static final String DISCOVER = "discover";
     /** The key both of TikTok's Community tabs look for in the layout. */
     static final String EXPLORE = "explore";
+    /** The key both of TikTok's Shop tabs look for in the layout. */
+    static final String MALL = "mall";
     static final String FRIENDS = "friends";
     static final String FOLLOWING = "following";
     private static final String BOTTOM_KEY_FIELD = "bottomTabKey";
@@ -58,15 +65,21 @@ public final class DiscoverTab {
     public static final String COMMUNITY_FILTER_KEY = BottomNavigationTabOptions.normalizeRuntimeTag("homepage_explore");
     /** The {@code hookdetails} family that shows the Community edits landed. */
     static final String COMMUNITY_FAMILY = "community tab";
+    /** The same for Shop. */
+    static final String SHOP_FAMILY = "shop tab";
 
     private DiscoverTab() {
     }
 
     /**
      * The key the switches give the second spot, or null when TikTok keeps its own. Friends on top
-     * hands that spot to Discover, and Community, asked for by name, wins over both.
+     * hands that spot to Discover, and Community, asked for by name, wins over both. Shop wins over
+     * Community, which still has its place on top then.
      */
     static String secondSpot() {
+        if (Settings.SHOP_BOTTOM_TAB.get()) {
+            return MALL;
+        }
         if (Settings.COMMUNITY_BOTTOM_TAB.get()) {
             return EXPLORE;
         }
@@ -81,6 +94,15 @@ public final class DiscoverTab {
         return EXPLORE.equals(secondSpot());
     }
 
+    static boolean shopHasTheSpot() {
+        return MALL.equals(secondSpot());
+    }
+
+    /** The {@code hookdetails} family for a tab that has a place in both rows, or null for Discover. */
+    private static String family(String spot) {
+        return MALL.equals(spot) ? SHOP_FAMILY : EXPLORE.equals(spot) ? COMMUNITY_FAMILY : null;
+    }
+
     /** Every value the App AB class's typed object getter returns, with its key. */
     @SuppressWarnings("unused")
     public static Object apply(String key, Object value) {
@@ -89,19 +111,20 @@ public final class DiscoverTab {
             return value;
         }
         String spot = secondSpot();
+        String family = family(spot);
         try {
-            if (spot != null && putInSecondSpot(value, spot) && EXPLORE.equals(spot)) {
-                HookStatus.bound(COMMUNITY_FAMILY, "bottom bar");
+            if (spot != null && putInSecondSpot(value, spot) && family != null) {
+                HookStatus.bound(family, "bottom bar");
             }
         } catch (Throwable problem) {
             Logger.printException(() -> "Bottom bar: left the second spot as TikTok sent it, without " + spot, problem);
         }
         try {
-            if (EXPLORE.equals(spot) && takeOffTopRow(value, EXPLORE)) {
-                HookStatus.bound(COMMUNITY_FAMILY, "top row");
+            if (family != null && takeOffTopRow(value, spot)) {
+                HookStatus.bound(family, "top row");
             }
         } catch (Throwable problem) {
-            Logger.printException(() -> "Community tab: left the top tabs as TikTok sent them", problem);
+            Logger.printException(() -> "Bottom bar: left the top tabs as TikTok sent them, with " + spot, problem);
         }
         try {
             if (Settings.FRIENDS_TOP_TAB.get()) {
@@ -125,7 +148,7 @@ public final class DiscoverTab {
         return sent < 0 && Settings.FRIENDS_TOP_TAB.get() ? 1 : sent;
     }
 
-    /** Whether TikTok's Friends tab stays in the bottom bar, so with this off Discover or Community wins the spot. */
+    /** Whether TikTok's Friends tab stays in the bottom bar, so with this off the tab picked for the spot wins it. */
     @SuppressWarnings("unused")
     public static boolean friendsInBottomBar(boolean sent) {
         return sent && secondSpot() == null;
@@ -135,6 +158,24 @@ public final class DiscoverTab {
     @SuppressWarnings("unused")
     public static boolean useSavedTabs(boolean sent) {
         return sent && secondSpot() == null;
+    }
+
+    /** Whether the bottom bar offers Shop. TikTok asks an older experiment where this layout isn't in use. */
+    @SuppressWarnings("unused")
+    public static boolean shopInBottomBar(boolean sent) {
+        return sent || shopHasTheSpot();
+    }
+
+    /** Whether the top row offers Shop. TikTok shows it in one of the two rows, never both. */
+    @SuppressWarnings("unused")
+    public static boolean shopOnTop(boolean sent) {
+        return sent && !shopHasTheSpot();
+    }
+
+    /** Whether TikTok's server gave this account a Shop tab. Every Shop tab asks it after the two above. */
+    @SuppressWarnings("unused")
+    public static boolean accountHasShop(boolean sent) {
+        return sent || shopHasTheSpot();
     }
 
     /**

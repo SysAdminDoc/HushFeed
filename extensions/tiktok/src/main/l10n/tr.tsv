@@ -4719,3 +4719,6 @@ Tap a small arrow beside Profile to slide the bottom bar away on the main feed. 
 # context: spoken label of the small arrow beside Profile (#766); a tap slides the bottom tab bar away or back
 Hide the bottom bar	Alt çubuğu gizle
 Show the bottom bar	Alt çubuğu göster
+# context: Settings > Feed tabs, a switch. Shop is TikTok's own bottom tab with that name, TikTok Shop the service it opens
+Shop in the bottom bar	Alt çubukta Mağaza
+Shop takes the second spot in the bottom bar, in place of Friends, Discover or Community. What it shows is up to TikTok Shop, so it can be empty in a country that doesn't have it.	Mağaza, alt çubukta Arkadaşlar, Keşfet ya da Topluluk yerine ikinci sırayı alır. Ne göstereceğine TikTok Shop karar verir, bu yüzden hizmetin olmadığı bir ülkede boş olabilir.

@@ -692,6 +692,58 @@ internal object SavedTabsFingerprint : Fingerprint(
     strings = listOf("tab_fcp_backup_config"),
 )
 
+private const val MALL_SERVICE = "Lcom/ss/android/ugc/aweme/ecommerce/mall/ECommerceMallService;"
+
+/** Whether TikTok's Shop tab is in the bottom bar (#772): one call to the class that decides. */
+internal object ShopInBottomBarFingerprint : Fingerprint(
+    definingClass = MALL_SERVICE,
+    name = "shouldShowMallTab",
+    returnType = "Z",
+    parameters = listOf(),
+)
+
+/** The same for the Shop tab along the top of the feed. */
+internal object ShopOnTopFingerprint : Fingerprint(
+    definingClass = MALL_SERVICE,
+    name = "shouldShowMallTopTab",
+    returnType = "Z",
+    parameters = listOf(),
+)
+
+/** What TikTok asks before it shows Shop: each row's own check, and one about the account. */
+internal class ShopChecks(val bottom: MethodReference, val top: MethodReference, val account: MethodReference) {
+    /** Each check with the extension's answer to it. */
+    fun answers() = listOf(
+        bottom to "shopInBottomBar(Z)Z",
+        top to "shopOnTop(Z)Z",
+        account to "accountHasShop(Z)Z",
+    )
+}
+
+/**
+ * The checks behind the two service methods. Each calls one method of the class that decides, and
+ * that one asks its row's check, then the account's. Some two dozen other places ask the class
+ * itself, so it's the checks that get the answer. Null when the methods no longer read that way.
+ */
+internal fun shopChecks(bottomTab: Method, topTab: Method, classOf: (String) -> ClassDef?): ShopChecks? {
+    fun asked(method: Method) = method.implementation?.instructions?.toList().orEmpty()
+        .filter { it.opcode == Opcode.INVOKE_STATIC }
+        .mapNotNull { it.getReference<MethodReference>() }
+        .filter { it.returnType == "Z" && it.parameterTypes.isEmpty() }
+
+    fun behind(service: Method): List<MethodReference>? {
+        val decides = asked(service).singleOrNull() ?: return null
+        val method = classOf(decides.definingClass)?.methods?.singleOrNull {
+            it.name == decides.name && it.returnType == "Z" && it.parameterTypes.isEmpty()
+        } ?: return null
+        return asked(method).takeIf { calls -> calls.size == 2 && calls.all { it.definingClass == decides.definingClass } }
+    }
+
+    val (bottom, account) = behind(bottomTab) ?: return null
+    val (top, topAccount) = behind(topTab) ?: return null
+    return if (account.name == topAccount.name && bottom.name != top.name) ShopChecks(bottom, top, account) else null
+}
+
 internal object FirstTopTabFingerprint : Fingerprint(
     definingClass = HOME_VIEW_PAGER_ASSEM,
     name = "onViewCreated",

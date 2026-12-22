@@ -127,6 +127,14 @@ public class FeedNavigationPreferenceCategory extends ConditionalPreferenceCateg
                             + "takes the place of Friends or Discover there.",
                     Settings.COMMUNITY_BOTTOM_TAB
             ));
+            addPreference(new TogglePreference(
+                    context,
+                    "Shop in the bottom bar",
+                    "Shop takes the second spot in the bottom bar, in place of Friends, Discover or "
+                            + "Community. What it shows is up to TikTok Shop, so it can be empty in a "
+                            + "country that doesn't have it.",
+                    Settings.SHOP_BOTTOM_TAB
+            ));
         }
         addPreference(new ChoicePreference(context, "Open TikTok on", Settings.START_PAGE,
                 new String[]{"TikTok default", "For You", "Following", "Friends", "Discover", "Inbox", "Profile"},

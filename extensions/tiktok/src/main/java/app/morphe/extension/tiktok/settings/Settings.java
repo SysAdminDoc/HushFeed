@@ -936,6 +936,8 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting FRIENDS_TOP_TAB = new BooleanSetting("friends_top_tab", FALSE, true);
     /** Community in the second spot of the bottom bar and off the top tabs; TikTok reads the layout once at launch. */
     public static final BooleanSetting COMMUNITY_BOTTOM_TAB = new BooleanSetting("community_bottom_tab", FALSE, true);
+    /** Shop in the second spot of the bottom bar and off the top tabs (#772); TikTok reads the layout once at launch. */
+    public static final BooleanSetting SHOP_BOTTOM_TAB = new BooleanSetting("shop_bottom_tab", FALSE, true);
     /** The red count on Inbox and the dot on Profile, the pull that reopens the app. */
     public static final BooleanSetting HIDE_TAB_BADGES = new BooleanSetting("hide_tab_badges", FALSE, true);
     public static final BooleanSetting HIDE_INBOX_BUBBLE = new BooleanSetting("hide_inbox_bubble", FALSE);

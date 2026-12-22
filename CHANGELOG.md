@@ -55,6 +55,7 @@ Every Hushfeed release, newest first.
 * New `Hide the loading line` switch on the Feed screen page, under `Hide the progress bar`. It takes away the thin line that moves along the bottom of a video while it loads, and leaves the progress bar alone. It starts off (#770).
 * New `See-through search bar` switch on the Feed screen page, under `Stop the blink under the bar`. It takes the dark band off the search bar below videos, so the video shows behind the words. A tap still opens the search. It starts off (#770).
 * New `Collapse the bottom bar` switch on the Feed screen page, under `Pill corners`. It puts a small arrow beside Profile. Tap it and the bottom bar slides away, and the caption, the buttons on the right and the progress bar move down into its place. The arrow stays in the corner to bring the bar back. It remembers what you picked, works with the floating bar too, and Inbox, Profile and every page that isn't videos always keep the bar. It starts off (#766).
+* New `Shop in the bottom bar` switch in Feed tabs, for accounts where TikTok took the Shop tab away and put Friends there. Turn it on and restart TikTok, and Shop has the second spot in the bottom bar. What the tab shows is still up to TikTok Shop, so it can be empty in a country that doesn't have it (#772).
 
 ### Changes
 

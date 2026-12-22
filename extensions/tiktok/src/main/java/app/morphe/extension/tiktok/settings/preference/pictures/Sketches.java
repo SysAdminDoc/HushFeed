@@ -100,6 +100,10 @@ public final class Sketches {
         toggle("hide_fullscreen_button", HushfeedSketches::hideFullscreenButton);
         // Feed tabs: the names over the feed and the bottom bar.
         toggle("hide_feed_tab_strip", HushfeedSketches::hideFeedTabNames);
+        toggle("discover_bottom_tab", HushfeedSketches::discoverInBottomBar);
+        toggle("friends_top_tab", HushfeedSketches::friendsInTopTabs);
+        toggle("community_bottom_tab", HushfeedSketches::communityInBottomBar);
+        toggle("shop_bottom_tab", HushfeedSketches::shopInBottomBar);
         toggle("hide_tab_badges", HushfeedSketches::hideTabBadges);
         choice("bottom_bar_height", HushfeedSketches::bottomBarHeight,
                 () -> L10n.t("Shorter"), () -> L10n.t("Taller"));

@@ -40,6 +40,7 @@ public class DiscoverTabTest {
         Settings.DISCOVER_BOTTOM_TAB.save(false);
         Settings.FRIENDS_TOP_TAB.save(false);
         Settings.COMMUNITY_BOTTOM_TAB.save(false);
+        Settings.SHOP_BOTTOM_TAB.save(false);
     }
 
     /** The US bottom bar with the row of tabs along the top that the test account gets. */
@@ -49,8 +50,12 @@ public class DiscoverTabTest {
 
     /** The names hookdetails prints for the Community family on a phone. */
     private static java.util.Collection<?> communityBound() {
+        return bound(DiscoverTab.COMMUNITY_FAMILY);
+    }
+
+    private static java.util.Collection<?> bound(String name) {
         Map<?, ?> families = ReflectionHelpers.getStaticField(HookStatus.class, "FAMILIES");
-        Object family = families.get(DiscoverTab.COMMUNITY_FAMILY);
+        Object family = families.get(name);
         return family == null ? Collections.emptyList() : ReflectionHelpers.getField(family, "bound");
     }
 
@@ -184,6 +189,119 @@ public class DiscoverTabTest {
         } finally {
             Settings.FEED_NAVIGATION.save(false);
             Settings.FEED_NAVIGATION_TABS.save(NavigationTabOptions.defaultEnabledKeys());
+            Settings.FEED_NAVIGATION_OBSERVED_TABS.save(NavigationTabOptions.HOT);
+        }
+    }
+
+    private static void shopOnly() {
+        Settings.DISCOVER_BOTTOM_TAB.save(false);
+        Settings.FRIENDS_TOP_TAB.save(false);
+        Settings.SHOP_BOTTOM_TAB.save(true);
+    }
+
+    /** TikTok can hand Shop's spot to Friends for an account, and "mall" is its key for the tab (#772). */
+    @Test public void shopAloneTakesTheSecondSpotAndLeavesTheTopRow() {
+        shopOnly();
+        for (String key : Arrays.asList(
+                DiscoverTab.GATE_KEY, DiscoverTab.OLDER_GATE_KEY, DiscoverTab.FRAME_GATE_KEY)) {
+            TabConfig config = usLayoutUnder("live", "mall", "following", "hot");
+            ArrayList<BottomTab> home = config.bottomTab.get("0");
+
+            assertSame(key, config, DiscoverTab.apply(key, config));
+
+            assertEquals(key, Arrays.asList("0", "1", "2", "3", "4"), new ArrayList<>(config.bottomTab.keySet()));
+            List<BottomTab> second = config.bottomTab.get("1");
+            assertEquals(key, 1, second.size());
+            assertEquals(key, "mall", second.get(0).bottomTabKey);
+            assertNull(key, second.get(0).filterRules);
+            assertSame(key, home, config.bottomTab.get("0"));
+            assertEquals(key, Arrays.asList("live", "following", "hot"), keys(config));
+        }
+        assertTrue(bound(DiscoverTab.SHOP_FAMILY).contains("bottom bar"));
+        assertTrue(bound(DiscoverTab.SHOP_FAMILY).contains("top row"));
+    }
+
+    /** One tab fits. Community keeps its place on top, so turning both on loses neither. */
+    @Test public void shopWinsTheSpotAndCommunityStaysOnTop() {
+        shopOnly();
+        Settings.COMMUNITY_BOTTOM_TAB.save(true);
+        Settings.DISCOVER_BOTTOM_TAB.save(true);
+        TabConfig config = usLayoutUnder("explore", "following", "hot");
+
+        DiscoverTab.apply(DiscoverTab.GATE_KEY, config);
+
+        assertEquals(1, config.bottomTab.get("1").size());
+        assertEquals("mall", config.bottomTab.get("1").get(0).bottomTabKey);
+        assertEquals(Arrays.asList("explore", "following", "hot"), keys(config));
+    }
+
+    /** The layout only offers the tab. TikTok asks an older experiment and the account too, and those said no. */
+    @Test public void shopAnswersTikToksOwnChecks() {
+        shopOnly();
+        assertTrue("the bottom bar", DiscoverTab.shopInBottomBar(false));
+        assertTrue("the account", DiscoverTab.accountHasShop(false));
+        assertFalse("a second Shop along the top", DiscoverTab.shopOnTop(true));
+        assertFalse("Friends holds the spot", DiscoverTab.friendsInBottomBar(true));
+        assertFalse("the fast start would bring back last run's bar", DiscoverTab.useSavedTabs(true));
+
+        Settings.SHOP_BOTTOM_TAB.save(false);
+        for (boolean sent : new boolean[] {false, true}) {
+            assertEquals(sent, DiscoverTab.shopInBottomBar(sent));
+            assertEquals(sent, DiscoverTab.accountHasShop(sent));
+            assertEquals(sent, DiscoverTab.shopOnTop(sent));
+        }
+        assertTrue(DiscoverTab.friendsInBottomBar(true));
+        assertTrue(DiscoverTab.useSavedTabs(true));
+    }
+
+    /** With the switch off a Shop tab TikTok sent stays where TikTok put it, top or bottom. */
+    @Test public void theShopSwitchOffLeavesTikToksOwnShop() {
+        Settings.DISCOVER_BOTTOM_TAB.save(false);
+        Settings.FRIENDS_TOP_TAB.save(false);
+        TabConfig config = usLayoutUnder("mall", "following", "hot");
+        List<BottomTab> second = config.bottomTab.get("1");
+
+        DiscoverTab.apply(DiscoverTab.GATE_KEY, config);
+
+        assertSame(second, config.bottomTab.get("1"));
+        assertEquals(Arrays.asList("mall", "following", "hot"), keys(config));
+    }
+
+    @Test public void theBottomFilterKeepsShopWhileTheSwitchIsOn() {
+        shopOnly();
+        Settings.BOTTOM_NAVIGATION.save(true);
+        Settings.BOTTOM_NAVIGATION_TABS.save("HOME,PROFILE");
+        Settings.BOTTOM_NAVIGATION_OBSERVED_TABS.save("HOME,PROFILE," + BottomNavigationTabOptions.MALL);
+        Settings.BOTTOM_NAVIGATION_BLOCK_NEW_TABS.save(true);
+        try {
+            NavigationTabsFilterTest.BottomTab home = new NavigationTabsFilterTest.BottomTab("home");
+            NavigationTabsFilterTest.BottomTab shop = new NavigationTabsFilterTest.BottomTab("SHOP_MALL");
+            NavigationTabsFilterTest.BottomTab profile = new NavigationTabsFilterTest.BottomTab("me");
+            List<?> tabs = Arrays.asList(home, shop, profile);
+
+            assertEquals(Arrays.asList(home, shop, profile), NavigationTabsFilter.filterBottomTabs(tabs));
+
+            Settings.SHOP_BOTTOM_TAB.save(false);
+            assertEquals(Arrays.asList(home, profile), NavigationTabsFilter.filterBottomTabs(tabs));
+        } finally {
+            Settings.BOTTOM_NAVIGATION.save(false);
+            Settings.BOTTOM_NAVIGATION_TABS.save(BottomNavigationTabOptions.defaultEnabledKeys());
+            Settings.BOTTOM_NAVIGATION_OBSERVED_TABS.save("HOME,PROFILE");
+            Settings.BOTTOM_NAVIGATION_BLOCK_NEW_TABS.save(false);
+        }
+    }
+
+    @Test public void theTopFilterDropsShopWhileTheSwitchIsOn() {
+        shopOnly();
+        NavigationTabsFilterTest.GetterTab shop = new NavigationTabsFilterTest.GetterTab("Shop");
+        NavigationTabsFilterTest.GetterTab hot = new NavigationTabsFilterTest.GetterTab("homepage_hot");
+        List<?> tabs = Arrays.asList(shop, hot);
+        try {
+            assertEquals(Arrays.asList(hot), NavigationTabsFilter.filterTopTabs(tabs, false));
+
+            Settings.SHOP_BOTTOM_TAB.save(false);
+            assertEquals(Arrays.asList(shop, hot), NavigationTabsFilter.filterTopTabs(tabs, false));
+        } finally {
             Settings.FEED_NAVIGATION_OBSERVED_TABS.save(NavigationTabOptions.HOT);
         }
     }

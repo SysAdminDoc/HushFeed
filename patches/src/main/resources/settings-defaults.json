@@ -437,6 +437,7 @@
       "discover_bottom_tab",
       "friends_top_tab",
       "community_bottom_tab",
+      "shop_bottom_tab",
       "bottom_tab_icon_style",
       "bottom_bar_height",
       "hide_tab_badges",
@@ -6385,6 +6386,12 @@
     "shift_wide_videos": {
       "field": "SHIFT_WIDE_VIDEOS",
       "key": "shift_wide_videos",
+      "type": "boolean",
+      "default": false
+    },
+    "shop_bottom_tab": {
+      "field": "SHOP_BOTTOM_TAB",
+      "key": "shop_bottom_tab",
       "type": "boolean",
       "default": false
     },

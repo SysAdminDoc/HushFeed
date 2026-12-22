@@ -217,6 +217,9 @@ public final class NavigationTabsFilter {
             if (DiscoverTab.communityHasTheSpot()) {
                 tabs = withoutTopTab(tabs, NavigationTabOptions.EXPLORE);
             }
+            if (DiscoverTab.shopHasTheSpot()) {
+                tabs = withoutTopTab(tabs, NavigationTabOptions.MALL);
+            }
 
             if (!Settings.FEED_NAVIGATION.get()) {
                 liveTopTabHidden = false;
@@ -309,6 +312,7 @@ public final class NavigationTabsFilter {
             // on top counts too, since TikTok gives its bottom spot to Discover then.
             boolean keepDiscover = DiscoverTab.discoverHasTheSpot();
             boolean keepCommunity = DiscoverTab.communityHasTheSpot();
+            boolean keepShop = DiscoverTab.shopHasTheSpot();
             CopyOnWriteArrayList filtered = new CopyOnWriteArrayList();
             Object homeTab = null;
 
@@ -320,6 +324,7 @@ public final class NavigationTabsFilter {
 
                 if ((keepDiscover && DiscoverTab.FILTER_KEY.equals(key))
                         || (keepCommunity && DiscoverTab.COMMUNITY_FILTER_KEY.equals(key))
+                        || (keepShop && BottomNavigationTabOptions.MALL.equals(key))
                         || shouldKeepBottomTab(key, enabledKeys, previousObservedKeys, observedKeys, blockNewTabs)) {
                     filtered.add(tab);
                 }

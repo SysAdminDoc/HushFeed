@@ -5006,3 +5006,6 @@ Tap a small arrow beside Profile to slide the bottom bar away on the main feed. 
 # context: spoken label of the small arrow beside Profile (#766); a tap slides the bottom tab bar away or back
 Hide the bottom bar	إخفاء الشريط السفلي
 Show the bottom bar	إظهار الشريط السفلي
+# context: Settings > Feed tabs, a switch. Shop is TikTok's own bottom tab with that name, TikTok Shop the service it opens
+Shop in the bottom bar	المتجر في الشريط السفلي
+Shop takes the second spot in the bottom bar, in place of Friends, Discover or Community. What it shows is up to TikTok Shop, so it can be empty in a country that doesn't have it.	يأخذ المتجر الخانة الثانية في الشريط السفلي بدلًا من الأصدقاء أو اكتشف أو المجتمع. ما يعرضه يحدده TikTok Shop، لذا قد يكون فارغًا في بلد لا تتوفر فيه الخدمة.

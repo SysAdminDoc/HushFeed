@@ -288,7 +288,7 @@ internal fun MutableMethod.offerBottomTabIcons() {
 @Suppress("unused")
 val feedTabNavigationPatch = bytecodePatch(
     name = "Feed tab navigation",
-    description = "Lets you hide feed and bottom tabs you don't use, put Discover or Community in the " +
+    description = "Lets you hide feed and bottom tabs you don't use, put Discover, Community or Shop in the " +
         "bottom bar and Friends in the top tabs, rename the bottom tabs, pick the bottom bar's icons and height, " +
         "choose the tab TikTok opens on, stop For You reloading when you tap Home and hold " +
         "Profile to open your Watch history. In TikTok Lite, it can hide feed and bottom tabs. Starts off, " +
@@ -529,6 +529,18 @@ val feedTabNavigationPatch = bytecodePatch(
             ).forEach { (fingerprint, answer) ->
                 val method = if (declared) fingerprint.method else fingerprint.methodOrNull
                 method?.answerThrough("$DISCOVER_TAB_CLASS_DESCRIPTOR->$answer")
+            }
+            // So do both Shop tabs, along with the two dozen places that ask where Shop is (#772).
+            val shop = ShopInBottomBarFingerprint.methodOrNull?.let { bottom ->
+                ShopOnTopFingerprint.methodOrNull?.let { top -> shopChecks(bottom, top) { classDefByOrNull(it) } }
+            }
+            if (declared && shop == null) {
+                throw PatchException("Feed tab navigation: the Shop tabs no longer share one account check.")
+            }
+            shop?.answers()?.forEach { (check, answer) ->
+                mutableClassDefBy(check.definingClass).methods.single {
+                    it.name == check.name && it.returnType == "Z" && it.parameterTypes.isEmpty()
+                }.answerThrough("$DISCOVER_TAB_CLASS_DESCRIPTOR->$answer")
             }
             SettingsStatusLoadFingerprint.method.addInstruction(
                 0,

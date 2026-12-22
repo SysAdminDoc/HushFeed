@@ -76,6 +76,77 @@ final class HushfeedSketches {
         if (on) p.up(77, floor - TAB_BAR / 2f, 5, p.accent);
     }
 
+    /**
+     * The bottom bar with nothing in its second spot yet, and where that spot's middle is down the
+     * screen. The tab a switch puts there goes on top in the accent.
+     */
+    private static float emptySecondSpot(Phone p, int parts) {
+        FeedSketches.feed(p, parts, 0);
+        tabs(p, TAB_BAR, false, p.line, p.bar);
+        float middle = TABS + TAB_BAR / 2f;
+        float center = Phone.tabX(1, TAB_COUNT);
+        p.rect(center - 3, middle - 3, center + 3, middle + 3, 0, p.bar);
+        return middle;
+    }
+
+    /** Friends, as TikTok ships the second spot: a head over its shoulders. */
+    private static void friendsTab(Phone p, float middle) {
+        float center = Phone.tabX(1, TAB_COUNT);
+        p.circle(center, middle - 1.7f, 1.6f, p.accent);
+        p.rect(center - 2.8f, middle + 0.5f, center + 2.8f, middle + 3.2f, 1.3f, p.accent);
+    }
+
+    /** Discover's compass: a ring with its needle's hub. */
+    private static void discoverTab(Phone p, float middle) {
+        float center = Phone.tabX(1, TAB_COUNT);
+        p.ring(center, middle, 3.4f, 0.9f, p.accent);
+        p.circle(center, middle, 1.1f, p.accent);
+    }
+
+    static void discoverInBottomBar(Phone p, boolean on) {
+        float middle = emptySecondSpot(p, FeedSketches.USUAL);
+        if (on) discoverTab(p, middle);
+        else friendsTab(p, middle);
+    }
+
+    /** Friends goes from the bar to the row along the top, and Discover takes its spot. */
+    static void friendsInTopTabs(Phone p, boolean on) {
+        float middle = emptySecondSpot(p, FeedSketches.USUAL);
+        if (!on) {
+            friendsTab(p, middle);
+            return;
+        }
+        discoverTab(p, middle);
+        p.text(8, STATUS + 6, 10, p.accent);
+    }
+
+    /** Community goes the other way: from the row along the top to the bar, a grid with a magnifier. */
+    static void communityInBottomBar(Phone p, boolean on) {
+        float middle = emptySecondSpot(p, FeedSketches.USUAL);
+        if (!on) {
+            p.circle(Phone.tabX(1, TAB_COUNT), middle, 1.8f, p.line);
+            p.text(8, STATUS + 6, 10, p.accent);
+            return;
+        }
+        float center = Phone.tabX(1, TAB_COUNT);
+        p.rect(center - 3.2f, middle - 3.2f, center - 0.4f, middle - 0.4f, 0.6f, p.accent);
+        p.rect(center + 0.4f, middle - 3.2f, center + 3.2f, middle - 0.4f, 0.6f, p.accent);
+        p.rect(center - 3.2f, middle + 0.4f, center - 0.4f, middle + 3.2f, 0.6f, p.accent);
+        p.magnifier(center + 1.7f, middle + 1.7f, 0.6f, p.accent);
+    }
+
+    /** A shopping bag where Friends was. */
+    static void shopInBottomBar(Phone p, boolean on) {
+        float middle = emptySecondSpot(p, FeedSketches.USUAL);
+        if (!on) {
+            friendsTab(p, middle);
+            return;
+        }
+        float center = Phone.tabX(1, TAB_COUNT);
+        p.ring(center, middle - 1.3f, 2, 0.8f, p.accent);
+        p.rect(center - 3, middle - 1.3f, center + 3, middle + 3.3f, 0.9f, p.accent);
+    }
+
     static void hideTabBadges(Phone p, boolean on) {
         FeedSketches.hides(p, on, FeedSketches.BADGES);
     }

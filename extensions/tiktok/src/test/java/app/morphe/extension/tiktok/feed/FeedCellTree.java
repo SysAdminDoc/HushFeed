@@ -28,9 +28,10 @@ final class FeedCellTree {
     static final int BLANK = 238, STATUS = 72;
 
     private static final String[] NAMES = {"view_rootview", "player_view", "cover", "viewpager_container",
-            "48.3.3:q7i", "48.3.3:ee8", "48.3.3:fkz", "48.3.3:fkj", "video_sticker_container_area"};
+            "48.3.3:q7i", "48.3.3:ee8", "48.3.3:fkz", "48.3.3:fkj", "video_sticker_container_area",
+            FeedPhotoPost.PAGER_NAME};
     private static final int[] IDS = {CELL_ID, PLAYER_ID, COVER_ID, PAGER_ID, BAR_ID, STRIP_ID, TOP_ID, BOTTOM_ID,
-            STICKERS_ID};
+            STICKERS_ID, FeedPhotoPost.PAGER_ID};
 
     final Activity activity;
     final FrameLayout root;

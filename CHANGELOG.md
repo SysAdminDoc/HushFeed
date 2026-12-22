@@ -373,7 +373,7 @@ Every Hushfeed release, newest first.
 * `Story circle size` set to Small no longer leaves an empty gap between the circles and your chats in the Inbox, and Large no longer cuts off the names under them. A new size also shows as soon as you're back in the Inbox (#768).
 * `Hide tips on your profile` also hides the post ideas TikTok puts in a row above your own videos, like "Design a creative triangle banner" with a Create button (#767).
 * With `Hide tips on your profile` on and no bio, the blank strip the Add bio prompt left between your name and the rest of your profile closes up too (#769).
-* With `See-through bottom bar` on, square, 4:3, 4:5 and landscape videos no longer sit too low. They keep the place they have over a solid bar, with `Fit the video to the screen` on too, and only move to the middle of the screen when `Collapse the bottom bar` puts the bar away (#771).
+* With `See-through bottom bar` on, square, 4:3, 4:5 and landscape videos and photos no longer sit too low. They keep the place they have over a solid bar, with `Fit the video to the screen` on too, and only move to the middle of the screen when `Collapse the bottom bar` puts the bar away (#771).
 * Long messages no longer get cut off at the bottom of the screen on Android 12 and later. What doesn't fit in two lines comes up in a second message, and 31 Bulgarian, Indonesian, Russian and Thai ones are short enough to fit now.
 * `Hide location labels` now takes away the place tag TikTok 48 puts beside a creator's name, and the one videos in the Nearby feed get. TikTok started sending those as a different kind of tag, so the switch missed them (#773).
 

@@ -304,4 +304,59 @@ public class ShortPictureOverBarTest {
         assertEquals("a full one stops at the bar", HEIGHT, feed.space.getBottom());
         feed.player.addView(feed.surface);
     }
+
+    /** 3:4, the shape TikTok shows whole most, and square. */
+    private static final int[] SHORT_PHOTOS = {1440, 1080};
+
+    /**
+     * A photo shorter than its page dropped by the bar's rows and more: TikTok's frame for it
+     * ends the caption's height over the end of the page, and the page ran on under the bar.
+     */
+    @Test
+    public void aShortPhotoKeepsThePlaceItHasOverASolidBar() {
+        for (int height : SHORT_PHOTOS) {
+            FeedPhotoPost solid = new FeedPhotoPost(feed, 2);
+            feed.settle();
+            View photo = solid.load(0, height);
+            feed.settle();
+            float place = feed.middle(photo);
+
+            // Turned on with the post on screen, whose share TikTok doesn't work out again.
+            Settings.SEE_THROUGH_BOTTOM_BAR.save(true);
+            feed.settle();
+            assertEquals("the cell doesn't run on under the bar", HEIGHT, feed.cell.getHeight());
+            assertEquals(height + " as the switch goes on", place, feed.middle(photo), 1f);
+
+            // And for a post that comes up with it on, whose share comes from the page it gets.
+            FeedPhotoPost clear = new FeedPhotoPost(feed, 2);
+            feed.settle();
+            photo = clear.load(0, height);
+            feed.settle();
+            assertEquals(height + " over a clear bar", place, feed.middle(photo), 1f);
+            clear.load(1, height);
+            feed.settle();
+            assertEquals(height + " once the next photo is in", place, feed.middle(photo), 1f);
+
+            Settings.SEE_THROUGH_BOTTOM_BAR.save(false);
+            feed.settle();
+            assertEquals(height + " with the switch off again", place, feed.middle(photo), 1f);
+            assertTrue(height + " px: off left the cell changed", feed.asTikTokHasIt());
+        }
+    }
+
+    @Test
+    public void aPhotoThatFillsItsPageStillGoesUnderTheBar() {
+        Settings.SEE_THROUGH_BOTTOM_BAR.save(true);
+        FeedPhotoPost post = new FeedPhotoPost(feed, 2);
+        feed.settle();
+        View photo = post.load(0, 2400);
+        feed.settle();
+        assertEquals("it stops at the bar", HEIGHT, feed.space.getBottom());
+        assertEquals("the photo stops at the bar", post.pageHeight(), photo.getHeight());
+
+        // One shown whole beside it: every page has the same height, so the post keeps TikTok's.
+        post.load(1, 1440);
+        feed.settle();
+        assertEquals("a post with a short photo runs on under the bar", BAR_TOP, feed.space.getBottom());
+    }
 }

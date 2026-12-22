@@ -306,6 +306,8 @@ public final class VideoOverlayHider {
      * the cell and with the same blanks around its space. See {@link PicturePlace}.
      */
     private static final String STICKER_COLUMN_ID = "video_sticker_container_area";
+    /** The pager a photo post slides its photos in. No video's cell has one. */
+    private static final String PHOTO_PAGER_ID = "48.3.3:srx";
     /**
      * The column the detail pager shares with the comment strip under it. The strip's id isn't
      * its own: on 47.1.4 it also names a Space in twenty other layouts, any of which
@@ -1096,8 +1098,10 @@ public final class VideoOverlayHider {
                     bars.fills = wanted[PLAYER_VIEW_TARGET];
                     bars.strips = strips;
                     bars.cellId = cellId;
-                    bars.stickersId = bars.topGoes || bars.bottomGoes
-                            ? resolveIdentifier(activity, activity.getPackageName(), STICKER_COLUMN_ID, false) : 0;
+                    if (bars.topGoes || bars.bottomGoes) {
+                        bars.stickersId = resolveIdentifier(activity, activity.getPackageName(), STICKER_COLUMN_ID, false);
+                        bars.photosId = resolveIdentifier(activity, activity.getPackageName(), PHOTO_PAGER_ID, false);
+                    }
                     placePictures(root, bars, found, TRAVERSAL.selected);
                     applySelectedTargets(ids, hidden, found, TRAVERSAL.selected,
                             touchScale != 1f, detailPager, coverId);

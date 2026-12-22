@@ -7,6 +7,8 @@ package app.morphe.extension.tiktok.feed;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewParent;
+import android.widget.FrameLayout;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 
 import androidx.annotation.Nullable;
@@ -40,6 +42,12 @@ import app.morphe.extension.tiktok.interaction.VideoFit;
  * <p>A picture that fills the screen, or is grown to ({@link SeeThroughStatusBar#fill}), gets the
  * whole cell as before. With Only videos that fill the screen go under the bars (#582) none is
  * grown, so a picture shorter than its cell keeps its place too, clear of a floating pill.
+ *
+ * <p>A photo post holds no video to measure, and its blanks are the 9:16 ones whatever its photos
+ * are. TikTok puts each photo in the middle of a frame at the top of its page, and makes the frame
+ * a share of the page's height that it works out once, as the photo comes in, from the page as it
+ * is then: down to the caption for a photo it shows whole. So the page has to have TikTok's height
+ * before that, and gets the bar's rows only once a photo is in that covers all of it.
  */
 final class PicturePlace {
     /** A picture within this many px of its space's height fills it. */
@@ -69,6 +77,8 @@ final class PicturePlace {
         int cellId;
         /** The id of the column that holds the stickers, or 0. */
         int stickersId;
+        /** The id of the pager a photo post slides its photos in, or 0. */
+        int photosId;
         /** The strips under the pager this app hid. */
         List<View> strips = Collections.emptyList();
     }
@@ -155,7 +165,7 @@ final class PicturePlace {
         boolean between = between(column, over);
         View picture = pictureIn(player);
         int tall = tall(picture, player);
-        if (tall <= 0) return between && !VideoFit.fillsScreen();
+        if (tall <= 0) return (between || photosKeep(player, bars.photosId)) && !VideoFit.fillsScreen();
         if (!bars.fills) return between;
         int most = height - (bars.topGoes ? 0 : over) - (bars.bottomGoes ? 0 : below);
         if (tall + FILLS_SLACK_PX >= most) return false;
@@ -167,6 +177,40 @@ final class PicturePlace {
             return false;
         }
         return tall + FILLS_SLACK_PX < height - over - below;
+    }
+
+    /**
+     * Whether {@code player} holds a photo post that keeps TikTok's page: until a photo that covers
+     * its page is in, and for good with one that doesn't, since the pages share one height.
+     */
+    private static boolean photosKeep(@Nullable View player, int photosId) {
+        if (player == null || photosId == 0) return false;
+        View pager = player.findViewById(photosId);
+        if (!(pager instanceof ViewGroup)) return false;
+        boolean covered = false;
+        for (int i = 0; i < ((ViewGroup) pager).getChildCount(); i++) {
+            View page = ((ViewGroup) pager).getChildAt(i);
+            ImageView photo = photoIn(page);
+            if (photo == null) continue;
+            int frame = ((View) photo.getParent()).getHeight();
+            if (frame <= 0 || page.getHeight() <= 0) continue;
+            if (frame + FILLS_SLACK_PX < page.getHeight()) return true;
+            covered |= photo.getScaleType() == ImageView.ScaleType.CENTER_CROP;
+        }
+        return !covered;
+    }
+
+    /** The photo of {@code page}: the picture in the frame laid straight into it. */
+    @Nullable
+    private static ImageView photoIn(View page) {
+        if (!(page instanceof ViewGroup)) return null;
+        for (int i = 0; i < ((ViewGroup) page).getChildCount(); i++) {
+            View frame = ((ViewGroup) page).getChildAt(i);
+            if (!(frame instanceof FrameLayout) || ((ViewGroup) frame).getChildCount() == 0) continue;
+            View first = ((ViewGroup) frame).getChildAt(0);
+            if (first instanceof ImageView) return (ImageView) first;
+        }
+        return null;
     }
 
     /** Whether TikTok keeps the picture between the tabs at the top and the bar, by the blank {@code over} it. */

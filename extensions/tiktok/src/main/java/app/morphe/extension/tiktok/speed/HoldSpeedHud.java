@@ -22,6 +22,7 @@ import android.widget.FrameLayout;
 import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.Utils;
 import app.morphe.extension.shared.settings.Setting;
+import app.morphe.extension.tiktok.featurecontrols.FeatureControls;
 import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.settings.SettingsStatus;
 import java.lang.ref.WeakReference;
@@ -296,6 +297,7 @@ public final class HoldSpeedHud {
      * unlocks just as it does after a pull, and its signal tells {@link #onPullDown} as usual.
      */
     private static void followSideLock(float x, float density) {
+        if (FeatureControls.holdSpeedLockOff()) return;
         float side = Math.abs(x - lockX);
         boolean arm = sideArmed ? side >= SIDE_UNLOCK_DP * density : side > SIDE_LOCK_DP * density;
         if (arm == sideArmed) return;
@@ -337,6 +339,7 @@ public final class HoldSpeedHud {
     }
 
     static boolean willLock() {
+        if (FeatureControls.holdSpeedLockOff()) return false;
         return startedLocked ? !pulled || slidAway() : pulled;
     }
 
@@ -368,7 +371,8 @@ public final class HoldSpeedHud {
     private static void lockTheSlidSpeed() {
         // A pull here would be TikTok's unlock; after a slide it means lock (#485), so the bridge
         // arms the lock over it the same way.
-        if (!holding || !startedLocked || !slidAway()) return;
+        if (!holding || !startedLocked || !slidAway()
+                || FeatureControls.holdSpeedLockOff()) return;
         Object component = gesture.get();
         float speed = slidSpeed();
         if (component == null) return;

@@ -1704,6 +1704,8 @@ public class Settings extends BaseSettings {
             new StringSetting("session_budget_state", "", false, false);
 
     public static final BooleanSetting ENABLE_LONG_PRESS_SPEED_LOCK = new BooleanSetting("enable_long_press_speed_lock", FALSE, true);
+    /** The other way round: takes TikTok's pull-down lock out of the hold and leaves the hold itself alone (#755). */
+    public static final BooleanSetting DISABLE_LONG_PRESS_SPEED_LOCK = new BooleanSetting("disable_long_press_speed_lock", FALSE, true);
     public static final BooleanSetting NOT_INTERESTED_BUTTON = new BooleanSetting("not_interested_button", FALSE);
     /** After the Not interested button sends its feedback, offers the video's creator, sound and hashtags to the feed filter. */
     public static final BooleanSetting NOT_INTERESTED_ALSO_FILTER = new BooleanSetting("not_interested_also_filter", FALSE);

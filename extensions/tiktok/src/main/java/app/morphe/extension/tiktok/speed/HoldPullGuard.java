@@ -9,6 +9,7 @@ import android.view.View;
 import android.view.ViewParent;
 
 import app.morphe.extension.shared.Logger;
+import app.morphe.extension.tiktok.featurecontrols.FeatureControls;
 import app.morphe.extension.tiktok.settings.Settings;
 import java.lang.ref.WeakReference;
 
@@ -63,7 +64,8 @@ public final class HoldPullGuard {
     }
 
     static boolean wanted() {
-        return Settings.ENABLE_LONG_PRESS_SPEED_LOCK.get() || HoldSpeedHud.enabled();
+        return Settings.ENABLE_LONG_PRESS_SPEED_LOCK.get() && !FeatureControls.holdSpeedLockOff()
+                || HoldSpeedHud.enabled();
     }
 
     /** Clears what a test left behind. */

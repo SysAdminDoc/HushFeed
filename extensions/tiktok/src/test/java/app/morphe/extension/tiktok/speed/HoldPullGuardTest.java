@@ -69,6 +69,7 @@ public class HoldPullGuardTest {
     public void tearDown() {
         HoldPullGuard.resetForTests();
         Settings.ENABLE_LONG_PRESS_SPEED_LOCK.resetToDefault();
+        Settings.DISABLE_LONG_PRESS_SPEED_LOCK.resetToDefault();
         Settings.HOLD_SPEED_SLIDE.resetToDefault();
         SettingsStatus.holdSpeedSlideEnabled = false;
     }
@@ -91,6 +92,15 @@ public class HoldPullGuardTest {
 
     @Test
     public void withBothOffTheFeedStillTakesThePull() {
+        holdThenPull();
+        assertEquals(List.of(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_CANCEL), heard);
+    }
+
+    /** With the lock taken out there's no pull to keep for it, so the feed gets it back (#755). */
+    @Test
+    public void withTheLockTakenOutTheFeedTakesThePull() {
+        Settings.ENABLE_LONG_PRESS_SPEED_LOCK.save(true);
+        Settings.DISABLE_LONG_PRESS_SPEED_LOCK.save(true);
         holdThenPull();
         assertEquals(List.of(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_CANCEL), heard);
     }

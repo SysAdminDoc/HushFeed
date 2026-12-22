@@ -729,7 +729,8 @@
       "fade_bottom_bar_opacity"
     ],
     "Hold-and-slide 2x lock": [
-      "enable_long_press_speed_lock"
+      "enable_long_press_speed_lock",
+      "disable_long_press_speed_lock"
     ],
     "In-app browser privacy guard": [
       "block_webview_js_interfaces"
@@ -2321,6 +2322,12 @@
     "disable_long_press_repost": {
       "field": "DISABLE_LONG_PRESS_REPOST",
       "key": "disable_long_press_repost",
+      "type": "boolean",
+      "default": false
+    },
+    "disable_long_press_speed_lock": {
+      "field": "DISABLE_LONG_PRESS_SPEED_LOCK",
+      "key": "disable_long_press_speed_lock",
       "type": "boolean",
       "default": false
     },

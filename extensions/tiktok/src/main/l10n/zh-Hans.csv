@@ -4028,3 +4028,5 @@ Fade the bottom bar,淡入淡出底部栏
 "Draws the bottom tab bar over the feed at this level, and it still takes taps. At 100 it follows Fade the video controls.",按此透明度在视频上方显示底部标签栏，仍可正常点击。设为 100 时跟随淡入淡出视频控件.
 Hide the Auto scroll icon on videos,在视频上隐藏自动滚动图标
 Hides TikTok's floating Auto scroll icon on videos while leaving Auto scroll in the hold menu alone.,隐藏视频上 TikTok 悬浮的自动滚动图标，同时保留长按菜单中的自动滚动选项.
+Turn off the pull-down speed lock,关闭下拉锁定速度
+"Pulling down while you hold a video won't lock its speed anymore. Holding still speeds it up, and letting go always ends it. Turns off Lock the hold speed with a pull down in Feed screen.",按住视频时下拉不再锁定速度。按住视频仍会加速播放，松手后总会恢复正常。会关闭信息流界面中的“通过下拉锁定保持速度”.

@@ -729,7 +729,8 @@
       "FADE_BOTTOM_BAR_OPACITY"
     ],
     "Hold-and-slide 2x lock": [
-      "ENABLE_LONG_PRESS_SPEED_LOCK"
+      "ENABLE_LONG_PRESS_SPEED_LOCK",
+      "DISABLE_LONG_PRESS_SPEED_LOCK"
     ],
     "In-app browser privacy guard": [
       "BLOCK_WEBVIEW_JS_INTERFACES"

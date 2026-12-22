@@ -49,6 +49,7 @@ public class FeatureSwitchesTest {
                 Settings.HIDE_FEED_SIDEBAR_BUTTON, Settings.DISABLE_FEED_SIDEBAR_SWIPE,
                 Settings.OPEN_STORY_OVER_LIVE, Settings.ENABLE_THOUGHTS,
                 Settings.HIDE_COMMENT_QUICK_REACTIONS, Settings.ENABLE_LONG_PRESS_SPEED_LOCK,
+                Settings.DISABLE_LONG_PRESS_SPEED_LOCK,
                 Settings.ENABLE_NON_PERSONALIZED_SEARCH, Settings.ENABLE_LIVE_SEARCH}) {
             setting.save(setting.defaultValue);
         }
@@ -346,5 +347,20 @@ public class FeatureSwitchesTest {
         assertEquals(40, FeatureControls.overrideLongPressSpeedUpLockDistance(40));
         assertTrue("a distance of zero needs one of ours",
                 FeatureControls.overrideLongPressSpeedUpLockDistance(0) > 0);
+    }
+
+    /** TikTok reads a distance of 0 as no lock, and asks a different setting about the hold (#755). */
+    @Test public void turningTheLockOffLeavesTheHoldAlone() {
+        assertEquals("off, TikTok's own lock stays", 40, FeatureControls.overrideLongPressSpeedUpLockDistance(40));
+
+        Settings.DISABLE_LONG_PRESS_SPEED_LOCK.save(true);
+        assertEquals(0, FeatureControls.overrideLongPressSpeedUpLockDistance(40));
+        assertEquals(0, FeatureControls.overrideLongPressSpeedUpLockDistance(0));
+        assertTrue("the hold still speeds the video up", FeatureControls.overrideLongPressSpeedUpEnabled(true));
+        assertFalse("a hold TikTok has off stays off", FeatureControls.overrideLongPressSpeedUpEnabled(false));
+
+        // A backup can bring both. The lock stays off, as its row says.
+        Settings.ENABLE_LONG_PRESS_SPEED_LOCK.save(true);
+        assertEquals(0, FeatureControls.overrideLongPressSpeedUpLockDistance(40));
     }
 }

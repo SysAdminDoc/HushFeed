@@ -44,7 +44,7 @@ public final class PlaybackPreferenceCategory extends ConditionalPreferenceCateg
     /** Whether this page has anything on it. The row into it asks the same question. */
     public static boolean isAvailable() {
         return hasQualitySettings() || SettingsStatus.videoCoverDelayEnabled
-                || SettingsStatus.playbackSpeedEnabled
+                || SettingsStatus.playbackSpeedEnabled || SettingsStatus.longPressSpeedLockEnabled
                 || SettingsStatus.autoAdvanceEnabled || SettingsStatus.videoFitEnabled
                 || SettingsStatus.fullScreenHoldEnabled || SettingsStatus.fullScreenNextVideosEnabled
                 || SettingsStatus.storyControlsEnabled
@@ -607,8 +607,10 @@ public final class PlaybackPreferenceCategory extends ConditionalPreferenceCateg
             }
         }
 
-        if (SettingsStatus.playbackSpeedEnabled) {
+        if (SettingsStatus.playbackSpeedEnabled || SettingsStatus.longPressSpeedLockEnabled) {
             addPreference(new SectionHeadingPreference(context, "Speed"));
+        }
+        if (SettingsStatus.playbackSpeedEnabled) {
             addPreference(new TogglePreference(context, "Remember the last speed",
                     "Keep the speed you chose for the next video. Off, each new video "
                             + "starts at 1x and a manual choice lasts for that video only.",
@@ -694,6 +696,19 @@ public final class PlaybackPreferenceCategory extends ConditionalPreferenceCateg
                                 + "letting go locks.",
                         Settings.SEE_THROUGH_LOCK_PROMPT));
             }
+        }
+        if (SettingsStatus.longPressSpeedLockEnabled) {
+            TogglePreference unlocked = new TogglePreference(context, "Turn off the pull-down speed lock",
+                    "Pulling down while you hold a video won't lock its speed anymore. Holding still speeds "
+                            + "it up, and letting go always ends it. Turns off Lock the hold speed with a pull "
+                            + "down in Feed screen.",
+                    Settings.DISABLE_LONG_PRESS_SPEED_LOCK);
+            // The switch that forces the lock on is its opposite, so only one of them stays on.
+            unlocked.setOnPreferenceChangeListener((preference, value) -> {
+                if (Boolean.TRUE.equals(value)) Settings.ENABLE_LONG_PRESS_SPEED_LOCK.save(false);
+                return true;
+            });
+            addPreference(unlocked);
         }
         if (hasQualitySettings()) {
             addPreference(new SectionHeadingPreference(context, "Quality"));

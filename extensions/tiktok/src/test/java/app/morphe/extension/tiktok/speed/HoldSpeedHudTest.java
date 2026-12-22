@@ -111,6 +111,7 @@ public class HoldSpeedHudTest {
         Settings.HOLD_SPEED_SLIDE.resetToDefault();
         Settings.HOLD_SPEED_HUD_STYLE.resetToDefault();
         Settings.HOLD_SPEED_SLIDE_AXIS.resetToDefault();
+        Settings.DISABLE_LONG_PRESS_SPEED_LOCK.resetToDefault();
         Settings.HOLD_SPEED.resetToDefault();
         Settings.CUSTOM_SPEEDS.resetToDefault();
         Settings.DEFAULT_SPEED_ENABLED.resetToDefault();
@@ -732,6 +733,31 @@ public class HoldSpeedHudTest {
         assertFalse("the slide opens the padlock, TikTok's unlock", shown().locked());
         HoldSpeedHud.onHoldRelease();
         assertTrue("an unlock locks no new speed", armed.isEmpty());
+    }
+
+    /** The slide goes on working with the lock taken out, and nothing it does locks a speed (#755). */
+    @Test
+    public void withTheLockTurnedOffTheSlideNeverLocks() {
+        Settings.DISABLE_LONG_PRESS_SPEED_LOCK.save(true);
+        Settings.HOLD_SPEED_SLIDE_AXIS.save(HoldSpeedHud.UP_DOWN);
+        HoldSpeedHud.onHoldPress(component);
+        move(0, 0);
+        move(0, -(DEAD_ZONE + STEP + 2));
+        assertEquals(List.of(2.25f), applied);
+        move(SIDE_LOCK + 10, -(DEAD_ZONE + STEP + 2));
+        assertTrue("a slide to the side armed the lock", pulls.isEmpty());
+        assertFalse(shown().locked());
+        HoldSpeedHud.onHoldRelease();
+
+        // A video already at the hold speed counts as locked to TikTok, and sliding off it locked
+        // the new speed on the way out.
+        HoldSpeedHud.onHoldPress(component);
+        HoldSpeedHud.onHoldFrom(2f);
+        assertFalse(shown().locked());
+        move(0, 0);
+        move(0, -(DEAD_ZONE + STEP + 2));
+        HoldSpeedHud.onHoldRelease();
+        assertTrue("letting go locked the speed", armed.isEmpty());
     }
 
     @Test

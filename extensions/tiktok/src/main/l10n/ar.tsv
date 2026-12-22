@@ -4892,3 +4892,7 @@ Fade the bottom bar	إخفاء الشريط السفلي تدريجيا
 Draws the bottom tab bar over the feed at this level, and it still takes taps. At 100 it follows Fade the video controls.	يعرض شريط التبويب السفلي فوق الفيديو بهذا المستوى، مع بقائه قابلا للنقر. عند 100 يتبع إخفاء عناصر التحكم في الفيديو تدريجيا.
 Hide the Auto scroll icon on videos	إخفاء أيقونة التمرير التلقائي على الفيديوهات
 Hides TikTok's floating Auto scroll icon on videos while leaving Auto scroll in the hold menu alone.	يخفي أيقونة التمرير التلقائي العائمة لـ TikTok على الفيديوهات مع إبقاء التمرير التلقائي في قائمة الضغط المطول.
+# context: Playback page, Speed section: a switch that takes TikTok's gesture away where pulling down on a held video locks its fast speed (#755)
+Turn off the pull-down speed lock	إيقاف قفل السرعة بالسحب للأسفل
+# context: note under 'Turn off the pull-down speed lock' (#755). 'Holding still speeds it up' means a hold keeps speeding the video up as before; 'Lock the hold speed with a pull down' is the opposite switch on the Feed screen page and keeps its translated name
+Pulling down while you hold a video won't lock its speed anymore. Holding still speeds it up, and letting go always ends it. Turns off Lock the hold speed with a pull down in Feed screen.	لن يؤدي السحب للأسفل أثناء الضغط على الفيديو إلى قفل سرعته بعد الآن. يظل الضغط المطول يسرّع الفيديو، ويتوقف ذلك دائمًا عند رفع إصبعك. يوقف «قفل سرعة التثبيت بالسحب للأسفل» في شاشة الخلاصة.

@@ -4605,3 +4605,7 @@ Fade the bottom bar	Atenuar la barra inferior
 Draws the bottom tab bar over the feed at this level, and it still takes taps. At 100 it follows Fade the video controls.	Muestra la barra de pestañas inferior sobre el vídeo a este nivel, y se puede seguir tocando. En 100 sigue a Atenuar los controles del vídeo.
 Hide the Auto scroll icon on videos	Ocultar el icono de desplazamiento automático en los videos
 Hides TikTok's floating Auto scroll icon on videos while leaving Auto scroll in the hold menu alone.	Oculta el icono flotante de desplazamiento automático de TikTok en los videos sin quitarlo del menú al mantener pulsado.
+# context: Playback page, Speed section: a switch that takes TikTok's gesture away where pulling down on a held video locks its fast speed (#755)
+Turn off the pull-down speed lock	Desactivar el bloqueo de velocidad al deslizar hacia abajo
+# context: note under 'Turn off the pull-down speed lock' (#755). 'Holding still speeds it up' means a hold keeps speeding the video up as before; 'Lock the hold speed with a pull down' is the opposite switch on the Feed screen page and keeps its translated name
+Pulling down while you hold a video won't lock its speed anymore. Holding still speeds it up, and letting go always ends it. Turns off Lock the hold speed with a pull down in Feed screen.	Deslizar hacia abajo mientras mantienes pulsado un video ya no fijará su velocidad. Mantener pulsado sigue acelerándolo y al soltar siempre termina. Desactiva «Fijar la velocidad al mantener pulsado deslizando hacia abajo» en Pantalla del feed.

@@ -4030,3 +4030,5 @@ Fade the bottom bar,Pudarkan bilah bawah
 "Draws the bottom tab bar over the feed at this level, and it still takes taps. At 100 it follows Fade the video controls.","Menampilkan bilah tab bawah di atas video pada tingkat ini, dan tetap bisa diketuk. Pada 100 mengikuti Pudarkan kontrol video."
 Hide the Auto scroll icon on videos,Sembunyikan ikon gulir otomatis di video
 Hides TikTok's floating Auto scroll icon on videos while leaving Auto scroll in the hold menu alone.,Menyembunyikan ikon gulir otomatis mengambang milik TikTok di video tanpa menghapusnya dari menu tekan lama.
+Turn off the pull-down speed lock,Matikan kunci kecepatan dengan tarik ke bawah
+"Pulling down while you hold a video won't lock its speed anymore. Holding still speeds it up, and letting go always ends it. Turns off Lock the hold speed with a pull down in Feed screen.","Menarik ke bawah saat menahan video tidak lagi mengunci kecepatannya. Menahan video tetap mempercepatnya, dan melepasnya selalu mengakhirinya. Mematikan Kunci kecepatan tahan dengan tarik ke bawah di Layar feed."

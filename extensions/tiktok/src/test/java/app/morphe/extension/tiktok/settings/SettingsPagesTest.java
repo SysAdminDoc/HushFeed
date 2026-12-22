@@ -3295,6 +3295,33 @@ assertEquals(View.LAYOUT_DIRECTION_RTL, configuration.getLayoutDirection());
         }
     }
 
+    /** #755: the switch that takes the pull-down lock out and the one that forces it on can't both stay on. */
+    @Test public void theTwoSpeedLockSwitchesTurnEachOtherOff() throws Exception {
+        boolean lock = SettingsStatus.longPressSpeedLockEnabled;
+        try (var owner = Robolectric.buildActivity(PageActivity.class).setup().visible()) {
+            Activity activity = owner.get();
+            Utils.setContext(activity);
+            SettingsStatus.longPressSpeedLockEnabled = true;
+            Settings.ENABLE_LONG_PRESS_SPEED_LOCK.save(true);
+            Preference off = findPreference(attachSection(activity, "PLAYBACK").getPreferenceScreen(),
+                    "Turn off the pull-down speed lock");
+            assertNotNull("the row is not on Playback", off);
+            off.getOnPreferenceChangeListener().onPreferenceChange(off, true);
+            assertFalse(Settings.ENABLE_LONG_PRESS_SPEED_LOCK.savedValue());
+
+            Settings.DISABLE_LONG_PRESS_SPEED_LOCK.save(true);
+            Preference on = findPreference(attachSection(activity, "INTERFACE").getPreferenceScreen(),
+                    "Lock the hold speed with a pull down");
+            assertNotNull("the row is not on Feed screen", on);
+            on.getOnPreferenceChangeListener().onPreferenceChange(on, true);
+            assertFalse(Settings.DISABLE_LONG_PRESS_SPEED_LOCK.savedValue());
+        } finally {
+            Settings.ENABLE_LONG_PRESS_SPEED_LOCK.resetToDefault();
+            Settings.DISABLE_LONG_PRESS_SPEED_LOCK.resetToDefault();
+            SettingsStatus.longPressSpeedLockEnabled = lock;
+        }
+    }
+
     /**
      * #630, #631: TikTok Lite's Feed screen. Its Double tap offers only TikTok default and Do
      * nothing, and Keep Clear display across videos shows without the automatic clear display

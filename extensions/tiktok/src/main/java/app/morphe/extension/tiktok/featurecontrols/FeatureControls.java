@@ -46,11 +46,21 @@ public final class FeatureControls {
         }
     }
 
+    /** Whether the hold speed's lock is switched off (#755). It wins over the switch that turns it on. */
+    public static boolean holdSpeedLockOff() {
+        return Settings.DISABLE_LONG_PRESS_SPEED_LOCK.get();
+    }
+
     public static boolean overrideLongPressSpeedUpEnabled(boolean enabled) {
         return Settings.ENABLE_LONG_PRESS_SPEED_LOCK.get() || enabled;
     }
 
+    /**
+     * How far down the pull has to go to lock the hold speed. TikTok reads 0 as no lock at all,
+     * and whether a hold speeds the video up is a separate answer, so the hold keeps working.
+     */
     public static int overrideLongPressSpeedUpLockDistance(int distanceDp) {
+        if (holdSpeedLockOff()) return 0;
         if (!Settings.ENABLE_LONG_PRESS_SPEED_LOCK.get()) return distanceDp;
         return distanceDp > 0 ? distanceDp : DEFAULT_LONG_PRESS_LOCK_DISTANCE_DP;
     }

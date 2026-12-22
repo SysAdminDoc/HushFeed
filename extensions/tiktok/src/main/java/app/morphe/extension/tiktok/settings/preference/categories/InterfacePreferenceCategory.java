@@ -1516,13 +1516,19 @@ public final class InterfacePreferenceCategory extends ConditionalPreferenceCate
         // Three more long presses, each its own patch. They sat under Player on the App page,
         // two pages away from the Long press row they belong beside.
         if (SettingsStatus.longPressSpeedLockEnabled) {
-            addPreference(new TogglePreference(
+            TogglePreference locked = new TogglePreference(
                     context,
                     "Lock the hold speed with a pull down",
                     "Use TikTok's own hold, pull down and release gesture to keep playing at the hold speed, "
                             + "2x unless Playback sets another.",
                     Settings.ENABLE_LONG_PRESS_SPEED_LOCK
-            ));
+            );
+            // Playback's switch that takes the lock out is its opposite (#755).
+            locked.setOnPreferenceChangeListener((preference, value) -> {
+                if (Boolean.TRUE.equals(value)) Settings.DISABLE_LONG_PRESS_SPEED_LOCK.save(false);
+                return true;
+            });
+            addPreference(locked);
         }
         if (SettingsStatus.disableLongPressQuickShareEnabled) {
             addPreference(new TogglePreference(

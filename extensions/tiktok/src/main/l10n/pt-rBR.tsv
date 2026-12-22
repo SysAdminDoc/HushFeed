@@ -4605,3 +4605,7 @@ Fade the bottom bar	Esmaecer a barra inferior
 Draws the bottom tab bar over the feed at this level, and it still takes taps. At 100 it follows Fade the video controls.	Mostra a barra de abas inferior sobre o vídeo nesse nível, e ela continua recebendo toques. Em 100 segue Esmaecer os controles do vídeo.
 Hide the Auto scroll icon on videos	Ocultar o ícone de Auto scroll nos vídeos
 Hides TikTok's floating Auto scroll icon on videos while leaving Auto scroll in the hold menu alone.	Oculta o ícone flutuante de Auto scroll do TikTok nos vídeos sem tirar a opção do menu ao segurar.
+# context: Playback page, Speed section: a switch that takes TikTok's gesture away where pulling down on a held video locks its fast speed (#755)
+Turn off the pull-down speed lock	Desativar a trava de velocidade ao puxar para baixo
+# context: note under 'Turn off the pull-down speed lock' (#755). 'Holding still speeds it up' means a hold keeps speeding the video up as before; 'Lock the hold speed with a pull down' is the opposite switch on the Feed screen page and keeps its translated name
+Pulling down while you hold a video won't lock its speed anymore. Holding still speeds it up, and letting go always ends it. Turns off Lock the hold speed with a pull down in Feed screen.	Puxar para baixo enquanto você segura um vídeo não trava mais a velocidade. Segurar continua acelerando o vídeo, e soltar sempre encerra. Desativa Travar a velocidade de segurar puxando para baixo em Tela do feed.

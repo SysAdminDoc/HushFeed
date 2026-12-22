@@ -2490,6 +2490,24 @@
           "values": null
         },
         {
+          "key": "find_commenter",
+          "title": "Default: find commenter",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "highlighted_commenters",
+          "title": "Default: highlighted commenters",
+          "description": null,
+          "required": false,
+          "type": "kotlin.String",
+          "default": "",
+          "values": null
+        },
+        {
           "key": "block_from_comment",
           "title": "Default: block from comment",
           "description": null,
@@ -5730,6 +5748,114 @@
           "values": null
         },
         {
+          "key": "tab_hold_menu",
+          "title": "Default: tab hold menu",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "hold_home_search",
+          "title": "Default: hold home search",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": true,
+          "values": null
+        },
+        {
+          "key": "hold_home_following",
+          "title": "Default: hold home following",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": true,
+          "values": null
+        },
+        {
+          "key": "hold_home_friends",
+          "title": "Default: hold home friends",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": true,
+          "values": null
+        },
+        {
+          "key": "hold_home_other_tabs",
+          "title": "Default: hold home other tabs",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": true,
+          "values": null
+        },
+        {
+          "key": "hold_home_settings",
+          "title": "Default: hold home settings",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": true,
+          "values": null
+        },
+        {
+          "key": "hold_home_hidden_tabs",
+          "title": "Default: hold home hidden tabs",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "hold_inbox_read_receipts",
+          "title": "Default: hold inbox read receipts",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": true,
+          "values": null
+        },
+        {
+          "key": "hold_profile_settings",
+          "title": "Default: hold profile settings",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": true,
+          "values": null
+        },
+        {
+          "key": "hold_profile_watch_history",
+          "title": "Default: hold profile watch history",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": true,
+          "values": null
+        },
+        {
+          "key": "hold_profile_activity_center",
+          "title": "Default: hold profile activity center",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": true,
+          "values": null
+        },
+        {
+          "key": "hold_profile_switch_account",
+          "title": "Default: hold profile switch account",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": true,
+          "values": null
+        },
+        {
           "key": "search_instead_of_home",
           "title": "Default: search instead of home",
           "description": null,
@@ -5935,7 +6061,7 @@
     },
     {
       "name": "Fit the video to the screen",
-      "description": "Shows the whole video instead of cutting off its sides on folding phones, squarer screens and split screen, and fits photo slideshows whole on squarer screens. Four more switches cover the whole screen instead. One crops the video, one stretches it, one does a little of each and one keeps the middle at its own shape and stretches only the top and bottom. Starts off. Turn it on in Hushfeed settings > Playback.",
+      "description": "Shows the whole video instead of cutting off its sides on folding phones, squarer screens and split screen, and fits photo slideshows whole on squarer screens. Four more switches cover the whole screen instead. One crops the video, one stretches it, one does a little of each and one keeps the middle at its own shape and stretches only the top and bottom. Two more are for landscape and square videos on OLED screens: one shifts each video a little and one puts a blurred still of it in the black space. Starts off. Turn it on in Hushfeed settings > Playback.",
       "category": "Playback",
       "use": true,
       "dependencies": [
@@ -6037,6 +6163,24 @@
         {
           "key": "keep_middle_video_to_screen",
           "title": "Default: keep middle video to screen",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "shift_wide_videos",
+          "title": "Default: shift wide videos",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "wide_video_backdrop",
+          "title": "Default: wide video backdrop",
           "description": null,
           "required": false,
           "type": "kotlin.Boolean",
@@ -7638,6 +7782,24 @@
           "values": null
         },
         {
+          "key": "show_seen_times",
+          "title": "Default: show seen times",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "say_when_blocked",
+          "title": "Default: say when blocked",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
           "key": "keep_chat_place",
           "title": "Default: keep chat place",
           "description": null,
@@ -9029,6 +9191,15 @@
           "values": null
         },
         {
+          "key": "outline_feed_buttons",
+          "title": "Default: outline feed buttons",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
           "key": "fade_top_tabs_opacity",
           "title": "Default: fade top tabs opacity",
           "description": null,
@@ -9089,6 +9260,15 @@
         {
           "key": "enable_long_press_speed_lock",
           "title": "Default: enable long press speed lock",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "disable_long_press_speed_lock",
+          "title": "Default: disable long press speed lock",
           "description": null,
           "required": false,
           "type": "kotlin.Boolean",
@@ -12643,6 +12823,15 @@
           "required": false,
           "type": "kotlin.Boolean",
           "default": true,
+          "values": null
+        },
+        {
+          "key": "keep_for_you_list",
+          "title": "Default: keep for you list",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
           "values": null
         },
         {

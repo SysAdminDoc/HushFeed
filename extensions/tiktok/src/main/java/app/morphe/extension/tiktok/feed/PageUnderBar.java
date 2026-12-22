@@ -71,6 +71,8 @@ final class PageUnderBar {
         int retakes;
         /** The bands that made up the room under it, GONE while it's down. */
         final List<WeakReference<View>> bands = new ArrayList<>();
+        /** What each of them was before: a space keeps its room INVISIBLE. */
+        final List<Integer> bandsWere = new ArrayList<>();
 
         Grown(View anchor, ViewGroup parent, int grow) {
             this.parent = new WeakReference<>(parent);
@@ -197,6 +199,25 @@ final class PageUnderBar {
             if (!onScreen(list, mask)) continue;
             int bottom = rowsBottom(list, first);
             if (bottom > barTop + 1 && bottom >= frameBottom - slack) return true;
+        }
+        return false;
+    }
+
+    /**
+     * Whether a page is in front over {@code bar}, laid out. With Home picked ({@code home}) it has
+     * to show a list of its own, Community's or Shop's: with none it's the feed still loading,
+     * whose bar stays clear.
+     */
+    static boolean pageShown(@Nullable View bar, int cellId, boolean home) {
+        if (bar == null || !bar.isShown() || bar.getHeight() <= 0) return false;
+        ViewGroup mask = VideoUnderGestureBar.maskOf(bar);
+        View first = mask != null ? mask.getChildAt(0) : null;
+        if (!(first instanceof ViewGroup) || !first.isShown() || first.getHeight() <= 0) return false;
+        if (!home) return true;
+        List<ViewGroup> lists = new ArrayList<>();
+        collectLists((ViewGroup) first, cellId, 0, lists);
+        for (ViewGroup list : lists) {
+            if (onScreen(list, mask)) return true;
         }
         return false;
     }
@@ -366,6 +387,7 @@ final class PageUnderBar {
         if (parent.getClipToPadding()) parent.setClipToPadding(false);
         for (View band : bandsUnder(parent, anchor)) {
             grown.bands.add(new WeakReference<>(band));
+            grown.bandsWere.add(band.getVisibility());
             band.setVisibility(View.GONE);
         }
         String name = anchor.getClass().getSimpleName();
@@ -404,25 +426,52 @@ final class PageUnderBar {
     /**
      * The plain views that make up {@code parent}'s room under {@code anchor}: a band TikTok keeps
      * the bar's room with (Community's column ends in one), which would draw over the page and,
-     * in a column shared by weight, keep its room from it. Only bare {@link View}s, which hold
-     * nothing a hidden band could take away, and none at all when anything else is in the room.
+     * in a column shared by weight, keep its room from it. Only bare {@link View}s and spaces,
+     * which hold nothing a hidden band could take away, and none at all when anything else is in
+     * the room.
      */
     private static List<View> bandsUnder(ViewGroup parent, View anchor) {
         List<View> bands = new ArrayList<>();
         for (int i = 0; i < parent.getChildCount(); i++) {
             View child = parent.getChildAt(i);
-            if (child == anchor || child.getVisibility() != View.VISIBLE
+            boolean space = isSpace(child);
+            if (child == anchor || !(child.getVisibility() == View.VISIBLE
+                    || space && child.getVisibility() == View.INVISIBLE)
                     || child.getWidth() == 0 || child.getHeight() == 0) {
                 continue;
             }
             boolean across = child.getLeft() < anchor.getRight() && child.getRight() > anchor.getLeft();
             if (!across || child.getBottom() <= anchor.getBottom()) continue;
-            if (child.getClass() != View.class || child.getTop() < anchor.getBottom() - 1) {
+            if (child.getClass() != View.class && !space || child.getTop() < anchor.getBottom() - 1) {
                 return new ArrayList<>();
             }
             bands.add(child);
         }
         return bands;
+    }
+
+    /**
+     * Whether {@code view} is a space, a view that only keeps room: Android's own, or the support
+     * library's, which TikTok's build renames (Inbox's column ends in one on 48.3.3). That one
+     * hides itself as it's made, which still keeps its room, and is told by what it is: made
+     * straight from {@link View}, with a {@code draw} of its own that skips the background and no
+     * {@code onDraw}.
+     */
+    private static boolean isSpace(View view) {
+        if (view instanceof android.widget.Space) return true;
+        Class<?> type = view.getClass();
+        if (type.getSuperclass() != View.class || view.getBackground() != null || view.isClickable()) return false;
+        try {
+            type.getDeclaredMethod("draw", android.graphics.Canvas.class);
+        } catch (NoSuchMethodException e) {
+            return false;
+        }
+        try {
+            type.getDeclaredMethod("onDraw", android.graphics.Canvas.class);
+            return false;
+        } catch (NoSuchMethodException e) {
+            return true;
+        }
     }
 
     /** The view this class sent down that {@code list} is in, or is. */
@@ -482,7 +531,7 @@ final class PageUnderBar {
         }
         for (WeakReference<View> reference : grown.bands) {
             View band = reference.get();
-            if (band == null || band.getVisibility() != View.VISIBLE) continue;
+            if (band == null || band.getVisibility() == View.GONE) continue;
             if (++grown.retakes > MAX_RETAKES) {
                 refuse(anchor, "TikTok keeps showing the band under it");
                 return false;
@@ -547,9 +596,9 @@ final class PageUnderBar {
         }
         ViewGroup parent = grown.parent.get();
         if (parent != null && grown.parentClips && !parent.getClipToPadding()) parent.setClipToPadding(true);
-        for (WeakReference<View> reference : grown.bands) {
-            View band = reference.get();
-            if (band != null && band.getVisibility() == View.GONE) band.setVisibility(View.VISIBLE);
+        for (int i = 0; i < grown.bands.size(); i++) {
+            View band = grown.bands.get(i).get();
+            if (band != null && band.getVisibility() == View.GONE) band.setVisibility(grown.bandsWere.get(i));
         }
     }
 

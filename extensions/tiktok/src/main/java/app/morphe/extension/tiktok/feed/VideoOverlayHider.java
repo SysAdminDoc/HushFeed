@@ -1015,8 +1015,8 @@ public final class VideoOverlayHider {
                     rise = Math.round(barLeft * rise);
                     pillLiftNow = pillLift;
                     boolean pagesUnder = seeThroughBar && Settings.PAGES_UNDER_BOTTOM_BAR.get();
-                    boolean feedInFront = seeThroughBar && FeedVisibility.isOnFeed(activity)
-                            && feedCellOnScreen(root, cellId);
+                    boolean feedShown = seeThroughBar && feedCellOnScreen(root, cellId);
+                    boolean feedInFront = feedShown && FeedVisibility.isOnFeed(activity);
                     // With Pages under the bar, a page that stops at the bar's top, Home's
                     // Community grid or another tab's, runs on under it instead, its last row
                     // still clear of the tabs (#436). The feed's own pager is never one.
@@ -1030,15 +1030,20 @@ public final class VideoOverlayHider {
                     // A video playing on under the bar off the feed, a LIVE on Home's LIVE tab,
                     // keeps the bar clear over it like the feed's own: neither the fill nor the
                     // pill's painted strip goes over the bottom of its picture (#656).
-                    boolean videoUnder = !feedInFront && !pageUnder && (rise > 0 || stopAtBar)
+                    boolean videoUnder = seeThroughBar && !feedInFront && !pageUnder
                             && PageUnderBar.videoRunsUnder(bottomTabs);
-                    boolean runsUnder = !feedInFront && !pageUnder && !videoUnder && (rise > 0 || stopAtBar)
+                    boolean runsUnder = seeThroughBar && !feedInFront && !pageUnder && !videoUnder
                             && PageUnderBar.runsUnder(bottomTabs, cellId);
                     SeeThroughBottomBar.paintRiseStrip(tabs,
                             rise > 0 && !feedInFront && !pageUnder && !runsUnder && !videoUnder);
                     // With Pages under the bar off, that page stops at the bar like the others: the
                     // bar is filled the color around it, under the pill or as the clear bar (#582).
-                    SeeThroughBottomBar.fillUnder(bottomTabs, stopAtBar && runsUnder);
+                    // A page that does stop there keeps TikTok's color behind the clear bar's tabs,
+                    // with nothing of its own to show through them (#776).
+                    boolean stopsShort = seeThroughBar && !floatingBarNow && !feedShown
+                            && !pageUnder && !videoUnder && !runsUnder
+                            && PageUnderBar.pageShown(bottomTabs, cellId, FeedVisibility.isOnFeed(activity));
+                    SeeThroughBottomBar.fillUnder(bottomTabs, stopAtBar && runsUnder || stopsShort);
                     GlassBarMotion.followFeed(tabs, feedPagerUnder(tabs, activity, root, cellId));
                     // The feed goes on under the gesture bar too, while it's the page in front: the
                     // tab host's other pages keep the room TikTok gives them (#408), but for one

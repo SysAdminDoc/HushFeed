@@ -67,6 +67,12 @@ public final class SeeThroughBottomBar {
             super(Color.TRANSPARENT);
         }
 
+        /** TikTok's color for its bar on this page, kept for it and not painted (#776). */
+        @Override
+        public void setColor(int color) {
+            keepTheirColor(this, color);
+        }
+
         @Override
         public void setAlpha(int alpha) {
             fade = alpha;
@@ -77,7 +83,7 @@ public final class SeeThroughBottomBar {
         void fill(int color) {
             if (filled == color) return;
             filled = color;
-            setColor(color);
+            super.setColor(color);
             super.setAlpha(fade);
         }
     }
@@ -1733,8 +1739,13 @@ public final class SeeThroughBottomBar {
             lens = new TabLens(density, this, null, !clear);
         }
 
+        /** Over TikTok's own bar its color is taken as it comes; the clear one keeps it unpainted (#776). */
         @Override
         public void setColor(int color) {
+            if (clear) {
+                keepTheirColor(this, color);
+                return;
+            }
             base = color;
             super.setColor(color);
         }
@@ -1757,7 +1768,8 @@ public final class SeeThroughBottomBar {
         void fill(int color) {
             if (filled == color) return;
             filled = color;
-            setColor(color);
+            base = color;
+            super.setColor(color);
             super.setAlpha(fade);
         }
 
@@ -1932,6 +1944,22 @@ public final class SeeThroughBottomBar {
         if (!(original instanceof ColorDrawable)) return;
         int color = ((ColorLensBackground) current).baseColor();
         if (((ColorDrawable) original).getColor() != color) ((ColorDrawable) original).setColor(color);
+    }
+
+    /**
+     * TikTok sets its bar's color for the page it moves to, white on a light Profile, black on
+     * Friends, and Android repaints a {@link ColorDrawable} background in place, our clear one
+     * included, so a solid band stood behind the tabs on every page but the feed (#776). The color
+     * goes to TikTok's own background instead, for {@link #stripColor} and for the way back.
+     */
+    private static void keepTheirColor(Drawable clear, int color) {
+        ViewGroup bar = barOf(clear);
+        if (bar == null) return;
+        Drawable theirs = BACKGROUNDS.get(bar);
+        if (theirs instanceof ColorDrawable) ((ColorDrawable) theirs).setColor(color);
+        else BACKGROUNDS.put(bar, new ColorDrawable(color));
+        // A pass before the next frame fills the bar the new color where it's filled.
+        bar.invalidate();
     }
 
     /** Bars whose background this class replaced, with the drawable each had. */

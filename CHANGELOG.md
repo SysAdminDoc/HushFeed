@@ -15,7 +15,7 @@ Every Hushfeed release, newest first.
 * New `Highlighted commenters` list on the Comments page. Comments and replies by the usernames on it get a colored edge on every video. You can add or remove someone from the menu on their comment too (#763).
 * New `Say when someone blocks you` switch under Hushfeed settings > Inbox, in the new `Blocks` group. When someone you follow or chat with blocks or unblocks you, a short note says so. It reads what TikTok already loads for your chats and the profiles you open, so nothing extra is fetched and the note can come later than the block. `Show who blocked you` lists everyone it noticed, and `Account facts` shows it too (#550).
 * New `Menu on a held bottom tab` switch in Feed tabs. Press and hold Home, Inbox or Profile and a small menu opens above the tab. Home can list Hushfeed settings, Search, Friends, Following and your other feed tabs, and `Hidden feed tabs in the Home menu` adds the ones you turned off. Inbox turns read receipts on or off. Profile has Hushfeed settings, Watch history, Activity center and Switch account. You pick the rows for each tab. It starts off (#762).
-* New `Keep the For You list after a restart` switch on the Playback page. For You opens at the video you left, even after TikTok was closed, with the videos around it still there and new ones below. The list is kept for two days, and it's dropped when you switch accounts or TikTok updates. It starts off and needs `Resume videos after scrolling` patched (#761).
+* New `Keep the For You list after a restart` switch on the Playback page. When your phone stops TikTok in the background or restarts, For You opens at the video you left, with the videos around it still there and new ones below. The list is kept for two days, and it's dropped when you switch accounts or TikTok updates. It starts off and needs `Resume videos after scrolling` patched (#761).
 * `Remove feed ads` is now separate switches in Hushfeed settings > Feed filter, so you can hide one kind of promotion and keep another. `Remove feed ads` hides ads alone, the new `Hide creator commission posts` starts on, and `Hide paid partnerships` and `Hide promotional music` each work on their own. The new `Also hide them on profiles` takes all three off profile pages too. If you're updating, Hushfeed keeps hiding what it hid before. Thanks to @CxdeBits (#718).
 * New `Hide the Share with bar` switch on the Feed screen page, under `Hide the quick comment bar`. It takes out the bar with your friends' pictures that TikTok puts under some videos to send them in one tap. The share button on the right still works (#713).
 * New `Keep stats of your videos` switch under Profile, below `Follow history`. When your own profile loads, the views, likes, comments, shares and saves TikTok already sent for your videos get noted with the time. `Your video stats` shows how fast each video grew, its views over the last day and which times of day your videos picked up fastest in their first three days. It saves as a CSV too, nothing is fetched or sent anywhere, and `Clear` has an Undo (#690).
@@ -46,7 +46,7 @@ Every Hushfeed release, newest first.
 * New `Hide every pop-up` switch on the Feed screen page, right above the `Block popups` checklist. It hides every prompt and promo sheet TikTok's pop-up layer tries to show, the ones you haven't seen yet too, so you don't have to tick them one at a time. Sign-in, CAPTCHA, verification, age, privacy and ban prompts still show. It starts off (#647).
 * `Hide tips on your profile` also hides the "+ Add college" pill under your bio. You can still add a school from Edit profile (#647).
 * New `Keep the video below the top tabs` switch on the Playback page, under `Fill a tall screen instead`. With `Fit the video to the screen` on, a video in the main feed used to sit with its top behind For You and Following. Now it starts just under them, and a video too tall for the room left gets a little smaller. It starts off (#647).
-* The About your TikTok account card at the top of Hushfeed settings has two new links. `Show them` lists every switch TikTok can see, the ones with the red !, with the page each one is on, and a tap takes you right to it. `Turn them all off` turns off the ones that are on in one tap, with an Undo in case you change your mind. If you've already tapped Got it, both are in About Hushfeed > About your TikTok account too (#622).
+* The About your TikTok account card at the top of Hushfeed settings has two new links. `Show them` lists every switch TikTok can see, the ones with the red exclamation mark, with the page each one is on, and a tap takes you right to it. `Turn them all off` turns off the ones that are on in one tap, with an Undo in case you change your mind. If you've already tapped Got it, both are in About Hushfeed > About your TikTok account too (#622).
 * A `Region check` card sits at the top of the Region page while `Override SIM details` is on. It lists the country your SIM, operator code, locale and typed time zone each point to, and the store region TikTok's own servers saved with where it came from. It's all read on your phone, and nothing is looked up online. By default TikTok's servers still get your real SIM, so a store region from the country you're in is normal and the card says so. Only your own settings naming different countries reads as a mismatch. `Turn overrides off` switches `Override SIM details` off in one tap, with Undo (#688).
 * New `Hide TikTok's sticker sets` switch under Hiding on the Comments page. It takes TikTok's own sticker sets out of the sticker panel in comments and chats, the ones TikTok puts there for you and any you added from its sticker store. Sets you made stay. It starts off (#640).
 * New `Folder per creator` switch on the Downloads page, under `Photo filename`. Each creator's videos and photos go in a folder named after them, inside your video and photo destinations. It does what starting a filename with `{creator}/` already did, so you don't have to know that trick. It starts off (#706).
@@ -120,7 +120,7 @@ Every Hushfeed release, newest first.
 * Simplified Chinese now uses 推荐 for For You, 关注 for Following and 清屏 for Clear display. The filter for unpersonalized videos also says which videos it hides.
 * When you open replies while signed out, a message tells you if TikTok didn't load any more. Replies already on screen stay there.
 * Keep Watch history and Keep Search history can put the shortcuts back on your profile if TikTok has shown them on this account before.
-* Translators can edit a settings file in Weblate and bring it back as XLIFF. A local test with Russian kept every source key, placeholder and plural form intact.
+* **Tooling:** Translators can edit a settings file in Weblate and bring it back as XLIFF. A local test with Russian kept every source key, placeholder and plural form intact.
 * Grayscale videos in Playback turns feed and search videos black and white. The controls keep their colors. This can use more battery.
 * Remove watermark also works when you save your own unpublished photo draft to this phone. Required marks stay in place.
 * Hide Streak Pet removes its chat shortcuts and floating widget. Streak invitations have a separate switch.
@@ -205,7 +205,7 @@ Every Hushfeed release, newest first.
 * Hiding call buttons in a chat works with TikTok 48.3.3's new title bar and leaves Starred in place.
 * You can now pick who to unfollow after checking who follows you back. Everyone starts unchecked. A retry only includes people you picked.
 * In Inbox, `Hide the Create a story page` now hides the Add close friends prompt too. Restart TikTok after changing it.
-* Updating the TikTok target keeps older build notes intact. If a name still needs checking, its version label stays put.
+* **Tooling:** Updating the TikTok target keeps older build notes intact. If a name still needs checking, its version label stays put.
 * Turn on Separate download buttons in Downloads to choose a video with or without the watermark each time you open Share.
 * Turning off Remove watermark now keeps TikTok’s watermarked copy when you save photos or videos, even with a video quality selected.
 * Turn on Also filter it to keep your choices from TikTok’s Not interested sheet. Tap Submit to add the selected creator, song or hashtags to your local filters.
@@ -238,8 +238,8 @@ Every Hushfeed release, newest first.
 * Hide playable games also catches Minis posts that use a single link or a game card. Other mini apps stay in the feed.
 * The diagnostic report separates failed likes from those TikTok accepted. A reply with no readable status counts as unconfirmed. The same check covers LIVE chat.
 * Turn on **Edit unread count** in Inbox, then press and hold a chat to set its count on this phone. The number stays through refreshes and restarts. **Reset unread counts** brings back the real counts for this account. Read receipts stay the same.
-* The feed, LIVE and settings patches check which values TikTok still needs before reusing a register.
-* If a patch needs a register that TikTok's method doesn't have, the error now names the method and shows its register count.
+* **Tooling:** The feed, LIVE and settings patches check which values TikTok still needs before reusing a register.
+* **Tooling:** If a patch needs a register that TikTok's method doesn't have, the error now names the method and shows its register count.
 * **Tooling:** Compressed settings text and release notes cut the extension from 11,196,968 to 7,641,948 bytes in local tests. The test bundle went from 11,168,191 to 10,630,732 bytes. The first Thai lookup took 5.32 ms in Robolectric. Hushfeed now reuses each language table (#441).
 * Browser protection keeps TikTok's controls off outside pages even when the browser is slow to switch pages.
 * Restoring a backup tells you which privacy switches it turned off and where shared links and downloads now go.
@@ -247,12 +247,12 @@ Every Hushfeed release, newest first.
 * Long filenames keep their extensions and album numbers. Videos leave room for the subtitle language, and downloads reject names that lead outside the folder.
 * If Android can't open the screen lock, TikTok stays covered. Tap Unlock to try again. Time spent in picture-in-picture now counts toward the lock delay.
 * The Feature Gate Lab waits for a known type before applying a saved rule. It also checks fields inside a rule for paid features.
-* The extension no longer carries an unused account management screen or its translations.
-* The register check reads each DEX entry once per APK.
-* Resuming a release after a code change reruns the affected tests and device checks. A timed-out device lease stays in place until its holder checks it.
-* The app walk and audit share the list of buttons they leave alone. An audit stores each build once and can still open older reports.
-* Repeated patch checks reuse the same decoded APK without reading the whole file again for every lookup.
-* Device checks now look for the same TikTok build as the patches. Two report checks still expected the previous version.
+* **Tooling:** The extension no longer carries an unused account management screen or its translations.
+* **Tooling:** The register check reads each DEX entry once per APK.
+* **Tooling:** Resuming a release after a code change reruns the affected tests and device checks. A timed-out device lease stays in place until its holder checks it.
+* **Tooling:** The app walk and audit share the list of buttons they leave alone. An audit stores each build once and can still open older reports.
+* **Tooling:** Repeated patch checks reuse the same decoded APK without reading the whole file again for every lookup.
+* **Tooling:** Device checks now look for the same TikTok build as the patches. Two report checks still expected the previous version.
 * Grid controls and gestures reuse the methods they find instead of looking them up on every use.
 * The Lab looks up a structured setting's constructor and fields once per class.
 * Writing a diagnostic entry no longer counts every line in the log first.
@@ -276,7 +276,7 @@ Every Hushfeed release, newest first.
 * Hushfeed's LIVE menu has a `Follow` row now, right after Mute, for a host you don't follow yet. It's in the small window's menu and in the menu over a LIVE you watch with `Watch LIVEs unseen`, and neither of those shows the room's own Follow. A tap sends the same follow TikTok's Follow button sends, and a toast says whether it took. It needs `Account cleanup` and `LIVE controls` patched (#413, #554).
 * `Hide inserted cards` names the People you may know card in its description now. It's the switch that takes that full-screen card out of For You, and the description only called it a friend recommendation card, so searching the settings for it found nothing (#678).
 * Searching the settings finds each profile tab by name now. The tabs are only listed inside the `Hide or reorder profile tabs` picker, so searching "stickers" turned up the sticker features and never the Stickers tab. Each tab shows as a result of its own, and tapping it opens the picker with that tab's box in sight (#456).
-* Searching the settings for "transparent" or "translucent" now finds `See-through bottom bar` and `Pages under the bar`. The second one also says it covers Profile and Inbox, which it did all along (#776).
+* Searching the settings for "transparent" or "translucent" now finds `See-through bottom bar` and `Pages under the bar`. The second one also says it covers Profile and Inbox (#776).
 * A category's page in the settings has Search at the top and the chips right under it now, and once you scroll past the chips a copy stays pinned over the rows. The page's bar holds just the back arrow, the way the other Hush packages do it.
 * New `Show categories as a grid` switch on the settings' main page, right under `Show all settings as a list`. It lays the categories out as tiles, two across or three on a wide screen, and a tap on a tile opens its page. It starts off.
 * The ? help sheet shows a picture of what a setting changes, Off beside On, for the switches you can see on screen, like `Hide the bottom tab names`, `Hide the Full screen button` and `Hide the unread badges on the bottom tabs`. `Bottom bar height` has a ? now too, with its shortest and tallest bar. The picture kit comes from HushGram by way of HushPine.
@@ -323,7 +323,7 @@ Every Hushfeed release, newest first.
 * Typing in `Search settings` doesn't make the keyboard flicker anymore. On some phones with Gboard or SwiftKey, a search with results (like "s" or "hidd") restarted the keyboard dozens of times a second, so letters got dropped and a capital came back after each one. The results list kept taking focus away from the search box for a moment every time it redrew, and now it leaves the box alone (#696).
 * With `Override SIM details` on, TikTok's security check now reads your phone's own network code, the same one the puzzle request already carries. Before, it got the preset, so the two disagreed and a solved puzzle could come right back until Hushfeed was paused. The rest of TikTok still sees the preset (#612).
 * `Keep a streak going` keeps messaging a friend who changed their @handle. It looked for the handle you typed and gave up once it was gone, so their streak message stopped. Now the chat their streak went to before finds them under the new handle (#626).
-* A reply you send from a message notification no longer leaves the notification spinning on Android 15 and newer. The message went out, but TikTok only cancels the notification afterwards, and Android keeps a notification you just replied to until the app updates it. Now it's updated quietly and goes away (#684).
+* A reply you send from a message notification no longer leaves the notification spinning on Android 15 and newer. The message went out, but TikTok only cancels the notification afterwards, and Android keeps a notification you just replied to until the app updates it. Now it's updated without a sound and goes away (#684).
 * `Ask before Not interested, Unfollow and Block` asks before the Unfollow row too. That's the row in the sheet the Following button opens on an account's profile, next to Customize name, and it used to unfollow without asking (#639).
 * `Confirm before a quick repost` covers holding Like now. On TikTok 48.2.1 a hold on the heart likes the video and reposts it about half a second in, with no menu, and the switch only knew the Repost button under the video, so the hold reposted without asking. With the switch on, the first hold does nothing and says "Hold again to repost", and a second hold on the same video within 4 seconds goes through. `Keep long press from reposting` still stops the hold altogether (#642).
 * With `Dark LIVE panels in dark mode` on, a LIVE's daily ranking opens dark too. It sits on a white sheet of its own, so it stayed white while the other LIVE panels went dark. Now the sheet turns black, and so do the rows, which paint their own white fill, so the names on them stay readable. The strip along its top goes dark as well, and the top three's names and the ranking chip's text turn light so they show up on it (#159).
@@ -355,7 +355,7 @@ Every Hushfeed release, newest first.
 * On TikTok Lite, `Remove feed ads` takes out the spots in For You that Lite keeps for another network's ads. Lite fills those spots after the feed is read, so they looked like ordinary videos then and played later as "Sponsored" (#668).
 * With `See-through bottom bar` on and `Pages under the bar` off, a video that plays on under the bar outside For You, like a LIVE on Home's LIVE tab, no longer has its bottom covered. The bar took it for a page that stops at the bar and painted over the bottom of the picture. It stays clear over any video under it now, the way it does on For You (#656).
 * Hushfeed reads TikTok's message contacts file for `Auto streak`, the names in the activity log and Ghost mode's `Excluded accounts`, and it leaves that file alone now if it ever can't make sense of it. Android's default answer to a database it can't read is to delete it, which would have cost TikTok its copy of your chat contacts (#655).
-* The `About your TikTok account` card at the top of the settings shows its red ! again, and the ! in its sentence is red too, so it points at the mark the switches wear.
+* The `About your TikTok account` card at the top of the settings shows its red exclamation mark again. The one in its sentence is red too, so it points at the mark the switches wear.
 * A change that needs a restart shows one green `Tap to apply changes` button, pinned at the bottom of the settings. It used to sit between the chips and Search and push the page down, and a white bar with `Restart now` came up beside it for a few seconds.
 * The status card on the settings' main page lines up with the cards around it. It ran almost edge to edge.
 * `Video text color` and `Backdrop behind video text` print only their value in pink, like the other choices. Their description came out pink too.
@@ -372,7 +372,7 @@ Every Hushfeed release, newest first.
 * `Open external links directly` covers more links. The news link on a video, the article sticker and website links in chats now open in your phone's browser. Before, only links on profiles and in stories did. Links to TikTok itself stay in the app (#764).
 * The comment search box starts empty when you open the comments of the next video, and the keyboard goes away with the comments instead of staying up over the video. A search with few results also gets a `Load more` button, since a short list has nothing to scroll (#763).
 * A LIVE you moved to with an arrow in the small window fills the screen again when the window grows back. Rooms with guests or a co-host kept the small window's size and sat in the top left corner, because TikTok works out their layout only once and it did that while the window was small (#413).
-* `Story circle size` set to Small no longer leaves an empty gap between the circles and your chats in the Inbox, and Large no longer cuts off the names under them. A new size also shows as soon as you're back in the Inbox (#768).
+* `Story circle size` set to Small no longer leaves an empty gap between the circles and your chats in the Inbox. A new size also shows as soon as you're back in the Inbox (#768).
 * `Hide tips on your profile` also hides the post ideas TikTok puts in a row above your own videos, like "Design a creative triangle banner" with a Create button (#767).
 * With `Hide tips on your profile` on and no bio, the blank strip the Add bio prompt left between your name and the rest of your profile closes up too (#769).
 * With `See-through bottom bar` on, square, 4:3, 4:5 and landscape videos and photos no longer sit too low. They keep the place they have over a solid bar, with `Fit the video to the screen` on too, and only move to the middle of the screen when `Collapse the bottom bar` puts the bar away (#771).
@@ -381,6 +381,7 @@ Every Hushfeed release, newest first.
 
 ### Build
 
+* `Pages under the bar` works with the clear bar again. Profile, Inbox, Shop and Friends show behind the tabs now, where a solid white or black band used to cover them. The Inbox list reaches the bottom of the screen too (#776).
 * **Tooling:** Updating TikTok now moves the build number in diagnostics and the bundle description even when the same line names TikTok Lite. The update also checks resource IDs against both builds and flags uncertain method changes for review.
 
 * **Tooling:** a release's index step writes the README's other patch counts from `patches-list.json` too: the Browse link, and how many patches Simple mode picks for TikTok and how many wait for Expert mode. They were typed by hand and had drifted to 151, 158 and 141 against a 163-patch bundle.

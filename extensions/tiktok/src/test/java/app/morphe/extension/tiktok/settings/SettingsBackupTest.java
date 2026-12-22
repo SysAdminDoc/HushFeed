@@ -162,6 +162,94 @@ public class SettingsBackupTest {
         assertFalse(Settings.CAPTION_REGULAR_WEIGHT.get());
     }
 
+    /**
+     * #718: a backup from before Remove feed ads was split hid paid promotion through that one
+     * switch. It restores to the switches that hide the same posts, and with the switch off
+     * commission posts stay visible as they were. A file that carries the new switch is taken at
+     * its word.
+     */
+    @Test public void aBackupFromBeforeTheAdSplitHidesWhatItHid() throws Exception {
+        try {
+            adSplit(true, false, false, false, false);
+            String on = withoutKeys(SettingsBackup.create(false),
+                    Settings.HIDE_CREATOR_COMMISSION.key, Settings.HIDE_PROMOTION_ON_PROFILES.key);
+            adSplit(false, false, true, false, false);
+            String off = withoutKeys(SettingsBackup.create(false),
+                    Settings.HIDE_CREATOR_COMMISSION.key, Settings.HIDE_PROMOTION_ON_PROFILES.key);
+            adSplit(true, false, false, true, false);
+            String newer = SettingsBackup.create(false);
+
+            adSplit(false, false, false, false, false);
+            assertEquals(0, SettingsBackup.settingsNotInFile(on));
+            SettingsBackup.restore(Utils.getContext(), on, true);
+            assertAdSplit(true, true, true, true, true);
+
+            assertEquals(0, SettingsBackup.settingsNotInFile(off));
+            SettingsBackup.restore(Utils.getContext(), off, true);
+            assertAdSplit(false, false, true, false, false);
+
+            SettingsBackup.restore(Utils.getContext(), newer, true);
+            assertAdSplit(true, false, false, true, false);
+        } finally {
+            resetAdSplit();
+        }
+    }
+
+    /** And on the phone: an update keeps what was hidden, once, and a new install keeps the defaults. */
+    @Test public void anUpdateCarriesTheAdSwitchesOverOnce() {
+        try {
+            adSplit(true, true, false, false, false);
+            Settings.AD_SPLIT_CARRIED.resetToDefault();
+            Settings.migrateAdSplit(true);
+            assertAdSplit(true, true, true, true, true);
+
+            Settings.HIDE_PAID_PARTNERSHIP.save(false);
+            Settings.migrateAdSplit(true);
+            assertFalse("a second start undid the reader's pick", Settings.HIDE_PAID_PARTNERSHIP.get());
+
+            adSplit(false, true, true, false, false);
+            Settings.AD_SPLIT_CARRIED.resetToDefault();
+            Settings.migrateAdSplit(true);
+            assertAdSplit(false, false, true, false, false);
+
+            adSplit(true, true, false, false, false);
+            Settings.AD_SPLIT_CARRIED.resetToDefault();
+            Settings.migrateAdSplit(false);
+            assertAdSplit(true, true, false, false, false);
+            assertTrue("a new install would be taken for an update at its next start",
+                    Settings.AD_SPLIT_CARRIED.get());
+        } finally {
+            resetAdSplit();
+        }
+    }
+
+    private static void adSplit(boolean ads, boolean commission, boolean partnerships, boolean music,
+                                boolean profiles) {
+        Settings.REMOVE_ADS.save(ads);
+        Settings.HIDE_CREATOR_COMMISSION.save(commission);
+        Settings.HIDE_PAID_PARTNERSHIP.save(partnerships);
+        Settings.HIDE_PROMOTIONAL_MUSIC.save(music);
+        Settings.HIDE_PROMOTION_ON_PROFILES.save(profiles);
+    }
+
+    private static void assertAdSplit(boolean ads, boolean commission, boolean partnerships, boolean music,
+                                      boolean profiles) {
+        assertEquals("ads", ads, Settings.REMOVE_ADS.get());
+        assertEquals("commission posts", commission, Settings.HIDE_CREATOR_COMMISSION.get());
+        assertEquals("paid partnerships", partnerships, Settings.HIDE_PAID_PARTNERSHIP.get());
+        assertEquals("promotional music", music, Settings.HIDE_PROMOTIONAL_MUSIC.get());
+        assertEquals("on profiles", profiles, Settings.HIDE_PROMOTION_ON_PROFILES.get());
+    }
+
+    private static void resetAdSplit() {
+        Settings.REMOVE_ADS.resetToDefault();
+        Settings.HIDE_CREATOR_COMMISSION.resetToDefault();
+        Settings.HIDE_PAID_PARTNERSHIP.resetToDefault();
+        Settings.HIDE_PROMOTIONAL_MUSIC.resetToDefault();
+        Settings.HIDE_PROMOTION_ON_PROFILES.resetToDefault();
+        Settings.AD_SPLIT_CARRIED.resetToDefault();
+    }
+
     /** And on the phone: a switch left on becomes Normal once, and a boldness already chosen stays. */
     @Test public void normalWeightCaptionsLeftOnBecomesCaptionBoldnessNormalOnce() {
         Settings.CAPTION_REGULAR_WEIGHT.save(true);

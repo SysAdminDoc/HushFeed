@@ -2246,6 +2246,9 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting HIDE_PROMOTION_ON_PROFILES = new BooleanSetting(
             "hide_promotion_on_profiles", FALSE, true,
             Setting.parentsAny(HIDE_CREATOR_COMMISSION, HIDE_PAID_PARTNERSHIP, HIDE_PROMOTIONAL_MUSIC));
+    // Whether this phone's switches were carried over when Remove feed ads was split (#718).
+    public static final BooleanSetting AD_SPLIT_CARRIED = new BooleanSetting(
+            "ad_split_carried", FALSE, false, false);
     public static final BooleanSetting FILTER_LOCATION_VIDEOS = new BooleanSetting("filter_location_videos", FALSE, true);
     public static final BooleanSetting HIDE_AI_GENERATED = new BooleanSetting("hide_ai_generated", FALSE, true);
     public static final BooleanSetting HIDE_VERIFIED = new BooleanSetting("hide_verified", FALSE, true);
@@ -2862,7 +2865,7 @@ public class Settings extends BaseSettings {
                 FEED_MUTE_BUTTON_POSITION, DOWNLOAD_BUTTON_POSITION, COMMENT_TRANSLATE_BUTTON_TURNED_ON,
                 SHARE_ACTION_CATALOG, PROFILE_SHORTCUT_CATALOG, POPUP_LABEL_CATALOG, SEARCH_TAB_CATALOG,
                 SETTINGS_ROW_CATALOG, DIAGNOSTIC_REPORT_SALT, AUTO_STREAK_STATE, AUTO_STREAK_MISSED,
-                AMOLED_SWITCH_BUILT_IN,
+                AMOLED_SWITCH_BUILT_IN, AD_SPLIT_CARRIED,
                 // The settings screen still searches while paused. Answering the empty default
                 // hid the recent searches, and the next search saved itself over all of them.
                 RECENT_SETTINGS_SEARCHES,
@@ -2882,7 +2885,10 @@ public class Settings extends BaseSettings {
                 DOWNLOAD_STICKER_FORMAT, DOWNLOAD_VIDEO_FILENAME_TEMPLATE, DOWNLOAD_PHOTO_FILENAME_TEMPLATE,
                 DOWNLOAD_COMMENT_MEDIA_FILENAME_TEMPLATE);
 
-        if (!DOWNLOAD_PATHS_MIGRATED.savedValue()) {
+        // Every build since 0.7.0 saves this marker on its first run, so it tells an update from a
+        // new install. Read before the block below saves it.
+        boolean ranBefore = DOWNLOAD_PATHS_MIGRATED.savedValue();
+        if (!ranBefore) {
             String legacyPath = DOWNLOAD_PATH.savedValue();
             DOWNLOAD_VIDEO_PATH.save(legacyPath);
             DOWNLOAD_PHOTO_PATH.save(legacyPath);
@@ -2891,6 +2897,26 @@ public class Settings extends BaseSettings {
         }
         migrateCaptionWeight();
         migrateAmoledDefault();
+        migrateAdSplit(ranBefore);
+    }
+
+    /**
+     * Remove feed ads used to hide commission posts, paid partnerships and promotional music as
+     * well, in the feeds and on profiles. Each has its own switch now (#718). An updated phone
+     * that had Remove feed ads on turns them all on, so nothing it hid comes back. One that had
+     * it off turns commission posts off, since that switch starts on and would hide posts the
+     * reader was seeing. Once: the marker keeps a later start from undoing the reader's own picks.
+     */
+    static void migrateAdSplit(boolean ranBefore) {
+        if (AD_SPLIT_CARRIED.savedValue() || !Utils.isMainProcess()) return;
+        boolean carried = true;
+        if (ranBefore) {
+            carried = REMOVE_ADS.savedValue()
+                    ? HIDE_CREATOR_COMMISSION.save(TRUE) & HIDE_PAID_PARTNERSHIP.save(TRUE)
+                            & HIDE_PROMOTIONAL_MUSIC.save(TRUE) & HIDE_PROMOTION_ON_PROFILES.save(TRUE)
+                    : HIDE_CREATOR_COMMISSION.save(FALSE);
+        }
+        if (carried) AD_SPLIT_CARRIED.save(TRUE);
     }
 
     /**

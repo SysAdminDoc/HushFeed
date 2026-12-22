@@ -93,6 +93,8 @@ public class PauseAnswersUnpatchedTest {
             "auto_streak_missed",
             // Whether this phone already ran AMOLED dark mode's switch, saved paused or not (#521).
             "amoled_switch_built_in",
+            // Whether this phone's ad switches were carried over from the one they split from (#718).
+            "ad_split_carried",
             // The settings screen's recent searches, which it still lists and adds to while paused.
             "recent_settings_searches",
             // Downloads rewrite TikTok's folder and file name with no switch in front.

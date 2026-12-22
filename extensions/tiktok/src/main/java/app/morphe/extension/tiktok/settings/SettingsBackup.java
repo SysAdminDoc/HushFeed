@@ -805,6 +805,7 @@ public final class SettingsBackup {
         }
         absent -= migrateDownloadPath(values, updates);
         absent -= migrateCaptionWeight(values, updates);
+        absent -= migrateAdSplit(values, updates);
         List<DownloadDestination.Kind> keptFolders = holdRuleLists
                 ? keepUsableFolders(values, updates) : Collections.<DownloadDestination.Kind>emptyList();
         // Read against the phone as it is now, so it means something only before the restore.
@@ -935,6 +936,30 @@ public final class SettingsBackup {
         }
         updates.put(Settings.CAPTION_REGULAR_WEIGHT, false);
         return filled ? 1 : 0;
+    }
+
+    /**
+     * A file from before Remove feed ads was split (#718) names that switch and not the commission
+     * one. There it stood for commission posts, paid partnerships and promotional music too, on
+     * profiles as well, so the file restores to what it hid.
+     *
+     * @return how many settings the file lacked and this filled in, so they aren't also counted as missing.
+     */
+    private static int migrateAdSplit(JSONObject values, Map<Setting<?>, Object> updates) {
+        if (!values.has(Settings.REMOVE_ADS.key) || values.has(Settings.HIDE_CREATOR_COMMISSION.key)) return 0;
+        boolean hidden = Boolean.TRUE.equals(updates.get(Settings.REMOVE_ADS));
+        int filled = 0;
+        for (Setting<?> setting : new Setting<?>[]{Settings.HIDE_CREATOR_COMMISSION,
+                Settings.HIDE_PROMOTION_ON_PROFILES, Settings.HIDE_PAID_PARTNERSHIP,
+                Settings.HIDE_PROMOTIONAL_MUSIC}) {
+            boolean ownSwitch = setting == Settings.HIDE_PAID_PARTNERSHIP
+                    || setting == Settings.HIDE_PROMOTIONAL_MUSIC;
+            // Those two had a switch of their own already: with ads off, the file's word stands.
+            if (ownSwitch && !hidden) continue;
+            if (!values.has(setting.key)) filled++;
+            updates.put(setting, hidden);
+        }
+        return filled;
     }
 
     @SuppressWarnings({"rawtypes", "unchecked"})

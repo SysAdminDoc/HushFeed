@@ -70,7 +70,7 @@ public class LaunchCrashCleanupTest {
                         "hushfeed_sticker_recents", "hushfeed_new_dots", "hushfeed_story_reads",
                         "hushfeed_picture_in_picture", "hushfeed_local_likes", "hushfeed_profile_changes",
                         "hushfeed_lite_regions", "hushfeed_suggested_pushes", "hushfeed_offline_gears",
-                        "hushfeed_offline_sizes", "hushfeed_activity_log", "hushfeed_seen_times", "hushfeed_saved_stickers", "hushfeed_like_follow_counts",
+                        "hushfeed_offline_sizes", "hushfeed_activity_log", "hushfeed_seen_times", "hushfeed_block_notices", "hushfeed_saved_stickers", "hushfeed_like_follow_counts",
                         "hushfeed_presets",
                         "hushfeed_creator_watches", "creator_folders", "hushfeed_video_storage",
                         "hushfeed_favorites_position", "hushfeed_timed_live", "hushfeed_profile_visits",
@@ -98,6 +98,7 @@ public class LaunchCrashCleanupTest {
                 "PREFS_NAME", "PREFS_NAME", "PREFS_NAME"));
         expected.put("inbox/ActivityLog.java", Arrays.asList("PREFS_NAME"));
         expected.put("inbox/SeenTimes.java", Arrays.asList("PREFS_NAME"));
+        expected.put("inbox/BlockNotices.java", Arrays.asList("PREFS_NAME"));
         expected.put("interaction/LikeFollowCount.java", Arrays.asList("PREFS_NAME"));
         expected.put("inbox/GroupChats.java", Arrays.asList("PREFS_NAME", "PREFS_NAME"));
         expected.put("inbox/PushDeliveryReport.java", Arrays.asList("PREFS_NAME"));
@@ -141,6 +142,7 @@ public class LaunchCrashCleanupTest {
         assertTrue(kept.contains(app.morphe.extension.tiktok.offline.OfflineVideoQuality.PREFS_NAME));
         assertTrue(kept.contains(app.morphe.extension.tiktok.inbox.ActivityLog.PREFS_NAME));
         assertTrue(kept.contains(app.morphe.extension.tiktok.inbox.SeenTimes.PREFS_NAME));
+        assertTrue(kept.contains(app.morphe.extension.tiktok.inbox.BlockNotices.PREFS_NAME));
         assertTrue(kept.contains(app.morphe.extension.tiktok.download.SavedStickerSaves.PREFS_NAME));
         assertTrue(kept.contains(app.morphe.extension.tiktok.interaction.LikeFollowCount.PREFS_NAME));
         assertTrue(kept.contains(FeedPresets.PREFS_NAME));

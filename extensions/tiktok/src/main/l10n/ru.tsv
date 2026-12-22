@@ -4873,3 +4873,33 @@ Stop highlighting %1$s	Больше не выделять %1$s
 Couldn't filter these comments. Open them again.	Не удалось отфильтровать комментарии. Откройте их ещё раз.
 # context: Comments settings, under Hold a comment to share. That menu is the one a long press on a comment opens
 Open TikTok's share panel instead of the usual menu. Turn this off to use the rows Hushfeed adds to that menu.	Вместо обычного меню откроется панель «Поделиться» в TikTok. Отключите эту настройку, чтобы пользоваться пунктами, которые Hushfeed добавляет в это меню.
+# context: Inbox settings, the heading over two rows about people who blocked your account
+Blocks	Блокировки
+# context: Inbox settings, a switch. A short message pops up when another account blocks or unblocks yours
+Say when someone blocks you	Сообщать, когда вас блокируют
+# context: Inbox settings, under Say when someone blocks you. Account facts is Hushfeed's own sheet on a profile's share menu
+When someone you follow or chat with blocks or unblocks you, a short note says so. It uses what TikTok already loads for your chats and profiles, so the note can come later than the block. Account facts shows it too.	Когда вас блокирует или разблокирует тот, на кого вы подписаны или с кем переписываетесь, появляется короткое сообщение. Оно берётся из того, что TikTok и так загружает для чатов и профилей, поэтому может прийти позже самой блокировки. Это видно и в сведениях об аккаунте.
+# context: Inbox settings, a row that opens a list of the people who blocked your account
+Show who blocked you	Показать, кто вас заблокировал
+# context: Inbox settings, under Show who blocked you
+Lists people you follow or chat with who blocked or unblocked you, newest first.	Список тех, на кого вы подписаны или с кем переписываетесь, кто заблокировал или разблокировал вас, сначала новые.
+# context: A short message when the list of people who blocked you is empty
+No blocks noticed yet	Блокировок пока не замечено
+# context: The title of the list of people who blocked your account
+Who blocked you	Кто вас заблокировал
+# context: Stands in for a person's @name in %1$s blocked you and %1$s unblocked you
+Someone you know	Кто-то из знакомых
+# context: A short message. %1$s is a person's @name. Two lines of about 34 letters at most
+%1$s blocked you	%1$s блокирует вас
+# context: A short message. %1$s is a person's @name. Two lines of about 34 letters at most
+%1$s unblocked you	%1$s больше не блокирует вас
+# context: What another account did to yours. A line under their name in a list, and a line's name in Account facts with Yes or a date after it
+Blocked you	Вы заблокированы
+# context: A line's name in Account facts, with a date after it: the other account took its block back
+Unblocked you	Вы разблокированы
+# context: The value of the Blocked you and Unblocked you lines in Account facts. %1$s is the date and time this phone first saw it
+Noticed %1$s	Замечено: %1$s
+# context: A line under a person's name. %1$s is the date and time this phone first saw it, which can be later than the block
+Blocked you, noticed %1$s	Вы заблокированы, замечено: %1$s
+# context: A line under a person's name. %1$s is the date and time this phone first saw it
+Unblocked you, noticed %1$s	Вы разблокированы, замечено: %1$s

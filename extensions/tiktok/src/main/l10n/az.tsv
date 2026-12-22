@@ -4660,3 +4660,33 @@ Stop highlighting %1$s	%1$s artıq vurğulanmasın
 Couldn't filter these comments. Open them again.	Bu şərhlər süzülmədi. Onları yenidən açın.
 # context: Comments settings, under Hold a comment to share. That menu is the one a long press on a comment opens
 Open TikTok's share panel instead of the usual menu. Turn this off to use the rows Hushfeed adds to that menu.	Adi menyu əvəzinə TikTok paylaşım panelini açın. Hushfeed-in o menyuya əlavə etdiyi sətirlər üçün bunu söndürün.
+# context: Inbox settings, the heading over two rows about people who blocked your account
+Blocks	Bloklamalar
+# context: Inbox settings, a switch. A short message pops up when another account blocks or unblocks yours
+Say when someone blocks you	Kimsə sizi blokladıqda bildirin
+# context: Inbox settings, under Say when someone blocks you. Account facts is Hushfeed's own sheet on a profile's share menu
+When someone you follow or chat with blocks or unblocks you, a short note says so. It uses what TikTok already loads for your chats and profiles, so the note can come later than the block. Account facts shows it too.	İzlədiyiniz və ya yazışdığınız biri sizi blokladıqda və ya blokdan çıxardıqda qısa bir qeyd göstərilir. TikTok-un söhbətləriniz və profillər üçün onsuz da yüklədiyi məlumatdan istifadə edir, ona görə qeyd blokdan sonra gələ bilər. Hesab faktları da bunu göstərir.
+# context: Inbox settings, a row that opens a list of the people who blocked your account
+Show who blocked you	Sizi bloklayanları göstərin
+# context: Inbox settings, under Show who blocked you
+Lists people you follow or chat with who blocked or unblocked you, newest first.	İzlədiyiniz və ya yazışdığınız, sizi bloklayan və ya blokdan çıxaran insanları ən yenidən başlayaraq göstərir.
+# context: A short message when the list of people who blocked you is empty
+No blocks noticed yet	Hələ heç bir bloklama görülməyib
+# context: The title of the list of people who blocked your account
+Who blocked you	Sizi kim bloklayıb
+# context: Stands in for a person's @name in %1$s blocked you and %1$s unblocked you
+Someone you know	Tanıdığınız biri
+# context: A short message. %1$s is a person's @name. Two lines of about 34 letters at most
+%1$s blocked you	%1$s sizi bloklayıb
+# context: A short message. %1$s is a person's @name. Two lines of about 34 letters at most
+%1$s unblocked you	%1$s sizi blokdan çıxarıb
+# context: What another account did to yours. A line under their name in a list, and a line's name in Account facts with Yes or a date after it
+Blocked you	Sizi bloklayıb
+# context: A line's name in Account facts, with a date after it: the other account took its block back
+Unblocked you	Sizi blokdan çıxarıb
+# context: The value of the Blocked you and Unblocked you lines in Account facts. %1$s is the date and time this phone first saw it
+Noticed %1$s	Görülüb: %1$s
+# context: A line under a person's name. %1$s is the date and time this phone first saw it, which can be later than the block
+Blocked you, noticed %1$s	Sizi bloklayıb, görülüb: %1$s
+# context: A line under a person's name. %1$s is the date and time this phone first saw it
+Unblocked you, noticed %1$s	Sizi blokdan çıxarıb, görülüb: %1$s

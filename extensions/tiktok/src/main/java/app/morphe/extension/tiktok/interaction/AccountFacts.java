@@ -43,6 +43,7 @@ import app.morphe.extension.shared.Utils;
 import app.morphe.extension.shared.settings.BooleanSetting;
 import app.morphe.extension.tiktok.blockauthor.Reflect;
 import app.morphe.extension.tiktok.feed.AuthorRegion;
+import app.morphe.extension.tiktok.inbox.BlockNotices;
 import app.morphe.extension.tiktok.profile.ProfileBackground;
 import app.morphe.extension.tiktok.publishdate.AlwaysShowPublishDatePatch;
 import app.morphe.extension.tiktok.settings.L10n;
@@ -275,6 +276,9 @@ public final class AccountFacts {
             if (activity == null || activity.isFinishing() || activity.isDestroyed()) return;
             List<Object> copies = copiesOnScreen(activity.getWindow().getDecorView(), user);
             List<Fact> facts = shown(of(user, copies, Locale.getDefault(), TimeZone.getDefault()));
+            // First, with Say when someone blocks you on: whether they've blocked you (#550).
+            String[] block = BlockNotices.fact(Reflect.string(user, "getUid", "uid"));
+            if (block != null) facts.add(0, new Fact(block[0], block[1]));
             String text = format(facts);
             String handle = Reflect.string(user, "getUniqueId", "uniqueId");
             SettingsUi.syncDarkMode(activity);

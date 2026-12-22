@@ -33,6 +33,7 @@ import app.morphe.extension.tiktok.settings.preference.RebuildMessageSearchPrefe
 import app.morphe.extension.tiktok.settings.preference.SectionHeadingPreference;
 import app.morphe.extension.tiktok.settings.preference.SendStreakNowPreference;
 import app.morphe.extension.tiktok.settings.preference.ShowActivityLogPreference;
+import app.morphe.extension.tiktok.settings.preference.ShowBlocksPreference;
 import app.morphe.extension.tiktok.settings.preference.TogglePreference;
 
 @SuppressWarnings("deprecation")
@@ -70,7 +71,8 @@ public final class InboxPreferenceCategory extends ConditionalPreferenceCategory
                 || SettingsStatus.dmTranslationPreviewEnabled
                 || SettingsStatus.receivedDmTranslationPreviewEnabled
                 || SettingsStatus.badgeKindsEnabled
-                || SettingsStatus.activityLogEnabled;
+                || SettingsStatus.activityLogEnabled
+                || SettingsStatus.blockNoticesEnabled;
     }
 
     @Override
@@ -576,6 +578,18 @@ public final class InboxPreferenceCategory extends ConditionalPreferenceCategory
             ));
             addPreference(new ShowActivityLogPreference(context));
             addPreference(new ClearActivityLogPreference(context));
+        }
+        if (SettingsStatus.blockNoticesEnabled) {
+            addPreference(new SectionHeadingPreference(context, "Blocks"));
+            addPreference(new TogglePreference(
+                    context,
+                    "Say when someone blocks you",
+                    "When someone you follow or chat with blocks or unblocks you, a short note says so. "
+                            + "It uses what TikTok already loads for your chats and profiles, so the note "
+                            + "can come later than the block. Account facts shows it too.",
+                    Settings.SAY_WHEN_BLOCKED
+            ));
+            addPreference(new ShowBlocksPreference(context));
         }
     }
 

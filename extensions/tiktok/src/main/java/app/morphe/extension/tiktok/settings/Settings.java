@@ -2265,6 +2265,12 @@ public class Settings extends BaseSettings {
      */
     public static final BooleanSetting ACTIVITY_LOG =
             new BooleanSetting("activity_log", FALSE);
+    /**
+     * #550: a note when somebody you follow or chat with blocks or unblocks you, from the contacts and
+     * profiles TikTok loads anyway. What's noticed is kept on this phone. See BlockNotices.
+     */
+    public static final BooleanSetting SAY_WHEN_BLOCKED =
+            new BooleanSetting("say_when_blocked", FALSE);
     public static final StringSetting HIDE_INBOX_CUSTOM_TITLES =
             new StringSetting("hide_inbox_custom_titles", "");
     /**

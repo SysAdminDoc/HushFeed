@@ -284,6 +284,14 @@ val inboxFilterPatch = bytecodePatch(
             println("[$PATCH_NAME] Left out Show when messages were seen on ${packageMetadata.versionName}: ${problem.message}")
             null
         }
+        // Say when someone blocks you (#550), held the same way by BlockNoticesAnchorsTest.
+        val blockNotices = try {
+            blockNoticeHooks(PATCH_NAME)
+        } catch (problem: Exception) {
+            if (packageMetadata.versionName in declaredVersions()) throw problem
+            println("[$PATCH_NAME] Left out Say when someone blocks you on ${packageMetadata.versionName}: ${problem.message}")
+            null
+        }
         // Keep your place in chats, held the same way by KeepChatPlaceAnchorsTest.
         val chatPlace = try {
             val hook = chatScrollHook(
@@ -517,6 +525,15 @@ val inboxFilterPatch = bytecodePatch(
             SettingsStatusLoadFingerprint.method.addInstruction(
                 0,
                 "invoke-static {}, Lapp/morphe/extension/tiktok/settings/SettingsStatus;->enableSeenTimes()V",
+            )
+        }
+
+        // Who blocked you, from the contacts and profiles TikTok loads anyway (#550).
+        if (blockNotices != null) {
+            blockNotices.install()
+            SettingsStatusLoadFingerprint.method.addInstruction(
+                0,
+                "invoke-static {}, Lapp/morphe/extension/tiktok/settings/SettingsStatus;->enableBlockNotices()V",
             )
         }
 

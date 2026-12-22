@@ -614,6 +614,7 @@
       "unread_count_edits",
       "show_message_times",
       "show_seen_times",
+      "say_when_blocked",
       "keep_chat_place"
     ],
     "Hide inbox stories": [
@@ -6047,6 +6048,12 @@
     "save_whole_profile": {
       "field": "SAVE_WHOLE_PROFILE",
       "key": "save_whole_profile",
+      "type": "boolean",
+      "default": false
+    },
+    "say_when_blocked": {
+      "field": "SAY_WHEN_BLOCKED",
+      "key": "say_when_blocked",
       "type": "boolean",
       "default": false
     },

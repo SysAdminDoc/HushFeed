@@ -190,6 +190,7 @@ public class SettingsStatus {
     public static boolean seenTimesEnabled = false;
     public static boolean keepChatPlaceEnabled = false;
     public static boolean activityLogEnabled = false;
+    public static boolean blockNoticesEnabled = false;
     public static boolean videoFitEnabled = false;
     public static boolean refreshRateEnabled = false;
     public static boolean cameraBrightnessEnabled = false;
@@ -915,6 +916,11 @@ public class SettingsStatus {
     /** TikTok's reads of a response of activity statuses were found and hooked (#594). */
     public static void enableActivityLog() {
         activityLogEnabled = true;
+    }
+
+    /** TikTok's writer of a contact and its reader of a profile's answer were found and hooked (#550). */
+    public static void enableBlockNotices() {
+        blockNoticesEnabled = true;
     }
 
     public static void enableCommentTools() {

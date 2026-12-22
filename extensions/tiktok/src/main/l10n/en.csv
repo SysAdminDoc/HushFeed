@@ -49,6 +49,7 @@ source,target
 %1$s and above,%1$s and above
 %1$s appears more than once in this file.,%1$s appears more than once in this file.
 %1$s aren't on TikTok anymore,%1$s aren't on TikTok anymore
+%1$s blocked you,%1$s blocked you
 %1$s by %2$s,%1$s by %2$s
 %1$s day,%1$s day
 %1$s days,%1$s days
@@ -106,6 +107,7 @@ source,target
 %1$s times,%1$s times
 %1$s to %2$s,%1$s to %2$s
 %1$s to %2$s: %3$s views an hour,%1$s to %2$s: %3$s views an hour
+%1$s unblocked you,%1$s unblocked you
 %1$s video,%1$s video
 %1$s video didn't fit in the newest %2$s.,%1$s video didn't fit in the newest %2$s.
 %1$s video had a date later than this phone's clock.,%1$s video had a date later than this phone's clock.
@@ -518,7 +520,10 @@ Blocked sound ids,Blocked sound ids
 Blocked sound names,Blocked sound names
 Blocked sounds,Blocked sounds
 Blocked sticker IDs,Blocked sticker IDs
+Blocked you,Blocked you
+"Blocked you, noticed %1$s","Blocked you, noticed %1$s"
 Blocking,Blocking
+Blocks,Blocks
 Blue,Blue
 Blur behind notices,Blur behind notices
 Blur strength,Blur strength
@@ -1827,6 +1832,7 @@ Liquid glass look,Liquid glass look
 Liquid glass when held,Liquid glass when held
 List export file type,List export file type
 Listen for your name,Listen for your name
+"Lists people you follow or chat with who blocked or unblocked you, newest first.","Lists people you follow or chat with who blocked or unblocked you, newest first."
 "Lists the people kept and when TikTok showed them as active, newest first.","Lists the people kept and when TikTok showed them as active, newest first."
 "Lists the videos you watch on this phone, with who posted each one and its caption. It stays on your phone.","Lists the videos you watch on this phone, with who posted each one and its caption. It stays on your phone."
 Lite mode,Lite mode
@@ -2010,6 +2016,7 @@ No app on this phone opens that file,No app on this phone opens that file
 No app on this phone opens web links,No app on this phone opens web links
 No apps match this search,No apps match this search
 No badge picture is kept,No badge picture is kept
+No blocks noticed yet,No blocks noticed yet
 No changes since %1$s,No changes since %1$s
 "No chat with @%1$s turned up on this account. Open your chat with them once, then try again.","No chat with @%1$s turned up on this account. Open your chat with them once, then try again."
 No clean copy yet. Saved the watermarked one to %1$s,No clean copy yet. Saved the watermarked one to %1$s
@@ -2112,6 +2119,7 @@ Nothing to undo yet.,Nothing to undo yet.
 Nothing was missed,Nothing was missed
 Nothing was recorded,Nothing was recorded
 Nothing was sent. Check the streak settings and try again.,Nothing was sent. Check the streak settings and try again.
+Noticed %1$s,Noticed %1$s
 Notices from this project and the ones it's built on,Notices from this project and the ones it's built on
 Notifications,Notifications
 Notifications removed: %1$d,Notifications removed: %1$d
@@ -2793,6 +2801,7 @@ Saving the story,Saving the story
 Saving video,Saving video
 Saving video to %1$s,Saving video to %1$s
 Saving video: %1$s,Saving video: %1$s
+Say when someone blocks you,Say when someone blocks you
 Schedule,Schedule
 Schedule posts,Schedule posts
 Scheduled,Scheduled
@@ -3082,6 +3091,7 @@ Show when messages were seen,Show when messages were seen
 Show when the camera or microphone is in use,Show when the camera or microphone is in use
 Show where a video was posted,Show where a video was posted
 Show where commenters are from,Show where commenters are from
+Show who blocked you,Show who blocked you
 "Show your newest comments at the top of the Activity page and likes below, each scrolling on its own. The bar between them swaps the two lists or hides the lower one until you bring it back. Picking another list from Activity still shows just that list. Applies the next time the page opens.","Show your newest comments at the top of the Activity page and likes below, each scrolling on its own. The bar between them swaps the two lists or hides the lower one until you bring it back. Picking another list from Activity still shows just that list. Applies the next time the page opens."
 Showing %1$s again,Showing %1$s again
 Shows Add to Story in the share sheet and on stories even when the creator turned off content reuse. TikTok may still refuse to post it.,Shows Add to Story in the share sheet and on stories even when the creator turned off content reuse. TikTok may still refuse to post it.
@@ -3141,6 +3151,7 @@ Soft tick,Soft tick
 Some of these notes are in English.,Some of these notes are in English.
 Some recording files remain. Try deleting them again.,Some recording files remain. Try deleting them again.
 "Some replies weren't loaded, so they aren't in the file.","Some replies weren't loaded, so they aren't in the file."
+Someone you know,Someone you know
 Something is missing from %1$s. Tap for the whole report.,Something is missing from %1$s. Tap for the whole report.
 Song copied,Song copied
 Sort loaded videos in collections,Sort loaded videos in collections
@@ -3775,6 +3786,8 @@ Unblock,Unblock
 Unblock sound,Unblock sound
 Unblock this commenter,Unblock this commenter
 Unblocked %1$s,Unblocked %1$s
+Unblocked you,Unblocked you
+"Unblocked you, noticed %1$s","Unblocked you, noticed %1$s"
 "Under the @username on a profile, say whether it follows you or doesn't follow you back. Follower and following lists mark the accounts you follow that don't follow you back.","Under the @username on a profile, say whether it follows you or doesn't follow you back. Follower and following lists mark the accounts you follow that don't follow you back."
 "Under the @username on a profile, show how its followers, following, likes and videos changed since you last opened it. The counts are kept on this phone only.","Under the @username on a profile, show how its followers, following, likes and videos changed since you last opened it. The counts are kept on this phone only."
 "Under the @username on a profile, yours included, show how many videos it has, as TikTok counts them.","Under the @username on a profile, yours included, show how many videos it has, as TikTok counts them."
@@ -3942,6 +3955,7 @@ What's new on TikTok,What's new on TikTok
 "When a video ends while TikTok plays in the background, it starts over instead of waiting for you to press Play in the notification. A call or another app's sound still pauses it.","When a video ends while TikTok plays in the background, it starts over instead of waiting for you to press Play in the notification. A call or another app's sound still pauses it."
 "When someone has more than one story, saving asks which ones to keep. The story you're watching is already checked.","When someone has more than one story, saving asks which ones to keep. The story you're watching is already checked."
 "When someone unsends a message, it stays in your chat instead of disappearing. Messages you unsend yourself are still removed.","When someone unsends a message, it stays in your chat instead of disappearing. Messages you unsend yourself are still removed."
+"When someone you follow or chat with blocks or unblocks you, a short note says so. It uses what TikTok already loads for your chats and profiles, so the note can come later than the block. Account facts shows it too.","When someone you follow or chat with blocks or unblocks you, a short note says so. It uses what TikTok already loads for your chats and profiles, so the note can come later than the block. Account facts shows it too."
 "When the budget runs out, the video on screen plays to its end before the hold starts, and you can't swipe to another video meanwhile. If the fade already dimmed the feed, the hold starts right away. Needs a hold. It waits %1$d minutes at most.","When the budget runs out, the video on screen plays to its end before the hold starts, and you can't swipe to another video meanwhile. If the fade already dimmed the feed, the hold starts right away. Needs a hold. It waits %1$d minutes at most."
 "When the video without the watermark can't be fetched, save TikTok's own watermarked copy instead and say so. It's the size TikTok's own save uses, so it may be smaller than the quality you picked.","When the video without the watermark can't be fetched, save TikTok's own watermarked copy instead and say so. It's the size TikTok's own save uses, so it may be smaller than the quality you picked."
 When to send,When to send
@@ -3960,6 +3974,7 @@ Where the time goes,Where the time goes
 "While you hold a video, slide left or right to step through the speed menu's speeds, and a bubble shows the one you're on. Your next hold starts there. Letting go goes back to normal. A pull-down lock keeps the speed you slid to. On a locked video, letting go locks the new speed.","While you hold a video, slide left or right to step through the speed menu's speeds, and a bubble shows the one you're on. Your next hold starts there. Letting go goes back to normal. A pull-down lock keeps the speed you slid to. On a locked video, letting go locks the new speed."
 White,White
 White on black,White on black
+Who blocked you,Who blocked you
 "Who followed you or stopped since the history started, with dates, and who followed you back. It can be saved as a CSV from here.","Who followed you or stopped since the history started, with dates, and who followed you back. It can be saved as a CSV from here."
 Who to message,Who to message
 Whole profile,Whole profile

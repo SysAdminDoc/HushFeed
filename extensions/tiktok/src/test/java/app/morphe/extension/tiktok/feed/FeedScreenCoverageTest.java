@@ -351,6 +351,7 @@ public class FeedScreenCoverageTest {
         put("hide_clear_display_controls", YES, YES, NONE);
         put("keep_clear_display_seek_bar", YES, YES, NONE);
         put("hide_video_progress_bar", YES, YES, NONE);
+        put("hide_loading_line", YES, YES, NONE);
         put("hide_status_bar_in_clear_display", YES, YES, NONE);
         put("fade_caption_opacity", YES, YES, NONE);
         put("fade_top_tabs_opacity", YES, NONE, NONE);
@@ -366,6 +367,8 @@ public class FeedScreenCoverageTest {
         put("see_through_bottom_bar", YES, NONE, NONE);
         // How the video under that same bar is drawn (#232).
         put("see_through_video_in_window", YES, NONE, NONE);
+        // The band behind the search bar in the feed's cells, opened videos' included (#770).
+        put("see_through_search_bar", YES, YES, NONE);
         // The tab pages under that same bar (#436), Community's grid, profiles and the inbox: none
         // of the three windows, whose feed it leaves where it is.
         put("pages_under_bottom_bar", NONE, NONE, NONE);

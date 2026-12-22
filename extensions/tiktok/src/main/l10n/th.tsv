@@ -4710,3 +4710,9 @@ No app here reads pictures. Install the Google app.	ไม่มีแอปท�
 TikTok has no translation for this comment.	TikTok ไม่มีคำแปลสำหรับความคิดเห็นนี้
 # context: Settings > Share, Share actions in view. The actions run sideways, so a row holds only so many
 Choose how many actions to show at first, or as many as fit side by side. Zero keeps TikTok's layout. Full height takes priority.	เลือกจำนวนตัวเลือกที่จะแสดงตอนเปิด หรือเท่าที่วางเรียงกันได้พอดี ตั้งเป็นศูนย์เพื่อใช้เค้าโครงของ TikTok การเปิดเต็มความสูงมีผลก่อน
+# context: Settings > Feed screen, a switch. TikTok's thin line that grows from the middle of a video's bottom edge while it buffers
+Hide the loading line	ซ่อนเส้นการโหลด
+Hide the thin moving line along the bottom of a video while it loads. The progress bar stays.	ซ่อนเส้นบางที่เคลื่อนไหวตามขอบล่างของวิดีโอขณะโหลด แถบความคืบหน้ายังอยู่
+# context: Settings > Feed screen, a switch. The "Search ..." bar TikTok puts under a video, above the bottom tabs
+See-through search bar	แถบค้นหาแบบโปร่งใส
+Take the dark band off the search bar below videos, so the video shows behind its words. You can still tap it to search.	เอาแถบสีเข้มหลังแถบค้นหาใต้วิดีโอออก เพื่อให้เห็นวิดีโออยู่หลังข้อความ ยังแตะเพื่อค้นหาได้เหมือนเดิม

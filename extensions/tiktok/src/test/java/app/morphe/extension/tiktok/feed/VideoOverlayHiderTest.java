@@ -4088,6 +4088,135 @@ public class VideoOverlayHiderTest {
         }
     }
 
+    /** The loading line alone (#770): the progress bar stays, in and out of Clear display. */
+    @Test
+    public void hideTheLoadingLineLeavesTheProgressBar() {
+        boolean enabled = SettingsStatus.videoOverlaysEnabled;
+        SettingsStatus.videoOverlaysEnabled = true;
+        VideoOverlayHider.resolveForTests("video_seek_bar", 0x7f0a0ec1);
+        VideoOverlayHider.resolveForTests("48.3.3:ow1", 0x7f0a0ec2);
+        VideoOverlayHider.resolveForTests("48.3.3:fyu", 0x7f0a0ec3);
+        try (var controller = Robolectric.buildActivity(Activity.class).setup().visible()) {
+            Activity activity = controller.get();
+            Utils.setContext(activity);
+            FrameLayout root = new FrameLayout(activity);
+            View seek = new View(activity);
+            seek.setId(0x7f0a0ec1);
+            root.addView(seek);
+            FrameLayout loading = new FrameLayout(activity);
+            View line = new View(activity);
+            line.setId(0x7f0a0ec2);
+            loading.addView(line);
+            root.addView(loading);
+            activity.setContentView(root);
+
+            VideoOverlayHider.applyTo(activity);
+            assertEquals("off, the line is TikTok's", 1f, loading.getAlpha(), 0f);
+            Settings.HIDE_LOADING_LINE.save(true);
+            VideoOverlayHider.applyTo(activity);
+            assertEquals("the line still showed", 0f, loading.getAlpha(), 0f);
+            assertEquals("the progress bar went with it", 1f, seek.getAlpha(), 0f);
+
+            // TikTok's Clear display bar on screen, with the progress bar kept there.
+            View exit = new View(activity);
+            exit.setId(0x7f0a0ec3);
+            root.addView(exit);
+            Settings.HIDE_CLEAR_DISPLAY_CONTROLS.save(true);
+            Settings.KEEP_CLEAR_DISPLAY_SEEK_BAR.save(true);
+            VideoOverlayHider.applyTo(activity);
+            assertEquals("the line came back in Clear display", 0f, loading.getAlpha(), 0f);
+            assertEquals("the kept progress bar went", 1f, seek.getAlpha(), 0f);
+
+            PausedProcess.set(true);
+            VideoOverlayHider.applyTo(activity);
+            assertEquals("paused, the line is TikTok's", 1f, loading.getAlpha(), 0f);
+            PausedProcess.set(false);
+            VideoOverlayHider.applyTo(activity);
+            assertEquals(0f, loading.getAlpha(), 0f);
+            Settings.HIDE_LOADING_LINE.save(false);
+            VideoOverlayHider.applyTo(activity);
+            assertEquals("off again, the line stayed away", 1f, loading.getAlpha(), 0f);
+        } finally {
+            PausedProcess.set(false);
+            Settings.HIDE_LOADING_LINE.save(false);
+            Settings.HIDE_CLEAR_DISPLAY_CONTROLS.save(false);
+            Settings.KEEP_CLEAR_DISPLAY_SEEK_BAR.save(false);
+            SettingsStatus.videoOverlaysEnabled = enabled;
+        }
+    }
+
+    /**
+     * The search bar below a video keeps its place, its words and its tap while the band behind it
+     * goes (#770), and the band TikTok painted last comes back with the switch off or Hushfeed paused.
+     */
+    @Test
+    public void theSearchBarLosesOnlyItsBand() {
+        boolean enabled = SettingsStatus.videoOverlaysEnabled;
+        SettingsStatus.videoOverlaysEnabled = true;
+        VideoOverlayHider.resolveForTests("view_rootview", 0x7f0a0ed0);
+        VideoOverlayHider.resolveForTests("48.3.3:n15", 0x7f0a0ed1);
+        VideoOverlayHider.resolveForTests("48.3.3:jx2", 0x7f0a0ed2);
+        try (var controller = Robolectric.buildActivity(Activity.class).setup().visible()) {
+            Activity activity = controller.get();
+            Utils.setContext(activity);
+            FrameLayout root = new FrameLayout(activity);
+            FrameLayout cell = new FrameLayout(activity);
+            cell.setId(0x7f0a0ed0);
+            root.addView(cell);
+            FrameLayout holder = new FrameLayout(activity);
+            holder.setId(0x7f0a0ed1);
+            android.graphics.drawable.Drawable ground = new ColorDrawable(0xff202020);
+            holder.setBackground(ground);
+            cell.addView(holder);
+            FrameLayout strip = new FrameLayout(activity);
+            strip.setId(0x7f0a0ed2);
+            strip.setClickable(true);
+            TextView words = new TextView(activity);
+            words.setText("Search");
+            strip.addView(words);
+            android.graphics.drawable.Drawable band = new ColorDrawable(0xff121212);
+            strip.setBackground(band);
+            holder.addView(strip);
+            // The same id on another page's view isn't the feed's search bar.
+            View elsewhere = new View(activity);
+            elsewhere.setId(0x7f0a0ed2);
+            android.graphics.drawable.Drawable other = new ColorDrawable(0xff343434);
+            elsewhere.setBackground(other);
+            root.addView(elsewhere);
+            activity.setContentView(root);
+
+            VideoOverlayHider.applyTo(activity);
+            assertSame("off, the band is TikTok's", band, strip.getBackground());
+            Settings.SEE_THROUGH_SEARCH_BAR.save(true);
+            VideoOverlayHider.applyTo(activity);
+            assertNull("the band still covered the video", strip.getBackground());
+            assertTrue("the bar went with its band", strip.isShown() && strip.isClickable() && words.isShown());
+            assertEquals(1f, strip.getAlpha(), 0f);
+            assertSame("the container is not the band", ground, holder.getBackground());
+            assertSame("another page's view lost its background", other, elsewhere.getBackground());
+
+            // TikTok paints the bar again as it binds the next video.
+            android.graphics.drawable.Drawable next = new ColorDrawable(0xff565656);
+            strip.setBackground(next);
+            VideoOverlayHider.applyTo(activity);
+            assertNull("the next video's band stayed", strip.getBackground());
+
+            PausedProcess.set(true);
+            VideoOverlayHider.applyTo(activity);
+            assertSame("paused, the band is TikTok's", next, strip.getBackground());
+            PausedProcess.set(false);
+            VideoOverlayHider.applyTo(activity);
+            assertNull(strip.getBackground());
+            Settings.SEE_THROUGH_SEARCH_BAR.save(false);
+            VideoOverlayHider.applyTo(activity);
+            assertSame("off again, the band stayed away", next, strip.getBackground());
+        } finally {
+            PausedProcess.set(false);
+            Settings.SEE_THROUGH_SEARCH_BAR.save(false);
+            SettingsStatus.videoOverlaysEnabled = enabled;
+        }
+    }
+
     @Test
     public void statusBarOnlyFollowsTheLiveClearDisplayAndRetainsTheGlobalChoice() {
         boolean enabled = SettingsStatus.videoOverlaysEnabled;

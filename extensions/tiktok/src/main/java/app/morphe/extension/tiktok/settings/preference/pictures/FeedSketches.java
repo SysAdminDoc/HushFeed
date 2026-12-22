@@ -299,6 +299,21 @@ final class FeedSketches {
         hides(p, on, SEARCH_BAR);
     }
 
+    /** The search bar on its band, then its words alone over the video. */
+    static void seeThroughSearchBar(Phone p, boolean on) {
+        feed(p, USUAL | SEARCH_BAR, on ? 0 : SEARCH_BAR);
+        if (!on) return;
+        p.video(TABS - 8, TABS);
+        p.magnifier(6, TABS - 4, 0.8f, p.accent);
+        p.text(11, TABS - 4, 26, p.accent);
+    }
+
+    /** The line growing from the middle of the video's bottom edge, then none. */
+    static void hideLoadingLine(Phone p, boolean on) {
+        feed(p, USUAL, 0);
+        if (!on) p.rect(WIDTH / 2f - 24, TABS - 1.4f, WIDTH / 2f + 24, TABS, 0, p.accent);
+    }
+
     static void hidePlaylistBar(Phone p, boolean on) {
         hides(p, on, PLAYLIST);
     }

@@ -4707,3 +4707,9 @@ No app here reads pictures. Install the Google app.	Şəkil oxuyan tətbiq yoxdu
 TikTok has no translation for this comment.	TikTok-da bu şərhin tərcüməsi yoxdur.
 # context: Settings > Share, Share actions in view. The actions run sideways, so a row holds only so many
 Choose how many actions to show at first, or as many as fit side by side. Zero keeps TikTok's layout. Full height takes priority.	Əvvəlcə neçə əməliyyatın görünəcəyini seçin, ya da yan-yana sığan qədər. Sıfır TikTok düzümünü saxlayır. Tam hündürlük üstün tutulur.
+# context: Settings > Feed screen, a switch. TikTok's thin line that grows from the middle of a video's bottom edge while it buffers
+Hide the loading line	Yükləmə xəttini gizlədin
+Hide the thin moving line along the bottom of a video while it loads. The progress bar stays.	Video yüklənərkən onun altında hərəkət edən nazik xətti gizlədin. Gedişat zolağı qalır.
+# context: Settings > Feed screen, a switch. The "Search ..." bar TikTok puts under a video, above the bottom tabs
+See-through search bar	Şəffaf axtarış çubuğu
+Take the dark band off the search bar below videos, so the video shows behind its words. You can still tap it to search.	Videoların altındakı axtarış çubuğunun tünd fonunu götürün ki, sözlərin arxasında video görünsün. Axtarmaq üçün yenə də ona toxuna bilərsiniz.

@@ -202,6 +202,11 @@ public final class VideoOverlayHider {
      */
     private static final String[] SEARCH_BAR_IDS = {"48.3.3:n15"};
     /**
+     * The search bar itself inside that container: the root of each of the four layouts TikTok has
+     * for it, which paints the dark band behind the words (#770).
+     */
+    private static final String[] SEARCH_STRIP_IDS = {"48.3.3:jx2"};
+    /**
      * What {@link #beforeClearDisplay} notes before TikTok's Clear display: the wrappers the rail's
      * buttons and the search bar sit in, and the frames the anchor row and the music disc sit in.
      * Constants, so the anchor test can trace the lookups.
@@ -425,6 +430,7 @@ public final class VideoOverlayHider {
     private static final int DETAIL_BACK_BUTTON_TARGET = SKYLIGHT_TARGET + 1;
     private static final int FOLLOWING_BAND_TARGET = DETAIL_BACK_BUTTON_TARGET + 1;
     private static final int INTEREST_BUTTONS_TARGET = FOLLOWING_BAND_TARGET + 1;
+    private static final int SEARCH_STRIP_TARGET = INTEREST_BUTTONS_TARGET + 1;
     private static final String[][] TRAVERSAL_TARGET_IDS = traversalTargetIds();
     private static final int LOGICAL_TARGET_COUNT = TRAVERSAL_TARGET_IDS.length;
     private static final int TRAVERSAL_TARGET_COUNT = candidateCount(TRAVERSAL_TARGET_IDS);
@@ -767,6 +773,8 @@ public final class VideoOverlayHider {
             // which it shows only in Clear display; see gateClearControls.
             boolean clearControls = !HushfeedPause.isPaused() && Settings.HIDE_CLEAR_DISPLAY_CONTROLS.get();
             boolean hideProgress = overlaysOn && Settings.HIDE_VIDEO_PROGRESS_BAR.get();
+            boolean hideLoading = overlaysOn && Settings.HIDE_LOADING_LINE.get();
+            boolean clearSearchBand = overlaysOn && Settings.SEE_THROUGH_SEARCH_BAR.get();
             boolean statusBar = Settings.HIDE_STATUS_BAR.get()
                     || overlaysOn && clearLive && Settings.HIDE_STATUS_BAR_IN_CLEAR_DISPLAY.get()
                     && (detailPager || FeedVisibility.isOnFeed(activity));
@@ -857,6 +865,7 @@ public final class VideoOverlayHider {
             if (caption || music || actionBar || surveys || tabStrip || carry || detailCommentBar || anchor
                     || skylight || hideStoryCount || storiesGlassNow || Settings.GLASS_FEED_TABS.get() || StoriesPillGlass.holdsAny()
                     || clearControls || hideProgress || detailSearchBox
+                    || hideLoading || clearSearchBand || !SEARCH_BANDS_CLEARED.isEmpty()
                     || statusBar || seeThroughStatusBar || SeeThroughStatusBar.anyFilled()
                     || seeThroughBar || lensBarNow || fillUnderBar || SeeThroughBottomBar.holdsBackground()
                     || openedBar != null || VideoUnderGestureBar.holdsAny() || PageUnderBar.holds()
@@ -882,6 +891,7 @@ public final class VideoOverlayHider {
                 wanted[ACTION_BAR_TARGET] = actionBar;
                 wanted[SURVEY_TARGET] = surveys;
                 wanted[INTEREST_BUTTONS_TARGET] = surveys;
+                wanted[SEARCH_STRIP_TARGET] = clearSearchBand;
                 wanted[TAB_STRIP_TARGET] = tabStrip;
                 // Only over the Home feed. A live state that outlasts the feed (Inbox opened from
                 // a notification) must not take the tabs off another page. The tabs ride on the
@@ -908,7 +918,7 @@ public final class VideoOverlayHider {
                 // TikTok draws them in Clear display, so they keep their drag and their listeners.
                 boolean clearSeekBar = hideProgress || clearControls && !Settings.KEEP_CLEAR_DISPLAY_SEEK_BAR.get();
                 wanted[CLEAR_SEEK_BAR_TARGET] = clearSeekBar;
-                wanted[LOADING_LINE_TARGET] = clearSeekBar;
+                wanted[LOADING_LINE_TARGET] = clearSeekBar || hideLoading;
                 wanted[CLEAR_PHOTO_EXIT_TARGET] = clearControls;
                 wanted[ANCHOR_TARGET] = anchor;
                 // Only ever faded, never hidden by a switch of its own.
@@ -1037,7 +1047,7 @@ public final class VideoOverlayHider {
                     liftWidgetLayers(strips, liftForStrip, layerId, cellId, infoIds, cardHintId, pillLift, roomLayers,
                             roomAbove, raise, seeThroughStatusBar);
                     guardBottomSpacer(hidden, found, TRAVERSAL.selected, seeThroughBar, cellId);
-                    gateClearControls(hidden, found, TRAVERSAL.selected, carry || hideProgress);
+                    gateClearControls(hidden, found, TRAVERSAL.selected, carry || hideProgress, hideLoading);
                     // Looked up while the picture is grown or still carries a scale to put back.
                     int coverId = wanted[PLAYER_VIEW_TARGET] || SeeThroughStatusBar.anyFilled()
                             ? identifier(activity, activity.getPackageName(), COVER_STILL_ID) : 0;
@@ -1331,7 +1341,7 @@ public final class VideoOverlayHider {
     }
 
     private static String[][] traversalTargetIds() {
-        String[][] targets = new String[INTEREST_BUTTONS_TARGET + 1][];
+        String[][] targets = new String[SEARCH_STRIP_TARGET + 1][];
         targets[CAPTION_TARGET] = CAPTION_IDS;
         targets[MUSIC_TARGET] = MUSIC_IDS;
         targets[ACTION_BAR_TARGET] = ACTION_BAR_IDS;
@@ -1372,6 +1382,7 @@ public final class VideoOverlayHider {
         targets[DETAIL_BACK_BUTTON_TARGET] = DETAIL_BACK_BUTTON_IDS;
         targets[FOLLOWING_BAND_TARGET] = FOLLOWING_BAND_IDS;
         targets[INTEREST_BUTTONS_TARGET] = INTEREST_BUTTONS_IDS;
+        targets[SEARCH_STRIP_TARGET] = SEARCH_STRIP_IDS;
         return targets;
     }
 
@@ -1673,6 +1684,24 @@ public final class VideoOverlayHider {
         }
         View bar = openedCommentBar(activity);
         if (bar != null && bar.getWidth() > 0) clearSolidGrounds(bar, bar.getWidth());
+    }
+
+    /** Search bars See-through search bar took the dark band off (#770), each with that band. */
+    private static final Map<View, Drawable> SEARCH_BANDS_CLEARED = new WeakHashMap<>();
+
+    /**
+     * Takes the band off a search bar, or puts back the one this class took. Every pass asks
+     * again, since TikTok paints the bar as it binds it to the next video.
+     */
+    private static void clearSearchBand(View strip, boolean clear) {
+        Drawable band = strip.getBackground();
+        if (!clear) {
+            Drawable before = SEARCH_BANDS_CLEARED.remove(strip);
+            if (before != null && band == null) strip.setBackground(before);
+        } else if (band != null) {
+            SEARCH_BANDS_CLEARED.put(strip, band);
+            strip.setBackground(null);
+        }
     }
 
     /** The comment bar of a video opened in this window, or null on the main feed. */
@@ -3005,7 +3034,7 @@ public final class VideoOverlayHider {
      * would take that away too; and when TikTok takes the bar down, all three come back.
      */
     private static void gateClearControls(boolean[] hidden, List<List<View>> found, int[] selected,
-                                          boolean keepProgressHidden) {
+                                          boolean keepProgressHidden, boolean keepLoadingHidden) {
         // A photo's close button carries its own signal: TikTok shows its parent only in Clear
         // display. Put back once that parent is gone, the button stays out of sight and out of reach.
         int photoExit = selected[CLEAR_PHOTO_EXIT_TARGET];
@@ -3018,10 +3047,11 @@ public final class VideoOverlayHider {
         hidden[firstCandidate(CLEAR_PLAYBACK_TARGET)] = false;
         // Across a carried swipe the bar on screen is the incoming video's ordinary one, which
         // its own clear is about to take; it stays away until then. So does the incoming
-        // video's loading line. Hide the progress bar does the same on every video.
+        // video's loading line. Hide the progress bar does the same on every video, and Hide the
+        // loading line keeps the line alone away.
         if (!keepProgressHidden) {
             hidden[firstCandidate(CLEAR_SEEK_BAR_TARGET)] = false;
-            hidden[firstCandidate(LOADING_LINE_TARGET)] = false;
+            if (!keepLoadingHidden) hidden[firstCandidate(LOADING_LINE_TARGET)] = false;
         }
     }
 
@@ -3097,6 +3127,8 @@ public final class VideoOverlayHider {
                     } else if (target == LOADING_LINE_TARGET) {
                         android.view.ViewParent frame = view.getParent();
                         setTransparent(frame instanceof View ? (View) frame : view, wanted);
+                    } else if (target == SEARCH_STRIP_TARGET) {
+                        clearSearchBand(view, wanted);
                     } else if (target == ANCHOR_TARGET || target == MUSIC_COVER_TARGET
                             || target == SEARCH_BAR_TARGET) {
                         // 47.1.4 keeps the caption frame, the music disc and the search bar
@@ -3170,13 +3202,14 @@ public final class VideoOverlayHider {
             // resolves, its absence is the account's: every Clear display called the overlay
             // hooks broken in #209's report. The Following LIVE row is the same: it's inflated
             // only on the Following tab, and the band at the foot of the feed only on the Home
-            // and Friends tabs. An id this build lacks is still reported.
+            // and Friends tabs. The search bar is there only on videos TikTok has a search for. An id
+            // this build lacks is still reported.
             } else if (target != SURVEY_TARGET && target != INTEREST_BUTTONS_TARGET
                     && target != DETAIL_SEARCH_BOX_TARGET
                     && target != DETAIL_BACK_BUTTON_TARGET
                     && target != PLAYER_VIEW_TARGET && target != DETAIL_MESSAGE_BAR_TARGET
                     && !((target == FOLLOWING_STORY_TARGET || target == SKYLIGHT_TARGET
-                            || target == FOLLOWING_BAND_TARGET)
+                            || target == FOLLOWING_BAND_TARGET || target == SEARCH_STRIP_TARGET)
                             && anyResolved(ids, candidateAt, names.length))
                     && (detailPager || (target != DETAIL_COMMENT_BAR_TARGET
                             && target != DETAIL_COMMENT_STRIP_TARGET))

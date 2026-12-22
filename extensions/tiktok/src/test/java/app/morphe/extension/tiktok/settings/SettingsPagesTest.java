@@ -546,8 +546,9 @@ public class SettingsPagesTest {
             int keep = positionOf(list, Settings.KEEP_CLEAR_DISPLAY_SEEK_BAR.key);
             assertTrue(keep > 0);
             assertEquals(keep + 1, positionOf(list, Settings.HIDE_VIDEO_PROGRESS_BAR.key));
-            assertEquals(keep + 2, positionOf(list, Settings.HIDE_STATUS_BAR_IN_CLEAR_DISPLAY.key));
-            assertEquals(keep + 3, positionOf(list, Settings.REMEMBER_CLEAR_DISPLAY_ON_SCROLL.key));
+            assertEquals(keep + 2, positionOf(list, Settings.HIDE_LOADING_LINE.key));
+            assertEquals(keep + 3, positionOf(list, Settings.HIDE_STATUS_BAR_IN_CLEAR_DISPLAY.key));
+            assertEquals(keep + 4, positionOf(list, Settings.REMEMBER_CLEAR_DISPLAY_ON_SCROLL.key));
         }
     }
 

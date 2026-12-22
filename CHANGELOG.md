@@ -52,6 +52,8 @@ Every Hushfeed release, newest first.
 * New `Folder per creator` switch on the Downloads page, under `Photo filename`. Each creator's videos and photos go in a folder named after them, inside your video and photo destinations. It does what starting a filename with `{creator}/` already did, so you don't have to know that trick. It starts off (#706).
 * New `Date saves by when they were posted` switch on the Downloads page, under `Folder per creator`. Photos and videos Hushfeed saves get the date the post went up written into the file, so your gallery and backups sort them by that day and not the day you saved them. It starts off. pbzin sent it in a pull request (#712).
 * Two new switches on the Feed screen page put buttons beside the play icon while a video is paused. `Show Find song on paused videos` names the song that's playing with Shazam. `Show Translate on paused videos` sends the picture on screen to Google Translate or Google Lens, and adds the same button to the screen where you crop a video's picture, so you can translate one sign or caption. Both start off (#765).
+* New `Hide the loading line` switch on the Feed screen page, under `Hide the progress bar`. It takes away the thin line that moves along the bottom of a video while it loads, and leaves the progress bar alone. It starts off (#770).
+* New `See-through search bar` switch on the Feed screen page, under `Stop the blink under the bar`. It takes the dark band off the search bar below videos, so the video shows behind the words. A tap still opens the search. It starts off (#770).
 
 ### Changes
 

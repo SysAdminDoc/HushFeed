@@ -740,6 +740,8 @@
       "hide_live_entrance",
       "hide_following_story_count",
       "hide_video_progress_bar",
+      "hide_loading_line",
+      "see_through_search_bar",
       "hide_status_bar_in_clear_display",
       "black_live_button",
       "feed_button_color",
@@ -3971,6 +3973,12 @@
       "type": "boolean",
       "default": false
     },
+    "hide_loading_line": {
+      "field": "HIDE_LOADING_LINE",
+      "key": "hide_loading_line",
+      "type": "boolean",
+      "default": false
+    },
     "hide_location_labels": {
       "field": "HIDE_LOCATION_LABELS",
       "key": "hide_location_labels",
@@ -6106,6 +6114,12 @@
     "see_through_lock_prompt": {
       "field": "SEE_THROUGH_LOCK_PROMPT",
       "key": "see_through_lock_prompt",
+      "type": "boolean",
+      "default": false
+    },
+    "see_through_search_bar": {
+      "field": "SEE_THROUGH_SEARCH_BAR",
+      "key": "see_through_search_bar",
       "type": "boolean",
       "default": false
     },

@@ -4707,3 +4707,9 @@ No app here reads pictures. Install the Google app.	Nenhum app aqui lê imagens.
 TikTok has no translation for this comment.	O TikTok não tem tradução para este comentário.
 # context: Settings > Share, Share actions in view. The actions run sideways, so a row holds only so many
 Choose how many actions to show at first, or as many as fit side by side. Zero keeps TikTok's layout. Full height takes priority.	Escolha quantas ações aparecem de início, ou quantas couberem lado a lado. Zero mantém o layout do TikTok. A altura total tem prioridade.
+# context: Settings > Feed screen, a switch. TikTok's thin line that grows from the middle of a video's bottom edge while it buffers
+Hide the loading line	Ocultar a linha de carregamento
+Hide the thin moving line along the bottom of a video while it loads. The progress bar stays.	Esconda a linha fina que se move na parte de baixo do vídeo enquanto ele carrega. A barra de progresso continua.
+# context: Settings > Feed screen, a switch. The "Search ..." bar TikTok puts under a video, above the bottom tabs
+See-through search bar	Barra de pesquisa transparente
+Take the dark band off the search bar below videos, so the video shows behind its words. You can still tap it to search.	Tire a faixa escura da barra de pesquisa abaixo dos vídeos para o vídeo aparecer atrás do texto. Você ainda pode tocar nela para pesquisar.

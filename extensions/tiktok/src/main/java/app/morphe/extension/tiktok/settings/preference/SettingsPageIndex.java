@@ -435,6 +435,9 @@ final class SettingsPageIndex {
      *  the templates and guides use. */
     static final String LOG_DIAGNOSTICS_KEYWORDS = "debug debugging logs logging";
 
+    /** What people call a see-through bar. */
+    static final String TRANSPARENT_BAR_KEYWORDS = "transparent navigation bar transparent bottom bar translucent bar";
+
     /**
      * The words people use for a feature that its row never says, by setting key: "autoplay"
      * found nothing, and "picture in picture" missed Keep watching in a small window. Title hits
@@ -448,6 +451,9 @@ final class SettingsPageIndex {
             Settings.PICTURE_IN_PICTURE.key, "picture in picture PiP",
             Settings.HIDE_SEARCH_SUGGESTIONS.key, "search suggestions",
             Settings.HIDE_INBOX_TAKO.key, "AI chat",
+            // Asked for as a new option by someone who had both (#776).
+            Settings.SEE_THROUGH_BOTTOM_BAR.key, TRANSPARENT_BAR_KEYWORDS,
+            Settings.PAGES_UNDER_BOTTOM_BAR.key, TRANSPARENT_BAR_KEYWORDS,
             Settings.DOWNLOAD_ORIGINAL_PHOTOS.key, "save photos",
             // The save button's switch sits with the other buttons on videos, on Feed screen, and
             // people who call it the download button looked for it there in vain (#299).

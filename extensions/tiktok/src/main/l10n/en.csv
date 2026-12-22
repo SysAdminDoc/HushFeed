@@ -1805,7 +1805,7 @@ Let the last video finish,Let the last video finish
 Let the music line use the free width,Let the music line use the free width
 Let the video reach the bottom of the screen on the main feed and show the tabs over it with no bar behind them.,Let the video reach the bottom of the screen on the main feed and show the tabs over it with no bar behind them.
 "Let the video reach the top of the screen, with the clock and status icons over it. Works on the main feed and on videos you open from search, a profile or your Liked and Favorites. The tabs at the top stay where they are.","Let the video reach the top of the screen, with the clock and status icons over it. Works on the main feed and on videos you open from search, a profile or your Liked and Favorites. The tabs at the top stay where they are."
-"Lets Home's Community grid and other pages that stop above the tabs run on under the see-through bar, so they show through it in place of the black or white band. Their last row still scrolls up clear of the tabs. Needs See-through bottom bar.","Lets Home's Community grid and other pages that stop above the tabs run on under the see-through bar, so they show through it in place of the black or white band. Their last row still scrolls up clear of the tabs. Needs See-through bottom bar."
+"Lets Profile, Inbox, Home's Community grid and other pages that stop above the tabs run on under the see-through bar, so they show through it in place of the black or white band. Their last row still scrolls up clear of the tabs. Needs See-through bottom bar.","Lets Profile, Inbox, Home's Community grid and other pages that stop above the tabs run on under the see-through bar, so they show through it in place of the black or white band. Their last row still scrolls up clear of the tabs. Needs See-through bottom bar."
 Lets TikTok use your phone's video decoder from the first video. It can still switch to software when needed.,Lets TikTok use your phone's video decoder from the first video. It can still switch to software when needed.
 Letting the host see you,Letting the host see you
 Licenses,Licenses
@@ -4097,6 +4097,7 @@ picture in picture PiP,picture in picture PiP
 save photos,save photos
 search suggestions,search suggestions
 this creator,this creator
+transparent navigation bar transparent bottom bar translucent bar,transparent navigation bar transparent bottom bar translucent bar
 your text,your text
 Русский,Русский
 العربية,العربية

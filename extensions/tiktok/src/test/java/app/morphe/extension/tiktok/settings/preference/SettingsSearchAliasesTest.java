@@ -77,6 +77,13 @@ public class SettingsSearchAliasesTest {
         assertFinds(search, "search suggestions", "Hide search suggestions above comments");
         assertFinds(search, "ai", "Hide the Tako chat");
         assertFinds(search, "save photos", "Download original photos");
+        // #776: people ask for a transparent or translucent bar, and for it on Profile and Inbox.
+        for (String word : new String[] {"transparent", "translucent", "transparent navigation bar"}) {
+            assertFinds(search, word, "See-through bottom bar");
+            assertFinds(search, word, "Pages under the bar");
+        }
+        assertFinds(search, "profile", "Pages under the bar");
+        assertFinds(search, "inbox", "Pages under the bar");
     }
 
     /** The home page's own rows sit on no category page, and searching for them found nothing. */

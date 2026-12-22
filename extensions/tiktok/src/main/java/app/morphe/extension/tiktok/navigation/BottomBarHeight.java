@@ -327,6 +327,8 @@ public final class BottomBarHeight {
         }
     }
 
+    private static final float[] CORNER = new float[2];
+
     /**
      * How far down from where TikTok laid it out {@code view}'s top is drawn, in pixels: what this
      * class drew it lower by, so a bar that lines up icons by their layout finds them where they
@@ -334,14 +336,14 @@ public final class BottomBarHeight {
      */
     public static float drawnTop(View view) {
         try {
-            Matrix matrix;
             synchronized (drawn) {
-                matrix = drawn.get(view);
+                Matrix matrix = drawn.get(view);
+                if (matrix == null) return 0f;
+                // One pair for every call: the floating bar asks for each icon before each frame.
+                CORNER[0] = CORNER[1] = 0f;
+                matrix.mapPoints(CORNER);
+                return CORNER[1];
             }
-            if (matrix == null) return 0f;
-            float[] corner = {0f, 0f};
-            matrix.mapPoints(corner);
-            return corner[1];
         } catch (Throwable problem) {
             return 0f;
         }

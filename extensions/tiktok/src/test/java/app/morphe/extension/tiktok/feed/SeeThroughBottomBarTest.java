@@ -947,6 +947,87 @@ public class SeeThroughBottomBarTest {
                 SeeThroughBottomBar.iconMiddle(tab), 0f);
     }
 
+    /**
+     * The tabs are placed before each frame the window draws, which over a video drawn in the
+     * window is each of its frames. An icon's place is worked out again only when something in its
+     * tab changed (#759).
+     */
+    @Test
+    public void aFrameWithNothingChangedMeasuresNoIcon() {
+        Settings.HIDE_BOTTOM_TAB_LABELS.save(true);
+        try {
+            float density = context.getResources().getDisplayMetrics().density;
+            LinearLayout bar = new LinearLayout(context);
+            for (int i = 0; i < 5; i++) {
+                FrameLayout tab = new FrameLayout(context);
+                View icon = new View(context);
+                icon.setBackgroundColor(Color.WHITE);
+                tab.addView(icon, new FrameLayout.LayoutParams(60, 60));
+                ((FrameLayout.LayoutParams) icon.getLayoutParams()).topMargin = 20;
+                bar.addView(tab, new LinearLayout.LayoutParams(216, 150));
+            }
+            bar.measure(View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY),
+                    View.MeasureSpec.makeMeasureSpec(150, View.MeasureSpec.EXACTLY));
+            bar.layout(0, 0, 1080, 150);
+            Rect pill = new Rect(54, 0, 1026, 150);
+            SeeThroughBottomBar.placeTabs(bar, pill, density);
+            View tab = bar.getChildAt(2);
+            assertEquals("the icon's middle, 50 down its tab, is in the pill's", 25f, tab.getTranslationY(), 0f);
+
+            int measured = SeeThroughBottomBar.iconsMeasured;
+            for (int frame = 0; frame < 120; frame++) SeeThroughBottomBar.placeTabs(bar, pill, density);
+            assertEquals("icons measured over 120 still frames", 0, SeeThroughBottomBar.iconsMeasured - measured);
+
+            // TikTok moves one icon, and only that tab is measured again and placed by it.
+            ((android.view.ViewGroup) tab).getChildAt(0).setTranslationY(30f);
+            SeeThroughBottomBar.placeTabs(bar, pill, density);
+            assertEquals(1, SeeThroughBottomBar.iconsMeasured - measured);
+            assertEquals("the moved icon isn't in the pill's middle", -5f, tab.getTranslationY(), 0f);
+
+            // And an icon swapped for a bigger one that was hidden until now.
+            View bigger = new View(context);
+            bigger.setBackgroundColor(Color.WHITE);
+            bigger.setVisibility(View.GONE);
+            ((FrameLayout) bar.getChildAt(0)).addView(bigger);
+            bigger.layout(0, 40, 90, 130);
+            SeeThroughBottomBar.placeTabs(bar, pill, density);
+            assertEquals(25f, bar.getChildAt(0).getTranslationY(), 0f);
+            bigger.setVisibility(View.VISIBLE);
+            SeeThroughBottomBar.placeTabs(bar, pill, density);
+            assertEquals("a picture that showed up wasn't seen", -10f, bar.getChildAt(0).getTranslationY(), 0f);
+        } finally {
+            Settings.HIDE_BOTTOM_TAB_LABELS.save(false);
+        }
+    }
+
+    /**
+     * A tab whose big picture draws nothing here was drawn into a bitmap again every half second
+     * for as long as the bar showed (#759). Each empty look waits twice as long as the last.
+     */
+    @Test
+    @org.robolectric.annotation.GraphicsMode(org.robolectric.annotation.GraphicsMode.Mode.NATIVE)
+    public void aPictureThatNeverDrawsIsLookedAtLessAndLess() {
+        FrameLayout tab = new FrameLayout(context);
+        int[] draws = {0};
+        View empty = new View(context) {
+            @Override protected void onDraw(android.graphics.Canvas canvas) {
+                draws[0]++;
+            }
+        };
+        empty.setWillNotDraw(false);
+        tab.addView(empty, new FrameLayout.LayoutParams(144, 98));
+        tab.measure(View.MeasureSpec.makeMeasureSpec(144, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(98, View.MeasureSpec.EXACTLY));
+        tab.layout(0, 0, 144, 98);
+
+        for (int i = 0; i < 600; i++) {
+            assertEquals("its box's middle stands in", 49f, SeeThroughBottomBar.knownIconMiddle(tab), 0f);
+            org.robolectric.shadows.ShadowSystemClock.advanceBy(java.time.Duration.ofMillis(100));
+        }
+        // 0, .5, 1.5, 3.5, 7.5, 15.5, 31.5 and 47.5 seconds in, not 120 times in the minute.
+        assertEquals(8, draws[0]);
+    }
+
     /** HushGram's proportions: 5% of the width each side, at least 16dp and at most 21dp. */
     @Test
     public void thePillKeepsHushGramsProportions() {

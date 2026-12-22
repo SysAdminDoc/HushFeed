@@ -248,14 +248,17 @@ final class SeekbarTimeLabel extends TextView implements ViewTreeObserver.OnPreD
                 why = "the seek bar isn't visible";
             } else {
                 wanted = bar.getAlpha();
-                why = "the seek bar's alpha " + wanted;
+                why = "the seek bar's alpha ";
             }
         }
-        // The first answer is logged too, so a label that never shows still leaves a line.
-        Boolean shows = wanted > 0f;
-        if (!shows.equals(drawn)) {
+        // The first answer is logged too, so a label that never shows still leaves a line. The
+        // line is put together only then: this runs before every frame (#759).
+        boolean shows = wanted > 0f;
+        if (drawn == null || drawn != shows) {
             drawn = shows;
-            Logger.printDebug(() -> "Seekbar time: " + (shows ? "shown, " : "hidden, ") + why);
+            float alpha = wanted;
+            Logger.printDebug(() -> "Seekbar time: " + (shows ? "shown, " : "hidden, ") + why
+                    + (why.endsWith(" ") ? alpha : ""));
         }
         if (getAlpha() != wanted) setAlpha(wanted);
     }

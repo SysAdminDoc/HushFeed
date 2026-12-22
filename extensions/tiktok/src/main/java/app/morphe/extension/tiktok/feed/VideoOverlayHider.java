@@ -202,10 +202,12 @@ public final class VideoOverlayHider {
      */
     private static final String[] SEARCH_BAR_IDS = {"48.3.3:n15"};
     /**
-     * The search bar itself inside that container: the root of each of the four layouts TikTok has
-     * for it, which paints the dark band behind the words (#770).
+     * The frame inside that container TikTok puts whatever strip a video has: the search bar, a
+     * playlist, a shop. TikTok paints it as the dark band behind the words (S22, #770).
      */
-    private static final String[] SEARCH_STRIP_IDS = {"48.3.3:jx2"};
+    private static final String[] SEARCH_STRIP_IDS = {"48.3.3:gk3"};
+    /** The search bar in that frame, the root of each of the four layouts TikTok has for it. */
+    private static final String[] SEARCH_ROW_IDS = {"48.3.3:jx2"};
     /**
      * What {@link #beforeClearDisplay} notes before TikTok's Clear display: the wrappers the rail's
      * buttons and the search bar sit in, and the frames the anchor row and the music disc sit in.
@@ -1717,21 +1719,46 @@ public final class VideoOverlayHider {
         if (bar != null && bar.getWidth() > 0) clearSolidGrounds(bar, bar.getWidth());
     }
 
-    /** Search bars See-through search bar took the dark band off (#770), each with that band. */
+    /** What See-through search bar took the paint off (#770), each with what TikTok painted there. */
     private static final Map<View, Drawable> SEARCH_BANDS_CLEARED = new WeakHashMap<>();
 
+    /** Stands where a band was, so one TikTok took off itself is told from one taken here. */
+    private static final class NoBand extends ColorDrawable {
+        NoBand() {
+            super(Color.TRANSPARENT);
+        }
+    }
+
     /**
-     * Takes the band off a search bar, or puts back the one this class took. Every pass asks
-     * again, since TikTok paints the bar as it binds it to the next video.
+     * Takes the band off {@code frame} and the search bar in it, or puts back what this class took.
+     * Every pass asks again: TikTok paints them as it binds the next video, and that video can have
+     * a playlist or a shop strip in the same frame, whose band stays.
      */
-    private static void clearSearchBand(View strip, boolean clear) {
-        Drawable band = strip.getBackground();
-        if (!clear) {
-            Drawable before = SEARCH_BANDS_CLEARED.remove(strip);
-            if (before != null && band == null) strip.setBackground(before);
-        } else if (band != null) {
-            SEARCH_BANDS_CLEARED.put(strip, band);
-            strip.setBackground(null);
+    private static void clearSearchBand(View frame, boolean clear) {
+        View row = null;
+        if (frame instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup) frame;
+            for (String name : SEARCH_ROW_IDS) {
+                int id = RESOURCE_IDS.resolve(frame.getResources(), frame.getContext().getPackageName(), name, false);
+                for (int i = 0; id != 0 && row == null && i < group.getChildCount(); i++) {
+                    if (group.getChildAt(i).getId() == id) row = group.getChildAt(i);
+                }
+            }
+        }
+        boolean searching = clear && row != null && row.getVisibility() == View.VISIBLE;
+        clearBand(frame, searching);
+        if (row != null) clearBand(row, searching);
+    }
+
+    private static void clearBand(View view, boolean clear) {
+        Drawable band = view.getBackground();
+        if (band instanceof NoBand) {
+            if (!clear) view.setBackground(SEARCH_BANDS_CLEARED.remove(view));
+        } else if (clear && band != null) {
+            SEARCH_BANDS_CLEARED.put(view, band);
+            view.setBackground(new NoBand());
+        } else {
+            SEARCH_BANDS_CLEARED.remove(view);
         }
     }
 

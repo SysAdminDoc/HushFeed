@@ -4147,7 +4147,9 @@ public class VideoOverlayHiderTest {
 
     /**
      * The search bar below a video keeps its place, its words and its tap while the band behind it
-     * goes (#770), and the band TikTok painted last comes back with the switch off or Hushfeed paused.
+     * goes (#770). TikTok paints the frame it hands every strip below a video, not the bar in it
+     * (S22, 48.3.3), so that frame keeps its paint for a playlist or a shop strip. The band TikTok
+     * painted last comes back with the switch off or Hushfeed paused.
      */
     @Test
     public void theSearchBarLosesOnlyItsBand() {
@@ -4156,6 +4158,7 @@ public class VideoOverlayHiderTest {
         VideoOverlayHider.resolveForTests("view_rootview", 0x7f0a0ed0);
         VideoOverlayHider.resolveForTests("48.3.3:n15", 0x7f0a0ed1);
         VideoOverlayHider.resolveForTests("48.3.3:jx2", 0x7f0a0ed2);
+        VideoOverlayHider.resolveForTests("48.3.3:gk3", 0x7f0a0ed3);
         try (var controller = Robolectric.buildActivity(Activity.class).setup().visible()) {
             Activity activity = controller.get();
             Utils.setContext(activity);
@@ -4168,53 +4171,82 @@ public class VideoOverlayHiderTest {
             android.graphics.drawable.Drawable ground = new ColorDrawable(0xff202020);
             holder.setBackground(ground);
             cell.addView(holder);
+            FrameLayout frame = new FrameLayout(activity);
+            frame.setId(0x7f0a0ed3);
+            android.graphics.drawable.Drawable band = new ColorDrawable(0x66595959);
+            frame.setBackground(band);
+            holder.addView(frame);
             FrameLayout strip = new FrameLayout(activity);
             strip.setId(0x7f0a0ed2);
             strip.setClickable(true);
             TextView words = new TextView(activity);
             words.setText("Search");
             strip.addView(words);
-            android.graphics.drawable.Drawable band = new ColorDrawable(0xff121212);
-            strip.setBackground(band);
-            holder.addView(strip);
+            android.graphics.drawable.Drawable own = new ColorDrawable(0xff121212);
+            strip.setBackground(own);
+            frame.addView(strip);
             // The same id on another page's view isn't the feed's search bar.
             View elsewhere = new View(activity);
-            elsewhere.setId(0x7f0a0ed2);
+            elsewhere.setId(0x7f0a0ed3);
             android.graphics.drawable.Drawable other = new ColorDrawable(0xff343434);
             elsewhere.setBackground(other);
             root.addView(elsewhere);
             activity.setContentView(root);
 
             VideoOverlayHider.applyTo(activity);
-            assertSame("off, the band is TikTok's", band, strip.getBackground());
+            assertSame("off, the band is TikTok's", band, frame.getBackground());
+            assertSame("off, the bar's paint is TikTok's", own, strip.getBackground());
             Settings.SEE_THROUGH_SEARCH_BAR.save(true);
             VideoOverlayHider.applyTo(activity);
-            assertNull("the band still covered the video", strip.getBackground());
+            assertTrue("the band still covered the video", paintsNothing(frame));
+            assertTrue("the bar's own paint covered the video", paintsNothing(strip));
             assertTrue("the bar went with its band", strip.isShown() && strip.isClickable() && words.isShown());
             assertEquals(1f, strip.getAlpha(), 0f);
+            assertEquals(1f, frame.getAlpha(), 0f);
             assertSame("the container is not the band", ground, holder.getBackground());
             assertSame("another page's view lost its background", other, elsewhere.getBackground());
 
-            // TikTok paints the bar again as it binds the next video.
+            // TikTok paints the frame again as it binds the next video.
             android.graphics.drawable.Drawable next = new ColorDrawable(0xff565656);
-            strip.setBackground(next);
+            frame.setBackground(next);
             VideoOverlayHider.applyTo(activity);
-            assertNull("the next video's band stayed", strip.getBackground());
+            assertTrue("the next video's band stayed", paintsNothing(frame));
+
+            // The same frame with a playlist or a shop strip in it instead.
+            strip.setVisibility(View.GONE);
+            VideoOverlayHider.applyTo(activity);
+            assertSame("another strip lost its band", next, frame.getBackground());
+            strip.setVisibility(View.VISIBLE);
+            VideoOverlayHider.applyTo(activity);
+            assertTrue(paintsNothing(frame));
+            frame.removeView(strip);
+            VideoOverlayHider.applyTo(activity);
+            assertSame("a strip in the bar's place lost its band", next, frame.getBackground());
+            frame.addView(strip);
 
             PausedProcess.set(true);
             VideoOverlayHider.applyTo(activity);
-            assertSame("paused, the band is TikTok's", next, strip.getBackground());
+            assertSame("paused, the band is TikTok's", next, frame.getBackground());
+            assertSame("paused, the bar's paint is TikTok's", own, strip.getBackground());
             PausedProcess.set(false);
             VideoOverlayHider.applyTo(activity);
-            assertNull(strip.getBackground());
+            assertTrue(paintsNothing(frame));
+            // TikTok takes the paint off itself for the next video: there's none to put back.
+            frame.setBackground(null);
             Settings.SEE_THROUGH_SEARCH_BAR.save(false);
             VideoOverlayHider.applyTo(activity);
-            assertSame("off again, the band stayed away", next, strip.getBackground());
+            assertNull("a band came back that TikTok had taken off", frame.getBackground());
+            assertSame("off again, the bar's paint stayed away", own, strip.getBackground());
         } finally {
             PausedProcess.set(false);
             Settings.SEE_THROUGH_SEARCH_BAR.save(false);
             SettingsStatus.videoOverlaysEnabled = enabled;
         }
+    }
+
+    private static boolean paintsNothing(View view) {
+        android.graphics.drawable.Drawable painted = view.getBackground();
+        return painted == null || (painted instanceof ColorDrawable && ((ColorDrawable) painted).getColor() == 0);
     }
 
     @Test

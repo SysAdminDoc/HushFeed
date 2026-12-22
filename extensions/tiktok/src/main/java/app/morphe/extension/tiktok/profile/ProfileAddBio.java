@@ -5,7 +5,10 @@
 package app.morphe.extension.tiktok.profile;
 
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.ViewTreeObserver;
+import android.widget.LinearLayout;
+import android.widget.Space;
 
 import java.lang.ref.WeakReference;
 import java.util.WeakHashMap;
@@ -31,6 +34,10 @@ import app.morphe.extension.tiktok.settings.Settings;
  * view is only ever the prompt, so nothing else is hidden by that, and the switch turned off
  * leaves it to TikTok.
  *
+ * <p>Both prompts sit in a column of their own under your name, together with the bio, and TikTok
+ * gives that column its spacing however little is in it (#769). With nothing else to show there it
+ * is only a blank strip, so {@link #fit} takes its height and margins away until something is.
+ *
  * <p>The same switch, Hide tips on your profile, keeps TikTok's tip bubbles closed there (#546):
  * both Tux tip windows ask {@link #skipTip} before they open a message tip (the plain bubble with
  * a line of text), and one pointing at a view on your own profile never shows. Popovers and
@@ -46,6 +53,12 @@ public final class ProfileAddBio {
     private static final String TIPS = "profile tips";
     private static final String IDEA = "profile post idea";
     private static final WeakHashMap<View, Keeper> KEEPERS = new WeakHashMap<>();
+    /** The rows around a hidden prompt that are closed up right now, with what TikTok gave them. */
+    private static final WeakHashMap<View, Room> CLOSED = new WeakHashMap<>();
+    /** The most rows around a prompt: a flow row, the row of pills and the bio's column. */
+    private static final int ROWS_AROUND = 3;
+    /** The tag TikTok's header puts on the blank views it spaces the column's parts with. */
+    private static final String SPACER_TAG = "divider";
 
     private ProfileAddBio() {
     }
@@ -92,6 +105,86 @@ public final class ProfileAddBio {
     }
 
     /**
+     * Closes the rows around a hidden prompt while nothing in them shows, and gives them back what
+     * TikTok set once something does, or once the switch is off (#769). They stay visible at no
+     * height: a layout pass never reaches into a gone row, so a bio showing up in one later would
+     * go unnoticed.
+     */
+    private static void fit(View prompt, boolean hide) {
+        View inside = prompt;
+        for (int row = 0; row < ROWS_AROUND && inside.getParent() instanceof ViewGroup; row++) {
+            ViewGroup around = (ViewGroup) inside.getParent();
+            if (around.getId() == android.R.id.content) return;
+            Room room = CLOSED.get(around);
+            if (hide && around.isLaidOut() && blank(around)) {
+                if (room == null) {
+                    room = new Room();
+                    CLOSED.put(around, room);
+                    Logger.printDebug(() -> "Profile add bio: closed an empty row around a prompt");
+                }
+                room.close(around);
+            } else if (room != null) {
+                CLOSED.remove(around);
+                room.open(around);
+            }
+            inside = around;
+        }
+    }
+
+    /** Whether a row draws nothing: no background, and no child of it that shows. */
+    private static boolean blank(ViewGroup row) {
+        if (row.getBackground() != null || !row.willNotDraw()) return false;
+        int children = row.getChildCount();
+        // A view of some other kind with no children may well draw something itself.
+        if (children == 0) return row instanceof LinearLayout;
+        for (int i = 0; i < children; i++) {
+            View child = row.getChildAt(i);
+            if (child.getVisibility() == View.GONE || child instanceof Space
+                    || SPACER_TAG.equals(child.getTag())) continue;
+            if (!(child instanceof ViewGroup) || !blank((ViewGroup) child)) return false;
+        }
+        return true;
+    }
+
+    /** What TikTok set for a closed row: its height and the margins above and below it. */
+    private static final class Room {
+        private boolean closed;
+        private int height;
+        private int above;
+        private int below;
+
+        /** Closes the row, keeping anything TikTok set on it since the last time. */
+        void close(View row) {
+            ViewGroup.LayoutParams params = row.getLayoutParams();
+            if (params == null) return;
+            ViewGroup.MarginLayoutParams margins = params instanceof ViewGroup.MarginLayoutParams
+                    ? (ViewGroup.MarginLayoutParams) params : null;
+            if (!closed || params.height != 0) height = params.height;
+            if (margins != null && (!closed || margins.topMargin != 0)) above = margins.topMargin;
+            if (margins != null && (!closed || margins.bottomMargin != 0)) below = margins.bottomMargin;
+            closed = true;
+            if (params.height == 0 && (margins == null || margins.topMargin == 0 && margins.bottomMargin == 0)) return;
+            params.height = 0;
+            if (margins != null) margins.topMargin = margins.bottomMargin = 0;
+            row.setLayoutParams(params);
+        }
+
+        /** Gives the row its room back, except where TikTok has set something newer. */
+        void open(View row) {
+            ViewGroup.LayoutParams params = row.getLayoutParams();
+            if (params == null || !closed) return;
+            if (params.height == 0) params.height = height;
+            if (params instanceof ViewGroup.MarginLayoutParams) {
+                ViewGroup.MarginLayoutParams margins = (ViewGroup.MarginLayoutParams) params;
+                if (margins.topMargin == 0) margins.topMargin = above;
+                if (margins.bottomMargin == 0) margins.bottomMargin = below;
+            }
+            closed = false;
+            row.setLayoutParams(params);
+        }
+    }
+
+    /**
      * Called as one of TikTok's message tips is about to open, with the view it points at (#546).
      * True, so the bubble never opens, while the switch is on and that view is on your own
      * profile; tips anywhere else, and every tip with the switch off, are TikTok's.
@@ -108,7 +201,10 @@ public final class ProfileAddBio {
         }
     }
 
-    /** Puts the prompt back to gone whenever a layout pass finds it showing with the switch on. */
+    /**
+     * Puts the prompt back to gone whenever a layout pass finds it showing with the switch on, and
+     * fits the rows around it to what they show.
+     */
     private static final class Keeper implements View.OnAttachStateChangeListener,
             ViewTreeObserver.OnGlobalLayoutListener {
         private final WeakReference<View> prompt;
@@ -128,13 +224,27 @@ public final class ProfileAddBio {
         @Override public void onViewDetachedFromWindow(View view) {
             if (observer != null && observer.isAlive()) observer.removeOnGlobalLayoutListener(this);
             observer = null;
+            // Nothing watches the rows from here on, and TikTok may be taking the prompt out of them.
+            update(view, false);
         }
 
         @Override public void onGlobalLayout() {
             View view = prompt.get();
-            if (view == null || view.getVisibility() == View.GONE || !Settings.HIDE_ADD_BIO.get()) return;
-            view.setVisibility(View.GONE);
-            Logger.printDebug(() -> "Profile add bio: TikTok showed a prompt again, hidden");
+            if (view == null) return;
+            boolean hide = Settings.HIDE_ADD_BIO.get();
+            if (hide && view.getVisibility() != View.GONE) {
+                view.setVisibility(View.GONE);
+                Logger.printDebug(() -> "Profile add bio: TikTok showed a prompt again, hidden");
+            }
+            update(view, hide);
+        }
+
+        private static void update(View view, boolean hide) {
+            try {
+                fit(view, hide);
+            } catch (RuntimeException error) {
+                Logger.printException(() -> "Could not fit the rows around a profile prompt", error);
+            }
         }
     }
 }

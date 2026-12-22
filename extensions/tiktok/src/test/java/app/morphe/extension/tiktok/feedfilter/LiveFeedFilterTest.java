@@ -67,10 +67,10 @@ public class LiveFeedFilterTest {
 
     static final class Battle {
         Long battleId = 71L;
-        BattleSetting setting = new BattleSetting();
+        BattleTimes setting = new BattleTimes();
     }
 
-    static final class BattleSetting {
+    static final class BattleTimes {
         int status = 1;
         long startTimeMs;
         int duration;

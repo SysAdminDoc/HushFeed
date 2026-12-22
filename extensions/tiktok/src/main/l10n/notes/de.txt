@@ -1,5 +1,16 @@
 ## Unreleased
 
+* Verhindere, dass 2x beim Ziehen nach unten einrastet.
+* Zeige Gefällt mir, Kommentare, Speichern und Teilen als Umriss-Buttons.
+* Verschiebe breite Videos oder fülle ihre schwarzen Balken mit einem unscharfen Hintergrund.
+* Der Vollbildplayer zeigt den echten Empfang deines Handys.
+* Sieh, wann deine Nachrichten wirklich gesehen wurden.
+* Finde die Kommentare einer Person unter einem Video.
+* Hebe Kommentare von Personen hervor, die du auswählst.
+* Erfahre, wenn dich jemand blockiert oder wieder freigibt.
+* Halte einen unteren Tab gedrückt, um ein kleines Menü zu öffnen.
+* „Für dich“ kann beim selben Video weitermachen, wenn dein Handy TikTok neu startet.
+* Wähle Werbung, Provisionsposts, Partnerschaften und Werbemusik einzeln aus, auch auf Profilen.
 * Blende die Leiste zum schnellen Teilen unter Videos aus.
 * Verfolge deine Videostatistik auf dem Handy und exportiere sie als CSV.
 * Sieh, wer dir neu folgt oder entfolgt ist, und exportiere den Verlauf als CSV.
@@ -34,6 +45,51 @@
 * Blende TikToks Stickerpakete aus und behalte deine eigenen.
 * Speichere Fotos und Videos in eigenen Ordnern pro Creator.
 * Übernimm das ursprüngliche Veröffentlichungsdatum für gespeicherte Fotos und Videos.
+* Finde einen Song oder übersetze das Bild, während ein Video pausiert.
+* Blende die dünne Ladelinie unter Videos aus.
+* Entferne den dunklen Streifen hinter der Suchleiste unter Videos.
+* Schiebe die untere Leiste mit einem kleinen Pfeil weg.
+* Hol Shop zurück in die untere Leiste.
+* Blende die Film-, Serien- und Spiele-Tags über Beschreibungen aus.
+* Der Auto-Scroll-Button passt sich deinen schwarzen Buttons an.
+* Farbe und Hintergrund des Videotexts wirken auch im Vollbildplayer.
+* „Pop-ups blockieren“ kann TikToks Bitte um eine Sternebewertung stoppen.
+* Durchsichtige Leisten füllen den Bildschirm auch bei Gestensteuerung.
+* Blende das schwebende Auto-Scroll-Symbol aus und behalte es im Halten-Menü.
+* Lass die oberen Tabs und die untere Leiste getrennt verblassen.
+* TalkBack kann die Wiedergabe über den Fortschrittsbalken verschieben.
+* Shop-Bilder laden auch über einen Proxy mit Passwort.
+* Lokale Adressen laufen nicht über deinen Proxy.
+* Starte nach dem Ändern eines Kommentarfilters neu, um geladene Kommentare zu aktualisieren.
+* Videos und LIVEs bleiben sichtbar, während sie ins kleine Fenster schrumpfen.
+* „Video an den Bildschirm anpassen“ hilft, wenn auf hohen Handys Text abgeschnitten ist.
+* Benenne „Für dich“ und „Gefolgt“ um oder blende ihren Unterstrich aus.
+* Kommentare bleiben offen, wenn du dein Handy aufklappst.
+* Einmal tippen startet die Hinweise auf Fahrzeugbewegungen nicht mehr.
+* „Für dich“ spielt das aktuelle Video weiter, wenn neue Videos gefiltert werden.
+* Das Qualitätslimit für mobile Daten gilt sofort für deine aktuelle Verbindung.
+* Die Wiedergabe überspringt Kontoprüfungen, wenn der Wiedergabeverlauf aus ist.
+* Die Einstellungen öffnen sich auch, wenn du nur den Patch Story-Highlights gewählt hast.
+* Verschiebe Vollbild ins Menü, das beim Halten eines Videos erscheint.
+* Bei japanischen und chinesischen Zeiten steht AM oder PM vor der Stunde.
+* Der Import lehnt fehlerhafte Zeitzonen ab und dein letztes „Rückgängig“ bleibt erhalten.
+* Ein neues Abzeichenbild erscheint sofort, auch ohne Anzeigenamen.
+* Blende den Fortschrittsbalken aus, oder die Statusleiste nur in „Freie Ansicht“.
+* Der Push-Bericht zählt LIVE-Hinweise, die TikTok übersprungen hat.
+* Lösche Aktivitäts- und Systembenachrichtigungen zusammen.
+* Lösche alte Profilaufrufe auf diesem Handy und stelle sie später wieder her.
+* Blende dein Profilbild nur auf diesem Handy aus.
+* Hohe Fotos behalten nach „Freie Ansicht“ ihre Ränder.
+* Untertitel können angehen, wenn dein Handy lautlos oder leise ist.
+* Blende die Story-Anzahl bei „Gefolgt“ aus und behalte die Kreise.
+* Die Glas-Einstellungen sagen, welche Panels sie ändern.
+* Ist die Videoschleife aus, startet einmal Tippen ein beendetes Video neu.
+* „Follower-Hinweise ausblenden“ klappt auch mit eigenen Tönen.
+* „Enge Freund*innen“ steht in der Liste der Einstellungszeilen an der richtigen Stelle.
+* Sieh dir ein Video aus deiner Galerie in der Kamera oder beim Einrichten eines LIVE an.
+* Hol die fehlende Zeile Story-Highlights auf berechtigten Konten zurück.
+* Neue Farben für Material You erscheinen oft erst, wenn dein Launcher das Symbol neu lädt.
+* Plane LIVE-Aufnahmen, die weiterlaufen, wenn du das LIVE verlässt.
 * Das Löschen angesehener Offline-Videos funktioniert auch, wenn TikTok beim Start nicht aufräumt.
 * Bei einem eigenen Limit siehst du in der Offline-Auswahl denselben geschätzten Speicherbedarf wie unter Downloads.
 * Die Wiedergabe kann 1080p wählen, auch wenn TikTok die Auflösung getrennt vom Namen des Streams angibt.
@@ -162,7 +218,7 @@
 * Blende das Auge zwei Sekunden nach den Tasten aus. Tippe dort, um sie zurückzuholen.
 * Überspringe LIVE-Duelle und behalte andere gemeinsame Streams.
 * Ein fehlerhafter Layer schaltet die Unschärfe späterer Videos nicht mehr aus.
-* Öffne beim Gedrückthalten eines Kommentars wahlweise Teilen oder das gewohnte Menü.
+* Langes Drücken auf einen Kommentar kann immer TikToks volles Menü öffnen.
 * Öffne einen privaten Chat mit dem LIVE-Host, ohne etwas zu senden.
 * Wähle Zielsprachen und übersetze einzelne Kommentare oder Antworten per Fingertipp.
 * Lege beim Patchen Download- und Freigabevorgaben fest. Chatzähler bleiben auf deinem Gerät.
@@ -194,6 +250,7 @@
 * Dunkle LIVE-Panels verwenden Farbmuster und zwischengespeicherte Zeichenfelder erneut.
 * Bei abweichendem TikTok-Lite-Build zeigt die Prüfung die richtige APK an.
 * Nur TikTok 48.3.3 wird unterstützt. Verwende deinen bisherigen Signaturschlüssel.
+* Du brauchst Morphe Manager 2.12.0 oder morphe-desktop 2.8.0 oder neuer.
 * Wähle bis zu 5000 geladene Profilbeiträge. Bei Storys und Folgen bleibt das Limit 50.
 * Beim Sammelspeichern werden Live Photos zu MP4. Fehlt das zugehörige Video, wird der Beitrag übersprungen.
 * Blende Videos mit Links zu TikTok-Minis-Spielen aus.
@@ -210,11 +267,29 @@
 * Folge Gastgebern im Miniplayer oder beim unsichtbaren Zuschauen.
 * Suche in den Einstellungen nach „Personen, die du vielleicht kennst“, um die Karte auszublenden.
 * Profil-Tabs in den Einstellungen nach Namen suchen.
+* Die Suche nach „transparent“ findet die Einstellungen für durchsichtige Leisten.
 * Beim Scrollen in den Einstellungen bleiben die Kategorieverknüpfungen sichtbar.
 * Einstellungskategorien auf Wunsch als Raster anzeigen.
 * Hilfebilder zeigen die Wirkung einzelner Einstellungen im direkten Vergleich.
 * Hilfe öffnet sich auch bei ausgegrauten Einstellungen.
 * Vollständig zwischengespeicherte Videos offline speichern.
+* LIVEs, die du unbemerkt ansiehst, laufen im kleinen Fenster weiter.
+* „Nach links wischen“ klappt bei Videos, die du aus einem Profil öffnest.
+* „Nach links wischen“ öffnet Kommentare auch bei offener Story-Leiste.
+* Schon gesehene Videos tauchen im Vollbildplayer nicht mehr auf.
+* Mit „Kein Interesse“ markierte Videos bleiben im Vollbildplayer weg.
+* „Kein Interesse“ springt im Vollbild zum nächsten Video.
+* Automatisches Weiterschalten gleitet gleichmäßig zum nächsten Video.
+* Der Zurück-Pfeil im Posteingang verdeckt das Plus-Symbol nicht mehr.
+* Banner für neue Nachrichten sind mit dunklen Designs gut lesbar.
+* Zurückgezogene Sticker bleiben, auch wenn dein Handy offline war.
+* Das Diagnoseprotokoll braucht weniger Leistung, solange es an ist.
+* Die Unschärfe hinter der unteren Leiste braucht weniger Leistung.
+* Die schwebende Leiste misst ihre Symbole nur noch, wenn sie sich ändert.
+* Die Schriftzeile im Bericht zählt Anfragen, nicht erstellte Schriften.
+* Unbemerkt aus einem Profil geöffnete LIVEs zeigen den Host und einen Schließen-Button.
+* „Telemetrie deaktivieren“ stoppt auch das Hochladen von Leistungsdaten.
+* Die Kategoriekacheln in den Einstellungen sind wieder ganz zu sehen.
 * Die App-Sperre erkennt Dialoge, die beim Sperren erscheinen.
 * Hintergrundaufgaben erkennen den Wechsel der Ansicht.
 * Netzwerkberichte ordnen gleichzeitigen Anfragen die passenden Größen zu.
@@ -278,6 +353,20 @@
 * Postfachschalter blenden gewählte Zeilen und das Symbol zum Hinzufügen von Personen wieder aus.
 * Leere Story-Zeilen im Postfach klappen zu.
 * Bei ausgeblendeter Kommentarleiste überdecken CapCut-Vorlagen nicht mehr die Fortschrittsleiste.
+* Kategorienamen bleiben nach „Tippen, um Änderungen anzuwenden“ sichtbar.
+* Die Suche in den Einstellungen findet „Problem melden“ und „Support“.
+* Meldungen erscheinen auf dem Bildschirm, während TikTok im kleinen Fenster läuft.
+* Die Tako-Blase verblasst mit den anderen Bedienelementen.
+* Mehr Links öffnen sich direkt in deinem Browser.
+* Das Suchfeld für Kommentare ist beim nächsten Video wieder leer.
+* LIVEs mit Gästen füllen nach dem kleinen Fenster wieder den Bildschirm.
+* Kleine Story-Kreise lassen keine Lücke mehr über deinen Chats.
+* „Tipps auf deinem Profil ausblenden“ blendet auch Post-Ideen aus.
+* Der leere Streifen unter Profilen ohne Bio ist weg.
+* Quadratische und breite Videos bleiben bei durchsichtiger Leiste an ihrem Platz.
+* Lange Meldungen werden nicht mehr abgeschnitten.
+* „Ortsangaben ausblenden“ wirkt auch bei TikToks neuen Orts-Tags.
+* Profil und Posteingang sind hinter der durchsichtigen unteren Leiste zu sehen.
 * TikTok-Updates prüfen Ressourcen-IDs in beiden Builds.
 * Die Patchzahlen in der README stammen aus dem Patchkatalog.
 * Linux-Builds erkennen zwei bislang fehlende Prüfsummen für Abhängigkeiten.

@@ -120,7 +120,6 @@ Every Hushfeed release, newest first.
 * Simplified Chinese now uses 推荐 for For You, 关注 for Following and 清屏 for Clear display. The filter for unpersonalized videos also says which videos it hides.
 * When you open replies while signed out, a message tells you if TikTok didn't load any more. Replies already on screen stay there.
 * Keep Watch history and Keep Search history can put the shortcuts back on your profile if TikTok has shown them on this account before.
-* **Tooling:** Translators can edit a settings file in Weblate and bring it back as XLIFF. A local test with Russian kept every source key, placeholder and plural form intact.
 * Grayscale videos in Playback turns feed and search videos black and white. The controls keep their colors. This can use more battery.
 * Remove watermark also works when you save your own unpublished photo draft to this phone. Required marks stay in place.
 * Hide Streak Pet removes its chat shortcuts and floating widget. Streak invitations have a separate switch.
@@ -205,7 +204,6 @@ Every Hushfeed release, newest first.
 * Hiding call buttons in a chat works with TikTok 48.3.3's new title bar and leaves Starred in place.
 * You can now pick who to unfollow after checking who follows you back. Everyone starts unchecked. A retry only includes people you picked.
 * In Inbox, `Hide the Create a story page` now hides the Add close friends prompt too. Restart TikTok after changing it.
-* **Tooling:** Updating the TikTok target keeps older build notes intact. If a name still needs checking, its version label stays put.
 * Turn on Separate download buttons in Downloads to choose a video with or without the watermark each time you open Share.
 * Turning off Remove watermark now keeps TikTok’s watermarked copy when you save photos or videos, even with a video quality selected.
 * Turn on Also filter it to keep your choices from TikTok’s Not interested sheet. Tap Submit to add the selected creator, song or hashtags to your local filters.
@@ -238,21 +236,12 @@ Every Hushfeed release, newest first.
 * Hide playable games also catches Minis posts that use a single link or a game card. Other mini apps stay in the feed.
 * The diagnostic report separates failed likes from those TikTok accepted. A reply with no readable status counts as unconfirmed. The same check covers LIVE chat.
 * Turn on **Edit unread count** in Inbox, then press and hold a chat to set its count on this phone. The number stays through refreshes and restarts. **Reset unread counts** brings back the real counts for this account. Read receipts stay the same.
-* **Tooling:** The feed, LIVE and settings patches check which values TikTok still needs before reusing a register.
-* **Tooling:** If a patch needs a register that TikTok's method doesn't have, the error now names the method and shows its register count.
-* **Tooling:** Compressed settings text and release notes cut the extension from 11,196,968 to 7,641,948 bytes in local tests. The test bundle went from 11,168,191 to 10,630,732 bytes. The first Thai lookup took 5.32 ms in Robolectric. Hushfeed now reuses each language table (#441).
 * Browser protection keeps TikTok's controls off outside pages even when the browser is slow to switch pages.
 * Restoring a backup tells you which privacy switches it turned off and where shared links and downloads now go.
 * The network proxy closes idle connections after five minutes. A download in progress keeps its connection.
 * Long filenames keep their extensions and album numbers. Videos leave room for the subtitle language, and downloads reject names that lead outside the folder.
 * If Android can't open the screen lock, TikTok stays covered. Tap Unlock to try again. Time spent in picture-in-picture now counts toward the lock delay.
 * The Feature Gate Lab waits for a known type before applying a saved rule. It also checks fields inside a rule for paid features.
-* **Tooling:** The extension no longer carries an unused account management screen or its translations.
-* **Tooling:** The register check reads each DEX entry once per APK.
-* **Tooling:** Resuming a release after a code change reruns the affected tests and device checks. A timed-out device lease stays in place until its holder checks it.
-* **Tooling:** The app walk and audit share the list of buttons they leave alone. An audit stores each build once and can still open older reports.
-* **Tooling:** Repeated patch checks reuse the same decoded APK without reading the whole file again for every lookup.
-* **Tooling:** Device checks now look for the same TikTok build as the patches. Two report checks still expected the previous version.
 * Grid controls and gestures reuse the methods they find instead of looking them up on every use.
 * The Lab looks up a structured setting's constructor and fields once per class.
 * Writing a diagnostic entry no longer counts every line in the log first.
@@ -378,10 +367,10 @@ Every Hushfeed release, newest first.
 * With `See-through bottom bar` on, square, 4:3, 4:5 and landscape videos and photos no longer sit too low. They keep the place they have over a solid bar, with `Fit the video to the screen` on too, and only move to the middle of the screen when `Collapse the bottom bar` puts the bar away (#771).
 * Long messages no longer get cut off at the bottom of the screen on Android 12 and later. What doesn't fit in two lines comes up in a second message, and 31 Bulgarian, Indonesian, Russian and Thai ones are short enough to fit now.
 * `Hide location labels` now takes away the place tag TikTok 48 puts beside a creator's name, and the one videos in the Nearby feed get. TikTok started sending those as a different kind of tag, so the switch missed them (#773).
+* `Pages under the bar` works with the clear bar again. Profile, Inbox, Shop and Friends show behind the tabs now, where a solid white or black band used to cover them. The Inbox list reaches the bottom of the screen too (#776).
 
 ### Build
 
-* `Pages under the bar` works with the clear bar again. Profile, Inbox, Shop and Friends show behind the tabs now, where a solid white or black band used to cover them. The Inbox list reaches the bottom of the screen too (#776).
 * **Tooling:** Updating TikTok now moves the build number in diagnostics and the bundle description even when the same line names TikTok Lite. The update also checks resource IDs against both builds and flags uncertain method changes for review.
 
 * **Tooling:** a release's index step writes the README's other patch counts from `patches-list.json` too: the Browse link, and how many patches Simple mode picks for TikTok and how many wait for Expert mode. They were typed by hand and had drifted to 151, 158 and 141 against a 163-patch bundle.
@@ -397,6 +386,17 @@ Every Hushfeed release, newest first.
 * **Tooling:** the device audit's catalog has entries for the five TikTok patches it was missing (`Fix notifications on OPPO, OnePlus and realme`, `Group likes per comment`, `Hide TikTok's sticker sets`, `Split activity list` and `Turn profiles and comment pictures on tablets`), and its two report checks look for TikTok 48.2.3. `run-audit.ps1 -Validate` no longer asks for an entry for TikTok Lite's `Dark mode`, which a TikTok audit can't run, and it knows the Hushfeed language setting.
 * **Tooling:** the verification probe has three new actions. `fitdiag` shows where the fit reads TikTok's top tabs as ending, the room it holds back and its last six decisions. `playercache` lists the keys of the video on screen and how much of each file TikTok's player holds, and `playercopy` copies one of them out so its streams can be checked.
 * **Tooling:** the view name anchor test takes `under:<type>[#n]`, which matches a view whose type or any of its parent classes is that type, and the Inbox list uses it. An `at:` anchor that breaks now warns that it counts places, so the name has to be read off the live screen first. That's how the Inbox list ended up on its top bar. Three feed anchors that moved on 48.2.3 and two stale name records are up to date.
+* **Tooling:** Translators can edit a settings file in Weblate and bring it back as XLIFF. A local test with Russian kept every source key, placeholder and plural form intact.
+* **Tooling:** Updating the TikTok target keeps older build notes intact. If a name still needs checking, its version label stays put.
+* **Tooling:** The feed, LIVE and settings patches check which values TikTok still needs before reusing a register.
+* **Tooling:** If a patch needs a register that TikTok's method doesn't have, the error now names the method and shows its register count.
+* **Tooling:** Compressed settings text and release notes cut the extension from 11,196,968 to 7,641,948 bytes in local tests. The test bundle went from 11,168,191 to 10,630,732 bytes. The first Thai lookup took 5.32 ms in Robolectric. Hushfeed now reuses each language table (#441).
+* **Tooling:** The extension no longer carries an unused account management screen or its translations.
+* **Tooling:** The register check reads each DEX entry once per APK.
+* **Tooling:** Resuming a release after a code change reruns the affected tests and device checks. A timed-out device lease stays in place until its holder checks it.
+* **Tooling:** The app walk and audit share the list of buttons they leave alone. An audit stores each build once and can still open older reports.
+* **Tooling:** Repeated patch checks reuse the same decoded APK without reading the whole file again for every lookup.
+* **Tooling:** Device checks now look for the same TikTok build as the patches. Two report checks still expected the previous version.
 
 ## 0.88.0 (2026-12-12)
 

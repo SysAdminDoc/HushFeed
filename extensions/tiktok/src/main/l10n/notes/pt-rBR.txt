@@ -1,5 +1,16 @@
 ## Unreleased
 
+* Evite que deslizar para baixo trave a velocidade em 2x.
+* Mostre Curtir, Comentários, Salvar e Compartilhar como botões em contorno.
+* Desloque vídeos largos ou preencha as faixas pretas com um fundo desfocado.
+* O player em tela cheia mostra o sinal real do seu celular.
+* Veja quando suas mensagens foram vistas de verdade.
+* Encontre os comentários de uma pessoa em um vídeo.
+* Destaque comentários das pessoas que você escolher.
+* Receba um aviso quando alguém bloquear ou desbloquear você.
+* Segure uma aba de baixo para abrir um pequeno menu.
+* O Para você pode continuar no mesmo vídeo quando o celular reinicia o TikTok.
+* Escolha anúncios, posts com comissão, parcerias e música promocional separadamente, também nos perfis.
 * Oculte a barra de compartilhamento rápido abaixo dos vídeos.
 * Acompanhe as estatísticas dos seus vídeos no celular e exporte em CSV.
 * Veja quem começou ou deixou de seguir você e exporte o histórico em CSV.
@@ -34,6 +45,51 @@
 * Oculte os pacotes de figurinhas do TikTok e mantenha os seus.
 * Salve fotos e vídeos em pastas separadas por criador.
 * Salve fotos e vídeos com a data de publicação original.
+* Encontre uma música ou traduza a imagem com o vídeo pausado.
+* Oculte a linha fina de carregamento abaixo dos vídeos.
+* Tire a faixa escura da barra de pesquisa abaixo dos vídeos.
+* Recolha a barra inferior com uma setinha.
+* Coloque o Shop de volta na barra inferior.
+* Oculte as etiquetas de filmes, séries e jogos acima das descrições.
+* O botão Auto scroll acompanha seus botões pretos.
+* A cor e o fundo do texto do vídeo também funcionam no player em tela cheia.
+* Bloquear pop-ups pode impedir o pedido de avaliação com estrelas do TikTok.
+* As barras transparentes também preenchem a tela com a navegação por gestos.
+* Oculte o ícone flutuante de Auto scroll e mantenha a opção no menu ao segurar.
+* Esmaeça as abas superiores e a barra inferior separadamente.
+* O TalkBack pode mover a reprodução pela barra de progresso.
+* As imagens do Shop carregam por um proxy com senha.
+* Endereços locais não passam pelo seu proxy.
+* Reinicie depois de mudar um filtro de comentários para atualizar os já carregados.
+* Vídeos e LIVEs continuam visíveis enquanto encolhem para a janela pequena.
+* Ajustar o vídeo à tela ajuda quando o texto fica cortado em celulares altos.
+* Renomeie Para você e Seguindo ou oculte o sublinhado.
+* Os comentários continuam abertos quando você desdobra o celular.
+* Um toque só não ativa mais os sinais de movimento.
+* O Para você continua no vídeo atual quando novos vídeos são filtrados.
+* O limite de qualidade nos dados móveis vale na hora para a conexão atual.
+* A reprodução pula verificações de conta quando o histórico de exibição está desativado.
+* As configurações abrem mesmo se Destaques dos Stories for o único patch escolhido.
+* Mova Tela cheia para o menu que aparece ao segurar um vídeo.
+* Horários em japonês e chinês mostram AM ou PM antes da hora.
+* A importação recusa fusos horários inválidos e mantém seu último Desfazer.
+* A nova imagem do selo aparece na hora, mesmo sem nome de exibição.
+* Oculte a barra de progresso, ou a barra de status só na Tela limpa.
+* O relatório de push conta os alertas de LIVE que o TikTok pulou.
+* Exclua as notificações de atividade e do sistema de uma vez.
+* Limpe visualizações antigas do perfil neste celular e restaure depois.
+* Oculte sua foto de perfil só neste celular.
+* Fotos altas mantêm as bordas depois da Tela limpa.
+* As legendas podem ligar quando o celular está no silencioso ou com volume baixo.
+* Oculte a contagem de stories em Seguindo e mantenha os círculos.
+* As configurações de vidro dizem quais painéis elas mudam.
+* Com a repetição desativada, um toque reproduz de novo um vídeo que acabou.
+* Esconder as notificações de novos seguidores também funciona com sons personalizados.
+* Amigos próximos está no lugar certo na lista de linhas das configurações.
+* Veja a prévia de um vídeo da galeria na câmera ou ao preparar uma LIVE.
+* Recupere a linha Destaques dos Stories que falta em contas qualificadas.
+* As cores do Material You podem demorar até o inicializador atualizar o ícone.
+* Agende gravações de LIVE que continuam depois que você sai.
 * A exclusão de vídeos offline já vistos funciona mesmo quando o TikTok pula a limpeza ao abrir.
 * O limite personalizado de vídeos offline mostra a mesma estimativa de espaço que a seção Downloads.
 * A reprodução pode usar 1080p mesmo quando o TikTok informa a resolução fora do nome da transmissão.
@@ -162,7 +218,7 @@
 * Oculte o olho dois segundos após os controles. Toque no mesmo lugar para trazê-los de volta.
 * Pule as batalhas de LIVE e mantenha as outras transmissões conjuntas.
 * Uma falha em uma camada não desativa mais o desfoque nos próximos vídeos.
-* Escolha se segurar um comentário abre Compartilhar ou o menu habitual.
+* Segurar um comentário pode sempre abrir o menu completo do TikTok.
 * Abra um chat privado com o anfitrião da LIVE sem enviar nada.
 * Escolha os idiomas e toque para traduzir comentários ou respostas individuais.
 * Defina padrões de download e compartilhamento ao aplicar os patches. As contagens do chat ficam no celular.
@@ -194,6 +250,7 @@
 * Os painéis escuros de LIVE reutilizam amostras de cores e campos de desenho em cache.
 * Se a compilação do TikTok Lite for diferente, a verificação indica o APK certo.
 * Só o TikTok 48.3.3 é compatível. Use sua chave de assinatura habitual.
+* Você precisa do Morphe Manager 2.12.0 ou do morphe-desktop 2.8.0, ou mais recente.
 * Escolha até 5.000 publicações já carregadas do perfil. Stories e episódios continuam com limite de 50.
 * Ao salvar em lote, Live Photos viram MP4 e publicações sem o vídeo correspondente são ignoradas.
 * Oculte vídeos com links para jogos do TikTok Minis.
@@ -210,11 +267,29 @@
 * Siga o anfitrião pela janela pequena ou ao assistir sem ser visto.
 * Busque Pessoas que talvez você conheça nas configurações para ocultar o cartão.
 * Busque as abas do perfil pelo nome nas configurações.
+* Pesquisar por “transparente” encontra as configurações das barras transparentes.
 * Os atalhos da categoria continuam visíveis ao rolar as configurações.
 * Você pode mostrar as categorias de configurações em grade.
 * A ajuda compara algumas opções com imagens lado a lado.
 * A ajuda abre mesmo para opções desativadas.
 * Salve sem internet os vídeos totalmente em cache.
+* As LIVEs que você assiste sem ser visto continuam rodando na janela pequena.
+* Deslizar para a esquerda funciona em vídeos abertos de um perfil.
+* Deslizar para a esquerda abre os comentários com a fileira de stories aberta.
+* Vídeos que você já viu ficam fora do player em tela cheia.
+* Vídeos marcados com Não tenho interesse não voltam no player em tela cheia.
+* Não tenho interesse passa para o próximo vídeo em tela cheia.
+* O avanço automático desliza de forma uniforme para o próximo vídeo.
+* A seta de voltar da Caixa de entrada não cobre mais o ícone de adicionar.
+* Os avisos de novas mensagens ficam legíveis com temas escuros.
+* Figurinhas retiradas continuam lá, mesmo que o celular estivesse offline.
+* O registro de diagnósticos pesa menos enquanto está ligado.
+* O desfoque atrás da barra inferior pesa menos.
+* A barra flutuante mede os ícones só quando muda.
+* A linha de fontes do relatório conta pedidos, não fontes criadas.
+* LIVEs abertas de um perfil sem ser visto mostram o anfitrião e um botão de fechar.
+* Desativar a telemetria também interrompe o envio de dados de desempenho.
+* Os blocos de categorias nas configurações aparecem inteiros de novo.
 * O bloqueio do app detecta janelas que abrem durante o bloqueio.
 * Tarefas em segundo plano detectam mudanças de tela.
 * O relatório de rede associa quantidades e tamanhos de solicitações simultâneas.
@@ -278,6 +353,20 @@
 * As opções da caixa de entrada voltam a ocultar as linhas escolhidas e o ícone de adicionar pessoas.
 * A linha de stories vazia se recolhe na caixa de entrada.
 * Com a barra de comentários oculta, os modelos do CapCut não cobrem a barra de progresso.
+* Os nomes das categorias continuam visíveis depois de Toque para aplicar as mudanças.
+* A busca nas configurações encontra Relatar um problema e Suporte.
+* Os avisos aparecem na tela enquanto o TikTok toca na janela pequena.
+* A bolha do Tako esmaece junto com os outros controles.
+* Mais links abrem direto no seu navegador.
+* A busca de comentários começa vazia no próximo vídeo.
+* LIVEs com convidados voltam a preencher a tela depois da janela pequena.
+* Círculos pequenos de stories não deixam espaço vazio acima das conversas.
+* Ocultar dicas no seu perfil também oculta ideias de posts.
+* A faixa vazia abaixo de perfis sem bio sumiu.
+* Vídeos quadrados e horizontais ficam no lugar com a barra transparente.
+* Avisos longos não ficam mais cortados.
+* Ocultar etiquetas de localização funciona com as novas etiquetas de lugar do TikTok.
+* Perfil e Caixa de entrada aparecem atrás da barra inferior transparente.
 * As atualizações do TikTok verificam os IDs de recursos nas duas versões.
 * As contagens de patches do README vêm do catálogo.
 * As compilações no Linux reconhecem duas somas de verificação de dependências que faltavam.

@@ -1,5 +1,16 @@
 ## Unreleased
 
+* Ngăn thao tác vuốt xuống khóa tốc độ 2x.
+* Hiện các nút Thích, Bình luận, Lưu và Chia sẻ dạng viền.
+* Dịch chuyển video ngang hoặc lấp viền đen bằng nền mờ.
+* Trình phát toàn màn hình hiện đúng mức sóng của điện thoại.
+* Xem tin nhắn của bạn thực sự được đọc lúc nào.
+* Tìm bình luận của một người dưới video.
+* Làm nổi bật bình luận của những người bạn chọn.
+* Nhận thông báo khi ai đó chặn hoặc bỏ chặn bạn.
+* Nhấn giữ thẻ dưới cùng để mở menu nhỏ.
+* Dành cho bạn có thể tiếp tục ở đúng video cũ sau khi điện thoại khởi động lại TikTok.
+* Chọn ẩn riêng quảng cáo, bài có hoa hồng, nội dung hợp tác và nhạc quảng cáo, cả trên trang cá nhân.
 * Ẩn thanh chia sẻ nhanh dưới video.
 * Theo dõi số liệu video của bạn trên máy và xuất tệp CSV.
 * Xem ai đã theo dõi hoặc bỏ theo dõi bạn rồi xuất lịch sử ra CSV.
@@ -34,6 +45,51 @@
 * Ẩn bộ nhãn dán của TikTok và giữ bộ bạn tạo.
 * Lưu ảnh và video vào thư mục riêng cho từng tác giả.
 * Lưu ảnh và video theo ngày đăng gốc.
+* Tìm bài hát hoặc dịch hình ảnh khi video đang tạm dừng.
+* Ẩn đường tải mảnh dưới video.
+* Bỏ dải tối khỏi thanh tìm kiếm dưới video.
+* Thu gọn thanh dưới cùng bằng một mũi tên nhỏ.
+* Đưa Cửa hàng (Shop) trở lại thanh dưới cùng.
+* Ẩn thẻ phim, chương trình và trò chơi phía trên mô tả.
+* Nút Tự động cuộn cũng chuyển sang màu đen cùng các nút của bạn.
+* Màu chữ và nền chữ trên video áp dụng cả trong trình phát toàn màn hình.
+* Chặn cửa sổ bật lên có thể dừng yêu cầu chấm sao cho TikTok.
+* Thanh trong suốt cũng giúp video lấp đầy màn hình khi điều hướng bằng cử chỉ.
+* Ẩn biểu tượng Tự động cuộn nổi và giữ nó trong menu nhấn giữ.
+* Làm mờ riêng các thẻ trên cùng và thanh dưới cùng.
+* TalkBack có thể tua video trên thanh tiến trình.
+* Ảnh trong Cửa hàng (Shop) tải được qua proxy có mật khẩu.
+* Địa chỉ nội bộ không đi qua proxy.
+* Khởi động lại sau khi đổi bộ lọc bình luận để làm mới các bình luận đã tải.
+* Video và LIVE vẫn hiển thị khi thu về cửa sổ thu nhỏ.
+* Hiển thị vừa vặn video trên màn hình hữu ích khi chữ bị cắt trên điện thoại màn hình dài.
+* Đổi tên Dành cho bạn và Đang theo dõi, hoặc ẩn gạch chân của chúng.
+* Bình luận vẫn mở khi bạn mở điện thoại gập.
+* Chạm một lần không còn bật tín hiệu chuyển động của xe.
+* Dành cho bạn tiếp tục phát video hiện tại khi lọc loạt video mới.
+* Giới hạn chất lượng khi dùng dữ liệu di động áp dụng ngay cho kết nối hiện tại.
+* Khi tắt lịch sử xem, quá trình phát bỏ qua bước kiểm tra tài khoản.
+* Cài đặt vẫn mở được khi Tin nổi bật là bản vá duy nhất bạn chọn.
+* Chuyển Toàn màn hình vào menu khi nhấn giữ video.
+* Giờ tiếng Nhật và tiếng Trung đặt AM hoặc PM trước số giờ.
+* Tính năng nhập từ chối múi giờ bị lỗi và giữ lần Hoàn tác gần nhất.
+* Ảnh huy hiệu mới hiện ngay, kể cả khi không có tên hiển thị.
+* Ẩn thanh tiến trình, hoặc chỉ ẩn thanh trạng thái trong chế độ Xóa hiển thị.
+* Báo cáo thông báo đẩy tính cả các thông báo LIVE mà TikTok bỏ qua.
+* Xóa cùng lúc thông báo Hoạt động và thông báo hệ thống.
+* Xóa lịch sử xem hồ sơ cũ trên điện thoại này và khôi phục sau.
+* Chỉ ẩn ảnh đại diện của bạn trên điện thoại này.
+* Ảnh dọc giữ nguyên các mép sau khi dùng Xóa hiển thị.
+* Phụ đề có thể tự bật khi điện thoại im lặng hoặc nhỏ tiếng.
+* Ẩn số tin trên Đang theo dõi và giữ lại các vòng tròn.
+* Cài đặt kính cho biết bảng nào sẽ thay đổi.
+* Khi tắt lặp lại, chạm một lần để phát lại video đã hết.
+* Ẩn thông báo người theo dõi cũng hoạt động với âm thanh tùy chỉnh.
+* Bạn thân nằm đúng vị trí trong danh sách các mục cài đặt.
+* Xem trước video từ thư viện trên màn hình máy ảnh hoặc thiết lập LIVE.
+* Khôi phục mục Tin nổi bật bị thiếu trên các tài khoản đủ điều kiện.
+* Màu biểu tượng Material You có thể chưa đổi cho đến khi trình khởi chạy làm mới biểu tượng.
+* Hẹn giờ ghi LIVE và tiếp tục ghi sau khi bạn rời đi.
 * Tính năng xóa video ngoại tuyến đã xem vẫn hoạt động khi TikTok bỏ qua bước dọn dẹp lúc mở ứng dụng.
 * Dung lượng ước tính cho giới hạn video ngoại tuyến bạn đặt giờ giống với mục Tải xuống.
 * Bạn có thể xem video ở 1080p ngay cả khi TikTok ghi độ phân giải riêng với tên luồng.
@@ -162,7 +218,7 @@
 * Ẩn mắt sau khi nút điều khiển biến mất hai giây. Chạm lại chỗ đó để hiện các nút.
 * Bỏ qua trận đấu LIVE và giữ các buổi phát chung khác.
 * Lỗi một lớp không còn tắt hiệu ứng làm mờ ở các video sau.
-* Chọn mở mục Chia sẻ hay menu thông thường khi nhấn giữ bình luận.
+* Nhấn giữ bình luận có thể luôn mở menu đầy đủ của TikTok.
 * Mở trò chuyện riêng với chủ LIVE mà không gửi gì.
 * Chọn ngôn ngữ rồi nhấn để dịch từng bình luận hoặc phản hồi.
 * Đặt mặc định tải xuống và chia sẻ khi vá. Số tin nhắn vẫn ở trên máy.
@@ -194,6 +250,7 @@
 * Bảng LIVE tối dùng lại mẫu màu và các trường vẽ đã lưu đệm.
 * Nếu bản dựng TikTok Lite không khớp, bước kiểm tra sẽ chỉ ra APK cần dùng.
 * Chỉ hỗ trợ TikTok 48.3.3. Hãy dùng lại khóa ký cũ.
+* Bạn cần Morphe Manager 2.12.0 hoặc morphe-desktop 2.8.0 trở lên.
 * Chọn tối đa 5.000 bài đã tải trên hồ sơ. Tin và tập phim vẫn giới hạn ở 50.
 * Khi lưu hàng loạt, ảnh động được lưu thành MP4 và bài thiếu video tương ứng bị bỏ qua.
 * Ẩn video liên kết đến trò chơi TikTok Minis.
@@ -210,11 +267,29 @@
 * Theo dõi chủ phòng từ cửa sổ nhỏ hoặc khi xem ẩn danh.
 * Tìm Những người bạn có thể biết trong cài đặt để ẩn thẻ này.
 * Tìm các thẻ hồ sơ theo tên trong cài đặt.
+* Tìm từ "trong suốt" để thấy các cài đặt thanh trong suốt.
 * Các lối tắt danh mục vẫn hiện khi bạn cuộn qua phần cài đặt.
 * Có thể hiển thị danh mục cài đặt dạng lưới.
 * Ảnh trợ giúp đặt các tùy chọn cạnh nhau để so sánh.
 * Có thể mở trợ giúp cả khi tùy chọn bị vô hiệu hóa.
 * Lưu video đã tải đủ vào bộ nhớ đệm khi ngoại tuyến.
+* LIVE bạn xem mà không bị thấy không còn đứng hình trong cửa sổ thu nhỏ.
+* Vuốt sang trái hoạt động với video mở từ trang cá nhân.
+* Vuốt sang trái mở bình luận ngay cả khi hàng tin đang mở.
+* Video bạn đã xem không xuất hiện trong trình phát toàn màn hình.
+* Video đã chọn Không quan tâm không quay lại trình phát toàn màn hình.
+* Khi xem toàn màn hình, Không quan tâm chuyển sang video tiếp theo.
+* Tự động chuyển tiếp trượt đều sang video tiếp theo.
+* Mũi tên quay lại trong Hộp thư đến không còn che biểu tượng thêm.
+* Biểu ngữ tin nhắn mới dễ đọc với giao diện tối.
+* Nhãn dán đã thu hồi vẫn còn, kể cả khi điện thoại của bạn ngoại tuyến.
+* Ghi nhật ký chẩn đoán tốn ít tài nguyên hơn khi đang bật.
+* Hiệu ứng mờ phía sau thanh dưới cùng tốn ít tài nguyên hơn.
+* Thanh nổi chỉ đo biểu tượng khi thanh thay đổi.
+* Dòng phông chữ trong báo cáo đếm số yêu cầu, không phải số phông đã tạo.
+* LIVE mở từ trang cá nhân mà không bị thấy có hiện chủ phòng và nút đóng.
+* Tắt đo từ xa cũng dừng tải lên dữ liệu hiệu năng.
+* Các ô danh mục trong cài đặt lại hiện đầy đủ.
 * Khóa ứng dụng nhận diện hộp thoại mở trong lúc khóa.
 * Tác vụ nền nhận biết khi chuyển màn hình.
 * Báo cáo mạng ghép đúng số lượng và kích thước yêu cầu đồng thời.
@@ -278,6 +353,20 @@
 * Tùy chọn hộp thư lại ẩn các hàng đã chọn và biểu tượng thêm người.
 * Hàng tin trống trong hộp thư tự thu gọn.
 * Khi ẩn thanh bình luận, mẫu CapCut không che thanh tiến trình.
+* Tên danh mục vẫn hiện sau khi chọn "Nhấn để áp dụng thay đổi".
+* Tìm kiếm trong cài đặt thấy được Báo cáo sự cố và Hỗ trợ.
+* Thông báo hiện trên màn hình khi TikTok phát trong cửa sổ thu nhỏ.
+* Bong bóng Tako mờ đi cùng các nút điều khiển khác.
+* Nhiều liên kết hơn mở thẳng trong trình duyệt của bạn.
+* Ô tìm kiếm bình luận trống khi bạn sang video tiếp theo.
+* LIVE có khách mời lại lấp đầy màn hình sau khi rời cửa sổ thu nhỏ.
+* Vòng tròn tin nhỏ không để lại khoảng trống phía trên trò chuyện.
+* Ẩn mẹo trên trang cá nhân cũng ẩn ý tưởng bài đăng.
+* Dải trống dưới trang cá nhân không có tiểu sử đã biến mất.
+* Video vuông và ngang giữ nguyên vị trí khi dùng thanh trong suốt.
+* Thông báo dài không còn bị cắt.
+* Ẩn nhãn vị trí hoạt động với thẻ địa điểm mới của TikTok.
+* Trang cá nhân và Hộp thư đến hiện phía sau thanh dưới cùng trong suốt.
 * Khi cập nhật TikTok, mã tài nguyên được kiểm tra ở cả hai bản dựng.
 * Số bản vá trong README lấy từ danh mục bản vá.
 * Quá trình dựng trên Linux nhận diện hai giá trị kiểm tra phụ thuộc còn thiếu.

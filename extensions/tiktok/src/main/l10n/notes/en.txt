@@ -1,5 +1,16 @@
 ## Unreleased
 
+* Stop a downward slide from locking 2x speed.
+* Draw Like, Comments, Save and Share as outlined buttons.
+* Shift wide videos or fill their black bars with a blurred backdrop.
+* The full screen player shows your phone's real signal.
+* See when your messages were actually seen.
+* Find one person's comments under a video.
+* Highlight comments from people you choose.
+* Get a note when someone blocks or unblocks you.
+* Hold a bottom tab to open a small menu.
+* For You can pick up at the same video after your phone restarts TikTok.
+* Choose ads, commission posts, partnerships and promotional music separately, on profiles too.
 * Hide the quick share bar under videos.
 * Track your video stats locally and export a CSV.
 * See who followed or unfollowed you and export a CSV.
@@ -34,6 +45,51 @@
 * Hide TikTok sticker sets and keep your own.
 * Save photos and videos in separate folders per creator.
 * Give saved photos and videos their original posting dates.
+* Find a song or translate the picture while a video is paused.
+* Hide the thin loading line under videos.
+* Take the dark band off the search bar under videos.
+* Slide the bottom bar away with a small arrow.
+* Put Shop back in the bottom bar.
+* Hide the film, show and game tags above descriptions.
+* The Auto scroll button follows your black buttons.
+* Video text color and backdrop work in the full screen player too.
+* Block popups can stop TikTok's star rating request.
+* See-through bars fill the screen with gesture navigation too.
+* Hide the floating Auto scroll icon and keep it in the hold menu.
+* Fade the top tabs and the bottom bar separately.
+* TalkBack can move playback along the progress bar.
+* Shop images load through a proxy with a password.
+* Local addresses stay off your proxy.
+* Restart after changing a comment filter to refresh loaded comments.
+* Videos and LIVEs stay visible as they shrink into the small window.
+* Fit the video to the screen helps when text is cut off on tall phones.
+* Rename For You and Following, or hide their underline.
+* Comments stay open when you unfold your phone.
+* A single tap no longer starts the motion cues.
+* For You keeps playing the current video when a new batch is filtered.
+* The mobile quality limit applies to your current connection right away.
+* Playback skips account checks when watch history is off.
+* Settings open when Story Highlights is the only patch you picked.
+* Move Full screen to the menu for a held video.
+* Japanese and Chinese times put AM or PM before the hour.
+* Import rejects broken time zones and keeps your last Undo.
+* A new badge picture shows right away, even without a display name.
+* Hide the progress bar, or the status bar only in Clear display.
+* The push report counts LIVE alerts TikTok skipped.
+* Delete Activity and system notifications together.
+* Clear old profile views on this phone and restore them later.
+* Hide your profile photo on this phone only.
+* Tall photos keep their edges after Clear display.
+* Captions can turn on when your phone is silent or quiet.
+* Hide the story count on Following and keep the circles.
+* Glass settings say which panels they change.
+* With looping off, one tap replays a finished video.
+* Hide follower notifications works with custom sounds too.
+* Close Friends is in the right place in the settings row list.
+* Preview a video from your gallery on the camera or LIVE setup screen.
+* Bring back the missing Story Highlights row on eligible accounts.
+* Material You icon colors can wait until your launcher refreshes the icon.
+* Schedule LIVE recordings that keep going after you leave.
 * Delete watched offline videos works even when TikTok skips cleanup at startup.
 * The Offline videos picker uses the same storage estimate as Downloads for your custom limit.
 * Video playback quality can pick 1080p when TikTok lists the resolution separately from the stream name.
@@ -162,7 +218,7 @@
 * Hide the eye two seconds after the controls disappear. Tap there to restore them.
 * Skip LIVE battles but keep other co-hosted streams.
 * A failed layer no longer stops blur on later videos.
-* Choose whether holding a comment opens Share or the usual menu.
+* Holding a comment can always open TikTok's full menu.
 * Open a private chat with the LIVE host without sending anything.
 * Pick translation languages and tap to translate individual comments or replies.
 * Set download and sharing defaults when patching. Chat counts stay local.
@@ -194,6 +250,7 @@
 * Dark LIVE panels reuse sampled colors and cached paint fields.
 * TikTok Lite checks point you to the right APK if builds differ.
 * Only TikTok 48.3.3 is supported. Reuse your usual signing key.
+* You need Morphe Manager 2.12.0 or morphe-desktop 2.8.0, or newer.
 * Pick up to 5,000 loaded profile posts. Stories and episodes stay at 50.
 * Bulk saves keep Live Photos as MP4 and skip posts missing the video.
 * Hide videos that link to TikTok Minis games.
@@ -210,11 +267,29 @@
 * Follow hosts from the mini player or while watching unseen.
 * Find how to hide People you may know in settings.
 * Find profile tabs by name in settings.
+* Searching for transparent finds the see-through bar settings.
 * Category shortcuts stay visible as you scroll through settings.
 * Show settings categories in an optional grid.
 * Help pictures compare some settings side by side.
 * Help opens even for disabled settings.
 * Save fully cached videos offline.
+* LIVEs you watch unseen keep moving in the small window.
+* Swipe left works on videos opened from a profile.
+* Swipe left opens comments while the stories row is open.
+* Videos you've seen stay out of the full screen player.
+* Videos marked Not interested stay gone in the full screen player.
+* Not interested moves on to the next video in full screen.
+* Auto-advance slides evenly to the next video.
+* The Inbox back arrow no longer covers the add icon.
+* New message banners are readable with dark themes.
+* Unsent stickers stay, even when your phone was offline.
+* Diagnostics logging does less work while it is on.
+* The blur behind the bottom bar does less work.
+* The floating bar measures its icons only when it changes.
+* The report's font line counts requests, not fonts built.
+* LIVEs opened unseen from a profile show the host and a close button.
+* Disable telemetry also stops performance uploads.
+* Category tiles in the settings show whole again.
 * App lock detects dialogs that open while locking.
 * Background tasks track screen changes.
 * Network reports match simultaneous request counts with their sizes.
@@ -278,6 +353,20 @@
 * Inbox controls hide rows and the add people icon again.
 * Empty story rows collapse in the Inbox.
 * Hiding the comment bar keeps CapCut templates above playback progress.
+* Category names stay in view after Tap to apply changes.
+* Settings search finds Report a problem and Support.
+* Messages show on your screen while TikTok plays in the small window.
+* Tako's bubble fades with the other controls.
+* More links open directly in your browser.
+* The comment search box starts empty on the next video.
+* LIVEs with guests fill the screen again after the small window.
+* Small story circles leave no gap above your chats.
+* Hide tips on your profile also hides post ideas.
+* The empty strip under a profile without a bio is gone.
+* Square and landscape videos keep their place with a see-through bar.
+* Long messages no longer get cut off.
+* Hide location labels works on TikTok's new place tags.
+* Profile and Inbox show behind the clear bottom bar.
 * TikTok updates check resource IDs across both builds.
 * README patch counts come from the patch catalog.
 * Linux builds recognize two previously missing dependency checksums.

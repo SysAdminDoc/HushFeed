@@ -1,5 +1,16 @@
 ## Unreleased
 
+* Cegah geseran ke bawah mengunci kecepatan 2x.
+* Tampilkan tombol Suka, Komentar, Simpan, dan Bagikan bergaris tepi.
+* Geser video lebar atau isi bilah hitamnya dengan latar buram.
+* Pemutar layar penuh menampilkan sinyal ponselmu yang sebenarnya.
+* Lihat kapan pesanmu benar-benar dibaca.
+* Temukan komentar satu orang di bawah video.
+* Sorot komentar dari orang yang kamu pilih.
+* Dapatkan pemberitahuan saat seseorang memblokir atau membuka blokirmu.
+* Tekan lama tab bawah untuk membuka menu kecil.
+* Untuk Kamu bisa lanjut di video yang sama setelah ponsel memulai ulang TikTok.
+* Sembunyikan iklan, postingan komisi, kemitraan, dan musik promosi secara terpisah, termasuk di profil.
 * Sembunyikan bilah berbagi cepat di bawah video.
 * Pantau statistik videomu di ponsel dan ekspor ke CSV.
 * Lihat siapa yang mulai atau berhenti mengikutimu dan ekspor riwayatnya ke CSV.
@@ -34,6 +45,51 @@
 * Sembunyikan paket stiker TikTok dan pertahankan buatanmu.
 * Simpan foto dan video di folder terpisah untuk tiap kreator.
 * Simpan foto dan video dengan tanggal posting aslinya.
+* Cari lagu atau terjemahkan gambar saat video dijeda.
+* Sembunyikan garis pemuatan tipis di bawah video.
+* Hilangkan pita gelap dari bilah pencarian di bawah video.
+* Ciutkan bilah bawah dengan panah kecil.
+* Kembalikan Toko ke bilah bawah.
+* Sembunyikan tag film, serial, dan game di atas deskripsi.
+* Tombol gulir otomatis ikut hitam seperti tombol lainnya.
+* Warna teks video dan latarnya juga berlaku di pemutar layar penuh.
+* Blokir popup bisa menghentikan permintaan rating bintang TikTok.
+* Bilah transparan juga memenuhi layar dengan navigasi gestur.
+* Sembunyikan ikon gulir otomatis mengambang dan simpan di menu tekan lama.
+* Pudarkan tab atas dan bilah bawah secara terpisah.
+* TalkBack bisa memindahkan posisi putar di bilah progres.
+* Gambar Toko bisa dimuat lewat proksi dengan kata sandi.
+* Alamat lokal tidak melewati proksi.
+* Mulai ulang setelah mengubah filter komentar untuk menyegarkan komentar yang dimuat.
+* Video dan LIVE tetap terlihat saat mengecil ke jendela kecil.
+* Sesuaikan video dengan layar membantu saat teks terpotong di ponsel berlayar panjang.
+* Ganti nama Untuk Kamu dan Mengikuti, atau sembunyikan garis bawahnya.
+* Komentar tetap terbuka saat kamu membuka lipatan ponsel.
+* Satu ketukan tidak lagi memulai isyarat gerakan kendaraan.
+* Untuk Kamu tetap memutar video saat ini ketika kumpulan video baru difilter.
+* Batas kualitas data seluler langsung berlaku pada koneksimu saat ini.
+* Pemutaran melewati pemeriksaan akun saat riwayat tontonan nonaktif.
+* Pengaturan terbuka meski Sorotan Story satu-satunya patch yang kamu pilih.
+* Pindahkan Layar penuh ke menu tekan lama video.
+* Waktu Jepang dan Tionghoa menaruh AM atau PM sebelum jam.
+* Impor menolak zona waktu yang rusak dan menyimpan Urungkan terakhirmu.
+* Gambar lencana baru langsung muncul, bahkan tanpa nama tampilan.
+* Sembunyikan bilah progres, atau bilah status hanya di Tampilan bersih.
+* Laporan notifikasi push menghitung peringatan LIVE yang dilewati TikTok.
+* Hapus notifikasi Aktivitas dan sistem sekaligus.
+* Hapus riwayat kunjungan profil lama di ponsel ini dan pulihkan nanti.
+* Sembunyikan foto profilmu hanya di ponsel ini.
+* Foto tinggi tetap utuh tepinya setelah Tampilan bersih.
+* Subtitle bisa menyala otomatis saat ponselmu senyap atau pelan.
+* Sembunyikan jumlah cerita di Mengikuti dan pertahankan lingkarannya.
+* Pengaturan kaca menyebutkan panel mana yang diubah.
+* Saat pengulangan mati, satu ketukan memutar ulang video yang selesai.
+* Sembunyikan notifikasi pengikut juga berfungsi dengan suara khusus.
+* Teman Dekat ada di tempat yang benar dalam daftar baris pengaturan.
+* Pratinjau video dari galeri di layar kamera atau penyiapan LIVE.
+* Kembalikan baris Sorotan Story yang hilang di akun yang memenuhi syarat.
+* Warna ikon Material You bisa tertunda sampai peluncur menyegarkan ikonnya.
+* Jadwalkan rekaman LIVE yang terus berjalan setelah kamu keluar.
 * Video offline yang sudah ditonton tetap bisa dihapus meski TikTok melewatkan pembersihan saat dibuka.
 * Perkiraan ruang untuk batas video offline pilihanmu kini sama dengan yang tertera di Unduhan.
 * Pemutaran bisa memilih 1080p meski TikTok mencantumkan resolusi terpisah dari nama aliran video.
@@ -162,7 +218,7 @@
 * Sembunyikan ikon mata dua detik setelah kontrol hilang. Ketuk di sana untuk memunculkannya lagi.
 * Lewati pertarungan LIVE dan tetap tampilkan siaran bersama lainnya.
 * Kegagalan satu lapisan tak lagi mematikan efek buram di video berikutnya.
-* Pilih apakah menahan komentar membuka Bagikan atau menu biasa.
+* Menekan lama komentar bisa selalu membuka menu lengkap TikTok.
 * Buka obrolan pribadi dengan host LIVE tanpa mengirim apa pun.
 * Pilih bahasa lalu ketuk untuk menerjemahkan komentar atau balasan satu per satu.
 * Atur setelan awal unduhan dan berbagi saat memasang patch. Jumlah pesan tetap di perangkat.
@@ -194,6 +250,7 @@
 * Panel LIVE gelap memakai ulang sampel warna dan kolom gambar dalam cache.
 * Pemeriksaan TikTok Lite menunjukkan APK yang tepat jika build berbeda.
 * Hanya TikTok 48.3.3 yang didukung. Gunakan kunci penandatanganan yang biasa dipakai.
+* Kamu perlu Morphe Manager 2.12.0 atau morphe-desktop 2.8.0, atau yang lebih baru.
 * Pilih hingga 5.000 postingan profil yang sudah dimuat. Cerita dan episode tetap dibatasi 50.
 * Penyimpanan massal menyimpan Live Photo sebagai MP4 dan melewati postingan yang kehilangan videonya.
 * Sembunyikan video yang menautkan game TikTok Minis.
@@ -210,11 +267,29 @@
 * Ikuti host dari jendela kecil atau saat menonton secara anonim.
 * Cari Orang yang mungkin Anda kenal di pengaturan untuk menyembunyikan kartu.
 * Cari tab profil berdasarkan nama di pengaturan.
+* Cari "transparan" untuk menemukan pengaturan bilah transparan.
 * Pintasan kategori tetap terlihat saat menggulir pengaturan.
 * Tampilkan kategori pengaturan dalam kisi jika diinginkan.
 * Gambar bantuan memperlihatkan perbandingan beberapa setelan secara berdampingan.
 * Bantuan bisa dibuka meski pengaturan tidak aktif.
 * Simpan video yang sudah sepenuhnya tersimpan di cache tanpa internet.
+* LIVE yang kamu tonton tanpa terlihat tidak lagi membeku di jendela kecil.
+* Geser ke kiri berfungsi pada video yang dibuka dari profil.
+* Geser ke kiri membuka komentar meski baris cerita sedang terbuka.
+* Video yang sudah kamu tonton tidak muncul di pemutar layar penuh.
+* Video yang ditandai Tidak tertarik tidak kembali ke pemutar layar penuh.
+* Di layar penuh, Tidak tertarik langsung lanjut ke video berikutnya.
+* Lanjut otomatis bergeser mulus ke video berikutnya.
+* Panah kembali di Kotak Masuk tidak lagi menutupi ikon tambah.
+* Banner pesan baru mudah dibaca dengan tema gelap.
+* Stiker yang dibatalkan pengirimannya tetap ada, bahkan saat ponselmu offline.
+* Pencatatan diagnostik lebih ringan saat aktif.
+* Efek buram di balik bilah bawah kini lebih ringan.
+* Bilah mengambang hanya mengukur ikonnya saat bilah berubah.
+* Baris font di laporan menghitung permintaan, bukan font yang dibuat.
+* LIVE yang dibuka tanpa terlihat dari profil menampilkan host dan tombol tutup.
+* Nonaktifkan telemetri juga menghentikan pengiriman data performa.
+* Kotak kategori di pengaturan kembali tampil utuh.
 * Kunci aplikasi mendeteksi dialog yang muncul saat penguncian.
 * Tugas latar belakang mendeteksi pergantian layar.
 * Laporan jaringan mencocokkan jumlah dan ukuran permintaan serentak.
@@ -278,6 +353,20 @@
 * Pengaturan kotak masuk kembali menyembunyikan baris pilihan dan ikon tambah orang.
 * Baris cerita kosong di kotak masuk otomatis menciut.
 * Saat bilah komentar disembunyikan, templat CapCut tidak menutupi bilah progres.
+* Nama kategori tetap terlihat setelah Ketuk untuk menerapkan perubahan.
+* Pencarian pengaturan menemukan Laporkan masalah dan Dukungan.
+* Pesan muncul di layarmu saat TikTok diputar di jendela kecil.
+* Gelembung Tako memudar bersama kontrol lainnya.
+* Lebih banyak tautan terbuka langsung di browsermu.
+* Kotak pencarian komentar kosong lagi di video berikutnya.
+* LIVE dengan tamu kembali memenuhi layar setelah jendela kecil.
+* Lingkaran cerita kecil tidak menyisakan celah di atas obrolanmu.
+* Sembunyikan tips di profil juga menyembunyikan ide postingan.
+* Strip kosong di bawah profil tanpa bio sudah hilang.
+* Video persegi dan lanskap tetap di tempatnya dengan bilah transparan.
+* Pesan panjang tidak lagi terpotong.
+* Sembunyikan label lokasi berfungsi pada tag tempat baru TikTok.
+* Profil dan Kotak Masuk terlihat di balik bilah bawah transparan.
 * Pembaruan TikTok memeriksa ID sumber daya di kedua versi.
 * Jumlah patch di README diambil dari katalog patch.
 * Build Linux mengenali dua checksum dependensi yang sebelumnya hilang.

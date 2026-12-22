@@ -82,7 +82,7 @@ public class GalleryVideoPreviewTest {
     static final class Live {
         boolean ready;
         View view;
-        boolean lT() { return ready; }
+        boolean pT() { return ready; }
         View getView() { return view; }
     }
 

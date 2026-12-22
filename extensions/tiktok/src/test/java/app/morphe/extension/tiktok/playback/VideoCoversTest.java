@@ -8,9 +8,11 @@ import android.view.View;
 import android.widget.ImageView;
 
 import app.morphe.extension.shared.Utils;
+import app.morphe.extension.tiktok.SettingsContextRule;
 import app.morphe.extension.tiktok.settings.Settings;
 import java.time.Duration;
 import org.junit.After;
+import org.junit.Rule;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.Robolectric;
@@ -21,6 +23,8 @@ import org.robolectric.annotation.Config;
 @RunWith(RobolectricTestRunner.class)
 @Config(manifest = Config.NONE, sdk = 28)
 public class VideoCoversTest {
+    @Rule public final SettingsContextRule settingsContext = new SettingsContextRule();
+
     @After public void reset() {
         Settings.DELAY_VIDEO_COVERS.resetToDefault();
     }

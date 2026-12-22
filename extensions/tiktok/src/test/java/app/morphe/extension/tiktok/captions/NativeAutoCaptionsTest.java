@@ -15,8 +15,10 @@ import android.os.Looper;
 import android.widget.FrameLayout;
 import app.morphe.extension.shared.Utils;
 import app.morphe.extension.tiktok.captions.CaptionToolsTest.CaptionActivity;
+import app.morphe.extension.tiktok.SettingsContextRule;
 import app.morphe.extension.tiktok.settings.Settings;
 import org.junit.After;
+import org.junit.Rule;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.Robolectric;
@@ -26,6 +28,8 @@ import org.robolectric.annotation.Config;
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 28)
 public class NativeAutoCaptionsTest {
+    @Rule public final SettingsContextRule settingsContext = new SettingsContextRule();
+
     private enum State { HIDDEN, EXPANDED }
     private enum Hint { NONE, TAP_TO_EDIT }
 

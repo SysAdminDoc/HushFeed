@@ -1,5 +1,16 @@
 ## Unreleased
 
+* Aşağı kaydırınca 2x hızın kilitlenmesini önle.
+* Beğen, Yorumlar, Kaydet ve Paylaş düğmelerini ana hatlı göster.
+* Geniş videoları kaydır veya siyah boşluklarını bulanık arka planla doldur.
+* Tam ekran oynatıcı telefonunun gerçek sinyalini gösterir.
+* Mesajlarının gerçekte ne zaman görüldüğünü gör.
+* Bir videonun altında tek bir kişinin yorumlarını bul.
+* Seçtiğin kişilerin yorumlarını vurgula.
+* Biri seni engellediğinde veya engelini kaldırdığında haber al.
+* Küçük bir menü açmak için alt sekmeye basılı tut.
+* Telefonun TikTok'u yeniden başlatınca Senin İçin aynı videodan devam edebilir.
+* Reklamları, komisyon gönderilerini, ortaklıkları ve tanıtım müziğini profillerde de ayrı ayrı gizle.
 * Videoların altındaki hızlı paylaşım çubuğunu gizle.
 * Video istatistiklerini telefonda takip et ve CSV olarak dışa aktar.
 * Seni takibe alanları ve takipten çıkanları gör, geçmişi CSV olarak kaydet.
@@ -34,6 +45,51 @@
 * TikTok çıkartma paketlerini gizle, kendi paketlerini tut.
 * Fotoğraf ve videoları her içerik üreticisi için ayrı klasörlere kaydet.
 * Fotoğraf ve videoları ilk paylaşım tarihleriyle kaydet.
+* Video duraklatılmışken şarkıyı bul veya görüntüdeki yazıyı çevir.
+* Videoların altındaki ince yükleme çizgisini gizle.
+* Videoların altındaki arama çubuğundan koyu şeridi kaldır.
+* Alt çubuğu küçük bir okla kaydırıp gizle.
+* Mağaza'yı alt çubuğa geri getir.
+* Açıklamaların üstündeki film, dizi ve oyun etiketlerini gizle.
+* Otomatik kaydırma düğmesi de siyah düğmelerine uyuyor.
+* Video metni rengi ve arkasındaki zemin tam ekran oynatıcıda da çalışıyor.
+* Açılır pencereleri engelle, TikTok'un yıldızlı puan isteğini durdurabilir.
+* Şeffaf çubuklar hareketle gezinmede de ekranı dolduruyor.
+* Yüzen Otomatik kaydırma simgesini gizle, basılı tutma menüsünde kalsın.
+* Üst sekmeleri ve alt çubuğu ayrı ayrı soluklaştır.
+* TalkBack oynatmayı ilerleme çubuğu boyunca taşıyabilir.
+* Mağaza görselleri şifre isteyen proxy üzerinden yükleniyor.
+* Yerel adresler proxy'nin dışında kalıyor.
+* Yüklenen yorumları yenilemek için yorum filtresini değiştirince yeniden başlat.
+* Videolar ve LIVE yayınları küçük pencereye geçerken görünür kalıyor.
+* Uzun telefonlarda metin kesiliyorsa Videoyu ekrana sığdır işe yarar.
+* Senin İçin ve Takip Edilenler'i yeniden adlandır veya alt çizgilerini gizle.
+* Katlanır telefonunu açtığında yorumlar açık kalıyor.
+* Tek dokunuş artık araç hareketi işaretlerini başlatmıyor.
+* Yeni videolar filtrelenirken Senin İçin mevcut videoyu oynatmaya devam ediyor.
+* Mobil kalite sınırı mevcut bağlantına hemen uygulanıyor.
+* İzleme geçmişi kapalıyken oynatma hesap kontrollerini atlıyor.
+* Yalnızca Öne çıkan hikâyeler yamasını seçsen de ayarlar açılıyor.
+* Tam ekranı, videoya basılı tutunca açılan menüye taşı.
+* Japonca ve Çince saatlerde AM veya PM saatten önce geliyor.
+* İçe aktarma bozuk saat dilimlerini reddediyor ve son Geri al adımını koruyor.
+* Yeni rozet resmi, görünen adın olmasa bile hemen çıkıyor.
+* İlerleme çubuğunu veya yalnızca Temiz ekranda durum çubuğunu gizle.
+* Anlık bildirim raporu TikTok'un atladığı LIVE uyarılarını da sayıyor.
+* Etkinlik ve sistem bildirimlerini birlikte sil.
+* Bu telefondaki eski profil görüntülemelerini temizle, istersen sonra geri yükle.
+* Profil fotoğrafını yalnızca bu telefonda gizle.
+* Uzun fotoğrafların kenarları Temiz ekrandan sonra kesilmiyor.
+* Telefonun sessizdeyken veya sesi kısıkken altyazılar açılabilir.
+* Takip Edilenler'de hikâye sayısını gizle, daireler kalsın.
+* Cam ayarları hangi panelleri değiştirdiğini belirtiyor.
+* Döngü kapalıyken biten videoyu tek dokunuşla yeniden oynat.
+* Takipçi bildirimlerini gizleme özel seslerle de çalışıyor.
+* Yakın Arkadaşlar, ayar satırları listesinde doğru yerde.
+* Galerindeki bir videoyu kamera veya LIVE kurulum ekranında önizle.
+* Uygun hesaplarda kaybolan Öne çıkan hikâyeler satırını geri getir.
+* Material You simge renkleri, başlatıcın simgeyi yenileyince değişebilir.
+* Sen çıktıktan sonra da süren LIVE kayıtları planla.
 * TikTok açılışta temizliği atlasa bile izlenen çevrimdışı videoları silme seçeneği çalışıyor.
 * Çevrimdışı videolar için belirlediğiniz sınırın alan tahmini artık İndirilenler ile aynı.
 * TikTok çözünürlüğü akış adından ayrı gösterse de oynatma kalitesi için 1080p seçilebiliyor.
@@ -162,7 +218,7 @@
 * Düğmelerden iki saniye sonra gözü gizleyin. Düğmeleri geri getirmek için aynı yere dokunun.
 * Canlı yayın mücadelelerini atlayıp diğer ortak yayınları koruyun.
 * Bir katmandaki hata sonraki videolarda bulanıklığı kapatmıyor.
-* Yoruma basılı tutunca Paylaş’ın mı normal menünün mü açılacağını seçin.
+* Yoruma basılı tutmak her zaman TikTok'un tam menüsünü açabilir.
 * Hiçbir şey göndermeden yayıncıyla özel sohbet açın.
 * Dilleri seçip tek tek yorumları veya yanıtları dokunarak çevirin.
 * Yama sırasında indirme ve paylaşım varsayılanlarını seçin. Sohbet sayıları cihazda kalır.
@@ -194,6 +250,7 @@
 * Koyu canlı yayın panelleri renk örneklerini ve önbellekteki çizim alanlarını yeniden kullanır.
 * TikTok Lite derlemesi farklıysa denetim doğru APK’yi gösterir.
 * Yalnızca TikTok 48.3.3 desteklenir. Mevcut imzalama anahtarınızı kullanın.
+* Morphe Manager 2.12.0, morphe-desktop 2.8.0 veya daha yenisi gerekiyor.
 * Profilde yüklenmiş en fazla 5.000 gönderi seçin. Hikâye ve bölümlerde sınır hâlâ 50.
 * Toplu kayıtta canlı fotoğraflar MP4 olur, ilgili videosu eksik gönderiler atlanır.
 * TikTok Minis oyunlarına bağlantı veren videoları gizleyin.
@@ -210,11 +267,29 @@
 * Küçük pencereden veya gizli izlerken yayıncıyı takip edin.
 * Kartı gizlemek için ayarlarda Tanıyor olabileceğin kişileri arayın.
 * Ayarlarda profil sekmelerini adlarıyla arayın.
+* Ayarlarda şeffaf diye aratınca şeffaf çubuk ayarları çıkıyor.
 * Ayarları kaydırırken kategori kısayolları görünür kalır.
 * Ayar kategorilerini isterseniz ızgarada gösterin.
 * Yardım görselleri bazı ayarların etkisini yan yana gösterir.
 * Devre dışı ayarlar için de yardım açılır.
 * Tamamı önbellekteki videoları çevrimdışı kaydedin.
+* Görünmeden izlediğin LIVE yayınları küçük pencerede donmuyor.
+* Sola kaydırma, profilden açılan videolarda da çalışıyor.
+* Hikâye satırı açıkken de sola kaydırmak yorumları açıyor.
+* İzlediğin videolar tam ekran oynatıcıda tekrar çıkmıyor.
+* İlgilenmiyorum dediğin videolar tam ekran oynatıcıya geri gelmiyor.
+* Tam ekranda İlgilenmiyorum sonraki videoya geçiyor.
+* Otomatik geçiş sonraki videoya akıcı biçimde kayıyor.
+* Gelen Kutusu'ndaki geri oku artık ekleme simgesini kapatmıyor.
+* Yeni mesaj banner'ları koyu temalarda rahat okunuyor.
+* Gönderilmemiş çıkartmalar, telefonun çevrimdışıyken bile kaybolmuyor.
+* Tanılama günlüğü açıkken telefonu daha az yoruyor.
+* Alt çubuğun arkasındaki bulanıklık telefonu daha az yoruyor.
+* Yüzen çubuk simgelerini yalnızca kendisi değiştiğinde ölçüyor.
+* Rapordaki yazı tipi satırı, oluşturulan yazı tiplerini değil istekleri sayıyor.
+* Profilden görünmeden açılan LIVE yayınlarında yayıncı ve kapatma düğmesi görünüyor.
+* Telemetriyi kapatmak performans verisi gönderimini de durduruyor.
+* Ayarlardaki kategori kutuları yine tam görünüyor.
 * Uygulama kilidi kilitlenirken açılan iletişim kutularını algılar.
 * Arka plan görevleri ekran geçişlerini algılar.
 * Ağ raporu eşzamanlı isteklerin sayı ve boyutlarını eşleştirir.
@@ -278,6 +353,20 @@
 * Gelen kutusu anahtarları seçilen satırları ve kişi ekleme simgesini yeniden gizliyor.
 * Gelen kutusundaki boş hikâye satırı daralır.
 * Yorum çubuğu gizliyken CapCut şablonları ilerleme çubuğunu kapatmıyor.
+* Değişiklikleri uygulamak için dokunun seçeneğinden sonra kategori adları görünür kalıyor.
+* Ayarlarda arama, Sorun bildir ve Destek'i de buluyor.
+* TikTok küçük pencerede oynarken mesajlar ekranında görünüyor.
+* Tako balonu diğer kontrollerle birlikte soluklaşıyor.
+* Daha fazla bağlantı doğrudan tarayıcında açılıyor.
+* Yorum arama kutusu sonraki videoda boş açılıyor.
+* Konuklu LIVE yayınları küçük pencereden sonra ekranı yine dolduruyor.
+* Küçük hikâye daireleri sohbetlerinin üstünde boşluk bırakmıyor.
+* Profilindeki ipuçlarını gizle, gönderi fikirlerini de gizliyor.
+* Biyografisi olmayan profillerin altındaki boş şerit kalktı.
+* Kare ve yatay videolar şeffaf çubukla da yerinde kalıyor.
+* Uzun mesajlar artık kesilmiyor.
+* Konum etiketlerini gizle, TikTok'un yeni yer etiketlerinde de çalışıyor.
+* Profil ve Gelen Kutusu şeffaf alt çubuğun arkasında görünüyor.
 * TikTok güncellemelerinde kaynak kimlikleri her iki derlemede de denetlenir.
 * README'deki yama sayıları yama kataloğundan alınır.
 * Linux derlemeleri önceden eksik olan iki bağımlılık sağlama toplamını tanıyor.

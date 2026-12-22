@@ -250,9 +250,10 @@ public final class LiveUnseenRoomBar {
         // Clear screen hides the room's controls, and a screen recording hides Hushfeed's own
         // buttons so they aren't filmed (#265); the bar and the close button go with them.
         boolean hidden = LiveRecordChip.clearScreenOn() || LiveRecordChip.filmingScreen();
-        drawClose(activity, unseen && !small, hidden);
+        boolean closes = unseen && !small;
         if (!offerMenu && host == null && line.isEmpty()) {
             removeBar();
+            drawClose(activity, closes, hidden);
             return;
         }
         String key = LiveRecordChip.roomKey(room);
@@ -264,7 +265,10 @@ public final class LiveUnseenRoomBar {
         if (bar == null || bar.getContext() != activity || bar.getParent() == null) {
             removeBar();
             bar = showBar(activity, content);
-            if (bar == null) return;
+            if (bar == null) {
+                drawClose(activity, closes, hidden);
+                return;
+            }
             placed = true;
         } else if (content != null && bar.getParent() != content) {
             ((ViewGroup) bar.getParent()).removeView(bar);
@@ -289,6 +293,7 @@ public final class LiveUnseenRoomBar {
         text.setVisibility(line.isEmpty() ? View.GONE : View.VISIBLE);
         place(bar, small);
         bar.setVisibility(hidden ? View.INVISIBLE : View.VISIBLE);
+        drawClose(activity, closes, hidden);
     }
 
     /**
@@ -322,8 +327,14 @@ public final class LiveUnseenRoomBar {
             closeReference = new WeakReference<>(close);
         }
         FrameLayout.LayoutParams params = (FrameLayout.LayoutParams) close.getLayoutParams();
-        // Its drawn circle lines up with the pill, so its tap target starts a little higher.
-        int top = Math.max(0, clearTop(close, params.getMarginEnd(), true) - SettingsUi.dp(activity, CLOSE_INSET_DP));
+        // Its drawn circle is centered on the pill, which a large text size makes taller than the
+        // circle, and its tap target starts a little higher than the circle.
+        int inset = SettingsUi.dp(activity, CLOSE_INSET_DP);
+        int circle = params.height - 2 * inset;
+        LinearLayout bar = barReference.get();
+        View pill = bar == null ? null : bar.getChildAt(0);
+        int row = pill == null || pill.getVisibility() != View.VISIBLE ? circle : Math.max(circle, pill.getMeasuredHeight());
+        int top = Math.max(0, clearTop(close, params.getMarginEnd(), true) + (row - circle) / 2 - inset);
         if (params.topMargin != top) {
             params.topMargin = top;
             close.setLayoutParams(params);

@@ -27,8 +27,14 @@ import app.morphe.extension.tiktok.settings.Settings;
  * raised from LiveBubbleUtil's check, outside the popup layer altogether, and with its switch on
  * that check returns before anything shows. The switch is off until turned on, and pausing
  * Hushfeed brings the bubble back.
+ *
+ * <p>The sheet asking to rate TikTok with stars does go through the popup layer, as a task without
+ * a label. It's named here, where it's queued, and goes through the checklist under that name.
  */
 public final class PopupSwitches {
+    /** The rating sheet's row in the checklist. TikTok gives it no label of its own. */
+    static final String RATING_SHEET = "rate_your_experience";
+
     private static volatile Field nameField;
 
     private PopupSwitches() {
@@ -97,6 +103,18 @@ public final class PopupSwitches {
             Logger.printDebug(() -> "Block popups: skipped the LIVE bubble");
             return true;
         } catch (Throwable failure) {
+            return false;
+        }
+    }
+
+    /** Injection point, where TikTok queues its rating sheet. True leaves it out. */
+    public static boolean dropRatingSheet() {
+        try {
+            if (!PopupLabels.shouldDrop(RATING_SHEET, null)) return false;
+            Logger.printDebug(() -> "Block popups: skipped the rating sheet");
+            return true;
+        } catch (Throwable failure) {
+            Logger.printException(() -> "Block popups: could not check the rating sheet", failure);
             return false;
         }
     }

@@ -207,6 +207,21 @@ internal object LiveBubbleCheckFingerprint : Fingerprint(
 )
 
 /**
+ * Queues the "Tap the stars to rate your experience" sheet. The popup layer task it hands over
+ * carries no label, so the filter hook above can't tell it from any other. Everything that raises
+ * the sheet comes through here with the sheet it built, and none of it reads an answer. Renamed on
+ * each build, found by the setting it reads to pick between the sheet's two shapes.
+ */
+internal object RatingSheetFingerprint : Fingerprint(
+    returnType = "V",
+    strings = listOf("praise_dialog_opt_type"),
+    custom = { method, _ ->
+        AccessFlags.STATIC.isSet(method.accessFlags) &&
+            method.parameterTypes.singleOrNull()?.startsWith("L") == true
+    },
+)
+
+/**
  * Returns at the very start of this method with [returning] when the extension's [switch] says so.
  * v0 holds the answer, so the method needs a local register below its parameters; nothing has been
  * written there yet at the start, and the original first instruction is where a no lands.
@@ -266,6 +281,7 @@ val blockPopupsPatch = bytecodePatch(
 
         PopSuiteTriggerFingerprint.method.passCampaignToChecklist()
         LiveBubbleCheckFingerprint.method.returnEarlyWhen("hideLiveBubble", "return-void")
+        RatingSheetFingerprint.method.returnEarlyWhen("dropRatingSheet", "return-void")
 
         if (windDown != null) {
             windDown.triggers.forEach { trigger ->

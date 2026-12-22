@@ -29,7 +29,7 @@ import org.robolectric.RobolectricTestRunner;
 import org.robolectric.Shadows;
 import org.robolectric.annotation.Config;
 
-/** Block popups' Pop Suite campaigns and its LIVE bubble switch. */
+/** Block popups' Pop Suite campaigns, its LIVE bubble switch and the rating sheet. */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 28)
 public class PopupSwitchesTest {
@@ -147,5 +147,23 @@ public class PopupSwitchesTest {
         assertTrue(PopupSwitches.hideLiveBubble());
         PausedProcess.set(true);
         assertFalse("pausing brings it back", PopupSwitches.hideLiveBubble());
+    }
+
+    @Test public void theRatingSheetIsListedOnceAndShowsUntilTicked() {
+        assertFalse(PopupSwitches.dropRatingSheet());
+        assertFalse(PopupSwitches.dropRatingSheet());
+        assertEquals(Arrays.asList("rate_your_experience"), catalog());
+
+        Settings.POPUP_LABEL_PICKS.save("rate_your_experience");
+        assertTrue(PopupSwitches.dropRatingSheet());
+        PausedProcess.set(true);
+        assertFalse("pausing brings it back", PopupSwitches.dropRatingSheet());
+    }
+
+    @Test public void hideEveryPopupDropsTheRatingSheetToo() {
+        Settings.HIDE_EVERY_POPUP.save(true);
+        assertTrue(PopupSwitches.dropRatingSheet());
+        PausedProcess.set(true);
+        assertFalse("pausing brings it back", PopupSwitches.dropRatingSheet());
     }
 }

@@ -4659,7 +4659,7 @@ Stop highlighting %1$s	Parar de destacar %1$s
 # context: Toast when Only comments by @name found no open comment list to narrow
 Couldn't filter these comments. Open them again.	Não foi possível filtrar os comentários. Abra de novo.
 # context: Comments settings, under Hold a comment to share. That menu is the one a long press on a comment opens
-Open TikTok's share panel instead of the usual menu. Turn this off to use the rows Hushfeed adds to that menu.	Abre o painel de compartilhamento do TikTok no lugar do menu normal. Desative para usar as opções que o Hushfeed coloca nesse menu.
+Always open TikTok's full menu when you hold a comment, so you can send it to a chat. The rows Hushfeed adds stay there.	Sempre abre o menu completo do TikTok quando você segura um comentário, para poder enviá-lo a um chat. As opções que o Hushfeed coloca continuam nele.
 # context: Inbox settings, the heading over two rows about people who blocked your account
 Blocks	Bloqueios
 # context: Inbox settings, a switch. A short message pops up when another account blocks or unblocks yours

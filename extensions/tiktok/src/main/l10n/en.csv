@@ -385,6 +385,7 @@ Also shows Edit on this phone under the @username on someone else's profile. It'
 Also turns on TikTok's own Auto scroll for videos opened from search. Restart TikTok to apply this.,Also turns on TikTok's own Auto scroll for videos opened from search. Restart TikTok to apply this.
 Always dark,Always dark
 Always light,Always light
+"Always open TikTok's full menu when you hold a comment, so you can send it to a chat. The rows Hushfeed adds stay there.","Always open TikTok's full menu when you hold a comment, so you can send it to a chat. The rows Hushfeed adds stay there."
 Always show publish date,Always show publish date
 Always show the expand button in comments,Always show the expand button in comments
 Always show the publish date in video author information. Restart TikTok to apply this.,Always show the publish date in video author information. Restart TikTok to apply this.
@@ -2202,7 +2203,6 @@ Open Inbox first to load System notifications,Open Inbox first to load System no
 Open Share at full height,Open Share at full height
 Open TikTok on,Open TikTok on
 Open TikTok's list to unblock one account at a time.,Open TikTok's list to unblock one account at a time.
-Open TikTok's share panel instead of the usual menu. Turn this off to use the rows Hushfeed adds to that menu.,Open TikTok's share panel instead of the usual menu. Turn this off to use the rows Hushfeed adds to that menu.
 Open a LIVE while signed in to schedule a recording.,Open a LIVE while signed in to schedule a recording.
 "Open a share sheet once, then return here to choose its actions.","Open a share sheet once, then return here to choose its actions."
 "Open a vertical video in landscape. On For You, swipe up for wide videos.","Open a vertical video in landscape. On For You, swipe up for wide videos."

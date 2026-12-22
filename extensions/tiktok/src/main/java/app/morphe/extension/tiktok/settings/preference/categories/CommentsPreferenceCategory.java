@@ -330,8 +330,8 @@ public class CommentsPreferenceCategory extends ConditionalPreferenceCategory {
             addPreference(new TogglePreference(
                     context,
                     "Hold a comment to share",
-                    "Open TikTok's share panel instead of the usual menu. Turn this off to use the "
-                            + "rows Hushfeed adds to that menu.",
+                    "Always open TikTok's full menu when you hold a comment, so you can send it to a "
+                            + "chat. The rows Hushfeed adds stay there.",
                     Settings.COMMENT_SHARE_PANEL
             ));
             addPreference(new TogglePreference(

@@ -438,9 +438,11 @@ val commentToolsPatch = bytecodePatch(
                     ProfileBlockActionKeyFingerprint.originalClassDef,
                 )
                 val rows = CommentMenuListFingerprint.method.resolveCommentMenuBlock(icon)
-                // With comment_share_expose_revamp at 3 a long press opens a share-style panel
-                // instead of this menu (#417). The extension answers 2 for it while a row is on,
-                // which keeps the share button and takes TikTok's own fallback to the menu.
+                // With comment_share_expose_revamp at 3 a long press opens a small popover instead
+                // of this menu, without its share rows (#417, #667). The extension answers 2 for it
+                // while a row or Hold a comment to share is on, which keeps the share button and
+                // takes TikTok's own fallback to the menu. Hold a comment to share also raises
+                // long_press_to_share_comment from 0 to 1, which the menu's Send to row asks.
                 val write: CommentToolsWrite = {
                     rows()
                     hookAppAbIntBoundary(COMMENT_MENU_BLOCK_DESCRIPTOR, "panelGate")

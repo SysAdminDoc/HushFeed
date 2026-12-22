@@ -53,7 +53,7 @@ public class ShareAnyCommentTest {
         Settings.SHARE_ANY_COMMENT.save(true);
         assertEquals("the share button shows", 1, ShareAnyComment.shareGate(button, 0));
         assertEquals("the chat row checks the comment, as TikTok's 1 does", 1, ShareAnyComment.shareGate(chat, 0));
-        assertEquals("TikTok's share panel on long press stays", 3, ShareAnyComment.shareGate(button, 3));
+        assertEquals("TikTok's popover on long press isn't this switch's to change", 3, ShareAnyComment.shareGate(button, 3));
         assertEquals("TikTok's always-on chat row stays", 2, ShareAnyComment.shareGate(chat, 2));
         assertEquals("any other gate is TikTok's", 0, ShareAnyComment.shareGate("comment_panel_full_page", 0));
         assertEquals(0, ShareAnyComment.shareGate(null, 0));

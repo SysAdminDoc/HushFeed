@@ -20,9 +20,9 @@ import app.morphe.extension.tiktok.settings.Settings;
 public final class ShareAnyComment {
     static final String FAMILY = "share any comment";
     /**
-     * App AB gate for the share button under each comment and the share rows of the long-press
-     * panel: 1 or more shows them, 3 also turns the long press into the share panel. An account
-     * TikTok leaves at 0 has no comment share at all (D#632).
+     * App AB gate for the share button under each comment: 1 or more shows it, 3 also swaps the
+     * long-press menu for a small popover without its share rows ({@link CommentMenuBlock}). An
+     * account TikTok leaves at 0 has no share button (D#632).
      */
     static final String SHARE_BUTTON_GATE = "comment_share_expose_revamp";
     /** App AB gate for sending a comment to a chat: 0 never, 1 checks the comment, 2 always. */

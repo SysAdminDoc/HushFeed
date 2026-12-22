@@ -12,9 +12,12 @@ import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.Opcodes
 import com.android.tools.smali.dexlib2.iface.ClassDef
 import com.android.tools.smali.dexlib2.iface.Method
+import com.android.tools.smali.dexlib2.iface.instruction.NarrowLiteralInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.OffsetInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import com.android.tools.smali.dexlib2.iface.reference.StringReference
+import com.android.tools.smali.dexlib2.iface.reference.TypeReference
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -23,6 +26,10 @@ private const val SHARE_EXT_SERVICE = "Lcom/ss/android/ugc/aweme/share/ShareExtS
 private const val SHARE_INFO_KT = "Lcom/ss/android/ugc/aweme/comment/model/CommentShareInfoKt;"
 private const val BASE_COMMENT_CELL = "Lcom/ss/android/ugc/aweme/commentv2/commentlist/powercell/BaseCommentCell;"
 private const val SHARE_BUTTON_GATE = "comment_share_expose_revamp"
+private const val COMMENT_MENU_VM = "Lcom/ss/android/ugc/aweme/commentv2/commentlist/viewmodel/CommentActionMenuVM;"
+private const val COMMENT_MENU = "Lcom/ss/android/ugc/aweme/comment/longpresspanel/ui/CommentLongPressFragment;"
+private const val COMMENT_POPOVER =
+    "Lcom/ss/android/ugc/aweme/comment/longpresspanel/ui/CommentGenreLongPressDialogFragment;"
 private const val SHARE_CHECK_VIDEO = "Lcom/ss/android/ugc/aweme/feed/model/Aweme;"
 private const val LONG_PRESS_REPOSITORY =
     "Lcom/ss/android/ugc/aweme/comment/longpresspanel/repo/CommentLongPressRepository;"
@@ -174,7 +181,7 @@ class ShareAnyCommentAnchorsTest {
         Fixtures.forEachDeclared { apk ->
             val version = Fixtures.versionOf(apk)
             val build = Build(apk)
-            // The getter that says yes from 1 up, not the one that asks for 3 (the long-press share panel).
+            // The getter that says yes from 1 up, not the one that asks for 3 (the long-press popover).
             val fromOne = build.methods.filter { (_, method) ->
                 method.returnType == "Z" && method.parameterTypes.isEmpty() &&
                     method.implementation?.instructions?.let { code ->
@@ -212,6 +219,62 @@ class ShareAnyCommentAnchorsTest {
             val touchGate = touch.indexOfFirst(::asksGate)
             val share = touch.indexOfFirst { it.getReference<MethodReference>()?.name == "getOnExposeShareClick" }
             assertTrue("$version: the box shares only behind the gate", touchGate in 0 until share)
+        }
+    }
+
+    /**
+     * #667: Send to is a row of the full long-press menu, built only past the chat check. With the
+     * share gate at exactly 3 the hold fills a small popover and returns before that menu (48.3.3
+     * `CommentActionMenuVM.Wb3`), so Hold a comment to share answers 2 for 3.
+     */
+    @Test
+    fun `Send to is in the full long-press menu, and the share gate at 3 leaves for the popover before it`() {
+        Fixtures.forEachDeclared { apk ->
+            val version = Fixtures.versionOf(apk)
+            val build = Build(apk)
+            val (checkClass, chatCheck) = build.callers(SHARE_BLOCK_COMMENT, "getDisableShareToDmReason").single()
+            val menus = build.byType.getValue(LONG_PRESS_REPOSITORY).methods.filter { method ->
+                method.returnType == "Ljava/util/List;" && method.implementation?.instructions?.any { instruction ->
+                    instruction.getReference<MethodReference>()
+                        ?.let { it.definingClass == checkClass.type && it.name == chatCheck.name } == true
+                } == true
+            }
+            assertEquals("$version: menu builders past the chat check ${menus.map { it.name }}", 1, menus.size)
+
+            val atThree = build.methods.filter { (_, method) ->
+                method.returnType == "Z" && method.parameterTypes.isEmpty() &&
+                    method.implementation?.instructions?.let { code ->
+                        code.any { it.getReference<StringReference>()?.string == SHARE_BUTTON_GATE } &&
+                            code.any { (it as? NarrowLiteralInstruction)?.narrowLiteral == 3 } &&
+                            code.any { it.opcode == Opcode.IF_NE || it.opcode == Opcode.IF_EQ }
+                    } == true
+            }.map { (classDef, method) -> classDef.type to method.name }.toSet()
+            assertEquals("$version: the gate's exactly-3 getters $atThree", 1, atThree.size)
+
+            val opens = build.byType.getValue(COMMENT_MENU_VM).methods.filter { method ->
+                method.implementation?.instructions?.any {
+                    it.opcode == Opcode.NEW_INSTANCE && it.getReference<TypeReference>()?.type == COMMENT_MENU
+                } == true
+            }
+            assertEquals("$version: methods that open the full menu ${opens.map { it.name }}", 1, opens.size)
+            val code = opens.single().implementation!!.instructions.toList()
+            val offsets = code.runningFold(0) { at, instruction -> at + instruction.codeUnits }
+            val asked = code.indexOfFirst { instruction ->
+                instruction.getReference<MethodReference>()?.let { (it.definingClass to it.name) in atThree } == true
+            }
+            assertTrue("$version: the hold asks for 3", asked >= 0)
+            assertEquals("$version: and leaves when it isn't", Opcode.IF_EQZ, code[asked + 2].opcode)
+            val menuFrom = offsets.indexOf(offsets[asked + 2] + (code[asked + 2] as OffsetInstruction).codeOffset)
+            val popover = code.subList(asked + 3, menuFrom)
+            assertTrue(
+                "$version: at 3 the popover is filled",
+                popover.any { it.getReference<FieldReference>()?.definingClass == COMMENT_POPOVER },
+            )
+            assertEquals("$version: and that's the end of the hold", Opcode.RETURN_VOID, popover.last().opcode)
+            assertTrue(
+                "$version: the full menu isn't opened there",
+                popover.none { it.getReference<TypeReference>()?.type == COMMENT_MENU },
+            )
         }
     }
 

@@ -83,26 +83,29 @@ public final class CommentMenuBlock {
     }
 
     /**
-     * TikTok's A/B key for its comment share revamp. At 3 a long press opens a share-style panel
-     * instead of the menu the rows go in (#417). 1 and 2 only add a share button to comments, so
-     * 2 keeps that and has TikTok fall back to the menu.
+     * TikTok's A/B key for its comment share revamp. At 3 a long press opens a small popover
+     * (Translate, Copy, Save, Dislike, Report) in place of the full menu, which is where Send to,
+     * Repost and Share with are and where the rows go (#417, #667). 1 and 2 only add a share
+     * button to comments, so 2 keeps that and has TikTok fall back to the menu.
      */
     static final String PANEL_GATE = "comment_share_expose_revamp";
-    private static final int SHARE_PANEL = 3;
+    private static final int POPOVER = 3;
     private static final int SHARE_BUTTON_ONLY = 2;
 
     /**
-     * TikTok asks on every long press. An explicit choice of the share panel takes priority
-     * over the regular menu rows. Otherwise keep those rows available as before.
+     * TikTok asks on every long press. The full menu comes back while a row is on, or while Hold a
+     * comment to share is, which also offers the menu's Send to on an account TikTok left without
+     * it. TikTok's own check of the comment stays, and so does the button beside the heart.
      */
     public static int panelGate(String key, int value) {
-        if (!PANEL_GATE.equals(key)) return value;
+        boolean popover = value == POPOVER && PANEL_GATE.equals(key);
+        boolean noChatRow = value < ShareAnyComment.SHARE_OFFERED && ShareAnyComment.CHAT_SHARE_GATE.equals(key);
+        if (!popover && !noChatRow) return value;
         if (SettingsStatus.commentToolsEnabled && Settings.COMMENT_SHARE_PANEL.get()) {
-            HookStatus.bound(FAMILY, "share panel");
-            return SHARE_PANEL;
+            HookStatus.bound(FAMILY, "share on hold");
+            return popover ? SHARE_BUTTON_ONLY : ShareAnyComment.SHARE_OFFERED;
         }
-        if (value != SHARE_PANEL) return value;
-        if (!anyEnabled()) return value;
+        if (!popover || !anyEnabled()) return value;
         HookStatus.bound(FAMILY, "menu kept");
         return SHARE_BUTTON_ONLY;
     }

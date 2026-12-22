@@ -407,31 +407,57 @@ public class CommentMenuBlockTest {
         return found;
     }
 
-    @Test public void sharePanelOnHoldTakesPriorityOnlyWhenSelected() {
-        String key = "comment_share_expose_revamp";
-        Settings.COUNTRY_FROM_COMMENT_MENU.save(true);
-        boolean before = Settings.COMMENT_SHARE_PANEL.get();
+    /**
+     * #667: Send to is a row of TikTok's full menu. At 3 the share revamp opens a small popover
+     * without it, so holding a comment to share means never 3, plus the row's own gate from 1.
+     */
+    @Test public void holdingACommentToShareOpensTheFullMenuWithItsChatRow() {
+        String menu = "comment_share_expose_revamp";
+        String chat = "long_press_to_share_comment";
+        Settings.BLOCK_FROM_COMMENT_MENU.save(false);
+        Settings.COUNTRY_FROM_COMMENT_MENU.save(false);
+        boolean share = Settings.SHARE_ANY_COMMENT.get();
         try {
             Settings.COMMENT_SHARE_PANEL.save(true);
-            for (int value : new int[]{0, 1, 2, 3}) {
-                assertEquals(3, CommentMenuBlock.panelGate(key, value));
-                assertEquals(3, ShareAnyComment.shareGate(key, CommentMenuBlock.panelGate(key, value)));
-                assertEquals(3, CommentMenuBlock.panelGate(key, ShareAnyComment.shareGate(key, value)));
+            assertEquals("the full menu, not the popover", 2, CommentMenuBlock.panelGate(menu, 3));
+            for (int value : new int[]{0, 1, 2}) {
+                assertEquals("the button beside the heart is TikTok's", value, CommentMenuBlock.panelGate(menu, value));
             }
+            assertEquals("Send to, after TikTok's check of the comment", 1, CommentMenuBlock.panelGate(chat, 0));
+            for (int value : new int[]{1, 2}) assertEquals(value, CommentMenuBlock.panelGate(chat, value));
             assertEquals(0, CommentMenuBlock.panelGate("other", 0));
-            assertEquals(1, CommentMenuBlock.panelGate(null, 1));
+            assertEquals(3, CommentMenuBlock.panelGate("other", 3));
+            assertEquals(3, CommentMenuBlock.panelGate(null, 3));
+
+            // Share any comment answers the same two gates, and either may be asked first.
+            Settings.SHARE_ANY_COMMENT.save(true);
+            for (String gate : new String[]{menu, chat}) {
+                for (int value : new int[]{0, 1, 2, 3}) {
+                    int answer = CommentMenuBlock.panelGate(gate, ShareAnyComment.shareGate(gate, value));
+                    assertEquals(answer, ShareAnyComment.shareGate(gate, CommentMenuBlock.panelGate(gate, value)));
+                    assertTrue(gate + " offers the share: " + answer, answer >= 1);
+                    if (menu.equals(gate)) assertTrue("never the popover: " + answer, answer < 3);
+                }
+            }
+
+            Settings.SHARE_ANY_COMMENT.save(false);
+            SettingsStatus.commentToolsEnabled = false;
+            assertEquals(3, CommentMenuBlock.panelGate(menu, 3));
+            assertEquals(0, CommentMenuBlock.panelGate(chat, 0));
+            SettingsStatus.commentToolsEnabled = true;
             Settings.COMMENT_SHARE_PANEL.save(false);
-            assertEquals(2, CommentMenuBlock.panelGate(key, 3));
-            assertEquals(0, CommentMenuBlock.panelGate(key, 0));
+            assertEquals("off, the hold is TikTok's", 3, CommentMenuBlock.panelGate(menu, 3));
+            assertEquals(0, CommentMenuBlock.panelGate(chat, 0));
         } finally {
-            Settings.COMMENT_SHARE_PANEL.save(before);
+            Settings.COMMENT_SHARE_PANEL.resetToDefault();
+            Settings.SHARE_ANY_COMMENT.save(share);
         }
     }
 
     // ---- Show account country (#417) ----------------------------------------------------
 
     /**
-     * At 3, TikTok's comment share revamp opens a share-style panel the rows never reach (#417).
+     * At 3, TikTok's comment share revamp opens a small popover the rows never reach (#417).
      * 2 keeps its share button and brings the menu back, but only while a row is on.
      */
     @Test public void theShareStylePanelGivesWayToTheMenuWhileARowIsOn() {

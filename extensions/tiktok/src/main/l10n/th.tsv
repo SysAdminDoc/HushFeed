@@ -4662,7 +4662,7 @@ Stop highlighting %1$s	เลิกไฮไลต์ %1$s
 # context: Toast when Only comments by @name found no open comment list to narrow
 Couldn't filter these comments. Open them again.	กรองความคิดเห็นเหล่านี้ไม่ได้ เปิดใหม่อีกครั้ง
 # context: Comments settings, under Hold a comment to share. That menu is the one a long press on a comment opens
-Open TikTok's share panel instead of the usual menu. Turn this off to use the rows Hushfeed adds to that menu.	เปิดแผงแชร์ของ TikTok แทนเมนูปกติ ปิดตัวเลือกนี้เพื่อใช้แถวที่ Hushfeed เพิ่มในเมนูนั้น
+Always open TikTok's full menu when you hold a comment, so you can send it to a chat. The rows Hushfeed adds stay there.	เปิดเมนูเต็มของ TikTok ทุกครั้งที่กดค้างที่ความคิดเห็น เพื่อให้ส่งความคิดเห็นไปยังแชตได้ แถวที่ Hushfeed เพิ่มยังคงอยู่ในเมนูนั้น
 # context: Inbox settings, the heading over two rows about people who blocked your account
 Blocks	การบล็อก
 # context: Inbox settings, a switch. A short message pops up when another account blocks or unblocks yours

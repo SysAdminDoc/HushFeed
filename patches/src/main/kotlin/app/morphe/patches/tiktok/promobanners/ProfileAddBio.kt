@@ -7,10 +7,12 @@ package app.morphe.patches.tiktok.promobanners
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.fieldAccess
+import app.morphe.patcher.methodCall
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.patcher.util.smali.ExternalLabel
 import app.morphe.util.addInstruction
+import app.morphe.util.addInstructions
 import app.morphe.util.addInstructionsAtControlFlowLabel
 import app.morphe.util.addInstructionsWithLabels
 import app.morphe.util.getReference
@@ -136,6 +138,68 @@ internal fun MutableMethod.hideAddSchool(returns: List<AddSchoolReturn>) {
             "invoke-static/range { v${point.register} .. v${point.register} }, $ADD_BIO->schoolBuilt(Landroid/view/View;)V",
         )
     }
+}
+
+/**
+ * What fills the row over the posts on your own profile (#767): a post idea out of TikTok's Creator
+ * Search Insights, like "Design a creative triangle banner", with its Create button. Its real name
+ * is kept on 48.3.3.
+ */
+internal const val POST_IDEA_MODEL =
+    "Lcom/ss/android/ugc/aweme/search/csi/profile/model/SearchCSIBannerItemModel;"
+
+/**
+ * The one place the posts grid gets its post idea (#767): the profile's answer to the search
+ * module's, which keeps the idea in the grid's adapter and redraws the whole grid. The adapter
+ * shows the row while it holds one.
+ */
+internal object ProfilePostIdeaFingerprint : Fingerprint(
+    filters = listOf(
+        fieldAccess(opcode = Opcode.IPUT_OBJECT, type = POST_IDEA_MODEL),
+        methodCall(name = "notifyDataSetChanged"),
+    ),
+)
+
+/** Where the post idea is known for what it is, and the register that holds it from there on. */
+internal class PostIdea(val index: Int, val register: Int)
+
+/**
+ * Finds the cast right after the callback takes the idea: the grid's old idea is compared with
+ * that register and the same one is stored, so an answer put in it there reaches both.
+ */
+internal fun Method.postIdea(patch: String): PostIdea {
+    val instructions = implementation?.instructions?.toList()
+        ?: throw PatchException("$patch: $definingClass->$name has no implementation.")
+    val writes = instructions.withIndex().filter { (_, instruction) ->
+        instruction.opcode == Opcode.IPUT_OBJECT && instruction.getReference<FieldReference>()?.type == POST_IDEA_MODEL
+    }
+    val write = writes.singleOrNull()
+        ?: throw PatchException("$patch: the posts grid gets its post idea ${writes.size} times, not once.")
+    val register = (write.value as TwoRegisterInstruction).registerA
+    val casts = instructions.subList(0, write.index).withIndex().filter { (_, instruction) ->
+        instruction.opcode == Opcode.CHECK_CAST && (instruction as OneRegisterInstruction).registerA == register &&
+            instruction.getReference<TypeReference>()?.type == POST_IDEA_MODEL
+    }
+    val cast = casts.singleOrNull()
+        ?: throw PatchException("$patch: the post idea is cast ${casts.size} times before the grid gets it, not once.")
+    return PostIdea(cast.index, register)
+}
+
+/**
+ * Hands the post idea to the extension before the grid sees it, and carries on with the answer:
+ * the idea itself, or null while Hide tips on your profile is on, which is what the grid gets
+ * from TikTok for a profile with no idea to show.
+ */
+internal fun MutableMethod.leaveOutPostIdea(idea: PostIdea) {
+    val register = "v${idea.register}"
+    addInstructions(
+        idea.index + 1,
+        """
+            invoke-static/range { $register .. $register }, $ADD_BIO->postIdea(Ljava/lang/Object;)Ljava/lang/Object;
+            move-result-object $register
+            check-cast $register, $POST_IDEA_MODEL
+        """,
+    )
 }
 
 /** The style entry only the message tip's builder reads in its constructor. */

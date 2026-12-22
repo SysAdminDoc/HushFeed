@@ -35,11 +35,16 @@ import app.morphe.extension.tiktok.settings.Settings;
  * both Tux tip windows ask {@link #skipTip} before they open a message tip (the plain bubble with
  * a line of text), and one pointing at a view on your own profile never shows. Popovers and
  * action menus, like the comment sort menu, are built the same way but never asked about.
+ *
+ * <p>It also keeps out the post idea TikTok puts in a row over your posts (#767), like "Design a
+ * creative triangle banner" with a Create button. The posts grid shows the row while it holds an
+ * idea, and with the switch on {@link #postIdea} gives it none.
  */
 public final class ProfileAddBio {
     private static final String FAMILY = "profile add bio";
     private static final String SCHOOL = "profile add school";
     private static final String TIPS = "profile tips";
+    private static final String IDEA = "profile post idea";
     private static final WeakHashMap<View, Keeper> KEEPERS = new WeakHashMap<>();
 
     private ProfileAddBio() {
@@ -58,6 +63,17 @@ public final class ProfileAddBio {
         boolean hide = Settings.HIDE_ADD_BIO.get();
         HookStatus.bound(SCHOOL, hide ? "prompt hidden" : "prompt left");
         keep(prompt, hide);
+    }
+
+    /**
+     * Called with the post idea TikTok is about to show over your posts, null when it has none
+     * (#767). Answers what the grid gets instead: nothing while the switch is on.
+     */
+    public static Object postIdea(Object idea) {
+        if (idea == null) return null;
+        boolean hide = Settings.HIDE_ADD_BIO.get();
+        HookStatus.bound(IDEA, hide ? "row left out" : "row left");
+        return hide ? null : idea;
     }
 
     /** Hides the prompt now with the switch on, and watches it so a later show is undone too. */

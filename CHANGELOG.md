@@ -367,6 +367,7 @@ Every Hushfeed release, newest first.
 * The comment search box starts empty when you open the comments of the next video, and the keyboard goes away with the comments instead of staying up over the video. A search with few results also gets a `Load more` button, since a short list has nothing to scroll (#763).
 * A LIVE you moved to with an arrow in the small window fills the screen again when the window grows back. Rooms with guests or a co-host kept the small window's size and sat in the top left corner, because TikTok works out their layout only once and it did that while the window was small (#413).
 * `Story circle size` set to Small no longer leaves an empty gap between the circles and your chats in the Inbox, and Large no longer cuts off the names under them. A new size also shows as soon as you're back in the Inbox (#768).
+* `Hide tips on your profile` also hides the post ideas TikTok puts in a row above your own videos, like "Design a creative triangle banner" with a Create button (#767).
 
 ### Build
 

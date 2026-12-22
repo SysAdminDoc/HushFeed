@@ -4,6 +4,7 @@
  */
 package app.morphe.patches.tiktok.promobanners
 
+import app.morphe.BridgeTypeFlow
 import app.morphe.Fixtures
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.takes
@@ -43,8 +44,9 @@ private val OTHER_TIP_COLORS = setOf("TuxTooltip__tux_tooltipPopoverBgColor", "T
 /**
  * What Hide tips on your profile hooks, held to each declared build: the Add bio component's one
  * bind, its one call that shows the prompt, and the hook right after it (#466), the Add college
- * component's builder with the hook before each return (#647), and the message tip's builder, its
- * view and both tip windows' show() with the hook at their top (#546).
+ * component's builder with the hook before each return (#647), the one place the posts grid gets a
+ * post idea with the hook on it (#767), and the message tip's builder, its view and both tip
+ * windows' show() with the hook at their top (#546).
  */
 class ProfileAddBioAnchorsTest {
     @Test
@@ -130,6 +132,56 @@ class ProfileAddBioAnchorsTest {
             assertEquals(
                 before.filter { it.opcode != Opcode.NOP }.map { it.opcode },
                 after.filter { it.opcode != Opcode.NOP && it.getReference<MethodReference>()?.name != "schoolBuilt" }.map { it.opcode },
+            )
+        }
+    }
+
+    @Test
+    fun `the posts grid gets its post idea in one place and the hook answers for it`() {
+        Fixtures.forEachDeclared { apk ->
+            val version = Fixtures.versionOf(apk)
+            val taken = methodsOf(apk) { classDef, method -> ProfilePostIdeaFingerprint.takes(method, classDef) }
+            assertEquals("$version: post idea callbacks ${taken.map { "${it.first.type}->${it.second.name}" }}", 1, taken.size)
+            val native = taken.single().second
+            val before = native.implementation!!.instructions.toList()
+            val idea = native.postIdea(PATCH)
+
+            // The grid whose adapter it goes to is a profile's, and nothing else in the build puts
+            // an idea in that adapter, so the row has no other way in.
+            assertTrue("$version: the grid", before.any {
+                it.getReference<TypeReference>()?.type == "Lcom/ss/android/ugc/profile/business/profile/tab/AwemeListFragmentImpl;"
+            })
+            val kept = before.single { it.opcode == Opcode.IPUT_OBJECT && it.getReference<FieldReference>()?.type == POST_IDEA_MODEL }
+            val field = kept.getReference<FieldReference>()!!
+            val writers = methodsOf(apk) { _, method ->
+                method.implementation?.instructions?.any {
+                    it.opcode == Opcode.IPUT_OBJECT && it.getReference<FieldReference>() == field
+                } == true
+            }
+            assertEquals("$version: writers of ${field.definingClass}->${field.name}",
+                listOf(native.name), writers.map { it.second.name })
+            assertEquals(idea.register, (kept as TwoRegisterInstruction).registerA)
+            assertFalse("$version: a branch lands right after the cast", branchTargets(native).contains(idea.index + 1))
+
+            val patched = MutableMethod(native)
+            patched.leaveOutPostIdea(idea)
+            val after = patched.implementation!!.instructions.toList()
+            val hook = after.subList(idea.index + 1, idea.index + 4)
+            assertEquals(listOf(Opcode.INVOKE_STATIC_RANGE, Opcode.MOVE_RESULT_OBJECT, Opcode.CHECK_CAST), hook.map { it.opcode })
+            val call = hook[0].getReference<MethodReference>()!!
+            assertEquals("Lapp/morphe/extension/tiktok/profile/ProfileAddBio;->postIdea", "${call.definingClass}->${call.name}")
+            assertEquals(listOf("Ljava/lang/Object;"), call.parameterTypes.map(CharSequence::toString))
+            assertEquals("Ljava/lang/Object;", call.returnType)
+            assertEquals(idea.register, (hook[0] as RegisterRangeInstruction).startRegister)
+            assertEquals(1, (hook[0] as RegisterRangeInstruction).registerCount)
+            assertEquals(idea.register, (hook[1] as OneRegisterInstruction).registerA)
+            assertEquals(idea.register, (hook[2] as OneRegisterInstruction).registerA)
+            assertEquals(POST_IDEA_MODEL, hook[2].getReference<TypeReference>()!!.type)
+            assertEquals(emptyList<BridgeTypeFlow.Problem>(), BridgeTypeFlow.check(patched))
+            // TikTok's own instructions are all still there, in their own order.
+            assertEquals(
+                before.filter { it.opcode != Opcode.NOP }.map { it.opcode },
+                (after.take(idea.index + 1) + after.drop(idea.index + 4)).filter { it.opcode != Opcode.NOP }.map { it.opcode },
             )
         }
     }

@@ -2,6 +2,8 @@ package app.morphe.extension.tiktok.profile;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
 import android.app.Activity;
@@ -156,6 +158,19 @@ public class ProfileAddBioTest {
         ProfileAddBio.schoolBuilt(null);
         String report = String.join(" ", HookStatus.report());
         assertFalse(report, report.contains("profile add school"));
+    }
+
+    /** #767: the grid gets TikTok's post idea, or none with the switch on. */
+    @Test public void thePostIdeaOverYourPostsGoesWithTheSameSwitch() {
+        Object idea = new Object();
+        assertSame(idea, ProfileAddBio.postIdea(idea));
+        Settings.HIDE_ADD_BIO.save(true);
+        assertNull(ProfileAddBio.postIdea(idea));
+        assertNull(ProfileAddBio.postIdea(null));
+        String report = String.join(" ", HookStatus.report());
+        assertTrue(report, report.contains("profile post idea: 2 found"));
+        PausedProcess.set(true);
+        assertSame(idea, ProfileAddBio.postIdea(idea));
     }
 
     @Test public void pausedThePromptIsTikToks() {

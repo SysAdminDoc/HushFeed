@@ -76,7 +76,7 @@ val hideProfileShortcutsPatch = bytecodePatch(
     description = "Hides the shortcuts you pick from the row under a profile's bio, like " +
         "TikTok Studio or Your orders, and the profile tabs you pick, like Reposts or Liked " +
         "videos, with the tabs that stay in your order. It can hide the Thoughts bubble, the " +
-        "Add bio and Add college prompts and the tip bubbles on your own profile, plus Balance and the TikTok " +
+        "Add bio, Add college and post idea prompts and the tip bubbles on your own profile, plus Balance and the TikTok " +
         "Minis icons in your profile's menu, and close the Get Coins page and coin package " +
         "sheets as they open. It can " +
         "also turn Thoughts on for accounts " +
@@ -121,6 +121,15 @@ val hideProfileShortcutsPatch = bytecodePatch(
         } catch (problem: Exception) {
             if (packageMetadata.versionName in declaredVersions()) throw problem
             println("[$PATCH_NAME] Left out the Add college half of Hide tips on your profile on ${packageMetadata.versionName}: ${problem.message}")
+            null
+        }
+        // The post idea over your posts (#767), behind the same switch. Held by
+        // ProfileAddBioAnchorsTest.
+        val postIdea = try {
+            ProfilePostIdeaFingerprint.method.let { it to it.postIdea(PATCH_NAME) }
+        } catch (problem: Exception) {
+            if (packageMetadata.versionName in declaredVersions()) throw problem
+            println("[$PATCH_NAME] Left out the post idea half of Hide tips on your profile on ${packageMetadata.versionName}: ${problem.message}")
             null
         }
         // TikTok's message tips on your own profile (#546), behind the same switch. Held by
@@ -204,20 +213,20 @@ val hideProfileShortcutsPatch = bytecodePatch(
         if (addBio != null) {
             val (bind, show) = addBio
             bind.hideAddBio(show)
-            SettingsStatusLoadFingerprint.method.addInstruction(
-                0,
-                "invoke-static {}, Lapp/morphe/extension/tiktok/settings/SettingsStatus;->enableAddBio()V",
-            )
         }
         if (addSchool != null) {
             val (builder, returns) = addSchool
             builder.hideAddSchool(returns)
-            if (addBio == null) {
-                SettingsStatusLoadFingerprint.method.addInstruction(
-                    0,
-                    "invoke-static {}, Lapp/morphe/extension/tiktok/settings/SettingsStatus;->enableAddBio()V",
-                )
-            }
+        }
+        if (postIdea != null) {
+            val (grid, idea) = postIdea
+            grid.leaveOutPostIdea(idea)
+        }
+        if (addBio != null || addSchool != null || postIdea != null) {
+            SettingsStatusLoadFingerprint.method.addInstruction(
+                0,
+                "invoke-static {}, Lapp/morphe/extension/tiktok/settings/SettingsStatus;->enableAddBio()V",
+            )
         }
         if (tips != null) {
             for (window in tips.windows) {

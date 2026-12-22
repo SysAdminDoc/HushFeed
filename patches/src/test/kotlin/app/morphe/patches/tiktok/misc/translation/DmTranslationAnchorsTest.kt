@@ -118,7 +118,7 @@ class DmTranslationAnchorsTest {
             assertEquals("/aweme/v1/translation/dm/", annotation(request.annotations, "LX/06Lv;"))
             assertTrue(request.annotations.any { it.type == "LX/0711;" })
             assertEquals(listOf("original_list", "target_lang", "dnt_lang_list"),
-                request.parameters.map { annotation(it.annotations, "LX/0BLL;") })
+                request.parameters.map { annotation(it.annotations, "LX/0Baf;") })
             assertEquals(List(3) { "Ljava/lang/String;" }, request.parameterTypes.map(CharSequence::toString))
             assertEquals("LX/02sc;", request.returnType)
             for ((owner, expected) in mapOf(

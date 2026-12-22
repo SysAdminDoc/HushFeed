@@ -130,8 +130,9 @@ class FeatureGateRegionPresetFixturesTest {
                 }
             })
         }
-        // 48.2.3 names 47.7.3's iJ wu (48.2.1's zu, 48.1.3's Ct, 48.0.4's Fs, 48.0.2's Hs, 47.9.3's Sr), the same signature and the same first read.
-        for ((owner, name) in listOf(KEYBOARD to "wu", KEYBOARD to "onViewCreated")) {
+        // 48.3.3 names 47.7.3's iJ iv (48.3.2's hv, 48.2.3's wu, 48.2.1's zu, 48.1.3's Ct, 48.0.4's Fs, 48.0.2's Hs,
+        // 47.9.3's Sr), the same signature and the same first read.
+        for ((owner, name) in listOf(KEYBOARD to "iv", KEYBOARD to "onViewCreated")) {
             assertTrue("$owner $name reads the gate", reads(owner, name, "$PHOTOS_GATE->LIZ()Z"))
         }
         // Publishing (47.7.3's x53, 48.0.2's qa3, 48.0.4's ra3, 48.1.3's zb3, 48.2.1's cb3, now gc3) asks a helper that takes the
@@ -175,8 +176,9 @@ class FeatureGateRegionPresetFixturesTest {
                             "$FEED_TAG_GATE->LIZ()Z" -> feedTag.toInt()
                             "$VISION_GATE->LIZ()Z" -> vision.toInt()
                             "$TAG_SKIP_REASON->LIZ()Ljava/lang/String;" -> reason.also { asked = it }
+                            // With a gate off the reason is a constant 0, which is null to the comparison.
                             "Lkotlin/jvm/internal/Intrinsics;->LJI(Ljava/lang/Object;Ljava/lang/Object;)Z" ->
-                                (args[0] == args[1]).toInt()
+                                (args[0].takeUnless { it == 0 } == args[1].takeUnless { it == 0 }).toInt()
                             else -> error("Unexpected call: $call")
                         }
                     })

@@ -325,7 +325,9 @@ public class ContentShapeFilterTest {
 
     @Test
     public void theLandscapePlayersPageIsWholeWithHideSeenOffOrNothingToFilter() {
+        Settings.HIDE_SEEN_VIDEOS.save(true);
         SeenVideoHistory.onPlayProgressChange("watched", 9_000, 10_000);
+        Settings.HIDE_SEEN_VIDEOS.save(false);
         FeedItemList page = page(new Item("watched"), new Item("fresh"));
         FeedItemsFilter.filterLandscapePage(page, null);
         assertEquals(Arrays.asList("watched", "fresh"), aids(page));

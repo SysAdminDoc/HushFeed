@@ -40,6 +40,7 @@ import org.robolectric.annotation.GraphicsMode;
 import org.robolectric.shadows.ShadowNetworkCapabilities;
 import org.robolectric.shadows.ShadowSubscriptionManager;
 import org.robolectric.shadows.ShadowWifiInfo;
+import org.robolectric.shadows.ShadowWifiManager;
 import org.robolectric.util.ReflectionHelpers;
 import org.robolectric.util.ReflectionHelpers.ClassParameter;
 
@@ -71,6 +72,7 @@ public class LandscapeSignalTest {
     @After public void tearDown() {
         PausedProcess.set(false);
         ShadowSubscriptionManager.setDefaultDataSubscriptionId(-1);
+        ShadowWifiManager.setSignalLevelInPercent(1f);
     }
 
     private void on(int transport) {
@@ -79,7 +81,9 @@ public class LandscapeSignalTest {
         shadowOf(networks).setNetworkCapabilities(networks.getActiveNetwork(), now);
     }
 
+    /** The levels are Android's own, from -100 dBm for none to -55 for all. Robolectric is told one. */
     private void wifi(int strength) {
+        ShadowWifiManager.setSignalLevelInPercent(Math.max(0f, Math.min(1f, (strength + 100) / 45f)));
         WifiInfo info = ShadowWifiInfo.newInstance();
         shadowOf(info).setRssi(strength);
         shadowOf(wifi).setConnectionInfo(info);
@@ -95,8 +99,7 @@ public class LandscapeSignalTest {
 
     @Test public void theLevelIsAndroidsOwnForTheNetworkInUse() {
         on(NetworkCapabilities.TRANSPORT_WIFI);
-        int[][] readings = {{-45, 4}, {-100, 0}, {-88, WifiManager.calculateSignalLevel(-88, 5)},
-                {-70, WifiManager.calculateSignalLevel(-70, 5)}};
+        int[][] readings = {{-45, 4}, {-100, 0}, {-88, 1}, {-70, 2}};
         for (int[] reading : readings) {
             wifi(reading[0]);
             assertEquals(reading[0] + " dBm", LandscapeSignal.WIFI + reading[1], LandscapeSignal.read(app));

@@ -4716,3 +4716,9 @@ Hide the thin moving line along the bottom of a video while it loads. The progre
 # context: Settings > Feed screen, a switch. The "Search ..." bar TikTok puts under a video, above the bottom tabs
 See-through search bar	Durchsichtige Suchleiste
 Take the dark band off the search bar below videos, so the video shows behind its words. You can still tap it to search.	Entfernt den dunklen Streifen hinter der Suchleiste unter Videos, damit das Video hinter dem Text zu sehen ist. Du kannst sie weiterhin zum Suchen antippen.
+# context: Feed screen page, a switch after the floating bar's rows (#766). Profile is TikTok's last bottom tab
+Collapse the bottom bar	Untere Leiste einklappen
+Tap a small arrow beside Profile to slide the bottom bar away on the main feed. The caption and buttons move down into its place, and the arrow brings the bar back.	Tippe auf den kleinen Pfeil neben Profil, um die untere Leiste im Haupt-Feed wegzuschieben. Beschreibung und Schaltflächen rücken an ihren Platz, und der Pfeil holt die Leiste zurück.
+# context: spoken label of the small arrow beside Profile (#766); a tap slides the bottom tab bar away or back
+Hide the bottom bar	Untere Leiste ausblenden
+Show the bottom bar	Untere Leiste einblenden

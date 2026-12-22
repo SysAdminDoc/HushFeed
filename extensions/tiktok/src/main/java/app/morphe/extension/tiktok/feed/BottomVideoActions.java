@@ -100,15 +100,18 @@ final class BottomVideoActions extends LinearLayout {
             int inset = Math.round(14 * density) + rise + time;
             if (tabs != null && tabs.isShown()) {
                 int covered = Math.round(SeeThroughBottomBar.topInWindow(cell) + cell.getHeight()
-                        - SeeThroughBottomBar.topInWindow(tabs));
-                inset += Math.max(0, Math.min(tabs.getHeight(), covered));
+                        - CollapsibleBar.edge(tabs));
+                inset += Math.max(0, Math.min(tabs.getHeight() + reach(cell), covered));
             }
+            // Clear of the arrow a bar put away leaves in the corner (#766).
+            int end = CollapsibleBar.roomAtEnd(cell);
             if (ROWS.containsKey(cell)) {
                 BottomVideoActions row = ROWS.get(cell).get();
                 FrameLayout.LayoutParams params = (FrameLayout.LayoutParams) row.getLayoutParams();
-                if (params.bottomMargin != inset || params.height != height) {
+                if (params.bottomMargin != inset || params.height != height || params.getMarginEnd() != end) {
                     params.bottomMargin = inset;
                     params.height = height;
+                    params.setMarginEnd(end);
                     row.setLayoutParams(params);
                 }
                 continue;
@@ -125,9 +128,31 @@ final class BottomVideoActions extends LinearLayout {
             FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(
                     LayoutParams.MATCH_PARENT, height, Gravity.BOTTOM);
             params.bottomMargin = inset;
+            params.setMarginEnd(end);
             cell.addView(row, params);
             ROWS.put(cell, new WeakReference<>(row));
         }
+    }
+
+    /** How far the cell runs on under the phone's gesture bar, below the tabs. */
+    private static int reach(FrameLayout cell) {
+        return VideoUnderGestureBar.reachOver(cell);
+    }
+
+    /** Whether {@code view}'s cell has one of these rows under it. */
+    static boolean under(View view) {
+        for (android.view.ViewParent parent = view.getParent(); parent instanceof View; parent = parent.getParent()) {
+            if (space((View) parent) > 0) return true;
+        }
+        return false;
+    }
+
+    /** Whether {@code button} stands in one of these rows rather than in the rail. */
+    static boolean holds(View button) {
+        for (android.view.ViewParent parent = button.getParent(); parent != null; parent = parent.getParent()) {
+            if (parent instanceof BottomVideoActions) return true;
+        }
+        return false;
     }
 
     private boolean matches(List<View> wanted) {

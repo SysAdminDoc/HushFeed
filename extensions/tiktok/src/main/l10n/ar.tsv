@@ -5000,3 +5000,9 @@ Hide the thin moving line along the bottom of a video while it loads. The progre
 # context: Settings > Feed screen, a switch. The "Search ..." bar TikTok puts under a video, above the bottom tabs
 See-through search bar	شريط بحث شفاف
 Take the dark band off the search bar below videos, so the video shows behind its words. You can still tap it to search.	إزالة الشريط الداكن خلف شريط البحث أسفل الفيديوهات ليظهر الفيديو خلف كلماته. يمكنك النقر عليه للبحث كالمعتاد.
+# context: Feed screen page, a switch after the floating bar's rows (#766). Profile is TikTok's last bottom tab
+Collapse the bottom bar	طي الشريط السفلي
+Tap a small arrow beside Profile to slide the bottom bar away on the main feed. The caption and buttons move down into its place, and the arrow brings the bar back.	اضغط على سهم صغير بجانب الملف الشخصي لإخفاء الشريط السفلي في الخلاصة الرئيسية. ينزل الوصف والأزرار إلى مكانه، والسهم نفسه يعيد الشريط.
+# context: spoken label of the small arrow beside Profile (#766); a tap slides the bottom tab bar away or back
+Hide the bottom bar	إخفاء الشريط السفلي
+Show the bottom bar	إظهار الشريط السفلي

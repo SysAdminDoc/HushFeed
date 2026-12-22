@@ -416,6 +416,22 @@ public final class PicturePair extends LinearLayout {
             canvas.drawPath(path, paint);
         }
 
+        /** An arrowhead [size] across pointing up, centered on ([centerX], [centerY]). */
+        public void up(float centerX, float centerY, float size, int color) {
+            paint.setStyle(Paint.Style.STROKE);
+            paint.setStrokeWidth(Math.max(0.8f, size / 4f) * scale);
+            paint.setStrokeCap(Paint.Cap.ROUND);
+            paint.setColor(color);
+            float half = size / 2f;
+            path.rewind();
+            path.moveTo(x(centerX - half), y(centerY + half * 0.5f));
+            path.lineTo(x(centerX), y(centerY - half * 0.5f));
+            path.lineTo(x(centerX + half), y(centerY + half * 0.5f));
+            canvas.drawPath(path, paint);
+            paint.setStyle(Paint.Style.FILL);
+            paint.setStrokeCap(Paint.Cap.BUTT);
+        }
+
         /** A plus [size] across, centered on ([centerX], [centerY]). */
         public void plus(float centerX, float centerY, float size, int color) {
             float half = size / 2f;

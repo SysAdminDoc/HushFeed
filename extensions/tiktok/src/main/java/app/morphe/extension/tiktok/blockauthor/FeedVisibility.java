@@ -15,10 +15,13 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewParent;
 
+import androidx.annotation.Nullable;
+
 import app.morphe.extension.shared.diagnostics.HookStatus;
 import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.ResourceIdCache;
 import app.morphe.extension.tiktok.cleardisplay.RememberClearDisplayPatch;
+import app.morphe.extension.tiktok.feed.CollapsibleBar;
 
 import java.lang.ref.WeakReference;
 import java.util.ArrayList;
@@ -357,6 +360,9 @@ public final class FeedVisibility {
      * than losing the button. A tab whose ancestor is GONE, which is what the story viewer does
      * to the main content, fails {@link View#isShown} first and falls to the detail-page
      * registry as before.
+     *
+     * <p>A bottom bar put away by its own arrow (#766) counts as where TikTok laid it out: the feed
+     * is still in front, and only the tabs have moved.
      */
     private static boolean isScrolledAway(View tab) {
         Rect rect = new Rect(0, 0, tab.getWidth(), tab.getHeight());
@@ -366,7 +372,8 @@ public final class FeedVisibility {
         while (parent instanceof View) {
             View group = (View) parent;
             rect.offset(child.getLeft() + Math.round(child.getTranslationX()) - group.getScrollX(),
-                    child.getTop() + Math.round(child.getTranslationY()) - group.getScrollY());
+                    child.getTop() + Math.round(child.getTranslationY() - CollapsibleBar.slideOf(child))
+                            - group.getScrollY());
             // Only an ancestor that has laid out and clips its children can hide anything. A
             // group that draws outside itself is why FLAG_CLIP_CHILDREN exists, and a group
             // that has not laid out has no box to judge against: taking either as proof the tab
@@ -579,6 +586,25 @@ public final class FeedVisibility {
         View friends = tab(activity, "Friends", FRIENDS_TAB_RESOURCE_NAMES, friendsTabReference,
                 reference -> friendsTabReference = reference);
         return friends != null && friends.isShown() && !isScrolledAway(friends) && friends.isSelected();
+    }
+
+    /**
+     * Whether the page over the bottom tab bar plays the feed's videos: a tab with a video feed's
+     * pager on screen, Home's For You and Following or the bottom bar's own Friends. Null while
+     * something else lies over that page or it's swiped aside for a creator's profile, where the
+     * answer is whatever it was. Clear display counts as the feed it clears.
+     */
+    @Nullable
+    public static Boolean videoTab(Activity activity) {
+        if (isDetailVisible() || isStoryVisible(activity)) return null;
+        View tab = homeTab(activity);
+        if (tab == null || !tab.isSelected()) {
+            tab = tab(activity, "Friends", FRIENDS_TAB_RESOURCE_NAMES, friendsTabReference,
+                    reference -> friendsTabReference = reference);
+        }
+        if (tab == null || !tab.isSelected() || tab.getVisibility() != View.VISIBLE) return false;
+        if (isScrolledAway(tab) || !tab.isShown() && !onlyItsBarIsHidden(tab)) return null;
+        return feedPagerOnScreen(activity, true);
     }
 
     /**

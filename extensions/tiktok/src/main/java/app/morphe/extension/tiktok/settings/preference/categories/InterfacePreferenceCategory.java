@@ -1247,6 +1247,12 @@ public final class InterfacePreferenceCategory extends ConditionalPreferenceCate
                     .withNote("Round the corners of glass sheets, the floating bar and its lens. LIVE panels stay as they are."));
             addPreference(new TogglePreference(
                     context,
+                    "Collapse the bottom bar",
+                    "Tap a small arrow beside Profile to slide the bottom bar away on the main feed. The caption and buttons move down into its place, and the arrow brings the bar back.",
+                    Settings.COLLAPSE_BOTTOM_BAR
+            ));
+            addPreference(new TogglePreference(
+                    context,
                     "Liquid glass look",
                     "Draw the main feed's floating pill as glass, lighter and more see-through, with a bright rim along its top edge. Needs Floating bottom bar.",
                     Settings.LIQUID_GLASS_BOTTOM_BAR

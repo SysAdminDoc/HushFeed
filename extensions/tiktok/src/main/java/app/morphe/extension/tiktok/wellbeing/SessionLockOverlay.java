@@ -30,6 +30,7 @@ import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.Utils;
 import app.morphe.extension.tiktok.blockauthor.FeedVisibility;
 import app.morphe.extension.tiktok.cleardisplay.RememberClearDisplayPatch;
+import app.morphe.extension.tiktok.feed.CollapsibleBar;
 import app.morphe.extension.tiktok.settings.L10n;
 import app.morphe.extension.tiktok.settings.preference.SettingsUi;
 import app.morphe.extension.tiktok.settings.preference.ShimmerTitle;
@@ -653,8 +654,9 @@ public final class SessionLockOverlay {
     private static int marginUnder(ViewGroup root, View bar) {
         root.getLocationOnScreen(ROOT_POSITION);
         bar.getLocationOnScreen(NAVIGATION_POSITION);
+        // A bar put away by its arrow keeps its place here (#766): the arrow stands in it.
         int margin = ROOT_POSITION[1] + root.getHeight() - root.getPaddingBottom()
-                - NAVIGATION_POSITION[1];
+                - NAVIGATION_POSITION[1] + Math.round(CollapsibleBar.slideOf(bar));
         return margin >= bar.getHeight() && margin < root.getHeight() / 3 ? margin : 0;
     }
 

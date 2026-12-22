@@ -58,6 +58,24 @@ final class HushfeedSketches {
         tabs(p, taller ? TAB_BAR + 6 : TAB_BAR - 4, false, p.line, p.soft);
     }
 
+    /** The tabs, then the arrow alone in the corner with the buttons and caption in their place. */
+    static void collapseBottomBar(Phone p, boolean on) {
+        float floor = on ? HEIGHT - NAVIGATION : TABS;
+        p.video(0, floor);
+        p.statusBar(p.line);
+        // The buttons stop over the arrow.
+        float last = floor - (on ? TAB_BAR + 3 : 6);
+        for (int button = 0; button < 4; button++) {
+            p.circle(72, last - button * 9, 2.6f, p.line);
+        }
+        p.text(4, floor - 16, 18, p.line);
+        p.text(4, floor - 11, 50, p.line);
+        p.text(4, floor - 6.4f, 34, p.line);
+        if (!on) p.tabBar();
+        p.navigationBar();
+        if (on) p.up(77, floor - TAB_BAR / 2f, 5, p.accent);
+    }
+
     static void hideTabBadges(Phone p, boolean on) {
         FeedSketches.hides(p, on, FeedSketches.BADGES);
     }

@@ -693,6 +693,8 @@
       "pages_under_bottom_bar",
       "only_full_videos_under_bars",
       "floating_bottom_bar",
+      "collapse_bottom_bar",
+      "bottom_bar_collapsed",
       "liquid_glass_bottom_bar",
       "glass_tab_lens",
       "glass_sheets",
@@ -1775,6 +1777,12 @@
       "type": "boolean",
       "default": false
     },
+    "bottom_bar_collapsed": {
+      "field": "BOTTOM_BAR_COLLAPSED",
+      "key": "bottom_bar_collapsed",
+      "type": "boolean",
+      "default": false
+    },
     "bottom_bar_height": {
       "field": "BOTTOM_BAR_HEIGHT",
       "key": "bottom_bar_height",
@@ -1962,6 +1970,12 @@
     "clear_display_fade_out": {
       "field": "CLEAR_DISPLAY_FADE_OUT",
       "key": "clear_display_fade_out",
+      "type": "boolean",
+      "default": false
+    },
+    "collapse_bottom_bar": {
+      "field": "COLLAPSE_BOTTOM_BAR",
+      "key": "collapse_bottom_bar",
       "type": "boolean",
       "default": false
     },

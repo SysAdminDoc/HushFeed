@@ -48,6 +48,8 @@ public final class OverlayGlyphDrawable extends Drawable {
         EYE_OFF,
         /** A character of one script beside the letter A: translate the picture. */
         TRANSLATE,
+        /** A small arrowhead pointing down: put the bar away. */
+        CHEVRON,
     }
 
     /** Each glyph sits inside this fraction of the shorter side. */
@@ -163,6 +165,15 @@ public final class OverlayGlyphDrawable extends Drawable {
                 canvas.drawLine(top, cy - r * 0.1f, top - r * 0.45f, foot, paint);
                 canvas.drawLine(top, cy - r * 0.1f, top + r * 0.45f, foot, paint);
                 canvas.drawLine(top - r * 0.27f, cy + r * 0.55f, top + r * 0.27f, cy + r * 0.55f, paint);
+                break;
+            }
+
+            case CHEVRON: {
+                Path chevron = new Path();
+                chevron.moveTo(cx - r * 0.55f, cy - r * 0.27f);
+                chevron.lineTo(cx, cy + r * 0.27f);
+                chevron.lineTo(cx + r * 0.55f, cy - r * 0.27f);
+                canvas.drawPath(chevron, paint);
                 break;
             }
 

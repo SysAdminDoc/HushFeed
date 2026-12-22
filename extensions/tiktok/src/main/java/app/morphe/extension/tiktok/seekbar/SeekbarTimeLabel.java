@@ -24,6 +24,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import app.morphe.extension.shared.Logger;
+import app.morphe.extension.tiktok.feed.CollapsibleBar;
 import app.morphe.extension.tiktok.feed.VideoOverlayHider;
 import app.morphe.extension.tiktok.settings.SettingsStatus;
 
@@ -362,7 +363,7 @@ final class SeekbarTimeLabel extends TextView implements ViewTreeObserver.OnPreD
         SeekbarTimePlacement.positionInWindow(row, rowAt);
         // Beside the bar the label holds the row's end and the frame stops a label's width short of
         // it. Once the time is above, the frame runs on to where the label ended, so measure there.
-        int right = at[0] + frame.getWidth() + Math.max(0, getRight() - frame.getRight());
+        int right = at[0] + frame.getWidth() + Math.max(0, getRight() - frame.getRight()) - arrowRoom();
         return new Rect(right - params.width, rowAt[1] - row.getHeight(), right, rowAt[1]);
     }
 
@@ -405,10 +406,15 @@ final class SeekbarTimeLabel extends TextView implements ViewTreeObserver.OnPreD
     /** Keeps the lift over the bar's right end true to the row's current layout. */
     private void alignAbove() {
         if (!above) return;
-        float dx = frame.getRight() - getRight();
+        float dx = frame.getRight() - getRight() - arrowRoom();
         float dy = -getHeight();
         if (getTranslationX() != dx) setTranslationX(dx);
         if (getTranslationY() != dy) setTranslationY(dy);
+    }
+
+    /** What the arrow of a bottom bar put away (#766) takes of the bar's right end, over which it lies. */
+    private int arrowRoom() {
+        return getLayoutDirection() == LAYOUT_DIRECTION_RTL ? 0 : CollapsibleBar.roomAtEnd(this);
     }
 
     /** Turns clipping off on exactly [chain]; any other group this label unclipped is put back. */

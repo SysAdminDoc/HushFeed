@@ -4713,3 +4713,9 @@ Hide the thin moving line along the bottom of a video while it loads. The progre
 # context: Settings > Feed screen, a switch. The "Search ..." bar TikTok puts under a video, above the bottom tabs
 See-through search bar	Şeffaf arama çubuğu
 Take the dark band off the search bar below videos, so the video shows behind its words. You can still tap it to search.	Videoların altındaki arama çubuğunun koyu zeminini kaldır, video yazıların arkasında görünsün. Aramak için yine dokunabilirsin.
+# context: Feed screen page, a switch after the floating bar's rows (#766). Profile is TikTok's last bottom tab
+Collapse the bottom bar	Alt çubuğu daralt
+Tap a small arrow beside Profile to slide the bottom bar away on the main feed. The caption and buttons move down into its place, and the arrow brings the bar back.	Ana akışta alt çubuğu kaydırıp gizlemek için Profil'in yanındaki küçük oka dokunun. Açıklama ve düğmeler onun yerine iner, ok çubuğu geri getirir.
+# context: spoken label of the small arrow beside Profile (#766); a tap slides the bottom tab bar away or back
+Hide the bottom bar	Alt çubuğu gizle
+Show the bottom bar	Alt çubuğu göster

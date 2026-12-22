@@ -735,35 +735,49 @@ public class GlassVideoBlurTest {
     public void theLoopWakesOnlyWhenTheNextReadIsDue() {
         try (var controller = Robolectric.buildActivity(Activity.class).setup().visible()) {
             Bar bar = (Bar) bar(controller.get());
-            // Frames 16 ms apart, as on a screen. Left alone, one asked for from a frame comes at once,
-            // and a loop that asks on every frame would never let the looper go idle.
+            // Frames 8 ms apart, as on a fast screen. Left alone, one asked for from a frame comes at
+            // once, and a loop that asks on every frame would never let the looper go idle.
             org.robolectric.shadows.ShadowChoreographer.setPaused(true);
-            org.robolectric.shadows.ShadowChoreographer.setFrameDelay(java.time.Duration.ofMillis(16));
+            org.robolectric.shadows.ShadowChoreographer.setFrameDelay(java.time.Duration.ofMillis(FRAME_MS));
             Settings.GLASS_VIDEO_BLUR.save(true);
             SeeThroughBottomBar.setBackgroundClear(bar, true, true, true, false, true);
             SeeThroughBottomBar.GlassBackground glass = (SeeThroughBottomBar.GlassBackground) bar.getBackground();
             glass.setBounds(0, 0, WIDTH, HEIGHT);
             glass.draw(new Canvas(Bitmap.createBitmap(WIDTH, HEIGHT, Bitmap.Config.ARGB_8888)));
             bar.focusAsks = 0;
-            org.robolectric.shadows.ShadowLooper.idleMainLooper(400, java.util.concurrent.TimeUnit.MILLISECONDS);
+            frames(400);
             assertTrue("reads in 400 ms: " + video.reads.size(), video.reads.size() >= 7);
             assertTrue(bar.focusAsks + " wakes for " + video.reads.size() + " reads",
                     bar.focusAsks <= video.reads.size() + 1);
 
             // The stub's strip never changes, so by now the picture counts as stopped.
-            org.robolectric.shadows.ShadowLooper.idleMainLooper(1, java.util.concurrent.TimeUnit.SECONDS);
+            frames(1000);
             int reads = video.reads.size();
             bar.focusAsks = 0;
-            org.robolectric.shadows.ShadowLooper.idleMainLooper(5, java.util.concurrent.TimeUnit.SECONDS);
+            frames(5000);
             assertEquals("a stopped picture's reads in 5 seconds", 10, video.reads.size() - reads, 1);
             assertEquals("a stopped picture's wakes in 5 seconds", 10, bar.focusAsks, 1);
 
             bar.focused = false;
-            org.robolectric.shadows.ShadowLooper.idleMainLooper(1, java.util.concurrent.TimeUnit.SECONDS);
+            frames(1000);
             assertFalse("the loop outlived the window's focus", glass.blur.sampling());
         } finally {
             org.robolectric.shadows.ShadowChoreographer.setPaused(false);
             org.robolectric.shadows.ShadowChoreographer.setFrameDelay(java.time.Duration.ofMillis(1));
+        }
+    }
+
+    /** A 120 Hz screen's time between two frames. */
+    private static final int FRAME_MS = 8;
+
+    /**
+     * Runs the main looper frame by frame. Paused, Robolectric's choreographer gives the one frame
+     * that was asked for as the clock passes it, so a single long idle is a single frame.
+     */
+    private static void frames(int millis) {
+        for (int at = 0; at < millis; at += FRAME_MS) {
+            org.robolectric.shadows.ShadowLooper.idleMainLooper(
+                    FRAME_MS, java.util.concurrent.TimeUnit.MILLISECONDS);
         }
     }
 

@@ -72,6 +72,16 @@ public final class FeedOverlayControls {
     }
 
     /**
+     * Whether the Nearby feed's own place tag is withheld (#773). Asked in front of the check both
+     * of the tag's triggers make, so a false there is what a video with no place already gets.
+     */
+    public static boolean shouldHideNearbyPlaceTag() {
+        boolean hide = Settings.HIDE_LOCATION_LABELS.get();
+        HookStatus.bound("nearby place tag", hide ? "gate closed" : "gate left");
+        return hide;
+    }
+
+    /**
      * The alpha the play icon fades in to when a tap pauses a video (#489). Asked with TikTok's
      * own alpha in front of the fade and in the play button's alpha getter, so with the switch on
      * the icon is still shown (TikTok reads that as paused, and the next tap plays) but can't be

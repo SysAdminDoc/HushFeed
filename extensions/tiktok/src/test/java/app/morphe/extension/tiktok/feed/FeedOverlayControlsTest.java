@@ -110,6 +110,29 @@ public class FeedOverlayControlsTest {
         }
     }
 
+    /** #773: the Nearby feed's place tag goes with Hide location labels, and Pause brings it back. */
+    @Test public void theNearbyPlaceTagGateIsClosedOnlyByHideLocationLabelsAndHonoursPause() {
+        boolean labels = Settings.HIDE_LOCATION_LABELS.get();
+        try {
+            Settings.HIDE_LOCATION_LABELS.save(false);
+            Settings.HIDE_MAY_KNOW_TAG.save(true);
+            assertFalse("another overlay switch closed the gate", FeedOverlayControls.shouldHideNearbyPlaceTag());
+            Settings.HIDE_MAY_KNOW_TAG.save(false);
+            Settings.HIDE_LOCATION_LABELS.save(true);
+            assertTrue(FeedOverlayControls.shouldHideNearbyPlaceTag());
+            assertFalse("this switch closed the may know gate", FeedOverlayControls.shouldHideMayKnowTag());
+            PausedProcess.set(true);
+            assertFalse("a paused Hushfeed still closed the gate", FeedOverlayControls.shouldHideNearbyPlaceTag());
+            PausedProcess.set(false);
+            assertTrue(String.join(" ", HookStatus.report()).contains("nearby place tag"));
+        } finally {
+            PausedProcess.set(false);
+            HookStatus.clear();
+            Settings.HIDE_LOCATION_LABELS.save(labels);
+            Settings.HIDE_MAY_KNOW_TAG.resetToDefault();
+        }
+    }
+
     /**
      * #489: the pause icon's alpha goes to zero only with its own switch, TikTok's alpha comes
      * back untouched otherwise, and Pause brings the icon back. The switch is read on every

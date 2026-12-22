@@ -116,6 +116,19 @@ val hideVideoOverlaysPatch = bytecodePatch(
             println("[$PATCH_NAME] Left out the people you may know tag on ${packageMetadata.versionName}: ${problem.message}")
             null
         }
+        // The place tags TikTok 48 sends beside a video's strips (#773), the same way: required where
+        // PlaceTagsAnchorsTest holds them, left out with a note anywhere else.
+        val placeTags = try {
+            PlaceTagHooks(
+                row = TagRowModelFingerprint.method,
+                questions = TagRowQuestionFingerprint.matchAll().map { it.method },
+                nearby = NearbyPlaceTagGateFingerprint.method.also { it.requireLocals(PATCH_NAME, 1) },
+            )
+        } catch (problem: Exception) {
+            if (packageMetadata.versionName in declaredVersions()) throw problem
+            println("[$PATCH_NAME] Left out the place tags on ${packageMetadata.versionName}: ${problem.message}")
+            null
+        }
         // The Following tab's LIVE and stories row (#262), the same way: required where
         // FollowingSkylightAnchorsTest holds the toggle, left out with a note anywhere else.
         val skylightToggle = try {
@@ -308,6 +321,9 @@ val hideVideoOverlaysPatch = bytecodePatch(
                 "invoke-static {}, Lapp/morphe/extension/tiktok/settings/SettingsStatus;->enableMayKnowTag()V",
             )
         }
+        // Hide location labels takes the place out of what each row is built from and out of TikTok's
+        // own questions about it, so a row with nothing else in it isn't made room for.
+        placeTags?.apply(PATCH_NAME)
         autoScrollLabel?.hookAutoScrollLabel()
         // A tap still pauses and plays; only the icon's alpha goes to zero, and the switch is read
         // on every pause, so it needs no restart.

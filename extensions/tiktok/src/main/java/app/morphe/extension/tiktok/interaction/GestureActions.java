@@ -302,13 +302,17 @@ public final class GestureActions {
             if (clear ? "normal".equals(when) : "clear".equals(when)) return "default";
         }
         if ("inherit".equals(profile)) return null;
-        Activity activity = Utils.getVisibleActivity();
-        if (!FeedVisibility.isDetailPager(activity)) return null;
+        return openedFromProfile(Utils.getVisibleActivity()) ? profile : null;
+    }
+
+    /** Whether this is a page of videos opened from a profile, by what TikTok's intent says or, failing that, the post. */
+    private static boolean openedFromProfile(Activity activity) {
+        if (!FeedVisibility.isDetailPager(activity)) return false;
         Intent intent = activity.getIntent();
         String from = intent == null ? null : intent.getStringExtra("video_from");
-        if (!TextUtils.isEmpty(from)) return from.startsWith("from_profile") ? profile : null;
+        if (!TextUtils.isEmpty(from)) return from.startsWith("from_profile");
         String source = enterFromOf(CurrentVideoAuthor.getAweme());
-        return "others_homepage".equals(source) || "personal_homepage".equals(source) ? profile : null;
+        return "others_homepage".equals(source) || "personal_homepage".equals(source);
     }
 
     /**
@@ -1187,7 +1191,10 @@ public final class GestureActions {
     private static float swipeDownY;
     /** Where the gesture is now, for the direction {@link #allowProfileSwipe} holds. */
     private static float swipeLastX;
-    /** Whether TikTok itself would page during this gesture: its own check answered yes. */
+    /**
+     * Whether a left swipe counts during this gesture: TikTok itself would page (its own check
+     * answered yes), or the video was opened from its author's profile, see {@link #swipesOnProfileVideo}.
+     */
     private static boolean swipePagingOn;
     /** Whether this gesture was held: TikTok said yes and the setting said no. */
     private static boolean swipeHeld;
@@ -1212,13 +1219,13 @@ public final class GestureActions {
         swipeDownTime = event.getDownTime();
         swipeDownX = event.getX();
         swipeDownY = event.getY();
-        swipePagingOn = false;
         swipeHeld = false;
         String action = gestureOverride(Settings.SWIPE_LEFT_WHEN.get(), Settings.SWIPE_LEFT_PROFILE.get());
         if (action == null) action = Settings.SWIPE_LEFT_ACTION.get();
         swipeDefault = "default".equals(action);
         swipeOpener = swipeOpener(action);
-        swipeTracking = swipeOpener != null && onFeedPage(pager);
+        swipePagingOn = swipeOpener != null && swipesOnProfileVideo(pager);
+        swipeTracking = swipeOpener != null && (swipePagingOn || onFeedPage(pager));
         swipeFired = false;
         swipeChild = null;
         if (swipeTracking && pager instanceof ViewGroup) {
@@ -1227,6 +1234,20 @@ public final class GestureActions {
             if (taker != null && !FEED_PAGER.equals(taker.getClass().getName())) swipeChild = new WeakReference<>(taker);
         }
         if (swipeTracking && swipeOpener == swipeCollectionOpener) noteFavoritesPlace();
+    }
+
+    /**
+     * Whether this gesture starts on a video opened from its author's profile, with its comments
+     * closed. TikTok keeps the pager off there for good (DetailFragment.sT on 48.3.3: a
+     * from_profile source and the post's author the account it was opened from), since the profile
+     * is what you just came from, and your own videos have no profile page behind them at all. So
+     * its no says nothing about the swipe, and waiting for a yes left Swipe left on profile
+     * videos doing nothing (#445). An open comment sheet is the one no that still counts.
+     */
+    private static boolean swipesOnProfileVideo(Object pager) {
+        Activity activity = Utils.getVisibleActivity();
+        return openedFromProfile(activity) && currentPage(pager) == 0
+                && !FeedVisibility.isCommentSheetVisible(activity);
     }
 
     /** TikTok extends its seek target above the visible bar, including in Clear display (#445). */
@@ -1349,7 +1370,9 @@ public final class GestureActions {
     /**
      * TikTok's own answer to whether the pager may page, as its check returns it, and the answer
      * the pager gets. TikTok's no stays no: it turns paging off itself on surfaces that aren't
-     * the feed (the Inbox, your own profile), and nothing here pages or opens anything there.
+     * the feed (the Inbox, your own profile), and nothing here pages or opens anything there. A
+     * video opened from its author's profile is the exception ({@link #swipesOnProfileVideo}):
+     * the pager still doesn't page, but the swipe opens what it's set to.
      */
     public static boolean pagingEnabled(Object pager, boolean original) {
         if (!original) return false;
@@ -1390,7 +1413,7 @@ public final class GestureActions {
      * photo carousel for one, keeps the rest from both, so only a swipe nothing else wanted gets
      * this far. With Swipe left set to comments or to a collection, a clearly sideways move toward
      * the profile from the feed page opens the video's comments or TikTok's collections popup, once
-     * a swipe, where TikTok itself would page. A drag that started on a view that drags sideways
+     * a swipe, where TikTok itself would page or on a video opened from its author's profile. A drag that started on a view that drags sideways
      * itself (the stories tray on Following) opens nothing, even past that view's end (#445).
      */
     public static void onMainPagerTouch(Object pager, MotionEvent event) {

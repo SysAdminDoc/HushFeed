@@ -14,6 +14,7 @@ import android.view.View;
 import android.widget.FrameLayout;
 
 import app.morphe.extension.shared.Utils;
+import app.morphe.extension.tiktok.blockauthor.FeedVisibility;
 import app.morphe.extension.tiktok.cleardisplay.RememberClearDisplayPatch;
 import com.ss.android.ugc.aweme.detail.ui.DetailActivity;
 import app.morphe.extension.tiktok.SettingsContextRule;
@@ -275,6 +276,69 @@ public class SwipeLeftTest {
         tiktokPages = false;
         swipe(900, 1000, 200, 1000);
         assertEquals("comments open only where TikTok itself would page", 0, opened);
+    }
+
+    /**
+     * TikTok keeps the pager off for a video opened from its author's profile, so its no can't
+     * decide there: Swipe left on profile videos did nothing at all (#445). The swipe opens what
+     * it's set to, on your own video too, which has no profile page behind it. The pager still
+     * doesn't page, a video opened from anywhere else keeps TikTok's no, and so does a swipe
+     * over the open comments.
+     */
+    @Test public void onAProfileVideoTheSwipeWorksThoughTikTokNeverPagesThere() {
+        Settings.SWIPE_LEFT_PROFILE.save("comments");
+        tiktokPages = false;
+        try (var controller = Robolectric.buildActivity(DetailActivity.class,
+                new android.content.Intent().putExtra("video_from", "from_profile_other")).setup().visible()) {
+            Activity activity = controller.get();
+            Utils.setActivity(activity);
+            pager = new Pager(activity);
+            pager.page = 0;
+            pager.pages = 2;
+            swipe(900, 1100, 300, 1100);
+            assertEquals("someone else's video", 1, opened);
+            assertFalse("the pager still doesn't page", GestureActions.pagingEnabled(pager, false));
+            swipe(300, 1100, 900, 1100);
+            swipe(900, 600, 880, 1100);
+            assertEquals("the other way, or up", 1, opened);
+
+            activity.getIntent().putExtra("video_from", "from_profile_self");
+            pager.pages = 1;
+            swipe(900, 1100, 300, 1100);
+            assertEquals("your own video, with no profile page behind it", 2, opened);
+
+            Settings.SWIPE_LEFT_PROFILE.save("inherit");
+            swipe(900, 1100, 300, 1100);
+            assertEquals("same as the feed, which opens the profile", 2, opened);
+            Settings.SWIPE_LEFT_ACTION.save("collection");
+            swipe(900, 1100, 300, 1100);
+            assertEquals("same as the feed, set to a collection", 1, collected);
+            Settings.SWIPE_LEFT_PROFILE.save("comments");
+
+            FrameLayout sheet = new FrameLayout(activity);
+            sheet.setId(0x7f0a1001);
+            View title = new View(activity);
+            title.setId(0x7f0a1002);
+            sheet.addView(title);
+            FeedVisibility.resolveForTests(activity.getPackageName(), "48.3.3:rf9", sheet.getId());
+            FeedVisibility.resolveForTests(activity.getPackageName(), "48.3.3:y9_", title.getId());
+            activity.setContentView(sheet);
+            org.robolectric.shadows.ShadowLooper.idleMainLooper();
+            assertTrue(FeedVisibility.isCommentSheetVisible(activity));
+            swipe(900, 1100, 300, 1100);
+            assertEquals("over the open comments", 2, opened);
+            sheet.setVisibility(View.GONE);
+            swipe(900, 1100, 300, 1100);
+            assertEquals("once they're closed", 3, opened);
+
+            pager.pages = 2;
+            activity.getIntent().putExtra("video_from", "from_search_mix");
+            swipe(900, 1100, 300, 1100);
+            assertEquals("a video from a search keeps TikTok's no", 1, collected);
+            assertEquals(3, opened);
+        } finally {
+            Utils.setActivity(null);
+        }
     }
 
     /**

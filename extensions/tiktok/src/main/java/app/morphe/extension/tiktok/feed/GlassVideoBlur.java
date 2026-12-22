@@ -72,6 +72,8 @@ final class GlassVideoBlur {
     static final int STILL_SAMPLES = 10;
     /** How long a found video is trusted before the window is searched again. */
     static final long FIND_MS = 1000;
+    /** The soonest the loop looks again, while a copy it asked for hasn't been answered yet. */
+    static final long SOONEST_MS = 16;
     /** Failed reads in a row before the blur gives the pill back to the plain glass for a while. */
     static final int MAX_FAILURES = 3;
     /** How long the plain glass stays after those failures. */
@@ -531,9 +533,22 @@ final class GlassVideoBlur {
             running = false;
             return;
         }
-        long wait = still >= STILL_SAMPLES ? STILL_MS : SAMPLE_MS;
-        if (!copying && now >= retryAt && now - lastRead >= wait) read(view, now);
-        view.postOnAnimation(tick);
+        if (!copying && now >= retryAt && now - lastRead >= pause()) read(view, now);
+        view.postDelayed(tick, untilNextRead(now));
+    }
+
+    private long pause() {
+        return still >= STILL_SAMPLES ? STILL_MS : SAMPLE_MS;
+    }
+
+    /**
+     * How long the loop can sleep. It woke on every frame the screen drew, 120 times a second on
+     * a fast one, to read 20 times, and 60 times for each read once the picture had stopped
+     * (#759). Never past {@link #STILL_MS}, so it still ends soon after the bar goes.
+     */
+    private long untilNextRead(long now) {
+        long due = Math.max(lastRead + pause(), retryAt);
+        return Math.max(SOONEST_MS, Math.min(STILL_MS, due - now));
     }
 
     private boolean goOn(View view) {
@@ -552,7 +567,9 @@ final class GlassVideoBlur {
             still = 0;
         }
         if (source == null || now - lastFind >= FIND_MS) {
-            source = finder.find(view);
+            Source found = finder.find(view);
+            // The same video found again keeps the bitmap it's read into.
+            if (found == null || !found.equals(source)) source = found;
             lastFind = now;
         }
         Source video = source;
@@ -679,6 +696,15 @@ final class GlassVideoBlur {
         return sampleSize(bounds.width(), bounds.height());
     }
 
+    /** Whole-frame copies made since the process started, for the tests. */
+    static int framesMade;
+
+    /** The bitmap a source copies the whole video into, made on its first read and kept with it. */
+    private static Bitmap newFrame(int[] size) {
+        framesMade++;
+        return Bitmap.createBitmap(size[0], size[1], Bitmap.Config.ARGB_8888);
+    }
+
     private static final Paint STRIP_PAINT = new Paint(Paint.FILTER_BITMAP_FLAG);
 
     /** Draws the part {@code from} of {@code frame} over all of {@code into}, smoothed. */
@@ -703,14 +729,25 @@ final class GlassVideoBlur {
         private final SurfaceView view;
         private final Surface surface;
         private final Rect bounds;
-        private final Bitmap frame;
+        private final int[] size;
+        private Bitmap frame;
 
         LayerSource(SurfaceView view, Surface surface, Rect bounds, int width, int height) {
             this.view = view;
             this.surface = surface;
             this.bounds = bounds;
-            int[] size = sampleSize(width, height);
-            frame = Bitmap.createBitmap(size[0], size[1], Bitmap.Config.ARGB_8888);
+            size = sampleSize(width, height);
+        }
+
+        @Override public boolean equals(Object other) {
+            if (!(other instanceof LayerSource)) return false;
+            LayerSource that = (LayerSource) other;
+            return view == that.view && surface == that.surface && bounds.equals(that.bounds)
+                    && Arrays.equals(size, that.size);
+        }
+
+        @Override public int hashCode() {
+            return bounds.hashCode();
         }
 
         @Override public Rect bounds() {
@@ -718,11 +755,11 @@ final class GlassVideoBlur {
         }
 
         @Override public int bufferWidth() {
-            return frame.getWidth();
+            return size[0];
         }
 
         @Override public int bufferHeight() {
-            return frame.getHeight();
+            return size[1];
         }
 
         @Override public boolean current() {
@@ -732,6 +769,7 @@ final class GlassVideoBlur {
         }
 
         @Override public void read(Rect from, Bitmap into, Done done) {
+            if (frame == null) frame = newFrame(size);
             PixelCopy.request(surface, frame, result -> {
                 boolean copied = result == PixelCopy.SUCCESS;
                 if (copied) copyStrip(frame, from, into);
@@ -792,7 +830,8 @@ final class GlassVideoBlur {
     private static final class TextureSource implements Source {
         private final TextureView view;
         private final Rect bounds;
-        private final Bitmap frame;
+        private final int[] size;
+        private Bitmap frame;
 
         /** Set once PixelCopy has failed that many times on a TextureView whose getBitmap then worked. */
         static boolean copyRefused;
@@ -804,8 +843,16 @@ final class GlassVideoBlur {
         TextureSource(TextureView view, Rect bounds) {
             this.view = view;
             this.bounds = bounds;
-            int[] size = frameSize(bounds);
-            frame = Bitmap.createBitmap(size[0], size[1], Bitmap.Config.ARGB_8888);
+            size = frameSize(bounds);
+        }
+
+        @Override public boolean equals(Object other) {
+            return other instanceof TextureSource && view == ((TextureSource) other).view
+                    && bounds.equals(((TextureSource) other).bounds);
+        }
+
+        @Override public int hashCode() {
+            return bounds.hashCode();
         }
 
         /** A Surface on the view's SurfaceTexture, made once per texture, or null when it has none. */
@@ -825,11 +872,11 @@ final class GlassVideoBlur {
         }
 
         @Override public int bufferWidth() {
-            return frame.getWidth();
+            return size[0];
         }
 
         @Override public int bufferHeight() {
-            return frame.getHeight();
+            return size[1];
         }
 
         @Override public boolean current() {
@@ -841,6 +888,7 @@ final class GlassVideoBlur {
                 done.done(false);
                 return;
             }
+            if (frame == null) frame = newFrame(size);
             if (copyRefused || !textureCopy.request(view, frame, result -> {
                 if (result == PixelCopy.SUCCESS) {
                     refusals = 0;

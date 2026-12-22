@@ -727,6 +727,96 @@ public class GlassVideoBlurTest {
         }
     }
 
+    /**
+     * The loop reads about 20 times a second, and twice once the picture has stopped, but it woke
+     * on every frame the screen could draw to see whether it was time yet (#759).
+     */
+    @Test
+    public void theLoopWakesOnlyWhenTheNextReadIsDue() {
+        try (var controller = Robolectric.buildActivity(Activity.class).setup().visible()) {
+            Bar bar = (Bar) bar(controller.get());
+            // Frames 16 ms apart, as on a screen. Left alone, one asked for from a frame comes at once,
+            // and a loop that asks on every frame would never let the looper go idle.
+            org.robolectric.shadows.ShadowChoreographer.setPaused(true);
+            org.robolectric.shadows.ShadowChoreographer.setFrameDelay(java.time.Duration.ofMillis(16));
+            Settings.GLASS_VIDEO_BLUR.save(true);
+            SeeThroughBottomBar.setBackgroundClear(bar, true, true, true, false, true);
+            SeeThroughBottomBar.GlassBackground glass = (SeeThroughBottomBar.GlassBackground) bar.getBackground();
+            glass.setBounds(0, 0, WIDTH, HEIGHT);
+            glass.draw(new Canvas(Bitmap.createBitmap(WIDTH, HEIGHT, Bitmap.Config.ARGB_8888)));
+            bar.focusAsks = 0;
+            org.robolectric.shadows.ShadowLooper.idleMainLooper(400, java.util.concurrent.TimeUnit.MILLISECONDS);
+            assertTrue("reads in 400 ms: " + video.reads.size(), video.reads.size() >= 7);
+            assertTrue(bar.focusAsks + " wakes for " + video.reads.size() + " reads",
+                    bar.focusAsks <= video.reads.size() + 1);
+
+            // The stub's strip never changes, so by now the picture counts as stopped.
+            org.robolectric.shadows.ShadowLooper.idleMainLooper(1, java.util.concurrent.TimeUnit.SECONDS);
+            int reads = video.reads.size();
+            bar.focusAsks = 0;
+            org.robolectric.shadows.ShadowLooper.idleMainLooper(5, java.util.concurrent.TimeUnit.SECONDS);
+            assertEquals("a stopped picture's reads in 5 seconds", 10, video.reads.size() - reads, 1);
+            assertEquals("a stopped picture's wakes in 5 seconds", 10, bar.focusAsks, 1);
+
+            bar.focused = false;
+            org.robolectric.shadows.ShadowLooper.idleMainLooper(1, java.util.concurrent.TimeUnit.SECONDS);
+            assertFalse("the loop outlived the window's focus", glass.blur.sampling());
+        } finally {
+            org.robolectric.shadows.ShadowChoreographer.setPaused(false);
+            org.robolectric.shadows.ShadowChoreographer.setFrameDelay(java.time.Duration.ofMillis(1));
+        }
+    }
+
+    /**
+     * The video is looked for again every second, and each find made another bitmap to copy the
+     * whole picture into, the same size as the one it dropped (#759). A player that moved or
+     * changed its size still gets a new one.
+     */
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    public void theSameVideoFoundAgainKeepsItsBitmap() {
+        GlassVideoBlur.finder = realFinder;
+        GlassVideoBlur.textureCopy = (view, frame, copied) -> {
+            copied.copied(android.view.PixelCopy.SUCCESS);
+            return true;
+        };
+        try (var controller = Robolectric.buildActivity(Activity.class).setup().visible()) {
+            Activity activity = controller.get();
+            FrameLayout root = new FrameLayout(activity);
+            Player player = new Player(activity);
+            root.addView(player, new FrameLayout.LayoutParams(WIDTH, 2400));
+            FrameLayout bar = new Bar(activity);
+            bar.setBackground(new ColorDrawable(Color.BLACK));
+            FrameLayout.LayoutParams low = new FrameLayout.LayoutParams(WIDTH, HEIGHT);
+            low.topMargin = 2000;
+            root.addView(bar, low);
+            activity.setContentView(root);
+            root.measure(View.MeasureSpec.makeMeasureSpec(WIDTH, View.MeasureSpec.EXACTLY),
+                    View.MeasureSpec.makeMeasureSpec(2400, View.MeasureSpec.EXACTLY));
+            root.layout(0, 0, WIDTH, 2400);
+            Settings.GLASS_VIDEO_BLUR.save(true);
+            SeeThroughBottomBar.setBackgroundClear(bar, true, true, true, false, true);
+            SeeThroughBottomBar.GlassBackground glass = (SeeThroughBottomBar.GlassBackground) bar.getBackground();
+            glass.setBounds(0, 0, WIDTH, HEIGHT);
+            glass.draw(new Canvas(Bitmap.createBitmap(WIDTH, HEIGHT, Bitmap.Config.ARGB_8888)));
+
+            int made = GlassVideoBlur.framesMade;
+            long now = 1000;
+            for (int i = 0; i < 5; i++) {
+                glass.blur.step(now);
+                now += GlassVideoBlur.FIND_MS;
+            }
+            assertEquals("the video was read each time", 5, glass.blur.reads);
+            assertEquals("bitmaps for one video found five times", 1, GlassVideoBlur.framesMade - made);
+
+            player.layout(0, 0, WIDTH, 2300);
+            glass.blur.step(now);
+            assertEquals("a player of another size needs its own", 2, GlassVideoBlur.framesMade - made);
+        } finally {
+            GlassVideoBlur.resetTextureCopy();
+        }
+    }
+
     /** A TextureView player whose picture the test paints: red, with a blue band along its bottom tenth. */
     private static final class Player extends TextureView {
         boolean available = true;
@@ -755,12 +845,15 @@ public class GlassVideoBlurTest {
     private static final class Bar extends FrameLayout {
         boolean focused = true;
         int invalidations;
+        /** Asked once a pass of the loop. */
+        int focusAsks;
 
         Bar(Activity activity) {
             super(activity);
         }
 
         @Override public boolean hasWindowFocus() {
+            focusAsks++;
             return focused;
         }
 

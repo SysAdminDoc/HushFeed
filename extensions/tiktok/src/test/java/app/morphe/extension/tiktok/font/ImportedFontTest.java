@@ -464,7 +464,7 @@ public class ImportedFontTest {
         assertTrue(section, section.contains("Use an imported font: on"));
         assertTrue(section, section.contains("Imported file: broken.ttf, 10 bytes"));
         assertTrue(section, section.contains("Imported face: the file doesn't start like a font"));
-        assertTrue(section, section.contains("0 in the imported font, 0 in the system font, 1 in TikTok's own"));
+        assertTrue(section, section.contains("Times text asked for a face this run: 0 in the imported font, 0 in the system font, 1 in TikTok's own"));
         assertFalse("not a Galaxy phone", section.contains("Samsung font style"));
 
         importFont(TRUETYPE, "Inter.ttf");

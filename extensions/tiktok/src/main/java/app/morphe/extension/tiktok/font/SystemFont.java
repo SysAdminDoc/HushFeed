@@ -41,7 +41,11 @@ import java.util.concurrent.atomic.AtomicInteger;
 public final class SystemFont {
     private static final String HOOK_FAMILY = "system font";
 
-    /** How many faces the engine built this run went out in each family, for the FONT section. */
+    /**
+     * How many times the engine was asked for a face this run, by the family it went out in, for
+     * the FONT section. The engine keeps the faces it has built and one request can pass both its
+     * inner and its outer method, so this is never how many were built (#759).
+     */
     private static final AtomicInteger IN_IMPORTED = new AtomicInteger();
     private static final AtomicInteger IN_SYSTEM = new AtomicInteger();
     private static final AtomicInteger IN_TIKTOK = new AtomicInteger();
@@ -147,7 +151,7 @@ public final class SystemFont {
         return Settings.SYSTEM_FONT.get() ? Typeface.DEFAULT : null;
     }
 
-    /** Counts one face toward the FONT section, which goes in the export from the first one. */
+    /** Counts one request toward the FONT section, which goes in the export from the first one. */
     private static void report(Typeface family) {
         (family == null ? IN_TIKTOK : family == Typeface.DEFAULT ? IN_SYSTEM : IN_IMPORTED).incrementAndGet();
         if (reporting) return;
@@ -161,7 +165,7 @@ public final class SystemFont {
 
     /**
      * The FONT section of the diagnostic report: both switches, the imported file and whether it
-     * loaded, which family the faces built this run went out in, and Samsung's own font style,
+     * loaded, which family the faces asked for this run went out in, and Samsung's own font style,
      * which swaps fonts under the app on Galaxy phones (#346).
      */
     static final class Report implements LogBufferManager.ReportSection {
@@ -187,7 +191,7 @@ public final class SystemFont {
             lines.add("Use an imported emoji font: " + (Settings.IMPORTED_EMOJI_FONT.savedValue() ? "on" : "off"));
             String emoji = ImportedFont.EMOJI.fileName(context);
             lines.add("Imported emoji font: " + (emoji == null ? "none" : emoji) + ", " + EmojiFont.outcome());
-            lines.add("Faces built this run: " + IN_IMPORTED.get() + " in the imported font, "
+            lines.add("Times text asked for a face this run: " + IN_IMPORTED.get() + " in the imported font, "
                     + IN_SYSTEM.get() + " in the system font, " + IN_TIKTOK.get() + " in TikTok's own");
             String samsungStyle = samsungFontStyle(context);
             if (samsungStyle != null) lines.add("Samsung font style: " + samsungStyle);

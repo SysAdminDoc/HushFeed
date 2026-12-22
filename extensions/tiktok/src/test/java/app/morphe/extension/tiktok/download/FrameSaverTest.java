@@ -290,6 +290,40 @@ public class FrameSaverTest {
         assertSavedJpeg(new File(directory, DownloadFilenameFormatter.formatFrameName(post, 0)), 720, 1280);
     }
 
+    /** #756: the still behind a wide video, read at the few pixels asked for, saving nothing. */
+    @Test public void aStillIsReadSmallFromTheLayerThenFromTheSurface() throws Exception {
+        SurfaceView video = new SurfaceView(activity);
+        show(video);
+        FrameSaver.layerFinder = view -> new PlayerLayers.Layer(null, 1280, 720);
+        boolean[] layerHasFrame = {true};
+        FrameSaver.layerReader = (read, into, copied) -> {
+            into.eraseColor(FRAME_COLOR);
+            copied.copied(layerHasFrame[0]);
+        };
+        List<View> read = new ArrayList<>();
+        FrameSaver.surfaceReader = (view, into, copied) -> {
+            read.add(view);
+            copied.copied(true);
+        };
+        List<Bitmap> stills = new ArrayList<>();
+        FrameSaver.still(video, 64, 36, stills::add);
+        assertEquals(64, stills.get(0).getWidth());
+        assertEquals(36, stills.get(0).getHeight());
+        assertTrue("the layer had the frame", read.isEmpty());
+
+        layerHasFrame[0] = false;
+        FrameSaver.still(video, 64, 36, stills::add);
+        assertSame(video, read.get(0));
+        assertNotNull(stills.get(1));
+
+        // PixelCopy throws for a surface that's already gone, which is an answer of no frame.
+        FrameSaver.layerFinder = view -> null;
+        FrameSaver.surfaceReader = (view, into, copied) -> { throw new IllegalArgumentException("Surface isn't valid"); };
+        FrameSaver.still(video, 64, 36, stills::add);
+        assertNull(stills.get(2));
+        assertNothingSaved();
+    }
+
     @Test public void aSurfaceWithNoFrameHandsTheReadToTheNextViewDown() throws Exception {
         // A SurfaceView PixelCopy answers with no data, the largest view showing, passes the read
         // on to the next view down rather than giving up.

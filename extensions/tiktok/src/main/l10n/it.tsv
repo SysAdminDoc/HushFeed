@@ -4612,3 +4612,9 @@ Pulling down while you hold a video won't lock its speed anymore. Holding still 
 # context: Interface page: a switch that draws the Like, Comments, Save and Share buttons beside a video as outlines (#760)
 Outlined video buttons	Pulsanti del video con solo contorno
 Draw Like, Comments, Save and Share as outlines. A video you've liked or saved fills its button in with the usual color. Works with Right column colors.	Disegna Mi piace, Commenti, Salva e Condividi come contorni. Se hai messo Mi piace a un video o lo hai salvato, il pulsante si riempie con il colore abituale. Funziona con i colori della colonna destra.
+# context: Playback page: a switch that moves each landscape or square video a little up or down, against OLED burn-in (#756)
+Shift wide videos	Sposta i video larghi
+For OLED screens. Each landscape or square video sits a little higher or lower than the last, so its edges don't stay on the same pixels. The buttons and the caption stay put.	Per schermi OLED. Ogni video orizzontale o quadrato sta un po' più in alto o più in basso del precedente, così i bordi non restano sugli stessi pixel. I pulsanti e la descrizione non si spostano.
+# context: Playback page: a switch that fills the black space around a landscape or square video with a blurred still of it (#756)
+Blurred backdrop for wide videos	Sfondo sfocato per i video larghi
+Fill the black space above and below a landscape or square video with a blurred, darkened picture of it. It's one tiny still per video, taken as the video starts, so it doesn't move and costs next to no battery.	Riempie lo spazio nero sopra e sotto un video orizzontale o quadrato con una sua immagine sfocata e scurita. È un solo piccolo fermo immagine per video, preso quando parte, quindi non si muove e consuma pochissima batteria.

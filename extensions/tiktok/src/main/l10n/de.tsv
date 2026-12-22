@@ -4615,3 +4615,9 @@ Pulling down while you hold a video won't lock its speed anymore. Holding still 
 # context: Interface page: a switch that draws the Like, Comments, Save and Share buttons beside a video as outlines (#760)
 Outlined video buttons	Video-Schaltflächen als Umriss
 Draw Like, Comments, Save and Share as outlines. A video you've liked or saved fills its button in with the usual color. Works with Right column colors.	Zeichnet „Gefällt mir“, Kommentare, Speichern und Teilen als Umriss. Hast du ein Video mit „Gefällt mir“ markiert oder gespeichert, wird die Schaltfläche in der üblichen Farbe gefüllt. Funktioniert zusammen mit den Farben der rechten Spalte.
+# context: Playback page: a switch that moves each landscape or square video a little up or down, against OLED burn-in (#756)
+Shift wide videos	Breite Videos verschieben
+For OLED screens. Each landscape or square video sits a little higher or lower than the last, so its edges don't stay on the same pixels. The buttons and the caption stay put.	Für OLED-Bildschirme. Jedes Querformat- oder quadratische Video sitzt etwas höher oder tiefer als das vorige, damit seine Kanten nicht auf denselben Pixeln bleiben. Schaltflächen und Beschreibung bleiben an ihrem Platz.
+# context: Playback page: a switch that fills the black space around a landscape or square video with a blurred still of it (#756)
+Blurred backdrop for wide videos	Unscharfer Hintergrund für breite Videos
+Fill the black space above and below a landscape or square video with a blurred, darkened picture of it. It's one tiny still per video, taken as the video starts, so it doesn't move and costs next to no battery.	Füllt den schwarzen Bereich über und unter einem Querformat- oder quadratischen Video mit einem unscharfen, abgedunkelten Bild davon. Es ist ein winziges Standbild pro Video, aufgenommen beim Start. Es bewegt sich also nicht und braucht kaum Akku.

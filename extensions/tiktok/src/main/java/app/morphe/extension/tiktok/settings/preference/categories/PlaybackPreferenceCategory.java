@@ -529,6 +529,17 @@ public final class PlaybackPreferenceCategory extends ConditionalPreferenceCateg
             addPreference(stretch);
             addPreference(blend);
             if (middle != null) addPreference(middle);
+            // #756: the edges of the black bars, on an OLED screen that shows them for hours.
+            addPreference(new TogglePreference(context, "Shift wide videos",
+                    "For OLED screens. Each landscape or square video sits a little higher or lower "
+                            + "than the last, so its edges don't stay on the same pixels. The buttons "
+                            + "and the caption stay put.",
+                    Settings.SHIFT_WIDE_VIDEOS));
+            addPreference(new TogglePreference(context, "Blurred backdrop for wide videos",
+                    "Fill the black space above and below a landscape or square video with a blurred, "
+                            + "darkened picture of it. It's one tiny still per video, taken as the "
+                            + "video starts, so it doesn't move and costs next to no battery.",
+                    Settings.WIDE_VIDEO_BACKDROP));
         }
         if (SettingsStatus.feedMuteEnabled) {
             addPreference(new TogglePreference(context, "Mute feed videos",

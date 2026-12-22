@@ -4612,3 +4612,9 @@ Pulling down while you hold a video won't lock its speed anymore. Holding still 
 # context: Interface page: a switch that draws the Like, Comments, Save and Share buttons beside a video as outlines (#760)
 Outlined video buttons	Botões do vídeo em contorno
 Draw Like, Comments, Save and Share as outlines. A video you've liked or saved fills its button in with the usual color. Works with Right column colors.	Desenha Curtir, Comentários, Salvar e Compartilhar como contornos. Em um vídeo que você curtiu ou salvou, o botão é preenchido com a cor de sempre. Funciona com as cores da coluna da direita.
+# context: Playback page: a switch that moves each landscape or square video a little up or down, against OLED burn-in (#756)
+Shift wide videos	Deslocar vídeos largos
+For OLED screens. Each landscape or square video sits a little higher or lower than the last, so its edges don't stay on the same pixels. The buttons and the caption stay put.	Para telas OLED. Cada vídeo horizontal ou quadrado fica um pouco mais acima ou abaixo do anterior, para que as bordas não fiquem nos mesmos pixels. Os botões e a legenda não saem do lugar.
+# context: Playback page: a switch that fills the black space around a landscape or square video with a blurred still of it (#756)
+Blurred backdrop for wide videos	Fundo desfocado para vídeos largos
+Fill the black space above and below a landscape or square video with a blurred, darkened picture of it. It's one tiny still per video, taken as the video starts, so it doesn't move and costs next to no battery.	Preenche o espaço preto acima e abaixo de um vídeo horizontal ou quadrado com uma imagem dele desfocada e escurecida. É uma única imagem minúscula por vídeo, capturada quando ele começa, então não se mexe e quase não gasta bateria.

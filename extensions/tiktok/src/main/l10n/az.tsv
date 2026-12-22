@@ -4612,3 +4612,9 @@ Pulling down while you hold a video won't lock its speed anymore. Holding still 
 # context: Interface page: a switch that draws the Like, Comments, Save and Share buttons beside a video as outlines (#760)
 Outlined video buttons	Konturlu video düymələri
 Draw Like, Comments, Save and Share as outlines. A video you've liked or saved fills its button in with the usual color. Works with Right column colors.	Bəyənmə, Şərhlər, Yadda saxla və Paylaş düymələrini kontur kimi çəkir. Bəyəndiyiniz və ya saxladığınız videonun düyməsi adi rəngi ilə dolur. Sağ sütunun rəngləri ilə birlikdə işləyir.
+# context: Playback page: a switch that moves each landscape or square video a little up or down, against OLED burn-in (#756)
+Shift wide videos	Enli videoları sürüşdür
+For OLED screens. Each landscape or square video sits a little higher or lower than the last, so its edges don't stay on the same pixels. The buttons and the caption stay put.	OLED ekranlar üçün. Hər üfüqi və ya kvadrat video əvvəlkindən bir az yuxarıda və ya aşağıda durur ki, kənarları eyni piksellərdə qalmasın. Düymələr və təsvir yerində qalır.
+# context: Playback page: a switch that fills the black space around a landscape or square video with a blurred still of it (#756)
+Blurred backdrop for wide videos	Enli videolar üçün bulanıq fon
+Fill the black space above and below a landscape or square video with a blurred, darkened picture of it. It's one tiny still per video, taken as the video starts, so it doesn't move and costs next to no battery.	Üfüqi və ya kvadrat videonun üstündəki və altındakı qara boşluğu onun bulanıq, tündləşdirilmiş şəkli ilə doldurur. Hər video üçün başlayanda götürülən bir kiçik kadrdır, ona görə tərpənmir və batareyanı demək olar ki, işlətmir.

@@ -4615,3 +4615,9 @@ Pulling down while you hold a video won't lock its speed anymore. Holding still 
 # context: Interface page: a switch that draws the Like, Comments, Save and Share buttons beside a video as outlines (#760)
 Outlined video buttons	ปุ่มวิดีโอแบบเส้นขอบ
 Draw Like, Comments, Save and Share as outlines. A video you've liked or saved fills its button in with the usual color. Works with Right column colors.	วาดปุ่มถูกใจ ความคิดเห็น บันทึก และแชร์เป็นเส้นขอบ วิดีโอที่คุณถูกใจหรือบันทึกแล้วจะเติมสีปกติในปุ่มนั้น ใช้ร่วมกับสีคอลัมน์ขวาได้
+# context: Playback page: a switch that moves each landscape or square video a little up or down, against OLED burn-in (#756)
+Shift wide videos	เลื่อนตำแหน่งวิดีโอแนวกว้าง
+For OLED screens. Each landscape or square video sits a little higher or lower than the last, so its edges don't stay on the same pixels. The buttons and the caption stay put.	สำหรับหน้าจอ OLED วิดีโอแนวนอนหรือสี่เหลี่ยมจัตุรัสแต่ละรายการจะอยู่สูงหรือต่ำกว่ารายการก่อนเล็กน้อย ขอบวิดีโอจึงไม่ค้างอยู่ที่พิกเซลเดิม ปุ่มและคำบรรยายยังอยู่ที่เดิม
+# context: Playback page: a switch that fills the black space around a landscape or square video with a blurred still of it (#756)
+Blurred backdrop for wide videos	พื้นหลังเบลอสำหรับวิดีโอแนวกว้าง
+Fill the black space above and below a landscape or square video with a blurred, darkened picture of it. It's one tiny still per video, taken as the video starts, so it doesn't move and costs next to no battery.	เติมพื้นที่สีดำด้านบนและด้านล่างของวิดีโอแนวนอนหรือสี่เหลี่ยมจัตุรัสด้วยภาพของวิดีโอนั้นที่เบลอและมืดลง ใช้ภาพนิ่งขนาดเล็กเพียงภาพเดียวต่อวิดีโอที่จับไว้ตอนเริ่มเล่น จึงไม่ขยับและแทบไม่กินแบตเตอรี่

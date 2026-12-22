@@ -114,6 +114,8 @@ public final class Sketches {
         toggle("show_seekbar_thumbnail", FeedSketches::seekbarThumbnail);
         toggle("fit_video_to_screen", FeedSketches::fitVideo);
         toggle("fill_video_to_screen", FeedSketches::fillVideo);
+        toggle("shift_wide_videos", FeedSketches::shiftWideVideos);
+        toggle("wide_video_backdrop", FeedSketches::wideVideoBackdrop);
         toggle("hold_speed_slide", FeedSketches::holdSpeedSlide);
         // Comments.
         toggle("comment_translate_button", PageSketches::commentTranslateButton);

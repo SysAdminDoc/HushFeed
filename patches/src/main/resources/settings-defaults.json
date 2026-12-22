@@ -482,7 +482,9 @@
       "fill_wide_videos",
       "stretch_video_to_screen",
       "blend_video_to_screen",
-      "keep_middle_video_to_screen"
+      "keep_middle_video_to_screen",
+      "shift_wide_videos",
+      "wide_video_backdrop"
     ],
     "Foldable split comment view": [
       "foldable_split_view",
@@ -6236,6 +6238,12 @@
       "type": "boolean",
       "default": false
     },
+    "shift_wide_videos": {
+      "field": "SHIFT_WIDE_VIDEOS",
+      "key": "shift_wide_videos",
+      "type": "boolean",
+      "default": false
+    },
     "show_author_handle": {
       "field": "SHOW_AUTHOR_HANDLE",
       "key": "show_author_handle",
@@ -6841,6 +6849,12 @@
     "wide_feed_music": {
       "field": "WIDE_FEED_MUSIC",
       "key": "wide_feed_music",
+      "type": "boolean",
+      "default": false
+    },
+    "wide_video_backdrop": {
+      "field": "WIDE_VIDEO_BACKDROP",
+      "key": "wide_video_backdrop",
       "type": "boolean",
       "default": false
     },

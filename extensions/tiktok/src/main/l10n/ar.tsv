@@ -4899,3 +4899,9 @@ Pulling down while you hold a video won't lock its speed anymore. Holding still 
 # context: Interface page: a switch that draws the Like, Comments, Save and Share buttons beside a video as outlines (#760)
 Outlined video buttons	أزرار فيديو بخطوط محيطية
 Draw Like, Comments, Save and Share as outlines. A video you've liked or saved fills its button in with the usual color. Works with Right column colors.	يرسم أزرار الإعجاب والتعليقات والحفظ والمشاركة كخطوط محيطية. الفيديو الذي أعجبك أو حفظته يمتلئ زره باللون المعتاد. يعمل مع ألوان العمود الأيمن.
+# context: Playback page: a switch that moves each landscape or square video a little up or down, against OLED burn-in (#756)
+Shift wide videos	إزاحة الفيديوهات العريضة
+For OLED screens. Each landscape or square video sits a little higher or lower than the last, so its edges don't stay on the same pixels. The buttons and the caption stay put.	لشاشات OLED. يظهر كل فيديو أفقي أو مربع أعلى أو أسفل قليلًا من سابقه، فلا تبقى حوافه على وحدات البكسل نفسها. تبقى الأزرار والوصف في مكانها.
+# context: Playback page: a switch that fills the black space around a landscape or square video with a blurred still of it (#756)
+Blurred backdrop for wide videos	خلفية ضبابية للفيديوهات العريضة
+Fill the black space above and below a landscape or square video with a blurred, darkened picture of it. It's one tiny still per video, taken as the video starts, so it doesn't move and costs next to no battery.	يملأ المساحة السوداء أعلى الفيديو الأفقي أو المربع وأسفله بصورة منه ضبابية وداكنة. هي لقطة ثابتة صغيرة واحدة لكل فيديو تُؤخذ عند بدئه، فلا تتحرك ولا تكاد تستهلك البطارية.

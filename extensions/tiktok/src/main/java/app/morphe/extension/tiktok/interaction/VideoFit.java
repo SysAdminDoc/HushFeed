@@ -305,10 +305,22 @@ public final class VideoFit {
      */
     public static void cellPost(Object post) {
         try {
-            NOT_A_VIDEO.set(mode() != Mode.LEAVE_ALONE && notAVideo(post) ? Boolean.TRUE : null);
+            boolean photo = (mode() != Mode.LEAVE_ALONE || WideVideo.wanted()) && notAVideo(post);
+            NOT_A_VIDEO.set(photo ? Boolean.TRUE : null);
+            WideVideo.post(photo ? null : post);
         } catch (Throwable failure) {
             NOT_A_VIDEO.remove();
+            WideVideo.post(null);
             Logger.printException(() -> "Could not tell whether the post is a video", failure);
+        }
+    }
+
+    /** Called by the feed cell's adaption component when the video's first frame is on screen. */
+    public static void firstFrame(Object post) {
+        try {
+            WideVideo.firstFrame(post);
+        } catch (Throwable failure) {
+            Logger.printException(() -> "Could not draw the wide video's backdrop", failure);
         }
     }
 
@@ -333,9 +345,23 @@ public final class VideoFit {
      * to write and the copy is what the class offers for exactly that.
      *
      * <p>Anything that cannot be read or does not add up hands TikTok's own result back.
+     *
+     * <p>A landscape or square video is then moved and given its backdrop by {@link WideVideo},
+     * whichever size it ended up with.
      */
     public static Object fitted(View view, Object result) {
         if (view == null || result == null) return result;
+        Object sized = sized(view, result);
+        try {
+            // An offset worked out here for a view its container can't centre counts from the top.
+            return WideVideo.placed(view, sized, sized != result && !centred(view));
+        } catch (Exception exception) {
+            Logger.printException(() -> "Could not place the wide video", exception);
+            return sized;
+        }
+    }
+
+    private static Object sized(View view, Object result) {
         try {
             // The switches before the reads: this runs twice for every video the feed binds, off
             // is the default, and the reflection below is only worth paying for with one on.
@@ -369,7 +395,7 @@ public final class VideoFit {
             float shift = reserve / 2f;
             float[] offsets = centred ? new float[]{0f, shift} : offsets(width, height, containerWidth, room);
             if (!centred) offsets[1] += reserve;
-            Object copy = copyOf(result, width, height, offsets);
+            Object copy = copyOf(result, width, height, offsets[0], offsets[1]);
             if (copy == null) return untouched(view, result);
             note(cell, mode, view, videoWidth, videoHeight, containerWidth, room, width, height);
             if (centred) watch(view, true, videoWidth, videoHeight, width, height, shift);
@@ -383,18 +409,16 @@ public final class VideoFit {
     }
 
     /**
-     * The result again at the given size, with no offsets: the offsets are what centre a video
-     * that is larger than the window, and one that fits has nothing hanging over an edge. The
-     * operator travels across unchanged. Null when the class has no {@code copy} of the shape a
-     * data class generates, which is what says the result is not one this knows how to remake.
+     * The result again at the given size and offsets. The operator travels across unchanged. Null
+     * when the class has no {@code copy} of the shape a data class generates, which is what says
+     * the result is not one this knows how to remake.
      */
-    private static Object copyOf(Object result, int width, int height, float[] offsets) {
+    static Object copyOf(Object result, int width, int height, Float across, Float down) {
         Method copy = copyMethodOf(result.getClass());
         if (copy == null) return null;
         Object operator = Reflect.invoke(result, "getResultOperator");
         try {
-            return copy.invoke(result, width, height,
-                    Float.valueOf(offsets[0]), Float.valueOf(offsets[1]), operator);
+            return copy.invoke(result, width, height, across, down, operator);
         } catch (Exception exception) {
             Logger.printException(() -> "Could not copy the adaption result", exception);
             return null;
@@ -452,6 +476,13 @@ public final class VideoFit {
         frame.gravity = Gravity.CENTER;
         view.setLayoutParams(frame);
         return true;
+    }
+
+    /** Whether the view's container centres it. */
+    private static boolean centred(View view) {
+        ViewGroup.LayoutParams params = view.getLayoutParams();
+        return params instanceof FrameLayout.LayoutParams
+                && ((FrameLayout.LayoutParams) params).gravity == Gravity.CENTER;
     }
 
     /**
@@ -597,6 +628,9 @@ public final class VideoFit {
         int height;
         /** How far down the result moved the video to sit below the top tabs, or 0. */
         float shift;
+        /** Where {@link WideVideo} puts the video in its range, and how far that moved it. */
+        float place;
+        float drift;
         int spaceWidth;
         int spaceHeight;
 
@@ -646,6 +680,14 @@ public final class VideoFit {
         WATCHES.put(view, watch);
     }
 
+    /** {@link WideVideo} moved the video just fitted by {@code drift} on top of the fit's own offset. */
+    static void drifted(View view, float place, float drift) {
+        Watch watch = WATCHES.get(view);
+        if (watch == null) return;
+        watch.place = place;
+        watch.drift = drift;
+    }
+
     private static void unwatch(View view) {
         if (WATCHES.isEmpty()) return;
         Watch watch = WATCHES.remove(view);
@@ -681,11 +723,15 @@ public final class VideoFit {
             int width = change ? widthFor(mode, watch.videoWidth, watch.videoHeight, spaceWidth, room) : watch.videoWidth;
             int height = change ? heightFor(mode, watch.videoWidth, watch.videoHeight, spaceWidth, room) : watch.videoHeight;
             float shift = change || underTabs(reserve, height, spaceHeight) ? reserve / 2f : 0f;
-            boolean moved = shift != watch.shift && view.getTranslationY() == watch.shift;
+            float drift = WideVideo.shift(watch.place, width, height, WideVideo.top(height, spaceHeight, shift, false),
+                    spaceHeight, view.getResources().getDisplayMetrics().density);
+            boolean moved = shift + drift != watch.shift + watch.drift
+                    && view.getTranslationY() == watch.shift + watch.drift;
             if (width == params.width && height == params.height && !moved) return;
             if (moved) {
-                view.setTranslationY(shift);
+                view.setTranslationY(shift + drift);
                 watch.shift = shift;
+                watch.drift = drift;
             }
             if (width != params.width || height != params.height) {
                 params.width = width;
@@ -795,7 +841,7 @@ public final class VideoFit {
         return fitted != null && result != null && fitted.result == result ? fitted : null;
     }
 
-    private static int size(Object result, String getter) {
+    static int size(Object result, String getter) {
         if (result == null) return 0;
         Object value = Reflect.invoke(result, getter);
         return value instanceof Integer ? (Integer) value : 0;
@@ -955,7 +1001,7 @@ public final class VideoFit {
      * How many levels up to look for something that has been measured. The video sits a
      * couple of frames inside the cell, and past that the answer stops being the cell.
      */
-    private static final int LEVELS = 4;
+    static final int LEVELS = 4;
 
     /**
      * The window the video has to fit in. The nearest laid out ancestor is the cell, which
@@ -969,7 +1015,7 @@ public final class VideoFit {
         return metrics(view, true);
     }
 
-    private static int containerHeight(View view) {
+    static int containerHeight(View view) {
         int height = measuredAncestor(view, false);
         if (height > 0) return height;
         return metrics(view, false);
@@ -1156,5 +1202,6 @@ public final class VideoFit {
         LEFT.set(0);
         PHOTOS.set(0);
         NOT_A_VIDEO.remove();
+        WideVideo.resetForTests();
     }
 }

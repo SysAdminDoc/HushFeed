@@ -482,7 +482,9 @@
       "FILL_WIDE_VIDEOS",
       "STRETCH_VIDEO_TO_SCREEN",
       "BLEND_VIDEO_TO_SCREEN",
-      "KEEP_MIDDLE_VIDEO_TO_SCREEN"
+      "KEEP_MIDDLE_VIDEO_TO_SCREEN",
+      "SHIFT_WIDE_VIDEOS",
+      "WIDE_VIDEO_BACKDROP"
     ],
     "Foldable split comment view": [
       "FOLDABLE_SPLIT_VIEW",

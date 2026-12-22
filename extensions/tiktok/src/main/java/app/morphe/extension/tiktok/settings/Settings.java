@@ -524,6 +524,10 @@ public class Settings extends BaseSettings {
      */
     public static final BooleanSetting KEEP_MIDDLE_VIDEO_TO_SCREEN =
             new BooleanSetting("keep_middle_video_to_screen", FALSE, true);
+    /** Each landscape or square video a little higher or lower than the last, for OLED burn-in (#756). */
+    public static final BooleanSetting SHIFT_WIDE_VIDEOS = new BooleanSetting("shift_wide_videos", FALSE);
+    /** One blurred, dimmed still of a landscape or square video behind it, over the black bars (#756). */
+    public static final BooleanSetting WIDE_VIDEO_BACKDROP = new BooleanSetting("wide_video_backdrop", FALSE);
     public static final BooleanSetting GALLERY_VIDEO_PREVIEW = new BooleanSetting("gallery_video_preview", FALSE);
     public static final BooleanSetting UNCAP_REFRESH_RATE =
             new BooleanSetting("uncap_refresh_rate", FALSE);

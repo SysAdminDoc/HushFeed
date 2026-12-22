@@ -4615,3 +4615,9 @@ Pulling down while you hold a video won't lock its speed anymore. Holding still 
 # context: Interface page: a switch that draws the Like, Comments, Save and Share buttons beside a video as outlines (#760)
 Outlined video buttons	Контурни бутони на видеото
 Draw Like, Comments, Save and Share as outlines. A video you've liked or saved fills its button in with the usual color. Works with Right column colors.	Рисува „Харесване“, „Коментари“, „Запазване“ и „Споделяне“ като контури. При видео, което сте харесали или запазили, бутонът се запълва с обичайния цвят. Работи с цветовете на дясната колона.
+# context: Playback page: a switch that moves each landscape or square video a little up or down, against OLED burn-in (#756)
+Shift wide videos	Изместване на широките видеа
+For OLED screens. Each landscape or square video sits a little higher or lower than the last, so its edges don't stay on the same pixels. The buttons and the caption stay put.	За OLED екрани. Всяко хоризонтално или квадратно видео стои малко по-високо или по-ниско от предишното, така че краищата му не остават върху едни и същи пиксели. Бутоните и описанието не се местят.
+# context: Playback page: a switch that fills the black space around a landscape or square video with a blurred still of it (#756)
+Blurred backdrop for wide videos	Размазан фон за широките видеа
+Fill the black space above and below a landscape or square video with a blurred, darkened picture of it. It's one tiny still per video, taken as the video starts, so it doesn't move and costs next to no battery.	Запълва черното място над и под хоризонтално или квадратно видео с размазана и затъмнена негова картина. Това е един малък кадър на видео, взет при започването му, затова не се движи и почти не харчи батерия.

@@ -115,7 +115,20 @@ class VideoFitCellAnchorsTest {
                             "Lapp/morphe/extension/tiktok/interaction/VideoFit;->cellPost(Ljava/lang/Object;)V",
                             tell.signature(),
                         )
-                        assertEquals("$version: ${method.name} then runs as before", stock.getValue(method.name), code[3].opcode)
+                        // The first frame also tells which post it belongs to, for the still behind it (#756).
+                        val first = method === hooks.firstFrame
+                        if (first) {
+                            assertEquals(
+                                "$version: the first frame's call",
+                                "Lapp/morphe/extension/tiktok/interaction/VideoFit;->firstFrame(Ljava/lang/Object;)V",
+                                code[3].getReference<MethodReference>()!!.signature(),
+                            )
+                        }
+                        assertEquals(
+                            "$version: ${method.name} then runs as before",
+                            stock.getValue(method.name),
+                            code[if (first) 4 else 3].opcode,
+                        )
                     }
                     assertTrue(
                         "$version: hooked ${hooks.methods.map { it.name }}",

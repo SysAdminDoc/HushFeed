@@ -161,7 +161,7 @@ public class Logger {
             boolean includeStackTrace,
             boolean showToast
     ) {
-        String className = DiagnosticRedactor.redact(
+        String className = DiagnosticRedactor.redactName(
                 explicitSource == null ? getOuterClassSimpleName(message) : explicitSource);
         if (category == null) category = legacyCategory(className, logLevel);
 
@@ -182,11 +182,14 @@ public class Logger {
             // keep past it, and substring(-1) would throw.
             logText += loggerBegins >= 0 ? stackTrace.substring(loggerBegins) : "\n" + stackTrace;
         }
-        logText = DiagnosticRedactor.redact(logText);
+        // Only a joined text goes through again. The message alone is already what the rules left,
+        // and most lines are that: a second and a third pass over each cost the main thread more
+        // than the line itself (#759).
+        if (ex != null || includeStackTrace) logText = DiagnosticRedactor.redact(logText);
 
         // Do not include "morphe:" prefix in clipboard logs.
         String managerToastString = className + ": " + logText;
-        LogBufferManager.appendEvent(category, className, logLevel.name(), logText);
+        LogBufferManager.appendRedactedEvent(category, className, logLevel.name(), logText);
 
         String logTag = MORPHE_LOG_TAG_PREFIX + className;
         switch (logLevel) {

@@ -158,13 +158,24 @@ public final class LogBufferManager {
             String level,
             String message
     ) {
+        appendRedactedEvent(category, DiagnosticRedactor.redactName(source),
+                DiagnosticRedactor.redactName(level), DiagnosticRedactor.redact(message));
+    }
+
+    /** {@link #appendEvent} for a caller that has already redacted {@code source} and {@code message}. */
+    public static void appendRedactedEvent(
+            app.morphe.extension.shared.diagnostics.DiagnosticCategory category,
+            String source,
+            String level,
+            String message
+    ) {
         DiagnosticEvent event = new DiagnosticEvent(
                 category,
                 System.currentTimeMillis(),
-                DiagnosticRedactor.redact(Thread.currentThread().getName()),
-                DiagnosticRedactor.redact(source),
-                DiagnosticRedactor.redact(level),
-                DiagnosticRedactor.redact(message)
+                DiagnosticRedactor.redactName(Thread.currentThread().getName()),
+                source,
+                level,
+                message
         );
         int eventSize = event.format().length();
         synchronized (CLEAR_UNDO_LOCK) {

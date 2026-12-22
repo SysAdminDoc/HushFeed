@@ -11,6 +11,8 @@ import java.util.ArrayList;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -179,11 +181,41 @@ public final class DiagnosticRedactor {
     /** An HTML entity, so the semicolon in "Dana&amp;Co: Bakery" does not end the name. */
     private static final Pattern ENTITY = Pattern.compile("&(?:[A-Za-z]{2,8}|#\\d{1,7}|#[xX][0-9A-Fa-f]{1,6});");
 
+    /** The names a log line repeats, each beside its redacted text. */
+    private static final ConcurrentHashMap<String, String> NAMES_SEEN = new ConcurrentHashMap<>();
+    private static final int MAX_NAMES_SEEN = 128;
+    private static final int MAX_NAME_CHARS = 120;
+
+    /** Texts put through the rules since the process started, for the tests that count them. */
+    static final AtomicInteger PASSES = new AtomicInteger();
+
     private DiagnosticRedactor() {
+    }
+
+    /** How many names {@link #redactName} holds, for the tests. */
+    static int namesKept() {
+        return NAMES_SEEN.size();
     }
 
     public static String redact(String text) {
         return redact(text, false);
+    }
+
+    /**
+     * {@link #redact} for a short name that comes back on every log line: a class, a thread or a
+     * level. The rules are a dozen patterns, and a line put its three names through them again
+     * each time, on whichever thread was logging, the main one included (#759).
+     */
+    public static String redactName(String name) {
+        if (name == null || name.isEmpty()) return "";
+        if (name.length() > MAX_NAME_CHARS) return redact(name);
+        String known = NAMES_SEEN.get(name);
+        if (known != null) return known;
+        String redacted = redact(name);
+        // Threads can be named after a request, so the names never stop coming.
+        if (NAMES_SEEN.size() >= MAX_NAMES_SEEN) NAMES_SEEN.clear();
+        NAMES_SEEN.put(name, redacted);
+        return redacted;
     }
 
     /**
@@ -198,6 +230,7 @@ public final class DiagnosticRedactor {
 
     private static String redact(String text, boolean keepServerNames) {
         if (text == null || text.isEmpty()) return "";
+        PASSES.incrementAndGet();
         try {
             boolean truncated = text.length() > MAX_CHARS;
             if (truncated) text = prefix(text, MAX_CHARS);

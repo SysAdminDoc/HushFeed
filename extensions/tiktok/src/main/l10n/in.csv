@@ -1455,8 +1455,8 @@ this creator,kreator ini
 "%1$s, %2$s, %3$s or %4$s","%1$s, %2$s, %3$s, atau %4$s"
 "%1$s, %2$s or %3$s","%1$s, %2$s, atau %3$s"
 TikTok refused the follow with code %1$s,TikTok menolak permintaan mengikuti dengan kode %1$s
-"Follow refused, code %1$s. Maybe a hidden CAPTCHA.","Gagal mengikuti, kode %1$s. Mungkin CAPTCHA tersembunyi."
-Follow refused (%1$s). Maybe a hidden CAPTCHA.,Gagal mengikuti (%1$s). Mungkin CAPTCHA tersembunyi.
+"Follow refused, code %1$s. Maybe a hidden CAPTCHA.","Gagal mengikuti, kode %1$s. Mungkin ada CAPTCHA."
+Follow refused (%1$s). Maybe a hidden CAPTCHA.,Gagal mengikuti (%1$s). Mungkin ada CAPTCHA.
 Hushfeed is paused,Hushfeed dijeda
 "Hushfeed's switches are paused. Your settings stay saved. Changes made when you patched, like the app's name or icon, stay.","Sakelar Hushfeed sedang dijeda. Pengaturanmu tetap tersimpan. Perubahan yang dibuat saat kamu mem-patch, seperti nama atau ikon aplikasi, tetap ada."
 "TikTok closed three times within a minute of starting, so Hushfeed paused itself. Your settings stay as they are.","TikTok tertutup tiga kali dalam satu menit setelah dibuka, jadi Hushfeed menjeda dirinya sendiri. Pengaturanmu tetap seperti semula."

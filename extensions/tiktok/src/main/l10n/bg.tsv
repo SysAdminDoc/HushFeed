@@ -195,7 +195,7 @@ Show a LIVE under the status bar	Показване на LIVE под лента�
 Let a LIVE reach the top edge with the clock and status icons over it, instead of a black strip. Hide the status bar in LIVE rooms takes them away instead.	Позволява на LIVE да стига до горния ръб, с часовника и иконите за състояние върху него, вместо черна ивица. „Скриване на лентата на състоянието в LIVE стаите“ вместо това ги премахва.
 Loading the gate list and TikTok's current values…	Зареждане на списъка с гейтове и текущите стойности на TikTok…
 New value	Нова стойност
-No app on this phone opens that file	Няма приложение на телефона, което отваря този файл
+No app on this phone opens that file	Няма приложение, което отваря този файл
 No profile shortcuts have been seen yet	Все още не са открити преки пътища в профила
 One video was recorded before each account kept its own list. It hides nothing until you add it here.	Едно видео е записано, преди всеки акаунт да има собствен списък. То не скрива нищо, докато не го добавиш тук.
 Only these caption languages	Само тези езици на описанията
@@ -412,7 +412,7 @@ Copy quick report	Копирай бърз отчет
 Copy report	Копирай отчета
 Copy the sound link	Копирай връзката към звука
 Copy the video link	Копирай връзката към видеото
-Couldn't change the Lab settings. Try again.	Настройките на Lab не можаха да се променят. Опитай пак.
+Couldn't change the Lab settings. Try again.	Настройките на Lab не се смениха. Опитай пак.
 Couldn't clear suggestions. Reopen Inbox to retry.	Предложенията останаха. Отвори пак „Входящи“.
 Couldn't open the file picker to export. Try again.	Изборът на файл за експорт не се отвори. Опитай пак.
 Couldn't open the file picker to import. Try again.	Изборът на файл за импорт не се отвори. Опитай пак.
@@ -1274,7 +1274,7 @@ Show only videos with this many likes.	Показва само видеа с т�
 Show only videos with this many shares.	Показва само видеа с толкова споделяния.
 Show only videos with this many views.	Показва само видеа с толкова гледания.
 No original photos, so TikTok saves it instead	Няма оригинални снимки, затова го запазва TikTok
-No video saved. The original photos are missing.	Не е запазено видео. Оригиналните снимки липсват.
+No video saved. The original photos are missing.	Няма видео. Оригиналните снимки липсват.
 The override changes no fields. Edit the field values, or reset the override.	Замяната не променя никакви полета. Редактирай стойностите на полетата или нулирай замяната.
 The override couldn't be applied: %1$s. Edit the field values, or reset the override.	Замяната не можа да се приложи: %1$s. Редактирай стойностите на полетата или нулирай замяната.
 The override doesn't say what list to return. Edit the field values, or reset the override.	Замяната не посочва какъв списък да се върне. Редактирай стойностите на полетата или нулирай замяната.
@@ -1639,7 +1639,7 @@ The saved-video choice couldn't open. Try again.	Изборът за запаз�
 The saved-video choice is still open	Изборът за запазеното видео още е отворен
 No full file for this video. Try again later.	Няма пълен файл за това видео. Опитай пак по-късно.
 Subscriber-only posts can't be saved	Публикации само за абонати не могат да се запазват
-Copy-protected videos can't be saved	Видеа със защита от копиране не могат да се запазват
+Copy-protected videos can't be saved	Защитените от копиране видеа не се запазват
 Not saved. The file wasn't a playable video.	Не е запазено. Файлът не е видео за възпроизвеждане.
 Saving video to %1$s	Запазване на видеото в %1$s
 Video and details saved to %1$s	Видеото и данните са запазени в %1$s
@@ -2328,7 +2328,7 @@ Size limit reached. Recording saved to %1$s	Лимитът за размер е 
 2 GB reached. Recording goes on in a new video.	Достигнати 2 GB. Записът продължава в ново видео.
 Recording goes on in a new video	Записът продължава в ново видео
 TikTok closed. What was recorded is saved to %1$s	TikTok се затвори. Записаното е в %1$s
-Recording stopped early. Saved to %1$s	Записът спря преждевременно. Запазен е в %1$s
+Recording stopped early. Saved to %1$s	Записът спря по-рано. Запазен в %1$s
 This LIVE's stream can't be saved	Потокът на този LIVE не може да се запази
 There isn't enough room on the phone to record	На телефона няма достатъчно място за запис
 Nothing was recorded	Нищо не беше записано
@@ -2809,7 +2809,7 @@ Network error. %1$d removed.	Грешка в мрежата. Премахнат�
 Done. %1$d removed, %2$d skipped.	Готово. Премахнати: %1$d, пропуснати: %2$d.
 Stopped. %1$d removed, %2$d skipped.	Прекъснато. Премахнати: %1$d, пропуснати: %2$d.
 TikTok refused. %1$d removed, %2$d skipped.	TikTok отказа. Премахнати: %1$d, пропуснати: %2$d.
-Network error. %1$d removed, %2$d skipped.	Мрежова грешка. Премахнати: %1$d, пропуснати: %2$d.
+Network error. %1$d removed, %2$d skipped.	Грешка в мрежата. Махнати %1$d, пропуснати %2$d.
 Not available on this TikTok version	Не е налично в тази версия на TikTok
 Sign in to TikTok first	Първо влез в TikTok
 A removal is already running	Вече тече премахване
@@ -4137,8 +4137,8 @@ Comments today: %1$d	Коментари днес: %1$d
 %1$d of %2$d comments today	%1$d от %2$d коментара днес
 # context: Hourly like limit: toast once the likes sent in the last hour reach the picked number (#686)
 %1$d likes in the last hour. Slow down.	%1$d харесвания за час. Забави темпото.
-%1$d follows in the last hour. Slow down.	%1$d следвания за последния час. Забави темпото.
-%1$d comments in the last hour. Slow down.	%1$d коментара за последния час. Забави темпото.
+%1$d follows in the last hour. Slow down.	%1$d следвания за последния час. По-бавно.
+%1$d comments in the last hour. Slow down.	%1$d коментара за последния час. По-бавно.
 # context: Feed screen page, under 'Pages under the bar' with the other See-through bottom bar switches: a feed video whose shape is shorter than the screen sits between the status bar and the tabs instead of running on under them, the way TikTok lays it out on iPhones (#582)
 Only videos that fill the screen go under the bars	Само видеата, които запълват екрана, минават под лентите
 # context: Feed screen page: note under 'Only videos that fill the screen go under the bars' (#582). 'See-through bottom bar' is the switch above it and keeps that switch's translated name

@@ -27,6 +27,7 @@ import android.widget.Button;
 import android.widget.ListView;
 import android.widget.TextView;
 
+import app.morphe.extension.shared.ToastText;
 import app.morphe.extension.shared.Utils;
 import app.morphe.extension.shared.settings.BaseSettings;
 import app.morphe.extension.shared.settings.Setting;
@@ -389,10 +390,8 @@ public class PreferenceFailureRecoveryTest {
                     BaseSettings.DEBUG.key, BaseSettings.DEBUG.defaultValue));
             assertFalse(ReflectionHelpers.getStaticField(
                     AbstractPreferenceFragment.class, "updatingPreference"));
-            assertEquals(1, ShadowToast.shownToastCount());
-            assertEquals("Die Einstellungen konnten nicht vollständig aktualisiert werden. "
-                            + "Öffne die Einstellungen erneut und versuche es noch einmal.",
-                    String.valueOf(ShadowToast.getTextOfLatestToast()));
+            assertToasted("Die Einstellungen konnten nicht vollständig aktualisiert werden. "
+                            + "Öffne die Einstellungen erneut und versuche es noch einmal.");
         }
     }
 
@@ -414,7 +413,8 @@ public class PreferenceFailureRecoveryTest {
                     AbstractPreferenceFragment.class, "updatingPreference"));
             assertEquals(BaseSettings.DEBUG.get(), toggle.isChecked());
             assertFalse(Setting.preferences.preferences.contains(BaseSettings.DEBUG.key));
-            assertEquals(1, ShadowToast.shownToastCount());
+            assertToasted("Die Einstellung konnte nicht vollständig aktualisiert werden. "
+                            + "Der gespeicherte Wert wird angezeigt.");
         }
     }
 
@@ -435,10 +435,8 @@ public class PreferenceFailureRecoveryTest {
             assertFalse(BaseSettings.CAPTURE_JAVA_CRASHES.get());
             assertFalse(Setting.preferences.preferences.contains(
                     BaseSettings.CAPTURE_JAVA_CRASHES.key));
-            assertEquals(1, ShadowToast.shownToastCount());
-            assertEquals("Die Einstellung konnte nicht vollständig aktualisiert werden. "
-                            + "Der gespeicherte Wert wird angezeigt.",
-                    String.valueOf(ShadowToast.getTextOfLatestToast()));
+            assertToasted("Die Einstellung konnte nicht vollständig aktualisiert werden. "
+                            + "Der gespeicherte Wert wird angezeigt.");
         }
     }
 
@@ -495,11 +493,16 @@ public class PreferenceFailureRecoveryTest {
                             AbstractPreferenceFragment.class, "updatingPreference"));
             assertTrue("preference recovery did not run on Android's main thread",
                     HarnessFragment.failureWasOnMainThread);
-            assertEquals(1, ShadowToast.shownToastCount());
-            assertEquals("Die Einstellung konnte nicht vollständig aktualisiert werden. "
-                            + "Der gespeicherte Wert wird angezeigt.",
-                    String.valueOf(ShadowToast.getTextOfLatestToast()));
+            assertToasted("Die Einstellung konnte nicht vollständig aktualisiert werden. "
+                            + "Der gespeicherte Wert wird angezeigt.");
         }
+    }
+
+    /** {@code message} and nothing else was said, in as many toasts as it takes to show whole. */
+    private static void assertToasted(String message) {
+        java.util.List<String> parts = ToastText.parts(Utils.getContext(), message);
+        assertEquals(parts.size(), ShadowToast.shownToastCount());
+        for (String part : parts) assertTrue(part, ShadowToast.showedToast(part));
     }
 
     /** What the recovery path left behind, for a failure that only shows up in a full run. */

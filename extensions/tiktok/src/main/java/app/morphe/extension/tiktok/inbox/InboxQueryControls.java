@@ -18,7 +18,6 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
-import android.widget.Toast;
 import app.morphe.extension.shared.Utils;
 import app.morphe.extension.tiktok.blockauthor.Reflect;
 import app.morphe.extension.tiktok.settings.L10n;
@@ -151,7 +150,7 @@ final class InboxQueryControls implements ViewTreeObserver.OnGlobalLayoutListene
             editor.setSelection(editor.length());
             internal = false;
             String message = InboxQueryOwners.requestsIdle(owner) ? "Search is unavailable on this screen" : "Wait for loading to finish";
-            Toast.makeText(editor.getContext(), L10n.t(editor.getContext(), message), Toast.LENGTH_SHORT).show();
+            Utils.showToastShort(L10n.t(editor.getContext(), message));
         }
         layout();
     }
@@ -176,8 +175,9 @@ final class InboxQueryControls implements ViewTreeObserver.OnGlobalLayoutListene
     void failed() {
         cleared();
         View list = owner.list.get();
-        if (list != null && owner.current()) Toast.makeText(list.getContext(),
-                L10n.t(list.getContext(), "Search is unavailable on this screen"), Toast.LENGTH_SHORT).show();
+        if (list != null && owner.current()) {
+            Utils.showToastShort(L10n.t(list.getContext(), "Search is unavailable on this screen"));
+        }
     }
     private void removeBar() { removeBar(false); }
     private void removeBar(boolean afterDetach) {

@@ -299,7 +299,7 @@ Unblock sound	เลิกบล็อกเสียง
 Blocked	บล็อกแล้ว
 Blocked %1$s	บล็อก %1$s แล้ว
 Blocked %1$s. Unblock	บล็อก %1$s แล้ว เลิกบล็อก
-Couldn't confirm blocking %1$s. Check their profile.	ไม่สามารถยืนยันการบล็อก %1$s ได้ โปรดตรวจสอบโปรไฟล์ของพวกเขา
+Couldn't confirm blocking %1$s. Check their profile.	ยืนยันการบล็อก %1$s ไม่ได้ โปรดดูที่โปรไฟล์
 Blocked caption words	คำที่ถูกบล็อกในคำบรรยาย
 Only show videos with these words	แสดงเฉพาะวิดีโอที่มีคำเหล่านี้
 For You only. Separate words or phrases with commas, like #recipe, cooking. A video stays only when its caption or hashtags match one, with the same rules as Blocked caption words. A batch with no match keeps one video so the feed keeps moving. Leave it empty to show everything.	เฉพาะสำหรับคุณ คั่นคำหรือวลีด้วยจุลภาค เช่น #recipe, cooking วิดีโอจะยังอยู่ก็ต่อเมื่อคำบรรยายหรือแฮชแท็กตรงกับคำใดคำหนึ่ง โดยใช้กฎเดียวกับคำที่ถูกบล็อกในคำบรรยาย ชุดที่ไม่มีวิดีโอตรงเลยจะเก็บไว้หนึ่งวิดีโอเพื่อให้ฟีดเลื่อนต่อได้ เว้นว่างไว้เพื่อแสดงทุกอย่าง
@@ -417,7 +417,7 @@ Couldn't clear suggestions. Reopen Inbox to retry.	ล้างคำแนะ�
 Couldn't open the file picker to export. Try again.	ไม่สามารถเปิดตัวเลือกไฟล์เพื่อส่งออกได้ โปรดลองอีกครั้ง
 Couldn't open the file picker to import. Try again.	ไม่สามารถเปิดตัวเลือกไฟล์เพื่อนำเข้าได้ โปรดลองอีกครั้ง
 Couldn't put back the diagnostic data. Try again.	ไม่สามารถกู้คืนข้อมูลการวินิจฉัยได้ โปรดลองอีกครั้ง
-Can't tell who wrote this. Block them on their profile.	ไม่สามารถระบุได้ว่าใครเขียนข้อความนี้ โปรดบล็อกพวกเขาจากหน้าโปรไฟล์
+Can't tell who wrote this. Block them on their profile.	ไม่ทราบว่าใครเขียน บล็อกได้จากหน้าโปรไฟล์
 Couldn't reset this override. Try again.	ไม่สามารถรีเซ็ตการแทนที่นี้ได้ โปรดลองอีกครั้ง
 Couldn't restore the settings. Try again.	ไม่สามารถกู้คืนการตั้งค่าได้ โปรดลองอีกครั้ง
 Couldn't reset the settings. Try again.	ไม่สามารถรีเซ็ตการตั้งค่าได้ โปรดลองอีกครั้ง
@@ -966,7 +966,7 @@ Reading	กำลังอ่าน
 Recorded gate reads (%1$d)	การอ่านเกตที่บันทึกไว้ (%1$d)
 Recording. Use a feature, then come back to stop.	กำลังบันทึก ใช้ฟีเจอร์แล้วกลับมาที่นี่เพื่อหยุด
 Put back the settings saved before the last restore or reset.	นำการตั้งค่าที่บันทึกไว้ก่อนการกู้คืนหรือรีเซ็ตครั้งล่าสุดกลับมา
-Undid an interrupted change. Restart TikTok to apply.	เลิกทำการเปลี่ยนแปลงที่ถูกขัดจังหวะแล้ว รีสตาร์ท TikTok เพื่อนำไปใช้
+Undid an interrupted change. Restart TikTok to apply.	เลิกทำการเปลี่ยนแปลงที่ค้างแล้ว รีสตาร์ท TikTok
 Refresh values	รีเฟรชค่า
 Region	ภูมิภาค
 Country filters	ตัวกรองประเทศ
@@ -1256,11 +1256,11 @@ That settings change didn't go through. Nothing was altered.	การเปล�
 That sticker is in a format Hushfeed can't read	สติกเกอร์นั้นอยู่ในรูปแบบที่ Hushfeed ไม่สามารถอ่านได้
 The Lab can't check this. TikTok gets it exactly as typed.	Lab ไม่สามารถตรวจสอบสิ่งนี้ได้ TikTok จะได้รับข้อมูลตรงตามที่พิมพ์ทุกประการ
 The Lab couldn't open. Go back and open it again.	ไม่สามารถเปิด Lab ได้ โปรดย้อนกลับแล้วเปิดใหม่อีกครั้ง
-%2$s rules, but the limit is %1$s. Nothing changed.	มีกฎ %2$s ข้อ แต่จำกัดไว้ที่ %1$s ข้อ ไม่มีการเปลี่ยนแปลงใดๆ
+%2$s rules, but the limit is %1$s. Nothing changed.	มี %2$s กฎ แต่จำกัดที่ %1$s จึงไม่มีการเปลี่ยนแปลง
 The catalog says this key is %1$s and this override is %2$s. Reset the override and make a new one.	แค็ตตาล็อกระบุว่าคีย์นี้คือ %1$s และการแทนที่นี้คือ %2$s โปรดรีเซ็ตการแทนที่แล้วสร้างใหม่
 The diagnostic report couldn't be saved yet. Try again in a moment.	ยังไม่สามารถบันทึกรายงานการวินิจฉัยได้ โปรดลองอีกครั้งในอีกสักครู่
 The diagnostic report couldn't be saved. Try again.	ไม่สามารถบันทึกรายงานการวินิจฉัยได้ โปรดลองอีกครั้ง
-Your downloader app isn't installed. Check Downloads.	แอปดาวน์โหลดของคุณยังไม่ได้ติดตั้ง โปรดตรวจสอบรายการดาวน์โหลด
+Your downloader app isn't installed. Check Downloads.	ยังไม่ได้ติดตั้งแอปดาวน์โหลด ดูที่รายการดาวน์โหลด
 The feed slowly dims during the last 45 seconds before the hold, so it doesn't come as a sudden stop. Needs a time budget and a hold.	ฟีดจะค่อยๆ หรี่แสงลงในช่วง 45 วินาทีสุดท้ายก่อนที่จะระงับ เพื่อไม่ให้หยุดกะทันหัน ต้องมีการกำหนดงบเวลาและการระงับ
 The feed doesn't end. This is a fine time to leave it.	ฟีดไม่มีที่สิ้นสุด ตอนนี้เป็นเวลาที่ดีที่จะออกจากแอป
 The feed is open again	ฟีดเปิดใช้งานอีกครั้งแล้ว
@@ -1595,7 +1595,7 @@ YouTube Music	YouTube Music
 YouTube Music isn't installed	ไม่ได้ติดตั้ง YouTube Music
 This video's sound has no title to look for	เสียงของวิดีโอนี้ไม่มีชื่อที่จะใช้ค้นหา
 YouTube Music didn't open. Open it yourself to search.	YouTube Music ไม่เปิดขึ้นมา โปรดเปิดด้วยตนเองเพื่อค้นหา
-Allow storage for TikTok to save the clip	อนุญาตการเข้าถึงพื้นที่จัดเก็บข้อมูลสำหรับ TikTok เพื่อบันทึกคลิป
+Allow storage for TikTok to save the clip	อนุญาตพื้นที่จัดเก็บให้ TikTok เพื่อบันทึกคลิป
 This original sound isn't on YouTube Music	เสียงต้นฉบับนี้ไม่มีใน YouTube Music
 Not a handle or id, so ignored: %1$s	ไม่ใช่แฮนเดิลหรือ ID จึงถูกละเว้น: %1$s
 What's new	มีอะไรใหม่
@@ -2087,7 +2087,7 @@ Save the video's cover	บันทึกภาพหน้าปกของว
 Save the cover as well	บันทึกภาพหน้าปกด้วย
 Save the video's cover picture at the largest size TikTok has, each time you tap Download. It goes to your photo folder, named after the video.	บันทึกภาพหน้าปกของวิดีโอในขนาดที่ใหญ่ที่สุดที่ TikTok มี ทุกครั้งที่คุณแตะดาวน์โหลด โดยจะบันทึกลงในโฟลเดอร์รูปภาพของคุณและตั้งชื่อตามวิดีโอ
 This video has no cover to save	วิดีโอนี้ไม่มีภาพหน้าปกให้บันทึก
-Allow storage for TikTok to save covers	อนุญาตการเข้าถึงพื้นที่จัดเก็บข้อมูลให้ TikTok เพื่อบันทึกภาพหน้าปก
+Allow storage for TikTok to save covers	อนุญาตพื้นที่จัดเก็บให้ TikTok เพื่อบันทึกหน้าปก
 The cover couldn't be saved. Try again.	ไม่สามารถบันทึกภาพหน้าปกได้ โปรดลองอีกครั้ง
 Cover saved to %1$s	บันทึกภาพหน้าปกไปยัง %1$s แล้ว
 Saving the cover	กำลังบันทึกภาพหน้าปก
@@ -2210,7 +2210,7 @@ Own profile counts	จำนวนบนโปรไฟล์ของตนเ�
 Show chosen counts on your own profile on this phone. Other people see the real counts.	แสดงจำนวนตัวเลขที่เลือกบนโปรไฟล์ของคุณเองบนโทรศัพท์เครื่องนี้ คนอื่นๆ จะยังคงเห็นจำนวนจริง
 Sign in to edit your own profile counts	เข้าสู่ระบบเพื่อแก้ไขจำนวนบนโปรไฟล์ของคุณเอง
 Use a whole number from 0 to %1$s, or leave the field empty.	ใช้จำนวนเต็มตั้งแต่ 0 ถึง %1$s หรือปล่อยฟิลด์ว่างไว้
-Your account changed. Open the count editor again.	บัญชีของคุณมีการเปลี่ยนแปลง โปรดเปิดตัวแก้ไขจำนวนตัวเลขอีกครั้ง
+Your account changed. Open the count editor again.	บัญชีเปลี่ยนแล้ว เปิดตัวแก้ไขจำนวนอีกครั้ง
 
 # context: local own-profile appearance
 Local verified badge	ตราสัญลักษณ์ยืนยันตัวตนในเครื่อง
@@ -2809,7 +2809,7 @@ Network error. %1$d removed.	ข้อผิดพลาดเครือข่
 Done. %1$d removed, %2$d skipped.	เสร็จสิ้น ลบแล้ว %1$d รายการ ข้าม %2$d รายการ
 Stopped. %1$d removed, %2$d skipped.	หยุดแล้ว ลบแล้ว %1$d รายการ ข้าม %2$d รายการ
 TikTok refused. %1$d removed, %2$d skipped.	TikTok ปฏิเสธ ลบแล้ว %1$d รายการ ข้าม %2$d รายการ
-Network error. %1$d removed, %2$d skipped.	ข้อผิดพลาดเครือข่าย ลบแล้ว %1$d รายการ ข้าม %2$d รายการ
+Network error. %1$d removed, %2$d skipped.	เครือข่ายขัดข้อง ลบ %1$d ข้าม %2$d รายการ
 Not available on this TikTok version	ไม่พร้อมใช้งานในเวอร์ชัน TikTok นี้
 Sign in to TikTok first	โปรดลงชื่อเข้าใช้ TikTok ก่อน
 A removal is already running	การลบกำลังดำเนินการอยู่แล้ว
@@ -4587,7 +4587,7 @@ Use 0 for mute only. This won't change your volume.	เลือก 0 เพื�
 Remove Activity and system notifications	ลบการแจ้งเตือนกิจกรรมและการแจ้งเตือนของระบบ
 Deleting Activity and system notifications in %1$d	จะลบการแจ้งเตือนกิจกรรมและการแจ้งเตือนของระบบในอีก %1$d วินาที
 Open Inbox first to load System notifications	เปิดกล่องข้อความก่อนเพื่อโหลดการแจ้งเตือนของระบบ
-A notification list is unavailable. Removed %1$d.	รายการแจ้งเตือนรายการหนึ่งไม่พร้อมใช้งาน ลบไปแล้ว %1$d รายการ
+A notification list is unavailable. Removed %1$d.	รายการแจ้งเตือนหนึ่งใช้ไม่ได้ ลบแล้ว %1$d รายการ
 Delete notifications from both lists in this account. This also removes them on your other devices.	ลบการแจ้งเตือนจากทั้งสองรายการในบัญชีนี้ การแจ้งเตือนเหล่านี้จะถูกลบออกจากอุปกรณ์อื่นของคุณด้วย
 Hide my profile photo on this phone	ซ่อนรูปโปรไฟล์ของฉันในโทรศัพท์เครื่องนี้
 Show a placeholder for your picture here. Other people still see your photo.	แสดงไอคอนเริ่มต้นแทนรูปของคุณที่นี่ คนอื่นยังเห็นรูปของคุณเหมือนเดิม

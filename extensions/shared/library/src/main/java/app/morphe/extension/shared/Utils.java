@@ -829,10 +829,12 @@ public class Utils {
                 Logger.printException(() -> "Cannot show toast (context is null): " + messageToToast);
             } else {
                 Logger.printDebug(() -> "Showing toast: " + messageToToast);
-                Toast toast = Toast.makeText(currentContext, messageToToast, toastDuration);
-                shownToasts.addLast(toast);
-                while (shownToasts.size() > SHOWN_TOASTS_KEPT) shownToasts.removeFirst();
-                toast.show();
+                for (String part : ToastText.parts(currentContext, messageToToast)) {
+                    Toast toast = Toast.makeText(currentContext, part, toastDuration);
+                    shownToasts.addLast(toast);
+                    while (shownToasts.size() > SHOWN_TOASTS_KEPT) shownToasts.removeFirst();
+                    toast.show();
+                }
             }
         });
     }

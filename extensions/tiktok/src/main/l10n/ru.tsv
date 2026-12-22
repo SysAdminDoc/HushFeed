@@ -92,7 +92,7 @@ That watch-history file is damaged. Nothing was imported.	Файл истори�
 %1$d minutes left|one	Осталась %1$d минута
 %1$d minutes left|few	Осталось %1$d минуты
 %1$d minutes left|many	Осталось %1$d минут
-Turned off %1$d overrides. Check them for TikTok %2$s.	Выкл. %1$d переопределений. Проверьте для TikTok %2$s.
+Turned off %1$d overrides. Check them for TikTok %2$s.	Выключено: %1$d. Проверьте их для TikTok %2$s.
 Turned off %1$d overrides. Check them for TikTok %2$s.|one	Выкл. %1$d переопределение. Проверьте для TikTok %2$s.
 Turned off %1$d overrides. Check them for TikTok %2$s.|few	Выкл. %1$d переопределения. Проверьте для TikTok %2$s.
 Turned off %1$d overrides. Check them for TikTok %2$s.|many	Выкл. %1$d переопределений. Проверьте для TikTok %2$s.
@@ -188,7 +188,7 @@ Separate handles or user IDs with commas. Their videos stay when a filter on pos
 Separate language codes with commas, like en, es. A video whose original caption is in another language is hidden. Videos with no caption, or only translated ones, always stay.	Разделяйте коды языков запятыми, например en, es. Видео, у которого исходное описание на другом языке, скрывается. Видео без описания или только с переведённым остаются всегда.
 Comma separated names exactly as the row under a profile's bio shows them, such as TikTok Studio or Your orders. Restart TikTok to apply this.	Названия через запятую, точно как в строке под описанием профиля, например TikTok Studio или «Ваши заказы». Перезапустите TikTok, чтобы это применить.
 Couldn't add the older seen videos. Try again.	Не удалось добавить старые просмотренные видео. Попробуйте снова.
-Couldn't copy. Use Save build details instead.	Не вышло. Нажмите «Сохранить сведения о сборке».
+Couldn't copy. Use Save build details instead.	Сбой. Нажмите «Сохранить сведения о сборке».
 Couldn't copy the report. Use Save report instead.	Отчёт не скопирован. Нажмите «Сохранить отчёт».
 Couldn't read TikTok's current values. Refresh values from the menu to try again.	Не удалось прочитать текущие значения TikTok. Обновите значения через меню, чтобы попробовать снова.
 Couldn't restart TikTok. Close it and open it again.	Не удалось перезапустить TikTok. Закройте приложение и откройте его снова.
@@ -423,7 +423,7 @@ Turn Clear display on or off	Включить или выключить чист
 Clear display isn't available for this video	Чистый вид недоступен для этого видео
 Comments beside the video	Комментарии рядом с видео
 Compare gate reads with their previous values.	Сравнивать считанные значения переключателей с их предыдущими значениями.
-Kept an interrupted change. Restart TikTok to apply.	Прерванная правка сохранена. Перезапустите TikTok.
+Kept an interrupted change. Restart TikTok to apply.	Правка сохранена. Перезапустите TikTok.
 Config	Конфигурация
 Config (Settings Manager)	Конфигурация (Settings Manager)
 Confirm before a quick repost	Подтверждать перед быстрым репостом
@@ -643,7 +643,7 @@ Blocked and hidden creators	Заблокированные и скрытые а�
 Hidden: %1$s	Скрыто: %1$s
 Hide	Скрыть
 Hide AI-generated videos	Скрывать видео, созданные ИИ
-Hide CAPTCHA popups	Скрывать всплывающие окна CAPTCHA
+Hide CAPTCHA popups	Скрывать окна CAPTCHA
 Hide LIVE replays	Скрывать повторы LIVE
 Hide LIVE videos	Скрывать видео LIVE
 Hide Series	Скрывать сериалы
@@ -776,7 +776,7 @@ Home	Главная
 Hook status	Статус перехвата
 How far each edge press moves the video.	На сколько каждое нажатие у края сдвигает видео.
 Hushfeed can't read the creator pattern %1$s	Hushfeed не может прочитать шаблон автора %1$s
-Hid a CAPTCHA. Stuck? Turn off Hide CAPTCHA popups.	Сбой? Выключите «Скрывать всплывающие окна CAPTCHA».
+Hid a CAPTCHA. Stuck? Turn off Hide CAPTCHA popups.	Сбой? Выключите «Скрывать окна CAPTCHA».
 Hushfeed is active	Hushfeed активен
 Shows the Duet and Stitch options even when the creator turned them off. TikTok may still refuse to accept the result.	Показывает варианты «Дуэт» и Stitch, даже если автор их отключил. TikTok всё равно может не принять результат.
 Shows Add to Story in the share sheet and on stories even when the creator turned off content reuse. TikTok may still refuse to post it.	Показывает «Добавить в историю» в меню «Поделиться» и у историй, даже если автор отключил повторное использование контента. TikTok всё равно может отказать в публикации.
@@ -1464,7 +1464,7 @@ Start typing	Начните вводить текст
 Unavailable	Недоступно
 Unblock this commenter	Снять блокировку с этого автора комментария
 Unblocked %1$s	Блокировка снята: %1$s
-Couldn't confirm unblocking %1$s. Check their profile.	Разблокировка %1$s под вопросом. Проверьте профиль.
+Couldn't confirm unblocking %1$s. Check their profile.	%1$s разблокирован? Проверьте профиль.
 Undo	Отменить
 Undo clearing seen videos	Отменить очистку просмотренных видео
 Undo last Lab change	Отменить последнее изменение Lab
@@ -1774,7 +1774,7 @@ The saved-video choice couldn't open. Try again.	Выбор сохранённо
 The saved-video choice is still open	Выбор для сохранённого видео всё ещё открыт
 No full file for this video. Try again later.	Полного файла нет. Повторите позже.
 Subscriber-only posts can't be saved	Нельзя сохранить публикации для платных подписчиков
-Copy-protected videos can't be saved	Видео с защитой от копирования нельзя сохранить
+Copy-protected videos can't be saved	Защищённые от копирования видео не сохранить
 Not saved. The file wasn't a playable video.	Не сохранено. Файл не воспроизводится как видео.
 Saving video to %1$s	Видео сохраняется в %1$s
 Video and details saved to %1$s	Видео и детали сохранены в %1$s
@@ -2135,7 +2135,7 @@ Proxy password	Пароль прокси
 Optional, used with the user name. It isn't shown, logged or put in a backup.	Необязательно, используется вместе с именем пользователя. Он не показывается, не пишется в журнал и не попадает в резервную копию.
 Enter a server name or IP address, without http:// or a port number	Введите имя сервера или IP-адрес без http:// и номера порта
 A port is a whole number from 1 to 65535	Порт должен быть целым числом от 1 до 65535
-Proxy %1$s is down. Turn it off if TikTok won't load.	Прокси %1$s упал. Выключите его, если TikTok завис.
+Proxy %1$s is down. Turn it off if TikTok won't load.	Прокси %1$s упал. TikTok завис? Выключите его.
 Word rules only, not every feed filter:	Только правила для слов, а не все фильтры ленты:
 This list is too long to preview here. Saving still follows the usual limit.	Этот список слишком длинный для предпросмотра. При сохранении действует обычный лимит.
 Can't check yet: %1$s	Пока нельзя проверить: %1$s
@@ -2486,7 +2486,7 @@ One was already saved	Одно уже было сохранено
 %1$s were already saved|many	%1$s уже были сохранены
 Picked videos	Выбранные видео
 Pick all	Выбрать все
-Picked %1$s. Save, then tap Pick all for more.	Выбрано %1$s. Сохраните и снова нажмите «Выбрать все».
+Picked %1$s. Save, then tap Pick all for more.	Выбрано %1$s. Сохраните и снова «Выбрать все».
 All loaded items are picked or saved. Scroll for more.	Всё загруженное выбрано или сохранено. Листайте дальше.
 
 Record LIVEs you watch	Записывать LIVE, которые вы смотрите
@@ -2834,7 +2834,7 @@ Small	Маленькие
 Large	Большие
 Line them up over the right column	Выстроить над правой колонкой
 Stack the buttons above TikTok's own on the right, starting over the avatar. They follow the column instead of staying where you dragged them.	Ставит кнопки столбиком над кнопками TikTok справа, начиная над аватаром. Они следуют за колонкой, а не остаются там, куда вы их перетащили.
-Turn off Line them up over the right column to move it	Сначала отключите «Выстроить над правой колонкой»
+Turn off Line them up over the right column to move it	Отключите «Выстроить над правой колонкой»
 Add a button beside the block control that saves the video on screen in one tap. Drag it wherever you like.	Добавлять рядом с кнопкой блокировки кнопку, сохраняющую видео на экране одним касанием. Её можно перетащить куда угодно.
 Couldn't save this one. Try again.	Не сохранено. Повторите.
 Opening TikTok or your messages no longer pauses music from another app. TikTok takes the sound while a video plays and gives it back when you leave the video.	Открытие TikTok или ваших сообщений больше не ставит на паузу музыку из другого приложения. TikTok забирает звук, пока играет видео, и возвращает его, когда вы уходите с видео.
@@ -3049,7 +3049,7 @@ The On this day memory at the front of the stories tray goes, and the stories af
 Hide profile pictures in comments	Скрывать фото профиля в комментариях
 Hide the picture beside each comment and reply. The name and the comment move over to fill its place.	Скрывает фото рядом с каждым комментарием и ответом. Имя и текст комментария сдвигаются на его место.
 # context: a one-time toast over a TikTok puzzle while Hide CAPTCHA popups is off; names that switch, which would have skipped the puzzle
-Hide CAPTCHA popups in Hushfeed skips these	Такое скрывает «Скрывать всплывающие окна CAPTCHA»
+Hide CAPTCHA popups in Hushfeed skips these	Такое скрывает «Скрывать окна CAPTCHA»
 # context: Region page row title; a list of countries the LIVE feed asks TikTok for rooms from
 LIVE feed countries	Страны для ленты LIVE
 # context: Region page row summary for LIVE feed countries; 'rooms' are LIVE rooms, 'switches above' are the SIM and region switches on the same page
@@ -3383,7 +3383,7 @@ Locked	Закрыта
 Loading episodes	Загрузка серий
 Couldn't load the episodes. Try again.	Не удалось загрузить серии. Попробуйте ещё раз.
 Pick at least one episode	Выберите хотя бы одну серию
-Saving %1$s. Tap Save again for the rest.	Сохраняем %1$s. Для остальных снова «Сохранить».
+Saving %1$s. Tap Save again for the rest.	Сохраняем %1$s. Остальные: снова «Сохранить».
 Save episodes button in the share sheet	Кнопка «Сохранить серии» в меню «Поделиться»
 Adds Save episodes when you share an episode of a mini drama. It lists the drama's episodes so you can pick several and save them in one go. An episode you haven't unlocked saves only its preview.	Добавляет «Сохранить серии», когда вы делитесь серией мини-драмы. Показывает серии драмы, чтобы выбрать несколько и сохранить их за один раз. Для серии, которую вы не открыли, сохраняется только превью.
 Save to a collection	Сохранить в подборку

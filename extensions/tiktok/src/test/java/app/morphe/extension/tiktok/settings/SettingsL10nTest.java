@@ -51,6 +51,7 @@ import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
+import org.robolectric.annotation.GraphicsMode;
 
 /**
  * The settings screens in the phone's language. The English text in the code is the key,
@@ -734,12 +735,13 @@ public class SettingsL10nTest {
 
     /**
      * A text toast shows at most two lines on Android 12 and later and cuts the rest off with no
-     * sign. A 384 dp phone fits about 34 characters a line and word wrap breaks before that, so
-     * every toast, in English and every table, has to fit two lines of 28. The toasts that were
+     * sign. What a line holds is a width, not a number of letters, so every toast, in English and
+     * every table, is laid out in Android's own font at that width. The toasts that were
      * already longer when this check came in are listed in toast-wrap-baseline.txt, and that
      * list only gets shorter: a new toast has to fit, and one that fits now comes off the list.
      */
-    @Test public void everyToastFitsTwoLines() throws Exception {
+    @Test @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    public void everyToastFitsTwoLines() throws Exception {
         java.util.Set<String> messages = new java.util.TreeSet<>();
         Map<java.nio.file.Path, String> sources = toastScanSources();
         for (String source : sources.values()) {
@@ -767,7 +769,7 @@ public class SettingsL10nTest {
         added.removeAll(known);
         java.util.Set<String> fixed = new java.util.TreeSet<>(known);
         fixed.removeAll(over);
-        assertTrue("these toasts wrap past two lines of 28 characters, and a phone cuts off the "
+        assertTrue("these toasts wrap past two lines, and a phone cuts off the "
                 + "rest. Shorten them, or show one toast per line:\n" + baselineLines(added),
                 added.isEmpty());
         assertTrue("these toasts fit two lines now, so take them off toast-wrap-baseline.txt:\n"
@@ -775,18 +777,23 @@ public class SettingsL10nTest {
     }
 
     /** The wrap count breaks where a toast does, and a long toast fails it. */
-    @Test public void theToastWrapCountCanActuallyFail() {
+    @Test @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    public void theToastWrapCountCanActuallyFail() {
         assertEquals(1, toastLines("Left TikTok after no touch"));
         assertEquals(2, toastLines("Couldn't undo the clear. Try again."));
-        assertEquals(3, toastLines("A field value couldn't be read. Check the values and try again."));
+        assertEquals("an S22 cut this one in its last word", 3,
+                toastLines("Saving... To cancel, open Downloads in HushThreads settings."));
         assertEquals("a value counts as five characters",
-                3, toastLines("%1$s is imported. Turn on Use an imported font to see it."));
+                3, toastLines("%1$s %1$s %1$s %1$s %1$s %1$s %1$s %1$s %1$s %1$s"));
+        // The same number of letters: narrow ones fit on one line, wide ones overflow two.
+        assertEquals(1, toastLines(String.join(" ", java.util.Collections.nCopies(10, "till"))));
+        assertEquals(3, toastLines(String.join(" ", java.util.Collections.nCopies(10, "жшщю"))));
         assertEquals("a written line break starts a line", 3, toastLines("One\nTwo\nThree"));
-        // A Chinese character is about two Latin ones wide, and a line can break between any two.
+        // A Chinese character is one text size wide, and a line can break between any two.
         assertEquals(1, toastLines("因无触摸已离开 TikTok"));
         assertEquals(2, toastLines("零将其关闭。屏幕在这么多分钟内没有被触摸时"));
         assertEquals(3, toastLines("零将其关闭。屏幕在这么多分钟内没有被触摸时，视频会停止，TikTok"));
-        // Thai draws its vowels and tones over the letter: 29 characters here, 20 columns.
+        // Thai draws its vowels and tones over the letter, so they take no room of their own.
         assertEquals("a Thai mark was given a column of its own",
                 1, toastLines("ล้างวิดีโอที่ดูแล้ว เลิกทำได้"));
         assertEquals("a long Thai toast was let through", 3, toastLines(
@@ -834,7 +841,8 @@ public class SettingsL10nTest {
     }
 
     /** A message toast is traced to the refusals its catch names, and one it can't trace fails. */
-    @Test public void theMessageToastScanCanActuallyFail() {
+    @Test @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    public void theMessageToastScanCanActuallyFail() {
         String sentence = "Destinations must start with Download, Movies, Pictures, DCIM or Documents";
         Map<java.nio.file.Path, String> texts = new LinkedHashMap<>();
         texts.put(java.nio.file.Paths.get("Picker.java"), "class Picker {\n"
@@ -1143,13 +1151,14 @@ public class SettingsL10nTest {
      * where it's shown is measured too. A toast kept in a variable names no method, and a label or
      * a same-named refusal of another class is left alone.
      */
-    @Test public void theToastScanFollowsTheLabsNoticesAndTheJournal() {
+    @Test @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    public void theToastScanFollowsTheLabsNoticesAndTheJournal() {
         Map<java.nio.file.Path, String> sources = new LinkedHashMap<>();
         sources.put(java.nio.file.Paths.get("Lab.java"), "class Lab {\n"
                 + "  void force() {\n"
                 + "    runLabChange(() -> {\n"
                 + "      if (none) throw new Refused(L10n.t(context, \"Nothing to force.\"));\n"
-                + "      return L10n.t(context, \"Forced 3 gates of 5. The rest don't take a true or false value.\");\n"
+                + "      return L10n.t(context, \"Forced 3 gates of 5. The rest don't take a true or false value, so they stay as they were.\");\n"
                 + "    });\n"
                 + "  }\n"
                 + "  void undo() { runLabChange(Undo::undo, L10n.t(context, \"Put back\")); }\n"
@@ -1183,7 +1192,7 @@ public class SettingsL10nTest {
         String lab = sources.get(java.nio.file.Paths.get("Lab.java"));
         List<String> called = toastLiteralsIn(lab, false);
         assertEquals(java.util.Arrays.asList("Nothing to force.",
-                "Forced 3 gates of 5. The rest don't take a true or false value.", "Put back"), called);
+                "Forced 3 gates of 5. The rest don't take a true or false value, so they stay as they were.", "Put back"), called);
         assertEquals("a long Lab notice counts as more than two lines",
                 3, toastLines(called.get(1)));
         assertEquals(java.util.Collections.singletonList("Imported %1$d"), toastVariableLiteralsIn(lab));
@@ -1286,65 +1295,20 @@ public class SettingsL10nTest {
                 new java.util.TreeSet<>(toastHelperLiteralsIn(sources)));
     }
 
-    /** Columns a toast line holds before word wrap moves on. A wide character takes two. */
-    private static final int TOAST_COLUMNS = 28;
+    /**
+     * The width of a toast's line, in text sizes. An S22 at font scale 1 cut toasts at 15.1 text
+     * sizes, and the rest is room for a phone with a wider font.
+     */
+    private static final float TOAST_LINE = 14.5f;
 
     /** The lines {@code message} takes in a toast, with each value shown as five characters. */
     static int toastLines(String message) {
         String text = message.replaceAll("%\\d+\\$[sd]", "00000");
-        int lines = 0;
-        for (String paragraph : text.split("\n", -1)) {
-            // Each piece is a word, or one wide character, which a line can end on either side
-            // of: {columns, 1 when a space comes before it}.
-            java.util.List<int[]> pieces = new java.util.ArrayList<>();
-            int word = 0;
-            boolean space = false;
-            for (int index = 0; index < paragraph.length(); index++) {
-                char character = paragraph.charAt(index);
-                if (Character.isWhitespace(character)) {
-                    if (word > 0) pieces.add(new int[]{word, space ? 1 : 0});
-                    word = 0;
-                    space = true;
-                } else if (isWide(character)) {
-                    if (word > 0) {
-                        pieces.add(new int[]{word, space ? 1 : 0});
-                        word = 0;
-                        space = false;
-                    }
-                    pieces.add(new int[]{2, space ? 1 : 0});
-                    space = false;
-                } else if (Character.getType(character) != Character.NON_SPACING_MARK) {
-                    // A mark drawn over or under its letter, as Thai's vowels and tones are,
-                    // takes no room of its own.
-                    word++;
-                }
-            }
-            if (word > 0) pieces.add(new int[]{word, space ? 1 : 0});
-            lines++;
-            int column = 0;
-            for (int[] piece : pieces) {
-                int width = piece[0] + (column > 0 ? piece[1] : 0);
-                if (column > 0 && column + width > TOAST_COLUMNS) {
-                    lines++;
-                    column = 0;
-                    width = piece[0];
-                }
-                column += width;
-                while (column > TOAST_COLUMNS) {
-                    lines++;
-                    column -= TOAST_COLUMNS;
-                }
-            }
-        }
-        return lines;
-    }
-
-    private static boolean isWide(char character) {
-        Character.UnicodeScript script = Character.UnicodeScript.of(character);
-        return script == Character.UnicodeScript.HAN || script == Character.UnicodeScript.HIRAGANA
-                || script == Character.UnicodeScript.KATAKANA || script == Character.UnicodeScript.HANGUL
-                || (character >= 0x3000 && character <= 0x303F)
-                || (character >= 0xFF00 && character <= 0xFFEF);
+        android.text.TextPaint paint = new android.text.TextPaint();
+        paint.setTextSize(100);
+        assertTrue("no real font to measure in, so every toast would fit", paint.measureText("M") > 50);
+        return android.text.StaticLayout.Builder.obtain(text, 0, text.length(), paint,
+                Math.round(100 * TOAST_LINE)).build().getLineCount();
     }
 
     /** Language, a tab, then the English message, with a line break written as the two characters \n. */

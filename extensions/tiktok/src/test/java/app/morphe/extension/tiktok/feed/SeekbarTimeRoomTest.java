@@ -498,7 +498,8 @@ public class SeekbarTimeRoomTest {
             }
 
             // TikTok shows the strip again from its own layout of the column, the pass's included,
-            // and the cells keep their full height until a later layout (Login2, 2026-10-23).
+            // and the cells keep their full height until a later layout (Login2, 2026-10-23). The
+            // pass hides it again there, or the feed is laid out on every frame (S22, 2026-12-23).
             feed.pager.cellHeight = HEIGHT;
             View.OnLayoutChangeListener showAgain = (view, l, t, r, b, oldL, oldT, oldR, oldB) ->
                     strip.setVisibility(View.VISIBLE);
@@ -508,7 +509,7 @@ public class SeekbarTimeRoomTest {
             assertEquals(HEIGHT - 138, feed.pager.getHeight());
             assertEquals(HEIGHT, feed.pager.getChildAt(0).getHeight());
             VideoOverlayHider.applyTo(activity);
-            assertEquals("TikTok's layout didn't show the strip again", View.VISIBLE, strip.getVisibility());
+            assertEquals("the strip TikTok's layout showed again was left showing", View.GONE, strip.getVisibility());
             for (FrameLayout layer : feed.layers) {
                 assertEquals("the lift followed the strip while the cells still reached over its place",
                         -138f, layer.getTranslationY(), 0f);

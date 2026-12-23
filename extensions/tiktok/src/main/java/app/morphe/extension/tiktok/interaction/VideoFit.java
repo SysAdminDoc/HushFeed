@@ -640,6 +640,9 @@ public final class VideoFit {
     // over again once the layout catches up, because its own result hasn't changed, so the space
     // around a fitted video is watched, and a new size works the fit out again from TikTok's size.
 
+    /** How many of the offsets a view was given are told from TikTok's own. */
+    private static final int OFFSETS_KEPT = 8;
+
     /** What a fitted video was given, and the space and TikTok size it was worked out from. */
     static final class Watch implements View.OnLayoutChangeListener {
         // Both weak: the watch is kept in a map keyed weakly by the video, and the space holds
@@ -659,9 +662,11 @@ public final class VideoFit {
         float drift;
         int spaceWidth;
         int spaceHeight;
+        /** The offsets this gave the view of late, to tell them from one that's TikTok's own. */
+        final List<Float> given;
 
         Watch(View video, View space, boolean feed, int videoWidth, int videoHeight, int width, int height,
-              float shift) {
+              float shift, List<Float> given) {
             this.video = new WeakReference<>(video);
             this.space = new WeakReference<>(space);
             this.feed = feed;
@@ -672,6 +677,16 @@ public final class VideoFit {
             this.shift = shift;
             this.spaceWidth = space.getWidth();
             this.spaceHeight = space.getHeight();
+            this.given = given;
+            gave();
+        }
+
+        /** Notes the offset the video has now as one from here. */
+        void gave() {
+            float offset = shift + drift;
+            if (given.contains(offset)) return;
+            if (given.size() >= OFFSETS_KEPT) given.remove(0);
+            given.add(offset);
         }
 
         @Override
@@ -699,9 +714,11 @@ public final class VideoFit {
                               float shift) {
         ViewParent parent = view.getParent();
         if (!(parent instanceof View)) return;
+        Watch before = WATCHES.get(view);
         unwatch(view);
         View space = (View) parent;
-        Watch watch = new Watch(view, space, feed, videoWidth, videoHeight, width, height, shift);
+        Watch watch = new Watch(view, space, feed, videoWidth, videoHeight, width, height, shift,
+                before != null ? before.given : new ArrayList<>());
         space.addOnLayoutChangeListener(watch);
         WATCHES.put(view, watch);
     }
@@ -712,6 +729,7 @@ public final class VideoFit {
         if (watch == null) return;
         watch.place = place;
         watch.drift = drift;
+        watch.gave();
     }
 
     private static void unwatch(View view) {
@@ -753,12 +771,12 @@ public final class VideoFit {
                     spaceHeight, view.getResources().getDisplayMetrics().density);
             boolean moved = shift + drift != watch.shift + watch.drift
                     && view.getTranslationY() == watch.shift + watch.drift;
+            // Over the comments TikTok has the video somewhere else, and asks for this at the close.
+            watch.shift = shift;
+            watch.drift = drift;
+            watch.gave();
             if (width == params.width && height == params.height && !moved) return;
-            if (moved) {
-                view.setTranslationY(shift + drift);
-                watch.shift = shift;
-                watch.drift = drift;
-            }
+            if (moved) view.setTranslationY(shift + drift);
             if (width != params.width || height != params.height) {
                 params.width = width;
                 params.height = height;
@@ -771,6 +789,24 @@ public final class VideoFit {
                     spaceWidth, room, width, height);
         } catch (Throwable failure) {
             Logger.printException(() -> "Could not fit the video to its new space", failure);
+        }
+    }
+
+    /**
+     * Where a fitted video stands with its comments closed. TikTok reads the offset off the view
+     * once, the first time the comments move it, and goes back to that at every close. The blank
+     * over the video is gone by then and the fit worked out again for the taller space, so the
+     * video came back lower than it was and stayed there (S22, 2026-12-23: 119 for 81.5).
+     * {@code remembered} is what TikTok read; an offset that never came from here stays.
+     */
+    public static float restingOffset(View view, float remembered) {
+        try {
+            Watch watch = view != null ? WATCHES.get(view) : null;
+            if (watch == null || remembered != 0f && !watch.given.contains(remembered)) return remembered;
+            return watch.shift + watch.drift;
+        } catch (Throwable failure) {
+            Logger.printException(() -> "Could not tell where a fitted video stands", failure);
+            return remembered;
         }
     }
 

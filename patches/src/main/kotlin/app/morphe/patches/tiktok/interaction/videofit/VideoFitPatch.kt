@@ -10,8 +10,11 @@ import app.morphe.patcher.patch.mutableClassDefBy
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.patcher.methodCall
+import app.morphe.patcher.string
+import app.morphe.patcher.util.proxy.mutableTypes.MutableClass
 import app.morphe.util.addInstruction
 import app.morphe.util.addInstructions
+import app.morphe.util.addInstructionsAtControlFlowLabel
 import app.morphe.util.addInstructionsWithLabels
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patches.tiktok.misc.settings.configurableBytecodePatch as bytecodePatch
@@ -25,7 +28,10 @@ import app.morphe.patches.tiktok.shared.requireLocals
 import app.morphe.util.getReference
 import app.morphe.util.numberOfParameterRegisters
 import com.android.tools.smali.dexlib2.AccessFlags
+import com.android.tools.smali.dexlib2.Opcode
+import com.android.tools.smali.dexlib2.iface.ClassDef
 import com.android.tools.smali.dexlib2.iface.Method
+import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 
 private const val EXTENSION = "Lapp/morphe/extension/tiktok/interaction/VideoFit;"
@@ -135,6 +141,55 @@ internal fun CellPostHooks.hook() {
 }
 
 /**
+ * One step of a portrait video going up over its comments, told by its own log
+ * (`LX/1Wkg;->LJFF(FFZLX/0KBZ;)V` on 48.3.3). Its base class holds what the ways a video goes there share.
+ */
+internal object CommentsStepFingerprint : Fingerprint(
+    returnType = "V",
+    filters = listOf(string("feed_shrink_scale_v2, portrait video scale is infinity, currentScale=")),
+    custom = { method, _ -> method.parameterTypes.size == 4 },
+)
+
+/**
+ * Where the video stood before its comments moved it, which the base class reads off the view once
+ * and keeps, and the view it reads it off.
+ */
+internal class RestingOffset(val offset: Method, val view: Method)
+
+/** The two getters on [base], or null where it no longer has exactly one of each. */
+internal fun restingOffset(base: ClassDef): RestingOffset? {
+    fun getter(type: String) = base.methods.singleOrNull {
+        it.parameterTypes.isEmpty() && it.returnType == type && !AccessFlags.STATIC.isSet(it.accessFlags)
+    }
+    val offset = getter("F") ?: return null
+    val view = getter("Landroid/view/View;") ?: return null
+    val returns = offset.implementation?.instructions?.count { it.opcode == Opcode.RETURN }
+    return if (returns == 1 && offset.implementation!!.registerCount in 2..16) RestingOffset(offset, view) else null
+}
+
+/**
+ * Has the extension answer for an offset the fit gave the video. TikTok reads it with the comments
+ * already open, once the fit has moved the video for the room they leave, and put it back there at
+ * every close.
+ */
+internal fun MutableClass.answerRestingOffset(resting: RestingOffset): MutableMethod {
+    val method = methods.single { it.name == resting.offset.name && it.returnType == "F" && it.parameterTypes.isEmpty() }
+    val at = method.implementation!!.instructions.indexOfFirst { it.opcode == Opcode.RETURN }
+    val value = method.getInstruction<OneRegisterInstruction>(at).registerA
+    // Nothing runs after this but the return, so the instance's own register is free for the view.
+    method.addInstructionsAtControlFlowLabel(
+        at,
+        """
+            invoke-virtual { p0 }, ${resting.view.signature()}
+            move-result-object p0
+            invoke-static { p0, v$value }, $EXTENSION->restingOffset(Landroid/view/View;F)F
+            move-result v$value
+        """,
+    )
+    return method
+}
+
+/**
  * Static, exactly these parameters, and a body that reads the result's size. A fingerprint
  * matches a parameter list by prefix, so the exact types, the count and the reads are what hold
  * the shape to the helpers, and the patch counts every method this accepts.
@@ -215,6 +270,13 @@ val videoFitPatch = bytecodePatch(
         // Photo posts keep TikTok's size (#624): the cell says which post it sizes.
         val cellPosts = cellPostHooks(applier, checker)
 
+        val step = CommentsStepFingerprint.originalClassDefOrNull
+        val overComments = step?.superclass?.let { mutableClassDefBy(it) }
+        val resting = overComments?.let(::restingOffset)
+        if (resting == null) {
+            println("[Fit the video to the screen] The comments no longer remember where a video stood on this build.")
+        }
+
         // The story cell writes the result's own fields, from inside the result's own class.
         val registers = story.implementation!!.registerCount
         story.requireLocals("Fit video to the screen", 1)
@@ -249,6 +311,7 @@ val videoFitPatch = bytecodePatch(
             )
         }
         cellPosts.hook()
+        if (resting != null) overComments.answerRestingOffset(resting)
 
         // The story cell, which sizes the view from inside the result. The result's own class,
         // so an iput on its final fields is something the runtime verifier allows. Nothing

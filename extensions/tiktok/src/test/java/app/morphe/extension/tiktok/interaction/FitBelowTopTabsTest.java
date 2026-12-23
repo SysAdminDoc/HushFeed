@@ -319,6 +319,83 @@ public class FitBelowTopTabsTest {
         }
     }
 
+    /** TikTok's own way with the video over its comments ({@code LX/1Wkj} on 48.3.3). */
+    private static final class OverComments {
+        private final View video;
+        private Float remembered;
+
+        OverComments(View video) {
+            this.video = video;
+        }
+
+        /** Where the video stood, read off it once, the first time it's asked for. */
+        private float rest() {
+            if (remembered == null) remembered = video.getTranslationY();
+            return VideoFit.restingOffset(video, remembered);
+        }
+
+        /** The sheet {@code open} of the way up, which has the video 400 pixels over its middle at the top. */
+        void at(float open) {
+            video.setTranslationY(rest() - (rest() + 400f) * open);
+        }
+    }
+
+    /**
+     * The blank TikTok keeps over a video goes while its comments are open, and the fit is worked
+     * out again for the taller space. TikTok reads the video's offset once and goes back to it at
+     * every close: read after that, the video came back 37 pixels low and stayed there.
+     */
+    @Test public void aVideoComesBackFromTheCommentsWhereItWas() {
+        try (var controller = Robolectric.buildActivity(MainActivity.class).setup()) {
+            var activity = controller.get();
+            Utils.setContext(activity);
+            Settings.FIT_VIDEO_TO_SCREEN.save(true);
+            Settings.FIT_BELOW_TOP_TABS.save(true);
+            var main = Shadows.shadowOf(android.os.Looper.getMainLooper());
+            for (boolean readsLate : new boolean[]{true, false}) {
+                for (boolean blankBackFirst : new boolean[]{true, false}) {
+                    String when = "read late " + readsLate + ", blank back first " + blankBackFirst;
+                    FrameLayout page = new FrameLayout(activity);
+                    FrameLayout space = new FrameLayout(activity);
+                    View video = new View(activity);
+                    page.addView(space);
+                    space.addView(video);
+                    page.layout(0, 0, 1080, 2400);
+                    space.layout(0, 75, 1080, 2136);
+                    video.setLayoutParams(new FrameLayout.LayoutParams(1080, 1800));
+                    Result lowered = (Result) VideoFit.fitted(video, new Result(1080, 1800, 0f, 0f, null));
+                    video.setTranslationY(lowered.getTranslateY());
+                    float own = (TABS - 75) / 2f;
+                    assertEquals(own, video.getTranslationY(), 0f);
+                    OverComments comments = new OverComments(video);
+                    for (int time = 1; time <= 3; time++) {
+                        if (!readsLate) comments.at(0f);
+                        space.layout(0, 0, 1080, 2136);
+                        main.idle();
+                        comments.at(0f);
+                        comments.at(0.5f);
+                        comments.at(1f);
+                        assertEquals(when + ": over the comments", -400f, video.getTranslationY(), 0.01f);
+                        comments.at(0.5f);
+                        if (blankBackFirst) {
+                            space.layout(0, 75, 1080, 2136);
+                            main.idle();
+                        }
+                        comments.at(0f);
+                        if (!blankBackFirst) {
+                            space.layout(0, 75, 1080, 2136);
+                            main.idle();
+                        }
+                        assertEquals(when + ", time " + time, own, video.getTranslationY(), 0.01f);
+                    }
+                    // An offset that never came from here is TikTok's own.
+                    assertEquals(7f, VideoFit.restingOffset(video, 7f), 0f);
+                }
+            }
+            assertEquals("a video this never fitted", 81.5f, VideoFit.restingOffset(new View(activity), 81.5f), 0f);
+        }
+    }
+
     @Test public void theRowSitsUnderFillATallScreenInstead() {
         try (var controller = Robolectric.buildActivity(TestActivity.class).setup()) {
             var activity = controller.get();

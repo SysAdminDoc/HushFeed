@@ -8,13 +8,16 @@ import app.morphe.Fixtures
 import app.morphe.patcher.Patcher
 import app.morphe.patcher.PatcherConfig
 import app.morphe.patcher.patch.patch
+import app.morphe.patcher.util.proxy.mutableTypes.MutableClass
 import app.morphe.takes
 import app.morphe.util.getReference
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.Opcodes
 import com.android.tools.smali.dexlib2.iface.Method
+import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OffsetInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -144,6 +147,58 @@ class VideoFitCellAnchorsTest {
                 runBlocking { patcher().collect { result -> result.exception?.let { throw it } } }
             }
             assertTrue("$version: the probe never ran", checked)
+        }
+    }
+
+    /**
+     * The ways a video goes up over its comments share one offset it goes back to, read off the
+     * video once. The extension answers for it, and each way's step has to take the video's place
+     * from that answer.
+     */
+    @Test
+    fun `a fitted video goes back to the place the extension names once its comments close`() {
+        Fixtures.forEachDeclared { apk ->
+            val version = Fixtures.versionOf(apk)
+            val container = Fixtures.dexContainer(apk, Opcodes.getDefault())
+            val classes = container.dexEntryNames.flatMap { container.getEntry(it)!!.dexFile.classes }
+            val steps = classes.flatMap { type -> type.methods.filter { CommentsStepFingerprint.takes(it, type) } }
+            assertEquals("$version: steps ${steps.map { it.definingClass }}", 1, steps.size)
+            val step = steps.single()
+            val baseType = classes.single { it.type == step.definingClass }.superclass
+            val base = classes.single { it.type == baseType }
+            val resting = restingOffset(base)
+            assertTrue("$version: ${base.type} has no one offset and view", resting != null)
+
+            val ways = classes.filter { it.superclass == base.type }.flatMap { it.methods }
+                .filter { it.name == step.name && it.parameterTypes == step.parameterTypes }
+            assertTrue("$version: ways ${ways.map { it.definingClass }}", ways.size >= 2)
+            for (way in ways) {
+                val calls = way.implementation!!.instructions.mapNotNull { it.getReference<MethodReference>() }
+                assertTrue("$version: ${way.definingClass} goes back to another offset",
+                    calls.any { it.name == resting!!.offset.name && it.returnType == "F" && it.parameterTypes.isEmpty() })
+                assertTrue("$version: ${way.definingClass} moves no view", calls.any {
+                    it.name == "setTranslationY" ||
+                        it.returnType == "V" && it.parameterTypes.map(CharSequence::toString) == listOf("Landroid/view/View;", "F")
+                })
+            }
+
+            val stock = resting!!.offset.implementation!!.instructions.map { it.opcode }
+            val hooked = MutableClass(base).answerRestingOffset(resting).implementation!!.instructions.toList()
+            assertEquals(
+                version,
+                stock.dropLast(1) + listOf(
+                    Opcode.INVOKE_VIRTUAL, Opcode.MOVE_RESULT_OBJECT, Opcode.INVOKE_STATIC, Opcode.MOVE_RESULT, Opcode.RETURN,
+                ),
+                hooked.map { it.opcode },
+            )
+            val ask = hooked[hooked.size - 3]
+            assertEquals(
+                "Lapp/morphe/extension/tiktok/interaction/VideoFit;->restingOffset(Landroid/view/View;F)F",
+                ask.getReference<MethodReference>()!!.signature(),
+            )
+            val answer = (hooked[hooked.size - 2] as OneRegisterInstruction).registerA
+            assertEquals("$version: returns the answer", answer, (hooked.last() as OneRegisterInstruction).registerA)
+            assertEquals("$version: hands over what TikTok read", answer, (ask as FiveRegisterInstruction).registerD)
         }
     }
 

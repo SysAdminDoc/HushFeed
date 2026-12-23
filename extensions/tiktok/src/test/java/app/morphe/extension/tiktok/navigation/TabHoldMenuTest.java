@@ -26,6 +26,7 @@ import android.widget.TextView;
 import app.morphe.extension.shared.Utils;
 import app.morphe.extension.shared.settings.BooleanSetting;
 import app.morphe.extension.shared.settings.PausedProcess;
+import app.morphe.extension.tiktok.SettingsContextRule;
 import app.morphe.extension.tiktok.blockauthor.FeedVisibility;
 import app.morphe.extension.tiktok.feed.SeeThroughBottomBar;
 import app.morphe.extension.tiktok.settings.Settings;
@@ -33,6 +34,7 @@ import app.morphe.extension.tiktok.settings.SettingsStatus;
 
 import org.junit.After;
 import org.junit.Before;
+import org.junit.Rule;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.Robolectric;
@@ -54,16 +56,21 @@ import java.util.List;
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 28, qualifiers = "w411dp-h891dp-420dpi")
 public class TabHoldMenuTest {
+    @Rule public final SettingsContextRule settingsContext = new SettingsContextRule();
+
     private static final int HOME_ID = 0x7f0a4b89;
     private static final int INBOX_ID = 0x7f0a4b8d;
     private static final int PROFILE_ID = 0x7f0a4b8c;
     private static final int TAB_WIDTH = 200;
 
-    private static final BooleanSetting[] PICKED = {
-            Settings.HOLD_HOME_SEARCH, Settings.HOLD_HOME_FOLLOWING, Settings.HOLD_HOME_FRIENDS,
-            Settings.HOLD_HOME_OTHER_TABS, Settings.HOLD_HOME_SETTINGS, Settings.HOLD_INBOX_READ_RECEIPTS,
-            Settings.HOLD_PROFILE_SETTINGS, Settings.HOLD_PROFILE_WATCH_HISTORY,
-            Settings.HOLD_PROFILE_ACTIVITY_CENTER, Settings.HOLD_PROFILE_SWITCH_ACCOUNT};
+    /** In a method: a static field would load the settings before setUp gives them a context. */
+    private static BooleanSetting[] picked() {
+        return new BooleanSetting[] {
+                Settings.HOLD_HOME_SEARCH, Settings.HOLD_HOME_FOLLOWING, Settings.HOLD_HOME_FRIENDS,
+                Settings.HOLD_HOME_OTHER_TABS, Settings.HOLD_HOME_SETTINGS, Settings.HOLD_INBOX_READ_RECEIPTS,
+                Settings.HOLD_PROFILE_SETTINGS, Settings.HOLD_PROFILE_WATCH_HISTORY,
+                Settings.HOLD_PROFILE_ACTIVITY_CENTER, Settings.HOLD_PROFILE_SWITCH_ACCOUNT};
+    }
 
     /** TikTok's main screen as far as the account sheet asks: a fragment manager by its kept name. */
     public static class Main extends Activity {
@@ -187,7 +194,7 @@ public class TabHoldMenuTest {
         }
         ReflectionHelpers.setStaticField(SettingsStatus.class, "feedNavigationEnabled", false);
         ReflectionHelpers.setStaticField(SettingsStatus.class, "hideReadReceiptsEnabled", false);
-        for (BooleanSetting setting : PICKED) setting.resetToDefault();
+        for (BooleanSetting setting : picked()) setting.resetToDefault();
         Settings.TAB_HOLD_MENU.resetToDefault();
         Settings.HOLD_HOME_HIDDEN_TABS.resetToDefault();
         Settings.HOME_TAB_OPENS_SETTINGS.resetToDefault();
@@ -249,7 +256,7 @@ public class TabHoldMenuTest {
 
     @Test public void onlyTheActionsPickedShowAndATabWithNoneKeepsItsOldHold() {
         turnOn();
-        for (BooleanSetting setting : PICKED) setting.save(false);
+        for (BooleanSetting setting : picked()) setting.save(false);
         Settings.HOLD_PROFILE_ACTIVITY_CENTER.save(true);
         layoutPass();
 

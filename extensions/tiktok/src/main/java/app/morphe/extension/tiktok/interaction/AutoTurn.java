@@ -136,7 +136,7 @@ public final class AutoTurn {
 
     static class Slide extends Scroller {
         /** Longer than this between two frames is a stall, and the slide goes on from where it was. */
-        private static final long STALL_MS = 50;
+        static final long STALL_MS = 50;
         static final long FRAME_MS = 16;
         /** The scroller ends by itself this long after it should have, if nothing is drawn. */
         private static final int GRACE_MS = 2_000;
@@ -162,6 +162,11 @@ public final class AutoTurn {
             return 0;
         }
 
+        /** How far into the slide a frame goes that came this long after the one before it. */
+        long step(long gap) {
+            return gap > STALL_MS ? FRAME_MS : gap;
+        }
+
         @Override public void startScroll(int x, int y, int dx, int dy, int duration) {
             length = Math.max(1, duration);
             shown = 0;
@@ -173,7 +178,7 @@ public final class AutoTurn {
         @Override public boolean computeScrollOffset() {
             if (isFinished()) return false;
             long now = AnimationUtils.currentAnimationTimeMillis();
-            shown += last < 0 ? firstFrame() : now - last > STALL_MS ? FRAME_MS : now - last;
+            shown += last < 0 ? firstFrame() : step(now - last);
             last = now;
             ease.share = Math.min(1f, shown / (float) length);
             boolean moving = super.computeScrollOffset();
@@ -186,6 +191,7 @@ public final class AutoTurn {
     static final class SwipeSlide extends Slide {
         final WeakReference<View> pager;
         float times = 1;
+        private long before;
 
         SwipeSlide(View pager, Scroller stock) {
             super(pager.getContext(), stock, new SoftStop());
@@ -197,7 +203,20 @@ public final class AutoTurn {
             return FRAME_MS;
         }
 
+        /**
+         * TikTok gets the next video ready right after the finger lifts, and the frame after that
+         * is late by less than a stall. The slide is fastest there, so a quarter of the screen went
+         * by in one jump. One late frame counts as a normal one, and only a second in a row means
+         * the phone draws that slowly.
+         */
+        @Override long step(long gap) {
+            long step = Math.min(gap, Math.max(FRAME_MS, before));
+            before = Math.min(gap, STALL_MS);
+            return step;
+        }
+
         @Override public void startScroll(int x, int y, int dx, int dy, int duration) {
+            before = 0;
             super.startScroll(x, y, dx, dy, Math.round(duration * times));
         }
 

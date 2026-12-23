@@ -71,7 +71,11 @@ public class SlowerSwipesTest {
     }
 
     private static int frame(Scroller scroller) {
-        ShadowSystemClock.advanceBy(Duration.ofMillis(16));
+        return frame(scroller, 16);
+    }
+
+    private static int frame(Scroller scroller, int afterMs) {
+        ShadowSystemClock.advanceBy(Duration.ofMillis(afterMs));
         assertTrue(scroller.computeScrollOffset());
         return scroller.getCurrY();
     }
@@ -115,6 +119,32 @@ public class SlowerSwipesTest {
         assertSame(slide, swipe(slide));
         for (frames = 0; !slide.isFinished(); frames++) frame(slide);
         assertEquals(framesFor(LENGTH * 5 / 4), frames);
+        assertEquals(4 * PAGE, slide.getCurrY());
+    }
+
+    /** On the S22 the second frame came 45 ms after the first, and 540 of 2,136 px went by in it. */
+    @Test public void aLateFrameDoesNotMakeThePageJump() {
+        Settings.SLOWER_FEED_SWIPES.save("3");
+        Scroller slide = swipe(stock);
+        int at = frame(slide), first = at - (3 * PAGE + MOVED);
+        int late = frame(slide, 45);
+        assertTrue("jumped " + (late - at) + " after " + first, late > at && late - at <= first + 1);
+        // At 120 Hz too, once it's going.
+        slide = swipe(slide);
+        for (int i = 0; i < 5; i++) frame(slide, 8);
+        at = slide.getCurrY();
+        int two = frame(slide, 16) - at;
+        at = slide.getCurrY();
+        assertTrue("jumped", frame(slide, 45) - at <= two + 1);
+    }
+
+    /** A phone that draws every frame late still gets there in the time the slider says. */
+    @Test public void aSlowPhoneTakesNoLonger() {
+        Settings.SLOWER_FEED_SWIPES.save("3");
+        Scroller slide = swipe(stock);
+        int frames = 0;
+        for (; !slide.isFinished(); frames++) frame(slide, 33);
+        assertTrue(frames + " frames", frames <= LENGTH * 3 / 33 + 2);
         assertEquals(4 * PAGE, slide.getCurrY());
     }
 

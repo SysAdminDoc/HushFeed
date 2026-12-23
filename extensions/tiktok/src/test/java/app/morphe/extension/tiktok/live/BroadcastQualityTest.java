@@ -163,6 +163,36 @@ public class BroadcastQualityTest {
         }
     }
 
+    /** With guests in the LIVE the engine has two commands of its own, and each names its picture its own way. */
+    @Test public void aGuestCommandThatShrinksThePictureIsTurnedDownToo() {
+        BroadcastQuality.settings(START);
+        String[][] commands = {
+                {"updateSimulcast", "res_effect_width", "res_effect_height", "effect_fps", "res_cap_width", "res_cap_height"},
+                {"updateLinkMicPerformanceParams", "effect_width", "effect_height", "fps", "encode_width", "encode_height"}};
+        for (String[] command : commands) {
+            // The small stream it also describes is meant to be small, and says nothing about yours.
+            Map<String, Object> values = picture(180, 320, 25);
+            values.put(command[1], 720);
+            values.put(command[2], 1280);
+            values.put(command[3], 25);
+            assertFalse(command[0] + ", the same", BroadcastQuality.lowers(command[0], values));
+            values.put(command[4], 540);
+            values.put(command[5], 960);
+            assertTrue(command[0] + ", smaller next to it", BroadcastQuality.lowers(command[0], values));
+            values.put(command[4], 720);
+            values.put(command[5], 1280);
+            values.put(command[3], 15);
+            assertTrue(command[0] + ", fewer frames", BroadcastQuality.lowers(command[0], values));
+            values.put(command[3], "25");
+            values.put(command[1], "540");
+            values.put(command[2], "960");
+            assertTrue(command[0] + ", smaller", BroadcastQuality.lowers(command[0], values));
+            Settings.KEEP_LIVE_QUALITY_UP.save(false);
+            assertFalse(command[0] + ", off", BroadcastQuality.lowers(command[0], values));
+            Settings.KEEP_LIVE_QUALITY_UP.save(true);
+        }
+    }
+
     @Test public void aPictureAsGoodOrBetterStillGoesThrough() {
         BroadcastQuality.settings(START);
         assertFalse(BroadcastQuality.lowers("updateFPSAndResolution", picture(720, 1280, 25)));
@@ -183,7 +213,7 @@ public class BroadcastQualityTest {
     @Test public void theEnginesOtherCommandsStillRun() {
         BroadcastQuality.settings(START);
         for (String command : new String[] {"updateEncParams", "updateEffectModel", "updateDenoiseParams",
-                "updateStreamHDParams", "updateLinkMicVideoParams", "showToast", "updateSimulcast", "", null}) {
+                "updateStreamHDParams", "updateLinkMicVideoParams", "showToast", "updateSubscribeSimulcast", "", null}) {
             assertFalse(command, BroadcastQuality.lowers(command, picture(360, 640, 10)));
         }
     }

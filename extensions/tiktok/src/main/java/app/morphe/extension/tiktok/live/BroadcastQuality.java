@@ -8,10 +8,8 @@ import androidx.annotation.Nullable;
 
 import org.json.JSONObject;
 
-import java.util.Arrays;
-import java.util.HashSet;
+import java.util.HashMap;
 import java.util.Map;
-import java.util.Set;
 
 import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.diagnostics.HookStatus;
@@ -35,11 +33,22 @@ import app.morphe.extension.tiktok.settings.Settings;
 public final class BroadcastQuality {
     static final String FAMILY = "LIVE broadcast quality";
 
-    /** The rule engine's commands that carry a picture size and frame rate. */
-    private static final Set<String> PICTURE_COMMANDS = new HashSet<>(Arrays.asList(
-            "updateFPSAndResolution",
-            "updateGameFPSAndResolution",
-            "updateDualDeviceFPSAndResolution"));
+    /**
+     * The rule engine's commands that carry a picture size and frame rate, each with the names it
+     * gives the width, the height, the frame rate, and the size of the step before or after it (the
+     * camera's, or the encoder's). The last two only run with guests in the LIVE.
+     */
+    private static final Map<String, String[]> PICTURE_COMMANDS = new HashMap<>();
+    static {
+        String[] own = {"width", "height", "fps", "cap_width", "cap_height"};
+        PICTURE_COMMANDS.put("updateFPSAndResolution", own);
+        PICTURE_COMMANDS.put("updateGameFPSAndResolution", own);
+        PICTURE_COMMANDS.put("updateDualDeviceFPSAndResolution", own);
+        PICTURE_COMMANDS.put("updateSimulcast", new String[] {
+                "res_effect_width", "res_effect_height", "effect_fps", "res_cap_width", "res_cap_height"});
+        PICTURE_COMMANDS.put("updateLinkMicPerformanceParams", new String[] {
+                "effect_width", "effect_height", "fps", "encode_width", "encode_height"});
+    }
 
     /** What the LIVE started at, in pixels a frame and frames a second. 0 while that isn't known. */
     private static volatile long startPixels;
@@ -90,8 +99,9 @@ public final class BroadcastQuality {
     @SuppressWarnings("rawtypes")
     public static boolean lowers(@Nullable String command, @Nullable Map values) {
         try {
-            return PICTURE_COMMANDS.contains(command) && lowers(number(values, "width"), number(values, "height"),
-                    number(values, "fps"), number(values, "cap_width"), number(values, "cap_height"));
+            String[] names = PICTURE_COMMANDS.get(command);
+            return names != null && lowers(number(values, names[0]), number(values, names[1]),
+                    number(values, names[2]), number(values, names[3]), number(values, names[4]));
         } catch (Throwable failure) {
             Logger.printException(() -> "Could not read a LIVE quality command", failure);
             return false;
@@ -100,16 +110,17 @@ public final class BroadcastQuality {
 
     /**
      * The same for a picture command of TikTok's newer engine, which hands over the numbers
-     * themselves. The camera's own size comes along when that changes too, and is 0 when it doesn't.
+     * themselves. The size of the step next to it, the camera's or the encoder's, comes along when
+     * that changes too, and is 0 when it doesn't.
      */
-    public static boolean lowers(int width, int height, int frames, int cameraWidth, int cameraHeight) {
+    public static boolean lowers(int width, int height, int frames, int otherWidth, int otherHeight) {
         try {
             if (!Settings.KEEP_LIVE_QUALITY_UP.get()) return false;
             long pixels = (long) width * height;
-            long camera = (long) cameraWidth * cameraHeight;
+            long other = (long) otherWidth * otherHeight;
             // A start that wasn't read leaves nothing to compare with, so the picture stays as it is.
             if (startPixels > 0 && pixels >= startPixels && frames >= startFrames
-                    && (camera <= 0 || camera >= startPixels)) return false;
+                    && (other <= 0 || other >= startPixels)) return false;
             HookStatus.bound(FAMILY, "lower picture turned down");
             Logger.printDebug(() -> "LIVE broadcast: a picture of " + pixels + " pixels, " + frames
                     + " fps turned down");

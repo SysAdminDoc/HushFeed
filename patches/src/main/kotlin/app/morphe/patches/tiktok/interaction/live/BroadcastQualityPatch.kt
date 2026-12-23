@@ -32,6 +32,8 @@ private const val STRING = "Ljava/lang/String;"
 private const val HASH_MAP = "Ljava/util/HashMap;"
 private const val AUGUR = "Lcom/ss/lyrax/adaptive/strategy_center/augur"
 internal const val AUGUR_PICTURE_COMMAND = "$AUGUR/command/AugurUpdateFpsResolutionCommand;"
+internal const val AUGUR_SIMULCAST_COMMAND = "$AUGUR/command/AugurSimulcastCommand;"
+internal const val AUGUR_GUEST_COMMAND = "$AUGUR/command/AugurUpdateLinkMicPerformanceParamsCommand;"
 internal const val AUGUR_RESPONSE = "$AUGUR/AugurCommandResponse;"
 
 /**
@@ -46,18 +48,22 @@ internal object BroadcastSettingsFingerprint : Fingerprint(
 )
 
 /**
- * Where the LIVE rule engine's commands run. Each has a name and a map of values, and the three
- * named here carry a new picture size and frame rate.
+ * Where the LIVE rule engine's commands run. Each has a name and a map of values, and the ones
+ * named here carry a new picture size and frame rate. The last two run with guests in the LIVE.
  */
 internal object BroadcastCommandFingerprint : Fingerprint(
     returnType = "V",
     parameters = listOf("L", HASH_MAP, HASH_MAP, STRING),
-    strings = listOf("updateFPSAndResolution", "updateGameFPSAndResolution", "updateDualDeviceFPSAndResolution"),
+    strings = listOf(
+        "updateFPSAndResolution", "updateGameFPSAndResolution", "updateDualDeviceFPSAndResolution",
+        "updateSimulcast", "updateLinkMicPerformanceParams",
+    ),
 )
 
 /**
- * The newer rule engine's two picture commands. TikTok's servers say which engine a LIVE gets, and
- * these never reach the one above. The command's own class and its fields keep their names.
+ * The newer rule engine's picture commands, the last two for a LIVE with guests. TikTok's servers
+ * say which engine a LIVE gets, and these never reach the one above. The commands' own classes and
+ * their fields keep their names.
  */
 internal object AugurPictureFingerprint : Fingerprint(
     name = "updateFPSAndResolution",
@@ -71,6 +77,30 @@ internal object AugurGamePictureFingerprint : Fingerprint(
     returnType = AUGUR_RESPONSE,
     parameters = listOf(AUGUR_PICTURE_COMMAND),
     custom = { method, _ -> method.implementation != null },
+)
+
+internal object AugurSimulcastFingerprint : Fingerprint(
+    name = "updateSimulcast",
+    returnType = AUGUR_RESPONSE,
+    parameters = listOf(AUGUR_SIMULCAST_COMMAND),
+    custom = { method, _ -> method.implementation != null },
+)
+
+internal object AugurGuestPictureFingerprint : Fingerprint(
+    name = "updateLinkMicPerformanceParams",
+    returnType = AUGUR_RESPONSE,
+    parameters = listOf(AUGUR_GUEST_COMMAND),
+    custom = { method, _ -> method.implementation != null },
+)
+
+/**
+ * Where each of those keeps its picture's width, height and frame rate, and the size of the step
+ * next to it: the camera's, or for the guests' command the encoder's.
+ */
+internal val AUGUR_PICTURE_FIELDS = mapOf(
+    AUGUR_PICTURE_COMMAND to listOf("width", "height", "fps", "capWidth", "capHeight"),
+    AUGUR_SIMULCAST_COMMAND to listOf("effectWidth", "effectHeight", "effectFps", "cameraWidth", "cameraHeight"),
+    AUGUR_GUEST_COMMAND to listOf("effectWidth", "effectHeight", "fps", "encodeWidth", "encodeHeight"),
 )
 
 /**
@@ -122,15 +152,17 @@ internal fun MutableMethod.turnDownLowerPicture() {
  */
 internal fun MutableMethod.turnDownAugurPicture() {
     requireLocals(PATCH, 5)
+    val command = parameterTypes.single().toString()
+    val (width, height, frames, otherWidth, otherHeight) = AUGUR_PICTURE_FIELDS.getValue(command)
     addInstructionsWithLabels(
         0,
         """
             move-object/from16 v0, p1
-            iget v1, v0, $AUGUR_PICTURE_COMMAND->width:I
-            iget v2, v0, $AUGUR_PICTURE_COMMAND->height:I
-            iget v3, v0, $AUGUR_PICTURE_COMMAND->fps:I
-            iget v4, v0, $AUGUR_PICTURE_COMMAND->capWidth:I
-            iget v0, v0, $AUGUR_PICTURE_COMMAND->capHeight:I
+            iget v1, v0, $command->$width:I
+            iget v2, v0, $command->$height:I
+            iget v3, v0, $command->$frames:I
+            iget v4, v0, $command->$otherWidth:I
+            iget v0, v0, $command->$otherHeight:I
             invoke-static { v1, v2, v3, v4, v0 }, $BROADCAST_QUALITY->lowers(IIIII)Z
             move-result v0
             if-eqz v0, :run
@@ -172,6 +204,8 @@ val broadcastQualityPatch = bytecodePatch(
         BroadcastCommandFingerprint.method.turnDownLowerPicture()
         AugurPictureFingerprint.method.turnDownAugurPicture()
         AugurGamePictureFingerprint.method.turnDownAugurPicture()
+        AugurSimulcastFingerprint.method.turnDownAugurPicture()
+        AugurGuestPictureFingerprint.method.turnDownAugurPicture()
         BroadcastBitrateFingerprint.method.holdBitrateRange()
 
         SettingsStatusLoadFingerprint.method.addInstruction(

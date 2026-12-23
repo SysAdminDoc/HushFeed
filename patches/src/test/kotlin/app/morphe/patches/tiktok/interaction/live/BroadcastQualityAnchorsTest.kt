@@ -22,6 +22,7 @@ import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import com.android.tools.smali.dexlib2.iface.reference.StringReference
 import com.android.tools.smali.dexlib2.iface.reference.TypeReference
+import com.android.tools.smali.dexlib2.iface.value.StringEncodedValue
 import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -78,7 +79,12 @@ class BroadcastQualityAnchorsTest {
     fun `the newer engine's picture commands are asked about before any of them runs`() {
         Fixtures.forEachDeclared { apk ->
             val version = Fixtures.versionOf(apk)
-            for (fingerprint in listOf(AugurPictureFingerprint, AugurGamePictureFingerprint)) {
+            for ((fingerprint, type) in listOf(
+                AugurPictureFingerprint to AUGUR_PICTURE_COMMAND,
+                AugurGamePictureFingerprint to AUGUR_PICTURE_COMMAND,
+                AugurSimulcastFingerprint to AUGUR_SIMULCAST_COMMAND,
+                AugurGuestPictureFingerprint to AUGUR_GUEST_COMMAND,
+            )) {
                 val method = single(apk, version, fingerprint)
                 val stock = method.implementation!!.instructions.toList()
                 val command = method.implementation!!.registerCount - 1
@@ -88,10 +94,10 @@ class BroadcastQualityAnchorsTest {
                 val read = code.subList(1, 6).associate {
                     (it as TwoRegisterInstruction).registerA to it.getReference<FieldReference>()!!
                 }
-                assertTrue(version, read.values.all { it.definingClass == AUGUR_PICTURE_COMMAND && it.type == "I" })
+                assertTrue(version, read.values.all { it.definingClass == type && it.type == "I" })
                 assertEquals("$BROADCAST_QUALITY->lowers(IIIII)Z", code[6].called())
                 val ask = code[6] as FiveRegisterInstruction
-                assertEquals("$version: ${method.name}", listOf("width", "height", "fps", "capWidth", "capHeight"),
+                assertEquals("$version: ${method.name}", AUGUR_FIELDS.getValue(type),
                     listOf(ask.registerC, ask.registerD, ask.registerE, ask.registerF, ask.registerG).map { read[it]!!.name })
                 assertEquals(Opcode.IF_EQZ, code[8].opcode)
                 assertEquals("$version: a no goes on to TikTok's own code", 12,
@@ -100,8 +106,10 @@ class BroadcastQualityAnchorsTest {
                 assertEquals(Opcode.RETURN_OBJECT, code[11].opcode)
                 assertEquals(stock, code.drop(12))
             }
-            val named = classOf(apk, AUGUR_PICTURE_COMMAND)!!.fields.filter { it.type == "I" }.map { it.name }
-            assertTrue("$version: $named", named.containsAll(listOf("width", "height", "fps", "capWidth", "capHeight")))
+            for ((type, fields) in AUGUR_FIELDS) {
+                val named = classOf(apk, type)!!.fields.filter { it.type == "I" }.map { it.name }
+                assertTrue("$version: $type has $named", named.containsAll(fields))
+            }
         }
     }
 
@@ -112,6 +120,21 @@ class BroadcastQualityAnchorsTest {
             val command = classOf(apk, SIZE_COMMAND) ?: error("$version: no $SIZE_COMMAND")
             val keys = command.methods.single { it.name == "fromHaspMap" }.strings()
             assertTrue("$version: a size command reads $keys", keys.containsAll(listOf("width", "height", "fps")))
+        }
+    }
+
+    /** The guests' commands write the same names into the older engine's map as into the newer one's fields. */
+    @Test
+    fun `the guests' commands still name their picture the way the extension reads it`() {
+        Fixtures.forEachDeclared { apk ->
+            val version = Fixtures.versionOf(apk)
+            for ((type, keys) in GUEST_KEYS) {
+                val named = classOf(apk, type)!!.fields.associate { field ->
+                    field.name to field.annotations.flatMap { it.elements }.map { it.value }
+                        .filterIsInstance<StringEncodedValue>().map { it.value }
+                }
+                assertEquals("$version: $type", keys.map { listOf(it) }, AUGUR_FIELDS.getValue(type).map { named[it] })
+            }
         }
     }
 
@@ -175,5 +198,15 @@ class BroadcastQualityAnchorsTest {
     private companion object {
         const val SIZE_COMMAND = "Lcom/ss/lyrax/adaptive/strategy_center/command/bean/TTLHUpdateFpsResolutionCommand;"
         val START_KEYS = listOf("PushBase", "defaultBitrate", "minBitrate", "maxBitrate")
+        val AUGUR_FIELDS = mapOf(
+            AUGUR_PICTURE_COMMAND to listOf("width", "height", "fps", "capWidth", "capHeight"),
+            AUGUR_SIMULCAST_COMMAND to listOf("effectWidth", "effectHeight", "effectFps", "cameraWidth", "cameraHeight"),
+            AUGUR_GUEST_COMMAND to listOf("effectWidth", "effectHeight", "fps", "encodeWidth", "encodeHeight"),
+        )
+        val GUEST_KEYS = mapOf(
+            AUGUR_SIMULCAST_COMMAND to
+                listOf("res_effect_width", "res_effect_height", "effect_fps", "res_cap_width", "res_cap_height"),
+            AUGUR_GUEST_COMMAND to listOf("effect_width", "effect_height", "fps", "encode_width", "encode_height"),
+        )
     }
 }

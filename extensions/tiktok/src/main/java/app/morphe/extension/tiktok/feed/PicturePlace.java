@@ -41,7 +41,9 @@ import app.morphe.extension.tiktok.interaction.VideoFit;
  *
  * <p>A picture that fills the screen, or is grown to ({@link SeeThroughStatusBar#fill}), gets the
  * whole cell as before. With Only videos that fill the screen go under the bars (#582) none is
- * grown, so a picture shorter than its cell keeps its place too, clear of a floating pill.
+ * grown, so a picture shorter than its cell keeps its place too, clear of a floating pill. Nor is
+ * one grown for a solid bar being put away: that made a 9:16 video a seventh larger in one frame
+ * (#795), so it comes down with the bar like a short one.
  *
  * <p>A photo post holds no video to measure, and its blanks are the 9:16 ones whatever its photos
  * are. TikTok puts each photo in the middle of a frame at the top of its page, and makes the frame
@@ -72,6 +74,8 @@ final class PicturePlace {
         boolean bottomGoes;
         /** Whether a picture that nearly fills the cell is grown to. */
         boolean fills;
+        /** Whether the bar is see-through, so the picture ran on under it before it was ever put away. */
+        boolean clear;
         /** Whether only videos that fill the screen go under the bars (#582). */
         boolean onlyFull;
         /** The top of the bar the video used to stop at, in the window, or infinity without one. */
@@ -156,10 +160,14 @@ final class PicturePlace {
         if (picture == null) RESTS.remove(column);
         else if (!GlassSheets.commentsOver(player)) RESTS.put(column, moved(picture, player));
         boolean keep = (bars.topGoes || bars.bottomGoes) && keep(column, bars, top, bottom, player);
-        if (keep) KEPT.add(column);
+        // With the status bar only hidden, a tall picture has had its rows all along. They stay its
+        // own as the bar is put away.
+        boolean opened = keep && bars.topGoes && !bars.fills && !between(column, rows(top));
+        if (keep && !opened) KEPT.add(column);
         else KEPT.remove(column);
-        int under = keep ? under(column, bars, top, bottom, player) : 0;
-        boolean changed = hide(top, bars.topGoes && !keep) | hide(bottom, bars.bottomGoes && !keep) | pad(column, under);
+        int under = keep ? under(column, bars, opened ? 0 : rows(top), opened ? 0 : rows(bottom), player) : 0;
+        boolean changed = hide(top, bars.topGoes && (!keep || opened))
+                | hide(bottom, bars.bottomGoes && (!keep || opened)) | pad(column, under);
         if (changed) layOutAgain(column);
         View stickers = stickersBeside(column, bars.stickersId);
         if (stickers != null && pad(stickers, under)) layOutAgain(stickers);
@@ -203,14 +211,20 @@ final class PicturePlace {
         View picture = pictureIn(player);
         int tall = tall(picture, player);
         if (tall <= 0) return (between || photosKeep(player, bars.photosId)) && !VideoFit.fillsScreen();
-        if (!bars.fills) return between;
+        if (!bars.fills && !bars.bottomGoes) return between;
         int most = height - (bars.topGoes ? 0 : over) - (bars.bottomGoes ? 0 : below);
         if (tall + FILLS_SLACK_PX >= most) return false;
-        if (VideoFit.fitsWhole() || VideoFit.fillsScreen()) {
-            // Sized to the space it has, so it takes the larger one too once that's there.
-            View space = (View) player.getParent();
-            if (tall + 2f * Math.abs(moved(picture, player)) + FILLS_SLACK_PX >= space.getHeight()) return false;
-        } else if (!bars.onlyFull && SeeThroughStatusBar.coverScale(most, picture, picture == player) > 1f) {
+        View space = (View) player.getParent();
+        if (VideoFit.fitsWhole()) {
+            // As tall as its space with room beside it, it takes the larger one too once that's
+            // there. One TikTok moved to the edge of its space isn't: read as that, it had its
+            // blank taken and given back on every pass, and shook by half of it (#794).
+            if (picture.getWidth() + FILLS_SLACK_PX < space.getWidth()) return false;
+        } else if (VideoFit.fillsScreen()) {
+            // Sized to the space it has, and to the larger one in a moment.
+            if (VideoFit.resized(picture) || tall + FILLS_SLACK_PX >= space.getHeight()) return false;
+        } else if (bars.fills && !bars.onlyFull
+                && SeeThroughStatusBar.coverScale(most, picture, picture == player) > 1f) {
             return false;
         }
         return tall + FILLS_SLACK_PX < height - over - below;
@@ -257,32 +271,31 @@ final class PicturePlace {
 
     /**
      * How many rows {@code column} is padded by: what the bar's rows gave its cell, as far as the
-     * bar still stands over them. A picture stays inside its space, and one that Fit the video to
-     * the screen shows whole never goes up under the tabs at the top.
+     * bar still stands over them. A picture stays inside its space, and over a see-through bar one
+     * that Fit the video to the screen shows whole never goes up under the tabs at the top.
      *
-     * <p>TikTok moves a picture it gives the whole cell up by half the strip that's gone from under
-     * the pager, to where it was with the strip there. The padding has done that already, so it's
-     * less by as much.
+     * <p>TikTok moves most 9:16 pictures to the top of the space it reckons them to have, by half
+     * the rows left over: 70.5 px over a solid bar, and 91.5 in a cell that also runs on under the
+     * gesture bar (S22, 48.3.3). So a picture moved further than the padded space has room for is
+     * one at its edge, and the padding is less by the rest.
      */
-    private static int under(LinearLayout column, Bars bars, @Nullable View top, @Nullable View bottom,
-                             @Nullable View player) {
+    private static int under(LinearLayout column, Bars bars, int over, int below, @Nullable View player) {
         float at = settledTop(column, bars.cellId);
         float end = at + column.getHeight();
         float gained = VideoUnderGestureBar.reachOver(column);
         float strip = 0f;
         for (View view : bars.strips) strip = Math.max(strip, VideoOverlayHider.roomReached(view, column));
         float under = Math.max(0f, Math.min(gained + strip, end - bars.floor));
-        int over = rows(top);
-        int below = rows(bottom);
         if (bars.onlyFull) under = Math.max(under, end - bars.cover - below);
         View picture = pictureIn(player);
         int tall = tall(picture, player);
         if (tall > 0) {
             int spare = column.getHeight() - over - below - tall;
             float moved = moved(picture, player);
-            if (VideoFit.fitsWhole()) under = Math.min(under, spare + 2f * (at + over + moved - bars.tabs));
-            else if (!between(column, over)) under += 2f * moved;
-            under = Math.min(under, spare - 2f * Math.abs(moved) - FILLS_SLACK_PX - 1f);
+            float room = Math.max(0f, (spare - under) / 2f);
+            under += 2f * (moved - Math.max(-room, Math.min(room, moved)));
+            if (bars.clear && VideoFit.fitsWhole()) under = Math.min(under, spare + 2f * (at + over + moved - bars.tabs));
+            under = Math.min(under, spare - Math.max(2f * Math.abs(moved), FILLS_SLACK_PX + 1f));
         }
         return Math.max(0, Math.round(under));
     }

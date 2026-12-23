@@ -419,6 +419,91 @@ public class CollapsibleBarTest {
         }
     }
 
+    /**
+     * A 9:16 video over a solid bar isn't touched but for its place: one tap on the arrow made it a
+     * seventh larger in a single frame and cut its sides off (#795). TikTok has most of them at the
+     * top of their space, moved there by half the rows left over (S22, 48.3.3: 70.5 px of 141).
+     */
+    @Test
+    public void aTallPictureComesDownWithASolidBarAndIsNeverGrown() {
+        int status = SeeThroughStatusBar.statusBarHeight(activity.getWindow().getDecorView());
+        assertTrue("no status bar to keep clear of", status > 0);
+        int spare = 141;
+        boolean fits = SettingsStatus.videoFitEnabled;
+        SettingsStatus.videoFitEnabled = true;
+        try {
+            for (boolean fit : new boolean[] {false, true}) {
+                Settings.FIT_VIDEO_TO_SCREEN.save(fit);
+                for (float moved : new float[] {-spare / 2f, 0f, spare / 2f}) {
+                    for (boolean hidden : new boolean[] {false, true}) {
+                        Settings.HIDE_STATUS_BAR.save(hidden);
+                        tallPictureComesDown("fit " + fit + ", moved " + moved + ", status bar hidden " + hidden,
+                                status, HEIGHT - BAR - status - spare, moved);
+                    }
+                }
+            }
+        } finally {
+            SettingsStatus.videoFitEnabled = fits;
+            Settings.FIT_VIDEO_TO_SCREEN.resetToDefault();
+            Settings.HIDE_STATUS_BAR.resetToDefault();
+        }
+    }
+
+    private void tallPictureComesDown(String what, int status, int height, float moved) {
+        VideoOverlayHider.resolveForTests("player_view", 0x7f0a7690);
+        VideoOverlayHider.resolveForTests("48.3.3:fkz", FeedCellTree.TOP_ID);
+        VideoOverlayHider.resolveForTests("48.3.3:fkj", FeedCellTree.BOTTOM_ID);
+        try {
+            CollapsibleBar.resetForTests();
+            Settings.BOTTOM_BAR_COLLAPSED.save(false);
+            Settings.COLLAPSE_BOTTOM_BAR.save(false);
+            open(BAR, 0);
+            FrameLayout player = new FrameLayout(activity);
+            player.setId(0x7f0a7690);
+            android.view.SurfaceView video = new android.view.SurfaceView(activity);
+            player.addView(video, new FrameLayout.LayoutParams(WIDTH, height, Gravity.CENTER));
+            video.setTranslationY(moved);
+            LinearLayout column = FeedCellTree.videoColumn(activity, player, status, 0);
+            cell.root.addView(column, 0);
+            settle();
+            float up = top(video);
+            turnOn();
+            assertEquals(what + ": the arrow alone moved it", up, top(video), 1f);
+
+            ShadowChoreographer.setPaused(true);
+            press(arrow());
+            float last = top(video);
+            assertEquals(what + ": it jumped as the bar set off", up, last, 6f);
+            for (int at = 0; at < 400; at += 20) {
+                frames(20);
+                VideoOverlayHider.applyTo(activity);
+                idle();
+                float now = top(video);
+                assertEquals(what + ": it was grown", 1f, video.getScaleY(), 0f);
+                assertTrue(what + ": it went back up", now >= last - 1f);
+                assertTrue(what + ": it jumped from " + last + " to " + now, now - last <= 30f);
+                last = now;
+            }
+            ShadowChoreographer.setPaused(false);
+            idleFor(400);
+            settle();
+            assertAway();
+            assertEquals(what + ": it was grown", 1f, video.getScaleY(), 0f);
+            assertEquals(what + ": not in the middle of the room it has", up + BAR / 2f, top(video), 1.5f);
+
+            tapArrow();
+            assertUp();
+            assertEquals(what + ": not back over the bar", up, top(video), 1f);
+            Settings.COLLAPSE_BOTTOM_BAR.save(false);
+            settle();
+            assertEquals(what + ": the video's column was left padded", 0, column.getPaddingBottom());
+        } finally {
+            for (String name : new String[] {"player_view", "48.3.3:fkz", "48.3.3:fkj"}) {
+                VideoOverlayHider.resolveForTests(name, 0);
+            }
+        }
+    }
+
     @Test
     public void offLeavesEverythingAlone() {
         String before = page();

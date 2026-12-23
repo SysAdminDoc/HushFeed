@@ -192,6 +192,42 @@ public class ShortPictureOverBarTest {
         feed.surface.setTranslationY(0f);
     }
 
+    /**
+     * A 9:16 video TikTok moved to the edge of its space, shown whole under a clear status bar. Its
+     * upper blank was taken and given back on every pass, and the picture shook by half of it (#794).
+     */
+    @Test
+    public void aFittedPictureAtTheEdgeOfItsSpaceStandsStill() {
+        SettingsStatus.videoFitEnabled = true;
+        Settings.FIT_VIDEO_TO_SCREEN.save(true);
+        feed.playFull(WIDTH, 1920);
+        float edge = (HEIGHT - FeedCellTree.BAR - STATUS - 1920) / 2f;
+        Setting<?>[][] ways = {{Settings.SEE_THROUGH_STATUS_BAR}, {Settings.SEE_THROUGH_BOTTOM_BAR},
+                {Settings.SEE_THROUGH_STATUS_BAR, Settings.SEE_THROUGH_BOTTOM_BAR}};
+        for (Setting<?>[] way : ways) {
+            for (float moved : new float[] {-edge, 0f, edge}) {
+                feed.surface.setTranslationY(moved);
+                feed.settle();
+                float solid = feed.middle(feed.surface);
+                for (Setting<?> setting : way) ((app.morphe.extension.shared.settings.BooleanSetting) setting).save(true);
+                feed.settle();
+                float at = feed.middle(feed.surface);
+                if (way.length == 1 && way[0] == Settings.SEE_THROUGH_STATUS_BAR) {
+                    assertEquals("it left the place TikTok gives it, moved " + moved, solid, at, 1f);
+                }
+                for (int pass = 0; pass < 5; pass++) {
+                    VideoOverlayHider.applyTo(feed.activity);
+                    feed.layOut();
+                    assertEquals(way[0].key + ", moved " + moved + ", pass " + pass, at, feed.middle(feed.surface), 0f);
+                }
+                for (Setting<?> setting : way) setting.resetToDefault();
+                feed.settle();
+                assertEquals("off left it somewhere else", solid, feed.middle(feed.surface), 0f);
+            }
+        }
+        feed.surface.setTranslationY(0f);
+    }
+
     /** TikTok's step of the comments opening: the picture smaller, and moved up over the sheet. */
     private static void shrink(View picture, float scale, float up) {
         picture.setScaleX(scale);

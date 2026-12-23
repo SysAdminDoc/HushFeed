@@ -813,7 +813,8 @@ public final class VideoOverlayHider {
                     && (Settings.COLLAPSE_BOTTOM_BAR.get() || CollapsibleBar.holdsAny())
                     ? bottomBar(activity, activity.findViewById(android.R.id.content)) : null,
                     overlaysOn && Settings.COLLAPSE_BOTTOM_BAR.get()) > 0f;
-            boolean stripForBar = barAway || seeThroughBar && SeeThroughBottomBar.collapseAllowed();
+            boolean clearBar = seeThroughBar && SeeThroughBottomBar.collapseAllowed();
+            boolean stripForBar = barAway || clearBar;
             // Fill the screen with the video takes that strip on an opened video too. It's the one
             // place the picture still stopped short: the feed's cells already reach the bottom edge,
             // and an opened video's cell ended a strip's height up over a black band, a box TikTok's
@@ -953,7 +954,9 @@ public final class VideoOverlayHider {
                 // Grown, not hidden: see SeeThroughStatusBar.fill. With the strip under the video
                 // gone the player reaches the bottom edge, but TikTok still centers a 9:16 picture
                 // in it, so the picture stopped short of the tabs over a black band (#218).
-                wanted[PLAYER_VIEW_TARGET] = seeThroughStatusBar || stripForBar || fillUnderBar;
+                // Not for a solid bar being put away: the picture grew at one tap on the arrow and
+                // lost its edges (#795). It comes down into the room instead (see PicturePlace).
+                wanted[PLAYER_VIEW_TARGET] = seeThroughStatusBar || clearBar || fillUnderBar;
                 wanted[BOTTOM_SPACER_TARGET] = stripForBar;
                 // With the strip under the pager gone the Following feed reaches under the bar,
                 // and only its own band still covered it there (#232).
@@ -1106,6 +1109,7 @@ public final class VideoOverlayHider {
                     bars.topGoes = hides(hidden, TRAVERSAL.selected, STATUS_BAR_SPACER_TARGET);
                     bars.bottomGoes = hides(hidden, TRAVERSAL.selected, BOTTOM_SPACER_TARGET);
                     bars.fills = wanted[PLAYER_VIEW_TARGET];
+                    bars.clear = clearBar;
                     bars.strips = strips;
                     bars.cellId = cellId;
                     if (bars.topGoes || bars.bottomGoes) {

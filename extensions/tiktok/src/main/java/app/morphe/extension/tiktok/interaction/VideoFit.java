@@ -369,12 +369,15 @@ public final class VideoFit {
 
     /**
      * Video views taller than the picture in them, with the height each was given and the picture's,
-     * for See-through bottom bar, which has to know a short picture from one that fills its view.
+     * for the switches that take the blanks around it, which have to know a short picture from one
+     * that fills its view.
      */
     private static final Map<View, int[]> PICTURES = Collections.synchronizedMap(new WeakHashMap<>());
 
     private static void notePicture(View view, Object result) {
-        int height = Settings.SEE_THROUGH_BOTTOM_BAR.get() ? size(result, "getHeight") : 0;
+        int height = Settings.SEE_THROUGH_BOTTOM_BAR.get() || Settings.SEE_THROUGH_STATUS_BAR.get()
+                || Settings.HIDE_STATUS_BAR.get() || Settings.COLLAPSE_BOTTOM_BAR.get()
+                ? size(result, "getHeight") : 0;
         int picture = height <= 0 ? 0 : WideVideo.pictureHeight(result, size(result, "getWidth"), height);
         if (picture > 0 && picture < height) PICTURES.put(view, new int[]{height, picture});
         else PICTURES.remove(view);
@@ -730,6 +733,12 @@ public final class VideoFit {
         watch.place = place;
         watch.drift = drift;
         watch.gave();
+    }
+
+    /** Whether a switch here gave {@code view} a size of its own, worked out from the space around it. */
+    public static boolean resized(View view) {
+        Watch watch = WATCHES.get(view);
+        return watch != null && (watch.width != watch.videoWidth || watch.height != watch.videoHeight);
     }
 
     private static void unwatch(View view) {

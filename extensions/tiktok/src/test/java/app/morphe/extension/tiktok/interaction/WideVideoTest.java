@@ -24,6 +24,7 @@ import android.view.View;
 import android.widget.FrameLayout;
 
 import app.morphe.extension.shared.Utils;
+import app.morphe.extension.shared.settings.BooleanSetting;
 import app.morphe.extension.tiktok.SettingsContextRule;
 import app.morphe.extension.tiktok.settings.Settings;
 
@@ -99,6 +100,10 @@ public class WideVideoTest {
         Settings.SHIFT_WIDE_VIDEOS.save(false);
         Settings.WIDE_VIDEO_BACKDROP.save(false);
         Settings.FIT_VIDEO_TO_SCREEN.save(false);
+        Settings.SEE_THROUGH_BOTTOM_BAR.save(false);
+        Settings.SEE_THROUGH_STATUS_BAR.save(false);
+        Settings.HIDE_STATUS_BAR.save(false);
+        Settings.COLLAPSE_BOTTOM_BAR.save(false);
         VideoFit.resetReportForTests();
         WideVideo.stills = oldStills;
         owner.pause().stop().destroy();
@@ -259,6 +264,31 @@ public class WideVideoTest {
         video.layout(0, 0, WIDTH, SPACE);
         VideoFit.fitted(video, new VideoFitTest.Result(WIDTH, SPACE, 0f, 0f, new Operator(Align.WIDTH)));
         assertEquals("the last video's height stayed", SPACE, VideoFit.pictureHeight(video));
+    }
+
+    /**
+     * A see-through status bar, a hidden one and a bar put away with the arrow place the picture as
+     * well, and each needs its height with the bottom bar still solid (#793, #795).
+     */
+    @Test public void everySwitchThatPlacesThePictureNotesItsHeight() {
+        space.layout(0, 0, WIDTH, SPACE);
+        video.layout(0, 0, WIDTH, SPACE);
+        VideoFitTest.Result whole = new VideoFitTest.Result(WIDTH, SPACE, 0f, 0f, new Operator(Align.MATCH_PARENT));
+        BooleanSetting[] switches = {Settings.SEE_THROUGH_STATUS_BAR, Settings.HIDE_STATUS_BAR,
+                Settings.COLLAPSE_BOTTOM_BAR};
+        for (BooleanSetting each : switches) {
+            VideoFit.fitted(video, whole);
+            assertEquals("noted with " + each.key + " off", SPACE, VideoFit.pictureHeight(video));
+            each.save(true);
+            VideoFit.fitted(video, whole);
+            assertEquals(each.key, HEIGHT, VideoFit.pictureHeight(video));
+            each.save(false);
+            // A height noted for another view size is not this one's.
+            video = new TextureView(activity);
+            space.addView(video, new FrameLayout.LayoutParams(-1, -1, Gravity.CENTER));
+            space.layout(0, 0, WIDTH, SPACE);
+            video.layout(0, 0, WIDTH, SPACE);
+        }
     }
 
     /** Fit sized the video for a space that then changed: the shift follows it into the new one. */

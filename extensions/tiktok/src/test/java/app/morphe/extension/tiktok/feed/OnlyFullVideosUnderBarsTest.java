@@ -118,26 +118,41 @@ public class OnlyFullVideosUnderBarsTest {
     }
 
     /**
-     * TikTok moves such a picture itself, up by half the strip that's gone from under the pager
-     * (47.6.3: 70.5 px), to where it was with the strip there. It's there already.
+     * TikTok moves most 9:16 pictures to the top of their space, by half the rows left over, and
+     * does that over a solid bar too (S22, 48.3.3: 70.5 px, at 75 to 1995). With the switch on such
+     * a picture was 69 px lower than over the solid bar, where nothing should change (#793).
      */
     @Test
-    public void tikToksOwnMoveChangesNothing() {
-        Settings.ONLY_FULL_VIDEOS_UNDER_BARS.save(true);
-        feed.surface.setTranslationY(-69f);
-        feed.settle();
-        assertEquals(CLEAR, feed.middle(feed.surface), 1f);
-        // TikTok puts the surface back in the middle as the next video starts.
+    public void aPictureTikTokMovedKeepsThePlaceItHasOverASolidBar() {
+        float edge = (BAR_TOP - STATUS - 1920) / 2f;
+        for (float moved : new float[] {-edge, -20f, 0f, 30f, edge}) {
+            Settings.ONLY_FULL_VIDEOS_UNDER_BARS.save(false);
+            Settings.SEE_THROUGH_BOTTOM_BAR.save(false);
+            feed.surface.setTranslationY(moved);
+            feed.settle();
+            float solid = feed.middle(feed.surface);
+            assertEquals("not where TikTok has it", CLEAR + moved, solid, 1f);
+
+            Settings.ONLY_FULL_VIDEOS_UNDER_BARS.save(true);
+            Settings.SEE_THROUGH_BOTTOM_BAR.save(true);
+            feed.settle();
+            assertEquals("moved " + moved, solid, feed.middle(feed.surface), 1f);
+            assertEquals("grown", 1f, feed.surface.getScaleY(), 0f);
+            assertEquals("TikTok's own move is gone", moved, feed.surface.getTranslationY(), 0f);
+        }
         feed.surface.setTranslationY(0f);
+    }
+
+    /**
+     * Under the gesture bar as well TikTok reckons with a taller space and moves the picture
+     * further, 91.5 px for 70.5 on the S22, and it still sits at the top of what's left.
+     */
+    @Test
+    public void aPictureMovedForATallerPageKeepsItsPlaceToo() {
+        Settings.ONLY_FULL_VIDEOS_UNDER_BARS.save(true);
+        feed.surface.setTranslationY(-(BAR_TOP - STATUS - 1920) / 2f - 21f);
         feed.settle();
-        assertBetweenTheBars("without TikTok's move");
-        feed.surface.setTranslationY(-69f);
-        feed.settle();
-        assertEquals(CLEAR, feed.middle(feed.surface), 1f);
-        Settings.ONLY_FULL_VIDEOS_UNDER_BARS.save(false);
-        Settings.SEE_THROUGH_BOTTOM_BAR.save(false);
-        feed.settle();
-        assertEquals("off took TikTok's own move away", -69f, feed.surface.getTranslationY(), 0f);
+        assertEquals("not at the top of its space", STATUS, feed.drawnTop(), 1.5f);
         feed.surface.setTranslationY(0f);
     }
 

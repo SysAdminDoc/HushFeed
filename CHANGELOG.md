@@ -54,6 +54,9 @@ Every Hushfeed release, newest first.
 * `Pages under the bar` works on Favorites on your profile too. Its grid stopped above the bar with a plain band behind the tabs, while Posts, Reposts and Likes ran on under it (#788).
 * With `Dark LIVE panels in dark mode` on, the daily ranking's rows are dark as soon as they scroll into view. New rows came in white and went dark a moment later (#159).
 * With a see-through comment sheet, "more" and "Hide" in the creator's caption at the top of the comments don't sit in a solid box anymore. The caption's words fade out before them, so nothing runs underneath (#792).
+* With `Fit the video to the screen` and `See-through status bar` on, some videos you open no longer shake up and down. They jumped between two spots on every frame (#794).
+* Putting the bar away with `Collapse the bottom bar` doesn't make a tall video bigger anymore. It grew in one jump and lost its edges. Now it slides down with the bar and stays the same size (#795).
+* `Only videos that fill the screen go under the bars` leaves a tall video right where TikTok has it above a solid bar. Most of them sat a bit lower than that (#793).
 * Deleting one of the recent searches in the Hushfeed settings takes that one off the list right away. The list could flip its order and still show the deleted one until you opened the search again.
 
 ## 0.89.0 (2026-12-22)

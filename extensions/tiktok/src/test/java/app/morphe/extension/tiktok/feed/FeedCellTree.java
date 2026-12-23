@@ -108,10 +108,14 @@ final class FeedCellTree {
 
     /** Just the video's column around {@code player}, with a short picture's blanks, for a test with a page of its own. */
     static LinearLayout videoColumn(Activity activity, View player) {
+        return videoColumn(activity, player, BLANK, BLANK);
+    }
+
+    static LinearLayout videoColumn(Activity activity, View player, int above, int below) {
         LinearLayout column = column(activity, View.NO_ID);
-        height(blank(column, TOP_ID), BLANK);
+        height(blank(column, TOP_ID), above);
         space(column).addView(player, fill());
-        height(blank(column, BOTTOM_ID), BLANK);
+        height(blank(column, BOTTOM_ID), below);
         return column;
     }
 

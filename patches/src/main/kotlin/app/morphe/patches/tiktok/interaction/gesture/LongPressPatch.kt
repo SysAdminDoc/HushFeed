@@ -216,6 +216,9 @@ val longPressPatch = bytecodePatch(
         // The menu has a timer of its own, which places the press on the whole screen where the
         // hold places it in the video, so near a side button both could take one press (#780).
         HoldTouchFingerprint.method.routeHoldStart()
+        // TikTok looks for each button where it was laid out, not where it's drawn, so with the
+        // column raised a hold on the top one, Like with the avatar hidden, was sped up (#675).
+        HoldTouchFingerprint.method.checkHoldAgainstDrawnButtons()
         // Accounts in TikTok's feed_speed_up_increase_priority test get a hold check that skips
         // its Share, Comment and Like asks, so a hold on one of them opened its menu and sped
         // the video up under it (#661). The test reads as off, and every account is asked.

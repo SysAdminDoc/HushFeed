@@ -5,11 +5,15 @@
 package app.morphe.extension.tiktok.interaction;
 
 import android.content.Context;
+import android.graphics.RectF;
 import android.os.Handler;
 import android.os.SystemClock;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewConfiguration;
 
+import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Map;
 import java.util.WeakHashMap;
 
@@ -79,6 +83,16 @@ public final class RailHold {
             return false;
         }
 
+        /** This button in every cell TikTok still holds. */
+        Collection<View> views() {
+            if (this == COMMENT) return GestureActions.commentButtons();
+            Collection<View> views = new ArrayList<>();
+            for (Map.Entry<View, Button> seen : SEEN.entrySet()) {
+                if (seen.getValue() == this) views.add(seen.getKey());
+            }
+            return views;
+        }
+
         /** Whether the long press on this button now is one the hold check just let through. */
         boolean heldJustNow() {
             return heldAt >= 0 && setting.get()
@@ -96,6 +110,9 @@ public final class RailHold {
 
     private RailHold() {
     }
+
+    /** The Share and Favorites buttons TikTok has set up, each with which one it is. Main thread only. */
+    private static final Map<View, Button> SEEN = new WeakHashMap<>();
 
     public static boolean commentStopsHold(boolean onComment) {
         return Button.COMMENT.stopsHold(onComment);
@@ -209,6 +226,7 @@ public final class RailHold {
      */
     public static void favoritesBound(View button) {
         HookStatus.bound(FAMILY, "favorites bind");
+        SEEN.put(button, Button.FAVORITES);
         Boolean longClickable = CLICK_ONLY.remove(button);
         if (longClickable == null) return;
         button.setOnLongClickListener(null);
@@ -327,7 +345,96 @@ public final class RailHold {
     /** Where TikTok gives the Share button, or one of its children, its long press. */
     public static void setShareLongClick(View button, View.OnLongClickListener listener) {
         HookStatus.bound(FAMILY, "share listener");
+        SEEN.put(button, Button.SHARE);
         button.setOnLongClickListener(listener == null ? null : new ShareMenu(listener));
+    }
+
+    private static volatile boolean describedDrawn;
+
+    /**
+     * TikTok's hold check letting a press through, as the press lands and before TikTok sets its
+     * hold to start. The check asks each side button whether the press is on it, and on most
+     * accounts a button answers from where it was laid out, leaving out any shift it's drawn with.
+     * The column is drawn higher while the captions and the buttons make room for a bar, so the
+     * top button answered for a spot below itself. With the avatar and Comments hidden that's
+     * Like, and a hold on the heart played the video at the hold speed (#675). So a press the
+     * check let through is held against the buttons as they're drawn.
+     *
+     * <p>Like counts wherever it is. The others are only looked at while they're drawn somewhere
+     * other than where they were laid out: TikTok finds them everywhere else, and its test of a
+     * press on the icon alone stands there. A button picked for the hold speed keeps it.
+     *
+     * @param letThrough TikTok's answer, non-zero for a press it will hold
+     * @param cell       the video's cell, which the press is placed in
+     */
+    public static boolean holdStarts(int letThrough, View cell, MotionEvent press) {
+        HookStatus.bound(FAMILY, "hold checked");
+        if (letThrough == 0) return false;
+        if (HushfeedPause.isPaused() || cell == null || press == null) return true;
+        float x = press.getX();
+        float y = press.getY();
+        for (View heart : GestureActions.hearts()) {
+            Drawn drawn = Drawn.in(cell, heart);
+            if (drawn == null || !drawn.box.contains(x, y)) continue;
+            HookStatus.bound(FAMILY, "hold kept off like");
+            if (!describedDrawn) {
+                describedDrawn = true;
+                Logger.printInfo(() -> "Rail hold: TikTok's check let a press on Like through, so it isn't held here. Like is drawn "
+                        + Math.round(drawn.right) + " px across and " + Math.round(drawn.down)
+                        + " px down from where it was laid out");
+            }
+            return false;
+        }
+        for (Button button : Button.values()) {
+            for (View view : button.views()) {
+                Drawn drawn = Drawn.in(cell, view);
+                if (drawn == null || !drawn.moved() || !drawn.box.contains(x, y) || !button.stopsHold(true)) continue;
+                HookStatus.bound(FAMILY, "hold kept off " + button.label);
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** Where a view is drawn in its cell, and how far that is from where it was laid out. */
+    private static final class Drawn {
+        final RectF box;
+        float right;
+        float down;
+
+        private Drawn(View view) {
+            box = new RectF(0, 0, view.getWidth(), view.getHeight());
+        }
+
+        /** Null when the view isn't on screen in that cell. */
+        static Drawn in(View cell, View view) {
+            if (!view.isShown()) return null;
+            Drawn drawn = new Drawn(view);
+            for (View at = view; at != cell; ) {
+                if (!(at.getParent() instanceof View)) return null;
+                View parent = (View) at.getParent();
+                drawn.scale(at);
+                drawn.right += at.getTranslationX();
+                drawn.down += at.getTranslationY();
+                drawn.box.offset(at.getX() - parent.getScrollX(), at.getY() - parent.getScrollY());
+                at = parent;
+            }
+            return drawn;
+        }
+
+        private void scale(View at) {
+            float across = at.getScaleX();
+            float down = at.getScaleY();
+            if (across == 1f && down == 1f) return;
+            float pivotX = at.getPivotX();
+            float pivotY = at.getPivotY();
+            box.set(pivotX + (box.left - pivotX) * across, pivotY + (box.top - pivotY) * down,
+                    pivotX + (box.right - pivotX) * across, pivotY + (box.bottom - pivotY) * down);
+        }
+
+        boolean moved() {
+            return Math.abs(right) >= 1f || Math.abs(down) >= 1f;
+        }
     }
 
     /** In uptime: until when the press TikTok is holding, or about to, can still end in a long press. 0 for none. */
@@ -372,8 +479,10 @@ public final class RailHold {
     static void resetForTests() {
         forgetPasses();
         CLICK_ONLY.clear();
+        SEEN.clear();
         describedGate = false;
         describedLikeGate = false;
+        describedDrawn = false;
     }
 
     /**

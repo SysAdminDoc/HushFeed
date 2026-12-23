@@ -46,7 +46,9 @@ import app.morphe.extension.tiktok.speed.PlaybackSpeedPatch;
 import app.morphe.extension.tiktok.wellbeing.SleepTimer;
 import java.lang.ref.WeakReference;
 import java.lang.reflect.Method;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.WeakHashMap;
@@ -127,6 +129,26 @@ public final class GestureActions {
             if (entry.getKey() != owner && entry.getValue().get() == view) entry.getValue().clear();
         }
         HEARTS.put(owner, new WeakReference<>(view));
+    }
+
+    /** Every heart TikTok still holds, for the hold speed's check of where a press landed (#675). */
+    static List<View> hearts() {
+        List<View> views = new ArrayList<>();
+        for (WeakReference<View> heart : HEARTS.values()) {
+            View view = heart.get();
+            if (view != null) views.add(view);
+        }
+        return views;
+    }
+
+    /** Every comment button TikTok still holds, for the same check. */
+    static List<View> commentButtons() {
+        List<View> views = new ArrayList<>();
+        for (CommentControl control : COMMENTS.values()) {
+            View view = control.view.get();
+            if (view != null) views.add(view);
+        }
+        return views;
     }
 
     /**

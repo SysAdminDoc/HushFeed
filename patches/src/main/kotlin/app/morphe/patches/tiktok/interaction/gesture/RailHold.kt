@@ -597,6 +597,37 @@ internal fun MutableMethod.routeHoldStart() {
     )
 }
 
+/**
+ * Hands the hold check's answer to the extension as the press lands, with the cell the press is
+ * placed in and the press, so a hold never starts on a button that's drawn away from where TikTok
+ * looks for it (#675). The cell and the press are read from the listener's own parameters, so a
+ * build that writes over either is refused.
+ */
+internal fun MutableMethod.checkHoldAgainstDrawnButtons() {
+    val code = implementation!!.instructions.toList()
+    val asks = code.indices.filter { code[it].asksHoldCheck() }
+    if (asks.size != 1) throw PatchException("Long-press controls: $definingClass->$name runs its hold check in ${asks.size} places, not one.")
+    val moveAt = asks.single() + 1
+    if (code.getOrNull(moveAt)?.opcode != Opcode.MOVE_RESULT || moveAt + 1 in branchTargets()) {
+        throw PatchException("Long-press controls: $definingClass->$name no longer reads its hold check's answer on its own.")
+    }
+    val registers = implementation!!.registerCount
+    val press = registers - 1
+    val cell = registers - 2
+    if (press > 15) throw PatchException("Long-press controls: $definingClass->$name keeps its press past the registers the hook can reach.")
+    if (code.any { it.writes(press) || it.writes(cell) }) {
+        throw PatchException("Long-press controls: $definingClass->$name writes over its press or its cell.")
+    }
+    val answer = (code[moveAt] as OneRegisterInstruction).registerA
+    addInstructions(
+        moveAt + 1,
+        """
+            invoke-static {v$answer, v$cell, v$press}, $RAIL_HOLD_EXTENSION->holdStarts(I${VIEW}Landroid/view/MotionEvent;)Z
+            move-result v$answer
+        """,
+    )
+}
+
 /** Sends each of the method's long-click sets through [hook], which wraps TikTok's listener. */
 internal fun MutableMethod.routeLongClicks(hook: String) {
     val sites = implementation!!.instructions.withIndex().filter { it.value.setsLongClick() }.map { it.index }

@@ -363,6 +363,60 @@ class RailHoldHookTest {
         before.indices.filter { it != 3 }.forEach { assertSame(before[it], after[it]) }
     }
 
+    /** 48.3.3's press branch: the hold check asked with the press's place, its answer branched on. */
+    private fun holdPress(beforeAsk: String = "", registers: Int = 11, afterAsk: String = "move-result v0") =
+        method("LX/0ATZ;", "onTouch", listOf(view, "Landroid/view/MotionEvent;"), "Z", registers, """
+            iget-object v4, p0, LX/0ATZ;->LLJLIL:$EDGE_SPEEDUP_ABILITY
+            invoke-virtual {v4}, Ljava/lang/Object;->hashCode()I
+            move-result v7
+            if-eqz v7, :press
+            :done
+            invoke-interface {v4}, $EDGE_SPEEDUP_ABILITY->KG2()Z
+            move-result v0
+            return v0
+            :press
+            $beforeAsk
+            const/4 v1, 0x0
+            const/4 v0, 0x0
+            invoke-interface {v4, v1, v0}, $EDGE_SPEEDUP_ABILITY->zQ0(FF)Z
+            $afterAsk
+            if-eqz v0, :done
+            goto :done
+        """)
+
+    @Test
+    fun `the hold check's answer goes through the extension with the cell and the press`() {
+        val method = holdPress()
+        val before = method.implementation!!.instructions.toList()
+        val kept = branches(before)
+        val moveAt = before.indexOfFirst { it.asksHoldCheck() } + 1
+
+        method.checkHoldAgainstDrawnButtons()
+
+        val after = method.implementation!!.instructions.toList()
+        assertEquals(before.size + 2, after.size)
+        assertEquals(Opcode.INVOKE_STATIC, after[moveAt + 1].opcode)
+        assertExtensionCall(after[moveAt + 1], "holdStarts", listOf("I", view, "Landroid/view/MotionEvent;"), "Z")
+        val call = after[moveAt + 1] as FiveRegisterInstruction
+        assertEquals("TikTok's answer, the cell and the press", listOf(3, 0, 9, 10),
+            listOf(call.registerCount, call.registerC, call.registerD, call.registerE))
+        assertEquals(Opcode.MOVE_RESULT, after[moveAt + 2].opcode)
+        assertEquals(0, (after[moveAt + 2] as OneRegisterInstruction).registerA)
+        before.forEachIndexed { index, instruction -> assertSame(instruction, after[if (index <= moveAt) index else index + 2]) }
+        assertBranchesKept(kept, after)
+    }
+
+    @Test
+    fun `a hold listener that lost its press, its cell or its one check is refused`() {
+        for (lost in listOf("const/4 v10, 0x0", "move-object v9, v4")) {
+            assertThrows(PatchException::class.java) { holdPress(beforeAsk = lost).checkHoldAgainstDrawnButtons() }
+        }
+        val twice = "invoke-interface {v4, v7, v7}, $EDGE_SPEEDUP_ABILITY->zQ0(FF)Z"
+        assertThrows(PatchException::class.java) { holdPress(beforeAsk = twice).checkHoldAgainstDrawnButtons() }
+        assertThrows(PatchException::class.java) { holdPress(afterAsk = "const/4 v0, 0x0").checkHoldAgainstDrawnButtons() }
+        assertThrows(PatchException::class.java) { holdPress(registers = 17).checkHoldAgainstDrawnButtons() }
+    }
+
     @Test
     fun `a hold listener that posts nothing is refused`() {
         assertThrows(PatchException::class.java) { holdTouch().routeHoldStart() }

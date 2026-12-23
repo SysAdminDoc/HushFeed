@@ -388,6 +388,29 @@ class RailHoldAnchorsTest {
             }
             assertTrue("${apk.name}: the listener no longer runs the hold check", instructions.any { it.asksHoldCheck() })
             assertEquals("${apk.name}: the listener posts its hold once (#780)", 1, instructions.count { it.postsLater() })
+
+            // The check's yes goes on to the post, with the extension's look at the drawn buttons between (#675).
+            fun kind(opcode: Opcode) = if (opcode == Opcode.GOTO_16 || opcode == Opcode.GOTO_32) Opcode.GOTO else opcode
+            val mutable = MutableMethod(taken.single().second)
+            val stock = mutable.implementation!!.instructions.map { kind(it.opcode) }.filter { it != Opcode.NOP }
+            mutable.checkHoldAgainstDrawnButtons()
+            val code = mutable.implementation!!.instructions.toList()
+            val hookAt = code.indexOfFirst { it.asksHoldCheck() } + 2
+            val hook = code[hookAt] as FiveRegisterInstruction
+            assertEquals("$RAIL_HOLD_EXTENSION->holdStarts(ILandroid/view/View;Landroid/view/MotionEvent;)Z",
+                (hook as ReferenceInstruction).reference.toString())
+            val answer = (code[hookAt - 1] as OneRegisterInstruction).registerA
+            val registers = mutable.implementation!!.registerCount
+            assertEquals("${apk.name}: the answer, the cell and the press", listOf(3, answer, registers - 2, registers - 1),
+                listOf(hook.registerCount, hook.registerC, hook.registerD, hook.registerE))
+            assertEquals(Opcode.MOVE_RESULT, code[hookAt + 1].opcode)
+            assertEquals(answer, (code[hookAt + 1] as OneRegisterInstruction).registerA)
+            assertEquals("${apk.name}: a no doesn't skip the post", Opcode.IF_EQZ, code[hookAt + 2].opcode)
+            assertEquals(answer, (code[hookAt + 2] as OneRegisterInstruction).registerA)
+            assertTrue("${apk.name}: a yes doesn't go on to the post", code.drop(hookAt + 3).any { it.postsLater() })
+            assertEquals("${apk.name}: TikTok's hold listener changed", stock,
+                code.filterIndexed { index, _ -> index != hookAt && index != hookAt + 1 }
+                    .map { kind(it.opcode) }.filter { it != Opcode.NOP })
         }
     }
 
@@ -529,6 +552,8 @@ class RailHoldAnchorsTest {
         assertTrue("Share's long presses are not wrapped", source.contains("ShareViewCreatedFingerprint.method.routeLongClicks(\"setShareLongClick\")"))
         assertTrue("Like's hit test still turns a press down unlooked on accounts without the held repost",
             source.contains(".letLikeHitTestLook()"))
+        assertTrue("a hold still starts on a button drawn away from where TikTok looks for it",
+            source.contains("HoldTouchFingerprint.method.checkHoldAgainstDrawnButtons()"))
     }
 
     /** One fixture's classes by type; methods are walked on each ask, never held (the dex has millions). */

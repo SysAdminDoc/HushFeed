@@ -12,6 +12,7 @@ import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.Opcodes
 import com.android.tools.smali.dexlib2.iface.Method
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import com.android.tools.smali.dexlib2.immutable.ImmutableMethod
 import com.android.tools.smali.dexlib2.immutable.ImmutableMethodImplementation
@@ -79,6 +80,34 @@ class TranslateIntoAnchorsTest {
                 before.map { it.opcode },
                 after.filterIndexed { index, _ -> index !in added }.map { it.opcode },
             )
+        }
+    }
+
+    @Test
+    fun `each declared build fills one map with the languages it translates captions live into`() {
+        Fixtures.forEachDeclared { apk ->
+            val version = Fixtures.versionOf(apk)
+            val container = Fixtures.dexContainer(apk, Opcodes.getDefault())
+            val fields = container.dexEntryNames.flatMap { entry ->
+                container.getEntry(entry)!!.dexFile.classes.flatMap { classDef ->
+                    classDef.methods.filter { it.name == "<clinit>" }.mapNotNull { it.liveLanguagesField() }
+                }
+            }
+            assertEquals("$version: lists of live languages: $fields", 1, fields.size)
+
+            val stub = MutableMethod(
+                ImmutableMethod(
+                    TRANSLATE_INTO_EXTENSION, "liveLanguages", listOf(ImmutableMethodParameter("I", null, null)),
+                    "Ljava/lang/Object;", AccessFlags.STATIC.value, null, null,
+                    ImmutableMethodImplementation(1, listOf(ImmutableInstruction11x(Opcode.RETURN_OBJECT, 0)), null, null),
+                ),
+            )
+            assertTrue(stub.isLiveLanguagesStub())
+            stub.readFrom(fields.single())
+            val body = stub.implementation!!.instructions.toList()
+            assertEquals(listOf(Opcode.SGET_OBJECT, Opcode.RETURN_OBJECT), body.take(2).map { it.opcode })
+            assertEquals(fields.single(), body.first().getReference<FieldReference>())
+            assertEquals(listOf(0, 0), body.take(2).map { (it as OneRegisterInstruction).registerA })
         }
     }
 

@@ -333,6 +333,7 @@ val commentTranslationPatch = bytecodePatch(
         // TranslateIntoAnchorsTest.
         val translateInto = try {
             hookTranslateInto()
+            readLiveLanguages()
             true
         } catch (problem: Exception) {
             if (packageMetadata.versionName in declaredVersions()) throw problem

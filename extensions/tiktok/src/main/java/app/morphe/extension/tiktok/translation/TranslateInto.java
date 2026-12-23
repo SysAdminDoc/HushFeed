@@ -7,6 +7,7 @@ package app.morphe.extension.tiktok.translation;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 
 import app.morphe.extension.shared.Logger;
@@ -33,6 +34,11 @@ public final class TranslateInto {
     /** The language TikTok was last told to translate into, for the export (#786). */
     private static volatile String lastTarget;
 
+    /** What {@link #liveLanguages} answers on a build whose list the patch didn't find. */
+    private static final Object UNREAD = new Object();
+    /** A test's stand-in for TikTok's list, {@link #UNREAD} without one. */
+    private static volatile Object liveForTests = UNREAD;
+
     private TranslateInto() {
     }
 
@@ -46,6 +52,49 @@ public final class TranslateInto {
         String target = chosenOr(tikToks);
         lastTarget = target;
         return target;
+    }
+
+    /**
+     * Whether TikTok translates captions live into {@code language} (#786). Its server sends the
+     * languages as a map (octr_target_language_code), and TikTok takes one that's a key or a value
+     * in it, in capitals or not. With no map it translates into none. Where the list can't be read
+     * this says yes, so nothing is put on a list nobody saw.
+     */
+    public static boolean offersLive(String language) {
+        try {
+            Object listed = liveForTests != UNREAD ? liveForTests : liveLanguages(0);
+            if (listed == UNREAD) return true;
+            if (!(listed instanceof Map<?, ?>)) return false;
+            for (Map.Entry<?, ?> entry : ((Map<?, ?>) listed).entrySet()) {
+                if (language.equalsIgnoreCase(String.valueOf(entry.getKey()))
+                        || language.equalsIgnoreCase(String.valueOf(entry.getValue()))) {
+                    return true;
+                }
+            }
+            return false;
+        } catch (Exception ex) {
+            Logger.printDebug(() -> "[TranslateInto] couldn't read the live translation languages", ex);
+            return true;
+        }
+    }
+
+    /**
+     * TikTok's list of languages for live caption translations, or null when it has none. The patch
+     * replaces this body with a read of TikTok's own field. {@code spare} is always 0: the patched
+     * body uses it as its working register.
+     */
+    static Object liveLanguages(int spare) {
+        return UNREAD;
+    }
+
+    /** Stands {@code listed} in for TikTok's list, null being none sent. */
+    public static void liveLanguagesForTests(Map<String, String> listed) {
+        liveForTests = listed;
+    }
+
+    public static void resetForTests() {
+        liveForTests = UNREAD;
+        lastTarget = null;
     }
 
     private static String chosenOr(String tikToks) {

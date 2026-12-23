@@ -19,17 +19,25 @@ import java.util.List;
  * account whose captions stay in their own language says which side turned it down (#786).
  *
  * <p>TikTok 48.3.3 shows a track the server sent in the reader's language when there is one. With
- * none it asks for a live translation, and only for a video whose original caption language says
- * {@code canTranslateRealtimeSkipTranslationLangCheck}. A video with neither can't be translated by
- * the app, whatever its settings say. No language is counted, only the outcome's name.
+ * none it asks for a live translation, and only when all of these hold: the video's original
+ * caption language says {@code canTranslateRealtimeSkipTranslationLangCheck}, the reader's language
+ * is one its server lists for live translations, and the video came with a track in its original
+ * language to translate. A video that fails one can't be translated by the app, whatever its
+ * settings say. TikTok's {@code feed_translation_reverse} test turns live translation off as well,
+ * and Bring back TikTok's translation answers that one. No language is counted, only the outcome's
+ * name.
  */
 final class CaptionTranslations {
     /** The export's line for the For You videos that came with captions. */
     static final String SOURCE = "Caption translation";
     /** A track in the reader's language came with the video. */
     static final String READY = "ready";
-    /** No such track, and the video may be translated live. */
+    /** No such track, and TikTok's own checks let the video be translated live. */
     static final String LIVE = "liveAllowed";
+    /** The video may be translated live, but not into the reader's language. */
+    static final String LIVE_LANGUAGE = "liveLanguageNotOffered";
+    /** The video may be translated live, but came with no track in its original language. */
+    static final String LIVE_TRACK = "noOriginalTrack";
     static final String NEITHER = "notOffered";
     /** The captions are in the language TikTok translates into. */
     static final String SAME = "sameLanguage";
@@ -42,11 +50,14 @@ final class CaptionTranslations {
     private static final class Offer {
         final String original;
         final List<String> tracks;
+        /** The language of the track that's in the original one, or null when none came. */
+        final String originalTrack;
         final boolean live;
 
-        Offer(String original, List<String> tracks, boolean live) {
+        Offer(String original, List<String> tracks, String originalTrack, boolean live) {
             this.original = original;
             this.tracks = tracks;
+            this.originalTrack = originalTrack;
             this.live = live;
         }
     }
@@ -64,14 +75,21 @@ final class CaptionTranslations {
         String original = language == null ? null : Reflect.string(language, "getLanguageCode", "languageCode");
         if (original == null || original.isEmpty() || !(list instanceof List<?>) || ((List<?>) list).isEmpty()) return;
         List<String> tracks = new ArrayList<>();
+        // TikTok finds the original track by its language's number, not by its code.
+        Object id = Reflect.readField(language, "languageId");
+        String originalTrack = null;
         for (Object track : ((List<?>) list).toArray()) {
             String code = track == null ? null : Reflect.string(track, "getLanguageCode", "languageCode");
-            if (code != null) tracks.add(code);
+            if (code == null) continue;
+            tracks.add(code);
+            if (originalTrack == null && id != null && id.equals(Reflect.readField(track, "languageId"))) {
+                originalTrack = code;
+            }
         }
         boolean live = Boolean.TRUE.equals(
                 Reflect.readField(language, "canTranslateRealtimeSkipTranslationLangCheck"));
         if (PENDING.size() == WAITING) PENDING.removeFirst();
-        PENDING.addLast(new Offer(original, tracks, live));
+        PENDING.addLast(new Offer(original, tracks, originalTrack, live));
     }
 
     /**
@@ -91,8 +109,14 @@ final class CaptionTranslations {
     private static String kind(Offer offer, String target) {
         // TikTok compares these codes exactly, capitals included.
         if (offer.original.equals(target)) return SAME;
-        String kind = offer.tracks.contains(target) ? READY : offer.live ? LIVE : NEITHER;
+        String kind = offer.tracks.contains(target) ? READY : offer.live ? liveKind(offer, target) : NEITHER;
         return DoNotAutoTranslate.lastListHolds(offer.original) ? kind + KEPT : kind;
+    }
+
+    /** What TikTok makes of a video its server lets be translated live. */
+    private static String liveKind(Offer offer, String target) {
+        if (!TranslateInto.offersLive(target)) return LIVE_LANGUAGE;
+        return offer.originalTrack == null || offer.originalTrack.equals(target) ? LIVE_TRACK : LIVE;
     }
 
     static synchronized void resetForTests() {

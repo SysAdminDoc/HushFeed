@@ -4,10 +4,12 @@
  */
 package app.morphe.patches.tiktok.misc.translation
 
+import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.patch.mutableClassDefBy
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
+import app.morphe.util.addInstructions
 import app.morphe.util.addInstructionsAtControlFlowLabel
 import app.morphe.util.findInstructionIndicesReversedOrThrow
 import app.morphe.util.getReference
@@ -15,6 +17,7 @@ import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.Method
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.StringReference
 
 private const val PATCH_NAME = "Translate comments"
@@ -60,6 +63,52 @@ internal fun hookTranslateInto() {
     }
     answers.single().sendTargetThroughExtension()
 }
+
+/** The server setting that lists the languages TikTok translates captions live into. */
+private const val LIVE_LANGUAGES = "octr_target_language_code"
+
+/** The class initializer that reads [LIVE_LANGUAGES] into a map of its own (09N3 on 48.3.3). */
+internal object LiveLanguagesFingerprint : Fingerprint(
+    name = "<clinit>",
+    returnType = "V",
+    strings = listOf(LIVE_LANGUAGES),
+    custom = { method, _ -> method.liveLanguagesField() != null },
+)
+
+/** The one map a class initializer that spells [LIVE_LANGUAGES] fills, or null. */
+internal fun Method.liveLanguagesField(): FieldReference? {
+    val instructions = implementation?.instructions?.toList() ?: return null
+    if (instructions.none { it.getReference<StringReference>()?.string == LIVE_LANGUAGES }) return null
+    return instructions.filter { it.opcode == Opcode.SPUT_OBJECT }
+        .mapNotNull { it.getReference<FieldReference>() }
+        .singleOrNull { it.definingClass == definingClass && it.type == "Ljava/util/Map;" }
+}
+
+/**
+ * Lets the diagnostic report say whether TikTok translates captions live into the reader's
+ * language (#786). Nothing the reader sees hangs on it, so a build without the list only goes
+ * without that line's detail.
+ */
+internal fun readLiveLanguages() {
+    val field = LiveLanguagesFingerprint.methodOrNull?.liveLanguagesField()
+    if (field == null) {
+        println("[$PATCH_NAME] Left out the live caption languages: no list of them found.")
+        return
+    }
+    mutableClassDefBy(TRANSLATE_INTO).methods.single { it.isLiveLanguagesStub() }.readFrom(field)
+}
+
+internal fun Method.isLiveLanguagesStub() =
+    name == "liveLanguages" && returnType == "Ljava/lang/Object;" && parameterTypes.map { it.toString() } == listOf("I")
+
+/** The stub answers with [field]. p0 is its spare argument, so it needs no register of its own. */
+internal fun MutableMethod.readFrom(field: FieldReference) = addInstructions(
+    0,
+    """
+        sget-object p0, ${field.definingClass}->${field.name}:${field.type}
+        return-object p0
+    """,
+)
 
 /** Each returned language goes through TranslateInto.target, at the return's own label. */
 internal fun MutableMethod.sendTargetThroughExtension() {

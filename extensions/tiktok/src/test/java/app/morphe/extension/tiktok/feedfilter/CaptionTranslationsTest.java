@@ -12,6 +12,7 @@ import com.ss.android.ugc.aweme.feed.model.Aweme;
 import com.ss.android.ugc.aweme.feed.model.FeedItemList;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import org.junit.After;
 import org.junit.Before;
@@ -33,16 +34,22 @@ public class CaptionTranslationsTest {
     /** CaptionLanguage as 48.3.3 has it, the server's word on live translation included. */
     public static final class Language {
         public final String languageCode;
+        public final long languageId;
         public final Boolean canTranslateRealtimeSkipTranslationLangCheck;
         Language(String code, Boolean live) {
             languageCode = code;
+            languageId = code.hashCode();
             canTranslateRealtimeSkipTranslationLangCheck = live;
         }
     }
 
     public static final class Track {
         public final String languageCode;
-        Track(String code) { languageCode = code; }
+        public final long languageId;
+        Track(String code) {
+            languageCode = code;
+            languageId = code.hashCode();
+        }
     }
 
     public static final class Model {
@@ -85,7 +92,7 @@ public class CaptionTranslationsTest {
         FeedItemsFilter.resetDiagnosticsForTests();
         Settings.TRANSLATE_INTO.resetToDefault();
         Settings.DONT_AUTO_TRANSLATE_LANGUAGES.resetToDefault();
-        TranslateInto.target(null);
+        TranslateInto.resetForTests();
         DoNotAutoTranslate.withExcluded(null);
     }
 
@@ -138,6 +145,49 @@ public class CaptionTranslationsTest {
 
         assertEquals("Caption translation: 1 lists, 2 items, 0 removed. "
                 + "Kinds: liveAllowed 1, liveAllowed:dontTranslateList 1", line());
+    }
+
+    /**
+     * The server's word on a video isn't all TikTok asks before it translates its captions live. An
+     * account whose language isn't on its list had every such video down as liveAllowed, and the
+     * export put on the app what TikTok's server had turned down.
+     */
+    @Test public void aLanguageTikTokDoesntTranslateLiveIntoIsSaid() {
+        TranslateInto.target("zh-Hans");
+        TranslateInto.liveLanguagesForTests(Collections.singletonMap("en", "en-US"));
+        page(new Item("live", new Model(new Language("ja", true), "ja")),
+                new Item("ready", new Model(new Language("ja", true), "ja", "zh-Hans")),
+                new Item("neither", new Model(new Language("ja", false), "ja")));
+
+        assertEquals("Caption translation: 1 lists, 3 items, 0 removed. "
+                + "Kinds: liveLanguageNotOffered 1, notOffered 1, ready 1", line());
+    }
+
+    @Test public void anAccountThatGotNoListIsSaidToo() {
+        TranslateInto.target("en");
+        TranslateInto.liveLanguagesForTests(null);
+        page(new Item("live", new Model(new Language("ja", true), "ja")));
+
+        assertEquals("Caption translation: 1 lists, 1 items, 0 removed. Kinds: liveLanguageNotOffered 1", line());
+    }
+
+    /** TikTok looks through the keys and the values both, capitals or not. */
+    @Test public void aLanguageOnTikToksLiveListCountsAsAllowed() {
+        TranslateInto.target("zh-Hans");
+        TranslateInto.liveLanguagesForTests(Collections.singletonMap("zh", "ZH-HANS"));
+        page(new Item("value", new Model(new Language("ja", true), "ja")));
+        TranslateInto.liveLanguagesForTests(Collections.singletonMap("zh-hans", "cmn"));
+        page(new Item("key", new Model(new Language("ko", true), "ko")));
+
+        assertEquals("Caption translation: 2 lists, 2 items, 0 removed. Kinds: liveAllowed 2", line());
+    }
+
+    /** Without a track in the original language there's nothing for TikTok to translate from. */
+    @Test public void aVideoWithNoOriginalTrackIsSaid() {
+        TranslateInto.target("es");
+        page(new Item("other", new Model(new Language("en", true), "de")));
+
+        assertEquals("Caption translation: 1 lists, 1 items, 0 removed. Kinds: noOriginalTrack 1", line());
     }
 
     @Test public void theReadersOwnChoiceInHushfeedIsTheLanguageCounted() {

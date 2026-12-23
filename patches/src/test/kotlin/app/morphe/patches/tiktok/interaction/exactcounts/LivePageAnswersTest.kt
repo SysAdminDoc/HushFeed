@@ -12,6 +12,7 @@ import app.morphe.util.getReference
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.Opcodes
 import com.android.tools.smali.dexlib2.iface.Method
+import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.Instruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
@@ -76,6 +77,30 @@ class LivePageAnswersTest {
             }
             assertEquals("nothing of TikTok's is gone", request.code().size + 5 + 5 + 2, code.size)
             assertEquals(BridgeTypeFlow.check(request).map { it.message }, BridgeTypeFlow.check(hooked).map { it.message })
+        }
+    }
+    @Test
+    fun `the list a worker fetches before Viewer rankings opens passes the score hook`() {
+        Fixtures.forEachDeclared { apk ->
+            val version = Fixtures.versionOf(apk)
+            val container = Fixtures.dexContainer(apk, Opcodes.getDefault())
+            val worker = container.dexEntryNames.firstNotNullOf { entry ->
+                container.getEntry(entry)!!.dexFile.classes.firstOrNull { it.type == PREFETCH_WORKER }
+            }
+            val saves = worker.methods.filter { it.isPrefetchSave() }
+            assertEquals(version, PREFETCH_SAVES.sorted(), saves.map { it.name }.sorted())
+            for (save in saves) {
+                val hooked = MutableMethod(save).apply { hookPrefetchedList(prefetchedList(save)) }
+                val code = hooked.code()
+                val call = code.indices.single { code[it].getReference<MethodReference>()?.definingClass == scores }
+                assertEquals("prefetched", code[call].getReference<MethodReference>()!!.name)
+                // The map is the worker's list, before TikTok reads or keeps any of it.
+                assertEquals("toHashMap", code[call - 2].getReference<MethodReference>()!!.name)
+                assertEquals((code[call - 1] as OneRegisterInstruction).registerA,
+                    (code[call] as FiveRegisterInstruction).registerC)
+                assertEquals("nothing of TikTok's is gone", save.code().size + 1, code.size)
+                assertEquals(BridgeTypeFlow.check(save).map { it.message }, BridgeTypeFlow.check(hooked).map { it.message })
+            }
         }
     }
 }

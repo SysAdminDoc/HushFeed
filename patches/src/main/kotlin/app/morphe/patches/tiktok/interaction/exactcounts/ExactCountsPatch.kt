@@ -9,6 +9,7 @@ import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.literal
 import app.morphe.patcher.methodCall
 import app.morphe.patcher.patch.PatchException
+import app.morphe.patcher.patch.classDefByOrNull
 import app.morphe.patcher.patch.mutableClassDefBy
 import app.morphe.patcher.patch.packageMetadata
 import app.morphe.patches.tiktok.misc.settings.configurableBytecodePatch as bytecodePatch
@@ -180,6 +181,17 @@ internal val supporterScoresPatch = bytecodePatch {
             if (declaredBuild) livePageAnswers(it) else runCatching { livePageAnswers(it) }.getOrNull()
         }
         if (answers != null) pageRequest.hookLivePageAnswers(answers)
+        // Viewer rankings gets its first list from a worker that asked before the sheet opened.
+        val saves = classDefByOrNull(PREFETCH_WORKER)?.methods?.filter { it.isPrefetchSave() }.orEmpty()
+        if (declaredBuild && saves.map { it.name }.toSet() != PREFETCH_SAVES) {
+            throw PatchException("LIVE supporter scores: the prefetch worker saves by ${saves.map { it.name }}")
+        }
+        if (saves.isNotEmpty()) {
+            mutableClassDefBy(PREFETCH_WORKER).methods.filter { it.isPrefetchSave() }.forEach { save ->
+                val list = if (declaredBuild) prefetchedList(save) else runCatching { prefetchedList(save) }.getOrNull()
+                if (list != null) save.hookPrefetchedList(list)
+            }
+        }
     }
 }
 

@@ -20,7 +20,12 @@ import com.bytedance.android.livesdk.model.message.Contributor;
 import com.bytedance.android.livesdk.model.message.RoomUserSeqMessage;
 
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -140,6 +145,71 @@ public class LivePageScoresTest {
         // The next room's header replaces the last one's.
         LiveMentions.onMessage(new RoomUserSeqMessage(ROOM + 1, new Contributor(new User(BEN, "Ben"), 5_000)));
         assertSame(answer, LivePageScores.body(RANKING, answer));
+    }
+
+    /** A row the way the prefetch worker hands it over: a map, with its numbers as doubles. */
+    private static Map<String, Object> saved(long user, double score, String text) {
+        Map<String, Object> person = new HashMap<>();
+        person.put("id_str", String.valueOf(user));
+        Map<String, Object> row = new HashMap<>();
+        row.put("user", person);
+        row.put("score", score);
+        row.put("gap_description", text);
+        return row;
+    }
+
+    @Test public void theListFetchedBeforeTheSheetOpensHasWholeScoresToo() {
+        Map<String, Object> anna = saved(ANNA, 51d, "10+");
+        Map<String, Object> ben = saved(BEN, 10d, "10+");
+        Map<String, Object> cut = saved(3, 2_104d, "1K+");
+        Map<String, Object> own = saved(4, 40d, "10+");
+        List<Object> ranks = new ArrayList<>(Arrays.asList(anna, ben, cut));
+        Map<String, Object> data = new HashMap<>();
+        data.put("ranks", ranks);
+        data.put("self_info", own);
+        Map<String, Object> page = new HashMap<>();
+        page.put("data", data);
+        page.put("nothing", null);
+        LivePageScores.prefetched(page);
+        assertEquals("51", anna.get("gap_description"));
+        assertEquals("a score TikTok cut too keeps its text", "10+", ben.get("gap_description"));
+        assertEquals("2,104", cut.get("gap_description"));
+        assertEquals("the row of whoever is watching stays", "10+", own.get("gap_description"));
+        // The page is handed the same maps, lists and numbers it was before.
+        assertSame(data, page.get("data"));
+        assertSame(ranks, data.get("ranks"));
+        assertSame(anna, ranks.get(0));
+        assertEquals(51d, anna.get("score"));
+        assertEquals("nothing else was added", 2, page.size());
+    }
+
+    @Test public void aBattlesListFetchedBeforehandLosesTheScoreRuleToo() {
+        Map<String, Object> rule = new HashMap<>();
+        rule.put("normal_control_applied", true);
+        rule.put("team", 2d);
+        Map<String, Object> page = new HashMap<>();
+        page.put("armies", new ArrayList<>(Arrays.asList(rule)));
+        LivePageScores.prefetched(page);
+        assertEquals(false, rule.get("normal_control_applied"));
+        assertEquals(2d, rule.get("team"));
+    }
+
+    @Test public void anotherPagesSavedDataAndSwitchesThatAreOffChangeNothing() {
+        Map<String, Object> shop = new HashMap<>();
+        shop.put("rows", new ArrayList<>(Arrays.asList(saved(ANNA, 1_448d, "1K+"))));
+        Map<String, Object> before = new HashMap<>(shop);
+        LivePageScores.prefetched(shop);
+        assertEquals(before, shop);
+        assertEquals("1K+", ((Map<?, ?>) ((List<?>) shop.get("rows")).get(0)).get("gap_description"));
+        LivePageScores.prefetched(null);
+
+        Settings.SHOW_EXACT_COUNTS.save(false);
+        Settings.SHOW_EXACT_BATTLE_SCORES.save(false);
+        Map<String, Object> anna = saved(ANNA, 1_448d, "1K+");
+        Map<String, Object> list = new HashMap<>();
+        list.put("ranks", new ArrayList<>(Arrays.asList(anna)));
+        LivePageScores.prefetched(list);
+        assertEquals("1K+", anna.get("gap_description"));
     }
 
     /** The battle info answer's rule and rows, by BattleInfoResponse's own names. */

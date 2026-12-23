@@ -30,7 +30,8 @@ import app.morphe.extension.tiktok.feed.ExactCounts;
  * Whole supporter scores in the LIVE sheets TikTok draws as web pages (#552): Viewer rankings and
  * a battle's contributors. Such a page asks TikTok's server for its own list through the LIVE
  * fetch bridge, so nothing the app's Java code formats or decodes is on its way. What the page
- * gets passes here first, as the server's own JSON.
+ * gets passes here first, as the server's own JSON. Viewer rankings opens with
+ * a list a worker fetched for it beforehand, and that one comes by {@link #prefetched}.
  *
  * <p>Two things cut a score there. A battle's answer carries the high score rule
  * (normal_control_applied) the page applies itself, which turns a big score into 1M+ although the
@@ -49,6 +50,9 @@ public final class LivePageScores {
     private static final String VIEWER_RANKING = "/ranklist/online_audience";
     /** The viewer's own block. Its gap_description is a sentence about the next place up. */
     private static final String OWN_ROW = "self_info";
+    /** What a list with scores of either kind has, by TikTok's names. */
+    private static final String[] SCORE_LISTS = {"ranks", "normal_control_applied", "normalControlApplied",
+            "fuzzy_display_config", "fuzzyDisplayConfig"};
     private static final int DEEPEST = 32;
     private static final int HEADER_LIMIT = 200;
 
@@ -88,6 +92,54 @@ public final class LivePageScores {
             edit(url, (JSONObject) answer);
         } catch (Throwable failure) {
             HookStatus.threw(HOOK_FAMILY, "page answer", failure);
+        }
+    }
+
+    /**
+     * The same for what a page's list was fetched as before the page opened. TikTok's prefetch
+     * worker hands it over as maps and lists, which keep their types here: only the values the
+     * walk changed are written back.
+     */
+    public static void prefetched(Map<?, ?> saved) {
+        try {
+            if (saved == null || !on() || !hasScores(saved, 0)) return;
+            JSONObject answer = new JSONObject(saved);
+            if (edit("prefetched", answer)) writeBack(answer, saved);
+        } catch (Throwable failure) {
+            HookStatus.threw(HOOK_FAMILY, "prefetched list", failure);
+        }
+    }
+
+    /** Whether a ranking's rows or a battle's score rule are in there. Other pages' data is left alone. */
+    private static boolean hasScores(Object node, int depth) {
+        if (depth > 8) return false;
+        if (node instanceof Map) {
+            for (String name : SCORE_LISTS) {
+                if (((Map<?, ?>) node).containsKey(name)) return true;
+            }
+            for (Object value : ((Map<?, ?>) node).values()) {
+                if (hasScores(value, depth + 1)) return true;
+            }
+        } else if (node instanceof List) {
+            for (Object item : (List<?>) node) {
+                if (hasScores(item, depth + 1)) return true;
+            }
+        }
+        return false;
+    }
+
+    @SuppressWarnings("unchecked")
+    private static void writeBack(Object edited, Object saved) {
+        if (edited instanceof JSONObject && saved instanceof Map) {
+            for (Map.Entry<String, Object> entry : ((Map<String, Object>) saved).entrySet()) {
+                Object value = ((JSONObject) edited).opt(entry.getKey());
+                if (value instanceof JSONObject || value instanceof JSONArray) writeBack(value, entry.getValue());
+                else if (value != null && value != JSONObject.NULL && !value.equals(entry.getValue())) entry.setValue(value);
+            }
+        } else if (edited instanceof JSONArray && saved instanceof List) {
+            for (int i = 0; i < ((List<?>) saved).size(); i++) {
+                writeBack(((JSONArray) edited).opt(i), ((List<?>) saved).get(i));
+            }
         }
     }
 

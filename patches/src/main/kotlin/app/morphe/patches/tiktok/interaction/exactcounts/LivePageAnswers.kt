@@ -110,3 +110,31 @@ internal fun MutableMethod.hookLivePageAnswers(answers: LivePageAnswers) {
     // From the end, so each index still stands.
     hooks.sortedByDescending { it.first }.forEach { (index, smali) -> addInstructions(index, smali) }
 }
+
+internal const val PREFETCH_WORKER = "Lcom/bytedance/lynx/hybrid/prefetch/bridge/WorkerEnvModule;"
+
+/**
+ * Viewer rankings opens with a list a worker fetched for it beforehand (audience-rank's
+ * prefetch.js on 48.3.3, #552), so that request never goes through the page's own. The worker
+ * hands its list to one of these two, whole or in parts, and the page is given what they keep.
+ */
+internal val PREFETCH_SAVES = setOf("save", "saveSegmenting")
+
+internal fun Method.isPrefetchSave() = definingClass == PREFETCH_WORKER && name in PREFETCH_SAVES
+
+/** Where the worker's list has just become a map of its own, and the register it's in. */
+internal fun prefetchedList(method: Method): LivePageAnswer {
+    val code = method.implementation?.instructions?.toList().orEmpty()
+    val copied = code.indices.singleOrNull {
+        code[it].opcode == Opcode.INVOKE_INTERFACE && code[it].getReference<MethodReference>()?.name == "toHashMap"
+    } ?: throw PatchException("$NAME: ${method.name} copies no list")
+    val result = code.getOrNull(copied + 1)?.takeIf { it.opcode == Opcode.MOVE_RESULT_OBJECT }
+        ?: throw PatchException("$NAME: ${method.name} drops its list")
+    if (method.isBranchTarget(copied + 2)) throw PatchException("$NAME: ${method.name} has a way past its list")
+    return LivePageAnswer(copied + 2, (result as OneRegisterInstruction).registerA)
+}
+
+internal fun MutableMethod.hookPrefetchedList(list: LivePageAnswer) {
+    requireLowRegisters(NAME)
+    addInstructions(list.index, "invoke-static {v${list.register}}, $LIVE_PAGE_SCORES->prefetched(Ljava/util/Map;)V")
+}

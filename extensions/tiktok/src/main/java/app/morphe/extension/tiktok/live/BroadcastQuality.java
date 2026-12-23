@@ -24,7 +24,7 @@ import app.morphe.extension.tiktok.settings.Settings;
  * rate, and a bitrate with the lowest and highest it may move between. Two things then lower the
  * quality on the phone. The bitrate follows the upload down to its lowest value, and a rule engine
  * sends commands that shrink the picture or drop its frame rate when the network or the phone
- * falls behind.
+ * falls behind. TikTok has two such engines, and which of them a LIVE gets is up to its servers.
  *
  * <p>With the switch on, the lowest bitrate is the one the LIVE starts at, and a command that would
  * take the picture below its starting size or frame rate is turned down. The bitrate can still go
@@ -44,6 +44,8 @@ public final class BroadcastQuality {
     /** What the LIVE started at, in pixels a frame and frames a second. 0 while that isn't known. */
     private static volatile long startPixels;
     private static volatile int startFrames;
+    /** The bitrate the LIVE started with, or 0 while that isn't known. */
+    private static volatile int startBitrate;
 
     private BroadcastQuality() {
     }
@@ -57,6 +59,7 @@ public final class BroadcastQuality {
         if (text == null || text.isEmpty()) return text;
         startPixels = 0;
         startFrames = 0;
+        startBitrate = 0;
         try {
             if (!Settings.KEEP_LIVE_QUALITY_UP.get()) return text;
             JSONObject all = new JSONObject(text);
@@ -67,6 +70,7 @@ public final class BroadcastQuality {
             HookStatus.bound(FAMILY, "start settings");
             int lowest = push.optInt("minBitrate");
             int start = startRate(push.optInt("defaultBitrate"), push.optInt("maxBitrate"));
+            startBitrate = start;
             Logger.printInfo(() -> "LIVE broadcast: starts at " + push.optInt("width") + "x" + push.optInt("height")
                     + ", " + push.optInt("fps") + " fps, bitrate " + lowest + " to " + push.optInt("maxBitrate")
                     + " from " + start);
@@ -86,15 +90,8 @@ public final class BroadcastQuality {
     @SuppressWarnings("rawtypes")
     public static boolean lowers(@Nullable String command, @Nullable Map values) {
         try {
-            if (!PICTURE_COMMANDS.contains(command) || !Settings.KEEP_LIVE_QUALITY_UP.get()) return false;
-            long pixels = (long) number(values, "width") * number(values, "height");
-            int frames = number(values, "fps");
-            // A start that wasn't read leaves nothing to compare with, so the picture stays as it is.
-            if (startPixels > 0 && pixels >= startPixels && frames >= startFrames) return false;
-            HookStatus.bound(FAMILY, "lower picture turned down");
-            Logger.printDebug(() -> "LIVE broadcast: " + command + " to " + pixels + " pixels, " + frames
-                    + " fps turned down");
-            return true;
+            return PICTURE_COMMANDS.contains(command) && lowers(number(values, "width"), number(values, "height"),
+                    number(values, "fps"), number(values, "cap_width"), number(values, "cap_height"));
         } catch (Throwable failure) {
             Logger.printException(() -> "Could not read a LIVE quality command", failure);
             return false;
@@ -102,16 +99,40 @@ public final class BroadcastQuality {
     }
 
     /**
+     * The same for a picture command of TikTok's newer engine, which hands over the numbers
+     * themselves. The camera's own size comes along when that changes too, and is 0 when it doesn't.
+     */
+    public static boolean lowers(int width, int height, int frames, int cameraWidth, int cameraHeight) {
+        try {
+            if (!Settings.KEEP_LIVE_QUALITY_UP.get()) return false;
+            long pixels = (long) width * height;
+            long camera = (long) cameraWidth * cameraHeight;
+            // A start that wasn't read leaves nothing to compare with, so the picture stays as it is.
+            if (startPixels > 0 && pixels >= startPixels && frames >= startFrames
+                    && (camera <= 0 || camera >= startPixels)) return false;
+            HookStatus.bound(FAMILY, "lower picture turned down");
+            Logger.printDebug(() -> "LIVE broadcast: a picture of " + pixels + " pixels, " + frames
+                    + " fps turned down");
+            return true;
+        } catch (Throwable failure) {
+            Logger.printException(() -> "Could not check a LIVE's new picture", failure);
+            return false;
+        }
+    }
+
+    /**
      * A new bitrate range on its way to the encoder, as starting, lowest and highest. TikTok makes
-     * one when a guest joins or the picture changes, with its own lowest value again.
+     * one when a guest joins or the picture changes, with its own lowest value again. It goes no
+     * lower than the LIVE's start, unless TikTok's highest is under that.
      */
     public static void hold(@Nullable int[] range) {
         try {
             if (range == null || range.length < 3 || !Settings.KEEP_LIVE_QUALITY_UP.get()) return;
-            int start = startRate(range[0], range[2]);
+            int start = startRate(Math.max(range[0], startBitrate), range[2]);
             if (range[1] <= 0 || range[1] >= start) return;
             HookStatus.bound(FAMILY, "bitrate held");
             range[1] = start;
+            range[0] = Math.max(range[0], start);
         } catch (Throwable failure) {
             Logger.printException(() -> "Could not hold a LIVE's bitrate", failure);
         }
@@ -136,5 +157,6 @@ public final class BroadcastQuality {
     static void resetForTests() {
         startPixels = 0;
         startFrames = 0;
+        startBitrate = 0;
     }
 }

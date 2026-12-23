@@ -114,6 +114,36 @@ public class BroadcastQualityTest {
         assertArrayEquals("a second pass changes nothing", new int[] {1800000, 1800000, 3000000}, range);
     }
 
+    /** A guest joining gets a range of TikTok's own, which can start under what the LIVE did. */
+    @Test public void aLaterRangeNeverGoesUnderWhatTheLiveStartedWith() {
+        BroadcastQuality.settings(START);
+        int[] range = {1800000, 500000, 3000000};
+        BroadcastQuality.hold(range);
+        assertArrayEquals(new int[] {2500000, 2500000, 3000000}, range);
+        int[] low = {1200000, 400000, 2000000};
+        BroadcastQuality.hold(low);
+        assertArrayEquals("past TikTok's highest", new int[] {2000000, 2000000, 2000000}, low);
+    }
+
+    /** The newer engine hands over the numbers, with the camera's size when that changes too. */
+    @Test public void theNewerEnginesPictureIsHeldToTheSameStart() {
+        BroadcastQuality.settings(START);
+        assertTrue("smaller", BroadcastQuality.lowers(540, 960, 25, 0, 0));
+        assertTrue("fewer frames", BroadcastQuality.lowers(720, 1280, 15, 0, 0));
+        assertTrue("a smaller camera picture blown up", BroadcastQuality.lowers(720, 1280, 25, 540, 960));
+        assertFalse("the same", BroadcastQuality.lowers(720, 1280, 25, 0, 0));
+        assertFalse("better", BroadcastQuality.lowers(1080, 1920, 30, 1080, 1920));
+        Map<String, Object> camera = picture(720, 1280, 25);
+        camera.put("cap_width", 540);
+        camera.put("cap_height", 960);
+        assertTrue("the older engine's camera size", BroadcastQuality.lowers("updateFPSAndResolution", camera));
+        Settings.KEEP_LIVE_QUALITY_UP.save(false);
+        assertFalse("off", BroadcastQuality.lowers(360, 640, 10, 0, 0));
+        Settings.KEEP_LIVE_QUALITY_UP.save(true);
+        PausedProcess.set(true);
+        assertFalse("paused", BroadcastQuality.lowers(360, 640, 10, 0, 0));
+    }
+
     @Test public void theLowestNeverPassesTheHighest() throws JSONException {
         String text = "{\"PushBase\":{\"defaultBitrate\":5000000,\"minBitrate\":800000,\"maxBitrate\":4000000}}";
         assertEquals(4000000, new JSONObject(BroadcastQuality.settings(text)).getJSONObject("PushBase").getInt("minBitrate"));

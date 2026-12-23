@@ -30,6 +30,9 @@ private const val PATCH = "Keep your LIVE's quality up"
 internal const val BROADCAST_QUALITY = "Lapp/morphe/extension/tiktok/live/BroadcastQuality;"
 private const val STRING = "Ljava/lang/String;"
 private const val HASH_MAP = "Ljava/util/HashMap;"
+private const val AUGUR = "Lcom/ss/lyrax/adaptive/strategy_center/augur"
+internal const val AUGUR_PICTURE_COMMAND = "$AUGUR/command/AugurUpdateFpsResolutionCommand;"
+internal const val AUGUR_RESPONSE = "$AUGUR/AugurCommandResponse;"
 
 /**
  * The LIVE stream's builder taking the server's encoder settings, one JSON text whose PushBase part
@@ -50,6 +53,24 @@ internal object BroadcastCommandFingerprint : Fingerprint(
     returnType = "V",
     parameters = listOf("L", HASH_MAP, HASH_MAP, STRING),
     strings = listOf("updateFPSAndResolution", "updateGameFPSAndResolution", "updateDualDeviceFPSAndResolution"),
+)
+
+/**
+ * The newer rule engine's two picture commands. TikTok's servers say which engine a LIVE gets, and
+ * these never reach the one above. The command's own class and its fields keep their names.
+ */
+internal object AugurPictureFingerprint : Fingerprint(
+    name = "updateFPSAndResolution",
+    returnType = AUGUR_RESPONSE,
+    parameters = listOf(AUGUR_PICTURE_COMMAND),
+    custom = { method, _ -> method.implementation != null },
+)
+
+internal object AugurGamePictureFingerprint : Fingerprint(
+    name = "updateGameFPSAndResolution",
+    returnType = AUGUR_RESPONSE,
+    parameters = listOf(AUGUR_PICTURE_COMMAND),
+    custom = { method, _ -> method.implementation != null },
 )
 
 /**
@@ -95,6 +116,32 @@ internal fun MutableMethod.turnDownLowerPicture() {
     )
 }
 
+/**
+ * Asks the extension about the newer engine's command first. One that lowers the picture gets the
+ * blank response TikTok gives a command nothing was there to run.
+ */
+internal fun MutableMethod.turnDownAugurPicture() {
+    requireLocals(PATCH, 5)
+    addInstructionsWithLabels(
+        0,
+        """
+            move-object/from16 v0, p1
+            iget v1, v0, $AUGUR_PICTURE_COMMAND->width:I
+            iget v2, v0, $AUGUR_PICTURE_COMMAND->height:I
+            iget v3, v0, $AUGUR_PICTURE_COMMAND->fps:I
+            iget v4, v0, $AUGUR_PICTURE_COMMAND->capWidth:I
+            iget v0, v0, $AUGUR_PICTURE_COMMAND->capHeight:I
+            invoke-static { v1, v2, v3, v4, v0 }, $BROADCAST_QUALITY->lowers(IIIII)Z
+            move-result v0
+            if-eqz v0, :run
+            new-instance v0, $AUGUR_RESPONSE
+            invoke-direct { v0 }, $AUGUR_RESPONSE-><init>()V
+            return-object v0
+        """,
+        ExternalLabel("run", getInstruction(0)),
+    )
+}
+
 /** Hands the finished range to the extension right before it goes back to the encoder. */
 internal fun MutableMethod.holdBitrateRange() {
     val code = implementationOrPatchException(PATCH).instructions.toList()
@@ -123,6 +170,8 @@ val broadcastQualityPatch = bytecodePatch(
     execute {
         BroadcastSettingsFingerprint.method.holdStartSettings()
         BroadcastCommandFingerprint.method.turnDownLowerPicture()
+        AugurPictureFingerprint.method.turnDownAugurPicture()
+        AugurGamePictureFingerprint.method.turnDownAugurPicture()
         BroadcastBitrateFingerprint.method.holdBitrateRange()
 
         SettingsStatusLoadFingerprint.method.addInstruction(

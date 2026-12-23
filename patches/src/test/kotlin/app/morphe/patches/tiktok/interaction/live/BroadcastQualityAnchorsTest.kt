@@ -17,8 +17,11 @@ import com.android.tools.smali.dexlib2.iface.Method
 import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.RegisterRangeInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import com.android.tools.smali.dexlib2.iface.reference.StringReference
+import com.android.tools.smali.dexlib2.iface.reference.TypeReference
 import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -67,6 +70,38 @@ class BroadcastQualityAnchorsTest {
             assertEquals("$version: a no goes on to TikTok's own code", 6,
                 (code[4] as BuilderOffsetInstruction).target.location.index)
             assertEquals(first, code[6].called())
+        }
+    }
+
+    /** The servers pick between two engines, and the newer one's commands go nowhere near the other's (#778). */
+    @Test
+    fun `the newer engine's picture commands are asked about before any of them runs`() {
+        Fixtures.forEachDeclared { apk ->
+            val version = Fixtures.versionOf(apk)
+            for (fingerprint in listOf(AugurPictureFingerprint, AugurGamePictureFingerprint)) {
+                val method = single(apk, version, fingerprint)
+                val stock = method.implementation!!.instructions.toList()
+                val command = method.implementation!!.registerCount - 1
+                method.turnDownAugurPicture()
+                val code = method.implementation!!.instructions.toList()
+                assertEquals(command, (code[0] as TwoRegisterInstruction).registerB)
+                val read = code.subList(1, 6).associate {
+                    (it as TwoRegisterInstruction).registerA to it.getReference<FieldReference>()!!
+                }
+                assertTrue(version, read.values.all { it.definingClass == AUGUR_PICTURE_COMMAND && it.type == "I" })
+                assertEquals("$BROADCAST_QUALITY->lowers(IIIII)Z", code[6].called())
+                val ask = code[6] as FiveRegisterInstruction
+                assertEquals("$version: ${method.name}", listOf("width", "height", "fps", "capWidth", "capHeight"),
+                    listOf(ask.registerC, ask.registerD, ask.registerE, ask.registerF, ask.registerG).map { read[it]!!.name })
+                assertEquals(Opcode.IF_EQZ, code[8].opcode)
+                assertEquals("$version: a no goes on to TikTok's own code", 12,
+                    (code[8] as BuilderOffsetInstruction).target.location.index)
+                assertEquals(AUGUR_RESPONSE, code[9].getReference<TypeReference>()!!.type)
+                assertEquals(Opcode.RETURN_OBJECT, code[11].opcode)
+                assertEquals(stock, code.drop(12))
+            }
+            val named = classOf(apk, AUGUR_PICTURE_COMMAND)!!.fields.filter { it.type == "I" }.map { it.name }
+            assertTrue("$version: $named", named.containsAll(listOf("width", "height", "fps", "capWidth", "capHeight")))
         }
     }
 

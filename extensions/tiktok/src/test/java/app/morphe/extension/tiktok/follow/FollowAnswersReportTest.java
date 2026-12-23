@@ -119,6 +119,32 @@ public class FollowAnswersReportTest {
         assertTrue(report, report.contains("likes since TikTok started: 1 accepted, 0 refused"));
     }
 
+    /** What TikTok's batch detail call answers with, as its model names the list (#523). */
+    public static class BatchDetailList {
+        public java.util.List<Object> items;
+        public int status_code;
+        BatchDetailList(int code, Object... videos) {
+            status_code = code;
+            items = java.util.Arrays.asList(videos);
+        }
+    }
+
+    @Test public void aSharedVideoTikTokSendsNothingForIsCounted() {
+        String path = "/aweme/v1/multi/aweme/detail/";
+        FollowDiagnostics.logParsedResponse(new FollowProfileReadbackTest.Request(path),
+                new FollowProfileReadbackTest.ParsedResponse(new BatchDetailList(0, "7123456789012345678")));
+        assertFalse(report(), report().contains("videos loaded by ID"));
+
+        FollowDiagnostics.logParsedResponse(new FollowProfileReadbackTest.Request(path),
+                new FollowProfileReadbackTest.ParsedResponse(new BatchDetailList(2053)));
+        String report = report();
+        assertTrue(report, report.contains(
+                "videos loaded by ID (chats, links) since TikTok started: 1 came back, 1 came back empty"));
+        assertTrue(report, report.contains("last video TikTok sent nothing for: "));
+        assertTrue(report, report.contains("(status_code 2053"));
+        assertFalse(report, report.contains("7123456789012345678"));
+    }
+
     @Test public void aSignInCodeTikTokTurnedDownStaysInTheReport() {
         signIn(SEND_CODE, "{\"data\":{\"captcha\":\"\",\"desc_url\":\"\",\"description\":\""
                 + MAX_ATTEMPTS + "\",\"error_code\":7},\"message\":\"error\"}");

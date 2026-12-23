@@ -177,13 +177,15 @@ public final class NetworkStackSim {
     }
 
     /**
-     * Why the network stack keeps the preset right now, for the diagnostic export (#560): the
-     * keep switch, the SIM's or the network's country from {@link #NOT_OFFERED_OR_RESTRICTED},
-     * or a VPN. Null when it doesn't, or when the spoof is off and there's no preset to keep.
+     * Why the network stack keeps the preset right now: the keep switch, the SIM's or the
+     * network's country from {@link #NOT_OFFERED_OR_RESTRICTED}, or a VPN. Null when it doesn't,
+     * or when the spoof is off and there's no preset to keep. The diagnostic export names it
+     * (#560), and what TikTok's security check reads and what its puzzle requests carry follow
+     * it, so TikTok hears one SIM from the phone and not two (#523).
      */
-    static String keptReason() {
+    public static String keptReason() {
         try {
-            if (presetCountry() == null) return null;
+            if (presetCountry() == null && presetOperator() == null) return null;
             TelephonyManager phone = phone();
             return phone == null ? null : keptBy(phone);
         } catch (RuntimeException failure) {

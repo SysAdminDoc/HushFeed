@@ -11,6 +11,8 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 import android.content.Context;
+import android.net.ConnectivityManager;
+import android.net.NetworkCapabilities;
 import android.telephony.TelephonyManager;
 
 import app.morphe.extension.shared.Utils;
@@ -25,6 +27,7 @@ import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.Shadows;
 import org.robolectric.annotation.Config;
+import org.robolectric.shadows.ShadowNetworkCapabilities;
 import org.robolectric.shadows.ShadowTelephonyManager;
 
 /**
@@ -160,6 +163,73 @@ public class SpoofSimPatchTest {
             VerifyTraffic.resetForTests();
             shadow.setNetworkOperator("");
         }
+    }
+
+    /**
+     * #523: shared videos came up as unavailable again in 0.89.0 for someone with a Russian SIM on
+     * a VPN. TikTok's servers and every request had the preset there, and from 0.89.0 the security
+     * check alone named the Russian network. Wherever the network stack keeps the preset, the
+     * security check has to get it too: a listed SIM or network, a VPN, the keep switch.
+     */
+    @Test public void theSecurityCheckGetsThePresetWhereverTheNetworkStackKeepsIt() {
+        ShadowTelephonyManager shadow = Shadows.shadowOf((TelephonyManager)
+            RuntimeEnvironment.getApplication().getSystemService(Context.TELEPHONY_SERVICE));
+        Settings.SIMSPOOF_MCCMNC.save("310260");
+        Settings.SIM_SPOOF_ISO.save("us");
+        NetworkStackSim.resetForTests();
+        VerifyTraffic.resetForTests();
+        try {
+            phone(shadow, "ru", "ru", "25001");
+            vpn(true);
+            assertBothSidesGetThePreset("a Russian SIM on a VPN");
+            assertTrue("the puzzle lines don't say the security check has the preset: "
+                    + VerifyTraffic.reportLines(), String.join("\n", VerifyTraffic.reportLines())
+                    .contains("Override SIM details gives TikTok's security check the preset, "
+                            + "as TikTok's servers have it (SIM from RU)"));
+
+            vpn(false);
+            assertBothSidesGetThePreset("a Russian SIM without a VPN");
+            phone(shadow, "gb", "cn", "46001");
+            assertBothSidesGetThePreset("a British SIM on a Chinese network");
+            phone(shadow, "gb", "gb", REAL_MCC_MNC);
+            vpn(true);
+            assertBothSidesGetThePreset("a British SIM on a VPN");
+            vpn(false);
+            Settings.SIM_SPOOF_KEEP_NETWORK.save(true);
+            assertBothSidesGetThePreset("the keep switch");
+
+            // Everyone else's network stack is on the real SIM, and so is the security check (#612).
+            Settings.SIM_SPOOF_KEEP_NETWORK.save(false);
+            assertEquals(REAL_MCC_MNC, NetworkStackSim.networkOperator("310260"));
+            assertEquals(REAL_MCC_MNC, SpoofSimPatch.securityCheckOperator("310260"));
+        } finally {
+            vpn(false);
+            phone(shadow, "", "", "");
+            Settings.SIM_SPOOF_KEEP_NETWORK.resetToDefault();
+            NetworkStackSim.resetForTests();
+            VerifyTraffic.resetForTests();
+        }
+    }
+
+    private static void assertBothSidesGetThePreset(String setup) {
+        assertEquals(setup + ": the network stack", "310260", NetworkStackSim.networkOperator("310260"));
+        assertEquals(setup + ": the security check", "310260", SpoofSimPatch.securityCheckOperator("310260"));
+    }
+
+    private static void phone(ShadowTelephonyManager shadow, String sim, String network, String operator) {
+        shadow.setSimCountryIso(sim);
+        shadow.setNetworkCountryIso(network);
+        shadow.setSimOperator(operator);
+        shadow.setNetworkOperator(operator);
+    }
+
+    private static void vpn(boolean on) {
+        ConnectivityManager connectivity = (ConnectivityManager)
+            RuntimeEnvironment.getApplication().getSystemService(Context.CONNECTIVITY_SERVICE);
+        NetworkCapabilities capabilities = ShadowNetworkCapabilities.newInstance();
+        Shadows.shadowOf(capabilities).addTransportType(NetworkCapabilities.TRANSPORT_WIFI);
+        if (on) Shadows.shadowOf(capabilities).addTransportType(NetworkCapabilities.TRANSPORT_VPN);
+        Shadows.shadowOf(connectivity).setNetworkCapabilities(connectivity.getActiveNetwork(), capabilities);
     }
 
     @Test public void nothingIsSpoofedWhileTheSwitchIsOff() {

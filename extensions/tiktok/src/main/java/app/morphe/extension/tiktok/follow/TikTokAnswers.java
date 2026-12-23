@@ -31,7 +31,8 @@ import app.morphe.extension.shared.settings.preference.LogBufferManager;
  * number of attempts", on a code it won't send, #455), so the last refusal is kept apart from
  * the last answer. A comment that won't post shows only "Tap to retry" (#654, #662), so the last
  * answer to a comment is kept too, or the kind of failure when the call never got one, and the
- * last LIVE comment's answer with which LIVE it went to (#110). No account
+ * last LIVE comment's answer with which LIVE it went to (#110). Videos TikTok loads by id, as it
+ * does for one shared in a chat, are counted with how many came back empty (#523). No account
  * id, video id, phone number, email or typed text is kept, and nothing from a sign-in answer
  * TikTok accepted.
  */
@@ -61,6 +62,9 @@ final class TikTokAnswers implements LogBufferManager.ReportSection {
     private int liveChatsRefused;
     private int liveChatsFailed;
     private int liveChatsElsewhere;
+    private int videosFound;
+    private int videosMissing;
+    private String lastMissingVideo;
 
     private static final class Follow {
         final FollowDiagnostics.FollowRequestContext context;
@@ -100,6 +104,8 @@ final class TikTokAnswers implements LogBufferManager.ReportSection {
             commentsAccepted = commentsRefused = commentsFailed = 0;
             lastLiveChat = null;
             liveChatsAccepted = liveChatsRefused = liveChatsFailed = liveChatsElsewhere = 0;
+            videosFound = videosMissing = 0;
+            lastMissingVideo = null;
         }
     }
 
@@ -287,6 +293,22 @@ final class TikTokAnswers implements LogBufferManager.ReportSection {
         }
     }
 
+    /** The answer to a video TikTok asked for by its id, as it does for one shared in a chat (#523). */
+    void videoLookup(boolean found, FollowVerdict verdict) {
+        String missing = found ? null : "last video TikTok sent nothing for: " + clock(System.currentTimeMillis())
+                + " (status_code " + verdict.statusCode
+                + (FollowVerdict.UNKNOWN.equals(verdict.statusMsg) ? "" : ": " + verdict.statusMsg)
+                + "), " + hushfeedState();
+        synchronized (lock) {
+            if (found) {
+                videosFound++;
+            } else {
+                videosMissing++;
+                lastMissingVideo = missing;
+            }
+        }
+    }
+
     /** A LIVE comment's send that ended in an error before TikTok's answer could be read (#110). */
     void liveChatFailed(String failure, boolean riskCheckHidden, String where, boolean toLastEntered) {
         long now = System.currentTimeMillis();
@@ -406,7 +428,8 @@ final class TikTokAnswers implements LogBufferManager.ReportSection {
         String videoCheck = VideoLikeReadback.line();
         synchronized (lock) {
             if (lastFollow == null && lastLike == null && lastComment == null && lastLiveChat == null
-                    && lastSignIn == null && puzzle.isEmpty() && counted == null) return lines;
+                    && lastSignIn == null && lastMissingVideo == null && puzzle.isEmpty()
+                    && counted == null) return lines;
             if (counted != null) lines.add(counted);
             if (lastFollow != null) {
                 lines.add(lastFollow.line);
@@ -443,6 +466,11 @@ final class TikTokAnswers implements LogBufferManager.ReportSection {
                 }
                 lines.add("sign-in steps since TikTok started: " + signInsAccepted + " accepted, "
                         + signInsRefused + " turned down");
+            }
+            if (lastMissingVideo != null) {
+                lines.add("videos loaded by ID (chats, links) since TikTok started: " + videosFound
+                        + " came back, " + videosMissing + " came back empty");
+                lines.add(lastMissingVideo);
             }
         }
         lines.addAll(puzzle);

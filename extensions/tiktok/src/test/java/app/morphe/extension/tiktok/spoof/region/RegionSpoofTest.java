@@ -556,6 +556,36 @@ public class RegionSpoofTest {
         }
     }
 
+    /**
+     * #523: with a SIM from where TikTok is restricted the network stack and every request keep the
+     * preset, so a puzzle or security request keeps it too. Naming the real SIM there made it the
+     * one request that did.
+     */
+    @Test public void aPuzzleRequestKeepsThePresetWhereTheNetworkStackDoes() {
+        VerifyTraffic.resetForTests();
+        try {
+            phoneSim("ru", "", "25001", "MTS RUS");
+            for (String path : new String[]{"/captcha/get", "/ms/get_seed", "/ri/report"}) {
+                Map<String, String> security = simParams();
+                withSystem(Locale.JAPAN, "Asia/Tokyo", () -> {
+                    RegionSpoof.requestPath(path);
+                    RegionSpoof.requestParams(security);
+                    RegionSpoof.requestDone();
+                });
+                for (String field : RegionSpoof.SIM_COUNTRY_FIELDS) {
+                    assertEquals(path + " " + field, simParams().get(field), security.get(field));
+                }
+                assertEquals(path, simParams().get("mcc_mnc"), security.get("mcc_mnc"));
+                assertEquals(path, simParams().get("carrier"), security.get("carrier"));
+            }
+            assertEquals(java.util.Collections.singletonList("puzzle check, changed: Override SIM details "
+                            + "keeps the preset on puzzle requests, as TikTok's servers have it (SIM from RU)"),
+                    VerifyTraffic.reportLines());
+        } finally {
+            VerifyTraffic.resetForTests();
+        }
+    }
+
     /** What TikTok's builder sends with the SIM preset set to Japan's NTT DOCOMO. */
     private static Map<String, String> simParams() {
         Map<String, String> params = requestParams();

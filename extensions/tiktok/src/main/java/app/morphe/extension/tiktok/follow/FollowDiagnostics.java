@@ -372,6 +372,10 @@ public final class FollowDiagnostics {
             logSignInResponse(fullPath, response);
             return;
         }
+        if (fullPath != null && fullPath.contains("/multi/aweme/detail/")) {
+            logVideoLookupResponse(response);
+            return;
+        }
 
         String readbackPath = followReadbackPath(request);
         if (readbackPath == null || !reserveNetworkEvent()) return;
@@ -494,6 +498,22 @@ public final class FollowDiagnostics {
         if (path == null || !path.toLowerCase(Locale.ROOT).contains("/comment/publish")) return null;
         int query = path.indexOf('?');
         return safeShort(query < 0 ? path : path.substring(0, query));
+    }
+
+    /**
+     * TikTok loads a video shared in a chat by its id, and shows "Unavailable" when the answer
+     * has no video in it (#523). Only whether one came back and TikTok's own code are kept.
+     */
+    private static void logVideoLookupResponse(Object response) {
+        try {
+            Object body = response == null ? null : readField(response, "LIZIZ");
+            if (body == null) return;
+            Object videos = readField(body, "items");
+            boolean found = videos instanceof java.util.List && !((java.util.List<?>) videos).isEmpty();
+            TikTokAnswers.INSTANCE.videoLookup(found, FollowVerdict.of(body));
+        } catch (Throwable throwable) {
+            Logger.printDebug(() -> "[Morphe TikTok FollowProbe] video lookup read failed: " + throwable);
+        }
     }
 
     /**

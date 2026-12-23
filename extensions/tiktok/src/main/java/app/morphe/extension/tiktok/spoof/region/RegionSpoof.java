@@ -18,6 +18,7 @@ import app.morphe.extension.shared.settings.BaseSettings;
 import app.morphe.extension.tiktok.feedfilter.RegionFilter;
 import app.morphe.extension.tiktok.follow.VerifyTraffic;
 import app.morphe.extension.tiktok.settings.Settings;
+import app.morphe.extension.tiktok.spoof.sim.NetworkStackSim;
 import app.morphe.extension.tiktok.spoof.sim.SimPreset;
 import app.morphe.extension.tiktok.spoof.sim.SimPresets;
 import app.morphe.extension.tiktok.spoof.sim.SimRotation;
@@ -457,10 +458,20 @@ public final class RegionSpoof {
      * region fields TikTok set and the phone's own SIM, as it would without Hushfeed: the security
      * SDK reads the phone for itself too, and a request naming another country than the phone
      * does is one more thing for the check to doubt.
+     *
+     * Where the network stack keeps the preset the SIM fields keep it too (#523): the phone's
+     * traffic, every other request and what the security SDK reads all name the preset there.
      */
     @SuppressWarnings("rawtypes")
     private static void verifyFields(Map params) {
         boolean sim = Settings.SIM_SPOOF.get();
+        String kept = sim ? NetworkStackSim.keptReason() : null;
+        if (kept != null) {
+            liveStartUpFields(params);
+            VerifyTraffic.changed("Override SIM details keeps the preset on puzzle requests, "
+                    + "as TikTok's servers have it (" + kept + ")");
+            return;
+        }
         if (sim) realSimFields(params, "Puzzle request");
         else liveStartUpFields(params);
         VerifyTraffic.letThrough((sim ? "Override SIM details" : "Match region fields in requests")

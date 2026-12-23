@@ -160,6 +160,11 @@ public class SpoofSimPatch {
      * named different networks, and a solved puzzle came straight back until Hushfeed was paused.
      * With SIM spoof on the report gets the phone's own network code, the one the puzzle request
      * carries, or nothing when the phone has none. Off, it's what TikTok read.
+     *
+     * <p>Where the network stack keeps the preset, on a VPN or with a SIM from where TikTok is
+     * restricted, everything else TikTok is told is the preset, and naming the real network here
+     * was the one thing that wasn't: shared videos came up as unavailable (#523). There the
+     * report keeps the preset, and so does the puzzle request.
      */
     public static String securityCheckOperator(String value) {
         if (isContextNotSet("securityOperator")) return value;
@@ -167,6 +172,12 @@ public class SpoofSimPatch {
         try {
             TelephonyManager phone = (TelephonyManager) Utils.getContext().getSystemService(Context.TELEPHONY_SERVICE);
             if (phone == null) return value;
+            String kept = NetworkStackSim.keptReason();
+            if (kept != null) {
+                VerifyTraffic.changed("Override SIM details gives TikTok's security check the preset, "
+                        + "as TikTok's servers have it (" + kept + ")");
+                return value;
+            }
             String own = phone.getNetworkOperator();
             String answer = own == null ? "" : own;
             if (!answer.equals(value)) {

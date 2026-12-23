@@ -759,6 +759,24 @@ public final class GestureActions {
         }
     }
 
+    /**
+     * TikTok's own link to its camera. It opens on a screen of its own over the feed, whether or
+     * not the bottom bar has a Create button (#784).
+     */
+    static final String CAMERA_URI = "snssdk1233://openRecord?shoot_way=direct_shoot&enter_from=homepage_hot";
+
+    /** Opens TikTok's camera. False when TikTok has no screen for the link. */
+    public static boolean openCamera(Activity activity) {
+        try {
+            activity.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(CAMERA_URI))
+                    .setPackage(activity.getPackageName()));
+            return true;
+        } catch (RuntimeException failure) {
+            Logger.printException(() -> "Could not open the camera", failure);
+            return false;
+        }
+    }
+
     /** The page for the post's sound, or null when the post carries only its own audio. */
     static String soundLink(Object aweme) {
         Object music = aweme == null ? null : Reflect.property(aweme, "getMusic", "music");

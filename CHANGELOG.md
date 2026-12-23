@@ -7,6 +7,7 @@ Every Hushfeed release, newest first.
 ### Features
 
 * `Keep your LIVE's quality up` is a new switch in Hushfeed settings > App. TikTok lowers the picture size, frame rate and bitrate of a LIVE you broadcast when your upload slows down or your phone gets busy. This holds them where they started. It needs a fast, steady upload, and your phone may run warmer. Starts off (#778).
+* The menu on a held Home tab can have a `Create` row that opens TikTok's camera, for when you've taken Create off the bottom bar. Pick it in `In the Home menu` (#784).
 
 ### Changes
 

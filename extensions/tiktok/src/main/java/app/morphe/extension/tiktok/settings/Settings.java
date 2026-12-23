@@ -1014,6 +1014,8 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting HOLD_HOME_FRIENDS = new BooleanSetting("hold_home_friends", TRUE);
     /** Every other feed tab TikTok's Home has: Community, STEM, Shop and the like. */
     public static final BooleanSetting HOLD_HOME_OTHER_TABS = new BooleanSetting("hold_home_other_tabs", TRUE);
+    /** TikTok's camera, for a bottom bar without its Create button (#784). */
+    public static final BooleanSetting HOLD_HOME_CREATE = new BooleanSetting("hold_home_create", FALSE);
     /** On, since holding Home opens these settings without the menu. */
     public static final BooleanSetting HOLD_HOME_SETTINGS = new BooleanSetting("hold_home_settings", TRUE);
     /**

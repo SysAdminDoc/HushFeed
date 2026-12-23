@@ -37,8 +37,8 @@ public final class ShortcutGlyph extends Drawable {
         return image;
     }
 
-    /** The last five are only in the menu on a held tab ({@link TabHoldMenu}). */
-    enum Kind { CLOCK, BELL, BOOKMARK, GEAR, PERSON, PEOPLE, FEED, CHECKS, SWITCH }
+    /** The last six are only in the menu on a held tab ({@link TabHoldMenu}). */
+    enum Kind { CLOCK, BELL, BOOKMARK, GEAR, PERSON, PEOPLE, FEED, CHECKS, SWITCH, PLUS }
 
     private final Kind kind;
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -163,6 +163,13 @@ public final class ShortcutGlyph extends Drawable {
             case SWITCH: {
                 arrow(canvas, left + side * 0.2f, left + side * 0.8f, top + side * 0.36f, side * 0.14f);
                 arrow(canvas, left + side * 0.8f, left + side * 0.2f, top + side * 0.64f, side * 0.14f);
+                break;
+            }
+            case PLUS: {
+                oval.set(left + side * 0.16f, top + side * 0.16f, left + side * 0.84f, top + side * 0.84f);
+                canvas.drawRoundRect(oval, side * 0.18f, side * 0.18f, paint);
+                canvas.drawLine(x - side * 0.16f, y, x + side * 0.16f, y, paint);
+                canvas.drawLine(x, y - side * 0.16f, x, y + side * 0.16f, paint);
                 break;
             }
         }

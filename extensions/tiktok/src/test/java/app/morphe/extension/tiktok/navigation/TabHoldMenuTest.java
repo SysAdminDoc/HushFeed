@@ -67,7 +67,8 @@ public class TabHoldMenuTest {
     private static BooleanSetting[] picked() {
         return new BooleanSetting[] {
                 Settings.HOLD_HOME_SEARCH, Settings.HOLD_HOME_FOLLOWING, Settings.HOLD_HOME_FRIENDS,
-                Settings.HOLD_HOME_OTHER_TABS, Settings.HOLD_HOME_SETTINGS, Settings.HOLD_INBOX_READ_RECEIPTS,
+                Settings.HOLD_HOME_OTHER_TABS, Settings.HOLD_HOME_CREATE, Settings.HOLD_HOME_SETTINGS,
+                Settings.HOLD_INBOX_READ_RECEIPTS,
                 Settings.HOLD_PROFILE_SETTINGS, Settings.HOLD_PROFILE_WATCH_HISTORY,
                 Settings.HOLD_PROFILE_ACTIVITY_CENTER, Settings.HOLD_PROFILE_SWITCH_ACCOUNT};
     }
@@ -241,6 +242,26 @@ public class TabHoldMenuTest {
         home.performLongClick();
         tap("Hushfeed settings");
         assertEquals("morphe_settings", nextStarted().getAction());
+    }
+
+    /** #784: with Create off the bottom bar, the menu is the way to the camera. */
+    @Test public void createIsARowOnceItIsPickedAndOpensTikToksCamera() {
+        turnOn();
+        home.performLongClick();
+        assertFalse("Create was in the menu before it was picked", rows().contains("Create"));
+
+        Settings.HOLD_HOME_CREATE.save(true);
+        home.performLongClick();
+        assertEquals(Arrays.asList("Create", "Hushfeed settings"), rows().subList(rows().size() - 2, rows().size()));
+        tap("Create");
+        Intent camera = nextStarted();
+        assertEquals(Intent.ACTION_VIEW, camera.getAction());
+        assertEquals(activity.getPackageName(), camera.getPackage());
+        assertEquals("openRecord", camera.getData().getHost());
+
+        for (BooleanSetting setting : picked()) setting.save(setting == Settings.HOLD_HOME_CREATE);
+        home.performLongClick();
+        assertEquals("Create alone still makes a menu", Arrays.asList("Create"), rows());
     }
 
     @Test public void forYouIsARowOnlyWhileTheTabNamesAreHidden() {

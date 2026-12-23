@@ -461,6 +461,7 @@
       "hold_home_following",
       "hold_home_friends",
       "hold_home_other_tabs",
+      "hold_home_create",
       "hold_home_settings",
       "hold_home_hidden_tabs",
       "hold_inbox_read_receipts",
@@ -4476,6 +4477,12 @@
       "key": "highlighted_commenters",
       "type": "string",
       "default": ""
+    },
+    "hold_home_create": {
+      "field": "HOLD_HOME_CREATE",
+      "key": "hold_home_create",
+      "type": "boolean",
+      "default": false
     },
     "hold_home_following": {
       "field": "HOLD_HOME_FOLLOWING",

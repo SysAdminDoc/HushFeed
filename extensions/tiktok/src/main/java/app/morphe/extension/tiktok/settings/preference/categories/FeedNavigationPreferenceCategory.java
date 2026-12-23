@@ -345,6 +345,7 @@ public class FeedNavigationPreferenceCategory extends ConditionalPreferenceCateg
                 new SwitchListPreference.Item(L10n.t(context, "Your other feed tabs"), Settings.HOLD_HOME_OTHER_TABS),
                 new SwitchListPreference.Item(L10n.t(context, "Refresh For You"), Settings.HOLD_HOME_REFRESH),
                 new SwitchListPreference.Item(L10n.t(context, "Create"), Settings.HOLD_HOME_CREATE),
+                new SwitchListPreference.Item(L10n.t(context, "Search this image"), Settings.HOLD_HOME_IMAGE_SEARCH),
                 new SwitchListPreference.Item(L10n.t(context, "Hushfeed settings"), Settings.HOLD_HOME_SETTINGS)));
         addPreference(new TogglePreference(
                 context,

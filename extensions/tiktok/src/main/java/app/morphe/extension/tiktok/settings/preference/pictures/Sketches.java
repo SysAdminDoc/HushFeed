@@ -176,6 +176,7 @@ public final class Sketches {
         toggle("dark_quick_favorites", PageSketches::darkFavoritesPopup);
         toggle("hide_profile_rewards_shortcut", PageSketches::hideRewardsShortcut);
         toggle("hide_profile_thoughts", PageSketches::hideThoughts);
+        toggle("hide_profile_photo_plus", PageSketches::hidePhotoPlus);
         toggle("enable_thoughts", PageSketches::turnOnThoughts);
         toggle("profile_background", PageSketches::profileBackground);
         toggle("hide_ai_cast", PageSketches::hideAiCast);

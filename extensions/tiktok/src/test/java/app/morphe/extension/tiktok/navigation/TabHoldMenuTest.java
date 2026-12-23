@@ -68,7 +68,7 @@ public class TabHoldMenuTest {
         return new BooleanSetting[] {
                 Settings.HOLD_HOME_SEARCH, Settings.HOLD_HOME_FOLLOWING, Settings.HOLD_HOME_FRIENDS,
                 Settings.HOLD_HOME_OTHER_TABS, Settings.HOLD_HOME_REFRESH, Settings.HOLD_HOME_CREATE,
-                Settings.HOLD_HOME_SETTINGS,
+                Settings.HOLD_HOME_IMAGE_SEARCH, Settings.HOLD_HOME_SETTINGS,
                 Settings.HOLD_INBOX_READ_RECEIPTS,
                 Settings.HOLD_PROFILE_SETTINGS, Settings.HOLD_PROFILE_WATCH_HISTORY,
                 Settings.HOLD_PROFILE_ACTIVITY_CENTER, Settings.HOLD_PROFILE_SWITCH_ACCOUNT};
@@ -263,6 +263,15 @@ public class TabHoldMenuTest {
         for (BooleanSetting setting : picked()) setting.save(setting == Settings.HOLD_HOME_CREATE);
         home.performLongClick();
         assertEquals("Create alone still makes a menu", Arrays.asList("Create"), rows());
+    }
+
+    /** #784: with no post in front there's no picture to search with, so the row stays out. */
+    @Test public void searchThisImageStaysOutWithNoPostInFront() {
+        turnOn();
+        Settings.HOLD_HOME_IMAGE_SEARCH.save(true);
+        home.performLongClick();
+        assertTrue(rows().contains("Hushfeed settings"));
+        assertFalse(rows().contains("Search this image"));
     }
 
     /** #790: with a Home tap and a pull down both keeping the feed, the menu still gets a fresh one. */

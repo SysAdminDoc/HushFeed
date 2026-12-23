@@ -4137,3 +4137,7 @@ Comment sheet blur,Keburaman panel komentar
 "Blurs the video behind the comments, more as you raise it. It shows best with a lower Comment sheet opacity. If that's at 100, the sheet turns a little see-through while this is above 0. Needs Android 12 and up.","Memburamkan video di balik komentar, makin kuat saat nilainya dinaikkan. Paling terlihat dengan ""Opasitas panel komentar"" yang lebih rendah. Jika nilainya 100, panel menjadi sedikit tembus pandang selama nilai ini di atas 0. Perlu Android 12 ke atas."
 Hide the AI label,Sembunyikan label AI
 "Hide the line on a video that says it contains AI-generated media. The video stays. To skip those videos, use Hide AI-generated videos.","Sembunyikan baris di video yang bilang isinya media buatan AI. Videonya tetap ada. Untuk melewati video seperti itu, pakai Sembunyikan video buatan AI."
+Search this image,Cari gambar ini
+Image search is off for this post,Pencarian gambar nonaktif di postingan ini
+Hide the + on my profile photo,Sembunyikan + di foto profil saya
+Take the small blue plus button off your picture on your own profile.,Hilangkan tombol plus biru kecil dari fotomu di profilmu sendiri.

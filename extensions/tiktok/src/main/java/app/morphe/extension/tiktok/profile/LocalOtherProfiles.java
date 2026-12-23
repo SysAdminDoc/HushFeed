@@ -763,7 +763,9 @@ public final class LocalOtherProfiles {
         try {
             if (avatar == null) return;
             HookStatus.bound(FAMILY, "avatar bind");
-            show(avatar, Reflect.string(user, "getUid", "uid"), Picture.AVATAR);
+            String uid = Reflect.string(user, "getUid", "uid");
+            ProfilePhotoPlus.bound(avatar, uid);
+            show(avatar, uid, Picture.AVATAR);
         } catch (Throwable error) {
             Logger.printException(() -> "Local edits on other profiles: could not reach the avatar", error);
         }

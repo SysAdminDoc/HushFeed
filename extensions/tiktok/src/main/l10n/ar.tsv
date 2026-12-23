@@ -5057,3 +5057,11 @@ Blurs the video behind the comments, more as you raise it. It shows best with a 
 Hide the AI label	إخفاء تسمية الذكاء الاصطناعي
 # context: Help under that switch. Hide AI-generated videos is the title of another switch, keep it the same as that one's row
 Hide the line on a video that says it contains AI-generated media. The video stays. To skip those videos, use Hide AI-generated videos.	إخفاء السطر الذي يقول إن الفيديو يحتوي على وسائط مولدة بالذكاء الاصطناعي. يبقى الفيديو. لتخطي هذه الفيديوهات، استخدم «إخفاء الفيديوهات المولدة بالذكاء الاصطناعي».
+# context: A row in the menu on the held Home tab, and its box in the settings. Same words as in Hide Search this image prompts
+Search this image	البحث عن هذه الصورة
+# context: A short message at the bottom of the screen after tapping Search this image
+Image search is off for this post	البحث بالصور متوقف لهذا المنشور
+# context: Settings, a switch. The + is the round blue button at the corner of your own profile picture. Keep the + sign
+Hide the + on my profile photo	إخفاء علامة + على صورة ملفي الشخصي
+# context: Help under that switch
+Take the small blue plus button off your picture on your own profile.	إزالة زر الزائد الأزرق الصغير من صورتك في ملفك الشخصي.

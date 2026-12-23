@@ -455,6 +455,8 @@ final class PageSketches {
     static final int EMPTY_FAVORITES = 1 << 8;
     /** The Favorites tab picked, with its videos. */
     static final int FAVORITES = 1 << 9;
+    /** The "+" at the corner of your own picture. */
+    static final int PHOTO_PLUS = 1 << 10;
 
     /** A profile with [shown] parts, [changed] ones in the accent: its header, tabs and grid. */
     static void profile(Phone p, int shown, int changed) {
@@ -469,6 +471,12 @@ final class PageSketches {
             p.circle(WIDTH / 2f + 3, STATUS + 8.4f, 1, thoughts);
         }
         p.circle(WIDTH / 2f, picture, 8, p.block);
+        if ((shown & PHOTO_PLUS) != 0) {
+            float plus = WIDTH / 2f + 6;
+            p.circle(plus, picture + 5.5f, 3.4f, color(p, changed, PHOTO_PLUS, p.line));
+            p.rect(plus - 1.8f, picture + 5.1f, plus + 1.8f, picture + 5.9f, 0, p.screen);
+            p.rect(plus - 0.4f, picture + 3.7f, plus + 0.4f, picture + 7.3f, 0, p.screen);
+        }
         p.text(WIDTH / 2f - 10, picture + 12, 20, p.line);
         for (int stat = 0; stat < 3; stat++) p.text(16 + stat * 20, picture + 18, 12, p.line);
         float buttons = picture + 24;
@@ -558,6 +566,10 @@ final class PageSketches {
 
     static void hideThoughts(Phone p, boolean on) {
         profile(p, on ? 0 : THOUGHTS, THOUGHTS);
+    }
+
+    static void hidePhotoPlus(Phone p, boolean on) {
+        profile(p, on ? 0 : PHOTO_PLUS, PHOTO_PLUS);
     }
 
     static void turnOnThoughts(Phone p, boolean on) {

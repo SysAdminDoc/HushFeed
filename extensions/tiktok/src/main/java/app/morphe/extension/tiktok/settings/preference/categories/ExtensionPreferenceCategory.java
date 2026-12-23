@@ -469,6 +469,9 @@ public class ExtensionPreferenceCategory extends ConditionalPreferenceCategory {
             addPreference(new TogglePreference(context, "Hide my profile photo on this phone",
                     "Show a placeholder for your picture here. Other people still see your photo.",
                     Settings.HIDE_MY_PROFILE_PHOTO));
+            addPreference(new TogglePreference(context, "Hide the + on my profile photo",
+                    "Take the small blue plus button off your picture on your own profile.",
+                    Settings.HIDE_PROFILE_PHOTO_PLUS));
             addPreference(new TogglePreference(
                     context,
                     "Show follow status",

@@ -4773,3 +4773,11 @@ Blurs the video behind the comments, more as you raise it. It shows best with a 
 Hide the AI label	ซ่อนป้าย AI
 # context: Help under that switch. Hide AI-generated videos is the title of another switch, keep it the same as that one's row
 Hide the line on a video that says it contains AI-generated media. The video stays. To skip those videos, use Hide AI-generated videos.	ซ่อนบรรทัดที่บอกว่าวิดีโอมีสื่อที่สร้างโดย AI วิดีโอยังอยู่ หากต้องการข้ามวิดีโอเหล่านั้น ให้ใช้ซ่อนวิดีโอที่สร้างโดย AI
+# context: A row in the menu on the held Home tab, and its box in the settings. Same words as in Hide Search this image prompts
+Search this image	ค้นหารูปภาพนี้
+# context: A short message at the bottom of the screen after tapping Search this image
+Image search is off for this post	โพสต์นี้ปิดการค้นหาด้วยรูปภาพ
+# context: Settings, a switch. The + is the round blue button at the corner of your own profile picture. Keep the + sign
+Hide the + on my profile photo	ซ่อนเครื่องหมาย + บนรูปโปรไฟล์ของฉัน
+# context: Help under that switch
+Take the small blue plus button off your picture on your own profile.	เอาปุ่มบวกสีฟ้าเล็กๆ ออกจากรูปของคุณในโปรไฟล์ของคุณเอง

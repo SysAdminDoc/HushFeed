@@ -4770,3 +4770,11 @@ Blurs the video behind the comments, more as you raise it. It shows best with a 
 Hide the AI label	Esconder o aviso de IA
 # context: Help under that switch. Hide AI-generated videos is the title of another switch, keep it the same as that one's row
 Hide the line on a video that says it contains AI-generated media. The video stays. To skip those videos, use Hide AI-generated videos.	Esconde a linha que diz que um vídeo contém mídia gerada por IA. O vídeo continua. Para pular esses vídeos, use Esconder vídeos gerados por IA.
+# context: A row in the menu on the held Home tab, and its box in the settings. Same words as in Hide Search this image prompts
+Search this image	Pesquisar esta imagem
+# context: A short message at the bottom of the screen after tapping Search this image
+Image search is off for this post	Pesquisa por imagem desativada aqui
+# context: Settings, a switch. The + is the round blue button at the corner of your own profile picture. Keep the + sign
+Hide the + on my profile photo	Ocultar o + da minha foto de perfil
+# context: Help under that switch
+Take the small blue plus button off your picture on your own profile.	Tira o pequeno botão azul de mais da sua foto no seu próprio perfil.

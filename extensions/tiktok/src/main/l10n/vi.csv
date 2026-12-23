@@ -4135,3 +4135,7 @@ Comment sheet blur,Độ nhòe của bảng bình luận
 "Blurs the video behind the comments, more as you raise it. It shows best with a lower Comment sheet opacity. If that's at 100, the sheet turns a little see-through while this is above 0. Needs Android 12 and up.","Làm mờ video phía sau bình luận, càng tăng giá trị càng mờ. Hiệu ứng rõ nhất khi giảm ""Độ mờ đục của bảng bình luận"". Nếu mục đó ở mức 100, bảng sẽ hơi trong suốt khi giá trị này lớn hơn 0. Yêu cầu Android 12 trở lên."
 Hide the AI label,Ẩn nhãn AI
 "Hide the line on a video that says it contains AI-generated media. The video stays. To skip those videos, use Hide AI-generated videos.","Ẩn dòng cho biết video có nội dung do AI tạo. Video vẫn ở lại. Để bỏ qua những video đó, hãy dùng Ẩn video do AI tạo."
+Search this image,Tìm kiếm hình ảnh này
+Image search is off for this post,Bài đăng này đã tắt tìm bằng hình ảnh
+Hide the + on my profile photo,Ẩn dấu + trên ảnh hồ sơ của tôi
+Take the small blue plus button off your picture on your own profile.,Bỏ nút dấu cộng nhỏ màu xanh khỏi ảnh của bạn trên hồ sơ của chính bạn.

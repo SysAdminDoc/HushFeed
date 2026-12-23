@@ -1020,6 +1020,8 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting HOLD_HOME_REFRESH = new BooleanSetting("hold_home_refresh", FALSE);
     /** TikTok's camera, for a bottom bar without its Create button (#784). */
     public static final BooleanSetting HOLD_HOME_CREATE = new BooleanSetting("hold_home_create", FALSE);
+    /** TikTok's visual search on the picture on screen, for someone who hides its button (#784). */
+    public static final BooleanSetting HOLD_HOME_IMAGE_SEARCH = new BooleanSetting("hold_home_image_search", FALSE);
     /** On, since holding Home opens these settings without the menu. */
     public static final BooleanSetting HOLD_HOME_SETTINGS = new BooleanSetting("hold_home_settings", TRUE);
     /**
@@ -2850,6 +2852,8 @@ public class Settings extends BaseSettings {
     public static final StringSetting LOCAL_PROFILE_COUNT_VALUES =
             new StringSetting("local_profile_count_values", "", true, false);
     public static final BooleanSetting HIDE_MY_PROFILE_PHOTO = new BooleanSetting("hide_my_profile_photo", FALSE);
+    /** The blue "+" at the corner of your own picture, on your own profile (#783). */
+    public static final BooleanSetting HIDE_PROFILE_PHOTO_PLUS = new BooleanSetting("hide_profile_photo_plus", FALSE);
     // An Edit on this phone button on someone else's profile: counts, a profile picture and a cover
     // drawn only on this phone, kept by account ID (#549). The counts stay out of settings backups.
     public static final BooleanSetting LOCAL_OTHER_PROFILES = new BooleanSetting("local_other_profiles", FALSE);

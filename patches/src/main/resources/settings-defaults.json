@@ -465,6 +465,7 @@
       "hold_home_other_tabs",
       "hold_home_refresh",
       "hold_home_create",
+      "hold_home_image_search",
       "hold_home_settings",
       "hold_home_hidden_tabs",
       "hold_inbox_read_receipts",
@@ -1146,7 +1147,8 @@
       "follow_history",
       "local_profile_count_values",
       "local_other_profile_values",
-      "hide_my_profile_photo"
+      "hide_my_profile_photo",
+      "hide_profile_photo_plus"
     ],
     "Show the progress bar": [
       "show_seekbar",
@@ -4158,6 +4160,12 @@
       "type": "boolean",
       "default": false
     },
+    "hide_profile_photo_plus": {
+      "field": "HIDE_PROFILE_PHOTO_PLUS",
+      "key": "hide_profile_photo_plus",
+      "type": "boolean",
+      "default": false
+    },
     "hide_profile_rewards_shortcut": {
       "field": "HIDE_PROFILE_REWARDS_SHORTCUT",
       "key": "hide_profile_rewards_shortcut",
@@ -4563,6 +4571,12 @@
     "hold_home_hidden_tabs": {
       "field": "HOLD_HOME_HIDDEN_TABS",
       "key": "hold_home_hidden_tabs",
+      "type": "boolean",
+      "default": false
+    },
+    "hold_home_image_search": {
+      "field": "HOLD_HOME_IMAGE_SEARCH",
+      "key": "hold_home_image_search",
       "type": "boolean",
       "default": false
     },

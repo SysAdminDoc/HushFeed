@@ -42,6 +42,7 @@ import app.morphe.extension.tiktok.comment.CommentSearch;
 import app.morphe.extension.tiktok.feed.GlassSheets;
 import app.morphe.extension.tiktok.feed.SeeThroughBottomBar;
 import app.morphe.extension.tiktok.interaction.GestureActions;
+import app.morphe.extension.tiktok.interaction.VisualSearch;
 import app.morphe.extension.tiktok.settings.L10n;
 import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.settings.SettingsStatus;
@@ -105,7 +106,7 @@ public final class TabHoldMenu {
                 return Settings.HOLD_HOME_SEARCH.get() || Settings.HOLD_HOME_FOLLOWING.get()
                         || Settings.HOLD_HOME_FRIENDS.get() || Settings.HOLD_HOME_OTHER_TABS.get()
                         || Settings.HOLD_HOME_REFRESH.get() || Settings.HOLD_HOME_CREATE.get()
-                        || Settings.HOLD_HOME_SETTINGS.get();
+                        || Settings.HOLD_HOME_IMAGE_SEARCH.get() || Settings.HOLD_HOME_SETTINGS.get();
             case INBOX:
                 return Settings.HOLD_INBOX_READ_RECEIPTS.get() && SettingsStatus.hideReadReceiptsEnabled;
             default:
@@ -199,6 +200,11 @@ public final class TabHoldMenu {
         if (Settings.HOLD_HOME_CREATE.get()) {
             items.add(new Item(L10n.t(activity, "Create"), mark(activity, ShortcutGlyph.Kind.PLUS),
                     () -> orSaySo(GestureActions.openCamera(activity))));
+        }
+        // Only over a post: the picture on screen is what it searches for.
+        if (Settings.HOLD_HOME_IMAGE_SEARCH.get() && VisualSearch.canSearch()) {
+            items.add(new Item(L10n.t(activity, "Search this image"), mark(activity, ShortcutGlyph.Kind.IMAGE_SEARCH),
+                    () -> VisualSearch.open(activity)));
         }
         if (Settings.HOLD_HOME_SETTINGS.get()) items.add(settings(activity));
     }

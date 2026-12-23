@@ -37,8 +37,8 @@ public final class ShortcutGlyph extends Drawable {
         return image;
     }
 
-    /** The last seven are only in the menu on a held tab ({@link TabHoldMenu}). */
-    enum Kind { CLOCK, BELL, BOOKMARK, GEAR, PERSON, PEOPLE, FEED, CHECKS, SWITCH, PLUS, REFRESH }
+    /** The last eight are only in the menu on a held tab ({@link TabHoldMenu}). */
+    enum Kind { CLOCK, BELL, BOOKMARK, GEAR, PERSON, PEOPLE, FEED, CHECKS, SWITCH, PLUS, REFRESH, IMAGE_SEARCH }
 
     private final Kind kind;
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -181,6 +181,21 @@ public final class ShortcutGlyph extends Drawable {
                 float tipY = y - radius * 0.71f;
                 canvas.drawLine(tipX, tipY, tipX, tipY - side * 0.17f, paint);
                 canvas.drawLine(tipX, tipY, tipX - side * 0.17f, tipY, paint);
+                break;
+            }
+            case IMAGE_SEARCH: {
+                // A viewfinder's four corners around a magnifying glass.
+                float edge = side * 0.36f;
+                float arm = side * 0.14f;
+                for (int corner = 0; corner < 4; corner++) {
+                    float cornerX = corner % 2 == 0 ? x - edge : x + edge;
+                    float cornerY = corner < 2 ? y - edge : y + edge;
+                    canvas.drawLine(cornerX, cornerY, cornerX + (corner % 2 == 0 ? arm : -arm), cornerY, paint);
+                    canvas.drawLine(cornerX, cornerY, cornerX, cornerY + (corner < 2 ? arm : -arm), paint);
+                }
+                float lens = side * 0.14f;
+                canvas.drawCircle(x - side * 0.03f, y - side * 0.03f, lens, paint);
+                canvas.drawLine(x + side * 0.08f, y + side * 0.08f, x + side * 0.18f, y + side * 0.18f, paint);
                 break;
             }
         }

@@ -4135,3 +4135,7 @@ Comment sheet blur,评论面板模糊
 "Blurs the video behind the comments, more as you raise it. It shows best with a lower Comment sheet opacity. If that's at 100, the sheet turns a little see-through while this is above 0. Needs Android 12 and up.",模糊评论后面的视频，数值越高越模糊。调低“评论面板不透明度”时效果最明显。如果该值为 100，只要此值大于 0，面板就会变得略微透明。需要 Android 12 及以上版本.
 Hide the AI label,隐藏 AI 标签
 "Hide the line on a video that says it contains AI-generated media. The video stays. To skip those videos, use Hide AI-generated videos.",隐藏视频上说明内容含有 AI 生成媒体的那一行。视频会保留。要跳过这类视频，请使用“隐藏 AI 生成的视频”.
+Search this image,搜索此图片
+Image search is off for this post,此作品已关闭图片搜索
+Hide the + on my profile photo,隐藏我头像上的 +
+Take the small blue plus button off your picture on your own profile.,去掉你自己主页头像上的蓝色小加号按钮.

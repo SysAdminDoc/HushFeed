@@ -4983,3 +4983,11 @@ Blurs the video behind the comments, more as you raise it. It shows best with a 
 Hide the AI label	Скрывать метку ИИ
 # context: Help under that switch. Hide AI-generated videos is the title of another switch, keep it the same as that one's row
 Hide the line on a video that says it contains AI-generated media. The video stays. To skip those videos, use Hide AI-generated videos.	Скрывает строку о том, что видео содержит материалы, созданные ИИ. Видео остаётся. Чтобы пропускать такие видео, включите «Скрывать видео, созданные ИИ».
+# context: A row in the menu on the held Home tab, and its box in the settings. Same words as in Hide Search this image prompts
+Search this image	Искать по этому изображению
+# context: A short message at the bottom of the screen after tapping Search this image
+Image search is off for this post	Поиск по изображению здесь отключён
+# context: Settings, a switch. The + is the round blue button at the corner of your own profile picture. Keep the + sign
+Hide the + on my profile photo	Скрыть + на моём фото профиля
+# context: Help under that switch
+Take the small blue plus button off your picture on your own profile.	Убирает маленькую синюю кнопку с плюсом с вашего фото в вашем профиле.

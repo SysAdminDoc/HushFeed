@@ -6960,6 +6960,55 @@
       ]
     },
     {
+      "name": "Hide caption extras",
+      "description": "Turns the words TikTok marks for a search in a caption back into plain text, on videos and photo posts. Starts off. Turn it on in Hushfeed settings > Feed screen.",
+      "category": "Interface",
+      "use": true,
+      "dependencies": [
+        "Patch",
+        "Settings"
+      ],
+      "compatiblePackages": {
+        "com.zhiliaoapp.musically": [
+          "48.3.3"
+        ]
+      },
+      "compatibility": [
+        {
+          "name": "TikTok",
+          "packageName": "com.zhiliaoapp.musically",
+          "description": null,
+          "appIconColor": 16657493,
+          "signatures": [
+            "9041803e91bcb814b4b4399fb5c85a91640b755e5e8ba76813814bf4cf2ab5ba"
+          ],
+          "targets": [
+            {
+              "version": "48.3.3",
+              "experimental": false,
+              "versionCodes": {
+                "ARM64_V8A": 2024803030,
+                "ARMEABI_V7A": 2024803030,
+                "X86": 2024803030,
+                "X86_64": 2024803030
+              }
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "key": "hide_caption_search_words",
+          "title": "Default: hide caption search words",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        }
+      ]
+    },
+    {
       "name": "Hide comment popup ads",
       "description": "Stops the brand animation that pops up over the comments when someone types a word or emoji an advertiser paid for. Starts off. Turn it on in Hushfeed settings > Comments.",
       "category": "Comments",

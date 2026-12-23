@@ -540,6 +540,9 @@
     "Hide CAPTCHA popups": [
       "HIDE_CAPTCHA_POPUPS"
     ],
+    "Hide caption extras": [
+      "HIDE_CAPTION_SEARCH_WORDS"
+    ],
     "Hide comment popup ads": [
       "HIDE_COMMENT_EGGS"
     ],

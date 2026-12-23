@@ -89,6 +89,7 @@ public final class Sketches {
         toggle("hide_bottom_search_bar", FeedSketches::hideBottomSearchBar);
         toggle("see_through_search_bar", FeedSketches::seeThroughSearchBar);
         toggle("hide_loading_line", FeedSketches::hideLoadingLine);
+        toggle("hide_caption_search_words", FeedSketches::hideCaptionSearchWords);
         toggle("hide_playlist_bar", FeedSketches::hidePlaylistBar);
         toggle("hide_location_labels", FeedSketches::hidePlaceTag);
         toggle("hide_creation_tags", FeedSketches::hideEffectTag);

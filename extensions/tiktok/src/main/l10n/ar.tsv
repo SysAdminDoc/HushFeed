@@ -5017,3 +5017,6 @@ transparent navigation bar transparent bottom bar translucent bar	شريط تن�
 # context: Settings > App, a switch and its description. It holds the picture size, frame rate and bitrate of a LIVE you broadcast yourself
 Keep your LIVE's quality up	الحفاظ على جودة LIVE الخاص بك
 TikTok lowers your LIVE's picture size, frame rate and bitrate when your upload slows down or your phone works too hard. With this on, it stays at the quality it started with. Turn it on before you go LIVE. It needs a fast, steady upload. On a slow one your LIVE may stutter for viewers, and your phone may get warmer.	يخفض TikTok حجم الصورة ومعدل الإطارات ومعدل البت في LIVE الخاص بك عندما يبطؤ الرفع أو يُجهد هاتفك. عند تشغيل هذا، يبقى على الجودة التي بدأ بها. شغّله قبل أن تبدأ LIVE. يحتاج إلى رفع سريع ومستقر. مع رفع بطيء قد يتقطع LIVE لدى المشاهدين، وقد يسخن هاتفك أكثر.
+# context: Settings > Feed screen, a switch. A caption is the text under a video. TikTok links some of its words to a search
+Hide search words in captions	إخفاء كلمات البحث في الوصف
+TikTok puts a dotted line under some words in a caption, and tapping one opens a search. With this on they're plain text, and a tap on them does what it does on the rest of the caption.	يضع TikTok خطا منقطا تحت بعض كلمات الوصف، والنقر على إحداها يفتح بحثا. عند تفعيل هذا الخيار تصبح نصا عاديا، والنقر عليها يفعل ما يفعله في باقي الوصف.

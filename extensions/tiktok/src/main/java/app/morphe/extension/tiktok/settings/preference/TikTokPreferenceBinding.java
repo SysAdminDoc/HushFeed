@@ -154,6 +154,7 @@ abstract class TikTokPreferenceBinding extends AbstractPreferenceFragment {
         if (!applySettingToPreference && (setting == Settings.FEED_DESCRIPTION_TEXT_SIZE
                 || setting == Settings.FEED_AUTHOR_TEXT_SIZE || setting == Settings.HIDE_FEED_AUTHOR
                 || setting == Settings.FEED_TEXT_COLOR
+                || setting == Settings.HIDE_CAPTION_SEARCH_WORDS
                 || setting == Settings.FEED_TEXT_BACKDROP || setting == BaseSettings.PAUSED)) {
             app.morphe.extension.tiktok.feed.FeedTextSize.onSettingChanged();
         }

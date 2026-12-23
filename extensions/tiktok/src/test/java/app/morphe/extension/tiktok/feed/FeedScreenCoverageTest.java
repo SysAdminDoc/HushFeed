@@ -248,6 +248,8 @@ public class FeedScreenCoverageTest {
         put("show_author_handle", YES, YES, NONE);
         put("show_engagement_rate", YES, YES, NONE);
         put("hide_feed_caption", YES, YES, NONE);
+        // One method finishes a caption's text for every cell, in either window (#777).
+        put("hide_caption_search_words", YES, YES, NONE);
         put("hide_feed_music", YES, YES, NONE);
         // The music line's slot is in every cell the overlay walk reaches, in both windows (#682).
         put("wide_feed_music", YES, YES, NONE);

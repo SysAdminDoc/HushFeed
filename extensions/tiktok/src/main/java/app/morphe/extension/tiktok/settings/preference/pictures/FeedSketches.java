@@ -342,6 +342,13 @@ final class FeedSketches {
         if (!on) p.rect(WIDTH / 2f - 24, TABS - 1.4f, WIDTH / 2f + 24, TABS, 0, p.accent);
     }
 
+    /** The dots under a few words of the caption's first line. */
+    static void hideCaptionSearchWords(Phone p, boolean on) {
+        feed(p, USUAL, 0);
+        if (on) return;
+        for (float x = 20; x < 42; x += 2.4f) p.circle(x, TABS - 11, 0.6f, p.accent);
+    }
+
     static void hidePlaylistBar(Phone p, boolean on) {
         hides(p, on, PLAYLIST);
     }

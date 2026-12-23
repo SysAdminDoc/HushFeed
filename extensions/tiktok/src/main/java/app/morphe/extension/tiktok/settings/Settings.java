@@ -1778,6 +1778,8 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting MIX_AUDIO = new BooleanSetting("mix_audio", FALSE);
     public static final BooleanSetting HIDE_FEED_AUTHOR = new BooleanSetting("hide_feed_author", FALSE);
     public static final BooleanSetting HIDE_FEED_CAPTION = new BooleanSetting("hide_feed_caption", FALSE);
+    /** The caption words TikTok marks with a dotted line and opens a search for, back to plain text (#777). */
+    public static final BooleanSetting HIDE_CAPTION_SEARCH_WORDS = new BooleanSetting("hide_caption_search_words", FALSE);
     /** Native description and creator name, independently of spoken subtitles. Zero keeps TikTok's size. */
     public static final IntegerSetting FEED_DESCRIPTION_TEXT_SIZE =
             new IntegerSetting("feed_description_text_size", 0).withRange(0, 48);

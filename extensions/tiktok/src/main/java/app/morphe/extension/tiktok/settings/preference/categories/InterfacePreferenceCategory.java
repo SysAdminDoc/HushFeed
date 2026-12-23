@@ -53,6 +53,7 @@ public final class InterfacePreferenceCategory extends ConditionalPreferenceCate
                 || SettingsStatus.liteFeedOverlaysEnabled
                 || SettingsStatus.musicDiscSpinEnabled
                 || SettingsStatus.feedTextSizeEnabled
+                || SettingsStatus.hideCaptionExtrasEnabled
                 || SettingsStatus.hideFeedFollowButtonEnabled
                 || SettingsStatus.hideFeedSaveButtonEnabled
                 || SettingsStatus.exactCountsEnabled
@@ -355,6 +356,7 @@ public final class InterfacePreferenceCategory extends ConditionalPreferenceCate
                 || SettingsStatus.authorRegionEnabled
                 || SettingsStatus.engagementRateEnabled
                 || SettingsStatus.feedTextSizeEnabled
+                || SettingsStatus.hideCaptionExtrasEnabled
                 || SettingsStatus.videoOverlaysEnabled
                 || SettingsStatus.liteFeedOverlaysEnabled;
         if (!any) return;
@@ -669,6 +671,14 @@ public final class InterfacePreferenceCategory extends ConditionalPreferenceCate
                     "Hide the caption",
                     "Hide the description under the creator's name on the feed.",
                     Settings.HIDE_FEED_CAPTION
+            ));
+        }
+        if (SettingsStatus.hideCaptionExtrasEnabled) {
+            addPreference(new TogglePreference(
+                    context,
+                    "Hide search words in captions",
+                    "TikTok puts a dotted line under some words in a caption, and tapping one opens a search. With this on they're plain text, and a tap on them does what it does on the rest of the caption.",
+                    Settings.HIDE_CAPTION_SEARCH_WORDS
             ));
         }
         if (SettingsStatus.videoOverlaysEnabled) {

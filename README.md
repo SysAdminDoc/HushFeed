@@ -32,7 +32,7 @@ Most switches start off, so a freshly patched TikTok looks and works the way it 
 
 Hushfeed v0.89.0 contains 165 patches for TikTok 48.3.3. New in this one: TikTok 48.3.3, a bottom bar that slides away, `Find song` and `Translate` on paused videos, comments translated into several languages, and a For You list that survives a restart. It needs Morphe Manager 2.12.0 or newer.
 
-The main branch contains 167 patches, v0.89.0's set plus `Keep your LIVE's quality up`.
+The main branch contains 168 patches, v0.89.0's set plus `Keep your LIVE's quality up` and `Hide caption extras`.
 
 ## What it changes
 
@@ -199,6 +199,7 @@ Simple mode in Morphe Manager selects 148 of the 165 patches for TikTok. Each ro
 | `Group likes per comment` | Shows one row in the Inbox's Likes list for each comment or video people liked, with everyone counted, instead of a new row every few likes. Starts off. Turn it on in Hushfeed settings > Inbox. |
 | `Hide already seen videos` | Remembers the videos you've watched and hides them when the feed sends them again, so you only see new ones. It can also keep a watch history you can search and reopen videos from. Both stay on your phone. Starts off. Turn them on in Hushfeed settings > Feed filter. |
 | `Hide CAPTCHA popups` | Skips the puzzle TikTok shows while you're just browsing. A puzzle right after you like, follow, comment or repost still shows, and so do sign-in, SMS and two-step checks. Starts off. Turn it on in Hushfeed settings > Feed screen, then restart TikTok. While it's off, the first browsing puzzle of a session shows a short note naming it. |
+| `Hide caption extras` | Turns the words TikTok marks for a search in a caption back into plain text, on videos and photo posts. Starts off. Turn it on in Hushfeed settings > Feed screen. |
 | `Hide comment popup ads` | Stops the brand animation that pops up over the comments when someone types a word or emoji an advertiser paid for. Starts off. Turn it on in Hushfeed settings > Comments. |
 | `Hide feed follow button` | Removes the + follow button under creators' pictures on the feed, so you don't follow someone by accident. Starts off. Turn it on in Hushfeed settings > Feed screen. |
 | `Hide feed LIVE button` | Removes the LIVE button and the side menu button from the top left of the feed, for a cleaner screen, and can stop a right swipe on For You from opening the side menu. Each has its own switch, and all start off. Turn them on in Hushfeed settings > Feed screen. |

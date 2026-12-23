@@ -1117,6 +1117,13 @@ public class SettingsStatus {
         feedTextSizeEnabled = true;
     }
 
+    /** Hide caption extras found where TikTok finishes a caption on this build and hooked it. */
+    public static boolean hideCaptionExtrasEnabled = false;
+
+    public static void enableHideCaptionExtras() {
+        hideCaptionExtrasEnabled = true;
+    }
+
     /** Hide video overlays found the Footnotes banner's gate on this build and hooked it. */
     public static boolean footnotesEnabled = false;
 

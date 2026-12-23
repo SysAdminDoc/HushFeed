@@ -434,6 +434,41 @@ public class FeedTextSizeTest {
         }
     }
 
+    /** A caption already laid out keeps its marks, hashtags and link until it's laid out again (#777). */
+    @Test public void aCaptionSwitchRebuildsTheCaptionOnScreen() {
+        for (var setting : java.util.Arrays.asList(Settings.HIDE_CAPTION_SEARCH_WORDS)) {
+            try (var activity = Robolectric.buildActivity(MainActivity.class).setup().visible()) {
+                Object owner = new Object();
+                View caption = text(activity.get(), 16, "My cat");
+                int[] refreshes = new int[1];
+                FeedTextSize.nativeForTests = new FeedTextSize.Native() {
+                    @Override public View descriptionViewOf(Object value) { return value == owner ? caption : null; }
+                    @Override public TextView authorViewOf(Object value) { return null; }
+                    @Override public void resizeDescriptionBuilder(Object builder, View value) { }
+                    @Override public void refreshDescription(Object value) { refreshes[0]++; }
+                    @Override public void refreshAuthor(Object value, Object item) { }
+                };
+                activity.get().setContentView(caption);
+                FeedTextSize.descriptionBuilder(owner, new Object());
+                FeedTextSize.applyTo(activity.get());
+                idle();
+                assertEquals(setting.key + ": nothing changed yet", 0, refreshes[0]);
+
+                setting.save(true);
+                FeedTextSize.onSettingChanged();
+                FeedTextSize.applyTo(activity.get());
+                idle();
+                assertEquals(setting.key + " waited for the next caption", 1, refreshes[0]);
+                FeedTextSize.applyTo(activity.get());
+                idle();
+                assertEquals(setting.key + ": one change, one rebuild", 1, refreshes[0]);
+            } finally {
+                setting.resetToDefault();
+                FeedTextSize.resetForTests();
+            }
+        }
+    }
+
     @Test public void aRecycledAuthorOwnerCannotBindItsOldItemIntoItsReplacementTitle() {
         try (var activity = Robolectric.buildActivity(MainActivity.class).setup().visible()) {
             final class Owner {

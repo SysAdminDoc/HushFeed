@@ -4715,7 +4715,7 @@ Hide the loading line	Скриване на линията за зареждан
 Hide the thin moving line along the bottom of a video while it loads. The progress bar stays.	Скрива тънката движеща се линия в долния край на видеото, докато се зарежда. Лентата за напредъка остава.
 # context: Settings > Feed screen, a switch. The "Search ..." bar TikTok puts under a video, above the bottom tabs
 See-through search bar	Прозрачна лента за търсене
-Take the dark band off the search bar below videos, so the video shows behind its words. You can still tap it to search.	Маха тъмния фон на лентата за търсене под видеата, така че видеото да се вижда зад думите ѝ. Пак можеш да я докоснеш, за да търсиш.
+Take the dark band off the search bar and the other links below videos, so the video shows behind the words. You can still tap them.	Маха тъмния фон на лентата за търсене и другите връзки под видеата, така че видеото да се вижда зад думите. Пак можеш да ги докосваш.
 # context: Feed screen page, a switch after the floating bar's rows (#766). Profile is TikTok's last bottom tab
 Collapse the bottom bar	Свиване на долната лента
 Tap a small arrow beside Profile to slide the bottom bar away on the main feed. The caption and buttons move down into its place, and the arrow brings the bar back.	Докоснете малката стрелка до „Профил“, за да приберете долната лента в основната лента с видеа. Описанието и бутоните слизат на нейно място, а стрелката я връща.

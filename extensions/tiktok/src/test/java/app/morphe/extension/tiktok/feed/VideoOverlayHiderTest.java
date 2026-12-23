@@ -4148,8 +4148,9 @@ public class VideoOverlayHiderTest {
     /**
      * The search bar below a video keeps its place, its words and its tap while the band behind it
      * goes (#770). TikTok paints the frame it hands every strip below a video, not the bar in it
-     * (S22, 48.3.3), so that frame keeps its paint for a playlist or a shop strip. The band TikTok
-     * painted last comes back with the switch off or Hushfeed paused.
+     * (S22, 48.3.3), so a drama or an election notice in its place loses the band too, and keeps
+     * whatever it paints itself. The band TikTok painted last comes back with the switch off or
+     * Hushfeed paused.
      */
     @Test
     public void theSearchBarLosesOnlyItsBand() {
@@ -4212,17 +4213,30 @@ public class VideoOverlayHiderTest {
             VideoOverlayHider.applyTo(activity);
             assertTrue("the next video's band stayed", paintsNothing(frame));
 
-            // The same frame with a playlist or a shop strip in it instead.
-            strip.setVisibility(View.GONE);
+            // "Related drama" and the election notice: a row with no id inside a plain frame.
+            frame.removeView(strip);
+            FrameLayout plain = new FrameLayout(activity);
+            FrameLayout drama = new FrameLayout(activity);
+            drama.setClickable(true);
+            android.graphics.drawable.Drawable icon = new ColorDrawable(0xff787878);
+            drama.setBackground(icon);
+            plain.addView(drama);
+            frame.addView(plain);
+            android.graphics.drawable.Drawable dramas = new ColorDrawable(0x66595959);
+            frame.setBackground(dramas);
             VideoOverlayHider.applyTo(activity);
-            assertSame("another strip lost its band", next, frame.getBackground());
-            strip.setVisibility(View.VISIBLE);
+            assertTrue("the drama strip kept its band", paintsNothing(frame));
+            assertTrue("the drama strip went with its band", drama.isShown() && drama.isClickable());
+            assertSame("the drama strip's own paint went", icon, drama.getBackground());
+            Settings.SEE_THROUGH_SEARCH_BAR.save(false);
+            VideoOverlayHider.applyTo(activity);
+            assertSame("off, the drama strip's band is TikTok's", dramas, frame.getBackground());
+            Settings.SEE_THROUGH_SEARCH_BAR.save(true);
+            frame.removeView(plain);
+            frame.addView(strip);
+            frame.setBackground(next);
             VideoOverlayHider.applyTo(activity);
             assertTrue(paintsNothing(frame));
-            frame.removeView(strip);
-            VideoOverlayHider.applyTo(activity);
-            assertSame("a strip in the bar's place lost its band", next, frame.getBackground());
-            frame.addView(strip);
 
             PausedProcess.set(true);
             VideoOverlayHider.applyTo(activity);

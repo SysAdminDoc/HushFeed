@@ -4999,7 +4999,7 @@ Hide the loading line	إخفاء خط التحميل
 Hide the thin moving line along the bottom of a video while it loads. The progress bar stays.	إخفاء الخط الرفيع المتحرك أسفل الفيديو أثناء تحميله. يبقى شريط التقدم.
 # context: Settings > Feed screen, a switch. The "Search ..." bar TikTok puts under a video, above the bottom tabs
 See-through search bar	شريط بحث شفاف
-Take the dark band off the search bar below videos, so the video shows behind its words. You can still tap it to search.	إزالة الشريط الداكن خلف شريط البحث أسفل الفيديوهات ليظهر الفيديو خلف كلماته. يمكنك النقر عليه للبحث كالمعتاد.
+Take the dark band off the search bar and the other links below videos, so the video shows behind the words. You can still tap them.	إزالة الشريط الداكن خلف شريط البحث والروابط الأخرى أسفل الفيديوهات ليظهر الفيديو خلف الكلمات. يمكنك النقر عليها كالمعتاد.
 # context: Feed screen page, a switch after the floating bar's rows (#766). Profile is TikTok's last bottom tab
 Collapse the bottom bar	طي الشريط السفلي
 Tap a small arrow beside Profile to slide the bottom bar away on the main feed. The caption and buttons move down into its place, and the arrow brings the bar back.	اضغط على سهم صغير بجانب الملف الشخصي لإخفاء الشريط السفلي في الخلاصة الرئيسية. ينزل الوصف والأزرار إلى مكانه، والسهم نفسه يعيد الشريط.

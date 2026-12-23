@@ -203,7 +203,8 @@ public final class VideoOverlayHider {
     private static final String[] SEARCH_BAR_IDS = {"48.3.3:n15"};
     /**
      * The frame inside that container TikTok puts whatever strip a video has: the search bar, a
-     * playlist, a shop. TikTok paints it as the dark band behind the words (S22, #770).
+     * drama, an election notice. TikTok paints it as the dark band behind the words, and it's the
+     * only thing in there that paints (S22, #770).
      */
     private static final String[] SEARCH_STRIP_IDS = {"48.3.3:gk3"};
     /** The search bar in that frame, the root of each of the four layouts TikTok has for it. */
@@ -1753,8 +1754,9 @@ public final class VideoOverlayHider {
 
     /**
      * Takes the band off {@code frame} and the search bar in it, or puts back what this class took.
-     * Every pass asks again: TikTok paints them as it binds the next video, and that video can have
-     * a playlist or a shop strip in the same frame, whose band stays.
+     * Every pass asks again, since TikTok paints them as it binds the next video. The frame's band
+     * goes whatever strip it holds: the search bar is its direct child, while a drama or an
+     * election notice sits one plain frame further down and some of them have no id (S22, #770).
      */
     private static void clearSearchBand(View frame, boolean clear) {
         View row = null;
@@ -1767,9 +1769,8 @@ public final class VideoOverlayHider {
                 }
             }
         }
-        boolean searching = clear && row != null && row.getVisibility() == View.VISIBLE;
-        clearBand(frame, searching);
-        if (row != null) clearBand(row, searching);
+        clearBand(frame, clear);
+        if (row != null) clearBand(row, clear);
     }
 
     private static void clearBand(View view, boolean clear) {

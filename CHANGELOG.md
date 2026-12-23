@@ -6,6 +6,7 @@ Every Hushfeed release, newest first.
 
 ### Changes
 
+* `See-through search bar` clears the band behind the other links TikTok puts in that spot too, like "Related drama" and the election notice. They still open with a tap (#770).
 * `Stop analytics and tracking` also stops TikTok's monitoring from asking its server for commands every few minutes. Those could turn on more logging or ask for logs kept on your phone.
 
 ### Bug Fixes

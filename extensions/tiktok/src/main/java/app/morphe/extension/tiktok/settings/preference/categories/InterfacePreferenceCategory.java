@@ -1220,7 +1220,7 @@ public final class InterfacePreferenceCategory extends ConditionalPreferenceCate
             addPreference(new TogglePreference(
                     context,
                     "See-through search bar",
-                    "Take the dark band off the search bar below videos, so the video shows behind its words. You can still tap it to search.",
+                    "Take the dark band off the search bar and the other links below videos, so the video shows behind the words. You can still tap them.",
                     Settings.SEE_THROUGH_SEARCH_BAR
             ));
             // #436: Community and the other pages that stop at the bar, under it.

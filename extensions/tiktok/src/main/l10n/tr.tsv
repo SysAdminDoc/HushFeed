@@ -4712,7 +4712,7 @@ Hide the loading line	Yükleme çizgisini gizle
 Hide the thin moving line along the bottom of a video while it loads. The progress bar stays.	Video yüklenirken alt kenarında hareket eden ince çizgiyi gizle. İlerleme çubuğu kalır.
 # context: Settings > Feed screen, a switch. The "Search ..." bar TikTok puts under a video, above the bottom tabs
 See-through search bar	Şeffaf arama çubuğu
-Take the dark band off the search bar below videos, so the video shows behind its words. You can still tap it to search.	Videoların altındaki arama çubuğunun koyu zeminini kaldır, video yazıların arkasında görünsün. Aramak için yine dokunabilirsin.
+Take the dark band off the search bar and the other links below videos, so the video shows behind the words. You can still tap them.	Videoların altındaki arama çubuğunun ve diğer bağlantıların koyu zeminini kaldır, video yazıların arkasında görünsün. Onlara yine dokunabilirsin.
 # context: Feed screen page, a switch after the floating bar's rows (#766). Profile is TikTok's last bottom tab
 Collapse the bottom bar	Alt çubuğu daralt
 Tap a small arrow beside Profile to slide the bottom bar away on the main feed. The caption and buttons move down into its place, and the arrow brings the bar back.	Ana akışta alt çubuğu kaydırıp gizlemek için Profil'in yanındaki küçük oka dokunun. Açıklama ve düğmeler onun yerine iner, ok çubuğu geri getirir.

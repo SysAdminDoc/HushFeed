@@ -50,6 +50,12 @@ public final class ToastText {
     /** The size of a toast's text, in sp. */
     private static final float TOAST_SP = 14f;
 
+    /**
+     * Samsung's own size, on a line 245dp long, which is a little over the width above too. It stops
+     * growing at this font size (One UI 8's SystemUI, and seen on an S22 at 1.5).
+     */
+    private static final float SAMSUNG_TOAST_SP = 16f, SAMSUNG_LARGEST_FONT = 1.3f;
+
     /** Any size does, since the width above is counted in it. Large, so rounding doesn't matter. */
     private static final float TEXT_SIZE = 100f;
 
@@ -158,9 +164,13 @@ public final class ToastText {
         // The toast's text grows with the phone's font size and its width doesn't. From Android 14
         // text this small grows by more than the font size says, so ask for the size it comes out at.
         DisplayMetrics metrics = context.getResources().getDisplayMetrics();
-        float scale = Math.max(1f, TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, TOAST_SP, metrics)
-                / (TOAST_SP * metrics.density));
-        int width = Math.round(TEXT_SIZE * LINE_WIDTH / scale);
+        // Whether an older One UI has that limit isn't known, so it counts as any other phone.
+        boolean samsung = Build.VERSION.SDK_INT >= 36 && "samsung".equalsIgnoreCase(Build.MANUFACTURER);
+        float size = samsung ? SAMSUNG_TOAST_SP : TOAST_SP;
+        float scale = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, size, metrics) / (size * metrics.density);
+        float font = context.getResources().getConfiguration().fontScale;
+        if (samsung && font > SAMSUNG_LARGEST_FONT) scale *= SAMSUNG_LARGEST_FONT / font;
+        int width = Math.round(TEXT_SIZE * LINE_WIDTH / Math.max(1f, scale));
         if (cutAt(message, paint, width) < 0) return Collections.singletonList(message);
 
         List<String> parts = new ArrayList<>();

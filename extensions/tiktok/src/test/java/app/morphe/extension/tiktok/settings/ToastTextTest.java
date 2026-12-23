@@ -29,6 +29,7 @@ import org.robolectric.RuntimeEnvironment;
 import org.robolectric.Shadows;
 import org.robolectric.annotation.Config;
 import org.robolectric.annotation.GraphicsMode;
+import org.robolectric.shadows.ShadowBuild;
 import org.robolectric.shadows.ShadowToast;
 import org.robolectric.util.ReflectionHelpers;
 
@@ -163,6 +164,34 @@ public class ToastTextTest {
                 / (14 * resources.getDisplayMetrics().density);
         assertTrue("the table isn't in use: " + drawn, drawn > 1.55f);
         assertEveryPartFits(SettingsL10nTest.TOAST_LINE / drawn, 400);
+    }
+
+    /**
+     * Samsung draws a toast itself, in 16sp letters on a line 245dp long, and stops them growing at
+     * a font size of 1.3 (One UI 8's SystemUI, and an S22 at 1.5). A message that fits there was
+     * split in two, with one word alone in the second toast.
+     */
+    @Test @Config(sdk = 36) public void aSamsungToastStopsGrowingWithTheFontSize() {
+        String message = "Diagnostic report copied to the clipboard";
+        for (float size : new float[]{1.3f, 1.5f, 2f}) {
+            RuntimeEnvironment.setFontScale(size);
+            ShadowBuild.setManufacturer("samsung");
+            assertEquals("at " + size, Collections.singletonList(message), ToastText.parts(context, message));
+            Resources resources = context.getResources();
+            float letters = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 16, resources.getDisplayMetrics())
+                    / resources.getDisplayMetrics().density * Math.min(1, 1.3f / size);
+            assertEveryPartFits(245 / letters, 400);
+        }
+        ShadowBuild.setManufacturer("Google");
+        assertTrue("another phone's toast has no such limit", ToastText.parts(context, message).size() > 1);
+    }
+
+    /** Which One UI brought that limit isn't known, so an older Samsung is treated like any other phone. */
+    @Test public void anOlderSamsungIsNotTrustedToStop() {
+        RuntimeEnvironment.setFontScale(1.5f);
+        List<String> anyPhone = ToastText.parts(context, LONG_NAME);
+        ShadowBuild.setManufacturer("samsung");
+        assertEquals(anyPhone, ToastText.parts(context, LONG_NAME));
     }
 
     /** Android's Bold text setting draws a toast's letters wider. */

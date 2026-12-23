@@ -115,6 +115,88 @@ public class ShareModelFilterTest {
         assertEquals(130, cell.getLayoutParams().width);
     }
 
+    /**
+     * The row as TikTok lays it out (S22, 48.3.3): 25 px before the first action and 11 px between
+     * two, in neither the row's padding nor the actions' margins.
+     */
+    private static final class SpacedRow extends android.view.ViewGroup {
+        int scrolled;
+
+        SpacedRow(android.content.Context context) {
+            super(context);
+        }
+
+        @Override protected void onLayout(boolean changed, int l, int t, int r, int b) {
+            boolean mirrored = getLayoutDirection() == LAYOUT_DIRECTION_RTL;
+            int at = 25 - scrolled;
+            for (int i = 0; i < getChildCount(); i++) {
+                android.view.View cell = getChildAt(i);
+                int width = cell.getLayoutParams().width;
+                int left = mirrored ? getWidth() - at - width : at;
+                cell.layout(left, 0, left + width, 135);
+                at += width + 11;
+            }
+        }
+
+        @Override public boolean canScrollHorizontally(int direction) {
+            boolean towardStart = direction < 0 != (getLayoutDirection() == LAYOUT_DIRECTION_RTL);
+            return !towardStart || scrolled > 0;
+        }
+
+        void lay() {
+            requestLayout();
+            // Without a measure first, a layout with the same bounds leaves the actions where they were.
+            measure(MeasureSpec.makeMeasureSpec(1080, MeasureSpec.EXACTLY),
+                    MeasureSpec.makeMeasureSpec(237, MeasureSpec.EXACTLY));
+            layout(0, 0, 1080, 237);
+        }
+
+        /** How many actions show whole. */
+        int whole() {
+            int whole = 0;
+            for (int i = 0; i < getChildCount(); i++) {
+                android.view.View cell = getChildAt(i);
+                if (cell.getLeft() >= 0 && cell.getRight() <= getWidth()) whole++;
+            }
+            return whole;
+        }
+    }
+
+    /** #732: six chosen showed five and a half, since TikTok's own cells are a sixth of an S22 wide too. */
+    @Test public void theGapsTikTokLeavesBetweenActionsCountTowardTheRow() {
+        android.content.Context context = org.robolectric.RuntimeEnvironment.getApplication();
+        for (int direction : new int[]{android.view.View.LAYOUT_DIRECTION_LTR, android.view.View.LAYOUT_DIRECTION_RTL}) {
+            SpacedRow row = new SpacedRow(context);
+            row.setLayoutDirection(direction);
+            for (int i = 0; i < 9; i++) row.addView(new android.view.View(context), 180, 135);
+            row.lay();
+            assertEquals("the row isn't the phone's", 5, row.whole());
+            for (int count : new int[]{6, 4, 7}) {
+                Settings.SHARE_VISIBLE_ACTIONS.save(count);
+                ShareSheetTools.actionBar(new Post("click_share_button"), row);
+                ShareSheetTools.sizeActions(row);
+                row.lay();
+                assertEquals(count + " chosen, direction " + direction, count, row.whole());
+                int width = row.getChildAt(0).getWidth();
+                ShareSheetTools.sizeActions(row);
+                row.lay();
+                assertEquals("a second pass moved it", width, row.getChildAt(0).getWidth());
+            }
+            // An action that comes in while the row is scrolled gets the same width as the rest.
+            int width = row.getChildAt(0).getWidth();
+            row.scrolled = 60;
+            row.lay();
+            row.addView(new android.view.View(context), 180, 135);
+            ShareSheetTools.sizeActions(row);
+            assertEquals("scrolled, direction " + direction, width, row.getChildAt(9).getLayoutParams().width);
+            assertEquals("scrolled, direction " + direction, width, row.getChildAt(0).getLayoutParams().width);
+            Settings.SHARE_VISIBLE_ACTIONS.save(0);
+            ShareSheetTools.actionBar(new Post("click_share_button"), row);
+            ShareSheetTools.sizeActions(row);
+            assertEquals("TikTok's own width didn't come back", 180, row.getChildAt(0).getLayoutParams().width);
+        }
+    }
+
     @Test public void onlyTheRequestedMenuIsSizedAndEveryActionStaysInIt() {
         Post share = new Post("click_share_button");
         Post press = new Post("long_press");

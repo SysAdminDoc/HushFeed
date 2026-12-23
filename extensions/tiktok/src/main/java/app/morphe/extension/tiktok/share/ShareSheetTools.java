@@ -78,6 +78,8 @@ public final class ShareSheetTools {
 
     private static final WeakHashMap<View, Integer> ACTION_COUNTS = new WeakHashMap<>();
     private static final WeakHashMap<View, Integer> ACTION_WIDTHS = new WeakHashMap<>();
+    /** The space each row leaves before its first action, kept for when that one is scrolled away. */
+    private static final WeakHashMap<View, Integer> ACTION_LEADS = new WeakHashMap<>();
 
     /** Bind the choice to the actual bar. Another sheet can open before this one finishes drawing. */
     public static void actionBar(Object pkg, View bar) {
@@ -111,6 +113,8 @@ public final class ShareSheetTools {
         }
         int width = row.getWidth() - row.getPaddingLeft() - row.getPaddingRight();
         int narrowest = Math.round(NARROWEST_ACTION_DP * row.getResources().getDisplayMetrics().density);
+        int lead = count == null ? 0 : leadOf(row, width);
+        int gap = count == null ? -1 : gapOf(row, width);
         for (int i = 0; i < row.getChildCount(); i++) {
             View cell = row.getChildAt(i);
             if (cell.getVisibility() != View.VISIBLE) continue;
@@ -124,8 +128,11 @@ public final class ShareSheetTools {
             } else {
                 if (!ACTION_WIDTHS.containsKey(cell)) ACTION_WIDTHS.put(cell, params.width);
                 int margins = params instanceof ViewGroup.MarginLayoutParams m ? m.leftMargin + m.rightMargin : 0;
+                int fits = gap < 0
+                        ? width / count - margins
+                        : (width - 2 * lead - gap * (count - 1)) / count;
                 // A count the row has no room for shows as many as fit, and the rest scroll.
-                target = Math.max(1, Math.max(narrowest, width / count) - margins);
+                target = Math.max(1, Math.max(narrowest - margins, fits));
             }
             if (params.width != target) {
                 params.width = target;
@@ -135,6 +142,45 @@ public final class ShareSheetTools {
     }
 
     /** Children of the Send to frame hidden here because the frame also holds a row that stays. */
+    /**
+     * The space between two actions, or -1 while fewer than two are laid out. TikTok's comes from an
+     * item decoration, so neither the row's padding nor an action's margins has it.
+     */
+    private static int gapOf(ViewGroup row, int width) {
+        int gap = -1;
+        View before = null;
+        for (int i = 0; i < row.getChildCount(); i++) {
+            View cell = row.getChildAt(i);
+            if (cell.getVisibility() != View.VISIBLE || cell.getWidth() <= 0) continue;
+            if (before != null) {
+                int space = cell.getLeft() >= before.getLeft()
+                        ? cell.getLeft() - before.getRight()
+                        : before.getLeft() - cell.getRight();
+                if (space >= 0 && space < width / 4 && (gap < 0 || space < gap)) gap = space;
+            }
+            before = cell;
+        }
+        return gap;
+    }
+
+    /** The space before the first action, measured while the row is at its start. */
+    private static int leadOf(ViewGroup row, int width) {
+        boolean mirrored = row.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;
+        if (!row.canScrollHorizontally(mirrored ? 1 : -1)) {
+            for (int i = 0; i < row.getChildCount(); i++) {
+                View cell = row.getChildAt(i);
+                if (cell.getVisibility() != View.VISIBLE || cell.getWidth() <= 0) continue;
+                int lead = mirrored
+                        ? row.getWidth() - row.getPaddingRight() - cell.getRight()
+                        : cell.getLeft() - row.getPaddingLeft();
+                if (lead >= 0 && lead < width / 4) ACTION_LEADS.put(row, lead);
+                break;
+            }
+        }
+        Integer lead = ACTION_LEADS.get(row);
+        return lead == null ? 0 : lead;
+    }
+
     private static final WeakHashMap<View, Boolean> HIDDEN_SECTION_CHILDREN = new WeakHashMap<>();
 
     private static WeakReference<Activity> activityReference = new WeakReference<>(null);

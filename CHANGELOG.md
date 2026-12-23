@@ -15,6 +15,7 @@ Every Hushfeed release, newest first.
 * `Story circle size` no longer cuts off the names under the circles at Large, and LIVE circles and the "+ Widget" one change size with the rest (#768).
 * `Show Find song on paused videos` doesn't open the song card over the next video anymore. If you've swiped on by the time the song is found, a short note names it instead (#765).
 * The labels under the buttons on a paused video have a dark band behind them, so you can read them over a white picture (#765).
+* `Share actions in view` shows as many whole buttons as you picked. The last one was cut in half, because the space TikTok leaves between them wasn't counted (#732).
 
 ## 0.89.0 (2026-12-22)
 

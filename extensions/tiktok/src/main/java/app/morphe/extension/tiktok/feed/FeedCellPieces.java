@@ -78,7 +78,9 @@ public final class FeedCellPieces implements LogBufferManager.ReportSection {
         // By name first, so pieces met equally often read the same way in two reports.
         Map<String, Integer> counts = new TreeMap<>();
         for (Map.Entry<Class<?>, AtomicInteger> piece : WANTED.entrySet()) {
-            counts.merge(name(piece.getKey()), piece.getValue().get(), Integer::sum);
+            String name = name(piece.getKey());
+            Integer already = counts.get(name);
+            counts.put(name, (already == null ? 0 : already) + piece.getValue().get());
         }
         List<Map.Entry<String, Integer>> rows = new ArrayList<>(counts.entrySet());
         Collections.sort(rows, (a, b) -> Integer.compare(a.getValue(), b.getValue()));

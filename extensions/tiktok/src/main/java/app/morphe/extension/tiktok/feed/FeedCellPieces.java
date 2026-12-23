@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ConcurrentMap;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import app.morphe.extension.shared.settings.preference.LogBufferManager;
@@ -28,7 +29,7 @@ public final class FeedCellPieces implements LogBufferManager.ReportSection {
     private static final int PER_LINE = 6;
 
     private static final FeedCellPieces INSTANCE = new FeedCellPieces();
-    private static final Map<Class<?>, AtomicInteger> WANTED = new ConcurrentHashMap<>();
+    private static final ConcurrentMap<Class<?>, AtomicInteger> WANTED = new ConcurrentHashMap<>();
     private static volatile boolean installed;
 
     private FeedCellPieces() {

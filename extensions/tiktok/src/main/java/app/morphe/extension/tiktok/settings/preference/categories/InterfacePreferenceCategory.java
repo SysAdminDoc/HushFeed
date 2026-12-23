@@ -1275,6 +1275,12 @@ public final class InterfacePreferenceCategory extends ConditionalPreferenceCate
             ));
             addPreference(new TogglePreference(
                     context,
+                    "Hide the line above the bottom bar",
+                    "Hide the thin light line along the top edge of the bottom bar, on the feed and on every other tab.",
+                    Settings.HIDE_BOTTOM_BAR_LINE
+            ));
+            addPreference(new TogglePreference(
+                    context,
                     "Liquid glass look",
                     "Draw the main feed's floating pill as glass, lighter and more see-through, with a bright rim along its top edge. Needs Floating bottom bar.",
                     Settings.LIQUID_GLASS_BOTTOM_BAR

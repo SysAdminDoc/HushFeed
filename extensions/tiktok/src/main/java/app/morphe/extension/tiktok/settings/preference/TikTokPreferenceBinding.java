@@ -126,7 +126,7 @@ abstract class TikTokPreferenceBinding extends AbstractPreferenceFragment {
         }
         if (!applySettingToPreference && (setting == Settings.HIDE_FOLLOWING_STORY_COUNT
                 || setting == Settings.HIDE_VIDEO_PROGRESS_BAR || setting == Settings.HIDE_LOADING_LINE
-                || setting == Settings.SEE_THROUGH_SEARCH_BAR
+                || setting == Settings.SEE_THROUGH_SEARCH_BAR || setting == Settings.HIDE_BOTTOM_BAR_LINE
                 || setting == Settings.HIDE_STATUS_BAR_IN_CLEAR_DISPLAY)) {
             app.morphe.extension.tiktok.feed.VideoOverlayHider.refresh();
         }

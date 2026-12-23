@@ -1929,6 +1929,8 @@ public class Settings extends BaseSettings {
      * on every tab and with any of the bar's looks.
      */
     public static final BooleanSetting COLLAPSE_BOTTOM_BAR = new BooleanSetting("collapse_bottom_bar", FALSE);
+    /** The thin light line along the bottom bar's top edge, clear while the bar itself stays (#777). */
+    public static final BooleanSetting HIDE_BOTTOM_BAR_LINE = new BooleanSetting("hide_bottom_bar_line", FALSE);
     /** Whether that arrow has the bar away. Where the reader left it, so a backup doesn't carry it. */
     public static final BooleanSetting BOTTOM_BAR_COLLAPSED = new BooleanSetting("bottom_bar_collapsed", FALSE, false, false);
     /**

@@ -4145,6 +4145,63 @@ public class VideoOverlayHiderTest {
         }
     }
 
+    /** The thin line on the bottom bar's top edge (#777): it goes alone, and the bar stays. */
+    @Test
+    public void hideTheLineAboveTheBottomBarLeavesTheBar() {
+        boolean enabled = SettingsStatus.videoOverlaysEnabled;
+        SettingsStatus.videoOverlaysEnabled = true;
+        VideoOverlayHider.resolveForTests("48.3.3:q7i", 0x7f0a0ed1);
+        VideoOverlayHider.resolveForTests("48.3.3:eed", 0x7f0a0ed2);
+        try (var controller = Robolectric.buildActivity(Activity.class).setup().visible()) {
+            Activity activity = controller.get();
+            Utils.setContext(activity);
+            FrameLayout root = new FrameLayout(activity);
+            View line = new View(activity);
+            line.setId(0x7f0a0ed2);
+            root.addView(line);
+            View tabs = new View(activity);
+            tabs.setId(0x7f0a0ed1);
+            root.addView(tabs);
+            activity.setContentView(root);
+
+            VideoOverlayHider.applyTo(activity);
+            assertEquals("off, the line is TikTok's", 1f, line.getAlpha(), 0f);
+            Settings.HIDE_BOTTOM_BAR_LINE.save(true);
+            VideoOverlayHider.applyTo(activity);
+            assertEquals("the line still showed", 0f, line.getAlpha(), 0f);
+            assertEquals("the line's room went with it", View.VISIBLE, line.getVisibility());
+            assertEquals("the bar went with it", 1f, tabs.getAlpha(), 0f);
+            assertEquals(View.VISIBLE, tabs.getVisibility());
+
+            // Clear display takes the bar away whole, line and all, and brings back only the bar.
+            app.morphe.extension.tiktok.cleardisplay.RememberClearDisplayPatch
+                    .rememberClearDisplayEvent(new ClearEvent(true, 0));
+            VideoOverlayHider.applyTo(activity);
+            assertEquals(View.INVISIBLE, tabs.getVisibility());
+            app.morphe.extension.tiktok.cleardisplay.RememberClearDisplayPatch
+                    .rememberClearDisplayEvent(new ClearEvent(false, 2));
+            VideoOverlayHider.applyTo(activity);
+            assertEquals(View.VISIBLE, tabs.getVisibility());
+            assertEquals("the line came back after Clear display", 0f, line.getAlpha(), 0f);
+
+            PausedProcess.set(true);
+            VideoOverlayHider.applyTo(activity);
+            assertEquals("paused, the line is TikTok's", 1f, line.getAlpha(), 0f);
+            PausedProcess.set(false);
+            VideoOverlayHider.applyTo(activity);
+            assertEquals(0f, line.getAlpha(), 0f);
+            Settings.HIDE_BOTTOM_BAR_LINE.save(false);
+            VideoOverlayHider.applyTo(activity);
+            assertEquals("off again, the line stayed away", 1f, line.getAlpha(), 0f);
+        } finally {
+            PausedProcess.set(false);
+            Settings.HIDE_BOTTOM_BAR_LINE.save(false);
+            app.morphe.extension.tiktok.cleardisplay.RememberClearDisplayPatch
+                    .rememberClearDisplayEvent(new ClearEvent(false, 2));
+            SettingsStatus.videoOverlaysEnabled = enabled;
+        }
+    }
+
     /**
      * The search bar below a video keeps its place, its words and its tap while the band behind it
      * goes (#770). TikTok paints the frame it hands every strip below a video, not the bar in it

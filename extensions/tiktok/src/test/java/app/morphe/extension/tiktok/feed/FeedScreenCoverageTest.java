@@ -395,6 +395,8 @@ public class FeedScreenCoverageTest {
         put("glass_bar_motion", YES, NONE, NONE);
         // And of putting that bar away with its arrow (#766).
         put("collapse_bottom_bar", YES, NONE, NONE);
+        // The line belongs to that bar as well (#777).
+        put("hide_bottom_bar_line", YES, NONE, NONE);
         // The pill's height and blur strength, and the lens's slide and ticks.
         put("glass_bar_height", YES, NONE, NONE);
         put("glass_blur_strength", YES, NONE, NONE);

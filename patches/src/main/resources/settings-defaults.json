@@ -700,6 +700,7 @@
       "only_full_videos_under_bars",
       "floating_bottom_bar",
       "collapse_bottom_bar",
+      "hide_bottom_bar_line",
       "liquid_glass_bottom_bar",
       "glass_tab_lens",
       "glass_sheets",
@@ -3335,6 +3336,12 @@
       "key": "hide_blocked_sounds",
       "type": "boolean",
       "default": true
+    },
+    "hide_bottom_bar_line": {
+      "field": "HIDE_BOTTOM_BAR_LINE",
+      "key": "hide_bottom_bar_line",
+      "type": "boolean",
+      "default": false
     },
     "hide_bottom_search_bar": {
       "field": "HIDE_BOTTOM_SEARCH_BAR",

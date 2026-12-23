@@ -516,6 +516,8 @@ public final class VideoOverlayHider {
 
     /** Whether the current pass has See-through bottom bar on, for the main feed (#145). */
     private static boolean seeThroughBarNow;
+    /** Whether the thin line on the bar's top edge goes clear this pass, over a bar that stays (#777). */
+    private static boolean hideBarLineNow;
     /** Whether that bar floats as a rounded pill this pass (#124). */
     private static boolean floatingBarNow;
     /** How far the progress line goes up over that pill this pass, in px, 0 without one in sight. */
@@ -784,6 +786,7 @@ public final class VideoOverlayHider {
             boolean clearControls = !HushfeedPause.isPaused() && Settings.HIDE_CLEAR_DISPLAY_CONTROLS.get();
             boolean hideProgress = overlaysOn && Settings.HIDE_VIDEO_PROGRESS_BAR.get();
             boolean hideLoading = overlaysOn && Settings.HIDE_LOADING_LINE.get();
+            hideBarLineNow = overlaysOn && Settings.HIDE_BOTTOM_BAR_LINE.get();
             boolean clearSearchBand = overlaysOn && Settings.SEE_THROUGH_SEARCH_BAR.get();
             boolean statusBar = Settings.HIDE_STATUS_BAR.get()
                     || overlaysOn && clearLive && Settings.HIDE_STATUS_BAR_IN_CLEAR_DISPLAY.get()
@@ -880,7 +883,7 @@ public final class VideoOverlayHider {
             if (caption || music || actionBar || surveys || tabStrip || carry || detailCommentBar || anchor
                     || skylight || hideStoryCount || storiesGlassNow || Settings.GLASS_FEED_TABS.get() || StoriesPillGlass.holdsAny()
                     || clearControls || hideProgress || detailSearchBox
-                    || hideLoading || clearSearchBand || !SEARCH_BANDS_CLEARED.isEmpty()
+                    || hideLoading || hideBarLineNow || clearSearchBand || !SEARCH_BANDS_CLEARED.isEmpty()
                     || statusBar || seeThroughStatusBar || SeeThroughStatusBar.anyFilled() || PicturePlace.holdsAny()
                     || seeThroughBar || lensBarNow || fillUnderBar || SeeThroughBottomBar.holdsBackground()
                     || openedBar != null || VideoUnderGestureBar.holdsAny() || PageUnderBar.holds()
@@ -3375,7 +3378,8 @@ public final class VideoOverlayHider {
                             SeeThroughBottomBar.setBackgroundClear(view, clearBar, floatingBarNow, glassBarNow,
                                     lensBarNow && !wanted, blurBarNow);
                         }
-                        if (target == BOTTOM_TABS_DIVIDER_TARGET && clearBar) {
+                        // Hide the line above the bottom bar (#777) clears it over a bar that stays.
+                        if (target == BOTTOM_TABS_DIVIDER_TARGET && (clearBar || hideBarLineNow && !wanted)) {
                             setFaded(view, 100);
                             setTransparent(view, true);
                             continue;

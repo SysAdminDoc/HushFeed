@@ -4736,3 +4736,6 @@ TikTok puts a dotted line under some words in a caption, and tapping one opens a
 # context: Settings > Feed screen, a switch. A caption is the text under a video or photo post
 Hide hashtags in captions	Esconder as hashtags nas legendas
 Leave the hashtags out of captions, on videos and photo posts. The rest of the text stays, and a caption with nothing but hashtags takes no room.	Tira as hashtags das legendas, em vídeos e publicações de fotos. O resto do texto fica, e uma legenda só com hashtags não ocupa espaço.
+# context: Settings > Feed screen, a switch. The bottom bar holds TikTok's tabs, Home to Profile
+Hide the line above the bottom bar	Esconder a linha acima da barra inferior
+Hide the thin light line along the top edge of the bottom bar, on the feed and on every other tab.	Esconde a linha fina e clara na borda de cima da barra inferior, no feed e em todas as outras abas.

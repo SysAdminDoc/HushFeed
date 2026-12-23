@@ -8817,6 +8817,15 @@
           "values": null
         },
         {
+          "key": "hide_bottom_bar_line",
+          "title": "Default: hide bottom bar line",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
           "key": "liquid_glass_bottom_bar",
           "title": "Default: liquid glass bottom bar",
           "description": null,

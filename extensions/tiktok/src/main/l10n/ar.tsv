@@ -5023,3 +5023,6 @@ TikTok puts a dotted line under some words in a caption, and tapping one opens a
 # context: Settings > Feed screen, a switch. A caption is the text under a video or photo post
 Hide hashtags in captions	إخفاء الوسوم في الوصف
 Leave the hashtags out of captions, on videos and photo posts. The rest of the text stays, and a caption with nothing but hashtags takes no room.	إزالة الوسوم من الوصف في الفيديوهات ومنشورات الصور. يبقى باقي النص، والوصف الذي لا يحتوي إلا على وسوم لا يأخذ أي مساحة.
+# context: Settings > Feed screen, a switch. The bottom bar holds TikTok's tabs, Home to Profile
+Hide the line above the bottom bar	إخفاء الخط فوق الشريط السفلي
+Hide the thin light line along the top edge of the bottom bar, on the feed and on every other tab.	إخفاء الخط الرفيع الفاتح على الحافة العلوية للشريط السفلي، في الخلاصة وفي كل تبويب آخر.

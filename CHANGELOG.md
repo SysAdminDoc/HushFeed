@@ -10,6 +10,7 @@ Every Hushfeed release, newest first.
 * The menu on a held Home tab can have a `Create` row that opens TikTok's camera, for when you've taken Create off the bottom bar. Pick it in `In the Home menu` (#784).
 * New `Hide search words in captions` switch on the Feed screen page. TikTok puts a dotted line under some words in a caption and opens a search when you tap one. With this on they're plain text, and a tap on them does what it does on the rest of the caption. It works on videos and photo posts (#777).
 * New `Hide hashtags in captions` switch on the Feed screen page, for videos and photo posts. The rest of the caption stays without a gap where they were, and one with nothing but hashtags takes no room (#777).
+* New `Hide the line above the bottom bar` switch on the Feed screen page. It takes away the thin light line along the bar's top edge, the one that shows most under a photo post (#777).
 
 ### Changes
 

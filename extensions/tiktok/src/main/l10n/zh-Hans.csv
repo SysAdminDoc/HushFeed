@@ -4110,3 +4110,5 @@ Hide search words in captions,隐藏文案中的搜索词
 "TikTok puts a dotted line under some words in a caption, and tapping one opens a search. With this on they're plain text, and a tap on them does what it does on the rest of the caption.",TikTok 会在文案中的一些词下面加上虚线，点按这些词会打开搜索。开启后它们只是普通文字，点按时与点按文案的其他部分效果相同.
 Hide hashtags in captions,隐藏文案中的话题标签
 "Leave the hashtags out of captions, on videos and photo posts. The rest of the text stays, and a caption with nothing but hashtags takes no room.",在视频和照片帖子的文案中去掉话题标签。其余文字保留，只有话题标签的文案不占位置.
+Hide the line above the bottom bar,隐藏底栏上方的细线
+"Hide the thin light line along the top edge of the bottom bar, on the feed and on every other tab.",隐藏底栏上边缘的浅色细线，在信息流和其他所有选项卡中都有效.

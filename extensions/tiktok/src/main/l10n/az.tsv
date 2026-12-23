@@ -4736,3 +4736,6 @@ TikTok puts a dotted line under some words in a caption, and tapping one opens a
 # context: Settings > Feed screen, a switch. A caption is the text under a video or photo post
 Hide hashtags in captions	Başlıqlardakı heşteqləri gizlədin
 Leave the hashtags out of captions, on videos and photo posts. The rest of the text stays, and a caption with nothing but hashtags takes no room.	Videolarda və foto paylaşımlarında heşteqləri başlıqdan çıxarın. Mətnin qalanı yerində qalır, yalnız heşteqlərdən ibarət başlıq isə yer tutmur.
+# context: Settings > Feed screen, a switch. The bottom bar holds TikTok's tabs, Home to Profile
+Hide the line above the bottom bar	Alt panelin üstündəki xətti gizlədin
+Hide the thin light line along the top edge of the bottom bar, on the feed and on every other tab.	Lentdə və hər bir digər bölmədə alt panelin yuxarı kənarındakı nazik açıq rəngli xətti gizlədin.

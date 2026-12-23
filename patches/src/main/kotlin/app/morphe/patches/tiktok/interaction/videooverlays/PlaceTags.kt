@@ -6,6 +6,7 @@ package app.morphe.patches.tiktok.interaction.videooverlays
 
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.fieldAccess
+import app.morphe.patcher.methodCall
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.patches.tiktok.shared.guardAtEntry
@@ -16,12 +17,15 @@ import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.Method
 import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
+import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import com.android.tools.smali.dexlib2.iface.reference.StringReference
 
 internal const val TAG_CONTAINER = "Lcom/ss/android/ugc/aweme/feed/model/banner/StandardTagContainerStruct;"
 internal const val TAG_ROW_MODEL = "Lcom/ss/android/ugc/aweme/feed/model/banner/ClientStandardModel;"
 internal const val NEARBY_PLACE_TAG_GATE = "isPoiTagShow"
 private const val NEARBY_FEED = "homepage_nearby"
+private const val STRIP = "Lcom/ss/android/ugc/aweme/feed/model/AnchorCommonStruct;"
+private const val STRIP_IN_SEARCH = "getShowInSearchResult"
 private const val LOCATION_BADGE_FILTER = "Lapp/morphe/extension/tiktok/feedfilter/LocationBadgeFilter;"
 
 /**
@@ -53,6 +57,18 @@ internal object NearbyPlaceTagGateFingerprint : Fingerprint(
     custom = { method, _ -> isNearbyPlaceTagGate(method) },
 )
 
+/**
+ * Whether a search result's card gets the place, and the offers there, over its picture. The cards
+ * of Top, Videos and Photos all ask this one static, which also says no to a video TikTok lists
+ * with a shop strip. Its class is renamed on every build, so it's found by what it asks.
+ */
+internal object SearchCardPlaceGateFingerprint : Fingerprint(
+    returnType = "Z",
+    parameters = listOf(AWEME),
+    filters = listOf(methodCall(definingClass = STRIP, name = STRIP_IN_SEARCH)),
+    custom = { method, _ -> isSearchCardPlaceGate(method) },
+)
+
 /** Where [method] reads a tag row's list. */
 internal fun tagReads(method: Method): List<Int> =
     method.implementation?.instructions?.withIndex()?.filter { (_, instruction) ->
@@ -77,6 +93,15 @@ internal fun isNearbyPlaceTagGate(method: Method): Boolean =
     method.name == NEARBY_PLACE_TAG_GATE && method.returnType == "Z" &&
         method.parameterTypes.map(CharSequence::toString) == listOf("Ljava/lang/String;", AWEME) &&
         method.implementation?.instructions?.any { it.getReference<StringReference>()?.string == NEARBY_FEED } == true
+
+internal fun isSearchCardPlaceGate(method: Method): Boolean =
+    AccessFlags.STATIC.isSet(method.accessFlags) && method.returnType == "Z" &&
+        method.parameterTypes.map(CharSequence::toString) == listOf(AWEME) &&
+        method.implementation?.instructions?.any { instruction ->
+            instruction.getReference<MethodReference>()?.let {
+                it.definingClass == STRIP && it.name == STRIP_IN_SEARCH
+            } == true
+        } == true
 
 /**
  * Hands every list of tags [this] reads to the extension's [hook], which answers with the same list
@@ -108,15 +133,27 @@ internal fun MutableMethod.hideNearbyPlaceTag(patch: String) = guardAtEntry(
     """,
 )
 
+/** With the switch on a search result's card is told what one of a video with no place is told. */
+internal fun MutableMethod.hideSearchCardPlace(patch: String) = guardAtEntry(
+    patch,
+    "invoke-static {}, Lapp/morphe/extension/tiktok/feed/FeedOverlayControls;->shouldHideSearchCardPlace()Z",
+    """
+        const/4 v0, 0x0
+        return v0
+    """,
+)
+
 /** Every hook on TikTok's place tags, found before any is written. */
 internal class PlaceTagHooks(
     private val row: MutableMethod,
     private val questions: List<MutableMethod>,
     private val nearby: MutableMethod,
+    private val searchCard: MutableMethod,
 ) {
     fun apply(patch: String) {
         row.filterPlaceTags(patch, "drawnTags")
         questions.forEach { it.filterPlaceTags(patch, "visibleTags") }
         nearby.hideNearbyPlaceTag(patch)
+        searchCard.hideSearchCardPlace(patch)
     }
 }

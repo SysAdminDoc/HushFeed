@@ -111,20 +111,24 @@ public class FeedOverlayControlsTest {
     }
 
     /** #773: the Nearby feed's place tag goes with Hide location labels, and Pause brings it back. */
-    @Test public void theNearbyPlaceTagGateIsClosedOnlyByHideLocationLabelsAndHonoursPause() {
+    @Test public void thePlaceGatesAreClosedOnlyByHideLocationLabelsAndHonourPause() {
         boolean labels = Settings.HIDE_LOCATION_LABELS.get();
         try {
             Settings.HIDE_LOCATION_LABELS.save(false);
             Settings.HIDE_MAY_KNOW_TAG.save(true);
             assertFalse("another overlay switch closed the gate", FeedOverlayControls.shouldHideNearbyPlaceTag());
+            assertFalse("another overlay switch closed the card's gate", FeedOverlayControls.shouldHideSearchCardPlace());
             Settings.HIDE_MAY_KNOW_TAG.save(false);
             Settings.HIDE_LOCATION_LABELS.save(true);
             assertTrue(FeedOverlayControls.shouldHideNearbyPlaceTag());
+            assertTrue(FeedOverlayControls.shouldHideSearchCardPlace());
             assertFalse("this switch closed the may know gate", FeedOverlayControls.shouldHideMayKnowTag());
             PausedProcess.set(true);
             assertFalse("a paused Hushfeed still closed the gate", FeedOverlayControls.shouldHideNearbyPlaceTag());
+            assertFalse("a paused Hushfeed still closed the card's gate", FeedOverlayControls.shouldHideSearchCardPlace());
             PausedProcess.set(false);
             assertTrue(String.join(" ", HookStatus.report()).contains("nearby place tag"));
+            assertTrue(String.join(" ", HookStatus.report()).contains("search card place"));
         } finally {
             PausedProcess.set(false);
             HookStatus.clear();

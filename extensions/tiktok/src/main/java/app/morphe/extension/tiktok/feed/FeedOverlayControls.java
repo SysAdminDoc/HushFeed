@@ -83,6 +83,17 @@ public final class FeedOverlayControls {
     }
 
     /**
+     * Whether the place over a search result's picture is withheld, with the offers there (#773).
+     * The cards of Top, Videos and Photos ask one check, so a false there is what a video with no
+     * place already gets.
+     */
+    public static boolean shouldHideSearchCardPlace() {
+        boolean hide = Settings.HIDE_LOCATION_LABELS.get();
+        HookStatus.bound("search card place", hide ? "gate closed" : "gate left");
+        return hide;
+    }
+
+    /**
      * The alpha the play icon fades in to when a tap pauses a video (#489). Asked with TikTok's
      * own alpha in front of the fade and in the play button's alpha getter, so with the switch on
      * the icon is still shown (TikTok reads that as paused, and the next tap plays) but can't be

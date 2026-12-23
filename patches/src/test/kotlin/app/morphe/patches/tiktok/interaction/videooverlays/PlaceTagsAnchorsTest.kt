@@ -29,12 +29,12 @@ private const val CONTROLS = "Lapp/morphe/extension/tiktok/feed/FeedOverlayContr
 
 /**
  * What Hide location labels hooks for the places TikTok 48 sends as standard tags (#773), held to
- * each declared build: the builder of a tag row, the questions about a video's tags and the Nearby
- * feed's own gate, each found once and hooked right after the read.
+ * each declared build: the builder of a tag row, the questions about a video's tags, the Nearby
+ * feed's own gate and the one a search result's card asks, each found once.
  */
 class PlaceTagsAnchorsTest {
     @Test
-    fun `each declared build has the row builder, the three questions and the Nearby gate`() {
+    fun `each declared build has the row builder, the three questions and both gates`() {
         Fixtures.forEachDeclared { apk ->
             val version = Fixtures.versionOf(apk)
             val found = Found(apk)
@@ -44,10 +44,18 @@ class PlaceTagsAnchorsTest {
             assertEquals("$version: one class asks", 1, found.questions.map { it.first.type }.toSet().size)
             assertEquals("$version: Nearby gates ${found.names(found.gates)}", 1, found.gates.size)
             assertTrue("$version: no local for the guard", found.gates.single().second.implementation!!.registerCount >= 4)
+            assertEquals("$version: search card gates ${found.names(found.cards)}", 1, found.cards.size)
+            assertTrue("$version: no local for the card's guard", found.cards.single().second.implementation!!.registerCount >= 2)
+            // The three kinds of card: a video's own row, the row any card shares and a photo's.
+            val askers = found.cardAskers(found.cards.single().second)
+            for (kind in listOf("searchvideo/core/protocols/bottomanchors/", "searchphoto/core/bottomanchors/")) {
+                assertTrue("$version: no $kind card asks the gate, only $askers", askers.any { kind in it })
+            }
             for ((fingerprint, shape) in listOf(
                 TagRowModelFingerprint to found.rows,
                 TagRowQuestionFingerprint to found.questions,
                 NearbyPlaceTagGateFingerprint to found.gates,
+                SearchCardPlaceGateFingerprint to found.cards,
             )) {
                 assertEquals("$version: ${fingerprint::class.simpleName}", found.names(shape), found.names(found.taken.getValue(fingerprint)))
             }
@@ -106,24 +114,30 @@ class PlaceTagsAnchorsTest {
     }
 
     @Test
-    fun `the Nearby guard goes in front of the gate and leaves its body as it was`() {
+    fun `each guard goes in front of its gate and leaves the body as it was`() {
         Fixtures.forEachDeclared { apk ->
             val version = Fixtures.versionOf(apk)
-            val native = Found(apk).gates.single().second
-            val before = native.implementation!!.instructions.map { it.opcode }
-            val guarded = MutableMethod(native)
-            guarded.hideNearbyPlaceTag("Hide video overlays")
-            val after = guarded.implementation!!.instructions.toList()
-            assertEquals(
-                "$version: the guard",
-                listOf(Opcode.INVOKE_STATIC, Opcode.MOVE_RESULT, Opcode.IF_EQZ, Opcode.CONST_4, Opcode.RETURN),
-                after.take(5).map { it.opcode },
+            val found = Found(apk)
+            val guards = listOf<Triple<Method, String, MutableMethod.() -> Unit>>(
+                Triple(found.gates.single().second, "shouldHideNearbyPlaceTag") { hideNearbyPlaceTag("Hide video overlays") },
+                Triple(found.cards.single().second, "shouldHideSearchCardPlace") { hideSearchCardPlace("Hide video overlays") },
             )
-            val call = after[0].getReference<MethodReference>()!!
-            assertEquals(CONTROLS, call.definingClass)
-            assertEquals("shouldHideNearbyPlaceTag", call.name)
-            assertEquals("Z", call.returnType)
-            assertEquals(before, after.takeLast(before.size).map { it.opcode })
+            for ((native, question, hide) in guards) {
+                val before = native.implementation!!.instructions.map { it.opcode }
+                val guarded = MutableMethod(native)
+                guarded.hide()
+                val after = guarded.implementation!!.instructions.toList()
+                assertEquals(
+                    "$version: the guard of $question",
+                    listOf(Opcode.INVOKE_STATIC, Opcode.MOVE_RESULT, Opcode.IF_EQZ, Opcode.CONST_4, Opcode.RETURN),
+                    after.take(5).map { it.opcode },
+                )
+                val call = after[0].getReference<MethodReference>()!!
+                assertEquals(CONTROLS, call.definingClass)
+                assertEquals(question, call.name)
+                assertEquals("Z", call.returnType)
+                assertEquals(before, after.takeLast(before.size).map { it.opcode })
+            }
         }
     }
 
@@ -132,9 +146,16 @@ class PlaceTagsAnchorsTest {
         val rows = mutableListOf<Pair<ClassDef, Method>>()
         val questions = mutableListOf<Pair<ClassDef, Method>>()
         val gates = mutableListOf<Pair<ClassDef, Method>>()
+        val cards = mutableListOf<Pair<ClassDef, Method>>()
+
+        /** Who calls a static answering yes or no about one video: the called method to the callers. */
+        private val asked = mutableMapOf<String, MutableSet<String>>()
         val checkInKeys = mutableSetOf<String>()
         val taken: Map<Fingerprint, MutableList<Pair<ClassDef, Method>>> =
-            listOf(TagRowModelFingerprint, TagRowQuestionFingerprint, NearbyPlaceTagGateFingerprint)
+            listOf(
+                TagRowModelFingerprint, TagRowQuestionFingerprint,
+                NearbyPlaceTagGateFingerprint, SearchCardPlaceGateFingerprint,
+            )
                 .associateWith { mutableListOf() }
 
         init {
@@ -146,14 +167,24 @@ class PlaceTagsAnchorsTest {
                         if (isTagRowModel(method)) rows += classDef to method
                         if (isTagRowQuestion(method)) questions += classDef to method
                         if (isNearbyPlaceTagGate(method)) gates += classDef to method
+                        if (isSearchCardPlaceGate(method)) cards += classDef to method
                         taken.forEach { (fingerprint, list) -> if (fingerprint.takes(method, classDef)) list += classDef to method }
                         method.implementation!!.instructions.forEach { instruction ->
                             instruction.getReference<StringReference>()?.string
                                 ?.takeIf { it.endsWith("_poi_check_in") }?.let { checkInKeys += it }
+                            instruction.getReference<MethodReference>()
+                                ?.takeIf { it.returnType == "Z" && it.parameterTypes.map(CharSequence::toString) == listOf(AWEME) }
+                                ?.let { asked.getOrPut("${it.definingClass}->${it.name}") { mutableSetOf() } += "${classDef.type}->${method.name}" }
                         }
                     }
                 }
             }
+        }
+
+        /** Everything that asks [gate], straight or through one static of the same shape. */
+        fun cardAskers(gate: Method): Set<String> {
+            val direct = asked["${gate.definingClass}->${gate.name}"].orEmpty()
+            return direct + direct.flatMap { asked[it].orEmpty() }
         }
 
         fun names(methods: List<Pair<ClassDef, Method>>) =

@@ -39,6 +39,7 @@ Every Hushfeed release, newest first.
 * Holding Like doesn't speed the video up anymore when the buttons are drawn higher than usual, or when the avatar and Comments above it are hidden (#675, #709).
 * One hold opens one menu. After the home page had been rebuilt, TikTok could open two on top of each other, so you had to close it twice (#782, #330).
 * `Glass bar motion` lets the bar spring back after you hold it and slide to another tab. It stayed stretched and lit until you touched it again (#787).
+* `Hide location labels` also takes the place, and the offers there, off the pictures in search results (#773).
 * `Pages under the bar` works on Favorites on your profile too. Its grid stopped above the bar with a plain band behind the tabs, while Posts, Reposts and Likes ran on under it (#788).
 
 ## 0.89.0 (2026-12-22)

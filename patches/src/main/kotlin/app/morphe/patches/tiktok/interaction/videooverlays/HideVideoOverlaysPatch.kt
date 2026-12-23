@@ -123,6 +123,7 @@ val hideVideoOverlaysPatch = bytecodePatch(
                 row = TagRowModelFingerprint.method,
                 questions = TagRowQuestionFingerprint.matchAll().map { it.method },
                 nearby = NearbyPlaceTagGateFingerprint.method.also { it.requireLocals(PATCH_NAME, 1) },
+                searchCard = SearchCardPlaceGateFingerprint.method.also { it.requireLocals(PATCH_NAME, 1) },
             )
         } catch (problem: Exception) {
             if (packageMetadata.versionName in declaredVersions()) throw problem

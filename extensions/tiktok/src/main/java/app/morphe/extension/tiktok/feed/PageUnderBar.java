@@ -88,6 +88,9 @@ final class PageUnderBar {
         final List<WeakReference<View>> bands = new ArrayList<>();
         /** What each of them was before: a space keeps its room INVISIBLE. */
         final List<Integer> bandsWere = new ArrayList<>();
+        /** The pages of a list in it that were made as much higher, and the height each had. */
+        final List<WeakReference<View>> pages = new ArrayList<>();
+        final List<Integer> pagesWere = new ArrayList<>();
 
         Grown(View anchor, ViewGroup parent, int grow, boolean away) {
             this.parent = new WeakReference<>(parent);
@@ -174,6 +177,7 @@ final class PageUnderBar {
         if (look && cellId != 0) {
             List<ViewGroup> lists = new ArrayList<>();
             collectLists(frame, frame, cellId, 0, 0, lists);
+            List<View> before = new ArrayList<>(GROWN.keySet());
             if (under) {
                 int above = Math.round(ABOVE_DP * density);
                 for (ViewGroup list : lists) {
@@ -184,6 +188,9 @@ final class PageUnderBar {
             if (away) {
                 growShort(frame, frame, mask, barBottom, bar.getHeight(),
                         Math.round(ABOVE_AWAY_DP * density), cellId, 0);
+            }
+            for (Map.Entry<View, Grown> entry : GROWN.entrySet()) {
+                if (!before.contains(entry.getKey())) stretchPages(entry.getKey(), entry.getValue(), lists);
             }
             for (ViewGroup list : lists) {
                 if (handsOn(list, lists, null)) {
@@ -511,6 +518,38 @@ final class PageUnderBar {
     }
 
     /**
+     * Makes the pages of the lists in {@code anchor} as much higher as it was just made, where
+     * TikTok gives them a height in pixels. Shop does that a layout after its list's own, and the
+     * list filled the gap at its end from above: the whole page came down by the bar's height with
+     * the products scrolled, and stayed there (#779, S22 2026-12-23).
+     */
+    private static void stretchPages(View anchor, Grown grown, List<ViewGroup> lists) {
+        for (ViewGroup list : lists) {
+            if (list != anchor && !inside(list, anchor)) continue;
+            for (int i = 0; i < list.getChildCount(); i++) {
+                View page = list.getChildAt(i);
+                ViewGroup.LayoutParams params = page.getLayoutParams();
+                if (params == null || params.height <= 0 || params.height != page.getHeight()
+                        || !holdsOne(page, lists)) {
+                    continue;
+                }
+                grown.pages.add(new WeakReference<>(page));
+                grown.pagesWere.add(params.height);
+                params.height += grown.grow;
+                page.setLayoutParams(params);
+            }
+        }
+    }
+
+    /** Whether {@code page} is one of {@code lists}, or has one in it. */
+    private static boolean holdsOne(View page, List<ViewGroup> lists) {
+        for (ViewGroup list : lists) {
+            if (list == page || inside(list, page)) return true;
+        }
+        return false;
+    }
+
+    /**
      * Whether {@code group} holds nothing but {@code branch} where the branch is: a header above
      * it stays where it is when the group goes down, an overlay on it (a button, a pill, an empty
      * page's note) would go down under the bar. A backdrop drawn behind the branch that fills the
@@ -722,6 +761,13 @@ final class PageUnderBar {
         for (int i = 0; i < grown.bands.size(); i++) {
             View band = grown.bands.get(i).get();
             if (band != null && band.getVisibility() == View.GONE) band.setVisibility(grown.bandsWere.get(i));
+        }
+        for (int i = 0; i < grown.pages.size(); i++) {
+            View page = grown.pages.get(i).get();
+            ViewGroup.LayoutParams params = page != null ? page.getLayoutParams() : null;
+            if (params == null || params.height != grown.pagesWere.get(i) + grown.grow) continue;
+            params.height = grown.pagesWere.get(i);
+            page.setLayoutParams(params);
         }
     }
 

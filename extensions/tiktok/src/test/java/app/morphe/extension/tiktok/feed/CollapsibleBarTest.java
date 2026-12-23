@@ -667,6 +667,56 @@ public class CollapsibleBarTest {
         assertEquals("the feed isn't back over the bar", HEIGHT - BAR, end(cell.root), 0f);
     }
 
+    /**
+     * Shop's outer list as RecyclerView lays it out: from the row at its top on down, and a gap at
+     * its end is filled from above. TikTok gives the page its height (the list less the tabs) in a
+     * layout listener ({@code X.1Eys.onGlobalLayout}), so it comes a layout after the list's own.
+     */
+    private static final class Shelf extends FrameLayout {
+        private final View page;
+        private int from;
+
+        Shelf(Activity activity, View page) {
+            super(activity);
+            this.page = page;
+            addView(new View(activity), new LayoutParams(LayoutParams.MATCH_PARENT, Mall.HEADER));
+            addView(new View(activity), new LayoutParams(LayoutParams.MATCH_PARENT, Mall.TABS));
+            addView(page, new LayoutParams(LayoutParams.MATCH_PARENT, 1));
+            getViewTreeObserver().addOnGlobalLayoutListener(() -> {
+                int wanted = getHeight() - Mall.TABS;
+                if (wanted == page.getHeight()) return;
+                page.getLayoutParams().height = wanted;
+                page.requestLayout();
+            });
+        }
+
+        private int rows() {
+            return Mall.HEADER + Mall.TABS + page.getMeasuredHeight();
+        }
+
+        @Override
+        protected void onLayout(boolean changed, int l, int t, int r, int b) {
+            from = Math.min(0, Math.max(from, getHeight() - rows()));
+            int top = from;
+            for (int i = 0; i < getChildCount(); i++) {
+                View row = getChildAt(i);
+                row.layout(0, top, getWidth(), top + row.getMeasuredHeight());
+                top += row.getMeasuredHeight();
+            }
+        }
+
+        @Override
+        public void scrollBy(int x, int y) {
+            from -= y;
+            requestLayout();
+        }
+
+        @Override
+        public boolean canScrollVertically(int direction) {
+            return direction < 0 ? from < 0 : from + rows() > getHeight();
+        }
+    }
+
     /** The profile's pages hang in a column that scrolls, and get the bar's place there too (#788). */
     @Test
     public void aPageInAScrollingColumnHasTheBarsPlaceWhileItsAway() {
@@ -780,6 +830,52 @@ public class CollapsibleBarTest {
         tapArrow();
         assertEquals("the page isn't as it was", before, look(page));
         assertEquals(0, products.getPaddingBottom());
+        assertFalse("a page is still held", PageUnderBar.holds());
+    }
+
+    /**
+     * With the products scrolled, Shop's list stands a pixel from its end. It got the bar's place a
+     * layout before its page did, filled the gap from above, and the whole page stood 137 px lower
+     * with a strip of the banner over the tabs until the next swipe (#779, S22 2026-12-23).
+     */
+    @Test
+    public void shopStaysWhereItIsAsTheBarGoesAndComesBack() {
+        turnOn();
+        View[] last = new View[1];
+        ScrollView products = list(last);
+        FrameLayout pager = new FrameLayout(activity);
+        pager.addView(products);
+        Shelf shelf = new Shelf(activity, pager);
+        FrameLayout page = new FrameLayout(activity);
+        FrameLayout.LayoutParams at = new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
+        at.bottomMargin = BAR;
+        page.addView(shelf, at);
+        pick(page);
+        settle();
+        assertEquals(HEIGHT - BAR - Mall.TABS, pager.getHeight());
+        shelf.scrollBy(0, Mall.HEADER - 1);
+        products.scrollTo(0, 700);
+        settle();
+        View tabs = shelf.getChildAt(1);
+        assertEquals(1, tabs.getTop());
+        String before = look(page);
+
+        tapArrow();
+        settle();
+        assertAway();
+        assertEquals(HEIGHT, shelf.getHeight());
+        assertEquals("the page moved as the bar went", 1, tabs.getTop());
+        assertEquals("the products don't reach the bottom", HEIGHT - Mall.TABS, pager.getHeight());
+        assertEquals(700, products.getScrollY());
+        assertEquals("the last row can't get clear of the arrow", top(arrow()), lastRow(products, last[0]), 1f);
+        products.scrollTo(0, 700);
+
+        tapArrow();
+        settle();
+        assertUp();
+        assertEquals("the page moved as the bar came back", 1, tabs.getTop());
+        assertEquals("the page isn't as it was", before, look(page));
         assertFalse("a page is still held", PageUnderBar.holds());
     }
 

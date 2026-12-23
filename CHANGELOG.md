@@ -32,6 +32,7 @@ Every Hushfeed release, newest first.
 * `Hide creator name` no longer cuts off the post date on photo posts. It was moved up out of its row, next to the "Photo" label (#785).
 * Holding Like doesn't speed the video up anymore when the buttons are drawn higher than usual, or when the avatar and Comments above it are hidden (#675, #709).
 * One hold opens one menu. After the home page had been rebuilt, TikTok could open two on top of each other, so you had to close it twice (#782, #330).
+* `Glass bar motion` lets the bar spring back after you hold it and slide to another tab. It stayed stretched and lit until you touched it again (#787).
 
 ## 0.89.0 (2026-12-22)
 

@@ -1872,10 +1872,12 @@ public final class SeeThroughBottomBar {
         @Override
         public void hold(boolean held, float x) {
             Drawable background = bar.getBackground();
-            // Let go is always passed on, so a glass held as the switch went off still springs back.
-            if (background instanceof GlassBackground && (!held || GlassBarMotion.wanted())) {
+            // Let go is always passed on: a glass held as the switch went off still springs back,
+            // and so does one whose bar has another background by then. TikTok gives it the new
+            // page's inside the click that opens a tab, before the slide lets go (#787).
+            if (!held || background instanceof GlassBackground && GlassBarMotion.wanted()) {
                 GlassBarMotion.press(bar, held, x);
-                background.invalidateSelf();
+                if (background != null) background.invalidateSelf();
             }
             if (!(background instanceof LensCarrier)) return;
             ((LensCarrier) background).lens().hold(held, x);

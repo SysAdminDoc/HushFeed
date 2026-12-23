@@ -10,9 +10,12 @@ import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Matrix;
 import android.graphics.Rect;
+import android.graphics.drawable.ColorDrawable;
 import android.os.Looper;
 import android.os.SystemClock;
+import android.view.MotionEvent;
 import android.view.View;
+import android.view.ViewConfiguration;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 
@@ -58,6 +61,7 @@ public class GlassBarMotionTest {
     public void tearDown() {
         PausedProcess.set(false);
         Settings.GLASS_BAR_MOTION.save(false);
+        Settings.GLASS_TAB_SLIDE.save(false);
         if (owner != null) owner.pause().stop().destroy();
     }
 
@@ -216,6 +220,58 @@ public class GlassBarMotionTest {
         GlassBarMotion.followFeed(bar, null);
         pager.scrollTo(0, pager.getScrollY() + 144);
         assertFalse("off the feed, the pager still moved the glass", GlassBarMotion.frame(bar, now += 16, density));
+    }
+
+    /**
+     * A slide that ends on another tab opens its page, and TikTok gives the bar that page's
+     * background inside the tab's click. The slide lets go right after, found no glass on the bar
+     * and dropped it, so the pill came back swollen and lit until the next touch (#787).
+     */
+    @Test
+    public void aSlideThatOpensAnotherPageStillLetsTheGlassGo() {
+        Settings.GLASS_BAR_MOTION.save(true);
+        Settings.GLASS_TAB_SLIDE.save(true);
+        owner = Robolectric.buildActivity(Activity.class).setup().visible();
+        Activity activity = owner.get();
+        Utils.setContext(activity);
+        SeeThroughBottomBar.GlassLensBackground glass = new SeeThroughBottomBar.GlassLensBackground(
+                activity.getResources().getDisplayMetrics().density);
+        LinearLayout bar = new LinearLayout(activity);
+        for (int i = 0; i < 5; i++) bar.addView(new View(activity), new LinearLayout.LayoutParams(216, 150));
+        bar.getChildAt(1).setSelected(true);
+        bar.getChildAt(3).setOnClickListener(tab -> bar.setBackground(new ColorDrawable(Color.BLACK)));
+        bar.setBackground(glass);
+        FrameLayout root = new FrameLayout(activity);
+        root.addView(bar, new FrameLayout.LayoutParams(1080, 150));
+        activity.setContentView(root);
+        Shadows.shadowOf(Looper.getMainLooper()).idle();
+        glass.setBounds(0, 0, 1080, 150);
+        glass.draw(new Canvas(Bitmap.createBitmap(1080, 150, Bitmap.Config.ARGB_8888)));
+        GlassTabSlide slide = GlassTabSlide.installedIn(activity.getWindow());
+        assertTrue("no slide watches the window", slide != null && slide.bar() == bar);
+
+        int[] at = new int[2];
+        bar.getLocationOnScreen(at);
+        float y = at[1] + glass.pillRect.centerY();
+        float from = at[0] + 324, to = at[0] + 756;
+        float slop = ViewConfiguration.get(activity).getScaledTouchSlop();
+        slide.onTouch(touch(MotionEvent.ACTION_DOWN, from, y), activity);
+        slide.onTouch(touch(MotionEvent.ACTION_MOVE, from + slop + 5, y), activity);
+        assertEquals(GlassTabSlide.SLIDING, slide.state());
+        Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(SeeThroughBottomBar.LIQUID_PRESS_MS + 10));
+        assertEquals("the finger didn't press the glass", 1f + GlassBarMotion.PRESS_SWELL,
+                scale(bar, SystemClock.uptimeMillis())[1], DELTA);
+
+        slide.onTouch(touch(MotionEvent.ACTION_UP, to, y), activity);
+        assertTrue("the tab under the finger didn't open", bar.getBackground() instanceof ColorDrawable);
+        Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(SeeThroughBottomBar.LIQUID_RELEASE_MS + 10));
+        assertEquals("the glass stayed pressed after the finger let go", 1f,
+                scale(bar, SystemClock.uptimeMillis())[1], DELTA);
+    }
+
+    private static MotionEvent touch(int action, float x, float y) {
+        long now = SystemClock.uptimeMillis();
+        return MotionEvent.obtain(now, now, action, x, y, 0);
     }
 
     /** The scale {@link GlassBarMotion#transform} gives the canvas for {@code bar} at {@code now}, width then height. */

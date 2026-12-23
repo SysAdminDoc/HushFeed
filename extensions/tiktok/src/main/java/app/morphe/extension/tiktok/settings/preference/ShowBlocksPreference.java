@@ -29,7 +29,7 @@ public final class ShowBlocksPreference extends Preference implements ImmediateA
         super(context);
         setKey(KEY);
         setTitle(L10n.t(context, "Show who blocked you"));
-        setSummary(L10n.t(context, "Lists people you follow or chat with who blocked or unblocked you, newest first."));
+        setSummary(L10n.t(context, "Lists people who blocked or unblocked you, newest first."));
         setOnPreferenceClickListener(preference -> {
             String blocks = BlockNotices.text(context);
             if (blocks.isEmpty()) {

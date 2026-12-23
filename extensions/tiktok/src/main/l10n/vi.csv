@@ -4079,9 +4079,9 @@ Couldn't filter these comments. Open them again.,Không lọc được các bìn
 "Always open TikTok's full menu when you hold a comment, so you can send it to a chat. The rows Hushfeed adds stay there.",Luôn mở trình đơn đầy đủ của TikTok khi bạn nhấn giữ một bình luận để gửi bình luận đó vào cuộc trò chuyện. Các mục Hushfeed thêm vào vẫn ở đó.
 Blocks,Chặn
 Say when someone blocks you,Báo khi có người chặn bạn
-"When someone you follow or chat with blocks or unblocks you, a short note says so. It uses what TikTok already loads for your chats and profiles, so the note can come later than the block. Account facts shows it too.","Khi người bạn theo dõi hoặc trò chuyện chặn hay bỏ chặn bạn, một thông báo ngắn sẽ cho biết. Tính năng này dùng dữ liệu TikTok vốn đã tải cho cuộc trò chuyện và hồ sơ, nên thông báo có thể đến sau khi bị chặn. Thông tin tài khoản cũng hiển thị điều này."
+"When someone blocks or unblocks you, a short note says so. It covers people you follow or chat with, and anyone else TikTok has shown you before, like commenters, followers and profiles you opened. It only uses what TikTok loads anyway, so a note can come late, and some blocks never show. Account facts shows it too.","Khi có người chặn hoặc bỏ chặn bạn, một thông báo ngắn sẽ cho biết. Tính năng này áp dụng cho người bạn theo dõi hoặc trò chuyện, và bất kỳ ai TikTok từng hiển thị cho bạn, như người bình luận, người theo dõi và hồ sơ bạn đã mở. Tính năng chỉ dùng dữ liệu TikTok vốn đã tải, nên thông báo có thể đến muộn và một số lượt chặn không bao giờ hiện ra. Thông tin tài khoản cũng hiển thị điều này."
 Show who blocked you,Hiện ai đã chặn bạn
-"Lists people you follow or chat with who blocked or unblocked you, newest first.","Liệt kê những người bạn theo dõi hoặc trò chuyện đã chặn hoặc bỏ chặn bạn, mới nhất trước."
+"Lists people who blocked or unblocked you, newest first.","Liệt kê những người đã chặn hoặc bỏ chặn bạn, mới nhất trước."
 No blocks noticed yet,Chưa thấy lượt chặn nào
 Who blocked you,Ai đã chặn bạn
 Someone you know,Một người bạn biết

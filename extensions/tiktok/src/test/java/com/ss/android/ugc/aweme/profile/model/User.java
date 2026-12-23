@@ -39,6 +39,13 @@ public class User {
     public java.util.List<String> profileBackgroundImageUrlList;
     public int profileBackgroundMediaType;
 
+    /** is_blocked: this account has blocked you. */
+    public boolean isBlocked;
+    /** A deleted account. */
+    public boolean isUserCancelled;
+
+    public boolean isBlocked() { return isBlocked; }
+    public boolean isUserCancelled() { return isUserCancelled; }
     public String getUid() { return uid; }
     public String getUniqueId() { return uniqueId; }
     public String getNickname() { return nickname; }

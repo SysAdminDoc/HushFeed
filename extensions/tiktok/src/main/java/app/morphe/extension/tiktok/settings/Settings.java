@@ -2315,8 +2315,8 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting ACTIVITY_LOG =
             new BooleanSetting("activity_log", FALSE);
     /**
-     * #550: a note when somebody you follow or chat with blocks or unblocks you, from the contacts and
-     * profiles TikTok loads anyway. What's noticed is kept on this phone. See BlockNotices.
+     * #550: a note when somebody you follow or chat with, or anybody TikTok has shown you before, blocks
+     * or unblocks you, from what TikTok loads anyway. What's noticed is kept on this phone. See BlockNotices.
      */
     public static final BooleanSetting SAY_WHEN_BLOCKED =
             new BooleanSetting("say_when_blocked", FALSE);

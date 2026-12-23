@@ -128,6 +128,46 @@ class BlockNoticesAnchorsTest {
         }
     }
 
+    /** The people in TikTok's other answers are found by these names and types. */
+    @Test
+    fun `the people in every other answer are where the extension looks`() {
+        Fixtures.forEachDeclared { apk ->
+            val version = Fixtures.versionOf(apk)
+            val classes = find(apk).classes
+            fun field(type: String, name: String): String? {
+                var owner = classes[type]
+                while (owner != null) {
+                    owner.fields.singleOrNull { it.name == name }?.let { return it.type }
+                    owner = owner.superclass?.let(classes::get)
+                }
+                return null
+            }
+            for (flag in listOf("isBlocked", "isUserCancelled")) {
+                assertEquals("$version: $flag", "Z", field(USER, flag))
+                val getter = classes.getValue(USER).methods.single { it.name == flag && it.parameterTypes.isEmpty() }
+                assertEquals("$version: $flag", "Z", getter.returnType)
+            }
+            for (text in listOf("uid", "uniqueId")) assertEquals("$version: $text", "Ljava/lang/String;", field(USER, text))
+            assertEquals(version, "I", field(USER, "followStatus"))
+
+            assertEquals(version, USER, field(VIDEO, "author"))
+            assertEquals(version, "I", classes.getValue(VIDEO).methods.single { it.name == "getUserDigg" && it.parameterTypes.isEmpty() }.returnType)
+            assertEquals(version, USER, field(COMMENT, "user"))
+            assertEquals(version, "I", field(COMMENT, "userDigged"))
+            assertEquals(version, "Ljava/lang/String;", field(COMMENT, "replyToUserId"))
+            for ((holder, name) in listOf(COMMENT to "replyComments", COMMENTS to "items", FOLLOWERS to "items", FOLLOWING to "items", FEED to "items",
+                "${NOTICES}NoticeItems;" to "items", "${NOTICES}DiggNotice;" to "users")) {
+                assertEquals("$version: $holder", "Ljava/util/List;", field(holder, name))
+            }
+            // The activity page's answer, down to whoever commented.
+            assertEquals(version, "${NOTICES}MessageItem;", field("${NOTICES}MessageResponse;", "item"))
+            assertEquals(version, "${NOTICES}NoticeItems;", field("${NOTICES}MessageItem;", "notices"))
+            assertEquals(version, "${NOTICES}CommentNotice;", field("${NOTICES}MusNotice;", "commentNotice"))
+            assertEquals(version, "${NOTICES}DiggNotice;", field("${NOTICES}MusNotice;", "diggNotice"))
+            assertEquals(version, COMMENT, field("${NOTICES}CommentNotice;", "comment"))
+        }
+    }
+
     @Test
     fun `two ways in for a profile's answer are refused`() {
         val viewModel = find(Fixtures.declared().last()).classes.getValue(PROFILE_VIEW_MODEL)
@@ -144,6 +184,16 @@ class BlockNoticesAnchorsTest {
         const val COMMON = "Lcom/ss/android/ugc/profile/platform/base/data/ProfileCommonInfo;"
         const val PROFILE = "Lcom/ss/android/ugc/profile/platform/base/data/UserProfileInfo;"
         const val RELATION = "Lcom/ss/android/ugc/profile/platform/base/data/UserRelationInfo;"
-        val NAMED = setOf(CONTACT_INFO, CONTACT_BLOCKS, PROFILE_VIEW_MODEL, PROFILE_ANSWER, COMMON, PROFILE, RELATION)
+        const val USER = "Lcom/ss/android/ugc/aweme/profile/model/User;"
+        const val VIDEO = "Lcom/ss/android/ugc/aweme/feed/model/Aweme;"
+        const val COMMENT = "Lcom/ss/android/ugc/aweme/comment/model/Comment;"
+        const val COMMENTS = "Lcom/ss/android/ugc/aweme/comment/model/CommentItemList;"
+        const val FOLLOWERS = "Lcom/ss/android/ugc/aweme/following/model/FollowerItemList;"
+        const val FOLLOWING = "Lcom/ss/android/ugc/aweme/profile/model/FollowingItemList;"
+        const val FEED = "Lcom/ss/android/ugc/aweme/feed/model/FeedItemList;"
+        const val NOTICES = "Lcom/ss/android/ugc/aweme/notice/repo/list/bean/"
+        val NAMED = setOf(CONTACT_INFO, CONTACT_BLOCKS, PROFILE_VIEW_MODEL, PROFILE_ANSWER, COMMON, PROFILE, RELATION,
+            USER, VIDEO, COMMENT, COMMENTS, FOLLOWERS, FOLLOWING, FEED) +
+            listOf("BaseNotice", "MusNotice", "CommentNotice", "DiggNotice", "NoticeItems", "MessageItem", "MessageResponse").map { "$NOTICES$it;" }
     }
 }

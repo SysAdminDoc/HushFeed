@@ -4079,9 +4079,9 @@ Couldn't filter these comments. Open them again.,无法筛选这些评论。请�
 "Always open TikTok's full menu when you hold a comment, so you can send it to a chat. The rows Hushfeed adds stay there.",长按评论时始终打开 TikTok 的完整菜单，方便把评论发送到聊天。Hushfeed 添加的选项仍在其中.
 Blocks,拉黑
 Say when someone blocks you,有人拉黑你时提示
-"When someone you follow or chat with blocks or unblocks you, a short note says so. It uses what TikTok already loads for your chats and profiles, so the note can come later than the block. Account facts shows it too.",当你关注或聊过天的人拉黑你或取消拉黑时，会弹出一条简短提示。它使用 TikTok 本来就会为聊天和主页加载的信息，所以提示可能比拉黑来得晚。账号事实里也会显示.
+"When someone blocks or unblocks you, a short note says so. It covers people you follow or chat with, and anyone else TikTok has shown you before, like commenters, followers and profiles you opened. It only uses what TikTok loads anyway, so a note can come late, and some blocks never show. Account facts shows it too.",有人拉黑你或取消拉黑时，会弹出一条简短提示。范围包括你关注或聊过天的人，以及 TikTok 以前向你展示过的其他人，例如评论者、粉丝和你打开过的主页。它只使用 TikTok 本来就会加载的信息，所以提示可能来得晚，有些拉黑也永远不会显示。账号事实里也会显示.
 Show who blocked you,查看谁拉黑了你
-"Lists people you follow or chat with who blocked or unblocked you, newest first.",列出你关注或聊过天的人中拉黑过你或取消拉黑的人，最新的在前.
+"Lists people who blocked or unblocked you, newest first.",列出拉黑过你或取消拉黑的人，最新的在前.
 No blocks noticed yet,还没发现有人拉黑你
 Who blocked you,谁拉黑了你
 Someone you know,你认识的人

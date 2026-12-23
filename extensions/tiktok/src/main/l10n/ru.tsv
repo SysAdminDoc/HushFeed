@@ -4891,11 +4891,11 @@ Blocks	Блокировки
 # context: Inbox settings, a switch. A short message pops up when another account blocks or unblocks yours
 Say when someone blocks you	Сообщать, когда вас блокируют
 # context: Inbox settings, under Say when someone blocks you. Account facts is Hushfeed's own sheet on a profile's share menu
-When someone you follow or chat with blocks or unblocks you, a short note says so. It uses what TikTok already loads for your chats and profiles, so the note can come later than the block. Account facts shows it too.	Когда вас блокирует или разблокирует тот, на кого вы подписаны или с кем переписываетесь, появляется короткое сообщение. Оно берётся из того, что TikTok и так загружает для чатов и профилей, поэтому может прийти позже самой блокировки. Это видно и в сведениях об аккаунте.
+When someone blocks or unblocks you, a short note says so. It covers people you follow or chat with, and anyone else TikTok has shown you before, like commenters, followers and profiles you opened. It only uses what TikTok loads anyway, so a note can come late, and some blocks never show. Account facts shows it too.	Когда вас кто-то блокирует или разблокирует, появляется короткое сообщение. Это касается тех, на кого вы подписаны или с кем переписываетесь, и всех, кого TikTok вам уже показывал: авторов комментариев, подписчиков и открытых вами профилей. Используется только то, что TikTok и так загружает, поэтому сообщение может прийти с опозданием, а некоторые блокировки не видны никогда. Это видно и в сведениях об аккаунте.
 # context: Inbox settings, a row that opens a list of the people who blocked your account
 Show who blocked you	Показать, кто вас заблокировал
 # context: Inbox settings, under Show who blocked you
-Lists people you follow or chat with who blocked or unblocked you, newest first.	Список тех, на кого вы подписаны или с кем переписываетесь, кто заблокировал или разблокировал вас, сначала новые.
+Lists people who blocked or unblocked you, newest first.	Список тех, кто заблокировал или разблокировал вас, сначала новые.
 # context: A short message when the list of people who blocked you is empty
 No blocks noticed yet	Блокировок пока не замечено
 # context: The title of the list of people who blocked your account

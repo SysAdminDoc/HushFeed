@@ -4081,9 +4081,9 @@ Couldn't filter these comments. Open them again.,Komentar ini tidak bisa disarin
 "Always open TikTok's full menu when you hold a comment, so you can send it to a chat. The rows Hushfeed adds stay there.","Selalu buka menu lengkap TikTok saat Anda menahan komentar, agar bisa dikirim ke chat. Baris yang ditambahkan Hushfeed tetap ada di sana."
 Blocks,Blokir
 Say when someone blocks you,Beri tahu saat seseorang memblokir Anda
-"When someone you follow or chat with blocks or unblocks you, a short note says so. It uses what TikTok already loads for your chats and profiles, so the note can come later than the block. Account facts shows it too.","Saat orang yang Anda ikuti atau ajak mengobrol memblokir atau membuka blokir Anda, sebuah pesan singkat memberi tahu. Ini memakai data yang memang sudah dimuat TikTok untuk chat dan profil, jadi pesannya bisa muncul lebih lambat daripada blokirnya. Fakta akun juga menampilkannya."
+"When someone blocks or unblocks you, a short note says so. It covers people you follow or chat with, and anyone else TikTok has shown you before, like commenters, followers and profiles you opened. It only uses what TikTok loads anyway, so a note can come late, and some blocks never show. Account facts shows it too.","Saat seseorang memblokir atau membuka blokir Anda, sebuah pesan singkat memberi tahu. Ini mencakup orang yang Anda ikuti atau ajak mengobrol, dan siapa pun yang pernah ditampilkan TikTok kepada Anda, seperti pemberi komentar, pengikut, dan profil yang Anda buka. Ini hanya memakai data yang memang dimuat TikTok, jadi pesannya bisa terlambat, dan sebagian blokir tidak pernah terlihat. Fakta akun juga menampilkannya."
 Show who blocked you,Tampilkan siapa yang memblokir Anda
-"Lists people you follow or chat with who blocked or unblocked you, newest first.","Menampilkan orang yang Anda ikuti atau ajak mengobrol yang memblokir atau membuka blokir Anda, mulai dari yang terbaru."
+"Lists people who blocked or unblocked you, newest first.","Menampilkan orang yang memblokir atau membuka blokir Anda, mulai dari yang terbaru."
 No blocks noticed yet,Belum ada blokir yang terdeteksi
 Who blocked you,Siapa yang memblokir Anda
 Someone you know,Seseorang yang Anda kenal

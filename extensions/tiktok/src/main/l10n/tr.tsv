@@ -4678,11 +4678,11 @@ Blocks	Engellemeler
 # context: Inbox settings, a switch. A short message pops up when another account blocks or unblocks yours
 Say when someone blocks you	Biri seni engellediğinde haber ver
 # context: Inbox settings, under Say when someone blocks you. Account facts is Hushfeed's own sheet on a profile's share menu
-When someone you follow or chat with blocks or unblocks you, a short note says so. It uses what TikTok already loads for your chats and profiles, so the note can come later than the block. Account facts shows it too.	Takip ettiğin veya sohbet ettiğin biri seni engellediğinde ya da engelini kaldırdığında kısa bir not bunu söyler. TikTok'un sohbetlerin ve profiller için zaten yüklediği bilgiyi kullanır, bu yüzden not engelden sonra gelebilir. Hesap bilgileri de bunu gösterir.
+When someone blocks or unblocks you, a short note says so. It covers people you follow or chat with, and anyone else TikTok has shown you before, like commenters, followers and profiles you opened. It only uses what TikTok loads anyway, so a note can come late, and some blocks never show. Account facts shows it too.	Biri seni engellediğinde ya da engelini kaldırdığında kısa bir not bunu söyler. Takip ettiğin veya sohbet ettiğin kişileri ve TikTok'un sana daha önce gösterdiği herkesi kapsar, örneğin yorum yapanlar, takipçiler ve açtığın profiller. Yalnızca TikTok'un zaten yüklediği bilgiyi kullanır, bu yüzden not geç gelebilir ve bazı engeller hiç görünmez. Hesap bilgileri de bunu gösterir.
 # context: Inbox settings, a row that opens a list of the people who blocked your account
 Show who blocked you	Seni kimin engellediğini göster
 # context: Inbox settings, under Show who blocked you
-Lists people you follow or chat with who blocked or unblocked you, newest first.	Takip ettiğin veya sohbet ettiğin, seni engelleyen ya da engelini kaldıran kişileri en yeniden başlayarak listeler.
+Lists people who blocked or unblocked you, newest first.	Seni engelleyen ya da engelini kaldıran kişileri en yeniden başlayarak listeler.
 # context: A short message when the list of people who blocked you is empty
 No blocks noticed yet	Henüz fark edilen bir engel yok
 # context: The title of the list of people who blocked your account

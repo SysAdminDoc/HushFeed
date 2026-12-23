@@ -584,9 +584,11 @@ public final class InboxPreferenceCategory extends ConditionalPreferenceCategory
             addPreference(new TogglePreference(
                     context,
                     "Say when someone blocks you",
-                    "When someone you follow or chat with blocks or unblocks you, a short note says so. "
-                            + "It uses what TikTok already loads for your chats and profiles, so the note "
-                            + "can come later than the block. Account facts shows it too.",
+                    "When someone blocks or unblocks you, a short note says so. It covers people you "
+                            + "follow or chat with, and anyone else TikTok has shown you before, like "
+                            + "commenters, followers and profiles you opened. It only uses what TikTok "
+                            + "loads anyway, so a note can come late, and some blocks never show. "
+                            + "Account facts shows it too.",
                     Settings.SAY_WHEN_BLOCKED
             ));
             addPreference(new ShowBlocksPreference(context));

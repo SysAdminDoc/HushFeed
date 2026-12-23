@@ -4678,11 +4678,11 @@ Blocks	Bloqueios
 # context: Inbox settings, a switch. A short message pops up when another account blocks or unblocks yours
 Say when someone blocks you	Avisar quando alguém bloquear você
 # context: Inbox settings, under Say when someone blocks you. Account facts is Hushfeed's own sheet on a profile's share menu
-When someone you follow or chat with blocks or unblocks you, a short note says so. It uses what TikTok already loads for your chats and profiles, so the note can come later than the block. Account facts shows it too.	Quando alguém que você segue ou com quem conversa bloqueia ou desbloqueia você, um aviso curto informa. Ele usa o que o TikTok já carrega para suas conversas e perfis, então o aviso pode chegar depois do bloqueio. Também aparece em Dados da conta.
+When someone blocks or unblocks you, a short note says so. It covers people you follow or chat with, and anyone else TikTok has shown you before, like commenters, followers and profiles you opened. It only uses what TikTok loads anyway, so a note can come late, and some blocks never show. Account facts shows it too.	Quando alguém bloqueia ou desbloqueia você, um aviso curto informa. Vale para quem você segue ou com quem conversa e para qualquer outra pessoa que o TikTok já mostrou a você, como quem comenta, seguidores e perfis que você abriu. Ele só usa o que o TikTok já carrega, então o aviso pode demorar, e alguns bloqueios nunca aparecem. Também aparece em Dados da conta.
 # context: Inbox settings, a row that opens a list of the people who blocked your account
 Show who blocked you	Mostrar quem bloqueou você
 # context: Inbox settings, under Show who blocked you
-Lists people you follow or chat with who blocked or unblocked you, newest first.	Lista as pessoas que você segue ou com quem conversa que bloquearam ou desbloquearam você, das mais recentes para as mais antigas.
+Lists people who blocked or unblocked you, newest first.	Lista as pessoas que bloquearam ou desbloquearam você, das mais recentes para as mais antigas.
 # context: A short message when the list of people who blocked you is empty
 No blocks noticed yet	Nenhum bloqueio notado ainda
 # context: The title of the list of people who blocked your account

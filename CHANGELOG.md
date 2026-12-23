@@ -70,6 +70,7 @@ Every Hushfeed release, newest first.
 * The diagnostic report lists which bars, labels and buttons TikTok wanted on the videos you watched, so a report about one of them says what it is.
 * `Newest stories first` puts everybody in order, however many people you follow. TikTok loads a story tray one page at a time, and each page used to start over from its own newest, so a story from 2 hours ago could sit in front of one from 5 minutes ago. The rest of the pages load right behind the first one now (#738).
 * `Show when messages were seen` works inside a one-on-one chat too. The Seen under the last message they read gets the same time as in the Inbox (#754).
+* `Say when someone blocks you` covers a lot more people. If TikTok has shown you someone before, in a comment, a follower list, your activity, a feed or a profile you opened, and a later answer from TikTok says they've blocked you, you get the same note and they're added to `Show who blocked you`. It still asks TikTok for nothing extra, so some blocks never show (#550).
 
 ## 0.89.0 (2026-12-22)
 

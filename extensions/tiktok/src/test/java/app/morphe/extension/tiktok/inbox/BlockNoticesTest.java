@@ -22,8 +22,23 @@ import android.preference.PreferenceActivity;
 import android.preference.PreferenceScreen;
 import android.widget.TextView;
 
+import com.ss.android.ugc.aweme.comment.model.Comment;
+import com.ss.android.ugc.aweme.comment.model.CommentItemList;
+import com.ss.android.ugc.aweme.feed.model.Aweme;
+import com.ss.android.ugc.aweme.feed.model.FeedItemList;
+import com.ss.android.ugc.aweme.following.model.FollowerItemList;
+import com.ss.android.ugc.aweme.notice.repo.list.bean.BaseNotice;
+import com.ss.android.ugc.aweme.notice.repo.list.bean.CommentNotice;
+import com.ss.android.ugc.aweme.notice.repo.list.bean.DiggNotice;
+import com.ss.android.ugc.aweme.notice.repo.list.bean.NoticeItems;
+import com.ss.android.ugc.aweme.profile.model.User;
+
 import java.io.File;
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
 import java.util.Locale;
 import java.util.TimeZone;
 
@@ -45,12 +60,13 @@ import app.morphe.extension.shared.diagnostics.HookStatus;
 import app.morphe.extension.shared.settings.PausedProcess;
 import app.morphe.extension.tiktok.SettingsContextRule;
 import app.morphe.extension.tiktok.SignedInUser;
+import app.morphe.extension.tiktok.follow.FollowDiagnostics;
 import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.settings.SettingsStatus;
 import app.morphe.extension.tiktok.settings.preference.TogglePreference;
 import app.morphe.extension.tiktok.settings.preference.categories.InboxPreferenceCategory;
 
-/** #550: a note when somebody you follow or chat with blocks or unblocks you, from TikTok's own answers. */
+/** #550: a note when somebody you know or have come across blocks or unblocks you, from TikTok's own answers. */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 28)
 public class BlockNoticesTest {
@@ -176,6 +192,54 @@ public class BlockNoticesTest {
             return followStatus;
         }
     }
+
+    /** TikTok's request and answer, as its network layer hands them over. */
+    public static final class Asked {
+        final String path;
+
+        Asked(String path) {
+            this.path = path;
+        }
+
+        public String getPath() {
+            return path;
+        }
+    }
+
+    public static final class Answered {
+        public final Object LIZIZ;
+
+        Answered(Object body) {
+            LIZIZ = body;
+        }
+    }
+
+    /** The parts of TikTok's comment and video the walk reads. */
+    public static final class Said extends Comment {
+        public final User user;
+        public List<Object> replyComments;
+        public int userDigged;
+        public String replyToUserId;
+
+        Said(User user) {
+            super("1", false);
+            this.user = user;
+        }
+    }
+
+    public static final class Video extends Aweme {
+        public final User author;
+        public int userDigg;
+
+        Video(User author) {
+            this.author = author;
+        }
+    }
+
+    private static final String COMMENTS = "/aweme/v2/comment/list/";
+    private static final String FEED = "/aweme/v2/feed/";
+    private static final String FOLLOWERS = "/aweme/v1/user/follower/list/";
+    private static final String ACTIVITY = "/aweme/janus/v1/notice/multi/";
 
     @Before
     public void setUp() {
@@ -334,6 +398,132 @@ public class BlockNoticesTest {
         assertNull("the chat's answer says the same", toast());
         profile(ALEX, "alex", false, 0);
         assertEquals("@alex unblocked you", toast());
+    }
+
+    @Test
+    public void aCommenterWhoBlocksYouLaterIsSaidAndKept() {
+        answered(COMMENTS, comments(new Said(user(ALEX, "alex", false)), new Said(user(SAM, "sam", false))));
+        assertNull("no change", toast());
+        assertEquals("nothing to list", "", BlockNotices.text(context()));
+        assertNull(BlockNotices.fact("200"));
+
+        BlockNotices.nowForTests = LATER;
+        // The same kind of answer says it for one of them, and a profile for the other.
+        answered(COMMENTS, comments(new Said(user(ALEX, "alex", true))));
+        assertEquals("@alex blocked you", toast());
+        answered(COMMENTS, comments(new Said(user(ALEX, "alex", true))));
+        assertNull("said twice", toast());
+        profile(SAM, null, true, 0);
+        assertEquals("the name they commented under", "@sam blocked you", toast());
+
+        assertEquals("Noticed " + clock(LATER), BlockNotices.fact("200")[1]);
+        assertTrue(BlockNotices.text(context()), BlockNotices.text(context()).contains("@sam\nBlocked you, noticed " + clock(LATER)));
+    }
+
+    @Test
+    public void aProfileYouOpenedBeforeCountsWithoutFollowingThem() {
+        profile(ALEX, "alex", false, 0);
+        assertNull(toast());
+        profile(ALEX, "alex", true, 0);
+        assertEquals("@alex blocked you", toast());
+        profile(ALEX, "alex", false, 0);
+        assertEquals("@alex unblocked you", toast());
+    }
+
+    @Test
+    public void everyKindOfAnswerWithPeopleInItCounts() {
+        Said said = new Said(user(200, "alex", false));
+        said.replyComments = Collections.singletonList(new Said(user(201, "bo", false)));
+        answered(COMMENTS, comments(said));
+        FeedItemList feed = new FeedItemList();
+        feed.items = Collections.singletonList(new Video(user(202, "cy", false)));
+        answered(FEED, feed);
+        answered(FOLLOWERS, followers(user(203, "di", false)));
+        BaseNotice comment = new BaseNotice();
+        comment.commentNotice = new CommentNotice();
+        comment.commentNotice.comment = new Said(user(204, "ed", false));
+        BaseNotice likes = new BaseNotice();
+        likes.diggNotice = new DiggNotice();
+        likes.diggNotice.users = Arrays.asList(user(205, "flo", false), user(206, "gus", false));
+        NoticeItems activity = new NoticeItems();
+        activity.items = Arrays.asList(comment, likes);
+        answered(ACTIVITY, activity);
+        assertNull(toast());
+
+        String[] names = {"alex", "bo", "cy", "di", "ed", "flo", "gus"};
+        for (int i = 0; i < names.length; i++) {
+            profile(200 + i, names[i], true, 0);
+            assertEquals("@" + names[i] + " blocked you", toast());
+        }
+    }
+
+    @Test
+    public void aListIsNeverTakenForAnUnblock() {
+        answered(FOLLOWERS, followers(user(ALEX, "alex", false)));
+        profile(ALEX, "alex", true, 0);
+        assertEquals("@alex blocked you", toast());
+        // A list can leave is_blocked out, which reads the same as no block.
+        answered(COMMENTS, comments(new Said(user(ALEX, "alex", false))));
+        assertNull(toast());
+        assertEquals("Blocked you", BlockNotices.fact("200")[0]);
+        answered(COMMENTS, comments(new Said(user(ALEX, "alex", true))));
+        assertNull("the same block", toast());
+    }
+
+    @Test
+    public void aBlockFromSomebodyNeverSeenYouAndDeletedAccountsStayQuiet() {
+        answered(COMMENTS, comments(new Said(user(ALEX, "alex", true))));
+        assertNull("nothing to measure it from", toast());
+
+        answered(COMMENTS, comments(new Said(user(100, "me", false)), new Said(user(0, "nobody", false)), new Said(user(SAM, "sam", false))));
+        User deleted = user(SAM, "sam", true);
+        deleted.isUserCancelled = true;
+        answered(COMMENTS, comments(new Said(deleted), new Said(user(100, "me", true)), new Said(user(0, "nobody", true))));
+        assertNull(toast());
+        assertEquals("", BlockNotices.text(context()));
+        assertEquals(Collections.singletonList("100:300"), PeopleSeen.allForTests(context()));
+    }
+
+    @Test
+    public void eachAccountHasItsOwnPeopleAndTheSwitchDecides() {
+        answered(COMMENTS, comments(new Said(user(ALEX, "alex", false))));
+        SignedInUser.idForTests = "900";
+        profile(ALEX, "alex", true, 0);
+        assertNull("seen by the other account", toast());
+        SignedInUser.idForTests = ME;
+
+        Settings.SAY_WHEN_BLOCKED.save(false);
+        answered(COMMENTS, comments(new Said(user(SAM, "sam", false)), new Said(user(ALEX, "alex", true))));
+        assertNull(toast());
+        assertEquals(Collections.singletonList("100:200"), PeopleSeen.allForTests(context()));
+        Settings.SAY_WHEN_BLOCKED.save(true);
+        profile(SAM, "sam", true, 0);
+        assertNull("only seen while it was off", toast());
+    }
+
+    @Test
+    public void atTheLimitPeopleWhoOnlyWentByGoFirst() {
+        PeopleSeen.maxPeople = 5;
+        Said liked = new Said(user(201, "liked", false));
+        liked.userDigged = 1;
+        Said toYou = new Said(user(202, "answered", false));
+        toYou.replyToUserId = ME;
+        answered(COMMENTS, comments(liked, toYou, new Said(user(203, "passing", false))));
+        Video video = new Video(user(204, "creator", false));
+        video.userDigg = 1;
+        FeedItemList feed = new FeedItemList();
+        feed.items = Arrays.asList(video, new Video(user(205, "by", false)));
+        BlockNotices.nowForTests = EARLIER + 1;
+        answered(FEED, feed);
+        assertEquals(Arrays.asList("100:201", "100:202", "100:203", "100:204", "100:205"), PeopleSeen.allForTests(context()));
+
+        BlockNotices.nowForTests = LATER;
+        answered(FOLLOWERS, followers(user(206, "follower", false)));
+        assertEquals("the one who went by first", Arrays.asList("100:201", "100:202", "100:204", "100:205", "100:206"), PeopleSeen.allForTests(context()));
+        answered(FOLLOWERS, followers(user(207, "another", false), user(208, "third", false)));
+        assertEquals("then the other, then the oldest", 5, PeopleSeen.allForTests(context()).size());
+        assertFalse(PeopleSeen.allForTests(context()).contains("100:205"));
+        assertTrue(PeopleSeen.allForTests(context()).containsAll(Arrays.asList("100:204", "100:206", "100:207", "100:208")));
     }
 
     @Test
@@ -506,6 +696,31 @@ public class BlockNoticesTest {
     private static void profile(long uid, String handle, Boolean blocked, int followStatus) {
         BlockNotices.profileAnswered(new ProfileUser(String.valueOf(uid), handle, blocked, followStatus));
         idle();
+    }
+
+    private static void answered(String path, Object body) {
+        FollowDiagnostics.logParsedResponse(new Asked(path), new Answered(body));
+        idle();
+    }
+
+    private static User user(long uid, String handle, boolean blocksYou) {
+        User user = new User();
+        user.uid = String.valueOf(uid);
+        user.uniqueId = handle;
+        user.isBlocked = blocksYou;
+        return user;
+    }
+
+    private static CommentItemList comments(Said... said) {
+        CommentItemList list = new CommentItemList();
+        list.items = new ArrayList<>(Arrays.asList(said));
+        return list;
+    }
+
+    private static FollowerItemList followers(User... people) {
+        FollowerItemList list = new FollowerItemList();
+        list.items = new ArrayList<>(Arrays.asList(people));
+        return list;
     }
 
     private static File contactsFile(String owner) {

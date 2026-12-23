@@ -30,8 +30,9 @@ import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.settings.SettingsStatus;
 
 /**
- * Say when someone blocks you (#550): a note when an account you follow or chat with blocks or
- * unblocks you, and when this phone noticed, kept for Account facts and for the list in settings.
+ * Say when someone blocks you (#550): a note when an account you follow or chat with, or any other
+ * TikTok has shown you before, blocks or unblocks you, and when this phone noticed, kept for
+ * Account facts and for the list in settings.
  *
  * <p>TikTok's own answers carry it. Each contact it refreshes has a {@code block_info} saying
  * whether they've blocked you, which TikTok writes to its contacts file ({@code BLOCKED_BY} in
@@ -40,10 +41,17 @@ import app.morphe.extension.tiktok.settings.SettingsStatus;
  * is noticed when TikTok next loads that chat or profile, and the time kept is when it was
  * noticed, never when it happened.</p>
  *
+ * <p>Every other answer with people in it says the same about each of them: the creators in a
+ * feed, commenters, follower lists, the activity page ({@link AnsweredPeople}). Whoever is in one
+ * without a block is kept in {@link PeopleSeen}, and if a later answer says they block you, that's
+ * a change too. A list that has no block to tell of is never taken for an unblock, since TikTok can
+ * leave the flag out of one. Only a profile or a chat says that.</p>
+ *
  * <p>Only a change counts. What the contacts file already said before the answer is written over
  * it is what a change is measured from, so turning the switch on doesn't announce old blocks; the
  * list shows those without a date. Suggested accounts TikTok keeps in the same file are left out,
- * and so is an answer for a deleted account, which looks the same on screen and isn't a block.</p>
+ * unless TikTok has shown them somewhere else, and so is an answer for a deleted account, which
+ * looks the same on screen and isn't a block.</p>
  *
  * <p>The notes are a preferences file of their own, one entry per person and signed-in account,
  * with at most {@link #MAX_PEOPLE} entries. Nothing leaves the phone.</p>
@@ -158,12 +166,63 @@ public final class BlockNotices {
             Utils.runOnBackgroundThread(() -> {
                 try {
                     learned(uid, (Boolean) blockedBy, handle, followed);
+                    if (!(Boolean) blockedBy) saw(Collections.singletonList(new AnsweredPeople.Person(uid, handle, false, followed, true)));
                 } catch (Throwable error) {
                     Logger.printException(() -> "Block notices: could not keep a profile's answer", error);
                 }
             });
         } catch (Throwable error) {
             Logger.printException(() -> "Block notices: could not read a profile", error);
+        }
+    }
+
+    /** False with nothing to do, so the caller needn't look at the answer. */
+    public static boolean wantsAnswers() {
+        return enabled();
+    }
+
+    /**
+     * From TikTok's network layer, with each answer it has just read and that request's path: the
+     * people in it. Never throws.
+     */
+    public static void answered(@Nullable String path, @Nullable Object body) {
+        try {
+            String self = body == null || !enabled() ? null : SignedInUser.id();
+            if (self == null) return;
+            HookStatus.bound(HOOK_FAMILY, "people in answers");
+            List<AnsweredPeople.Person> blocking = new ArrayList<>();
+            List<AnsweredPeople.Person> seen = new ArrayList<>();
+            for (AnsweredPeople.Person person : AnsweredPeople.in(path, body, self)) {
+                if (person.blocksYou) blocking.add(person);
+                else if (PeopleSeen.news(self, person)) seen.add(person);
+            }
+            if (blocking.isEmpty() && seen.isEmpty()) return;
+            Utils.runOnBackgroundThread(() -> {
+                try {
+                    for (AnsweredPeople.Person person : blocking) learned(person.uid, true, person.handle, person.followed);
+                    saw(seen);
+                } catch (Throwable error) {
+                    Logger.printException(() -> "Block notices: could not keep who an answer held", error);
+                }
+            });
+        } catch (Throwable error) {
+            Logger.printException(() -> "Block notices: could not read who an answer holds", error);
+        }
+    }
+
+    /** People TikTok showed without a block. One with a note of their own is kept there already. */
+    private static void saw(List<AnsweredPeople.Person> people) {
+        Context context = Utils.getContext();
+        String self = SignedInUser.id();
+        if (context == null || self == null) return;
+        synchronized (BlockNotices.class) {
+            SharedPreferences preferences = preferences(context);
+            List<AnsweredPeople.Person> others = new ArrayList<>();
+            for (AnsweredPeople.Person person : people) {
+                if (person.uid.equals(self) || preferences.contains(key(self, person.uid))) continue;
+                if (PeopleSeen.news(self, person)) others.add(person);
+            }
+            PeopleSeen.saw(context, self, others, now());
         }
     }
 
@@ -183,9 +242,11 @@ public final class BlockNotices {
                 return;
             }
             String[] row = blocks && kept == null ? contact(context, self, uid) : null;
-            // Somebody this phone knows nothing about, like a stranger's profile.
-            if (blocks && kept == null && row == null) return;
-            name = Reflect.firstNonBlank(handle, kept == null ? null : kept.handle, row == null ? known.get(uid) : row[0]);
+            String seen = blocks && kept == null ? PeopleSeen.handle(context, self, uid) : null;
+            // Somebody this phone knows nothing about, like a profile that blocked you before you ever saw it.
+            if (blocks && kept == null && row == null && seen == null) return;
+            name = Reflect.firstNonBlank(handle, kept == null ? null : kept.handle, row == null ? known.get(uid) : row[0], seen);
+            if (blocks) PeopleSeen.forget(context, self, uid);
             keep(preferences, self, uid, new Entry(blocks ? BLOCKED : UNBLOCKED, now(), name));
             if (blocks) known.put(uid, name == null ? "" : name);
             else known.remove(uid);
@@ -354,6 +415,7 @@ public final class BlockNotices {
             blockers = null;
             nowForTests = null;
             preferences(context).edit().clear().commit();
+            PeopleSeen.clearForTests(context);
         }
     }
 }

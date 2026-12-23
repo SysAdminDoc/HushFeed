@@ -27,6 +27,7 @@ import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.Utils;
 import app.morphe.extension.shared.settings.BaseSettings;
 import app.morphe.extension.tiktok.featurecontrols.CaptchaGate;
+import app.morphe.extension.tiktok.inbox.BlockNotices;
 import app.morphe.extension.tiktok.settings.L10n;
 import app.morphe.extension.tiktok.settings.Settings;
 
@@ -307,6 +308,7 @@ public final class FollowDiagnostics {
     }
 
     public static void logParsedResponse(Object request, Object response) {
+        handOverPeople(request, response);
         String followPath = followPath(request);
         if (followPath != null) {
             final String finalPath = followPath;
@@ -393,6 +395,16 @@ public final class FollowDiagnostics {
                 + " target=" + (context == null ? "unknown" : context.summary())
                 + " path=" + finalPath
                 + " " + describeReadbackResponse(response, context));
+    }
+
+    /** Say when someone blocks you reads who is in each answer (#550). Nothing is read with it off. */
+    private static void handOverPeople(Object request, Object response) {
+        try {
+            if (response == null || !BlockNotices.wantsAnswers()) return;
+            BlockNotices.answered(requestPath(request), readField(response, "LIZIZ"));
+        } catch (Throwable throwable) {
+            Logger.printDebug(() -> "[Morphe TikTok FollowProbe] people in an answer not read: " + throwable);
+        }
     }
 
     /**

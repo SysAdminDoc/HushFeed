@@ -4681,11 +4681,11 @@ Blocks	Блокирания
 # context: Inbox settings, a switch. A short message pops up when another account blocks or unblocks yours
 Say when someone blocks you	Съобщавай, когато някой те блокира
 # context: Inbox settings, under Say when someone blocks you. Account facts is Hushfeed's own sheet on a profile's share menu
-When someone you follow or chat with blocks or unblocks you, a short note says so. It uses what TikTok already loads for your chats and profiles, so the note can come later than the block. Account facts shows it too.	Когато някой, когото следваш или с когото си пишеш, те блокира или отблокира, кратко съобщение го казва. Използва това, което TikTok и без това зарежда за чатовете и профилите, затова съобщението може да дойде по-късно от самото блокиране. Вижда се и във Факти за акаунта.
+When someone blocks or unblocks you, a short note says so. It covers people you follow or chat with, and anyone else TikTok has shown you before, like commenters, followers and profiles you opened. It only uses what TikTok loads anyway, so a note can come late, and some blocks never show. Account facts shows it too.	Когато някой те блокира или отблокира, кратко съобщение го казва. Обхваща хората, които следваш или с които си пишеш, и всеки друг, когото TikTok вече ти е показвал, например коментиращи, последователи и профили, които си отварял. Използва само това, което TikTok и без това зарежда, затова съобщението може да закъснее, а някои блокирания никога не се показват. Вижда се и във Факти за акаунта.
 # context: Inbox settings, a row that opens a list of the people who blocked your account
 Show who blocked you	Покажи кой те е блокирал
 # context: Inbox settings, under Show who blocked you
-Lists people you follow or chat with who blocked or unblocked you, newest first.	Показва хората, които следваш или с които си пишеш и които са те блокирали или отблокирали, най-новите първи.
+Lists people who blocked or unblocked you, newest first.	Показва хората, които са те блокирали или отблокирали, най-новите първо.
 # context: A short message when the list of people who blocked you is empty
 No blocks noticed yet	Още не са забелязани блокирания
 # context: The title of the list of people who blocked your account

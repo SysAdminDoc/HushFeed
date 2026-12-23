@@ -4965,11 +4965,11 @@ Blocks	الحظر
 # context: Inbox settings, a switch. A short message pops up when another account blocks or unblocks yours
 Say when someone blocks you	إخبارك عندما يحظرك شخص ما
 # context: Inbox settings, under Say when someone blocks you. Account facts is Hushfeed's own sheet on a profile's share menu
-When someone you follow or chat with blocks or unblocks you, a short note says so. It uses what TikTok already loads for your chats and profiles, so the note can come later than the block. Account facts shows it too.	عندما يحظرك شخص تتابعه أو تراسله أو يلغي حظرك، تظهر رسالة قصيرة بذلك. تعتمد على ما يحمّله TikTok أصلاً لمحادثاتك وللملفات الشخصية، لذا قد تظهر الرسالة بعد الحظر بمدة. وتظهر المعلومة أيضاً في حقائق الحساب.
+When someone blocks or unblocks you, a short note says so. It covers people you follow or chat with, and anyone else TikTok has shown you before, like commenters, followers and profiles you opened. It only uses what TikTok loads anyway, so a note can come late, and some blocks never show. Account facts shows it too.	عندما يحظرك شخص أو يلغي حظرك، تظهر رسالة قصيرة بذلك. يشمل ذلك من تتابعهم أو تراسلهم، وأي شخص آخر سبق أن عرضه لك TikTok، مثل أصحاب التعليقات والمتابعين والملفات الشخصية التي فتحتها. تعتمد فقط على ما يحمّله TikTok أصلاً، لذا قد تتأخر الرسالة، وبعض حالات الحظر لا تظهر أبداً. وتظهر المعلومة أيضاً في حقائق الحساب.
 # context: Inbox settings, a row that opens a list of the people who blocked your account
 Show who blocked you	عرض من حظرك
 # context: Inbox settings, under Show who blocked you
-Lists people you follow or chat with who blocked or unblocked you, newest first.	يعرض من تتابعهم أو تراسلهم ممن حظروك أو ألغوا حظرك، الأحدث أولاً.
+Lists people who blocked or unblocked you, newest first.	يعرض من حظروك أو ألغوا حظرك، الأحدث أولاً.
 # context: A short message when the list of people who blocked you is empty
 No blocks noticed yet	لم يُلاحظ أي حظر بعد
 # context: The title of the list of people who blocked your account

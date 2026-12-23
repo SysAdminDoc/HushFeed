@@ -4678,11 +4678,11 @@ Blocks	Bloklamalar
 # context: Inbox settings, a switch. A short message pops up when another account blocks or unblocks yours
 Say when someone blocks you	Kimsə sizi blokladıqda bildirin
 # context: Inbox settings, under Say when someone blocks you. Account facts is Hushfeed's own sheet on a profile's share menu
-When someone you follow or chat with blocks or unblocks you, a short note says so. It uses what TikTok already loads for your chats and profiles, so the note can come later than the block. Account facts shows it too.	İzlədiyiniz və ya yazışdığınız biri sizi blokladıqda və ya blokdan çıxardıqda qısa bir qeyd göstərilir. TikTok-un söhbətləriniz və profillər üçün onsuz da yüklədiyi məlumatdan istifadə edir, ona görə qeyd blokdan sonra gələ bilər. Hesab faktları da bunu göstərir.
+When someone blocks or unblocks you, a short note says so. It covers people you follow or chat with, and anyone else TikTok has shown you before, like commenters, followers and profiles you opened. It only uses what TikTok loads anyway, so a note can come late, and some blocks never show. Account facts shows it too.	Kimsə sizi blokladıqda və ya blokdan çıxardıqda qısa bir qeyd göstərilir. Bu, izlədiyiniz və ya yazışdığınız insanlara, həmçinin TikTok-un sizə əvvəllər göstərdiyi hər kəsə aiddir, məsələn, şərh yazanlar, izləyicilər və açdığınız profillər. Yalnız TikTok-un onsuz da yüklədiyi məlumatdan istifadə edir, ona görə qeyd gec gələ bilər, bəzi bloklar isə heç görünmür. Hesab faktları da bunu göstərir.
 # context: Inbox settings, a row that opens a list of the people who blocked your account
 Show who blocked you	Sizi bloklayanları göstərin
 # context: Inbox settings, under Show who blocked you
-Lists people you follow or chat with who blocked or unblocked you, newest first.	İzlədiyiniz və ya yazışdığınız, sizi bloklayan və ya blokdan çıxaran insanları ən yenidən başlayaraq göstərir.
+Lists people who blocked or unblocked you, newest first.	Sizi bloklayan və ya blokdan çıxaran insanları ən yenidən başlayaraq göstərir.
 # context: A short message when the list of people who blocked you is empty
 No blocks noticed yet	Hələ heç bir bloklama görülməyib
 # context: The title of the list of people who blocked your account

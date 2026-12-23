@@ -4681,11 +4681,11 @@ Blocks	การบล็อก
 # context: Inbox settings, a switch. A short message pops up when another account blocks or unblocks yours
 Say when someone blocks you	แจ้งเมื่อมีคนบล็อกคุณ
 # context: Inbox settings, under Say when someone blocks you. Account facts is Hushfeed's own sheet on a profile's share menu
-When someone you follow or chat with blocks or unblocks you, a short note says so. It uses what TikTok already loads for your chats and profiles, so the note can come later than the block. Account facts shows it too.	เมื่อคนที่คุณติดตามหรือแชทด้วยบล็อกหรือเลิกบล็อกคุณ จะมีข้อความสั้นๆ บอก ใช้ข้อมูลที่ TikTok โหลดสำหรับแชทและโปรไฟล์อยู่แล้ว ข้อความจึงอาจมาช้ากว่าการบล็อก และดูได้ในข้อมูลบัญชีด้วย
+When someone blocks or unblocks you, a short note says so. It covers people you follow or chat with, and anyone else TikTok has shown you before, like commenters, followers and profiles you opened. It only uses what TikTok loads anyway, so a note can come late, and some blocks never show. Account facts shows it too.	เมื่อมีคนบล็อกหรือเลิกบล็อกคุณ จะมีข้อความสั้นๆ บอก ครอบคลุมคนที่คุณติดตามหรือแชทด้วย และทุกคนที่ TikTok เคยแสดงให้คุณเห็น เช่น คนที่แสดงความคิดเห็น ผู้ติดตาม และโปรไฟล์ที่คุณเคยเปิด ใช้เฉพาะข้อมูลที่ TikTok โหลดอยู่แล้ว ข้อความจึงอาจมาช้า และการบล็อกบางครั้งจะไม่แสดงเลย ดูได้ในข้อมูลบัญชีด้วย
 # context: Inbox settings, a row that opens a list of the people who blocked your account
 Show who blocked you	แสดงว่าใครบล็อกคุณ
 # context: Inbox settings, under Show who blocked you
-Lists people you follow or chat with who blocked or unblocked you, newest first.	แสดงรายชื่อคนที่คุณติดตามหรือแชทด้วยที่บล็อกหรือเลิกบล็อกคุณ เรียงจากใหม่สุด
+Lists people who blocked or unblocked you, newest first.	แสดงรายชื่อคนที่บล็อกหรือเลิกบล็อกคุณ ล่าสุดก่อน
 # context: A short message when the list of people who blocked you is empty
 No blocks noticed yet	ยังไม่พบการบล็อก
 # context: The title of the list of people who blocked your account

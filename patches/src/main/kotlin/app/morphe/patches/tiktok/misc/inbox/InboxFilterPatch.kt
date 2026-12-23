@@ -11,6 +11,7 @@ import app.morphe.patcher.patch.classDefBy
 import app.morphe.patcher.patch.mutableClassDefBy
 import app.morphe.patcher.patch.packageMetadata
 import app.morphe.patcher.Fingerprint
+import app.morphe.patches.tiktok.misc.follow.followDiagnosticsPatch
 import app.morphe.util.addInstruction
 import app.morphe.patches.tiktok.misc.settings.configurableBytecodePatch as bytecodePatch
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
@@ -92,7 +93,8 @@ val inboxFilterPatch = bytecodePatch(
         "Turn it on in Hushfeed settings > Inbox.",
 ) {
     category("Inbox")
-    dependsOn(settingsPatch, sharedExtensionPatch)
+    // Say when someone blocks you reads the answers that patch hands over.
+    dependsOn(settingsPatch, sharedExtensionPatch, followDiagnosticsPatch)
 
     compatibleWith(*AppCompatibilities.tiktok())
 

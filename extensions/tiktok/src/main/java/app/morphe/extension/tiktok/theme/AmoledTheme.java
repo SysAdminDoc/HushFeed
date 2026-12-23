@@ -235,6 +235,15 @@ public final class AmoledTheme {
         return argb | 0xFF000000;
     }
 
+    /**
+     * The color AMOLED dark mode paints TikTok's pages while the switch is on, for a sheet that
+     * paints a fill of its own. Zero while it's off and in a build without AMOLED dark theme.
+     */
+    public static int pageColor() {
+        int argb = amoledColor();
+        return argb == 0 || restoring() ? 0 : argb | 0xFF000000;
+    }
+
     private static int amoledColor() {
         int forTests = colorForTests;
         return forTests != 0 ? forTests : color();

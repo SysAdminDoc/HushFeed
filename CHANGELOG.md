@@ -20,6 +20,7 @@ Every Hushfeed release, newest first.
 
 * `See-through search bar` clears the band behind the other links TikTok puts in that spot too, like "Related drama" and the election notice. They still open with a tap (#770).
 * `Stop analytics and tracking` also stops TikTok's monitoring from asking its server for commands every few minutes. Those could turn on more logging or ask for logs kept on your phone.
+* With `AMOLED dark mode` and `Dark LIVE panels in dark mode` both on, the LIVE daily ranking is fully black, its rows and the strip along the top too. They were dark gray on a black sheet (#159).
 
 ### Bug Fixes
 
@@ -45,6 +46,7 @@ Every Hushfeed release, newest first.
 * `Glass bar motion` lets the bar spring back after you hold it and slide to another tab. It stayed stretched and lit until you touched it again (#787).
 * `Hide location labels` also takes the place, and the offers there, off the pictures in search results (#773).
 * `Pages under the bar` works on Favorites on your profile too. Its grid stopped above the bar with a plain band behind the tabs, while Posts, Reposts and Likes ran on under it (#788).
+* With `Dark LIVE panels in dark mode` on, the daily ranking's rows are dark as soon as they scroll into view. New rows came in white and went dark a moment later (#159).
 
 ## 0.89.0 (2026-12-22)
 

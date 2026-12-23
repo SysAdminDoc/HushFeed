@@ -423,6 +423,78 @@ public class LocalOtherProfilesTest {
         assertFalse(report, report.contains("missing member"));
     }
 
+    /** #783: your own profile's "+" sits over the avatar, and the picture used to cover it. */
+    @Test public void whatTikTokDrawsAboveTheAvatarStaysOnTopOfThePicture() throws Exception {
+        Settings.HIDE_MY_PROFILE_PHOTO.save(true);
+        AvatarComponent header = new AvatarComponent(activity);
+        header.social.setVisibility(View.GONE);
+        header.avatar.setImageDrawable(new ColorDrawable(Color.RED));
+        Drawable stock = new ColorDrawable(Color.TRANSPARENT);
+        header.avatar.setForeground(stock);
+        View plus = new View(activity);
+        plus.setBackgroundColor(Color.BLUE);
+        FrameLayout.LayoutParams corner = new FrameLayout.LayoutParams(20, 20, Gravity.TOP | Gravity.LEFT);
+        corner.leftMargin = 60;
+        corner.topMargin = 60;
+        header.addView(plus, corner);
+
+        LocalOtherProfiles.onHeaderAvatar(header, user("me"));
+        assertNotEquals("covered from the first frame", Color.RED, drawn(header).getPixel(60, 50));
+        idle();
+        Bitmap drawn = drawn(header);
+        assertNotEquals(Color.RED, drawn.getPixel(60, 50));
+        assertEquals("the + is painted over", Color.BLUE, drawn.getPixel(70, 70));
+
+        // TikTok shows another avatar in it: the picture follows and the first gets its own look back.
+        header.social.setVisibility(View.VISIBLE);
+        header.socialPicture.setImageDrawable(new ColorDrawable(Color.RED));
+        header.socialPicture.setLayoutParams(new FrameLayout.LayoutParams(60, 60));
+        drawn(header);
+        idle();
+        drawn = drawn(header);
+        assertSame(stock, header.avatar.getForeground());
+        assertNotEquals(Color.RED, drawn.getPixel(50, 50));
+        assertEquals(Color.BLUE, drawn.getPixel(70, 70));
+
+        // Off again, or bound to someone else, every avatar in it is TikTok's.
+        Settings.HIDE_MY_PROFILE_PHOTO.save(false);
+        LocalOtherProfiles.refreshMyPhoto();
+        idle();
+        assertNull(header.getForeground());
+        assertNull(header.social.getForeground());
+        assertSame(stock, header.avatar.getForeground());
+        assertEquals(Color.RED, drawn(header).getPixel(50, 50));
+    }
+
+    /** An avatar inside a bound avatar view can be bound itself, and each gives back what it took. */
+    @Test public void anAvatarBoundOnItsOwnAndThroughTheViewAroundItGetsItsLookBack() {
+        Settings.HIDE_MY_PROFILE_PHOTO.save(true);
+        AvatarComponent header = new AvatarComponent(activity);
+        header.social.setVisibility(View.GONE);
+        Drawable stock = new ColorDrawable(Color.GREEN);
+        header.avatar.setForeground(stock);
+        LocalOtherProfiles.onHeaderAvatar(header, user("me"));
+        drawn(header);
+        idle();
+        overlayOn(header.avatar);
+
+        LocalOtherProfiles.onMessageAvatar(header.avatar, "me");
+        LocalOtherProfiles.Overlay own = overlayOn(header.avatar);
+        drawn(header);
+        idle();
+        assertSame("the one it was bound with stays", own, header.avatar.getForeground());
+
+        LocalOtherProfiles.onAccountlessAvatar(header.avatar);
+        assertSame(stock, header.avatar.getForeground());
+        drawn(header);
+        idle();
+        LocalOtherProfiles.onAccountlessAvatar(header.avatar);
+        overlayOn(header.avatar);
+        LocalOtherProfiles.onHeaderAvatar(header, user(NASA));
+        assertSame(stock, header.avatar.getForeground());
+        assertNull(header.getForeground());
+    }
+
     @Test public void aKeptPictureIsReadBackFromStorageAndTheSwitchHidesIt() throws Exception {
         Settings.LOCAL_OTHER_PROFILES.save(true);
         LocalOtherProfiles.keep(context, NASA, LocalOtherProfiles.prepare(

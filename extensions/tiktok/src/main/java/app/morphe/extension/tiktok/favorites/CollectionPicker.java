@@ -31,6 +31,14 @@ public final class CollectionPicker {
         if (view != null && Settings.HIDE_CREATE_COLLECTION.get()) view.setVisibility(View.GONE);
     }
 
+    /**
+     * Whether Profile > Favorites > Collections starts with its create row (#783). TikTok puts it
+     * first when the list is yours, and {@code mine} is that answer.
+     */
+    public static int createRow(int mine) {
+        return Settings.HIDE_CREATE_COLLECTION.get() ? 0 : mine;
+    }
+
     static boolean customizeSheet() {
         return !Setting.isPaused() && (Settings.HIDE_CREATE_COLLECTION.get()
                 || !Settings.COLLECTION_ORDER.get().trim().isEmpty());

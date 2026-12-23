@@ -26,6 +26,8 @@ Every Hushfeed release, newest first.
 * `Share actions in view` shows as many whole buttons as you picked. The last one was cut in half, because the space TikTok leaves between them wasn't counted (#732).
 * On Samsung phones with large text, a short message doesn't put its last word in a second one anymore.
 * Holding a video for the hold speed near the buttons on its right side doesn't open the menu on top of the sped-up video anymore. The two now agree on which one the hold is for (#780).
+* `Hide my profile photo on this phone` leaves the "+" on your profile picture alone. The placeholder was drawn over it. The same goes for a picture you put on someone else's profile (#783).
+* `Hide Create new collection` also removes "Create new collection" from Collections under Favorites on your profile. It only worked in the list you get when you save a video (#783).
 * One hold opens one menu. After the home page had been rebuilt, TikTok could open two on top of each other, so you had to close it twice (#782, #330).
 
 ## 0.89.0 (2026-12-22)

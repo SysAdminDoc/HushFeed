@@ -162,7 +162,10 @@ val keepFavoritesTabPatch = bytecodePatch(
 
         val quick = hooks.singleOrNull { it.first.name == "accept" }
             ?: throw PatchException("Keep the Favorites tab: quick collections callback moved.")
+        val fill = FillCollectionListFingerprint.matchAll().singleOrNull()
+            ?: throw PatchException("Keep the Favorites tab: the Collections list on the profile moved.")
         hookCollectionPicker(quick.first, ChooseCollectionSheetViewCreatedFingerprint.method)
+        fill.method.hookCreateRow()
 
         // The view argument is read at entry, before the setup reuses any register.
         ChooseCollectionSheetViewCreatedFingerprint.method.addInstruction(

@@ -963,8 +963,15 @@ public final class LocalOtherProfiles {
 
     private static void wear(View target, Bitmap bitmap, Picture kind) {
         Drawable current = target.getForeground();
-        if (current instanceof Overlay && ((Overlay) current).bitmap == bitmap) return;
-        if (!(current instanceof Overlay)) {
+        if (current instanceof Overlay && ((Overlay) current).owner != null) {
+            // Put there for the avatar view around it. This one is bound on its own now.
+            ((Overlay) current).owner.takeOff();
+            current = target.getForeground();
+        }
+        if (current instanceof Overlay) {
+            if (((Overlay) current).bitmap == bitmap) return;
+            ((Overlay) current).takeOff();
+        } else {
             synchronized (ORIGINAL) {
                 ORIGINAL.put(target, current);
             }
@@ -974,7 +981,9 @@ public final class LocalOtherProfiles {
     }
 
     private static void clear(View target) {
-        if (!(target.getForeground() instanceof Overlay)) return;
+        Drawable current = target.getForeground();
+        if (!(current instanceof Overlay) || ((Overlay) current).owner != null) return;
+        ((Overlay) current).takeOff();
         Drawable original;
         synchronized (ORIGINAL) {
             original = ORIGINAL.remove(target);
@@ -1078,7 +1087,9 @@ public final class LocalOtherProfiles {
 
     /**
      * The picture filling its bounds, cropped from the centre, round for a profile picture. Worn
-     * by a whole avatar view, a profile picture fills the avatar showing in it instead.
+     * by a whole avatar view, a profile picture goes on the avatar showing in it instead, so what
+     * TikTok draws above that avatar (your own profile's "+") stays on top (#783). Until it's
+     * there, and wherever it can't go, it's drawn from here over the avatar's place.
      */
     static final class Overlay extends Drawable {
         final Bitmap bitmap;
@@ -1088,21 +1099,74 @@ public final class LocalOtherProfiles {
         private final Matrix matrix = new Matrix();
         private final Rect area = new Rect();
         private boolean placed;
+        /** The avatar view's picture this one was put on the avatar for, null for a view bound itself. */
+        @Nullable final Overlay owner;
+        /** The avatar wearing {@link #onAvatar} for this one, and the foreground it had before. */
+        @Nullable private View avatar;
+        @Nullable private Overlay onAvatar;
+        @Nullable private Drawable before;
+        private boolean moving;
 
         Overlay(Bitmap bitmap, boolean round) {
+            this(bitmap, round, null);
+        }
+
+        private Overlay(Bitmap bitmap, boolean round, @Nullable Overlay owner) {
             this.bitmap = bitmap;
             this.round = round;
+            this.owner = owner;
             shader = new BitmapShader(bitmap, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP);
             paint.setShader(shader);
         }
 
-        /** Where to draw: the avatar showing in the view this covers, or this drawable's bounds. */
+        /** Whether {@code shown} already wears the picture, put there from here or bound on its own. */
+        private boolean wornBy(View shown) {
+            Drawable current = shown.getForeground();
+            return current != null && (current == onAvatar
+                    || current instanceof Overlay && ((Overlay) current).bitmap == bitmap);
+        }
+
+        /** Moves the picture onto the avatar {@code host} shows now, off the one it showed before. */
+        private void moveOnto(ViewGroup host) {
+            moving = false;
+            if (host.getForeground() != this) return;
+            View shown = shownAvatar(host);
+            if (shown != null && shown == avatar && wornBy(shown)) return;
+            takeOff();
+            // An avatar bound on its own keeps what it was given.
+            if (shown == null || shown.getForeground() instanceof Overlay) return;
+            avatar = shown;
+            before = shown.getForeground();
+            onAvatar = new Overlay(bitmap, round, this);
+            shown.setForeground(onAvatar);
+            invalidateSelf();
+        }
+
+        /** Gives the avatar its own foreground back, unless TikTok already set another. */
+        void takeOff() {
+            if (avatar != null && avatar.getForeground() == onAvatar) avatar.setForeground(before);
+            avatar = null;
+            onAvatar = null;
+            before = null;
+        }
+
+        /**
+         * Where to draw: the avatar showing in the view this covers, or this drawable's bounds.
+         * Null when there's nothing to draw here, the avatar wearing the picture itself included.
+         */
         @Nullable private Rect area() {
             Callback callback = getCallback();
-            if (!round || !(callback instanceof ViewGroup)) return getBounds();
+            if (!round || owner != null || !(callback instanceof ViewGroup)) return getBounds();
             ViewGroup host = (ViewGroup) callback;
             View shown = shownAvatar(host);
-            if (shown == null || !placeIn(host, shown, area)) return null;
+            boolean worn = shown != null && wornBy(shown);
+            if (!moving && (avatar != null && avatar != shown || shown != null && !worn)) {
+                // After this frame: a view's foreground can't change while it's being drawn. The
+                // main thread's own queue, since a view's post waits for an attach.
+                moving = true;
+                Utils.runOnMainThread(() -> moveOnto(host));
+            }
+            if (shown == null || worn || !placeIn(host, shown, area)) return null;
             if (!placed) {
                 placed = true;
                 Logger.printDebug(() -> "Local edits on other profiles: the picture covers "

@@ -462,7 +462,8 @@ public class ExtensionPreferenceCategory extends ConditionalPreferenceCategory {
                     "Separate names with | to show them first in both lists. Other collections keep their order.",
                     Settings.COLLECTION_ORDER).withFreeTextKeyboard());
             addPreference(new TogglePreference(context, "Hide Create new collection",
-                    "Remove the create button from the full list.", Settings.HIDE_CREATE_COLLECTION));
+                    "Remove the create button from the full list and from Collections on your profile.",
+                    Settings.HIDE_CREATE_COLLECTION));
         }
         if (SettingsStatus.followStatusEnabled) {
             addPreference(new TogglePreference(context, "Hide my profile photo on this phone",

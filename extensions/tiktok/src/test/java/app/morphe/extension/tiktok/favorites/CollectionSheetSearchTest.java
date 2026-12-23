@@ -18,6 +18,7 @@ import android.view.ViewGroup;
 import android.widget.EditText;
 import android.widget.FrameLayout;
 
+import app.morphe.extension.shared.settings.PausedProcess;
 import app.morphe.extension.tiktok.SettingsContextRule;
 import app.morphe.extension.tiktok.settings.Settings;
 
@@ -168,6 +169,16 @@ public class CollectionSheetSearchTest {
         assertEquals("Food", ((CollectionDetail) rows.get(1)).name);
         assertEquals(food.LIZ, rows.get(2));
         assertEquals(roadTrip.LIZ, rows.get(3));
+    }
+
+    @Test public void theProfileListLosesItsCreateRowOnlyWhileTheSwitchIsOn() {
+        assertEquals(1, CollectionPicker.createRow(1));
+        Settings.HIDE_CREATE_COLLECTION.save(true);
+        assertEquals(0, CollectionPicker.createRow(1));
+        assertEquals("someone else's list never had one", 0, CollectionPicker.createRow(0));
+        PausedProcess.set(true);
+        assertEquals(1, CollectionPicker.createRow(1));
+        PausedProcess.set(false);
     }
 
     @Test public void moreCanHideCreateAndOrderNamedRowsWithoutTurningOnSearch() {

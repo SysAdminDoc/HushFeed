@@ -810,6 +810,9 @@
       "KEEP_UNSENT_MESSAGES",
       "MARK_KEPT_UNSENT_MESSAGES"
     ],
+    "Keep your LIVE's quality up": [
+      "KEEP_LIVE_QUALITY_UP"
+    ],
     "Lift text length limits": [
       "LIFT_LENGTH_LIMITS"
     ],

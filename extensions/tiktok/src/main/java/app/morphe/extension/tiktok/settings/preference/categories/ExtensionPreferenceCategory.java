@@ -121,6 +121,7 @@ public class ExtensionPreferenceCategory extends ConditionalPreferenceCategory {
                 || SettingsStatus.cameraBrightnessEnabled
                 || SettingsStatus.effectDeviceSpoofEnabled
                 || SettingsStatus.gameLiveDeviceEnabled
+                || SettingsStatus.broadcastQualityEnabled
                 || SettingsStatus.launcherShortcutsEnabled
                 || SettingsStatus.firstLaunchSetupEnabled
                 || SettingsStatus.screenCaptureEnabled
@@ -809,6 +810,7 @@ public class ExtensionPreferenceCategory extends ConditionalPreferenceCategory {
         if (SettingsStatus.screenCaptureEnabled || SettingsStatus.videoOverlaysEnabled
                 || SettingsStatus.refreshRateEnabled || SettingsStatus.cameraBrightnessEnabled
                 || SettingsStatus.effectDeviceSpoofEnabled || SettingsStatus.gameLiveDeviceEnabled
+                || SettingsStatus.broadcastQualityEnabled
                 || SettingsStatus.launcherShortcutsEnabled || SettingsStatus.firstLaunchSetupEnabled
                 || SettingsStatus.storeIdentityEnabled || SettingsStatus.passkeySignInEnabled
                 || SettingsStatus.appLanguageEnabled || SettingsStatus.remoteConfigFreezeEnabled) {
@@ -887,6 +889,16 @@ public class ExtensionPreferenceCategory extends ConditionalPreferenceCategory {
                             + "While you set up a LIVE, this tells the LIVE server you have a Galaxy S25 Ultra. "
                             + "Sign-in and everything else still see your real phone. A quality your phone can't keep up with may stutter.",
                     Settings.REPORT_NEWER_PHONE_TO_GAME_LIVE
+            ));
+        }
+        if (SettingsStatus.broadcastQualityEnabled) {
+            addPreference(new TogglePreference(
+                    context,
+                    "Keep your LIVE's quality up",
+                    "TikTok lowers your LIVE's picture size, frame rate and bitrate when your upload slows down or your phone works too hard. "
+                            + "With this on, it stays at the quality it started with. Turn it on before you go LIVE. "
+                            + "It needs a fast, steady upload. On a slow one your LIVE may stutter for viewers, and your phone may get warmer.",
+                    Settings.KEEP_LIVE_QUALITY_UP
             ));
         }
         if (SettingsStatus.launcherShortcutsEnabled) {

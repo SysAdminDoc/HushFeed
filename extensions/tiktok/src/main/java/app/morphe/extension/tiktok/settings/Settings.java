@@ -553,6 +553,12 @@ public class Settings extends BaseSettings {
      */
     public static final BooleanSetting REPORT_NEWER_PHONE_TO_GAME_LIVE =
             new BooleanSetting("report_newer_phone_to_game_live", FALSE);
+    /**
+     * Holds a LIVE you broadcast at the picture size, frame rate and bitrate it started with, where
+     * TikTok would lower them on a slow upload or a busy phone (issue #778).
+     */
+    public static final BooleanSetting KEEP_LIVE_QUALITY_UP =
+            new BooleanSetting("keep_live_quality_up", FALSE);
     // The four Performance patches, in the default selection because each hook asks one of these
     // first. Off until the reader turns one on, and a paused build answers off. The splash, update
     // and traffic hooks act on TikTok's startup tasks, so they need a restart. The animated image

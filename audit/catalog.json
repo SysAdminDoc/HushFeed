@@ -11824,6 +11824,44 @@
   "notes": "Issue #459, an experiment. A game LIVE's qualities come from RoomCreateInfo.pushStreamInfoMap, sent by /webcast/room/create_info/ when the Go LIVE page opens. With the switch on, the common-parameter handler swaps device_type for SM-S938B and device_brand for samsung on create_info, room/create and push_stream_info only. Whether the server offers more qualities is unproven: it may key on the device id or the account. The debug log line \"Game LIVE setup: reporting SM-S938B\" shows the swap ran. Check on an account that can go LIVE, Mobile Gaming, on a phone held below 1080p 60fps."
  },
  {
+  "name": "Keep your LIVE's quality up",
+  "category": "Interface",
+  "default": true,
+  "kind": "runtime",
+  "source": [
+   "patches/src/main/kotlin/app/morphe/patches/tiktok/interaction/live/BroadcastQualityPatch.kt",
+   "extensions/tiktok/src/main/java/app/morphe/extension/tiktok/live/BroadcastQuality.java"
+  ],
+  "settings": [
+   {
+    "key": "keep_live_quality_up",
+    "default": false,
+    "type": "bool",
+    "row": "Keep your LIVE's quality up"
+   }
+  ],
+  "surface": "other",
+  "checks": [
+   {
+    "id": "patch-applied",
+    "what": "SettingsStatus.broadcastQualityEnabled is true, so the patch is in this APK and the extension loaded it.",
+    "steps": [
+     {
+      "probe": "fields",
+      "extras": {
+       "class": "app.morphe.extension.tiktok.settings.SettingsStatus",
+       "names": "broadcastQualityEnabled"
+      },
+      "expect": "\\bbroadcastQualityEnabled=true\\b",
+      "waitMs": 1500
+     }
+    ],
+    "auto": true
+   }
+  ],
+  "notes": "Issue #778. The server's sdkParams (PushBase width, height, fps, defaultBitrate, minBitrate, maxBitrate) go through BroadcastQuality.settings before the encoder's builder reads them, the bitrate range for a running LIVE through hold, and the rule engine's three size and frame rate commands through lowers. Unproven on a real LIVE: it needs an account that can go LIVE. To check, start a camera LIVE with the switch on, slow the upload, and read whether the bitrate and the picture hold (the family is LIVE broadcast quality in Diagnostics), then the same with it off."
+ },
+ {
   "name": "LIVE controls",
   "category": "Playback",
   "default": true,

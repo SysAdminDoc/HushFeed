@@ -810,6 +810,9 @@
       "keep_unsent_messages",
       "mark_kept_unsent_messages"
     ],
+    "Keep your LIVE's quality up": [
+      "keep_live_quality_up"
+    ],
     "LIVE controls": [
       "stop_live_auto_enter",
       "hide_live_service_plus",
@@ -4751,6 +4754,12 @@
     "keep_live_clear_screen": {
       "field": "KEEP_LIVE_CLEAR_SCREEN",
       "key": "keep_live_clear_screen",
+      "type": "boolean",
+      "default": false
+    },
+    "keep_live_quality_up": {
+      "field": "KEEP_LIVE_QUALITY_UP",
+      "key": "keep_live_quality_up",
       "type": "boolean",
       "default": false
     },

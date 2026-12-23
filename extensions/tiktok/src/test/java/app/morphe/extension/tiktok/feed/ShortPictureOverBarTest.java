@@ -219,6 +219,40 @@ public class ShortPictureOverBarTest {
         }
     }
 
+    /**
+     * A picture that fits in the room over the sheet as it is only moves up, with no step down to
+     * tell it by. The room it keeps under it held it there, so without that it dropped back down.
+     */
+    @Test
+    public void theCommentsMovingAShortPictureUpChangesNothingAroundIt() {
+        Settings.SEE_THROUGH_BOTTOM_BAR.save(true);
+        GlassSheets.resetForTests();
+        View sheet = new View(controller.get());
+        ((ViewGroup) feed.root.getParent()).addView(sheet, 1, 1);
+        GlassSheets.commentSheetCreated(sheet);
+        try {
+            for (int height : new int[] {608, 540}) {
+                feed.playShort(WIDTH, height);
+                feed.settle();
+                int space = feed.space.getHeight();
+                for (float up : new float[] {4f, 300f, 640f, 300f, 4f}) {
+                    GlassSheets.commentShown(up * 4f);
+                    shrink(feed.surface, 1f, up);
+                    feed.settle();
+                    assertEquals(height + " up by " + up + ": the space's height", space, feed.space.getHeight());
+                    assertEquals(height + " up by " + up + ": the move", -up, feed.surface.getTranslationY(), 0f);
+                }
+                GlassSheets.commentShown(0f);
+                shrink(feed.surface, 1f, 0f);
+                feed.settle();
+                assertPlace(height + " with the comments closed", SOLID);
+            }
+        } finally {
+            ((ViewGroup) sheet.getParent()).removeView(sheet);
+            GlassSheets.resetForTests();
+        }
+    }
+
     /** The same for a picture grown to its cell, whose first step down is from more than 1. */
     @Test
     public void theCommentsOpeningChangesNothingAroundAGrownPicture() {

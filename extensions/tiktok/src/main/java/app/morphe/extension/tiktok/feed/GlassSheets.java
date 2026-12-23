@@ -276,6 +276,17 @@ public final class GlassSheets {
         }
     }
 
+    /** Whether any of the comments show in {@code view}'s window. A sheet that's gone doesn't count. */
+    static boolean commentsOver(View view) {
+        if (!commentsOpen) return false;
+        for (Map.Entry<View, Sheet> entry : SHEETS.entrySet()) {
+            View root = entry.getKey();
+            if (root != null && entry.getValue().videoBlur && root.isAttachedToWindow()
+                    && root.getRootView() == view.getRootView()) return true;
+        }
+        return false;
+    }
+
     /** Whether {@code view} is in a comment sheet the video shows through right now. */
     static boolean overSeeThroughComments(View view) {
         for (ViewParent parent = view.getParent(); parent instanceof View; parent = parent.getParent()) {

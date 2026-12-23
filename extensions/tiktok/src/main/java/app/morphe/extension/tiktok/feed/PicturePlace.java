@@ -61,6 +61,8 @@ final class PicturePlace {
     private static final Set<View> KEPT = Collections.newSetFromMap(new WeakHashMap<>());
     /** Columns this padded, with the padding TikTok had under them. */
     private static final Map<View, Integer> PADDED = new WeakHashMap<>();
+    /** How far TikTok had moved each column's picture when it was last placed. */
+    private static final Map<View, Float> RESTS = new WeakHashMap<>();
 
     /** One overlay pass's say on the bars around the video. */
     static final class Bars {
@@ -142,7 +144,10 @@ final class PicturePlace {
 
     private static void place(LinearLayout column, Bars bars, @Nullable View top, @Nullable View bottom,
                               @Nullable View player) {
-        if (shrunk(player)) return;
+        if (shrunk(player) || movedOverComments(column, player)) return;
+        View picture = pictureIn(player);
+        if (picture == null) RESTS.remove(column);
+        else RESTS.put(column, moved(picture, player));
         boolean keep = (bars.topGoes || bars.bottomGoes) && keep(column, bars, top, bottom, player);
         if (keep) KEPT.add(column);
         else KEPT.remove(column);
@@ -158,6 +163,16 @@ final class PicturePlace {
         View picture = pictureIn(player);
         return picture != null && (SeeThroughStatusBar.shrunk(picture)
                 || picture != player && SeeThroughStatusBar.shrunk(player));
+    }
+
+    /**
+     * Whether TikTok has the picture in {@code player} moved up over its comments. One that's short
+     * enough for the room above the sheet goes up without being drawn any smaller.
+     */
+    private static boolean movedOverComments(View column, @Nullable View player) {
+        Float rest = RESTS.get(column);
+        View picture = pictureIn(player);
+        return rest != null && picture != null && moved(picture, player) < rest - 1f && GlassSheets.commentsOver(player);
     }
 
     /**

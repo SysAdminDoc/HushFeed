@@ -1866,6 +1866,41 @@ public class LivePanelThemeTest {
     }
 
     /**
+     * #159: with AMOLED dark mode on, the fan club's card and its tab strip are black like the
+     * other LIVE panels, once they have a width to tell them from a tile by. The panel names no
+     * sheet of its own, so its whole width is what counts.
+     */
+    @Test public void theFanClubsWideFillsAreBlackWithAmoledDarkModeOn() {
+        Settings.DARK_LIVE_PANELS.save(true);
+        try {
+            AmoledThemeForTests.use(0xFF000000, true);
+            FrameLayout root = new FrameLayout(dark);
+            CardView card = new CardView(dark);
+            card.setCardBackgroundColor(Color.WHITE);
+            StripView strip = new StripView(dark);
+            card.addView(strip, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 40));
+            CardView tile = new CardView(dark);
+            tile.setCardBackgroundColor(Color.WHITE);
+            card.addView(tile, new FrameLayout.LayoutParams(200, 100));
+            root.addView(card, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 300));
+            FansClubPanel panel = new FansClubPanel();
+            panel.overlay = OVERLAY;
+            panel.dialog = dialogWith(root);
+
+            LivePanelTheme.darkLivePanel(panel, LayoutInflater.from(dark));
+            assertEquals("no size yet", LivePanelTheme.DARK_FILL, card.getCardBackgroundColor().getDefaultColor());
+            layOut(panel.dialog.getWindow().getDecorView());
+            nextFrame(panel.dialog);
+            assertEquals(Color.BLACK, card.getCardBackgroundColor().getDefaultColor());
+            assertEquals("the tab that's open runs into the page", Color.BLACK, strip.selected.getColor());
+            assertEquals(LivePanelTheme.DARK_TAB, strip.unselected.getColor());
+            assertEquals("a tile on it", LivePanelTheme.DARK_FILL, tile.getCardBackgroundColor().getDefaultColor());
+        } finally {
+            AmoledThemeForTests.reset();
+        }
+    }
+
+    /**
      * #168: the older Video quality picker's card is a fixed white shape and its title a fixed
      * #161823, while its rows read the dark overlay and came out light on the white card.
      */

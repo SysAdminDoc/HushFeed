@@ -557,7 +557,7 @@ public final class LivePanelTheme {
      */
     static void darkFills(View root, View sheet, List<View> ink) {
         List<View> filled = new ArrayList<>();
-        darkFills(root, sheet, filled, 0);
+        darkFills(root, sheet, (sheet != null ? sheet : root).getWidth(), filled, 0);
         ink.clear();
         for (View view : filled) {
             // Under the dark sheet a fill less than half opaque shows the sheet through, so the
@@ -569,22 +569,22 @@ public final class LivePanelTheme {
         }
     }
 
-    private static void darkFills(View view, View sheet, List<View> filled, int depth) {
+    private static void darkFills(View view, View sheet, int width, List<View> filled, int depth) {
         if (view == null || KEEP_LIGHT.containsKey(view) || depth > MAX_TREE_DEPTH) {
             return;
         }
-        int fill = darkFill(view, sheet);
+        int fill = darkFill(view, sheet, width);
         boolean dark = fillHolder(view) && darkBackground(view, fill);
-        dark |= darkCard(view);
+        dark |= darkCard(view, fill);
         dark |= darkGradient(view, fill);
-        dark |= darkPaints(view);
+        dark |= darkPaints(view, fill);
         if (dark || view == sheet) {
             filled.add(view);
         }
         if (view instanceof ViewGroup) {
             ViewGroup group = (ViewGroup) view;
             for (int i = 0; i < group.getChildCount(); i++) {
-                darkFills(group.getChildAt(i), sheet, filled, depth + 1);
+                darkFills(group.getChildAt(i), sheet, width, filled, depth + 1);
             }
         }
     }
@@ -594,15 +594,15 @@ public final class LivePanelTheme {
      * the tiles on it. While AMOLED dark mode is on the sheet takes its color, and so does
      * whatever covers the sheet from side to side, like the daily ranking's rows and header, which
      * left the ranking a gray sheet among black ones (#159). A tile narrower than the sheet stays
-     * gray, so its shape can still be seen.
+     * gray, so its shape can still be seen. {@code width} is the sheet's, or the whole panel's where
+     * no sheet is known, like the fan club's.
      */
-    private static int darkFill(View view, View sheet) {
+    private static int darkFill(View view, View sheet, int width) {
         int page = AmoledTheme.pageColor();
         if (view == sheet) {
             return page != 0 ? page : SHEET_FILL;
         }
-        boolean across = page != 0 && sheet != null && sheet.getWidth() > 0 && view.getWidth() >= sheet.getWidth();
-        return across ? page : DARK_FILL;
+        return page != 0 && width > 0 && view.getWidth() >= width ? page : DARK_FILL;
     }
 
     /**
@@ -889,7 +889,7 @@ public final class LivePanelTheme {
      * A card view keeps its fill outside the background, so it's read and written by its own
      * methods; true when the card's fill is the dark one.
      */
-    private static boolean darkCard(View view) {
+    private static boolean darkCard(View view, int fill) {
         if (!cardType(view.getClass())) {
             return false;
         }
@@ -898,16 +898,16 @@ public final class LivePanelTheme {
             return false;
         }
         int color = ((ColorStateList) colors).getDefaultColor();
-        if (lightFill(color)) {
+        if (swapped(color, fill)) {
             try {
-                view.getClass().getMethod("setCardBackgroundColor", int.class).invoke(view, DARK_FILL);
+                view.getClass().getMethod("setCardBackgroundColor", int.class).invoke(view, fill);
                 return true;
             } catch (ReflectiveOperationException failure) {
                 Logger.printException(() -> "Could not darken a LIVE card view", failure);
                 return false;
             }
         }
-        return color == DARK_FILL;
+        return color == fill;
     }
 
     /** Whether each view class is a card view, read once: the walk asks for every view of a panel on each frame. */
@@ -997,7 +997,7 @@ public final class LivePanelTheme {
      * A view that draws with paints of its own, like the fan club's tab strip, gets its light
      * paints swapped; true when one of its paints is a dark one.
      */
-    private static boolean darkPaints(View view) {
+    private static boolean darkPaints(View view, int fill) {
         if (view instanceof ViewGroup || view instanceof TextView || view instanceof ImageView) {
             return false;
         }
@@ -1015,14 +1015,14 @@ public final class LivePanelTheme {
                     continue;
                 }
                 int color = paint.getColor();
-                if (lightFill(color)) {
-                    paint.setColor(DARK_FILL);
+                if (swapped(color, fill)) {
+                    paint.setColor(fill);
                     changed = true;
                 } else if (Color.alpha(color) < MIN_FILL_ALPHA && Color.alpha(color) > 0 && !isLight(color)) {
                     paint.setColor(DARK_TAB);
                     changed = true;
                 }
-                dark |= paint.getColor() == DARK_FILL || paint.getColor() == DARK_TAB;
+                dark |= paint.getColor() == fill || paint.getColor() == DARK_TAB;
             } catch (ReflectiveOperationException | RuntimeException failure) {
                 Logger.printException(() -> "Could not darken a LIVE tab strip", failure);
             }

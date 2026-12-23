@@ -22,7 +22,7 @@ Every Hushfeed release, newest first.
 * The diagnostic report has a new `Caption translation` line. For the captioned videos in For You it counts how many came with a translation in your language, how many TikTok allows a live one for, and how many got neither (#786).
 * `See-through search bar` clears the band behind the other links TikTok puts in that spot too, like "Related drama" and the election notice. They still open with a tap (#770).
 * `Stop analytics and tracking` also stops TikTok's monitoring from asking its server for commands every few minutes. Those could turn on more logging or ask for logs kept on your phone.
-* With `AMOLED dark mode` and `Dark LIVE panels in dark mode` both on, the LIVE daily ranking is fully black, its rows and the strip along the top too. They were dark gray on a black sheet (#159).
+* With `AMOLED dark mode` and `Dark LIVE panels in dark mode` both on, the LIVE daily ranking is fully black, its rows and the strip along the top too, and so is the fan club's page. They were dark gray among black panels (#159).
 
 ### Bug Fixes
 

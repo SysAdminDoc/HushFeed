@@ -64,6 +64,7 @@ Every Hushfeed release, newest first.
 * `Newest stories first in Following` is now `Newest stories first`, and it sorts the story circles at the top of the Inbox too (#738).
 * `Blur the video` takes about half the extra drawing it did on every frame while you scroll, so a 120 Hz feed has more room to keep up. With `Stop the blink under the bar` on as well, it no longer copies the video off the screen 20 times a second (#797).
 * The Thoughts bubbles in the Inbox follow `Story circle size` along with their text, so they don't lie over each other at Small (#796).
+* `Hide the search bar below videos` catches the bar on every video now. Some videos kept it, because TikTok adds it there in a second way (#777).
 
 ## 0.89.0 (2026-12-22)
 

@@ -53,6 +53,28 @@ public final class CardFilters {
         }
     }
 
+    /** The export's line for the search bar below videos: each ask, each one shown, each one hidden. */
+    static final String SEARCH_BAR_SOURCE = "SearchBar";
+
+    /**
+     * TikTok's answer to whether a video shows the "Search · &lt;words&gt;" bar along its bottom.
+     * Hide the search bar below videos already drops the search banner from a video's own list,
+     * but TikTok also shows the bar from the words it suggests for a video, with no banner in the
+     * list to drop (#777). The trigger's answer arrives as an int, non-zero for yes.
+     */
+    public static boolean keepSearchBar(int shows) {
+        boolean showing = shows != 0;
+        try {
+            FeedFilterCounters.sawList(SEARCH_BAR_SOURCE, showing ? 1 : 0);
+            if (!showing || !Settings.HIDE_BOTTOM_SEARCH_BAR.get()) return showing;
+            FeedFilterCounters.removed(SEARCH_BAR_SOURCE, 1, TakoAiFilter.SEARCH_BANNER_REASON);
+            return false;
+        } catch (Throwable failure) {
+            Logger.printException(() -> "Could not check the search bar below a video", failure);
+            return showing;
+        }
+    }
+
     /** The export's line for the shop's Find button on videos with no product cart. */
     static final String SHOP_FIND_BUTTON_SOURCE = "ShopFindButton";
 

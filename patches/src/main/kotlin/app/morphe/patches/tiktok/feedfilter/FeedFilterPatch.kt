@@ -1060,6 +1060,31 @@ val feedFilterPatch = bytecodePatch(
             }
         }
 
+        // The "Search · <words>" bar in the bottom slot, on a video whose own list doesn't carry the
+        // search banner the filter above drops (#777). Each trigger reads the suggested words by
+        // itself, so its answer goes through Hide the search bar below videos on the way out.
+        searchBarTriggers.map(::SearchBarAvailableFingerprint).mapNotNull { fingerprint ->
+            if (declaredBuild) fingerprint.method else fingerprint.methodOrNull
+        }.forEach { method ->
+            val returnIndices = method.implementationOrPatchException("Feed filter").instructions.withIndex()
+                .filter { it.value.opcode == Opcode.RETURN }
+                .map { it.index }
+                .toList()
+            if (returnIndices.isEmpty()) {
+                throw PatchException("Feed filter: the search bar's show check has no return to filter")
+            }
+            returnIndices.asReversed().forEach { returnIndex ->
+                val register = (method.getInstruction(returnIndex) as OneRegisterInstruction).registerA
+                method.addInstructionsAtControlFlowLabel(
+                    returnIndex,
+                    """
+                        invoke-static/range {v$register .. v$register}, $CARD_FILTERS_CLASS_DESCRIPTOR->keepSearchBar(I)Z
+                        move-result v$register
+                    """,
+                )
+            }
+        }
+
         // TikTok may remove this surface in a future build. If the marker still exists, its
         // insertion hook is mandatory; if the surface itself is absent, there is no card here
         // to suppress.

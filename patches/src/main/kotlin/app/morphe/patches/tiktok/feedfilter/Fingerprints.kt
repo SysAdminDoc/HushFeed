@@ -1345,6 +1345,25 @@ internal object ShopFindBarAvailableFingerprint : Fingerprint(
 )
 
 /**
+ * The triggers behind the "Search · <words>" bar along the bottom of a video (#777). A video with
+ * the search banner in its own list shows the bar by that banner, which the banner filter drops.
+ * These ask the video's suggested words instead, so a video without the banner showed the bar all
+ * the same. TikTok runs one per experiment arm, and videos that are adverts have their own.
+ */
+internal val searchBarTriggers = listOf(
+    "/FeedSearchBottomBarAssemTrigger;",
+    "/FeedSearchBottomBarAssemTriggerV2;",
+    "/AdFeedSearchBottomBarAssemTrigger;",
+)
+
+/** Whether a video shows the search bar, as one of [searchBarTriggers] answers it. */
+internal class SearchBarAvailableFingerprint(trigger: String) : Fingerprint(
+    definingClass = trigger,
+    returnType = "Z",
+    parameters = listOf("Lcom/ss/android/ugc/aweme/feed/model/VideoItemParams;"),
+)
+
+/**
  * The show check of the shop's "Find <product>" button above the bottom bar on videos with no
  * product cart (#271). TikTok carries two versions of its trigger and runs one per experiment arm.
  */

@@ -5811,6 +5811,15 @@
           "values": null
         },
         {
+          "key": "hold_home_create",
+          "title": "Default: hold home create",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
           "key": "hold_home_settings",
           "title": "Default: hold home settings",
           "description": null,

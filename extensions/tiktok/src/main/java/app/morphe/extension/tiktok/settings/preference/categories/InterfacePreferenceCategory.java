@@ -813,10 +813,18 @@ public final class InterfacePreferenceCategory extends ConditionalPreferenceCate
                     "Hide the tags above a video's description that name the film, series, anime, book, podcast or game it's about. Location labels and effect tags have their own switches.",
                     Settings.HIDE_TITLE_TAGS
             ));
+            if (SettingsStatus.aiLabelEnabled) {
+                addPreference(new TogglePreference(
+                        context,
+                        "Hide the AI label",
+                        "Hide the line on a video that says it contains AI-generated media. The video stays. To skip those videos, use Hide AI-generated videos.",
+                        Settings.HIDE_AI_LABEL
+                ));
+            }
             addPreference(new TogglePreference(
                     context,
                     "Hide surveys",
-                    "Hide the question cards TikTok slides over a video near its end, and the buttons that ask if you're interested in it.",
+                    "Hide the question cards TikTok slides over a video near its end, and the Not interested, Interested and Follow buttons it puts under some videos.",
                     Settings.HIDE_FEED_SURVEYS
             ));
             if (SettingsStatus.mayKnowTagEnabled) {

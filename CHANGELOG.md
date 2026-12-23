@@ -65,6 +65,9 @@ Every Hushfeed release, newest first.
 * `Blur the video` takes about half the extra drawing it did on every frame while you scroll, so a 120 Hz feed has more room to keep up. With `Stop the blink under the bar` on as well, it no longer copies the video off the screen 20 times a second (#797).
 * The Thoughts bubbles in the Inbox follow `Story circle size` along with their text, so they don't lie over each other at Small (#796).
 * `Hide the search bar below videos` catches the bar on every video now. Some videos kept it, because TikTok adds it there in a second way (#777).
+* New `Hide the AI label` in Feed screen takes away the line on a video that says it contains AI-generated media, and TikTok's two AI banners. The video stays. It starts off.
+* `Hide surveys` now also hides the Follow button TikTok puts by itself under some videos, and its help names the buttons it covers.
+* The diagnostic report lists which bars, labels and buttons TikTok wanted on the videos you watched, so a report about one of them says what it is.
 
 ## 0.89.0 (2026-12-22)
 

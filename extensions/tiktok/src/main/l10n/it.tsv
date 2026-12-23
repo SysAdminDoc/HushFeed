@@ -679,7 +679,7 @@ Hide the playlist bar	Nascondi la barra della playlist
 Hide the playlist bar along the bottom of videos that belong to a series.	Nascondi la barra della playlist in basso nei video che appartengono a una serie.
 Hide the plus button under the creator's picture in the right column. Ticking Avatar and follow button above hides the picture with it.	Nascondi il pulsante più sotto la foto del creator nella colonna di destra. Selezionando Avatar e pulsante Segui qui sopra, scompare anche la foto.
 Hide the purple rewards button beside Add friends on your profile.	Nascondi il pulsante viola delle ricompense accanto ad Aggiungi amici nel tuo profilo.
-Hide the question cards TikTok slides over a video near its end, and the buttons that ask if you're interested in it.	Nascondi le card con domande che TikTok mostra scorrendo sopra un video verso la fine e i pulsanti che chiedono se ti interessa.
+Hide the question cards TikTok slides over a video near its end, and the Not interested, Interested and Follow buttons it puts under some videos.	Nascondi le card con domande che TikTok mostra scorrendo sopra un video verso la fine e i pulsanti Non mi interessa, Mi interessa e Segui che mette sotto alcuni video.
 Hide the rewards shortcut	Nascondi la scorciatoia delle ricompense
 Hide the right column	Nascondi la colonna di destra
 The row of story avatars across the top of the Inbox goes. Stories still play from the feed and from profiles.	La riga degli avatar delle storie in cima alla Posta in arrivo scompare. Le storie continuano a essere riprodotte dal feed e dai profili.
@@ -4758,3 +4758,7 @@ Hide the See translation link under captions, on videos and photo posts, and the
 # context: Settings > Comments, a slider from 0 to 100% under Comment sheet opacity, and its text
 Comment sheet blur	Sfocatura del pannello dei commenti
 Blurs the video behind the comments, more as you raise it. It shows best with a lower Comment sheet opacity. If that's at 100, the sheet turns a little see-through while this is above 0. Needs Android 12 and up.	Sfoca il video dietro i commenti, di più man mano che alzi il valore. Si vede meglio con una "Opacità del pannello dei commenti" più bassa. Se è a 100, il pannello diventa un po' trasparente finché questo valore è sopra 0. Richiede Android 12 o successivo.
+# context: Settings > Feed screen, a switch. TikTok's small line under a caption, Contains AI-generated media
+Hide the AI label	Nascondi l'etichetta IA
+# context: Help under that switch. Hide AI-generated videos is the title of another switch, keep it the same as that one's row
+Hide the line on a video that says it contains AI-generated media. The video stays. To skip those videos, use Hide AI-generated videos.	Nasconde la riga che dice che un video contiene contenuti generati dall'IA. Il video resta. Per saltare quei video, usa Nascondi i video generati dall'IA.

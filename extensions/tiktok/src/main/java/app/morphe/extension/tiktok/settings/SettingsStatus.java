@@ -1180,6 +1180,13 @@ public class SettingsStatus {
         quickShareBarEnabled = true;
     }
 
+    /** Hide video overlays found the triggers behind the AI-generated media line and hooked them (#777). */
+    public static boolean aiLabelEnabled = false;
+
+    public static void enableAiLabel() {
+        aiLabelEnabled = true;
+    }
+
     /** Hide video overlays found the music disc's two animation settings on this build and hooked them (#68). */
     public static boolean musicDiscSpinEnabled = false;
 

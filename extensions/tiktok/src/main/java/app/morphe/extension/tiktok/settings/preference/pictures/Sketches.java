@@ -96,6 +96,7 @@ public final class Sketches {
         toggle("hide_location_labels", FeedSketches::hidePlaceTag);
         toggle("hide_creation_tags", FeedSketches::hideEffectTag);
         toggle("hide_title_tags", FeedSketches::hideTitleTag);
+        toggle("hide_ai_label", FeedSketches::hideAiLabel);
         toggle("hide_event_badge", FeedSketches::hideEventBadge);
         toggle("hide_inserted_cards", FeedSketches::hideInsertedCards);
         toggle("hide_homepage_coin", FeedSketches::hideFloatingPromotions);

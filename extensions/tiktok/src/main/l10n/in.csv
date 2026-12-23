@@ -660,7 +660,7 @@ Hide the playlist bar,Sembunyikan bilah playlist
 Hide the playlist bar along the bottom of videos that belong to a series.,Sembunyikan bilah playlist di bagian bawah video yang termasuk sebuah seri.
 Hide the plus button under the creator's picture in the right column. Ticking Avatar and follow button above hides the picture with it.,Sembunyikan tombol plus di bawah foto kreator di kolom kanan. Mencentang Avatar dan tombol ikuti di atas ikut menyembunyikan fotonya.
 Hide the purple rewards button beside Add friends on your profile.,Sembunyikan tombol hadiah ungu di samping Tambah teman di profilmu.
-"Hide the question cards TikTok slides over a video near its end, and the buttons that ask if you're interested in it.","Sembunyikan kartu pertanyaan yang TikTok munculkan menjelang akhir video, serta tombol yang menanyakan apakah kamu tertarik dengan video itu."
+"Hide the question cards TikTok slides over a video near its end, and the Not interested, Interested and Follow buttons it puts under some videos.","Sembunyikan kartu pertanyaan yang TikTok munculkan menjelang akhir video, serta tombol Tidak tertarik, Tertarik, dan Ikuti yang ditaruh di bawah beberapa video."
 Hide the rewards shortcut,Sembunyikan pintasan hadiah
 Hide the right column,Sembunyikan kolom kanan
 The row of story avatars across the top of the Inbox goes. Stories still play from the feed and from profiles.,Baris foto profil Story di bagian atas Kotak Masuk hilang. Story tetap bisa diputar dari feed dan dari profil.
@@ -4130,3 +4130,5 @@ Hide See translation under captions,"Sembunyikan ""Lihat terjemahan"" di bawah k
 "Hide the See translation link under captions, on videos and photo posts, and the Translating and See original texts that take its place. A caption TikTok translates by itself still shows translated.","Sembunyikan tautan ""Lihat terjemahan"" di bawah keterangan, di video dan postingan foto, beserta teks ""Menerjemahkan"" dan ""Lihat asli"" yang menggantikannya. Keterangan yang diterjemahkan TikTok sendiri tetap tampil dalam terjemahan."
 Comment sheet blur,Keburaman panel komentar
 "Blurs the video behind the comments, more as you raise it. It shows best with a lower Comment sheet opacity. If that's at 100, the sheet turns a little see-through while this is above 0. Needs Android 12 and up.","Memburamkan video di balik komentar, makin kuat saat nilainya dinaikkan. Paling terlihat dengan ""Opasitas panel komentar"" yang lebih rendah. Jika nilainya 100, panel menjadi sedikit tembus pandang selama nilai ini di atas 0. Perlu Android 12 ke atas."
+Hide the AI label,Sembunyikan label AI
+"Hide the line on a video that says it contains AI-generated media. The video stays. To skip those videos, use Hide AI-generated videos.","Sembunyikan baris di video yang bilang isinya media buatan AI. Videonya tetap ada. Untuk melewati video seperti itu, pakai Sembunyikan video buatan AI."

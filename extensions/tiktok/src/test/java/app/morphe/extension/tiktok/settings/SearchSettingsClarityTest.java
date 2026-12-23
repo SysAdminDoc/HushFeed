@@ -94,6 +94,14 @@ public class SearchSettingsClarityTest {
         }
     }
 
+    /** #777: the words on the label and on the buttons under a video find the switch that hides them. */
+    @Test public void theAiLabelAndTheButtonsUnderAVideoAreFoundByTheirOwnWords() {
+        assertRow("INTERFACE", "hide_ai_label", "Hide the AI label", "AI-generated media");
+        for (String word : new String[]{"Not interested", "Interested", "Follow buttons"}) {
+            assertRow("INTERFACE", "hide_feed_surveys", "Hide surveys", word);
+        }
+    }
+
     @Test public void bottomSearchNamesItsStripAndExplainsSpaceRecovery() {
         assertRow("INTERFACE", "hide_bottom_search_bar", "Hide the search bar below videos", "space");
         assertRow("INTERFACE", "hide_bottom_search_bar", "Hide the search bar below videos", "comments");

@@ -593,6 +593,12 @@ public final class TakoAiFilter {
     /** The component key TikTok gives the "Ask · topic" banner under a feed video. */
     static final String ASK_BANNER_KEY = "bottom_banner_tako";
     private static final String SEARCH_BANNER_KEY = "bottom_banner_search_rs";
+    /**
+     * The two banners telling a viewer the video was made with AI, below and above its caption
+     * (#777). TikTok's third, bottom_banner_aigc_suspected, tells a creator about their own video
+     * and stays.
+     */
+    static final Set<String> AI_BANNER_KEYS = Set.of("bottom_banner_aigc_underlabel", "bottom_banner_aigc_overlabel");
     private static final String BANNERS_READ = "bottom banners read";
     private static final String ASK_BANNER_HIDDEN = "ask banner hidden";
     private static final String ASK_BANNER_LEFT = "ask banner left";
@@ -622,23 +628,26 @@ public final class TakoAiFilter {
             boolean hideAsk = Settings.HIDE_TAKO_AI.get();
             boolean hideSearch = Settings.HIDE_BOTTOM_SEARCH_BAR.get();
             boolean hidePromote = Settings.HIDE_PROMOTE_OFFERS.get();
+            boolean hideAi = Settings.HIDE_AI_LABEL.get();
             if (containsAskBanner(banners)) {
                 HookStatus.bound(HOOK_FAMILY, hideAsk ? ASK_BANNER_HIDDEN : ASK_BANNER_LEFT);
             }
-            if (!hideAsk && !hideSearch && !hidePromote) return banners;
+            if (!hideAsk && !hideSearch && !hidePromote && !hideAi) return banners;
 
             List kept = null;
-            int removedAsk = 0, removedSearch = 0, removedPromote = 0;
+            int removedAsk = 0, removedSearch = 0, removedPromote = 0, removedAi = 0;
             for (int i = 0; i < banners.size(); i++) {
                 Object banner = banners.get(i);
                 boolean ask = hideAsk && isAskBanner(banner);
                 boolean search = hideSearch && isSearchBanner(banner);
                 boolean promote = hidePromote && PromoteOffers.isPromoteBanner(banner);
-                if (ask || search || promote) {
+                boolean ai = hideAi && isAiBanner(banner);
+                if (ask || search || promote || ai) {
                     if (kept == null) kept = new ArrayList(banners.subList(0, i));
                     if (ask) removedAsk++;
                     else if (search) removedSearch++;
-                    else removedPromote++;
+                    else if (promote) removedPromote++;
+                    else removedAi++;
                 } else if (kept != null) kept.add(banner);
             }
             if (kept == null) return banners;
@@ -646,6 +655,10 @@ public final class TakoAiFilter {
             if (removedPromote > 0) {
                 HookStatus.bound(PromoteOffers.HOOK_FAMILY, "promote banner removed");
                 FeedFilterCounters.removed(BANNER_SOURCE, removedPromote, PromoteOffers.BANNER_REASON);
+            }
+            if (removedAi > 0) {
+                HookStatus.bound("AI label", "banner removed");
+                FeedFilterCounters.removed(BANNER_SOURCE, removedAi, AI_BANNER_REASON);
             }
             if (removedAsk > 0) {
                 logAskBannerHidden();
@@ -667,6 +680,7 @@ public final class TakoAiFilter {
     static final String BANNER_SOURCE = "BottomBanner";
     static final String ASK_BANNER_REASON = "takoAskBanner";
     static final String SEARCH_BANNER_REASON = "searchBanner";
+    static final String AI_BANNER_REASON = "aiBanner";
     private static final FeedServedKinds BANNER_KINDS = new FeedServedKinds("Bottom banner");
 
     /**
@@ -708,6 +722,12 @@ public final class TakoAiFilter {
         if (!(banner instanceof BannerCommonStruct)) return false;
         BannerCommonKey key = ((BannerCommonStruct) banner).bannerKey;
         return key != null && SEARCH_BANNER_KEY.equals(key.componentKey);
+    }
+
+    private static boolean isAiBanner(Object banner) {
+        if (!(banner instanceof BannerCommonStruct)) return false;
+        BannerCommonKey key = ((BannerCommonStruct) banner).bannerKey;
+        return key != null && key.componentKey != null && AI_BANNER_KEYS.contains(key.componentKey);
     }
 
     private static void logAskBannerHidden() {

@@ -679,7 +679,7 @@ Hide the playlist bar	Playlist-Leiste ausblenden
 Hide the playlist bar along the bottom of videos that belong to a series.	Die Playlist-Leiste am unteren Rand von Videos ausblenden, die zu einer Serie gehören.
 Hide the plus button under the creator's picture in the right column. Ticking Avatar and follow button above hides the picture with it.	Blendet das Plus unter dem Bild des Creators in der rechten Spalte aus. Mit dem Häkchen bei Avatar und Folgen-Button oben verschwindet auch das Bild.
 Hide the purple rewards button beside Add friends on your profile.	Die violette Belohnungs-Schaltfläche neben „Freunde hinzufügen“ in deinem Profil ausblenden.
-Hide the question cards TikTok slides over a video near its end, and the buttons that ask if you're interested in it.	Die Fragekarten ausblenden, die TikTok gegen Ende eines Videos einblendet, und die Buttons, die fragen, ob dich das Video interessiert.
+Hide the question cards TikTok slides over a video near its end, and the Not interested, Interested and Follow buttons it puts under some videos.	Die Fragekarten ausblenden, die TikTok gegen Ende eines Videos einblendet, und die Buttons „Kein Interesse“, „Interessiert“ und „Folgen“ unter manchen Videos.
 Hide the rewards shortcut	Belohnungs-Schaltfläche ausblenden
 Hide the right column	Rechte Spalte ausblenden
 The row of story avatars across the top of the Inbox goes. Stories still play from the feed and from profiles.	Die Reihe der Story-Avatare oben im Posteingang verschwindet. Stories laufen weiterhin im Feed und auf Profilen.
@@ -4761,3 +4761,7 @@ Hide the See translation link under captions, on videos and photo posts, and the
 # context: Settings > Comments, a slider from 0 to 100% under Comment sheet opacity, and its text
 Comment sheet blur	Unschärfe hinter den Kommentaren
 Blurs the video behind the comments, more as you raise it. It shows best with a lower Comment sheet opacity. If that's at 100, the sheet turns a little see-through while this is above 0. Needs Android 12 and up.	Macht das Video hinter den Kommentaren unscharf, stärker mit höherem Wert. Am besten sieht man es mit einer niedrigeren „Deckkraft der Kommentare“. Steht die auf 100, wird der Kommentarbereich etwas durchsichtig, solange dieser Wert über 0 liegt. Braucht Android 12 oder neuer.
+# context: Settings > Feed screen, a switch. TikTok's small line under a caption, Contains AI-generated media
+Hide the AI label	KI-Hinweis ausblenden
+# context: Help under that switch. Hide AI-generated videos is the title of another switch, keep it the same as that one's row
+Hide the line on a video that says it contains AI-generated media. The video stays. To skip those videos, use Hide AI-generated videos.	Blendet die Zeile aus, die sagt, dass ein Video KI-generierte Medien enthält. Das Video bleibt. Um solche Videos zu überspringen, nutze „KI-generierte Videos ausblenden“.

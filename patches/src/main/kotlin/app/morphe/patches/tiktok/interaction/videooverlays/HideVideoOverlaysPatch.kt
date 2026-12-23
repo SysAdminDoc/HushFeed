@@ -190,6 +190,25 @@ val hideVideoOverlaysPatch = bytecodePatch(
             println("[$PATCH_NAME] Left out the early feedback buttons on ${packageMetadata.versionName}: ${problem.message}")
             null
         }
+        // The Follow button by itself (#777), the same way.
+        val followButton = try {
+            val base = classDefByOrNull(CELL_TRIGGER) ?: throw PatchException("$PATCH_NAME: $CELL_TRIGGER isn't in this TikTok.")
+            resolveFollowButton(PATCH_NAME, base) { type -> mutableClassDefByOrNull(type)?.methods }
+        } catch (problem: Exception) {
+            if (packageMetadata.versionName in declaredVersions()) throw problem
+            println("[$PATCH_NAME] Left out the Follow button on ${packageMetadata.versionName}: ${problem.message}")
+            null
+        }
+        // The line saying a video contains AI-generated media (#777), the same way: required where
+        // AiLabelAnchorsTest holds both triggers' answers, left out with a note anywhere else.
+        val aiLabels = try {
+            val base = classDefByOrNull(CELL_TRIGGER) ?: throw PatchException("$PATCH_NAME: $CELL_TRIGGER isn't in this TikTok.")
+            resolveAiLabels(PATCH_NAME, base) { type -> mutableClassDefByOrNull(type)?.methods }
+        } catch (problem: Exception) {
+            if (packageMetadata.versionName in declaredVersions()) throw problem
+            println("[$PATCH_NAME] Left out the AI label on ${packageMetadata.versionName}: ${problem.message}")
+            null
+        }
         // The quick comment bar under friends' videos (#576), the same way: required where
         // QuickCommentBarAnchorsTest holds each trigger's answer, left out with a note anywhere else.
         val quickCommentBar = try {
@@ -379,6 +398,24 @@ val hideVideoOverlaysPatch = bytecodePatch(
         interestButtons?.reportFeedComponents()
         relationButtons?.dropRelationButtons(PATCH_NAME)
         earlyFeedbackButtons?.dropEarlyFeedbackButtons(PATCH_NAME)
+        followButton?.dropFollowButton(PATCH_NAME)
+        if (aiLabels != null) {
+            aiLabels.dropAiLabels(PATCH_NAME)
+            status.addInstruction(
+                0,
+                "invoke-static {}, Lapp/morphe/extension/tiktok/settings/SettingsStatus;->enableAiLabel()V",
+            )
+        }
+        // The export's list of what TikTok wanted on the videos it showed; nothing on screen
+        // depends on it, so a build that asks another way only loses the list.
+        try {
+            val base = mutableClassDefByOrNull(CELL_TRIGGER)
+                ?: throw PatchException("$PATCH_NAME: $CELL_TRIGGER isn't in this TikTok.")
+            reportCellPieces(PATCH_NAME, base, base.methods)
+        } catch (problem: Exception) {
+            if (packageMetadata.versionName in declaredVersions()) throw problem
+            println("[$PATCH_NAME] Left out the list of pieces on ${packageMetadata.versionName}: ${problem.message}")
+        }
         if (quickCommentBar != null) {
             quickCommentBar.dropQuickCommentBar(PATCH_NAME)
             status.addInstruction(

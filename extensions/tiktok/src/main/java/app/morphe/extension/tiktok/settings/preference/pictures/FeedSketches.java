@@ -364,6 +364,14 @@ final class FeedSketches {
         if (!on) p.text(4, TABS - 4, 24, p.accent);
     }
 
+    /** The small line under the caption that says a video holds AI media, then none. */
+    static void hideAiLabel(Phone p, boolean on) {
+        feed(p, USUAL, 0);
+        if (on) return;
+        p.circle(5.4f, TABS - 4, 1.4f, p.accent);
+        p.text(9, TABS - 4, 32, p.accent);
+    }
+
     static void hideBottomBarLine(Phone p, boolean on) {
         feed(p, USUAL, 0);
         if (!on) p.rect(0, TABS - 0.6f, WIDTH, TABS + 0.6f, 0, p.accent);

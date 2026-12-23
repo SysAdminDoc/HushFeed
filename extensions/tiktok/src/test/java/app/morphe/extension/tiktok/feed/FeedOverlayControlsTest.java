@@ -389,6 +389,35 @@ public class FeedOverlayControlsTest {
         }
     }
 
+    /** #777: the AI label has a switch of its own, and the Follow button goes with Hide surveys. */
+    @Test public void theAiLabelAndTheFollowButtonGoWithTheirSwitchesAndHonourPause() {
+        try {
+            assertEquals(Boolean.FALSE, Settings.HIDE_AI_LABEL.defaultValue);
+            assertFalse(FeedOverlayControls.aiLabelHidden());
+            assertFalse(FeedOverlayControls.followButtonHidden());
+            Settings.HIDE_FEED_SURVEYS.save(true);
+            assertTrue(FeedOverlayControls.followButtonHidden());
+            assertFalse("Hide surveys dropped the AI label", FeedOverlayControls.aiLabelHidden());
+            Settings.HIDE_FEED_SURVEYS.save(false);
+            Settings.HIDE_AI_LABEL.save(true);
+            assertTrue(FeedOverlayControls.aiLabelHidden());
+            assertFalse("the AI label's switch dropped the Follow button", FeedOverlayControls.followButtonHidden());
+            Settings.HIDE_FEED_SURVEYS.save(true);
+            PausedProcess.set(true);
+            assertFalse("a paused Hushfeed still dropped the label", FeedOverlayControls.aiLabelHidden());
+            assertFalse("a paused Hushfeed still dropped the button", FeedOverlayControls.followButtonHidden());
+            PausedProcess.set(false);
+            String report = String.join(" ", HookStatus.report());
+            assertTrue(report, report.contains("AI label"));
+            assertTrue(report, report.contains("follow button under videos"));
+        } finally {
+            PausedProcess.set(false);
+            HookStatus.clear();
+            Settings.HIDE_AI_LABEL.resetToDefault();
+            Settings.HIDE_FEED_SURVEYS.resetToDefault();
+        }
+    }
+
     /**
      * Issue #713: the Share with bar, friends' pictures under a video, sits in the same container
      * as the quick comment bar and goes with a switch of its own, not with that bar's.

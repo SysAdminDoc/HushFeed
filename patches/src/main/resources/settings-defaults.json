@@ -688,6 +688,7 @@
       "hide_repost_chip",
       "hide_quick_comment_bar",
       "hide_quick_share_bar",
+      "hide_ai_label",
       "hide_detail_comment_bar",
       "hide_clear_display_controls",
       "keep_clear_display_seek_bar",
@@ -3348,6 +3349,12 @@
     "hide_ai_generated": {
       "field": "HIDE_AI_GENERATED",
       "key": "hide_ai_generated",
+      "type": "boolean",
+      "default": false
+    },
+    "hide_ai_label": {
+      "field": "HIDE_AI_LABEL",
+      "key": "hide_ai_label",
       "type": "boolean",
       "default": false
     },

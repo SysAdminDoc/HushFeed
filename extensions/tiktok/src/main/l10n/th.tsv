@@ -681,7 +681,7 @@ Hide the playlist bar	ซ่อนแถบเพลย์ลิสต์
 Hide the playlist bar along the bottom of videos that belong to a series.	ซ่อนแถบเพลย์ลิสต์ที่ด้านล่างของวิดีโอที่เป็นส่วนหนึ่งของซีรีส์
 Hide the plus button under the creator's picture in the right column. Ticking Avatar and follow button above hides the picture with it.	ซ่อนปุ่มบวกใต้รูปภาพของครีเอเตอร์ในคอลัมน์ด้านขวา การทำเครื่องหมายที่อวาตาร์และปุ่มติดตามด้านบนจะซ่อนรูปภาพด้วยเช่นกัน
 Hide the purple rewards button beside Add friends on your profile.	ซ่อนปุ่มรางวัลสีม่วงข้าง "เพิ่มเพื่อน" บนโปรไฟล์ของคุณ
-Hide the question cards TikTok slides over a video near its end, and the buttons that ask if you're interested in it.	ซ่อนการ์ดคำถามที่ TikTok เลื่อนเข้ามาบนวิดีโอใกล้ช่วงท้าย และปุ่มที่ถามว่าคุณสนใจวิดีโอนี้หรือไม่
+Hide the question cards TikTok slides over a video near its end, and the Not interested, Interested and Follow buttons it puts under some videos.	ซ่อนการ์ดคำถามที่ TikTok เลื่อนเข้ามาบนวิดีโอใกล้ช่วงท้าย และปุ่มไม่สนใจ สนใจ และติดตามที่วางไว้ใต้บางวิดีโอ
 Hide the rewards shortcut	ซ่อนทางลัดรางวัล
 Hide the right column	ซ่อนคอลัมน์ด้านขวา
 The row of story avatars across the top of the Inbox goes. Stories still play from the feed and from profiles.	แถวอวาตาร์สตอรี่ที่ด้านบนของกล่องขาเข้าจะหายไป สตอรี่จะยังคงเล่นได้จากฟีดและจากโปรไฟล์
@@ -4761,3 +4761,7 @@ Hide the See translation link under captions, on videos and photo posts, and the
 # context: Settings > Comments, a slider from 0 to 100% under Comment sheet opacity, and its text
 Comment sheet blur	ความเบลอของแผงความคิดเห็น
 Blurs the video behind the comments, more as you raise it. It shows best with a lower Comment sheet opacity. If that's at 100, the sheet turns a little see-through while this is above 0. Needs Android 12 and up.	เบลอวิดีโอด้านหลังความคิดเห็น ยิ่งเพิ่มค่ายิ่งเบลอมากขึ้น จะเห็นได้ชัดที่สุดเมื่อลด "ความทึบของแผงความคิดเห็น" ถ้าค่านั้นอยู่ที่ 100 แผงจะโปร่งใสเล็กน้อยขณะที่ค่านี้มากกว่า 0 ต้องใช้ Android 12 ขึ้นไป
+# context: Settings > Feed screen, a switch. TikTok's small line under a caption, Contains AI-generated media
+Hide the AI label	ซ่อนป้าย AI
+# context: Help under that switch. Hide AI-generated videos is the title of another switch, keep it the same as that one's row
+Hide the line on a video that says it contains AI-generated media. The video stays. To skip those videos, use Hide AI-generated videos.	ซ่อนบรรทัดที่บอกว่าวิดีโอมีสื่อที่สร้างโดย AI วิดีโอยังอยู่ หากต้องการข้ามวิดีโอเหล่านั้น ให้ใช้ซ่อนวิดีโอที่สร้างโดย AI

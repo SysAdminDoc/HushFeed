@@ -696,7 +696,7 @@ Hide the points banner under the search box and the coin counter floating over s
 Show only the search bar on Discover	Kəşf et bölməsində yalnız axtarış zolağını göstər
 On the Discover tab, which TikTok shows in some regions, hide the trending hashtags, the banners and the tabs under the search box. The search box stays and works as before.	TikTok-un bəzi bölgələrdə göstərdiyi Kəşf et nişanında trend heşteqləri, bannerləri və axtarış qutusunun altındakı nişanları gizlədir. Axtarış qutusu qalır və əvvəlki kimi işləyir.
 Hide the purple rewards button beside Add friends on your profile.	Profilinizdə Add friends yanındakı bənövşəyi mükafat düyməsini gizlədin.
-Hide the question cards TikTok slides over a video near its end, and the buttons that ask if you're interested in it.	TikTok-un videonun sonuna yaxın üstünə sürüşdürdüyü sual kartlarını və videonun sizə maraqlı olub-olmadığını soruşan düymələri gizlədin.
+Hide the question cards TikTok slides over a video near its end, and the Not interested, Interested and Follow buttons it puts under some videos.	TikTok-un videonun sonuna yaxın üstünə sürüşdürdüyü sual kartlarını və bəzi videoların altına qoyduğu Maraqlı deyil, Maraqlıdır və İzlə düymələrini gizlədin.
 Hide the rewards shortcut	Mükafat qısayolunu gizlədin
 Hide the right column	Sağ sütunu gizlədin
 The row of story avatars across the top of the Inbox goes. Stories still play from the feed and from profiles.	Gələnlərin yuxarısındakı hekayə avatarları sətri yox olur. Hekayələr yenə də lentdən və profillərdən oynanır.
@@ -4758,3 +4758,7 @@ Hide the See translation link under captions, on videos and photo posts, and the
 # context: Settings > Comments, a slider from 0 to 100% under Comment sheet opacity, and its text
 Comment sheet blur	Şərh panelinin bulanıqlığı
 Blurs the video behind the comments, more as you raise it. It shows best with a lower Comment sheet opacity. If that's at 100, the sheet turns a little see-through while this is above 0. Needs Android 12 and up.	Şərhlərin arxasındakı videonu bulanıqlaşdırır, dəyər artdıqca daha çox. “Şərh panelinin qeyri-şəffaflığı” aşağı olduqda daha yaxşı görünür. O, 100 olduqda bu dəyər 0-dan yuxarı ikən panel bir az şəffaflaşır. Android 12 və yuxarı tələb olunur.
+# context: Settings > Feed screen, a switch. TikTok's small line under a caption, Contains AI-generated media
+Hide the AI label	Süni intellekt etiketini gizlədin
+# context: Help under that switch. Hide AI-generated videos is the title of another switch, keep it the same as that one's row
+Hide the line on a video that says it contains AI-generated media. The video stays. To skip those videos, use Hide AI-generated videos.	Videoda süni intellektlə yaradılmış media olduğunu bildirən sətri gizlədin. Video qalır. Belə videoları ötürmək üçün Süni intellektlə yaradılmış videoları gizlədin seçimindən istifadə edin.

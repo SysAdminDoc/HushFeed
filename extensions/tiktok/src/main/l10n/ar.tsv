@@ -757,7 +757,7 @@ Hide the playlist bar	إخفاء شريط قائمة التشغيل
 Hide the playlist bar along the bottom of videos that belong to a series.	إخفاء شريط قائمة التشغيل أسفل مقاطع الفيديو التي تنتمي إلى سلسلة.
 Hide the plus button under the creator's picture in the right column. Ticking Avatar and follow button above hides the picture with it.	إخفاء زر الزائد أسفل صورة المنشئ في العمود الأيمن. تحديد الصورة الرمزية وزر المتابعة أعلاه يخفي الصورة معها.
 Hide the purple rewards button beside Add friends on your profile.	أخف زر المكافآت الأرجواني بجوار إضافة أصدقاء في ملفك الشخصي.
-Hide the question cards TikTok slides over a video near its end, and the buttons that ask if you're interested in it.	إخفاء بطاقات الأسئلة التي يعرضها TikTok فوق الفيديو قرب نهايته، والأزرار التي تسأل إن كنت مهتما به.
+Hide the question cards TikTok slides over a video near its end, and the Not interested, Interested and Follow buttons it puts under some videos.	إخفاء بطاقات الأسئلة التي يعرضها TikTok فوق الفيديو قرب نهايته، وأزرار «غير مهتم» و«مهتم» و«متابعة» التي يضعها أسفل بعض الفيديوهات.
 Hide the rewards shortcut	إخفاء اختصار المكافآت
 Hide the right column	إخفاء العمود الأيمن
 The row of story avatars across the top of the Inbox goes. Stories still play from the feed and from profiles.	يختفي صف الصور الرمزية للقصص أعلى صندوق الوارد. ما زالت القصص تشغل من الخلاصة ومن الملفات الشخصية.
@@ -5045,3 +5045,7 @@ Hide the See translation link under captions, on videos and photo posts, and the
 # context: Settings > Comments, a slider from 0 to 100% under Comment sheet opacity, and its text
 Comment sheet blur	ضبابية لوحة التعليقات
 Blurs the video behind the comments, more as you raise it. It shows best with a lower Comment sheet opacity. If that's at 100, the sheet turns a little see-through while this is above 0. Needs Android 12 and up.	يجعل الفيديو خلف التعليقات ضبابيا، وتزداد الضبابية كلما رفعت القيمة. يظهر بأوضح شكل مع قيمة أقل لخيار «عتامة لوحة التعليقات». إذا كانت تلك القيمة 100، تصبح اللوحة شفافة قليلا ما دامت هذه القيمة أعلى من 0. يتطلب Android 12 أو أحدث.
+# context: Settings > Feed screen, a switch. TikTok's small line under a caption, Contains AI-generated media
+Hide the AI label	إخفاء تسمية الذكاء الاصطناعي
+# context: Help under that switch. Hide AI-generated videos is the title of another switch, keep it the same as that one's row
+Hide the line on a video that says it contains AI-generated media. The video stays. To skip those videos, use Hide AI-generated videos.	إخفاء السطر الذي يقول إن الفيديو يحتوي على وسائط مولدة بالذكاء الاصطناعي. يبقى الفيديو. لتخطي هذه الفيديوهات، استخدم «إخفاء الفيديوهات المولدة بالذكاء الاصطناعي».

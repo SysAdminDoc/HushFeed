@@ -37,6 +37,7 @@ public class PromoteOffersTest {
         Settings.HIDE_PROMOTE_OFFERS.save(false);
         Settings.HIDE_BOTTOM_SEARCH_BAR.save(false);
         Settings.HIDE_TAKO_AI.save(false);
+        Settings.HIDE_AI_LABEL.save(false);
         HookStatus.clear();
     }
 
@@ -44,6 +45,7 @@ public class PromoteOffersTest {
         Settings.HIDE_PROMOTE_OFFERS.resetToDefault();
         Settings.HIDE_BOTTOM_SEARCH_BAR.resetToDefault();
         Settings.HIDE_TAKO_AI.resetToDefault();
+        Settings.HIDE_AI_LABEL.resetToDefault();
         HookStatus.clear();
     }
 
@@ -93,6 +95,24 @@ public class PromoteOffersTest {
         List<?> kept = TakoAiFilter.filterBanners(new Video(),
                 Arrays.asList(banner("bottom_banner_tako"), promote, banner("bottom_banner_search_rs")));
         assertEquals(Collections.singletonList(promote), kept);
+    }
+
+    /**
+     * #777: Hide the AI label takes TikTok's two AI banners and no other. The one that tells a
+     * creator TikTok suspects their own video stays, since it's about their account, not a label.
+     */
+    @Test public void theAiLabelSwitchTakesOutBothAiBannersAndNothingElse() {
+        Object under = banner("bottom_banner_aigc_underlabel"), over = banner("bottom_banner_aigc_overlabel");
+        Object suspected = banner("bottom_banner_aigc_suspected"), search = banner("bottom_banner_search_rs");
+        List<?> original = Collections.unmodifiableList(Arrays.asList(under, search, banner(PROMOTE), over, suspected));
+        Video video = new Video();
+        video.banners = original;
+        assertSame(original, TakoAiFilter.filterBanners(video, original));
+        Settings.HIDE_AI_LABEL.save(true);
+        List<?> kept = TakoAiFilter.filterBanners(video, original);
+        assertEquals(Arrays.asList(search, original.get(2), suspected), kept);
+        assertSame(kept, video.banners);
+        assertTrue(String.join(" ", HookStatus.report()).contains("AI label"));
     }
 
     @Test public void theServiceChecksFollowTheSwitch() {

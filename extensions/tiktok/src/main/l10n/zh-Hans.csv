@@ -862,7 +862,7 @@ Show only the search bar on Discover,发现页只显示搜索栏
 Hide the profile views button at the top of your profile. Your profile view history setting doesn't change.,隐藏个人资料顶部的个人资料视图按钮。你的个人资料查看历史记录设置不会更改.
 Hide the purple rewards button beside Add friends on your profile.,隐藏个人资料中“添加朋友”旁边的紫色奖励按钮.
 Hide the question cards TikTok sometimes puts in a comment list to ask what you think.,隐藏问题卡 TikTok 有时会放入评论列表来询问你的想法.
-"Hide the question cards TikTok slides over a video near its end, and the buttons that ask if you're interested in it.",隐藏 TikTok 在视频快结束时弹出的问题卡片，以及询问你是否感兴趣的按钮.
+"Hide the question cards TikTok slides over a video near its end, and the Not interested, Interested and Follow buttons it puts under some videos.",隐藏 TikTok 在视频快结束时弹出的问题卡片，以及它放在部分视频下方的“不感兴趣”、“感兴趣”和“关注”按钮.
 Hide the quick emoji row and automatic sticker suggestions that appear while you type. The emoji and sticker buttons still work.,隐藏键入时出现的快速表情符号行和自动贴纸建议。表情符号和贴纸按钮仍然有效.
 "Hide the red counts and dots on every bottom tab, Inbox and Profile included, and the bubble over Inbox that counts new likes, followers, comments and who's LIVE. The inbox itself still shows what came in.",隐藏每个底部选项卡（包括收件箱和个人资料）上的红色计数和点，以及收件箱上用于统计新点赞、关注者、评论和 LIVE 的人的气泡。收件箱本身仍然显示收到的内容.
 Hide the restriction notice on your own profile on this phone. TikTok's restrictions and appeals still apply.,在此手机上隐藏你自己的个人资料中的限制通知。 TikTok 的限制和上诉仍然适用.
@@ -4128,3 +4128,5 @@ Hide See translation under captions,隐藏文案下方的“查看翻译”
 "Hide the See translation link under captions, on videos and photo posts, and the Translating and See original texts that take its place. A caption TikTok translates by itself still shows translated.",隐藏视频和照片帖子文案下方的“查看翻译”链接，以及取代它的“正在翻译”和“查看原文”文字。TikTok 自动翻译的文案仍显示译文.
 Comment sheet blur,评论面板模糊
 "Blurs the video behind the comments, more as you raise it. It shows best with a lower Comment sheet opacity. If that's at 100, the sheet turns a little see-through while this is above 0. Needs Android 12 and up.",模糊评论后面的视频，数值越高越模糊。调低“评论面板不透明度”时效果最明显。如果该值为 100，只要此值大于 0，面板就会变得略微透明。需要 Android 12 及以上版本.
+Hide the AI label,隐藏 AI 标签
+"Hide the line on a video that says it contains AI-generated media. The video stays. To skip those videos, use Hide AI-generated videos.",隐藏视频上说明内容含有 AI 生成媒体的那一行。视频会保留。要跳过这类视频，请使用“隐藏 AI 生成的视频”.

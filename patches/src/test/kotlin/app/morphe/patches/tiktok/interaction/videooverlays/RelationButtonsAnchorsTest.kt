@@ -154,6 +154,33 @@ class RelationButtonsAnchorsTest {
         }
     }
 
+    /** #777: the Follow button by itself, which TikTok mounts from what a page says about itself. */
+    @Test
+    fun `the Follow button's trigger answers false first with the switch on, and the rest stays`() {
+        Fixtures.forEachDeclared { apk ->
+            val version = Fixtures.versionOf(apk)
+            val found = relationClasses(apk, setOf(CELL_TRIGGER, FOLLOW_BUTTON_TRIGGER))
+            val base = found.getValue(CELL_TRIGGER)
+            val trigger = found.getValue(FOLLOW_BUTTON_TRIGGER)
+            assertEquals("$version: the trigger moved off the cell trigger base", CELL_TRIGGER, trigger.superclass)
+            val question = mountQuestionName(base)!!
+            val stock = trigger.methods.mountAnswer(question)
+            assertNotNull("$version: the trigger doesn't answer $question", stock)
+            val hooked = resolveFollowButton("Hide video overlays", base) { type ->
+                found[type]?.methods?.map(::MutableMethod)
+            }
+            assertEquals(question, hooked.name)
+            assertEquals(FOLLOW_BUTTON_TRIGGER, hooked.definingClass)
+            hooked.dropFollowButton("Hide video overlays")
+            val after = hooked.implementation!!.instructions.toList()
+            assertGuarded(version, after, Opcode.RETURN, FOLLOW_BUTTON_SWITCH)
+            assertKept(stock!!, after)
+        }
+        assertThrows(PatchException::class.java) {
+            resolveFollowButton("Hide video overlays", relationBase()) { null }
+        }
+    }
+
     @Test
     fun `a trigger that no longer reads the kind stops the patch`() {
         val moved = ImmutableMethod(

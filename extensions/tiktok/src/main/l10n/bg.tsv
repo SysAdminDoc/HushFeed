@@ -681,7 +681,7 @@ Hide the playlist bar	Скриване на лентата за плейлист
 Hide the playlist bar along the bottom of videos that belong to a series.	Скрива лентата за плейлисти в долната част на видеата, които са част от поредица.
 Hide the plus button under the creator's picture in the right column. Ticking Avatar and follow button above hides the picture with it.	Скрива бутона плюс под снимката на създателя в дясната колона. Ако отметнеш „Аватар и бутон за следване“ по-горе, се скрива и снимката.
 Hide the purple rewards button beside Add friends on your profile.	Скрива лилавия бутон за награди до „Добави приятели“ в профила ти.
-Hide the question cards TikTok slides over a video near its end, and the buttons that ask if you're interested in it.	Скрива картите с въпроси, които TikTok плъзга върху видеото към края му, и бутоните, които питат дали се интересуваш от него.
+Hide the question cards TikTok slides over a video near its end, and the Not interested, Interested and Follow buttons it puts under some videos.	Скрива картите с въпроси, които TikTok плъзга върху видеото към края му, и бутоните „Не се интересувам“, „Интересувам се“ и „Последвай“, които слага под някои видеа.
 Hide the rewards shortcut	Скриване на прекия път за награди
 Hide the right column	Скриване на дясната колона
 The row of story avatars across the top of the Inbox goes. Stories still play from the feed and from profiles.	Редът с аватари на истории в горната част на „Входящи“ изчезва. Историите пак се пускат от лентата и от профилите.
@@ -4761,3 +4761,7 @@ Hide the See translation link under captions, on videos and photo posts, and the
 # context: Settings > Comments, a slider from 0 to 100% under Comment sheet opacity, and its text
 Comment sheet blur	Размазване зад панела с коментари
 Blurs the video behind the comments, more as you raise it. It shows best with a lower Comment sheet opacity. If that's at 100, the sheet turns a little see-through while this is above 0. Needs Android 12 and up.	Размазва видеото зад коментарите, по-силно с увеличаване на стойността. Вижда се най-добре при по-ниска „Непрозрачност на панела с коментари“. Ако тя е 100, панелът става леко прозрачен, докато тази стойност е над 0. Изисква Android 12 или по-нов.
+# context: Settings > Feed screen, a switch. TikTok's small line under a caption, Contains AI-generated media
+Hide the AI label	Скриване на етикета за ИИ
+# context: Help under that switch. Hide AI-generated videos is the title of another switch, keep it the same as that one's row
+Hide the line on a video that says it contains AI-generated media. The video stays. To skip those videos, use Hide AI-generated videos.	Скрива реда във видеото, който казва, че съдържа медия, създадена с ИИ. Видеото остава. За да пропускаш такива видеа, използвай „Скриване на видеата, създадени с ИИ“.

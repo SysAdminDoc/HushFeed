@@ -75,6 +75,7 @@ public class CollapsibleBarTest {
         for (int i = 0; i < names.length; i++) IDS.put(names[i], 0x7f0a7660 + i);
     }
     private static final int HOME_ID = 0x7f0a7680;
+    private static final int LIVE_CAPTION_ID = 0x7f0a7682;
 
     private boolean overlays;
     private ActivityController<Activity> controller;
@@ -831,6 +832,66 @@ public class CollapsibleBarTest {
         pager.addView(bound.root);
         settle();
         assertEquals(HEIGHT - BAR, end(bound.caption), 0f);
+    }
+
+    /**
+     * A LIVE preview's picture ends 79 px short of its cell (S22), a black band under it at the very
+     * edge of the screen once the bar is away. It comes down with the bar and goes back with it.
+     */
+    @Test
+    public void aLivePreviewReachesTheEdgeOnceTheBarIsAway() {
+        VideoOverlayHider.resolveForTests("48.3.3:pmi", LIVE_CAPTION_ID);
+        try {
+            for (boolean seeThrough : new boolean[] {false, true}) {
+                CollapsibleBar.resetForTests();
+                Settings.BOTTOM_BAR_COLLAPSED.save(false);
+                open(BAR, 0);
+                Settings.SEE_THROUGH_BOTTOM_BAR.save(seeThrough);
+                cell.root.removeView(cell.layer);
+                android.view.TextureView stream = new android.view.TextureView(activity);
+                FrameLayout.LayoutParams at = new FrameLayout.LayoutParams(WIDTH, 1920, Gravity.BOTTOM);
+                at.bottomMargin = 79;
+                cell.root.addView(stream, at);
+                View caption = new View(activity);
+                caption.setId(LIVE_CAPTION_ID);
+                FrameLayout.LayoutParams under = new FrameLayout.LayoutParams(700, 161, Gravity.BOTTOM);
+                under.bottomMargin = 200;
+                cell.root.addView(caption, under);
+                turnOn();
+                float up = end(stream);
+                assertEquals("see-through " + seeThrough, seeThrough ? HEIGHT : HEIGHT - BAR - 79, up, 0f);
+
+                ShadowChoreographer.setPaused(true);
+                press(arrow());
+                float last = end(stream);
+                for (int ms = 0; ms < 400; ms += 20) {
+                    frames(20);
+                    VideoOverlayHider.applyTo(activity);
+                    idle();
+                    float now = end(stream);
+                    assertTrue("see-through " + seeThrough + ": it went back up from " + last + " to " + now,
+                            now >= last - 1f);
+                    last = now;
+                }
+                ShadowChoreographer.setPaused(false);
+                idleFor(400);
+                settle();
+                assertAway();
+                assertEquals("a black band is left under the LIVE, see-through " + seeThrough,
+                        HEIGHT, end(stream), 0f);
+                assertEquals("its caption moved along", 0f, caption.getTranslationY(), 0f);
+
+                tapArrow();
+                assertUp();
+                assertEquals("not back over the bar", up, end(stream), 0f);
+                Settings.COLLAPSE_BOTTOM_BAR.save(false);
+                Settings.SEE_THROUGH_BOTTOM_BAR.save(false);
+                settle();
+                assertEquals("the switch going off left it moved", 0f, stream.getTranslationY(), 0f);
+            }
+        } finally {
+            VideoOverlayHider.resolveForTests("48.3.3:pmi", 0);
+        }
     }
 
     /** Following's pager runs the frame's whole height and its cells keep the bar's room themselves. */

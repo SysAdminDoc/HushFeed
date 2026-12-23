@@ -1136,7 +1136,7 @@ public final class VideoOverlayHider {
                     // icons from the second video on (#781).
                     BottomVideoActions.place(root, bottomTabs, pillLift, roomAbove);
                     // Both the LIVE picture and its caption need the final pager height.
-                    liftLiveCaptions(activity, root, seeThroughBar || barAway, cellId);
+                    liftLiveCaptions(activity, root, seeThroughBar, barAway, cellId);
                     if (detailPager && detailCommentBar) noteColumnChildren(strips);
                     alignBarRows(found, TRAVERSAL.selected, hidden, cellId);
                     CollapsibleBar.apply(bottomTabs, bottomBarLevel);
@@ -2353,11 +2353,14 @@ public final class VideoOverlayHider {
      * block that reaches under the bar goes up until its bottom meets the bar's top. The reach is
      * measured inside its own cell against where the bar sits over the pager, so the cell being
      * swiped in gets the same lift as the one on screen. Every block goes back down with the
-     * switch off, and one TikTok offset itself is left alone.
+     * switch off, and one TikTok offset itself is left alone. A bar put away leaves the picture's own
+     * band at the window's edge the same way, so the picture comes down there too, along with the bar.
      */
-    private static void liftLiveCaptions(Activity activity, View root, boolean seeThroughBar, int cellId) {
+    private static void liftLiveCaptions(Activity activity, View root, boolean seeThroughBar, boolean barAway,
+                                         int cellId) {
         Map<View, Float> lifts = new HashMap<>();
-        int captionId = seeThroughBar && cellId != 0 ? identifier(activity, activity.getPackageName(), LIVE_CAPTION_IDS[0]) : 0;
+        int captionId = (seeThroughBar || barAway) && cellId != 0
+                ? identifier(activity, activity.getPackageName(), LIVE_CAPTION_IDS[0]) : 0;
         View bar = captionId != 0 ? bottomBar(activity, root) : null;
         if (bar != null && bar.isShown() && bar.getHeight() > 0) {
             // A floating pill's top, which can stand above the bar's.
@@ -2370,7 +2373,9 @@ public final class VideoOverlayHider {
                 View block = cell.findViewById(captionId);
                 if (block == null || block.getHeight() == 0 || !block.isShown()) continue;
                 float barInPager = barTop - SeeThroughBottomBar.topInWindow((View) cell.getParent());
-                if (cell.getHeight() > barInPager) placeLivePicture(cell, block, bar, lifts);
+                if (cell.getHeight() > barInPager || barAway) {
+                    placeLivePicture(cell, block, bar, seeThroughBar ? 1f : CollapsibleBar.share(), lifts);
+                }
                 Float ours = LIVE_CAPTIONS_LIFTED.get(block);
                 float bottomInCell = SeeThroughBottomBar.topInWindow(block) - (ours == null ? 0f : ours)
                         + block.getHeight() - SeeThroughBottomBar.topInWindow(cell);
@@ -2390,9 +2395,10 @@ public final class VideoOverlayHider {
      * A portrait LIVE can keep a short black band inside the expanded cell (#259). Move its
      * picture down by that band, or move the player slot when that slot clips the picture.
      * Measure as drawn, in the cell's own coordinates even during a swipe. Neither the player
-     * size nor the glass blur's coverage threshold changes.
+     * size nor the glass blur's coverage threshold changes. {@code share} is how much of the way it
+     * goes, for a solid bar on its way out.
      */
-    private static void placeLivePicture(View cell, View caption, View bar, Map<View, Float> lifts) {
+    private static void placeLivePicture(View cell, View caption, View bar, float share, Map<View, Float> lifts) {
         View picture = livePicture(cell, cell.getWidth(), cell.getHeight(), 0);
         if (picture == null) return;
         Rect bounds = GlassVideoBlur.boundsInWindow(picture);
@@ -2419,7 +2425,7 @@ public final class VideoOverlayHider {
             if (previous != null && at.getTranslationY() == previous) ours -= Math.round(previous);
         }
         if (gap <= 0 || gap > bar.getHeight() * 1.5f || move.findViewById(caption.getId()) != null) return;
-        lifts.put(move, (float) -gap);
+        lifts.put(move, (float) -Math.round(gap * share));
     }
 
     @Nullable

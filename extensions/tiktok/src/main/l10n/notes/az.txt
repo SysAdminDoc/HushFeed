@@ -1,4 +1,4 @@
-## Unreleased
+## 0.90.0 (2026-12-23)
 
 * Yayımladığın LIVE-ı başladığı keyfiyyətdə saxla.
 * Basılı saxlanan Əsas səhifə menyusundan kameranı aç.

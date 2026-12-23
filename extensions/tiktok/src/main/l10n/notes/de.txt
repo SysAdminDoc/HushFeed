@@ -1,4 +1,4 @@
-## Unreleased
+## 0.90.0 (2026-12-23)
 
 * Halte ein eigenes LIVE auf der Qualität, mit der es begonnen hat.
 * Öffne die Kamera über das Menü des gedrückt gehaltenen Start-Tabs.

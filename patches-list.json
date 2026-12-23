@@ -1,5 +1,5 @@
 {
-  "version": "v0.89.0",
+  "version": "v0.90.0",
   "appNames": {
     "com.zhiliaoapp.musically": "TikTok",
     "com.zhiliaoapp.musically.go": "TikTok Lite"
@@ -5831,6 +5831,15 @@
         {
           "key": "hold_home_create",
           "title": "Default: hold home create",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "hold_home_image_search",
+          "title": "Default: hold home image search",
           "description": null,
           "required": false,
           "type": "kotlin.Boolean",
@@ -14616,6 +14625,15 @@
         {
           "key": "hide_my_profile_photo",
           "title": "Default: hide my profile photo",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "hide_profile_photo_plus",
+          "title": "Default: hide profile photo plus",
           "description": null,
           "required": false,
           "type": "kotlin.Boolean",

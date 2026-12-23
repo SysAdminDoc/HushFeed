@@ -1,4 +1,4 @@
-## Unreleased
+## 0.90.0 (2026-12-23)
 
 * Mantieni la tua LIVE alla qualità con cui è iniziata.
 * Apri la fotocamera dal menu tenendo premuto Home.

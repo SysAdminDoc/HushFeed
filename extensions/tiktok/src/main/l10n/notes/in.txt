@@ -1,4 +1,4 @@
-## Unreleased
+## 0.90.0 (2026-12-23)
 
 * Jaga LIVE yang kamu siarkan pada kualitas awalnya.
 * Buka kamera dari menu tekan lama tab Beranda.

@@ -1,4 +1,4 @@
-## Unreleased
+## 0.90.0 (2026-12-23)
 
 * Yaptığın LIVE yayınını başladığı kalitede tut.
 * Ana Sayfa'ya basılı tutunca açılan menüden kamerayı aç.

@@ -1,4 +1,4 @@
-## Unreleased
+## 0.90.0 (2026-12-23)
 
 * Keep a LIVE you broadcast at the quality it started with.
 * Open the camera from the menu on a held Home tab.

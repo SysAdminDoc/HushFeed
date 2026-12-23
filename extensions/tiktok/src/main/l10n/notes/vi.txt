@@ -1,4 +1,4 @@
-## Unreleased
+## 0.90.0 (2026-12-23)
 
 * Giữ LIVE bạn phát ở chất lượng như lúc bắt đầu.
 * Mở máy ảnh từ menu khi nhấn giữ thẻ Trang chủ.

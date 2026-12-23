@@ -1,4 +1,4 @@
-## Unreleased
+## 0.90.0 (2026-12-23)
 
 * Mantén tu LIVE con la calidad con la que empezó.
 * Abre la cámara desde el menú al mantener pulsado Inicio.

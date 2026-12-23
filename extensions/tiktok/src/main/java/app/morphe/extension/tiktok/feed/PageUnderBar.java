@@ -50,8 +50,13 @@ final class PageUnderBar {
     private static final int MAX_DEPTH = 24;
     /** How far down a list is looked into for a feed cell, which rules it out. */
     private static final int CELL_DEPTH = 4;
-    /** How far above the bar's top a page may stop and still count as stopping at it. */
-    private static final int ABOVE_DP = 8;
+    /**
+     * How far above the bar's top a page may stop and still count as stopping at it. Favorites on
+     * the user's own profile keeps 58 dp free on 48.3.3, 9 more than the bar is tall (#788).
+     */
+    private static final int ABOVE_DP = 12;
+    /** How far short of the frame's bottom a list may end and still count as running on under the bar. */
+    private static final int FLUSH_DP = 8;
     /** How many values TikTok may set back before the page is left alone. */
     private static final int MAX_RETAKES = 3;
 
@@ -143,6 +148,7 @@ final class PageUnderBar {
         int barTop = at[1];
         int barBottom = barTop + bar.getHeight();
         int above = Math.round(ABOVE_DP * bar.getResources().getDisplayMetrics().density);
+        int floor = bottomInWindow(frame);
         if (look && cellId != 0) {
             List<ViewGroup> lists = new ArrayList<>();
             collectLists(frame, cellId, 0, lists);
@@ -152,7 +158,7 @@ final class PageUnderBar {
                 if (anchor == null && onScreen(list, mask)) {
                     anchor = grow(list, frame, barTop, barBottom, above, cellId);
                 }
-                if (anchor != null) pad(list, anchor, barTop, rise);
+                if (anchor != null) pad(list, anchor, barTop, rise, floor);
             }
         }
 
@@ -165,7 +171,7 @@ final class PageUnderBar {
         for (Map.Entry<ViewGroup, Padded> entry : new ArrayList<>(PADDED.entrySet())) {
             ViewGroup list = entry.getKey();
             if (list.getRootView() != decor || !list.isShown()) continue;
-            if (!keepPadded(list, entry.getValue(), barTop, rise)) {
+            if (!keepPadded(list, entry.getValue(), barTop, rise, floor)) {
                 if (PADDED.containsKey(list)) unpad(list, entry.getValue());
                 continue;
             }
@@ -192,7 +198,7 @@ final class PageUnderBar {
         bar.getLocationInWindow(at);
         int barTop = at[1];
         int frameBottom = bottomInWindow(first);
-        int slack = Math.round(ABOVE_DP * bar.getResources().getDisplayMetrics().density);
+        int slack = Math.round(FLUSH_DP * bar.getResources().getDisplayMetrics().density);
         List<ViewGroup> lists = new ArrayList<>();
         collectLists((ViewGroup) first, cellId, 0, lists);
         for (ViewGroup list : lists) {
@@ -484,13 +490,22 @@ final class PageUnderBar {
         return null;
     }
 
-    private static void pad(ViewGroup list, View anchor, int barTop, int rise) {
+    private static void pad(ViewGroup list, View anchor, int barTop, int rise, int floor) {
         Padded padded = new Padded(list, anchor);
         PADDED.put(list, padded);
         Grown grown = GROWN.get(anchor);
         // Just sent down, it's laid out where it was until the next layout.
         int bottom = bottomInWindow(list) + (anchor.isLayoutRequested() && grown != null ? grown.grow : 0);
-        fit(list, padded, Math.max(0, bottom - (barTop - rise)));
+        fit(list, padded, room(bottom, barTop, rise, floor));
+    }
+
+    /**
+     * The room a list ending at {@code bottom} needs to clear the pill, or the bar without one. The
+     * part of it below {@code floor}, the frame's bottom, counts for nothing: a profile's pages hang
+     * that far down while its header shows, and come up as it scrolls away, before the list scrolls.
+     */
+    private static int room(int bottom, int barTop, int rise, int floor) {
+        return Math.max(0, Math.min(bottom, floor) - (barTop - rise));
     }
 
     /**
@@ -554,7 +569,7 @@ final class PageUnderBar {
      * Keeps {@code list}'s padding: takes a padding TikTok set again as its own, and fits the room
      * to where the list ends now. False when it has to go back.
      */
-    private static boolean keepPadded(ViewGroup list, Padded padded, int barTop, int rise) {
+    private static boolean keepPadded(ViewGroup list, Padded padded, int barTop, int rise, int floor) {
         View anchor = padded.anchor.get();
         Grown grown = anchor != null ? GROWN.get(anchor) : null;
         if (grown == null) return false;
@@ -570,7 +585,7 @@ final class PageUnderBar {
         }
         int extra = padded.paddingSet - padded.padding;
         if (!anchor.isLayoutRequested() && !list.isLayoutRequested()) {
-            extra = Math.max(0, bottomInWindow(list) - (barTop - rise));
+            extra = room(bottomInWindow(list), barTop, rise, floor);
         }
         fit(list, padded, extra);
         return true;

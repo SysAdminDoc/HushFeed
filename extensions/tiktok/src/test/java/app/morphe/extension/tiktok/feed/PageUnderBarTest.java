@@ -426,6 +426,62 @@ public class PageUnderBarTest {
         }
     }
 
+    /**
+     * Favorites on the user's own profile keeps 58 dp free at its bottom, where the bar is 49 dp
+     * tall. Ending 9 dp over the bar, it was taken for a page that has nothing to do with it, and
+     * its grid stopped at a band behind the tabs while the profile's other grids ran on (#788).
+     * The profile's header scrolls away before the grid does. With it back, the page hangs below
+     * the screen, and the grid keeps the room it had instead of that much more.
+     */
+    @Test
+    public void favoritesOnTheProfileRunsOnUnderTheBarWithTheHeaderAwayOrBack() {
+        Settings.PAGES_UNDER_BOTTOM_BAR.save(true);
+        try (var controller = Robolectric.buildActivity(Activity.class).setup().visible()) {
+            Activity activity = controller.get();
+            Utils.setContext(activity);
+            // The frame ends with the bar, as on the phone: the page's bottom is 9 dp above the bar's top.
+            int kept = BAR + Math.round(9 * activity.getResources().getDisplayMetrics().density);
+            Window window = new Window(activity, 0);
+            FrameLayout profile = window.page(activity, 0);
+            FrameLayout tab = new FrameLayout(activity);
+            profile.addView(tab, new FrameLayout.LayoutParams(MATCH, MATCH));
+            LinearLayout favorites = new LinearLayout(activity);
+            favorites.setOrientation(LinearLayout.VERTICAL);
+            FrameLayout.LayoutParams place = new FrameLayout.LayoutParams(MATCH, MATCH);
+            place.bottomMargin = kept;
+            tab.addView(favorites, place);
+            favorites.addView(new View(activity), new LinearLayout.LayoutParams(MATCH, 113));
+            View[] last = new View[1];
+            ScrollView grid = list(activity, last);
+            favorites.addView(grid, new LinearLayout.LayoutParams(MATCH, 0, 1f));
+            window.show(activity);
+
+            window.settle(activity);
+            assertEquals("Favorites still stops over the bar", tab.getHeight(), favorites.getBottom());
+            int pillTop = window.bar.getTop() - window.rise();
+            int room = window.frame.getHeight() - pillTop;
+            assertEquals(room, grid.getPaddingBottom());
+            assertFalse(grid.getClipToPadding());
+            assertEquals("the last row can't scroll up clear of the pill", pillTop,
+                    lastRowBottomScrolledDown(grid, last[0]));
+            assertEquals("the strip still covers the grid", 0, window.strip());
+
+            profile.scrollTo(0, -800);
+            window.settle(activity);
+            assertEquals("the header coming back gave the grid more room", room, grid.getPaddingBottom());
+            assertEquals(tab.getHeight(), favorites.getBottom());
+            profile.scrollTo(0, 0);
+            window.settle(activity);
+            assertEquals(room, grid.getPaddingBottom());
+
+            Settings.PAGES_UNDER_BOTTOM_BAR.save(false);
+            window.settle(activity);
+            assertEquals("TikTok's own room didn't come back", tab.getHeight() - kept, favorites.getBottom());
+            assertEquals(0, grid.getPaddingBottom());
+            assertTrue(grid.getClipToPadding());
+        }
+    }
+
     /** A list that ends well above the bar has nothing under it, and stays as it is. */
     @Test
     public void aListThatStopsAboveTheBarIsLeftAlone() {

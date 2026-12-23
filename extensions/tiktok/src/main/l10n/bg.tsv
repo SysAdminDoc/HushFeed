@@ -2082,6 +2082,9 @@ Hide the LIVE bubble	Скриване на LIVE балончето
 Stop the bubble TikTok floats at the top of the feed to point you to a LIVE.	Спира балончето, което TikTok показва горе в лентата, за да те насочи към LIVE.
 Auto-advance in search results	Автоматично продължаване в резултатите от търсенето
 Also turns on TikTok's own Auto scroll for videos opened from search. Restart TikTok to apply this.	Включва и собственото „Автоматично превъртане“ на TikTok за видеата, отворени от търсенето. Рестартирай TikTok, за да се приложи това.
+# context: Settings > Playback, a slider with Off, 1.25x and on to 3x, and its text. It's how long the feed takes to settle on the next video after a swipe up or down (#799)
+Slower swipes in the feed	По-бавно плъзгане в лентата
+After you swipe, the next video takes this much longer to slide in, with a softer stop. It still follows your finger, and you can swipe again while it moves. Off is TikTok's own speed.	След плъзгане следващото видео идва толкова пъти по-бавно и спира по-меко. То пак следва пръста ти и можеш да плъзнеш отново, докато се движи. Изключено е собствената скорост на TikTok.
 Use system emoji	Използване на системните емоджи
 Shows every emoji in your phone's own emoji font. The newest emoji your phone doesn't have yet may show as a box or in pieces.	Показва всички емоджи със собствения шрифт за емоджи на телефона ти. Най-новите емоджи, които телефонът ти още няма, може да се показват като квадратче или на части.
 Open shared videos alone	Самостоятелно отваряне на споделените видеа

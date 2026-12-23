@@ -226,6 +226,8 @@ Hide creator commission posts,Ẩn bài đăng có hoa hồng của nhà sáng t
 Hide the search bar on opened videos,Ẩn thanh tìm kiếm trên các video đã mở
 Also replaces the saved region and country code TikTok sends with every request. Signing in still sends your real region. Your IP address and your account's own rules still apply.,Đồng thời thay thế mã vùng và mã quốc gia đã lưu mà TikTok gửi trong mọi yêu cầu. Đăng nhập vẫn sẽ gửi khu vực thực tế của bạn. Địa chỉ IP và các quy tắc riêng của tài khoản vẫn được áp dụng.
 Also turns on TikTok's own Auto scroll for videos opened from search. Restart TikTok to apply this.,Đồng thời bật tính năng Tự động cuộn của riêng TikTok cho các video mở từ kết quả tìm kiếm. Khởi động lại TikTok để áp dụng.
+Slower swipes in the feed,Vuốt chậm hơn trên bảng tin
+"After you swipe, the next video takes this much longer to slide in, with a softer stop. It still follows your finger, and you can swipe again while it moves. Off is TikTok's own speed.","Sau khi bạn vuốt, video tiếp theo trượt vào chậm hơn bấy nhiêu lần và dừng êm hơn. Video vẫn đi theo ngón tay bạn và bạn có thể vuốt tiếp khi nó đang chạy. Tắt là tốc độ của TikTok."
 Always show publish date,Luôn hiển thị ngày đăng
 Always show the publish date in video author information. Restart TikTok to apply this.,Luôn hiển thị ngày đăng trong thông tin tác giả video. Khởi động lại TikTok để áp dụng.
 Always upload in HD,Luôn tải lên ở độ phân giải HD

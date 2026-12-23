@@ -1401,7 +1401,7 @@
     },
     {
       "name": "Automatic video advance",
-      "description": "Moves on to the next video by itself when one ends, so you can watch hands-free. It can also turn on TikTok's auto scroll in search results, or only put TikTok's Auto scroll in the press-and-hold menu. Starts off. Turn it on in Hushfeed settings > Playback.",
+      "description": "Moves on to the next video by itself when one ends, so you can watch hands-free. It can also turn on TikTok's auto scroll in search results, or only put TikTok's Auto scroll in the press-and-hold menu, and it can slow down the slide to the next video after a swipe. Starts off. Turn it on in Hushfeed settings > Playback.",
       "category": "Playback",
       "use": true,
       "dependencies": [
@@ -1489,6 +1489,15 @@
           "required": false,
           "type": "kotlin.Boolean",
           "default": false,
+          "values": null
+        },
+        {
+          "key": "slower_feed_swipes",
+          "title": "Default: slower feed swipes",
+          "description": null,
+          "required": false,
+          "type": "kotlin.String",
+          "default": "off",
           "values": null
         }
       ]

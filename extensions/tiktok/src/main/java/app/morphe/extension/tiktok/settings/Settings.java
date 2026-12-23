@@ -1609,6 +1609,11 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting AUTO_ADVANCE_SEARCH = new BooleanSetting(
             "auto_advance_search", FALSE, true, Setting.parent(AUTO_ADVANCE));
     /**
+     * How many times as long as TikTok's own the slide to the next video takes after a swipe, from
+     * 1.25 to 3, or off (#799). Read as each slide starts.
+     */
+    public static final StringSetting SLOWER_FEED_SWIPES = new StringSetting("slower_feed_swipes", "off");
+    /**
      * Quietens the feed while a comment sheet is open, and gives the sound back when it closes.
      * Off by default.
      */

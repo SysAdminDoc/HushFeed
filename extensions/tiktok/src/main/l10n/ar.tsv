@@ -2302,6 +2302,9 @@ Hide the LIVE bubble	إخفاء فقاعة LIVE
 Stop the bubble TikTok floats at the top of the feed to point you to a LIVE.	أوقف الفقاعة التي يعرضها TikTok أعلى الخلاصة لتوجيهك إلى LIVE.
 Auto-advance in search results	التقدم التلقائي في نتائج البحث
 Also turns on TikTok's own Auto scroll for videos opened from search. Restart TikTok to apply this.	يفعل أيضا ميزة التمرير التلقائي الخاصة بـ TikTok للفيديوهات المفتوحة من البحث. أعد تشغيل TikTok لتطبيق هذا.
+# context: Settings > Playback, a slider with Off, 1.25x and on to 3x, and its text. It's how long the feed takes to settle on the next video after a swipe up or down (#799)
+Slower swipes in the feed	تمرير أبطأ في الخلاصة
+After you swipe, the next video takes this much longer to slide in, with a softer stop. It still follows your finger, and you can swipe again while it moves. Off is TikTok's own speed.	بعد التمرير يستغرق انزلاق الفيديو التالي وقتًا أطول بهذا القدر ويتوقف بنعومة أكبر. يظل يتبع إصبعك، ويمكنك التمرير مرة أخرى أثناء حركته. إيقاف تعني سرعة TikTok نفسها.
 Use system emoji	استخدام emoji النظام
 Shows every emoji in your phone's own emoji font. The newest emoji your phone doesn't have yet may show as a box or in pieces.	يعرض كل emoji بخط emoji الخاص بهاتفك. أحدث emoji لا يملكها هاتفك بعد قد تظهر كمربع أو أجزاء.
 Open shared videos alone	افتح الفيديوهات المشتركة وحدها

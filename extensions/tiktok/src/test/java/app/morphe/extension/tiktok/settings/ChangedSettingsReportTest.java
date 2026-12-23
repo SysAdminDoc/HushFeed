@@ -154,7 +154,7 @@ public class ChangedSettingsReportTest {
                 "live_min_max_minutes", "live_min_max_viewers", "live_record_quality", "live_record_source", "live_start_quality", "live_window_share_opens", "like_follow_wait", "like_pick", "save_pick", "liked_grid_sort", "favorites_grid_sort", "collection_grid_sort", "long_press_action", "lynx_text_pick", "min_max_comments", "min_max_favourites",
                 "min_max_likes", "min_max_shares", "min_max_views", "network_proxy_type",
                 "playback_bitrate_limit", "playback_quality", "playback_quality_metered", "profile_grid_sort", "publish_date_grid_spot", "region_code_letters", "seekbar_time_placement", "settings_theme", "sound_grid_sort", "start_page",
-                "bottom_tab_icon_style", "store_identity_installer", "subtitle_language", "swipe_left_action", "swipe_left_profile", "swipe_left_when", "swipe_levels_left", "swipe_levels_right",
+                "bottom_tab_icon_style", "store_identity_installer", "slower_feed_swipes", "subtitle_language", "swipe_left_action", "swipe_left_profile", "swipe_left_when", "swipe_levels_left", "swipe_levels_right",
                 "touch_target_scale", "video_button_size", "whole_profile_quality", "ytdlnis_download_type")), shown);
     }
 

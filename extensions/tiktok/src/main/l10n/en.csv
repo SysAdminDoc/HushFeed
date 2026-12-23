@@ -356,6 +356,7 @@ After 5 minutes,After 5 minutes
 "After each comment or reply you send, a short note says how many you've sent today. The count stays on this phone.","After each comment or reply you send, a short note says how many you've sent today. The count stays on this phone."
 "After each like or follow you send, a short note says how many you've sent in the last 24 hours. Unlikes and unfollows don't count. The count stays on this phone.","After each like or follow you send, a short note says how many you've sent in the last 24 hours. Unlikes and unfollows don't count. The count stays on this phone."
 After the view count,After the view count
+"After you swipe, the next video takes this much longer to slide in, with a softer stop. It still follows your finger, and you can swipe again while it moves. Off is TikTok's own speed.","After you swipe, the next video takes this much longer to slide in, with a softer stop. It still follows your finger, and you can swipe again while it moves. Off is TikTok's own speed."
 "After you tap Not interested, offer to skip the video's creator, sound or hashtags from now on.","After you tap Not interested, offer to skip the video's creator, sound or hashtags from now on."
 All,All
 All accounts share a limit of %1$s videos. A lower limit removes older videos from this account. You can undo right away.,All accounts share a limit of %1$s videos. A lower limit removes older videos from this account. You can undo right away.
@@ -3184,6 +3185,7 @@ Skipping videos with %1$s,Skipping videos with %1$s
 Sleep timer off,Sleep timer off
 Slide across the tabs,Slide across the tabs
 Slide to change the hold speed,Slide to change the hold speed
+Slower swipes in the feed,Slower swipes in the feed
 Small,Small
 Smaller text sizes,Smaller text sizes
 Smallest,Smallest

@@ -97,6 +97,14 @@ public final class PlaybackPreferenceCategory extends ConditionalPreferenceCateg
                     "Also turns on TikTok's own Auto scroll for videos opened from search. "
                             + "Restart TikTok to apply this.",
                     Settings.AUTO_ADVANCE_SEARCH));
+            addPreference(new ChoicePreference(context, "Slower swipes in the feed",
+                    Settings.SLOWER_FEED_SWIPES,
+                    new String[]{"Off", "1.25x", "1.5x", "1.75x", "2x", "2.5x", "3x"},
+                    new String[]{"off", "1.25", "1.5", "1.75", "2", "2.5", "3"})
+                    .withSlider()
+                    .withNote("After you swipe, the next video takes this much longer to slide in, with "
+                            + "a softer stop. It still follows your finger, and you can swipe again "
+                            + "while it moves. Off is TikTok's own speed."));
         }
         if (SettingsStatus.fullScreenNextVideosEnabled) {
             addPreference(new SectionHeadingPreference(context, "Landscape"));

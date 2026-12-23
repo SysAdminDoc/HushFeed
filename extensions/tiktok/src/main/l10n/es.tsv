@@ -2079,6 +2079,9 @@ Hide the LIVE bubble	Ocultar la burbuja de LIVE
 Stop the bubble TikTok floats at the top of the feed to point you to a LIVE.	Detiene la burbuja que TikTok muestra arriba del feed para llevarte a un LIVE.
 Auto-advance in search results	Avance automático en los resultados de búsqueda
 Also turns on TikTok's own Auto scroll for videos opened from search. Restart TikTok to apply this.	También activa el desplazamiento automático propio de TikTok en los videos abiertos desde la búsqueda. Reinicia TikTok para aplicarlo.
+# context: Settings > Playback, a slider with Off, 1.25x and on to 3x, and its text. It's how long the feed takes to settle on the next video after a swipe up or down (#799)
+Slower swipes in the feed	Deslizamiento más lento en el feed
+After you swipe, the next video takes this much longer to slide in, with a softer stop. It still follows your finger, and you can swipe again while it moves. Off is TikTok's own speed.	Después de deslizar, el siguiente video tarda este tiempo de más en entrar y se detiene con más suavidad. Sigue a tu dedo como siempre y puedes volver a deslizar mientras se mueve. Desactivado es la velocidad de TikTok.
 Use system emoji	Usar los emojis del sistema
 Shows every emoji in your phone's own emoji font. The newest emoji your phone doesn't have yet may show as a box or in pieces.	Muestra todos los emojis con la fuente de emojis de tu teléfono. Los emojis más nuevos que tu teléfono aún no tiene pueden verse como un cuadro o en partes.
 Open shared videos alone	Abrir vídeos compartidos por sí solos

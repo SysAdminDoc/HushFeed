@@ -18,6 +18,7 @@ Every Hushfeed release, newest first.
 * New `Center tall videos` switch on the Playback page. TikTok pushes most tall videos up to the top of their space, or down to the bottom on some phones, with one black strip on the other side. This puts them in the middle (#796).
 * New `Comment sheet blur` slider on the Comments page, right under `Comment sheet opacity`. It blurs the video behind the comments, more as you raise it, with `Glass sheets and menus` on or off. It shows best with the opacity lowered, and it needs Android 12 or newer (#792).
 * `Keep comments moderators delete in LIVE` is a new switch under `Hide LIVE chat`. When a moderator deletes a comment, it stays in the chat, dimmed, with `Deleted` in front. Comments deleted before you joined can't come back. Starts off (#798).
+* `Slower swipes in the feed` is a new slider on the Playback page. It makes the next video take 1.25 to 3 times as long to slide in after a swipe, with a softer stop. The feed still follows your finger, and you can swipe again while a video is sliding. Starts off (#799).
 
 ### Changes
 

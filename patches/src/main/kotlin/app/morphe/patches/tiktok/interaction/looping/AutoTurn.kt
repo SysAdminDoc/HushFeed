@@ -4,10 +4,13 @@
  */
 package app.morphe.patches.tiktok.interaction.looping
 
+import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
+import app.morphe.patcher.util.smali.ExternalLabel
 import app.morphe.util.RegisterLiveness
 import app.morphe.util.addInstructions
+import app.morphe.util.addInstructionsWithLabels
 import app.morphe.util.getReference
 import app.morphe.util.implementationOrPatchException
 import app.morphe.util.singleOrPatchException
@@ -74,5 +77,38 @@ internal fun MutableMethod.chooseSlide(mark: FieldReference) {
             move-result-object v$holder
             iput-object v$holder, v$pager, ${field.definingClass}->${field.name}:$SCROLLER
         """,
+    )
+}
+
+/**
+ * The pager's choice of the page to turn to as a finger lets go, from the page on screen, how far
+ * past it the pager is, the finger's speed and how far it went.
+ */
+internal fun ClassDef.pageAfterRelease(): Method = methods.filter { method ->
+    method.implementation != null && method.returnType == "I" &&
+        method.parameterTypes.map(Any::toString) == listOf("I", "F", "I", "I")
+}.singleOrPatchException("Slower swipes: the page a finger lets go on")
+
+/**
+ * Lets the extension move that page and offset for a finger that caught a slowed slide, so a second
+ * swipe counts from the page the first one was going to (#799). TikTok's own rules then pick.
+ */
+internal fun MutableMethod.startReleaseFromHeading() {
+    if (implementationOrPatchException("Slower swipes").registerCount < 7) {
+        throw PatchException("Slower swipes: no free registers where a finger lets go")
+    }
+    addInstructionsWithLabels(
+        0,
+        """
+            invoke-static/range {p0 .. p4}, $AUTO_TURN->letGoAt(Landroid/view/View;IFII)F
+            move-result v0
+            const/4 v1, 0x0
+            cmpg-float v1, v0, v1
+            if-ltz v1, :tiktok
+            float-to-int p1, v0
+            int-to-float v1, p1
+            sub-float p2, v0, v1
+        """,
+        ExternalLabel("tiktok", getInstruction(0)),
     )
 }

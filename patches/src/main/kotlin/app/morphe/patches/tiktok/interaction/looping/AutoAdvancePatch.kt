@@ -393,8 +393,8 @@ val autoAdvancePatch = bytecodePatch(
     name = "Automatic video advance",
     description = "Moves on to the next video by itself when one ends, so you can watch " +
         "hands-free. It can also turn on TikTok's auto scroll in search results, or only put TikTok's " +
-        "Auto scroll in the press-and-hold menu. Starts off. Turn " +
-        "it on in Hushfeed settings > Playback.",
+        "Auto scroll in the press-and-hold menu, and it can slow down the slide to the next video " +
+        "after a swipe. Starts off. Turn it on in Hushfeed settings > Playback.",
 ) {
     category("Playback")
     dependsOn(settingsPatch, sharedExtensionPatch)
@@ -600,6 +600,8 @@ val autoAdvancePatch = bytecodePatch(
         val pager = mutableClassDefBy(VIDEO_PAGER)
         val mark = pager.autoPlayMark()
         pager.findMutableMethodOf(pager.pageSlide(mark)).chooseSlide(mark)
+        // A slowed swipe is still sliding when the next one starts (#799).
+        pager.findMutableMethodOf(pager.pageAfterRelease()).startReleaseFromHeading()
 
         // Search results' own flag, answered through the child switch. Their feed builds the
         // same component, so the hooks above start it there once the flag lets it exist. The

@@ -2244,6 +2244,9 @@ Hide the LIVE bubble	Скрыть пузырь LIVE
 Stop the bubble TikTok floats at the top of the feed to point you to a LIVE.	Отключает пузырь, который TikTok показывает вверху ленты, чтобы позвать вас в LIVE.
 Auto-advance in search results	Автопереход в результатах поиска
 Also turns on TikTok's own Auto scroll for videos opened from search. Restart TikTok to apply this.	Также включает собственную автопрокрутку TikTok для видео, открытых из поиска. Перезапустите TikTok, чтобы применить.
+# context: Settings > Playback, a slider with Off, 1.25x and on to 3x, and its text. It's how long the feed takes to settle on the next video after a swipe up or down (#799)
+Slower swipes in the feed	Более медленное пролистывание ленты
+After you swipe, the next video takes this much longer to slide in, with a softer stop. It still follows your finger, and you can swipe again while it moves. Off is TikTok's own speed.	После свайпа следующее видео появляется во столько раз медленнее и останавливается мягче. Оно по-прежнему следует за пальцем, и можно свайпнуть ещё раз, пока оно движется. Выключено означает скорость TikTok.
 Use system emoji	Использовать системные эмодзи
 Shows every emoji in your phone's own emoji font. The newest emoji your phone doesn't have yet may show as a box or in pieces.	Показывает все эмодзи шрифтом эмодзи вашего телефона. Самые новые эмодзи, которых в телефоне ещё нет, могут выглядеть как квадрат или распасться на части.
 Open shared videos alone	Открывать видео по ссылке отдельно

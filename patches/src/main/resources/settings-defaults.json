@@ -124,7 +124,8 @@
       "auto_advance_hide_panel_action",
       "auto_advance_hide_indicator",
       "auto_scroll_in_menu",
-      "auto_advance_search"
+      "auto_advance_search",
+      "slower_feed_swipes"
     ],
     "Block author button": [
       "no_resume_on_foreground",
@@ -6720,6 +6721,12 @@
       "key": "skip_update_checks",
       "type": "boolean",
       "default": false
+    },
+    "slower_feed_swipes": {
+      "field": "SLOWER_FEED_SWIPES",
+      "key": "slower_feed_swipes",
+      "type": "string",
+      "default": "off"
     },
     "smaller_text_size_level": {
       "field": "SMALLER_TEXT_SIZE_LEVEL",

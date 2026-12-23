@@ -2082,6 +2082,9 @@ Hide the LIVE bubble	ซ่อนบับเบิล LIVE
 Stop the bubble TikTok floats at the top of the feed to point you to a LIVE.	หยุดการแสดงบับเบิลที่ TikTok แสดงลอยไว้ที่ด้านบนของฟีดเพื่อนำทางคุณไปยัง LIVE
 Auto-advance in search results	เลื่อนอัตโนมัติในผลการค้นหา
 Also turns on TikTok's own Auto scroll for videos opened from search. Restart TikTok to apply this.	เปิดใช้งานการเลื่อนอัตโนมัติของ TikTok สำหรับวิดีโอที่เปิดจากการค้นหาด้วยเช่นกัน รีสตาร์ท TikTok เพื่อเริ่มใช้งานการตั้งค่านี้
+# context: Settings > Playback, a slider with Off, 1.25x and on to 3x, and its text. It's how long the feed takes to settle on the next video after a swipe up or down (#799)
+Slower swipes in the feed	ปัดในฟีดให้ช้าลง
+After you swipe, the next video takes this much longer to slide in, with a softer stop. It still follows your finger, and you can swipe again while it moves. Off is TikTok's own speed.	หลังจากคุณปัด วิดีโอถัดไปจะใช้เวลาเลื่อนเข้ามานานขึ้นเท่านี้และหยุดนุ่มนวลขึ้น วิดีโอยังเลื่อนตามนิ้วของคุณ และคุณปัดอีกครั้งได้ขณะที่วิดีโอกำลังเลื่อน ปิด คือความเร็วเดิมของ TikTok
 Use system emoji	ใช้อีโมจิของระบบ
 Shows every emoji in your phone's own emoji font. The newest emoji your phone doesn't have yet may show as a box or in pieces.	แสดงอีโมจิทั้งหมดด้วยฟอนต์อีโมจิของโทรศัพท์คุณเอง อีโมจิใหม่ล่าสุดที่โทรศัพท์ของคุณยังไม่มีอาจแสดงเป็นกล่องสี่เหลี่ยมหรือแยกเป็นส่วนๆ
 Open shared videos alone	เปิดวิดีโอที่แชร์เพียงรายการเดียว

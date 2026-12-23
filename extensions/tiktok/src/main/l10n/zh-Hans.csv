@@ -222,6 +222,8 @@ Also hide videos whose text stickers match a blocked caption word. Text stickers
 Hide the search bar on opened videos,隐藏打开的视频上的搜索栏
 Also replaces the saved region and country code TikTok sends with every request. Signing in still sends your real region. Your IP address and your account's own rules still apply.,还会替换 TikTok 随每个请求发送的已保存地区和国家/地区代码。登录时仍会发送你的真实地区。你的 IP 地址和你账号自身的规则仍然适用.
 Also turns on TikTok's own Auto scroll for videos opened from search. Restart TikTok to apply this.,还为从搜索中打开的视频打开 TikTok 自己的自动滚动功能。重新启动 TikTok 以应用此操作.
+Slower swipes in the feed,放慢信息流滑动
+"After you swipe, the next video takes this much longer to slide in, with a softer stop. It still follows your finger, and you can swipe again while it moves. Off is TikTok's own speed.",滑动后，下一个视频会按此倍数放慢滑入，停下时也更柔和。视频仍会跟随你的手指，移动过程中可以再次滑动。关闭即为 TikTok 自己的速度.
 Always show publish date,始终显示发布日期
 Always show the publish date in video author information. Restart TikTok to apply this.,始终在视频作者信息中显示发布日期。重新启动 TikTok 以应用此操作.
 Always upload in HD,始终以高清格式上传

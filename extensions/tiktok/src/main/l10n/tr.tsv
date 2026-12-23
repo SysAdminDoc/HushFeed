@@ -2079,6 +2079,9 @@ Hide the LIVE bubble	LIVE balonunu gizle
 Stop the bubble TikTok floats at the top of the feed to point you to a LIVE.	TikTok'un seni bir LIVE'a yönlendirmek için akışın üstünde gösterdiği balonu durdurur.
 Auto-advance in search results	Arama sonuçlarında otomatik geçiş
 Also turns on TikTok's own Auto scroll for videos opened from search. Restart TikTok to apply this.	Aramadan açılan videolar için TikTok'un kendi otomatik kaydırmasını da açar. Uygulamak için TikTok'u yeniden başlat.
+# context: Settings > Playback, a slider with Off, 1.25x and on to 3x, and its text. It's how long the feed takes to settle on the next video after a swipe up or down (#799)
+Slower swipes in the feed	Akışta daha yavaş kaydırma
+After you swipe, the next video takes this much longer to slide in, with a softer stop. It still follows your finger, and you can swipe again while it moves. Off is TikTok's own speed.	Kaydırdıktan sonra sonraki video bu kadar daha uzun sürede gelir ve daha yumuşak durur. Yine parmağını izler ve hareket ederken yeniden kaydırabilirsin. Kapalı, TikTok'un kendi hızıdır.
 Use system emoji	Sistem emojilerini kullan
 Shows every emoji in your phone's own emoji font. The newest emoji your phone doesn't have yet may show as a box or in pieces.	Tüm emojileri telefonunun kendi emoji yazı tipiyle gösterir. Telefonunda henüz olmayan en yeni emojiler kutu olarak veya parçalı görünebilir.
 Open shared videos alone	Paylaşılan videoları tek başına aç

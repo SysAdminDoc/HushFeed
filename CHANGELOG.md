@@ -62,6 +62,7 @@ Every Hushfeed release, newest first.
 * Deleting one of the recent searches in the Hushfeed settings takes that one off the list right away. The list could flip its order and still show the deleted one until you opened the search again.
 * `Edit unread count` in a held chat's menu opens its box instead of closing TikTok (#705).
 * `Newest stories first in Following` is now `Newest stories first`, and it sorts the story circles at the top of the Inbox too (#738).
+* `Blur the video` takes about half the extra drawing it did on every frame while you scroll, so a 120 Hz feed has more room to keep up. With `Stop the blink under the bar` on as well, it no longer copies the video off the screen 20 times a second (#797).
 
 ## 0.89.0 (2026-12-22)
 

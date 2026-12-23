@@ -74,6 +74,12 @@ public class GlassVideoBlurTest {
         boolean answer = true;
         /** False once a swipe has put another video on screen. */
         boolean current = true;
+        /** The view that draws it in the window, null for a video on a layer of its own. */
+        View drawnBy;
+
+        @Override public View drawnBy() {
+            return drawnBy;
+        }
 
         @Override public boolean current() {
             return current;
@@ -156,6 +162,68 @@ public class GlassVideoBlurTest {
         } finally {
             Settings.PAGES_UNDER_BOTTOM_BAR.resetToDefault();
         }
+    }
+
+    /**
+     * See-through video in window (#232) has TikTok draw the video among the views the strip draws
+     * anyway. A picture read from it 20 times a second is never seen and slows the swipe (#797).
+     */
+    @Test @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    public void aVideoTheStripDrawsAnywayIsNeverRead() {
+        try (var controller = Robolectric.buildActivity(Activity.class).setup().visible()) {
+            View bar = bar(controller.get());
+            FrameLayout page = new FrameLayout(controller.get());
+            View player = new View(controller.get());
+            page.addView(player);
+            ((FrameLayout) bar.getParent()).addView(page, 0);
+            page.layout(0, 0, WIDTH, 2400);
+            player.layout(0, 0, WIDTH, 2400);
+            Settings.GLASS_VIDEO_BLUR.save(true);
+            SeeThroughBottomBar.setBackgroundClear(bar, true, true, true, false, true);
+            SeeThroughBottomBar.GlassBackground glass = (SeeThroughBottomBar.GlassBackground) bar.getBackground();
+            glass.setBounds(0, 0, WIDTH, HEIGHT);
+            Canvas canvas = new Canvas(Bitmap.createBitmap(WIDTH, HEIGHT, Bitmap.Config.ARGB_8888)) {
+                @Override public boolean isHardwareAccelerated() { return true; }
+                @Override public void drawRenderNode(android.graphics.RenderNode node) {}
+            };
+            Rect pill = new Rect(0, 0, WIDTH, HEIGHT);
+            video.drawnBy = player;
+            glass.blur.drawBehind(canvas, bar, pill, 60f);
+            glass.blur.step(1000);
+            assertEquals("no picture asked for", 0, video.reads.size());
+            glass.blur.drawBehind(canvas, bar, pill, 60f);
+            assertNotNull("the strip is drawn all the same", glass.blur.drawnBackdrop());
+
+            // Outside the views the strip draws, it still has to be read.
+            page.setVisibility(View.GONE);
+            glass.blur.step(2000);
+            assertEquals(1, video.reads.size());
+        }
+    }
+
+    /**
+     * The strip is one layer (#797): the feed's SurfaceView clears its own area when it's drawn into
+     * it, and the video still has to show there, with TikTok's caption over it.
+     */
+    @Test @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    public void theVideoShowsWhereTheFeedsSurfaceClearsItselfAndUnderTheCaption() {
+        View surface = new View(RuntimeEnvironment.getApplication()) {
+            @Override protected void onDraw(Canvas canvas) {
+                canvas.drawColor(0, android.graphics.PorterDuff.Mode.CLEAR);
+            }
+        };
+        View caption = new View(RuntimeEnvironment.getApplication());
+        caption.setBackgroundColor(Color.RED);
+        surface.layout(0, 0, 400, 80);
+        caption.layout(0, 40, 200, 80);
+        Bitmap video = Bitmap.createBitmap(50, 10, Bitmap.Config.ARGB_8888);
+        video.eraseColor(Color.BLUE);
+        Bitmap strip = Bitmap.createBitmap(100, 20, Bitmap.Config.ARGB_8888);
+        GlassVideoBlur.drawStrip(new Canvas(strip), video, new android.graphics.RectF(0, 0, 100, 20),
+                GlassVideoBlur.underPaint(), java.util.List.of(surface, caption), new android.graphics.Matrix(), 4);
+        assertEquals("the video, where the surface cleared itself", Color.BLUE, strip.getPixel(80, 5));
+        assertEquals("the caption, over the video", Color.RED, strip.getPixel(20, 15));
+        assertEquals("the video, above the caption", Color.BLUE, strip.getPixel(20, 5));
     }
 
     @Test
@@ -829,6 +897,99 @@ public class GlassVideoBlurTest {
         } finally {
             GlassVideoBlur.resetTextureCopy();
         }
+    }
+
+    /**
+     * A swipe carries the video past the bar. Every read on its way searched the window again and
+     * copied the picture on the thread that draws the swipe (#797), and the pill went back to plain
+     * glass until each copy came in. The strip is cut from the picture already read while the video
+     * moves, at the place it has moved to, and the video is read again once it rests.
+     */
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    public void aVideoOnTheMoveIsCutFromThePictureAlreadyRead() {
+        int[] searches = {0};
+        GlassVideoBlur.finder = bar -> {
+            searches[0]++;
+            return realFinder.find(bar);
+        };
+        GlassVideoBlur.textureCopy = (view, frame, copied) -> {
+            // Red, with its bottom half blue.
+            frame.eraseColor(Color.RED);
+            Paint blue = new Paint();
+            blue.setColor(Color.BLUE);
+            new Canvas(frame).drawRect(0, frame.getHeight() / 2f, frame.getWidth(), frame.getHeight(), blue);
+            copied.copied(android.view.PixelCopy.SUCCESS);
+            return true;
+        };
+        try (var controller = Robolectric.buildActivity(Activity.class).setup().visible()) {
+            Activity activity = controller.get();
+            FrameLayout root = new FrameLayout(activity);
+            Player player = new Player(activity);
+            root.addView(player, new FrameLayout.LayoutParams(WIDTH, 2400));
+            Bar bar = new Bar(activity);
+            bar.setBackground(new ColorDrawable(Color.BLACK));
+            FrameLayout.LayoutParams low = new FrameLayout.LayoutParams(WIDTH, HEIGHT);
+            low.topMargin = 1000;
+            root.addView(bar, low);
+            activity.setContentView(root);
+            root.measure(View.MeasureSpec.makeMeasureSpec(WIDTH, View.MeasureSpec.EXACTLY),
+                    View.MeasureSpec.makeMeasureSpec(2400, View.MeasureSpec.EXACTLY));
+            root.layout(0, 0, WIDTH, 2400);
+            Settings.GLASS_VIDEO_BLUR.save(true);
+            SeeThroughBottomBar.setBackgroundClear(bar, true, true, true, false, true);
+            SeeThroughBottomBar.GlassBackground glass = (SeeThroughBottomBar.GlassBackground) bar.getBackground();
+            glass.setBounds(0, 0, WIDTH, HEIGHT);
+            glass.draw(new Canvas(Bitmap.createBitmap(WIDTH, HEIGHT, Bitmap.Config.ARGB_8888)));
+            long now = 1000;
+            glass.blur.step(now);
+            assertTrue(glass.blur.hasFrame());
+            assertEquals(1, glass.blur.reads);
+            assertEquals("the pill starts over the top half", Color.RED, glass.blur.samplePixel());
+
+            for (int up : new int[]{300, 600, 900}) {
+                player.setTranslationY(-up);
+                bar.invalidations = 0;
+                glass.blur.step(now += GlassVideoBlur.SAMPLE_MS);
+                assertTrue("the pill went back to plain glass " + up + " px in", glass.blur.hasFrame());
+                assertEquals("the strip wasn't drawn again", 1, bar.invalidations);
+            }
+            assertEquals("the video was read on its way", 1, glass.blur.reads);
+            assertEquals("the window was searched on its way", 1, searches[0]);
+            assertEquals("the strip stayed where the video was", Color.BLUE, glass.blur.samplePixel());
+
+            glass.blur.step(now += GlassVideoBlur.SAMPLE_MS);
+            assertEquals("a video at rest is read", 2, glass.blur.reads);
+
+            // Off the pill altogether: the window is searched, and nothing stays in the glass.
+            player.setTranslationY(-2300);
+            glass.blur.step(now + GlassVideoBlur.SAMPLE_MS);
+            assertEquals(2, searches[0]);
+            assertFalse("the video that left stayed in the pill", glass.blur.hasFrame());
+        } finally {
+            GlassVideoBlur.resetTextureCopy();
+        }
+    }
+
+    /**
+     * The strip is blurred small enough for one pass each way, whatever the phone's density and
+     * the strength picked. A power of two each time: any other size leaves a rounding difference
+     * in the place Android works out for the SurfaceView drawn into the strip, and moves the video.
+     */
+    @Test
+    public void theStripIsBlurredSmallAndByAPowerOfTwo() {
+        for (float density : new float[]{1f, 1.5f, 2f, 2.8125f, 3f, 3.5f, 4f}) {
+            for (String strength : new String[]{"light", "standard", "strong"}) {
+                float blur = GlassVideoBlur.blurDp(strength) * density;
+                int by = GlassVideoBlur.shrink(blur);
+                assertTrue(strength + " at " + density + " is blurred by " + blur / by,
+                        blur / by <= GlassVideoBlur.ONE_PASS_BLUR);
+                assertEquals(by + " isn't a power of two", 0, by & by - 1);
+                assertTrue("blurred smaller than it has to be", by == 1 || blur / by * 2 > GlassVideoBlur.ONE_PASS_BLUR);
+            }
+        }
+        assertEquals("a blur that small keeps its own size", 1, GlassVideoBlur.shrink(3f));
+        assertEquals("the widest one stops at a sixteenth", 16, GlassVideoBlur.shrink(1000f));
     }
 
     /** A TextureView player whose picture the test paints: red, with a blue band along its bottom tenth. */

@@ -57,6 +57,23 @@ internal object FeedCacheRequestFingerprint : Fingerprint(
     custom = { method, _ -> method.parameterTypes.size == 1 && !AccessFlags.STATIC.isSet(method.accessFlags) },
 )
 
+/**
+ * Where For You leaves the videos nobody saw as it closes. The holder is told apart by what its
+ * own hand-over reports, and the write by its shape. On 48.3.3 it is LX/06Hf;->LJ.
+ */
+internal object UnwatchedFeedStashFingerprint : Fingerprint(
+    returnType = "V",
+    parameters = listOf(FEED_LIST),
+    custom = { method, classDef ->
+        !AccessFlags.STATIC.isSet(method.accessFlags) && classDef.methods.any { read ->
+            read.returnType == FEED_LIST && read.parameterTypes.isEmpty() &&
+                read.implementation?.instructions?.any {
+                    it.getReference<StringReference>()?.string == "feed_response_from_nuj_preload"
+                } == true
+        }
+    },
+)
+
 /** The panel's own pager move: a position, and whether to scroll there. */
 internal object FeedPanelMoveFingerprint : Fingerprint(
     definingClass = "Lcom/ss/android/ugc/aweme/feed/panel/BaseListFragmentPanel;",
@@ -78,6 +95,10 @@ internal object FeedPanelMoveFingerprint : Fingerprint(
  * outlives the app's screen never asks again. [request] forgets both when the app was closed
  * since, for the plain first request only: past the tests for a page, a pull and a linked video.
  *
+ * As For You closes, TikTok stashes the videos nobody saw, and the next first request takes them
+ * before it asks for anything. [stash] is where they go in, and stays empty while the extension has
+ * a list of its own. TikTok empties it through the same method, with null.
+ *
  * Finds and checks everything first, and answers the writes.
  */
 internal fun prepareKeepForYouList(
@@ -86,9 +107,11 @@ internal fun prepareKeepForYouList(
     delivery: MutableMethod,
     move: Method,
     request: MutableMethod,
+    stash: MutableMethod,
 ): () -> Unit {
     fun missing(what: String): Nothing = throw PatchException("$NAME: could not locate $what.")
     load.requireLocals(NAME, 1)
+    stash.requireLocals(NAME, 1)
     if (load.definingClass != take.definingClass) missing("one class that loads and hands over the cached list")
 
     val code = take.implementation?.instructions?.toList() ?: missing("the cached list's hand-over")
@@ -142,6 +165,16 @@ internal fun prepareKeepForYouList(
     }
 
     return {
+        stash.addInstructionsWithLabels(
+            0,
+            """
+                invoke-static {p1}, $KEPT_FEED->keepsItsOwn(Ljava/lang/Object;)Z
+                move-result v0
+                if-eqz v0, :tiktok_stashes
+                return-void
+            """,
+            ExternalLabel("tiktok_stashes", stash.getInstruction(0)),
+        )
         request.addInstructionsWithLabels(
             plain + 1,
             """

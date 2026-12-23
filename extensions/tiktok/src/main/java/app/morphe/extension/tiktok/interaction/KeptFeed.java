@@ -59,6 +59,7 @@ import com.ss.android.ugc.aweme.feed.model.FeedItemList;
  *
  * <p>TikTok swiped out of Recents often keeps its process, and it asks for a cold start list only
  * once per process. The next opening is a start to whoever left, so TikTok is made to ask again.
+ * It also stashes the videos nobody saw as it closes, and would open with those.
  */
 @SuppressWarnings("unused")
 public final class KeptFeed {
@@ -148,6 +149,25 @@ public final class KeptFeed {
      */
     public static boolean opensAgain() {
         return closed && isOn();
+    }
+
+    /**
+     * Called on the main thread as TikTok stashes the videos nobody saw, which it does when For You
+     * closes. Its next first request takes the stash before anything else, so with a list of our own
+     * waiting it has to stay empty. True leaves {@code unwatched} out of it. TikTok empties the
+     * stash with null.
+     */
+    public static boolean keepsItsOwn(Object unwatched) {
+        try {
+            if (unwatched == null || !opensAgain()) return false;
+            Future<?> write = saving;
+            if (write != null && !write.isDone()) return true;
+            File file = file();
+            return file != null && file.exists();
+        } catch (Throwable problem) {
+            HookStatus.threw(FAMILY, "stash", problem);
+            return false;
+        }
     }
 
     /**

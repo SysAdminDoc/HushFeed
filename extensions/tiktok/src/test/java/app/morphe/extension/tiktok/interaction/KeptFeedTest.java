@@ -215,6 +215,39 @@ public class KeptFeedTest {
         assertEquals("the write was still going", ids(videos(20, 70)), ids(((FeedItemList) KeptFeed.coldStart(null)).items));
     }
 
+    /** Swiped out of Recents, TikTok came back with the videos it had stashed and not with the list (#761). */
+    @Test
+    public void whatTikTokStashesAsItClosesDoesntTakeTheListsPlace() throws Exception {
+        FeedItemList unwatched = new FeedItemList();
+        leaveAt(videos(0, 79), 40);
+        assertFalse("TikTok is only in the background", KeptFeed.keepsItsOwn(unwatched));
+        main.destroy();
+        assertTrue("the stash would answer the next request", KeptFeed.keepsItsOwn(unwatched));
+        assertFalse("TikTok couldn't empty its stash", KeptFeed.keepsItsOwn(null));
+
+        assertEquals(ids(videos(20, 70)), ids(((FeedItemList) KeptFeed.coldStart(null)).items));
+        assertFalse("the list is back already", KeptFeed.keepsItsOwn(unwatched));
+
+        main = Robolectric.buildActivity(Activity.class).setup();
+        Utils.setActivity(main.get());
+        show(videos(0, 79), 41);
+        main.pause().stop().destroy();
+        assertTrue("the write was still going", KeptFeed.keepsItsOwn(unwatched));
+    }
+
+    @Test
+    public void withNoListOfItsOwnTikToksStashStays() throws Exception {
+        FeedItemList unwatched = new FeedItemList();
+        leaveAt(videos(0, 9), 4);
+        main.destroy();
+        Settings.KEEP_FOR_YOU_LIST.save(false);
+        assertFalse("the option is off", KeptFeed.keepsItsOwn(unwatched));
+        Settings.KEEP_FOR_YOU_LIST.save(true);
+        assertTrue(KeptFeed.keepsItsOwn(unwatched));
+        assertTrue(KeptFeed.file().delete());
+        assertFalse("nothing was kept", KeptFeed.keepsItsOwn(unwatched));
+    }
+
     @Test
     public void onlyTikTokClosingCountsAsClosing() throws Exception {
         leaveAt(videos(0, 9), 4);

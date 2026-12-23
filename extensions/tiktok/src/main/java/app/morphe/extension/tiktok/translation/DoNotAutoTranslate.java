@@ -41,7 +41,16 @@ public final class DoNotAutoTranslate {
     private static String parsedFrom;
     private static Set<String> parsed = Collections.emptySet();
 
+    /** The list TikTok last decided with, for the export (#786). Never changed once set. */
+    private static volatile String[] lastList;
+
     private DoNotAutoTranslate() {
+    }
+
+    /** Whether the list TikTok last read holds [code], spelled just so, as TikTok compares it. */
+    public static boolean lastListHolds(String code) {
+        String[] list = lastList;
+        return list != null && Arrays.asList(list).contains(code);
     }
 
     /**
@@ -49,6 +58,12 @@ public final class DoNotAutoTranslate {
      * nothing to add. Called with whatever TikTok's getter gave, null included.
      */
     public static String[] withExcluded(String[] original) {
+        String[] list = merged(original);
+        lastList = list;
+        return list;
+    }
+
+    private static String[] merged(String[] original) {
         try {
             Set<String> extra = excludedCodes();
             if (extra.isEmpty()) return original;

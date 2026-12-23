@@ -30,11 +30,25 @@ import app.morphe.extension.tiktok.settings.Settings;
 public final class TranslateInto {
     private static final Set<String> TWO_LETTER = new HashSet<>(Arrays.asList(Locale.getISOLanguages()));
 
+    /** The language TikTok was last told to translate into, for the export (#786). */
+    private static volatile String lastTarget;
+
     private TranslateInto() {
+    }
+
+    /** The language TikTok last asked for and got here, or null when it hasn't asked yet. */
+    public static String lastTarget() {
+        return lastTarget;
     }
 
     /** TikTok's answer, or the reader's language as TikTok spells it. Called with whatever TikTok had. */
     public static String target(String tikToks) {
+        String target = chosenOr(tikToks);
+        lastTarget = target;
+        return target;
+    }
+
+    private static String chosenOr(String tikToks) {
         try {
             String chosen = code(Settings.TRANSLATE_INTO.get());
             if (chosen == null) return tikToks;

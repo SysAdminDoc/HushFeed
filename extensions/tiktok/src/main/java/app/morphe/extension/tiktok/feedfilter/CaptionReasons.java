@@ -51,8 +51,10 @@ final class CaptionReasons {
                 if (item == null || !firstTime(item.getAid())) continue;
                 fresh++;
                 FeedFilterCounters.sawKind(SOURCE, kind(item));
+                CaptionTranslations.see(item);
             }
             if (fresh > 0) FeedFilterCounters.sawList(SOURCE, fresh);
+            CaptionTranslations.settle();
         } catch (RuntimeException error) {
             HookStatus.threw(FAMILY, "count caption reasons", error);
         }
@@ -91,5 +93,6 @@ final class CaptionReasons {
         synchronized (COUNTED) {
             COUNTED.clear();
         }
+        CaptionTranslations.resetForTests();
     }
 }

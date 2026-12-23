@@ -172,6 +172,8 @@ public final class KeptFeed {
         /** The ids of the videos below that could be read, and their JSON, in the same order. */
         List<String> ids = new ArrayList<>();
         List<String> videos = new ArrayList<>();
+        /** The ids of all of them, the ones that couldn't be read too. */
+        List<String> order = new ArrayList<>();
         /** The videos shown up to then, oldest first. */
         Set<String> shown = new LinkedHashSet<>();
     }
@@ -266,6 +268,7 @@ public final class KeptFeed {
             unpacked = null;
             ready = null;
             readyId = null;
+            shownBefore = Collections.emptySet();
         }
         Utils.runOnBackgroundThread(KeptFeed::delete);
     }
@@ -331,6 +334,8 @@ public final class KeptFeed {
         }
         if (why != null) {
             String reason = why;
+            // Most of what an earlier list of this process had was never on screen.
+            shownBefore = Collections.emptySet();
             delete();
             Logger.printInfo(() -> "Kept For You list dropped: " + reason);
             return;
@@ -346,7 +351,6 @@ public final class KeptFeed {
             }
         }
         String next = saved.current;
-        List<String> order = ids(videos);
         FeedItemList list = new FeedItemList();
         list.items = videos;
         list.hasMore = 1;
@@ -366,7 +370,7 @@ public final class KeptFeed {
         shown.addAll(saved.ids);
         shownBefore = shown;
         ready = list;
-        readyId = openAt(order, ids(list.items), next);
+        readyId = openAt(saved.order, ids(list.items), next);
         int count = list.items.size();
         long took = SystemClock.elapsedRealtime() - started;
         Logger.printInfo(() -> "Kept For You list read: " + count + " videos in " + took + " ms");
@@ -560,6 +564,8 @@ public final class KeptFeed {
                         Integer length = STORED.get(id);
                         boolean stored = length != null && !TOUCHED.contains(id);
                         byte[] json = stored ? null : json(codec, videos.get(index));
+                        // The copy from before is as good but for a like, and it's tried again next time.
+                        if (json == null && length != null) stored = true;
                         if (!stored && json == null) continue;
                         room -= stored ? length : json.length;
                         if (room <= 0) break;
@@ -621,23 +627,26 @@ public final class KeptFeed {
         return true;
     }
 
-    /** A start never sees half a file. */
-    private static void replace(File part, File file) throws IOException {
-        file.delete();
-        if (!part.renameTo(file)) {
-            part.delete();
-            throw new IOException("A file couldn't be put in place");
-        }
+    /**
+     * A start never sees half a file, nor none: Android puts the new one over the old one in one step.
+     * The old one only goes first where that's refused.
+     */
+    static void replace(File part, File file) throws IOException {
+        if (part.renameTo(file) || file.delete() && part.renameTo(file)) return;
+        part.delete();
+        throw new IOException("A file couldn't be put in place");
     }
 
     private static byte[] json(Codec codec, Object video) {
-        try {
-            String json = codec.write(video);
-            return json == null ? null : json.getBytes(UTF_8);
-        } catch (Exception | LinkageError unwritable) {
-            // The feed can change a video while it's read here. The rest are still kept.
-            return null;
+        for (int go = 0; go < 2; go++) {
+            try {
+                String json = codec.write(video);
+                return json == null ? null : json.getBytes(UTF_8);
+            } catch (Exception | LinkageError unwritable) {
+                // The feed can change a video while it's read here, which a second go gets past.
+            }
         }
+        return null;
     }
 
     /**
@@ -694,6 +703,7 @@ public final class KeptFeed {
             if (shown < 0 || shown > MOST_KNOWN) throw new IOException("Too many ids");
             for (int i = 0; i < shown; i++) saved.shown.add(in.readUTF());
         }
+        saved.order.addAll(names);
         File folder = folder();
         int room = MOST_BYTES;
         for (String name : names) {

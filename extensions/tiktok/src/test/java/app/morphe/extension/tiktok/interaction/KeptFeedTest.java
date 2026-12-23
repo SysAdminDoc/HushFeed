@@ -623,6 +623,92 @@ public class KeptFeedTest {
     }
 
     @Test
+    public void aVideoOnScreenThatCantBeReadBackHandsItsPlaceToTheNext() throws Exception {
+        leaveAt(videos(0, 9), 4);
+        assertTrue(new File(KeptFeed.folder(), "v4").delete());
+        FeedItemList list = restart(null);
+        Panel panel = new Panel(new ArrayList<>(list.items), 0);
+        KeptFeed.arrived(panel, list.items, "moveTo");
+        assertEquals("v5 is the fifth of what's left", List.of("4 false"), panel.moves);
+    }
+
+    /** Killed between the two, a start found no list, or not the video that was on screen. */
+    @Test
+    public void theOldFileStaysUntilTheNewOneIsInItsPlace() throws Exception {
+        File old = new File(RuntimeEnvironment.getApplication().getNoBackupFilesDir(), "old");
+        Files.write(old.toPath(), new byte[] {1});
+        boolean[] there = {false};
+        KeptFeed.replace(new File(old.getPath() + ".part") {
+            @Override public boolean renameTo(File to) {
+                there[0] = to.exists();
+                return true;
+            }
+        }, old);
+        assertTrue(there[0]);
+    }
+
+    /** Turns {@code id} into text only after it failed {@code times} times. */
+    private static void failing(String id, int times) {
+        KeptFeed.Codec works = KeptFeed.codecForTests;
+        int[] left = {times};
+        KeptFeed.codecForTests = new KeptFeed.Codec() {
+            @Override public String write(Object video) throws Exception {
+                if (((Video) video).id.equals(id) && left[0]-- > 0) throw new java.util.ConcurrentModificationException();
+                return works.write(video);
+            }
+
+            @Override public Object read(String json) throws Exception {
+                return works.read(json);
+            }
+        };
+    }
+
+    @Test
+    public void aVideoThatChangesWhileItsReadIsReadAgain() throws Exception {
+        failing("v4", 1);
+        leaveAt(videos(0, 9), 4);
+        KeptFeed.Saved saved = KeptFeed.read(KeptFeed.file());
+        assertEquals(ids(videos(0, 9)), saved.ids);
+        assertEquals("v4", saved.current);
+    }
+
+    @Test
+    public void aVideoThatCantBeReadAnyMoreKeepsTheCopyFromBefore() throws Exception {
+        show(videos(0, 9), 0);
+        swipeTo(1);
+        failing("v5", Integer.MAX_VALUE);
+        swipeTo(5);
+        KeptFeed.Saved saved = KeptFeed.read(KeptFeed.file());
+        assertEquals(ids(videos(0, 9)), saved.ids);
+        assertEquals("v5", saved.current);
+    }
+
+    /** Most of a list that was dropped had never been on screen, so its videos aren't repeats. */
+    @Test
+    public void aDroppedListTakesNothingOutOfTheServersPages() throws Exception {
+        leaveAt(videos(0, 9), 4);
+        restart(null);
+        List<Aweme> next = videos(5, 6);
+        next.addAll(videos(100, 101));
+        assertEquals("the list is up", ids(videos(100, 101)), ids(without(page(next)).items));
+        KeptFeed.forget();
+        assertEquals("a fresh For You", ids(next), ids(without(page(next)).items));
+        Utils.awaitBackgroundTasksForTests();
+
+        show(videos(0, 9), 4);
+        wait(KeptFeed.PROVEN_MS);
+        FeedItemList list = restart(null);
+        show(new ArrayList<>(list.items), 4);
+        wait(KeptFeed.PROVEN_MS);
+        main.pause().stop().destroy();
+        Utils.awaitBackgroundTasksForTests();
+        SignedInUser.idForTests = "2002";
+        FeedItemList own = new FeedItemList();
+        assertSame("another account's list", own, KeptFeed.coldStart(own));
+        assertEquals("another account", ids(next), ids(without(page(next)).items));
+    }
+
+    @Test
     public void turnedOffTheVideosLeaveThePhone() throws Exception {
         leaveAt(videos(0, 9), 4);
         FeedItemList list = restart(null);

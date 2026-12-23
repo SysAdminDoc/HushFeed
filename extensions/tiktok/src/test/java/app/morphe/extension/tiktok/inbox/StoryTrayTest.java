@@ -17,6 +17,7 @@ import android.preference.Preference;
 import android.preference.PreferenceActivity;
 import android.preference.PreferenceGroup;
 import android.preference.PreferenceScreen;
+import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
@@ -366,6 +367,86 @@ public class StoryTrayTest {
         ViewGroup.MarginLayoutParams params = (ViewGroup.MarginLayoutParams) live.getLayoutParams();
         assertEquals(MARGIN + lost / 2, params.getMarginStart());
         assertEquals(lost, params.bottomMargin);
+    }
+
+    /** The tile the S22's Inbox shows: padded, with the circle and its name straight in it. */
+    private static final int TILE_HEIGHT = 425, TILE_PADDING = 24, NAME_TOP = 355;
+
+    private FrameLayout tile(int width, View circle, int size, int top) {
+        FrameLayout tile = new FrameLayout(owner.get());
+        tile.setPadding(0, TILE_PADDING, 0, TILE_PADDING);
+        place(tile, circle, (width - size) / 2, top, size, size);
+        TextView name = new TextView(owner.get());
+        name.setText("name");
+        place(tile, name, 39, NAME_TOP, 203, 42);
+        tray.addView(tile, new LinearLayout.LayoutParams(width, TILE_HEIGHT));
+        return tile;
+    }
+
+    private static void place(FrameLayout tile, View view, int left, int top, int width, int height) {
+        FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(width, height, Gravity.TOP | Gravity.LEFT);
+        params.leftMargin = left;
+        params.topMargin = top - tile.getPaddingTop();
+        tile.addView(view, params);
+    }
+
+    /** #768: a view with padding draws nothing past it, so the name under a large circle never showed. */
+    @Test public void aLargeCircleAndItsNameDrawPastTheTilesPadding() {
+        Settings.STORY_CIRCLE_SIZE.save(StoryTray.SIZE_LARGE);
+        FrameLayout story = tile(281, new AvatarComponentView(owner.get()), 259, 92);
+        InboxFilter.onStoryCellBound(new Cell(story), new InboxStory(false));
+        layOut();
+        layOut();
+        View name = story.getChildAt(1);
+        assertEquals(NAME_TOP, name.getTop());
+        assertTrue("this tile has room for the name", name.getBottom() + name.getTranslationY() > TILE_HEIGHT - TILE_PADDING);
+        assertFalse("the tile cuts the name at its padding", story.getClipToPadding());
+
+        Settings.STORY_CIRCLE_SIZE.save("tiktok");
+        StoryTray.apply(story);
+        assertTrue(story.getClipToPadding());
+    }
+
+    /** #768: neither has a view named after an avatar, so both kept TikTok's size beside the others. */
+    @Test public void aLiveAndTheWidgetCircleTakeTheSizeToo() {
+        FrameLayout live = tile(287, new FrameLayout(owner.get()), 276, 82);
+        View ring = live.getChildAt(0);
+        View badge = new View(owner.get());
+        place(live, badge, 184, 260, 69, 69);
+        badge.setTranslationX(6);
+        badge.setTranslationY(8);
+        FrameLayout icon = new FrameLayout(owner.get());
+        icon.addView(new View(owner.get()), new FrameLayout.LayoutParams(219, 219, Gravity.CENTER));
+        FrameLayout widget = tile(281, icon, 259, 92);
+        InboxFilter.onLiveCellBound(new Cell(live), new Live());
+        InboxFilter.onWidgetGuideBound(new Cell(widget));
+        layOut();
+        for (String size : new String[]{StoryTray.SIZE_SMALL, StoryTray.SIZE_LARGE}) {
+            Settings.STORY_CIRCLE_SIZE.save(size);
+            StoryTray.refresh();
+            layOut();
+            float scale = StoryTray.SIZE_SMALL.equals(size) ? 0.8f : 1.2f;
+            assertEquals(size + ": the LIVE ring", scale, ring.getScaleX(), 0.0001f);
+            assertEquals(size + ": the LIVE's name", Math.round((scale - 1f) * 276), live.getChildAt(1).getTranslationY(), 0f);
+            assertEquals(size + ": the Widget circle", scale, icon.getScaleX(), 0.0001f);
+            assertEquals(size + ": its name", Math.round((scale - 1f) * 259), widget.getChildAt(1).getTranslationY(), 0f);
+            float middle = ring.getLeft() + ring.getWidth() / 2f;
+            assertEquals(size + ": the LIVE badge", scale, badge.getScaleX(), 0.0001f);
+            assertEquals(size + ": the badge's place across the ring", middle + (184 + 6 - middle) * scale,
+                    badge.getX() + badge.getPivotX() * (1 - badge.getScaleX()), 0.01f);
+            assertEquals(size + ": the badge's place down the ring", 82 + (260 + 8 - 82) * scale,
+                    badge.getY() + badge.getPivotY() * (1 - badge.getScaleY()), 0.01f);
+        }
+        Settings.STORY_CIRCLE_SIZE.save("tiktok");
+        StoryTray.refresh();
+        layOut();
+        for (View view : new View[]{ring, badge, icon}) {
+            assertEquals(1f, view.getScaleX(), 0f);
+            assertFalse("TikTok's own animations turn around the middle again", view.isPivotSet());
+        }
+        assertEquals(6f, badge.getTranslationX(), 0f);
+        assertEquals(8f, badge.getTranslationY(), 0f);
+        assertEquals(0f, live.getChildAt(1).getTranslationY(), 0f);
     }
 
     @Test public void aCellWithNoAvatarIsLeftAsItIs() {

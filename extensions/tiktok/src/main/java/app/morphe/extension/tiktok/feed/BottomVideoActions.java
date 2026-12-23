@@ -111,12 +111,12 @@ final class BottomVideoActions extends LinearLayout {
         return shown;
     }
 
-    /** Whether TikTok has a button in {@code slot} on this video. */
+    /** Whether TikTok has a button in {@code slot} on this video, however deep in there it hides one. */
     private static boolean shows(View slot) {
         if (slot.getVisibility() == GONE) return false;
         if (!(slot instanceof ViewGroup group) || group.getChildCount() == 0) return true;
         for (int i = 0; i < group.getChildCount(); i++) {
-            if (group.getChildAt(i).getVisibility() != GONE) return true;
+            if (shows(group.getChildAt(i))) return true;
         }
         return false;
     }

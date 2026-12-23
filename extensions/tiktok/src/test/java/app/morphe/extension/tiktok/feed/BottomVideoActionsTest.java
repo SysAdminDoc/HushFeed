@@ -428,6 +428,12 @@ public class BottomVideoActionsTest {
         last.setVisibility(View.VISIBLE);
         idle();
         assertSpread("with Share back", now.like, now.save, now.share);
+
+        // Or only what's inside its content is gone, with the content itself still there.
+        ViewGroup content = (ViewGroup) now.share.getParent().getParent();
+        for (int i = 0; i < content.getChildCount(); i++) content.getChildAt(i).setVisibility(View.GONE);
+        idle();
+        assertSpread("with Share's button gone from its content", now.like, now.save);
     }
 
     private void assertSpread(String when, View... icons) {

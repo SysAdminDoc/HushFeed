@@ -454,6 +454,53 @@ public class StoryTrayTest {
     }
 
     /**
+     * #796: the note over a Thoughts circle is a view of its own, a little wider than the circle and
+     * starting above it. It kept its size when the circles got small and moved closer, so each note
+     * lay over the one beside it. Places from the S22's Inbox on 48.3.3.
+     */
+    @Test public void aThoughtsBubbleTakesTheSizeWithItsCircle() {
+        FrameLayout first = tile(281, new AvatarComponentView(owner.get()), 259, 92);
+        FrameLayout second = tile(281, new AvatarComponentView(owner.get()), 259, 92);
+        ((LinearLayout.LayoutParams) second.getLayoutParams()).setMarginStart(29);
+        View[] notes = {new FrameLayout(owner.get()), new FrameLayout(owner.get())};
+        place(first, notes[0], 4, 27, 274, 193);
+        place(second, notes[1], 4, 27, 274, 193);
+        View cover = new View(owner.get());
+        place(first, cover, 0, 0, 281, TILE_HEIGHT);
+        InboxFilter.onStoryCellBound(new Cell(first), new InboxStory(false));
+        InboxFilter.onStoryCellBound(new Cell(second), new InboxStory(false));
+        layOut();
+        for (String size : new String[]{StoryTray.SIZE_SMALL, StoryTray.SIZE_LARGE}) {
+            Settings.STORY_CIRCLE_SIZE.save(size);
+            StoryTray.refresh();
+            layOut();
+            layOut();
+            float scale = StoryTray.SIZE_SMALL.equals(size) ? 0.8f : 1.2f;
+            android.graphics.RectF one = drawn(notes[0]), two = drawn(notes[1]);
+            assertEquals(size + ": the note's width", 274 * scale, one.width(), 0.01f);
+            assertEquals(size + ": how far it reaches down the circle", 92 + (220 - 92) * scale, one.bottom, 0.01f);
+            assertEquals(size + ": how far it stands above it", 92 - (92 - 27) * scale, one.top, 0.01f);
+            assertTrue(size + ": the notes overlap by " + (one.right - two.left), one.right < two.left);
+            assertEquals(size + ": a view over the whole tile isn't part of the circle", 1f, cover.getScaleX(), 0f);
+        }
+        notes[0].setVisibility(View.GONE);
+        StoryTray.apply(first);
+        assertEquals("a cell with no note any more keeps none of its size", 1f, notes[0].getScaleX(), 0f);
+        Settings.STORY_CIRCLE_SIZE.save("tiktok");
+        StoryTray.refresh();
+        assertEquals(1f, notes[1].getScaleX(), 0f);
+        assertFalse(notes[1].isPivotSet());
+    }
+
+    /** Where a tile's view is drawn, across the tray and down the tile. */
+    private static android.graphics.RectF drawn(View view) {
+        android.graphics.RectF box = new android.graphics.RectF(0, 0, view.getWidth(), view.getHeight());
+        view.getMatrix().mapRect(box);
+        box.offset(view.getLeft() + ((View) view.getParent()).getLeft(), view.getTop());
+        return box;
+    }
+
+    /**
      * #768: a LIVE's picture is a view of its own beside the ring, and it kept TikTok's size. Large
      * left a wide gap inside the ring, and Small had the picture sticking out over the name (S22, 48.3.3).
      */
@@ -479,7 +526,7 @@ public class StoryTrayTest {
             float ringTop = ring.getY() + ring.getPivotY() * (1 - scale);
             assertEquals(size + ": the gap beside it", 20 * scale, left - ringLeft, 0.01f);
             assertEquals(size + ": the gap over it", 20 * scale, top - ringTop, 0.01f);
-            assertEquals(size + ": a note that starts over the circle", 1f, note.getScaleX(), 0f);
+            assertEquals(size + ": a note that starts over the circle", scale, note.getScaleX(), 0.0001f);
         }
         Settings.STORY_CIRCLE_SIZE.save("tiktok");
         StoryTray.refresh();

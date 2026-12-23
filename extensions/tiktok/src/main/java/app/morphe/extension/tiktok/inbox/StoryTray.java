@@ -170,8 +170,9 @@ public final class StoryTray {
         final List<ViewGroup> unpadded = new ArrayList<>();
         final List<View> moved = new ArrayList<>();
         /**
-         * What TikTok draws inside the circle or over its lower half, sized along with it: a LIVE's
-         * picture, which is a view of its own beside the ring, and its badge.
+         * What TikTok draws inside the circle, over its lower half or over its top edge, sized along
+         * with it: a LIVE's picture, which is a view of its own beside the ring, its badge, and the
+         * note over a Thoughts circle (#796).
          */
         final List<View> marks = new ArrayList<>();
         /** The marks that sit in the middle of the circle: a LIVE's picture in its ring. */
@@ -402,8 +403,9 @@ public final class StoryTray {
                 if (sibling == child) continue;
                 int top = topIn(cell, sibling) + highest(sibling);
                 if (top >= nameTop) under.add(sibling);
-                else if (sibling.getVisibility() == View.VISIBLE && sibling.getWidth() <= circle.getWidth()
-                        && (top >= circleTop + height / 2 || inside(cell, sibling, circle))) marks.add(sibling);
+                else if (sibling.getVisibility() == View.VISIBLE && (overTop(cell, sibling, circleTop, height)
+                        || sibling.getWidth() <= circle.getWidth()
+                        && (top >= circleTop + height / 2 || inside(cell, sibling, circle)))) marks.add(sibling);
             }
         }
         float middle = leftIn(cell, circle) + circle.getWidth() / 2f;
@@ -691,6 +693,13 @@ public final class StoryTray {
             if (at == group) return true;
         }
         return false;
+    }
+
+    /** Whether {@code view} starts above a circle this tall and ends on it, as a Thoughts note does. */
+    private static boolean overTop(View cell, View view, int circleTop, int height) {
+        int top = topIn(cell, view);
+        int bottom = top + view.getHeight();
+        return top < circleTop && bottom > circleTop && bottom < circleTop + height;
     }
 
     /** Whether {@code view} lies within the square {@code circle} fills. */

@@ -299,7 +299,8 @@ public final class GlassSheets {
     /** The feed photo holder also binds offscreen slides. Retain neither the page nor its image. */
     public static void photoBound(@Nullable View page, @Nullable Bitmap image) {
         if (page == null) return;
-        if (image == null || !Settings.GLASS_SHEETS.get() && commentBlur() == 0) PHOTOS.remove(page);
+        // Kept with the glass and the blur off too, for a photo that's up when one is turned on.
+        if (image == null) PHOTOS.remove(page);
         else PHOTOS.put(page, new WeakReference<>(image));
         for (Sheet sheet : SHEETS.values()) {
             if (sheet.videoBlur && sheet.glass != null) sheet.glass.invalidateSelf();
@@ -309,6 +310,7 @@ public final class GlassSheets {
     /** Never show another window's photo or the next slide that the pager has preloaded. */
     @Nullable
     static Bitmap activePhoto(View panel) {
+        if (!Settings.GLASS_SHEETS.get() && commentBlur() == 0) return null;
         View window = panel.getRootView();
         Bitmap found = null;
         for (Map.Entry<View, WeakReference<Bitmap>> entry : PHOTOS.entrySet()) {
@@ -1523,8 +1525,9 @@ public final class GlassSheets {
 
         /** The tint's color for this draw. */
         int tint(boolean blurred) {
+            // Without the glass the sheet is only here for its blur, which a more solid one would hide.
+            if (plain) return SeeThroughBottomBar.withAlpha(base, alpha * Math.min(commentOpacity / 100f, BLURRED_COMMENT_SHARE));
             if (commentOpacity < 100) return SeeThroughBottomBar.withAlpha(base, alpha * commentOpacity / 100f);
-            if (plain) return SeeThroughBottomBar.withAlpha(base, alpha * BLURRED_COMMENT_SHARE);
             String opacity = Settings.GLASS_OPACITY.get();
             float share = !blurred && nothingBehind ? solidShare(opacity) : share(blurred, opacity);
             return SeeThroughBottomBar.withAlpha(base, 255f * share * alpha / 255f);

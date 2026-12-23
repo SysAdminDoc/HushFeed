@@ -521,6 +521,9 @@ final class GlassVideoBlur {
      */
     void opening(View view) {
         if (!on()) return;
+        // A loop still going since the last close counts from here, or it would take the sheet for
+        // closed while it's on its way up.
+        awaySince = -1;
         if (GlassSheets.activePhoto(view) != null) view.invalidate();
         else begin(view);
     }

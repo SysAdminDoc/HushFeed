@@ -383,6 +383,57 @@ public class CommentSheetBlurTest {
         assertNull(GlassSheets.activePhoto(comments.sheet));
     }
 
+    /** The blur can be turned on from the settings with a photo post already up, which binds nothing again. */
+    @Test public void aPhotoPostThatWasUpBeforeTheBlurIsUnderTheComments() {
+        Activity activity = activity();
+        Comments comments = new Comments(activity, new ColorDrawable(Color.WHITE));
+        View page = new View(activity);
+        comments.root.addView(page, 0);
+        settle(comments.root);
+        Bitmap photo = Bitmap.createBitmap(60, 60, Bitmap.Config.ARGB_8888);
+        GlassSheets.photoBound(page, photo);
+        assertNull("nothing blurs it yet", GlassSheets.activePhoto(comments.sheet));
+        Settings.COMMENT_SHEET_BLUR.save(40);
+        assertSame(photo, GlassSheets.activePhoto(comments.sheet));
+        GlassSheets.photoBound(page, null);
+        assertNull("the page let it go", GlassSheets.activePhoto(comments.sheet));
+    }
+
+    /** With the glass off, 95 was more solid than 100, so the blur all but went on the first step down. */
+    @Test public void turningTheOpacityDownNeverMakesABlurredSheetMoreSolid() {
+        Settings.COMMENT_SHEET_BLUR.save(40);
+        Comments comments = new Comments(activity(), new ColorDrawable(Color.WHITE));
+        int last = 255;
+        for (int opacity = 100; opacity >= 40; opacity -= 5) {
+            Settings.COMMENT_SHEET_OPACITY.save(opacity);
+            settle(comments.root);
+            int solid = Color.alpha(comments.face().tint(true));
+            assertTrue(opacity + ": " + solid + " after " + last, solid <= last);
+            last = solid;
+        }
+        assertEquals("40, as far down as the setting goes", 102, last);
+    }
+
+    /** Closed and opened again before the loop had stopped, which it then did with the sheet on its way up. */
+    @Test public void commentsOpenedAgainRightAwayAreStillRead() {
+        Settings.COMMENT_SHEET_BLUR.save(40);
+        Comments comments = new Comments(activity(), new ColorDrawable(Color.WHITE));
+        GlassVideoBlur blur = comments.face().blur;
+        comments.draw();
+        frames(200);
+        comments.close();
+        frames((int) GlassVideoBlur.AWAY_MS - 100);
+        assertTrue("the loop hasn't stopped yet", blur.sampling());
+        GlassSheets.commentShown(1f);
+        frames(250);
+        comments.sheet.setTranslationY(0f);
+        reads = 0;
+        frames(300);
+        assertTrue("the loop stopped while the sheet came up", blur.sampling());
+        assertTrue(reads > 0);
+        assertTrue(blur.hasFrame());
+    }
+
     /** The caption row as TikTok builds it: letters across the whole row, and "more" in its box over their end. */
     private static final class Caption {
         final FrameLayout row;

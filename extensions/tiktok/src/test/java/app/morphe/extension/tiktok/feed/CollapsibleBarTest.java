@@ -20,6 +20,7 @@ import android.os.SystemClock;
 import android.view.Gravity;
 import android.view.MotionEvent;
 import android.view.SurfaceView;
+import android.view.TextureView;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
@@ -899,6 +900,29 @@ public class CollapsibleBarTest {
         assertEquals(room, products.getPaddingBottom());
     }
 
+    /** The page in front has no list, one beside it does: the outer list's last row still has to clear the arrow. */
+    @Test
+    public void aListOnThePageBesideTakesNoRoomFromTheOuterList() {
+        turnOn();
+        FrameLayout pager = new FrameLayout(activity);
+        View[] last = new View[1];
+        ScrollView beside = list(last);
+        pager.addView(new View(activity));
+        pager.addView(beside);
+        beside.setTranslationX(WIDTH);
+        Mall mall = new Mall(activity, pager);
+        pick(inbox(mall));
+        tapArrow();
+        int room = Math.round(HEIGHT - top(arrow()));
+        assertEquals("the outer list's last row is under the arrow", room, mall.getPaddingBottom());
+
+        beside.setTranslationX(0f);
+        settle();
+        settle();
+        assertEquals("both lists hold the arrow's room", 0, mall.getPaddingBottom());
+        assertEquals(room, beside.getPaddingBottom());
+    }
+
     /** A short list among a column's rows isn't its page: the column's own last row has to clear the arrow. */
     @Test
     public void aColumnWithAShortListInItKeepsTheRoomItself() {
@@ -946,6 +970,96 @@ public class CollapsibleBarTest {
         tapArrow();
         assertAway();
         assertEquals("the room's controls moved", HEIGHT - BAR, end(controls), 0f);
+    }
+
+    /** A layout of TikTok's own that scrolls, as Home's LIVE tab and Shop have. */
+    private FrameLayout scroller() {
+        return new FrameLayout(activity) {
+            @Override
+            public boolean canScrollVertically(int direction) {
+                return true;
+            }
+        };
+    }
+
+    /** What stops at the bar in {@code room}: a LIVE's controls. */
+    private FrameLayout controlsIn(FrameLayout room) {
+        FrameLayout controls = new FrameLayout(activity);
+        FrameLayout.LayoutParams at = new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
+        at.bottomMargin = BAR;
+        room.addView(controls, at);
+        return controls;
+    }
+
+    /** A LIVE streamed sideways plays in a band across its room, a third of the screen high. */
+    @Test
+    public void aWideLivesControlsStayWhereTheyAreToo() {
+        turnOn();
+        FrameLayout rooms = scroller();
+        FrameLayout room = new FrameLayout(activity);
+        FrameLayout.LayoutParams band = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 608);
+        band.topMargin = 400;
+        room.addView(new TextureView(activity), band);
+        FrameLayout controls = controlsIn(room);
+        rooms.addView(room);
+        pick(rooms);
+
+        tapArrow();
+        assertAway();
+        assertEquals("the room's controls moved", HEIGHT - BAR, end(controls), 0f);
+    }
+
+    /** A room's picture comes in after its controls, and goes between one room and the next. */
+    @Test
+    public void aLivesControlsGoBackOnceItsPictureIsIn() {
+        turnOn();
+        FrameLayout rooms = scroller();
+        FrameLayout room = new FrameLayout(activity);
+        FrameLayout controls = controlsIn(room);
+        rooms.addView(room);
+        pick(rooms);
+        String before = look(rooms);
+        tapArrow();
+        assertAway();
+        assertEquals("with no picture it's a page like any other", HEIGHT, end(controls), 0f);
+
+        View picture = new TextureView(activity);
+        room.addView(picture, 0, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 608));
+        settle();
+        settle();
+        assertEquals("the controls stayed down", HEIGHT - BAR, end(controls), 0f);
+        room.removeView(picture);
+        settle();
+        settle();
+        assertEquals("the controls went down between two rooms", HEIGHT - BAR, end(controls), 0f);
+
+        tapArrow();
+        assertEquals("the room isn't as it was", before, look(rooms));
+        assertFalse("a room is still held", PageUnderBar.holds());
+    }
+
+    /** Shop scrolls the same way: a video in its banner, or on a product, makes no room of it. */
+    @Test
+    public void aVideoInShopsBannerOrOnAProductHoldsNothingBack() {
+        turnOn();
+        FrameLayout shop = scroller();
+        FrameLayout banner = new FrameLayout(activity);
+        banner.addView(new TextureView(activity));
+        shop.addView(banner, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Mall.HEADER));
+        FrameLayout page = new FrameLayout(activity);
+        ScrollView products = new ScrollView(activity);
+        products.addView(new TextureView(activity), new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 600));
+        FrameLayout.LayoutParams at = new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
+        at.bottomMargin = BAR;
+        page.addView(products, at);
+        shop.addView(page);
+        pick(shop);
+
+        tapArrow();
+        assertAway();
+        assertEquals("an empty strip where the bar was", HEIGHT, end(products), 0f);
     }
 
     /** Shop on 48.3.3 stops 9dp over the bar, by a margin, and shows no list until it has loaded. */

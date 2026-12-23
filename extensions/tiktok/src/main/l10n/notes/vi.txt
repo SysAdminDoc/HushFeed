@@ -1,3 +1,71 @@
+## Unreleased
+
+* Giữ LIVE bạn phát ở chất lượng như lúc bắt đầu.
+* Mở máy ảnh từ menu khi nhấn giữ thẻ Trang chủ.
+* Làm mới Dành cho bạn từ menu khi nhấn giữ thẻ Trang chủ.
+* Chọn thời gian giữ danh sách Dành cho bạn, từ 6 giờ đến 3 ngày.
+* Ẩn từ tìm kiếm trong chú thích.
+* Ẩn hashtag trong chú thích.
+* Ẩn đường mảnh phía trên thanh dưới cùng.
+* Ẩn nhãn bình luận đầu tiên.
+* Ẩn Xem bản dịch dưới chú thích.
+* Đặt video dọc vào giữa khoảng trống của nó.
+* Làm mờ video phía sau bình luận.
+* Giữ lại bình luận LIVE bị người kiểm duyệt xóa.
+* Cho video tiếp theo trượt vào chậm hơn sau khi vuốt.
+* Tìm hình ảnh trên màn hình từ menu khi nhấn giữ thẻ Trang chủ.
+* Ẩn dấu + trên ảnh hồ sơ của chính bạn.
+* Ẩn nhãn và biểu ngữ trên video do AI tạo.
+* Báo cáo chẩn đoán đếm chú thích nào có sẵn bản dịch.
+* Thanh tìm kiếm trong suốt cũng làm trong các liên kết khác ở chỗ đó.
+* Dừng phân tích cũng dừng các lệnh giám sát của TikTok.
+* Bảng xếp hạng ngày và trang fan club của LIVE đen hoàn toàn trong chế độ tối AMOLED.
+* Báo cáo chẩn đoán liệt kê các nhãn và nút TikTok muốn đặt trên video của bạn.
+* Khi mở bình luận, video lại dời lên phía trên.
+* Video vừa màn hình trở về đúng chỗ khi bạn đóng bình luận.
+* Thanh dưới trong suốt tốn ít pin hơn ở một số video.
+* Các nút chuyển xuống dưới luôn nằm trên thanh dưới cùng ở mọi video.
+* Ghi chú đăng lại không còn nhấp nháy khi các nút ở dưới.
+* Các nút chuyển xuống dưới được chia đều.
+* Kiểm tra bảo mật của TikTok lại nhận đúng quốc gia SIM bạn chọn.
+* Có thể cất thanh dưới cùng ở mọi thẻ.
+* LIVE trong Dành cho bạn chạm đến đáy màn hình khi thanh được cất.
+* Dành cho bạn quay lại video của bạn sau khi vuốt TikTok khỏi ứng dụng gần đây.
+* Danh sách Dành cho bạn được lưu ngay khi bạn đang xem.
+* Vòng tròn tin lớn không còn cắt mất tên bên dưới.
+* Thẻ bài hát không còn mở đè lên video tiếp theo.
+* Nhãn trên video tạm dừng đọc được trên nền ảnh trắng.
+* Bảng chia sẻ hiện đủ số nút trọn vẹn bạn đã chọn.
+* Tin nhắn ngắn không còn đẩy từ cuối xuống dòng trên điện thoại Samsung.
+* Nhấn giữ để tăng tốc không còn mở cả menu.
+* Ẩn ảnh hồ sơ không còn đụng đến dấu + của nó.
+* Tạo bộ sưu tập mới cũng được ẩn trên hồ sơ của bạn.
+* Ẩn tên người sáng tạo không còn cắt mất ngày của bài đăng ảnh.
+* Nhấn giữ Thích không còn tăng tốc video.
+* Một lần nhấn giữ chỉ mở một menu.
+* Thanh kính trở lại hình dạng khi bạn trượt sang thẻ khác.
+* LIVE tiếp theo hoạt động trong cửa sổ nhỏ.
+* Nhãn vị trí cũng được ẩn trong kết quả tìm kiếm.
+* Mục Yêu thích trên hồ sơ của bạn cũng chạy dưới thanh.
+* Các dòng xếp hạng ngày của LIVE tối ngay khi xuất hiện.
+* Chú thích phía trên bình luận trong suốt không còn ô đặc.
+* Video vừa màn hình không còn rung lên xuống.
+* Cất thanh không còn làm video dọc to ra.
+* Video dọc ở nguyên chỗ TikTok đặt phía trên thanh đặc.
+* Làm mờ bình luận áp dụng cả cho bài đăng ảnh.
+* Lượt tìm gần đây bị xóa trong cài đặt biến mất ngay.
+* Sửa số tin chưa đọc của cuộc trò chuyện không còn đóng TikTok.
+* Tin mới nhất trước cũng sắp xếp Hộp thư.
+* Làm mờ video sau thanh chỉ cần khoảng một nửa phần vẽ thêm.
+* Bong bóng Thoughts theo kích thước vòng tròn tin.
+* Thanh tìm kiếm dưới video được ẩn ở mọi video.
+* Ẩn khảo sát cũng bỏ nút Theo dõi đứng riêng dưới video.
+* Tin mới nhất trước sắp xếp mọi người bạn theo dõi.
+* Xem thời điểm tin nhắn được đọc ngay trong cuộc trò chuyện.
+* Thông báo chặn bao gồm nhiều người hơn hẳn.
+* Bảng xếp hạng người xem LIVE hiện điểm đầy đủ.
+* Người ủng hộ trong trận đấu hiện điểm đầy đủ.
+
 ## 0.89.0 (2026-12-22)
 
 * Ngăn thao tác vuốt xuống khóa tốc độ 2x.

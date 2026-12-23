@@ -1,3 +1,71 @@
+## Unreleased
+
+* Halte ein eigenes LIVE auf der Qualität, mit der es begonnen hat.
+* Öffne die Kamera über das Menü des gedrückt gehaltenen Start-Tabs.
+* Aktualisiere „Für dich“ über das Menü des gedrückt gehaltenen Start-Tabs.
+* Lege fest, wie lange die „Für dich“-Liste erhalten bleibt, von 6 Stunden bis 3 Tage.
+* Blende Suchwörter in Beschreibungen aus.
+* Blende Hashtags in Beschreibungen aus.
+* Blende die dünne Linie über der unteren Leiste aus.
+* Blende den Hinweis „Erster Kommentar“ aus.
+* Blende „Übersetzung anzeigen“ unter Beschreibungen aus.
+* Setze hohe Videos in die Mitte ihres Platzes.
+* Zeige das Video hinter den Kommentaren unscharf.
+* Behalte LIVE-Kommentare, die Moderatoren löschen.
+* Lass das nächste Video nach dem Wischen langsamer hereingleiten.
+* Suche das Bild auf dem Bildschirm über das Menü des gedrückt gehaltenen Start-Tabs.
+* Blende das + auf deinem eigenen Profilbild aus.
+* Blende Hinweis und Banner bei KI-generierten Videos aus.
+* Der Diagnosebericht zählt, welche Beschreibungen mit Übersetzung kamen.
+* Eine durchsichtige Suchleiste macht auch die anderen Links an dieser Stelle durchsichtig.
+* Wer Analysen stoppt, stoppt auch TikToks Überwachungsbefehle.
+* Die LIVE-Tagesrangliste und die Fanclub-Seite sind im AMOLED-Dunkelmodus ganz schwarz.
+* Der Diagnosebericht nennt die Hinweise und Buttons, die TikTok auf deinen Videos zeigen wollte.
+* Beim Öffnen der Kommentare rückt das Video wieder über sie.
+* Ein eingepasstes Video kehrt nach dem Schließen der Kommentare genau an seinen Platz zurück.
+* Eine durchsichtige untere Leiste braucht bei manchen Videos weniger Akku.
+* Nach unten verschobene Buttons bleiben bei jedem Video über der unteren Leiste.
+* Der Hinweis „repostet“ flackert mit Buttons am unteren Rand nicht mehr.
+* Nach unten verschobene Buttons sind gleichmäßig verteilt.
+* TikToks Sicherheitsprüfung bekommt wieder das SIM-Land, das du gewählt hast.
+* Die untere Leiste lässt sich in jedem Tab wegschieben.
+* Ein LIVE in „Für dich“ reicht bei weggeschobener Leiste bis zum unteren Rand.
+* „Für dich“ kehrt zu deinem Video zurück, wenn du TikTok aus den letzten Apps gewischt hast.
+* Die behaltene „Für dich“-Liste wird schon beim Ansehen gespeichert.
+* Große Story-Kreise schneiden die Namen darunter nicht mehr ab.
+* Die Songkarte öffnet sich nicht mehr über dem nächsten Video.
+* Beschriftungen auf einem pausierten Video sind auch über einem weißen Bild lesbar.
+* Das Teilen-Menü zeigt so viele ganze Buttons, wie du gewählt hast.
+* Kurze Nachrichten brechen ihr letztes Wort auf Samsung-Handys nicht mehr um.
+* Gedrückthalten zum Beschleunigen öffnet nicht mehr zusätzlich das Menü.
+* Dein ausgeblendetes Profilbild lässt das + in Ruhe.
+* „Neue Sammlung erstellen“ ist auch in deinem Profil ausgeblendet.
+* Ein ausgeblendeter Name schneidet das Datum von Fotobeiträgen nicht mehr ab.
+* Gedrückthalten von „Gefällt mir“ beschleunigt das Video nicht mehr.
+* Einmal gedrückt halten öffnet nur noch ein Menü.
+* Die Glasleiste federt zurück, wenn du zu einem anderen Tab gleitest.
+* „Nächstes LIVE“ funktioniert im kleinen Fenster.
+* Ortshinweise sind auch in Suchergebnissen ausgeblendet.
+* Auch die Favoriten in deinem Profil laufen unter der Leiste weiter.
+* Zeilen der LIVE-Tagesrangliste sind sofort dunkel.
+* Die Beschreibung über durchsichtigen Kommentaren hat keine festen Kästen mehr.
+* Eingepasste Videos wackeln nicht mehr auf und ab.
+* Beim Wegschieben der Leiste wird ein hohes Video nicht mehr größer.
+* Hohe Videos bleiben über einer festen Leiste dort, wo TikTok sie hinsetzt.
+* Die Unschärfe hinter Kommentaren gilt auch für Fotobeiträge.
+* Eine gelöschte letzte Suche in den Einstellungen verschwindet sofort.
+* Das Ändern der Zahl ungelesener Nachrichten schließt TikTok nicht mehr.
+* „Neueste Storys zuerst“ sortiert auch den Posteingang.
+* Das unscharfe Video hinter der Leiste braucht etwa halb so viel zusätzliche Zeichenarbeit.
+* Thoughts-Blasen folgen der Größe der Story-Kreise.
+* Die Suchleiste unter Videos ist bei jedem Video ausgeblendet.
+* „Umfragen ausblenden“ entfernt auch den einzelnen Folgen-Button unter Videos.
+* „Neueste Storys zuerst“ sortiert alle, denen du folgst, egal wie viele.
+* Sieh auch im Chat, wann eine Nachricht gesehen wurde.
+* Hinweise auf Blockierungen erfassen viel mehr Personen.
+* Die Zuschauer-Rangliste im LIVE zeigt volle Punktzahlen.
+* Unterstützer in LIVE-Battles haben volle Punktzahlen.
+
 ## 0.89.0 (2026-12-22)
 
 * Verhindere, dass 2x beim Ziehen nach unten einrastet.

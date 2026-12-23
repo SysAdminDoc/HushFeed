@@ -1,3 +1,71 @@
+## Unreleased
+
+* Jaga LIVE yang kamu siarkan pada kualitas awalnya.
+* Buka kamera dari menu tekan lama tab Beranda.
+* Segarkan Untuk Kamu dari menu tekan lama tab Beranda.
+* Pilih berapa lama daftar Untuk Kamu disimpan, dari 6 jam sampai 3 hari.
+* Sembunyikan kata pencarian di keterangan.
+* Sembunyikan hashtag di keterangan.
+* Sembunyikan garis tipis di atas bilah bawah.
+* Sembunyikan label komentar pertama.
+* Sembunyikan Lihat terjemahan di bawah keterangan.
+* Taruh video tinggi di tengah ruangnya.
+* Buramkan video di belakang komentar.
+* Simpan komentar LIVE yang dihapus moderator.
+* Buat video berikutnya masuk lebih pelan setelah digeser.
+* Cari gambar di layar dari menu tekan lama tab Beranda.
+* Sembunyikan + di foto profilmu sendiri.
+* Sembunyikan label dan banner pada video buatan AI.
+* Laporan diagnostik menghitung keterangan mana yang datang dengan terjemahan.
+* Bilah pencarian transparan juga membuat tautan lain di tempat itu transparan.
+* Menghentikan analitik juga menghentikan perintah pemantauan TikTok.
+* Peringkat harian dan halaman klub penggemar LIVE sepenuhnya hitam di mode gelap AMOLED.
+* Laporan diagnostik mencantumkan label dan tombol yang ingin dipasang TikTok di videomu.
+* Saat komentar dibuka, video kembali naik ke atasnya.
+* Video yang dipaskan kembali ke tempat persisnya saat komentar ditutup.
+* Bilah bawah transparan memakai lebih sedikit baterai pada beberapa video.
+* Tombol yang dipindah ke bawah tetap di atas bilah bawah di setiap video.
+* Catatan posting ulang tidak lagi berkedip saat tombol ada di bawah.
+* Tombol yang dipindah ke bawah tersebar merata.
+* Pemeriksaan keamanan TikTok kembali menerima negara SIM pilihanmu.
+* Bilah bawah bisa disimpan di semua tab.
+* LIVE di Untuk Kamu mencapai dasar layar saat bilah disimpan.
+* Untuk Kamu kembali ke videomu setelah TikTok digeser keluar dari aplikasi terbaru.
+* Daftar Untuk Kamu yang disimpan ditulis selagi kamu menonton.
+* Lingkaran cerita besar tidak lagi memotong nama di bawahnya.
+* Kartu lagu tidak lagi terbuka di atas video berikutnya.
+* Label pada video yang dijeda terbaca di atas gambar putih.
+* Menu bagikan menampilkan tombol utuh sebanyak pilihanmu.
+* Pesan pendek tidak lagi memindahkan kata terakhir ke baris baru di ponsel Samsung.
+* Menekan lama untuk mempercepat tidak lagi ikut membuka menu.
+* Menyembunyikan foto profilmu tidak mengusik tanda + di sana.
+* Buat koleksi baru juga disembunyikan di profilmu.
+* Menyembunyikan nama kreator tidak lagi memotong tanggal postingan foto.
+* Menekan lama Suka tidak lagi mempercepat video.
+* Satu tekan lama hanya membuka satu menu.
+* Bilah kaca kembali ke bentuknya setelah kamu bergeser ke tab lain.
+* LIVE berikutnya berfungsi di jendela kecil.
+* Label lokasi juga disembunyikan di hasil pencarian.
+* Favorit di profilmu juga lewat di bawah bilah.
+* Baris peringkat harian LIVE langsung gelap begitu muncul.
+* Keterangan di atas komentar transparan tidak lagi punya kotak padat.
+* Video yang dipaskan tidak lagi bergetar naik turun.
+* Menyimpan bilah tidak lagi memperbesar video tinggi.
+* Video tinggi tetap di tempat yang ditentukan TikTok di atas bilah padat.
+* Buram komentar juga berlaku untuk postingan foto.
+* Pencarian terbaru yang dihapus di setelan langsung hilang.
+* Mengubah jumlah belum dibaca di obrolan tidak lagi menutup TikTok.
+* Cerita terbaru dulu juga mengurutkan Kotak Masuk.
+* Memburamkan video di belakang bilah butuh sekitar setengah gambar tambahan.
+* Balon Thoughts mengikuti ukuran lingkaran cerita.
+* Bilah pencarian di bawah video disembunyikan di setiap video.
+* Sembunyikan survei juga menghapus tombol Ikuti tunggal di bawah video.
+* Cerita terbaru dulu mengurutkan semua orang yang kamu ikuti.
+* Lihat kapan pesan dilihat di dalam obrolan juga.
+* Pemberitahuan blokir mencakup jauh lebih banyak orang.
+* Peringkat penonton di LIVE menampilkan skor lengkap.
+* Pendukung pertarungan menampilkan skor lengkap.
+
 ## 0.89.0 (2026-12-22)
 
 * Cegah geseran ke bawah mengunci kecepatan 2x.

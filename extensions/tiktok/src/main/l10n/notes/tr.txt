@@ -1,3 +1,71 @@
+## Unreleased
+
+* Yaptığın LIVE yayınını başladığı kalitede tut.
+* Ana Sayfa'ya basılı tutunca açılan menüden kamerayı aç.
+* Ana Sayfa'ya basılı tutunca açılan menüden Senin İçin'i yenile.
+* Senin İçin listesinin ne kadar saklanacağını seç, 6 saatten 3 güne kadar.
+* Açıklamalardaki arama kelimelerini gizle.
+* Açıklamalardaki hashtag'leri gizle.
+* Alt çubuğun üstündeki ince çizgiyi gizle.
+* İlk yorum etiketini gizle.
+* Açıklamaların altındaki Çeviriye bak seçeneğini gizle.
+* Uzun videoları alanlarının ortasına yerleştir.
+* Yorumların arkasındaki videoyu bulanıklaştır.
+* Moderatörlerin sildiği LIVE yorumlarını sakla.
+* Kaydırınca sonraki videonun daha yavaş gelmesini sağla.
+* Ana Sayfa'ya basılı tutunca açılan menüden ekrandaki görseli ara.
+* Kendi profil fotoğrafındaki + işaretini gizle.
+* Yapay zekayla üretilen videolardaki etiketi ve bantları gizle.
+* Tanılama raporu hangi açıklamaların çeviriyle geldiğini sayar.
+* Saydam arama çubuğu o yerdeki diğer bağlantıları da saydam yapar.
+* Analizi durdurmak TikTok'un izleme komutlarını da durdurur.
+* LIVE günlük sıralaması ve hayran kulübü sayfası AMOLED karanlık modda tamamen siyah.
+* Tanılama raporu TikTok'un videolarına koymak istediği etiketleri ve düğmeleri listeler.
+* Yorumları açınca video yine onların üstüne çıkıyor.
+* Sığdırılan video, yorumları kapatınca tam yerine dönüyor.
+* Saydam alt çubuk bazı videolarda daha az pil harcıyor.
+* Alta taşınan düğmeler her videoda alt çubuğun üstünde kalıyor.
+* Düğmeler alttayken yeniden paylaşım notu artık titremiyor.
+* Alta taşınan düğmeler eşit aralıklı diziliyor.
+* TikTok'un güvenlik denetimi yine seçtiğin SIM ülkesini alıyor.
+* Alt çubuk her sekmede kapatılabiliyor.
+* Çubuk kapalıyken Senin İçin'deki LIVE ekranın altına kadar uzanıyor.
+* TikTok'u son uygulamalardan kaydırıp attıktan sonra Senin İçin videona dönüyor.
+* Saklanan Senin İçin listesi sen izlerken kaydediliyor.
+* Büyük hikaye halkaları altlarındaki adları artık kesmiyor.
+* Şarkı kartı artık sonraki videonun üstünde açılmıyor.
+* Duraklatılan videodaki etiketler beyaz görüntü üstünde de okunuyor.
+* Paylaşım menüsü seçtiğin sayıda düğmeyi tam gösteriyor.
+* Kısa mesajlar Samsung telefonlarda son kelimeyi artık alt satıra atmıyor.
+* Hızlandırmak için basılı tutmak artık menüyü de açmıyor.
+* Profil fotoğrafını gizlemek + işaretine dokunmuyor.
+* Yeni koleksiyon oluştur seçeneği profilinde de gizleniyor.
+* İçerik üreticisinin adını gizlemek fotoğraf gönderisinin tarihini artık kesmiyor.
+* Beğen'e basılı tutmak artık videoyu hızlandırmıyor.
+* Bir basılı tutma yalnızca bir menü açıyor.
+* Cam çubuk başka sekmeye kaydırınca eski biçimine dönüyor.
+* Sonraki LIVE küçük pencerede çalışıyor.
+* Konum etiketleri arama sonuçlarında da gizleniyor.
+* Profilindeki Favoriler de çubuğun altından geçiyor.
+* LIVE günlük sıralamasının satırları görünür görünmez koyu.
+* Saydam yorumların üstündeki açıklamada artık dolu kutular yok.
+* Sığdırılan videolar artık yukarı aşağı titremiyor.
+* Çubuğu kapatmak uzun videoyu artık büyütmüyor.
+* Uzun videolar dolu çubuğun üstünde TikTok'un koyduğu yerde kalıyor.
+* Yorum bulanıklığı fotoğraf gönderilerinde de çalışıyor.
+* Ayarlarda silinen son arama hemen kayboluyor.
+* Sohbetin okunmamış sayısını düzenlemek artık TikTok'u kapatmıyor.
+* Önce en yeni hikayeler seçeneği Gelen kutusunu da sıralıyor.
+* Çubuğun arkasındaki videoyu bulanıklaştırmak ek çizimin yaklaşık yarısını istiyor.
+* Thoughts balonları hikaye halkalarının boyutuna uyuyor.
+* Videoların altındaki arama çubuğu her videoda gizleniyor.
+* Anketleri gizle, videoların altındaki tek Takip et düğmesini de kaldırıyor.
+* Önce en yeni hikayeler, takip ettiğin herkesi sıralıyor.
+* Bir mesajın ne zaman görüldüğünü sohbetin içinde de gör.
+* Engelleme bildirimleri çok daha fazla kişiyi kapsıyor.
+* LIVE izleyici sıralaması tam puanları gösteriyor.
+* Düello destekçileri tam puanlarıyla görünüyor.
+
 ## 0.89.0 (2026-12-22)
 
 * Aşağı kaydırınca 2x hızın kilitlenmesini önle.

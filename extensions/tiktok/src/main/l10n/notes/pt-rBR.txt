@@ -1,3 +1,71 @@
+## Unreleased
+
+* Mantenha sua LIVE na qualidade com que começou.
+* Abra a câmera pelo menu ao segurar Início.
+* Atualize o Para você pelo menu ao segurar Início.
+* Escolha por quanto tempo a lista do Para você é guardada, de 6 horas a 3 dias.
+* Oculte as palavras de busca nas legendas.
+* Oculte as hashtags nas legendas.
+* Oculte a linha fina acima da barra inferior.
+* Oculte o rótulo de primeiro comentário.
+* Oculte Ver tradução abaixo das legendas.
+* Coloque vídeos altos no meio do espaço deles.
+* Desfoque o vídeo atrás dos comentários.
+* Guarde os comentários de LIVE que os moderadores apagam.
+* Faça o próximo vídeo entrar mais devagar ao deslizar.
+* Pesquise a imagem na tela pelo menu ao segurar Início.
+* Oculte o + da sua própria foto de perfil.
+* Oculte o rótulo e os avisos de vídeos gerados por IA.
+* O relatório de diagnóstico conta quais legendas vieram com tradução.
+* A barra de pesquisa transparente também limpa os outros links daquele lugar.
+* Parar as análises também para os comandos de monitoramento do TikTok.
+* O ranking diário e o fã-clube da LIVE ficam totalmente pretos no modo AMOLED.
+* O relatório de diagnóstico lista os rótulos e botões que o TikTok quis pôr nos seus vídeos.
+* Ao abrir os comentários, o vídeo volta a subir acima deles.
+* Um vídeo ajustado volta ao lugar exato quando você fecha os comentários.
+* A barra inferior transparente gasta menos bateria em alguns vídeos.
+* Os botões movidos para baixo ficam acima da barra em todos os vídeos.
+* O aviso de republicado não pisca mais com os botões embaixo.
+* Os botões movidos para baixo ficam distribuídos por igual.
+* A verificação de segurança do TikTok volta a receber o país do chip que você escolheu.
+* A barra inferior pode ser recolhida em todas as abas.
+* Uma LIVE no Para você chega ao fim da tela com a barra recolhida.
+* O Para você volta ao seu vídeo depois que você tira o TikTok dos Recentes.
+* A lista guardada do Para você é salva enquanto você assiste.
+* Círculos de stories grandes não cortam mais os nomes abaixo deles.
+* O cartão da música não abre mais sobre o próximo vídeo.
+* Os rótulos de um vídeo pausado ficam legíveis sobre uma imagem branca.
+* O menu de compartilhar mostra tantos botões inteiros quantos você escolheu.
+* Mensagens curtas não jogam mais a última palavra para outra linha em celulares Samsung.
+* Segurar para acelerar não abre mais o menu junto.
+* Ocultar sua foto de perfil não mexe mais no + dela.
+* Criar nova coleção também fica oculto no seu perfil.
+* Ocultar o nome do criador não corta mais a data dos posts de foto.
+* Segurar Curtir não acelera mais o vídeo.
+* Um toque longo abre só um menu.
+* A barra de vidro volta ao formato quando você desliza para outra aba.
+* Próxima LIVE funciona na janela pequena.
+* Os rótulos de local também ficam ocultos nos resultados de pesquisa.
+* Os Favoritos do seu perfil também passam por baixo da barra.
+* As linhas do ranking diário da LIVE já aparecem escuras.
+* A legenda acima dos comentários transparentes não tem mais caixas sólidas.
+* Vídeos ajustados não tremem mais para cima e para baixo.
+* Recolher a barra não aumenta mais um vídeo alto.
+* Vídeos altos ficam onde o TikTok os coloca acima de uma barra sólida.
+* O desfoque dos comentários também vale para posts de foto.
+* Uma pesquisa recente apagada nas configurações some na hora.
+* Editar a contagem de não lidas de um chat não fecha mais o TikTok.
+* Stories mais novos primeiro também ordena a Caixa de entrada.
+* Desfocar o vídeo atrás da barra usa cerca de metade do desenho extra.
+* Os balões do Thoughts seguem o tamanho dos círculos de stories.
+* A barra de pesquisa abaixo dos vídeos fica oculta em todos.
+* Ocultar pesquisas de opinião também tira o botão Seguir sozinho abaixo dos vídeos.
+* Stories mais novos primeiro ordena todas as pessoas que você segue.
+* Veja também dentro do chat quando uma mensagem foi vista.
+* Os avisos de bloqueio cobrem muito mais pessoas.
+* O ranking de espectadores da LIVE mostra pontuações completas.
+* Os apoiadores de uma batalha mostram pontuações completas.
+
 ## 0.89.0 (2026-12-22)
 
 * Evite que deslizar para baixo trave a velocidade em 2x.

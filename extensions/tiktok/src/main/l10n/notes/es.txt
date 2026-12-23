@@ -1,3 +1,71 @@
+## Unreleased
+
+* Mantén tu LIVE con la calidad con la que empezó.
+* Abre la cámara desde el menú al mantener pulsado Inicio.
+* Actualiza Para ti desde el menú al mantener pulsado Inicio.
+* Elige cuánto se guarda la lista de Para ti, de 6 horas a 3 días.
+* Oculta las palabras de búsqueda en las descripciones.
+* Oculta los hashtags en las descripciones.
+* Oculta la línea fina sobre la barra inferior.
+* Oculta la etiqueta de primer comentario.
+* Oculta Ver traducción debajo de las descripciones.
+* Coloca los vídeos altos en el centro de su espacio.
+* Desenfoca el vídeo detrás de los comentarios.
+* Conserva los comentarios de un LIVE que borran los moderadores.
+* Haz que el siguiente vídeo entre más despacio al deslizar.
+* Busca la imagen en pantalla desde el menú al mantener pulsado Inicio.
+* Oculta el + de tu propia foto de perfil.
+* Oculta la etiqueta y los avisos de los vídeos generados con IA.
+* El informe de diagnóstico cuenta qué descripciones llegaron con traducción.
+* La barra de búsqueda transparente también aclara los demás enlaces de ese sitio.
+* Al detener los análisis también se detienen las órdenes de supervisión de TikTok.
+* La clasificación diaria y el club de fans de los LIVE son totalmente negros en modo AMOLED.
+* El informe de diagnóstico enumera las etiquetas y botones que TikTok quiso poner en tus vídeos.
+* Al abrir los comentarios, el vídeo vuelve a subir por encima.
+* Un vídeo ajustado vuelve a su sitio exacto al cerrar los comentarios.
+* La barra inferior transparente gasta menos batería en algunos vídeos.
+* Los botones movidos abajo quedan sobre la barra inferior en todos los vídeos.
+* El aviso de republicado ya no parpadea con los botones abajo.
+* Los botones movidos abajo se reparten por igual.
+* La comprobación de seguridad de TikTok vuelve a recibir el país de SIM que elegiste.
+* La barra inferior se puede esconder en todas las pestañas.
+* Un LIVE en Para ti llega al borde inferior con la barra escondida.
+* Para ti vuelve a tu vídeo después de quitar TikTok de Recientes.
+* La lista guardada de Para ti se guarda mientras miras.
+* Los círculos de historias grandes ya no cortan los nombres de debajo.
+* La tarjeta de la canción ya no se abre sobre el siguiente vídeo.
+* Las etiquetas de un vídeo en pausa se leen sobre una imagen blanca.
+* El menú de compartir muestra tantos botones enteros como elegiste.
+* Los mensajes cortos ya no pasan la última palabra a otra línea en móviles Samsung.
+* Mantener pulsado para acelerar ya no abre también el menú.
+* Al ocultar tu foto de perfil, su + se queda como está.
+* Crear nueva colección también se oculta en tu perfil.
+* Ocultar el nombre del creador ya no corta la fecha de las fotos.
+* Mantener pulsado Me gusta ya no acelera el vídeo.
+* Una pulsación larga abre un solo menú.
+* La barra de cristal vuelve a su forma al deslizar a otra pestaña.
+* LIVE siguiente funciona en la ventana pequeña.
+* Las etiquetas de ubicación también se ocultan en los resultados de búsqueda.
+* Favoritos de tu perfil también pasa por debajo de la barra.
+* Las filas de la clasificación diaria de LIVE salen oscuras desde el principio.
+* La descripción sobre los comentarios transparentes ya no tiene recuadros sólidos.
+* Los vídeos ajustados ya no tiemblan arriba y abajo.
+* Esconder la barra ya no agranda un vídeo alto.
+* Los vídeos altos se quedan donde los pone TikTok sobre una barra sólida.
+* El desenfoque de los comentarios también cubre las fotos.
+* Al borrar una búsqueda reciente de los ajustes, desaparece al momento.
+* Editar los mensajes sin leer de un chat ya no cierra TikTok.
+* Historias más nuevas primero también ordena la bandeja de entrada.
+* Desenfocar el vídeo tras la barra necesita la mitad del dibujo adicional.
+* Las burbujas de Thoughts siguen el tamaño de los círculos de historias.
+* La barra de búsqueda debajo de los vídeos se oculta en todos.
+* Ocultar encuestas también quita el botón Seguir suelto bajo los vídeos.
+* Historias más nuevas primero ordena a todas las personas que sigues.
+* Mira también dentro del chat cuándo se vio un mensaje.
+* Los avisos de bloqueo abarcan a muchas más personas.
+* La clasificación de espectadores de un LIVE muestra puntuaciones completas.
+* Los participantes de una batalla muestran puntuaciones completas.
+
 ## 0.89.0 (2026-12-22)
 
 * Evita que la velocidad 2x se bloquee al deslizar hacia abajo.

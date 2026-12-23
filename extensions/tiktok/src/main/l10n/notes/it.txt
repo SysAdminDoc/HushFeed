@@ -1,3 +1,71 @@
+## Unreleased
+
+* Mantieni la tua LIVE alla qualità con cui è iniziata.
+* Apri la fotocamera dal menu tenendo premuto Home.
+* Aggiorna Per te dal menu tenendo premuto Home.
+* Scegli per quanto conservare l’elenco Per te, da 6 ore a 3 giorni.
+* Nascondi le parole di ricerca nelle didascalie.
+* Nascondi gli hashtag nelle didascalie.
+* Nascondi la linea sottile sopra la barra in basso.
+* Nascondi l’etichetta del primo commento.
+* Nascondi Vedi traduzione sotto le didascalie.
+* Metti i video alti al centro del loro spazio.
+* Sfoca il video dietro i commenti.
+* Conserva i commenti LIVE eliminati dai moderatori.
+* Fai entrare più lentamente il video successivo quando scorri.
+* Cerca l’immagine sullo schermo dal menu tenendo premuto Home.
+* Nascondi il + sulla tua foto del profilo.
+* Nascondi l’etichetta e i banner sui video generati con l’IA.
+* Il rapporto di diagnostica conta quali didascalie avevano una traduzione.
+* La barra di ricerca trasparente rende trasparenti anche gli altri link in quel punto.
+* Bloccare le analisi ferma anche i comandi di monitoraggio di TikTok.
+* La classifica giornaliera e il fan club delle LIVE sono del tutto neri in modalità AMOLED.
+* Il rapporto di diagnostica elenca le etichette e i pulsanti che TikTok voleva sui tuoi video.
+* Aprendo i commenti il video torna a spostarsi sopra di essi.
+* Un video adattato torna al suo posto esatto quando chiudi i commenti.
+* La barra in basso trasparente consuma meno batteria con alcuni video.
+* I pulsanti spostati in basso restano sopra la barra in ogni video.
+* La nota di ripubblicazione non sfarfalla più con i pulsanti in basso.
+* I pulsanti spostati in basso sono distribuiti in modo uniforme.
+* Il controllo di sicurezza di TikTok riceve di nuovo il paese della SIM che hai scelto.
+* La barra in basso si può nascondere in ogni scheda.
+* Una LIVE in Per te arriva al bordo inferiore con la barra nascosta.
+* Per te torna al tuo video dopo che togli TikTok dalle app recenti.
+* L’elenco Per te conservato viene salvato mentre guardi.
+* I cerchi delle storie grandi non tagliano più i nomi sotto.
+* La scheda del brano non si apre più sul video successivo.
+* Le etichette su un video in pausa si leggono anche su un’immagine bianca.
+* Il menu di condivisione mostra tanti pulsanti interi quanti ne hai scelti.
+* I messaggi brevi non mandano più a capo l’ultima parola sui telefoni Samsung.
+* Tenere premuto per accelerare non apre più anche il menu.
+* Nascondere la tua foto del profilo lascia stare il suo +.
+* Crea nuova raccolta è nascosto anche sul tuo profilo.
+* Nascondere il nome del creator non taglia più la data dei post con foto.
+* Tenere premuto Mi piace non accelera più il video.
+* Una pressione lunga apre un solo menu.
+* La barra di vetro torna in forma quando scivoli su un’altra scheda.
+* LIVE successiva funziona nella finestra piccola.
+* Le etichette dei luoghi sono nascoste anche nei risultati di ricerca.
+* Anche i Preferiti del tuo profilo scorrono sotto la barra.
+* Le righe della classifica giornaliera LIVE sono subito scure.
+* La didascalia sopra i commenti trasparenti non ha più riquadri pieni.
+* I video adattati non tremano più su e giù.
+* Nascondere la barra non ingrandisce più un video alto.
+* I video alti restano dove li mette TikTok sopra una barra piena.
+* La sfocatura dei commenti vale anche per i post con foto.
+* Una ricerca recente eliminata nelle impostazioni sparisce subito.
+* Modificare il numero di messaggi non letti non chiude più TikTok.
+* Storie più recenti prima ordina anche la Posta in arrivo.
+* Sfocare il video dietro la barra richiede circa metà del disegno aggiuntivo.
+* I fumetti di Thoughts seguono la dimensione dei cerchi delle storie.
+* La barra di ricerca sotto i video è nascosta in ogni video.
+* Nascondi sondaggi toglie anche il pulsante Segui da solo sotto i video.
+* Storie più recenti prima ordina tutte le persone che segui.
+* Vedi anche nella chat quando un messaggio è stato visto.
+* Gli avvisi di blocco riguardano molte più persone.
+* La classifica degli spettatori di una LIVE mostra punteggi interi.
+* I sostenitori di una sfida mostrano punteggi interi.
+
 ## 0.89.0 (2026-12-22)
 
 * Evita che scorrere verso il basso blocchi la velocità a 2x.

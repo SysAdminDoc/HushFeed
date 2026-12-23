@@ -1,3 +1,71 @@
+## Unreleased
+
+* Yayımladığın LIVE-ı başladığı keyfiyyətdə saxla.
+* Basılı saxlanan Əsas səhifə menyusundan kameranı aç.
+* Basılı saxlanan Əsas səhifə menyusundan «Sənin üçün» lentini yenilə.
+* «Sənin üçün» siyahısının nə qədər saxlanacağını seç, 6 saatdan 3 günə qədər.
+* Təsvirlərdəki axtarış sözlərini gizlət.
+* Təsvirlərdəki heşteqləri gizlət.
+* Alt panelin üstündəki nazik xətti gizlət.
+* İlk şərh nişanını gizlət.
+* Təsvirlərin altındakı tərcüməyə bax seçimini gizlət.
+* Hündür videoları öz yerinin ortasına qoy.
+* Şərhlərin arxasındakı videonu bulanıqlaşdır.
+* Moderatorların sildiyi LIVE şərhlərini saxla.
+* Sürüşdürəndən sonra növbəti videonu daha yavaş gətir.
+* Basılı saxlanan Əsas səhifə menyusundan ekrandakı şəkli axtar.
+* Öz profil şəklindəki + işarəsini gizlət.
+* Süni intellektlə yaradılan videolardakı nişanı və bannerləri gizlət.
+* Diaqnostika hesabatı hansı təsvirlərin tərcümə ilə gəldiyini sayır.
+* Şəffaf axtarış paneli həmin yerdəki digər keçidləri də şəffaf edir.
+* Analitikanı dayandırmaq TikTok-un nəzarət əmrlərini də dayandırır.
+* LIVE gündəlik reytinqi və fan klubu səhifəsi AMOLED qaranlıq rejimdə tam qaradır.
+* Diaqnostika hesabatı TikTok-un videolarına qoymaq istədiyi nişan və düymələri sadalayır.
+* Şərhləri açanda video yenə onların üstünə qalxır.
+* Sığdırılmış video şərhləri bağlayanda dəqiq yerinə qayıdır.
+* Şəffaf alt panel bəzi videolarda daha az batareya işlədir.
+* Aşağı köçürülən düymələr hər videoda alt panelin üstündə qalır.
+* Düymələr aşağıda olanda təkrar paylaşım qeydi daha titrəmir.
+* Aşağı köçürülən düymələr bərabər paylanır.
+* TikTok-un təhlükəsizlik yoxlaması yenə seçdiyin SIM ölkəsini alır.
+* Alt paneli hər nişanda yığmaq olur.
+* Panel yığılanda «Sənin üçün» lentindəki LIVE ekranın altına çatır.
+* TikTok-u son tətbiqlərdən silkələyəndən sonra «Sənin üçün» videona qayıdır.
+* Saxlanan «Sənin üçün» siyahısı sən baxdıqca yazılır.
+* Böyük hekayə dairələri altdakı adları daha kəsmir.
+* Mahnı kartı daha növbəti videonun üstündə açılmır.
+* Dayandırılmış videodakı yazılar ağ şəklin üstündə də oxunur.
+* Paylaşma menyusu seçdiyin sayda düyməni bütöv göstərir.
+* Qısa mesajlar Samsung telefonlarında son sözü daha yeni sətrə keçirmir.
+* Sürətləndirmək üçün basılı saxlamaq daha menyunu da açmır.
+* Profil şəklini gizlətmək onun + işarəsinə toxunmur.
+* Yeni kolleksiya yarat seçimi profilində də gizlədilir.
+* Müəllifin adını gizlətmək foto paylaşımının tarixini daha kəsmir.
+* Bəyənməyə basılı saxlamaq daha videonu sürətləndirmir.
+* Bir basılı saxlama yalnız bir menyu açır.
+* Şüşə panel başqa nişana sürüşəndə öz formasına qayıdır.
+* Növbəti LIVE kiçik pəncərədə işləyir.
+* Məkan nişanları axtarış nəticələrində də gizlədilir.
+* Profilindəki Sevimlilər də panelin altından keçir.
+* LIVE gündəlik reytinqinin sətirləri dərhal tünd görünür.
+* Şəffaf şərhlərin üstündəki təsvirdə daha dolu qutular yoxdur.
+* Sığdırılmış videolar daha yuxarı-aşağı titrəmir.
+* Paneli yığmaq hündür videonu daha böyütmür.
+* Hündür videolar dolu panelin üstündə TikTok-un qoyduğu yerdə qalır.
+* Şərhlərin bulanıqlığı foto paylaşımlarına da aiddir.
+* Tənzimləmələrdə silinən son axtarış dərhal yox olur.
+* Söhbətin oxunmamış sayını dəyişmək daha TikTok-u bağlamır.
+* Əvvəl ən yeni hekayələr seçimi Gələnlər qutusunu da sıralayır.
+* Panelin arxasındakı videonu bulanıqlaşdırmaq əlavə çəkimin təxminən yarısını istəyir.
+* Thoughts balonları hekayə dairələrinin ölçüsünə uyğunlaşır.
+* Videoların altındakı axtarış paneli hər videoda gizlədilir.
+* Sorğuları gizlətmək videoların altındakı tək İzlə düyməsini də götürür.
+* Əvvəl ən yeni hekayələr seçimi izlədiyin hər kəsi sıralayır.
+* Mesajın nə vaxt görüldüyünü söhbətin içində də gör.
+* Bloklama bildirişləri daha çox insanı əhatə edir.
+* LIVE izləyici reytinqi tam xalları göstərir.
+* Döyüş dəstəkçiləri tam xallarla göstərilir.
+
 ## 0.89.0 (2026-12-22)
 
 * Aşağı sürüşdürəndə 2x sürətin kilidlənməsinin qarşısını al.

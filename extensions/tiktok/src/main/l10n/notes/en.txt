@@ -1,3 +1,71 @@
+## Unreleased
+
+* Keep a LIVE you broadcast at the quality it started with.
+* Open the camera from the menu on a held Home tab.
+* Refresh For You from the menu on a held Home tab.
+* Choose how long the For You list is kept, from 6 hours to 3 days.
+* Hide search words in captions.
+* Hide hashtags in captions.
+* Hide the thin line above the bottom bar.
+* Hide the First comment label.
+* Hide See translation under captions.
+* Put tall videos in the middle of their space.
+* Blur the video behind the comments.
+* Keep LIVE comments that moderators delete.
+* Make the next video slide in more slowly after a swipe.
+* Search the picture on screen from the menu on a held Home tab.
+* Hide the + on your own profile photo.
+* Hide the label and banners on AI-generated videos.
+* The diagnostic report counts which captions came with a translation.
+* A see-through search bar also clears the other links in that spot.
+* Stopping analytics also stops TikTok's monitoring commands.
+* The LIVE daily ranking and fan club page are fully black in AMOLED dark mode.
+* The diagnostic report lists the labels and buttons TikTok wanted on your videos.
+* Opening the comments moves the video up above them again.
+* A fitted video goes back to its exact spot when you close the comments.
+* A see-through bottom bar uses less battery on some videos.
+* Buttons moved to the bottom stay above the bottom bar on every video.
+* The "reposted" note no longer flickers when the buttons are at the bottom.
+* Buttons moved to the bottom are spread evenly.
+* TikTok's security check gets the SIM country you picked again.
+* The bottom bar can be put away on every tab.
+* A LIVE in For You reaches the bottom of the screen with the bar put away.
+* For You comes back to your video after you swipe TikTok out of Recents.
+* The kept For You list is saved while you watch.
+* Large story circles no longer cut off the names under them.
+* The song card no longer opens over the next video.
+* Labels on a paused video are readable over a white picture.
+* The share sheet shows as many whole buttons as you picked.
+* Short messages no longer wrap their last word on Samsung phones.
+* Holding a video to speed it up no longer opens the menu too.
+* Hiding your profile photo leaves its + alone.
+* Create new collection is hidden on your profile too.
+* Hiding the creator name no longer cuts off a photo post's date.
+* Holding Like no longer speeds up the video.
+* One hold opens only one menu.
+* The glass bar springs back after you slide to another tab.
+* Next LIVE works in the small window.
+* Location labels are hidden in search results too.
+* Favorites on your profile runs under the bar too.
+* LIVE daily ranking rows are dark as soon as they appear.
+* The creator's caption above see-through comments no longer has solid boxes.
+* Fitted videos no longer shake up and down.
+* Putting the bar away no longer makes a tall video bigger.
+* Tall videos stay where TikTok puts them above a solid bar.
+* The comment blur covers photo posts too.
+* Deleting a recent settings search removes it right away.
+* Editing a chat's unread count no longer closes TikTok.
+* Newest stories first also sorts the Inbox.
+* Blurring the video behind the bar takes about half the extra drawing.
+* Thoughts bubbles follow the story circle size.
+* The search bar below videos is hidden on every video.
+* Hide surveys also hides the single Follow button under videos.
+* Newest stories first sorts everyone you follow, however many.
+* See when a message was seen inside the chat too.
+* Block notices cover many more people.
+* Viewer rankings in a LIVE show whole scores.
+* Battle contributors show whole scores.
+
 ## 0.89.0 (2026-12-22)
 
 * Stop a downward slide from locking 2x speed.

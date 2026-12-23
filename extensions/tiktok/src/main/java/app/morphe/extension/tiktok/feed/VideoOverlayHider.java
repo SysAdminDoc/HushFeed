@@ -2384,7 +2384,7 @@ public final class VideoOverlayHider {
                 if (block == null || block.getHeight() == 0 || !block.isShown()) continue;
                 float barInPager = barTop - SeeThroughBottomBar.topInWindow((View) cell.getParent());
                 if (cell.getHeight() > barInPager || barAway) {
-                    placeLivePicture(cell, block, bar, seeThroughBar ? 1f : CollapsibleBar.share(), lifts);
+                    placeLivePicture(cell, block, bar, seeThroughBar, lifts);
                 }
                 Float ours = LIVE_CAPTIONS_LIFTED.get(block);
                 float bottomInCell = SeeThroughBottomBar.topInWindow(block) - (ours == null ? 0f : ours)
@@ -2405,14 +2405,15 @@ public final class VideoOverlayHider {
      * A portrait LIVE can keep a short black band inside the expanded cell (#259). Move its
      * picture down by that band, or move the player slot when that slot clips the picture.
      * Measure as drawn, in the cell's own coordinates even during a swipe. Neither the player
-     * size nor the glass blur's coverage threshold changes. {@code share} is how much of the way it
-     * goes, for a solid bar on its way out.
+     * size nor the glass blur's coverage threshold changes. Under a see-through bar it goes all the
+     * way, and with a solid one as far as that bar is put away.
      */
-    private static void placeLivePicture(View cell, View caption, View bar, float share, Map<View, Float> lifts) {
+    private static void placeLivePicture(View cell, View caption, View bar, boolean seeThroughBar,
+                                         Map<View, Float> lifts) {
         View picture = livePicture(cell, cell.getWidth(), cell.getHeight(), 0);
         if (picture == null) return;
         Rect bounds = GlassVideoBlur.boundsInWindow(picture);
-        if (bounds.height() < cell.getHeight() && Settings.ONLY_FULL_VIDEOS_UNDER_BARS.get()
+        if (seeThroughBar && bounds.height() < cell.getHeight() && Settings.ONLY_FULL_VIDEOS_UNDER_BARS.get()
                 && !VideoFit.fillsScreen()) return;
         int end = GlassVideoBlur.boundsInWindow(cell).bottom;
         int ours = 0;
@@ -2435,7 +2436,7 @@ public final class VideoOverlayHider {
             if (previous != null && at.getTranslationY() == previous) ours -= Math.round(previous);
         }
         if (gap <= 0 || gap > bar.getHeight() * 1.5f || move.findViewById(caption.getId()) != null) return;
-        lifts.put(move, (float) -Math.round(gap * share));
+        lifts.put(move, (float) -Math.round(gap * (seeThroughBar ? 1f : CollapsibleBar.share())));
     }
 
     @Nullable

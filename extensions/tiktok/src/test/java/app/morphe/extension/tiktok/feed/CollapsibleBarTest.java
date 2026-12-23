@@ -921,6 +921,36 @@ public class CollapsibleBarTest {
         }
     }
 
+    /**
+     * Only videos that fill the screen go under the bars belongs to the see-through bar. Left on
+     * from before, with that bar off, it kept a LIVE's black band at the edge under the arrow.
+     */
+    @Test
+    public void withASolidBarTheFullVideosSwitchHoldsNoLiveBack() {
+        VideoOverlayHider.resolveForTests("48.3.3:pmi", LIVE_CAPTION_ID);
+        Settings.ONLY_FULL_VIDEOS_UNDER_BARS.save(true);
+        try {
+            open(BAR, 0);
+            cell.root.removeView(cell.layer);
+            android.view.TextureView stream = new android.view.TextureView(activity);
+            FrameLayout.LayoutParams at = new FrameLayout.LayoutParams(WIDTH, 1920, Gravity.BOTTOM);
+            at.bottomMargin = 79;
+            cell.root.addView(stream, at);
+            View caption = new View(activity);
+            caption.setId(LIVE_CAPTION_ID);
+            FrameLayout.LayoutParams under = new FrameLayout.LayoutParams(700, 161, Gravity.BOTTOM);
+            under.bottomMargin = 200;
+            cell.root.addView(caption, under);
+            turnOn();
+            tapArrow();
+            assertAway();
+            assertEquals(HEIGHT, end(stream), 0f);
+        } finally {
+            Settings.ONLY_FULL_VIDEOS_UNDER_BARS.resetToDefault();
+            VideoOverlayHider.resolveForTests("48.3.3:pmi", 0);
+        }
+    }
+
     /** Following's pager runs the frame's whole height and its cells keep the bar's room themselves. */
     @Test
     public void aFollowingVideoComesDownByTheRoomItsCellKept() {

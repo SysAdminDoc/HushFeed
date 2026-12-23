@@ -1254,7 +1254,7 @@ public final class InterfacePreferenceCategory extends ConditionalPreferenceCate
             addPreference(new TogglePreference(
                     context,
                     "Collapse the bottom bar",
-                    "Tap a small arrow beside Profile to slide the bottom bar away on the main feed. The caption and buttons move down into its place, and the arrow brings the bar back.",
+                    "Tap a small arrow beside Profile to slide the bottom bar away, on the feed and on every other tab. What's on the page moves down into the bar's place. The arrow brings the bar back.",
                     Settings.COLLAPSE_BOTTOM_BAR
             ));
             addPreference(new TogglePreference(

@@ -1920,9 +1920,9 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting FLOATING_BOTTOM_BAR = new BooleanSetting(
             "floating_bottom_bar", FALSE, false, Setting.parent(SEE_THROUGH_BOTTOM_BAR));
     /**
-     * A small arrow beside Profile that slides the bottom bar away on the feed and gives its height
-     * to the video, the caption and the buttons (#766, CollapsibleBar). Works with any of the bar's
-     * looks. Other pages always have the bar.
+     * A small arrow beside Profile that slides the bottom bar away and gives its height to the page:
+     * the video, the caption and the buttons, or Inbox's list (#766, #779, CollapsibleBar). Works
+     * on every tab and with any of the bar's looks.
      */
     public static final BooleanSetting COLLAPSE_BOTTOM_BAR = new BooleanSetting("collapse_bottom_bar", FALSE);
     /** Whether that arrow has the bar away. Where the reader left it, so a backup doesn't carry it. */

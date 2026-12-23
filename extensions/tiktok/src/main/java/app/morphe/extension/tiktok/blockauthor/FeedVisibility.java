@@ -15,7 +15,6 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewParent;
 
-import androidx.annotation.Nullable;
 
 import app.morphe.extension.shared.diagnostics.HookStatus;
 import app.morphe.extension.shared.Logger;
@@ -490,6 +489,10 @@ public final class FeedVisibility {
     /** The pager every video feed scrolls in, For You's and Following's alike. */
     static final String FEED_PAGER = "com.ss.android.ugc.aweme.common.widget.VerticalViewPager";
 
+    public static boolean isFeedPager(View view) {
+        return FEED_PAGER.equals(view.getClass().getName());
+    }
+
     /**
      * With a feed pager already known and none of them on screen, as on Shop or Nearby, the window
      * is searched at most this often. The labels ask on every layout pass, Shop lays out often,
@@ -589,22 +592,16 @@ public final class FeedVisibility {
     }
 
     /**
-     * Whether the page over the bottom tab bar plays the feed's videos: a tab with a video feed's
-     * pager on screen, Home's For You and Following or the bottom bar's own Friends. Null while
-     * something else lies over that page or it's swiped aside for a creator's profile, where the
-     * answer is whatever it was. Clear display counts as the feed it clears.
+     * Whether the bottom bar has a tab picked that a hold over the feed covers, Home or its own
+     * Friends, whatever lies over that tab's page now. A Home tab that can't be found counts, as it
+     * does for {@link #isOnFeed}.
      */
-    @Nullable
-    public static Boolean videoTab(Activity activity) {
-        if (isDetailVisible() || isStoryVisible(activity)) return null;
-        View tab = homeTab(activity);
-        if (tab == null || !tab.isSelected()) {
-            tab = tab(activity, "Friends", FRIENDS_TAB_RESOURCE_NAMES, friendsTabReference,
-                    reference -> friendsTabReference = reference);
-        }
-        if (tab == null || !tab.isSelected() || tab.getVisibility() != View.VISIBLE) return false;
-        if (isScrolledAway(tab) || !tab.isShown() && !onlyItsBarIsHidden(tab)) return null;
-        return feedPagerOnScreen(activity, true);
+    public static boolean feedTabPicked(Activity activity) {
+        View home = homeTab(activity);
+        if (home == null || home.isSelected()) return true;
+        View friends = tab(activity, "Friends", FRIENDS_TAB_RESOURCE_NAMES, friendsTabReference,
+                reference -> friendsTabReference = reference);
+        return friends != null && friends.isSelected();
     }
 
     /**

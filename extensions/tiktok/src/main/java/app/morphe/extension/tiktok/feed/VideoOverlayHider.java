@@ -1016,13 +1016,14 @@ public final class VideoOverlayHider {
                     rise = Math.round(barLeft * rise);
                     pillLiftNow = pillLift;
                     boolean pagesUnder = seeThroughBar && Settings.PAGES_UNDER_BOTTOM_BAR.get();
-                    boolean feedShown = seeThroughBar && feedCellOnScreen(root, cellId);
+                    boolean feedShown = (seeThroughBar || barAway) && feedCellOnScreen(root, cellId);
                     boolean feedInFront = feedShown && FeedVisibility.isOnFeed(activity);
                     // With Pages under the bar, a page that stops at the bar's top, Home's
                     // Community grid or another tab's, runs on under it instead, its last row
-                    // still clear of the tabs (#436). The feed's own pager is never one.
+                    // still clear of the tabs (#436). The feed's own pager is never one. With the
+                    // bar put away by its arrow it has the bar's place whatever the bar looks like (#779).
                     boolean pageUnder = PageUnderBar.apply(activity, bottomTabs, rise, cellId, pagesUnder,
-                            !feedInFront);
+                            barAway, !feedInFront);
                     // Over a page that still stops at the bar's top, the strip the pill stands in
                     // is painted, so the pill stays inside the bottom area (#436). Over the feed's
                     // video, or a page that runs on under the bar, it stays clear: the user's own

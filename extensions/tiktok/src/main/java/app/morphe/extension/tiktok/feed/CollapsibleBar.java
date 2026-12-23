@@ -48,8 +48,10 @@ import app.morphe.extension.tiktok.wellbeing.SessionBudget;
  * <p>This class holds the state, the slide and the arrow. {@link VideoOverlayHider}'s pass does the
  * moving, by {@link #share}: 0 with the bar up, 1 with it away, and in between while it slides.
  *
- * <p>Only a page that plays the feed's videos gives the bar up. Every other page, and a feed under
- * a daily hold or a feed lock, has it whatever was chosen, and the choice is back with the feed.
+ * <p>Every tab has the arrow, and one choice for all of them: 0.89.0 had it on the feed alone, and
+ * Shop, Inbox and Profile kept an empty spot for it (#779). What stops at the bar's top there gets
+ * the bar's place from {@link PageUnderBar}. Only a feed under a daily hold or a feed lock has the
+ * bar whatever was chosen, with no arrow, and the choice is back once the hold is over.
  */
 public final class CollapsibleBar {
     /** The arrow's side, all of which takes the tap. */
@@ -66,8 +68,8 @@ public final class CollapsibleBar {
     private static float share;
     /** Whether this pass's window has a bar and the switch is on. */
     private static boolean offered;
-    /** Whether the page in front plays the feed's videos, as last known for sure. */
-    private static boolean onVideos;
+    /** Whether a hold over the feed in front keeps the bar up. */
+    private static boolean held;
     /** Where the bar is or is going. */
     private static boolean down;
     /** A tap slides the bar; anything else that moves it does so at once. */
@@ -91,7 +93,7 @@ public final class CollapsibleBar {
      */
     static float update(Activity activity, @Nullable View bar, boolean wanted) {
         share = 0f;
-        offered = false;
+        offered = held = false;
         if (bar == null) return 0f;
         try {
             offered = wanted && bar.getParent() instanceof FrameLayout;
@@ -99,12 +101,11 @@ public final class CollapsibleBar {
                 // Another window's bar, or this one's built again: nothing to slide from.
                 stop();
                 barReference = new WeakReference<>(bar);
-                onVideos = false;
             }
-            Boolean videos = offered ? FeedVisibility.videoTab(activity) : Boolean.FALSE;
-            if (videos != null) onVideos = videos;
-            boolean next = offered && onVideos && Settings.BOTTOM_BAR_COLLAPSED.get()
-                    && !SessionBudget.isLocked() && !FeedLock.covers();
+            // The panel over a held feed leaves the bar free, as the way to the other tabs.
+            held = offered && (SessionBudget.isLocked() || FeedLock.covers())
+                    && FeedVisibility.feedTabPicked(activity);
+            boolean next = offered && !held && Settings.BOTTOM_BAR_COLLAPSED.get();
             if (next != down) {
                 down = next;
                 Logger.printDebug(() -> "Bottom bar: " + (next ? "put away" : "back")
@@ -117,7 +118,7 @@ public final class CollapsibleBar {
         } catch (Throwable error) {
             Logger.printException(() -> "Could not settle the bottom bar", error);
             stop();
-            offered = false;
+            offered = held = false;
             down = false;
             share = away = 0f;
         }
@@ -271,7 +272,7 @@ public final class CollapsibleBar {
 
     /**
      * Keeps the arrow and its room in the bar in step with this pass. {@code level} is the opacity
-     * the fade gives the bar; the arrow shows wherever a video tab shows the bar, or would.
+     * the fade gives the bar; the arrow shows wherever the bar does, or would.
      */
     static void apply(@Nullable View bar, int level) {
         try {
@@ -296,8 +297,9 @@ public final class CollapsibleBar {
                 arrowReference = new WeakReference<>(arrow);
             }
             // Clear display takes the bar off, TikTok's own way or Hushfeed's, and the arrow with it.
-            int visibility = onVideos && bar.getVisibility() == View.VISIBLE ? View.VISIBLE : View.GONE;
+            int visibility = !held && bar.getVisibility() == View.VISIBLE ? View.VISIBLE : View.GONE;
             if (arrow.getVisibility() != visibility) arrow.setVisibility(visibility);
+            color(arrow, bar);
             place(mask, bar, arrow);
             label(arrow);
             VideoOverlayHider.setFaded(arrow, level);
@@ -330,13 +332,33 @@ public final class CollapsibleBar {
         arrow.setClickable(true);
         arrow.setFocusable(true);
         SettingsUi.markAsButton(arrow);
-        // White over a dark edge: with the bar away it lies on the video, whatever that shows.
-        arrow.setBackground(new LayerDrawable(new Drawable[] {
-                new OverlayGlyphDrawable(OverlayGlyphDrawable.Shape.CHEVRON, 0x99000000, SettingsUi.dp(bar.getContext(), 4)),
-                new OverlayGlyphDrawable(OverlayGlyphDrawable.Shape.CHEVRON, 0xF2FFFFFF, SettingsUi.dp(bar.getContext(), 2)),
-        }));
         arrow.setOnClickListener(CollapsibleBar::toggle);
         return arrow;
+    }
+
+    /**
+     * White over a dark edge, since with the bar away it lies on the video, whatever that shows.
+     * On a light bar, and the light page over it, it's the other way around.
+     */
+    private static void color(View arrow, View bar) {
+        boolean light = SeeThroughBottomBar.isLight(bar.getBackground())
+                || bar instanceof ViewGroup && SeeThroughBottomBar.tabsOnLight((ViewGroup) bar);
+        if (arrow.getBackground() instanceof Glyph && ((Glyph) arrow.getBackground()).onLight == light) return;
+        arrow.setBackground(new Glyph(arrow, light));
+    }
+
+    private static final class Glyph extends LayerDrawable {
+        final boolean onLight;
+
+        Glyph(View arrow, boolean onLight) {
+            super(new Drawable[] {
+                    new OverlayGlyphDrawable(OverlayGlyphDrawable.Shape.CHEVRON,
+                            onLight ? 0x99FFFFFF : 0x99000000, SettingsUi.dp(arrow.getContext(), 4)),
+                    new OverlayGlyphDrawable(OverlayGlyphDrawable.Shape.CHEVRON,
+                            onLight ? 0xF2161823 : 0xF2FFFFFF, SettingsUi.dp(arrow.getContext(), 2)),
+            });
+            this.onLight = onLight;
+        }
     }
 
     private static void toggle(View arrow) {
@@ -353,14 +375,13 @@ public final class CollapsibleBar {
     }
 
     /**
-     * Has the tabs share the bar's width with the arrow, so it never lies over Profile. The room
-     * is kept on every page while the switch is on, or the tabs would shift with the page. A bar
-     * that TikTok narrows or pads itself, as on a tablet, gives only what's still missing.
+     * Has the tabs share the bar's width with the arrow, so it never lies over Profile. A bar that
+     * TikTok narrows or pads itself, as on a tablet, gives only what's still missing.
      */
     private static void makeRoom(View bar) {
         int theirs = theirEnd(bar);
         int wanted = theirs;
-        if (offered && bar.getWidth() > 0) {
+        if (offered && !held && bar.getWidth() > 0) {
             View mask = (View) bar.getParent();
             boolean mirrored = bar.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;
             int beside = Math.max(0, mirrored ? bar.getLeft() : mask.getWidth() - bar.getRight());
@@ -427,6 +448,6 @@ public final class CollapsibleBar {
         PADDED.clear();
         barReference = new WeakReference<>(null);
         away = share = 0f;
-        offered = onVideos = down = tapped = false;
+        offered = held = down = tapped = false;
     }
 }

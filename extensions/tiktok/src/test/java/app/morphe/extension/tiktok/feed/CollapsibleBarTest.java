@@ -12,6 +12,8 @@ import static org.junit.Assert.assertTrue;
 
 import android.animation.ValueAnimator;
 import android.app.Activity;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
 import android.graphics.Color;
 import android.os.Looper;
 import android.os.SystemClock;
@@ -21,6 +23,8 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.Space;
 
 import app.morphe.extension.shared.Utils;
 import app.morphe.extension.shared.settings.PausedProcess;
@@ -44,6 +48,7 @@ import org.robolectric.RobolectricTestRunner;
 import org.robolectric.Shadows;
 import org.robolectric.android.controller.ActivityController;
 import org.robolectric.annotation.Config;
+import org.robolectric.annotation.GraphicsMode;
 import org.robolectric.shadows.ShadowChoreographer;
 import org.robolectric.util.ReflectionHelpers;
 
@@ -75,6 +80,9 @@ public class CollapsibleBarTest {
     private ActivityController<Activity> controller;
     private Activity activity;
     private FrameLayout mask;
+    /** What the bar lies over: each tab's page in one frame. */
+    private FrameLayout content;
+    private View feed;
     private VerticalViewPager pager;
     private View strip;
     private Cell cell;
@@ -145,6 +153,7 @@ public class CollapsibleBarTest {
         Settings.BOTTOM_BAR_COLLAPSED.resetToDefault();
         Settings.SEE_THROUGH_BOTTOM_BAR.resetToDefault();
         Settings.FLOATING_BOTTOM_BAR.resetToDefault();
+        Settings.PAGES_UNDER_BOTTOM_BAR.resetToDefault();
         Settings.BOTTOM_VIDEO_ACTIONS.resetToDefault();
         Settings.FEED_LOCK.resetToDefault();
         SettingsStatus.videoOverlaysEnabled = overlays;
@@ -162,8 +171,9 @@ public class CollapsibleBarTest {
         Utils.setContext(activity);
         FeedVisibility.resolveForTests(activity.getPackageName(), "48.3.3:q7a", HOME_ID);
         mask = new FrameLayout(activity);
-        FrameLayout content = new FrameLayout(activity);
+        content = new FrameLayout(activity);
         LinearLayout column = new LinearLayout(activity);
+        feed = column;
         column.setId(id("viewpager_container"));
         column.setOrientation(LinearLayout.VERTICAL);
         pager = new VerticalViewPager(activity);
@@ -294,8 +304,13 @@ public class CollapsibleBarTest {
 
     /** Everything about the page the bar's slide could leave changed, the arrow itself apart. */
     private String page() {
+        return look(mask);
+    }
+
+    /** The same of {@code view} alone. A tab that's hidden is laid out again only once it's picked. */
+    private String look(View view) {
         StringBuilder out = new StringBuilder();
-        describe(mask, out);
+        describe(view, out);
         return out.toString();
     }
 
@@ -514,28 +529,243 @@ public class CollapsibleBarTest {
         assertUp();
     }
 
+    /** Picks another tab, whose {@code page} takes the feed's place under the bar. */
+    private void pick(View page) {
+        home.setSelected(false);
+        feed.setVisibility(View.GONE);
+        content.addView(page, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        settle();
+    }
+
+    private void pickHome(View page) {
+        home.setSelected(true);
+        feed.setVisibility(View.VISIBLE);
+        page.setVisibility(View.GONE);
+        settle();
+    }
+
+    /** A list of rows taller than the screen, the last one returned through {@code last}. */
+    private ScrollView list(View[] last) {
+        ScrollView list = new ScrollView(activity);
+        LinearLayout rows = new LinearLayout(activity);
+        rows.setOrientation(LinearLayout.VERTICAL);
+        rows.addView(new View(activity), new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 3000));
+        last[0] = new View(activity);
+        rows.addView(last[0], new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 120));
+        list.addView(rows);
+        return list;
+    }
+
+    /** Where {@code last} ends with {@code list} scrolled all the way down. */
+    private float lastRow(ScrollView list, View last) {
+        list.scrollTo(0, 1_000_000);
+        float end = end(last) - list.getScrollY();
+        list.scrollTo(0, 0);
+        return end;
+    }
+
+    /** Inbox on 48.3.3: a header, the list, and a space the bar's height under them. */
+    private LinearLayout inbox(View list) {
+        LinearLayout page = new LinearLayout(activity);
+        page.setOrientation(LinearLayout.VERTICAL);
+        page.addView(new View(activity), new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 250));
+        FrameLayout body = new FrameLayout(activity);
+        body.addView(list);
+        page.addView(body, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+        page.addView(new Space(activity), new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, BAR));
+        return page;
+    }
+
+    /**
+     * Only Home had the arrow. Shop, Inbox and Profile kept the room for it, an empty spot beside
+     * Profile, and always the bar (#779).
+     */
     @Test
-    public void otherPagesHaveTheBarAndTheFeedRemembers() {
+    public void everyTabHasTheArrowAndTheyShareTheChoice() {
         turnOn();
+        View page = new FrameLayout(activity);
+        pick(page);
+        assertEquals("no arrow on another tab", View.VISIBLE, arrow().getVisibility());
+        assertUp();
         tapArrow();
-        // Inbox, Profile or Shop: another tab is picked.
+        assertAway();
+        assertEquals("no way to bring the bar back", View.VISIBLE, arrow().getVisibility());
+        assertEquals("Show the bottom bar", arrow().getContentDescription().toString());
+
+        pickHome(page);
+        assertAway();
+        tapArrow();
+        assertUp();
+
         home.setSelected(false);
         VideoOverlayHider.applyTo(activity);
         assertUp();
-        assertEquals("an arrow on a page it does nothing for", View.GONE, arrow().getVisibility());
-        assertTrue("the page forgot the choice", Settings.BOTTOM_BAR_COLLAPSED.get());
-        home.setSelected(true);
-        settle();
-        assertAway();
         assertEquals(View.VISIBLE, arrow().getVisibility());
-
+        home.setSelected(true);
         // A page of Home's with no videos, such as Community's grid.
         pager.setVisibility(View.GONE);
-        VideoOverlayHider.applyTo(activity);
+        settle();
+        assertEquals("no arrow on Community", View.VISIBLE, arrow().getVisibility());
+        tapArrow();
+        assertAway();
+    }
+
+    @Test
+    public void inboxHasTheBarsPlaceWhileItsAway() {
+        View[] last = new View[1];
+        ScrollView list = list(last);
+        turnOn();
+        View page = inbox(list);
+        pick(page);
+        String before = look(page);
+        assertEquals(HEIGHT - BAR, end(list), 0f);
+
+        tapArrow();
+        assertAway();
+        assertEquals("an empty strip where the bar was", HEIGHT, end(list), 0f);
+        assertEquals("the last row can't get clear of the arrow", top(arrow()), lastRow(list, last[0]), 0f);
+        // The feed and back: the page is still as it was left.
+        pickHome(page);
+        assertAway();
+        home.setSelected(false);
+        feed.setVisibility(View.GONE);
+        page.setVisibility(View.VISIBLE);
+        settle();
+        assertEquals(HEIGHT, end(list), 0f);
+
+        tapArrow();
         assertUp();
-        pager.setVisibility(View.VISIBLE);
+        assertEquals("the page isn't as it was", before, look(page));
+        assertEquals(HEIGHT - BAR, lastRow(list, last[0]), 0f);
+        pickHome(page);
+        assertEquals("the feed isn't back over the bar", HEIGHT - BAR, end(cell.root), 0f);
+    }
+
+    /** Shop on 48.3.3 stops 9dp over the bar, by a margin, and shows no list until it has loaded. */
+    @Test
+    public void shopHasTheBarsPlaceWhileItsAway() {
+        turnOn();
+        FrameLayout page = new FrameLayout(activity);
+        FrameLayout mall = new FrameLayout(activity);
+        FrameLayout.LayoutParams at = new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
+        at.bottomMargin = BAR + px(9);
+        page.addView(mall, at);
+        pick(page);
+        String before = look(page);
+
+        tapArrow();
+        assertEquals("an empty strip where the bar was", HEIGHT, end(mall), 0f);
+        View[] last = new View[1];
+        ScrollView list = list(last);
+        mall.addView(list);
+        settle();
+        assertEquals("the last row can't get clear of the arrow", top(arrow()), lastRow(list, last[0]), 0f);
+        mall.removeView(list);
+
+        tapArrow();
+        assertEquals("the page isn't as it was", before, look(page));
+        assertFalse("a page is still held", PageUnderBar.holds());
+    }
+
+    /** A page with the bar's place gives it back in step with the bar, not before the bar is there. */
+    @Test
+    public void aPageKeepsTheBarsPlaceUntilTheBarIsBack() {
+        View[] last = new View[1];
+        ScrollView list = list(last);
+        turnOn();
+        pick(inbox(list));
+        ShadowChoreographer.setPaused(true);
+        press(arrow());
+        frames(60);
+        settle();
+        assertTrue("no slide", bar.getTranslationY() > 0f && bar.getTranslationY() < BAR);
+        assertEquals("the page waited for the slide to end", HEIGHT, end(list), 0f);
+        assertEquals("the last row went under the bar while it still shows", HEIGHT - BAR, lastRow(list, last[0]), 0f);
+        frames(400);
         settle();
         assertAway();
+        press(arrow());
+        frames(60);
+        settle();
+        assertTrue("no slide", bar.getTranslationY() > 0f && bar.getTranslationY() < BAR);
+        assertEquals("the page left a gap over the bar coming back", HEIGHT, end(list), 0f);
+        frames(400);
+        ShadowChoreographer.setPaused(false);
+        settle();
+        assertUp();
+        assertEquals(HEIGHT - BAR, end(list), 0f);
+    }
+
+    /** With Pages under the bar the page is under it either way, and only its last row moves. */
+    @Test
+    public void aPageUnderTheBarStaysUnderIt() {
+        Settings.SEE_THROUGH_BOTTOM_BAR.save(true);
+        Settings.PAGES_UNDER_BOTTOM_BAR.save(true);
+        View[] last = new View[1];
+        ScrollView list = list(last);
+        turnOn();
+        pick(inbox(list));
+        String before = page();
+        assertEquals(HEIGHT, end(list), 0f);
+        assertEquals(HEIGHT - BAR, lastRow(list, last[0]), 0f);
+        tapArrow();
+        assertEquals(HEIGHT, end(list), 0f);
+        assertEquals(top(arrow()), lastRow(list, last[0]), 0f);
+        tapArrow();
+        assertEquals("the page isn't as it was", before, page());
+        assertEquals(HEIGHT - BAR, lastRow(list, last[0]), 0f);
+    }
+
+    /** A feed that's still loading in a short page is a feed, which has its own way under the bar. */
+    @Test
+    public void aFeedWithNoVideoYetIsntTakenForAPage() {
+        turnOn();
+        FrameLayout page = new FrameLayout(activity);
+        VerticalViewPager loading = new VerticalViewPager(activity);
+        FrameLayout.LayoutParams at = new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
+        at.bottomMargin = BAR;
+        page.addView(loading, at);
+        pick(page);
+        tapArrow();
+        assertEquals(BAR, at.bottomMargin);
+        assertFalse(PageUnderBar.holds());
+    }
+
+    /** White tabs' pages have a white bar, where a white arrow was only its own grey edge. */
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    public void theArrowIsDarkOnALightBar() {
+        turnOn();
+        assertTrue("not white on the feed", inkOf(arrow()) > 200);
+        bar.setBackgroundColor(Color.WHITE);
+        pick(new FrameLayout(activity));
+        assertTrue("not dark on a white bar", inkOf(arrow()) < 60);
+        tapArrow();
+        assertTrue("not dark on the white page", inkOf(arrow()) < 60);
+        bar.setBackgroundColor(Color.BLACK);
+        settle();
+        assertTrue("the feed's arrow stayed dark", inkOf(arrow()) > 200);
+    }
+
+    /** The brightness of what {@code view} draws solid. */
+    private static int inkOf(View view) {
+        Bitmap drawn = Bitmap.createBitmap(view.getWidth(), view.getHeight(), Bitmap.Config.ARGB_8888);
+        view.draw(new Canvas(drawn));
+        long sum = 0;
+        int count = 0;
+        for (int y = 0; y < drawn.getHeight(); y++) {
+            for (int x = 0; x < drawn.getWidth(); x++) {
+                int color = drawn.getPixel(x, y);
+                if (Color.alpha(color) < 0xF0) continue;
+                sum += Color.green(color);
+                count++;
+            }
+        }
+        assertTrue("nothing drawn", count > 0);
+        return (int) (sum / count);
     }
 
     @Test
@@ -557,12 +787,25 @@ public class CollapsibleBarTest {
         try {
             turnOn();
             tapArrow();
+            int room = bar.getPaddingEnd();
+            assertTrue("no room for the arrow", room > 0);
             Settings.FEED_LOCK.save(true);
             VideoOverlayHider.applyTo(activity);
+            assertUp();
+            assertEquals("an arrow that does nothing", View.GONE, arrow().getVisibility());
+            assertEquals("an empty spot beside Profile", 0, bar.getPaddingEnd());
+            // The lock covers the feed alone.
+            View page = new FrameLayout(activity);
+            pick(page);
+            assertAway();
+            assertEquals(View.VISIBLE, arrow().getVisibility());
+            pickHome(page);
             assertUp();
             Settings.FEED_LOCK.save(false);
             settle();
             assertAway();
+            assertEquals(View.VISIBLE, arrow().getVisibility());
+            assertEquals(room, bar.getPaddingEnd());
         } finally {
             SettingsStatus.blockAuthorEnabled = blocking;
         }

@@ -4718,7 +4718,7 @@ See-through search bar	Прозрачна лента за търсене
 Take the dark band off the search bar and the other links below videos, so the video shows behind the words. You can still tap them.	Маха тъмния фон на лентата за търсене и другите връзки под видеата, така че видеото да се вижда зад думите. Пак можеш да ги докосваш.
 # context: Feed screen page, a switch after the floating bar's rows (#766). Profile is TikTok's last bottom tab
 Collapse the bottom bar	Свиване на долната лента
-Tap a small arrow beside Profile to slide the bottom bar away on the main feed. The caption and buttons move down into its place, and the arrow brings the bar back.	Докоснете малката стрелка до „Профил“, за да приберете долната лента в основната лента с видеа. Описанието и бутоните слизат на нейно място, а стрелката я връща.
+Tap a small arrow beside Profile to slide the bottom bar away, on the feed and on every other tab. What's on the page moves down into the bar's place. The arrow brings the bar back.	Докоснете малката стрелка до „Профил“, за да приберете долната лента, както в лентата с видеа, така и във всеки друг раздел. Съдържанието на страницата слиза на нейно място. Стрелката я връща.
 # context: spoken label of the small arrow beside Profile (#766); a tap slides the bottom tab bar away or back
 Hide the bottom bar	Скриване на долната лента
 Show the bottom bar	Показване на долната лента

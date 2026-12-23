@@ -676,8 +676,9 @@ public final class LivePipRecord {
     }
 
     /**
-     * Takes down the window dialog of each room page the arrows moved off that's still up, unless
-     * the window shows that room again or is small again. The last look forgets the pages.
+     * A look once the window has grown back: takes down the window dialog of each room page the
+     * arrows moved off that's still up, unless the window shows that room again or is small again.
+     * The last look forgets the pages.
      */
     static void takeDownLeftDialogs(Activity activity, int round, boolean last) {
         try {
@@ -691,28 +692,76 @@ public final class LivePipRecord {
             growRoomVideos(activity);
             // TikTok takes down the dialog of the room the window grew back into itself, so a
             // look that can't tell which room that is leaves every dialog be.
+            if (dismissLeftDialogs(activity, false) && last) LEFT_PAGES.clear();
+        } catch (RuntimeException failure) {
+            Logger.printException(() -> "LIVE window couldn't take down a room's window dialog", failure);
+        }
+    }
+
+    /**
+     * The room an arrow moved the small window to shows its picture, or has had long enough to
+     * (#413). TikTok shows a LIVE in the small window in a dialog that covers all of it, and only
+     * the room the window opened with has one: the next room plays in the activity's own window,
+     * under the last room's dialog and the last frame in it. So the dialogs of the rooms the
+     * arrows moved off come down, as they do once the window has grown back. With the picture
+     * seen, that of a room the arrows came back to goes too, since what was seen is under it.
+     * Main thread only. Never throws.
+     */
+    public static void nextRoomShown(Activity activity, boolean pictureSeen) {
+        dismissLeftDialogs(activity, pictureSeen);
+    }
+
+    /** Whether a room page the arrows moved off still has its window dialog up. Never throws. */
+    public static boolean leftDialogUp(Activity activity) {
+        try {
+            if (activity == null || leftOn.get() != activity) return false;
+            for (Object page : new ArrayList<>(LEFT_PAGES.keySet())) {
+                if (dialogUp(LiveUnseenRoomBar.liveWindowDialog(page))) return true;
+            }
+        } catch (RuntimeException failure) {
+            Logger.printException(() -> "LIVE window couldn't look for a room's window dialog", failure);
+        }
+        return false;
+    }
+
+    private static boolean dialogUp(Object dialog) {
+        return dialog != null && (Boolean.TRUE.equals(Reflect.invoke(dialog, "isShowing"))
+                || Boolean.TRUE.equals(Reflect.invoke(dialog, "isAdded")));
+    }
+
+    /**
+     * Takes down the window dialog of each room page the arrows moved off that's still up, but for
+     * the room shown now unless {@code shownToo}. TikTok's page forgets a dialog it takes down
+     * itself and only then makes another, so the page forgets this one as well. False when it
+     * can't tell which room is shown, and then every dialog stays. Never throws.
+     */
+    private static boolean dismissLeftDialogs(Activity activity, boolean shownToo) {
+        try {
+            if (activity == null || leftOn.get() != activity) return false;
             Object current = LiveRecordChip.currentPipPage(activity);
             String shown = LiveRecordChip.roomKey(LiveRecordChip.roomOf(current));
-            if (shown == null) return;
+            if (shown == null) return false;
             int taken = 0;
             for (Object page : new ArrayList<>(LEFT_PAGES.keySet())) {
-                if (page == null || page == current || shown.equals(LiveRecordChip.roomKey(LiveRecordChip.roomOf(page)))) continue;
+                if (page == null) continue;
+                if (!shownToo && (page == current
+                        || shown.equals(LiveRecordChip.roomKey(LiveRecordChip.roomOf(page))))) continue;
                 Object dialog = LiveUnseenRoomBar.liveWindowDialog(page);
-                if (dialog == null) continue;
-                if (!Boolean.TRUE.equals(Reflect.invoke(dialog, "isShowing"))
-                        && !Boolean.TRUE.equals(Reflect.invoke(dialog, "isAdded"))) continue;
+                if (!dialogUp(dialog)) continue;
                 Reflect.invoke(dialog, "dismissAllowingStateLoss");
+                LiveUnseenRoomBar.forgetLiveWindowDialog(page);
                 taken++;
             }
-            int pages = LEFT_PAGES.size();
-            if (last) LEFT_PAGES.clear();
             if (taken > 0) {
                 int count = taken;
+                int pages = LEFT_PAGES.size();
                 Logger.printDebug(() -> "LIVE window took down " + count + " window dialog(s) left up by the "
                         + pages + " room(s) its arrows moved off");
             }
+            return true;
         } catch (RuntimeException failure) {
             Logger.printException(() -> "LIVE window couldn't take down a room's window dialog", failure);
+            return false;
         }
     }
 

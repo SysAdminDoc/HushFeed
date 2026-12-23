@@ -429,16 +429,33 @@ public final class LiveUnseenRoomBar {
     public static Object liveWindowDialog(Object page) {
         if (page == null) return null;
         try {
-            for (Class<?> type = page.getClass(); type != null && type != Object.class; type = type.getSuperclass()) {
-                for (Field field : type.getDeclaredFields()) {
-                    if (field.getType().getName().equals(LIVE_WINDOW_DIALOG)) {
-                        field.setAccessible(true);
-                        return field.get(page);
-                    }
-                }
-            }
+            Field field = liveWindowDialogField(page);
+            return field == null ? null : field.get(page);
         } catch (Throwable ignored) {
             // no dialog readable, so the room's own window
+            return null;
+        }
+    }
+
+    /** The room page lets go of the dialog it had up, as TikTok's own does as it takes one down (#413). */
+    public static void forgetLiveWindowDialog(Object page) {
+        if (page == null) return;
+        try {
+            Field field = liveWindowDialogField(page);
+            if (field != null) field.set(page, null);
+        } catch (Throwable ignored) {
+            // the page keeps a dialog that's down, and shows its next small window without one
+        }
+    }
+
+    private static Field liveWindowDialogField(Object page) {
+        for (Class<?> type = page.getClass(); type != null && type != Object.class; type = type.getSuperclass()) {
+            for (Field field : type.getDeclaredFields()) {
+                if (field.getType().getName().equals(LIVE_WINDOW_DIALOG)) {
+                    field.setAccessible(true);
+                    return field;
+                }
+            }
         }
         return null;
     }

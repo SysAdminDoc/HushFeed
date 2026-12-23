@@ -1236,6 +1236,10 @@ public final class PictureInPicture {
      * the room had no picture yet got stuck over LIVEs that were playing (#413). Never throws.
      */
     public static void liveRoomSettled(Activity activity) {
+        keepRoomAlone(activity, true);
+    }
+
+    private static void keepRoomAlone(Activity activity, boolean moved) {
         if (Build.VERSION.SDK_INT < 26) return;
         try {
             if (activity == null || liveWindow.get() != activity || !enabled()) return;
@@ -1243,7 +1247,8 @@ public final class PictureInPicture {
             View decor = activity.getWindow().getDecorView();
             keepAsideWhileUp(decor);
             holdLiveSurfaces(decor);
-            if (!OUTGOING.isEmpty()) watchForPicture(activity);
+            // Two quick arrows leave no last video to hide, and still a dialog over the room (#413).
+            if (!OUTGOING.isEmpty() || (moved && LivePipRecord.leftDialogUp(activity))) watchForPicture(activity);
             else unbackLiveWindow();
         } catch (RuntimeException failure) {
             Logger.printException(() -> "Picture-in-picture couldn't keep the LIVE alone", failure);
@@ -1257,7 +1262,7 @@ public final class PictureInPicture {
     public static void liveRoomStayed(Activity activity) {
         if (activity == null || liveWindow.get() != activity) return;
         OUTGOING.clear();
-        liveRoomSettled(activity);
+        keepRoomAlone(activity, false);
     }
 
     /** The LIVE's activity is going away, window and all. Never throws. */
@@ -1359,7 +1364,12 @@ public final class PictureInPicture {
             return;
         }
         long waited = SystemClock.uptimeMillis() - pictureWatchFrom;
-        if (incoming && waited >= NO_PICTURE_MS && HIDDEN_OUTGOING.isEmpty()) hideLastRoom(activity);
+        if (waited >= NO_PICTURE_MS) {
+            if (incoming && HIDDEN_OUTGOING.isEmpty()) hideLastRoom(activity);
+            // #413: the last room's frame is in TikTok's own dialog over the window as well. No
+            // other room is given that one's view, so it goes with no video of the next room's too.
+            LivePipRecord.nextRoomShown(activity, false);
+        }
         if (waited >= (incoming ? NO_PICTURE_GIVE_UP_MS : NO_VIDEO_GIVE_UP_MS)) stopWaitingForPicture(incoming, waited);
         // Kept longer, the black behind the window shows as edges on one made smaller (#413).
         else if (waited >= NO_PICTURE_GIVE_UP_MS) unbackLiveWindow();
@@ -1399,6 +1409,8 @@ public final class PictureInPicture {
         pictureWatch++;
         long after = SystemClock.uptimeMillis() - pictureWatchFrom;
         unbackLiveWindow();
+        // #413: the last room's dialog lay over that picture for as long as the window was small.
+        LivePipRecord.nextRoomShown(activity, true);
         keepAsideWhileUp(activity.getWindow().getDecorView());
         // #413: a next room laid out at its full screen size after the fits gave up, with no
         // layout of the window to look again, showed only its top left corner.

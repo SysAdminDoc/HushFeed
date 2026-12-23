@@ -129,12 +129,16 @@ public class LivePipArrowsTest {
         private final Activity activity;
         final com.bytedance.android.livesdkapi.depend.model.live.Room room =
                 new com.bytedance.android.livesdkapi.depend.model.live.Room();
+        /** The page's own field, the first of its type, which TikTok clears as it takes its dialog down. */
+        PipVideoViewContainDialog up;
+        /** The same dialog, for the tests to ask about once the page has let go of it. */
         final PipVideoViewContainDialog window = new PipVideoViewContainDialog();
 
         RoomPage(Activity activity, String id, boolean dialogUp) {
             this.activity = activity;
             room.idStr = id;
             window.showing = dialogUp;
+            up = window;
         }
 
         public Activity getActivity() { return activity; }
@@ -352,6 +356,162 @@ public class LivePipArrowsTest {
             assertLayout("put back small", loaded, 1080, full);
         } finally {
             LivePipRecord.forget(paged);
+        }
+    }
+
+    /**
+     * #413: with TikTok's window dialog up, Next LIVE left the small window on the last room's
+     * frame until it was expanded, 28 s on the S22, while the next room played under it. That
+     * dialog goes the moment the next room shows its picture, and TikTok's page lets go of it, so
+     * the room makes a new one the next time the window opens with it.
+     */
+    @Test public void theNextRoomsPictureTakesTheLastRoomsDialogOffTheSmallWindow() {
+        PagedRoom paged = pagedRoom();
+        boolean[] picture = {false};
+        ReflectionHelpers.setStaticField(PictureInPicture.class, "pictures", pictureReader(picture));
+        try {
+            RoomPage first = new RoomPage(paged, "1", true);
+            RoomPage second = new RoomPage(paged, "2", false);
+            openSmallWindow(paged, first);
+
+            LivePipRecord.onMove(1);
+            paged.current = second;
+            pageVideo(paged);
+            idle(750);
+            assertEquals("the last frame stays while the next room loads", 0, first.window.dismissed);
+            picture[0] = true;
+            idle(500);
+            assertEquals(1, first.window.dismissed);
+            assertFalse(first.window.showing);
+            assertNull("the page let go of it", first.up);
+
+            LivePipRecord.onMove(-1);
+            paged.current = first;
+            idle(5000);
+            assertEquals("once", 1, first.window.dismissed);
+            assertEquals("the next room had none up", 0, second.window.dismissed);
+        } finally {
+            closeSmallWindow(paged);
+        }
+    }
+
+    /**
+     * #413: a next room with no picture yet, or with no video at all, still takes the last room's
+     * frame off the window once it has had its wait, the way that room's own videos go.
+     */
+    @Test public void aNextRoomWithNoPictureLosesTheLastRoomsDialogOnceItHasWaited() {
+        for (boolean video : new boolean[] {true, false}) {
+            PagedRoom paged = pagedRoom();
+            ReflectionHelpers.setStaticField(PictureInPicture.class, "pictures",
+                    pictureReader(new boolean[] {false}));
+            try {
+                RoomPage first = new RoomPage(paged, "1", true);
+                openSmallWindow(paged, first);
+                LivePipRecord.onMove(1);
+                paged.current = new RoomPage(paged, "2", false);
+                if (video) pageVideo(paged);
+                idle(1250);
+                assertEquals("with a video " + video, 0, first.window.dismissed);
+                idle(500);
+                assertEquals("with a video " + video, 1, first.window.dismissed);
+                assertNull("with a video " + video, first.up);
+            } finally {
+                closeSmallWindow(paged);
+            }
+        }
+    }
+
+    /**
+     * #413: Previous LIVE before the next room's picture came goes back to the first room, whose
+     * own dialog still held its old frame. It stays until that room's video is seen moving under
+     * it, since until then the dialog may be the one that shows the room. The same goes for a
+     * Previous pressed before the pager had settled on the next room.
+     */
+    @Test public void goingBackBeforeThePictureLeavesNoOldFrameOverTheFirstRoom() {
+        for (long gap : new long[] {750, 100}) {
+            PagedRoom paged = pagedRoom();
+            boolean[] picture = {false};
+            ReflectionHelpers.setStaticField(PictureInPicture.class, "pictures", pictureReader(picture));
+            try {
+                RoomPage first = new RoomPage(paged, "1", true);
+                openSmallWindow(paged, first);
+                LivePipRecord.onMove(1);
+                paged.current = new RoomPage(paged, "2", false);
+                pageVideo(paged);
+                idle(gap);
+                assertEquals("after " + gap, 0, first.window.dismissed);
+
+                LivePipRecord.onMove(-1);
+                paged.current = first;
+                pageVideo(paged);
+                idle(1750);
+                assertEquals("no picture seen under it, after " + gap, 0, first.window.dismissed);
+                picture[0] = true;
+                idle(1000);
+                assertEquals("after " + gap, 1, first.window.dismissed);
+            } finally {
+                closeSmallWindow(paged);
+            }
+        }
+    }
+
+    /** #413: an arrow whose room never moved keeps the dialog, which shows that room live. */
+    @Test public void anArrowThatWentNowhereKeepsTheRoomsDialog() {
+        PagedRoom paged = pagedRoom();
+        ReflectionHelpers.setStaticField(PictureInPicture.class, "pictures", pictureReader(new boolean[] {true}));
+        try {
+            RoomPage first = new RoomPage(paged, "1", true);
+            openSmallWindow(paged, first);
+            LivePipRecord.onMove(1);
+            paged.pager.current = 1;
+            idle(5000);
+            assertEquals(0, first.window.dismissed);
+            assertTrue(first.window.showing);
+            assertSame(first.window, first.up);
+        } finally {
+            closeSmallWindow(paged);
+        }
+    }
+
+    /** TikTok's small window opens on {@code page}'s room, whose video the pager shows. */
+    private static void openSmallWindow(PagedRoom paged, RoomPage page) {
+        paged.current = page;
+        pageVideo(paged);
+        LivePipRecord.addTo(new ArrayList<>());
+        paged.inWindow = true;
+        PictureInPicture.onModeChanged(paged, true);
+    }
+
+    private static void closeSmallWindow(PagedRoom paged) {
+        LivePipRecord.forget(paged);
+        ReflectionHelpers.setStaticField(PictureInPicture.class, "pictures",
+                ReflectionHelpers.getStaticField(PictureInPicture.class, "PIXEL_COPY"));
+        // Looks a test left posted go with its looper, and would keep the next test's from posting.
+        ReflectionHelpers.setStaticField(PictureInPicture.class, "surfaceCheckDue", false);
+        ReflectionHelpers.setStaticField(PictureInPicture.class, "settleDue", false);
+    }
+
+    /** A room page's video in the pager, laid out here since the stand-in pager lays out nothing. */
+    private static void pageVideo(PagedRoom paged) {
+        android.view.TextureView video = new android.view.TextureView(paged);
+        paged.pager.addView(video);
+        video.layout(0, 0, 200, 350);
+    }
+
+    /** Stands in for the window's read of a video's picture: answers {@code picture[0]}. */
+    private static Object pictureReader(boolean[] picture) {
+        try {
+            Class<?> reader = Class.forName(PictureInPicture.class.getName() + "$PictureReader");
+            java.lang.reflect.Method shows = Class.forName(PictureInPicture.class.getName() + "$Picture")
+                    .getMethod("shows", boolean.class);
+            shows.setAccessible(true);
+            return java.lang.reflect.Proxy.newProxyInstance(reader.getClassLoader(), new Class<?>[] {reader},
+                    (proxy, method, args) -> {
+                        if (method.getName().equals("read")) shows.invoke(args[1], picture[0]);
+                        return null;
+                    });
+        } catch (ReflectiveOperationException missing) {
+            throw new AssertionError("no picture reader", missing);
         }
     }
 

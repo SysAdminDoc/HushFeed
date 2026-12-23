@@ -524,6 +524,8 @@ public class Settings extends BaseSettings {
      */
     public static final BooleanSetting KEEP_MIDDLE_VIDEO_TO_SCREEN =
             new BooleanSetting("keep_middle_video_to_screen", FALSE, true);
+    /** A tall video that leaves a gap sits in the middle of its space, not where TikTok moves it (#796). */
+    public static final BooleanSetting CENTER_TALL_VIDEOS = new BooleanSetting("center_tall_videos", FALSE);
     /** Each landscape or square video a little higher or lower than the last, for OLED burn-in (#756). */
     public static final BooleanSetting SHIFT_WIDE_VIDEOS = new BooleanSetting("shift_wide_videos", FALSE);
     /** One blurred, dimmed still of a landscape or square video behind it, over the black bars (#756). */

@@ -586,6 +586,7 @@ Captions,Captions
 Capture crash reports locally,Capture crash reports locally
 Capture the feed,Capture the feed
 "Capturing. Find the problem, then come back to stop.","Capturing. Find the problem, then come back to stop."
+Center tall videos,Center tall videos
 Changes in Hushfeed %1$s,Changes in Hushfeed %1$s
 Changes to %1$s at %2$s,Changes to %1$s at %2$s
 Chat is off while you watch unseen.,Chat is off while you watch unseen.
@@ -3674,6 +3675,7 @@ TikTok is locked,TikTok is locked
 TikTok may have taken it. Delivery isn't confirmed.,TikTok may have taken it. Delivery isn't confirmed.
 "TikTok may have taken this message. Delivery isn't confirmed, so it won't be retried today.","TikTok may have taken this message. Delivery isn't confirmed, so it won't be retried today."
 TikTok may show fewer replies.,TikTok may show fewer replies.
+"TikTok moves most tall videos up to the top of their space, or down to the bottom on some phones, and leaves one black strip. Turn this on to put them in the middle, with the black split evenly above and below.","TikTok moves most tall videos up to the top of their space, or down to the bottom on some phones, and leaves one black strip. Turn this on to put them in the middle, with the black split evenly above and below."
 "TikTok needs the microphone permission for speech recognition. Allow it in Android's app settings, then open the LIVE again.","TikTok needs the microphone permission for speech recognition. Allow it in Android's app settings, then open the LIVE again."
 TikTok opens a Share to sheet a few seconds after it saves a video. This stops it. The share button and the saved notice stay as they are.,TikTok opens a Share to sheet a few seconds after it saves a video. This stops it. The share button and the saved notice stay as they are.
 "TikTok puts a dotted line under some words in a caption, and tapping one opens a search. With this on they're plain text, and a tap on them does what it does on the rest of the caption.","TikTok puts a dotted line under some words in a caption, and tapping one opens a search. With this on they're plain text, and a tap on them does what it does on the rest of the caption."

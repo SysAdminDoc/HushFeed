@@ -6206,6 +6206,15 @@
           "values": null
         },
         {
+          "key": "center_tall_videos",
+          "title": "Default: center tall videos",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
           "key": "shift_wide_videos",
           "title": "Default: shift wide videos",
           "description": null,

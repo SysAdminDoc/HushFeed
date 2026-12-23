@@ -4643,6 +4643,8 @@ For OLED screens. Each landscape or square video sits a little higher or lower t
 # context: Playback page: a switch that fills the black space around a landscape or square video with a blurred still of it (#756)
 Blurred backdrop for wide videos	Sfondo sfocato per i video larghi
 Fill the black space above and below a landscape or square video with a blurred, darkened picture of it. It's one tiny still per video, taken as the video starts, so it doesn't move and costs next to no battery.	Riempie lo spazio nero sopra e sotto un video orizzontale o quadrato con una sua immagine sfocata e scurita. È un solo piccolo fermo immagine per video, preso quando parte, quindi non si muove e consuma pochissima batteria.
+Center tall videos	Centra i video alti
+TikTok moves most tall videos up to the top of their space, or down to the bottom on some phones, and leaves one black strip. Turn this on to put them in the middle, with the black split evenly above and below.	TikTok sposta la maggior parte dei video alti in cima al loro spazio, o in fondo su alcuni telefoni, e lascia una striscia nera. Attiva questa opzione per metterli al centro, con il nero diviso in parti uguali sopra e sotto.
 # context: #754 Show when messages were seen, an Inbox switch; Seen is TikTok's own line under a chat whose last message was read, which counts from when the message was sent
 Show when messages were seen	Mostra quando sono stati visti i messaggi
 # context: Summary of the row above; Seen and Seen by read the same as the two lines below

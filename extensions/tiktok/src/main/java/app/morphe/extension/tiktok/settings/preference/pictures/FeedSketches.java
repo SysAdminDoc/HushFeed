@@ -558,6 +558,27 @@ final class FeedSketches {
         p.navigationBar();
     }
 
+    /** A tall video with all of its black under it, then with half above and half below. */
+    static void centerTallVideos(Phone p, boolean on) {
+        float gap = 16;
+        float top = STATUS + (on ? gap / 2 : 0);
+        float bottom = TABS - (on ? gap / 2 : gap);
+        p.rect(0, 0, WIDTH, TABS, 0, p.screen);
+        p.rect(0, top, WIDTH, bottom, 0, p.soft);
+        if (on) {
+            p.outline(0, top, WIDTH, bottom, 0, 1, p.accent);
+        } else {
+            p.outline(0, bottom, WIDTH, TABS, 0, 1, p.accent);
+        }
+        p.play(WIDTH / 2f, (top + bottom) / 2, 7, p.line);
+        p.statusBar(p.line);
+        p.circle(72, 94, 2.6f, p.line);
+        p.circle(72, 103, 2.6f, p.line);
+        p.text(4, bottom - 10, 52, p.line);
+        p.tabBar();
+        p.navigationBar();
+    }
+
     /** A landscape video in the middle of its black bars, then lower than where it was. */
     static void shiftWideVideos(Phone p, boolean on) {
         wideVideo(p, on ? 65 : 57);

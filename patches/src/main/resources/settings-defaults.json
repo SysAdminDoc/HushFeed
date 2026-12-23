@@ -501,6 +501,7 @@
       "stretch_video_to_screen",
       "blend_video_to_screen",
       "keep_middle_video_to_screen",
+      "center_tall_videos",
       "shift_wide_videos",
       "wide_video_backdrop"
     ],
@@ -1957,6 +1958,12 @@
       "default": 0,
       "minimum": 0,
       "maximum": 48
+    },
+    "center_tall_videos": {
+      "field": "CENTER_TALL_VIDEOS",
+      "key": "center_tall_videos",
+      "type": "boolean",
+      "default": false
     },
     "check_for_updates": {
       "field": "CHECK_FOR_UPDATES",

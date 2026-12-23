@@ -297,6 +297,8 @@ public final class VideoFit {
      * cell being sized, and only while a switch is on.
      */
     private static final ThreadLocal<Boolean> NOT_A_VIDEO = new ThreadLocal<>();
+    /** Results for a tall video whose offset was taken off, two or more for each video. */
+    private static final AtomicLong MIDDLED = new AtomicLong();
     /** Results handed back unchanged because the post wasn't a video. */
     private static final AtomicLong PHOTOS = new AtomicLong();
 
@@ -310,7 +312,8 @@ public final class VideoFit {
      */
     public static void cellPost(Object post) {
         try {
-            boolean photo = (mode() != Mode.LEAVE_ALONE || WideVideo.wanted()) && notAVideo(post);
+            boolean photo = (mode() != Mode.LEAVE_ALONE || WideVideo.wanted() || Settings.CENTER_TALL_VIDEOS.get())
+                    && notAVideo(post);
             NOT_A_VIDEO.set(photo ? Boolean.TRUE : null);
             WideVideo.post(photo ? null : post);
         } catch (Throwable failure) {
@@ -351,20 +354,45 @@ public final class VideoFit {
      *
      * <p>Anything that cannot be read or does not add up hands TikTok's own result back.
      *
-     * <p>A landscape or square video is then moved and given its backdrop by {@link WideVideo},
-     * whichever size it ended up with.
+     * <p>A tall video left at TikTok's size is put in the middle of its space with Center tall
+     * videos on. A landscape or square one is then moved and given its backdrop by
+     * {@link WideVideo}, whichever size it ended up with.
      */
     public static Object fitted(View view, Object result) {
         if (view == null || result == null) return result;
         Object sized = sized(view, result);
         try {
             notePicture(view, sized);
+            if (sized == result) {
+                Object middle = middled(view, result);
+                if (middle != null) return middle;
+            }
             // An offset worked out here for a view its container can't centre counts from the top.
             return WideVideo.placed(view, sized, sized != result && !centred(view));
         } catch (Exception exception) {
-            Logger.printException(() -> "Could not place the wide video", exception);
+            Logger.printException(() -> "Could not place the video", exception);
             return sized;
         }
+    }
+
+    /**
+     * TikTok's own result for a tall video with the offset down taken off, or null to leave it as
+     * it is (#796). TikTok moves a 9:16 video by half the room it leaves, up to the top of its
+     * space on most phones and down to the bottom on some, and its offsets count from the middle.
+     * One taller than its space is cropped, and there the offset picks which part shows.
+     */
+    private static Object middled(View view, Object result) {
+        if (!Settings.CENTER_TALL_VIDEOS.get() || Boolean.TRUE.equals(NOT_A_VIDEO.get())) return null;
+        Object down = Reflect.invoke(result, "getTranslateY");
+        if (!(down instanceof Float) || (Float) down == 0f) return null;
+        int width = size(result, "getWidth");
+        int height = size(result, "getHeight");
+        int picture = WideVideo.pictureHeight(result, width, height);
+        if (width <= 0 || picture <= width || picture >= containerHeight(view)) return null;
+        Object across = Reflect.invoke(result, "getTranslateX");
+        Object middle = copyOf(result, width, height, across instanceof Float ? (Float) across : null, 0f);
+        if (middle != null) MIDDLED.incrementAndGet();
+        return middle;
     }
 
     /**
@@ -1238,6 +1266,9 @@ public final class VideoFit {
             }
             if (Settings.FIT_BELOW_TOP_TABS.savedValue()) lines.add("Keep the video below the top tabs: on");
             if (Settings.FILL_WIDE_VIDEOS.savedValue()) lines.add("Fill wide videos too: on");
+            if (Settings.CENTER_TALL_VIDEOS.savedValue()) {
+                lines.add("Center tall videos: on, " + MIDDLED.get() + " checks moved one to the middle");
+            }
             if ((fit || fill || stretch || blend || middle) && mode() == Mode.LEAVE_ALONE) {
                 lines.add("Hushfeed is paused, so videos keep TikTok's size");
             } else if (middle && mode() == Mode.BLEND && !blend) {
@@ -1272,6 +1303,7 @@ public final class VideoFit {
         RESIZED.set(0);
         LEFT.set(0);
         PHOTOS.set(0);
+        MIDDLED.set(0);
         NOT_A_VIDEO.remove();
         WideVideo.resetForTests();
     }

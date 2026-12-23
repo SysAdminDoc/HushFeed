@@ -4061,6 +4061,8 @@ Shift wide videos,错开宽视频的位置
 "For OLED screens. Each landscape or square video sits a little higher or lower than the last, so its edges don't stay on the same pixels. The buttons and the caption stay put.",适用于 OLED 屏幕。每个横向或方形视频的位置都会比上一个略高或略低，边缘不会一直停在相同的像素上。按钮和文案的位置不变.
 Blurred backdrop for wide videos,宽视频的模糊背景
 "Fill the black space above and below a landscape or square video with a blurred, darkened picture of it. It's one tiny still per video, taken as the video starts, so it doesn't move and costs next to no battery.",用视频自身的模糊、压暗画面填充横向或方形视频上下的黑色区域。每个视频只在开始时截取一张很小的静态图，因此不会动，也几乎不耗电.
+Center tall videos,竖屏视频居中
+"TikTok moves most tall videos up to the top of their space, or down to the bottom on some phones, and leaves one black strip. Turn this on to put them in the middle, with the black split evenly above and below.",TikTok 会把大多数竖屏视频移到所在区域的顶部，在部分手机上则移到底部，并留下一条黑边。开启后视频居中显示，黑边在上下平均分配.
 Show when messages were seen,显示消息何时已读
 "Seen in the Inbox shows the time your message was read, instead of counting from when you sent it. Seen by 3:40 PM means it was read some time before then, while TikTok was closed or in the background. Messages read before you turn this on only say Seen. The times stay on this phone.",收件箱里的“已读”会显示消息被阅读的时间，而不是从发送时算起。“15:40 前已读”表示消息在这个时间之前就读过了，当时 TikTok 已关闭或在后台。开启之前已读的消息只显示“已读”。时间只保存在这部手机上.
 Seen %s,%s 已读

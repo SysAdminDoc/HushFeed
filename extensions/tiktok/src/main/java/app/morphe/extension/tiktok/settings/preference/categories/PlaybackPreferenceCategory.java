@@ -545,6 +545,12 @@ public final class PlaybackPreferenceCategory extends ConditionalPreferenceCateg
             addPreference(stretch);
             addPreference(blend);
             if (middle != null) addPreference(middle);
+            // #796: TikTok gives a 9:16 video's gap to one side, and a photo post's to both.
+            addPreference(new TogglePreference(context, "Center tall videos",
+                    "TikTok moves most tall videos up to the top of their space, or down to the bottom "
+                            + "on some phones, and leaves one black strip. Turn this on to put them in "
+                            + "the middle, with the black split evenly above and below.",
+                    Settings.CENTER_TALL_VIDEOS));
             // #756: the edges of the black bars, on an OLED screen that shows them for hours.
             addPreference(new TogglePreference(context, "Shift wide videos",
                     "For OLED screens. Each landscape or square video sits a little higher or lower "

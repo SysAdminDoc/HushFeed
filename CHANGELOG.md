@@ -69,6 +69,7 @@ Every Hushfeed release, newest first.
 * `Hide surveys` now also hides the Follow button TikTok puts by itself under some videos, and its help names the buttons it covers.
 * The diagnostic report lists which bars, labels and buttons TikTok wanted on the videos you watched, so a report about one of them says what it is.
 * `Newest stories first` puts everybody in order, however many people you follow. TikTok loads a story tray one page at a time, and each page used to start over from its own newest, so a story from 2 hours ago could sit in front of one from 5 minutes ago. The rest of the pages load right behind the first one now (#738).
+* `Show when messages were seen` works inside a one-on-one chat too. The Seen under the last message they read gets the same time as in the Inbox (#754).
 
 ## 0.89.0 (2026-12-22)
 

@@ -12,6 +12,7 @@ import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.patcher.util.smali.ExternalLabel
 import app.morphe.patches.tiktok.misc.optimizer.isBranchTarget
 import app.morphe.util.addInstruction
+import app.morphe.util.addInstructions
 import app.morphe.util.addInstructionsWithLabels
 import app.morphe.util.getReference
 import com.android.tools.smali.dexlib2.AccessFlags
@@ -155,6 +156,100 @@ internal fun MutableMethod.showSeenTime(patch: String) {
         """,
         ExternalLabel("morphe_seen_print", getInstruction(line.print)),
     )
+}
+
+/**
+ * What makes the label under a message in an open chat, out of the words another part has ready for
+ * it. "Seen" in a chat with one person is one of those, told apart by the label's kind.
+ */
+internal object ChatLabelFingerprint : Fingerprint(
+    returnType = "L",
+    parameters = listOf("Ljava/util/List;", "L", "I"),
+    custom = { method, _ -> method.chatLabel() != null },
+)
+
+/** The row that holds nothing but the word "Seen", which TikTok shows instead of the label on some phones. */
+internal object ChatSeenRowFingerprint : Fingerprint(
+    definingClass = "Lcom/ss/android/ugc/aweme/im/sdk/chat/ui/slots/SingleChatMessageStatusReusedSkeletonUIContent;",
+    returnType = "V",
+    parameters = listOf("L", "Ljava/lang/Object;"),
+    custom = { method, _ -> method.chatSeenRow() != null },
+)
+
+/** [at] is where the label's [words] are ready, with its [kind] and the [message] it goes under still around. */
+internal data class ChatLabel(val at: Int, val words: Int, val kind: Int, val message: Int)
+
+internal fun Method.chatLabel(): ChatLabel? {
+    if (AccessFlags.STATIC.isSet(accessFlags) || parameterTypes.size != 3) return null
+    val body = implementation ?: return null
+    val code = body.instructions.toList()
+    fun calls(index: Int, owner: String, name: String) = code.getOrNull(index)?.getReference<MethodReference>()
+        ?.let { it.definingClass == owner && it.name == name } == true
+
+    val cast = code.indices.singleOrNull {
+        code[it].opcode == Opcode.CHECK_CAST && code[it].getReference<TypeReference>()?.type == "Ljava/lang/CharSequence;" &&
+            calls(it - 2, "Lkotlin/jvm/functions/Function0;", "invoke")
+    } ?: return null
+    // The kind comes out of a pair with the words' maker, and is cast to its own type.
+    val pair = code.indices.singleOrNull { calls(it, "Lkotlin/Pair;", "getFirst") } ?: return null
+    if (pair + 2 >= cast || code[pair + 2].opcode != Opcode.CHECK_CAST) return null
+    val kind = (code[pair + 2] as OneRegisterInstruction).registerA
+    val words = (code[cast] as OneRegisterInstruction).registerA
+    // This, the messages, the message and its place.
+    val message = body.registerCount - 2
+    if (code.indices.none { calls(it, parameterTypes[1].toString(), "getUuid") }) return null
+    if (code.take(cast + 1).any { it.setsObject(message) } || code.subList(pair + 3, cast + 1).any { it.setsObject(kind) }) return null
+    if (listOf(words, kind, message).any { it > 15 } || words == kind || isBranchTarget(cast + 1)) return null
+    return ChatLabel(cast + 1, words, kind, message)
+}
+
+/** [at] is where the row's [view] is about to be shown, under [message]. */
+internal data class ChatSeenRow(val at: Int, val view: Int, val message: Int)
+
+internal fun Method.chatSeenRow(): ChatSeenRow? {
+    if (AccessFlags.STATIC.isSet(accessFlags) || parameterTypes.size != 2) return null
+    val body = implementation ?: return null
+    val code = body.instructions.toList()
+    // A flag says whether this is the message, and the row is shown when it is.
+    val shown = code.indices.firstOrNull { index ->
+        code[index].opcode == Opcode.IGET_BOOLEAN && code.getOrNull(index + 1)?.opcode == Opcode.IF_EQZ &&
+            code.getOrNull(index + 2)?.getReference<MethodReference>()?.let {
+                it.name == "getContainerView" && it.returnType == "Landroid/view/View;"
+            } == true && code.getOrNull(index + 3)?.opcode == Opcode.MOVE_RESULT_OBJECT
+    } ?: return null
+    val at = shown + 4
+    val view = (code[shown + 3] as OneRegisterInstruction).registerA
+    val message = body.registerCount - 2
+    if (code.take(at).any { it.setsObject(message) } || view > 15 || message > 15 || isBranchTarget(at)) return null
+    return ChatSeenRow(at, view, message)
+}
+
+/** Hands [SEEN_TIMES] the label's words, which come back with the time in them when there is one. */
+internal fun MutableMethod.timeChatLabel(patch: String) {
+    val label = chatLabel() ?: throw PatchException("$patch: $definingClass->$name doesn't make a chat's label the way this fits.")
+    addInstructions(
+        label.at,
+        """
+            invoke-static { v${label.message}, v${label.kind}, v${label.words} }, $SEEN_TIMES->chatLabel(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/CharSequence;)Ljava/lang/CharSequence;
+            move-result-object v${label.words}
+        """,
+    )
+}
+
+/** Shows [SEEN_TIMES] the row each time it goes under a message. */
+internal fun MutableMethod.timeChatSeenRow(patch: String) {
+    val row = chatSeenRow() ?: throw PatchException("$patch: $definingClass->$name doesn't show a chat's Seen the way this fits.")
+    addInstruction(row.at, "invoke-static { v${row.view}, v${row.message} }, $SEEN_TIMES->chatRow(Landroid/view/View;Ljava/lang/Object;)V")
+}
+
+/** Both ways an open chat says a message was seen, found before anything is written. */
+internal class SeenInChatHooks(val label: MutableMethod, val row: MutableMethod)
+
+internal fun seenInChatHooks() = SeenInChatHooks(ChatLabelFingerprint.method, ChatSeenRowFingerprint.method)
+
+internal fun SeenInChatHooks.install(patch: String) {
+    label.timeChatLabel(patch)
+    row.timeChatSeenRow(patch)
 }
 
 /** Tells [SEEN_TIMES] about a push before TikTok reads it, so the time is the push's own. */

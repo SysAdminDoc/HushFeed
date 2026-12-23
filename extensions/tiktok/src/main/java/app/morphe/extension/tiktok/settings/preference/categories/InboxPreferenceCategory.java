@@ -128,8 +128,8 @@ public final class InboxPreferenceCategory extends ConditionalPreferenceCategory
             }
             if (SettingsStatus.seenTimesEnabled) {
                 addPreference(new TogglePreference(context, "Show when messages were seen",
-                        "Seen in the Inbox shows the time your message was read, instead of counting "
-                                + "from when you sent it. Seen by 3:40 PM means it was read some time "
+                        "Seen shows the time your message was read, in the Inbox and inside a one-on-one "
+                                + "chat, instead of counting from when you sent it. Seen by 3:40 PM means it was read some time "
                                 + "before then, while TikTok was closed or in the background. Messages "
                                 + "read before you turn this on only say Seen. The times stay on this phone.",
                         Settings.SHOW_SEEN_TIMES));

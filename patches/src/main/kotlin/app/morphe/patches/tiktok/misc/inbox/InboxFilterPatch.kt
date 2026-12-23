@@ -291,6 +291,14 @@ val inboxFilterPatch = bytecodePatch(
             println("[$PATCH_NAME] Left out Show when messages were seen on ${packageMetadata.versionName}: ${problem.message}")
             null
         }
+        // The same time inside an open chat, which draws its Seen on its own. Held the same way.
+        val seenInChat = try {
+            seenInChatHooks()
+        } catch (problem: Exception) {
+            if (packageMetadata.versionName in declaredVersions()) throw problem
+            println("[$PATCH_NAME] Left out the time a message was seen inside a chat on ${packageMetadata.versionName}: ${problem.message}")
+            null
+        }
         // Say when someone blocks you (#550), held the same way by BlockNoticesAnchorsTest.
         val blockNotices = try {
             blockNoticeHooks(PATCH_NAME)
@@ -536,6 +544,7 @@ val inboxFilterPatch = bytecodePatch(
         // The time a message was read, in the Seen line under its chat (#754).
         if (seenTimes != null) {
             seenTimes.install(PATCH_NAME)
+            seenInChat?.install(PATCH_NAME)
             SettingsStatusLoadFingerprint.method.addInstruction(
                 0,
                 "invoke-static {}, Lapp/morphe/extension/tiktok/settings/SettingsStatus;->enableSeenTimes()V",

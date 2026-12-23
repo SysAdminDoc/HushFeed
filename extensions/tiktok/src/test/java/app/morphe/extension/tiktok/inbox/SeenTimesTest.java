@@ -16,6 +16,7 @@ import android.net.Network;
 import android.os.SystemClock;
 import android.preference.Preference;
 import android.preference.PreferenceScreen;
+import android.widget.TextView;
 
 import java.time.Duration;
 import java.time.Instant;
@@ -49,7 +50,7 @@ import app.morphe.extension.tiktok.settings.SettingsStatus;
 import app.morphe.extension.tiktok.settings.preference.TogglePreference;
 import app.morphe.extension.tiktok.settings.preference.categories.InboxPreferenceCategory;
 
-/** #754: the Inbox's Seen line shows when a message was read, from what this phone learned itself. */
+/** #754: Seen, in the Inbox and in an open chat, shows when a message was read, from what this phone learned itself. */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 28)
 public class SeenTimesTest {
@@ -110,6 +111,36 @@ public class SeenTimesTest {
         public List<Long> getMemberIds() {
             return members;
         }
+    }
+
+    /** A message in an open chat, which names the chat it's in too. */
+    public static final class ChatMessage {
+        final String conversation;
+        final long index;
+        final long createdAt;
+
+        ChatMessage(String conversation, long index, long createdAt) {
+            this.conversation = conversation;
+            this.index = index;
+            this.createdAt = createdAt;
+        }
+
+        public String getConversationId() {
+            return conversation;
+        }
+
+        public long getIndex() {
+            return index;
+        }
+
+        public long getCreatedAt() {
+            return createdAt;
+        }
+    }
+
+    /** What TikTok calls the labels it can put under a message. */
+    public enum LabelKind {
+        CUSTOMIZE_LABEL, READ_STATUS
     }
 
     /** The push's response body and what it holds, by the names TikTok's protocol gives them. */
@@ -402,6 +433,70 @@ public class SeenTimesTest {
         SeenTimes.move(context(), CHAT, ALEX, 41, READ, SeenTimes.READ_AT, true);
         assertNotNull(SeenTimes.text(new Chat(CHAT, new Message(41, READ + 60_000))));
         assertNull(SeenTimes.text(new Chat(CHAT, new Message(41, READ + 3_600_000))));
+    }
+
+    /** An open chat says only "Seen" under the last message they read, with no time at all (#754). */
+    @Test
+    public void seenInsideAChatHasTheSameTimeAsTheInbox() {
+        SeenTimes.move(context(), CHAT, ALEX, 40, EARLIER, SeenTimes.READ_AT, true);
+        SeenTimes.move(context(), CHAT, ALEX, 41, READ, SeenTimes.READ_BY, false);
+        String inbox = String.valueOf(SeenTimes.text(new Chat(CHAT, new Message(41, SENT))));
+        assertTrue(inbox, inbox.startsWith("Seen by "));
+        ChatMessage message = new ChatMessage(CHAT, 41, SENT);
+
+        assertEquals(inbox, String.valueOf(SeenTimes.chatLabel(message, LabelKind.READ_STATUS, "Seen")));
+        TextView row = new TextView(context());
+        row.setText("Seen");
+        SeenTimes.chatRow(row, message);
+        assertEquals(inbox, String.valueOf(row.getText()));
+        // The message before it was read earlier, and says so.
+        String earlier = String.valueOf(SeenTimes.chatLabel(new ChatMessage(CHAT, 40, SENT), LabelKind.READ_STATUS, "Seen"));
+        assertTrue(earlier, earlier.startsWith("Seen ") && !earlier.startsWith("Seen by "));
+    }
+
+    @Test
+    public void otherLabelsGroupsAndMessagesWithNoTimeKeepTikToksWords() {
+        SeenTimes.move(context(), CHAT, ALEX, 41, READ, SeenTimes.READ_AT, true);
+        for (long uid : new long[]{ALEX, SAM}) SeenTimes.move(context(), GROUP, uid, 41, READ, SeenTimes.READ_AT, true);
+        ChatMessage message = new ChatMessage(CHAT, 41, SENT);
+
+        assertEquals("a sticker maker's tag", "Made with", SeenTimes.chatLabel(message, LabelKind.CUSTOMIZE_LABEL, "Made with"));
+        assertEquals("a group", "Seen", SeenTimes.chatLabel(new ChatMessage(GROUP, 41, SENT), LabelKind.READ_STATUS, "Seen"));
+        assertEquals("a read from before this was on", "Seen",
+                SeenTimes.chatLabel(new ChatMessage(CHAT, 40, SENT), LabelKind.READ_STATUS, "Seen"));
+        assertEquals("read before it was sent", "Seen",
+                SeenTimes.chatLabel(new ChatMessage(CHAT, 41, READ + 3_600_000), LabelKind.READ_STATUS, "Seen"));
+        assertEquals("no message", "Seen", SeenTimes.chatLabel(null, LabelKind.READ_STATUS, "Seen"));
+        assertEquals("no kind", "Seen", SeenTimes.chatLabel(message, null, "Seen"));
+
+        Settings.SHOW_SEEN_TIMES.save(false);
+        assertEquals("off", "Seen", SeenTimes.chatLabel(message, LabelKind.READ_STATUS, "Seen"));
+        Settings.SHOW_SEEN_TIMES.save(true);
+        PausedProcess.set(true);
+        assertEquals("paused", "Seen", SeenTimes.chatLabel(message, LabelKind.READ_STATUS, "Seen"));
+    }
+
+    /** TikTok writes the word once and reuses the row, so a message with no time must not keep the last one's. */
+    @Test
+    public void aRowUsedAgainGetsTikToksWordBack() {
+        SeenTimes.move(context(), CHAT, ALEX, 41, READ, SeenTimes.READ_AT, true);
+        ChatMessage timed = new ChatMessage(CHAT, 41, SENT);
+        TextView row = new TextView(context());
+        row.setText("Vu");
+
+        SeenTimes.chatRow(row, timed);
+        assertTrue(String.valueOf(row.getText()), String.valueOf(row.getText()).startsWith("Seen "));
+        SeenTimes.chatRow(row, new ChatMessage("0:1:100:300", 7, SENT));
+        assertEquals("another chat", "Vu", String.valueOf(row.getText()));
+
+        SeenTimes.chatRow(row, timed);
+        SeenTimes.chatRow(row, timed);
+        Settings.SHOW_SEEN_TIMES.save(false);
+        SeenTimes.chatRow(row, timed);
+        assertEquals("off", "Vu", String.valueOf(row.getText()));
+        // A view that isn't the row is left alone.
+        SeenTimes.chatRow(new android.view.View(context()), timed);
+        SeenTimes.chatRow(null, timed);
     }
 
     @Test

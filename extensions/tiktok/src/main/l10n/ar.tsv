@@ -4935,7 +4935,7 @@ TikTok moves most tall videos up to the top of their space, or down to the botto
 # context: #754 Show when messages were seen, an Inbox switch; Seen is TikTok's own line under a chat whose last message was read, which counts from when the message was sent
 Show when messages were seen	إظهار وقت قراءة الرسائل
 # context: Summary of the row above; Seen and Seen by read the same as the two lines below
-Seen in the Inbox shows the time your message was read, instead of counting from when you sent it. Seen by 3:40 PM means it was read some time before then, while TikTok was closed or in the background. Messages read before you turn this on only say Seen. The times stay on this phone.	يعرض سطر «شوهدت» في صندوق الوارد وقت قراءة رسالتك بدلًا من الحساب من وقت إرسالها. وتعني «شوهدت قبل 3:40 م» أنها قُرئت في وقت ما قبل ذلك بينما كان TikTok مغلقًا أو في الخلفية. الرسائل المقروءة قبل تشغيل هذا الخيار تعرض «شوهدت» فقط. تبقى الأوقات على هذا الهاتف.
+Seen shows the time your message was read, in the Inbox and inside a one-on-one chat, instead of counting from when you sent it. Seen by 3:40 PM means it was read some time before then, while TikTok was closed or in the background. Messages read before you turn this on only say Seen. The times stay on this phone.	يعرض سطر «شوهدت» في صندوق الوارد وداخل المحادثات الفردية وقت قراءة رسالتك بدلًا من الحساب من وقت إرسالها. وتعني «شوهدت قبل 3:40 م» أنها قُرئت في وقت ما قبل ذلك بينما كان TikTok مغلقًا أو في الخلفية. الرسائل المقروءة قبل تشغيل هذا الخيار تعرض «شوهدت» فقط. تبقى الأوقات على هذا الهاتف.
 # context: The Inbox line under a chat; %s is a time like 3:40 PM, or a date and time
 Seen %s	شوهدت %s
 # context: The Inbox line under a chat when it was read some time before %s, a time like 3:40 PM, or a date and time

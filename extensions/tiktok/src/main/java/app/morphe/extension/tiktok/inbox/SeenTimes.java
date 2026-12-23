@@ -15,6 +15,8 @@ import android.net.NetworkCapabilities;
 import android.net.NetworkRequest;
 import android.os.Bundle;
 import android.os.SystemClock;
+import android.view.View;
+import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -36,10 +38,11 @@ import app.morphe.extension.tiktok.settings.L10n;
 import app.morphe.extension.tiktok.settings.Settings;
 
 /**
- * Show when messages were seen (#754): the time in the Inbox's "Seen 2h ago" line. TikTok counts it
- * from when you sent the message, since its servers only ever say how far each person has read, never
- * when. This keeps the moment this phone learned that somebody's place in a chat moved on, and puts
- * that in the line instead.
+ * Show when messages were seen (#754): the time in the Inbox's "Seen 2h ago" line, and in the "Seen"
+ * under the last message somebody read in an open chat. TikTok counts the first from when you sent the
+ * message, since its servers only ever say how far each person has read, never when, and puts no time
+ * in the second. This keeps the moment this phone learned that somebody's place in a chat moved on,
+ * and puts that in both instead.
  *
  * <p>There are two ways the phone learns it. {@link #pushed} is TikTok's own message that somebody
  * just read a chat, so with TikTok open on the screen its time is the time they read it. Everything
@@ -52,6 +55,9 @@ import app.morphe.extension.tiktok.settings.Settings;
  *
  * <p>The times stay in a file on this phone, and nothing is asked of TikTok or sent to it. With the
  * switch off, nothing is written down and the line is TikTok's own.
+ *
+ * <p>A group's open chat shows the pictures of whoever read a message there rather than a line, and
+ * stays as it is.
  */
 @SuppressWarnings("unused")
 public final class SeenTimes {
@@ -66,6 +72,13 @@ public final class SeenTimes {
     static final long SETTLED_MS = 30_000;
     /** A read this far ahead of the message can't be about it. Anything closer is two clocks. */
     private static final long CLOCKS_APART_MS = 5 * 60_000;
+
+    /** How the id of a chat with one person starts. Both people's ids come after it. */
+    private static final String ONE_TO_ONE = "0:1:";
+    /** TikTok's name for the label under a message that says it was seen. */
+    static final String SEEN_LABEL = "READ_STATUS";
+    /** What TikTok wrote in the rows of an open chat that hold a time now. */
+    private static final Map<TextView, CharSequence> STOCK_ROWS = new WeakHashMap<>();
 
     /** The moment somebody read up to a message. */
     static final char READ_AT = 'r';
@@ -140,12 +153,7 @@ public final class SeenTimes {
             Object message = call(conversation, "getLastShowMessage");
             Object id = call(conversation, "getConversationId");
             if (message == null || !(id instanceof String)) return null;
-            Move seen = seen(context, (String) id, others((String) id, conversation),
-                    ((Number) call(message, "getIndex")).longValue());
-            if (seen == null) return null;
-            long sent = ((Number) call(message, "getCreatedAt")).longValue();
-            if (seen.at + CLOCKS_APART_MS < sent) return null;
-            return line(context, seen, System.currentTimeMillis());
+            return line(context, (String) id, others((String) id, conversation), message);
         } catch (Throwable error) {
             HookStatus.threw(HOOK_FAMILY, "seen line", error);
             Logger.printDebug(() -> "[SeenTimes] left a seen line without a time: " + error);
@@ -159,6 +167,68 @@ public final class SeenTimes {
      */
     public static long sentAt(long created) {
         return Utils.getContext() != null && Settings.SHOW_SEEN_TIMES.get() ? 0L : created;
+    }
+
+    /**
+     * The words under a message in an open chat. TikTok hands over every label it puts there, so
+     * only the one saying a message was seen changes, and only when there is a time for it. The words
+     * are part of what TikTok compares before it draws a row again.
+     */
+    @Nullable
+    public static CharSequence chatLabel(@Nullable Object message, @Nullable Object kind, @Nullable CharSequence stock) {
+        try {
+            if (!(kind instanceof Enum) || !SEEN_LABEL.equals(((Enum<?>) kind).name())) return stock;
+            CharSequence line = chatLine(message);
+            return line == null ? stock : line;
+        } catch (Throwable error) {
+            HookStatus.threw(HOOK_FAMILY, "chat label", error);
+            Logger.printDebug(() -> "[SeenTimes] left a chat's label without a time: " + error);
+            return stock;
+        }
+    }
+
+    /**
+     * TikTok's other way to say it, a row holding nothing but the word "Seen", each time it goes under
+     * a message. TikTok never writes the word again, so a row that got a time here gets it back.
+     */
+    public static void chatRow(@Nullable View row, @Nullable Object message) {
+        try {
+            if (!(row instanceof TextView)) return;
+            TextView label = (TextView) row;
+            CharSequence line = chatLine(message);
+            CharSequence stock = STOCK_ROWS.get(label);
+            if (line != null) {
+                if (stock == null) STOCK_ROWS.put(label, label.getText());
+                label.setText(line);
+            } else if (stock != null) {
+                label.setText(stock);
+                STOCK_ROWS.remove(label);
+            }
+        } catch (Throwable error) {
+            HookStatus.threw(HOOK_FAMILY, "chat row", error);
+            Logger.printDebug(() -> "[SeenTimes] left a chat's Seen without a time: " + error);
+        }
+    }
+
+    /** When the message was seen, for a chat with one person, or null to leave what TikTok shows. */
+    @Nullable
+    private static CharSequence chatLine(@Nullable Object message) throws Exception {
+        Context context = Utils.getContext();
+        if (context == null || message == null || !Settings.SHOW_SEEN_TIMES.get()) return null;
+        HookStatus.bound(HOOK_FAMILY, "seen in chat");
+        Object id = call(message, "getConversationId");
+        if (!(id instanceof String) || !((String) id).startsWith(ONE_TO_ONE)) return null;
+        return line(context, (String) id, others((String) id, null), message);
+    }
+
+    /** When everybody in {@code uids} had read the message, or null with no time for it. */
+    @Nullable
+    private static CharSequence line(Context context, String conversation, Set<Long> uids, Object message) throws Exception {
+        Move seen = seen(context, conversation, uids, ((Number) call(message, "getIndex")).longValue());
+        if (seen == null) return null;
+        long sent = ((Number) call(message, "getCreatedAt")).longValue();
+        if (seen.at + CLOCKS_APART_MS < sent) return null;
+        return line(context, seen, System.currentTimeMillis());
     }
 
     static String line(Context context, Move seen, long now) {
@@ -220,15 +290,15 @@ public final class SeenTimes {
     }
 
     /** Everybody in the chat but you. A one to one chat's id names both. */
-    static Set<Long> others(String conversation, Object chat) throws Exception {
+    static Set<Long> others(String conversation, @Nullable Object chat) throws Exception {
         String self = SignedInUser.id();
         Set<Long> uids = new LinkedHashSet<>();
         if (self == null) return uids;
         String[] parts = conversation.split(":");
-        if (conversation.startsWith("0:1:") && parts.length == 4) {
+        if (conversation.startsWith(ONE_TO_ONE) && parts.length == 4) {
             uids.add(Long.parseLong(parts[2]));
             uids.add(Long.parseLong(parts[3]));
-        } else {
+        } else if (chat != null) {
             Object members = call(chat, "getMemberIds");
             if (members instanceof List) {
                 for (Object member : new ArrayList<>((List<?>) members)) {

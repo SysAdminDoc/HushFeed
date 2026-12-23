@@ -43,6 +43,7 @@ public final class SongLookup {
         Context app = context.getApplicationContext();
         WeakReference<Activity> screen = new WeakReference<>(activity);
         String asked = Reflect.string(aweme, "getAid", "aid");
+        boolean inFeed = !GestureActions.offTheFeed();
         Utils.showToastShort(L10n.t("Looking up the song"));
         boolean queued = Utils.runOnBackgroundThread(() -> {
             SongRecognition.Result result;
@@ -51,12 +52,21 @@ public final class SongLookup {
             } finally {
                 BUSY.set(false);
             }
-            Utils.runOnMainThread(() -> answer(movedOn(asked) ? null : screen.get(), result));
+            Utils.runOnMainThread(() -> answer(movedOn(asked, inFeed) ? null : screen.get(), result));
         });
         if (!queued) {
             BUSY.set(false);
             Utils.showToastShort(L10n.t("The song couldn't be looked up. Try again."));
         }
+    }
+
+    /**
+     * The same for a lookup asked for with a feed in front ({@code inFeed}). Home's LIVE tab and a
+     * LIVE in a window of its own show no feed, and TikTok's player never names a LIVE, so the video
+     * asked about still looked like the one playing there.
+     */
+    static boolean movedOn(String asked, boolean inFeed) {
+        return inFeed && GestureActions.offTheFeed() || movedOn(asked);
     }
 
     /**
@@ -66,7 +76,7 @@ public final class SongLookup {
     static boolean movedOn(String asked) {
         if (asked == null) return false;
         String now = Reflect.string(GestureActions.onScreenAweme(), "getAid", "aid");
-        return now == null ? GestureActions.showsNoPost() : !asked.equals(now);
+        return GestureActions.showsNoPost() || now != null && !asked.equals(now);
     }
 
     /** What the reader sees once the lookup is over. */

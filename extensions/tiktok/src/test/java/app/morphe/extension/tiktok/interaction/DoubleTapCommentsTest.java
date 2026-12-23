@@ -614,6 +614,31 @@ public class DoubleTapCommentsTest {
     }
 
     /** The song's sheet came up over a LIVE or an ad the reader had swiped on to (#765). */
+    /** A LIVE has no button to beat the last sliver of the post before it. */
+    @Test public void aSongLookupCountsASwipeMostOfTheWayToALiveAsMovedOn() {
+        VerticalViewPager pager = feed(root, "one", "live");
+        assem(pager, 0, "one");
+        layOut(root);
+        playing(new GestureActionsTest.Clip("one"));
+        pager.scrollTo(0, PAGE_HEIGHT / 4);
+        assertFalse("still mostly on the video", SongLookup.movedOn("one"));
+        pager.scrollTo(0, PAGE_HEIGHT * 19 / 20);
+        assertTrue("the LIVE is all but there", SongLookup.movedOn("one"));
+    }
+
+    /** Home's LIVE tab holds no feed cell, and the player still names the video from before (#765). */
+    @Test public void aSongLookupCountsALeftFeedAsMovedOn() {
+        VerticalViewPager pager = feed(root, "one", "two");
+        assem(pager, 0, "one");
+        layOut(root);
+        playing(new GestureActionsTest.Clip("one"));
+        assertFalse("still in the feed", SongLookup.movedOn("one", true));
+
+        pager.setVisibility(View.INVISIBLE);
+        assertTrue("on Home's LIVE tab", SongLookup.movedOn("one", true));
+        assertFalse("a video asked about outside the feed", SongLookup.movedOn("one", false));
+    }
+
     @Test public void aSongLookupCountsALiveOrAnAdAsMovedOn() {
         VerticalViewPager pager = feed(root, "one", "live");
         assem(pager, 0, "one");

@@ -1049,10 +1049,19 @@ public final class GestureActions {
         return playingId != null && playingId.equals(screen.control.videoId) ? playing : null;
     }
 
-    /** Whether the feed in front is on a cell without a comment button, which is a LIVE or an ad. */
+    /**
+     * Whether the feed in front is on a cell without a comment button, which is a LIVE or an ad.
+     * Halfway into a swipe to one, the post before it is the only button left on screen, so a post
+     * showing less than half of itself doesn't count.
+     */
     static boolean showsNoPost() {
         OnScreen screen = onScreen(null);
-        return screen.feedInFront && screen.registeredInFront && screen.control == null;
+        return screen.feedInFront && screen.registeredInFront && (screen.control == null || screen.share < 0.5f);
+    }
+
+    /** Whether the window in front shows no cell of TikTok's feed pager. */
+    static boolean offTheFeed() {
+        return !onScreen(null).feedInFront;
     }
 
     /** A controller may still report progress for the previous cell after a swipe. */
@@ -1101,6 +1110,8 @@ public final class GestureActions {
         Object owner;
         View view;
         CommentControl control;
+        /** How much of that cell shows, from 0 to 1. */
+        float share;
         /** The window in front shows a cell of TikTok's feed pager, with a button or without. */
         boolean feedInFront;
         /** Some registered button, on screen or not, lives in the window in front. */
@@ -1137,6 +1148,7 @@ public final class GestureActions {
             screen.owner = entry.getKey();
             screen.view = view;
             screen.control = entry.getValue();
+            screen.share = share;
             bestInFront = inFront;
             bestShare = share;
             bestPlaying = playing;

@@ -448,7 +448,7 @@ final class GlassVideoBlur {
         try {
             canvas.clipRect(pill);
             canvas.drawColor(Color.BLACK);
-            if (on() && canvas.isHardwareAccelerated() && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            if (on() && canvas.isHardwareAccelerated()) {
                 if (painter == null) painter = new Painter();
                 painter.draw(canvas, null, pill, radius, GlassSheets.commentBlurDp() * density, false, density,
                         photos, toPill);

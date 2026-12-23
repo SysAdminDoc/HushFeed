@@ -461,6 +461,17 @@ public final class RailHold {
     }
 
     /**
+     * What some accounts' second menu timer is told as it asks whether a press is a hold, before it
+     * sets itself. It asks with the press placed on the whole screen, so near a side button it was
+     * told no for a press the hold had just taken: 400 ms in it cancelled that press, which ended the
+     * speed-up, and opened the menu. The hold listener is asked first, so its press is known here.
+     */
+    public static boolean heldForMenu(boolean held) {
+        HookStatus.bound(FAMILY, "menu timer asked");
+        return held || holdsPress();
+    }
+
+    /**
      * TikTok's hold, dropping the hold it had set to start 300 ms after the press landed: the
      * finger moved off the spot, a second finger landed, or the press ended. Every pass goes with
      * it, since none of them belongs to a press TikTok will hold.

@@ -216,6 +216,9 @@ val longPressPatch = bytecodePatch(
         // The menu has a timer of its own, which places the press on the whole screen where the
         // hold places it in the video, so near a side button both could take one press (#780).
         HoldTouchFingerprint.method.routeHoldStart()
+        // Some accounts have a second menu timer, which cancels the press before it opens the menu,
+        // so it's told no before it's set.
+        MenuTimerTouchFingerprint.method.keepMenuTimerOffHeldPress()
         // TikTok looks for each button where it was laid out, not where it's drawn, so with the
         // column raised a hold on the top one, Like with the avatar hidden, was sped up (#675).
         HoldTouchFingerprint.method.checkHoldAgainstDrawnButtons()

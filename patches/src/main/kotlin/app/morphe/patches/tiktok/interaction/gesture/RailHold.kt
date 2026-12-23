@@ -437,6 +437,33 @@ internal object HoldTouchFingerprint : Fingerprint(
     },
 )
 
+/**
+ * The touch listener some accounts get on the whole video, which opens the menu from a timer of its
+ * own. As a press lands it asks the hold ability's check too, with the press's place on the screen,
+ * and sets no timer for a hold. TikTok merges such listeners into one class, so this is the static
+ * method behind it: the one that takes a press and asks with its raw place.
+ */
+internal object MenuTimerTouchFingerprint : Fingerprint(
+    returnType = "Z",
+    filters = listOf(
+        methodCall(
+            opcode = Opcode.INVOKE_INTERFACE,
+            definingClass = EDGE_SPEEDUP_ABILITY,
+            returnType = "Z",
+            parameters = listOf("F", "F"),
+        ),
+    ),
+    custom = { method, _ ->
+        method.parameterTypes.map(CharSequence::toString).takeLast(2) == listOf(VIEW, "Landroid/view/MotionEvent;") &&
+            method.implementation?.instructions?.let { code ->
+                code.any { it.asksHoldCheck() } && code.any { it.readsRawPlace() } && code.none { it.postsLater() }
+            } == true
+    },
+)
+
+private fun Instruction.readsRawPlace() = opcode == Opcode.INVOKE_VIRTUAL &&
+    getReference<MethodReference>()?.let { it.definingClass == "Landroid/view/MotionEvent;" && it.name == "getRawX" } == true
+
 /** The Share button's view setup, which gives it and two of its children their long presses. */
 internal object ShareViewCreatedFingerprint : Fingerprint(
     definingClass = VIDEO_SHARE_ASSEM,
@@ -623,6 +650,26 @@ internal fun MutableMethod.checkHoldAgainstDrawnButtons() {
         moveAt + 1,
         """
             invoke-static {v$answer, v$cell, v$press}, $RAIL_HOLD_EXTENSION->holdStarts(I${VIEW}Landroid/view/MotionEvent;)Z
+            move-result v$answer
+        """,
+    )
+}
+
+/** Hands the menu timer's answer from the hold check to the extension, which knows a press the hold already has. */
+internal fun MutableMethod.keepMenuTimerOffHeldPress() {
+    val code = implementation!!.instructions.toList()
+    val asks = code.indices.filter { code[it].asksHoldCheck() }
+    if (asks.size != 1) throw PatchException("Long-press controls: $definingClass->$name runs its hold check in ${asks.size} places, not one.")
+    val moveAt = asks.single() + 1
+    if (code.getOrNull(moveAt)?.opcode != Opcode.MOVE_RESULT || moveAt + 1 in branchTargets()) {
+        throw PatchException("Long-press controls: $definingClass->$name no longer reads its hold check's answer on its own.")
+    }
+    val answer = (code[moveAt] as OneRegisterInstruction).registerA
+    if (answer > 15) throw PatchException("Long-press controls: $definingClass->$name keeps its answer past the registers the hook can reach.")
+    addInstructions(
+        moveAt + 1,
+        """
+            invoke-static {v$answer}, $RAIL_HOLD_EXTENSION->heldForMenu(Z)Z
             move-result v$answer
         """,
     )

@@ -417,6 +417,49 @@ class RailHoldHookTest {
         assertThrows(PatchException::class.java) { holdPress(registers = 17).checkHoldAgainstDrawnButtons() }
     }
 
+    /** 48.3.3's second menu timer: the hold check asked with the press's place on the screen, a yes leaving at once. */
+    private fun menuTimer(ask: String = "invoke-interface {v3, v1, v0}, $EDGE_SPEEDUP_ABILITY->zQ0(FF)Z", afterAsk: String = "move-result v0") =
+        method("LY/ATListenerS420S0100000_20_I1;", "onTouch$0", listOf("LY/ATListenerS420S0100000_20_I1;", view, "Landroid/view/MotionEvent;"), "Z", 13, """
+            const/4 v4, 0x1
+            invoke-virtual {p3}, Landroid/view/MotionEvent;->getRawX()F
+            move-result v1
+            invoke-virtual {p3}, Landroid/view/MotionEvent;->getRawY()F
+            move-result v0
+            $ask
+            $afterAsk
+            if-ne v0, v4, :set
+            const/4 v0, 0x0
+            return v0
+            :set
+            const/4 v0, 0x1
+            return v0
+        """)
+
+    @Test
+    fun `the second menu timer's answer goes through the extension before it's read`() {
+        val method = menuTimer()
+        val before = method.implementation!!.instructions.toList()
+        val kept = branches(before)
+        val moveAt = before.indexOfFirst { it.asksHoldCheck() } + 1
+
+        method.keepMenuTimerOffHeldPress()
+
+        val after = method.implementation!!.instructions.toList()
+        assertEquals(before.size + 2, after.size)
+        assertExtensionCall(after[moveAt + 1], "heldForMenu", listOf("Z"), "Z")
+        assertEquals(0, (after[moveAt + 1] as FiveRegisterInstruction).registerC)
+        assertEquals(Opcode.MOVE_RESULT, after[moveAt + 2].opcode)
+        assertEquals(0, (after[moveAt + 2] as OneRegisterInstruction).registerA)
+        before.forEachIndexed { index, instruction -> assertSame(instruction, after[if (index <= moveAt) index else index + 2]) }
+        assertBranchesKept(kept, after)
+    }
+
+    @Test
+    fun `a second menu timer that lost its one check or its answer is refused`() {
+        assertThrows(PatchException::class.java) { menuTimer(ask = "nop", afterAsk = "nop").keepMenuTimerOffHeldPress() }
+        assertThrows(PatchException::class.java) { menuTimer(afterAsk = "const/4 v0, 0x0").keepMenuTimerOffHeldPress() }
+    }
+
     @Test
     fun `a hold listener that posts nothing is refused`() {
         assertThrows(PatchException::class.java) { holdTouch().routeHoldStart() }

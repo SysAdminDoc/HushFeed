@@ -389,6 +389,19 @@ public class RailHoldTest {
         press.recycle();
     }
 
+    /** Some accounts' second menu timer cancels the press before it opens the menu, so it must never be set. */
+    @Test public void theSecondMenuTimerIsToldAHeldPressIsHeld() {
+        assertFalse("no hold was set", RailHold.heldForMenu(false));
+        assertTrue("TikTok's own yes is lost", RailHold.heldForMenu(true));
+
+        Handler handler = new Handler(Looper.getMainLooper());
+        Runnable start = () -> { };
+        RailHold.holdPosted(handler, start, 300);
+        assertTrue("the timer is set on a press the hold has", RailHold.heldForMenu(false));
+        RailHold.holdDropped(handler, start);
+        assertFalse("the press is over", RailHold.heldForMenu(false));
+    }
+
     @Test public void aPressTikTokDoesNotHoldStillOpensItsMenu() {
         assertFalse("no hold was set", GestureActions.onLongPress(900f));
 

@@ -414,6 +414,23 @@ class RailHoldAnchorsTest {
         }
     }
 
+    @Test
+    fun `the second menu timer's listener is one method on every fixture and takes the extension's answer`() {
+        for (apk in Fixtures.apks()) {
+            val build = Build(apk)
+            val taken = build.methods.filter { (classDef, method) -> MenuTimerTouchFingerprint.takes(method, classDef) }.toList()
+            assertEquals("${apk.name}: ${taken.map { "${it.first.type}->${it.second.name}" }}", 1, taken.size)
+            val mutable = MutableMethod(taken.single().second)
+            mutable.keepMenuTimerOffHeldPress()
+            val code = mutable.implementation!!.instructions.toList()
+            val hookAt = code.indexOfFirst { it.asksHoldCheck() } + 2
+            assertEquals("$RAIL_HOLD_EXTENSION->heldForMenu(Z)Z", (code[hookAt] as ReferenceInstruction).reference.toString())
+            val answer = (code[hookAt - 1] as OneRegisterInstruction).registerA
+            assertEquals(answer, (code[hookAt + 1] as OneRegisterInstruction).registerA)
+            assertEquals("${apk.name}: the answer isn't what's branched on", Opcode.IF_NE, code[hookAt + 2].opcode)
+        }
+    }
+
     /** Every page that opens a held video's menu shows the one class the service's builder gives back (#782). */
     @Test
     fun `the hold menu is one dialog class with a show of its own on every fixture`() {

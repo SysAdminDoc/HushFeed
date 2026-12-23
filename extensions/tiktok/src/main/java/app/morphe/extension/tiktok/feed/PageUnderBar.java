@@ -173,7 +173,7 @@ final class PageUnderBar {
         float density = bar.getResources().getDisplayMetrics().density;
         if (look && cellId != 0) {
             List<ViewGroup> lists = new ArrayList<>();
-            collectLists(frame, cellId, 0, lists);
+            collectLists(frame, cellId, 0, 0, lists);
             if (under) {
                 int above = Math.round(ABOVE_DP * density);
                 for (ViewGroup list : lists) {
@@ -186,6 +186,12 @@ final class PageUnderBar {
                         Math.round(ABOVE_AWAY_DP * density), cellId, 0);
             }
             for (ViewGroup list : lists) {
+                if (handsOn(list, lists, null)) {
+                    // Its page's list came in after it was given the room.
+                    Padded held = PADDED.get(list);
+                    if (held != null) unpad(list, held);
+                    continue;
+                }
                 if (PADDED.containsKey(list) || REFUSED.containsKey(list)) continue;
                 View anchor = grownAround(list, frame);
                 if (anchor != null) pad(list, anchor, clear, floor);
@@ -205,7 +211,7 @@ final class PageUnderBar {
                 if (PADDED.containsKey(list)) unpad(list, entry.getValue());
                 continue;
             }
-            if (under && onScreen(list, mask)) inFront = true;
+            if (under && shownIn(list, entry.getValue().anchor.get(), mask)) inFront = true;
         }
         keepShade(decor, mask, barBottom, inFront);
         return inFront;
@@ -230,9 +236,9 @@ final class PageUnderBar {
         int frameBottom = bottomInWindow(first);
         int slack = Math.round(FLUSH_DP * bar.getResources().getDisplayMetrics().density);
         List<ViewGroup> lists = new ArrayList<>();
-        collectLists((ViewGroup) first, cellId, 0, lists);
+        collectLists((ViewGroup) first, cellId, 0, 0, lists);
         for (ViewGroup list : lists) {
-            if (!onScreen(list, mask)) continue;
+            if (!onScreen(list, mask) || handsOn(list, lists, mask)) continue;
             int bottom = rowsBottom(list, first);
             if (bottom > barTop + 1 && bottom >= frameBottom - slack) return true;
         }
@@ -251,7 +257,7 @@ final class PageUnderBar {
         if (!(first instanceof ViewGroup) || !first.isShown() || first.getHeight() <= 0) return false;
         if (!home) return true;
         List<ViewGroup> lists = new ArrayList<>();
-        collectLists((ViewGroup) first, cellId, 0, lists);
+        collectLists((ViewGroup) first, cellId, 0, 0, lists);
         for (ViewGroup list : lists) {
             if (onScreen(list, mask)) return true;
         }
@@ -424,7 +430,9 @@ final class PageUnderBar {
      * Sends every page under {@code group} that stops at the bar's top down into the place of the
      * bar that's put away: whatever ends about the bar's height above the bottom of a parent that
      * reaches there, is most of the screen, and holds no feed. The feed's own column gives up its
-     * strip instead. Pages beside the one in front wait until they're on screen.
+     * strip instead. Pages beside the one in front wait until they're on screen. A layout of
+     * TikTok's own that scrolls is looked into, unless it plays a picture: Home's LIVE tab pages
+     * through rooms, and a room keeps its controls where they are.
      */
     private static void growShort(ViewGroup group, ViewGroup frame, View mask, int barBottom, int barHeight,
                                   int above, int cellId, int depth) {
@@ -439,7 +447,8 @@ final class PageUnderBar {
             int room = group.getHeight() - child.getBottom();
             if (room <= 1) {
                 if (child instanceof ViewGroup && depth < MAX_DEPTH && (!isList((ViewGroup) child)
-                        || !isListType((ViewGroup) child) && !holdsFeed((ViewGroup) child, cellId, 0))) {
+                        || !isListType((ViewGroup) child) && !holdsFeed((ViewGroup) child, cellId, 0)
+                        && !holdsPicture((ViewGroup) child, child.getHeight() / 2, 0))) {
                     growShort((ViewGroup) child, frame, mask, barBottom, barHeight, above, cellId, depth + 1);
                 }
                 continue;
@@ -464,6 +473,20 @@ final class PageUnderBar {
             View child = group.getChildAt(i);
             if (child.getId() == cellId) return true;
             if (child instanceof ViewGroup && depth < MAX_DEPTH && holdsFeed((ViewGroup) child, cellId, depth + 1)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Whether a picture at least {@code least} high plays in {@code group}. */
+    private static boolean holdsPicture(ViewGroup group, int least, int depth) {
+        for (int i = 0; i < group.getChildCount(); i++) {
+            View child = group.getChildAt(i);
+            if (child.getVisibility() != View.VISIBLE || child.getHeight() < least) continue;
+            if (child instanceof TextureView || child instanceof SurfaceView) return true;
+            if (child instanceof ViewGroup && depth < MAX_DEPTH
+                    && holdsPicture((ViewGroup) child, least, depth + 1)) {
                 return true;
             }
         }
@@ -709,26 +732,69 @@ final class PageUnderBar {
     }
 
     /**
-     * The first vertical list down each shown branch of {@code group}, past feed cells. A layout of
-     * TikTok's own that scrolls is only taken when there's no list in it: the profile's pages hang in
-     * a column that scrolls the header away, and Favorites' grid in it was never looked at (#788).
+     * The first vertical list down each shown branch of {@code group}, past feed cells, each with
+     * the lists in it that are its pages after it. The profile's pages hang in a column that scrolls
+     * the header away, and Favorites' grid in it was never looked at (#788). Views less than
+     * {@code least} high are passed by with whatever they hold.
      */
-    private static void collectLists(ViewGroup group, int cellId, int depth, List<ViewGroup> out) {
+    private static void collectLists(ViewGroup group, int cellId, int depth, int least, List<ViewGroup> out) {
         for (int i = 0; i < group.getChildCount(); i++) {
             View child = group.getChildAt(i);
-            if (!(child instanceof ViewGroup) || child.getVisibility() != View.VISIBLE || child.getId() == cellId) {
+            if (!(child instanceof ViewGroup) || child.getVisibility() != View.VISIBLE || child.getId() == cellId
+                    || child.getHeight() < least) {
                 continue;
             }
             ViewGroup inner = (ViewGroup) child;
             if (isList(inner)) {
                 if (holdsCell(inner, cellId, 0, CELL_DEPTH)) continue;
-                int before = out.size();
-                if (!isListType(inner) && depth < MAX_DEPTH) collectLists(inner, cellId, depth + 1, out);
-                if (out.size() == before) out.add(inner);
+                out.add(inner);
+                if (depth >= MAX_DEPTH) continue;
+                List<ViewGroup> within = new ArrayList<>();
+                collectLists(inner, cellId, depth + 1, Math.max(least, inner.getHeight() / 2), within);
+                for (ViewGroup list : within) {
+                    if (isPageOf(list, inner)) out.add(list);
+                }
                 continue;
             }
-            if (depth < MAX_DEPTH) collectLists(inner, cellId, depth + 1, out);
+            if (depth < MAX_DEPTH) collectLists(inner, cellId, depth + 1, least, out);
         }
+    }
+
+    /**
+     * Whether {@code list}, somewhere in {@code outer}, is a page of it: most of its height and down
+     * to about its bottom, or on below it while a header shows. A shorter one, or one further up, is
+     * one of its rows. In one of Android's own lists it has to scroll too, since a grid laid out
+     * whole among other rows is as tall by chance.
+     */
+    private static boolean isPageOf(ViewGroup list, ViewGroup outer) {
+        int height = outer.getHeight();
+        return list.getHeight() * 2 >= height && list.getHeight() <= height
+                && bottomInWindow(list) >= bottomInWindow(outer) - height / 4
+                && (!isListType(outer) || list.canScrollVertically(1) || list.canScrollVertically(-1));
+    }
+
+    /**
+     * Whether the last row of {@code list} is a page of {@code lists} in it, on screen in
+     * {@code mask} when that's given. Shop's outer list ends in a pager with the products' lists.
+     * The room for their last row went on the outer list, which then scrolled that much further than
+     * TikTok lets it and showed an empty strip under the products (#779, S22 2026-12-23).
+     */
+    private static boolean handsOn(ViewGroup list, List<ViewGroup> lists, @Nullable View mask) {
+        for (ViewGroup other : lists) {
+            if (other != list && inside(other, list) && (mask == null || onScreen(other, mask))) return true;
+        }
+        return false;
+    }
+
+    /** Whether {@code list} is on screen, or a list up to {@code anchor} that has yet to scroll it in. */
+    private static boolean shownIn(ViewGroup list, @Nullable View anchor, View mask) {
+        if (onScreen(list, mask)) return true;
+        View at = list;
+        while (at != anchor && at.getParent() instanceof ViewGroup) {
+            at = (View) at.getParent();
+            if (isList((ViewGroup) at) && onScreen(at, mask)) return true;
+        }
+        return false;
     }
 
     /**

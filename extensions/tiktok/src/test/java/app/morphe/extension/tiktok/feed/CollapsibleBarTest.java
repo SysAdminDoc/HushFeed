@@ -19,6 +19,7 @@ import android.os.Looper;
 import android.os.SystemClock;
 import android.view.Gravity;
 import android.view.MotionEvent;
+import android.view.SurfaceView;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
@@ -566,6 +567,29 @@ public class CollapsibleBarTest {
         return end;
     }
 
+    /** Shop's outer list on 48.3.3: a header, a row of tabs, and a page as high as the list less that row. */
+    private static final class Mall extends ScrollView {
+        static final int HEADER = 928, TABS = 113;
+        private final View page;
+
+        Mall(Activity activity, View page) {
+            super(activity);
+            this.page = page;
+            LinearLayout rows = new LinearLayout(activity);
+            rows.setOrientation(LinearLayout.VERTICAL);
+            rows.addView(new View(activity), new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, HEADER));
+            rows.addView(new View(activity), new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, TABS));
+            rows.addView(page, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0));
+            addView(rows);
+        }
+
+        @Override
+        protected void onMeasure(int widthSpec, int heightSpec) {
+            page.getLayoutParams().height = MeasureSpec.getSize(heightSpec) - TABS;
+            super.onMeasure(widthSpec, heightSpec);
+        }
+    }
+
     /** Inbox on 48.3.3: a header, the list, and a space the bar's height under them. */
     private LinearLayout inbox(View list) {
         LinearLayout page = new LinearLayout(activity);
@@ -668,6 +692,121 @@ public class CollapsibleBarTest {
         tapArrow();
         assertEquals("the page isn't as it was", before, look(page));
         assertFalse("a page is still held", PageUnderBar.holds());
+    }
+
+    /**
+     * Shop's products (S22, 2026-12-23): an outer list with a header and a row of tabs, then a pager
+     * as high as the list less that row, with the products' own list in it. The arrow's room went on
+     * the outer list, which scrolled the tabs away and left an empty strip under the products.
+     */
+    @Test
+    public void shopsProductsReachTheBottomAndClearTheArrow() {
+        turnOn();
+        View[] last = new View[1];
+        ScrollView products = list(last);
+        // Its pages are as high as it is, so not a ScrollView, which lets its child grow.
+        FrameLayout pager = new FrameLayout(activity) {
+            @Override
+            public boolean canScrollVertically(int direction) {
+                return direction > 0;
+            }
+        };
+        pager.addView(products);
+        Mall mall = new Mall(activity, pager);
+        FrameLayout page = new FrameLayout(activity);
+        FrameLayout.LayoutParams at = new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
+        at.bottomMargin = BAR;
+        page.addView(mall, at);
+        pick(page);
+        assertEquals(HEIGHT - BAR - Mall.TABS, products.getHeight());
+        String before = look(page);
+
+        tapArrow();
+        assertEquals(HEIGHT, end(mall), 0f);
+        assertEquals(HEIGHT - Mall.TABS, products.getHeight());
+        mall.scrollTo(0, 1_000_000);
+        assertEquals("the outer list scrolls the tabs away", Mall.HEADER, mall.getScrollY());
+        assertEquals("an empty strip under the products", HEIGHT, end(products) - mall.getScrollY(), 0f);
+        assertEquals("the last row can't get clear of the arrow", top(arrow()),
+                lastRow(products, last[0]) - mall.getScrollY(), 0f);
+        assertEquals("the pager was taken for the products' list", 0, pager.getPaddingBottom());
+        settle();
+        assertEquals(Mall.HEADER, mall.getScrollY());
+
+        tapArrow();
+        assertEquals("the page isn't as it was", before, look(page));
+        assertEquals(0, products.getPaddingBottom());
+        assertFalse("a page is still held", PageUnderBar.holds());
+    }
+
+    /** With products too few to scroll, or none yet, the outer list's own last row is what has to clear the arrow. */
+    @Test
+    public void theOuterListGivesItsRoomUpOnceTheProductsAreIn() {
+        turnOn();
+        ScrollView products = new ScrollView(activity);
+        Mall mall = new Mall(activity, products);
+        pick(inbox(mall));
+        tapArrow();
+        int room = Math.round(HEIGHT - top(arrow()));
+        assertEquals(room, mall.getPaddingBottom());
+
+        products.addView(new View(activity), new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 100));
+        products.getChildAt(0).setMinimumHeight(5000);
+        settle();
+        assertTrue(products.canScrollVertically(1));
+        settle();
+        assertEquals("both lists hold the arrow's room", 0, mall.getPaddingBottom());
+        assertEquals(room, products.getPaddingBottom());
+    }
+
+    /** A short list among a column's rows isn't its page: the column's own last row has to clear the arrow. */
+    @Test
+    public void aColumnWithAShortListInItKeepsTheRoomItself() {
+        turnOn();
+        View[] last = new View[1];
+        ScrollView few = list(last);
+        FrameLayout column = new FrameLayout(activity) {
+            @Override
+            public boolean canScrollVertically(int direction) {
+                return true;
+            }
+        };
+        column.addView(few, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 600));
+        pick(inbox(column));
+        tapArrow();
+        assertEquals("the last row can't get clear of the arrow", Math.round(HEIGHT - top(arrow())),
+                column.getPaddingBottom());
+        assertEquals("a row got the page's room", 0, few.getPaddingBottom());
+    }
+
+    /**
+     * Home's LIVE tab pages through rooms in a layout of TikTok's own that scrolls (LX/1Q3e on
+     * 48.3.3). A room's picture fills it, and its controls stay where TikTok has them.
+     */
+    @Test
+    public void aLiveRoomsControlsStayWhereTheyAreWhileTheBarIsAway() {
+        turnOn();
+        FrameLayout rooms = new FrameLayout(activity) {
+            @Override
+            public boolean canScrollVertically(int direction) {
+                return true;
+            }
+        };
+        FrameLayout room = new FrameLayout(activity);
+        room.addView(new SurfaceView(activity));
+        FrameLayout controls = new FrameLayout(activity);
+        FrameLayout.LayoutParams at = new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
+        at.bottomMargin = BAR;
+        room.addView(controls, at);
+        rooms.addView(room);
+        pick(rooms);
+        assertEquals(HEIGHT - BAR, end(controls), 0f);
+
+        tapArrow();
+        assertAway();
+        assertEquals("the room's controls moved", HEIGHT - BAR, end(controls), 0f);
     }
 
     /** Shop on 48.3.3 stops 9dp over the bar, by a margin, and shows no list until it has loaded. */

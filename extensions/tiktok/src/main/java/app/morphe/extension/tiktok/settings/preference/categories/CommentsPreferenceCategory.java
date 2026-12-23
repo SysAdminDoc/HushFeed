@@ -158,6 +158,14 @@ public class CommentsPreferenceCategory extends ConditionalPreferenceCategory {
                     "Lower this to see the full-size video behind comments. At 100 the sheet keeps its usual look.",
                     Settings.COMMENT_SHEET_OPACITY, "%1$s%%"
             ).withSlider());
+            addPreference(new NumberInputPreference(
+                    context,
+                    "Comment sheet blur",
+                    "Blurs the video behind the comments, more as you raise it. It shows best with a "
+                            + "lower Comment sheet opacity. If that's at 100, the sheet turns a little "
+                            + "see-through while this is above 0. Needs Android 12 and up.",
+                    Settings.COMMENT_SHEET_BLUR, "%1$s%%"
+            ).withSlider().zeroMeansOff());
         }
         if (SettingsStatus.commentsFullHeightEnabled) {
             addPreference(new TogglePreference(

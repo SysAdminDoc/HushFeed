@@ -708,6 +708,7 @@
       "glass_tab_lens",
       "glass_sheets",
       "comment_sheet_opacity",
+      "comment_sheet_blur",
       "glass_video_blur",
       "glass_refraction",
       "glass_edge_light",
@@ -2082,6 +2083,14 @@
       "key": "comment_share_panel",
       "type": "boolean",
       "default": false
+    },
+    "comment_sheet_blur": {
+      "field": "COMMENT_SHEET_BLUR",
+      "key": "comment_sheet_blur",
+      "type": "integer",
+      "default": 0,
+      "minimum": 0,
+      "maximum": 100
     },
     "comment_sheet_height": {
       "field": "COMMENT_SHEET_HEIGHT",

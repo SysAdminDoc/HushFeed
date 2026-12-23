@@ -4756,3 +4756,6 @@ Hide the label TikTok puts under the first comment on a video. The comment stays
 # context: Settings > Feed screen, a switch. See translation, Translating and See original are TikTok's own link texts under a caption
 Hide See translation under captions	ซ่อน "ดูคำแปล" ใต้คำบรรยาย
 Hide the See translation link under captions, on videos and photo posts, and the Translating and See original texts that take its place. A caption TikTok translates by itself still shows translated.	ซ่อนลิงก์ "ดูคำแปล" ใต้คำบรรยาย ทั้งในวิดีโอและโพสต์รูปภาพ รวมถึงข้อความ "กำลังแปล" และ "ดูต้นฉบับ" ที่ขึ้นมาแทน คำบรรยายที่ TikTok แปลให้เองยังแสดงเป็นคำแปลเหมือนเดิม
+# context: Settings > Comments, a slider from 0 to 100% under Comment sheet opacity, and its text
+Comment sheet blur	ความเบลอของแผงความคิดเห็น
+Blurs the video behind the comments, more as you raise it. It shows best with a lower Comment sheet opacity. If that's at 100, the sheet turns a little see-through while this is above 0. Needs Android 12 and up.	เบลอวิดีโอด้านหลังความคิดเห็น ยิ่งเพิ่มค่ายิ่งเบลอมากขึ้น จะเห็นได้ชัดที่สุดเมื่อลด "ความทึบของแผงความคิดเห็น" ถ้าค่านั้นอยู่ที่ 100 แผงจะโปร่งใสเล็กน้อยขณะที่ค่านี้มากกว่า 0 ต้องใช้ Android 12 ขึ้นไป

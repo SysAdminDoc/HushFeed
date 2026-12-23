@@ -539,6 +539,7 @@ Blur strength,Blur strength
 Blur the video behind Hushfeed's notices so they look like frosted glass. Needs Android 12 and up. Away from a video they keep the plain dark look.,Blur the video behind Hushfeed's notices so they look like frosted glass. Needs Android 12 and up. Away from a video they keep the plain dark look.
 Blur the video behind the bar,Blur the video behind the bar
 Blurred backdrop for wide videos,Blurred backdrop for wide videos
+"Blurs the video behind the comments, more as you raise it. It shows best with a lower Comment sheet opacity. If that's at 100, the sheet turns a little see-through while this is above 0. Needs Android 12 and up.","Blurs the video behind the comments, more as you raise it. It shows best with a lower Comment sheet opacity. If that's at 100, the sheet turns a little see-through while this is above 0. Needs Android 12 and up."
 Bold,Bold
 Both,Both
 Bottom bar height,Bottom bar height
@@ -673,6 +674,7 @@ Comment export failed,Comment export failed
 Comment media filename,Comment media filename
 Comment panel side,Comment panel side
 Comment panel width,Comment panel width
+Comment sheet blur,Comment sheet blur
 Comment sheet height,Comment sheet height
 Comment sheet opacity,Comment sheet opacity
 Comment sort and dislike styles,Comment sort and dislike styles

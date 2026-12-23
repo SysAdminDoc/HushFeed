@@ -223,9 +223,10 @@ public class SettingPicturesTest {
     /**
      * What [row]'s sheet says under its picture, from the row's own summary: a switch's description
      * without the line saying what to turn on first, a choice's note under its value, or nothing.
+     * A number's row keeps everything it says in sight, so its sheet is the picture alone.
      */
     private static String expectedText(Preference row) {
-        if (row.getSummary() == null) return null;
+        if (row.getSummary() == null || row instanceof NumberInputPreference) return null;
         String text = String.valueOf(row.getSummary());
         String waiting = row.isEnabled() ? null : RowMarks.waiting(row);
         if (waiting != null && text.endsWith(waiting)) text = text.substring(0, text.length() - waiting.length()).trim();

@@ -21,6 +21,7 @@ import app.morphe.patches.tiktok.interaction.authorregion.DetailActivityOnCreate
 import app.morphe.patches.tiktok.interaction.gesture.playerLayerPatch
 import app.morphe.patches.tiktok.interaction.looping.INDICATOR_BASE
 import app.morphe.patches.tiktok.misc.absettings.hookAppAbIntBoundary
+import app.morphe.patches.tiktok.misc.commenttools.CaptionRowViewBindFingerprint
 import app.morphe.patches.tiktok.misc.extension.sharedExtensionPatch
 import app.morphe.patches.tiktok.misc.inbox.MainActivityOnCreateFingerprint
 import app.morphe.patches.tiktok.misc.settings.SettingsStatusLoadFingerprint
@@ -283,6 +284,20 @@ val hideVideoOverlaysPatch = bytecodePatch(
         if (commentShrink == null && packageMetadata.versionName in declaredVersions()) {
             throw PatchException("$PATCH_NAME: the comment sheet no longer reports its height to the player.")
         }
+        // The box behind "more" in the comments' caption (#792), the same way: required where
+        // GlassSheetsAnchorsTest holds it, left out with a note anywhere else.
+        val captionToggle = try {
+            val row = mutableClassDefBy(CaptionRowViewBindFingerprint.method.definingClass)
+            row.methods.single(::isCaptionRowConstructor).also {
+                if (captionToggleIndex(it) < 0) {
+                    throw PatchException("$PATCH_NAME: the comments' caption row no longer sets up \"more\" the way it did.")
+                }
+            }
+        } catch (problem: Exception) {
+            if (packageMetadata.versionName in declaredVersions()) throw problem
+            println("[$PATCH_NAME] Left out the box in the comments' caption on ${packageMetadata.versionName}: ${problem.message}")
+            null
+        }
         // A missing new control must not leave an otherwise failed patch partly applied.
         controls()
         badgeList()
@@ -291,9 +306,13 @@ val hideVideoOverlaysPatch = bytecodePatch(
         glassSheets.forEach { it.apply() }
         val resize = commentShrink?.takeIf { glassSheets.any { hook -> hook.marker == "commentSheetHooked" } }
         resize?.hookCommentSheetShrink()
+        captionToggle?.hookCaptionToggle(PATCH_NAME)
         hookAdditionalGlass(InlineMessageMenuFingerprint.methodOrNull) { mutableClassDefByOrNull(it) }
         status.addInstruction(0, "invoke-static {}, $GLASS_SHEETS_EXTENSION->checkHooks()V")
         if (resize != null) status.addInstruction(0, "invoke-static {}, $GLASS_SHEETS_EXTENSION->commentResizeHooked()V")
+        if (captionToggle != null) {
+            status.addInstruction(0, "invoke-static {}, $GLASS_SHEETS_EXTENSION->commentCaptionHooked()V")
+        }
         glassSheets.forEach { status.addInstruction(0, "invoke-static {}, $GLASS_SHEETS_EXTENSION->${it.marker}()V") }
         // The regional Report button above the creator's avatar (issue #21). Answering false is
         // the state every region without the button already runs in.

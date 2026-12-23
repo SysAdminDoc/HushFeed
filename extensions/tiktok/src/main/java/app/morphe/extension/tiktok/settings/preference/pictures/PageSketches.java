@@ -59,6 +59,9 @@ final class PageSketches {
     static final int ONE_PERSON = 1 << 12;
     /** The First comment label under the top comment's text. */
     static final int FIRST = 1 << 13;
+    /** The video's shapes showing through the sheet, sharp or blurred. */
+    static final int SHARP = 1 << 14;
+    static final int BLURRED = 1 << 15;
 
     /** The comment sheet over a video, with [shown] parts and [changed] ones in the accent. */
     static void comments(Phone p, int shown, int changed) {
@@ -66,6 +69,14 @@ final class PageSketches {
         p.video(0, HEIGHT);
         p.statusBar(p.line);
         p.sheet(top, HEIGHT, 6, p.bar);
+        if ((shown & SHARP) != 0) {
+            p.circle(56, top + 34, 15, p.soft);
+            p.circle(27, top + 66, 12, p.soft);
+        }
+        if ((shown & BLURRED) != 0) {
+            p.glow(56, top + 34, 26, p.soft);
+            p.glow(27, top + 66, 22, p.soft);
+        }
         if ((changed & FULL) != 0) p.outline(0, top, WIDTH, HEIGHT + 6, 6, 1, p.accent);
         p.text(WIDTH / 2f - 9, top + 6, 18, p.line);
         if ((shown & TRANSLATE) != 0) {
@@ -158,6 +169,10 @@ final class PageSketches {
 
     static void commentSortOptions(Phone p, boolean on) {
         comments(p, on ? SORT : SHORT_SORT, SORT);
+    }
+
+    static void commentSheetBlur(Phone p, boolean on) {
+        comments(p, on ? BLURRED : SHARP, 0);
     }
 
     static void commentsFullHeight(Phone p, boolean on) {

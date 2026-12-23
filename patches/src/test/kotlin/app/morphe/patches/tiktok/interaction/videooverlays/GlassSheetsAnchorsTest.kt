@@ -10,6 +10,8 @@ import app.morphe.patcher.util.proxy.mutableTypes.MutableClass
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.util.getReference
 import app.morphe.util.addInstructions
+import app.morphe.patches.tiktok.misc.commenttools.CaptionRowViewBindFingerprint
+import app.morphe.patches.tiktok.misc.navigation.branchTargets
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.immutable.ImmutableMethod
 import com.android.tools.smali.dexlib2.immutable.ImmutableMethodImplementation
@@ -17,6 +19,7 @@ import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.Opcodes
 import com.android.tools.smali.dexlib2.iface.ClassDef
 import com.android.tools.smali.dexlib2.iface.Method
+import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.Instruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.RegisterRangeInstruction
@@ -77,6 +80,41 @@ class GlassSheetsAnchorsTest {
             assertEquals(Opcode.MOVE_RESULT, code[1].opcode)
             assertEquals(shown, (code[1] as OneRegisterInstruction).registerA)
             assertEquals(report.implementation!!.instructions.map { it.opcode }, code.drop(2).map { it.opcode })
+        }
+    }
+
+    /**
+     * The view behind "more" in the comments' caption (#792): the one the row's constructor turns
+     * left to right, which its bind then shows or hides. The hook goes right after that call with
+     * the same view, and the rest of the constructor stays as it was.
+     */
+    @Test
+    fun theCaptionRowsConstructorHandsOverTheViewThatHoldsMore() {
+        Fixtures.forEachDeclared { apk ->
+            val dex = Fixtures.dexContainer(apk, Opcodes.getDefault())
+            val rows = dex.dexEntryNames.flatMap { dex.getEntry(it)!!.dexFile.classes }.filter { owner ->
+                owner.superclass == "Landroid/widget/LinearLayout;" &&
+                    owner.methods.any { CaptionRowViewBindFingerprint.takes(it, owner) }
+            }
+            val native = rows.single().methods.single(::isCaptionRowConstructor)
+            val before = native.implementation!!.instructions.toList()
+            val at = captionToggleIndex(native)
+            assertTrue("the constructor sets \"more\" up another way", at > 0)
+            assertFalse(at + 1 in native.branchTargets())
+            val view = (before[at] as FiveRegisterInstruction).registerC
+
+            val hooked = MutableMethod(native)
+            hooked.hookCaptionToggle("Hide video overlays")
+            val after = hooked.implementation!!.instructions.toList()
+            val call = after[at + 1]
+            assertEquals(Opcode.INVOKE_STATIC_RANGE, call.opcode)
+            val target = call.getReference<MethodReference>()!!
+            assertEquals(CAPTION_TOGGLE_EXTENSION, target.definingClass)
+            assertEquals("toggleCreated", target.name)
+            assertEquals(listOf("Landroid/view/View;"), target.parameterTypes.map { it.toString() })
+            assertEquals(view, (call as RegisterRangeInstruction).startRegister)
+            assertEquals(1, call.registerCount)
+            assertEquals(before.map { it.opcode }, after.filterIndexed { index, _ -> index != at + 1 }.map { it.opcode })
         }
     }
 

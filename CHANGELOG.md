@@ -15,6 +15,7 @@ Every Hushfeed release, newest first.
 * New `Hide the line above the bottom bar` switch on the Feed screen page. It takes away the thin light line along the bar's top edge, the one that shows most under a photo post (#777).
 * New `Hide the First comment label` switch on the Comments page. The first comment on a video looks like any other then (#777).
 * New `Hide See translation under captions` switch on the Feed screen page, for videos and photo posts. The Translating and See original texts that take its place go too. A caption TikTok translates by itself still shows translated (#777).
+* New `Comment sheet blur` slider on the Comments page, right under `Comment sheet opacity`. It blurs the video behind the comments, more as you raise it, with `Glass sheets and menus` on or off. It shows best with the opacity lowered, and it needs Android 12 or newer (#792).
 
 ### Changes
 
@@ -49,6 +50,7 @@ Every Hushfeed release, newest first.
 * `Hide location labels` also takes the place, and the offers there, off the pictures in search results (#773).
 * `Pages under the bar` works on Favorites on your profile too. Its grid stopped above the bar with a plain band behind the tabs, while Posts, Reposts and Likes ran on under it (#788).
 * With `Dark LIVE panels in dark mode` on, the daily ranking's rows are dark as soon as they scroll into view. New rows came in white and went dark a moment later (#159).
+* With a see-through comment sheet, "more" and "Hide" in the creator's caption at the top of the comments don't sit in a solid box anymore. The caption's words fade out before them, so nothing runs underneath (#792).
 
 ## 0.89.0 (2026-12-22)
 

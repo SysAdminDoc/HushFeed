@@ -4753,3 +4753,6 @@ Hide the label TikTok puts under the first comment on a video. The comment stays
 # context: Settings > Feed screen, a switch. See translation, Translating and See original are TikTok's own link texts under a caption
 Hide See translation under captions	Ocultar «Ver traducción» bajo las descripciones
 Hide the See translation link under captions, on videos and photo posts, and the Translating and See original texts that take its place. A caption TikTok translates by itself still shows translated.	Oculta el enlace «Ver traducción» bajo las descripciones, en videos y publicaciones de fotos, y los textos «Traduciendo» y «Ver original» que ocupan su lugar. Una descripción que TikTok traduce por su cuenta se sigue viendo traducida.
+# context: Settings > Comments, a slider from 0 to 100% under Comment sheet opacity, and its text
+Comment sheet blur	Desenfoque del panel de comentarios
+Blurs the video behind the comments, more as you raise it. It shows best with a lower Comment sheet opacity. If that's at 100, the sheet turns a little see-through while this is above 0. Needs Android 12 and up.	Desenfoca el vídeo detrás de los comentarios, más cuanto más subas el valor. Se nota más con una «Opacidad del panel de comentarios» más baja. Si está en 100, el panel se vuelve un poco transparente mientras este valor sea mayor que 0. Necesita Android 12 o posterior.

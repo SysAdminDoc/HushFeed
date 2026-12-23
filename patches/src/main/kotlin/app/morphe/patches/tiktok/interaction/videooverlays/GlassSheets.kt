@@ -19,6 +19,8 @@ import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.Method
 import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 
 /** Every TUX sheet's base: the share sheet, a video's long-press menu and the rest. */
@@ -31,6 +33,7 @@ internal const val SIDEBAR_MENU_PAGE = "Lcom/ss/android/ugc/aweme/sidebar/profil
 /** The same menu as the server-built page some accounts get. */
 internal const val PROFILE_PAGE_MENU = "Lcom/ss/android/ugc/profile/business/profile/menu/ProfilePageMenuFragment;"
 internal const val GLASS_SHEETS_EXTENSION = "Lapp/morphe/extension/tiktok/feed/GlassSheets;"
+internal const val CAPTION_TOGGLE_EXTENSION = "Lapp/morphe/extension/tiktok/feed/CommentCaptionToggle;"
 
 private const val VIEW = "Landroid/view/View;"
 private const val BUNDLE = "Landroid/os/Bundle;"
@@ -104,6 +107,42 @@ internal fun MutableMethod.hookCommentSheetCreated() = addInstruction(
     0,
     "invoke-static/range { p1 .. p1 }, $GLASS_SHEETS_EXTENSION->commentSheetCreated($VIEW)V",
 )
+
+/** The comments' caption row as its layout inflates it (#792). */
+internal fun isCaptionRowConstructor(method: Method) =
+    method.takesExactly("<init>", "Landroid/content/Context;", "Landroid/util/AttributeSet;")
+
+/**
+ * Where the caption row's constructor has the view that holds "more" or "Hide" and its box: its one
+ * setLayoutDirection call, on the LinearLayout it kept in a field right before, with nothing
+ * branching to the instruction after it, or -1.
+ */
+internal fun captionToggleIndex(method: Method): Int {
+    val code = method.implementation?.instructions?.toList() ?: return -1
+    val at = code.indices.singleOrNull { index ->
+        code[index].opcode == Opcode.INVOKE_VIRTUAL && code[index].getReference<MethodReference>()?.let {
+            it.name == "setLayoutDirection" && it.returnType == "V" &&
+                it.parameterTypes.map { type -> type.toString() } == listOf("I")
+        } == true
+    } ?: return -1
+    val view = (code[at] as FiveRegisterInstruction).registerC
+    val kept = code.subList(maxOf(0, at - 3), at).any { instruction ->
+        instruction.opcode == Opcode.IPUT_OBJECT && (instruction as TwoRegisterInstruction).registerA == view &&
+            instruction.getReference<FieldReference>()?.type == "Landroid/widget/LinearLayout;"
+    }
+    return if (kept && at + 1 !in method.branchTargets()) at else -1
+}
+
+/** Hands that view to the extension, which keeps its box off a see-through comment sheet. */
+internal fun MutableMethod.hookCaptionToggle(patch: String) {
+    val at = captionToggleIndex(this)
+    if (at < 0) throw PatchException("$patch: the comments' caption row no longer sets up \"more\" the way it did.")
+    val view = (implementation!!.instructions.elementAt(at) as FiveRegisterInstruction).registerC
+    addInstruction(
+        at + 1,
+        "invoke-static/range { v$view .. v$view }, $CAPTION_TOGGLE_EXTENSION->toggleCreated($VIEW)V",
+    )
+}
 
 /** A menu page and its view, before TikTok's own onViewCreated. */
 internal fun MutableMethod.hookMenuPageCreated() = addInstruction(

@@ -37,6 +37,7 @@ import android.view.Window;
 import android.view.WindowManager;
 import android.widget.PopupWindow;
 import androidx.annotation.Nullable;
+import androidx.annotation.RequiresApi;
 import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.diagnostics.HookStatus;
 import app.morphe.extension.shared.settings.Setting;
@@ -64,6 +65,9 @@ import java.util.WeakHashMap;
  * screen under the sheet or dialog blurred instead, only while that window shows. Where nothing
  * can blur, the tint is more solid, and nearly solid for a window with nothing blurred behind it.
  *
+ * <p>The comment sheet has two settings of its own, Comment sheet opacity and Comment sheet blur
+ * (#792), which work with the switch off too: the sheet keeps TikTok's shape then, with no rim.
+ *
  * <p>Everything is read as a sheet lays out, so the switch needs no restart, and with it off the
  * next layout puts TikTok's surface back. A sheet with no solid surface to find is left as TikTok
  * draws it.
@@ -84,6 +88,10 @@ public final class GlassSheets {
     static final int MAX_VISITS = 400;
     /** How many times one sheet's surface is dressed again after TikTok swapped it out. */
     static final int MAX_DRESSINGS = 20;
+    /** Comment sheet blur's size in dp just above 0 with the glass off, and at 100. */
+    static final float COMMENT_BLUR_LEAST_DP = 3f, COMMENT_BLUR_MOST_DP = 40f;
+    /** How solid the blurred comment sheet is while Comment sheet opacity is at 100 and the glass off. */
+    static final float BLURRED_COMMENT_SHARE = 0.8f;
 
     /** The phone's blurs, which a test stands in for: Robolectric draws no window blur. */
     interface Backdrop {
@@ -103,7 +111,9 @@ public final class GlassSheets {
     static Backdrop backdrop = new SystemBackdrop();
 
     private static boolean tuxHooked, commentHooked, sidebarHooked, pageMenuHooked;
-    private static boolean hooksChecked, missingNoted, commentResizeHooked;
+    private static boolean hooksChecked, missingNoted, commentResizeHooked, captionHooked, captionNoted;
+    /** Whether the feed's comments last said they show any of themselves. */
+    private static boolean commentsOpen;
 
     private static final Map<View, Sheet> SHEETS = new WeakHashMap<>();
     private static final Map<View, WeakReference<Bitmap>> PHOTOS = new WeakHashMap<>();
@@ -178,7 +188,8 @@ public final class GlassSheets {
     /** Test seam: forgets what the patch said and what was reported. */
     static void resetForTests() {
         tuxHooked = commentHooked = sidebarHooked = pageMenuHooked = false;
-        hooksChecked = missingNoted = commentResizeHooked = false;
+        hooksChecked = missingNoted = commentResizeHooked = captionHooked = captionNoted = commentsOpen = false;
+        CommentCaptionToggle.resetForTests();
         SHEETS.clear();
         PHOTOS.clear();
         MENUS.clear();
@@ -199,6 +210,17 @@ public final class GlassSheets {
         commentResizeHooked = true;
     }
 
+    public static void commentCaptionHooked() {
+        captionHooked = true;
+    }
+
+    /** The box in the comments' caption shows on a see-through sheet when this build didn't take its hook. */
+    private static void noteCaptionMissing() {
+        if (captionNoted || captionHooked || !hooksChecked) return;
+        captionNoted = true;
+        HookStatus.missingMember(FAMILY, "hook", "comment caption row", "<init>");
+    }
+
     public static boolean canAdjustComments() {
         return SettingsStatus.videoOverlaysEnabled && (!hooksChecked || (commentHooked && commentResizeHooked));
     }
@@ -207,15 +229,66 @@ public final class GlassSheets {
         return canAdjustComments() ? Settings.COMMENT_SHEET_OPACITY.get() : 100;
     }
 
-    /** Only the comment listener reports a closed sheet. Search and shop use the same player. */
+    /** Comment sheet blur, 0 to 100, and 0 wherever the sheet can't have one. */
+    static int commentBlur() {
+        return GlassVideoBlur.supported() && canAdjustComments() ? Settings.COMMENT_SHEET_BLUR.get() : 0;
+    }
+
+    /**
+     * How far the comment sheet blurs the video behind it, in dp: the glass's own size at 0, and
+     * from there, or from nearly sharp with the glass off, up to {@link #COMMENT_BLUR_MOST_DP}.
+     */
+    static float commentBlurDp() {
+        int blur = commentBlur();
+        if (blur <= 0) return GlassVideoBlur.BLUR_DP;
+        float least = Settings.GLASS_SHEETS.get() ? GlassVideoBlur.BLUR_DP : COMMENT_BLUR_LEAST_DP;
+        return least + (COMMENT_BLUR_MOST_DP - least) * blur / 100f;
+    }
+
+    /**
+     * Only the comment listener reports a closed sheet. Search and shop use the same player. It
+     * reports every frame the sheet moves, so all but the first of those only reads the settings.
+     */
     public static float commentShown(float shown) {
-        return shown > 0f && commentOpacity() < 100 ? 0f : shown;
+        boolean open = shown > 0f;
+        if (open != commentsOpen) {
+            commentsOpen = open;
+            if (open) commentsOpening();
+        }
+        return open && (commentOpacity() < 100 || commentBlur() > 0) ? 0f : shown;
+    }
+
+    /**
+     * TikTok opens one comment sheet again and again without laying it out or drawing its
+     * background, so what changed while it was closed is picked up here.
+     */
+    private static void commentsOpening() {
+        for (Sheet sheet : new ArrayList<>(SHEETS.values())) {
+            if (!sheet.videoBlur) continue;
+            refreshSafely(sheet);
+            View surface = sheet.surface.get();
+            if (surface == null || sheet.face == null || sheet.face.blur == null) continue;
+            try {
+                sheet.face.blur.opening(surface);
+            } catch (RuntimeException failure) {
+                HookStatus.threw(FAMILY, sheet.kind, failure);
+            }
+        }
+    }
+
+    /** Whether {@code view} is in a comment sheet the video shows through right now. */
+    static boolean overSeeThroughComments(View view) {
+        for (ViewParent parent = view.getParent(); parent instanceof View; parent = parent.getParent()) {
+            Sheet sheet = SHEETS.get((View) parent);
+            if (sheet != null && sheet.videoBlur) return sheet.open;
+        }
+        return false;
     }
 
     /** The feed photo holder also binds offscreen slides. Retain neither the page nor its image. */
     public static void photoBound(@Nullable View page, @Nullable Bitmap image) {
         if (page == null) return;
-        if (image == null || !Settings.GLASS_SHEETS.get()) PHOTOS.remove(page);
+        if (image == null || !Settings.GLASS_SHEETS.get() && commentBlur() == 0) PHOTOS.remove(page);
         else PHOTOS.put(page, new WeakReference<>(image));
         for (Sheet sheet : SHEETS.values()) {
             if (sheet.videoBlur && sheet.glass != null) sheet.glass.invalidateSelf();
@@ -508,6 +581,8 @@ public final class GlassSheets {
         boolean listening;
         boolean failed;
         boolean notedNoSurface;
+        /** True while the fills under the surface are opened up, so what's behind the sheet shows. */
+        boolean open;
         int dressings;
 
         Sheet(View root, String kind, @Nullable Window window, boolean videoBlur) {
@@ -533,8 +608,12 @@ public final class GlassSheets {
             ViewTreeObserver observer = view.getViewTreeObserver();
             if (listening && observer.isAlive()) observer.removeOnGlobalLayoutListener(this);
             listening = false;
-            if (videoBlur) restore(this);
-            else if (face != null && face.blur != null) face.blur.release();
+            if (videoBlur) {
+                restore(this);
+                CommentCaptionToggle.sync();
+            } else if (face != null && face.blur != null) {
+                face.blur.release();
+            }
         }
 
         void listen(View view) {
@@ -571,6 +650,7 @@ public final class GlassSheets {
             HookStatus.threw(FAMILY, sheet.kind, failure);
             Logger.printException(() -> "Glass sheets: could not dress the " + sheet.kind, failure);
         }
+        if (sheet.videoBlur) CommentCaptionToggle.sync();
     }
 
     /** Dresses the sheet while the switch is on and undresses it while it's off. Safe on every layout. */
@@ -579,13 +659,16 @@ public final class GlassSheets {
         if (root == null) return;
         boolean glass = Settings.GLASS_SHEETS.get();
         int opacity = sheet.videoBlur ? commentOpacity() : 100;
-        if (!glass && opacity == 100) {
+        int blur = sheet.videoBlur ? commentBlur() : 0;
+        if (!glass && opacity == 100 && blur == 0) {
             restore(sheet);
             return;
         }
-        // A plain comment sheet uses a copy of TikTok's fill. Switching glass on or off
-        // starts again from the original drawable, so its shape and alpha come back intact.
-        if (sheet.glass != null && (sheet.face != null) != glass) restore(sheet);
+        // A plain comment sheet uses a copy of TikTok's fill, and a blurred one the glass's own
+        // drawable in TikTok's shape. Going from one to another starts again from the original
+        // drawable, so its shape and alpha come back intact.
+        boolean faced = glass || blur > 0;
+        if (sheet.glass != null && ((sheet.face != null) != faced || faced && sheet.face.plain == glass)) restore(sheet);
         if (glass) noteMissing();
         View surface = sheet.surface.get();
         if (surface != null && surface.getBackground() != sheet.glass) {
@@ -605,7 +688,7 @@ public final class GlassSheets {
                 }
                 return;
             }
-            if (glass) dress(sheet, surface);
+            if (faced) dress(sheet, surface, !glass);
             else {
                 Drawable original = surface.getBackground();
                 Drawable.ConstantState state = original.getConstantState();
@@ -617,7 +700,7 @@ public final class GlassSheets {
                 surface.setBackground(sheet.glass);
             }
         }
-        if (!glass) {
+        if (!faced) {
             if (nativeFillChanged(sheet)) {
                 // TikTok can repaint the same drawable on a theme change or dismissal.
                 giveFillsBack(sheet);
@@ -643,7 +726,11 @@ public final class GlassSheets {
             sheet.face.commentOpacity = opacity;
             sheet.glass.invalidateSelf();
         }
-        shape(sheet, surface);
+        if (sheet.face.commentBlur != blur) {
+            sheet.face.commentBlur = blur;
+            sheet.glass.invalidateSelf();
+        }
+        if (!sheet.face.plain) shape(sheet, surface);
         // While TikTok keeps its surface see-through the glass draws nothing, and the fills it
         // opened up showed the video sharp, with no tint and no blur (#645): they go back until
         // TikTok paints the surface solid again.
@@ -651,15 +738,18 @@ public final class GlassSheets {
         else giveFillsBack(sheet);
         if (sheet.window != null) blurWindow(sheet);
         else if (sheet.behind != null) backdropBlurred(sheet, sheet.behind.on);
+        if (sheet.videoBlur && sheet.face.blur != null) sheet.face.blur.resume(surface);
     }
 
-    private static void dress(Sheet sheet, View surface) {
+    /** Glass on {@code surface}, or with {@code plain} only the blurred video in TikTok's own shape. */
+    private static void dress(Sheet sheet, View surface, boolean plain) {
         Drawable original = surface.getBackground();
         Integer color = solid(original);
         if (color == null) return;
         float density = density(surface);
         Face face = new Face(density, color, radiusPx(Settings.GLASS_CORNERS.get(), density));
         face.backdropBlurred = sheet.windowBlurred || sheet.pageBlurred;
+        if (plain) face.keepShape(original);
         Drawable glass = original instanceof ColorDrawable ? new GlassColor(face) : new GlassGradient(face);
         if (sheet.videoBlur) face.blur = new GlassVideoBlur(density, glass, Settings.GLASS_SHEETS, false);
         if ("message notification".equals(sheet.kind)) {
@@ -678,7 +768,7 @@ public final class GlassSheets {
         sheet.surface = new WeakReference<>(surface);
         sheet.dressings++;
         surface.setBackground(glass);
-        HookStatus.bound(FAMILY, sheet.kind + " glass");
+        HookStatus.bound(FAMILY, sheet.kind + (plain ? " see-through" : " glass"));
     }
 
     /** Lets go of a surface TikTok took back, keeping its new background, and gives the fills back (#645). */
@@ -701,6 +791,7 @@ public final class GlassSheets {
             fill.getKey().setAlpha(fill.getValue());
         }
         sheet.cleared.clear();
+        sheet.open = false;
     }
 
     // GradientDrawable.setColor preserves the current alpha, which may be our tint.
@@ -726,8 +817,12 @@ public final class GlassSheets {
     static void restore(Sheet sheet) {
         View surface = sheet.surface.get();
         if (surface != null && sheet.glass != null && surface.getBackground() == sheet.glass) {
-            if (nativeFillChanged(sheet)) sheet.glass.setAlpha(nativeAlpha(sheet));
-            else surface.setBackground(sheet.original);
+            if (nativeFillChanged(sheet)) {
+                sheet.glass.setAlpha(nativeAlpha(sheet));
+            } else {
+                if (sheet.face != null && sheet.face.plain) sheet.face.handBack(sheet.original);
+                surface.setBackground(sheet.original);
+            }
         }
         forget(sheet);
         if (sheet.windowBlurred) {
@@ -763,6 +858,8 @@ public final class GlassSheets {
      * between it and the root in that color.
      */
     private static void clearFills(Sheet sheet, View root, View surface, int color) {
+        sheet.open = true;
+        if (sheet.videoBlur) noteCaptionMissing();
         int rgb = color & 0x00FFFFFF;
         // Never above the root: the window behind a sheet that is its own root keeps its color.
         ViewParent parent = surface == root ? null : surface.getParent();
@@ -781,7 +878,7 @@ public final class GlassSheets {
         while (!queue.isEmpty() && visits++ < MAX_VISITS) {
             View view = queue.poll();
             int depth = depths.poll();
-            if (view.getVisibility() != View.VISIBLE) continue;
+            if (view.getVisibility() != View.VISIBLE || CommentCaptionToggle.holds(view)) continue;
             if (view.getWidth() >= minWidth) clear(sheet, view.getBackground(), rgb);
             if (view instanceof ViewGroup && depth < 6) addChildren((ViewGroup) view, depth + 1, queue, depths);
         }
@@ -1262,6 +1359,13 @@ public final class GlassSheets {
         float radius;
         int alpha = 255;
         int commentOpacity = 100;
+        int commentBlur;
+        /** The comment sheet blurred with the glass off: TikTok's own corners and no rim. */
+        boolean plain;
+        /** What TikTok did to a plain surface since it was dressed, null or false for nothing. */
+        @Nullable private Integer painted;
+        private boolean faded;
+        @Nullable private float[] reshaped;
         /** True while the window or the page behind is blurred, so the tint can be thinner. */
         boolean backdropBlurred;
         /** True for a sheet or dialog in its own window with nothing blurred behind it: the tint is nearly solid. */
@@ -1299,7 +1403,66 @@ public final class GlassSheets {
             return !hidden && alpha != 0;
         }
 
+        /** Takes TikTok's own corners from {@code original} and gives up the rim. */
+        void keepShape(Drawable original) {
+            plain = true;
+            float[] all = null;
+            if (original instanceof GradientDrawable && Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                GradientDrawable shape = (GradientDrawable) original;
+                all = eachCorner(shape);
+                if (all == null) {
+                    float one = shape.getCornerRadius();
+                    all = new float[]{one, one, one, one, one, one, one, one};
+                }
+            }
+            cornersFrom(all);
+        }
+
+        /** The radii set corner by corner, or null. The getter throws on the versions that keep none. */
+        @Nullable
+        @RequiresApi(Build.VERSION_CODES.N)
+        private static float[] eachCorner(GradientDrawable shape) {
+            try {
+                return shape.getCornerRadii();
+            } catch (NullPointerException none) {
+                return null;
+            }
+        }
+
+        private void cornersFrom(@Nullable float[] all) {
+            corners = 0;
+            radius = 0f;
+            for (int corner = 0; all != null && all.length == 8 && corner < 4; corner++) {
+                // Two numbers for each corner, clockwise from the top left, as the corner bits run.
+                if (all[corner * 2] <= 0f) continue;
+                corners |= 1 << corner;
+                radius = Math.max(radius, all[corner * 2]);
+            }
+            rebuild();
+        }
+
+        /** TikTok gave the surface other corners, which only a plain sheet follows. */
+        void reshape(@Nullable float[] all) {
+            if (!plain) return;
+            reshaped = all == null ? new float[8] : all.clone();
+            cornersFrom(all);
+        }
+
+        /** Puts what TikTok did to the surface since on its own drawable, before that goes back. */
+        void handBack(Drawable original) {
+            if (painted == null && !faded && reshaped == null) return;
+            Drawable own = original.mutate();
+            if (own instanceof ColorDrawable) {
+                if (painted != null) ((ColorDrawable) own).setColor(painted);
+            } else if (own instanceof GradientDrawable) {
+                if (painted != null) ((GradientDrawable) own).setColor(painted);
+                if (reshaped != null) ((GradientDrawable) own).setCornerRadii(reshaped);
+            }
+            if (faded) own.setAlpha(alpha);
+        }
+
         void recolor(int color) {
+            painted = color;
             boolean was = showing();
             hidden = Color.alpha(color) < 0x80;
             if (!hidden) {
@@ -1311,6 +1474,7 @@ public final class GlassSheets {
 
         /** Fades the glass with the alpha TikTok gave its surface. */
         void fade(int to) {
+            faded = true;
             boolean was = showing();
             alpha = to;
             turnedFrom(was);
@@ -1349,6 +1513,7 @@ public final class GlassSheets {
         /** The tint's color for this draw. */
         int tint(boolean blurred) {
             if (commentOpacity < 100) return SeeThroughBottomBar.withAlpha(base, alpha * commentOpacity / 100f);
+            if (plain) return SeeThroughBottomBar.withAlpha(base, alpha * BLURRED_COMMENT_SHARE);
             String opacity = Settings.GLASS_OPACITY.get();
             float share = !blurred && nothingBehind ? solidShare(opacity) : share(blurred, opacity);
             return SeeThroughBottomBar.withAlpha(base, 255f * share * alpha / 255f);
@@ -1372,6 +1537,7 @@ public final class GlassSheets {
             }
             fill.setColor(tint(blurred));
             canvas.drawPath(fillPath, fill);
+            if (plain) return;
             rim.setAlpha(alpha);
             int saved = canvas.save();
             canvas.clipRect(bounds);
@@ -1449,6 +1615,18 @@ public final class GlassSheets {
         public void setColor(@Nullable ColorStateList colors) {
             super.setColor(colors);
             if (face != null && colors != null) face.recolor(colors.getDefaultColor());
+        }
+
+        @Override
+        public void setCornerRadii(@Nullable float[] radii) {
+            super.setCornerRadii(radii);
+            if (face != null) face.reshape(radii);
+        }
+
+        @Override
+        public void setCornerRadius(float radius) {
+            super.setCornerRadius(radius);
+            if (face != null) face.reshape(new float[]{radius, radius, radius, radius, radius, radius, radius, radius});
         }
 
         @Override

@@ -4124,3 +4124,5 @@ Hide the First comment label,隐藏“首条评论”标签
 Hide the label TikTok puts under the first comment on a video. The comment stays.,隐藏 TikTok 在视频首条评论下方显示的标签。评论本身保留.
 Hide See translation under captions,隐藏文案下方的“查看翻译”
 "Hide the See translation link under captions, on videos and photo posts, and the Translating and See original texts that take its place. A caption TikTok translates by itself still shows translated.",隐藏视频和照片帖子文案下方的“查看翻译”链接，以及取代它的“正在翻译”和“查看原文”文字。TikTok 自动翻译的文案仍显示译文.
+Comment sheet blur,评论面板模糊
+"Blurs the video behind the comments, more as you raise it. It shows best with a lower Comment sheet opacity. If that's at 100, the sheet turns a little see-through while this is above 0. Needs Android 12 and up.",模糊评论后面的视频，数值越高越模糊。调低“评论面板不透明度”时效果最明显。如果该值为 100，只要此值大于 0，面板就会变得略微透明。需要 Android 12 及以上版本.

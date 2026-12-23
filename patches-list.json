@@ -7447,6 +7447,7 @@
       "category": "Inbox",
       "use": true,
       "dependencies": [
+        "Follow diagnostics",
         "Patch",
         "Settings"
       ],

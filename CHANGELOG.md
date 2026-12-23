@@ -15,6 +15,8 @@ Every Hushfeed release, newest first.
 
 ### Bug Fixes
 
+* `Move video buttons to the bottom` keeps the buttons between the Search row and the bottom bar on every video. From the second video on they dropped onto the bar's icons with a see-through or floating bar (#781).
+* With `Move video buttons to the bottom` on, the page no longer lays itself out over and over, which made the "reposted" note above the creator's name flicker and stretch (#781).
 * `Move video buttons to the bottom` spreads the buttons evenly across the screen. With some of them hidden, Like and Save sat close together and Share was off to the right (#781).
 * With `Override SIM details` on and a VPN running, or a SIM from a country where TikTok is restricted, TikTok's security check gets the country you picked again. In 0.89.0 it got your real network while the rest of TikTok got your pick, and videos sent to you in a chat could show as unavailable (#523).
 * `Keep the For You list after a restart` comes back to the video you left after you swipe TikTok out of Recents. TikTok was putting the videos you hadn't seen yet in front of the kept list (#761).

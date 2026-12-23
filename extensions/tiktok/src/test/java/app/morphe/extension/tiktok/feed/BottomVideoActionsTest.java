@@ -5,6 +5,8 @@
 package app.morphe.extension.tiktok.feed;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 
 import android.app.Activity;
 import android.content.Context;
@@ -244,10 +246,162 @@ public class BottomVideoActionsTest {
         }
     }
 
+    /** TikTok shows the strip again as each new video settles, and lays the pages out short beside it. */
+    private void stripComesBack() {
+        strip.setVisibility(View.VISIBLE);
+        idle();
+        assertEquals("the pages weren't laid out beside the strip", HEIGHT - BAR, now.root.getHeight());
+    }
+
+    /** Where {@code view} is drawn in its own page, which is where it's drawn on the screen once that page is the one shown. */
+    private static float topInPage(View view, Cell cell) {
+        float top = 0f;
+        for (View at = view; at != cell.root; at = (View) at.getParent()) top += at.getTop() + at.getTranslationY();
+        return top;
+    }
+
     private static float center(View view, Cell cell) {
         float left = view.getWidth() / 2f;
         for (View at = view; at != cell.root; at = (View) at.getParent()) left += at.getLeft() + at.getTranslationX();
         return left;
+    }
+
+    private void assertBetweenSearchAndBar(String when, float barTop) {
+        for (Cell cell : new Cell[] {now, next}) {
+            String which = when + (cell == now ? ", this video" : ", the next video");
+            float top = topInPage(cell.row(), cell);
+            float end = top + cell.row().getHeight();
+            assertTrue(which + ": the buttons end at " + end + ", past the bar's top at " + barTop, end <= barTop);
+            assertTrue(which + ": the buttons float " + (barTop - end) + " px over the bar",
+                    barTop - end <= 40f);
+            float search = topInPage(cell.search, cell) + cell.search.getHeight();
+            assertTrue(which + ": the Search row ends at " + search + ", over the buttons at " + top, search <= top);
+        }
+    }
+
+    /**
+     * The room under the pages goes and comes back with TikTok's strip, and the row was placed
+     * before the pages got it back, so on every video after the first it sat a bar's height low,
+     * on the bar's own icons.
+     */
+    @Test
+    public void theRowHoldsItsPlaceOnEveryVideoUnderASeeThroughBar() {
+        Settings.SEE_THROUGH_BOTTOM_BAR.save(true);
+        settle();
+        assertEquals("the pages never ran on under the bar", HEIGHT, now.root.getHeight());
+        float place = topInPage(now.row(), now);
+        for (int video = 1; video <= 3; video++) {
+            stripComesBack();
+            assertEquals("the row moved with the page on swipe " + video, place, topInPage(now.row(), now), 0f);
+            pass();
+            assertEquals("the pages didn't get the strip's room back", HEIGHT, now.root.getHeight());
+            assertEquals("the row moved on swipe " + video, place, topInPage(now.row(), now), 0f);
+            settle();
+            assertEquals("the row moved after swipe " + video, place, topInPage(now.row(), now), 0f);
+            assertEquals(place, topInPage(next.row(), next), 0f);
+        }
+        assertBetweenSearchAndBar("see-through bar", HEIGHT - BAR);
+    }
+
+    @Test
+    public void theRowSitsBetweenTheSearchRowAndASolidBar() {
+        settle();
+        assertEquals("a solid bar's strip went", HEIGHT - BAR, now.root.getHeight());
+        assertBetweenSearchAndBar("solid bar", HEIGHT - BAR);
+    }
+
+    @Test
+    public void theRowStaysOverTheFloatingPill() {
+        Settings.SEE_THROUGH_BOTTOM_BAR.save(true);
+        Settings.FLOATING_BOTTOM_BAR.save(true);
+        settle();
+        int rise = SeeThroughBottomBar.riseOver(bar);
+        assertTrue("no pill", rise > 0);
+        assertBetweenSearchAndBar("floating pill", HEIGHT - BAR - rise);
+        stripComesBack();
+        pass();
+        assertBetweenSearchAndBar("floating pill, next video", HEIGHT - BAR - rise);
+    }
+
+    /** TikTok shows the strip from its own layout of the column, ours included, with the pages still tall. */
+    @Test
+    public void aStripShownAgainByEveryLayoutLeavesTheRowWhereItWas() {
+        Settings.SEE_THROUGH_BOTTOM_BAR.save(true);
+        settle();
+        float place = topInPage(now.row(), now);
+        ((View) strip.getParent()).addOnLayoutChangeListener((view, l, t, r, b, oldL, oldT, oldR, oldB) ->
+                strip.setVisibility(View.VISIBLE));
+        for (int video = 1; video <= 3; video++) {
+            strip.setVisibility(View.VISIBLE);
+            idle();
+            pass();
+            assertEquals("the row moved on swipe " + video, place, topInPage(now.row(), now), 0f);
+            assertEquals("the row moved on swipe " + video, place, topInPage(next.row(), next), 0f);
+        }
+    }
+
+    /** The time asks for its room from the page's edge, so the bar's room is already in it. */
+    @Test
+    public void theTimeOverTheBarCountsTheBarOnce() {
+        Settings.SEE_THROUGH_BOTTOM_BAR.save(true);
+        settle();
+        float bottom = topInPage(now.row(), now) + now.row().getHeight();
+        BottomVideoActions.place(mask, bar, 0, BAR + 60);
+        assertEquals(bottom - 60, topInPage(now.row(), now) + now.row().getHeight(), 0f);
+        BottomVideoActions.place(mask, bar, 0, 0);
+        assertEquals(bottom, topInPage(now.row(), now) + now.row().getHeight(), 0f);
+    }
+
+    /** A bar faded out keeps its place, so its row does too; one TikTok takes away gives it up. */
+    @Test
+    public void aBarOutOfSightForNowKeepsTheRowUp() {
+        Settings.SEE_THROUGH_BOTTOM_BAR.save(true);
+        settle();
+        float place = topInPage(now.row(), now);
+        bar.setVisibility(View.INVISIBLE);
+        settle();
+        assertEquals(place, topInPage(now.row(), now), 0f);
+    }
+
+    /** A page being swiped keeps its row where it was: what the bar covers is the page's place, not the finger's. */
+    @Test
+    public void aPageHalfwayThroughASwipeKeepsItsRow() {
+        Settings.SEE_THROUGH_BOTTOM_BAR.save(true);
+        settle();
+        float place = topInPage(now.row(), now);
+        for (int scroll : new int[] {-60, 300, 1100, HEIGHT}) {
+            pager.scrollTo(0, scroll);
+            pass();
+            idle();
+            assertEquals("scrolled " + scroll, place, topInPage(now.row(), now), 0f);
+            assertEquals("scrolled " + scroll, place, topInPage(next.row(), next), 0f);
+        }
+    }
+
+    /**
+     * The row's margin changed on each pass between the page with the strip and the page without,
+     * and each change asked for a layout of the whole page, the caption and the "reposted" pill in
+     * it. Once settled, a pass asks for nothing.
+     */
+    @Test
+    public void aSettledPassAsksForNoLayout() {
+        for (boolean seeThrough : new boolean[] {false, true}) {
+            Settings.SEE_THROUGH_BOTTOM_BAR.save(seeThrough);
+            settle();
+            assertFalse("still laying out, see-through " + seeThrough, mask.isLayoutRequested());
+            pass();
+            assertFalse("a second pass asked for a layout, see-through " + seeThrough, mask.isLayoutRequested());
+        }
+        for (int video = 1; video <= 3; video++) {
+            stripComesBack();
+            pass();
+            idle();
+            int before = now.captionLayouts;
+            pass();
+            assertFalse("the pass after video " + video + " settled asked for a layout", mask.isLayoutRequested());
+            idle();
+            assertEquals("the caption was laid out again", before, now.captionLayouts);
+        }
     }
 
     /** Three buttons on a sixth, a half and five sixths of the width, whatever TikTok writes to their slots. */

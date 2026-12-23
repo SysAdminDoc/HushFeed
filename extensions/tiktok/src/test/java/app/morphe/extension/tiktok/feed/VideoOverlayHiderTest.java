@@ -417,11 +417,11 @@ public class VideoOverlayHiderTest {
             slots.clear();
             BottomVideoActions.collect(slots, cell, likes[i], 62, 3);
             if (i > 0) BottomVideoActions.collect(slots, cell, likes[0], 62, 3);
-            BottomVideoActions.arrange(cell, slots, null, 0, 0);
+            BottomVideoActions.attach(cell, slots);
         }
         assertEquals(1, ((android.view.ViewGroup) likes[1].getParent().getParent()).getChildCount());
         slots.clear();
-        BottomVideoActions.arrange(cell, slots, null, 0, 0);
+        BottomVideoActions.attach(cell, slots);
         assertEquals(1, column.getChildCount());
         assertSame(column, likes[1].getParent().getParent());
     }
@@ -442,11 +442,11 @@ public class VideoOverlayHiderTest {
             slot.addView(like);
             slots.clear();
             BottomVideoActions.collect(slots, cell, like, 92, 3);
-            BottomVideoActions.arrange(cell, slots, null, 0, 0);
+            BottomVideoActions.attach(cell, slots);
         }
         assertEquals(0, old.getChildCount());
         slots.clear();
-        BottomVideoActions.arrange(cell, slots, null, 0, 0);
+        BottomVideoActions.attach(cell, slots);
         assertEquals(1, fresh.getChildCount());
     }
 
@@ -458,19 +458,19 @@ public class VideoOverlayHiderTest {
         parent.addView(before);
         java.util.Map<FrameLayout, java.util.List<View>> slots = new java.util.HashMap<>();
         slots.put(cell, java.util.Collections.singletonList(before));
-        BottomVideoActions.arrange(cell, slots, null, 0, 0);
+        BottomVideoActions.attach(cell, slots);
         View oldRow = (View) before.getParent();
         cell.removeAllViews();
         cell.addView(parent);
         View after = new View(cell.getContext());
         parent.addView(after);
         slots.put(cell, java.util.Collections.singletonList(after));
-        BottomVideoActions.arrange(cell, slots, null, 0, 0);
+        BottomVideoActions.attach(cell, slots);
         assertNotSame(parent, after.getParent());
         assertNotSame(oldRow, after.getParent());
         assertSame(cell, after.getParent().getParent());
         slots.clear();
-        BottomVideoActions.arrange(cell, slots, null, 0, 0);
+        BottomVideoActions.attach(cell, slots);
         assertEquals(1, parent.getChildCount());
         assertSame(after, parent.getChildAt(0));
     }
@@ -484,16 +484,16 @@ public class VideoOverlayHiderTest {
         View comment = actionSlot(column, 82);
         BottomVideoActions.collect(slots, cell, like, 80, 0);
         BottomVideoActions.collect(slots, cell, comment, 80, 0);
-        BottomVideoActions.arrange(cell, slots, null, 0, 0);
+        BottomVideoActions.attach(cell, slots);
         cell.removeAllViews();
         cell.addView(column);
         View nextLike = actionSlot(column, 81);
         slots.clear();
         BottomVideoActions.collect(slots, cell, nextLike, 80, 0);
-        BottomVideoActions.arrange(cell, slots, null, 0, 0);
+        BottomVideoActions.attach(cell, slots);
         assertSame(comment, cell.findViewById(82));
         slots.clear();
-        BottomVideoActions.arrange(cell, slots, null, 0, 0);
+        BottomVideoActions.attach(cell, slots);
         assertEquals(2, column.getChildCount());
         assertSame(nextLike, column.findViewById(81));
         assertSame(comment, column.findViewById(82));

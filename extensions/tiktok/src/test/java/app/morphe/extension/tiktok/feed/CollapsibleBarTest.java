@@ -630,7 +630,7 @@ public class CollapsibleBarTest {
         assertTrue("the buttons stayed where the bar was", end(row) > HEIGHT - BAR);
         assertTrue("the buttons ran off the screen", end(row) <= HEIGHT);
         assertTrue("the last button lies under the arrow", left(row) + row.getWidth() <= left(arrow()));
-        assertTrue("the caption is behind the buttons", end(cell.caption) <= top(row) + px(14));
+        assertTrue("the caption is behind the buttons", end(cell.caption) <= top(row));
         assertTrue("the caption stayed up", end(cell.caption) > HEIGHT - BAR - row.getHeight());
         tapArrow();
         assertEquals(before, page());

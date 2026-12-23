@@ -1066,7 +1066,7 @@ public final class VideoOverlayHider {
                                 }
                             }
                         }
-                        BottomVideoActions.arrange(root, actions, bottomTabs, pillLift, roomAbove);
+                        BottomVideoActions.attach(root, actions);
                     }
                     List<View> bottoms = new ArrayList<>();
                     if (barAway) {
@@ -1127,6 +1127,10 @@ public final class VideoOverlayHider {
                             SeeThroughStatusBar.fill(player, bars.fills, coverId);
                         }
                     }
+                    // Over the bar by the height the pages end this pass with. Before the strip's
+                    // room came back they were a bar shorter, and the row ended up on the bar's
+                    // icons from the second video on (#781).
+                    BottomVideoActions.place(root, bottomTabs, pillLift, roomAbove);
                     // Both the LIVE picture and its caption need the final pager height.
                     liftLiveCaptions(activity, root, seeThroughBar || barAway, cellId);
                     if (detailPager && detailCommentBar) noteColumnChildren(strips);

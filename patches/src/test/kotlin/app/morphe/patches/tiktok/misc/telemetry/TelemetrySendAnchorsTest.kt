@@ -109,7 +109,8 @@ class TelemetrySendAnchorsTest {
             assertEquals(
                 "the guarded sends",
                 setOf(AppLogSendPackFingerprint, AppLogForwardSendFingerprint, InstallActiveCheckFingerprint, AppLogPrioritySendFingerprint,
-                    MonitoringBatchSendFingerprint, MonitoringErrorSendFingerprint, MonitoringSelfReportFingerprint),
+                    MonitoringBatchSendFingerprint, MonitoringErrorSendFingerprint, MonitoringSelfReportFingerprint,
+                    MonitoringCommandPollFingerprint),
                 TELEMETRY_SEND_GUARDS.map { it.fingerprint }.toSet(),
             )
             fun answer(fingerprint: Any) = TELEMETRY_SEND_GUARDS.single { it.fingerprint == fingerprint }.answer(7)
@@ -281,6 +282,26 @@ class TelemetrySendAnchorsTest {
                     assertTrue("${caller.signature()} doesn't branch on what $send answers", caller.branchesOnResultOf(send))
                 }
             }
+        }
+    }
+
+    /**
+     * One method asks the mon host for commands. It answers nothing, so nobody waits on it, and it
+     * posts through the SDK's HTTP service. The path's other mentions are lists of addresses.
+     */
+    @Test
+    fun `each declared build asks for monitoring commands through the guarded method alone`() {
+        onEachDeclared {
+            val guard = TELEMETRY_SEND_GUARDS.single { it.fingerprint == MonitoringCommandPollFingerprint }
+            assertEquals("return-void", guard.answer(7))
+            val asking = methods().filter { method ->
+                "/monitor/collect/c/cloudcontrol/get" in method.strings() && method.name != "<clinit>"
+            }.toList()
+            assertEquals("methods that ask: ${asking.map { it.signature() }}", guard.sends, asking.size)
+            val poll = asking.single()
+            assertEquals("V", poll.returnType)
+            assertEquals(emptyList<String>(), poll.parameterTypes.map(Any::toString))
+            assertTrue(poll.calls().any { it.definingClass == MONITORING_HTTP && it.name == "doPost" })
         }
     }
 

@@ -4,6 +4,10 @@ Every Hushfeed release, newest first.
 
 ## Unreleased
 
+### Changes
+
+* `Stop analytics and tracking` also stops TikTok's monitoring from asking its server for commands every few minutes. Those could turn on more logging or ask for logs kept on your phone.
+
 ### Bug Fixes
 
 * `Keep the For You list after a restart` comes back to the video you left after you swipe TikTok out of Recents. TikTok was putting the videos you hadn't seen yet in front of the kept list (#761).

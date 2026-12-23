@@ -305,6 +305,17 @@ internal object MonitoringSelfReportFingerprint : Fingerprint(
     strings = listOf("Content-Encoding", "44444"),
 )
 
+/**
+ * Where the monitoring SDK asks the mon host for commands, at most every two minutes: turn a kind of
+ * logging on, or send files and logs kept on the phone. Nothing in and nothing out. Named by its
+ * debug line and the path. On 48.3.3 it is LX/0pJc;->LIZ.
+ */
+internal object MonitoringCommandPollFingerprint : Fingerprint(
+    returnType = "V",
+    parameters = emptyList(),
+    strings = listOf("/monitor/collect/c/cloudcontrol/get", "fetchCommandImmediately: url="),
+)
+
 /** A string and the SDK's own holder of the bytes to send. */
 internal fun takesMonitoringBatch(method: Method): Boolean =
     method.parameterTypes.size == 2 && method.parameterTypes[0].toString() == "Ljava/lang/String;" &&

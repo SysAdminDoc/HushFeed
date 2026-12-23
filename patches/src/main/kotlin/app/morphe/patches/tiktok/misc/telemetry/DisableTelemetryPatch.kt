@@ -300,4 +300,6 @@ internal val TELEMETRY_SEND_GUARDS = listOf(
     // The same SDK's two reports about its own errors, posted once each and never kept.
     TelemetrySendGuard(MonitoringErrorSendFingerprint) { "return-void" },
     TelemetrySendGuard(MonitoringSelfReportFingerprint) { "return-void" },
+    // Its poll for commands. With no command nothing asks for the files and logs kept on the phone.
+    TelemetrySendGuard(MonitoringCommandPollFingerprint) { "return-void" },
 )

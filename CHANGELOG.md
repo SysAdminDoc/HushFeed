@@ -36,7 +36,7 @@ Every Hushfeed release, newest first.
 * With `Collapse the bottom bar` and the bar put away, a LIVE in For You reaches the bottom of the screen. A black strip was left under its picture.
 * `Keep the For You list after a restart` comes back to the video you left after you swipe TikTok out of Recents. TikTok was putting the videos you hadn't seen yet in front of the kept list (#761).
 * `Keep the For You list after a restart` keeps up when you swipe TikTok out of Recents right after a video. The list was only written as TikTok left the screen, and the phone often stopped it before that was done, so an older list came back or none did. It's written while you watch now. Videos on the kept list don't come up a second time further down either, and the ones you hadn't got to can still come after a refresh (#789).
-* `Story circle size` no longer cuts off the names under the circles at Large, and LIVE circles and the "+ Widget" one change size with the rest (#768).
+* `Story circle size` no longer cuts off the names under the circles at Large, and LIVE circles, their picture included, and the "+ Widget" one change size with the rest (#768).
 * `Show Find song on paused videos` doesn't open the song card over the next video anymore. If you've swiped on by the time the song is found, or gone to a LIVE, a short note names it instead (#765).
 * The labels under the buttons on a paused video have a dark band behind them, so you can read them over a white picture (#765).
 * `Share actions in view` shows as many whole buttons as you picked. The last one was cut in half, because the space TikTok leaves between them wasn't counted (#732).

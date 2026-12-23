@@ -157,7 +157,10 @@ public final class StoryTray {
         /** The parents that cut what they draw at their own padding, as TikTok's tile does. */
         final List<ViewGroup> unpadded = new ArrayList<>();
         final List<View> moved = new ArrayList<>();
-        /** What TikTok draws over the circle's lower half, a LIVE's badge say, sized along with it. */
+        /**
+         * What TikTok draws inside the circle or over its lower half, sized along with it: a LIVE's
+         * picture, which is a view of its own beside the ring, and its badge.
+         */
         final List<View> marks = new ArrayList<>();
         /** What the circle gained in height, or lost, which its name moved by. */
         int shift;
@@ -269,8 +272,8 @@ public final class StoryTray {
                 if (sibling == child) continue;
                 int top = topIn(cell, sibling);
                 if (top >= nameTop) under.add(sibling);
-                else if (top >= circleTop + circle.getHeight() / 2 && sibling.getVisibility() == View.VISIBLE
-                        && sibling.getWidth() <= circle.getWidth()) marks.add(sibling);
+                else if (sibling.getVisibility() == View.VISIBLE && sibling.getWidth() <= circle.getWidth()
+                        && (top >= circleTop + circle.getHeight() / 2 || inside(cell, sibling, circle))) marks.add(sibling);
             }
         }
         for (View view : sized.marks) {
@@ -492,6 +495,14 @@ public final class StoryTray {
             if (at == group) return true;
         }
         return false;
+    }
+
+    /** Whether {@code view} lies within the square {@code circle} fills. */
+    private static boolean inside(View cell, View view, View circle) {
+        int left = leftIn(cell, view) - leftIn(cell, circle);
+        int top = topIn(cell, view) - topIn(cell, circle);
+        return view.getWidth() > 0 && left >= 0 && top >= 0 && left + view.getWidth() <= circle.getWidth()
+                && top + view.getHeight() <= circle.getHeight();
     }
 
     /** A view's top inside the cell, from layout alone, so a translation this wrote never counts. */

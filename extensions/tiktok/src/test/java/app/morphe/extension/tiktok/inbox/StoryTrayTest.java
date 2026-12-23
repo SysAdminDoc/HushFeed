@@ -449,6 +449,41 @@ public class StoryTrayTest {
         assertEquals(0f, live.getChildAt(1).getTranslationY(), 0f);
     }
 
+    /**
+     * #768: a LIVE's picture is a view of its own beside the ring, and it kept TikTok's size. Large
+     * left a wide gap inside the ring, and Small had the picture sticking out over the name (S22, 48.3.3).
+     */
+    @Test public void aLivesPictureStaysInItsRing() {
+        FrameLayout live = tile(287, new FrameLayout(owner.get()), 276, 82);
+        View ring = live.getChildAt(0);
+        View picture = new View(owner.get());
+        place(live, picture, 25, 102, 236, 236);
+        View note = new View(owner.get());
+        place(live, note, 4, 27, 274, 193);
+        InboxFilter.onLiveCellBound(new Cell(live), new Live());
+        layOut();
+        for (String size : new String[]{StoryTray.SIZE_SMALL, StoryTray.SIZE_LARGE}) {
+            Settings.STORY_CIRCLE_SIZE.save(size);
+            StoryTray.refresh();
+            layOut();
+            float scale = StoryTray.SIZE_SMALL.equals(size) ? 0.8f : 1.2f;
+            assertEquals(size + ": the picture", scale, picture.getScaleX(), 0.0001f);
+            assertEquals(scale, picture.getScaleY(), 0.0001f);
+            float left = picture.getX() + picture.getPivotX() * (1 - scale);
+            float top = picture.getY() + picture.getPivotY() * (1 - scale);
+            float ringLeft = ring.getX() + ring.getPivotX() * (1 - scale);
+            float ringTop = ring.getY() + ring.getPivotY() * (1 - scale);
+            assertEquals(size + ": the gap beside it", 20 * scale, left - ringLeft, 0.01f);
+            assertEquals(size + ": the gap over it", 20 * scale, top - ringTop, 0.01f);
+            assertEquals(size + ": a note that starts over the circle", 1f, note.getScaleX(), 0f);
+        }
+        Settings.STORY_CIRCLE_SIZE.save("tiktok");
+        StoryTray.refresh();
+        layOut();
+        assertEquals(1f, picture.getScaleX(), 0f);
+        assertFalse(picture.isPivotSet());
+    }
+
     @Test public void aCellWithNoAvatarIsLeftAsItIs() {
         Settings.STORY_CIRCLE_SIZE.save(StoryTray.SIZE_LARGE);
         LinearLayout plain = new LinearLayout(owner.get());

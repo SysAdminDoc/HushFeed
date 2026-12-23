@@ -10,6 +10,7 @@ import app.morphe.classesOf
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.patches.tiktok.feedfilter.FeedCheckLoadMoreFingerprint
+import app.morphe.patches.tiktok.feedfilter.MainFeedResponseFingerprint
 import app.morphe.patches.tiktok.interaction.cleardisplay.FeedPagerPageSelectedFingerprint
 import app.morphe.patches.tiktok.interaction.offlinevideos.FeedPlayerTasksFingerprint
 import app.morphe.patches.tiktok.interaction.offlinevideos.FeedRequestFingerprint
@@ -26,6 +27,7 @@ import com.android.tools.smali.dexlib2.iface.ClassDef
 import com.android.tools.smali.dexlib2.iface.Method
 import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import com.android.tools.smali.dexlib2.iface.reference.StringReference
@@ -76,7 +78,28 @@ class KeepForYouListTest {
             val stash = MutableMethod(stockStash)
             val stockPager = classes.the(FeedPagerPageSelectedFingerprint, version)
             val pager = MutableMethod(stockPager)
-            prepareKeepForYouList(load, take, delivery, move, request, stash, pager)()
+            val stockFetch = classes.the(MainFeedResponseFingerprint, version)
+            val fetch = MutableMethod(stockFetch)
+            prepareKeepForYouList(load, take, delivery, move, request, stash, pager, fetch)()
+
+            // The pull type is the request's second number, as TikTok's own constructor takes them,
+            // and it's read before anything else runs.
+            val asking = stockFetch.parameterTypes.single().toString()
+            val fetchCode = fetch.code()
+            val pull = fetchCode[0].getReference<FieldReference>()!!
+            assertEquals(Opcode.IGET, fetchCode[0].opcode)
+            assertEquals(asking, pull.definingClass)
+            assertEquals("$extension->asks(I)V", fetchCode[1].getReference<MethodReference>()?.smali())
+            assertEquals(stockFetch.code().map { it.opcode.kind() }, fetchCode.drop(2).map { it.opcode.kind() })
+            val constructor = byType.getValue(asking).methods.single {
+                it.name == "<init>" && it.parameterTypes.take(2).map(CharSequence::toString) == listOf("I", "I")
+            }
+            val second = constructor.implementation!!.registerCount -
+                constructor.parameterTypes.sumOf { if (it.toString() in listOf("J", "D")) 2 as Int else 1 } + 1
+            val stores = constructor.code().first {
+                it.opcode == Opcode.IPUT && it.getReference<FieldReference>()?.name == pull.name
+            }
+            assertEquals("$version: not the second number", second, (stores as TwoRegisterInstruction).registerA)
 
             // Every feed's pager, before TikTok decides whether to tell its listeners.
             val pagerCode = pager.code()
@@ -197,6 +220,7 @@ class KeepForYouListTest {
                         MutableMethod(classes.the(FeedCacheRequestFingerprint, version)),
                         MutableMethod(classes.the(UnwatchedFeedStashFingerprint, version)),
                         MutableMethod(classes.the(FeedPagerPageSelectedFingerprint, version)),
+                        MutableMethod(classes.the(MainFeedResponseFingerprint, version)),
                     )()
                 }
                 val preload = {

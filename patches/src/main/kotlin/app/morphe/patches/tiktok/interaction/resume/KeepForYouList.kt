@@ -102,6 +102,10 @@ internal object FeedPanelMoveFingerprint : Fingerprint(
  * [pager] is TikTok's video pager telling its listeners it went to another page. That's where the
  * extension hears the reader moved on, so the place is on the phone before the app is closed (#789).
  *
+ * [fetch] asks the server for a page and answers with it, on one thread. The request says how the
+ * page was asked for, which is how the extension knows one that starts the feed over from more
+ * videos for under the list.
+ *
  * Finds and checks everything first, and answers the writes.
  */
 internal fun prepareKeepForYouList(
@@ -112,6 +116,7 @@ internal fun prepareKeepForYouList(
     request: MutableMethod,
     stash: MutableMethod,
     pager: MutableMethod,
+    fetch: MutableMethod,
 ): () -> Unit {
     fun missing(what: String): Nothing = throw PatchException("$NAME: could not locate $what.")
     load.requireLocals(NAME, 1)
@@ -168,7 +173,24 @@ internal fun prepareKeepForYouList(
         missing("the start of the cached list's part")
     }
 
+    // The request's first two numbers are the feed it's for and the pull it answers.
+    val asking = fetch.parameterTypes.singleOrNull()?.toString() ?: missing("the feed request")
+    val numbers = fetch.implementation?.instructions?.mapNotNull { instruction ->
+        instruction.takeIf { it.opcode == Opcode.IGET }?.getReference<FieldReference>()
+            ?.takeIf { it.definingClass == asking && it.type == "I" }
+    }?.distinctBy { it.name }.orEmpty()
+    if (numbers.size != 2) missing("the pull a feed request answers")
+    fetch.requireLocals(NAME, 1)
+    if (fetch.implementation!!.registerCount > 16) missing("registers a feed request can be read with")
+
     return {
+        fetch.addInstructions(
+            0,
+            """
+                iget v0, p1, $asking->${numbers[1].name}:I
+                invoke-static {v0}, $KEPT_FEED->asks(I)V
+            """,
+        )
         pager.addInstructions(0, "invoke-static {}, $KEPT_FEED->pageSelected()V")
         stash.addInstructionsWithLabels(
             0,

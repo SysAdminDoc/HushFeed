@@ -30,6 +30,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.HashSet;
+import java.util.Iterator;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -147,6 +148,10 @@ public final class KeptFeed {
     private static volatile Set<String> shownBefore = Collections.emptySet();
     /** The ones among them further down than the reader has been. They go when the feed starts over. */
     private static volatile Set<String> stillBelow = Collections.emptySet();
+    /** The videos the reader came to since this start, oldest first. */
+    private static volatile Set<String> reached = Collections.emptySet();
+    /** Whether the page this thread is fetching starts the feed over. */
+    private static final ThreadLocal<Boolean> STARTS_OVER = new ThreadLocal<>();
 
     // The main thread's own.
     private static WeakReference<Activity> home = new WeakReference<>(null);
@@ -280,6 +285,7 @@ public final class KeptFeed {
     private static void nothingShown() {
         shownBefore = Collections.emptySet();
         stillBelow = Collections.emptySet();
+        reached = Collections.emptySet();
     }
 
     /** Forgets that this process already looked for a list. */
@@ -450,7 +456,8 @@ public final class KeptFeed {
 
     /**
      * A refresh takes the kept list away with the videos the reader hadn't come to yet. Those were
-     * never shown, so the server can bring them. {@code now} is what the feed holds from here on.
+     * never shown, so the server can bring them. {@code now} is what the feed holds from here on,
+     * which can still be some of them.
      */
     private static void startedOver(List<String> now) {
         Set<String> gone = new HashSet<>(stillBelow);
@@ -459,7 +466,9 @@ public final class KeptFeed {
         Set<String> shown = new LinkedHashSet<>(shownBefore);
         shown.removeAll(gone);
         shownBefore = shown;
-        stillBelow = Collections.emptySet();
+        Set<String> below = new LinkedHashSet<>(stillBelow);
+        below.retainAll(now);
+        stillBelow = below;
     }
 
     /**
@@ -476,15 +485,29 @@ public final class KeptFeed {
     }
 
     /**
+     * Called on a worker thread as TikTok asks the server for a page of For You, which comes back to
+     * {@link #withoutRepeats} on the same thread. {@code pullType} is TikTok's own: 1 and 3 start the
+     * feed over, by a pull and by a tap on Home, and 2 is more for under the list.
+     */
+    public static void asks(int pullType) {
+        STARTS_OVER.set(pullType == 1 || pullType == 3);
+    }
+
+    /**
      * Called on a worker thread with a page of For You from the server, before the feed has it. Takes
      * out the videos the reader was shown before this start. Within one run TikTok sees to that
-     * itself. A page of nothing else stays as it is, since an empty one is an error to TikTok and a
-     * video opened by a link comes as a page of its own.
+     * itself. A page that starts the feed over takes the kept list's place, so what the reader hadn't
+     * come to there isn't a repeat. A page of nothing else stays as it is, since an empty one is an
+     * error to TikTok and a video opened by a link comes as a page of its own.
      */
     public static void withoutRepeats(FeedItemList page) {
         try {
             Set<String> shown = shownBefore;
             if (shown.isEmpty() || page == null || page.items == null || !isOn()) return;
+            if (Boolean.TRUE.equals(STARTS_OVER.get()) && !stillBelow.isEmpty()) {
+                shown = new HashSet<>(shown);
+                shown.removeAll(stillBelow);
+            }
             List<Object> fresh = new ArrayList<>();
             for (Object video : page.items) if (!shown.contains(id(video))) fresh.add(video);
             int repeats = page.items.size() - fresh.size();
@@ -556,11 +579,16 @@ public final class KeptFeed {
             List<String> now = ids(videos);
             int at = now.indexOf(id);
             if (at < 0) return;
-            if (!stillBelow.isEmpty()) {
-                Set<String> below = new LinkedHashSet<>(stillBelow);
-                below.removeAll(now.subList(0, at + 1));
-                stillBelow = below;
-            }
+            Set<String> seen = new LinkedHashSet<>(reached);
+            addLast(seen, now.subList(0, at + 1));
+            reached = seen;
+            Set<String> below = new LinkedHashSet<>(stillBelow);
+            below.removeAll(seen);
+            stillBelow = below;
+            // The ids of the list itself are written with it.
+            Set<String> known = new LinkedHashSet<>(shownBefore);
+            known.removeAll(below);
+            addLast(known, seen);
             // The app leaves the screen many times without the feed having moved.
             String state = account + ' ' + id + ' ' + videos.size() + ' ' + id(videos.get(videos.size() - 1));
             if (state.equals(lastSaved) && (lastLeft || !leaving)) return;
@@ -570,7 +598,7 @@ public final class KeptFeed {
             if (lastCurrent != null) TOUCHED.add(lastCurrent);
             lastCurrent = id;
             int turn = ++latest;
-            FutureTask<?> write = new FutureTask<>(() -> save(videos, at, account, turn), null);
+            FutureTask<?> write = new FutureTask<>(() -> save(videos, at, known, account, turn), null);
             saving = write;
             if (!Utils.runOnBackgroundThread(write)) write.cancel(false);
         } catch (Throwable problem) {
@@ -578,8 +606,24 @@ public final class KeptFeed {
         }
     }
 
-    /** Writes the videos around {@code at}. The ones nearest it go first toward the size limit. */
-    private static void save(List<?> videos, int at, String account, int turn) {
+    /** Puts {@code ids} at the end of {@code known}, and lets the oldest go past {@link #MOST_KNOWN}. */
+    private static void addLast(Set<String> known, Collection<String> ids) {
+        for (String id : ids) {
+            known.remove(id);
+            if (!id.isEmpty()) known.add(id);
+        }
+        Iterator<String> oldest = known.iterator();
+        for (int over = known.size() - MOST_KNOWN; over > 0; over--) {
+            oldest.next();
+            oldest.remove();
+        }
+    }
+
+    /**
+     * Writes the videos around {@code at}, and {@code known}, the ones the reader was shown up to
+     * now. The ones nearest it go first toward the size limit.
+     */
+    private static void save(List<?> videos, int at, Set<String> known, String account, int turn) {
         synchronized (SAVING) {
             if (turn != latest) return;
             try {
@@ -621,12 +665,7 @@ public final class KeptFeed {
                 while (open <= last && !kept[open]) open++;
                 if (open > last) open = at;
                 while (!kept[open]) open--;
-                List<String> shown = new ArrayList<>(shownBefore);
-                for (String id : ids(videos.subList(0, last + 1))) {
-                    shown.remove(id);
-                    if (!id.isEmpty()) shown.add(id);
-                }
-                write(list, id(videos.get(open)), shown.subList(Math.max(0, shown.size() - MOST_KNOWN), shown.size()), account);
+                write(list, id(videos.get(open)), known, account);
                 int count = written;
                 Logger.printInfo(() -> "Kept " + list.size() + " For You videos for the next start, " + count + " of them new");
             } catch (Throwable problem) {
@@ -690,7 +729,7 @@ public final class KeptFeed {
         return item instanceof Aweme && FeedItemsFilter.isPlainVideo((Aweme) item);
     }
 
-    private static void write(Collection<String> videos, String current, List<String> shown, String account) throws IOException {
+    private static void write(Collection<String> videos, String current, Collection<String> shown, String account) throws IOException {
         File file = file();
         if (file == null) return;
         File part = new File(file.getPath() + ".part");

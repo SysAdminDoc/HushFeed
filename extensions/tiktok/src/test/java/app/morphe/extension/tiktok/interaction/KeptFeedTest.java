@@ -752,6 +752,78 @@ public class KeptFeedTest {
                 ids(without(page(next)).items));
     }
 
+    /** The refresh's own page gets here before the feed knows the list is gone. */
+    @Test
+    public void theRefreshsOwnPageCanBringThemToo() throws Exception {
+        leaveAt(videos(0, 9), 4);
+        FeedItemList list = restart(null);
+        show(new ArrayList<>(list.items), 4);
+        swipeTo(6);
+        List<Aweme> next = plus(videos(3, 8), videos(100, 100));
+        for (int pullType : new int[] {0, 2, 8, 15}) {
+            KeptFeed.asks(pullType);
+            assertEquals("more under the list, " + pullType, List.of("v100"), ids(without(page(next)).items));
+        }
+        for (int pullType : new int[] {1, 3}) {
+            KeptFeed.asks(pullType);
+            assertEquals("a refresh, " + pullType, List.of("v7", "v8", "v100"), ids(without(page(next)).items));
+        }
+        KeptFeed.asks(2);
+        assertEquals("the list is still up", List.of("v100"), ids(without(page(next)).items));
+    }
+
+    /** What the reader was on is remembered for good. What only sat further down isn't. */
+    @Test
+    public void onlyTheVideosTheReaderCameToAreRemembered() throws Exception {
+        show(videos(0, 59), 0);
+        // Down to v40 and all the way back, so the ones past v32 aren't kept.
+        swipeTo(40);
+        swipeTo(2);
+        main.pause().stop();
+        Utils.awaitBackgroundTasksForTests();
+        FeedItemList list = restart(null);
+        show(new ArrayList<>(list.items), 2);
+        show(videos(70, 79), 0);
+        List<Aweme> next = plus(videos(38, 43), videos(100, 100));
+        assertEquals(List.of("v41", "v42", "v43", "v100"), ids(without(page(next)).items));
+    }
+
+    /** A video further down that couldn't be kept was never shown either. */
+    @Test
+    public void aVideoLeftOutOfTheListCanComeAgain() throws Exception {
+        failing("v7", Integer.MAX_VALUE);
+        leaveAt(videos(0, 9), 4);
+        restart(null);
+        assertEquals(List.of("v7", "v100"), ids(without(page(plus(videos(6, 8), videos(100, 100)))).items));
+    }
+
+    /** Swiping back up before the next leave drops the list's end, and nobody had come to it. */
+    @Test
+    public void theEndOfAnEarlierListCanComeAgain() throws Exception {
+        leaveAt(videos(0, 59), 20);
+        FeedItemList list = restart(null);
+        show(new ArrayList<>(list.items), 20);
+        swipeTo(5);
+        main.pause().stop();
+        Utils.awaitBackgroundTasksForTests();
+        restart(null);
+        List<Aweme> next = plus(videos(34, 38), videos(100, 100));
+        assertEquals("v35 is the last one kept", List.of("v36", "v37", "v38", "v100"), ids(without(page(next)).items));
+    }
+
+    /** A page that still holds some of them leaves those where they are, and they go with the next. */
+    @Test
+    public void aFeedThatStillHoldsSomeOfThemIsAskedAgain() throws Exception {
+        leaveAt(videos(0, 9), 4);
+        FeedItemList list = restart(null);
+        show(new ArrayList<>(list.items), 4);
+        List<Aweme> next = plus(videos(3, 8), videos(100, 100));
+        show(videos(0, 7), 4);
+        assertEquals(List.of("v8", "v100"), ids(without(page(next)).items));
+        show(videos(30, 39), 0);
+        assertEquals(List.of("v5", "v6", "v7", "v8", "v100"), ids(without(page(next)).items));
+    }
+
     private static List<Aweme> plus(List<Aweme> some, List<Aweme> more) {
         List<Aweme> all = new ArrayList<>(some);
         all.addAll(more);

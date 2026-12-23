@@ -172,7 +172,7 @@ public final class UnreadCounts {
                 for (Constructor<?> ctor : type.getConstructors()) {
                     Class<?>[] args = ctor.getParameterTypes();
                     if (args.length != 11 || args[0] != CharSequence.class || args[10] != int.class) continue;
-                    rows.add(ctor.newInstance(title, click(args[1], edit), icon,
+                    rows.add(ctor.newInstance(title, click(args[1], edit, Boolean.TRUE), icon,
                             null, 0, null, 0, false, false, null, 0x3b8));
                     return;
                 }
@@ -189,7 +189,7 @@ public final class UnreadCounts {
                 for (Method method : base.getDeclaredMethods()) {
                     Class<?>[] args = method.getParameterTypes();
                     if (args.length == 1 && args[0].isInterface() && method.getReturnType() == void.class) {
-                        method.invoke(row, click(args[0], edit));
+                        method.invoke(row, click(args[0], edit, unit(args[0].getClassLoader())));
                         rows.add(row);
                         return;
                     }
@@ -212,21 +212,23 @@ public final class UnreadCounts {
         return found;
     }
 
-    private static Object click(Class<?> function, Runnable edit) throws ReflectiveOperationException {
-        ClassLoader loader = function.getClassLoader();
+    /** The popover casts the answer to Boolean, true closing it. The sheet's rows answer Kotlin's Unit. */
+    private static Object click(Class<?> function, Runnable edit, Object answer) {
+        return Proxy.newProxyInstance(function.getClassLoader(), new Class<?>[]{function}, (proxy, method, args) -> {
+            switch (method.getName()) {
+                case "invoke": edit.run(); return answer;
+                case "equals": return proxy == args[0];
+                case "hashCode": return System.identityHashCode(proxy);
+                case "toString": return TITLE;
+                default: return null;
+            }
+        });
+    }
+
+    private static Object unit(ClassLoader loader) throws ReflectiveOperationException {
         Class<?> unit = Class.forName("kotlin.Unit", false, loader);
         for (Field field : unit.getFields()) {
-            if (field.getType() != unit || !Modifier.isStatic(field.getModifiers())) continue;
-            Object done = field.get(null);
-            return Proxy.newProxyInstance(loader, new Class<?>[]{function}, (proxy, method, args) -> {
-                switch (method.getName()) {
-                    case "invoke": edit.run(); return done;
-                    case "equals": return proxy == args[0];
-                    case "hashCode": return System.identityHashCode(proxy);
-                    case "toString": return TITLE;
-                    default: return null;
-                }
-            });
+            if (field.getType() == unit && Modifier.isStatic(field.getModifiers())) return field.get(null);
         }
         throw new NoSuchFieldException("Missing Kotlin Unit");
     }

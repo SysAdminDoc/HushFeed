@@ -16,13 +16,20 @@ import com.android.tools.smali.dexlib2.immutable.ImmutableMethod
 import com.android.tools.smali.dexlib2.immutable.ImmutableMethodImplementation
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.Opcodes
+import com.android.tools.smali.dexlib2.iface.Field
 import com.android.tools.smali.dexlib2.iface.Method
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
+import com.android.tools.smali.dexlib2.iface.value.ArrayEncodedValue
+import com.android.tools.smali.dexlib2.iface.value.StringEncodedValue
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
 import org.junit.Test
 
 class UnreadCountsAnchorsTest {
+    private fun Field.signature() = annotations.singleOrNull { it.type == "Ldalvik/annotation/Signature;" }
+        ?.elements?.single()?.let { (it.value as ArrayEncodedValue).value }
+        ?.joinToString("") { (it as StringEncodedValue).value }.orEmpty()
+
     @Test
     fun `only the conversation branch changes and both menu lists keep their own registers`() {
         fun method(type: String, body: String) = MutableMethod(
@@ -105,6 +112,17 @@ class UnreadCountsAnchorsTest {
             }
             val row = MutableMethod(rows.single())
             val menu = MutableMethod(menus.single())
+            // The popover casts a row's answer to Boolean (#705), so its row class says Function0<Boolean>.
+            val popoverRows = container.dexEntryNames.flatMap { entry ->
+                container.getEntry(entry)!!.dexFile.classes.filter { owner ->
+                    owner.methods.any { it.name == "<init>" && it.parameterTypes.size == 11 &&
+                        it.parameterTypes.first().toString() == "Ljava/lang/CharSequence;" &&
+                        it.parameterTypes[1].toString() == "Lkotlin/jvm/functions/Function0;" }
+                }
+            }
+            assertEquals(setOf("Lkotlin/jvm/functions/Function0<Ljava/lang/Boolean;>;"),
+                popoverRows.single().instanceFields.filter { it.type == "Lkotlin/jvm/functions/Function0;" }
+                    .map { it.signature() }.toSet())
             prepareUnreadCounts(row, menu)()
             val result = row.implementation!!.instructions
             val at = result.indexOfFirst { it.getReference<MethodReference>()?.name == "rowUnread" }

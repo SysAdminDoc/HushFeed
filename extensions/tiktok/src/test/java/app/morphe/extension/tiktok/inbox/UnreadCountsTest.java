@@ -139,7 +139,8 @@ public class UnreadCountsTest {
             assertEquals(1, rows.size());
             UnreadCounts.addPopoverRow(rows, held, activity);
             assertEquals(2, rows.size());
-            ((Popover) rows.get(1)).click.invoke();
+            // TikTok reads the answer as a Boolean, and true closes the menu. Anything else is a crash (#705).
+            assertEquals(true, ((Popover) rows.get(1)).click.invoke());
             // Dialog posts onShow, which installs the validating click listener, on the main looper.
             org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(80));
             AlertDialog dialog = ShadowAlertDialog.getLatestAlertDialog();
@@ -160,7 +161,7 @@ public class UnreadCountsTest {
             UnreadCounts.addActionRow(rows, held, activity);
             Action added = (Action) rows.get(1);
             assertFalse(added.LIZ.isEmpty());
-            added.click.invoke(null);
+            assertSame(kotlin.Unit.INSTANCE, added.click.invoke(null));
             org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(80));
             dialog = ShadowAlertDialog.getLatestAlertDialog();
             decor = dialog.getWindow().getDecorView();

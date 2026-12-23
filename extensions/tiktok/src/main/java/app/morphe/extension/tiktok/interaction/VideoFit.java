@@ -383,16 +383,31 @@ public final class VideoFit {
      */
     private static Object middled(View view, Object result) {
         if (!Settings.CENTER_TALL_VIDEOS.get() || Boolean.TRUE.equals(NOT_A_VIDEO.get())) return null;
+        report();
         Object down = Reflect.invoke(result, "getTranslateY");
         if (!(down instanceof Float) || (Float) down == 0f) return null;
         int width = size(result, "getWidth");
         int height = size(result, "getHeight");
         int picture = WideVideo.pictureHeight(result, width, height);
-        if (width <= 0 || picture <= width || picture >= containerHeight(view)) return null;
+        if (width <= 0 || picture <= width || !leavesRoom(view, result, picture, (Float) down)) return null;
         Object across = Reflect.invoke(result, "getTranslateX");
         Object middle = copyOf(result, width, height, across instanceof Float ? (Float) across : null, 0f);
         if (middle != null) MIDDLED.incrementAndGet();
         return middle;
+    }
+
+    /**
+     * Whether the picture is shorter than the space TikTok placed it in. The result says how tall
+     * that is. The views above the video don't yet: a page taken over from a shorter video keeps
+     * that one's height until it's laid out again, 1660 for 2061 on the S22. A result without the
+     * number is one TikTok made for the cover's frames, and it only moves a picture up when that
+     * leaves room.
+     */
+    private static boolean leavesRoom(View view, Object result, int picture, float down) {
+        Object operator = Reflect.invoke(result, "getResultOperator");
+        Object space = operator == null ? null : Reflect.invoke(operator, "getAdjustContainerHeight");
+        if (space instanceof Float && (Float) space > 0f) return picture < (Float) space;
+        return down < 0f || picture < containerHeight(view);
     }
 
     /**
@@ -1173,10 +1188,7 @@ public final class VideoFit {
     private static void note(String cell, Mode mode, View view, int videoWidth, int videoHeight,
                              int spaceWidth, int spaceHeight, int width, int height) {
         try {
-            if (!reporting) {
-                reporting = true;
-                LogBufferManager.registerReportSection(Report.INSTANCE);
-            }
+            report();
             String label = mode == Mode.FIT ? "Fit" : mode == Mode.FILL ? "Fill"
                     : mode == Mode.BLEND ? "Crop and stretch"
                     : mode == Mode.KEEP_MIDDLE ? "Keep the middle" : "Stretch";
@@ -1197,6 +1209,13 @@ public final class VideoFit {
         } catch (Throwable ignored) {
             // A decision missing from the report beats a layout pass that throws.
         }
+    }
+
+    /** Puts the section in the diagnostic report, once a switch here has had a video to look at. */
+    private static void report() {
+        if (reporting) return;
+        reporting = true;
+        LogBufferManager.registerReportSection(Report.INSTANCE);
     }
 
     /** Each view above the video with its size, up to the page the feed scrolls, then the window. */

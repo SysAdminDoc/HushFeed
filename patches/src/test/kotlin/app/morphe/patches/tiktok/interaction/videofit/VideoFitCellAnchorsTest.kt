@@ -56,6 +56,19 @@ class VideoFitCellAnchorsTest {
             assertEquals("$version: checkers ${checkers.map { it.definingClass }}", 1, checkers.size)
             val helpers = (appliers + checkers).map { it.signature() }.toSet()
 
+            // Center tall videos and Shift wide videos read these by name off a feed video's result.
+            val carriers = classes.filter { classDef ->
+                classDef.methods.any { it.name == "getVideoAdaptionParams" && it.parameterTypes.isEmpty() } &&
+                    classDef.methods.any { it.name == "getAlignType" && it.parameterTypes.isEmpty() }
+            }
+            assertEquals("$version: result operators ${carriers.map { it.type }}", 1, carriers.size)
+            assertTrue(
+                "$version: the result no longer says how tall its space is",
+                carriers.single().methods.any {
+                    it.name == "getAdjustContainerHeight" && it.parameterTypes.isEmpty() && it.returnType == "F"
+                },
+            )
+
             val callers = classes.flatMap { it.methods }.filter { method ->
                 method.implementation?.instructions?.any { it.getReference<MethodReference>()?.signature() in helpers } == true
             }

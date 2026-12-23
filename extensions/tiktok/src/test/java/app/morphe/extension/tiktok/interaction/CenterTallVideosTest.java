@@ -85,6 +85,31 @@ public class CenterTallVideosTest {
         assertTrue(VideoFit.Report.INSTANCE.lines().contains("Center tall videos: on, 2 checks moved one to the middle"));
     }
 
+    /** What a result carries: the height TikTok reckoned the space at. */
+    public static final class Operator {
+        private final float space;
+        Operator(float space) { this.space = space; }
+        public float getAdjustContainerHeight() { return space; }
+    }
+
+    /**
+     * On the phone a page used for a short video before still has that one's height, 1660, when the
+     * tall one is placed in it, and the switch did nothing on those.
+     */
+    @Test public void aPageLeftShortByTheLastVideoCountsAtTikToksHeight() {
+        Settings.CENTER_TALL_VIDEOS.save(true);
+        space.layout(0, 0, WIDTH, 1660);
+        VideoFitTest.Result placed = new VideoFitTest.Result(WIDTH, 1920, 0f, UP, new Operator(SPACE));
+        assertEquals(0f, sized(0, placed).getTranslateY(), 0f);
+        // The cover's frames get a result of their own, without the number.
+        assertEquals(0f, sized(0, result(WIDTH, 1920, 0f, UP)).getTranslateY(), 0f);
+
+        // A page left taller than the space this one gets: the video is cropped, and stays put.
+        space.layout(0, 0, WIDTH, 2274);
+        VideoFitTest.Result cropped = new VideoFitTest.Result(1200, 2133, 0f, 36f, new Operator(SPACE));
+        assertSame(cropped, sized(0, cropped));
+    }
+
     @Test public void everythingElseStaysWhereTikTokHasIt() {
         Settings.CENTER_TALL_VIDEOS.save(true);
         VideoFitTest.Result already = result(WIDTH, 1920, 0f, 0f);

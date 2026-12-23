@@ -11,7 +11,6 @@ import android.content.Context;
 import android.content.ContextWrapper;
 import android.content.SharedPreferences;
 import android.content.res.ColorStateList;
-import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.LinearGradient;
@@ -49,6 +48,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.WeakHashMap;
 
 /**
@@ -67,6 +67,8 @@ import java.util.WeakHashMap;
  *
  * <p>The comment sheet has two settings of its own, Comment sheet opacity and Comment sheet blur
  * (#792), which work with the switch off too: the sheet keeps TikTok's shape then, with no rim.
+ * Over a photo post it draws the photo itself, since TikTok only clears a video's caption, buttons
+ * and tabs away for the comments.
  *
  * <p>Everything is read as a sheet lays out, so the switch needs no restart, and with it off the
  * next layout puts TikTok's surface back. A sheet with no solid surface to find is left as TikTok
@@ -116,7 +118,8 @@ public final class GlassSheets {
     private static boolean commentsOpen;
 
     private static final Map<View, Sheet> SHEETS = new WeakHashMap<>();
-    private static final Map<View, WeakReference<Bitmap>> PHOTOS = new WeakHashMap<>();
+    /** Every photo page TikTok has bound a slide to. Weak, so a page goes when TikTok drops it. */
+    private static final Set<View> PHOTO_PAGES = Collections.newSetFromMap(new WeakHashMap<>());
     private static final Map<Object, Menu> MENUS = new WeakHashMap<>();
     /** The blur under each window's decor that asked for one, by that decor. */
     private static final Map<View, Behind> BEHINDS = new WeakHashMap<>();
@@ -191,7 +194,7 @@ public final class GlassSheets {
         hooksChecked = missingNoted = commentResizeHooked = captionHooked = captionNoted = commentsOpen = false;
         CommentCaptionToggle.resetForTests();
         SHEETS.clear();
-        PHOTOS.clear();
+        PHOTO_PAGES.clear();
         MENUS.clear();
         // A decor from an earlier test still holds its Behind as a listener: it must do nothing now.
         for (Behind behind : new ArrayList<>(BEHINDS.values())) {
@@ -296,34 +299,59 @@ public final class GlassSheets {
         return false;
     }
 
-    /** The feed photo holder also binds offscreen slides. Retain neither the page nor its image. */
-    public static void photoBound(@Nullable View page, @Nullable Bitmap image) {
-        if (page == null) return;
-        // Kept with the glass and the blur off too, for a photo that's up when one is turned on.
-        if (image == null) PHOTOS.remove(page);
-        else PHOTOS.put(page, new WeakReference<>(image));
-        for (Sheet sheet : SHEETS.values()) {
-            if (sheet.videoBlur && sheet.glass != null) sheet.glass.invalidateSelf();
-        }
+    /**
+     * TikTok bound a photo post's slide to {@code page}, the ones off the screen included. It loads
+     * the picture into a view on the page later and hands none over here, so the page is what's kept.
+     */
+    public static void photoBound(@Nullable View page) {
+        // Kept with everything off too, for a photo that's up when the sheet is made see-through.
+        if (page != null) PHOTO_PAGES.add(page);
     }
 
-    /** Never show another window's photo or the next slide that the pager has preloaded. */
-    @Nullable
-    static Bitmap activePhoto(View panel) {
-        if (!Settings.GLASS_SHEETS.get() && commentBlur() == 0) return null;
+    /**
+     * The photo pages that show in {@code panel}'s window while the comment sheet is see-through:
+     * none over a video, one over a photo post, and two while its slides change. Another window's
+     * and the slides TikTok keeps ready beside the screen stay out.
+     */
+    static List<View> photosUnder(View panel) {
+        if (PHOTO_PAGES.isEmpty() || !Settings.GLASS_SHEETS.get() && commentBlur() == 0 && commentOpacity() == 100) {
+            return Collections.emptyList();
+        }
         View window = panel.getRootView();
-        Bitmap found = null;
-        for (Map.Entry<View, WeakReference<Bitmap>> entry : PHOTOS.entrySet()) {
-            View page = entry.getKey();
-            Bitmap photo = entry.getValue().get();
-            if (page == null || photo == null || photo.isRecycled() || !page.isAttachedToWindow()
-                    || page.getRootView() != window || !page.isShown() || page.getAlpha() == 0f
-                    || !onScreen(page)) continue;
-            // During a swipe avoid guessing between two equally visible slides.
-            if (found != null) return null;
-            found = photo;
+        Rect screen = new Rect(0, 0, window.getWidth(), window.getHeight());
+        List<View> found = new ArrayList<>(2);
+        for (View page : PHOTO_PAGES) {
+            if (page == null || !page.isAttachedToWindow() || page.getRootView() != window || !page.isShown()
+                    || page.getAlpha() == 0f || page.getWidth() == 0 || page.getHeight() == 0
+                    || !Rect.intersects(GlassVideoBlur.boundsInWindow(page), screen)) continue;
+            found.add(page);
         }
         return found;
+    }
+
+    /**
+     * The comment sheet's background holds a drawing of the photo page under it, which goes stale
+     * when the slides change, a page moves or its picture comes in. Runs before every frame the
+     * window draws, and asks for a new drawing only in the frame something changed.
+     */
+    private static void followPhotos(Sheet sheet) {
+        View surface = sheet.surface.get();
+        if (sheet.failed || surface == null || sheet.glass == null) return;
+        if (!surface.getGlobalVisibleRect(new Rect())) {
+            sheet.photoMark = 0;
+            return;
+        }
+        int mark = 0;
+        boolean dirty = false;
+        for (View page : photosUnder(surface)) {
+            mark += 31 * System.identityHashCode(page) + GlassVideoBlur.boundsInWindow(page).hashCode();
+            dirty |= page.isDirty();
+        }
+        if (mark == sheet.photoMark && !dirty) return;
+        sheet.photoMark = mark;
+        refreshSafely(sheet);
+        surface = sheet.surface.get();
+        if (surface != null) surface.invalidate();
     }
 
     /** Inbox uses a TUX tooltip and chat a moving popup. Neither has a Dialog window. */
@@ -573,7 +601,8 @@ public final class GlassSheets {
     // One sheet.
 
     /** One sheet or menu page: its root, where its glass went and what was there before. */
-    static final class Sheet implements ViewTreeObserver.OnGlobalLayoutListener, View.OnAttachStateChangeListener {
+    static final class Sheet implements ViewTreeObserver.OnGlobalLayoutListener, ViewTreeObserver.OnPreDrawListener,
+            View.OnAttachStateChangeListener {
         final String kind;
         final WeakReference<View> root;
         @Nullable final WeakReference<Window> window;
@@ -596,6 +625,8 @@ public final class GlassSheets {
         boolean notedNoSurface;
         /** True while the fills under the surface are opened up, so what's behind the sheet shows. */
         boolean open;
+        /** Which photo pages were under the comment sheet at the last frame, and where. 0 for none. */
+        int photoMark;
         int dressings;
 
         Sheet(View root, String kind, @Nullable Window window, boolean videoBlur) {
@@ -611,6 +642,17 @@ public final class GlassSheets {
         }
 
         @Override
+        public boolean onPreDraw() {
+            try {
+                followPhotos(this);
+            } catch (RuntimeException failure) {
+                failed = true;
+                HookStatus.threw(FAMILY, kind, failure);
+            }
+            return true;
+        }
+
+        @Override
         public void onViewAttachedToWindow(View view) {
             listen(view);
             refreshSafely(this);
@@ -619,7 +661,10 @@ public final class GlassSheets {
         @Override
         public void onViewDetachedFromWindow(View view) {
             ViewTreeObserver observer = view.getViewTreeObserver();
-            if (listening && observer.isAlive()) observer.removeOnGlobalLayoutListener(this);
+            if (listening && observer.isAlive()) {
+                observer.removeOnGlobalLayoutListener(this);
+                observer.removeOnPreDrawListener(this);
+            }
             listening = false;
             if (videoBlur) {
                 restore(this);
@@ -632,6 +677,7 @@ public final class GlassSheets {
         void listen(View view) {
             if (listening) return;
             view.getViewTreeObserver().addOnGlobalLayoutListener(this);
+            if (videoBlur) view.getViewTreeObserver().addOnPreDrawListener(this);
             listening = true;
         }
     }
@@ -677,10 +723,10 @@ public final class GlassSheets {
             restore(sheet);
             return;
         }
-        // A plain comment sheet uses a copy of TikTok's fill, and a blurred one the glass's own
-        // drawable in TikTok's shape. Going from one to another starts again from the original
-        // drawable, so its shape and alpha come back intact.
-        boolean faced = glass || blur > 0;
+        // A plain comment sheet uses a copy of TikTok's fill, and a blurred one or one over a photo
+        // post the glass's own drawable in TikTok's shape. Going from one to another starts again
+        // from the original drawable, so its shape and alpha come back intact.
+        boolean faced = glass || blur > 0 || sheet.videoBlur && !photosUnder(root).isEmpty();
         if (sheet.glass != null && ((sheet.face != null) != faced || faced && sheet.face.plain == glass)) restore(sheet);
         if (glass) noteMissing();
         View surface = sheet.surface.get();
@@ -1373,7 +1419,7 @@ public final class GlassSheets {
         int alpha = 255;
         int commentOpacity = 100;
         int commentBlur;
-        /** The comment sheet blurred with the glass off: TikTok's own corners and no rim. */
+        /** The comment sheet blurred or over a photo with the glass off: TikTok's own corners and no rim. */
         boolean plain;
         /** What TikTok did to a plain surface since it was dressed, null or false for nothing. */
         @Nullable private Integer painted;
@@ -1525,8 +1571,9 @@ public final class GlassSheets {
 
         /** The tint's color for this draw. */
         int tint(boolean blurred) {
-            // Without the glass the sheet is only here for its blur, which a more solid one would hide.
-            if (plain) return SeeThroughBottomBar.withAlpha(base, alpha * Math.min(commentOpacity / 100f, BLURRED_COMMENT_SHARE));
+            // Without the glass a blurred sheet is only here for its blur, which a more solid one would hide.
+            float most = commentBlur > 0 ? BLURRED_COMMENT_SHARE : 1f;
+            if (plain) return SeeThroughBottomBar.withAlpha(base, alpha * Math.min(commentOpacity / 100f, most));
             if (commentOpacity < 100) return SeeThroughBottomBar.withAlpha(base, alpha * commentOpacity / 100f);
             String opacity = Settings.GLASS_OPACITY.get();
             float share = !blurred && nothingBehind ? solidShare(opacity) : share(blurred, opacity);

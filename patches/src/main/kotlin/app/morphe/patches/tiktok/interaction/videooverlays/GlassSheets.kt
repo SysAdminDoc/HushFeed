@@ -252,14 +252,14 @@ internal fun hookAdditionalGlass(inlineMenu: MutableMethod?, lookup: (String) ->
         it.returnType == "V" && it.parameterTypes ==
             listOf(IMAGE, "Z", "Lcom/ss/android/ugc/aweme/model/SlidesImageLoadParams;")
     }?.apply {
-        if ((implementation?.registerCount ?: 0) < 6) return@apply
-        // This setter stores the new bitmap, including null on recycle. The two locals
-        // are free at entry and the original instructions still get all four parameters.
+        if ((implementation?.registerCount ?: 0) < 5) return@apply
+        // TikTok runs this setter for every slide it binds, nearly always with no bitmap: the
+        // picture is loaded into the page's own image view later. The local is free at entry and
+        // the original instructions still get all four parameters.
         addInstructions(0, """
             move-object/from16 v0, p0
             iget-object v0, v0, $PHOTOS->${page.name}:$VIEW
-            move-object/from16 v1, p1
-            invoke-static {v0, v1}, $GLASS_SHEETS_EXTENSION->photoBound($VIEW$IMAGE)V
+            invoke-static {v0}, $GLASS_SHEETS_EXTENSION->photoBound($VIEW)V
         """.trimIndent())
     }
 }

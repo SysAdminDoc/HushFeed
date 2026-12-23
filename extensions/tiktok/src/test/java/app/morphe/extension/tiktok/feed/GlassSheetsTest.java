@@ -36,6 +36,7 @@ import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.settings.SettingsStatus;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Rule;
@@ -489,7 +490,8 @@ public class GlassSheetsTest {
         return dialog;
     }
 
-    @Test public void photoBlurFollowsTheCurrentSlideAndForgetsRecycledHolders() {
+    /** TikTok binds the slides beside the screen too, and hands over no picture for any of them. */
+    @Test public void onlyThePhotoPagesOnTheScreenAreUnderTheSheet() {
         Settings.GLASS_SHEETS.save(true);
         try (var owner = Robolectric.buildActivity(Activity.class).setup().visible()) {
             Activity activity = owner.get();
@@ -503,22 +505,24 @@ public class GlassSheetsTest {
             activity.setContentView(root);
             settle(root);
             next.setTranslationX(root.getWidth());
-            Bitmap one = Bitmap.createBitmap(60, 60, Bitmap.Config.ARGB_8888);
-            Bitmap two = Bitmap.createBitmap(60, 80, Bitmap.Config.ARGB_8888);
-            GlassSheets.photoBound(page, one);
-            GlassSheets.photoBound(next, two);
-            assertSame(one, GlassSheets.activePhoto(panel));
+            GlassSheets.photoBound(page);
+            GlassSheets.photoBound(next);
+            assertEquals(List.of(page), GlassSheets.photosUnder(panel));
+            page.setTranslationX(-root.getWidth() / 2f);
+            next.setTranslationX(root.getWidth() / 2f);
+            assertEquals("both halves while the slides change", Set.of(page, next),
+                    Set.copyOf(GlassSheets.photosUnder(panel)));
             page.setTranslationX(-root.getWidth());
             next.setTranslationX(0);
-            assertSame(two, GlassSheets.activePhoto(panel));
-            GlassSheets.photoBound(next, null);
-            assertNull(GlassSheets.activePhoto(panel));
-            GlassSheets.photoBound(next, one);
-            one.recycle();
-            assertNull(GlassSheets.activePhoto(panel));
-            GlassSheets.photoBound(next, two);
+            assertEquals(List.of(next), GlassSheets.photosUnder(panel));
+            next.setVisibility(View.INVISIBLE);
+            assertEquals(List.of(), GlassSheets.photosUnder(panel));
+            next.setVisibility(View.VISIBLE);
+            Settings.GLASS_SHEETS.save(false);
+            assertEquals("a solid sheet draws nothing", List.of(), GlassSheets.photosUnder(panel));
+            Settings.GLASS_SHEETS.save(true);
             root.removeView(next);
-            assertNull(GlassSheets.activePhoto(panel));
+            assertEquals(List.of(), GlassSheets.photosUnder(panel));
         }
     }
 

@@ -24,12 +24,14 @@ import android.graphics.drawable.GradientDrawable;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.ViewTreeObserver;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import app.morphe.extension.shared.diagnostics.HookStatus;
 import app.morphe.extension.tiktok.SettingsContextRule;
 import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.settings.SettingsStatus;
+import java.util.List;
 import java.util.concurrent.TimeUnit;
 import org.junit.After;
 import org.junit.Before;
@@ -61,6 +63,13 @@ public class CommentSheetBlurTest {
 
     /** The sheet's surface, whose window focus the test sets: Robolectric never gives a window any. */
     private static final class Surface extends LinearLayout {
+        int invalidations;
+
+        @Override public void invalidate() {
+            invalidations++;
+            super.invalidate();
+        }
+
         Surface(Context context) {
             super(context);
             setOrientation(VERTICAL);
@@ -367,9 +376,9 @@ public class CommentSheetBlurTest {
         comments.root.addView(page, 0);
         settle(comments.root);
         comments.draw();
-        Bitmap photo = Bitmap.createBitmap(60, 60, Bitmap.Config.ARGB_8888);
-        GlassSheets.photoBound(page, photo);
-        assertSame("the photo is kept for the blur with the glass off", photo, GlassSheets.activePhoto(comments.sheet));
+        GlassSheets.photoBound(page);
+        assertEquals("the photo is kept for the blur with the glass off", List.of(page),
+                GlassSheets.photosUnder(comments.sheet));
         comments.close();
         frames((int) GlassVideoBlur.AWAY_MS + 200);
         reads = 0;
@@ -379,8 +388,8 @@ public class CommentSheetBlurTest {
         assertEquals(0, reads);
         assertFalse(comments.face().blur.sampling());
         Settings.COMMENT_SHEET_BLUR.save(0);
-        GlassSheets.photoBound(page, photo);
-        assertNull(GlassSheets.activePhoto(comments.sheet));
+        GlassSheets.photoBound(page);
+        assertEquals(List.of(), GlassSheets.photosUnder(comments.sheet));
     }
 
     /** The blur can be turned on from the settings with a photo post already up, which binds nothing again. */
@@ -390,13 +399,101 @@ public class CommentSheetBlurTest {
         View page = new View(activity);
         comments.root.addView(page, 0);
         settle(comments.root);
-        Bitmap photo = Bitmap.createBitmap(60, 60, Bitmap.Config.ARGB_8888);
-        GlassSheets.photoBound(page, photo);
-        assertNull("nothing blurs it yet", GlassSheets.activePhoto(comments.sheet));
+        GlassSheets.photoBound(page);
+        assertEquals("nothing blurs it yet", List.of(), GlassSheets.photosUnder(comments.sheet));
         Settings.COMMENT_SHEET_BLUR.save(40);
-        assertSame(photo, GlassSheets.activePhoto(comments.sheet));
-        GlassSheets.photoBound(page, null);
-        assertNull("the page let it go", GlassSheets.activePhoto(comments.sheet));
+        assertEquals(List.of(page), GlassSheets.photosUnder(comments.sheet));
+        comments.root.removeView(page);
+        assertEquals("the page let it go", List.of(), GlassSheets.photosUnder(comments.sheet));
+    }
+
+    /** A photo post's page of {@code color}, with a green caption over it that TikTok leaves up. */
+    private static View photoPost(Comments comments, int color) {
+        ViewGroup window = (ViewGroup) comments.root.getParent();
+        View page = new View(window.getContext());
+        page.setBackgroundColor(color);
+        window.addView(page, 0);
+        View caption = new View(window.getContext());
+        caption.setBackgroundColor(Color.GREEN);
+        window.addView(caption, 1);
+        GlassSheets.photoBound(page);
+        settle(comments.root);
+        return page;
+    }
+
+    /** What shows in the sheet, under its list, with the post behind it drawn too. */
+    private static int throughTheSheet(Comments comments) {
+        View window = (View) comments.root.getParent();
+        Bitmap bitmap = Bitmap.createBitmap(window.getWidth(), window.getHeight(), Bitmap.Config.ARGB_8888);
+        window.draw(new Canvas(bitmap));
+        int color = bitmap.getPixel(5, window.getHeight() - 20);
+        bitmap.recycle();
+        return color;
+    }
+
+    /**
+     * TikTok fades a video's caption, buttons and tabs away as the comments open and leaves a photo
+     * post's up, so they read through the comments' own words. It never hands the picture over
+     * either: every page is bound with none.
+     */
+    @Test public void aPhotoPostsCaptionDoesNotReadThroughTheComments() {
+        for (int blur : new int[]{0, 40}) {
+            Settings.COMMENT_SHEET_OPACITY.save(40);
+            Settings.COMMENT_SHEET_BLUR.save(blur);
+            Comments comments = new Comments(activity(), new ColorDrawable(Color.WHITE));
+            photoPost(comments, Color.BLUE);
+            int seen = throughTheSheet(comments);
+            assertEquals("blur " + blur + ": only the tint's green, " + Integer.toHexString(seen), 102, Color.green(seen), 2);
+            assertEquals("blur " + blur + ": the photo", 255, Color.blue(seen), 2);
+        }
+    }
+
+    /** A photo smaller than the screen leaves nothing of its own there, and the caption still mustn't show. */
+    @Test public void besideASmallPhotoTheSheetIsOverBlack() {
+        Settings.COMMENT_SHEET_OPACITY.save(40);
+        Comments comments = new Comments(activity(), new ColorDrawable(Color.WHITE));
+        photoPost(comments, Color.TRANSPARENT);
+        int seen = throughTheSheet(comments);
+        assertEquals(Integer.toHexString(seen), 102, Color.green(seen), 2);
+        assertEquals(Integer.toHexString(seen), 102, Color.blue(seen), 2);
+    }
+
+    /** With only the opacity down, the next post's sheet is TikTok's own fill again when it's a video. */
+    @Test public void afterAPhotoPostTheSheetOverAVideoIsAsItWas() {
+        Settings.COMMENT_SHEET_OPACITY.save(40);
+        Comments comments = new Comments(activity(), new ColorDrawable(Color.WHITE));
+        assertNull("over a video", comments.face());
+        View page = photoPost(comments, Color.BLUE);
+        assertNotNull("over a photo post", comments.face());
+        assertTrue(comments.face().plain);
+        assertFalse("nothing to read", comments.face().blur.sampling());
+        page.setTranslationY(-comments.root.getRootView().getHeight());
+        comments.root.getViewTreeObserver().dispatchOnPreDraw();
+        assertNull("over the next video", comments.face());
+        int seen = throughTheSheet(comments);
+        assertEquals("nothing is drawn over what's there, " + Integer.toHexString(seen), 255, Color.green(seen), 2);
+    }
+
+    /** The slides change by themselves under the comments, and the picture of one can come in late. */
+    @Test public void theSheetIsDrawnAgainWhenTheSlideMovesOrItsPictureComesIn() {
+        Settings.COMMENT_SHEET_OPACITY.save(40);
+        Comments comments = new Comments(activity(), new ColorDrawable(Color.WHITE));
+        View page = photoPost(comments, Color.BLUE);
+        ViewTreeObserver frames = comments.root.getViewTreeObserver();
+        page.draw(new Canvas());
+        frames.dispatchOnPreDraw();
+        int drawn = comments.sheet.invalidations;
+        frames.dispatchOnPreDraw();
+        assertEquals("a still photo isn't drawn over and over", drawn, comments.sheet.invalidations);
+        page.setTranslationX(-100f);
+        page.draw(new Canvas());
+        frames.dispatchOnPreDraw();
+        assertTrue("the slide moved", comments.sheet.invalidations > drawn);
+        drawn = comments.sheet.invalidations;
+        page.invalidate();
+        assertTrue(page.isDirty());
+        frames.dispatchOnPreDraw();
+        assertTrue("the picture came in", comments.sheet.invalidations > drawn);
     }
 
     /** With the glass off, 95 was more solid than 100, so the blur all but went on the first step down. */

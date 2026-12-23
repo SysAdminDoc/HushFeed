@@ -57,6 +57,7 @@ Every Hushfeed release, newest first.
 * With `Fit the video to the screen` and `See-through status bar` on, some videos you open no longer shake up and down. They jumped between two spots on every frame (#794).
 * Putting the bar away with `Collapse the bottom bar` doesn't make a tall video bigger anymore. It grew in one jump and lost its edges. Now it slides down with the bar and stays the same size (#795).
 * `Only videos that fill the screen go under the bars` leaves a tall video right where TikTok has it above a solid bar. Most of them sat a bit lower than that (#793).
+* `Comment sheet blur` blurs photo posts too, and with a see-through comment sheet a photo post's caption, buttons and tabs don't show through your comments anymore. The photo stayed sharp, and TikTok only clears those away on videos (#792).
 * Deleting one of the recent searches in the Hushfeed settings takes that one off the list right away. The list could flip its order and still show the deleted one until you opened the search again.
 
 ## 0.89.0 (2026-12-22)

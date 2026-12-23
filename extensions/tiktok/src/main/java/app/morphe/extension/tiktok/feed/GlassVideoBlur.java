@@ -6,6 +6,7 @@ package app.morphe.extension.tiktok.feed;
 
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
+import android.graphics.Color;
 import android.graphics.Matrix;
 import android.graphics.Paint;
 import android.graphics.Path;
@@ -365,17 +366,20 @@ final class GlassVideoBlur {
      */
     void drawBehind(Canvas canvas, View view, Rect pill, float radius) {
         drawn = null;
-        if (!on() || pill.isEmpty()) return;
-        if (capturing && banner) return;
-        Bitmap photo = commentSheet() ? GlassSheets.activePhoto(view) : null;
-        if (photo == null) {
-            // A closed comment sheet can still draw, below the screen, with nothing to read for.
-            if (!commentSheet() || inSight(view)) begin(view);
-        } else if (running || hasFrame) {
-            release();
+        if (pill.isEmpty()) return;
+        if (commentSheet()) {
+            List<View> photos = GlassSheets.photosUnder(view);
+            if (!photos.isEmpty()) {
+                drawPhotos(canvas, view, pill, radius, photos);
+                return;
+            }
         }
+        if (!on()) return;
+        if (capturing && banner) return;
+        // A closed comment sheet can still draw, below the screen, with nothing to read for.
+        if (!commentSheet() || inSight(view)) begin(view);
         if (!canvas.isHardwareAccelerated() || Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return;
-        Bitmap frame = photo != null ? photo : hasFrame ? sample : null;
+        Bitmap frame = hasFrame ? sample : null;
         if (frame == null && !forBar && !banner) return;
         List<View> behind = (forBar || banner) && !capturing && windowToPill(view, pill, toPill, pillWindow)
                 ? viewsBehind(view, pillWindow) : null;
@@ -383,10 +387,36 @@ final class GlassVideoBlur {
         if (painter == null) painter = new Painter();
         float blur = forBar ? blurDp(Settings.GLASS_BLUR_STRENGTH.get())
                 : commentSheet() ? GlassSheets.commentBlurDp() : BLUR_DP;
-        Rect crop = photo == null ? null : centerCrop(pill, photo.getWidth(), photo.getHeight());
-        painter.draw(canvas, frame, crop, pill, radius, blur * density, forBar && GlassRefraction.wanted(), density,
+        painter.draw(canvas, frame, pill, radius, blur * density, forBar && GlassRefraction.wanted(), density,
                 behind, toPill);
         drawn = painter.node;
+    }
+
+    /**
+     * A photo post under the comments, drawn from TikTok's own pages where they are on the screen:
+     * blurred, or as it is with only the opacity turned down. TikTok clears a video's caption,
+     * buttons and tabs away as the comments open and leaves a photo post's in place, so black goes
+     * under the photo to cover them (#792). Nothing is read, since the pages draw themselves.
+     */
+    private void drawPhotos(Canvas canvas, View view, Rect pill, float radius, List<View> photos) {
+        if (running || hasFrame) release();
+        if (capturing || !windowToPill(view, pill, toPill, pillWindow)) return;
+        int saved = canvas.save();
+        try {
+            canvas.clipRect(pill);
+            canvas.drawColor(Color.BLACK);
+            if (on() && canvas.isHardwareAccelerated() && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                if (painter == null) painter = new Painter();
+                painter.draw(canvas, null, pill, radius, GlassSheets.commentBlurDp() * density, false, density,
+                        photos, toPill);
+                drawn = painter.node;
+            } else {
+                canvas.translate(pill.left, pill.top);
+                drawViewsOnce(canvas, photos, toPill);
+            }
+        } finally {
+            canvas.restoreToCount(saved);
+        }
     }
 
     /** True while the views behind a pill are being drawn into it, so a pill in them draws no views of its own. */
@@ -520,17 +550,20 @@ final class GlassVideoBlur {
      * so the loop starts here, or the photo under it is drawn in.
      */
     void opening(View view) {
+        if (!GlassSheets.photosUnder(view).isEmpty()) {
+            view.invalidate();
+            return;
+        }
         if (!on()) return;
         // A loop still going since the last close counts from here, or it would take the sheet for
         // closed while it's on its way up.
         awaySince = -1;
-        if (GlassSheets.activePhoto(view) != null) view.invalidate();
-        else begin(view);
+        begin(view);
     }
 
     /** Starts the loop for a comment sheet found on screen with none going. Cheap on every layout. */
     void resume(View view) {
-        if (running || !on() || !inSight(view) || GlassSheets.activePhoto(view) != null) return;
+        if (running || !on() || !inSight(view) || !GlassSheets.photosUnder(view).isEmpty()) return;
         begin(view);
     }
 
@@ -1011,14 +1044,14 @@ final class GlassVideoBlur {
         private float bentRadius;
 
         /** {@code behind}, when not null, are the views over the video under the pill, blurred with it (#573). */
-        void draw(Canvas canvas, Bitmap sample, Rect crop, Rect pill, float radius, float blur, boolean bend, float density,
+        void draw(Canvas canvas, Bitmap sample, Rect pill, float radius, float blur, boolean bend, float density,
                 List<View> behind, Matrix windowToPill) {
             int width = pill.width(), height = pill.height();
             node.setPosition(0, 0, width, height);
             RecordingCanvas recording = node.beginRecording(width, height);
             try {
                 box.set(0, 0, width, height);
-                if (sample != null) recording.drawBitmap(sample, crop, box, paint);
+                if (sample != null) recording.drawBitmap(sample, null, box, paint);
                 if (behind != null && !behind.isEmpty()) {
                     views.setPosition(0, 0, width, height);
                     views.setUseCompositingLayer(true, null);

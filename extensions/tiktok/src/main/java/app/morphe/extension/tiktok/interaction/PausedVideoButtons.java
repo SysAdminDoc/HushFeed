@@ -8,6 +8,7 @@ import android.app.Activity;
 import android.content.Context;
 import android.content.ContextWrapper;
 import android.graphics.drawable.Drawable;
+import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
 import android.text.TextUtils;
 import android.view.Gravity;
@@ -206,7 +207,14 @@ public final class PausedVideoButtons {
         label.setGravity(Gravity.CENTER_HORIZONTAL);
         label.setMaxLines(2);
         label.setEllipsize(TextUtils.TruncateAt.END);
-        label.setShadowLayer(SettingsUi.dp(activity, 2), 0, SettingsUi.dp(activity, 1), 0xb0000000);
+        // A shadow alone left white names next to unreadable over a white picture.
+        GradientDrawable band = new GradientDrawable();
+        band.setCornerRadius(SettingsUi.dp(activity, SettingsUi.RADIUS_CONTROL));
+        band.setColor(SettingsUi.OVERLAY_SCRIM);
+        label.setBackground(band);
+        int side = SettingsUi.dp(activity, 5);
+        int edge = SettingsUi.dp(activity, 1);
+        label.setPadding(side, edge, side, edge);
         LinearLayout.LayoutParams under = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         under.topMargin = SettingsUi.dp(activity, 4);

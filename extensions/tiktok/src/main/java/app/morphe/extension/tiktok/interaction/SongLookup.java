@@ -10,6 +10,7 @@ import android.content.Context;
 
 import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.Utils;
+import app.morphe.extension.tiktok.blockauthor.Reflect;
 import app.morphe.extension.tiktok.download.SongRecognition;
 import app.morphe.extension.tiktok.settings.L10n;
 import app.morphe.extension.tiktok.settings.preference.SettingsUi;
@@ -41,6 +42,7 @@ public final class SongLookup {
         }
         Context app = context.getApplicationContext();
         WeakReference<Activity> screen = new WeakReference<>(activity);
+        String asked = Reflect.string(aweme, "getAid", "aid");
         Utils.showToastShort(L10n.t("Looking up the song"));
         boolean queued = Utils.runOnBackgroundThread(() -> {
             SongRecognition.Result result;
@@ -49,12 +51,18 @@ public final class SongLookup {
             } finally {
                 BUSY.set(false);
             }
-            Utils.runOnMainThread(() -> answer(screen.get(), result));
+            Utils.runOnMainThread(() -> answer(movedOn(asked) ? null : screen.get(), result));
         });
         if (!queued) {
             BUSY.set(false);
             Utils.showToastShort(L10n.t("The song couldn't be looked up. Try again."));
         }
+    }
+
+    /** Whether another video is on screen than the {@code asked} one. Its song's sheet would cover this one. */
+    static boolean movedOn(String asked) {
+        String now = Reflect.string(GestureActions.onScreenAweme(), "getAid", "aid");
+        return asked != null && now != null && !asked.equals(now);
     }
 
     /** What the reader sees once the lookup is over. */
@@ -88,7 +96,7 @@ public final class SongLookup {
     private static void show(Activity activity, String title, String artist) {
         String text = songText(title, artist);
         if (activity == null || activity.isFinishing() || activity.isDestroyed()) {
-            // The screen went away while Shazam answered, so the match is said instead of shown.
+            // The screen or its video went away while Shazam answered, so the match is said instead of shown.
             Utils.showToastLong(text);
             return;
         }

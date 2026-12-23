@@ -1,7 +1,9 @@
 package app.morphe.extension.tiktok.interaction;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertTrue;
 
 import android.app.Activity;
 import android.app.AlertDialog;
@@ -10,6 +12,7 @@ import android.content.Context;
 import android.widget.TextView;
 
 import app.morphe.extension.shared.Utils;
+import app.morphe.extension.tiktok.blockauthor.CurrentVideoAuthor;
 import app.morphe.extension.tiktok.download.SongRecognition;
 import app.morphe.extension.tiktok.settings.L10n;
 
@@ -24,6 +27,7 @@ import org.robolectric.shadows.ShadowAlertDialog;
 import org.robolectric.shadows.ShadowToast;
 
 import java.lang.reflect.Constructor;
+import java.lang.reflect.Method;
 
 /** What the reader sees once Shazam has answered: the song with Copy, or why there is none. */
 @RunWith(RobolectricTestRunner.class)
@@ -80,6 +84,32 @@ public class SongLookupTest {
                 assertEquals(testCase[0], L10n.t(testCase[1]), ShadowToast.getTextOfLatestToast());
             }
         }
+    }
+
+    /** Swiped on during the lookup, the song came up as a sheet over the next video (#765). */
+    @Test public void aSwipeToAnotherVideoCountsAsMovedOn() throws Exception {
+        tracker("resetForTests").invoke(null);
+        try {
+            assertFalse("nothing says which video is up", SongLookup.movedOn("one"));
+            play("one");
+            assertFalse("the same video", SongLookup.movedOn("one"));
+            play("two");
+            assertTrue("the next one", SongLookup.movedOn("one"));
+            assertFalse("a lookup that couldn't name its video", SongLookup.movedOn(null));
+        } finally {
+            tracker("resetForTests").invoke(null);
+        }
+    }
+
+    private static void play(String id) throws Exception {
+        tracker("update", Object.class).invoke(null, new TapConfirmationTest.Params(id));
+        tracker("onPlaying", String.class).invoke(null, id);
+    }
+
+    private static Method tracker(String name, Class<?>... types) throws Exception {
+        Method method = CurrentVideoAuthor.class.getDeclaredMethod(name, types);
+        method.setAccessible(true);
+        return method;
     }
 
     @Test public void aMatchWithTheScreenGoneIsSaidInstead() throws Exception {

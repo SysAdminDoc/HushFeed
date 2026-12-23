@@ -11,6 +11,8 @@ Every Hushfeed release, newest first.
 ### Bug Fixes
 
 * `Keep the For You list after a restart` comes back to the video you left after you swipe TikTok out of Recents. TikTok was putting the videos you hadn't seen yet in front of the kept list (#761).
+* `Show Find song on paused videos` doesn't open the song card over the next video anymore. If you've swiped on by the time the song is found, a short note names it instead (#765).
+* The labels under the buttons on a paused video have a dark band behind them, so you can read them over a white picture (#765).
 
 ## 0.89.0 (2026-12-22)
 

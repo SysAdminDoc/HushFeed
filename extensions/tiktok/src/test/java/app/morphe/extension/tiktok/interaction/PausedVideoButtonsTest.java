@@ -11,6 +11,8 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import android.app.Activity;
+import android.graphics.Color;
+import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.os.Looper;
 import android.os.SystemClock;
@@ -122,6 +124,22 @@ public class PausedVideoButtonsTest {
         chip.getLocationInWindow(at);
         assertEquals(iconAt[1] + icon.getHeight() / 2, at[1] + chip.getHeight() / 2, 1);
         assertEquals("Translate", ((TextView) ((ViewGroup) translate).getChildAt(1)).getText().toString());
+    }
+
+    /** White names with a shadow were next to unreadable over a white picture. */
+    @Test public void theNamesReadOverAWhitePicture() {
+        PausedVideoButtons.Row row = pause();
+        for (int side : new int[]{0, 2}) {
+            TextView name = (TextView) ((ViewGroup) row.getChildAt(side)).getChildAt(1);
+            assertTrue(name.getText() + " has nothing behind it", name.getBackground() instanceof GradientDrawable);
+            int band = ((GradientDrawable) name.getBackground()).getColor().getDefaultColor();
+            assertEquals("the band is black", 0, band & 0xffffff);
+            assertEquals("the name is white", Color.WHITE, name.getCurrentTextColor());
+            // Black at that alpha over white leaves a grey, and the name is white on it.
+            double grey = 1 - Color.alpha(band) / 255.0;
+            double contrast = 1.05 / (Math.pow((grey + 0.055) / 1.055, 2.4) + 0.05);
+            assertTrue(name.getText() + " over white is " + contrast + ":1", contrast >= 4.5);
+        }
     }
 
     @Test public void theyKeepClearOfTheRightColumn() {

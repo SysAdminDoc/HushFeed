@@ -349,6 +349,15 @@ final class FeedSketches {
         for (float x = 20; x < 42; x += 2.4f) p.circle(x, TABS - 11, 0.6f, p.accent);
     }
 
+    /** A third line of the caption, three hashtags long. */
+    static void hideCaptionHashtags(Phone p, boolean on) {
+        feed(p, USUAL, 0);
+        if (on) return;
+        p.text(4, TABS - 4, 13, p.accent);
+        p.text(20, TABS - 4, 10, p.accent);
+        p.text(33, TABS - 4, 14, p.accent);
+    }
+
     static void hidePlaylistBar(Phone p, boolean on) {
         hides(p, on, PLAYLIST);
     }

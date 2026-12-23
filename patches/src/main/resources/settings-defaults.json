@@ -544,7 +544,8 @@
       "profile_hold_opens_local_watch_history"
     ],
     "Hide caption extras": [
-      "hide_caption_search_words"
+      "hide_caption_search_words",
+      "hide_caption_hashtags"
     ],
     "Hide comment popup ads": [
       "hide_comment_eggs"
@@ -3350,6 +3351,12 @@
     "hide_browsing_captcha_popups": {
       "field": "HIDE_CAPTCHA_POPUPS",
       "key": "hide_browsing_captcha_popups",
+      "type": "boolean",
+      "default": false
+    },
+    "hide_caption_hashtags": {
+      "field": "HIDE_CAPTION_HASHTAGS",
+      "key": "hide_caption_hashtags",
       "type": "boolean",
       "default": false
     },

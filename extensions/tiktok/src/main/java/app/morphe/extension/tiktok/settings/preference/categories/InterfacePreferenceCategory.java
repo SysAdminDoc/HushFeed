@@ -680,6 +680,12 @@ public final class InterfacePreferenceCategory extends ConditionalPreferenceCate
                     "TikTok puts a dotted line under some words in a caption, and tapping one opens a search. With this on they're plain text, and a tap on them does what it does on the rest of the caption.",
                     Settings.HIDE_CAPTION_SEARCH_WORDS
             ));
+            addPreference(new TogglePreference(
+                    context,
+                    "Hide hashtags in captions",
+                    "Leave the hashtags out of captions, on videos and photo posts. The rest of the text stays, and a caption with nothing but hashtags takes no room.",
+                    Settings.HIDE_CAPTION_HASHTAGS
+            ));
         }
         if (SettingsStatus.videoOverlaysEnabled) {
             addPreference(new TogglePreference(

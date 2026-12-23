@@ -6961,7 +6961,7 @@
     },
     {
       "name": "Hide caption extras",
-      "description": "Turns the words TikTok marks for a search in a caption back into plain text, on videos and photo posts. Starts off. Turn it on in Hushfeed settings > Feed screen.",
+      "description": "Turns the words TikTok marks for a search in a caption back into plain text, and can leave out the hashtags, on videos and photo posts. Both switches start off in Hushfeed settings > Feed screen.",
       "category": "Interface",
       "use": true,
       "dependencies": [
@@ -7000,6 +7000,15 @@
         {
           "key": "hide_caption_search_words",
           "title": "Default: hide caption search words",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "hide_caption_hashtags",
+          "title": "Default: hide caption hashtags",
           "description": null,
           "required": false,
           "type": "kotlin.Boolean",

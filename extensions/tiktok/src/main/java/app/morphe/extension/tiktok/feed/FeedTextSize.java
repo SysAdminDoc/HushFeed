@@ -102,7 +102,7 @@ public final class FeedTextSize {
      * until it's laid out again, so a change here rebuilds it the way a new size does.
      */
     private static int leftOut() {
-        return Settings.HIDE_CAPTION_SEARCH_WORDS.get() ? 1 : 0;
+        return (Settings.HIDE_CAPTION_SEARCH_WORDS.get() ? 1 : 0) | (Settings.HIDE_CAPTION_HASHTAGS.get() ? 2 : 0);
     }
 
     private FeedTextSize() { }

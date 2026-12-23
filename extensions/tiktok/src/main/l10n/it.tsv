@@ -4733,3 +4733,6 @@ TikTok lowers your LIVE's picture size, frame rate and bitrate when your upload 
 # context: Settings > Feed screen, a switch. A caption is the text under a video. TikTok links some of its words to a search
 Hide search words in captions	Nascondi le parole di ricerca nelle descrizioni
 TikTok puts a dotted line under some words in a caption, and tapping one opens a search. With this on they're plain text, and a tap on them does what it does on the rest of the caption.	TikTok mette una linea punteggiata sotto alcune parole della descrizione, e toccandone una si apre una ricerca. Con questa opzione attiva sono testo normale, e toccarle fa lo stesso che nel resto della descrizione.
+# context: Settings > Feed screen, a switch. A caption is the text under a video or photo post
+Hide hashtags in captions	Nascondi gli hashtag nelle descrizioni
+Leave the hashtags out of captions, on videos and photo posts. The rest of the text stays, and a caption with nothing but hashtags takes no room.	Toglie gli hashtag dalle descrizioni, nei video e nei post fotografici. Il resto del testo rimane, e una descrizione fatta solo di hashtag non occupa spazio.

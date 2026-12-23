@@ -484,6 +484,119 @@ public class StoryTrayTest {
         assertFalse(picture.isPivotSet());
     }
 
+    private static float drawnMiddle(View view, boolean down) {
+        float size = down ? view.getHeight() : view.getWidth();
+        float pivot = down ? view.getPivotY() : view.getPivotX();
+        float scale = down ? view.getScaleY() : view.getScaleX();
+        return (down ? view.getY() : view.getX()) + pivot + (size / 2f - pivot) * scale;
+    }
+
+    /** TikTok's own frame of the LIVE picture breathing: the scale written straight to the view. */
+    private static void breathe(View picture, float scale) {
+        picture.setScaleX(scale);
+        picture.setScaleY(scale);
+        picture.getViewTreeObserver().dispatchOnPreDraw();
+    }
+
+    /**
+     * #768: the Following feed's LIVE cell has its picture before the ring around it, so the picture
+     * was taken for the circle and grew out of a ring that stayed TikTok's size. The picture
+     * breathes between 0.92 and 1, which put it back to TikTok's size on the next frame.
+     */
+    @Test public void aFollowingLivesPictureAndRingGrowTogetherWhileItBreathes() {
+        FrameLayout live = new FrameLayout(owner.get());
+        live.setPadding(0, 24, 0, 24);
+        View picture = new View(owner.get());
+        place(live, picture, 32, 24, 201, 201);
+        View ring = new View(owner.get());
+        place(live, ring, 24, 16, 216, 216);
+        FrameLayout label = new FrameLayout(owner.get());
+        place(live, label, 48, 204, 168, 57);
+        TextView name = new TextView(owner.get());
+        name.setText("name");
+        place(live, name, 24, 276, 216, 45);
+        tray.addView(live, new LinearLayout.LayoutParams(264, 366));
+        InboxFilter.onTrayLiveCellBound(new Cell(live));
+        layOut();
+        float across = drawnMiddle(picture, false) - (ring.getX() + 108f);
+        float down = drawnMiddle(picture, true) - ring.getY();
+        for (String size : new String[]{StoryTray.SIZE_SMALL, StoryTray.SIZE_LARGE}) {
+            Settings.STORY_CIRCLE_SIZE.save(size);
+            StoryTray.refresh();
+            layOut();
+            float scale = StoryTray.SIZE_SMALL.equals(size) ? 0.8f : 1.2f;
+            assertEquals(size + ": the ring", scale, ring.getScaleX(), 0.0001f);
+            assertEquals(size + ": the LIVE label", scale, label.getScaleX(), 0.0001f);
+            assertEquals(size + ": the name", Math.round((scale - 1f) * 216), name.getTranslationY(), 0f);
+            for (float breath : new float[]{1f, 0.95f, 0.92f, 1f}) {
+                breathe(picture, breath);
+                assertEquals(size + " at " + breath, breath * scale, picture.getScaleX(), 0.0001f);
+                assertEquals(size + " at " + breath, breath * scale, picture.getScaleY(), 0.0001f);
+                // A frame TikTok writes nothing in, and a layout of the cell, change nothing.
+                picture.getViewTreeObserver().dispatchOnPreDraw();
+                live.requestLayout();
+                layOut();
+                assertEquals(size + " at " + breath + " a frame later", breath * scale, picture.getScaleX(), 0.0001f);
+                assertEquals(size + " at " + breath + ": its place across the ring", across * scale,
+                        drawnMiddle(picture, false) - (ring.getX() + 108f), 0.01f);
+                assertEquals(size + " at " + breath + ": its place down the ring", down * scale,
+                        drawnMiddle(picture, true) - ring.getY(), 0.01f);
+            }
+        }
+        Settings.STORY_CIRCLE_SIZE.save("tiktok");
+        StoryTray.refresh();
+        layOut();
+        for (View view : new View[]{picture, ring, label}) {
+            assertEquals(1f, view.getScaleX(), 0f);
+            assertEquals(0f, view.getTranslationX(), 0f);
+            assertEquals(0f, view.getTranslationY(), 0f);
+            assertFalse(view.isPivotSet());
+        }
+        breathe(picture, 0.95f);
+        assertEquals("TikTok's own size breathes as TikTok has it", 0.95f, picture.getScaleX(), 0f);
+    }
+
+    /**
+     * #768: two people LIVE together share a cell. Their circles sit in a box as high as the cell,
+     * and the names in another over its foot, which grew and shrank as if it were on the circles.
+     */
+    @Test public void twoPeopleLiveTogetherKeepTheirNamesUnderTheirCircles() {
+        FrameLayout live = new FrameLayout(owner.get());
+        live.setPadding(0, 24, 0, 24);
+        FrameLayout circles = new FrameLayout(owner.get());
+        place(live, circles, 24, 24, 216, 318);
+        View[] parts = {new View(owner.get()), new View(owner.get()), new View(owner.get()), new View(owner.get())};
+        place(circles, parts[0], 0, 43, 162, 162);
+        place(circles, parts[1], 54, 3, 162, 162);
+        place(circles, parts[2], 9, 52, 144, 144);
+        place(circles, parts[3], 63, 12, 144, 144);
+        FrameLayout names = new FrameLayout(owner.get());
+        for (int index = 0; index < 2; index++) {
+            TextView name = new TextView(owner.get());
+            name.setText("name");
+            place(names, name, index * 100, 252, 90, 45);
+        }
+        place(live, names, 30, 24, 190, 297);
+        tray.addView(live, new LinearLayout.LayoutParams(264, 366));
+        InboxFilter.onTrayLiveCellBound(new Cell(live));
+        layOut();
+        for (String size : new String[]{StoryTray.SIZE_SMALL, StoryTray.SIZE_LARGE}) {
+            Settings.STORY_CIRCLE_SIZE.save(size);
+            StoryTray.refresh();
+            layOut();
+            float scale = StoryTray.SIZE_SMALL.equals(size) ? 0.8f : 1.2f;
+            assertEquals(size + ": the circles", scale, circles.getScaleX(), 0.0001f);
+            assertEquals(size + ": the names keep their size", 1f, names.getScaleX(), 0f);
+            // The lower circle ends 205 pixels down the box.
+            assertEquals(size + ": the names", Math.round((scale - 1f) * 205), names.getTranslationY(), 0f);
+        }
+        Settings.STORY_CIRCLE_SIZE.save("tiktok");
+        StoryTray.refresh();
+        layOut();
+        assertEquals(1f, circles.getScaleX(), 0f);
+        assertEquals(0f, names.getTranslationY(), 0f);
+    }
+
     @Test public void aCellWithNoAvatarIsLeftAsItIs() {
         Settings.STORY_CIRCLE_SIZE.save(StoryTray.SIZE_LARGE);
         LinearLayout plain = new LinearLayout(owner.get());

@@ -330,6 +330,29 @@ public final class RailHold {
         button.setOnLongClickListener(listener == null ? null : new ShareMenu(listener));
     }
 
+    /** In uptime: until when the press TikTok is holding, or about to, can still end in a long press. 0 for none. */
+    private static long heldUntil;
+
+    /**
+     * TikTok's hold, setting itself to start 300 ms after a press its check let through. The menu
+     * runs off a timer of its own that asks the same check with the press placed on the whole
+     * screen, where the hold places it in the video. Where the two differ, a press near a side
+     * button was a hold to one and not to the other, and the menu opened over a video playing at
+     * the hold speed (#780).
+     */
+    public static boolean holdPosted(Handler handler, Runnable start, long delay) {
+        HookStatus.bound(FAMILY, "hold posted");
+        heldUntil = SystemClock.uptimeMillis() + delay + ViewConfiguration.getLongPressTimeout() + GRACE_MS;
+        return handler.postDelayed(start, delay);
+    }
+
+    /** Whether TikTok is playing this press at the hold speed, or about to, so its menu stays shut. */
+    static boolean holdsPress() {
+        if (SystemClock.uptimeMillis() >= heldUntil || HushfeedPause.isPaused()) return false;
+        HookStatus.bound(FAMILY, "menu skipped for the hold");
+        return true;
+    }
+
     /**
      * TikTok's hold, dropping the hold it had set to start 300 ms after the press landed: the
      * finger moved off the spot, a second finger landed, or the press ended. Every pass goes with
@@ -342,6 +365,7 @@ public final class RailHold {
     }
 
     private static void forgetPasses() {
+        heldUntil = 0;
         for (Button button : Button.values()) button.heldAt = -1;
     }
 

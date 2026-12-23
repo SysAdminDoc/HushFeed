@@ -261,6 +261,45 @@ public class RailHoldTest {
     }
 
     /**
+     * #780: TikTok's menu timer asks the hold check with the press placed on the whole screen and
+     * its hold asks with it placed in the video, so near a side button one press could start both.
+     * A press TikTok has set itself to hold gets no menu, by either of the ways a long press comes.
+     */
+    @Test public void aPressTikTokHoldsAtTheHoldSpeedOpensNoMenu() {
+        int[] started = new int[1];
+        Handler handler = new Handler(Looper.getMainLooper());
+        Runnable start = () -> started[0]++;
+
+        assertTrue(RailHold.holdPosted(handler, start, 300));
+        Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(500));
+
+        assertEquals("the hold starts", 1, started[0]);
+        assertTrue("the menu's timer opened it over the hold", GestureActions.onLongPress(900f));
+        MotionEvent press = MotionEvent.obtain(SystemClock.uptimeMillis() - 500, SystemClock.uptimeMillis(),
+                MotionEvent.ACTION_DOWN, 900f, 900f, 0);
+        assertTrue("the mask's long press opened it over the hold", GestureActions.onLongPress(press));
+        press.recycle();
+    }
+
+    @Test public void aPressTikTokDoesNotHoldStillOpensItsMenu() {
+        assertFalse("no hold was set", GestureActions.onLongPress(900f));
+
+        Handler handler = new Handler(Looper.getMainLooper());
+        Runnable start = () -> { };
+        RailHold.holdPosted(handler, start, 300);
+        RailHold.holdDropped(handler, start);
+        assertFalse("the last press's hold ended with it", GestureActions.onLongPress(900f));
+    }
+
+    /** A press whose end TikTok's listener never hears about doesn't keep the menu from the next ones. */
+    @Test public void aHoldWhoseEndWasMissedLetsGoByItself() {
+        RailHold.holdPosted(new Handler(Looper.getMainLooper()), () -> { }, 300);
+        Shadows.shadowOf(Looper.getMainLooper()).idleFor(
+                Duration.ofMillis(300 + ViewConfiguration.getLongPressTimeout() + RailHold.GRACE_MS));
+        assertFalse(GestureActions.onLongPress(900f));
+    }
+
+    /**
      * #433: holding TikTok's own save button downloads the video. TikTok's long press on it, the
      * one that offers a new collection, runs the save instead, and Favorites stops being a place
      * the hold speed starts, so one press never does both.

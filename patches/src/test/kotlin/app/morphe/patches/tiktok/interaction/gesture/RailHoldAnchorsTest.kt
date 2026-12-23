@@ -387,6 +387,22 @@ class RailHoldAnchorsTest {
                 assertEquals("${apk.name}: a drop takes the handler and the post", 2, (drop as FiveRegisterInstruction).registerCount)
             }
             assertTrue("${apk.name}: the listener no longer runs the hold check", instructions.any { it.asksHoldCheck() })
+            assertEquals("${apk.name}: the listener posts its hold once (#780)", 1, instructions.count { it.postsLater() })
+        }
+    }
+
+    /** Every page that opens a held video's menu shows the one class the service's builder gives back (#782). */
+    @Test
+    fun `the hold menu is one dialog class with a show of its own on every fixture`() {
+        for (apk in Fixtures.apks()) {
+            val build = Build(apk)
+            val taken = build.methods.filter { (classDef, method) -> HoldMenuServiceFingerprint.takes(method, classDef) }.toList()
+            assertEquals("${apk.name}: ${taken.map { "${it.first.type}->${it.second.name}" }}", 1, taken.size)
+            val menu = build.byType.getValue(taken.single().second.holdMenuType())
+            val show = menu.holdMenuShow()
+            assertTrue("${apk.name}: the hook needs a free register", show.implementation!!.registerCount > 1)
+            val dialogs = generateSequence(menu.superclass) { build.byType[it]?.superclass }.toList()
+            assertTrue("${apk.name}: ${menu.type} is no dialog: $dialogs", "Landroid/app/Dialog;" in dialogs)
         }
     }
 

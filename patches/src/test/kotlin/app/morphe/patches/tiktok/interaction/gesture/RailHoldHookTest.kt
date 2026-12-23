@@ -340,6 +340,54 @@ class RailHoldHookTest {
     }
 
     @Test
+    fun `the hold's one post goes through the extension with TikTok's handler, start and delay`() {
+        val method = method("LX/0ATZ;", "onTouch", listOf(view, "Landroid/view/MotionEvent;"), "Z", 5, """
+            const-wide/16 v2, 0x12c
+            iget-object v1, p0, LX/0ATZ;->handler:Landroid/os/Handler;
+            iget-object v0, p0, LX/0ATZ;->start:LX/0AUA;
+            invoke-virtual {v1, v0, v2, v3}, Landroid/os/Handler;->postDelayed(Ljava/lang/Runnable;J)Z
+            const/4 v0, 0x0
+            return v0
+        """)
+        val before = method.implementation!!.instructions.toList()
+
+        method.routeHoldStart()
+
+        val after = method.implementation!!.instructions.toList()
+        assertEquals(before.size, after.size)
+        assertEquals(Opcode.INVOKE_STATIC, after[3].opcode)
+        assertExtensionCall(after[3], "holdPosted", listOf("Landroid/os/Handler;", "Ljava/lang/Runnable;", "J"), "Z")
+        val call = after[3] as FiveRegisterInstruction
+        assertEquals(listOf(4, 1, 0, 2, 3),
+            listOf(call.registerCount, call.registerC, call.registerD, call.registerE, call.registerF))
+        before.indices.filter { it != 3 }.forEach { assertSame(before[it], after[it]) }
+    }
+
+    @Test
+    fun `a hold listener that posts nothing is refused`() {
+        assertThrows(PatchException::class.java) { holdTouch().routeHoldStart() }
+    }
+
+    @Test
+    fun `the hold menu's show asks the extension first and leaves when one is already up`() {
+        val method = method("LX/1EKk;", "show", emptyList(), "V", 3, """
+            invoke-super {p0}, LX/02oA;->show()V
+            return-void
+        """)
+        val before = method.implementation!!.instructions.toList()
+
+        method.showHoldMenuOnce()
+
+        val after = method.implementation!!.instructions.toList()
+        assertEquals(before.size + 4, after.size)
+        val call = after[0].getReference<MethodReference>()!!
+        assertEquals("$HOLD_MENU_EXTENSION->alreadyOpen", "${call.definingClass}->${call.name}")
+        assertEquals(listOf("Landroid/app/Dialog;"), call.parameterTypes.map(CharSequence::toString))
+        assertEquals(listOf(Opcode.MOVE_RESULT, Opcode.IF_EQZ, Opcode.RETURN_VOID), after.subList(1, 4).map { it.opcode })
+        before.forEachIndexed { index, instruction -> assertSame(instruction, after[index + 4]) }
+    }
+
+    @Test
     fun `each of Share's long presses goes through the extension with TikTok's view and listener`() {
         val method = method(VIDEO_SHARE_ASSEM, "onViewCreated", listOf(view), "V", 4, """
             new-instance v0, LX/08pM;

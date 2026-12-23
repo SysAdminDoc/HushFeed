@@ -397,6 +397,13 @@ internal fun Instruction.dropsCallbacks(): Boolean =
             it.parameterTypes.map(CharSequence::toString) == listOf(RUNNABLE)
     } == true
 
+/** Whether the instruction is a Handler.postDelayed(Runnable, long) call. */
+internal fun Instruction.postsLater(): Boolean =
+    opcode == Opcode.INVOKE_VIRTUAL && getReference<MethodReference>()?.let {
+        it.definingClass == HANDLER && it.name == "postDelayed" &&
+            it.parameterTypes.map(CharSequence::toString) == listOf(RUNNABLE, "J")
+    } == true
+
 /** Whether the instruction asks the hold ability's (FF)Z check. */
 internal fun Instruction.asksHoldCheck(): Boolean =
     opcode == Opcode.INVOKE_INTERFACE && getReference<MethodReference>()?.let {
@@ -573,6 +580,21 @@ internal fun MutableMethod.routeHoldDrops() {
             "invoke-static {v${call.registerC}, v${call.registerD}}, $RAIL_HOLD_EXTENSION->holdDropped($HANDLER$RUNNABLE)V",
         )
     }
+}
+
+/**
+ * Sends the hold listener's one post, which starts the speed-up 300 ms after a press the check let
+ * through, through the extension, so a long press on that touch knows TikTok is holding it (#780).
+ */
+internal fun MutableMethod.routeHoldStart() {
+    val sites = implementation!!.instructions.withIndex().filter { it.value.postsLater() }.map { it.index }
+    if (sites.size != 1) throw PatchException("Long-press controls: $definingClass->$name posts its hold in ${sites.size} places, not one.")
+    val call = implementation!!.instructions[sites.single()] as FiveRegisterInstruction
+    replaceInstruction(
+        sites.single(),
+        "invoke-static {v${call.registerC}, v${call.registerD}, v${call.registerE}, v${call.registerF}}, " +
+            "$RAIL_HOLD_EXTENSION->holdPosted($HANDLER${RUNNABLE}J)Z",
+    )
 }
 
 /** Sends each of the method's long-click sets through [hook], which wraps TikTok's listener. */

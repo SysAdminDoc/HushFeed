@@ -577,18 +577,19 @@ public final class GestureActions {
     /**
      * Runs before TikTok's own long press handling. Returning true swallows the gesture,
      * which is what keeps the 2x hold and the quick share sheet from also firing. A double tap
-     * Hushfeed took keeps its second touch: the press is swallowed and nothing else runs.
+     * Hushfeed took keeps its second touch: the press is swallowed and nothing else runs. So is a
+     * press TikTok already plays at the hold speed, which its menu would open over (#780).
      */
     public static boolean onLongPress(MotionEvent event) {
         boolean taken = (event == null ? isTakenDoubleTap() : isTakenDoubleTap(event.getDownTime()))
-                || handleLongPress(edgeSeekDelta(event), sideOf(event));
+                || handleLongPress(edgeSeekDelta(event), sideOf(event)) || RailHold.holdsPress();
         logPress("detector", event == null ? Float.NaN : event.getX(), taken);
         return taken;
     }
 
     /** Ordinary feed cells deliver the saved local DOWN x through their native timer. */
     public static boolean onLongPress(float x) {
-        boolean taken = isTakenDoubleTap() || handleLongPress(edgeSeekDelta(x), sideOf(x));
+        boolean taken = isTakenDoubleTap() || handleLongPress(edgeSeekDelta(x), sideOf(x)) || RailHold.holdsPress();
         logPress("timer", x, taken);
         return taken;
     }

@@ -70,6 +70,8 @@ public final class FeedTextSize {
         /** The post date beside the name: sized with it, never rebinds the row itself. */
         boolean date;
         boolean hiddenName;
+        /** A post date whose shift to the name's baseline was taken off while the name is hidden. */
+        boolean shiftTaken;
         final FeedTextStyle.Tint tint = new FeedTextStyle.Tint();
         final FeedTextStyle.Band band = new FeedTextStyle.Band();
         WeakReference<Object> owner = new WeakReference<>(null);
@@ -259,8 +261,37 @@ public final class FeedTextSize {
         } else {
             restoreName(text, state);
         }
+        if (state.date) keepInRow(text, state);
         state.tint.apply(text);
         state.band.apply(text);
+    }
+
+    /**
+     * TikTok moves the post date down to the name's baseline once the row is laid out. A name
+     * hidden here has no baseline, and next to a photo post's pill that moved the date up out of
+     * its row, cut in half (#785). So the date stays where its row puts it while the name is
+     * hidden, and goes to the name's baseline again once the name is back. Runs after every
+     * layout, before the frame is drawn.
+     */
+    private static void keepInRow(TextView date, AuthorSize state) {
+        Object owner = state.owner.get();
+        TextView name = owner == null ? null : authorViewOf(owner);
+        AuthorSize named = name == null ? null : AUTHORS.get(name);
+        if (named == null) return;
+        if (named.hiddenName && name.getVisibility() == View.GONE) {
+            if (date.getTranslationY() == 0) return;
+            date.setTranslationY(0);
+            state.shiftTaken = true;
+        } else if (state.shiftTaken && name.getVisibility() == View.VISIBLE
+                && name.getHeight() > 0 && !name.isLayoutRequested()) {
+            state.shiftTaken = false;
+            int[] nameAt = new int[2];
+            int[] dateAt = new int[2];
+            name.getLocationOnScreen(nameAt);
+            date.getLocationOnScreen(dateAt);
+            date.setTranslationY(date.getTranslationY()
+                    + nameAt[1] + name.getBaseline() - dateAt[1] - date.getBaseline());
+        }
     }
 
     private static void restoreName(TextView text, AuthorSize state) {

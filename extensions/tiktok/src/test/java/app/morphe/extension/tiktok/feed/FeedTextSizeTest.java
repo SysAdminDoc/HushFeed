@@ -553,6 +553,59 @@ public class FeedTextSizeTest {
         }
     }
 
+    /** #785: TikTok's own shift of the date to the name's baseline, once the date is laid out. */
+    private static void alignLikeTikTok(TextView name, TextView date) {
+        int[] nameAt = new int[2];
+        int[] dateAt = new int[2];
+        name.getLocationOnScreen(nameAt);
+        date.getLocationOnScreen(dateAt);
+        date.setTranslationY(nameAt[1] + name.getBaseline() - date.getBaseline() - dateAt[1] + date.getTranslationY());
+    }
+
+    private static int baselineOnScreen(TextView text) {
+        int[] at = new int[2];
+        text.getLocationOnScreen(at);
+        return at[1] + text.getBaseline();
+    }
+
+    @Test public void theDateStaysInItsRowWhileTheNameIsHiddenAndLinesUpWithItAgainAfter() {
+        Settings.HIDE_FEED_AUTHOR.save(true);
+        try (var activity = Robolectric.buildActivity(MainActivity.class).setup().visible()) {
+            AuthorRow row = new AuthorRow();
+            row.name = text(activity.get(), 17, "Before");
+            row.date = text(activity.get(), 17, "2d ago");
+            row.item = "@creator";
+            LinearLayout root = new LinearLayout(activity.get());
+            root.setOrientation(LinearLayout.VERTICAL);
+            root.setPadding(0, 40, 0, 0);
+            root.addView(row.date);
+            root.addView(row.name);
+            activity.get().setContentView(root);
+            FeedTextSize.nativeForTests = row.stand();
+            FeedTextSize.install(activity.get());
+            idle();
+            row.date.addOnLayoutChangeListener((view, left, top, right, bottom, a, b, c, d) ->
+                    alignLikeTikTok(row.name, row.date));
+            row.bind();
+            row.date.requestLayout();
+            idle();
+            assertEquals(View.GONE, row.name.getVisibility());
+            assertTrue("laid out", row.date.getHeight() > 0);
+            assertEquals("the date is moved out of its row", 0, row.date.getTranslationY(), 0);
+
+            Settings.HIDE_FEED_AUTHOR.save(false);
+            FeedTextSize.onSettingChanged();
+            idle();
+            assertEquals(View.VISIBLE, row.name.getVisibility());
+            assertEquals(baselineOnScreen(row.name), baselineOnScreen(row.date));
+
+            // A date TikTok never shifted is left where it is.
+            row.date.setTranslationY(3);
+            FeedTextSize.applyTo(activity.get());
+            assertEquals(3, row.date.getTranslationY(), 0);
+        }
+    }
+
     @Test public void thePostDateFollowsTheAuthorSizeAndKeepsItsTextSpansAndVisibility() {
         try (var activity = Robolectric.buildActivity(MainActivity.class).setup().visible()) {
             AuthorRow row = new AuthorRow();

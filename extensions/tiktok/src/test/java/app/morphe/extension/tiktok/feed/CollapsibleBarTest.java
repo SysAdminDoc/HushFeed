@@ -643,6 +643,33 @@ public class CollapsibleBarTest {
         assertEquals("the feed isn't back over the bar", HEIGHT - BAR, end(cell.root), 0f);
     }
 
+    /** The profile's pages hang in a column that scrolls, and get the bar's place there too (#788). */
+    @Test
+    public void aPageInAScrollingColumnHasTheBarsPlaceWhileItsAway() {
+        View[] last = new View[1];
+        ScrollView list = list(last);
+        turnOn();
+        View page = inbox(list);
+        FrameLayout column = new FrameLayout(activity) {
+            @Override
+            public boolean canScrollVertically(int direction) {
+                return true;
+            }
+        };
+        column.addView(page);
+        pick(column);
+        String before = look(page);
+
+        tapArrow();
+        assertAway();
+        assertEquals("an empty strip where the bar was", HEIGHT, end(list), 0f);
+        assertEquals("the last row can't get clear of the arrow", top(arrow()), lastRow(list, last[0]), 0f);
+
+        tapArrow();
+        assertEquals("the page isn't as it was", before, look(page));
+        assertFalse("a page is still held", PageUnderBar.holds());
+    }
+
     /** Shop on 48.3.3 stops 9dp over the bar, by a margin, and shows no list until it has loaded. */
     @Test
     public void shopHasTheBarsPlaceWhileItsAway() {

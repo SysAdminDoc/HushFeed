@@ -438,7 +438,8 @@ final class PageUnderBar {
             }
             int room = group.getHeight() - child.getBottom();
             if (room <= 1) {
-                if (child instanceof ViewGroup && depth < MAX_DEPTH && !isList((ViewGroup) child)) {
+                if (child instanceof ViewGroup && depth < MAX_DEPTH && (!isList((ViewGroup) child)
+                        || !isListType((ViewGroup) child) && !holdsFeed((ViewGroup) child, cellId, 0))) {
                     growShort((ViewGroup) child, frame, mask, barBottom, barHeight, above, cellId, depth + 1);
                 }
                 continue;
@@ -707,7 +708,11 @@ final class PageUnderBar {
         if (padded.clips && !list.getClipToPadding()) list.setClipToPadding(true);
     }
 
-    /** The first vertical list down each shown branch of {@code group}, past feed cells. */
+    /**
+     * The first vertical list down each shown branch of {@code group}, past feed cells. A layout of
+     * TikTok's own that scrolls is only taken when there's no list in it: the profile's pages hang in
+     * a column that scrolls the header away, and Favorites' grid in it was never looked at (#788).
+     */
     private static void collectLists(ViewGroup group, int cellId, int depth, List<ViewGroup> out) {
         for (int i = 0; i < group.getChildCount(); i++) {
             View child = group.getChildAt(i);
@@ -716,7 +721,10 @@ final class PageUnderBar {
             }
             ViewGroup inner = (ViewGroup) child;
             if (isList(inner)) {
-                if (!holdsCell(inner, cellId, 0, CELL_DEPTH)) out.add(inner);
+                if (holdsCell(inner, cellId, 0, CELL_DEPTH)) continue;
+                int before = out.size();
+                if (!isListType(inner) && depth < MAX_DEPTH) collectLists(inner, cellId, depth + 1, out);
+                if (out.size() == before) out.add(inner);
                 continue;
             }
             if (depth < MAX_DEPTH) collectLists(inner, cellId, depth + 1, out);
@@ -729,17 +737,23 @@ final class PageUnderBar {
      * itself, so padding gives its last line no room.
      */
     private static boolean isList(ViewGroup view) {
-        boolean known = false;
         for (Class<?> type = view.getClass(); type != null && type != View.class; type = type.getSuperclass()) {
-            String name = type.getSimpleName();
-            if (name.contains("WebView")) return false;
-            if (name.equals("RecyclerView") || name.equals("AbsListView") || name.equals("ScrollView")
-                    || name.equals("NestedScrollView")) {
-                known = true;
-            }
+            if (type.getSimpleName().contains("WebView")) return false;
         }
         if (view.canScrollVertically(1) || view.canScrollVertically(-1)) return true;
-        return known && !view.canScrollHorizontally(1) && !view.canScrollHorizontally(-1);
+        return isListType(view) && !view.canScrollHorizontally(1) && !view.canScrollHorizontally(-1);
+    }
+
+    /** One of Android's own lists, whether it scrolls now or not. */
+    private static boolean isListType(ViewGroup view) {
+        for (Class<?> type = view.getClass(); type != null && type != View.class; type = type.getSuperclass()) {
+            String name = type.getSimpleName();
+            if (name.equals("RecyclerView") || name.equals("AbsListView") || name.equals("ScrollView")
+                    || name.equals("NestedScrollView")) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** Whether a feed cell is in {@code group} within {@code limit} levels down. */

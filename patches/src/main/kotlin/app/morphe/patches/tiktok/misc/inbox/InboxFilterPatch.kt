@@ -187,6 +187,13 @@ val inboxFilterPatch = bytecodePatch(
             println("[$PATCH_NAME] Left out Following story order on ${packageMetadata.versionName}: ${problem.message}")
             null
         }
+        val inboxStoryOrder = try {
+            InboxStoryOrder(InboxStoryState.method, InboxSharedStories.method) { classDefBy(it) }
+        } catch (problem: Exception) {
+            if (packageMetadata.versionName in declaredVersions()) throw problem
+            println("[$PATCH_NAME] Left out Inbox story order on ${packageMetadata.versionName}: ${problem.message}")
+            null
+        }
         // The viewer's own page list, which builds its pages past both of those on 48.3.3 (#449),
         // held by InboxTrayCellsAnchorsTest as well.
         val storyViewerPages = try {
@@ -456,6 +463,12 @@ val inboxFilterPatch = bytecodePatch(
         if (storyOrder != null) {
             mutableClassDefBy(FEED_STORY_LIST_MODEL).methods.add(storyOrder.bridge)
             storyOrder.install()
+        }
+        if (inboxStoryOrder != null) {
+            mutableClassDefBy(INBOX_STORY_LIST_MODEL).methods.add(inboxStoryOrder.bridge)
+            inboxStoryOrder.install()
+        }
+        if (storyOrder != null || inboxStoryOrder != null) {
             SettingsStatusLoadFingerprint.method.addInstruction(
                 0,
                 "invoke-static {}, Lapp/morphe/extension/tiktok/settings/SettingsStatus;->enableFollowingStoryOrder()V",

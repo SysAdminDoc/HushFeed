@@ -172,6 +172,7 @@ public class StoryTrayTest {
             enabled.resetToDefault();
             assertFalse(enabled.get());
             assertSame(input, StoryTray.newestFirst(input, 2));
+            assertSame(input, StoryTray.newestInInbox(input));
             enabled.save(true);
             assertSame(input, StoryTray.newestFirst(input, 1));
             PausedProcess.set(true);
@@ -185,6 +186,9 @@ public class StoryTrayTest {
             assertSame(old, input.get(1));
             assertEquals(Arrays.asList(last, null, earlier), partial.getStories());
             assertSame(result, StoryTray.newestFirst(result, 2));
+            // The Inbox's circles are the ones people see first, and they sort the same way (#738).
+            assertEquals(result, StoryTray.newestFirst(input, -1));
+            assertEquals(result, StoryTray.newestInInbox(input));
 
             SignedInUser.idForTests = "old";
             assertEquals(Arrays.asList(newest, old, live, suggested, tie, missing, partial, create, me),

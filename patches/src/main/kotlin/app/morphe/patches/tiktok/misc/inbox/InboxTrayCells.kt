@@ -30,6 +30,7 @@ internal const val THOUGHT_INBOX_CELL = "Lcom/ss/android/ugc/aweme/social/though
 internal const val STORY_INBOX_CELL = "Lcom/ss/android/ugc/aweme/story/inbox/view/StoryInboxCell;"
 internal const val STORY_SKYLIGHT_CELL = "Lcom/ss/android/ugc/aweme/business/story/ui/cell/StorySkylightCell;"
 internal const val INBOX_STORY_LIST_MODEL = "Lcom/ss/android/ugc/aweme/inbox/skylight/plat/SkylightListViewModel;"
+internal const val INBOX_TOP_LIST_POD = "Lcom/ss/android/ugc/aweme/inbox/widget/multi/InboxHorizontalTopListCombinePod;"
 internal const val FEED_STORY_LIST_MODEL = "Lcom/ss/android/ugc/aweme/base/vm/FeedSkylightListViewModel;"
 internal const val STORY_INBOX_ITEM = "Lcom/ss/android/ugc/aweme/story/inbox/StoryInboxItem;"
 internal const val SKYLIGHT_FOLLOWING_USER_ITEM = "Lcom/ss/android/ugc/aweme/model/SkylightFollowingUserItem;"

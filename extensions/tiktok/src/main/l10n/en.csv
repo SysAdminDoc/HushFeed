@@ -2031,7 +2031,7 @@ Newer than a date,Newer than a date
 Newest first,Newest first
 Newest likes,Newest likes
 Newest saves,Newest saves
-Newest stories first in Following,Newest stories first in Following
+Newest stories first,Newest stories first
 Next LIVE,Next LIVE
 Next lock starts %1$s,Next lock starts %1$s
 Next message: today at %1$s.,Next message: today at %1$s.
@@ -3198,7 +3198,7 @@ Sort loaded videos on Liked grids,Sort loaded videos on Liked grids
 Sort loaded videos on profile grids,Sort loaded videos on profile grids
 Sort loaded videos on sound pages,Sort loaded videos on sound pages
 Sort pinned videos with the rest,Sort pinned videos with the rest
-Sort the circles by each account's latest story. Your circle and LIVEs stay in place.,Sort the circles by each account's latest story. Your circle and LIVEs stay in place.
+Sort the circles in the Inbox and the Following feed by each account's latest story. Your circle and LIVEs stay in place.,Sort the circles in the Inbox and the Following feed by each account's latest story. Your circle and LIVEs stay in place.
 Sort this grid,Sort this grid
 "Sorts a profile or Liked grid with pinned videos first. While an order is on, the grid keeps loading by itself up to %1$s videos, so the order covers more than the first screen. A button in the grid's top corner changes the order right there.","Sorts a profile or Liked grid with pinned videos first. While an order is on, the grid keeps loading by itself up to %1$s videos, so the order covers more than the first screen. A button in the grid's top corner changes the order right there."
 "Sorts the videos on a sound's page the same way, loading up to %1$s of them while an order is on.","Sorts the videos on a sound's page the same way, loading up to %1$s of them while an order is on."

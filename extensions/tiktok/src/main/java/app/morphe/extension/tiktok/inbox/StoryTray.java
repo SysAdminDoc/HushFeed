@@ -39,6 +39,8 @@ import app.morphe.extension.tiktok.settings.Settings;
 public final class StoryTray {
     /** FollowingFeedSkylightProtocol's homepage_follow scene on 48.3.3. */
     private static final int FOLLOWING = 2;
+    /** Not one of TikTok's scenes: the patch says it for the Inbox's own tray. */
+    private static final int INBOX = -1;
     static final String SHOWS_STORIES = "stories";
     static final String SHOWS_LIVES = "lives";
     static final String SIZE_SMALL = "small";
@@ -67,13 +69,14 @@ public final class StoryTray {
     }
 
     /**
-     * The tray and the viewer share the list published by FeedSkylightListViewModel (#738).
+     * Each tray and its viewer share the list its model publishes (#738): FeedSkylightListViewModel
+     * for Following, SkylightListViewModel for the Inbox.
      * Only exchange dated, followed story circles. A LIVE, the viewer's own circle and any
      * unfamiliar item keep their positions. Never edit the cache or a creator's playback list.
      */
     public static List<?> newestFirst(List<?> items, int scene) {
         try {
-            if (scene != FOLLOWING || items == null || items.size() < 2
+            if ((scene != FOLLOWING && scene != INBOX) || items == null || items.size() < 2
                     || !Settings.SHOW_NEWEST_FOLLOWING_STORIES.get()) return items;
             String own = SignedInUser.id();
             if (own == null || own.isEmpty()) return items;
@@ -92,13 +95,18 @@ public final class StoryTray {
             for (int i = 0; i < circles.size(); i++) {
                 result.set(circles.get(i).position, sorted.get(i).item);
             }
-            HookStatus.bound("story tray", "Following stories sorted");
+            HookStatus.bound("story tray", scene == INBOX ? "Inbox stories sorted" : "Following stories sorted");
             return result;
         } catch (Throwable ex) {
-            HookStatus.threw("story tray", "Following order", ex);
-            Logger.printException(() -> "Could not sort Following stories", ex);
+            HookStatus.threw("story tray", "story order", ex);
+            Logger.printException(() -> "Could not sort the stories tray", ex);
             return items;
         }
+    }
+
+    /** The list the Inbox's widgets share, which its tray and viewer can show before their own (#738). */
+    public static List<?> newestInInbox(List<?> items) {
+        return newestFirst(items, INBOX);
     }
 
     private static long latestStory(Object item, String own) {

@@ -318,8 +318,8 @@ public final class InboxPreferenceCategory extends ConditionalPreferenceCategory
         if (SettingsStatus.followingStoryOrderEnabled) {
             addPreference(new TogglePreference(
                     context,
-                    "Newest stories first in Following",
-                    "Sort the circles by each account's latest story. Your circle and LIVEs stay in place.",
+                    "Newest stories first",
+                    "Sort the circles in the Inbox and the Following feed by each account's latest story. Your circle and LIVEs stay in place.",
                     Settings.SHOW_NEWEST_FOLLOWING_STORIES
             ));
         }

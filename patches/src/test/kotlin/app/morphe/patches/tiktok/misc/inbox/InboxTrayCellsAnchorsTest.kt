@@ -285,6 +285,45 @@ class InboxTrayCellsAnchorsTest {
         }
     }
 
+    @Test
+    fun `the Inbox tray orders its published list and the shared one its viewer reads`() {
+        Fixtures.forEachDeclared { apk ->
+            val classes = classesOf(apk, setOf(INBOX_TOP_LIST_POD, STORY_INBOX_ITEM))
+            // The item answers everything the order asks a Following circle.
+            val item = classes.getValue(STORY_INBOX_ITEM).methods
+            for ((getter, returns) in listOf("getCellType" to "Ljava/lang/String;", "isUnfollow" to "Z",
+                "getUid" to "Ljava/lang/String;", "getStoryCollection" to "Lcom/ss/android/ugc/aweme/feed/model/Aweme;")) {
+                assertTrue(getter, item.any { it.name == getter && it.parameterTypes.isEmpty() && it.returnType == returns })
+            }
+            val model = classes.getValue(INBOX_STORY_LIST_MODEL)
+            val pod = classes.getValue(INBOX_TOP_LIST_POD)
+            val publish = MutableMethod(model.methods.single { InboxStoryState.takes(it, model) })
+            val shared = MutableMethod(pod.methods.single { InboxSharedStories.takes(it, pod) })
+            assertTrue(model.methods.single { it.name == "listGetAll" && it.returnType == "Ljava/util/List;" }
+                .implementation!!.instructions.any {
+                    it.getReference<MethodReference>()?.let { call ->
+                        call.definingClass == INBOX_TOP_LIST_POD && call.name == shared.name
+                    } == true
+                })
+            val order = InboxStoryOrder(publish, shared) { classes.getValue(it) }
+            order.install()
+            val code = publish.implementation!!.instructions
+            val p1 = publish.implementation!!.registerCount - 1
+            assertEquals(-1, (code[0] as NarrowLiteralInstruction).narrowLiteral)
+            val call = code[1].getReference<MethodReference>()!!
+            assertEquals(INBOX_STORY_LIST_MODEL to order.bridge.name, call.definingClass to call.name)
+            assertEquals(p1, (code[1] as FiveRegisterInstruction).registerC)
+            assertEquals(p1, (code[2] as OneRegisterInstruction).registerA)
+            val answer = shared.implementation!!.instructions
+            assertEquals(listOf(Opcode.INVOKE_STATIC, Opcode.MOVE_RESULT_OBJECT, Opcode.RETURN_OBJECT),
+                answer.takeLast(3).map { it.opcode })
+            assertEquals("newestInInbox", answer[answer.size - 3].getReference<MethodReference>()!!.name)
+            for (method in listOf(publish, shared, order.bridge)) {
+                assertEquals(emptyList<BridgeTypeFlow.Problem>(), BridgeTypeFlow.check(method))
+            }
+        }
+    }
+
     /**
      * #449: the full-screen viewer each tray opens maps the tray's items to its pages one at a time,
      * and its list skips an item the mapping answers null for. The guard asks the extension about

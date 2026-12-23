@@ -60,7 +60,8 @@ Every Hushfeed release, newest first.
 * `Only videos that fill the screen go under the bars` leaves a tall video right where TikTok has it above a solid bar. Most of them sat a bit lower than that (#793).
 * `Comment sheet blur` blurs photo posts too, and with a see-through comment sheet a photo post's caption, buttons and tabs don't show through your comments anymore. The photo stayed sharp, and TikTok only clears those away on videos (#792).
 * Deleting one of the recent searches in the Hushfeed settings takes that one off the list right away. The list could flip its order and still show the deleted one until you opened the search again.
-* `Edit unread count` in a held chat's menu opens its box instead of closing TikTok.
+* `Edit unread count` in a held chat's menu opens its box instead of closing TikTok (#705).
+* `Newest stories first in Following` is now `Newest stories first`, and it sorts the story circles at the top of the Inbox too (#738).
 
 ## 0.89.0 (2026-12-22)
 

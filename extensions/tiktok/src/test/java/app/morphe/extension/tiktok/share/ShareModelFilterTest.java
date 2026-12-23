@@ -197,6 +197,26 @@ public class ShareModelFilterTest {
         }
     }
 
+    /** #732 again, at the phone's own density: the narrowest an action gets left no room for the sixth. */
+    @Test @Config(qualifiers = "w360dp-h780dp-xxhdpi")
+    public void sixActionsFitAPhoneThreeHundredAndSixtyWide() {
+        android.content.Context context = org.robolectric.RuntimeEnvironment.getApplication();
+        assertEquals(3f, context.getResources().getDisplayMetrics().density, 0f);
+        SpacedRow row = new SpacedRow(context);
+        for (int i = 0; i < 9; i++) row.addView(new android.view.View(context), 180, 135);
+        row.lay();
+        Settings.SHARE_VISIBLE_ACTIONS.save(6);
+        ShareSheetTools.actionBar(new Post("click_share_button"), row);
+        ShareSheetTools.sizeActions(row);
+        row.lay();
+        assertEquals(6, row.whole());
+        assertTrue("no room for the circle", row.getChildAt(0).getWidth() >= 48 * 3);
+        Settings.SHARE_VISIBLE_ACTIONS.save(9);
+        ShareSheetTools.actionBar(new Post("click_share_button"), row);
+        ShareSheetTools.sizeActions(row);
+        assertEquals("more than fit scroll", ShareSheetTools.NARROWEST_ACTION_DP * 3, row.getChildAt(0).getLayoutParams().width);
+    }
+
     @Test public void onlyTheRequestedMenuIsSizedAndEveryActionStaysInIt() {
         Post share = new Post("click_share_button");
         Post press = new Post("long_press");

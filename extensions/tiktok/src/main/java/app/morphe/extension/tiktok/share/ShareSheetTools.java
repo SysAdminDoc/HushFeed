@@ -73,8 +73,11 @@ public final class ShareSheetTools {
     /** Original layout width of each cell this class has shrunk, so it can be restored. */
     private static final WeakHashMap<View, Integer> ORIGINAL_WIDTHS = new WeakHashMap<>();
 
-    /** The narrowest an action gets: TikTok's 48dp circle, and a label like Download on one line. */
-    static final int NARROWEST_ACTION_DP = 56;
+    /**
+     * The narrowest an action gets: TikTok's 48dp circle, and a label like Download on one line. Six
+     * of them and the gaps between them still fit a 360dp wide phone.
+     */
+    static final int NARROWEST_ACTION_DP = 52;
 
     private static final WeakHashMap<View, Integer> ACTION_COUNTS = new WeakHashMap<>();
     private static final WeakHashMap<View, Integer> ACTION_WIDTHS = new WeakHashMap<>();

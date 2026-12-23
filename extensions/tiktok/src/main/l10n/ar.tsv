@@ -2141,6 +2141,11 @@ A LIVE you swipe to comes back with its chat, gifts and buttons showing. This ke
 Hide LIVE chat	إخفاء دردشة LIVE
 # context: summary of Hide LIVE chat; the comment box is where you type a comment, the room's buttons are gifts, share and the rest (#525)
 Hides the chat messages that scroll over a LIVE's video. The comment box and the room's buttons stay.	يخفي رسائل الدردشة التي تمر فوق فيديو LIVE. يبقى مربع التعليق وأزرار الغرفة.
+# context: Settings > Playback, a switch under Hide LIVE chat, and its text. Moderators are the people who look after a LIVE's chat. Deleted is the word the next row puts in front of such a comment (#798)
+Keep comments moderators delete in LIVE	الاحتفاظ بالتعليقات التي يحذفها المشرفون في LIVE
+When a moderator deletes a comment from a LIVE's chat, it stays in place, dimmed, with Deleted in front. Comments deleted before you joined can't come back.	عندما يحذف مشرف تعليقًا من دردشة LIVE، يبقى في مكانه باهتًا وتسبقه كلمة محذوف. التعليقات التي حُذفت قبل انضمامك لا يمكن استعادتها.
+# context: The word in front of a LIVE comment a moderator deleted: Deleted · Anna: hello (#798)
+Deleted	محذوف
 # context: LIVE settings row under Keep clear screen in the next LIVE; adds TikTok's full screen button (turns the phone sideways for a wide stream) to LIVE rooms that lack it (#57)
 Offer full screen in more LIVEs	عرض ملء الشاشة في المزيد من بث LIVE
 # context: summary of Offer full screen in more LIVEs; streamed from a computer means TikTok LIVE Studio, a wide video is a landscape stream (#57)

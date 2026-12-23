@@ -9,12 +9,15 @@ import android.view.ViewTreeObserver;
 
 import androidx.annotation.Nullable;
 
+import app.morphe.extension.shared.Utils;
 import app.morphe.extension.shared.diagnostics.HookStatus;
 import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.settings.SettingsStatus;
 
 import java.lang.ref.WeakReference;
+import java.util.ArrayList;
 import java.util.Collections;
+import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
 
@@ -77,7 +80,27 @@ public final class LiveChat {
         }
     }
 
-    /** Keeps one chat view hidden while it's attached to a window. */
+    /** Whether a room's chat has loaded, so a mark on one of its rows has somewhere to show. */
+    static boolean watching() {
+        return !watched.isEmpty();
+    }
+
+    /** Has every loaded chat draw again, from any thread. */
+    static void redraw() {
+        Utils.runOnMainThread(() -> {
+            List<View> chats;
+            synchronized (watched) {
+                chats = new ArrayList<>(watched.keySet());
+            }
+            for (View chat : chats) chat.invalidate();
+        });
+    }
+
+    static void resetForTests() {
+        watched.clear();
+    }
+
+    /** Keeps one chat view hidden while it's attached to a window, and its deleted comments marked. */
     static final class Watch implements ViewTreeObserver.OnPreDrawListener, ViewTreeObserver.OnDrawListener,
             View.OnAttachStateChangeListener {
         private final WeakReference<View> chat;
@@ -131,6 +154,7 @@ public final class LiveChat {
             }
             try {
                 apply(view);
+                if (view.getVisibility() == View.VISIBLE) LiveDeletedComments.onPreDraw(view);
             } catch (RuntimeException failure) {
                 stop();
                 HookStatus.threw(HOOK_FAMILY, "chat", failure);

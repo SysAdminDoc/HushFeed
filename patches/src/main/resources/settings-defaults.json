@@ -846,6 +846,7 @@
       "keep_live_clear_screen",
       "pinch_live_zoom",
       "hide_live_chat",
+      "keep_deleted_live_comments",
       "live_chat_translation",
       "offer_live_full_screen",
       "dark_live_panels",
@@ -4799,6 +4800,12 @@
     "keep_clear_display_seek_bar": {
       "field": "KEEP_CLEAR_DISPLAY_SEEK_BAR",
       "key": "keep_clear_display_seek_bar",
+      "type": "boolean",
+      "default": false
+    },
+    "keep_deleted_live_comments": {
+      "field": "KEEP_DELETED_LIVE_COMMENTS",
+      "key": "keep_deleted_live_comments",
       "type": "boolean",
       "default": false
     },

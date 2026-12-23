@@ -891,6 +891,7 @@ Delete recording files,Delete recording files
 Delete search,Delete search
 Delete watched offline videos,Delete watched offline videos
 Delete your picked posts,Delete your picked posts
+Deleted,Deleted
 Deletes %1$s from TikTok's storage.,Deletes %1$s from TikTok's storage.
 Deletes every comment you've posted one after another.,Deletes every comment you've posted one after another.
 Deletes every notification on your Activity page one after another.,Deletes every notification on your Activity page one after another.
@@ -1691,6 +1692,7 @@ Keep an activity log,Keep an activity log
 Keep captions available,Keep captions available
 Keep captions in Clear display,Keep captions in Clear display
 Keep clear screen in the next LIVE,Keep clear screen in the next LIVE
+Keep comments moderators delete in LIVE,Keep comments moderators delete in LIVE
 Keep counts on my comments,Keep counts on my comments
 Keep faded controls in Clear display,Keep faded controls in Clear display
 Keep going,Keep going
@@ -3998,6 +4000,7 @@ What's new on TikTok,What's new on TikTok
 "When TikTok requests this key, return the selected value below","When TikTok requests this key, return the selected value below"
 "When TikTok starts and decides the phone's language changed, it forgets the language you picked in its settings and follows the phone. With this on, your pick stays. Counts from TikTok's next start.","When TikTok starts and decides the phone's language changed, it forgets the language you picked in its settings and follows the phone. With this on, your pick stays. Counts from TikTok's next start."
 "When a creator who's LIVE also has a Story, tapping their picture on their profile or on your chat with them in the Inbox opens the Story. Tap the picture again to join the LIVE.","When a creator who's LIVE also has a Story, tapping their picture on their profile or on your chat with them in the Inbox opens the Story. Tap the picture again to join the LIVE."
+"When a moderator deletes a comment from a LIVE's chat, it stays in place, dimmed, with Deleted in front. Comments deleted before you joined can't come back.","When a moderator deletes a comment from a LIVE's chat, it stays in place, dimmed, with Deleted in front. Comments deleted before you joined can't come back."
 "When a video ends in full screen, stay on it instead of moving to the next one. Swiping still moves on.","When a video ends in full screen, stay on it instead of moving to the next one. Swiping still moves on."
 "When a video ends while TikTok plays in the background, it starts over instead of waiting for you to press Play in the notification. A call or another app's sound still pauses it.","When a video ends while TikTok plays in the background, it starts over instead of waiting for you to press Play in the notification. A call or another app's sound still pauses it."
 "When someone blocks or unblocks you, a short note says so. It covers people you follow or chat with, and anyone else TikTok has shown you before, like commenters, followers and profiles you opened. It only uses what TikTok loads anyway, so a note can come late, and some blocks never show. Account facts shows it too.","When someone blocks or unblocks you, a short note says so. It covers people you follow or chat with, and anyone else TikTok has shown you before, like commenters, followers and profiles you opened. It only uses what TikTok loads anyway, so a note can come late, and some blocks never show. Account facts shows it too."

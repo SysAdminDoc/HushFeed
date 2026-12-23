@@ -120,6 +120,7 @@ public final class LiveMentions {
             String type = message.getClass().getName();
             if (CHAT_MESSAGE.equals(type)) LiveChatLog.offered(message);
             if (LivePageScores.VIEWERS_MESSAGE.equals(type)) LivePageScores.header(message);
+            LiveDeletedComments.onMessage(message, type);
             if (!enabled()) return;
             if (CHAT_MESSAGE.equals(type)) {
                 chat(message);

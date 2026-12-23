@@ -10512,6 +10512,15 @@
           "values": null
         },
         {
+          "key": "keep_deleted_live_comments",
+          "title": "Default: keep deleted live comments",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
           "key": "live_chat_translation",
           "title": "Default: live chat translation",
           "description": null,

@@ -239,6 +239,10 @@ public final class PlaybackPreferenceCategory extends ConditionalPreferenceCateg
                     "Hides the chat messages that scroll over a LIVE's video. The comment box and "
                             + "the room's buttons stay.",
                     Settings.HIDE_LIVE_CHAT));
+            addPreference(new TogglePreference(context, "Keep comments moderators delete in LIVE",
+                    "When a moderator deletes a comment from a LIVE's chat, it stays in place, dimmed, "
+                            + "with Deleted in front. Comments deleted before you joined can't come back.",
+                    Settings.KEEP_DELETED_LIVE_COMMENTS));
             addPreference(new ChoicePreference(context, "Translate LIVE chat", Settings.LIVE_CHAT_TRANSLATION,
                     new String[]{"TikTok default", "Automatic", "Manual only"},
                     new String[]{"default", "always", "never"})

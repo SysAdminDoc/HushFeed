@@ -193,19 +193,30 @@ final class LiveChatLog {
     private void collect(View view, Rect bounds, int depth) {
         if (depth > 12 || view.getVisibility() != View.VISIBLE || view.getAlpha() <= 0
                 || !view.getGlobalVisibleRect(bounds)) return;
-        Object holder = Reflect.readField(view.getLayoutParams(), "mViewHolder");
-        if (holder != null && Reflect.readField(holder, "itemView") == view) {
-            // 48.3.3: the public-screen holder's comment view and current message model.
-            Object line = Reflect.readField(holder, "LLL");
-            if (line instanceof TextView && fullyVisible((TextView) line, view, bounds)) {
-                Object model = Reflect.readField(holder, "LLJJJIL");
-                capture(Reflect.readField(model, "LJIL"), (TextView) line);
-            }
-        }
+        Object holder = holderOf(view);
+        TextView line = lineOf(holder);
+        if (line != null && fullyVisible(line, view, bounds)) capture(messageOf(holder), line);
         if (view instanceof ViewGroup) {
             ViewGroup group = (ViewGroup) view;
             for (int i = 0; i < group.getChildCount(); i++) collect(group.getChildAt(i), bounds, depth + 1);
         }
+    }
+
+    /** What the chat's list keeps for a row, when {@code view} is one whole row of it, or null. */
+    static Object holderOf(View view) {
+        Object holder = Reflect.readField(view.getLayoutParams(), "mViewHolder");
+        return holder != null && Reflect.readField(holder, "itemView") == view ? holder : null;
+    }
+
+    /** 48.3.3: the public-screen row's comment view, or null for another kind of row. */
+    static TextView lineOf(Object holder) {
+        Object line = Reflect.readField(holder, "LLL");
+        return line instanceof TextView ? (TextView) line : null;
+    }
+
+    /** 48.3.3: the message that row shows now, from its current model. */
+    static Object messageOf(Object holder) {
+        return Reflect.readField(Reflect.readField(holder, "LLJJJIL"), "LJIL");
     }
 
     private static boolean fullyVisible(TextView line, View row, Rect bounds) {

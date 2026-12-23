@@ -17,6 +17,7 @@ Every Hushfeed release, newest first.
 * New `Hide See translation under captions` switch on the Feed screen page, for videos and photo posts. The Translating and See original texts that take its place go too. A caption TikTok translates by itself still shows translated (#777).
 * New `Center tall videos` switch on the Playback page. TikTok pushes most tall videos up to the top of their space, or down to the bottom on some phones, with one black strip on the other side. This puts them in the middle (#796).
 * New `Comment sheet blur` slider on the Comments page, right under `Comment sheet opacity`. It blurs the video behind the comments, more as you raise it, with `Glass sheets and menus` on or off. It shows best with the opacity lowered, and it needs Android 12 or newer (#792).
+* `Keep comments moderators delete in LIVE` is a new switch under `Hide LIVE chat`. When a moderator deletes a comment, it stays in the chat, dimmed, with `Deleted` in front. Comments deleted before you joined can't come back. Starts off (#798).
 
 ### Changes
 

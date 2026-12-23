@@ -12,8 +12,10 @@ import java.security.GeneralSecurityException;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.IdentityHashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -376,6 +378,10 @@ public final class FollowDiagnostics {
             logVideoLookupResponse(response);
             return;
         }
+        if (fullPath != null && fullPath.contains(CHAT_CARD_PATH)) {
+            logChatCardResponse(response);
+            return;
+        }
 
         String readbackPath = followReadbackPath(request);
         if (readbackPath == null || !reserveNetworkEvent()) return;
@@ -513,6 +519,33 @@ public final class FollowDiagnostics {
             TikTokAnswers.INSTANCE.videoLookup(found, FollowVerdict.of(body));
         } catch (Throwable throwable) {
             Logger.printDebug(() -> "[Morphe TikTok FollowProbe] video lookup read failed: " + throwable);
+        }
+    }
+
+    /** Where TikTok asks for the state of the cards in a chat, a shared post's among them. */
+    static final String CHAT_CARD_PATH = "/im/public/resource/refresh";
+
+    /**
+     * A post shared in a chat is a card TikTok's server draws up for whoever looks at it. On 48.3.3
+     * the card says "Unavailable" when its icon type is restricted or abnormal, and the app keeps
+     * that type current with this one request, so its answer is what tells a card TikTok's server
+     * turned away from a video that wouldn't load (#523). Only the types are counted. The card
+     * ids and image links stay out.
+     */
+    private static void logChatCardResponse(Object response) {
+        try {
+            Object body = response == null ? null : readField(response, "LIZIZ");
+            if (body == null) return;
+            Object cards = readField(body, "singleResourceRefreshRespList");
+            List<Object> types = new ArrayList<>();
+            if (cards instanceof List) {
+                for (Object card : (List<?>) cards) {
+                    if (card != null) types.add(readField(card, "fallbackIconType"));
+                }
+            }
+            TikTokAnswers.INSTANCE.chatCards(types, FollowVerdict.of(body));
+        } catch (Throwable throwable) {
+            Logger.printDebug(() -> "[Morphe TikTok FollowProbe] chat card read failed: " + throwable);
         }
     }
 

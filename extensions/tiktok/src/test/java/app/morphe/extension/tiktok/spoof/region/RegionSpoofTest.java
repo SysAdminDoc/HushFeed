@@ -586,6 +586,55 @@ public class RegionSpoofTest {
         }
     }
 
+    /**
+     * #523: carrier_region_v2 is the phone's real network country, 250 with a Russian SIM. With
+     * only Override SIM details on, every request named it next to the preset everywhere else, on
+     * the phones whose network stack keeps the preset. The request that decides whether a post
+     * shared in a chat is unavailable is one of them.
+     */
+    @Test public void theNetworkCountryFollowsThePresetWhereTheNetworkStackDoes() {
+        VerifyTraffic.resetForTests();
+        try {
+            phoneSim("ru", "ru", "25001", "MTS RUS");
+            for (String path : new String[]{"/tiktok/v1/im/public/resource/refresh",
+                    "/aweme/v1/multi/aweme/detail/", "/captcha/get"}) {
+                assertEquals(path, "440", networkCountrySent(path));
+            }
+            assertEquals("a sign-in's fields changed", "250", networkCountrySent("/passport/user/login/"));
+            // Leaving that field alone doesn't take the preset off what TikTok asks the phone.
+            RegionSpoof.requestPath("/passport/user/login/");
+            assertEquals("JP", RegionSpoof.country("RU"));
+            RegionSpoof.requestDone();
+
+            Settings.SIM_SPOOF_FEED_REAL.save(true);
+            assertEquals("the feed kept on the real SIM changed", "250", networkCountrySent("/aweme/v2/feed/"));
+            Settings.SIM_SPOOF_FEED_REAL.save(false);
+
+            // The network stack is back on the real SIM here, so the request stays with it.
+            phoneSim("de", "de", "26201", "Telekom.de");
+            assertEquals("250", networkCountrySent("/aweme/v1/multi/aweme/detail/"));
+
+            phoneSim("ru", "ru", "25001", "MTS RUS");
+            Settings.SIM_SPOOF.save(false);
+            assertEquals("the preset went out with the override off", "250",
+                    networkCountrySent("/aweme/v1/multi/aweme/detail/"));
+        } finally {
+            VerifyTraffic.resetForTests();
+        }
+    }
+
+    /** The carrier_region_v2 a request to the path goes out with, on a phone whose own is Russia's. */
+    private static String networkCountrySent(String path) {
+        Map<String, String> params = simParams();
+        params.put("carrier_region_v2", "250");
+        withSystem(Locale.JAPAN, "Asia/Tokyo", () -> {
+            RegionSpoof.requestPath(path);
+            RegionSpoof.requestParams(params);
+            RegionSpoof.requestDone();
+        });
+        return params.get("carrier_region_v2");
+    }
+
     /** What TikTok's builder sends with the SIM preset set to Japan's NTT DOCOMO. */
     private static Map<String, String> simParams() {
         Map<String, String> params = requestParams();

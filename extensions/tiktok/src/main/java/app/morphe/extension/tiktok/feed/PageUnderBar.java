@@ -173,7 +173,7 @@ final class PageUnderBar {
         float density = bar.getResources().getDisplayMetrics().density;
         if (look && cellId != 0) {
             List<ViewGroup> lists = new ArrayList<>();
-            collectLists(frame, cellId, 0, 0, lists);
+            collectLists(frame, frame, cellId, 0, 0, lists);
             if (under) {
                 int above = Math.round(ABOVE_DP * density);
                 for (ViewGroup list : lists) {
@@ -236,7 +236,7 @@ final class PageUnderBar {
         int frameBottom = bottomInWindow(first);
         int slack = Math.round(FLUSH_DP * bar.getResources().getDisplayMetrics().density);
         List<ViewGroup> lists = new ArrayList<>();
-        collectLists((ViewGroup) first, cellId, 0, 0, lists);
+        collectLists((ViewGroup) first, first, cellId, 0, 0, lists);
         for (ViewGroup list : lists) {
             if (!onScreen(list, mask) || handsOn(list, lists, mask)) continue;
             int bottom = rowsBottom(list, first);
@@ -257,7 +257,7 @@ final class PageUnderBar {
         if (!(first instanceof ViewGroup) || !first.isShown() || first.getHeight() <= 0) return false;
         if (!home) return true;
         List<ViewGroup> lists = new ArrayList<>();
-        collectLists((ViewGroup) first, cellId, 0, 0, lists);
+        collectLists((ViewGroup) first, first, cellId, 0, 0, lists);
         for (ViewGroup list : lists) {
             if (onScreen(list, mask)) return true;
         }
@@ -737,7 +737,8 @@ final class PageUnderBar {
      * the header away, and Favorites' grid in it was never looked at (#788). Views less than
      * {@code least} high are passed by with whatever they hold.
      */
-    private static void collectLists(ViewGroup group, int cellId, int depth, int least, List<ViewGroup> out) {
+    private static void collectLists(ViewGroup group, View frame, int cellId, int depth, int least,
+                                     List<ViewGroup> out) {
         for (int i = 0; i < group.getChildCount(); i++) {
             View child = group.getChildAt(i);
             if (!(child instanceof ViewGroup) || child.getVisibility() != View.VISIBLE || child.getId() == cellId
@@ -750,13 +751,13 @@ final class PageUnderBar {
                 out.add(inner);
                 if (depth >= MAX_DEPTH) continue;
                 List<ViewGroup> within = new ArrayList<>();
-                collectLists(inner, cellId, depth + 1, Math.max(least, inner.getHeight() / 2), within);
+                collectLists(inner, frame, cellId, depth + 1, Math.max(least, heightIn(frame, inner) / 2), within);
                 for (ViewGroup list : within) {
-                    if (isPageOf(list, inner)) out.add(list);
+                    if (isPageOf(list, inner, frame)) out.add(list);
                 }
                 continue;
             }
-            if (depth < MAX_DEPTH) collectLists(inner, cellId, depth + 1, least, out);
+            if (depth < MAX_DEPTH) collectLists(inner, frame, cellId, depth + 1, least, out);
         }
     }
 
@@ -764,13 +765,19 @@ final class PageUnderBar {
      * Whether {@code list}, somewhere in {@code outer}, is a page of it: most of its height and down
      * to about its bottom, or on below it while a header shows. A shorter one, or one further up, is
      * one of its rows. In one of Android's own lists it has to scroll too, since a grid laid out
-     * whole among other rows is as tall by chance.
+     * whole among other rows is as tall by chance. The profile's column is laid out as high as its
+     * header and its pages together, on below the screen, so what's past {@code frame} doesn't count.
      */
-    private static boolean isPageOf(ViewGroup list, ViewGroup outer) {
-        int height = outer.getHeight();
+    private static boolean isPageOf(ViewGroup list, ViewGroup outer, View frame) {
+        int height = heightIn(frame, outer);
         return list.getHeight() * 2 >= height && list.getHeight() <= height
-                && bottomInWindow(list) >= bottomInWindow(outer) - height / 4
+                && bottomInWindow(list) >= Math.min(bottomInWindow(outer), bottomInWindow(frame)) - height / 4
                 && (!isListType(outer) || list.canScrollVertically(1) || list.canScrollVertically(-1));
+    }
+
+    /** {@code view}'s height, or {@code frame}'s for one that's laid out higher than it. */
+    private static int heightIn(View frame, View view) {
+        return Math.min(view.getHeight(), frame.getHeight());
     }
 
     /**

@@ -695,6 +695,49 @@ public class CollapsibleBarTest {
     }
 
     /**
+     * The profile's column is as high as its header and its pages together, laid out on below the
+     * screen. With the header scrolled away its page got the bar's place, but the grid in it was
+     * taken for a row, and its last one stayed behind the arrow (#779).
+     */
+    @Test
+    public void aGridInAColumnLaidOutBelowTheScreenClearsTheArrow() {
+        for (int header : new int[] {818, 1700}) {
+            View[] last = new View[1];
+            ScrollView grid = list(last);
+            turnOn();
+            LinearLayout column = new LinearLayout(activity) {
+                @Override
+                public boolean canScrollVertically(int direction) {
+                    return direction < 0 ? getScrollY() > 0 : getScrollY() < header;
+                }
+            };
+            column.setOrientation(LinearLayout.VERTICAL);
+            column.addView(new View(activity),
+                    new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, header));
+            FrameLayout tab = new FrameLayout(activity);
+            tab.addView(grid, bottom(ViewGroup.LayoutParams.MATCH_PARENT, BAR));
+            column.addView(tab, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, HEIGHT));
+            FrameLayout page = new FrameLayout(activity);
+            page.addView(column, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, header + HEIGHT));
+            column.scrollTo(0, header);
+            pick(page);
+            String before = look(page);
+
+            tapArrow();
+            assertAway();
+            String over = "over a header of " + header;
+            assertEquals("an empty strip where the bar was, " + over, HEIGHT, end(grid) - header, 0f);
+            assertEquals("the last row can't get clear of the arrow, " + over, top(arrow()),
+                    lastRow(grid, last[0]) - header, 0f);
+            assertEquals("the column was taken for the list", 0, column.getPaddingBottom());
+
+            tapArrow();
+            assertEquals("the page isn't as it was, " + over, before, look(page));
+            assertFalse("a page is still held", PageUnderBar.holds());
+        }
+    }
+
+    /**
      * Shop's products (S22, 2026-12-23): an outer list with a header and a row of tabs, then a pager
      * as high as the list less that row, with the products' own list in it. The arrow's room went on
      * the outer list, which scrolled the tabs away and left an empty strip under the products.

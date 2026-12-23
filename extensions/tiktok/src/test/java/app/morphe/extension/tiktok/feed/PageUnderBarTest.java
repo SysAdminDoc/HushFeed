@@ -530,6 +530,67 @@ public class PageUnderBarTest {
         }
     }
 
+    /**
+     * The profile's column is as high as its header and its pages together, laid out on below the
+     * screen, and scrolls by itself. Its bottom was 800 px under the screen on the S22 (2026-12-23),
+     * so with the header away Favorites' grid counted as a row of it and stopped at the white band
+     * (#788). A long bio makes the column higher still, the page no smaller.
+     */
+    @Test
+    public void favoritesRunsOnWithTheColumnLaidOutBelowTheScreen() {
+        Settings.PAGES_UNDER_BOTTOM_BAR.save(true);
+        for (int header : new int[] {818, 1700}) {
+            try (var controller = Robolectric.buildActivity(Activity.class).setup().visible()) {
+                Activity activity = controller.get();
+                Utils.setContext(activity);
+                int kept = BAR + Math.round(9 * activity.getResources().getDisplayMetrics().density);
+                Window window = new Window(activity, 0);
+                FrameLayout profile = window.page(activity, 0);
+                View[] last = new View[1];
+                ScrollView grid = list(activity, last);
+                // 18 px of the header stay, as on the phone.
+                int pages = 2181 - 124 - 18;
+                HeaderColumn column = new HeaderColumn(activity, grid, header, header - 18);
+                FrameLayout.LayoutParams below = new FrameLayout.LayoutParams(MATCH, header + pages);
+                below.topMargin = 124;
+                profile.addView(column, below);
+                FrameLayout tab = new FrameLayout(activity);
+                column.addView(tab, new LinearLayout.LayoutParams(MATCH, pages));
+                LinearLayout favorites = new LinearLayout(activity);
+                favorites.setOrientation(LinearLayout.VERTICAL);
+                FrameLayout.LayoutParams place = new FrameLayout.LayoutParams(MATCH, MATCH);
+                place.bottomMargin = kept;
+                tab.addView(favorites, place);
+                favorites.addView(new View(activity), new LinearLayout.LayoutParams(MATCH, 113));
+                favorites.addView(grid, new LinearLayout.LayoutParams(MATCH, 0, 1f));
+                window.show(activity);
+                window.settle(activity);
+                assertEquals(header + pages, column.getHeight());
+                assertEquals("a page that hangs below the screen moved", pages - kept, favorites.getBottom());
+
+                column.scrollTo(0, header - 18);
+                window.settle(activity);
+                String over = "over a header of " + header;
+                assertEquals("Favorites still stops over the bar, " + over, pages, favorites.getBottom());
+                int pillTop = window.bar.getTop() - window.rise();
+                int room = window.frame.getHeight() - pillTop;
+                assertEquals(over, room, grid.getPaddingBottom());
+                assertEquals("the last row can't scroll up clear of the pill, " + over, pillTop + header - 18,
+                        lastRowBottomScrolledDown(grid, last[0]));
+                assertEquals("the column was taken for the list", 0, column.getPaddingBottom());
+                assertEquals("the strip still covers the grid", 0, window.strip());
+
+                column.scrollTo(0, 0);
+                window.settle(activity);
+                assertEquals(over, room, grid.getPaddingBottom());
+                column.scrollTo(0, header - 18);
+                window.settle(activity);
+                assertEquals(over, pages, favorites.getBottom());
+                assertEquals(over, room, grid.getPaddingBottom());
+            }
+        }
+    }
+
     /** A list that ends well above the bar has nothing under it, and stays as it is. */
     @Test
     public void aListThatStopsAboveTheBarIsLeftAlone() {
@@ -1030,17 +1091,24 @@ public class PageUnderBarTest {
     private static final class HeaderColumn extends LinearLayout {
         static final int HEADER = 900;
         private final View list;
+        private final int scrolls;
 
         HeaderColumn(Context context, View list) {
+            this(context, list, HEADER, HEADER);
+        }
+
+        /** Its header is {@code header} high, and {@code scrolls} of it scroll away. */
+        HeaderColumn(Context context, View list, int header, int scrolls) {
             super(context);
             this.list = list;
+            this.scrolls = scrolls;
             setOrientation(VERTICAL);
-            addView(new View(context), new LayoutParams(MATCH, HEADER));
+            addView(new View(context), new LayoutParams(MATCH, header));
         }
 
         @Override
         public boolean canScrollVertically(int direction) {
-            return direction < 0 ? getScrollY() > 0 : list.canScrollVertically(direction) || getScrollY() < HEADER;
+            return direction < 0 ? getScrollY() > 0 : list.canScrollVertically(direction) || getScrollY() < scrolls;
         }
     }
 

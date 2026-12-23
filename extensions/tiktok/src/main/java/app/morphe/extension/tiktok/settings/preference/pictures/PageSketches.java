@@ -57,6 +57,8 @@ final class PageSketches {
     static final int SHORT_SORT = 1 << 11;
     /** One person's comments, under the bar that says so and with the highlight's edge. */
     static final int ONE_PERSON = 1 << 12;
+    /** The First comment label under the top comment's text. */
+    static final int FIRST = 1 << 13;
 
     /** The comment sheet over a video, with [shown] parts and [changed] ones in the accent. */
     static void comments(Phone p, int shown, int changed) {
@@ -98,7 +100,9 @@ final class PageSketches {
                 p.text(16, row - 4, 16, name);
             }
             p.text(16, row, 46, p.line);
-            p.text(16, row + 4, 8, p.block);
+            boolean first = index == 1 && (shown & FIRST) != 0;
+            if (first) p.rect(16, row + 2.4f, 38, row + 6.4f, 1.2f, color(p, changed, FIRST, p.block));
+            p.text(16, row + (first ? 9 : 4), 8, p.block);
             if ((shown & REGION) != 0) p.text(26, row + 4, 7, color(p, changed, REGION, p.block));
             p.circle(76, row, 1.8f, p.line);
         }
@@ -182,6 +186,10 @@ final class PageSketches {
 
     static void hideCommentAds(Phone p, boolean on) {
         comments(p, on ? 0 : EGG, EGG);
+    }
+
+    static void hideFirstCommentLabel(Phone p, boolean on) {
+        comments(p, on ? 0 : FIRST, FIRST);
     }
 
     static void voiceComments(Phone p, boolean on) {

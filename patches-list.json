@@ -2751,6 +2751,15 @@
           "values": null
         },
         {
+          "key": "hide_first_comment_label",
+          "title": "Default: hide first comment label",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
           "key": "hide_comment_box_buttons",
           "title": "Default: hide comment box buttons",
           "description": null,

@@ -4739,3 +4739,6 @@ Leave the hashtags out of captions, on videos and photo posts. The rest of the t
 # context: Settings > Feed screen, a switch. The bottom bar holds TikTok's tabs, Home to Profile
 Hide the line above the bottom bar	Esconder a linha acima da barra inferior
 Hide the thin light line along the top edge of the bottom bar, on the feed and on every other tab.	Esconde a linha fina e clara na borda de cima da barra inferior, no feed e em todas as outras abas.
+# context: Settings > Comments, a switch. First comment is the small label TikTok puts under a comment
+Hide the First comment label	Esconder a etiqueta "Primeiro comentário"
+Hide the label TikTok puts under the first comment on a video. The comment stays.	Esconde a etiqueta que o TikTok coloca embaixo do primeiro comentário de um vídeo. O comentário fica.

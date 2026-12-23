@@ -518,6 +518,12 @@ public class CommentsPreferenceCategory extends ConditionalPreferenceCategory {
             ));
             addPreference(new TogglePreference(
                     context,
+                    "Hide the First comment label",
+                    "Hide the label TikTok puts under the first comment on a video. The comment stays.",
+                    Settings.HIDE_FIRST_COMMENT_LABEL
+            ));
+            addPreference(new TogglePreference(
+                    context,
                     "Hide comment box buttons",
                     "Hide the photo, @ and gift buttons in the box where you write a comment. "
                             + "Emoji and sending work as before.",

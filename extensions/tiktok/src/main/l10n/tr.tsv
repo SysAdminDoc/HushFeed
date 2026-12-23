@@ -4739,3 +4739,6 @@ Leave the hashtags out of captions, on videos and photo posts. The rest of the t
 # context: Settings > Feed screen, a switch. The bottom bar holds TikTok's tabs, Home to Profile
 Hide the line above the bottom bar	Alt çubuğun üstündeki çizgiyi gizle
 Hide the thin light line along the top edge of the bottom bar, on the feed and on every other tab.	Akışta ve diğer tüm sekmelerde alt çubuğun üst kenarındaki ince açık renkli çizgiyi gizler.
+# context: Settings > Comments, a switch. First comment is the small label TikTok puts under a comment
+Hide the First comment label	"İlk yorum" etiketini gizle
+Hide the label TikTok puts under the first comment on a video. The comment stays.	TikTok'un bir videodaki ilk yorumun altına koyduğu etiketi gizler. Yorum kalır.

@@ -214,6 +214,7 @@
       "comment_reply_page_size",
       "hide_comment_surveys",
       "hide_comment_to_post_prompt",
+      "hide_first_comment_label",
       "hide_comment_box_buttons",
       "hide_comment_bar",
       "show_poll_results",
@@ -3652,6 +3653,12 @@
     "hide_feed_tab_underline": {
       "field": "HIDE_FEED_TAB_UNDERLINE",
       "key": "hide_feed_tab_underline",
+      "type": "boolean",
+      "default": false
+    },
+    "hide_first_comment_label": {
+      "field": "HIDE_FIRST_COMMENT_LABEL",
+      "key": "hide_first_comment_label",
       "type": "boolean",
       "default": false
     },

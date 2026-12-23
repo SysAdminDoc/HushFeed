@@ -375,6 +375,18 @@ val commentToolsPatch = bytecodePatch(
                 write
             },
             {
+                // The "First comment" label (#777) hangs on one flag of the comment, which its row
+                // reads to show the label and to make room for it. Hide the First comment label
+                // answers no to every one of those reads.
+                val rows = FIRST_COMMENT_ROWS.map { mutableClassDefBy(it) }
+                val writes = rows.flatMap { row ->
+                    row.methods.filter { it.firstCommentReads().isNotEmpty() }.map { it.resolveFirstCommentLabel() }
+                        .ifEmpty { throw PatchException("Comment tools: ${row.type} no longer reads its first comment flag") }
+                }
+                val write: CommentToolsWrite = { writes.forEach { it() } }
+                write
+            },
+            {
                 // The comment box's photo, @ and gift buttons go to Hide comment box buttons as the
                 // input's setup stores them. The bar's click listeners say which field is which.
                 val fields = commentBoxButtonFields(FakeInputViewCreatedFingerprint.method) { classDefByOrNull(it) }

@@ -5,6 +5,7 @@ import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.RegisterRangeInstruction
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Test
 
 /** Where See translation is kept from a caption (#777): the caption's own link, and the row under it. */
@@ -41,6 +42,25 @@ class CaptionTranslateLinkHookTest {
             val empty = patched.implementation!!.registerCount - 4
             assertEquals(empty, (patched.code()[0] as RegisterRangeInstruction).startRegister)
             assertEquals(empty, (patched.code()[1] as OneRegisterInstruction).registerA)
+        }
+    }
+
+    /** On the S22 a photo post kept its button: its caption asks for the row, which never fills it again. */
+    @Test
+    fun `a caption that asks for the row, and the row's place, are told it stays away`() {
+        Fixtures.forEachDeclared { apk ->
+            val fixture = CaptionFixture(apk)
+            val place = fixture.only(TranslationPlaceFingerprint)
+            val call = fixture.only(TranslationRowCallFingerprint)
+            assertNotEquals("${apk.name}: one method for both", place.name, call.name)
+            for (method in listOf(place, call)) {
+                val patched = fixture.written(method) { keepTranslationRowAway() }
+                assertEquals("${apk.name}: ${method.name} isn't asked about",
+                    listOf(0), patched.callsTo(CAPTION_TRANSLATE_LINK, "showRow"))
+                val shown = patched.implementation!!.registerCount - 1
+                assertEquals(shown, (patched.code()[0] as RegisterRangeInstruction).startRegister)
+                assertEquals(shown, (patched.code()[1] as OneRegisterInstruction).registerA)
+            }
         }
     }
 }

@@ -32,12 +32,15 @@ public class CaptionTranslateLinkTest {
         assertFalse(CaptionTranslateLink.hide());
         assertFalse(CaptionTranslateLink.emptyRow(false));
         assertTrue("a row TikTok leaves empty was filled", CaptionTranslateLink.emptyRow(true));
+        assertTrue(CaptionTranslateLink.showRow(true));
+        assertFalse("a row TikTok put away was shown", CaptionTranslateLink.showRow(false));
     }
 
     @Test public void onNeitherShows() {
         Settings.HIDE_CAPTION_TRANSLATE_LINK.save(true);
         assertTrue("the caption's own link showed", CaptionTranslateLink.hide());
         assertTrue("the row under it showed", CaptionTranslateLink.emptyRow(false));
+        assertFalse("a photo post's row showed", CaptionTranslateLink.showRow(true));
     }
 
     @Test public void pausedTikTokDecides() {
@@ -45,5 +48,6 @@ public class CaptionTranslateLinkTest {
         PausedProcess.set(true);
         assertFalse(CaptionTranslateLink.hide());
         assertFalse(CaptionTranslateLink.emptyRow(false));
+        assertTrue(CaptionTranslateLink.showRow(true));
     }
 }

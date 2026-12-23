@@ -14,9 +14,11 @@ import app.morphe.util.getReference
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.iface.Method
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
+import com.android.tools.smali.dexlib2.iface.reference.StringReference
 
 internal const val CAPTION_TRANSLATE_LINK = "Lapp/morphe/extension/tiktok/feed/CaptionTranslateLink;"
 internal const val TRANSLATION_ROW = "Lcom/ss/android/ugc/aweme/translation/ui/TranslationStatusAssem;"
+internal const val TRANSLATION_CONTROLS = "Lcom/ss/android/ugc/aweme/translation/ui/TranslationControlsAssem;"
 private const val VIDEO = "Lcom/ss/android/ugc/aweme/feed/model/Aweme;"
 private const val WHAT = "Hide caption extras"
 
@@ -56,6 +58,39 @@ internal object TranslationRowFingerprint : Fingerprint(
     custom = { method, _ -> method.isTranslationRow() },
 )
 
+/** What holds the row, shown or gone. */
+internal fun Method.isTranslationPlace(): Boolean =
+    definingClass == TRANSLATION_CONTROLS && returnType == "V" && takes() == listOf("Z") &&
+        implementation?.instructions?.any { it.getReference<StringReference>()?.string == "translation_controls" } == true
+
+internal object TranslationPlaceFingerprint : Fingerprint(
+    definingClass = TRANSLATION_CONTROLS,
+    returnType = "V",
+    parameters = listOf("Z"),
+    custom = { method, _ -> method.isTranslationPlace() },
+)
+
+/**
+ * A caption with no room for its own link, like a photo post's, asks for the row instead. The row
+ * then shows a view it already had, without being filled again (setRollbackFromWeakenButton).
+ */
+internal fun Method.isTranslationRowCall(): Boolean {
+    if (definingClass != TRANSLATION_CONTROLS || returnType != "V" || takes() != listOf("Z")) return false
+    return implementation?.instructions?.any { code ->
+        val call = code.getReference<MethodReference>()
+        call?.name == "<init>" && call.parameterTypes.map(CharSequence::toString).let {
+            it.size == 3 && it[0] == TRANSLATION_CONTROLS && it[1] == "Z"
+        }
+    } == true
+}
+
+internal object TranslationRowCallFingerprint : Fingerprint(
+    definingClass = TRANSLATION_CONTROLS,
+    returnType = "V",
+    parameters = listOf("Z"),
+    custom = { method, _ -> method.isTranslationRowCall() },
+)
+
 internal fun MutableMethod.answerSameLanguage() {
     guardAtEntry(WHAT, "invoke-static {}, $CAPTION_TRANSLATE_LINK->hide()Z", "const/4 v0, 0x1\nreturn v0")
 }
@@ -87,11 +122,25 @@ internal fun MutableMethod.emptyTranslationRow() {
     )
 }
 
-/** Finds all three places before the first write. */
+/** For a method whose one argument says whether the row shows. */
+internal fun MutableMethod.keepTranslationRowAway() {
+    val shown = implementation!!.registerCount - 1
+    addInstructions(
+        0,
+        """
+            invoke-static/range { v$shown .. v$shown }, $CAPTION_TRANSLATE_LINK->showRow(Z)Z
+            move-result v$shown
+        """,
+    )
+}
+
+/** Finds all five places before the first write. */
 internal fun resolveCaptionTranslateLink(): () -> Unit {
     val same = CaptionSameLanguageFingerprint.method
     val state = CaptionLinkStateFingerprint.method
     val row = TranslationRowFingerprint.method
+    val place = TranslationPlaceFingerprint.method
+    val call = TranslationRowCallFingerprint.method
     if (same.definingClass != state.definingClass) {
         throw PatchException("$WHAT: ${same.definingClass} and ${state.definingClass} don't draw the same caption")
     }
@@ -99,5 +148,7 @@ internal fun resolveCaptionTranslateLink(): () -> Unit {
         same.answerSameLanguage()
         state.dropLinkState()
         row.emptyTranslationRow()
+        place.keepTranslationRowAway()
+        call.keepTranslationRowAway()
     }
 }

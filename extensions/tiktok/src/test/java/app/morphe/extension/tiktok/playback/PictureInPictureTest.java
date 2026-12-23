@@ -35,6 +35,7 @@ import android.widget.TextView;
 import app.morphe.extension.shared.Utils;
 import app.morphe.extension.shared.settings.Setting;
 import app.morphe.extension.tiktok.SettingsContextRule;
+import app.morphe.extension.tiktok.feed.SeeThroughStatusBar;
 import app.morphe.extension.tiktok.live.LiveWindowMenuActivity;
 import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.settings.SettingsStatus;
@@ -1115,6 +1116,63 @@ public class PictureInPictureTest {
         assertEquals("moved from where TikTok moved it", -175f, live.getTranslationY(), 0.01f);
         PictureInPicture.unfitLiveVideos();
         assertEquals("the window closed: TikTok's own move", 10f, live.getTranslationY(), 0f);
+    }
+
+    /**
+     * #413: a room Next LIVE brings into the small window is laid out the way it is full screen,
+     * its page starting under a status bar the window doesn't have. On the S22 that left 75 bare
+     * rows over the 495x880 video, whose top and foot were cut off to fit the 805 under them. The
+     * video covers the whole window, and the page clips it again once the window closes.
+     */
+    @Test public void aNextRoomsVideoCoversTheRowsLeftForAStatusBar() {
+        Activity activity = owner.get();
+        FrameLayout content = (FrameLayout) cell.getParent();
+        int bar = SeeThroughStatusBar.statusBarHeight(decor);
+        assertTrue("bar " + bar, bar > PictureInPicture.SURFACE_SLACK);
+        FrameLayout page = new FrameLayout(activity);
+        ((ViewGroup) decor).addView(page, new FrameLayout.LayoutParams(400, 800));
+        FrameLayout room = new FrameLayout(activity);
+        FrameLayout.LayoutParams under = new FrameLayout.LayoutParams(400, 800 - bar);
+        under.topMargin = bar;
+        page.addView(room, under);
+        FrameLayout player = new FrameLayout(activity);
+        room.addView(player, new FrameLayout.LayoutParams(400, 800 - bar));
+        TextureView live = new TextureView(activity);
+        FrameLayout.LayoutParams low = new FrameLayout.LayoutParams(400, 800);
+        low.topMargin = 100;
+        player.addView(live, low);
+        relayout();
+        try {
+            for (int look = 1; look <= 2; look++) {
+                PictureInPicture.fitLiveVideos(decor);
+                int[] at = new int[2];
+                live.getLocationInWindow(at);
+                assertEquals("look " + look + ": the window's top", 0, at[1]);
+                assertEquals(1f, live.getScaleY(), 0f);
+                assertFalse("the page cuts the room off", page.getClipChildren());
+                assertFalse(page.getClipToPadding());
+                assertFalse("the room cuts its player off", room.getClipChildren());
+                assertTrue("the player's own rows end where the video does", player.getClipChildren());
+            }
+            assertTrue("the room beside it", content.getClipChildren());
+
+            PictureInPicture.unfitLiveVideos();
+            assertEquals(0f, live.getTranslationY(), 0f);
+            for (ViewGroup group : new ViewGroup[] {page, room, player}) {
+                assertTrue(group.getClipChildren());
+                assertTrue(group.getClipToPadding());
+            }
+
+            // A video that wouldn't cover the window, like one of several guests, stays in its part.
+            live.setLayoutParams(new FrameLayout.LayoutParams(400, 500));
+            relayout();
+            PictureInPicture.fitLiveVideos(decor);
+            assertTrue(page.getClipChildren());
+            assertEquals(0f, live.getTranslationY(), 0f);
+        } finally {
+            PictureInPicture.unfitLiveVideos();
+            ((ViewGroup) decor).removeView(page);
+        }
     }
 
     /** #554: only a span hanging off one end of its box with the other end bare is moved. */

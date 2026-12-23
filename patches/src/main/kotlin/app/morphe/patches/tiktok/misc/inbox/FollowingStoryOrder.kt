@@ -13,7 +13,9 @@ import app.morphe.util.namedRegisters
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.ClassDef
+import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
+import com.android.tools.smali.dexlib2.iface.reference.StringReference
 import com.android.tools.smali.dexlib2.immutable.ImmutableMethod
 import com.android.tools.smali.dexlib2.immutable.ImmutableMethodImplementation
 import com.android.tools.smali.dexlib2.immutable.ImmutableMethodParameter
@@ -21,6 +23,7 @@ import com.android.tools.smali.dexlib2.immutable.ImmutableMethodParameter
 private const val ITEMS = "Ljava/util/List;"
 private const val ORDER = "Lapp/morphe/extension/tiktok/inbox/StoryTray;->newestFirst(Ljava/util/List;I)Ljava/util/List;"
 private const val INBOX_ORDER = "Lapp/morphe/extension/tiktok/inbox/StoryTray;->newestInInbox(Ljava/util/List;)Ljava/util/List;"
+private const val PAGES = "Lapp/morphe/extension/tiktok/inbox/StoryPages;->published(Ljava/lang/Object;Ljava/lang/Object;I)V"
 private const val ORDER_STATE = "hushFollowingStoryOrder"
 /** What the extension reads as the Inbox. TikTok's own scenes count up from 0. */
 private const val INBOX_SCENE = "-0x1"
@@ -81,14 +84,14 @@ internal class FollowingStoryOrder(
     }
 
     fun install() {
-        fun MutableMethod.sortWith(target: String) = addInstructions(0, """
+        fun MutableMethod.sortWith(arguments: String, target: String) = addInstructions(0, """
             invoke-virtual {p0}, $FEED_STORY_LIST_MODEL->${scene.name}()I
             move-result v0
-            invoke-static {p1, v0}, $target
+            invoke-static {$arguments}, $target
             move-result-object p1
         """.trimIndent())
-        preview.sortWith(ORDER)
-        publish.sortWith("$FEED_STORY_LIST_MODEL->$ORDER_STATE(${state}I)$state")
+        preview.sortWith("p1, v0", ORDER)
+        publish.sortWith("p0, p1, v0", "$FEED_STORY_LIST_MODEL->$ORDER_STATE($FEED_STORY_LIST_MODEL${state}I)$state")
     }
 }
 
@@ -120,7 +123,7 @@ internal class InboxStoryOrder(
         """.trimIndent())
         publish.addInstructions(0, """
             const/4 v0, $INBOX_SCENE
-            invoke-static {p1, v0}, $INBOX_STORY_LIST_MODEL->$ORDER_STATE(${state}I)$state
+            invoke-static {p0, p1, v0}, $INBOX_STORY_LIST_MODEL->$ORDER_STATE($INBOX_STORY_LIST_MODEL${state}I)$state
             move-result-object p1
         """.trimIndent())
     }
@@ -128,7 +131,8 @@ internal class InboxStoryOrder(
 
 /**
  * TikTok's own copy method, used just as AssemSingleListViewModel.modifyListState does. Mask 7 keeps
- * all three loading states, replacing only the list. No shared object is edited.
+ * all three loading states, replacing only the list. No shared object is edited. The extension gets
+ * the model and the state of its last refresh first, so it can ask for the pages after it.
  */
 private fun orderedState(owner: String, state: String, classOf: (String) -> ClassDef): MutableMethod {
     check(classOf(owner).methods.none { it.name == ORDER_STATE })
@@ -140,20 +144,23 @@ private fun orderedState(owner: String, state: String, classOf: (String) -> Clas
             it.returnType == state && args.size == 6 && args[1].startsWith("L") &&
             args == listOf(state, args[1], args[1], args[1], ITEMS, "I")
     }
-    val params = listOf(state, "I").map { ImmutableMethodParameter(it, null, null) }
+    val refresh = model.refreshState()
+    val params = listOf(owner, state, "I").map { ImmutableMethodParameter(it, null, null) }
     return MutableMethod(ImmutableMethod(
         owner, ORDER_STATE, params, state,
         AccessFlags.PRIVATE.value or AccessFlags.STATIC.value or AccessFlags.SYNTHETIC.value, null, null,
         ImmutableMethodImplementation(8, emptyList(), null, null),
     )).apply {
         addInstructions(0, """
-            iget-object v0, p0, $state->${items.name}:$ITEMS
-            invoke-static {v0, p1}, $ORDER
+            iget-object v0, p1, $state->${refresh.name}:${refresh.type}
+            invoke-static {p0, v0, p2}, $PAGES
+            iget-object v0, p1, $state->${items.name}:$ITEMS
+            invoke-static {v0, p2}, $ORDER
             move-result-object v4
             if-ne v0, v4, :copy
-            return-object p0
+            return-object p1
             :copy
-            move-object v0, p0
+            move-object v0, p1
             const/4 v1, 0x0
             const/4 v2, 0x0
             const/4 v3, 0x0
@@ -163,4 +170,11 @@ private fun orderedState(owner: String, state: String, classOf: (String) -> Clas
             return-object v0
         """.trimIndent())
     }
+}
+
+/** How the last refresh went, the first thing the state prints of itself. */
+internal fun ClassDef.refreshState(): FieldReference {
+    val code = methods.single { it.name == "toString" && it.parameterTypes.isEmpty() }.implementation!!.instructions.toList()
+    val label = code.indices.single { code[it].getReference<StringReference>()?.string?.endsWith("refreshState=") == true }
+    return code.drop(label).first { it.opcode == Opcode.IGET_OBJECT }.getReference<FieldReference>()!!
 }

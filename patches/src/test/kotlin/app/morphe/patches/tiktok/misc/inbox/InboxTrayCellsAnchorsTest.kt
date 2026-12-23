@@ -269,16 +269,20 @@ class InboxTrayCellsAnchorsTest {
                 val code = method.implementation!!.instructions
                 val p1 = method.implementation!!.registerCount - 1
                 assertEquals(call, code[2].getReference<MethodReference>()!!.name)
-                assertEquals(p1, (code[2] as FiveRegisterInstruction).registerC)
+                val sent = code[2] as FiveRegisterInstruction
+                // The published state goes over with its model, which the next page is asked of.
+                if (method === publish) assertEquals(listOf(p1 - 1, p1), listOf(sent.registerC, sent.registerD))
+                else assertEquals(p1, sent.registerC)
                 assertEquals(p1, (code[3] as OneRegisterInstruction).registerA)
                 assertEquals(emptyList<BridgeTypeFlow.Problem>(), BridgeTypeFlow.check(method))
             }
             val body = order.bridge.implementation!!.instructions
-            assertEquals("newestFirst", body[1].getReference<MethodReference>()!!.name)
-            assertEquals(5, (body[3] as BuilderOffsetInstruction).target.location.index)
-            assertEquals(Opcode.RETURN_OBJECT, body[4].opcode)
-            assertEquals(7, (body[9] as NarrowLiteralInstruction).narrowLiteral)
-            val copy = body[10].getReference<MethodReference>()!!
+            assertEquals("published", body[1].getReference<MethodReference>()!!.name)
+            assertEquals("newestFirst", body[3].getReference<MethodReference>()!!.name)
+            assertEquals(7, (body[5] as BuilderOffsetInstruction).target.location.index)
+            assertEquals(Opcode.RETURN_OBJECT, body[6].opcode)
+            assertEquals(7, (body[11] as NarrowLiteralInstruction).narrowLiteral)
+            val copy = body[12].getReference<MethodReference>()!!
             val original = classes.getValue(base).methods.single { it.name == "modifyListState" }
             assertTrue(original.implementation!!.instructions.any { it.getReference<MethodReference>() == copy })
             assertEquals(emptyList<BridgeTypeFlow.Problem>(), BridgeTypeFlow.check(order.bridge))
@@ -312,7 +316,7 @@ class InboxTrayCellsAnchorsTest {
             assertEquals(-1, (code[0] as NarrowLiteralInstruction).narrowLiteral)
             val call = code[1].getReference<MethodReference>()!!
             assertEquals(INBOX_STORY_LIST_MODEL to order.bridge.name, call.definingClass to call.name)
-            assertEquals(p1, (code[1] as FiveRegisterInstruction).registerC)
+            assertEquals(listOf(p1 - 1, p1), (code[1] as FiveRegisterInstruction).let { listOf(it.registerC, it.registerD) })
             assertEquals(p1, (code[2] as OneRegisterInstruction).registerA)
             val answer = shared.implementation!!.instructions
             assertEquals(listOf(Opcode.INVOKE_STATIC, Opcode.MOVE_RESULT_OBJECT, Opcode.RETURN_OBJECT),
@@ -321,6 +325,50 @@ class InboxTrayCellsAnchorsTest {
             for (method in listOf(publish, shared, order.bridge)) {
                 assertEquals(emptyList<BridgeTypeFlow.Problem>(), BridgeTypeFlow.check(method))
             }
+        }
+    }
+
+    /**
+     * #738: StoryPages reads the next page's cursor from the loader behind a tray's model and hands it
+     * back through the model's own call. It knows a finished refresh by how TikTok prints one.
+     */
+    @Test
+    fun `a stories tray keeps its next cursor in the one pair its loader has`() {
+        Fixtures.forEachDeclared { apk ->
+            val base = "Lcom/bytedance/ext_power_list/AssemListViewModel;"
+            val loader = "Lcom/bytedance/ies/powerlist/page/PowerPageLoader;"
+            val source = "Lcom/bytedance/ies/powerlist/page/config/PowerPageSource;"
+            val classes = classesOf(apk, setOf(base, loader, source))
+            val pair = classes.getValue(loader).fields.filter { it.type == "Lkotlin/Pair;" }
+            assertEquals(1, pair.size)
+            assertFalse(AccessFlags.STATIC.isSet(pair.single().accessFlags))
+            for (model in listOf(INBOX_STORY_LIST_MODEL, FEED_STORY_LIST_MODEL)) {
+                val asks = generateSequence(classes.getValue(model)) { classes[it.superclass] }.flatMap { it.methods }.filter {
+                    it.name == "manualListLoadMore" && it.parameterTypes.map(CharSequence::toString) == listOf("Ljava/lang/Object;")
+                }.toList()
+                assertTrue(model, asks.isNotEmpty() && asks.all { AccessFlags.PUBLIC.isSet(it.accessFlags) })
+            }
+            val config = classes.getValue(base).methods.single { it.name == "getConfig" && it.parameterTypes.isEmpty() }
+            val state = classes.getValue(FEED_STORY_LIST_MODEL).methods.single { it.name == "newState" }.parameterTypes.single().toString()
+            val refresh = classes.getValue(state).refreshState()
+            // Success(...) is the one way a page's state starts with that word.
+            val operator = classes.getValue(source).methods.single {
+                it.name == "getOperator" && it.parameterTypes.isEmpty() && AccessFlags.PUBLIC.isSet(it.accessFlags)
+            }.returnType
+            var configIsASource = false
+            var says = 0
+            val container = Fixtures.dexContainer(apk, Opcodes.getDefault())
+            for (classDef in container.dexEntryNames.flatMap { container.getEntry(it)!!.dexFile.classes }) {
+                if (classDef.type == config.returnType) configIsASource = classDef.superclass == source
+                if (classDef.superclass == refresh.type && classDef.methods.any { method ->
+                        method.name == "toString" && method.implementation?.instructions?.any {
+                            it.getReference<StringReference>()?.string == "Success(value="
+                        } == true
+                    }) says++
+            }
+            assertTrue("${config.returnType}", configIsASource)
+            assertTrue(operator, operator in classes.getValue(loader).interfaces)
+            assertEquals("the states of ${refresh.type} that say Success", 1, says)
         }
     }
 

@@ -40,7 +40,7 @@ public final class StoryTray {
     /** FollowingFeedSkylightProtocol's homepage_follow scene on 48.3.3. */
     private static final int FOLLOWING = 2;
     /** Not one of TikTok's scenes: the patch says it for the Inbox's own tray. */
-    private static final int INBOX = -1;
+    static final int INBOX = -1;
     static final String SHOWS_STORIES = "stories";
     static final String SHOWS_LIVES = "lives";
     static final String SIZE_SMALL = "small";
@@ -60,11 +60,13 @@ public final class StoryTray {
         final int position;
         final Object item;
         final long posted;
+        final long first;
 
-        Circle(int position, Object item, long posted) {
+        Circle(int position, Object item, long[] times) {
             this.position = position;
             this.item = item;
-            this.posted = posted;
+            this.posted = times[0];
+            this.first = times[1];
         }
     }
 
@@ -76,30 +78,33 @@ public final class StoryTray {
      */
     public static List<?> newestFirst(List<?> items, int scene) {
         try {
-            if ((scene != FOLLOWING && scene != INBOX) || items == null || items.size() < 2
+            if (!sorts(scene) || items == null || items.size() < 2
                     || !Settings.SHOW_NEWEST_FOLLOWING_STORIES.get()) return items;
             String own = SignedInUser.id();
             if (own == null || own.isEmpty()) return items;
             List<Circle> circles = new ArrayList<>();
             int position = 0;
             for (Object item : items) {
-                long posted = latestStory(item, own);
-                if (posted > 0) circles.add(new Circle(position, item, posted));
+                long[] times = storyTimes(item, own);
+                if (times != null) circles.add(new Circle(position, item, times));
                 position++;
             }
             if (circles.size() < 2) return items;
             List<Circle> sorted = new ArrayList<>(circles);
             Collections.sort(sorted, (a, b) -> Long.compare(b.posted, a.posted));
-            String tray = scene == INBOX ? "Inbox stories " : "Following stories ";
-            if (sorted.equals(circles)) {
-                HookStatus.bound("story tray", tray + "already newest first");
-                return items;
+            boolean moved = !sorted.equals(circles);
+            long[] newest = new long[sorted.size()];
+            long[] oldest = new long[sorted.size()];
+            for (int i = 0; i < newest.length; i++) {
+                newest[i] = sorted.get(i).posted;
+                oldest[i] = sorted.get(i).first;
             }
+            StoryPages.ordered(scene, items.size(), newest, oldest, moved);
+            if (!moved) return items;
             List<Object> result = new ArrayList<>(items);
             for (int i = 0; i < circles.size(); i++) {
                 result.set(circles.get(i).position, sorted.get(i).item);
             }
-            HookStatus.bound("story tray", tray + "sorted");
             return result;
         } catch (Throwable ex) {
             HookStatus.threw("story tray", "story order", ex);
@@ -113,27 +118,36 @@ public final class StoryTray {
         return newestFirst(items, INBOX);
     }
 
-    private static long latestStory(Object item, String own) {
+    /** The trays put in order. TikTok asks for the same models in scenes that aren't trays. */
+    static boolean sorts(int scene) {
+        return scene == FOLLOWING || scene == INBOX;
+    }
+
+    /** When somebody's newest story went up and their oldest one TikTok has loaded, or null to leave the item. */
+    @Nullable
+    private static long[] storyTimes(Object item, String own) {
         if (!"story".equals(Reflect.invoke(item, "getCellType"))
-                || !Boolean.FALSE.equals(Reflect.invoke(item, "isUnfollow"))) return 0;
+                || !Boolean.FALSE.equals(Reflect.invoke(item, "isUnfollow"))) return null;
         Object uid = Reflect.invoke(item, "getUid");
-        if (!(uid instanceof String) || ((String) uid).isEmpty() || own.equals(uid)) return 0;
+        if (!(uid instanceof String) || ((String) uid).isEmpty() || own.equals(uid)) return null;
         Object collection = Reflect.invoke(item, "getStoryCollection");
         Object story = Reflect.invoke(collection, "getUserStory");
         if (story == null || Boolean.TRUE.equals(Reflect.invoke(story, "isStoryGuideCard"))
-                || Boolean.TRUE.equals(Reflect.invoke(story, "getFakeSelfStoryCollection"))) return 0;
+                || Boolean.TRUE.equals(Reflect.invoke(story, "getFakeSelfStoryCollection"))) return null;
         // StoryFeedViewModel compares the collection's milliseconds with a post's seconds * 1000.
         Object latest = Reflect.invoke(story, "getLastStoryCreatedAt");
         long millis = latest instanceof Long ? (long) latest : 0L;
         Object posts = Reflect.invoke(story, "getStories");
-        long seconds = 0;
+        long first = Long.MAX_VALUE;
         if (posts instanceof Iterable) {
             for (Object post : (Iterable<?>) posts) {
                 Object created = Reflect.invoke(post, "getCreateTime");
-                if (created instanceof Long) seconds = Math.max(seconds, (long) created);
+                if (!(created instanceof Long) || (long) created <= 0) continue;
+                millis = Math.max(millis, (long) created * 1000L);
+                first = Math.min(first, (long) created * 1000L);
             }
         }
-        return Math.max(millis, seconds * 1000L);
+        return millis > 0 ? new long[]{millis, Math.min(first, millis)} : null;
     }
 
     /** Stories only: the LIVE circles leave both trays. */
@@ -737,5 +751,6 @@ public final class StoryTray {
         KEEPERS.clear();
         BOXED.clear();
         applied = 1f;
+        StoryPages.resetForTests();
     }
 }

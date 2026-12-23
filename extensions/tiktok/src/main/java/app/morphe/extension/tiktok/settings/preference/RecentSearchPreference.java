@@ -38,6 +38,9 @@ public final class RecentSearchPreference extends Preference {
         void onSelect(String query);
     }
 
+    private static final int TEXT_ID = View.generateViewId();
+    private static final int DELETE_ID = View.generateViewId();
+
     private final String query;
     private final OnSelectListener onSelect;
     private final OnDeleteListener onDelete;
@@ -74,7 +77,7 @@ public final class RecentSearchPreference extends Preference {
         row.addView(icon, iconParams);
 
         TextView text = new TextView(context);
-        text.setText(query);
+        text.setId(TEXT_ID);
         text.setTextSize(SettingsUi.TEXT_TITLE);
         text.setTextColor(SettingsUi.textPrimary());
         // Breathing room for a query that wraps past the 48dp the delete control sets.
@@ -82,6 +85,7 @@ public final class RecentSearchPreference extends Preference {
         row.addView(text, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
         ImageView delete = new ImageView(context);
+        delete.setId(DELETE_ID);
         delete.setImageDrawable(new TrashDrawable(context));
         delete.setContentDescription(L10n.t(context, "Delete search"));
         delete.setBackground(SettingsUi.pressAndFocusOver(context, SettingsUi.RADIUS_FIELD,
@@ -93,16 +97,24 @@ public final class RecentSearchPreference extends Preference {
         int deleteSize = SettingsUi.dp(context, 48);
         int deleteInset = SettingsUi.dp(context, 4);
         delete.setPadding(deleteInset, deleteInset, deleteInset, deleteInset);
-        delete.setOnClickListener(v -> {
+        row.addView(delete, new LinearLayout.LayoutParams(deleteSize, deleteSize));
+        return row;
+    }
+
+    /**
+     * The list hands one search's row to another once a search is forgotten, so what a row says and
+     * does is set here each time: the rows left came back in turned order, the forgotten one too.
+     */
+    @Override
+    protected void onBindView(View view) {
+        super.onBindView(view);
+        ((TextView) view.findViewById(TEXT_ID)).setText(query);
+        view.findViewById(DELETE_ID).setOnClickListener(v -> {
             if (onDelete != null) onDelete.onDelete(query);
         });
-        row.addView(delete, new LinearLayout.LayoutParams(deleteSize, deleteSize));
-
-        row.setOnClickListener(v -> {
+        view.setOnClickListener(v -> {
             if (onSelect != null) onSelect.onSelect(query);
         });
-
-        return row;
     }
 
     static final class HistoryDrawable extends Drawable {

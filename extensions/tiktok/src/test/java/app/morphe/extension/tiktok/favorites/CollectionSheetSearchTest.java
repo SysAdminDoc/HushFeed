@@ -179,6 +179,7 @@ public class CollectionSheetSearchTest {
         PausedProcess.set(true);
         assertEquals(1, CollectionPicker.createRow(1));
         PausedProcess.set(false);
+        assertTrue("a loaded profile keeps the row, and nothing says so", Settings.HIDE_CREATE_COLLECTION.rebootApp);
     }
 
     @Test public void moreCanHideCreateAndOrderNamedRowsWithoutTurningOnSearch() {

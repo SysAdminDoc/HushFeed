@@ -2536,7 +2536,9 @@ public class Settings extends BaseSettings {
     /** A search field at the top of the Add to collection sheet (#623). */
     public static final BooleanSetting COLLECTION_SHEET_SEARCH = new BooleanSetting("collection_sheet_search", FALSE);
     public static final BooleanSetting OPEN_ALL_COLLECTIONS = new BooleanSetting("open_all_collections", FALSE);
-    public static final BooleanSetting HIDE_CREATE_COLLECTION = new BooleanSetting("hide_create_collection", FALSE);
+    // Collections on the profile counts its rows once, as the profile loads.
+    public static final BooleanSetting HIDE_CREATE_COLLECTION =
+            new BooleanSetting("hide_create_collection", FALSE, true);
     public static final IntegerSetting QUICK_COLLECTION_COUNT =
             new IntegerSetting("quick_collection_count", 3).withRange(1, 8);
     public static final StringSetting COLLECTION_ORDER = new StringSetting("collection_order", "");

@@ -93,6 +93,13 @@ final class PicturePlace {
     private PicturePlace() {
     }
 
+    /** Forgets every cell placed so far, for the tests. */
+    static void resetForTests() {
+        KEPT.clear();
+        PADDED.clear();
+        RESTS.clear();
+    }
+
     /** Whether {@code player} is in a cell whose picture keeps TikTok's place, so it isn't grown. */
     static boolean keeps(View player) {
         if (KEPT.isEmpty()) return false;
@@ -147,7 +154,7 @@ final class PicturePlace {
         if (shrunk(player) || movedOverComments(column, player)) return;
         View picture = pictureIn(player);
         if (picture == null) RESTS.remove(column);
-        else RESTS.put(column, moved(picture, player));
+        else if (!GlassSheets.commentsOver(player)) RESTS.put(column, moved(picture, player));
         boolean keep = (bars.topGoes || bars.bottomGoes) && keep(column, bars, top, bottom, player);
         if (keep) KEPT.add(column);
         else KEPT.remove(column);
@@ -167,12 +174,14 @@ final class PicturePlace {
 
     /**
      * Whether TikTok has the picture in {@code player} moved up over its comments. One that's short
-     * enough for the room above the sheet goes up without being drawn any smaller.
+     * enough for the room above the sheet goes up without being drawn any smaller. A cell first
+     * placed with its comments already open has no rest to go by, so one moved up at all counts.
      */
     private static boolean movedOverComments(View column, @Nullable View player) {
         Float rest = RESTS.get(column);
         View picture = pictureIn(player);
-        return rest != null && picture != null && moved(picture, player) < rest - 1f && GlassSheets.commentsOver(player);
+        return picture != null && moved(picture, player) < (rest != null ? rest : 0f) - 1f
+                && GlassSheets.commentsOver(player);
     }
 
     /**

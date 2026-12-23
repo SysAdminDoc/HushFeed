@@ -253,6 +253,57 @@ public class ShortPictureOverBarTest {
         }
     }
 
+    /**
+     * Dragged slowly, the sheet moves the picture less than a pixel between two passes, and one
+     * opened from a notification is up before the cell was ever placed.
+     */
+    @Test
+    public void aSlowDragOrASheetThatWasThereFirstChangesNothingAroundItEither() {
+        GlassSheets.resetForTests();
+        View sheet = new View(controller.get());
+        ((ViewGroup) feed.root.getParent()).addView(sheet, 1, 1);
+        GlassSheets.commentSheetCreated(sheet);
+        try {
+            Settings.SEE_THROUGH_BOTTOM_BAR.save(true);
+            feed.playShort(WIDTH, 1080);
+            feed.settle();
+            int space = feed.space.getHeight();
+            for (int step = 1; step <= 520; step++) {
+                GlassSheets.commentShown(step * 2f);
+                shrink(feed.surface, 1f, step * 0.9f);
+                feed.settle();
+                assertEquals("up by " + step * 0.9f + ": the space's height", space, feed.space.getHeight());
+            }
+            GlassSheets.commentShown(0f);
+            shrink(feed.surface, 1f, 0f);
+            feed.settle();
+            assertPlace("with the comments closed", SOLID);
+
+            Settings.SEE_THROUGH_BOTTOM_BAR.save(false);
+            feed.settle();
+            SeeThroughBottomBar.reset();
+            PicturePlace.resetForTests();
+            GlassSheets.commentShown(1200f);
+            shrink(feed.surface, 1f, 468f);
+            Settings.SEE_THROUGH_BOTTOM_BAR.save(true);
+            feed.settle();
+            int first = feed.space.getHeight();
+            for (float up : new float[] {400f, 300f, 200f, 100f, 300f}) {
+                GlassSheets.commentShown(up * 2.5f);
+                shrink(feed.surface, 1f, up);
+                feed.settle();
+                assertEquals("a cell the sheet was over first, up by " + up, first, feed.space.getHeight());
+            }
+            GlassSheets.commentShown(0f);
+            shrink(feed.surface, 1f, 0f);
+            feed.settle();
+            assertPlace("with that sheet closed", SOLID);
+        } finally {
+            ((ViewGroup) sheet.getParent()).removeView(sheet);
+            GlassSheets.resetForTests();
+        }
+    }
+
     /** The same for a picture grown to its cell, whose first step down is from more than 1. */
     @Test
     public void theCommentsOpeningChangesNothingAroundAGrownPicture() {

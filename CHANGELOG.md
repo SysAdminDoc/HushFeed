@@ -25,6 +25,7 @@ Every Hushfeed release, newest first.
 ### Bug Fixes
 
 * Opening the comments with `See-through bottom bar` on moves the video up over them again. It could end up small and half hidden behind the comments, mostly on videos shorter than the screen (#791).
+* `See-through bottom bar` no longer keeps TikTok busy the whole time some videos are on screen. The page was laid out again on every frame there, which cost battery and could make your phone warm.
 * `Move video buttons to the bottom` keeps the buttons between the Search row and the bottom bar on every video. From the second video on they dropped onto the bar's icons with a see-through or floating bar (#781).
 * With `Move video buttons to the bottom` on, the page no longer lays itself out over and over, which made the "reposted" note above the creator's name flicker and stretch (#781).
 * `Move video buttons to the bottom` spreads the buttons evenly across the screen. With some of them hidden, Like and Save sat close together and Share was off to the right (#781).

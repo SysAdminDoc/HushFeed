@@ -1628,6 +1628,11 @@ public final class VideoOverlayHider {
         }
         int width = column.getWidth();
         int height = column.getHeight();
+        List<View> hidden = new ArrayList<>();
+        for (int i = 0; i < ((ViewGroup) column).getChildCount(); i++) {
+            View child = ((ViewGroup) column).getChildAt(i);
+            if (child.getVisibility() == View.GONE && HIDDEN_HERE.containsKey(child)) hidden.add(child);
+        }
         // A strip hidden during the column's own layout leaves no request on the column, and a
         // measure at the size it already has is then answered from the cache (S22, 2026-10-14).
         column.forceLayout();
@@ -1635,6 +1640,11 @@ public final class VideoOverlayHider {
                 View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY));
         column.layout(column.getLeft(), column.getTop(), column.getRight(), column.getBottom());
         column.invalidate();
+        // TikTok fits its page again each time the pager's size changes, and on some videos that
+        // shows the strip, right in the layout above. Left showing, it takes its room back in the
+        // next frame, the pager changes size again, and that went on about 65 times a second for as
+        // long as the video was up (S22, 2026-12-23).
+        for (View strip : hidden) setHidden(strip, true);
         boolean settled = !leavesRoom((android.widget.LinearLayout) column);
         if (settled) {
             COLUMNS_UNSETTLED.remove(column);

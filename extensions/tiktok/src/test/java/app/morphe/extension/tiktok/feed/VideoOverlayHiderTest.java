@@ -2773,6 +2773,56 @@ public class VideoOverlayHiderTest {
         }
     }
 
+    /**
+     * TikTok fits its page again whenever the pager's size changes, and on some videos that shows
+     * the strip. Giving the pager the strip's room changes its size, so the strip was back before
+     * the pass was over and the next frame laid the pager out beside it again, about 65 times a
+     * second (S22, 2026-12-23).
+     */
+    @Test
+    public void aStripTikTokShowsAsThePagerGrowsDoesntStartTheLayoutOver() {
+        try (var controller = Robolectric.buildActivity(Activity.class).setup()) {
+            Activity activity = controller.get();
+            View strip = new View(activity);
+            LinearLayout column = pagerColumn(activity, strip);
+            FrameLayout root = new FrameLayout(activity);
+            root.addView(column);
+            activity.setContentView(root);
+            View cell = column.findViewById(CELL_ID);
+            int[] sizes = {0};
+            cell.addOnLayoutChangeListener((view, l, t, r, b, oldL, oldT, oldR, oldB) -> {
+                if (b - t == oldB - oldT) return;
+                sizes[0]++;
+                strip.setVisibility(View.VISIBLE);
+            });
+            int width = View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY);
+            int height = View.MeasureSpec.makeMeasureSpec(2181, View.MeasureSpec.EXACTLY);
+            column.measure(width, height);
+            column.layout(0, 0, 1080, 2181);
+            assertEquals(2043, cell.getHeight());
+            try {
+                VideoOverlayHider.setHidden(strip, true);
+                assertTrue(VideoOverlayHider.settleStripColumns(java.util.List.of(strip)));
+                assertEquals(2181, cell.getHeight());
+                assertEquals("TikTok's strip is back", View.GONE, strip.getVisibility());
+
+                sizes[0] = 0;
+                for (int frame = 0; frame < 3; frame++) {
+                    column.measure(width, height);
+                    column.layout(0, 0, 1080, 2181);
+                    VideoOverlayHider.setHidden(strip, true);
+                    assertFalse("laid out again in frame " + frame,
+                            VideoOverlayHider.settleStripColumns(java.util.List.of(strip)));
+                }
+                assertEquals("the pager keeps changing size", 0, sizes[0]);
+                assertEquals(2181, cell.getHeight());
+            } finally {
+                VideoOverlayHider.setHidden(strip, false);
+            }
+            assertEquals("the strip stays away with the switch off", View.VISIBLE, strip.getVisibility());
+        }
+    }
+
     /** A column that doesn't settle is measured once and then left for half a second. */
     @Test
     public void aColumnThatWontSettleIsTriedAgainOnlyAfterHalfASecond() {

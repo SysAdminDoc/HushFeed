@@ -1640,7 +1640,15 @@ Restoring seen history,Đang khôi phục lịch sử đã xem
 Restoring your settings,Đang khôi phục cài đặt của bạn
 Resume videos after scrolling,Tiếp tục phát video sau khi cuộn
 Keep the For You list after a restart,Giữ danh sách Dành cho bạn sau khi khởi động lại
-"For You opens at the video you left, even after TikTok was closed. The videos around it come back too, and new ones follow below. Kept for two days.","Dành cho bạn mở lại đúng video bạn đang xem dở, kể cả sau khi đã đóng TikTok. Các video xung quanh cũng trở lại, và video mới nối tiếp bên dưới. Danh sách được giữ trong hai ngày."
+"For You opens at the video you left, even after TikTok was closed. The videos around it come back too, and new ones follow below.","Dành cho bạn mở lại đúng video bạn đang xem dở, kể cả sau khi đã đóng TikTok. Các video xung quanh cũng trở lại, và video mới nối tiếp bên dưới."
+12 hours,12 giờ
+2 days,2 ngày
+24 hours,24 giờ
+3 days,3 ngày
+6 hours,6 giờ
+"Counted from the last video you watched. After that, For You starts over.","Tính từ video cuối cùng bạn xem. Sau đó, Dành cho bạn bắt đầu lại từ đầu."
+How long the For You list is kept,Thời gian giữ danh sách Dành cho bạn
+Refresh For You,Làm mới Dành cho bạn
 Retry,Thử lại
 Return a copy with the fields below changed,Trả về một bản sao với các trường bên dưới đã thay đổi
 Return after using a TikTok feature to see every gate read during the recording.,Quay lại đây sau khi sử dụng tính năng của TikTok để xem mọi cổng được đọc trong quá trình ghi hình.

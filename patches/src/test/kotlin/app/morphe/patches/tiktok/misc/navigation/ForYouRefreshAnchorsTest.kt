@@ -161,6 +161,25 @@ class ForYouRefreshAnchorsTest {
     }
 
     /**
+     * Refresh For You in the Home menu (#790) calls the wrapper on the page its onViewCreated gave,
+     * from another class, once that page says its view is still up.
+     */
+    @Test
+    fun `the page the menu refreshes can be told and asked on every fixture`() {
+        for (apk in Fixtures.apks()) {
+            val build = Build(apk)
+            val fragment = build.byType.getValue(FOR_YOU_FRAGMENT)
+            assertEquals("${apk.name}: onViewCreated", 1, fragment.methods.count { it.name == "onViewCreated" })
+            val wrapper = build.methods.single { (classDef, method) -> ForYouRefreshWrapperFingerprint.takes(method, classDef) }.second
+            assertTrue("${apk.name}: ${wrapper.name} isn't public", AccessFlags.PUBLIC.isSet(wrapper.accessFlags))
+            val parents = generateSequence(fragment) { build.byType[it.superclass] }
+            assertTrue("${apk.name}: no isViewValid", parents.any { parent ->
+                parent.methods.any { it.name == "isViewValid" && it.returnType == "Z" && it.parameterTypes.isEmpty() }
+            })
+        }
+    }
+
+    /**
      * The wrapper is the method that asks with TikTok's Home-tap trigger. A method of the fragment
      * that asks the refresh with some other trigger is not TikTok's own reload of the feed.
      */

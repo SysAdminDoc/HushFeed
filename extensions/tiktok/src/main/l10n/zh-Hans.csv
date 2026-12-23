@@ -1473,7 +1473,15 @@ Restoring seen history,恢复看到的历史
 Restoring your settings,恢复你的设置
 Resume videos after scrolling,滚动后恢复视频
 Keep the For You list after a restart,重启后保留“推荐”列表
-"For You opens at the video you left, even after TikTok was closed. The videos around it come back too, and new ones follow below. Kept for two days.",即使 TikTok 被关闭，“推荐”也会从你上次看到的视频开始。前后的视频也会恢复，新视频接在下面。列表保留两天.
+"For You opens at the video you left, even after TikTok was closed. The videos around it come back too, and new ones follow below.",即使 TikTok 被关闭，“推荐”也会从你上次看到的视频开始。前后的视频也会恢复，新视频接在下面.
+12 hours,12 小时
+2 days,2 天
+24 hours,24 小时
+3 days,3 天
+6 hours,6 小时
+"Counted from the last video you watched. After that, For You starts over.",从你看的最后一个视频开始计算。之后“推荐”会重新开始.
+How long the For You list is kept,“推荐”列表保留多久
+Refresh For You,刷新“推荐”
 Retry,重试
 Return a copy with the fields below changed,返回以下字段已更改的副本
 Return after using a TikTok feature to see every gate read during the recording.,使用 TikTok 功能后返回以查看记录期间读取的每个门.

@@ -67,7 +67,8 @@ public class TabHoldMenuTest {
     private static BooleanSetting[] picked() {
         return new BooleanSetting[] {
                 Settings.HOLD_HOME_SEARCH, Settings.HOLD_HOME_FOLLOWING, Settings.HOLD_HOME_FRIENDS,
-                Settings.HOLD_HOME_OTHER_TABS, Settings.HOLD_HOME_CREATE, Settings.HOLD_HOME_SETTINGS,
+                Settings.HOLD_HOME_OTHER_TABS, Settings.HOLD_HOME_REFRESH, Settings.HOLD_HOME_CREATE,
+                Settings.HOLD_HOME_SETTINGS,
                 Settings.HOLD_INBOX_READ_RECEIPTS,
                 Settings.HOLD_PROFILE_SETTINGS, Settings.HOLD_PROFILE_WATCH_HISTORY,
                 Settings.HOLD_PROFILE_ACTIVITY_CENTER, Settings.HOLD_PROFILE_SWITCH_ACCOUNT};
@@ -262,6 +263,52 @@ public class TabHoldMenuTest {
         for (BooleanSetting setting : picked()) setting.save(setting == Settings.HOLD_HOME_CREATE);
         home.performLongClick();
         assertEquals("Create alone still makes a menu", Arrays.asList("Create"), rows());
+    }
+
+    /** #790: with a Home tap and a pull down both keeping the feed, the menu still gets a fresh one. */
+    @Test public void refreshForYouIsARowOnceItIsPickedAndLoadsTheFeedOverWhateverIsKept() {
+        turnOn();
+        NavigationTabsFilter.filterTopTabs(tabs("Following", "For You"));
+        home.performLongClick();
+        assertFalse("it was in the menu before it was picked", rows().contains("Refresh For You"));
+
+        Settings.HOLD_HOME_REFRESH.save(true);
+        Settings.KEEP_FOR_YOU_ON_TAB_TAP.save(true);
+        Settings.KEEP_FOR_YOU_ON_PULL_DOWN.save(true);
+        List<Object> asked = new ArrayList<>();
+        FeedRefresh.refreshForTests = page -> asked.add(page);
+        ForYouPage page = new ForYouPage();
+        FeedRefresh.forYouIs(page);
+        try {
+            home.performLongClick();
+            tap("Refresh For You");
+            assertEquals("the page TikTok has up", Collections.singletonList((Object) page), asked);
+            assertEquals("Home goes to For You first", 1, Host.opened.size());
+
+            // TikTok closed that page and hasn't made another. It loads as it's made.
+            page.up = false;
+            home.performLongClick();
+            tap("Refresh For You");
+            assertEquals("a page that's gone was asked", 1, asked.size());
+            assertEquals(2, Host.opened.size());
+        } finally {
+            Settings.KEEP_FOR_YOU_ON_TAB_TAP.resetToDefault();
+            Settings.KEEP_FOR_YOU_ON_PULL_DOWN.resetToDefault();
+            FeedRefresh.resetForTests();
+        }
+
+        for (BooleanSetting setting : picked()) setting.save(setting == Settings.HOLD_HOME_REFRESH);
+        home.performLongClick();
+        assertEquals("alone it still makes a menu", Arrays.asList("Refresh For You"), rows());
+    }
+
+    /** TikTok's For You page as far as the refresh asks. */
+    public static final class ForYouPage {
+        boolean up = true;
+
+        public boolean isViewValid() {
+            return up;
+        }
     }
 
     @Test public void forYouIsARowOnlyWhileTheTabNamesAreHidden() {

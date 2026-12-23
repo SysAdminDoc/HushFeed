@@ -140,6 +140,7 @@ public class KeptFeedTest {
         Settings.REMOVE_ADS.resetToDefault();
         Settings.HIDE_PAID_PARTNERSHIP.resetToDefault();
         Settings.KEEP_FOR_YOU_LIST.resetToDefault();
+        Settings.KEEP_FOR_YOU_LIST_HOURS.resetToDefault();
     }
 
     private static List<Aweme> videos(int from, int to) {
@@ -364,6 +365,36 @@ public class KeptFeedTest {
         assertNull(KeptFeed.reject(saved, "48.3.3", saved.at + 47 * hour));
         assertEquals("it's too old", KeptFeed.reject(saved, "48.3.3", saved.at + 49 * hour));
         assertEquals("a clock set back", "it's too old", KeptFeed.reject(saved, "48.3.3", saved.at - hour));
+    }
+
+    /** #790 */
+    @Test
+    public void howLongAListIsGoodForIsTheReadersPick() throws Exception {
+        leaveAt(videos(0, 9), 4);
+        KeptFeed.Saved saved = KeptFeed.read(KeptFeed.file());
+        long hour = 60 * 60 * 1000L;
+        for (int hours : new int[]{6, 12, 24, 72}) {
+            Settings.KEEP_FOR_YOU_LIST_HOURS.save(String.valueOf(hours));
+            assertNull(hours + " hours", KeptFeed.reject(saved, "48.3.3", saved.at + (hours - 1) * hour));
+            assertEquals(hours + " hours", "it's too old", KeptFeed.reject(saved, "48.3.3", saved.at + (hours + 1) * hour));
+        }
+        Settings.KEEP_FOR_YOU_LIST_HOURS.save("a while");
+        assertNull("no number is two days", KeptFeed.reject(saved, "48.3.3", saved.at + 47 * hour));
+        assertEquals("it's too old", KeptFeed.reject(saved, "48.3.3", saved.at + 49 * hour));
+    }
+
+    /** #790: TikTok started on another tab, and Refresh For You came before the feed was ever up. */
+    @Test
+    public void aFreshForYouAskedForBeforeItOpensDropsTheList() throws Exception {
+        leaveAt(videos(0, 9), 4);
+        KeptFeed.restartForTests();
+        assertTrue("the list is waiting", KeptFeed.replacesColdStart());
+        KeptFeed.forget();
+        assertFalse(KeptFeed.replacesColdStart());
+        FeedItemList own = new FeedItemList();
+        assertSame(own, KeptFeed.coldStart(own));
+        Utils.awaitBackgroundTasksForTests();
+        assertFalse("it would come back on the next start", KeptFeed.file().exists());
     }
 
     @Test

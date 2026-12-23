@@ -1014,6 +1014,8 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting HOLD_HOME_FRIENDS = new BooleanSetting("hold_home_friends", TRUE);
     /** Every other feed tab TikTok's Home has: Community, STEM, Shop and the like. */
     public static final BooleanSetting HOLD_HOME_OTHER_TABS = new BooleanSetting("hold_home_other_tabs", TRUE);
+    /** A fresh For You, for a reader whose Home tap and pull down keep the feed (#790). */
+    public static final BooleanSetting HOLD_HOME_REFRESH = new BooleanSetting("hold_home_refresh", FALSE);
     /** TikTok's camera, for a bottom bar without its Create button (#784). */
     public static final BooleanSetting HOLD_HOME_CREATE = new BooleanSetting("hold_home_create", FALSE);
     /** On, since holding Home opens these settings without the menu. */
@@ -1473,6 +1475,9 @@ public class Settings extends BaseSettings {
     );
     /** Read as the app leaves the screen and again on the next start, so no restart (#761). */
     public static final BooleanSetting KEEP_FOR_YOU_LIST = new BooleanSetting("keep_for_you_list", FALSE);
+    /** How many hours the list is good for (#790). */
+    public static final StringSetting KEEP_FOR_YOU_LIST_HOURS =
+            new StringSetting("keep_for_you_list_hours", "48", false, Setting.parent(KEEP_FOR_YOU_LIST));
     public static final BooleanSetting OPEN_EXTERNAL_LINKS = new BooleanSetting("open_external_links", TRUE);
     public static final BooleanSetting ALWAYS_SHOW_PUBLISH_DATE = new BooleanSetting("always_show_publish_date", TRUE, true);
     public static final BooleanSetting PUBLISH_DATE_EXACT_TIME = new BooleanSetting("publish_date_exact_time", FALSE);

@@ -384,9 +384,14 @@ public final class PlaybackPreferenceCategory extends ConditionalPreferenceCateg
                     context,
                     "Keep the For You list after a restart",
                     "For You opens at the video you left, even after TikTok was closed. The videos "
-                            + "around it come back too, and new ones follow below. Kept for two days.",
+                            + "around it come back too, and new ones follow below.",
                     Settings.KEEP_FOR_YOU_LIST
             ));
+            addPreference(new ChoicePreference(context, "How long the For You list is kept",
+                    Settings.KEEP_FOR_YOU_LIST_HOURS,
+                    new String[]{"6 hours", "12 hours", "24 hours", "2 days", "3 days"},
+                    new String[]{"6", "12", "24", "48", "72"})
+                    .withNote("Counted from the last video you watched. After that, For You starts over."));
         }
         if (SettingsStatus.videoCoverDelayEnabled) {
             addPreference(new TogglePreference(context, "Delay video covers",

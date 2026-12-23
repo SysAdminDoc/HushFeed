@@ -462,6 +462,7 @@
       "HOLD_HOME_FOLLOWING",
       "HOLD_HOME_FRIENDS",
       "HOLD_HOME_OTHER_TABS",
+      "HOLD_HOME_REFRESH",
       "HOLD_HOME_CREATE",
       "HOLD_HOME_SETTINGS",
       "HOLD_HOME_HIDDEN_TABS",
@@ -1026,6 +1027,7 @@
     "Resume videos after scrolling": [
       "RESUME_VIDEO_AFTER_SCROLL",
       "KEEP_FOR_YOU_LIST",
+      "KEEP_FOR_YOU_LIST_HOURS",
       "DELAY_VIDEO_COVERS"
     ],
     "Sanitize sharing links": [

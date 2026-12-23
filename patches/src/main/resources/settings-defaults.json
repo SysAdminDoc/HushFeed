@@ -462,6 +462,7 @@
       "hold_home_following",
       "hold_home_friends",
       "hold_home_other_tabs",
+      "hold_home_refresh",
       "hold_home_create",
       "hold_home_settings",
       "hold_home_hidden_tabs",
@@ -1026,6 +1027,7 @@
     "Resume videos after scrolling": [
       "resume_video_after_scroll",
       "keep_for_you_list",
+      "keep_for_you_list_hours",
       "delay_video_covers"
     ],
     "SIM spoof": [
@@ -4545,6 +4547,12 @@
       "type": "boolean",
       "default": true
     },
+    "hold_home_refresh": {
+      "field": "HOLD_HOME_REFRESH",
+      "key": "hold_home_refresh",
+      "type": "boolean",
+      "default": false
+    },
     "hold_home_search": {
       "field": "HOLD_HOME_SEARCH",
       "key": "hold_home_search",
@@ -4782,6 +4790,12 @@
       "key": "keep_for_you_list",
       "type": "boolean",
       "default": false
+    },
+    "keep_for_you_list_hours": {
+      "field": "KEEP_FOR_YOU_LIST_HOURS",
+      "key": "keep_for_you_list_hours",
+      "type": "string",
+      "default": "48"
     },
     "keep_for_you_on_pull_down": {
       "field": "KEEP_FOR_YOU_ON_PULL_DOWN",

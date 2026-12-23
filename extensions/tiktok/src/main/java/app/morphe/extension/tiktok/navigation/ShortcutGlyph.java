@@ -37,8 +37,8 @@ public final class ShortcutGlyph extends Drawable {
         return image;
     }
 
-    /** The last six are only in the menu on a held tab ({@link TabHoldMenu}). */
-    enum Kind { CLOCK, BELL, BOOKMARK, GEAR, PERSON, PEOPLE, FEED, CHECKS, SWITCH, PLUS }
+    /** The last seven are only in the menu on a held tab ({@link TabHoldMenu}). */
+    enum Kind { CLOCK, BELL, BOOKMARK, GEAR, PERSON, PEOPLE, FEED, CHECKS, SWITCH, PLUS, REFRESH }
 
     private final Kind kind;
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -170,6 +170,17 @@ public final class ShortcutGlyph extends Drawable {
                 canvas.drawRoundRect(oval, side * 0.18f, side * 0.18f, paint);
                 canvas.drawLine(x - side * 0.16f, y, x + side * 0.16f, y, paint);
                 canvas.drawLine(x, y - side * 0.16f, x, y + side * 0.16f, paint);
+                break;
+            }
+            case REFRESH: {
+                // Most of a circle, open at the upper right, with its arrowhead at the end there.
+                float radius = side * 0.32f;
+                oval.set(x - radius, y - radius, x + radius, y + radius);
+                canvas.drawArc(oval, 0, 315, false, paint);
+                float tipX = x + radius * 0.71f;
+                float tipY = y - radius * 0.71f;
+                canvas.drawLine(tipX, tipY, tipX, tipY - side * 0.17f, paint);
+                canvas.drawLine(tipX, tipY, tipX - side * 0.17f, tipY, paint);
                 break;
             }
         }

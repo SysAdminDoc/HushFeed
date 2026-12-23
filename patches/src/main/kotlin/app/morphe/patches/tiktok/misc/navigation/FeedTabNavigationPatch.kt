@@ -596,6 +596,24 @@ val feedTabNavigationPatch = bytecodePatch(
             }
         }
 
+        // Refresh For You in a held Home tab's menu (#790) goes through that wrapper too, on the
+        // page TikTok put up last. p1 is the stub's spare argument, so the body needs no register
+        // the compiled stub may lack.
+        mutableClassDefBy(FOR_YOU_FRAGMENT).methods.single { it.name == "onViewCreated" }.addInstruction(
+            0,
+            "invoke-static/range {p0 .. p0}, $FEED_REFRESH_CLASS_DESCRIPTOR->forYouIs(Ljava/lang/Object;)V",
+        )
+        mutableClassDefBy(FEED_REFRESH_CLASS_DESCRIPTOR).methods.single { it.name == "startRefresh" }.addInstructions(
+            0,
+            """
+                check-cast p0, $FOR_YOU_FRAGMENT
+                const/4 p1, 0x1
+                invoke-virtual { p0, p1 }, $FOR_YOU_FRAGMENT->${ForYouRefreshWrapperFingerprint.method.name}(Z)Z
+                move-result p1
+                return p1
+            """,
+        )
+
         // A pull down is kept at the refresh panel's pull listener, before it asks the fragment
         // to refresh and before it tells the feed and the fragment's other refresh listeners, any
         // of which loads the feed. The listener reads its fragment the same way to begin with.

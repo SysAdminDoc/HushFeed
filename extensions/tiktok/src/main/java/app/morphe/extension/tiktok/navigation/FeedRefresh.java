@@ -4,7 +4,14 @@
  */
 package app.morphe.extension.tiktok.navigation;
 
+import android.app.Activity;
+
+import java.lang.ref.WeakReference;
+
+import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.diagnostics.HookStatus;
+import app.morphe.extension.tiktok.blockauthor.Reflect;
+import app.morphe.extension.tiktok.interaction.KeptFeed;
 import app.morphe.extension.tiktok.settings.Settings;
 
 /**
@@ -20,6 +27,9 @@ import app.morphe.extension.tiktok.settings.Settings;
  * the feed on their own. Either way a kept refresh ends the way TikTok ends one that arrives while
  * the feed is still loading, which the patch writes: the spinner stops and TikTok's refresh-end
  * event goes out, which turns the Home icon back from its refresh arrow.
+ *
+ * <p>With both kept, Refresh For You in a held Home tab's menu is the way to a fresh feed (#790). It
+ * goes through that same wrapper, so nothing here stops it.
  */
 public final class FeedRefresh {
     static final String FAMILY = "for you refresh";
@@ -27,6 +37,8 @@ public final class FeedRefresh {
 
     /** Set right before the fragment's own wrapper asks for a refresh, and spent by that ask. */
     private static boolean throughWrapper;
+    /** The For You page TikTok made last. The main thread's own. */
+    private static WeakReference<Object> forYou = new WeakReference<>(null);
 
     private FeedRefresh() {
     }
@@ -65,8 +77,49 @@ public final class FeedRefresh {
         return true;
     }
 
+    /** Said by the patch as TikTok puts the For You page's view up. */
+    public static void forYouIs(Object fragment) {
+        forYou = new WeakReference<>(fragment);
+    }
+
+    /**
+     * Goes to For You and has TikTok load it from the top, whatever the switches keep. TikTok says
+     * so itself when the phone is offline, and the feed stays. False when TikTok has no For You to
+     * go to.
+     */
+    static boolean startOver(Activity activity) {
+        Object page = forYou.get();
+        // TikTok started on another tab hasn't made the page yet. It loads as it's made, so all
+        // there is to take away is the list it would put back.
+        boolean up = page != null && Boolean.TRUE.equals(Reflect.invoke(page, "isViewValid"));
+        if (!up) KeptFeed.forget();
+        boolean there = FeedTabs.open(activity, NavigationTabOptions.HOT);
+        if (!up) return there;
+        boolean started = startRefresh(page, 0);
+        Logger.printInfo(() -> "Refresh For You from the menu: " + (started ? "asked" : "TikTok said no"));
+        return true;
+    }
+
+    /**
+     * Has the For You page refresh through its own wrapper, and says whether TikTok took it. The
+     * patch replaces this body. {@code spare} is always 0: the patched body uses it as its working
+     * register, since the compiled stub may have none of its own.
+     */
+    static boolean startRefresh(Object page, int spare) {
+        return refreshForTests != null && refreshForTests.apply(page);
+    }
+
+    /** Stands in for the patched body in a test. */
+    interface Refresh {
+        boolean apply(Object page);
+    }
+
+    static Refresh refreshForTests;
+
     static void resetForTests() {
         throughWrapper = false;
+        forYou = new WeakReference<>(null);
+        refreshForTests = null;
     }
 
     /** Whether a pull down on {@code fragment}'s feed ends before it reloads anything. */

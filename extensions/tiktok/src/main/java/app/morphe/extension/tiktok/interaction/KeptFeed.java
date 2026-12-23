@@ -100,8 +100,9 @@ public final class KeptFeed {
     static final int PROVEN_MS = 2000;
     /** The most JSON the list holds before it's packed. A video is around 100 KB of it. */
     static final int MOST_BYTES = 8 * 1024 * 1024;
-    /** A list older than this is dropped, and the feed starts over. */
-    static final long MOST_AGE_MS = 48 * 60 * 60 * 1000L;
+    private static final long HOUR_MS = 60 * 60 * 1000L;
+    /** The hours a list is good for when the setting holds something that isn't a number of them. */
+    private static final int USUAL_HOURS = 48;
     /** How long a quick return waits for the list to be written. TikTok holds its own request for 1.5 s. */
     private static final int SAVE_WAIT_MS = 1200;
     /** What TikTok marks a video read back from its feed cache with. */
@@ -253,6 +254,22 @@ public final class KeptFeed {
         }
     }
 
+    /**
+     * Drops the list, for a reader who asks for a fresh For You before this start has put it back.
+     * Called on the main thread.
+     */
+    public static void forget() {
+        closed = false;
+        opening = null;
+        synchronized (LOCK) {
+            looked = true;
+            unpacked = null;
+            ready = null;
+            readyId = null;
+        }
+        Utils.runOnBackgroundThread(KeptFeed::delete);
+    }
+
     /** Forgets that this process already looked for a list. */
     private static void startOver() {
         synchronized (LOCK) {
@@ -355,10 +372,21 @@ public final class KeptFeed {
         Logger.printInfo(() -> "Kept For You list read: " + count + " videos in " + took + " ms");
     }
 
+    /** A list older than this is dropped, and the feed starts over. */
+    private static long mostAgeMs() {
+        int hours;
+        try {
+            hours = Integer.parseInt(Settings.KEEP_FOR_YOU_LIST_HOURS.get().trim());
+        } catch (NumberFormatException notANumber) {
+            hours = USUAL_HOURS;
+        }
+        return (hours > 0 ? hours : USUAL_HOURS) * HOUR_MS;
+    }
+
     /** Why {@code saved} can't be put back, or null when it can. */
     static String reject(Saved saved, String version, long now) {
         if (!saved.version.equals(version)) return "TikTok was updated";
-        if (saved.at > now || now - saved.at > MOST_AGE_MS) return "it's too old";
+        if (saved.at > now || now - saved.at > mostAgeMs()) return "it's too old";
         return saved.videos.isEmpty() ? "it's empty" : null;
     }
 

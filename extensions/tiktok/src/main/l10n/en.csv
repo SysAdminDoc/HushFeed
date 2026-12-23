@@ -172,14 +172,19 @@ source,target
 1 unwatched offline video left,1 unwatched offline video left
 1 video left,1 video left
 "1, from Background play in the long-press menu","1, from Background play in the long-press menu"
+12 hours,12 hours
 2 GB reached. Recording goes on in a new video.,2 GB reached. Recording goes on in a new video.
+2 days,2 days
 2 seconds,2 seconds
 2 taps a second,2 taps a second
 "2, from Keep playing in the background","2, from Keep playing in the background"
 200 chats saved. Reset one first.,200 chats saved. Reset one first.
+24 hours,24 hours
+3 days,3 days
 3 seconds,3 seconds
 4 taps a second,4 taps a second
 5 seconds,5 seconds
+6 hours,6 hours
 6 taps a second,6 taps a second
 8 taps a second,8 taps a second
 A LIVE in the feed can count down and take you into the room on its own. This keeps you in the feed until you tap it.,A LIVE in the feed can count down and take you into the room on its own. This keeps you in the feed until you tap it.
@@ -815,6 +820,7 @@ Count a video as seen after,Count a video as seen after
 Count history saved to %1$s,Count history saved to %1$s
 Count my comments,Count my comments
 Count my likes and follows,Count my likes and follows
+"Counted from the last video you watched. After that, For You starts over.","Counted from the last video you watched. After that, For You starts over."
 "Countries that keep their two letters with Three letters picked. Separate codes with commas, like FJ, PNG.","Countries that keep their two letters with Three letters picked. Separate codes with commas, like FJ, PNG."
 Country and date opacity,Country and date opacity
 Country and date text size,Country and date text size
@@ -1120,7 +1126,7 @@ For Hushfeed's settings and messages. TikTok keeps its own language.,For Hushfee
 "For OLED screens. Each landscape or square video sits a little higher or lower than the last, so its edges don't stay on the same pixels. The buttons and the caption stay put.","For OLED screens. Each landscape or square video sits a little higher or lower than the last, so its edges don't stay on the same pixels. The buttons and the caption stay put."
 For You,For You
 "For You only. Separate words or phrases with commas, like #recipe, cooking. A video stays only when its caption or hashtags match one, with the same rules as Blocked caption words. A batch with no match keeps one video so the feed keeps moving. Leave it empty to show everything.","For You only. Separate words or phrases with commas, like #recipe, cooking. A video stays only when its caption or hashtags match one, with the same rules as Blocked caption words. A batch with no match keeps one video so the feed keeps moving. Leave it empty to show everything."
-"For You opens at the video you left, even after TikTok was closed. The videos around it come back too, and new ones follow below. Kept for two days.","For You opens at the video you left, even after TikTok was closed. The videos around it come back too, and new ones follow below. Kept for two days."
+"For You opens at the video you left, even after TikTok was closed. The videos around it come back too, and new ones follow below.","For You opens at the video you left, even after TikTok was closed. The videos around it come back too, and new ones follow below."
 "For You plays your saved offline videos when it can't load new ones, but only the ones you haven't watched, and it holds some of those back. This hands it every one, and once you've watched them all, it starts over.","For You plays your saved offline videos when it can't load new ones, but only the ones you haven't watched, and it holds some of those back. This hands it every one, and once you've watched them all, it starts over."
 For You tab name,For You tab name
 "For You, Following and the other feed tabs stay behind a calm panel and won't swipe. Messages, profiles and search work as usual, a link to one video still opens that video, and the app opens on Inbox instead of the feed.","For You, Following and the other feed tabs stay behind a calm panel and won't swipe. Messages, profiles and search work as usual, a link to one video still opens that video, and the app opens on Inbox instead of the feed."
@@ -1578,6 +1584,7 @@ How far a double tap on the left or right third moves the video. A double tap in
 How far each edge press moves the video.,How far each edge press moves the video.
 "How fast each of your videos grew, and which times of day your videos did best in their first days. It can be saved as a CSV from here.","How fast each of your videos grew, and which times of day your videos did best in their first days. It can be saved as a CSV from here."
 How long each photo stays on screen in a video made from a photo post. A post with just one photo runs as long as its sound. A story's video runs as long as the story does.,How long each photo stays on screen in a video made from a photo post. A post with just one photo runs as long as its sound. A story's video runs as long as the story does.
+How long the For You list is kept,How long the For You list is kept
 "How many accounts to save, counted from the top of the list, up to %1$s. With 0 it saves only the accounts already loaded.","How many accounts to save, counted from the top of the list, up to %1$s. With 0 it saves only the accounts already loaded."
 How many collections to show before More.,How many collections to show before More.
 How many lines of a long comment show before more.,How many lines of a long comment show before more.
@@ -2543,6 +2550,7 @@ Recording this LIVE's screen from now,Recording this LIVE's screen from now
 Recording what the feed filters keep and hide. Tap to stop and save it in %1$s.,Recording what the feed filters keep and hide. Tap to stop and save it in %1$s.
 "Recording. Use a feature, then come back to stop.","Recording. Use a feature, then come back to stop."
 Recovered recording saved to %1$s,Recovered recording saved to %1$s
+Refresh For You,Refresh For You
 Refresh values,Refresh values
 Refresh your Inbox,Refresh your Inbox
 Refreshing TikTok's current values…,Refreshing TikTok's current values…

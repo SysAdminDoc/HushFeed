@@ -1782,6 +1782,8 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting HIDE_CAPTION_SEARCH_WORDS = new BooleanSetting("hide_caption_search_words", FALSE);
     /** Leaves the hashtags out of a caption's text before TikTok measures it (#777). */
     public static final BooleanSetting HIDE_CAPTION_HASHTAGS = new BooleanSetting("hide_caption_hashtags", FALSE);
+    /** Keeps See translation, Translating and See original from showing under a caption (#777). */
+    public static final BooleanSetting HIDE_CAPTION_TRANSLATE_LINK = new BooleanSetting("hide_caption_translate_link", FALSE);
     /** Native description and creator name, independently of spoken subtitles. Zero keeps TikTok's size. */
     public static final IntegerSetting FEED_DESCRIPTION_TEXT_SIZE =
             new IntegerSetting("feed_description_text_size", 0).withRange(0, 48);

@@ -436,7 +436,8 @@ public class FeedTextSizeTest {
 
     /** A caption already laid out keeps its marks, hashtags and link until it's laid out again (#777). */
     @Test public void aCaptionSwitchRebuildsTheCaptionOnScreen() {
-        for (var setting : java.util.Arrays.asList(Settings.HIDE_CAPTION_SEARCH_WORDS, Settings.HIDE_CAPTION_HASHTAGS)) {
+        for (var setting : java.util.Arrays.asList(Settings.HIDE_CAPTION_SEARCH_WORDS, Settings.HIDE_CAPTION_HASHTAGS,
+                Settings.HIDE_CAPTION_TRANSLATE_LINK)) {
             try (var activity = Robolectric.buildActivity(MainActivity.class).setup().visible()) {
                 Object owner = new Object();
                 View caption = text(activity.get(), 16, "My cat");

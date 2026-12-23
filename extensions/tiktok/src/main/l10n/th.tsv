@@ -4745,3 +4745,6 @@ Hide the thin light line along the top edge of the bottom bar, on the feed and o
 # context: Settings > Comments, a switch. First comment is the small label TikTok puts under a comment
 Hide the First comment label	ซ่อนป้าย "ความคิดเห็นแรก"
 Hide the label TikTok puts under the first comment on a video. The comment stays.	ซ่อนป้ายที่ TikTok ใส่ไว้ใต้ความคิดเห็นแรกของวิดีโอ ตัวความคิดเห็นยังอยู่
+# context: Settings > Feed screen, a switch. See translation, Translating and See original are TikTok's own link texts under a caption
+Hide See translation under captions	ซ่อน "ดูคำแปล" ใต้คำบรรยาย
+Hide the See translation link under captions, on videos and photo posts, and the Translating and See original texts that take its place. A caption TikTok translates by itself still shows translated.	ซ่อนลิงก์ "ดูคำแปล" ใต้คำบรรยาย ทั้งในวิดีโอและโพสต์รูปภาพ รวมถึงข้อความ "กำลังแปล" และ "ดูต้นฉบับ" ที่ขึ้นมาแทน คำบรรยายที่ TikTok แปลให้เองยังแสดงเป็นคำแปลเหมือนเดิม

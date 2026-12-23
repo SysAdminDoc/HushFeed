@@ -686,6 +686,12 @@ public final class InterfacePreferenceCategory extends ConditionalPreferenceCate
                     "Leave the hashtags out of captions, on videos and photo posts. The rest of the text stays, and a caption with nothing but hashtags takes no room.",
                     Settings.HIDE_CAPTION_HASHTAGS
             ));
+            addPreference(new TogglePreference(
+                    context,
+                    "Hide See translation under captions",
+                    "Hide the See translation link under captions, on videos and photo posts, and the Translating and See original texts that take its place. A caption TikTok translates by itself still shows translated.",
+                    Settings.HIDE_CAPTION_TRANSLATE_LINK
+            ));
         }
         if (SettingsStatus.videoOverlaysEnabled) {
             addPreference(new TogglePreference(

@@ -543,7 +543,8 @@
     ],
     "Hide caption extras": [
       "HIDE_CAPTION_SEARCH_WORDS",
-      "HIDE_CAPTION_HASHTAGS"
+      "HIDE_CAPTION_HASHTAGS",
+      "HIDE_CAPTION_TRANSLATE_LINK"
     ],
     "Hide comment popup ads": [
       "HIDE_COMMENT_EGGS"

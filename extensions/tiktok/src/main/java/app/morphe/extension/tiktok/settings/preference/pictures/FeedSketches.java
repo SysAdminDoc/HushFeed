@@ -358,6 +358,12 @@ final class FeedSketches {
         p.text(33, TABS - 4, 14, p.accent);
     }
 
+    /** The link on a line of its own under the caption. */
+    static void hideCaptionTranslateLink(Phone p, boolean on) {
+        feed(p, USUAL, 0);
+        if (!on) p.text(4, TABS - 4, 24, p.accent);
+    }
+
     static void hideBottomBarLine(Phone p, boolean on) {
         feed(p, USUAL, 0);
         if (!on) p.rect(0, TABS - 0.6f, WIDTH, TABS + 0.6f, 0, p.accent);

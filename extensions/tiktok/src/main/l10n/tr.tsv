@@ -4742,3 +4742,6 @@ Hide the thin light line along the top edge of the bottom bar, on the feed and o
 # context: Settings > Comments, a switch. First comment is the small label TikTok puts under a comment
 Hide the First comment label	"İlk yorum" etiketini gizle
 Hide the label TikTok puts under the first comment on a video. The comment stays.	TikTok'un bir videodaki ilk yorumun altına koyduğu etiketi gizler. Yorum kalır.
+# context: Settings > Feed screen, a switch. See translation, Translating and See original are TikTok's own link texts under a caption
+Hide See translation under captions	Açıklamaların altındaki "Çeviriyi gör" bağlantısını gizle
+Hide the See translation link under captions, on videos and photo posts, and the Translating and See original texts that take its place. A caption TikTok translates by itself still shows translated.	Videolarda ve fotoğraf gönderilerinde açıklamaların altındaki "Çeviriyi gör" bağlantısını ve yerine geçen "Çevriliyor" ile "Orijinali gör" yazılarını gizler. TikTok'un kendiliğinden çevirdiği açıklama yine çevrilmiş görünür.

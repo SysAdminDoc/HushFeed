@@ -12,6 +12,7 @@ Every Hushfeed release, newest first.
 * New `Hide hashtags in captions` switch on the Feed screen page, for videos and photo posts. The rest of the caption stays without a gap where they were, and one with nothing but hashtags takes no room (#777).
 * New `Hide the line above the bottom bar` switch on the Feed screen page. It takes away the thin light line along the bar's top edge, the one that shows most under a photo post (#777).
 * New `Hide the First comment label` switch on the Comments page. The first comment on a video looks like any other then (#777).
+* New `Hide See translation under captions` switch on the Feed screen page, for videos and photo posts. The Translating and See original texts that take its place go too. A caption TikTok translates by itself still shows translated (#777).
 
 ### Changes
 

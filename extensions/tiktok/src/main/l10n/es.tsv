@@ -4742,3 +4742,6 @@ Hide the thin light line along the top edge of the bottom bar, on the feed and o
 # context: Settings > Comments, a switch. First comment is the small label TikTok puts under a comment
 Hide the First comment label	Ocultar la etiqueta «Primer comentario»
 Hide the label TikTok puts under the first comment on a video. The comment stays.	Oculta la etiqueta que TikTok pone bajo el primer comentario de un video. El comentario se queda.
+# context: Settings > Feed screen, a switch. See translation, Translating and See original are TikTok's own link texts under a caption
+Hide See translation under captions	Ocultar «Ver traducción» bajo las descripciones
+Hide the See translation link under captions, on videos and photo posts, and the Translating and See original texts that take its place. A caption TikTok translates by itself still shows translated.	Oculta el enlace «Ver traducción» bajo las descripciones, en videos y publicaciones de fotos, y los textos «Traduciendo» y «Ver original» que ocupan su lugar. Una descripción que TikTok traduce por su cuenta se sigue viendo traducida.

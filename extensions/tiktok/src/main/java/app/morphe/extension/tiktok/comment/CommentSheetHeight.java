@@ -200,6 +200,21 @@ public final class CommentSheetHeight {
     }
 
     /**
+     * Injection point, on the least room TikTok leaves beside the video it moves up over the comments,
+     * or 0 and below for none asked, which is what the comments send (#791). TikTok grows the video to
+     * the height of the room over the sheet. A sheet that's shorter than its own leaves more room than a
+     * wide video has height for, and the video lost its sides. With any room asked for, TikTok holds the
+     * video to the width of the screen and centers it over the sheet. Never throws.
+     */
+    public static int sideSpace(int asked) {
+        try {
+            return asked <= 0 && share() > 0 ? 1 : asked;
+        } catch (Throwable failure) {
+            return asked;
+        }
+    }
+
+    /**
      * Injection point, on the sheet's mode as its sizing reads it. A mode of 0 or below sends the
      * sheet to a fixed height that never asks for the tall one, and TikTok 48.3.3 opens the tall
      * sheet only at exactly 1, so with the switch on, or a height picked, every mode becomes 1.

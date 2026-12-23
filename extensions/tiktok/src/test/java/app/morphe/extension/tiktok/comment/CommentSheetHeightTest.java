@@ -76,6 +76,21 @@ public class CommentSheetHeightTest {
         assertEquals("paused, TikTok's answer stands", 1, shown.invoke(null, 1));
     }
 
+    /** #791: over a shorter sheet TikTok grew a wide video past both sides of the screen. */
+    @Test public void aSheetSizedHereAsksForAWholePictureAboveIt() {
+        for (int asked : new int[] {-1, 0, 24}) assertEquals("TikTok's height", asked, CommentSheetHeight.sideSpace(asked));
+        Settings.COMMENT_SHEET_HEIGHT.save("60");
+        assertEquals(1, CommentSheetHeight.sideSpace(-1));
+        assertEquals(1, CommentSheetHeight.sideSpace(0));
+        assertEquals("a sheet that asks for its own room keeps it", 24, CommentSheetHeight.sideSpace(24));
+        PausedProcess.set(true);
+        try {
+            assertEquals("paused", -1, CommentSheetHeight.sideSpace(-1));
+        } finally {
+            PausedProcess.set(false);
+        }
+    }
+
     @Test public void switchedOnEveryModeBecomesTheTallOne() {
         Settings.COMMENTS_FULL_HEIGHT.save(true);
         assertEquals("a mode of 0 never asks for the height, so it becomes one that does",

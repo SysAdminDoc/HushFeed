@@ -9,12 +9,15 @@ import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.fieldAccess
 import app.morphe.patcher.methodCall
 import app.morphe.patcher.patch.PatchException
+import app.morphe.patcher.patch.mutableClassDefBy
 import app.morphe.patcher.string
+import app.morphe.patcher.util.proxy.mutableTypes.MutableClass
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.patcher.util.smali.ExternalLabel
 import app.morphe.patches.tiktok.misc.settings.configurableBytecodePatch as bytecodePatch
 import app.morphe.patches.shared.compat.AppCompatibilities
 import app.morphe.patches.tiktok.interaction.feedtoolbar.ShrinkVideoSearchIconVisibilityFingerprint
+import app.morphe.patches.tiktok.interaction.videooverlays.CommentSheetShrinkFingerprint
 import app.morphe.patches.tiktok.misc.extension.sharedExtensionPatch
 import app.morphe.patches.tiktok.misc.settings.SettingsStatusLoadFingerprint
 import app.morphe.patches.tiktok.misc.settings.settingsPatch
@@ -23,6 +26,7 @@ import app.morphe.util.addInstruction
 import app.morphe.util.addInstructions
 import app.morphe.util.addInstructionsAtControlFlowLabel
 import app.morphe.util.addInstructionsWithLabels
+import app.morphe.util.getFreeRegisterProvider
 import app.morphe.util.getReference
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
@@ -390,6 +394,51 @@ internal fun sizeSheetHeight(height: MutableMethod, sibling: Method, panels: Lis
     )
 }
 
+/** Where the comments' report to the player has its new shrink options, and the register they're in. */
+internal class ShrinkOptionsSite(val index: Int, val options: Int, val type: String)
+
+/**
+ * The comments tell the player on every step how much of the sheet shows, with shrink options they
+ * make right there with TikTok's defaults (`LX/1QvS;->LLLII(FF)V` on 48.3.3). The site is right
+ * after the options are made.
+ */
+internal fun shrinkOptionsSite(report: Method): ShrinkOptionsSite {
+    fun fail(): Nothing = throw PatchException("$PATCH: the comments no longer make the video's shrink options")
+    val instructions = report.implementation?.instructions?.toList() ?: fail()
+    val at = instructions.indices.singleOrNull { index ->
+        instructions[index].opcode == Opcode.INVOKE_DIRECT && instructions[index].getReference<MethodReference>()?.let {
+            it.name == "<init>" && it.parameterTypes.isEmpty()
+        } == true
+    } ?: fail()
+    val options = (instructions[at] as FiveRegisterInstruction).registerC
+    if (options > 15) fail()
+    return ShrinkOptionsSite(at + 1, options, instructions[at].getReference<MethodReference>()!!.definingClass)
+}
+
+/**
+ * Keeps a wide video's sides on screen above a sheet that's shorter than TikTok's. The video is
+ * grown to the height of the room over the sheet, and only the options' one number, the least room
+ * to leave beside it, holds it to the width of the screen. The comments leave that number out.
+ */
+internal fun MutableMethod.keepPictureSides(options: MutableClass) {
+    val site = shrinkOptionsSite(this)
+    val sides = options.fields.singleOrNull { it.type == "I" && !AccessFlags.STATIC.isSet(it.accessFlags) }
+        ?: throw PatchException("$PATCH: the video's shrink options no longer hold one number")
+    val value = getFreeRegisterProvider(site.index, 1, listOf(site.options)).getFreeRegister4Bit()
+    // It's written from outside its class here, which a final field doesn't allow.
+    sides.accessFlags = sides.accessFlags and AccessFlags.FINAL.value.inv()
+    val field = "${sides.definingClass}->${sides.name}:I"
+    addInstructions(
+        site.index,
+        """
+            iget v$value, v${site.options}, $field
+            invoke-static {v$value}, $EXTENSION->sideSpace(I)I
+            move-result v$value
+            iput v$value, v${site.options}, $field
+        """,
+    )
+}
+
 @Suppress("unused")
 val commentSheetHeightPatch = bytecodePatch(
     name = "Open the comments at full height",
@@ -433,6 +482,13 @@ val commentSheetHeightPatch = bytecodePatch(
         resize.keepPanelHeight(panelHeightWrites(resize, "Landroid/widget/FrameLayout\$LayoutParams;").take(1))
         val inputCheck = CommentInputCheckFingerprint.method
         inputCheck.keepPanelHeight(panelHeightWrites(inputCheck, "Landroid/view/ViewGroup\$LayoutParams;"))
+
+        val report = CommentSheetShrinkFingerprint.methodOrNull
+        if (report == null) {
+            println("[$PATCH] The comments don't move the video on this build.")
+        } else {
+            report.keepPictureSides(mutableClassDefBy(shrinkOptionsSite(report).type))
+        }
 
         // TikTok lays a search icon over the shrunken video while comments are open. At full
         // height there is no video above the sheet, so the icon sat on its close button (#435).

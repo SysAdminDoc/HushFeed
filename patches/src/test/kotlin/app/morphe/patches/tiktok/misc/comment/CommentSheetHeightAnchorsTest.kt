@@ -1,8 +1,11 @@
 package app.morphe.patches.tiktok.misc.comment
 
 import app.morphe.Fixtures
+import app.morphe.patcher.util.proxy.mutableTypes.MutableClass
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
+import app.morphe.patches.tiktok.interaction.videooverlays.CommentSheetShrinkFingerprint
 import app.morphe.takes
+import app.morphe.util.RegisterLiveness
 import app.morphe.util.getReference
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
@@ -20,6 +23,7 @@ import com.android.tools.smali.dexlib2.iface.instruction.ThreeRegisterInstructio
 import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
+import com.android.tools.smali.dexlib2.iface.reference.StringReference
 import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -331,6 +335,57 @@ class CommentSheetHeightAnchorsTest {
     }
 
     /** The registers an instruction names, the one it writes first where it writes one. */
+    /**
+     * The options TikTok shrinks the video with hold one number, the least room beside the video.
+     * The code that places the video names it in its log, and with none given it lets the video
+     * grow past the sides of the screen.
+     */
+    @Test
+    fun `a wide video above the comments is held to the width of the screen`() {
+        Fixtures.forEachDeclared { apk ->
+            val methods = methodsOf(apk).toList()
+            val report = methods.single { (classDef, method) ->
+                method.parameterTypes.size == 2 && CommentSheetShrinkFingerprint.takes(method, classDef)
+            }.second
+            val type = shrinkOptionsSite(report).type
+            val stockOptions = methods.first { it.first.type == type }.first
+            val options = MutableClass(stockOptions)
+            val hooked = MutableMethod(report)
+            hooked.keepPictureSides(options)
+
+            val before = report.implementation!!.instructions.toList()
+            val after = hooked.implementation!!.instructions.toList()
+            val call = after.indexOfFirst { it.getReference<MethodReference>()?.definingClass == SHEET_EXTENSION }
+            assertEquals("sideSpace", after[call].getReference<MethodReference>()!!.name)
+            assertEquals(listOf(Opcode.IGET, Opcode.INVOKE_STATIC, Opcode.MOVE_RESULT, Opcode.IPUT),
+                after.subList(call - 1, call + 3).map { it.opcode })
+            assertEquals(before.map { it.opcode.kind() }, (after.take(call - 1) + after.drop(call + 3)).map { it.opcode.kind() })
+            val made = (after[call - 2] as FiveRegisterInstruction).registerC
+            val read = after[call - 1] as TwoRegisterInstruction
+            val write = after[call + 2] as TwoRegisterInstruction
+            assertEquals(listOf(made, made), listOf(read.registerB, write.registerB))
+            assertEquals(read.registerA, write.registerA)
+            // Nothing the report still needs is in the register it borrows.
+            assertTrue(read.registerA !in RegisterLiveness.of(report).liveInto(call - 1))
+
+            val number = after[call + 2].getReference<FieldReference>()!!
+            val field = options.fields.single { it.name == number.name }
+            assertTrue("a final field can't be written from here", !AccessFlags.FINAL.isSet(field.accessFlags))
+            val placing = methods.filter { (_, method) ->
+                method.implementation?.instructions?.any {
+                    it.getReference<StringReference>()?.string == ", params.minHorizontalSpaceLeft="
+                } == true
+            }
+            assertTrue("${apk.name}: nothing names the room beside the video", placing.isNotEmpty())
+            for ((_, method) in placing) {
+                val reads = method.implementation!!.instructions.mapNotNull { it.getReference<FieldReference>() }
+                    .filter { it.definingClass == type && it.type == "I" }
+                assertTrue("${apk.name}: ${method.definingClass} reads ${reads.map { it.name }}",
+                    reads.isNotEmpty() && reads.all { it.name == number.name })
+            }
+        }
+    }
+
     private fun registersNamed(instruction: Instruction): List<Int> = when (instruction) {
         is RegisterRangeInstruction -> (instruction.startRegister until instruction.startRegister + instruction.registerCount).toList()
         is FiveRegisterInstruction -> listOf(

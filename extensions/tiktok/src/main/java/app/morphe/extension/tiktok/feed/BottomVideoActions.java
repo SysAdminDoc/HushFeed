@@ -45,6 +45,91 @@ final class BottomVideoActions extends LinearLayout {
         setClipChildren(false);
     }
 
+    /**
+     * The buttons on show share the row in equal parts, each with its icon in the middle of its
+     * part. A LinearLayout goes by the width in every slot's layout params, and TikTok writes that
+     * too: with the heart's slot back at the width of its content, the heart took that much off
+     * the others first. TikTok also keeps the icon at one end of its slot, the heart's at the
+     * other end than the rest, so Like and Save stood close together with Share far off (#781).
+     */
+    @Override
+    protected void onMeasure(int widthSpec, int heightSpec) {
+        int width = MeasureSpec.getSize(widthSpec);
+        int height = MeasureSpec.getSize(heightSpec);
+        setMeasuredDimension(width, height);
+        int part = width / Math.max(1, shownSlots());
+        for (int i = 0; i < getChildCount(); i++) {
+            View slot = getChildAt(i);
+            if (slot.getVisibility() == GONE) continue;
+            // An empty slot is still measured, or it never passes on that its button came back.
+            slot.measure(MeasureSpec.makeMeasureSpec(shows(slot) ? part : 0, MeasureSpec.EXACTLY),
+                    MeasureSpec.makeMeasureSpec(height, MeasureSpec.EXACTLY));
+        }
+    }
+
+    @Override
+    protected void onLayout(boolean changed, int left, int top, int right, int bottom) {
+        int width = right - left;
+        int height = bottom - top;
+        int shown = shownSlots();
+        int at = 0;
+        for (int i = 0; i < getChildCount(); i++) {
+            View slot = getChildAt(i);
+            if (slot.getVisibility() == GONE) continue;
+            if (!shows(slot)) {
+                slot.layout(0, 0, 0, height);
+                continue;
+            }
+            int middle = Math.round(width * (2 * at++ + 1) / (2f * shown));
+            if (getLayoutDirection() == LAYOUT_DIRECTION_RTL) middle = width - middle;
+            // Where the icon lands in the slot is only known once the slot is laid out.
+            slot.layout(0, 0, slot.getMeasuredWidth(), height);
+            slot.offsetLeftAndRight(middle - iconMiddle(slot));
+        }
+    }
+
+    private int shownSlots() {
+        int shown = 0;
+        for (int i = 0; i < getChildCount(); i++) if (shows(getChildAt(i))) shown++;
+        return shown;
+    }
+
+    /** Whether TikTok has a button in {@code slot} on this video. */
+    private static boolean shows(View slot) {
+        if (slot.getVisibility() == GONE) return false;
+        if (!(slot instanceof ViewGroup group) || group.getChildCount() == 0) return true;
+        for (int i = 0; i < group.getChildCount(); i++) {
+            if (group.getChildAt(i).getVisibility() != GONE) return true;
+        }
+        return false;
+    }
+
+    /** The middle of the icon in {@code slot}, or of what's in there when nothing is icon-sized. */
+    private static int iconMiddle(View slot) {
+        List<View> icons = new ArrayList<>();
+        VideoOverlayHider.collectIcons(slot, icons);
+        View icon = null;
+        for (int i = 0; i < icons.size() && icon == null; i++) {
+            if (inView(icons.get(i), slot)) icon = icons.get(i);
+        }
+        if (icon == null && slot instanceof ViewGroup group) {
+            for (int i = 0; i < group.getChildCount() && icon == null; i++) {
+                if (group.getChildAt(i).getVisibility() != GONE) icon = group.getChildAt(i);
+            }
+        }
+        if (icon == null) return slot.getWidth() / 2;
+        float middle = icon.getWidth() / 2f;
+        for (View at = icon; at != slot; at = (View) at.getParent()) middle += at.getLeft();
+        return Math.round(middle);
+    }
+
+    private static boolean inView(View icon, View slot) {
+        for (View at = icon; at != slot; at = (View) at.getParent()) {
+            if (at.getVisibility() != VISIBLE) return false;
+        }
+        return true;
+    }
+
     static boolean active() {
         return !ROWS.isEmpty();
     }

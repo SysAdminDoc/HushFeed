@@ -192,6 +192,54 @@ public class ShortPictureOverBarTest {
         feed.surface.setTranslationY(0f);
     }
 
+    /** TikTok's step of the comments opening: the picture smaller, and moved up over the sheet. */
+    private static void shrink(View picture, float scale, float up) {
+        picture.setScaleX(scale);
+        picture.setScaleY(scale);
+        picture.setTranslationY(-up);
+    }
+
+    /** A new height for the space makes TikTok size the picture again, small and behind the comments (#791). */
+    @Test
+    public void theCommentsOpeningChangesNothingAroundAShortPicture() {
+        Settings.SEE_THROUGH_BOTTOM_BAR.save(true);
+        for (int height : SHORT) {
+            feed.playShort(WIDTH, height);
+            feed.settle();
+            int space = feed.space.getHeight();
+            for (float step : new float[] {0.98f, 0.75f, 0.5f, 0.75f, 0.98f}) {
+                shrink(feed.surface, step, 1200f * (1f - step));
+                feed.settle();
+                assertEquals(height + " at " + step + ": the space's height", space, feed.space.getHeight());
+                assertEquals(height + " at " + step + ": the scale", step, feed.surface.getScaleY(), 0f);
+            }
+            shrink(feed.surface, 1f, 0f);
+            feed.settle();
+            assertPlace(height + " with the comments closed", SOLID);
+        }
+    }
+
+    /** The same for a picture grown to its cell, whose first step down is from more than 1. */
+    @Test
+    public void theCommentsOpeningChangesNothingAroundAGrownPicture() {
+        Settings.SEE_THROUGH_BOTTOM_BAR.save(true);
+        feed.playFull(WIDTH, 1920);
+        feed.settle();
+        float grown = feed.surface.getScaleY();
+        assertTrue("it wasn't grown: " + grown, grown > 1.04f);
+        int space = feed.space.getHeight();
+        for (float step : new float[] {(1f + grown) / 2f, 0.9f, 0.5f, 0.9f}) {
+            shrink(feed.surface, step, 1200f * (grown - step));
+            feed.settle();
+            assertEquals("at " + step + ": the space's height", space, feed.space.getHeight());
+            assertEquals("at " + step + ": the scale", step, feed.surface.getScaleY(), 0f);
+        }
+        shrink(feed.surface, grown, 0f);
+        feed.settle();
+        assertEquals("the space with the comments closed", space, feed.space.getHeight());
+        assertTrue("it stops short of the bottom: " + feed.drawnBottom(), feed.drawnBottom() >= HEIGHT);
+    }
+
     /** Clear display hides the tabs, and TikTok leaves the picture where it was. */
     @Test
     public void aHiddenBarLeavesThePictureAlone() {

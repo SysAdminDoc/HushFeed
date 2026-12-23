@@ -327,6 +327,19 @@ public final class SeeThroughStatusBar {
         return scale;
     }
 
+    /**
+     * Whether TikTok has {@code view} drawn smaller than it rests, as it does with the comments open.
+     * A picture this grew rests at the scale this wrote, so its first steps down count from there.
+     */
+    static boolean shrunk(View view) {
+        float scale = view.getScaleY();
+        if (scale == 1f || wrote(view, scale)) return false;
+        float rests = 1f;
+        float[] written = WROTE.get(view);
+        if (written != null) for (float before : written) rests = Math.max(rests, before);
+        return scale < rests;
+    }
+
     private static boolean wrote(View view, float scale) {
         float[] written = WROTE.get(view);
         if (written == null) return false;

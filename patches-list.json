@@ -5811,6 +5811,15 @@
           "values": null
         },
         {
+          "key": "hold_home_refresh",
+          "title": "Default: hold home refresh",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
           "key": "hold_home_create",
           "title": "Default: hold home create",
           "description": null,
@@ -13079,6 +13088,15 @@
           "required": false,
           "type": "kotlin.Boolean",
           "default": false,
+          "values": null
+        },
+        {
+          "key": "keep_for_you_list_hours",
+          "title": "Default: keep for you list hours",
+          "description": null,
+          "required": false,
+          "type": "kotlin.String",
+          "default": "48",
           "values": null
         },
         {

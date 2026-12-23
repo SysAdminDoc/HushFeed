@@ -10,6 +10,7 @@ import app.morphe.classesOf
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.patches.tiktok.feedfilter.FeedCheckLoadMoreFingerprint
+import app.morphe.patches.tiktok.interaction.cleardisplay.FeedPagerPageSelectedFingerprint
 import app.morphe.patches.tiktok.interaction.offlinevideos.FeedPlayerTasksFingerprint
 import app.morphe.patches.tiktok.interaction.offlinevideos.FeedRequestFingerprint
 import app.morphe.patches.tiktok.interaction.offlinevideos.FeedStrategyFingerprint
@@ -73,7 +74,14 @@ class KeepForYouListTest {
             val request = MutableMethod(stockRequest)
             val stockStash = classes.the(UnwatchedFeedStashFingerprint, version)
             val stash = MutableMethod(stockStash)
-            prepareKeepForYouList(load, take, delivery, move, request, stash)()
+            val stockPager = classes.the(FeedPagerPageSelectedFingerprint, version)
+            val pager = MutableMethod(stockPager)
+            prepareKeepForYouList(load, take, delivery, move, request, stash, pager)()
+
+            // Every feed's pager, before TikTok decides whether to tell its listeners.
+            val pagerCode = pager.code()
+            assertEquals("$extension->pageSelected()V", pagerCode[0].getReference<MethodReference>()?.smali())
+            assertEquals(stockPager.code().map { it.opcode.kind() }, pagerCode.drop(1).map { it.opcode.kind() })
 
             val loadCode = load.code()
             assertEquals("$extension->replacesColdStart()Z", loadCode[0].getReference<MethodReference>()?.smali())
@@ -188,6 +196,7 @@ class KeepForYouListTest {
                         classes.the(FeedPanelMoveFingerprint, version),
                         MutableMethod(classes.the(FeedCacheRequestFingerprint, version)),
                         MutableMethod(classes.the(UnwatchedFeedStashFingerprint, version)),
+                        MutableMethod(classes.the(FeedPagerPageSelectedFingerprint, version)),
                     )()
                 }
                 val preload = {

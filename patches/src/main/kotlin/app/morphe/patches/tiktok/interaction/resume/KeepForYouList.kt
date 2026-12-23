@@ -99,6 +99,9 @@ internal object FeedPanelMoveFingerprint : Fingerprint(
  * before it asks for anything. [stash] is where they go in, and stays empty while the extension has
  * a list of its own. TikTok empties it through the same method, with null.
  *
+ * [pager] is TikTok's video pager telling its listeners it went to another page. That's where the
+ * extension hears the reader moved on, so the place is on the phone before the app is closed (#789).
+ *
  * Finds and checks everything first, and answers the writes.
  */
 internal fun prepareKeepForYouList(
@@ -108,6 +111,7 @@ internal fun prepareKeepForYouList(
     move: Method,
     request: MutableMethod,
     stash: MutableMethod,
+    pager: MutableMethod,
 ): () -> Unit {
     fun missing(what: String): Nothing = throw PatchException("$NAME: could not locate $what.")
     load.requireLocals(NAME, 1)
@@ -165,6 +169,7 @@ internal fun prepareKeepForYouList(
     }
 
     return {
+        pager.addInstructions(0, "invoke-static {}, $KEPT_FEED->pageSelected()V")
         stash.addInstructionsWithLabels(
             0,
             """

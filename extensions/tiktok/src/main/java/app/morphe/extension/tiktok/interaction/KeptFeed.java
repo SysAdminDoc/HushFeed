@@ -8,8 +8,12 @@ import android.app.Activity;
 import android.app.Application;
 import android.content.Context;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.os.SystemClock;
 
+import java.io.BufferedInputStream;
+import java.io.BufferedOutputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
@@ -17,12 +21,20 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.OutputStream;
 import java.lang.ref.WeakReference;
 import java.lang.reflect.Method;
 import java.nio.charset.Charset;
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Future;
 import java.util.concurrent.FutureTask;
 import java.util.concurrent.TimeUnit;
@@ -44,18 +56,27 @@ import com.ss.android.ugc.aweme.feed.model.FeedItemList;
 /**
  * For You where it was left, after the app was closed (#761).
  *
- * <p>When the app leaves the screen, the videos around the one on screen go to a file, each as the
- * JSON TikTok's own feed cache keeps a video as. On the next start they take the place of the
- * list TikTok caches for a cold start, and the pager is put on the same video before it's first
- * drawn. TikTok adds its first page from the server below a cold start list, so new videos carry
- * on under the last one. Nothing is asked of the server beyond what a start always asks.
+ * <p>The videos around the one on screen are on the phone, each in a file of its own as the JSON
+ * TikTok's own feed cache keeps a video as, and one more file says which they are and which is on
+ * screen. On the next start they take the place of the list TikTok caches for a cold start, and the
+ * pager is put on the same video before it's first drawn. TikTok adds its first page from the
+ * server below a cold start list, so new videos carry on under the last one. Nothing is asked of
+ * the server beyond what a start always asks.
+ *
+ * <p>All of it is written while the reader watches, a moment after each new video, and once more as
+ * the app leaves the screen. Swiped out of Recents right after a video, TikTok is often gone before
+ * it hears that it left the screen, and the next start had an older list or none (#789). A video is
+ * turned into text once, and again after it was on screen, since a like is part of it.
+ *
+ * <p>The server doesn't know what was on that list, so its next pages can hold the same videos.
+ * They're taken out of a page before the feed gets it.
  *
  * <p>A video's links run out after a day or so. The player leaves out the ones past their time and
  * plays from TikTok's own play address, which every video carries and which answers with a fresh
  * link, so an old video still plays.
  *
- * <p>The file is used once: it goes before the list is handed over, so a list TikTok can't take
- * can't spoil the start after it.
+ * <p>The list is used once: the file that names it goes before it's handed over, and comes back
+ * only when the feed has held for a moment. A list TikTok can't take can't spoil the start after it.
  *
  * <p>TikTok swiped out of Recents often keeps its process, and it asks for a cold start list only
  * once per process. The next opening is a start to whoever left, so TikTok is made to ask again.
@@ -64,13 +85,20 @@ import com.ss.android.ugc.aweme.feed.model.FeedItemList;
 @SuppressWarnings("unused")
 public final class KeptFeed {
     static final String FILE_NAME = "hushfeed-for-you";
+    private static final String FOLDER_NAME = "hushfeed-for-you-videos";
     private static final String FAMILY = "kept For You list";
-    private static final int FORMAT = 1;
+    private static final int FORMAT = 2;
     /** How many videos above the one on screen are kept. */
     static final int ABOVE = 20;
     /** How many videos below the one on screen are kept. */
     static final int BELOW = 30;
-    /** The most JSON the file holds before it's packed. A video is around 100 KB of it. */
+    /** How many videos already shown are remembered, so the server's pages can't bring them again. */
+    private static final int MOST_KNOWN = 300;
+    /** How long a new video has to stay before the place is written. A quick run of swipes is one write. */
+    static final int SETTLE_MS = 300;
+    /** How long a list the feed just took has to hold before it's written. */
+    static final int PROVEN_MS = 2000;
+    /** The most JSON the list holds before it's packed. A video is around 100 KB of it. */
     static final int MOST_BYTES = 8 * 1024 * 1024;
     /** A list older than this is dropped, and the feed starts over. */
     static final long MOST_AGE_MS = 48 * 60 * 60 * 1000L;
@@ -92,6 +120,13 @@ public final class KeptFeed {
     /** So a test can change the app version a list belongs to. */
     static volatile String versionForTests;
 
+    /** Held for a whole save, so two of them never write the same video. Taken before LOCK. */
+    private static final Object SAVING = new Object();
+    /** The videos on the phone, by id, with the length of their JSON. */
+    private static final Map<String, Integer> STORED = new ConcurrentHashMap<>();
+    /** Videos that were on screen since they were stored. */
+    private static final Set<String> TOUCHED = Collections.newSetFromMap(new ConcurrentHashMap<>());
+
     private static final Object LOCK = new Object();
     // Guarded by LOCK.
     private static boolean looked;
@@ -105,6 +140,10 @@ public final class KeptFeed {
     private static volatile boolean closed;
     /** The latest write, which may still be going. */
     private static volatile Future<?> saving;
+    /** The number of the latest write. An older one still waiting has nothing to add. */
+    private static volatile int latest;
+    /** The videos shown before this start, oldest first. */
+    private static volatile Set<String> shownBefore = Collections.emptySet();
 
     // The main thread's own.
     private static WeakReference<Activity> home = new WeakReference<>(null);
@@ -112,18 +151,28 @@ public final class KeptFeed {
     private static WeakReference<Application> followed = new WeakReference<>(null);
     private static Activity front;
     private static String lastSaved;
+    /** Whether the last save was the one for leaving the screen. */
+    private static boolean lastLeft;
+    private static String lastCurrent;
+
+    private static final Handler MAIN = new Handler(Looper.getMainLooper());
+    private static final Runnable KEEP = () -> keep(false);
 
     private KeptFeed() {
     }
 
-    /** What the file holds. */
+    /** What's on the phone. */
     static final class Saved {
         String version;
         String account;
         long at;
         /** The video on screen. */
         String current;
+        /** The ids of the videos below that could be read, and their JSON, in the same order. */
+        List<String> ids = new ArrayList<>();
         List<String> videos = new ArrayList<>();
+        /** The videos shown up to then, oldest first. */
+        Set<String> shown = new LinkedHashSet<>();
     }
 
     private static boolean isOn() {
@@ -252,8 +301,8 @@ public final class KeptFeed {
         File file = file();
         if (file == null || !file.exists()) return;
         Saved saved = unpacked;
-        if (saved == null && isOn() && file.length() <= MOST_BYTES) saved = read(file);
-        String why = saved == null ? "the option is off or the file is too big"
+        if (saved == null && isOn()) saved = read(file);
+        String why = saved == null ? "the option is off"
                 : reject(saved, version(), System.currentTimeMillis());
         if (why == null && !saved.account.equals(account())) {
             if (!last) {
@@ -293,6 +342,12 @@ public final class KeptFeed {
         }
         Object request = Reflect.invoke(list.items.get(0), "getRequestId");
         if (request instanceof String && !((String) request).isEmpty()) list.requestId = (String) request;
+        for (int i = 0; i < saved.ids.size(); i++) {
+            STORED.put(saved.ids.get(i), saved.videos.get(i).getBytes(UTF_8).length);
+        }
+        Set<String> shown = new LinkedHashSet<>(saved.shown);
+        shown.addAll(saved.ids);
+        shownBefore = shown;
         ready = list;
         readyId = openAt(order, ids(list.items), next);
         int count = list.items.size();
@@ -329,6 +384,8 @@ public final class KeptFeed {
             home = new WeakReference<>(Utils.getActivity());
             closed = false;
             follow();
+            if (isOn()) keepIn(PROVEN_MS);
+            else if (folder() != null && folder().exists()) Utils.runOnBackgroundThread(KeptFeed::delete);
             String wanted = opening;
             opening = null;
             if (wanted == null) return;
@@ -337,10 +394,46 @@ public final class KeptFeed {
             // Zero is where the pager is already.
             if (at > 0) {
                 forYou.getClass().getMethod(setCurrentItem, int.class, boolean.class).invoke(forYou, at, false);
+                // That's a new page to the pager, and not yet a list that held.
+                if (isOn()) keepIn(PROVEN_MS);
             }
             HookStatus.bound(FAMILY, at < 0 ? "the video wasn't in the list" : "opened at video " + (at + 1));
         } catch (Throwable problem) {
             HookStatus.threw(FAMILY, "position", problem);
+        }
+    }
+
+    /**
+     * Called on the main thread as one of TikTok's video pagers goes to another page, whichever feed
+     * it's in and whatever kind of post the page holds.
+     */
+    public static void pageSelected() {
+        if (panel.get() != null) keepIn(SETTLE_MS);
+    }
+
+    private static void keepIn(int ms) {
+        MAIN.removeCallbacks(KEEP);
+        MAIN.postDelayed(KEEP, ms);
+    }
+
+    /**
+     * Called on a worker thread with a page of For You from the server, before the feed has it. Takes
+     * out the videos the reader was shown before this start. Within one run TikTok sees to that
+     * itself. A page of nothing else stays as it is, since an empty one is an error to TikTok and a
+     * video opened by a link comes as a page of its own.
+     */
+    public static void withoutRepeats(FeedItemList page) {
+        try {
+            Set<String> shown = shownBefore;
+            if (shown.isEmpty() || page == null || page.items == null || !isOn()) return;
+            List<Object> fresh = new ArrayList<>();
+            for (Object video : page.items) if (!shown.contains(id(video))) fresh.add(video);
+            int repeats = page.items.size() - fresh.size();
+            if (repeats == 0 || fresh.isEmpty()) return;
+            page.items = fresh;
+            Logger.printInfo(() -> "Kept For You list: " + repeats + " videos of it came again and were left out");
+        } catch (Throwable problem) {
+            HookStatus.threw(FAMILY, "repeats", problem);
         }
     }
 
@@ -364,7 +457,7 @@ public final class KeptFeed {
 
         @Override public void onActivityStopped(Activity activity) {
             // Another of TikTok's screens resumes before the one under it stops.
-            if (front == null && !activity.isChangingConfigurations()) leave();
+            if (front == null && !activity.isChangingConfigurations()) keep(true);
         }
 
         @Override public void onActivityCreated(Activity activity, Bundle state) { }
@@ -377,12 +470,16 @@ public final class KeptFeed {
             panel = new WeakReference<>(null);
             // The list goes to the next opening, so the place it's left at next is new again.
             lastSaved = null;
+            lastCurrent = null;
             closed = true;
         }
     };
 
-    /** Takes what's on screen on the main thread and writes it on another. */
-    private static void leave() {
+    /**
+     * Takes what's on screen on the main thread and writes it on another. {@code leaving} is for the
+     * app going off screen, which writes the video on screen as it is by then.
+     */
+    private static void keep(boolean leaving) {
         try {
             Object forYou = panel.get();
             if (forYou == null) return;
@@ -401,50 +498,107 @@ public final class KeptFeed {
             if (at < 0) return;
             // The app leaves the screen many times without the feed having moved.
             String state = account + ' ' + id + ' ' + videos.size() + ' ' + id(videos.get(videos.size() - 1));
-            if (state.equals(lastSaved)) return;
+            if (state.equals(lastSaved) && (lastLeft || !leaving)) return;
             lastSaved = state;
-            FutureTask<?> write = new FutureTask<>(() -> save(videos, at, account), null);
+            lastLeft = leaving;
+            TOUCHED.add(id);
+            if (lastCurrent != null) TOUCHED.add(lastCurrent);
+            lastCurrent = id;
+            int turn = ++latest;
+            FutureTask<?> write = new FutureTask<>(() -> save(videos, at, account, turn), null);
             saving = write;
             if (!Utils.runOnBackgroundThread(write)) write.cancel(false);
         } catch (Throwable problem) {
-            HookStatus.threw(FAMILY, "leaving the app", problem);
+            HookStatus.threw(FAMILY, leaving ? "leaving the app" : "watching", problem);
         }
     }
 
     /** Writes the videos around {@code at}. The ones nearest it go first toward the size limit. */
-    static void save(List<?> videos, int at, String account) {
-        try {
-            Codec codec = codec();
-            int first = Math.max(0, at - ABOVE);
-            int last = Math.min(videos.size() - 1, at + BELOW);
-            byte[][] kept = new byte[videos.size()][];
-            int room = MOST_BYTES;
-            for (int step = 0; step <= Math.max(at - first, last - at) && room > 0; step++) {
-                for (int side = 0; side < (step == 0 ? 1 : 2); side++) {
-                    int index = side == 0 ? at + step : at - step;
-                    if (index < first || index > last || !worthKeeping(videos.get(index))) continue;
-                    byte[] json = json(codec, videos.get(index));
-                    if (json == null) continue;
-                    room -= json.length;
-                    if (room <= 0) break;
-                    kept[index] = json;
+    private static void save(List<?> videos, int at, String account, int turn) {
+        synchronized (SAVING) {
+            if (turn != latest) return;
+            try {
+                Codec codec = codec();
+                int first = Math.max(0, at - ABOVE);
+                int last = Math.min(videos.size() - 1, at + BELOW);
+                boolean[] kept = new boolean[videos.size()];
+                int room = MOST_BYTES;
+                int written = 0;
+                for (int step = 0; step <= Math.max(at - first, last - at) && room > 0; step++) {
+                    for (int side = 0; side < (step == 0 ? 1 : 2); side++) {
+                        int index = side == 0 ? at + step : at - step;
+                        if (index < first || index > last || !worthKeeping(videos.get(index))) continue;
+                        String id = id(videos.get(index));
+                        Integer length = STORED.get(id);
+                        boolean stored = length != null && !TOUCHED.contains(id);
+                        byte[] json = stored ? null : json(codec, videos.get(index));
+                        if (!stored && json == null) continue;
+                        room -= stored ? length : json.length;
+                        if (room <= 0) break;
+                        if (!stored) {
+                            if (!store(id, json)) continue;
+                            TOUCHED.remove(id);
+                            written++;
+                        }
+                        kept[index] = true;
+                    }
                 }
+                Set<String> list = new LinkedHashSet<>();
+                for (int i = first; i <= last; i++) if (kept[i]) list.add(id(videos.get(i)));
+                if (list.isEmpty()) {
+                    delete();
+                    return;
+                }
+                // An ad or a LIVE isn't kept, so one on screen hands its place to the next video.
+                int open = at;
+                while (open <= last && !kept[open]) open++;
+                if (open > last) open = at;
+                while (!kept[open]) open--;
+                List<String> shown = new ArrayList<>(shownBefore);
+                for (String id : ids(videos.subList(0, last + 1))) {
+                    shown.remove(id);
+                    if (!id.isEmpty()) shown.add(id);
+                }
+                write(list, id(videos.get(open)), shown.subList(Math.max(0, shown.size() - MOST_KNOWN), shown.size()), account);
+                int count = written;
+                Logger.printInfo(() -> "Kept " + list.size() + " For You videos for the next start, " + count + " of them new");
+            } catch (Throwable problem) {
+                Logger.printException(() -> "Couldn't keep the For You list", problem);
             }
-            List<byte[]> written = new ArrayList<>();
-            for (int i = first; i <= last; i++) if (kept[i] != null) written.add(kept[i]);
-            if (written.isEmpty()) {
-                delete();
-                return;
-            }
-            // An ad or a LIVE isn't kept, so one on screen hands its place to the next video.
-            int open = at;
-            while (open <= last && kept[open] == null) open++;
-            if (open > last) open = at;
-            while (kept[open] == null) open--;
-            write(written, id(videos.get(open)), account);
-            Logger.printInfo(() -> "Kept " + written.size() + " For You videos for the next start");
-        } catch (Throwable problem) {
-            Logger.printException(() -> "Couldn't keep the For You list", problem);
+        }
+    }
+
+    /** Puts one video in its file. */
+    private static boolean store(String id, byte[] json) throws IOException {
+        File folder = folder();
+        if (folder == null || !isFileName(id)) return false;
+        if (!folder.mkdirs() && !folder.isDirectory()) throw new IOException("No folder for the videos");
+        File file = new File(folder, id);
+        File part = new File(folder, id + ".part");
+        try (OutputStream out = new GZIPOutputStream(new FileOutputStream(part), 16 * 1024)) {
+            out.write(json);
+        }
+        replace(part, file);
+        STORED.put(id, json.length);
+        return true;
+    }
+
+    /** TikTok's ids are digits. Anything that could name another place isn't one. */
+    private static boolean isFileName(String id) {
+        if (id.isEmpty() || id.length() > 64) return false;
+        for (int i = 0; i < id.length(); i++) {
+            char c = id.charAt(i);
+            if (!(c >= '0' && c <= '9' || c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c == '_' || c == '-')) return false;
+        }
+        return true;
+    }
+
+    /** A start never sees half a file. */
+    private static void replace(File part, File file) throws IOException {
+        file.delete();
+        if (!part.renameTo(file)) {
+            part.delete();
+            throw new IOException("A file couldn't be put in place");
         }
     }
 
@@ -466,63 +620,98 @@ public final class KeptFeed {
         return item instanceof Aweme && FeedItemsFilter.isPlainVideo((Aweme) item);
     }
 
-    private static void write(List<byte[]> videos, String current, String account) throws IOException {
+    private static void write(Collection<String> videos, String current, List<String> shown, String account) throws IOException {
         File file = file();
         if (file == null) return;
         File part = new File(file.getPath() + ".part");
         synchronized (LOCK) {
-            try (OutputStream raw = new FileOutputStream(part);
-                 DataOutputStream out = new DataOutputStream(new GZIPOutputStream(raw, 16 * 1024))) {
+            // Turned off meanwhile, and what was kept is gone.
+            if (!isOn()) return;
+            try (DataOutputStream out = new DataOutputStream(new BufferedOutputStream(new FileOutputStream(part)))) {
                 out.writeInt(FORMAT);
                 out.writeUTF(version());
                 out.writeUTF(account);
                 out.writeLong(System.currentTimeMillis());
-                out.writeUTF(current == null ? "" : current);
+                out.writeUTF(current);
                 out.writeInt(videos.size());
-                for (byte[] video : videos) {
-                    out.writeInt(video.length);
-                    out.write(video);
-                }
+                for (String video : videos) out.writeUTF(video);
+                out.writeInt(shown.size());
+                for (String video : shown) out.writeUTF(video);
             }
-            // A start never sees half a list.
-            file.delete();
-            if (!part.renameTo(file)) {
-                part.delete();
-                throw new IOException("The list couldn't be put in place");
-            }
+            replace(part, file);
+            STORED.keySet().retainAll(videos);
+            Set<String> names = new HashSet<>(videos);
+            File[] files = folder().listFiles();
+            if (files != null) for (File old : files) if (!names.contains(old.getName())) old.delete();
         }
     }
 
-    /** The file's contents. Throws when it isn't one of these or is cut short. */
+    /**
+     * The list {@code file} names, without the videos that can't be read. Throws when it isn't one of
+     * these or is cut short.
+     */
     static Saved read(File file) throws IOException {
-        try (DataInputStream in = new DataInputStream(new GZIPInputStream(new FileInputStream(file), 16 * 1024))) {
+        Saved saved = new Saved();
+        List<String> names = new ArrayList<>();
+        try (DataInputStream in = new DataInputStream(new BufferedInputStream(new FileInputStream(file)))) {
             if (in.readInt() != FORMAT) throw new IOException("Another format");
-            Saved saved = new Saved();
             saved.version = in.readUTF();
             saved.account = in.readUTF();
             saved.at = in.readLong();
             saved.current = in.readUTF();
             int count = in.readInt();
             if (count < 0 || count > ABOVE + BELOW + 1) throw new IOException("Too many videos");
-            int room = MOST_BYTES;
-            for (int i = 0; i < count; i++) {
-                int length = in.readInt();
-                if (length < 0 || (room -= length) < 0) throw new IOException("Too long");
-                byte[] video = new byte[length];
-                in.readFully(video);
+            for (int i = 0; i < count; i++) names.add(in.readUTF());
+            int shown = in.readInt();
+            if (shown < 0 || shown > MOST_KNOWN) throw new IOException("Too many ids");
+            for (int i = 0; i < shown; i++) saved.shown.add(in.readUTF());
+        }
+        File folder = folder();
+        int room = MOST_BYTES;
+        for (String name : names) {
+            if (folder == null || !isFileName(name)) continue;
+            try {
+                byte[] video = unpack(new File(folder, name), room);
+                room -= video.length;
+                saved.ids.add(name);
                 saved.videos.add(new String(video, UTF_8));
+            } catch (IOException unreadable) {
+                // The rest of the list is still good.
             }
-            return saved;
+        }
+        return saved;
+    }
+
+    private static byte[] unpack(File file, int most) throws IOException {
+        try (InputStream in = new GZIPInputStream(new FileInputStream(file), 16 * 1024)) {
+            ByteArrayOutputStream out = new ByteArrayOutputStream(128 * 1024);
+            byte[] part = new byte[16 * 1024];
+            for (int read; (read = in.read(part)) >= 0; ) {
+                if (out.size() + read > most) throw new IOException("Too long");
+                out.write(part, 0, read);
+            }
+            return out.toByteArray();
         }
     }
 
     private static void delete() {
         synchronized (LOCK) {
+            STORED.clear();
             File file = file();
             if (file == null) return;
             file.delete();
             new File(file.getPath() + ".part").delete();
+            File folder = folder();
+            File[] videos = folder.listFiles();
+            if (videos != null) for (File video : videos) video.delete();
+            folder.delete();
         }
+    }
+
+    /** Where the videos themselves are, next to {@link #file}. */
+    static File folder() {
+        File file = file();
+        return file == null ? null : new File(file.getParentFile(), FOLDER_NAME);
     }
 
     /** Out of Android's backup: the list belongs to this phone and to one account. */
@@ -601,6 +790,12 @@ public final class KeptFeed {
         panel = new WeakReference<>(null);
         front = null;
         lastSaved = null;
+        lastLeft = false;
+        lastCurrent = null;
+        MAIN.removeCallbacks(KEEP);
+        STORED.clear();
+        TOUCHED.clear();
+        shownBefore = Collections.emptySet();
         Application app = followed.get();
         if (app != null) app.unregisterActivityLifecycleCallbacks(SCREENS);
         followed = new WeakReference<>(null);

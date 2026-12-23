@@ -15,6 +15,7 @@ import app.morphe.patcher.patch.PatchException
 import app.morphe.patches.tiktok.misc.settings.configurableBytecodePatch as bytecodePatch
 import app.morphe.patcher.util.smali.ExternalLabel
 import app.morphe.patches.shared.compat.AppCompatibilities
+import app.morphe.patches.tiktok.interaction.cleardisplay.FeedPagerPageSelectedFingerprint
 import app.morphe.patches.tiktok.interaction.offlinevideos.ForYouRefreshFingerprint
 import app.morphe.patches.tiktok.misc.extension.sharedExtensionPatch
 import app.morphe.patches.tiktok.misc.settings.SettingsStatusLoadFingerprint
@@ -116,6 +117,7 @@ val resumeVideoAfterScrollPatch = bytecodePatch(
                 FeedPanelMoveFingerprint.method,
                 FeedCacheRequestFingerprint.method,
                 UnwatchedFeedStashFingerprint.method,
+                FeedPagerPageSelectedFingerprint.method,
             )
         } catch (problem: Exception) {
             if (packageMetadata.versionName in declaredVersions()) throw problem

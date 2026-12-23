@@ -9,11 +9,14 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
+import static org.robolectric.Shadows.shadowOf;
 
 import android.app.Activity;
+import android.os.Looper;
 
 import app.morphe.extension.shared.Utils;
 import app.morphe.extension.tiktok.SignedInUser;
+import app.morphe.extension.tiktok.feedfilter.FeedItemsFilter;
 import app.morphe.extension.tiktok.settings.Settings;
 
 import com.ss.android.ugc.aweme.feed.model.Aweme;
@@ -35,7 +38,9 @@ import java.io.File;
 import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 
 /** For You put back where it was left after the app was closed (#761). */
 @RunWith(RobolectricTestRunner.class)
@@ -77,7 +82,7 @@ public class KeptFeedTest {
     /** RecommendFeedFragmentPanel's own names for its list and its current video. */
     public static final class Panel {
         final List<Aweme> videos;
-        final int current;
+        int current;
         final List<String> moves = new ArrayList<>();
 
         Panel(List<Aweme> videos, int current) {
@@ -460,5 +465,142 @@ public class KeptFeedTest {
         main.pause().stop();
         Utils.awaitBackgroundTasksForTests();
         assertEquals("v6", KeptFeed.read(KeptFeed.file()).current);
+    }
+
+    /** The pager goes to another video, and the reader stays on it for a moment. */
+    private void swipeTo(int current) throws Exception {
+        shown.current = current;
+        KeptFeed.pageSelected();
+        wait(KeptFeed.SETTLE_MS);
+    }
+
+    private static void wait(int ms) throws Exception {
+        shadowOf(Looper.getMainLooper()).idleFor(ms, TimeUnit.MILLISECONDS);
+        Utils.awaitBackgroundTasksForTests();
+    }
+
+    /** Swiped out of Recents right away, TikTok is gone before it hears that it left the screen (#789). */
+    @Test
+    public void theListIsKeptWhileWatchingAndNotOnlyOnTheWayOut() throws Exception {
+        show(videos(0, 14), 0);
+        for (int i = 1; i <= 11; i++) swipeTo(i);
+
+        FeedItemList list = restart(null);
+        assertEquals("nothing was kept", ids(videos(0, 14)), ids(list.items));
+        Panel panel = new Panel(new ArrayList<>(list.items), 0);
+        KeptFeed.arrived(panel, list.items, "moveTo");
+        assertEquals(List.of("11 false"), panel.moves);
+    }
+
+    @Test
+    public void aVideoIsTurnedIntoTextOnceAndAgainOnlyWhenItWasOnScreen() throws Exception {
+        show(videos(0, 9), 0);
+        swipeTo(1);
+        assertEquals("the first save takes them all", ids(videos(0, 9)).size(), written.size());
+        written.clear();
+        swipeTo(2);
+        // A like given while a video was on screen is part of it.
+        assertEquals(List.of("v1", "v2"), sorted(written));
+        written.clear();
+        main.pause().stop();
+        Utils.awaitBackgroundTasksForTests();
+        assertEquals("what was done on the last one", List.of("v2"), written);
+    }
+
+    private static List<String> sorted(List<String> ids) {
+        List<String> sorted = new ArrayList<>(ids);
+        Collections.sort(sorted);
+        return sorted;
+    }
+
+    @Test
+    public void aPageAddedBelowIsKeptAndVideosFarBehindGo() throws Exception {
+        List<Aweme> videos = videos(0, 7);
+        show(videos, 0);
+        swipeTo(7);
+        videos.addAll(videos(8, 60));
+        swipeTo(30);
+        KeptFeed.Saved saved = KeptFeed.read(KeptFeed.file());
+        assertEquals("v30", saved.current);
+        assertEquals(51, saved.videos.size());
+        String[] files = KeptFeed.folder().list();
+        assertEquals("the videos left behind still take room", 51, files.length);
+    }
+
+    @Test
+    public void aListPutBackIsKeptAgainOnceItHeld() throws Exception {
+        leaveAt(videos(0, 9), 4);
+        FeedItemList list = restart(null);
+        shown = new Panel(new ArrayList<>(list.items), 4);
+        KeptFeed.arrived(shown, list.items, "moveTo");
+        wait(KeptFeed.SETTLE_MS);
+        assertFalse("one TikTok can't show would come back on every start", KeptFeed.file().exists());
+        written.clear();
+        wait(KeptFeed.PROVEN_MS);
+        assertEquals("v4", KeptFeed.read(KeptFeed.file()).current);
+        assertEquals("the others are on the phone already", List.of("v4"), written);
+        assertEquals(ids(videos(0, 9)), ids(restart(null).items));
+    }
+
+    @Test
+    public void videosOfTheKeptListDontComeAgainFurtherDown() throws Exception {
+        show(videos(0, 59), 0);
+        swipeTo(40);
+        assertEquals("they're all new until the next start",
+                ids(videos(3, 5)), ids(without(page(videos(3, 5))).items));
+
+        restart(null);
+        List<Aweme> next = videos(38, 41);
+        next.addAll(videos(100, 102));
+        next.addAll(videos(2, 4));
+        assertEquals("one from above, below or before the list", ids(videos(100, 102)), ids(without(page(next)).items));
+        // TikTok shows its error screen for an empty page, and a video opened by a link comes as one.
+        assertEquals(ids(videos(38, 39)), ids(without(page(videos(38, 39))).items));
+
+        // And not on the start after that one either.
+        shown = new Panel(videos(100, 120), 0);
+        KeptFeed.arrived(shown, shown.videos, "moveTo");
+        swipeTo(5);
+        restart(null);
+        next = videos(200, 201);
+        next.addAll(videos(30, 40));
+        next.addAll(videos(104, 106));
+        assertEquals(ids(videos(200, 201)), ids(without(page(next)).items));
+
+        Settings.KEEP_FOR_YOU_LIST.save(false);
+        assertEquals("the option is off", 16, without(page(next)).items.size());
+    }
+
+    private static FeedItemList page(List<Aweme> videos) {
+        FeedItemList page = new FeedItemList();
+        page.items = new ArrayList<>(videos);
+        return page;
+    }
+
+    /** What the feed's own filter leaves of a page from the server. */
+    private static FeedItemList without(FeedItemList page) {
+        FeedItemsFilter.filter(page);
+        return page;
+    }
+
+    @Test
+    public void aVideoWhoseFileIsGoneOrCutShortIsLeftOut() throws Exception {
+        leaveAt(videos(0, 9), 4);
+        assertTrue(new File(KeptFeed.folder(), "v2").delete());
+        Files.write(new File(KeptFeed.folder(), "v7").toPath(), new byte[] {1, 2, 3});
+        assertEquals(List.of("v0", "v1", "v3", "v4", "v5", "v6", "v8", "v9"), ids(restart(null).items));
+    }
+
+    @Test
+    public void turnedOffTheVideosLeaveThePhone() throws Exception {
+        leaveAt(videos(0, 9), 4);
+        FeedItemList list = restart(null);
+        Settings.KEEP_FOR_YOU_LIST.save(false);
+        shown = new Panel(new ArrayList<>(list.items), 4);
+        KeptFeed.arrived(shown, list.items, "moveTo");
+        Utils.awaitBackgroundTasksForTests();
+        assertFalse(KeptFeed.folder().exists());
+        swipeTo(5);
+        assertFalse(KeptFeed.file().exists());
     }
 }

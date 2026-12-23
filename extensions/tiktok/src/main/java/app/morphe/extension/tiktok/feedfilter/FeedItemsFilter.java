@@ -257,6 +257,7 @@ public final class FeedItemsFilter {
     /** The main feed's response, as fetchFeedList returns it. */
     public static void filter(FeedItemList feedItemList) {
         markMainFeed(feedItemList);
+        app.morphe.extension.tiktok.interaction.KeptFeed.withoutRepeats(feedItemList);
         filterList(feedItemList);
     }
 

@@ -455,6 +455,82 @@ public class LivePipArrowsTest {
         }
     }
 
+    /**
+     * #413: Previous LIVE pressed just before Next LIVE's room had settled, as the pager starts back.
+     * Each arrow's wait used to end on its own, so the first one's kept the next room's video alone
+     * with the first room's page set aside, and that page then slid in and stayed hidden: a black
+     * window for good. The first room had no dialog up either, its own having gone the arrow before.
+     */
+    @Test public void goingBackBeforeTheNextRoomSettledShowsTheFirstRoom() {
+        PagedRoom paged = pagedRoom();
+        ReflectionHelpers.setStaticField(PictureInPicture.class, "pictures", pictureReader(new boolean[] {true}));
+        try {
+            FrameLayout[] pages = slidingPages(paged);
+            RoomPage first = new RoomPage(paged, "1", false);
+            paged.current = first;
+            LivePipRecord.addTo(new ArrayList<>());
+            paged.inWindow = true;
+            PictureInPicture.onModeChanged(paged, true);
+            idle(1000);
+
+            LivePipRecord.onMove(1);
+            paged.current = new RoomPage(paged, "2", false);
+            idle(600);
+            paged.pager.scrollTo(0, 350);
+            idle(60);
+            LivePipRecord.onMove(-1);
+            paged.current = first;
+            // The first arrow's wait ends here, with the pager hardly on its way back.
+            idle(200);
+            paged.pager.scrollTo(0, 0);
+            idle(2000);
+            assertTrue("the first room shows", pages[0].getChildAt(0).isShown());
+
+            LivePipRecord.onMove(1);
+            paged.pager.scrollTo(0, 350);
+            idle(2000);
+            assertTrue("the next room shows", pages[1].getChildAt(0).isShown());
+            assertFalse("with the first set aside", pages[0].getChildAt(0).isShown());
+        } finally {
+            closeSmallWindow(paged);
+        }
+    }
+
+    /**
+     * #413: the next room's picture is seen while TikTok can't say yet which room that is. What was
+     * seen is under the last room's dialog all the same, and nothing looks again after it.
+     */
+    @Test public void aPictureSeenWithTheRoomUnknownStillTakesTheLastRoomsDialogDown() {
+        PagedRoom paged = pagedRoom();
+        ReflectionHelpers.setStaticField(PictureInPicture.class, "pictures", pictureReader(new boolean[] {true}));
+        try {
+            RoomPage first = new RoomPage(paged, "1", true);
+            openSmallWindow(paged, first);
+            LivePipRecord.onMove(1);
+            paged.current = null;
+            pageVideo(paged);
+            idle(3000);
+            assertEquals(1, first.window.dismissed);
+        } finally {
+            closeSmallWindow(paged);
+        }
+    }
+
+    /** Two room pages one above the other in the pager, each with its video, the first on screen. */
+    private static FrameLayout[] slidingPages(PagedRoom paged) {
+        paged.pager.current = 0;
+        FrameLayout[] pages = new FrameLayout[2];
+        for (int i = 0; i < pages.length; i++) {
+            pages[i] = new FrameLayout(paged);
+            android.view.TextureView video = new android.view.TextureView(paged);
+            pages[i].addView(video);
+            paged.pager.addView(pages[i]);
+            pages[i].layout(0, i * 350, 200, i * 350 + 350);
+            video.layout(0, 0, 200, 350);
+        }
+        return pages;
+    }
+
     /** #413: an arrow whose room never moved keeps the dialog, which shows that room live. */
     @Test public void anArrowThatWentNowhereKeepsTheRoomsDialog() {
         PagedRoom paged = pagedRoom();

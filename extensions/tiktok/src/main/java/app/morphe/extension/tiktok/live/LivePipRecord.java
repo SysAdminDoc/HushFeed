@@ -576,6 +576,14 @@ public final class LivePipRecord {
         }
     }
 
+    /** The pager an arrow's room hasn't settled in yet, or null. */
+    private static WeakReference<View> settlingIn = new WeakReference<>(null);
+    /** The room that arrow left, and whether an arrow before it that hadn't settled either moved the pager. */
+    private static int settlingFrom;
+    private static boolean settlingMoved;
+    /** The latest arrow. Only its wait ends in a room to keep. */
+    private static int arrow;
+
     /** An arrow was pressed: the room above ({@code -1}) or below ({@code 1}), as a swipe would. */
     static void onMove(int direction) {
         Activity activity = theirsOn.get();
@@ -592,22 +600,33 @@ public final class LivePipRecord {
                 + ", pager " + pager.getWidth() + "x" + pager.getHeight() + " shown " + pager.isShown());
         if (target < 0 || target >= count) return;
         noteLeaving(activity, LiveRecordChip.currentPipPage(activity));
+        boolean quick = settlingIn.get() == pager;
         // The window keeps the room's video alone, with the rooms beside it set aside (#413).
         PictureInPicture.liveRoomMoving(activity, pager);
         try {
             pager.getClass().getMethod("setCurrentItem", int.class).invoke(pager, target);
         } catch (ReflectiveOperationException | RuntimeException failure) {
             Logger.printException(() -> "Could not move the LIVE window to another room", failure);
-            PictureInPicture.liveRoomStayed(activity);
+            // The arrow before this one still ends its wait, and picks the room then.
+            if (!quick) PictureInPicture.liveRoomStayed(activity);
             return;
         }
+        boolean moved = quick && (settlingMoved || from != settlingFrom);
+        settlingIn = new WeakReference<>(pager);
+        settlingFrom = from;
+        settlingMoved = moved;
+        int turn = ++arrow;
         Logger.printDebug(() -> "LIVE window arrow: asked for room " + target + ", pager now on " + currentItem(pager));
         // The new room may set TikTok's buttons again, and either way the arrows follow it. Its
         // video is then kept alone in the window, as the last room's was, and watched for a
-        // picture (#554). A pager that stayed put keeps the room it shows.
+        // picture (#554). A pager that stayed put keeps the room it shows. A quicker second arrow
+        // has the pager on its way again, so only the last one's wait picks a room: the first's
+        // kept the room sliding out and hid the one coming in, a black window for good (#413).
         Utils.runOnMainThreadDelayed(() -> {
             update(activity);
-            if (currentItem(pager) == from) PictureInPicture.liveRoomStayed(activity);
+            if (turn != arrow) return;
+            settlingIn = new WeakReference<>(null);
+            if (!moved && currentItem(pager) == from) PictureInPicture.liveRoomStayed(activity);
             else PictureInPicture.liveRoomSettled(activity);
         }, SETTLED_MS);
     }
@@ -733,14 +752,15 @@ public final class LivePipRecord {
      * Takes down the window dialog of each room page the arrows moved off that's still up, but for
      * the room shown now unless {@code shownToo}. TikTok's page forgets a dialog it takes down
      * itself and only then makes another, so the page forgets this one as well. False when it
-     * can't tell which room is shown, and then every dialog stays. Never throws.
+     * can't tell which room is shown and has to spare that one, and then every dialog stays.
+     * Never throws.
      */
     private static boolean dismissLeftDialogs(Activity activity, boolean shownToo) {
         try {
             if (activity == null || leftOn.get() != activity) return false;
             Object current = LiveRecordChip.currentPipPage(activity);
             String shown = LiveRecordChip.roomKey(LiveRecordChip.roomOf(current));
-            if (shown == null) return false;
+            if (shown == null && !shownToo) return false;
             int taken = 0;
             for (Object page : new ArrayList<>(LEFT_PAGES.keySet())) {
                 if (page == null) continue;

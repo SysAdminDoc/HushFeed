@@ -557,7 +557,7 @@ public final class LivePanelTheme {
      */
     static void darkFills(View root, View sheet, List<View> ink) {
         List<View> filled = new ArrayList<>();
-        darkFills(root, sheet, (sheet != null ? sheet : root).getWidth(), filled, 0);
+        darkFills(root, sheet, sheet != null ? sheet.getWidth() : panelWidth(root), filled, 0);
         ink.clear();
         for (View view : filled) {
             // Under the dark sheet a fill less than half opaque shows the sheet through, so the
@@ -567,6 +567,41 @@ public final class LivePanelTheme {
         for (View view : ink) {
             lightInk(view);
         }
+    }
+
+    /**
+     * How wide a panel with no sheet of its own is: the first fill down its widest views, since on
+     * its side or on a tablet the panel stands beside the LIVE in a window it doesn't fill. The
+     * whole window without one at least half as wide.
+     */
+    private static int panelWidth(View root) {
+        View at = root;
+        for (int depth = 0; at != null && at.getWidth() * 2 >= root.getWidth() && depth <= MAX_TREE_DEPTH; depth++) {
+            Drawable fill = at.getBackground();
+            boolean clear = fill == null
+                    || fill instanceof ColorDrawable && Color.alpha(((ColorDrawable) fill).getColor()) < 128;
+            if (!clear || filledCard(at)) return at.getWidth();
+            View largest = null;
+            for (int i = 0; at instanceof ViewGroup && i < ((ViewGroup) at).getChildCount(); i++) {
+                View child = ((ViewGroup) at).getChildAt(i);
+                if (child.getVisibility() == View.VISIBLE
+                        && (largest == null || size(child) > size(largest))) largest = child;
+            }
+            at = largest;
+        }
+        return root.getWidth();
+    }
+
+    private static long size(View view) {
+        return (long) view.getWidth() * view.getHeight();
+    }
+
+    /** A card view paints its own fill, whatever its background says. */
+    private static boolean filledCard(View view) {
+        if (!cardType(view.getClass())) return false;
+        Object colors = Reflect.invoke(view, "getCardBackgroundColor");
+        return colors instanceof ColorStateList
+                && Color.alpha(((ColorStateList) colors).getDefaultColor()) >= 128;
     }
 
     private static void darkFills(View view, View sheet, int width, List<View> filled, int depth) {

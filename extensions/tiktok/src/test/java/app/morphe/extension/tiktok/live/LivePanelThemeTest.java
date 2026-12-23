@@ -1900,6 +1900,39 @@ public class LivePanelThemeTest {
         }
     }
 
+    /** On its side, or on a tablet, the fan club stands beside the LIVE in a window it doesn't fill. */
+    @Test public void aFanClubNarrowerThanItsWindowIsBlackWithAmoledDarkModeOnToo() {
+        Settings.DARK_LIVE_PANELS.save(true);
+        try {
+            AmoledThemeForTests.use(0xFF000000, true);
+            FrameLayout root = new FrameLayout(dark);
+            FrameLayout box = new FrameLayout(dark);
+            CardView card = new CardView(dark);
+            card.setCardBackgroundColor(Color.WHITE);
+            CardView tile = new CardView(dark);
+            tile.setCardBackgroundColor(Color.WHITE);
+            card.addView(tile, new FrameLayout.LayoutParams(100, 100));
+            FrameLayout.LayoutParams side = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 300);
+            side.leftMargin = 60;
+            box.addView(card, side);
+            root.addView(box, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 300));
+            FansClubPanel panel = new FansClubPanel();
+            panel.overlay = OVERLAY;
+            panel.dialog = dialogWith(root);
+            // The LIVE shows beside the panel, so its window paints nothing itself.
+            panel.dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+
+            LivePanelTheme.darkLivePanel(panel, LayoutInflater.from(dark));
+            layOut(panel.dialog.getWindow().getDecorView());
+            nextFrame(panel.dialog);
+            assertTrue(card.getWidth() > 0 && card.getWidth() < root.getWidth());
+            assertEquals(Color.BLACK, card.getCardBackgroundColor().getDefaultColor());
+            assertEquals("a tile on it", LivePanelTheme.DARK_FILL, tile.getCardBackgroundColor().getDefaultColor());
+        } finally {
+            AmoledThemeForTests.reset();
+        }
+    }
+
     /**
      * #168: the older Video quality picker's card is a fixed white shape and its title a fixed
      * #161823, while its rows read the dark overlay and came out light on the white card.

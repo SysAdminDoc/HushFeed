@@ -174,6 +174,12 @@ internal val supporterScoresPatch = bytecodePatch {
             throw PatchException("LIVE supporter scores: the supporters list's score text reads no score")
         }
         if (scoreText != null && scoreField != null) scoreText.hookSupporterScoreText(scoreField)
+        // The sheets drawn as web pages get their scores from the server themselves.
+        val pageRequest = if (declaredBuild) LivePageRequestFingerprint.method else LivePageRequestFingerprint.methodOrNull
+        val answers = pageRequest?.let {
+            if (declaredBuild) livePageAnswers(it) else runCatching { livePageAnswers(it) }.getOrNull()
+        }
+        if (answers != null) pageRequest.hookLivePageAnswers(answers)
     }
 }
 

@@ -708,6 +708,56 @@ public class KeptFeedTest {
         assertEquals("another account", ids(next), ids(without(page(next)).items));
     }
 
+    /** The same process can open twice, and the second time there may be no list to put back. */
+    @Test
+    public void anEarlierListOfTheProcessTakesNothingOutOnceTheNextOneIsGone() throws Exception {
+        for (String why : List.of("hidden by the filters", "cut short", "no file")) {
+            List<Aweme> kept = new ArrayList<>();
+            for (int i = 0; i <= 9; i++) kept.add(new Video("v" + i, "partnership"));
+            KeptFeed.restartForTests();
+            leaveAt(kept, 4);
+            FeedItemList list = restart(null);
+            show(new ArrayList<>(list.items), 4);
+            wait(KeptFeed.PROVEN_MS);
+            assertEquals(why, ids(videos(100, 100)), ids(without(page(plus(videos(7, 7), videos(100, 100)))).items));
+            main.pause().stop().destroy();
+            Utils.awaitBackgroundTasksForTests();
+            if (why.startsWith("hidden")) Settings.HIDE_PAID_PARTNERSHIP.save(true);
+            if (why.startsWith("cut")) Files.write(KeptFeed.file().toPath(), new byte[] {0, 0, 0, 2, 0});
+            if (why.startsWith("no")) assertTrue(KeptFeed.file().delete());
+            FeedItemList own = new FeedItemList();
+            assertSame(why, own, KeptFeed.coldStart(own));
+            Settings.HIDE_PAID_PARTNERSHIP.save(false);
+            assertEquals(why, List.of("v7", "v100"), ids(without(page(plus(videos(7, 7), videos(100, 100)))).items));
+            main = Robolectric.buildActivity(Activity.class).setup();
+            Utils.setActivity(main.get());
+        }
+    }
+
+    /** Refreshing For You throws the rest of the kept list away, and nobody had seen that part. */
+    @Test
+    public void aRefreshLetsTheVideosNobodyCameToComeAgain() throws Exception {
+        leaveAt(videos(0, 9), 4);
+        FeedItemList list = restart(null);
+        show(new ArrayList<>(list.items), 4);
+        swipeTo(6);
+        // TikTok's first page from the server goes below the list, which stays as it is.
+        shown.videos.addAll(videos(20, 25));
+        KeptFeed.arrived(shown, shown.videos, "moveTo");
+        List<Aweme> next = plus(videos(3, 8), videos(100, 100));
+        assertEquals("the list is up", List.of("v100"), ids(without(page(next)).items));
+
+        show(videos(30, 39), 0);
+        assertEquals("the ones above and the two swiped to were seen", List.of("v7", "v8", "v100"),
+                ids(without(page(next)).items));
+    }
+
+    private static List<Aweme> plus(List<Aweme> some, List<Aweme> more) {
+        List<Aweme> all = new ArrayList<>(some);
+        all.addAll(more);
+        return all;
+    }
+
     @Test
     public void turnedOffTheVideosLeaveThePhone() throws Exception {
         leaveAt(videos(0, 9), 4);

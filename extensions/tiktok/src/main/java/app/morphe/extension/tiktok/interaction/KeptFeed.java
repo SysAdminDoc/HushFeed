@@ -145,6 +145,8 @@ public final class KeptFeed {
     private static volatile int latest;
     /** The videos shown before this start, oldest first. */
     private static volatile Set<String> shownBefore = Collections.emptySet();
+    /** The ones among them further down than the reader has been. They go when the feed starts over. */
+    private static volatile Set<String> stillBelow = Collections.emptySet();
 
     // The main thread's own.
     private static WeakReference<Activity> home = new WeakReference<>(null);
@@ -245,6 +247,7 @@ public final class KeptFeed {
             if (file != null && file.exists() && !file.delete()) {
                 // It would come back on every start from here on.
                 opening = null;
+                nothingShown();
                 return own;
             }
             HookStatus.bound(FAMILY, list.items.size() + " videos put back");
@@ -268,9 +271,15 @@ public final class KeptFeed {
             unpacked = null;
             ready = null;
             readyId = null;
-            shownBefore = Collections.emptySet();
+            nothingShown();
         }
         Utils.runOnBackgroundThread(KeptFeed::delete);
+    }
+
+    /** With no list put back, none of its videos is a repeat. Most of them were never on screen. */
+    private static void nothingShown() {
+        shownBefore = Collections.emptySet();
+        stillBelow = Collections.emptySet();
     }
 
     /** Forgets that this process already looked for a list. */
@@ -318,6 +327,8 @@ public final class KeptFeed {
 
     private static void load(boolean last) throws Exception {
         long started = SystemClock.elapsedRealtime();
+        // Those of an earlier list of this process.
+        nothingShown();
         File file = file();
         if (file == null || !file.exists()) return;
         Saved saved = unpacked;
@@ -334,8 +345,6 @@ public final class KeptFeed {
         }
         if (why != null) {
             String reason = why;
-            // Most of what an earlier list of this process had was never on screen.
-            shownBefore = Collections.emptySet();
             delete();
             Logger.printInfo(() -> "Kept For You list dropped: " + reason);
             return;
@@ -368,9 +377,11 @@ public final class KeptFeed {
         }
         Set<String> shown = new LinkedHashSet<>(saved.shown);
         shown.addAll(saved.ids);
+        List<String> kept = ids(list.items);
+        readyId = openAt(saved.order, kept, next);
+        stillBelow = new LinkedHashSet<>(kept.subList(kept.indexOf(readyId) + 1, kept.size()));
         shownBefore = shown;
         ready = list;
-        readyId = openAt(saved.order, ids(list.items), next);
         int count = list.items.size();
         long took = SystemClock.elapsedRealtime() - started;
         Logger.printInfo(() -> "Kept For You list read: " + count + " videos in " + took + " ms");
@@ -418,11 +429,13 @@ public final class KeptFeed {
             follow();
             if (isOn()) keepIn(PROVEN_MS);
             else if (folder() != null && folder().exists()) Utils.runOnBackgroundThread(KeptFeed::delete);
+            Object own = Reflect.invoke(forYou, "getAwemeList");
+            List<String> now = ids(own instanceof List ? (List<?>) own : videos);
+            if (!stillBelow.isEmpty()) startedOver(now);
             String wanted = opening;
             opening = null;
             if (wanted == null) return;
-            Object own = Reflect.invoke(forYou, "getAwemeList");
-            int at = ids(own instanceof List ? (List<?>) own : videos).indexOf(wanted);
+            int at = now.indexOf(wanted);
             // Zero is where the pager is already.
             if (at > 0) {
                 forYou.getClass().getMethod(setCurrentItem, int.class, boolean.class).invoke(forYou, at, false);
@@ -433,6 +446,20 @@ public final class KeptFeed {
         } catch (Throwable problem) {
             HookStatus.threw(FAMILY, "position", problem);
         }
+    }
+
+    /**
+     * A refresh takes the kept list away with the videos the reader hadn't come to yet. Those were
+     * never shown, so the server can bring them. {@code now} is what the feed holds from here on.
+     */
+    private static void startedOver(List<String> now) {
+        Set<String> gone = new HashSet<>(stillBelow);
+        gone.removeAll(now);
+        if (gone.isEmpty()) return;
+        Set<String> shown = new LinkedHashSet<>(shownBefore);
+        shown.removeAll(gone);
+        shownBefore = shown;
+        stillBelow = Collections.emptySet();
     }
 
     /**
@@ -526,8 +553,14 @@ public final class KeptFeed {
             if (!(list instanceof List) || current == null || account == null) return;
             List<Object> videos = new ArrayList<>((List<?>) list);
             String id = id(current);
-            int at = ids(videos).indexOf(id);
+            List<String> now = ids(videos);
+            int at = now.indexOf(id);
             if (at < 0) return;
+            if (!stillBelow.isEmpty()) {
+                Set<String> below = new LinkedHashSet<>(stillBelow);
+                below.removeAll(now.subList(0, at + 1));
+                stillBelow = below;
+            }
             // The app leaves the screen many times without the feed having moved.
             String state = account + ' ' + id + ' ' + videos.size() + ' ' + id(videos.get(videos.size() - 1));
             if (state.equals(lastSaved) && (lastLeft || !leaving)) return;
@@ -833,7 +866,7 @@ public final class KeptFeed {
         MAIN.removeCallbacks(KEEP);
         STORED.clear();
         TOUCHED.clear();
-        shownBefore = Collections.emptySet();
+        nothingShown();
         Application app = followed.get();
         if (app != null) app.unregisterActivityLifecycleCallbacks(SCREENS);
         followed = new WeakReference<>(null);

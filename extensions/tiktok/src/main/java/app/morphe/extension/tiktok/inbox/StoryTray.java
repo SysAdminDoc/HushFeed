@@ -90,12 +90,16 @@ public final class StoryTray {
             if (circles.size() < 2) return items;
             List<Circle> sorted = new ArrayList<>(circles);
             Collections.sort(sorted, (a, b) -> Long.compare(b.posted, a.posted));
-            if (sorted.equals(circles)) return items;
+            String tray = scene == INBOX ? "Inbox stories " : "Following stories ";
+            if (sorted.equals(circles)) {
+                HookStatus.bound("story tray", tray + "already newest first");
+                return items;
+            }
             List<Object> result = new ArrayList<>(items);
             for (int i = 0; i < circles.size(); i++) {
                 result.set(circles.get(i).position, sorted.get(i).item);
             }
-            HookStatus.bound("story tray", scene == INBOX ? "Inbox stories sorted" : "Following stories sorted");
+            HookStatus.bound("story tray", tray + "sorted");
             return result;
         } catch (Throwable ex) {
             HookStatus.threw("story tray", "story order", ex);

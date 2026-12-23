@@ -6,7 +6,7 @@ Every Hushfeed release, newest first.
 
 ### Features
 
-* `Keep your LIVE's quality up` is a new switch in Hushfeed settings > App. TikTok lowers the picture size, frame rate and bitrate of a LIVE you broadcast when your upload slows down or your phone gets busy. This holds them where they started, with guests on too. It needs a fast, steady upload, and your phone may run warmer. Starts off (#778).
+* `Keep your LIVE's quality up` is a new switch in Hushfeed settings > App. TikTok lowers the picture size, frame rate and bitrate of a LIVE you broadcast when your upload slows down or your phone gets busy. This holds them where they started. With guests on, TikTok picks new sizes for the layout, and it holds those. It needs a fast, steady upload, and your phone may run warmer. Starts off (#778).
 * The menu on a held Home tab can have a `Create` row that opens TikTok's camera, for when you've taken Create off the bottom bar. Pick it in `In the Home menu` (#784).
 * The menu on a held Home tab can have a `Refresh For You` row too. It loads a new feed from the top, even with `Keep For You on a Home tap` and `Keep For You on a pull down` on. Pick it in `In the Home menu` (#790).
 * `How long the For You list is kept` is a new choice under `Keep the For You list after a restart`. Pick 6, 12 or 24 hours, 2 days or 3 days. It was always 2 days (#790).

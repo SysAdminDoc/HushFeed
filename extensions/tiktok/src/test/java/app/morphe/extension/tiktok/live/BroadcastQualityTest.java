@@ -18,7 +18,10 @@ import android.preference.PreferenceScreen;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 import app.morphe.extension.shared.Utils;
@@ -163,33 +166,122 @@ public class BroadcastQualityTest {
         }
     }
 
-    /** With guests in the LIVE the engine has two commands of its own, and each names its picture its own way. */
-    @Test public void aGuestCommandThatShrinksThePictureIsTurnedDownToo() {
+    /** Stands in for TikTok's SimulcastConfig, by the fields the layout is read from. */
+    public static final class Layout {
+        public int captureWidth;
+        public int captureHeight;
+        public int defaultIndex;
+        public List<Stream> streamConfigs = new ArrayList<>();
+    }
+
+    /** Stands in for its StreamConfig. */
+    public static final class Stream {
+        public int encodeWidth;
+        public int encodeHeight;
+        public int fps;
+
+        Stream(int width, int height, int fps) {
+            encodeWidth = width;
+            encodeHeight = height;
+            this.fps = fps;
+        }
+    }
+
+    private static Layout layout(int defaultIndex, Stream... streams) {
+        Layout layout = new Layout();
+        layout.defaultIndex = defaultIndex;
+        layout.streamConfigs.addAll(Arrays.asList(streams));
+        return layout;
+    }
+
+    private static Map<String, Object> simulcast(int width, int height, int fps, int sentWidth, int sentHeight, int sentFps) {
+        // The names of the size and frame rate the encoder may send at most are the plain ones.
+        Map<String, Object> values = picture(sentWidth, sentHeight, sentFps);
+        values.put("res_effect_width", width);
+        values.put("res_effect_height", height);
+        values.put("effect_fps", fps);
+        return values;
+    }
+
+    /**
+     * With guests, updateSimulcast says how big the picture is and the most the encoder may send of
+     * it. TikTok's RTC engine sends the biggest stream no larger than that, so the second lowers
+     * the picture with the first one unchanged.
+     */
+    @Test public void aGuestCommandThatShrinksWhatIsSentIsTurnedDown() {
         BroadcastQuality.settings(START);
-        String[][] commands = {
-                {"updateSimulcast", "res_effect_width", "res_effect_height", "effect_fps", "res_cap_width", "res_cap_height"},
-                {"updateLinkMicPerformanceParams", "effect_width", "effect_height", "fps", "encode_width", "encode_height"}};
-        for (String[] command : commands) {
-            // The small stream it also describes is meant to be small, and says nothing about yours.
-            Map<String, Object> values = picture(180, 320, 25);
-            values.put(command[1], 720);
-            values.put(command[2], 1280);
-            values.put(command[3], 25);
-            assertFalse(command[0] + ", the same", BroadcastQuality.lowers(command[0], values));
-            values.put(command[4], 540);
-            values.put(command[5], 960);
-            assertTrue(command[0] + ", smaller next to it", BroadcastQuality.lowers(command[0], values));
-            values.put(command[4], 720);
-            values.put(command[5], 1280);
-            values.put(command[3], 15);
-            assertTrue(command[0] + ", fewer frames", BroadcastQuality.lowers(command[0], values));
-            values.put(command[3], "25");
-            values.put(command[1], "540");
-            values.put(command[2], "960");
-            assertTrue(command[0] + ", smaller", BroadcastQuality.lowers(command[0], values));
-            Settings.KEEP_LIVE_QUALITY_UP.save(false);
-            assertFalse(command[0] + ", off", BroadcastQuality.lowers(command[0], values));
-            Settings.KEEP_LIVE_QUALITY_UP.save(true);
+        BroadcastQuality.guestStreams(layout(0, new Stream(720, 1280, 25), new Stream(360, 640, 15)));
+        assertFalse("the same", BroadcastQuality.lowers("updateSimulcast", simulcast(720, 1280, 25, 720, 1280, 25)));
+        assertTrue("less sent", BroadcastQuality.lowers("updateSimulcast", simulcast(720, 1280, 25, 360, 640, 15)));
+        assertTrue("fewer frames sent", BroadcastQuality.lowersSimulcast(720, 1280, 25, 720, 1280, 15));
+        assertTrue("a smaller picture", BroadcastQuality.lowersSimulcast(540, 960, 25, 720, 1280, 25));
+        assertTrue("fewer frames", BroadcastQuality.lowersSimulcast(720, 1280, 15, 720, 1280, 25));
+        assertFalse("nothing said about sending", BroadcastQuality.lowersSimulcast(720, 1280, 25, 0, 0, 0));
+        Settings.KEEP_LIVE_QUALITY_UP.save(false);
+        assertFalse("off", BroadcastQuality.lowersSimulcast(720, 1280, 25, 360, 640, 15));
+    }
+
+    /** A layout with guests starts smaller than the LIVE did, and TikTok's way up from there still runs. */
+    @Test public void aGuestCommandThatRaisesASmallLayoutRuns() {
+        BroadcastQuality.settings(START);
+        BroadcastQuality.guestStreams(layout(1, new Stream(540, 960, 25), new Stream(360, 640, 15)));
+        assertFalse("up to the biggest stream", BroadcastQuality.lowersSimulcast(720, 1280, 25, 540, 960, 25));
+        assertTrue("and not back down", BroadcastQuality.lowersSimulcast(720, 1280, 25, 360, 640, 15));
+
+        // Another guest makes another layout, which counts from its own start.
+        BroadcastQuality.guestStreams(layout(0, new Stream(360, 640, 15)));
+        assertFalse(BroadcastQuality.lowersSimulcast(720, 1280, 25, 360, 640, 15));
+    }
+
+    @Test public void aLayoutWithASmallerCameraHoldsThePictureToThat() {
+        BroadcastQuality.settings(START);
+        Layout layout = layout(7, new Stream(540, 960, 25));
+        layout.captureWidth = 960;
+        layout.captureHeight = 540;
+        BroadcastQuality.guestStreams(layout);
+        assertFalse(BroadcastQuality.lowersSimulcast(540, 960, 25, 540, 960, 25));
+        assertTrue(BroadcastQuality.lowersSimulcast(360, 640, 25, 540, 960, 25));
+    }
+
+    /** The other kind of LIVE with guests, where a layout and a command both set the picture in one place. */
+    @Test public void theOtherGuestCommandIsHeldToWhatTheLayoutSet() {
+        BroadcastQuality.settings(START);
+        BroadcastQuality.guestPicture(540, 960, 25);
+        String command = "updateLinkMicPerformanceParams";
+        Map<String, Object> values = picture(0, 0, 25);
+        values.put("effect_width", 540);
+        values.put("effect_height", "960");
+        values.put("encode_width", 540);
+        values.put("encode_height", 960);
+        assertFalse("the same", BroadcastQuality.lowers(command, values));
+        values.put("encode_width", 360);
+        values.put("encode_height", 640);
+        assertTrue("less sent", BroadcastQuality.lowers(command, values));
+        assertTrue("a smaller picture", BroadcastQuality.lowersLinkMic(360, 640, 25, 540, 960, 25));
+        assertTrue("fewer frames", BroadcastQuality.lowersLinkMic(540, 960, 15, 540, 960, 15));
+
+        assertFalse("bigger", BroadcastQuality.lowersLinkMic(720, 1280, 25, 540, 960, 25));
+        BroadcastQuality.guestPicture(720, 1280, 25);
+        assertFalse("the same again", BroadcastQuality.lowersLinkMic(720, 1280, 25, 540, 960, 25));
+        assertTrue("and not back down", BroadcastQuality.lowersLinkMic(540, 960, 25, 540, 960, 25));
+
+        BroadcastQuality.guestPicture(360, 640, 15);
+        assertFalse("a new layout", BroadcastQuality.lowersLinkMic(360, 640, 15, 360, 640, 15));
+    }
+
+    /** Turned on in the middle of a LIVE there may be no start, and a guest command still counts from what's sent. */
+    @Test public void guestCommandsThatRanWithTheSwitchOffAreWhatTheNextIsHeldTo() {
+        Settings.KEEP_LIVE_QUALITY_UP.save(false);
+        BroadcastQuality.settings(START);
+        BroadcastQuality.guestPicture(720, 1280, 25);
+        assertFalse(BroadcastQuality.lowersLinkMic(540, 960, 25, 540, 960, 25));
+        BroadcastQuality.guestPicture(540, 960, 25);
+        Settings.KEEP_LIVE_QUALITY_UP.save(true);
+        assertFalse("the way back up", BroadcastQuality.lowersLinkMic(720, 1280, 25, 720, 1280, 25));
+        assertTrue(BroadcastQuality.lowersLinkMic(540, 960, 25, 540, 960, 25));
+        for (Object unreadable : new Object[] {null, "layout", new Layout()}) {
+            BroadcastQuality.guestStreams(unreadable);
+            assertFalse("nothing to hold it to", BroadcastQuality.lowersSimulcast(360, 640, 15, 360, 640, 15));
         }
     }
 

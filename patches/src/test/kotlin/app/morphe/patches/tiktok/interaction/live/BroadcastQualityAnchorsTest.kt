@@ -91,25 +91,62 @@ class BroadcastQualityAnchorsTest {
                 method.turnDownAugurPicture()
                 val code = method.implementation!!.instructions.toList()
                 assertEquals(command, (code[0] as TwoRegisterInstruction).registerB)
-                val read = code.subList(1, 6).associate {
+                val fields = AUGUR_FIELDS.getValue(type)
+                val asked = 1 + fields.size
+                val read = code.subList(1, asked).associate {
                     (it as TwoRegisterInstruction).registerA to it.getReference<FieldReference>()!!
                 }
                 assertTrue(version, read.values.all { it.definingClass == type && it.type == "I" })
-                assertEquals("$BROADCAST_QUALITY->lowers(IIIII)Z", code[6].called())
-                val ask = code[6] as FiveRegisterInstruction
-                assertEquals("$version: ${method.name}", AUGUR_FIELDS.getValue(type),
-                    listOf(ask.registerC, ask.registerD, ask.registerE, ask.registerF, ask.registerG).map { read[it]!!.name })
-                assertEquals(Opcode.IF_EQZ, code[8].opcode)
-                assertEquals("$version: a no goes on to TikTok's own code", 12,
-                    (code[8] as BuilderOffsetInstruction).target.location.index)
-                assertEquals(AUGUR_RESPONSE, code[9].getReference<TypeReference>()!!.type)
-                assertEquals(Opcode.RETURN_OBJECT, code[11].opcode)
-                assertEquals(stock, code.drop(12))
+                assertEquals("$BROADCAST_QUALITY->${AUGUR_QUESTIONS.getValue(type)}", code[asked].called())
+                val ask = code[asked] as RegisterRangeInstruction
+                assertEquals("$version: ${method.name}", fields,
+                    (ask.startRegister until ask.startRegister + ask.registerCount).map { read[it]!!.name })
+                assertEquals(Opcode.IF_EQZ, code[asked + 2].opcode)
+                assertEquals("$version: a no goes on to TikTok's own code", asked + 6,
+                    (code[asked + 2] as BuilderOffsetInstruction).target.location.index)
+                assertEquals(AUGUR_RESPONSE, code[asked + 3].getReference<TypeReference>()!!.type)
+                assertEquals(Opcode.RETURN_OBJECT, code[asked + 5].opcode)
+                assertEquals(stock, code.drop(asked + 6))
             }
             for ((type, fields) in AUGUR_FIELDS) {
                 val named = classOf(apk, type)!!.fields.filter { it.type == "I" }.map { it.name }
                 assertTrue("$version: $type has $named", named.containsAll(fields))
             }
+        }
+    }
+
+    /** What a guests' command is held to: each layout as TikTok takes it on, and the picture it sets (#778). */
+    @Test
+    fun `a layout with guests is shown to the extension before TikTok uses it`() {
+        Fixtures.forEachDeclared { apk ->
+            val version = Fixtures.versionOf(apk)
+            val streams = single(apk, version, GuestStreamsFingerprint)
+            val config = streams.implementation!!.registerCount - 1
+            streams.noteGuestStreams()
+            val noted = streams.implementation!!.instructions.first()
+            assertEquals("$BROADCAST_QUALITY->guestStreams(Ljava/lang/Object;)V", noted.called())
+            assertEquals(config, (noted as RegisterRangeInstruction).startRegister)
+            assertTrue("$version: the layout's fields", classOf(apk, SIMULCAST_CONFIG)!!.fields.map { it.name }
+                .containsAll(listOf("captureWidth", "captureHeight", "defaultIndex", "streamConfigs")))
+            assertTrue("$version: a stream's fields", classOf(apk, STREAM_CONFIG)!!.fields.map { it.name }
+                .containsAll(listOf("encodeWidth", "encodeHeight", "fps")))
+
+            val picture = single(apk, version, GuestPictureFingerprint)
+            // The names TikTok's camera takes each number under say which of the five is which.
+            val stock = picture.implementation!!.instructions.toList()
+            val first = picture.implementation!!.registerCount - 5
+            val put = stock.filter { it.called()?.endsWith("->setInt(Ljava/lang/String;I)V") == true }
+                .associate { call ->
+                    val named = stock.subList(0, stock.indexOf(call))
+                        .last { it.getReference<StringReference>() != null }.getReference<StringReference>()!!.string
+                    named to (call as FiveRegisterInstruction).registerE - first
+                }
+            assertEquals(version, listOf(2, 3, 4),
+                listOf("cap_adapted_width", "cap_adapted_height", "fps").map { put[it] })
+            picture.noteGuestPicture()
+            val set = picture.implementation!!.instructions.first()
+            assertEquals("$BROADCAST_QUALITY->guestPicture(III)V", set.called())
+            assertEquals(first + 2, (set as RegisterRangeInstruction).startRegister)
         }
     }
 
@@ -200,13 +237,21 @@ class BroadcastQualityAnchorsTest {
         val START_KEYS = listOf("PushBase", "defaultBitrate", "minBitrate", "maxBitrate")
         val AUGUR_FIELDS = mapOf(
             AUGUR_PICTURE_COMMAND to listOf("width", "height", "fps", "capWidth", "capHeight"),
-            AUGUR_SIMULCAST_COMMAND to listOf("effectWidth", "effectHeight", "effectFps", "cameraWidth", "cameraHeight"),
-            AUGUR_GUEST_COMMAND to listOf("effectWidth", "effectHeight", "fps", "encodeWidth", "encodeHeight"),
+            AUGUR_SIMULCAST_COMMAND to
+                listOf("effectWidth", "effectHeight", "effectFps", "perfWidth", "perfHeight", "perfFps"),
+            AUGUR_GUEST_COMMAND to listOf("effectWidth", "effectHeight", "fps", "encodeWidth", "encodeHeight", "fps"),
         )
+        val AUGUR_QUESTIONS = mapOf(
+            AUGUR_PICTURE_COMMAND to "lowers(IIIII)Z",
+            AUGUR_SIMULCAST_COMMAND to "lowersSimulcast(IIIIII)Z",
+            AUGUR_GUEST_COMMAND to "lowersLinkMic(IIIIII)Z",
+        )
+        const val STREAM_CONFIG = "Lcom/ss/lyrax/live_core/strategy/SimulcastConfig\$StreamConfig;"
         val GUEST_KEYS = mapOf(
             AUGUR_SIMULCAST_COMMAND to
-                listOf("res_effect_width", "res_effect_height", "effect_fps", "res_cap_width", "res_cap_height"),
-            AUGUR_GUEST_COMMAND to listOf("effect_width", "effect_height", "fps", "encode_width", "encode_height"),
+                listOf("res_effect_width", "res_effect_height", "effect_fps", "width", "height", "fps"),
+            AUGUR_GUEST_COMMAND to
+                listOf("effect_width", "effect_height", "fps", "encode_width", "encode_height", "fps"),
         )
     }
 }

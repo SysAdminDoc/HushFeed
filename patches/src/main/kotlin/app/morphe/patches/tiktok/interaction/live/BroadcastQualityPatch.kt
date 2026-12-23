@@ -35,6 +35,7 @@ internal const val AUGUR_PICTURE_COMMAND = "$AUGUR/command/AugurUpdateFpsResolut
 internal const val AUGUR_SIMULCAST_COMMAND = "$AUGUR/command/AugurSimulcastCommand;"
 internal const val AUGUR_GUEST_COMMAND = "$AUGUR/command/AugurUpdateLinkMicPerformanceParamsCommand;"
 internal const val AUGUR_RESPONSE = "$AUGUR/AugurCommandResponse;"
+internal const val SIMULCAST_CONFIG = "Lcom/ss/lyrax/live_core/strategy/SimulcastConfig;"
 
 /**
  * The LIVE stream's builder taking the server's encoder settings, one JSON text whose PushBase part
@@ -93,14 +94,41 @@ internal object AugurGuestPictureFingerprint : Fingerprint(
     custom = { method, _ -> method.implementation != null },
 )
 
+/** The extension's question about a command of the newer engine, and the command's fields it takes. */
+internal class AugurPicture(val question: String, val fields: List<String>)
+
 /**
- * Where each of those keeps its picture's width, height and frame rate, and the size of the step
- * next to it: the camera's, or for the guests' command the encoder's.
+ * Where each of those keeps its picture's width, height and frame rate. The first one has the
+ * camera's size next to it. The guests' two have the most the encoder may send instead, and the
+ * last of them names one frame rate for both.
  */
-internal val AUGUR_PICTURE_FIELDS = mapOf(
-    AUGUR_PICTURE_COMMAND to listOf("width", "height", "fps", "capWidth", "capHeight"),
-    AUGUR_SIMULCAST_COMMAND to listOf("effectWidth", "effectHeight", "effectFps", "cameraWidth", "cameraHeight"),
-    AUGUR_GUEST_COMMAND to listOf("effectWidth", "effectHeight", "fps", "encodeWidth", "encodeHeight"),
+internal val AUGUR_PICTURES = mapOf(
+    AUGUR_PICTURE_COMMAND to
+        AugurPicture("lowers", listOf("width", "height", "fps", "capWidth", "capHeight")),
+    AUGUR_SIMULCAST_COMMAND to
+        AugurPicture("lowersSimulcast", listOf("effectWidth", "effectHeight", "effectFps", "perfWidth", "perfHeight", "perfFps")),
+    AUGUR_GUEST_COMMAND to
+        AugurPicture("lowersLinkMic", listOf("effectWidth", "effectHeight", "fps", "encodeWidth", "encodeHeight", "fps")),
+)
+
+/**
+ * Where a LIVE with guests that's sent in several sizes takes on a new layout: the camera's size,
+ * the streams, and the one it starts at. The class and its config keep their names.
+ */
+internal object GuestStreamsFingerprint : Fingerprint(
+    name = "setLayoutEncoderConfigAndDefaultPerfConfig",
+    returnType = "V",
+    parameters = listOf(SIMULCAST_CONFIG),
+)
+
+/**
+ * Where the other kind of LIVE with guests sets its picture, for a layout and for a command alike:
+ * the camera's width and height, the picture's, and the frame rate.
+ */
+internal object GuestPictureFingerprint : Fingerprint(
+    returnType = "V",
+    parameters = listOf("I", "I", "I", "I", "I"),
+    strings = listOf("videoCaptureWidth", "cap_adapted_width", "videoCaptureFps", "LinkMicVideoParamsManagerLog"),
 )
 
 /**
@@ -151,19 +179,18 @@ internal fun MutableMethod.turnDownLowerPicture() {
  * blank response TikTok gives a command nothing was there to run.
  */
 internal fun MutableMethod.turnDownAugurPicture() {
-    requireLocals(PATCH, 5)
     val command = parameterTypes.single().toString()
-    val (width, height, frames, otherWidth, otherHeight) = AUGUR_PICTURE_FIELDS.getValue(command)
+    val picture = AUGUR_PICTURES.getValue(command)
+    val count = picture.fields.size
+    requireLocals(PATCH, count + 1)
+    val read = picture.fields.withIndex()
+        .joinToString("\n") { (at, field) -> "iget v${at + 1}, v0, $command->$field:I" }
     addInstructionsWithLabels(
         0,
         """
             move-object/from16 v0, p1
-            iget v1, v0, $command->$width:I
-            iget v2, v0, $command->$height:I
-            iget v3, v0, $command->$frames:I
-            iget v4, v0, $command->$otherWidth:I
-            iget v0, v0, $command->$otherHeight:I
-            invoke-static { v1, v2, v3, v4, v0 }, $BROADCAST_QUALITY->lowers(IIIII)Z
+            $read
+            invoke-static/range { v1 .. v$count }, $BROADCAST_QUALITY->${picture.question}(${"I".repeat(count)})Z
             move-result v0
             if-eqz v0, :run
             new-instance v0, $AUGUR_RESPONSE
@@ -172,6 +199,16 @@ internal fun MutableMethod.turnDownAugurPicture() {
         """,
         ExternalLabel("run", getInstruction(0)),
     )
+}
+
+/** Shows the extension each new layout with guests before TikTok uses it. */
+internal fun MutableMethod.noteGuestStreams() {
+    addInstruction(0, "invoke-static/range { p1 .. p1 }, $BROADCAST_QUALITY->guestStreams(Ljava/lang/Object;)V")
+}
+
+/** Shows the extension the picture the other kind of LIVE with guests gets, before TikTok sets it. */
+internal fun MutableMethod.noteGuestPicture() {
+    addInstruction(0, "invoke-static/range { p3 .. p5 }, $BROADCAST_QUALITY->guestPicture(III)V")
 }
 
 /** Hands the finished range to the extension right before it goes back to the encoder. */
@@ -206,6 +243,8 @@ val broadcastQualityPatch = bytecodePatch(
         AugurGamePictureFingerprint.method.turnDownAugurPicture()
         AugurSimulcastFingerprint.method.turnDownAugurPicture()
         AugurGuestPictureFingerprint.method.turnDownAugurPicture()
+        GuestStreamsFingerprint.method.noteGuestStreams()
+        GuestPictureFingerprint.method.noteGuestPicture()
         BroadcastBitrateFingerprint.method.holdBitrateRange()
 
         SettingsStatusLoadFingerprint.method.addInstruction(

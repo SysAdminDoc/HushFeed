@@ -9,10 +9,12 @@ import androidx.annotation.Nullable;
 import org.json.JSONObject;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.diagnostics.HookStatus;
+import app.morphe.extension.tiktok.blockauthor.Reflect;
 import app.morphe.extension.tiktok.settings.Settings;
 
 /**
@@ -25,7 +27,9 @@ import app.morphe.extension.tiktok.settings.Settings;
  * falls behind. TikTok has two such engines, and which of them a LIVE gets is up to its servers.
  *
  * <p>With the switch on, the lowest bitrate is the one the LIVE starts at, and a command that would
- * take the picture below its starting size or frame rate is turned down. The bitrate can still go
+ * take the picture below its starting size or frame rate is turned down. With guests in the LIVE
+ * TikTok lays the pictures out anew, often smaller than the LIVE started, so a guests' command is
+ * held to what the layout set, or to the last command that ran. The bitrate can still go
  * up, a command for a bigger or smoother picture still runs, and so do the engine's other commands
  * (effects, noise removal), which cost the picture nothing. Off, paused, or a failure in here, and
  * TikTok's own values stand.
@@ -35,8 +39,7 @@ public final class BroadcastQuality {
 
     /**
      * The rule engine's commands that carry a picture size and frame rate, each with the names it
-     * gives the width, the height, the frame rate, and the size of the step before or after it (the
-     * camera's, or the encoder's). The last two only run with guests in the LIVE.
+     * gives the width, the height, the frame rate, and the size of the camera's picture before it.
      */
     private static final Map<String, String[]> PICTURE_COMMANDS = new HashMap<>();
     static {
@@ -44,14 +47,46 @@ public final class BroadcastQuality {
         PICTURE_COMMANDS.put("updateFPSAndResolution", own);
         PICTURE_COMMANDS.put("updateGameFPSAndResolution", own);
         PICTURE_COMMANDS.put("updateDualDeviceFPSAndResolution", own);
-        PICTURE_COMMANDS.put("updateSimulcast", new String[] {
-                "res_effect_width", "res_effect_height", "effect_fps", "res_cap_width", "res_cap_height"});
-        PICTURE_COMMANDS.put("updateLinkMicPerformanceParams", new String[] {
-                "effect_width", "effect_height", "fps", "encode_width", "encode_height"});
     }
+
+    /**
+     * What a LIVE with guests sends right now: the longer side of the picture and its frame rate,
+     * and the same for the biggest stream made of it. 0 while that isn't known. Each of the two
+     * commands that run with guests has a layout of its own, so each is held to its own.
+     */
+    private static final class Guests {
+        private int size;
+        private int frames;
+        private int stream;
+        private int streamFrames;
+
+        synchronized void set(int newSize, int newFrames, int newStream, int newStreamFrames) {
+            size = newSize;
+            frames = newFrames;
+            stream = newStream;
+            streamFrames = newStreamFrames;
+        }
+
+        /** Whether the command goes below that. One that doesn't is what the LIVE sends from then on. */
+        synchronized boolean lowers(boolean held, int newSize, int newFrames, int newStream, int newStreamFrames) {
+            boolean said = newStream > 0;
+            if (held && (newSize < size || newFrames < frames
+                    || said && (newStream < stream || newStreamFrames < streamFrames))) return true;
+            set(newSize, newFrames, said ? newStream : stream, said ? newStreamFrames : streamFrames);
+            return false;
+        }
+
+        synchronized boolean is(int otherSize, int otherFrames) {
+            return size == otherSize && frames == otherFrames;
+        }
+    }
+
+    private static final Guests SIMULCAST = new Guests();
+    private static final Guests LINK_MIC = new Guests();
 
     /** What the LIVE started at, in pixels a frame and frames a second. 0 while that isn't known. */
     private static volatile long startPixels;
+    private static volatile int startSize;
     private static volatile int startFrames;
     /** The bitrate the LIVE started with, or 0 while that isn't known. */
     private static volatile int startBitrate;
@@ -67,6 +102,7 @@ public final class BroadcastQuality {
     public static String settings(@Nullable String text) {
         if (text == null || text.isEmpty()) return text;
         startPixels = 0;
+        startSize = 0;
         startFrames = 0;
         startBitrate = 0;
         try {
@@ -75,6 +111,7 @@ public final class BroadcastQuality {
             JSONObject push = all.optJSONObject("PushBase");
             if (push == null) return text;
             startPixels = (long) push.optInt("width") * push.optInt("height");
+            startSize = Math.max(push.optInt("width"), push.optInt("height"));
             startFrames = push.optInt("fps");
             HookStatus.bound(FAMILY, "start settings");
             int lowest = push.optInt("minBitrate");
@@ -93,12 +130,22 @@ public final class BroadcastQuality {
     }
 
     /**
-     * Whether a command of the rule engine would take the picture below what the LIVE started at.
-     * True leaves the command undone.
+     * Whether a command of the rule engine would take the picture below what the LIVE started at,
+     * or with guests in it, below what it sends now. True leaves the command undone.
      */
     @SuppressWarnings("rawtypes")
     public static boolean lowers(@Nullable String command, @Nullable Map values) {
         try {
+            if ("updateSimulcast".equals(command)) {
+                return lowersSimulcast(number(values, "res_effect_width"), number(values, "res_effect_height"),
+                        number(values, "effect_fps"), number(values, "width"), number(values, "height"),
+                        number(values, "fps"));
+            }
+            if ("updateLinkMicPerformanceParams".equals(command)) {
+                int frames = number(values, "fps");
+                return lowersLinkMic(number(values, "effect_width"), number(values, "effect_height"), frames,
+                        number(values, "encode_width"), number(values, "encode_height"), frames);
+            }
             String[] names = PICTURE_COMMANDS.get(command);
             return names != null && lowers(number(values, names[0]), number(values, names[1]),
                     number(values, names[2]), number(values, names[3]), number(values, names[4]));
@@ -110,8 +157,7 @@ public final class BroadcastQuality {
 
     /**
      * The same for a picture command of TikTok's newer engine, which hands over the numbers
-     * themselves. The size of the step next to it, the camera's or the encoder's, comes along when
-     * that changes too, and is 0 when it doesn't.
+     * themselves. The camera's size comes along when that changes too, and is 0 when it doesn't.
      */
     public static boolean lowers(int width, int height, int frames, int otherWidth, int otherHeight) {
         try {
@@ -129,6 +175,82 @@ public final class BroadcastQuality {
             Logger.printException(() -> "Could not check a LIVE's new picture", failure);
             return false;
         }
+    }
+
+    /**
+     * The same for the command that runs with guests in a LIVE sent in several sizes: the picture
+     * with its frame rate, and the most the encoder may send of it.
+     */
+    public static boolean lowersSimulcast(int width, int height, int frames, int sentWidth, int sentHeight,
+                                          int sentFrames) {
+        return lowers(SIMULCAST, width, height, frames, sentWidth, sentHeight, sentFrames);
+    }
+
+    /** The same for the other command that runs with guests. Its one frame rate is for both sizes. */
+    public static boolean lowersLinkMic(int width, int height, int frames, int sentWidth, int sentHeight,
+                                        int sentFrames) {
+        return lowers(LINK_MIC, width, height, frames, sentWidth, sentHeight, sentFrames);
+    }
+
+    private static boolean lowers(Guests now, int width, int height, int frames, int sentWidth, int sentHeight,
+                                  int sentFrames) {
+        try {
+            if (!now.lowers(Settings.KEEP_LIVE_QUALITY_UP.get(), Math.max(width, height), frames,
+                    Math.max(sentWidth, sentHeight), sentFrames)) return false;
+            HookStatus.bound(FAMILY, "lower picture turned down");
+            Logger.printDebug(() -> "LIVE broadcast with guests: " + width + "x" + height + ", " + frames
+                    + " fps, sent at " + sentWidth + "x" + sentHeight + ", " + sentFrames + " fps, turned down");
+            return true;
+        } catch (Throwable failure) {
+            Logger.printException(() -> "Could not check a LIVE's new picture with guests", failure);
+            return false;
+        }
+    }
+
+    /**
+     * The layout TikTok sets as guests come and go in a LIVE sent in several sizes, before it's
+     * used: the camera's size, and the streams with the one it starts at. The picture is as big as
+     * the LIVE's start, or as the camera's where that's smaller.
+     */
+    public static void guestStreams(@Nullable Object layout) {
+        try {
+            Object streams = Reflect.readField(layout, "streamConfigs");
+            Object at = Reflect.readField(layout, "defaultIndex");
+            int index = at instanceof Integer ? (Integer) at : 0;
+            Object first = null;
+            if (streams instanceof List && !((List<?>) streams).isEmpty()) {
+                List<?> all = (List<?>) streams;
+                first = all.get(index >= 0 && index < all.size() ? index : 0);
+            }
+            int camera = Math.max(whole(layout, "captureWidth"), whole(layout, "captureHeight"));
+            int sent = Math.max(whole(first, "encodeWidth"), whole(first, "encodeHeight"));
+            int sentFrames = whole(first, "fps");
+            SIMULCAST.set(smaller(startSize, camera), smaller(startFrames, sentFrames), sent, sentFrames);
+            Logger.printDebug(() -> "LIVE broadcast with guests: laid out with a camera picture of " + camera
+                    + ", sent at " + sent + ", " + sentFrames + " fps");
+        } catch (Throwable failure) {
+            SIMULCAST.set(0, 0, 0, 0);
+            Logger.printException(() -> "Could not read a LIVE's layout with guests", failure);
+        }
+    }
+
+    /** The smaller of two sizes, or the one that's known. */
+    private static int smaller(int one, int other) {
+        return one <= 0 ? other : other <= 0 ? one : Math.min(one, other);
+    }
+
+    private static int whole(@Nullable Object from, String field) {
+        Object value = from == null ? null : Reflect.readField(from, field);
+        return value instanceof Integer ? (Integer) value : 0;
+    }
+
+    /**
+     * The picture TikTok sets in the other kind of LIVE with guests, by a layout or by a command
+     * that ran. A layout's comes with no limit on the encoder, which then sends it whole.
+     */
+    public static void guestPicture(int width, int height, int frames) {
+        int size = Math.max(width, height);
+        if (!LINK_MIC.is(size, frames)) LINK_MIC.set(size, frames, size, frames);
     }
 
     /**
@@ -167,7 +289,10 @@ public final class BroadcastQuality {
 
     static void resetForTests() {
         startPixels = 0;
+        startSize = 0;
         startFrames = 0;
         startBitrate = 0;
+        SIMULCAST.set(0, 0, 0, 0);
+        LINK_MIC.set(0, 0, 0, 0);
     }
 }

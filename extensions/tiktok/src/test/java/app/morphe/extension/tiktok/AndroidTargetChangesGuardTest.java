@@ -118,6 +118,10 @@ public class AndroidTargetChangesGuardTest {
                     "safe: fieldOfType() skips static fields, and armProfileQueue writes the state "
                             + "enum on the background queue session TikTok's trigger was handed, "
                             + "only for a hushfeed_profile_ scope whose state is still off"),
+            new ReviewedWrites("ghostmode/LiveUnseenRoomBar.java", 1,
+                    "safe: forgetLiveWindowDialog() empties the LIVE window dialog field on the "
+                            + "room page the hook was given, as TikTok does when it takes that "
+                            + "dialog down (#413); liveWindowDialogField() skips a static field"),
             new ReviewedWrites("inbox/ActivityLikeBundler.java", 1,
                     "safe: write() refuses a static field, then writes mergeCount and fromUsers on "
                             + "a like row's title template and hasRead on the row and its template, "
@@ -299,7 +303,8 @@ public class AndroidTargetChangesGuardTest {
         // the same day, and the profile background queue's session switch for #292. The Following
         // row's LIVE order for #511 on 2026-11-23. Fix Spotify login's sign-in client hold for #569
         // on 2026-11-29. TikTok's block event after a Hushfeed block for #449 on 2026-12-05.
-        assertEquals("the audit counted thirty-two reflective writes on 2026-12-05", 32, total);
+        // The LIVE room page letting go of its small window's dialog for #413 on 2026-12-23.
+        assertEquals("the audit counted thirty-three reflective writes on 2026-12-23", 33, total);
     }
 
     @Test

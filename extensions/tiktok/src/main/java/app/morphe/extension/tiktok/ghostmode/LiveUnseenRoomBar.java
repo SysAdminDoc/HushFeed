@@ -27,6 +27,7 @@ import android.widget.TextView;
 
 import java.lang.ref.WeakReference;
 import java.lang.reflect.Field;
+import java.lang.reflect.Modifier;
 import java.math.BigDecimal;
 import java.text.NumberFormat;
 import java.util.ArrayList;
@@ -451,6 +452,7 @@ public final class LiveUnseenRoomBar {
     private static Field liveWindowDialogField(Object page) {
         for (Class<?> type = page.getClass(); type != null && type != Object.class; type = type.getSuperclass()) {
             for (Field field : type.getDeclaredFields()) {
+                if (Modifier.isStatic(field.getModifiers())) continue;
                 if (field.getType().getName().equals(LIVE_WINDOW_DIALOG)) {
                     field.setAccessible(true);
                     return field;

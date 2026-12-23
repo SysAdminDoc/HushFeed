@@ -4,18 +4,19 @@
  */
 package app.morphe.extension.tiktok.theme;
 
-import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.settings.SettingsStatus;
 
-/** AMOLED dark mode as a build with its switch has it, for tests outside this package. */
+/**
+ * AMOLED dark mode as a build with its switch has it, for tests outside this package. The switch
+ * itself is the test's to set, once it has a context.
+ */
 public final class AmoledThemeForTests {
     private AmoledThemeForTests() {
     }
 
-    /** The build's AMOLED color and the switch's state. */
-    public static void use(int color, boolean on) {
+    /** The build's AMOLED color. */
+    public static void use(int color) {
         SettingsStatus.amoledDarkModeEnabled = true;
-        Settings.AMOLED_DARK_MODE.save(on);
         AmoledTheme.setForTests(color, AmoledTheme.Ids.NONE);
     }
 
@@ -23,6 +24,5 @@ public final class AmoledThemeForTests {
     public static void reset() {
         AmoledTheme.resetForTests();
         SettingsStatus.amoledDarkModeEnabled = false;
-        Settings.AMOLED_DARK_MODE.resetToDefault();
     }
 }

@@ -613,6 +613,18 @@ public class DoubleTapCommentsTest {
         }
     }
 
+    /** The song's sheet came up over a LIVE or an ad the reader had swiped on to (#765). */
+    @Test public void aSongLookupCountsALiveOrAnAdAsMovedOn() {
+        VerticalViewPager pager = feed(root, "one", "live");
+        assem(pager, 0, "one");
+        layOut(root);
+        playing(new GestureActionsTest.Clip("one"));
+        assertFalse("still on the video", SongLookup.movedOn("one"));
+        pager.scrollTo(0, PAGE_HEIGHT);
+        assertTrue("on the LIVE", SongLookup.movedOn("one"));
+        assertFalse("a lookup that couldn't name its video", SongLookup.movedOn(null));
+    }
+
     @Test public void aLinkCopiedRightAfterASwipeIsTheVideoOnScreens() {
         GestureActionsTest.Clip one = new GestureActionsTest.Clip("one",
                 "https://www.tiktok.com/@someone/video/one", new GestureActionsTest.SoundStub("1111"));

@@ -59,10 +59,14 @@ public final class SongLookup {
         }
     }
 
-    /** Whether another video is on screen than the {@code asked} one. Its song's sheet would cover this one. */
+    /**
+     * Whether something else is on screen than the {@code asked} video, a LIVE or an ad included.
+     * The song's sheet would cover it.
+     */
     static boolean movedOn(String asked) {
+        if (asked == null) return false;
         String now = Reflect.string(GestureActions.onScreenAweme(), "getAid", "aid");
-        return asked != null && now != null && !asked.equals(now);
+        return now == null ? GestureActions.showsNoPost() : !asked.equals(now);
     }
 
     /** What the reader sees once the lookup is over. */

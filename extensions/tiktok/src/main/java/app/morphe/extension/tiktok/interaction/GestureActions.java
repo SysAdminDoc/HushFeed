@@ -1049,6 +1049,12 @@ public final class GestureActions {
         return playingId != null && playingId.equals(screen.control.videoId) ? playing : null;
     }
 
+    /** Whether the feed in front is on a cell without a comment button, which is a LIVE or an ad. */
+    static boolean showsNoPost() {
+        OnScreen screen = onScreen(null);
+        return screen.feedInFront && screen.registeredInFront && screen.control == null;
+    }
+
     /** A controller may still report progress for the previous cell after a swipe. */
     public static boolean canChangeSpeed(Object playing, String id) {
         if (photoOrLive(playing)) return false;

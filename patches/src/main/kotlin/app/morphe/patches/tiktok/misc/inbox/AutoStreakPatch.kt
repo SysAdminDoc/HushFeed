@@ -130,7 +130,8 @@ internal const val LIGHT_INTERACTION_SERVICE =
  * The chat's own spark send (#626): the streak quick action in a chat, which takes TikTok's
  * SPARK_V1 light interaction and hands it, with the spark tracking, to the light interaction
  * service's message send. The action bar press that names spark_v1 only notes the tap for the
- * bar and sends nothing. TikTok keeps more than one such quick action. They make the same send.
+ * bar and sends nothing. TikTok keeps more than one method that sends a spark. They make the
+ * same send, which is what [chatSparkSendIn] checks.
  */
 internal object ChatSparkSendFingerprint : Fingerprint(
     returnType = "V",
@@ -175,6 +176,24 @@ internal fun lightInteractionSendIn(method: Method): Result<LightInteractionSend
         .firstOrNull { it.parameterTypes.isEmpty() && it.returnType == LIGHT_INTERACTION_SERVICE }
         ?: return missing("nothing hands over the light interaction service")
     return Result.success(LightInteractionSend(service, sends.single()))
+}
+
+/**
+ * The one send every matching chat spark method makes, or a message saying which part is
+ * missing. TikTok keeps more than one method that sends the spark; they make the same send,
+ * so the matches must all agree on it.
+ */
+internal fun chatSparkSendIn(methods: List<Method>): Result<LightInteractionSend> {
+    if (methods.isEmpty()) return Result.failure(IllegalStateException("no chat spark send matched"))
+    val sends = ArrayList<LightInteractionSend>()
+    for (method in methods) {
+        sends += lightInteractionSendIn(method).getOrElse { return Result.failure(it) }
+    }
+    val distinct = sends.distinctBy { "${it.service} ${it.send}" }
+    if (distinct.size != 1) {
+        return Result.failure(IllegalStateException("${distinct.size} different light interaction message sends"))
+    }
+    return Result.success(distinct.single())
 }
 
 /**
@@ -428,8 +447,10 @@ val autoStreakPatch = bytecodePatch(
 
         // Send a spark instead (#626): the chat's own spark send, copied into the stub, with
         // TikTok's send listener type for the extension to answer to. What the stubs did before
-        // this is left behind as unreachable code.
-        val spark = lightInteractionSendIn(ChatSparkSendFingerprint.method).getOrElse {
+        // this is left behind as unreachable code. More than one method may match and make the
+        // same send.
+        val sparkMatches = ChatSparkSendFingerprint.matchAllOrNull().orEmpty().map { it.method }
+        val spark = chatSparkSendIn(sparkMatches).getOrElse {
             throw PatchException("Keep a streak going: the chat's spark changed, ${it.message}.")
         }
         val messenger = mutableClassDefBy(MESSENGER)

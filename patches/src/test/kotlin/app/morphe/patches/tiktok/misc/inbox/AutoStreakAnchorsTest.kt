@@ -145,7 +145,7 @@ class AutoStreakAnchorsTest {
         Fixtures.forEachDeclared { apk ->
             val version = Fixtures.versionOf(apk)
             val container = Fixtures.dexContainer(apk, Opcodes.getDefault())
-            val sends = ArrayList<LightInteractionSend>()
+            val matches = ArrayList<Method>()
             val stickers = ArrayList<Method>()
             val classes = HashMap<String, ClassDef>()
             for (entry in container.dexEntryNames) {
@@ -154,14 +154,13 @@ class AutoStreakAnchorsTest {
                     for (method in classDef.methods) {
                         if (StreakStickerFingerprint.takes(method, classDef)) stickers += method
                         if (!ChatSparkSendFingerprint.takes(method, classDef)) continue
-                        sends += lightInteractionSendIn(method).getOrElse { throw AssertionError("$version: ${it.message}") }
+                        matches += method
                     }
                 }
             }
-            assertTrue("$version: no chat spark send", sends.isNotEmpty())
+            assertTrue("$version: no chat spark send", matches.isNotEmpty())
             // TikTok keeps more than one quick action that sends the spark. They make the same send.
-            assertEquals("$version: chat spark sends", 1, sends.map { "${it.service} ${it.send}" }.distinct().size)
-            val spark = sends.first()
+            val spark = chatSparkSendIn(matches).getOrElse { throw AssertionError("$version: ${it.message}") }
             assertEquals(LIGHT_INTERACTION_SERVICE, spark.service.returnType)
             val service = classes[LIGHT_INTERACTION_SERVICE] ?: error("$version: no light interaction service")
             assertTrue("$version: the service has no such send", service.methods.any {

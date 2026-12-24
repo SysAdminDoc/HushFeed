@@ -222,6 +222,15 @@ class CommentSheetHeightAnchorsTest {
             source.contains("inputCheck.keepPanelHeight("),
         )
         assertTrue("the row's flag is not set", source.contains("SettingsStatus;->enableCommentsFullHeight()V"))
+        assertTrue(
+            "the panel class must be resolved across all matching methods",
+            source.contains("CommentPanelSizeFingerprint.matchAllClasses("),
+        )
+        assertTrue(
+            "the panel class must not take a single matching method",
+            !source.contains("CommentPanelSizeFingerprint.classDef") &&
+                !source.contains("CommentPanelSizeFingerprint.method"),
+        )
     }
 
     /**

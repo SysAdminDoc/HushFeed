@@ -455,7 +455,9 @@ val commentSheetHeightPatch = bytecodePatch(
         val height = CommentSheetHeightFingerprint.method
         val sibling = fullHeightSibling(CommentSheetHeightFingerprint.classDef, height)
         val mode = sheetModeCall(height)
-        val panelClass = CommentPanelSizeFingerprint.classDef
+        // The panel class matches several methods on 48.3.3, so match every class the fingerprint
+        // resolves instead of asking it for a single matching method's class.
+        val panelClass = CommentPanelSizeFingerprint.matchAllClasses(range = 1..1).single()
         val sizingMethods = commentPanels(panelClass.methods)
         sizeSheetHeight(height, sibling, sizingMethods)
 
@@ -464,7 +466,7 @@ val commentSheetHeightPatch = bytecodePatch(
         val panels = sizingMethods
             .mapNotNull { panel -> panelModeRead(panel, mode)?.let { panel to it } }
         if (panels.isEmpty()) {
-            throw PatchException("$PATCH: ${CommentPanelSizeFingerprint.method.name} reads no sheet mode")
+            throw PatchException("$PATCH: no panel in ${panelClass.type} reads the sheet mode")
         }
         for ((panel, modeRead) in panels) panel.sizePanelHere(modeRead)
 

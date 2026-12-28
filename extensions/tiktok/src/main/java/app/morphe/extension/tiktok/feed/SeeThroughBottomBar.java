@@ -36,6 +36,7 @@ import android.view.Window;
 import android.widget.TextView;
 
 import app.morphe.extension.shared.Logger;
+import app.morphe.extension.shared.settings.preference.LogBufferManager;
 import app.morphe.extension.tiktok.navigation.BottomBarHeight;
 import app.morphe.extension.tiktok.settings.Settings;
 
@@ -2127,13 +2128,19 @@ public final class SeeThroughBottomBar {
 
     /** The groups this class stopped clipping so a bar's pill could stand above it, by bar. */
     private static final Map<View, Opened> OPENED = new WeakHashMap<>();
-    /** How many groups up from a bar the pill may open: its parent and two around that. */
-    static final int RISE_DEPTH = 3;
+    /**
+     * How many groups up from a bar the pill may open. A backstop only: the walk stops at the first
+     * group with room for the pill. Three still left the pill's top shaved flat where TikTok nests
+     * its bar in more boxes of the bar's own height than that (#826).
+     */
+    static final int RISE_DEPTH = 8;
 
     /** What one bar's pill opened, each group to get its clipping back once the pill goes. */
     private static final class Opened {
         final List<WeakReference<ViewGroup>> children = new ArrayList<>();
         final List<WeakReference<ViewGroup>> padding = new ArrayList<>();
+        /** Views whose clip rectangle cut the pill, with the rectangle each had. */
+        final Map<View, Rect> bounds = new WeakHashMap<>();
 
         static boolean holds(List<WeakReference<ViewGroup>> groups, ViewGroup group) {
             for (WeakReference<ViewGroup> held : groups) {
@@ -2150,8 +2157,9 @@ public final class SeeThroughBottomBar {
      * to that, so every group the raised pill reaches out of has to let it through: the bar's
      * parent always, then, once the bar is placed, a parent no taller than the bar (whose own
      * parent cut the pill at the bar's top, #646) and a padded parent the pill reaches into the
-     * top padding of. It stops at the first group with room for the pill: TikTok's bar parent
-     * spans the whole feed on the S22 (47.5.3 to 48.1.3), so there that's the only one.
+     * top padding of. A clip rectangle on the bar or a box the pill reaches out of cuts it too, so
+     * that goes while the pill shows. It stops at the first group with room for the pill: TikTok's
+     * bar parent spans the whole feed on the S22 (47.5.3 to 48.1.3), so there that's the only one.
      */
     static void letPillRise(View bar, boolean rise) {
         if (!rise) {
@@ -2165,15 +2173,21 @@ public final class SeeThroughBottomBar {
                 ViewGroup group = held.get();
                 if (group != null && !group.getClipToPadding()) group.setClipToPadding(true);
             }
+            for (Map.Entry<View, Rect> held : opened.bounds.entrySet()) {
+                // Only while it's still the one this took away: a rectangle set since is TikTok's.
+                if (held.getKey().getClipBounds() == null) held.getKey().setClipBounds(held.getValue());
+            }
             return;
         }
         // The pill's top in the view it's drawn in: above the bar by the rise.
         float top = -Math.round(PILL_RISE_DP * bar.getResources().getDisplayMetrics().density);
         boolean placed = bar.getHeight() > 0;
+        if (placed) RiseReport.INSTANCE.noteBar(bar);
         View child = bar;
         ViewParent parent = bar.getParent();
         for (int depth = 0; depth < RISE_DEPTH && top < 0 && parent instanceof ViewGroup; depth++) {
             ViewGroup group = (ViewGroup) parent;
+            unclip(bar, child, top);
             if (group.getClipChildren()) open(bar, group, false);
             // An unplaced bar says nothing about where the pill lands; only its parent opens, as before.
             if (!placed) return;
@@ -2201,6 +2215,119 @@ public final class SeeThroughBottomBar {
             String what = padding ? "its top padding" : "its children";
             Logger.printDebug(() -> "Floating bottom bar: " + group.getClass().getSimpleName()
                     + " stopped clipping " + what + " so the pill's top shows");
+        }
+    }
+
+    /** Takes away {@code view}'s clip rectangle where it starts below the pill's top ({@code top}, in its own place). */
+    private static void unclip(View bar, View view, float top) {
+        Rect clip = view.getClipBounds();
+        if (clip == null || clip.top <= top) return;
+        Opened opened = OPENED.get(bar);
+        if (opened == null) {
+            opened = new Opened();
+            OPENED.put(bar, opened);
+        }
+        opened.bounds.put(view, clip);
+        view.setClipBounds(null);
+        Logger.printDebug(() -> "Floating bottom bar: " + view.getClass().getSimpleName()
+                + " stopped clipping at " + clip.top + " so the pill's top shows");
+    }
+
+    /**
+     * The FLOATING BOTTOM BAR section of the diagnostic report. A screenshot of a pill shaved flat
+     * says nothing about what cut it, and the S22 never does, so this lists every box from the bar
+     * up to the first one with room for the pill, with whatever in each can cut a child off, and
+     * anything drawn after the bar that covers where the pill stands (#646, #826).
+     */
+    static final class RiseReport implements LogBufferManager.ReportSection {
+        static final RiseReport INSTANCE = new RiseReport();
+        private WeakReference<View> bar = new WeakReference<>(null);
+        private boolean registered;
+
+        void noteBar(View bar) {
+            if (this.bar.get() != bar) this.bar = new WeakReference<>(bar);
+            if (registered) return;
+            registered = true;
+            LogBufferManager.registerReportSection(this);
+        }
+
+        @Override public String title() {
+            return "FLOATING BOTTOM BAR";
+        }
+
+        @Override public List<String> lines() {
+            List<String> lines = new ArrayList<>();
+            View bar = this.bar.get();
+            if (bar == null || !(bar.getBackground() instanceof FloatingBackground)) {
+                lines.add("No pill on screen right now");
+                return lines;
+            }
+            try {
+                float top = -Math.round(PILL_RISE_DP * bar.getResources().getDisplayMetrics().density);
+                lines.add("The pill stands " + Math.round(-top) + " px above the bar");
+                lines.add("bar: " + describe(bar, top));
+                View child = bar;
+                ViewParent parent = bar.getParent();
+                for (int depth = 1; depth <= RISE_DEPTH + 1 && parent instanceof ViewGroup; depth++) {
+                    ViewGroup group = (ViewGroup) parent;
+                    top += child.getTop() + child.getTranslationY() - group.getScrollY();
+                    lines.add(depth + " up: " + describe(group, top) + drawnOver(group, child, top));
+                    if (top >= 0) break;
+                    child = group;
+                    parent = group.getParent();
+                }
+            } catch (Throwable failure) {
+                lines.add("Could not read the boxes around the bar: " + failure);
+            }
+            return lines;
+        }
+
+        /** One box: its class, size, where the pill's top falls in it, and what in it can cut a child off. */
+        private static String describe(View view, float top) {
+            StringBuilder out = new StringBuilder(view.getClass().getSimpleName().isEmpty()
+                    ? view.getClass().getName() : view.getClass().getSimpleName());
+            out.append(' ').append(view.getWidth()).append('x').append(view.getHeight())
+                    .append(", the pill's top at ").append(Math.round(top));
+            if (view instanceof ViewGroup) {
+                ViewGroup group = (ViewGroup) view;
+                if (group.getClipChildren()) out.append(", clips its children");
+                if (group.getClipToPadding() && group.getPaddingTop() > 0) {
+                    out.append(", clips to its top padding of ").append(group.getPaddingTop());
+                }
+            }
+            Rect clip = view.getClipBounds();
+            if (clip != null) out.append(", clip rectangle ").append(clip.toShortString());
+            if (view.getClipToOutline()) out.append(", clips to its outline");
+            if (view.getAlpha() < 1f) out.append(", opacity ").append(view.getAlpha());
+            if (view.getLayerType() != View.LAYER_TYPE_NONE) out.append(", own layer ").append(view.getLayerType());
+            if (view.getZ() != 0f) out.append(", z ").append(view.getZ());
+            if (view.getVisibility() != View.VISIBLE) out.append(", visibility ").append(view.getVisibility());
+            return out.toString();
+        }
+
+        /**
+         * The views in {@code group} drawn after {@code child} (later in order at the same height, or
+         * higher) that cover the strip the pill stands in above it, {@code top} being the pill's top in
+         * the group.
+         */
+        private static String drawnOver(ViewGroup group, View child, float top) {
+            float barTop = top + Math.round(PILL_RISE_DP * child.getResources().getDisplayMetrics().density);
+            StringBuilder out = new StringBuilder();
+            int at = group.indexOfChild(child);
+            for (int i = 0; i < group.getChildCount(); i++) {
+                View other = group.getChildAt(i);
+                if (other == child || other.getVisibility() != View.VISIBLE || other.getAlpha() == 0f) continue;
+                boolean after = other.getZ() > child.getZ() || other.getZ() == child.getZ() && i > at;
+                if (!after) continue;
+                float otherTop = other.getTop() + other.getTranslationY();
+                float otherBottom = other.getBottom() + other.getTranslationY();
+                if (otherBottom <= top || otherTop >= barTop) continue;
+                if (other.getRight() <= child.getLeft() || other.getLeft() >= child.getRight()) continue;
+                out.append(out.length() == 0 ? ", drawn over the pill's top: " : "; ")
+                        .append(other.getClass().getSimpleName()).append(' ')
+                        .append(other.getWidth()).append('x').append(other.getHeight());
+            }
+            return out.toString();
         }
     }
 

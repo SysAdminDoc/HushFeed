@@ -110,6 +110,81 @@ public class FloatingPillRiseTest {
     }
 
     /**
+     * The bar four boxes of its own height deep (#826): only three were ever opened, so the fourth
+     * box's parent still cut the pill flat at the bar's top.
+     */
+    @Test
+    public void thePillsTopShowsThroughFourBoxesOfTheBarsHeight() {
+        FrameLayout screen = new FrameLayout(context);
+        FrameLayout[] boxes = new FrameLayout[4];
+        FrameLayout bar = bar();
+        View inner = bar;
+        for (int i = boxes.length - 1; i >= 0; i--) {
+            boxes[i] = new FrameLayout(context);
+            boxes[i].addView(inner, new FrameLayout.LayoutParams(W, BAR));
+            inner = boxes[i];
+        }
+        FrameLayout.LayoutParams low = new FrameLayout.LayoutParams(W, BAR);
+        low.topMargin = H - BAR;
+        screen.addView(boxes[0], low);
+        lay(screen, W, H);
+
+        SeeThroughBottomBar.setBackgroundClear(bar, true, true);
+        assertNotEquals("the pill's top was cut off at the bar's top", GRAY,
+                drawn(screen).getPixel(W / 2, H - BAR - rise() / 2));
+        assertFalse("the screen still cuts the outer box at its top", screen.getClipChildren());
+
+        SeeThroughBottomBar.setBackgroundClear(bar, false, false);
+        assertTrue(screen.getClipChildren());
+        for (FrameLayout box : boxes) assertTrue(box.getClipChildren());
+    }
+
+    /**
+     * A box of the bar's height that clips itself to a rectangle at the bar's top cut the pill the
+     * same way, whoever lets it out. The rectangle goes while the pill shows and comes back after.
+     */
+    @Test
+    public void aClipRectangleAtTheBarsTopLetsThePillThrough() {
+        FrameLayout screen = new FrameLayout(context);
+        FrameLayout wrapper = new FrameLayout(context);
+        wrapper.setClipBounds(new Rect(0, 0, W, BAR));
+        FrameLayout bar = bar();
+        wrapper.addView(bar, new FrameLayout.LayoutParams(W, BAR));
+        FrameLayout.LayoutParams low = new FrameLayout.LayoutParams(W, BAR);
+        low.topMargin = H - BAR;
+        screen.addView(wrapper, low);
+        lay(screen, W, H);
+
+        SeeThroughBottomBar.setBackgroundClear(bar, true, true);
+        assertNotEquals("the box's clip rectangle cut the pill's top", GRAY,
+                drawn(screen).getPixel(W / 2, H - BAR - rise() / 2));
+
+        SeeThroughBottomBar.setBackgroundClear(bar, false, false);
+        assertEquals(new Rect(0, 0, W, BAR), wrapper.getClipBounds());
+    }
+
+    /**
+     * The report names a view drawn after the bar that covers where the pill stands, the one thing
+     * no clipping switch can let through.
+     */
+    @Test
+    public void theReportNamesAViewDrawnOverThePillsTop() {
+        FrameLayout screen = new FrameLayout(context);
+        FrameLayout bar = bar();
+        FrameLayout.LayoutParams low = new FrameLayout.LayoutParams(W, BAR);
+        low.topMargin = H - BAR;
+        screen.addView(bar, low);
+        // A Space hides itself, so a plain box stands in for the view TikTok draws there.
+        View over = new View(context);
+        screen.addView(over, new FrameLayout.LayoutParams(W, H - BAR));
+        lay(screen, W, H);
+
+        SeeThroughBottomBar.setBackgroundClear(bar, true, true);
+        String report = String.join("\n", SeeThroughBottomBar.RiseReport.INSTANCE.lines());
+        assertTrue(report, report.contains("drawn over the pill's top: View " + W + "x" + (H - BAR)));
+    }
+
+    /**
      * The bar at the top of its parent's padding: the parent clips its children to its padding,
      * so the rise above the bar was cut there.
      */

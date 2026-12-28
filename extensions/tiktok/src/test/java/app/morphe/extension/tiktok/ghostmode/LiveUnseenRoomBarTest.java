@@ -1135,7 +1135,7 @@ public class LiveUnseenRoomBarTest {
             assertEquals("the eye lets you join the room", 1, eyes(content));
             assertNotNull("and a way out", close(content));
             assertNotNull("and its host", bar(content));
-            assertEquals(Arrays.asList("You're watching unseen.", "Tap the eye to join, chat and share."), toasts);
+            assertEquals(Arrays.asList("You're watching unseen", "Tap the eye to join, chat and share"), toasts);
 
             // Said once a start, not on every refresh.
             LiveUnseenButton.refresh(activity);

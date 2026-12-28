@@ -31,6 +31,10 @@ Every Hushfeed release, newest first.
 * The diagnostic report has a new `Hold menu` section. It lists the last few menus a hold opened and every dialog that was up a moment later, to track down the double menu some phones still get (#782).
 * Three settings call TikTok's bookmark button the Favorites button now, the way TikTok and the rest of Hushfeed do: `Hide the Favorites button on the feed`, `Hold TikTok's Favorites button to download` and the Favorites box in `Hide buttons in the right column` (#812).
 
+### Build
+
+* **Docs:** Coming from Kveld in the README gives Kveld's current TikTok target (48.3.3 on v2.14.1) and its ten patches that share a name with Hushfeed's, Ghost Mode now among them, and says where Kveld's Watch LIVEs Unseen lives in Hushfeed.
+
 ## 0.90.0 (2026-12-23)
 
 ### Features

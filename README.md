@@ -380,7 +380,7 @@ That's TikTok's own dark mode. It paints Profile and Inbox black and leaves the 
 
 ### Coming from Kveld
 
-Kveld's patches now live on Codeberg, and its TikTok set targets an older TikTok (47.9.3 in December 2026) than Hushfeed does. Patch the version Hushfeed supports and leave Kveld's TikTok patches off. Ten of them do the same job as the Hushfeed patch of the same name anyway: Always Show Publish Date, Block P2P Video Relay, Device Privacy Guard, In-App Browser Privacy Guard, Remember Clear Display, Remove Voice Tools, Show Author Region, Show Exact Counts, Stop Video Looping and Use System Font. Hushfeed's `Feed filter` covers what Kveld's Feed Ad Blocker does. The optimizer patches Hushfeed adapted from Kveld are under [Credits](#credits).
+Kveld's patches now live on Codeberg. Its latest stable release (v2.14.1, checked December 28, 2026) targets TikTok 48.3.3. When that isn't the version Hushfeed supports, patch Hushfeed's version and leave Kveld's TikTok patches off. If you pick both bundles in Manager anyway, turn off these ten Kveld patches, because each does the same job as the Hushfeed patch of the same name: Always Show Publish Date, Block P2P Video Relay, Ghost Mode, In-App Browser Privacy Guard, Remember Clear Display, Remove Voice Tools, Show Author Region, Show Exact Counts, Stop Video Looping and Use System Font. Kveld's Watch LIVEs Unseen is a switch inside Hushfeed's Ghost Mode, and Hushfeed's `Feed filter` covers what Kveld's Feed Ad Blocker does. The optimizer patches Hushfeed adapted from Kveld are under [Credits](#credits).
 
 ## Going back
 

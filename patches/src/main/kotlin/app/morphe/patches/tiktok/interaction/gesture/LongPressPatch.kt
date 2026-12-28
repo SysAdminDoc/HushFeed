@@ -228,7 +228,7 @@ val longPressPatch = bytecodePatch(
         hookAppAbBooleanBoundary(RAIL_HOLD_EXTENSION, "buttonsBeforeHold")
         CommentMenuFingerprint.method.skipCommentMenuWhenHeld()
         FavoritesMenuFingerprint.method.skipFavoritesMenuWhenHeld()
-        // Hold TikTok's save button to download counts a hold anywhere on the button, past
+        // Hold TikTok's Favorites button to download counts a hold anywhere on the button, past
         // TikTok's icon check some accounts get (#499).
         val favoritesTouch = favoritesTouchListenerType(FavoritesTouchTimerFingerprint.classDef) { classDefByOrNull(it) }
         mutableClassDefBy(favoritesTouch).methods.single { method ->

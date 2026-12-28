@@ -613,7 +613,7 @@ Hide comments that contain any of the words below, or that come from the account
 Hide controls after each video starts. Tap to restore them.	Nascondi i controlli dopo l'avvio di ogni video. Tocca per ripristinarli.
 Hide conversations	Nascondi le conversazioni
 Hide every direct message conversation. Leaves the Inbox empty apart from whatever else is still turned on.	Nascondi ogni conversazione di messaggi diretti. Lascia la Posta in arrivo vuota, a parte quello che resta attivo.
-Hide the save button on the feed	Nascondi il pulsante di salvataggio nel feed
+Hide the Favorites button on the feed	Nascondi il pulsante di salvataggio nel feed
 Hide the search button on the feed	Nascondi il pulsante di ricerca nel feed
 Hide the tab names above the feed	Nascondi i nomi delle schede sopra il feed
 The Following and For You names above the feed go away. Swiping between the feeds and the search button stay as they are.	I nomi “Seguiti” e “Per te” sopra il feed scompaiono. Scorrere tra i feed e il pulsante di ricerca restano come sono.
@@ -683,7 +683,7 @@ Hide the question cards TikTok slides over a video near its end, and the Not int
 Hide the rewards shortcut	Nascondi la scorciatoia delle ricompense
 Hide the right column	Nascondi la colonna di destra
 The row of story avatars across the top of the Inbox goes. Stories still play from the feed and from profiles.	La riga degli avatar delle storie in cima alla Posta in arrivo scompare. Le storie continuano a essere riprodotte dal feed e dai profili.
-Hide the save button in the right column. Ticking Save in the list above hides it too.	Nascondi il pulsante di salvataggio nella colonna di destra. Selezionando Salva nell'elenco qui sopra, scompare anche quello.
+Hide the Favorites button in the right column. Ticking Favorites in the list above hides it too.	Nascondi il pulsante di salvataggio nella colonna di destra. Selezionando Salva nell'elenco qui sopra, scompare anche quello.
 Hide the magnifying glass at the top right of the feed and the one over the video while comments are open. Search in Inbox and suggestions above comments stay unchanged.	Nascondi la lente d'ingrandimento in alto a destra nel feed e quella sopra il video quando i commenti sono aperti. La ricerca nella Posta in arrivo e i suggerimenti sopra i commenti restano invariati.
 Hide the magnifying glass at the top of Inbox. Search on the feed and in comments is unchanged.	Nascondi la lente d'ingrandimento in cima alla Posta in arrivo. La ricerca nel feed e nei commenti resta invariata.
 Hide recommended searches before you type on TikTok's search page. Your search history stays. This doesn't hide suggestions above comments.	Nascondi le ricerche consigliate prima che tu digiti nella pagina di ricerca di TikTok. La tua cronologia delle ricerche resta. Questo non nasconde i suggerimenti sopra i commenti.
@@ -2655,8 +2655,8 @@ Proxy %1$s needs a user name and password	Il proxy %1$s richiede nome e password
 Proxy %1$s refused your user name or password	Il proxy %1$s rifiuta nome o password
 Save this video	Salva questo video
 Show the save button on videos	Mostra il pulsante per salvare sui video
-Hold TikTok's save button to download	Tieni premuto il pulsante Salva di TikTok per scaricare
-Press and hold the save button in the right column to save the video with your download settings. A tap still adds it to Favorites. It wins over Hold speed on Favorites.	Tieni premuto il pulsante Salva nella colonna destra per salvare il video con le tue impostazioni di download. Un tocco lo aggiunge comunque ai Preferiti. Ha la precedenza su Velocità accelerata su Preferiti.
+Hold TikTok's Favorites button to download	Tieni premuto il pulsante Salva di TikTok per scaricare
+Press and hold the Favorites button in the right column to save the video with your download settings. A tap still adds it to Favorites. It wins over Hold speed on Favorites.	Tieni premuto il pulsante Salva nella colonna destra per salvare il video con le tue impostazioni di download. Un tocco lo aggiunge comunque ai Preferiti. Ha la precedenza su Velocità accelerata su Preferiti.
 Size of the buttons on videos	Dimensione dei pulsanti sui video
 Size of the LIVE buttons	Dimensione dei pulsanti LIVE
 Smallest	Minima
@@ -3586,7 +3586,7 @@ System and other notices	Avvisi di sistema e altri
 Keep out of the Inbox	Tieni fuori dalla Posta in arrivo
 # context: Summary of the row above; the Activity page is the one TikTok's Activity row in the Inbox opens, with a tab per kind, and the badge is the red count or dot on the Inbox tab
 Pick which notifications never show in your Inbox. Their rows leave the Inbox, the Activity page leaves them out of every list but their own tab, and the Inbox badge stops counting them.	Scegli quali notifiche non compaiono mai nella tua Posta in arrivo. Le loro righe escono dalla Posta in arrivo, la pagina Attività le esclude da ogni elenco tranne la loro scheda e il badge di Posta in arrivo smette di contarle.
-# context: Settings row title under Hold TikTok's save button to download. It picks where a hold on the save button sends the video: the same place as Download, Hushfeed itself, or the other app set in Send links to another app
+# context: Settings row title under Hold TikTok's Favorites button to download. It picks where a hold on the save button sends the video: the same place as Download, Hushfeed itself, or the other app set in Send links to another app
 Hold saves with	Tenere premuto salva con
 # context: Choice in the Hold saves with list. The hold goes wherever the share sheet's Download button goes
 Same as Download	Come Scarica
@@ -4421,7 +4421,7 @@ Hide the bubble above Inbox and keep the count on the tab.	Nascondi il fumetto s
 Show full Activity text	Mostra il testo completo in Attività
 Read long notifications in Activity without opening them.	Leggi le notifiche lunghe in Attività senza aprirle.
 Move video buttons to the bottom	Sposta i pulsanti del video in basso
-Put Like, Comments, Save and Share below the caption on the main feed.	Mostra Mi piace, Commenti, Salva e Condividi sotto la descrizione nel feed principale.
+Put Like, Comments, Favorites and Share below the caption on the main feed.	Mostra Mi piace, Commenti, Salva e Condividi sotto la descrizione nel feed principale.
 Delay video covers	Ritarda le copertine dei video
 Stop cover images from flashing as you swipe. They still appear if a video takes a while to load.	Evita che le copertine lampeggino mentre scorri. Se il video tarda a caricarsi, vedrai comunque la copertina.
 Saved collections	Raccolte salvate
@@ -4644,7 +4644,7 @@ Turn off the pull-down speed lock	Disattiva il blocco della velocità con lo sco
 Pulling down while you hold a video won't lock its speed anymore. Holding still speeds it up, and letting go always ends it. Turns off Lock the hold speed with a pull down in Feed screen.	Trascinare verso il basso mentre tieni premuto un video non ne bloccherà più la velocità. Tenere premuto lo accelera ancora e rilasciare lo fa sempre tornare normale. Disattiva «Blocca la velocità accelerata con uno scorrimento verso il basso» in Schermata del feed.
 # context: Interface page: a switch that draws the Like, Comments, Save and Share buttons beside a video as outlines (#760)
 Outlined video buttons	Pulsanti del video con solo contorno
-Draw Like, Comments, Save and Share as outlines. A video you've liked or saved fills its button in with the usual color. Works with Right column colors.	Disegna Mi piace, Commenti, Salva e Condividi come contorni. Se hai messo Mi piace a un video o lo hai salvato, il pulsante si riempie con il colore abituale. Funziona con i colori della colonna destra.
+Draw Like, Comments, Favorites and Share as outlines. A video you've liked or saved fills its button in with the usual color. Works with Right column colors.	Disegna Mi piace, Commenti, Salva e Condividi come contorni. Se hai messo Mi piace a un video o lo hai salvato, il pulsante si riempie con il colore abituale. Funziona con i colori della colonna destra.
 # context: Playback page: a switch that moves each landscape or square video a little up or down, against OLED burn-in (#756)
 Shift wide videos	Sposta i video larghi
 For OLED screens. Each landscape or square video sits a little higher or lower than the last, so its edges don't stay on the same pixels. The buttons and the caption stay put.	Per schermi OLED. Ogni video orizzontale o quadrato sta un po' più in alto o più in basso del precedente, così i bordi non restano sugli stessi pixel. I pulsanti e la descrizione non si spostano.

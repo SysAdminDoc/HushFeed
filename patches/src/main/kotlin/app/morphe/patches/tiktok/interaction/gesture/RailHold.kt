@@ -149,7 +149,7 @@ internal fun Method.favoritesPressChecks(): List<Int> {
  * Hands the answer of TikTok's icon check on Favorites to the extension (#499). Accounts in
  * TikTok's tt_interaction_area_ux_opt test at 3 or more only start the long press when a press
  * lands on the icon or its count, so a hold beside them did nothing at all. The extension answers
- * yes for any press on the button while Hold TikTok's save button to download is on.
+ * yes for any press on the button while Hold TikTok's Favorites button to download is on.
  */
 internal fun MutableMethod.letFavoritesPressAnywhere() {
     val checks = favoritesPressChecks()

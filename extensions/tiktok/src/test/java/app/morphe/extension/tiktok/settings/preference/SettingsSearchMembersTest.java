@@ -49,7 +49,7 @@ import org.robolectric.shadows.ShadowAlertDialog;
 @SuppressWarnings("deprecation")
 public class SettingsSearchMembersTest {
     private static final String ROW = "Hide buttons in the right column";
-    private static final String[] LABELS = {"Avatar and follow button", "Like", "Comments", "Save",
+    private static final String[] LABELS = {"Avatar and follow button", "Like", "Comments", "Favorites",
             "Share", "Music disc", "Counts under the buttons"};
 
     /** The boxes in dialog order. A method, not a field: Settings loads only once setUp has

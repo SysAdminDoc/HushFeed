@@ -118,7 +118,7 @@ public final class InterfacePreferenceCategory extends ConditionalPreferenceCate
         hides.add(new SwitchListPreference.Item(L10n.t(context, "Avatar and follow button"), Settings.HIDE_RAIL_FOLLOW));
         hides.add(new SwitchListPreference.Item(L10n.t(context, "Like"), Settings.HIDE_RAIL_LIKE));
         hides.add(new SwitchListPreference.Item(L10n.t(context, "Comments"), Settings.HIDE_RAIL_COMMENTS));
-        hides.add(new SwitchListPreference.Item(L10n.t(context, "Save"), Settings.HIDE_RAIL_FAVOURITE));
+        hides.add(new SwitchListPreference.Item(L10n.t(context, "Favorites"), Settings.HIDE_RAIL_FAVOURITE));
         hides.add(new SwitchListPreference.Item(L10n.t(context, "Share"), Settings.HIDE_RAIL_SHARE));
         hides.add(new SwitchListPreference.Item(L10n.t(context, "Music disc"), Settings.HIDE_RAIL_MUSIC));
         hides.add(new SwitchListPreference.Item(L10n.t(context, "Counts under the buttons"), Settings.HIDE_RAIL_COUNTS));
@@ -153,7 +153,7 @@ public final class InterfacePreferenceCategory extends ConditionalPreferenceCate
                     Settings.HIDE_FEED_ACTION_BAR
             ));
             addPreference(new TogglePreference(context, "Move video buttons to the bottom",
-                    "Put Like, Comments, Save and Share below the caption on the main feed.",
+                    "Put Like, Comments, Favorites and Share below the caption on the main feed.",
                     Settings.BOTTOM_VIDEO_ACTIONS));
             // Two choices, not four. The right column has no room between its slots, so a
             // glyph grown by more than a quarter lands on the count under it or the button
@@ -165,7 +165,7 @@ public final class InterfacePreferenceCategory extends ConditionalPreferenceCate
                     new String[]{"Native", "Black icons", "Black icons and counts"},
                     new String[]{"default", "black", "black_counts"}));
             addPreference(new TogglePreference(context, "Outlined video buttons",
-                    "Draw Like, Comments, Save and Share as outlines. A video you've liked or saved "
+                    "Draw Like, Comments, Favorites and Share as outlines. A video you've liked or saved "
                             + "fills its button in with the usual color. Works with Right column colors.",
                     Settings.OUTLINE_FEED_BUTTONS));
         }
@@ -195,8 +195,8 @@ public final class InterfacePreferenceCategory extends ConditionalPreferenceCate
         if (SettingsStatus.hideFeedSaveButtonEnabled) {
             addPreference(new TogglePreference(
                     context,
-                    "Hide the save button on the feed",
-                    "Hide the save button in the right column. Ticking Save in the list above hides it too.",
+                    "Hide the Favorites button on the feed",
+                    "Hide the Favorites button in the right column. Ticking Favorites in the list above hides it too.",
                     Settings.HIDE_FEED_SAVE_BUTTON
             ));
         }
@@ -1572,8 +1572,8 @@ public final class InterfacePreferenceCategory extends ConditionalPreferenceCate
                     Settings.RAIL_HOLD_FAVORITES));
             // #433: TikTok's own long press on Favorites, which the hook above can skip.
             if (SettingsStatus.advancedDownloadsEnabled) {
-                addPreference(new TogglePreference(context, "Hold TikTok's save button to download",
-                        "Press and hold the save button in the right column to save the video with your download "
+                addPreference(new TogglePreference(context, "Hold TikTok's Favorites button to download",
+                        "Press and hold the Favorites button in the right column to save the video with your download "
                                 + "settings. A tap still adds it to Favorites. It wins over Hold speed on Favorites.",
                         Settings.HOLD_SAVE_TO_DOWNLOAD));
                 // #570: the hold and Download can go to different places.

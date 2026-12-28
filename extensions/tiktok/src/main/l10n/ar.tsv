@@ -693,7 +693,7 @@ Hide comments that contain any of the words below, or that come from the account
 Hide controls after each video starts. Tap to restore them.	إخفاء عناصر التحكم بعد بدء كل فيديو. اضغط لاستعادتها.
 Hide conversations	إخفاء المحادثات
 Hide every direct message conversation. Leaves the Inbox empty apart from whatever else is still turned on.	أخف كل محادثة في الرسائل المباشرة. يترك صندوق الوارد فارغا باستثناء أي شيء آخر ما زال مفعلا.
-Hide the save button on the feed	إخفاء زر الحفظ في الخلاصة
+Hide the Favorites button on the feed	إخفاء زر الحفظ في الخلاصة
 Hide the search button on the feed	أخف زر البحث في الخلاصة
 Hide the tab names above the feed	أخف أسماء التبويبات أعلى الخلاصة
 The Following and For You names above the feed go away. Swiping between the feeds and the search button stay as they are.	يختفي اسما أتابعه ولك فوق الخلاصة. يظل التمرير بين الخلاصات وزر البحث كما هما.
@@ -761,7 +761,7 @@ Hide the question cards TikTok slides over a video near its end, and the Not int
 Hide the rewards shortcut	إخفاء اختصار المكافآت
 Hide the right column	إخفاء العمود الأيمن
 The row of story avatars across the top of the Inbox goes. Stories still play from the feed and from profiles.	يختفي صف الصور الرمزية للقصص أعلى صندوق الوارد. ما زالت القصص تشغل من الخلاصة ومن الملفات الشخصية.
-Hide the save button in the right column. Ticking Save in the list above hides it too.	إخفاء زر الحفظ في العمود الأيمن. تحديد حفظ في القائمة أعلاه يخفيه أيضًا.
+Hide the Favorites button in the right column. Ticking Favorites in the list above hides it too.	إخفاء زر الحفظ في العمود الأيمن. تحديد حفظ في القائمة أعلاه يخفيه أيضًا.
 Hide the magnifying glass at the top right of the feed and the one over the video while comments are open. Search in Inbox and suggestions above comments stay unchanged.	يخفي العدسة المكبرة في أعلى يمين الخلاصة وتلك التي فوق الفيديو أثناء فتح التعليقات. يبقى بحث في صندوق الوارد والاقتراحات فوق التعليقات دون تغيير.
 Hide the magnifying glass at the top of Inbox. Search on the feed and in comments is unchanged.	أخف عدسة البحث أعلى صندوق الوارد. يبقى البحث في الخلاصة وفي التعليقات دون تغيير.
 Hide recommended searches before you type on TikTok's search page. Your search history stays. This doesn't hide suggestions above comments.	إخفاء عمليات البحث الموصى بها قبل أن تكتب في صفحة البحث في TikTok. يبقى سجل البحث لديك. هذا لا يخفي الاقتراحات فوق التعليقات.
@@ -2906,8 +2906,8 @@ Proxy %1$s needs a user name and password	الوكيل %1$s يحتاج إلى ا
 Proxy %1$s refused your user name or password	رفض الوكيل %1$s اسم المستخدم أو كلمة المرور
 Save this video	احفظ هذا الفيديو
 Show the save button on videos	إظهار زر الحفظ على الفيديوهات
-Hold TikTok's save button to download	اضغط مطولًا على زر الحفظ في TikTok للتنزيل
-Press and hold the save button in the right column to save the video with your download settings. A tap still adds it to Favorites. It wins over Hold speed on Favorites.	اضغط مطولًا على زر الحفظ في العمود الأيمن لحفظ الفيديو بإعدادات التنزيل لديك. النقرة العادية تضيفه إلى المفضلة كما هي. لها الأولوية على سرعة التثبيت على المفضلات.
+Hold TikTok's Favorites button to download	اضغط مطولًا على زر الحفظ في TikTok للتنزيل
+Press and hold the Favorites button in the right column to save the video with your download settings. A tap still adds it to Favorites. It wins over Hold speed on Favorites.	اضغط مطولًا على زر الحفظ في العمود الأيمن لحفظ الفيديو بإعدادات التنزيل لديك. النقرة العادية تضيفه إلى المفضلة كما هي. لها الأولوية على سرعة التثبيت على المفضلات.
 Size of the buttons on videos	حجم الأزرار على الفيديوهات
 Size of the LIVE buttons	حجم أزرار LIVE
 Smallest	الأصغر
@@ -3865,7 +3865,7 @@ System and other notices	إشعارات النظام وغيرها
 Keep out of the Inbox	إبعاد عن صندوق الوارد
 # context: Summary of the row above; the Activity page is the one TikTok's Activity row in the Inbox opens, with a tab per kind, and the badge is the red count or dot on the Inbox tab
 Pick which notifications never show in your Inbox. Their rows leave the Inbox, the Activity page leaves them out of every list but their own tab, and the Inbox badge stops counting them.	اختر الإشعارات التي لن تظهر أبدًا في صندوق الوارد. تختفي صفوفها من صندوق الوارد، وتستبعدها صفحة النشاط من كل قائمة عدا علامة التبويب الخاصة بها، وتتوقف شارة صندوق الوارد عن عدّها.
-# context: Settings row title under Hold TikTok's save button to download. It picks where a hold on the save button sends the video: the same place as Download, Hushfeed itself, or the other app set in Send links to another app
+# context: Settings row title under Hold TikTok's Favorites button to download. It picks where a hold on the save button sends the video: the same place as Download, Hushfeed itself, or the other app set in Send links to another app
 Hold saves with	الحفظ بالضغط المطول عبر
 # context: Choice in the Hold saves with list. The hold goes wherever the share sheet's Download button goes
 Same as Download	مثل تنزيل
@@ -4708,7 +4708,7 @@ Hide the bubble above Inbox and keep the count on the tab.	أخفِ الفقاع
 Show full Activity text	عرض النص الكامل في النشاط
 Read long notifications in Activity without opening them.	اقرأ الإشعارات الطويلة في النشاط دون فتحها.
 Move video buttons to the bottom	نقل أزرار الفيديو إلى الأسفل
-Put Like, Comments, Save and Share below the caption on the main feed.	ضع أزرار الإعجاب والتعليقات والحفظ والمشاركة تحت الوصف في الخلاصة الرئيسية.
+Put Like, Comments, Favorites and Share below the caption on the main feed.	ضع أزرار الإعجاب والتعليقات والحفظ والمشاركة تحت الوصف في الخلاصة الرئيسية.
 Delay video covers	تأخير ظهور أغلفة الفيديو
 Stop cover images from flashing as you swipe. They still appear if a video takes a while to load.	امنع وميض صور الغلاف عند التمرير. ستظهر إذا استغرق تحميل الفيديو بعض الوقت.
 Saved collections	المجموعات المحفوظة
@@ -4931,7 +4931,7 @@ Turn off the pull-down speed lock	إيقاف قفل السرعة بالسحب ل
 Pulling down while you hold a video won't lock its speed anymore. Holding still speeds it up, and letting go always ends it. Turns off Lock the hold speed with a pull down in Feed screen.	لن يؤدي السحب للأسفل أثناء الضغط على الفيديو إلى قفل سرعته بعد الآن. يظل الضغط المطول يسرّع الفيديو، ويتوقف ذلك دائمًا عند رفع إصبعك. يوقف «قفل سرعة التثبيت بالسحب للأسفل» في شاشة الخلاصة.
 # context: Interface page: a switch that draws the Like, Comments, Save and Share buttons beside a video as outlines (#760)
 Outlined video buttons	أزرار فيديو بخطوط محيطية
-Draw Like, Comments, Save and Share as outlines. A video you've liked or saved fills its button in with the usual color. Works with Right column colors.	يرسم أزرار الإعجاب والتعليقات والحفظ والمشاركة كخطوط محيطية. الفيديو الذي أعجبك أو حفظته يمتلئ زره باللون المعتاد. يعمل مع ألوان العمود الأيمن.
+Draw Like, Comments, Favorites and Share as outlines. A video you've liked or saved fills its button in with the usual color. Works with Right column colors.	يرسم أزرار الإعجاب والتعليقات والحفظ والمشاركة كخطوط محيطية. الفيديو الذي أعجبك أو حفظته يمتلئ زره باللون المعتاد. يعمل مع ألوان العمود الأيمن.
 # context: Playback page: a switch that moves each landscape or square video a little up or down, against OLED burn-in (#756)
 Shift wide videos	إزاحة الفيديوهات العريضة
 For OLED screens. Each landscape or square video sits a little higher or lower than the last, so its edges don't stay on the same pixels. The buttons and the caption stay put.	لشاشات OLED. يظهر كل فيديو أفقي أو مربع أعلى أو أسفل قليلًا من سابقه، فلا تبقى حوافه على وحدات البكسل نفسها. تبقى الأزرار والوصف في مكانها.

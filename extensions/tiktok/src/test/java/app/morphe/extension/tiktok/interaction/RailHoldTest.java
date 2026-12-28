@@ -608,7 +608,7 @@ public class RailHoldTest {
 
     /**
      * #499: signed out, TikTok gives Favorites only a click, so holding it did nothing even with
-     * Hold TikTok's save button to download on. The button gets a long press of its own that
+     * Hold TikTok's Favorites button to download on. The button gets a long press of its own that
      * saves, and letting go after it isn't the tap that asks you to sign in.
      */
     @Test @Config(sdk = 28, qualifiers = "en")

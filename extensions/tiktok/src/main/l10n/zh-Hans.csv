@@ -873,8 +873,8 @@ Hide the quick emoji row and automatic sticker suggestions that appear while you
 Hide the restriction notice on your own profile on this phone. TikTok's restrictions and appeals still apply.,在此手机上隐藏你自己的个人资料中的限制通知。 TikTok 的限制和上诉仍然适用.
 Hide the rewards shortcut,隐藏奖励快捷方式
 Hide the right column,隐藏右列
-Hide the save button in the right column. Ticking Save in the list above hides it too.,隐藏右栏中的保存按钮。在上面的列表中勾选“保存”也会将其隐藏.
-Hide the save button on the feed,隐藏信息流上的保存按钮
+Hide the Favorites button in the right column. Ticking Favorites in the list above hides it too.,隐藏右栏中的收藏按钮。在上面的列表中勾选“收藏”也会将其隐藏.
+Hide the Favorites button on the feed,隐藏信息流上的收藏按钮
 "Hide the search bar at the top of videos you open from search, a profile or your watch history. The Back button stays.",隐藏通过搜索、个人资料或观看历史记录打开的视频顶部的搜索栏。返回按钮保留.
 Hide the search bar below videos,隐藏视频下方的搜索栏
 Hide the search button on the feed,隐藏信息流上的搜索按钮
@@ -2583,8 +2583,8 @@ Proxy %1$s needs a user name and password,代理 %1$s 需要用户名和密码
 Proxy %1$s refused your user name or password,代理 %1$s 拒绝了你的用户名或密码
 Save this video,保存此视频
 Show the save button on videos,在视频上显示保存按钮
-Hold TikTok's save button to download,长按 TikTok 的收藏按钮来下载
-Press and hold the save button in the right column to save the video with your download settings. A tap still adds it to Favorites. It wins over Hold speed on Favorites.,长按右侧栏的收藏按钮，用你的下载设置保存视频。轻点仍会加入收藏。它的优先级高于“在收藏夹上保持速度”.
+Hold TikTok's Favorites button to download,长按 TikTok 的收藏按钮来下载
+Press and hold the Favorites button in the right column to save the video with your download settings. A tap still adds it to Favorites. It wins over Hold speed on Favorites.,长按右侧栏的收藏按钮，用你的下载设置保存视频。轻点仍会加入收藏。它的优先级高于“在收藏夹上保持速度”.
 Size of the buttons on videos,视频上按钮的大小
 Size of the LIVE buttons,LIVE 按钮的大小
 Smallest,最小
@@ -3841,7 +3841,7 @@ Hide the bubble above Inbox and keep the count on the tab.,隐藏收件箱上方
 Show full Activity text,显示动态全文
 Read long notifications in Activity without opening them.,无需打开长通知，即可在动态中阅读全文.
 Move video buttons to the bottom,将视频按钮移到底部
-"Put Like, Comments, Save and Share below the caption on the main feed.",在主页信息流中将点赞、评论、收藏和分享按钮放在文案下方.
+"Put Like, Comments, Favorites and Share below the caption on the main feed.",在主页信息流中将点赞、评论、收藏和分享按钮放在文案下方.
 Delay video covers,延迟显示视频封面
 Stop cover images from flashing as you swipe. They still appear if a video takes a while to load.,滑动时避免封面闪现。视频加载较慢时仍会显示封面.
 Saved collections,已保存的收藏夹
@@ -4061,7 +4061,7 @@ Hides TikTok's floating Auto scroll icon on videos while leaving Auto scroll in 
 Turn off the pull-down speed lock,关闭下拉锁定速度
 "Pulling down while you hold a video won't lock its speed anymore. Holding still speeds it up, and letting go always ends it. Turns off Lock the hold speed with a pull down in Feed screen.",按住视频时下拉不再锁定速度。按住视频仍会加速播放，松手后总会恢复正常。会关闭信息流界面中的“通过下拉锁定保持速度”.
 Outlined video buttons,空心视频按钮
-"Draw Like, Comments, Save and Share as outlines. A video you've liked or saved fills its button in with the usual color. Works with Right column colors.",将点赞、评论、收藏和分享画成空心图标。点赞或收藏过的视频，其按钮会以平常的颜色填充。可与右栏颜色一起使用.
+"Draw Like, Comments, Favorites and Share as outlines. A video you've liked or saved fills its button in with the usual color. Works with Right column colors.",将点赞、评论、收藏和分享画成空心图标。点赞或收藏过的视频，其按钮会以平常的颜色填充。可与右栏颜色一起使用.
 Shift wide videos,错开宽视频的位置
 "For OLED screens. Each landscape or square video sits a little higher or lower than the last, so its edges don't stay on the same pixels. The buttons and the caption stay put.",适用于 OLED 屏幕。每个横向或方形视频的位置都会比上一个略高或略低，边缘不会一直停在相同的像素上。按钮和文案的位置不变.
 Blurred backdrop for wide videos,宽视频的模糊背景

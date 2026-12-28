@@ -700,8 +700,8 @@ Hide the question cards TikTok slides over a video near its end, and the Not int
 Hide the rewards shortcut	Ödül kısayolunu gizle
 Hide the right column	Sağ sütunu gizle
 The row of story avatars across the top of the Inbox goes. Stories still play from the feed and from profiles.	Gelen Kutusu'nun üst kısmındaki hikaye avatarları satırı kalkar. Hikayeler akıştan ve profillerden oynatılmaya devam eder.
-Hide the save button on the feed	Akıştaki kaydet düğmesini gizle
-Hide the save button in the right column. Ticking Save in the list above hides it too.	Sağ sütundaki kaydet düğmesini gizle. Yukarıdaki listede Kaydet'i işaretlemek de onu gizler.
+Hide the Favorites button on the feed	Akıştaki kaydet düğmesini gizle
+Hide the Favorites button in the right column. Ticking Favorites in the list above hides it too.	Sağ sütundaki kaydet düğmesini gizle. Yukarıdaki listede Kaydet'i işaretlemek de onu gizler.
 Hide the search bar below videos	Videoların altındaki arama çubuğunu gizle
 Hide the search button on the feed	Akıştaki arama düğmesini gizle
 Hide the tab names above the feed	Akışın üstündeki sekme adlarını gizle
@@ -2655,8 +2655,8 @@ Proxy %1$s needs a user name and password	%1$s proxy'si ad ve parola istiyor
 Proxy %1$s refused your user name or password	%1$s proxy'si adı veya parolayı reddetti
 Save this video	Bu videoyu kaydet
 Show the save button on videos	Videolarda kaydetme düğmesini göster
-Hold TikTok's save button to download	İndirmek için TikTok'un kaydet düğmesini basılı tut
-Press and hold the save button in the right column to save the video with your download settings. A tap still adds it to Favorites. It wins over Hold speed on Favorites.	Videoyu indirme ayarlarınla kaydetmek için sağ sütundaki kaydet düğmesini basılı tut. Dokunmak yine Favorilere ekler. Favoriler'de basılı tutma hızı ayarına üstün gelir.
+Hold TikTok's Favorites button to download	İndirmek için TikTok'un kaydet düğmesini basılı tut
+Press and hold the Favorites button in the right column to save the video with your download settings. A tap still adds it to Favorites. It wins over Hold speed on Favorites.	Videoyu indirme ayarlarınla kaydetmek için sağ sütundaki kaydet düğmesini basılı tut. Dokunmak yine Favorilere ekler. Favoriler'de basılı tutma hızı ayarına üstün gelir.
 Size of the buttons on videos	Videolardaki düğmelerin boyutu
 Size of the LIVE buttons	LIVE düğmelerinin boyutu
 Smallest	En küçük
@@ -3586,7 +3586,7 @@ System and other notices	Sistem ve diğer bildirimler
 Keep out of the Inbox	Gelen Kutusu'nun dışında tut
 # context: Summary of the row above; the Activity page is the one TikTok's Activity row in the Inbox opens, with a tab per kind, and the badge is the red count or dot on the Inbox tab
 Pick which notifications never show in your Inbox. Their rows leave the Inbox, the Activity page leaves them out of every list but their own tab, and the Inbox badge stops counting them.	Gelen Kutusu'nda hiç görünmeyecek bildirimleri seç. Satırları Gelen Kutusu'ndan kalkar, Etkinlik sayfası onları kendi sekmeleri dışındaki tüm listelerden çıkarır ve Gelen Kutusu sayacı onları saymaz.
-# context: Settings row title under Hold TikTok's save button to download. It picks where a hold on the save button sends the video: the same place as Download, Hushfeed itself, or the other app set in Send links to another app
+# context: Settings row title under Hold TikTok's Favorites button to download. It picks where a hold on the save button sends the video: the same place as Download, Hushfeed itself, or the other app set in Send links to another app
 Hold saves with	Basılı tutma şununla kaydeder
 # context: Choice in the Hold saves with list. The hold goes wherever the share sheet's Download button goes
 Same as Download	İndir ile aynı
@@ -4421,7 +4421,7 @@ Hide the bubble above Inbox and keep the count on the tab.	Gelen Kutusu üzerind
 Show full Activity text	Etkinlik bölümünde metnin tamamını göster
 Read long notifications in Activity without opening them.	Etkinlik bölümündeki uzun bildirimleri açmadan oku.
 Move video buttons to the bottom	Video düğmelerini alta taşı
-Put Like, Comments, Save and Share below the caption on the main feed.	Ana akışta Beğen, Yorumlar, Kaydet ve Paylaş düğmelerini açıklamanın altına yerleştir.
+Put Like, Comments, Favorites and Share below the caption on the main feed.	Ana akışta Beğen, Yorumlar, Kaydet ve Paylaş düğmelerini açıklamanın altına yerleştir.
 Delay video covers	Video kapaklarını geciktir
 Stop cover images from flashing as you swipe. They still appear if a video takes a while to load.	Kaydırırken kapakların anlık olarak yanıp sönmesini önle. Video geç yüklenirse kapak yine görünür.
 Saved collections	Kaydedilen koleksiyonlar
@@ -4644,7 +4644,7 @@ Turn off the pull-down speed lock	Aşağı çekerek hız kilidini kapat
 Pulling down while you hold a video won't lock its speed anymore. Holding still speeds it up, and letting go always ends it. Turns off Lock the hold speed with a pull down in Feed screen.	Bir videoyu basılı tutarken aşağı çekmek artık hızını kilitlemez. Basılı tutmak videoyu yine hızlandırır, parmağını kaldırmak da bunu her zaman bitirir. Akış ekranındaki Basılı tutma hızını aşağı çekerek kilitle seçeneğini kapatır.
 # context: Interface page: a switch that draws the Like, Comments, Save and Share buttons beside a video as outlines (#760)
 Outlined video buttons	Ana hatlı video düğmeleri
-Draw Like, Comments, Save and Share as outlines. A video you've liked or saved fills its button in with the usual color. Works with Right column colors.	Beğen, Yorumlar, Kaydet ve Paylaş düğmelerini ana hat olarak çizer. Beğendiğiniz veya kaydettiğiniz videonun düğmesi her zamanki rengiyle dolar. Sağ sütun renkleriyle birlikte çalışır.
+Draw Like, Comments, Favorites and Share as outlines. A video you've liked or saved fills its button in with the usual color. Works with Right column colors.	Beğen, Yorumlar, Kaydet ve Paylaş düğmelerini ana hat olarak çizer. Beğendiğiniz veya kaydettiğiniz videonun düğmesi her zamanki rengiyle dolar. Sağ sütun renkleriyle birlikte çalışır.
 # context: Playback page: a switch that moves each landscape or square video a little up or down, against OLED burn-in (#756)
 Shift wide videos	Geniş videoları kaydır
 For OLED screens. Each landscape or square video sits a little higher or lower than the last, so its edges don't stay on the same pixels. The buttons and the caption stay put.	OLED ekranlar için. Her yatay veya kare video bir öncekinden biraz daha yukarıda ya da aşağıda durur, böylece kenarları aynı piksellerde kalmaz. Düğmeler ve açıklama yerinde kalır.

@@ -610,7 +610,7 @@ Hide comments that contain any of the words below, or that come from the account
 Hide controls after each video starts. Tap to restore them.	Esconder os controles depois que cada vídeo começa. Toque para trazê-los de volta.
 Hide conversations	Esconder as conversas
 Hide every direct message conversation. Leaves the Inbox empty apart from whatever else is still turned on.	Esconder todas as conversas de mensagens diretas. Deixa a caixa de entrada vazia, tirando o que você ainda tiver ligado.
-Hide the save button on the feed	Esconder o botão de salvar do feed
+Hide the Favorites button on the feed	Esconder o botão de salvar do feed
 Hide the search button on the feed	Esconder o botão de busca do feed
 Hide the tab names above the feed	Ocultar os nomes das abas acima do feed
 The Following and For You names above the feed go away. Swiping between the feeds and the search button stay as they are.	Os nomes Seguindo e Para você acima do feed somem. Deslizar entre os feeds e o botão de busca continuam como estão.
@@ -680,7 +680,7 @@ Hide the question cards TikTok slides over a video near its end, and the Not int
 Hide the rewards shortcut	Ocultar o atalho de recompensas
 Hide the right column	Esconder a coluna da direita
 The row of story avatars across the top of the Inbox goes. Stories still play from the feed and from profiles.	A linha de fotos de stories no topo da caixa de entrada some. Os stories continuam abrindo no feed e nos perfis.
-Hide the save button in the right column. Ticking Save in the list above hides it too.	Esconder o botão de salvar da coluna direita. Marcar Salvar na lista acima também o esconde.
+Hide the Favorites button in the right column. Ticking Favorites in the list above hides it too.	Esconder o botão de salvar da coluna direita. Marcar Salvar na lista acima também o esconde.
 Hide the magnifying glass at the top right of the feed and the one over the video while comments are open. Search in Inbox and suggestions above comments stay unchanged.	Oculte a lupa no canto superior direito do feed e a que aparece sobre o vídeo com os comentários abertos. A pesquisa na Caixa de entrada e as sugestões acima dos comentários não mudam.
 Hide the magnifying glass at the top of Inbox. Search on the feed and in comments is unchanged.	Esconder a lupa na parte superior da caixa de entrada. A pesquisa no feed e nos comentários não muda.
 Hide recommended searches before you type on TikTok's search page. Your search history stays. This doesn't hide suggestions above comments.	Oculte as pesquisas recomendadas antes de digitar na página de pesquisa do TikTok. Seu histórico de pesquisa é mantido. Isso não oculta as sugestões acima dos comentários.
@@ -2655,8 +2655,8 @@ Proxy %1$s needs a user name and password	O proxy %1$s pede usuário e senha
 Proxy %1$s refused your user name or password	O proxy %1$s recusou usuário ou senha
 Save this video	Salvar este vídeo
 Show the save button on videos	Mostrar o botão de salvar nos vídeos
-Hold TikTok's save button to download	Segure o botão de salvar do TikTok para baixar
-Press and hold the save button in the right column to save the video with your download settings. A tap still adds it to Favorites. It wins over Hold speed on Favorites.	Segure o botão de salvar na coluna direita para salvar o vídeo com suas configurações de download. Um toque ainda adiciona aos Favoritos. Vale mais que Velocidade de segurar em Favoritos.
+Hold TikTok's Favorites button to download	Segure o botão de salvar do TikTok para baixar
+Press and hold the Favorites button in the right column to save the video with your download settings. A tap still adds it to Favorites. It wins over Hold speed on Favorites.	Segure o botão de salvar na coluna direita para salvar o vídeo com suas configurações de download. Um toque ainda adiciona aos Favoritos. Vale mais que Velocidade de segurar em Favoritos.
 Size of the buttons on videos	Tamanho dos botões nos vídeos
 Size of the LIVE buttons	Tamanho dos botões de LIVE
 Smallest	Menor
@@ -3586,7 +3586,7 @@ System and other notices	Avisos do sistema e outros
 Keep out of the Inbox	Manter fora da Caixa de entrada
 # context: Summary of the row above; the Activity page is the one TikTok's Activity row in the Inbox opens, with a tab per kind, and the badge is the red count or dot on the Inbox tab
 Pick which notifications never show in your Inbox. Their rows leave the Inbox, the Activity page leaves them out of every list but their own tab, and the Inbox badge stops counting them.	Escolha quais notificações nunca aparecem na sua Caixa de entrada. As linhas delas saem da Caixa de entrada, a página Atividade as deixa de fora de todas as listas, menos da própria aba delas, e o contador da Caixa de entrada para de contá-las.
-# context: Settings row title under Hold TikTok's save button to download. It picks where a hold on the save button sends the video: the same place as Download, Hushfeed itself, or the other app set in Send links to another app
+# context: Settings row title under Hold TikTok's Favorites button to download. It picks where a hold on the save button sends the video: the same place as Download, Hushfeed itself, or the other app set in Send links to another app
 Hold saves with	Segurar salva com
 # context: Choice in the Hold saves with list. The hold goes wherever the share sheet's Download button goes
 Same as Download	Igual a Baixar
@@ -4421,7 +4421,7 @@ Hide the bubble above Inbox and keep the count on the tab.	Oculte o balão acima
 Show full Activity text	Mostrar o texto completo em Atividade
 Read long notifications in Activity without opening them.	Leia notificações longas em Atividade sem precisar abri-las.
 Move video buttons to the bottom	Mover os botões do vídeo para baixo
-Put Like, Comments, Save and Share below the caption on the main feed.	Coloque Curtir, Comentários, Salvar e Compartilhar abaixo da legenda no feed principal.
+Put Like, Comments, Favorites and Share below the caption on the main feed.	Coloque Curtir, Comentários, Salvar e Compartilhar abaixo da legenda no feed principal.
 Delay video covers	Atrasar a exibição das capas dos vídeos
 Stop cover images from flashing as you swipe. They still appear if a video takes a while to load.	Evite que as capas pisquem ao deslizar. Elas ainda aparecem se o vídeo demorar para carregar.
 Saved collections	Coleções salvas
@@ -4644,7 +4644,7 @@ Turn off the pull-down speed lock	Desativar a trava de velocidade ao puxar para 
 Pulling down while you hold a video won't lock its speed anymore. Holding still speeds it up, and letting go always ends it. Turns off Lock the hold speed with a pull down in Feed screen.	Puxar para baixo enquanto você segura um vídeo não trava mais a velocidade. Segurar continua acelerando o vídeo, e soltar sempre encerra. Desativa Travar a velocidade de segurar puxando para baixo em Tela do feed.
 # context: Interface page: a switch that draws the Like, Comments, Save and Share buttons beside a video as outlines (#760)
 Outlined video buttons	Botões do vídeo em contorno
-Draw Like, Comments, Save and Share as outlines. A video you've liked or saved fills its button in with the usual color. Works with Right column colors.	Desenha Curtir, Comentários, Salvar e Compartilhar como contornos. Em um vídeo que você curtiu ou salvou, o botão é preenchido com a cor de sempre. Funciona com as cores da coluna da direita.
+Draw Like, Comments, Favorites and Share as outlines. A video you've liked or saved fills its button in with the usual color. Works with Right column colors.	Desenha Curtir, Comentários, Salvar e Compartilhar como contornos. Em um vídeo que você curtiu ou salvou, o botão é preenchido com a cor de sempre. Funciona com as cores da coluna da direita.
 # context: Playback page: a switch that moves each landscape or square video a little up or down, against OLED burn-in (#756)
 Shift wide videos	Deslocar vídeos largos
 For OLED screens. Each landscape or square video sits a little higher or lower than the last, so its edges don't stay on the same pixels. The buttons and the caption stay put.	Para telas OLED. Cada vídeo horizontal ou quadrado fica um pouco mais acima ou abaixo do anterior, para que as bordas não fiquem nos mesmos pixels. Os botões e a legenda não saem do lugar.

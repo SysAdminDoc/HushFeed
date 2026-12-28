@@ -8203,7 +8203,7 @@
     "key": "hide_feed_save_button",
     "default": false,
     "type": "bool",
-    "row": "Hide the save button on the feed",
+    "row": "Hide the Favorites button on the feed",
     "restart": true
    }
   ],
@@ -12471,7 +12471,7 @@
     "key": "hold_save_to_download",
     "default": false,
     "type": "bool",
-    "row": "Hold TikTok's save button to download"
+    "row": "Hold TikTok's Favorites button to download"
    },
    {
     "key": "hold_save_with",

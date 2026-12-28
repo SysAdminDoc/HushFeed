@@ -191,7 +191,7 @@ public final class RailHold {
     /**
      * Favorites' long press, about to offer a new collection. TikTok marks the press as a long one
      * before it gets here, so a true answer skips the offer and letting go doesn't save the video.
-     * With Hold TikTok's save button to download on, the press saves the video with the download
+     * With Hold TikTok's Favorites button to download on, the press saves the video with the download
      * settings instead (#433).
      */
     public static boolean skipFavoritesMenu() {
@@ -236,7 +236,7 @@ public final class RailHold {
     /**
      * Favorites' bind giving the button only a plain click: signed out, in the landscape feed, or
      * on a post still publishing or scheduled. TikTok then has no long press on it at all, so a
-     * hold did nothing however Hold TikTok's save button to download was set (#499). The button
+     * hold did nothing however Hold TikTok's Favorites button to download was set (#499). The button
      * gets a long press of Hushfeed's own, which asks the switches at each press, so a change
      * applies to buttons already on screen.
      */
@@ -272,7 +272,7 @@ public final class RailHold {
      * Favorites' answer to whether a press is on the button, which TikTok's hold check and the
      * video's long-press panel ask, at its first step: whether you're signed in. Signed out it
      * says no without looking, so a hold on the button saved the video with the long press above
-     * and played it at the hold speed as well (#499). With Hold TikTok's save button to download
+     * and played it at the hold speed as well (#499). With Hold TikTok's Favorites button to download
      * on, it goes on to look where the press landed, and a press on the button isn't held.
      *
      * @param signedIn TikTok's answer, non-zero for yes
@@ -287,7 +287,7 @@ public final class RailHold {
 
     /**
      * Whether Favorites' answer above measures only the icon and its count, which accounts in
-     * TikTok's tt_interaction_area_ux_opt test get, or the whole button. With Hold TikTok's save
+     * TikTok's tt_interaction_area_ux_opt test get, or the whole button. With Hold TikTok's Favorites
      * button to download on, a press anywhere on the button saves (see favoritesPressCounts), so
      * the whole button is measured too, and a press beside the icon wasn't held as well (#499).
      *
@@ -305,7 +305,7 @@ public final class RailHold {
      * TikTok's touch listener on Favorites, as a press lands, asking whether it landed on the icon
      * or its count; only then does the long press start. Accounts in TikTok's
      * tt_interaction_area_ux_opt test at 3 or more get this check and the rest don't, so a hold
-     * beside the icon did nothing at all for some people (#499). With Hold TikTok's save button
+     * beside the icon did nothing at all for some people (#499). With Hold TikTok's Favorites button
      * to download on, a press anywhere on the button counts. Taps are never asked.
      *
      * @param onIcon TikTok's answer, non-zero for yes

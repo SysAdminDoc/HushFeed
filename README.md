@@ -352,9 +352,9 @@ A few patches change TikTok with no switch in front of them, and Pause can't rea
 
 ### TikTok closes right after it opens
 
-If TikTok crashes within a minute of starting three times in a row, Hushfeed pauses itself on the next start, and the top of Hushfeed settings offers **Turn Hushfeed back on**. TikTok may clear most of what it has saved after those crashes, so you might see its interest picker again, but your Hushfeed settings survive.
+If TikTok crashes within a minute of starting three times in a row, Hushfeed pauses itself on the next start, says so in a toast on TikTok's first screen, and the top of Hushfeed settings offers **Turn Hushfeed back on**. TikTok may clear most of what it has saved after those crashes, so you might see its interest picker again, but your Hushfeed settings survive.
 
-If you can't reach the settings at all, create an empty file named `hushfeed-safe-mode` in `Android/data/com.zhiliaoapp.musically/files/`. From a computer with adb that's `adb shell touch /sdcard/Android/data/com.zhiliaoapp.musically/files/hushfeed-safe-mode`. Hushfeed stays paused while the file is there, and Turn Hushfeed back on deletes it.
+If you can't reach the settings at all, create an empty file named `hushfeed-safe-mode` in `Android/data/com.zhiliaoapp.musically/files/`. From a computer with adb that's `adb shell touch /sdcard/Android/data/com.zhiliaoapp.musically/files/hushfeed-safe-mode`. Hushfeed stays paused while the file is there, a toast says so each time TikTok starts, and Turn Hushfeed back on deletes it.
 
 ### A save didn't finish
 

@@ -77,6 +77,7 @@ public final class StartupMessage {
             }
             showing = null;
             UpdateNotice.onOpening(activity);
+            PauseNotice.onOpening(activity);
             if (!Settings.STARTUP_MESSAGE.get()) return;
             String title = Settings.STARTUP_MESSAGE_TITLE.get().trim();
             String text = Settings.STARTUP_MESSAGE_TEXT.get().trim();

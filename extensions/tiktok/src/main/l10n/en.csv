@@ -1627,7 +1627,9 @@ Hushfeed blocked TikTok's reports here. It hasn't confirmed that you stay off vi
 Hushfeed can't read the creator pattern %1$s,Hushfeed can't read the creator pattern %1$s
 Hushfeed is active,Hushfeed is active
 Hushfeed is paused,Hushfeed is paused
+Hushfeed is paused by the hushfeed-safe-mode file,Hushfeed is paused by the hushfeed-safe-mode file
 Hushfeed is paused. Ghost mode isn't active.,Hushfeed is paused. Ghost mode isn't active.
+Hushfeed is paused: TikTok kept closing at start,Hushfeed is paused: TikTok kept closing at start
 Hushfeed language,Hushfeed language
 Hushfeed menu,Hushfeed menu
 Hushfeed menu in a LIVE's share panel,Hushfeed menu in a LIVE's share panel
@@ -3829,6 +3831,7 @@ Try a different word or clear the search. Switches from patches you didn't tick 
 Try the rest again,Try the rest again
 Turn Clear display on or off,Turn Clear display on or off
 Turn Hushfeed back on,Turn Hushfeed back on
+Turn it back on in Hushfeed settings,Turn it back on in Hushfeed settings
 Turn off %1$s first.,Turn off %1$s first.
 Turn off Line them up over the right column to move it,Turn off Line them up over the right column to move it
 Turn off double tap to react,Turn off double tap to react

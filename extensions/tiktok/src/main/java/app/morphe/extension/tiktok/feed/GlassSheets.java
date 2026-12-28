@@ -62,8 +62,10 @@ import java.util.WeakHashMap;
  * Android 12 and up what's behind is blurred: a sheet's or a dialog's own window blurs the screen
  * under it, the comment sheet blurs the video behind it the way the bar does, and the side menu
  * blurs the profile page under it. A phone that can't blur across windows gets the app's own
- * screen under the sheet or dialog blurred instead, only while that window shows. Where nothing
- * can blur, the tint is more solid, and nearly solid for a window with nothing blurred behind it.
+ * screen under the sheet or dialog blurred instead, only while that window shows. A window over a
+ * blurred screen dims it only a little, since its full dim on top of the blur read as the screen
+ * going dark (#809). Where nothing can blur, the tint is more solid, and nearly solid for a window
+ * with nothing blurred behind it.
  *
  * <p>The comment sheet has two settings of its own, Comment sheet opacity and Comment sheet blur
  * (#792), which work with the switch off too: the sheet keeps TikTok's shape then, with no rim.
@@ -86,6 +88,12 @@ public final class GlassSheets {
     static final float WINDOW_BLUR_DP = 24f;
     /** How far the side menu blurs the page under it, in dp. */
     static final float PAGE_BLUR_DP = 16f;
+    /**
+     * How much a window dims the screen behind it while that screen is blurred. A dialog's own dim
+     * on top of the blur turned the whole screen dark (#809), so it dims as little as Android's
+     * own blur examples do.
+     */
+    static final float DIM_OVER_BLUR = 0.15f;
     /** The most views one look through a sheet visits, so a long list costs a bounded pass. */
     static final int MAX_VISITS = 400;
     /** How many times one sheet's surface is dressed again after TikTok swapped it out. */
@@ -127,6 +135,8 @@ public final class GlassSheets {
     private static final Map<View, Integer> BLURRED_UNDER = new WeakHashMap<>();
     /** Activities paused since they were last resumed. */
     private static final Map<Activity, Boolean> PAUSED = new WeakHashMap<>();
+    /** The dim each window had before it dimmed less over a blur, for putting it back. */
+    private static final Map<Window, Float> DIMS = new WeakHashMap<>();
     @Nullable private static WeakReference<Application> lifecycleOn;
     @Nullable private static SharedPreferences switchWatched;
     /** Held here, since SharedPreferences keeps its listeners weakly. */
@@ -204,7 +214,29 @@ public final class GlassSheets {
         BEHINDS.clear();
         BLURRED_UNDER.clear();
         PAUSED.clear();
+        DIMS.clear();
         backdrop = new SystemBackdrop();
+    }
+
+    /**
+     * Dims less behind {@code window} while what's behind it is blurred, and puts its own dim back
+     * once it isn't. A window that dims no more than that already is left alone.
+     */
+    static void dimOverBlur(@Nullable Window window, boolean blurred) {
+        if (window == null) return;
+        WindowManager.LayoutParams params = window.getAttributes();
+        Float before = DIMS.get(window);
+        if (blurred) {
+            if (before == null) {
+                if ((params.flags & WindowManager.LayoutParams.FLAG_DIM_BEHIND) == 0 || params.dimAmount <= DIM_OVER_BLUR) return;
+                DIMS.put(window, params.dimAmount);
+            }
+            if (params.dimAmount == DIM_OVER_BLUR) return;
+            window.setDimAmount(DIM_OVER_BLUR);
+        } else if (before != null) {
+            DIMS.remove(window);
+            window.setDimAmount(before);
+        }
     }
 
     // Hook entry points.
@@ -887,6 +919,7 @@ public final class GlassSheets {
         if (sheet.windowBlurred) {
             Window window = sheet.window == null ? null : sheet.window.get();
             if (window != null) backdrop.blurBehind(window, 0);
+            dimOverBlur(window, false);
             sheet.windowBlurred = false;
         }
         if (sheet.behind != null) sheet.behind.drop();
@@ -973,6 +1006,7 @@ public final class GlassSheets {
         boolean want = backing == Backing.WINDOW_BLUR;
         if (want != sheet.windowBlurred) {
             backdrop.blurBehind(window, want ? Math.round(WINDOW_BLUR_DP * sheet.face.density) : 0);
+            dimOverBlur(window, want);
             sheet.windowBlurred = want;
             if (want) HookStatus.bound(FAMILY, sheet.kind + " blurred");
         }
@@ -1125,6 +1159,8 @@ public final class GlassSheets {
         final WeakReference<View> decor;
         WeakReference<View> content = new WeakReference<>(null);
         WeakReference<Activity> activity = new WeakReference<>(null);
+        /** The window over the blur, which dims less while it's on. None for a popup. */
+        WeakReference<Window> window = new WeakReference<>(null);
         float radius;
         boolean wanted;
         boolean on;
@@ -1140,6 +1176,7 @@ public final class GlassSheets {
          * context: the content's own is the decor's context, not the activity, from Android 7 on.
          */
         void want(Window window, View under, float radius) {
+            this.window = new WeakReference<>(window);
             want(activityOf(window.getContext()), under, radius);
         }
 
@@ -1174,6 +1211,7 @@ public final class GlassSheets {
             if (want == on) return;
             if (want) {
                 blurUnder(under, radius);
+                dimOverBlur(this.window.get(), true);
                 on = true;
                 watchFocus(under);
                 HookStatus.bound(FAMILY, kind + " blurred behind");
@@ -1187,6 +1225,7 @@ public final class GlassSheets {
             on = false;
             View under = content.get();
             if (under != null) unblurUnder(under);
+            dimOverBlur(this.window.get(), false);
             View watched = focusWatched == null ? null : focusWatched.get();
             if (watched != null && watched.getViewTreeObserver().isAlive()) {
                 watched.getViewTreeObserver().removeOnWindowFocusChangeListener(this);

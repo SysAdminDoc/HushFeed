@@ -2110,7 +2110,10 @@ public class Settings extends BaseSettings {
     /** Like, Comment, Save and Share as outlines until they're liked or saved (#760, RailOutlineIcons). */
     public static final BooleanSetting OUTLINE_FEED_BUTTONS = new BooleanSetting("outline_feed_buttons", FALSE);
     public static final BooleanSetting HIDE_RAIL_FOLLOW = new BooleanSetting("hide_rail_follow", FALSE);
+    /** Retired for {@link #VIDEO_BUTTONS_PLACE}; read once by migrateVideoButtons. */
     public static final BooleanSetting BOTTOM_VIDEO_ACTIONS = new BooleanSetting("bottom_video_actions", FALSE);
+    /** Where the video's buttons go: "right" as TikTok has them, "left" or "below" the caption. */
+    public static final StringSetting VIDEO_BUTTONS_PLACE = new StringSetting("video_buttons_place", "right");
     public static final BooleanSetting HIDE_RAIL_LIKE = new BooleanSetting("hide_rail_like", FALSE);
     public static final BooleanSetting HIDE_RAIL_COMMENTS = new BooleanSetting("hide_rail_comments", FALSE);
     public static final BooleanSetting HIDE_RAIL_FAVOURITE = new BooleanSetting("hide_rail_favourite", FALSE);
@@ -3040,6 +3043,7 @@ public class Settings extends BaseSettings {
             DOWNLOAD_PATHS_MIGRATED.save(TRUE);
         }
         migrateCaptionWeight();
+        migrateVideoButtons();
         migrateAmoledDefault();
         migrateAdSplit(ranBefore);
     }
@@ -3089,6 +3093,13 @@ public class Settings extends BaseSettings {
         if (!CAPTION_REGULAR_WEIGHT.savedValue()) return;
         if ("default".equals(CAPTION_FONT_WEIGHT.savedValue())) CAPTION_FONT_WEIGHT.save("400");
         CAPTION_REGULAR_WEIGHT.save(FALSE);
+    }
+
+    /** Move video buttons to the bottom left on becomes Below the video, once. */
+    static void migrateVideoButtons() {
+        if (!BOTTOM_VIDEO_ACTIONS.savedValue()) return;
+        if ("right".equals(VIDEO_BUTTONS_PLACE.savedValue())) VIDEO_BUTTONS_PLACE.save("below");
+        BOTTOM_VIDEO_ACTIONS.save(FALSE);
     }
 
     /**

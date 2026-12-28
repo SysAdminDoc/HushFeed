@@ -9142,12 +9142,12 @@
           "values": null
         },
         {
-          "key": "bottom_video_actions",
-          "title": "Default: bottom video actions",
+          "key": "video_buttons_place",
+          "title": "Default: video buttons place",
           "description": null,
           "required": false,
-          "type": "kotlin.Boolean",
-          "default": false,
+          "type": "kotlin.String",
+          "default": "right",
           "values": null
         },
         {

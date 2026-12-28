@@ -4423,8 +4423,6 @@ Hide the floating Inbox count	Schwebenden Zähler über dem Posteingang ausblend
 Hide the bubble above Inbox and keep the count on the tab.	Blende die Blase über dem Posteingang aus. Der Zähler auf dem Tab bleibt sichtbar.
 Show full Activity text	Vollständigen Text unter Aktivitäten anzeigen
 Read long notifications in Activity without opening them.	Lies lange Benachrichtigungen unter Aktivitäten, ohne sie zu öffnen.
-Move video buttons to the bottom	Videoschaltflächen nach unten verschieben
-Put Like, Comments, Favorites and Share below the caption on the main feed.	Gefällt mir, Kommentare, Speichern und Teilen stehen im Hauptfeed unter der Beschreibung.
 Delay video covers	Videocover später anzeigen
 Stop cover images from flashing as you swipe. They still appear if a video takes a while to load.	Verhindert, dass Videocover beim Wischen kurz aufblitzen. Wenn ein Video länger lädt, siehst du das Cover trotzdem.
 Saved collections	Gespeicherte Sammlungen
@@ -4832,3 +4830,13 @@ Small (0.85x)	Klein (0,85x)
 Hide your own videos in For You	Eigene Videos in „Für dich“ ausblenden
 Your own posts that TikTok slips into For You stay out of it. Your profile, Following and posts you open from a link or a notification keep them.	Deine eigenen Beiträge, die TikTok in „Für dich“ schiebt, bleiben draußen. Dein Profil, Gefolgt und Beiträge, die du über einen Link oder eine Benachrichtigung öffnest, behalten sie.
 You're offline. It'll send once you're online.	Offline. Wird gesendet, sobald du online bist.
+# context: Settings, a choice of place for Like, Comments, Favorites and Share
+Move video buttons	Video-Schaltflächen verschieben
+# context: A choice of Move video buttons: over the video, along its right edge
+Right of the video	Rechts im Video
+# context: A choice of Move video buttons: over the video, along its left edge
+Left of the video	Links im Video
+# context: A choice of Move video buttons: in a row under the caption
+Below the video	Unter dem Video
+# context: Help under Move video buttons
+Where the video buttons sit on the main feed.	Wo die Video-Schaltflächen im Hauptfeed stehen.

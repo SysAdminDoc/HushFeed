@@ -4420,8 +4420,6 @@ Hide the floating Inbox count	Ocultar el contador flotante de la bandeja de entr
 Hide the bubble above Inbox and keep the count on the tab.	Oculta la burbuja sobre la bandeja de entrada y conserva el contador de la pestaña.
 Show full Activity text	Mostrar el texto completo en Actividad
 Read long notifications in Activity without opening them.	Lee las notificaciones largas en Actividad sin abrirlas.
-Move video buttons to the bottom	Mover los botones del video abajo
-Put Like, Comments, Favorites and Share below the caption on the main feed.	Coloca Me gusta, Comentarios, Guardar y Compartir debajo de la descripción en el inicio.
 Delay video covers	Retrasar las portadas de los videos
 Stop cover images from flashing as you swipe. They still appear if a video takes a while to load.	Evita que las portadas parpadeen al deslizar. Si un video tarda en cargar, verás la portada.
 Saved collections	Colecciones guardadas
@@ -4829,3 +4827,13 @@ Small (0.85x)	Pequeño (0,85x)
 Hide your own videos in For You	Ocultar tus propios vídeos en Para ti
 Your own posts that TikTok slips into For You stay out of it. Your profile, Following and posts you open from a link or a notification keep them.	Tus propias publicaciones que TikTok cuela en Para ti se quedan fuera. Tu perfil, Siguiendo y las publicaciones que abres desde un enlace o una notificación las conservan.
 You're offline. It'll send once you're online.	Sin conexión. Se enviará al reconectarte.
+# context: Settings, a choice of place for Like, Comments, Favorites and Share
+Move video buttons	Mover los botones del vídeo
+# context: A choice of Move video buttons: over the video, along its right edge
+Right of the video	A la derecha del vídeo
+# context: A choice of Move video buttons: over the video, along its left edge
+Left of the video	A la izquierda del vídeo
+# context: A choice of Move video buttons: in a row under the caption
+Below the video	Debajo del vídeo
+# context: Help under Move video buttons
+Where the video buttons sit on the main feed.	Dónde se colocan los botones del vídeo en el inicio.

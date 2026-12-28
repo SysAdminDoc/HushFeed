@@ -848,7 +848,7 @@ public final class VideoOverlayHider {
             boolean[] rail = TRAVERSAL.rail;
             updateRailButtonsWanted(rail);
             boolean bottomActions = !detailPager && !actionBar && !carry && !HushfeedPause.isPaused()
-                    && Settings.BOTTOM_VIDEO_ACTIONS.get();
+                    && !VIDEO_BUTTONS_RIGHT.equals(videoButtons());
             String colors = overlaysOn ? Settings.FEED_BUTTON_COLOR.get() : "default";
             boolean blackCounts = "black_counts".equals(colors);
             boolean blackIcons = blackCounts || "black".equals(colors);
@@ -857,7 +857,7 @@ public final class VideoOverlayHider {
                 FeedButtonColors.icon(view(activity, activity.getPackageName(), LIVE_ENTRANCE_IDS), false, true, 0);
             }
             if (blackIcons) AutoScrollLabel.blacken(activity);
-            boolean anyRail = counts || bottomActions || BottomVideoActions.active()
+            boolean anyRail = counts || bottomActions || BottomVideoActions.active() || VideoButtonSide.holdsAny()
                     || blackIcons || outlines || FeedButtonColors.active();
             for (boolean one : rail) {
                 anyRail |= one;
@@ -1065,9 +1065,11 @@ public final class VideoOverlayHider {
                     VideoUnderGestureBar.FEED.apply(activity, bottomTabs,
                             seeThroughBar && (FeedVisibility.isOnFeed(activity) || pageUnder));
                     VideoUnderGestureBar.OPENED.apply(activity, openedBar, openedBar != null);
-                    if (bottomActions || BottomVideoActions.active()) {
+                    if (bottomActions || BottomVideoActions.active() || VideoButtonSide.holdsAny()) {
+                        String place = bottomActions ? videoButtons() : VIDEO_BUTTONS_RIGHT;
+                        boolean below = VIDEO_BUTTONS_BELOW.equals(place);
                         Map<android.widget.FrameLayout, List<View>> actions = new HashMap<>();
-                        int slotId = bottomActions ? identifier(activity, activity.getPackageName(), RAIL_SLOT_ID) : 0;
+                        int slotId = below ? identifier(activity, activity.getPackageName(), RAIL_SLOT_ID) : 0;
                         if (slotId != 0) {
                             for (int i = 1; i < rail.length; i++) {
                                 if (i == RAIL_MUSIC_INDEX || rail[i]) continue;
@@ -1080,6 +1082,10 @@ public final class VideoOverlayHider {
                             }
                         }
                         BottomVideoActions.attach(root, actions);
+                        VideoButtonSide.apply(root, selectedViews(found, TRAVERSAL.selected, ACTION_BAR_TARGET),
+                                selectedViews(found, TRAVERSAL.selected, MUSIC_COVER_TARGET),
+                                selectedViews(found, TRAVERSAL.selected, RAIL_TARGET_START + RAIL_MUSIC_INDEX),
+                                VIDEO_BUTTONS_LEFT.equals(place));
                     }
                     List<View> bottoms = new ArrayList<>();
                     if (barAway) {
@@ -1145,6 +1151,8 @@ public final class VideoOverlayHider {
                     // room came back they were a bar shorter, and the row ended up on the bar's
                     // icons from the second video on (#781).
                     BottomVideoActions.place(root, bottomTabs, pillLift, roomAbove);
+                    BottomVideoActions.clear(root, clearLive && !fadedClear);
+                    for (View row : BottomVideoActions.rows(root)) fadeControl(row);
                     // Both the LIVE picture and its caption need the final pager height.
                     liftLiveCaptions(activity, root, seeThroughBar, barAway, cellId);
                     if (detailPager && detailCommentBar) noteColumnChildren(strips);
@@ -2223,6 +2231,16 @@ public final class VideoOverlayHider {
         return Math.round(gained + rise * Math.min(1f, gained / full));
     }
 
+    /** The places Move video buttons offers, TikTok's own first. */
+    public static final String VIDEO_BUTTONS_RIGHT = "right", VIDEO_BUTTONS_LEFT = "left",
+            VIDEO_BUTTONS_BELOW = "below";
+
+    /** Where the video's buttons go. TikTok's own place for a value that's none of these. */
+    private static String videoButtons() {
+        String place = Settings.VIDEO_BUTTONS_PLACE.get();
+        return VIDEO_BUTTONS_LEFT.equals(place) || VIDEO_BUTTONS_BELOW.equals(place) ? place : VIDEO_BUTTONS_RIGHT;
+    }
+
     /** Raise the caption and buttons in px on {@code activity}'s screen, 0 while it's off (#680). */
     static int raisePx(Activity activity) {
         int dp = Math.min(Settings.FEED_TEXT_RAISE.get(), Settings.FEED_TEXT_RAISE.maximum());
@@ -2240,10 +2258,10 @@ public final class VideoOverlayHider {
      * What Fade the controls out (#501) takes down in {@code activity}'s window before the
      * automatic Clear display: the widget layer of the cell its pager has settled on (TikTok's
      * InteractAreaRootLayout, which stays VISIBLE in Clear display while TikTok hides what's in
-     * it), the top tab strip, the bottom tabs, and an opened video's comment or message bar, each
-     * only while it's on screen. A view inside one already taken goes with it. An opened video's
-     * search box and Back button stay: Clear display leaves their bar up (see TOP_SEARCH_BAR_IDS),
-     * so faded to nothing they'd only pop back.
+     * it), the video buttons where they're below the video, the top tab strip, the bottom tabs,
+     * and an opened video's comment or message bar, each only while it's on screen. A view inside
+     * one already taken goes with it. An opened video's search box and Back button stay: Clear
+     * display leaves their bar up (see TOP_SEARCH_BAR_IDS), so faded to nothing they'd only pop back.
      */
     public static List<View> clearFadeTargets(@Nullable Activity activity) {
         List<View> out = new ArrayList<>();
@@ -2264,7 +2282,7 @@ public final class VideoOverlayHider {
                                                 List<View> out) {
         if (view.getVisibility() != View.VISIBLE) return;
         int id = view.getId();
-        boolean wanted = false;
+        boolean wanted = view instanceof BottomVideoActions && inSettledCell(view, cellId);
         if (id != View.NO_ID && id != 0) {
             if (id == layerId) {
                 wanted = inSettledCell(view, cellId);
@@ -3489,13 +3507,16 @@ public final class VideoOverlayHider {
      */
     private static void fadeNotedControls() {
         if (NOTED_CONTROLS.isEmpty()) return;
-        boolean gone = fadeLevel == 0 && !ghostNow;
         for (View control : new ArrayList<>(NOTED_CONTROLS.keySet())) {
-            if (control == null || !control.isAttachedToWindow()) continue;
-            setFaded(control, gone ? 100 : fadeLevel, fadedClear);
-            TapThroughControls.mark(control, !gone && fadedClear);
-            setHidden(control, gone, View.INVISIBLE);
+            if (control != null && control.isAttachedToWindow()) fadeControl(control);
         }
+    }
+
+    private static void fadeControl(View control) {
+        boolean gone = fadeLevel == 0 && !ghostNow;
+        setFaded(control, gone ? 100 : fadeLevel, fadedClear);
+        TapThroughControls.mark(control, !gone && fadedClear);
+        setHidden(control, gone, View.INVISIBLE);
     }
 
     private static boolean anyResolved(int[] ids, int from, int count) {

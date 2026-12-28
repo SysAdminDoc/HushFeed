@@ -17,6 +17,7 @@ Every Hushfeed release, newest first.
 * `Auto-advance slide speed` is a new choice on the Playback page. It sets how quickly the next video slides in when Auto-advance or TikTok's Auto scroll moves on by itself, Fast, Normal or Slow. Your own swipes keep their speed (#732).
 * New `Hide your own videos in For You` switch in Hushfeed settings > Feed filter. TikTok sometimes slips your own posts into For You, and this keeps them out. They still show on your profile and in Following, and a post you open from a link or a notification still plays. Starts off (#784).
 * `Feed button size` on the Feed screen page goes below normal now, with `Smaller (0.75x)` and `Small (0.85x)` (#818).
+* `Move video buttons` replaces the `Move video buttons to the bottom` switch, with three choices: right of the video, where TikTok has them, left of the video or below it. On the left, TikTok's whole button column goes across and the caption takes its place on the right. If you had the switch on, the buttons stay below the video.
 
 ### Bug Fixes
 
@@ -33,6 +34,7 @@ Every Hushfeed release, newest first.
 * On profile grid tiles with the date shown `After the view count`, the play icon sits level with the numbers. It used to sit low next to them. The date keeps a small gap from the tile's edge too, and one that can't fit even at its smallest goes on its own line under the count instead of breaking in the middle (#829).
 * With `Hide the creator's name` on, `Show the country and date under the caption` shows its line again, and a tap on the dot of `Fold the country into a dot` opens the country. Hiding the name made Hushfeed lose track of which row was the creator's, so the line never came (#732).
 * `Keep a streak going` waits for a working connection now. When the alarm came while the phone was offline, TikTok put the message in the chat and sent it whenever the phone got back online, sometimes hours later. It now waits, sends the moment the phone is back online that day and doesn't use up any of the day's tries. `Send it now` while offline says so and sends once you're back online (#626).
+* Video buttons below the video go away with Clear display, and `Fade the controls out` fades them with the rest.
 
 ### Changes
 

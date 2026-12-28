@@ -16,10 +16,14 @@ import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.RelativeLayout;
+import android.widget.TextView;
 
 import app.morphe.extension.shared.Utils;
 import app.morphe.extension.tiktok.SettingsContextRule;
+import app.morphe.extension.tiktok.cleardisplay.RememberClearDisplayPatch;
 import app.morphe.extension.tiktok.blockauthor.FeedVisibility;
 import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.settings.SettingsStatus;
@@ -56,7 +60,7 @@ public class BottomVideoActionsTest {
     static {
         String[] names = {"view_rootview", "widget_container", "viewpager_container", "video_seek_bar",
                 "48.3.3:ee8", "48.3.3:q7i", "48.3.3:eed", "48.3.3:dis", "48.3.3:n1g", "48.3.3:gl_", "48.3.3:jwh",
-                "48.3.3:hxa", "48.3.3:gev", "48.3.3:jv0", "48.3.3:xxq", "48.3.3:n15"};
+                "48.3.3:hxa", "48.3.3:gev", "48.3.3:jv0", "48.3.3:xxq", "48.3.3:n15", "48.3.3:r7t"};
         for (int i = 0; i < names.length; i++) IDS.put(names[i], 0x7f0a7760 + i);
     }
     private static final int HOME_ID = 0x7f0a7790;
@@ -93,6 +97,7 @@ public class BottomVideoActionsTest {
         final View search = view("48.3.3:n15");
         final LinearLayout rail = new LinearLayout(activity);
         final View like;
+        final View comments;
         final View save;
         final View share;
         int captionLayouts;
@@ -116,7 +121,7 @@ public class BottomVideoActionsTest {
             // start, and in each the icon keeps to the content's end, 6dp in.
             slot("48.3.3:jwh", Gravity.NO_GRAVITY, 160);
             like = slot("48.3.3:hxa", Gravity.END, 160);
-            slot("48.3.3:gev", Gravity.NO_GRAVITY, 160);
+            comments = slot("48.3.3:gev", Gravity.NO_GRAVITY, 160);
             save = slot("48.3.3:jv0", Gravity.NO_GRAVITY, 160);
             share = slot("48.3.3:xxq", Gravity.NO_GRAVITY, 130);
             add(rail, 160, 700, Gravity.END, 260);
@@ -131,7 +136,7 @@ public class BottomVideoActionsTest {
             content.setPaddingRelative(0, 0, 12, 0);
             FrameLayout button = new FrameLayout(activity);
             button.setId(id(name));
-            View icon = new View(activity);
+            View icon = new ImageView(activity);
             button.addView(icon, new FrameLayout.LayoutParams(ICON, ICON));
             LinearLayout.LayoutParams at = new LinearLayout.LayoutParams(ICON, ICON);
             at.gravity = Gravity.END;
@@ -201,12 +206,12 @@ public class BottomVideoActionsTest {
         assertEquals("the window never laid out", HEIGHT, mask.getHeight());
         Settings.HIDE_RAIL_FOLLOW.save(true);
         Settings.HIDE_RAIL_COMMENTS.save(true);
-        Settings.BOTTOM_VIDEO_ACTIONS.save(true);
+        Settings.VIDEO_BUTTONS_PLACE.save("below");
     }
 
     @After
     public void tearDown() {
-        Settings.BOTTOM_VIDEO_ACTIONS.resetToDefault();
+        Settings.VIDEO_BUTTONS_PLACE.resetToDefault();
         Settings.HIDE_RAIL_FOLLOW.resetToDefault();
         Settings.HIDE_RAIL_COMMENTS.resetToDefault();
         Settings.SEE_THROUGH_BOTTOM_BAR.resetToDefault();
@@ -434,6 +439,248 @@ public class BottomVideoActionsTest {
         for (int i = 0; i < content.getChildCount(); i++) content.getChildAt(i).setVisibility(View.GONE);
         idle();
         assertSpread("with Share's button gone from its content", now.like, now.save);
+    }
+
+    private View slotOf(View icon) {
+        return (View) icon.getParent().getParent().getParent();
+    }
+
+    /** On a phone the column is as wide as the screen, so its own width can't place it. */
+    private void widen(Cell cell) {
+        cell.rail.setGravity(Gravity.END);
+        for (int i = 0; i < cell.rail.getChildCount(); i++) {
+            cell.rail.getChildAt(i).setLayoutParams(new LinearLayout.LayoutParams(160, ViewGroup.LayoutParams.WRAP_CONTENT));
+        }
+        FrameLayout music = new FrameLayout(activity);
+        music.setId(id("48.3.3:r7t"));
+        music.addView(new View(activity), new FrameLayout.LayoutParams(190, 60, Gravity.END));
+        cell.rail.addView(music, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 60));
+        FrameLayout.LayoutParams at = (FrameLayout.LayoutParams) cell.rail.getLayoutParams();
+        at.width = ViewGroup.LayoutParams.MATCH_PARENT;
+        cell.rail.setLayoutParams(at);
+        idle();
+    }
+
+    /** Where {@code icon} is drawn across its page, left end and right end. */
+    private float[] across(View icon) {
+        float[] ends = {0, 0, icon.getWidth(), 0};
+        for (View v = icon; v != now.root; v = (View) v.getParent()) {
+            v.getMatrix().mapPoints(ends);
+            ends[0] += v.getLeft();
+            ends[2] += v.getLeft();
+        }
+        return new float[] {ends[0], ends[2]};
+    }
+
+    @Test
+    public void aColumnAsWideAsTheScreenStillGoesAcross() {
+        widen(now);
+        widen(next);
+        Settings.VIDEO_BUTTONS_PLACE.save("right");
+        settle();
+        assertEquals("the column isn't the width it has on a phone", WIDTH, now.rail.getWidth());
+        float[] own = across(now.save);
+        View caption = now.layer.findViewById(id("48.3.3:dis"));
+        Settings.VIDEO_BUTTONS_PLACE.save("right");
+        settle();
+        assertTrue("the buttons left the right edge", across(now.save)[0] >= WIDTH - (WIDTH - own[0]) - 1);
+        assertEquals(ICON, across(now.save)[1] - across(now.save)[0], 0.5f);
+        assertEquals(0f, caption.getTranslationX(), 0f);
+        Settings.VIDEO_BUTTONS_PLACE.save("left");
+        settle();
+        float[] at = across(now.save);
+        assertTrue("the buttons are at " + at[0], at[0] >= 0 && at[1] <= 160);
+        assertTrue("the caption is under the buttons", caption.getTranslationX() >= at[1] - 1);
+        assertTrue("the caption went " + caption.getTranslationX(), caption.getTranslationX() <= 180);
+    }
+
+    /** A strip as wide as the video, an ad's or a long music line, isn't pushed off the screen. */
+    @Test
+    public void theLeftOfTheVideoKeepsAWideStripOnTheScreen() {
+        Settings.VIDEO_BUTTONS_PLACE.save("left");
+        FrameLayout wide = new FrameLayout(activity);
+        wide.addView(new View(activity), new FrameLayout.LayoutParams(WIDTH - 40, 60, Gravity.START));
+        now.layer.addView(wide, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 60, Gravity.BOTTOM));
+        idle();
+        settle();
+        assertEquals(40f, wide.getTranslationX(), 0.5f);
+        assertEquals(160f, now.layer.findViewById(id("48.3.3:dis")).getTranslationX(), 0.5f);
+    }
+
+    /** The row isn't in TikTok's column, so the fade and the invisible controls missed it. */
+    @Test
+    public void theRowFadesWithTheControls() {
+        settle();
+        try {
+            Settings.FADE_CONTROLS_OPACITY.save(40);
+            settle();
+            assertEquals(0.4f, now.row().getAlpha(), 0.01f);
+            Settings.FADE_CONTROLS_OPACITY.save(0);
+            settle();
+            assertEquals(View.INVISIBLE, now.row().getVisibility());
+        } finally {
+            Settings.FADE_CONTROLS_OPACITY.save(100);
+        }
+        settle();
+        assertEquals(1f, now.row().getAlpha(), 0f);
+        assertEquals(View.VISIBLE, now.row().getVisibility());
+    }
+
+    /** Clear display and Fade the controls out both reach the row, which isn't in TikTok's column. */
+    @Test
+    public void clearDisplayTakesTheRowAwayAndGivesItBack() {
+        settle();
+        View row = now.row();
+        assertTrue("the fade before the clear leaves the row", VideoOverlayHider.clearFadeTargets(activity).contains(row));
+        assertFalse("the fade takes the page below's row", VideoOverlayHider.clearFadeTargets(activity).contains(next.root.getChildAt(1)));
+        try {
+            clear(true);
+            settle();
+            assertEquals("the row stayed in Clear display", View.INVISIBLE, row.getVisibility());
+            assertEquals("the row moved", row, now.row());
+            clear(false);
+            settle();
+            assertEquals("the row didn't come back", View.VISIBLE, row.getVisibility());
+
+            // A fade of 0 has the row away already, and Clear display ending doesn't bring it back.
+            Settings.FADE_CONTROLS_OPACITY.save(0);
+            settle();
+            clear(true);
+            settle();
+            clear(false);
+            settle();
+            assertEquals(View.INVISIBLE, row.getVisibility());
+            Settings.FADE_CONTROLS_OPACITY.save(100);
+            settle();
+            assertEquals(View.VISIBLE, row.getVisibility());
+        } finally {
+            Settings.FADE_CONTROLS_OPACITY.save(100);
+            clear(false);
+        }
+    }
+
+    private static void clear(boolean on) {
+        RememberClearDisplayPatch.rememberClearDisplayEvent(new VideoOverlayHiderTest.ClearEvent(on, on ? 0 : 2));
+        assertEquals("the fixture's Clear display", on, RememberClearDisplayPatch.isClearDisplayNow());
+    }
+
+    /** Adds TikTok's count: 16dp of padding below, and a margin that takes it up into the icon's box. */
+    private TextView count(View icon, int iconDp, float marginDp) {
+        LinearLayout content = (LinearLayout) icon.getParent().getParent();
+        View box = (View) icon.getParent();
+        icon.setLayoutParams(new FrameLayout.LayoutParams(dp(iconDp), dp(iconDp)));
+        LinearLayout.LayoutParams at = new LinearLayout.LayoutParams(dp(50), dp(iconDp));
+        at.gravity = Gravity.END;
+        box.setLayoutParams(at);
+        content.removeViewAt(1);
+        RelativeLayout under = new RelativeLayout(activity);
+        TextView text = new TextView(activity);
+        text.setText("1234");
+        text.setTextSize(13);
+        text.setMaxLines(1);
+        text.setPadding(0, 0, 0, dp(16));
+        RelativeLayout.LayoutParams place = new RelativeLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        place.topMargin = Math.round(marginDp * activity.getResources().getDisplayMetrics().density);
+        under.addView(text, place);
+        content.addView(under, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        return text;
+    }
+
+    private int dp(int dp) {
+        return Math.round(dp * activity.getResources().getDisplayMetrics().density);
+    }
+
+    /** TikTok's counts have 16dp of padding under them, which a slot of the row's height would clip. */
+    @Test
+    public void everyCountIsWholeInTheRow() {
+        TextView[] counts = {count(now.like, 50, -6.4f), count(now.save, 50, -3.4f), count(now.share, 40, -1.4f)};
+        settle();
+        for (int i = 0; i < counts.length; i++) {
+            TextView text = counts[i];
+            String which = "count " + (i + 1);
+            int room = text.getHeight() - text.getPaddingBottom();
+            assertTrue(which + " has " + room + " px for " + text.getLayout().getHeight(),
+                    room >= text.getLayout().getHeight());
+            float foot = drawnDown(text, room);
+            assertTrue(which + " ends at " + foot + " in a row of " + now.row().getHeight(),
+                    foot <= now.row().getHeight() + 0.5f);
+        }
+        float line = drawnDown(now.like, now.like.getHeight() / 2f);
+        assertEquals(line, drawnDown(now.save, now.save.getHeight() / 2f), 1.5f);
+        assertEquals("Share stands higher", line, drawnDown(now.share, now.share.getHeight() / 2f), 1.5f);
+    }
+
+    /** Like and Favorites laid out at a larger screen scale than the one in use still line up with the other two. */
+    @Test
+    public void iconsOverTheUsualSizeStayInLine() {
+        Settings.HIDE_RAIL_COMMENTS.save(false);
+        count(now.like, 53, -6.4f);
+        count(now.comments, 42, -0.9f);
+        count(now.save, 53, -3.4f);
+        count(now.share, 42, -1.4f);
+        View[] icons = {now.like, now.comments, now.save, now.share};
+        settle();
+        float line = drawnDown(now.like, now.like.getHeight() / 2f);
+        for (int i = 0; i < icons.length; i++) {
+            assertEquals("button " + (i + 1), line,
+                    drawnDown(icons[i], icons[i].getHeight() / 2f), 1.5f);
+        }
+    }
+
+    /** Where {@code y} in {@code view} is drawn in the row. */
+    private float drawnDown(View view, float y) {
+        float[] at = {0f, y};
+        for (View v = view; v != now.row(); v = (View) v.getParent()) {
+            v.getMatrix().mapPoints(at);
+            at[1] += v.getTop();
+        }
+        return at[1];
+    }
+
+    /** Every count stays in the row at a larger font size too. */
+    @Test
+    public void aLargerFontMakesRoomForTheCounts() {
+        settle();
+        int before = now.row().getHeight();
+        activity.getResources().getConfiguration().fontScale = 1.5f;
+        try {
+            Settings.VIDEO_BUTTONS_PLACE.save("right");
+            settle();
+            Settings.VIDEO_BUTTONS_PLACE.save("below");
+            settle();
+            assertEquals(before + 18, now.row().getHeight());
+        } finally {
+            activity.getResources().getConfiguration().fontScale = 1f;
+        }
+    }
+
+    /** The whole column goes across, and the caption into the room it had. */
+    @Test
+    public void theLeftOfTheVideoSwapsTheColumnAndTheCaption() {
+        settle();
+        Settings.VIDEO_BUTTONS_PLACE.save("left");
+        View caption = now.layer.findViewById(id("48.3.3:dis"));
+        settle();
+        assertEquals("the buttons left TikTok's column", now.rail, slotOf(now.like).getParent());
+        float[] box = {0, 0, now.rail.getWidth(), now.rail.getHeight()};
+        now.rail.getMatrix().mapPoints(box);
+        // The buttons keep the 6dp TikTok leaves between them and the edge, on this side now.
+        assertEquals("not at the left edge", 12, box[0] + now.rail.getLeft(), 0.5f);
+        assertEquals(160, across(now.like)[1], 0.5f);
+        assertEquals("the caption is under the buttons", 160, caption.getTranslationX(), 0.5f);
+        assertTrue("the caption runs off the screen", caption.getRight() + caption.getTranslationX() <= WIDTH);
+        pass();
+        assertFalse("a settled pass asked for a layout", mask.isLayoutRequested());
+        Settings.VIDEO_BUTTONS_PLACE.save("right");
+        settle();
+        box = new float[] {0, 0, now.rail.getWidth(), now.rail.getHeight()};
+        now.rail.getMatrix().mapPoints(box);
+        assertEquals("the column left the right edge", WIDTH, box[2] + now.rail.getLeft(), 0.5f);
+        assertEquals(0f, caption.getTranslationX(), 0f);
+        assertTrue("the column isn't as TikTok drew it", now.rail.getMatrix().isIdentity());
+        assertFalse(VideoButtonSide.holdsAny());
     }
 
     private void assertSpread(String when, View... icons) {

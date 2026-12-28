@@ -4633,8 +4633,6 @@ Hide the floating Inbox count	Скрыть всплывающий счётчик
 Hide the bubble above Inbox and keep the count on the tab.	Скрыть всплывающий счётчик над вкладкой «Входящие» и оставить число на самой вкладке.
 Show full Activity text	Показывать весь текст в разделе «Активность»
 Read long notifications in Activity without opening them.	Читайте длинные уведомления в разделе «Активность», не открывая их.
-Move video buttons to the bottom	Перенести кнопки видео вниз
-Put Like, Comments, Favorites and Share below the caption on the main feed.	Показывать лайки, комментарии, сохранение и отправку под описанием в основной ленте.
 Delay video covers	Показывать обложки видео с задержкой
 Stop cover images from flashing as you swipe. They still appear if a video takes a while to load.	Обложки не будут мелькать при пролистывании. Если видео загружается долго, обложка всё же появится.
 Saved collections	Сохранённые коллекции
@@ -5042,3 +5040,13 @@ Small (0.85x)	Мелкие (0,85x)
 Hide your own videos in For You	Скрывать свои видео в Рекомендациях
 Your own posts that TikTok slips into For You stay out of it. Your profile, Following and posts you open from a link or a notification keep them.	Ваши публикации, которые TikTok подкладывает в Рекомендации, туда не попадают. В профиле, Подписках и публикациях, открытых по ссылке или из уведомления, они остаются.
 You're offline. It'll send once you're online.	Нет сети. Уйдёт, когда появится связь.
+# context: Settings, a choice of place for Like, Comments, Favorites and Share
+Move video buttons	Перенести кнопки видео
+# context: A choice of Move video buttons: over the video, along its right edge
+Right of the video	Справа на видео
+# context: A choice of Move video buttons: over the video, along its left edge
+Left of the video	Слева на видео
+# context: A choice of Move video buttons: in a row under the caption
+Below the video	Под видео
+# context: Help under Move video buttons
+Where the video buttons sit on the main feed.	Где находятся кнопки видео в основной ленте.

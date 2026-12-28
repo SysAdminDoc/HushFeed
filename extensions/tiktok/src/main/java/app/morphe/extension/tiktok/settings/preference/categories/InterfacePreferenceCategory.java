@@ -5,6 +5,7 @@
 package app.morphe.extension.tiktok.settings.preference.categories;
 
 import android.content.Context;
+import android.view.View;
 import android.preference.PreferenceScreen;
 
 import java.util.ArrayList;
@@ -18,6 +19,7 @@ import app.morphe.extension.tiktok.feed.BurnInGuard;
 import app.morphe.extension.tiktok.feed.AuthorRegion;
 import app.morphe.extension.tiktok.feed.FeedTextSize;
 import app.morphe.extension.tiktok.feed.GridSort;
+import app.morphe.extension.tiktok.feed.VideoOverlayHider;
 import app.morphe.extension.tiktok.interaction.GestureActions;
 import app.morphe.extension.tiktok.interaction.TapConfirmation;
 import app.morphe.extension.tiktok.settings.L10n;
@@ -152,9 +154,15 @@ public final class InterfacePreferenceCategory extends ConditionalPreferenceCate
                     "Hide the whole column on the right, from the avatar down to the music disc.",
                     Settings.HIDE_FEED_ACTION_BAR
             ));
-            addPreference(new TogglePreference(context, "Move video buttons to the bottom",
-                    "Put Like, Comments, Favorites and Share below the caption on the main feed.",
-                    Settings.BOTTOM_VIDEO_ACTIONS));
+            // In a right-to-left language TikTok's own place, the value first in line, is the left.
+            boolean mirrored = context.getResources().getConfiguration().getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;
+            String own = mirrored ? "Left of the video" : "Right of the video";
+            String other = mirrored ? "Right of the video" : "Left of the video";
+            addPreference(new ChoicePreference(context, "Move video buttons", Settings.VIDEO_BUTTONS_PLACE,
+                    new String[]{own, other, "Below the video"},
+                    new String[]{VideoOverlayHider.VIDEO_BUTTONS_RIGHT, VideoOverlayHider.VIDEO_BUTTONS_LEFT,
+                            VideoOverlayHider.VIDEO_BUTTONS_BELOW})
+                    .withNote("Where the video buttons sit on the main feed."));
             // Nothing past 1.25x. The right column has no room between its slots, so a glyph
             // grown by more than a quarter lands on the count under it or the button above it
             // (S22, 2026-09-17); 1.5x and 2x were offered before that was measured. Smaller ones

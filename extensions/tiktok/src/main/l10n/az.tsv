@@ -4420,8 +4420,6 @@ Hide the floating Inbox count	Gələnlərdə üzən sayğacı gizlət
 Hide the bubble above Inbox and keep the count on the tab.	Gələnlərin üstündəki qabarcığı gizlət, sayğac isə vərəqdə qalsın.
 Show full Activity text	Fəaliyyətdə tam mətni göstər
 Read long notifications in Activity without opening them.	Fəaliyyətdə uzun bildirişləri açmadan oxu.
-Move video buttons to the bottom	Video düymələrini aşağı köçür
-Put Like, Comments, Favorites and Share below the caption on the main feed.	Əsas lentdə Bəyən, Şərhlər, Yadda saxla və Paylaş düymələrini təsvirin altında göstər.
 Delay video covers	Video üzlüklərini gec göstər
 Stop cover images from flashing as you swipe. They still appear if a video takes a while to load.	Sürüşdürərkən üzlük şəkilləri yanıb-sönməsin. Video gec yüklənərsə, üzlük yenə görünəcək.
 Saved collections	Saxlanmış kolleksiyalar
@@ -4829,3 +4827,13 @@ Small (0.85x)	Kiçik (0.85x)
 Hide your own videos in For You	Öz videolarınızı Sənin üçün bölməsində gizlədin
 Your own posts that TikTok slips into For You stay out of it. Your profile, Following and posts you open from a link or a notification keep them.	TikTok-un Sənin üçün bölməsinə saldığı öz paylaşımlarınız oradan kənarda qalır. Profiliniz, İzlənilənlər və keçid ya bildirişdən açdığınız paylaşımlar onları saxlayır.
 You're offline. It'll send once you're online.	Oflaynsınız. Qoşulan kimi göndəriləcək.
+# context: Settings, a choice of place for Like, Comments, Favorites and Share
+Move video buttons	Video düymələrini köçür
+# context: A choice of Move video buttons: over the video, along its right edge
+Right of the video	Videonun sağında
+# context: A choice of Move video buttons: over the video, along its left edge
+Left of the video	Videonun solunda
+# context: A choice of Move video buttons: in a row under the caption
+Below the video	Videonun altında
+# context: Help under Move video buttons
+Where the video buttons sit on the main feed.	Video düymələrinin əsas lentdəki yeri.

@@ -735,7 +735,7 @@
       "BURN_IN_GUARD_LEVEL",
       "HIDE_SHARE_GUIDE",
       "HIDE_RAIL_FOLLOW",
-      "BOTTOM_VIDEO_ACTIONS",
+      "VIDEO_BUTTONS_PLACE",
       "HIDE_RAIL_LIKE",
       "HIDE_RAIL_COMMENTS",
       "HIDE_RAIL_FAVOURITE",
@@ -1273,6 +1273,7 @@
   },
   "excluded": {
     "UNREAD_COUNT_VALUES": "Unread counts belong to the account and conversation on this phone.",
+    "BOTTOM_VIDEO_ACTIONS": "Runtime state or legacy migration data; not a configurable feature default.",
     "CAPTION_REGULAR_WEIGHT": "Runtime state or legacy migration data; not a configurable feature default.",
     "LIVE_LISTEN_SOUND_IGNORED": "Runtime state or legacy migration data; not a configurable feature default.",
     "RECENT_SETTINGS_SEARCHES": "Runtime state or legacy migration data; not a configurable feature default.",

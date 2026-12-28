@@ -257,7 +257,7 @@ public final class Haptics {
 
     /** Every window root view in the process, or none when the platform won't say. */
     @SuppressWarnings("unchecked")
-    private static List<View> windowRoots() {
+    static List<View> windowRoots() {
         try {
             if (Build.VERSION.SDK_INT >= 29) {
                 return new ArrayList<>(android.view.inspector.WindowInspector.getGlobalWindowViews());
@@ -279,7 +279,7 @@ public final class Haptics {
      * inner DecorView in {@code this$0}. A popup's root has none, and neither does a view a
      * window manager was handed directly.
      */
-    private static Window windowOf(View root) {
+    static Window windowOf(View root) {
         Class<?> type = root.getClass();
         Field field;
         if (WINDOW_FIELDS.containsKey(type)) {

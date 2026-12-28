@@ -25,6 +25,7 @@ Every Hushfeed release, newest first.
 ### Changes
 
 * The diagnostic report has a new `Floating bottom bar` section. It lists the levels the pill rose through and names anything drawn over its rounded top (#826).
+* The diagnostic report has a new `Hold menu` section. It lists the last few menus a hold opened and every dialog that was up a moment later, to track down the double menu some phones still get (#782).
 
 ## 0.90.0 (2026-12-23)
 

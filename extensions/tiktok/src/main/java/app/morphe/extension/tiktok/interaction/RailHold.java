@@ -364,13 +364,17 @@ public final class RailHold {
      * other than where they were laid out: TikTok finds them everywhere else, and its test of a
      * press on the icon alone stands there. A button picked for the hold speed keeps it.
      *
+     * <p>A press on the system's gesture strip is never held: it's the handle's (#819).
+     *
      * @param letThrough TikTok's answer, non-zero for a press it will hold
      * @param cell       the video's cell, which the press is placed in
      */
     public static boolean holdStarts(int letThrough, View cell, MotionEvent press) {
         HookStatus.bound(FAMILY, "hold checked");
+        GestureStrip.notePress(cell, press);
         if (letThrough == 0) return false;
         if (HushfeedPause.isPaused() || cell == null || press == null) return true;
+        if (GestureStrip.pressed()) return false;
         float x = press.getX();
         float y = press.getY();
         for (View heart : GestureActions.hearts()) {
@@ -465,10 +469,11 @@ public final class RailHold {
      * sets itself. It asks with the press placed on the whole screen, so near a side button it was
      * told no for a press the hold had just taken: 400 ms in it cancelled that press, which ended the
      * speed-up, and opened the menu. The hold listener is asked first, so its press is known here.
+     * A press on the system's gesture strip is told it's held too, so the timer is never set (#819).
      */
     public static boolean heldForMenu(boolean held) {
         HookStatus.bound(FAMILY, "menu timer asked");
-        return held || holdsPress();
+        return held || holdsPress() || GestureStrip.pressed();
     }
 
     /**
@@ -489,6 +494,7 @@ public final class RailHold {
 
     static void resetForTests() {
         forgetPasses();
+        GestureStrip.resetForTests();
         CLICK_ONLY.clear();
         SEEN.clear();
         describedGate = false;

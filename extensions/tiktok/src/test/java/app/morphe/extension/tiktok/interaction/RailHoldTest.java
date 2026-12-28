@@ -6,6 +6,7 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import android.app.Activity;
+import android.app.Dialog;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
@@ -400,6 +401,39 @@ public class RailHoldTest {
         assertTrue("the timer is set on a press the hold has", RailHold.heldForMenu(false));
         RailHold.holdDropped(handler, start);
         assertFalse("the press is over", RailHold.heldForMenu(false));
+    }
+
+    /**
+     * #819: with the video under the gesture handle, holding the handle for Circle to Search
+     * reached TikTok too, and the video's menu came up first. A press on the system's gesture
+     * strip gets no hold speed, no menu timer, no long press and no menu. One above it still does.
+     */
+    @Test public void aHoldOnTheGestureHandleIsLeftToTheSystem() {
+        Activity activity = Robolectric.setupActivity(Activity.class);
+        Cell video = new Cell(activity);
+        int bottom = video.cell.getRootView().getHeight();
+        assertTrue("the window has no height to measure from", bottom > 200);
+        GestureStrip.heightForTests = 60;
+        HoldMenu.resetForTests();
+        try {
+            long now = SystemClock.uptimeMillis();
+            MotionEvent handle = MotionEvent.obtain(now, now, MotionEvent.ACTION_DOWN, 540, bottom - 20, 0);
+            assertFalse("a hold on the handle played at the hold speed", RailHold.holdStarts(1, video.cell, handle));
+            assertTrue("the menu timer was set on the handle", RailHold.heldForMenu(false));
+            assertTrue("the timer's long press reached TikTok", GestureActions.onLongPress(900f));
+            assertTrue("the detector's long press reached TikTok", GestureActions.onLongPress(handle));
+            assertTrue("the menu opened for the handle", HoldMenu.alreadyOpen(new Dialog(activity)));
+            handle.recycle();
+
+            MotionEvent above = MotionEvent.obtain(now, now, MotionEvent.ACTION_DOWN, 540, bottom - 200, 0);
+            assertTrue("a hold above the strip lost its hold speed", RailHold.holdStarts(1, video.cell, above));
+            assertFalse("a hold above the strip lost its menu timer", RailHold.heldForMenu(false));
+            assertFalse("a hold above the strip lost its long press", GestureActions.onLongPress(900f));
+            assertFalse("a hold above the strip lost its menu", HoldMenu.alreadyOpen(new Dialog(activity)));
+            above.recycle();
+        } finally {
+            HoldMenu.resetForTests();
+        }
     }
 
     @Test public void aPressTikTokDoesNotHoldStillOpensItsMenu() {

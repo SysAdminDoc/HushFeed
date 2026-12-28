@@ -600,10 +600,12 @@ public final class GestureActions {
      * Runs before TikTok's own long press handling. Returning true swallows the gesture,
      * which is what keeps the 2x hold and the quick share sheet from also firing. A double tap
      * Hushfeed took keeps its second touch: the press is swallowed and nothing else runs. So is a
-     * press TikTok already plays at the hold speed, which its menu would open over (#780).
+     * press TikTok already plays at the hold speed, which its menu would open over (#780), and a
+     * press on the system's gesture strip, which is the handle's to hold (#819).
      */
     public static boolean onLongPress(MotionEvent event) {
-        boolean taken = (event == null ? isTakenDoubleTap() : isTakenDoubleTap(event.getDownTime()))
+        boolean taken = GestureStrip.pressed()
+                || (event == null ? isTakenDoubleTap() : isTakenDoubleTap(event.getDownTime()))
                 || handleLongPress(edgeSeekDelta(event), sideOf(event)) || RailHold.holdsPress();
         logPress("detector", event == null ? Float.NaN : event.getX(), taken);
         return taken;
@@ -611,7 +613,8 @@ public final class GestureActions {
 
     /** Ordinary feed cells deliver the saved local DOWN x through their native timer. */
     public static boolean onLongPress(float x) {
-        boolean taken = isTakenDoubleTap() || handleLongPress(edgeSeekDelta(x), sideOf(x)) || RailHold.holdsPress();
+        boolean taken = GestureStrip.pressed() || isTakenDoubleTap()
+                || handleLongPress(edgeSeekDelta(x), sideOf(x)) || RailHold.holdsPress();
         logPress("timer", x, taken);
         return taken;
     }
@@ -1370,6 +1373,7 @@ public final class GestureActions {
         if (event == null) return;
         swipeLastX = event.getX();
         if (event.getActionMasked() != MotionEvent.ACTION_DOWN) return;
+        if (pager instanceof View) GestureStrip.notePress((View) pager, event);
         swipeDownTime = event.getDownTime();
         swipeDownX = event.getX();
         swipeDownY = event.getY();

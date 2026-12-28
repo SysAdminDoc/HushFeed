@@ -33,9 +33,16 @@ public final class HoldMenu {
     private HoldMenu() {
     }
 
-    /** The start of the menu's own show(). True leaves this one closed. */
+    /**
+     * The start of the menu's own show(). True leaves this one closed. A hold on the system's
+     * gesture strip opens none, whichever of TikTok's long presses sent it (#819).
+     */
     public static boolean alreadyOpen(Dialog menu) {
         HookStatus.bound(FAMILY, "show");
+        if (GestureStrip.pressed()) {
+            HookStatus.bound(FAMILY, "menu left closed for the system's gesture");
+            return true;
+        }
         Dialog first = open.get();
         if (first != null && first != menu && first.isShowing() && !HushfeedPause.isPaused()
                 && activityOf(first.getContext()) == activityOf(menu.getContext())) {

@@ -5,10 +5,11 @@
 package app.morphe.extension.tiktok.feed;
 
 import android.content.SharedPreferences;
+import android.graphics.Canvas;
+import android.graphics.Paint;
 import android.graphics.Rect;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.InsetDrawable;
-import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 import android.text.Layout;
@@ -16,7 +17,6 @@ import android.text.SpannableStringBuilder;
 import android.text.Spanned;
 import android.text.TextPaint;
 import android.text.TextUtils;
-import android.text.style.DynamicDrawableSpan;
 import android.text.style.ImageSpan;
 import android.text.style.RelativeSizeSpan;
 import android.view.View;
@@ -98,6 +98,11 @@ public final class ProfileGridCount {
     static final float SMALLEST_DATE = 0.6f;
     /** How far a date that still came out too wide steps down at a time. */
     private static final float DATE_STEP = 0.01f;
+    /**
+     * Room a date after the count leaves before the cell's end (#829). It ran right up to the
+     * edge, where a line that tight wrapped as soon as a glyph came out a hair wider.
+     */
+    static final int END_GAP_DP = 4;
     private static final View.OnLayoutChangeListener FIT_DATE =
             (view, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> fitDate((TextView) view);
     /** The store the switches are watched in. The app has one; tests hand each test its own. */
@@ -263,7 +268,8 @@ public final class ProfileGridCount {
     static void fitDate(TextView view) {
         try {
             String date = BESIDE.get(view);
-            int width = view.getWidth() - view.getTotalPaddingLeft() - view.getTotalPaddingRight();
+            int gap = Math.round(END_GAP_DP * view.getResources().getDisplayMetrics().density);
+            int width = view.getWidth() - view.getTotalPaddingLeft() - view.getTotalPaddingRight() - gap;
             if (date == null || width <= 0) return;
             CharSequence shown = view.getText();
             int lineEnd = TextUtils.indexOf(shown, '\n');
@@ -288,6 +294,13 @@ public final class ProfileGridCount {
             while (size < 1f && size > SMALLEST_DATE && lineWidth(label, lineEnd, start, end, size, paint) > width) {
                 size = Math.max(SMALLEST_DATE, size - DATE_STEP);
             }
+            // Too narrow even at the smallest size, the line wrapped mid-date at the cell's edge
+            // (#829). The date goes to the line under the count instead, where it sits with
+            // Under the view count, whole.
+            if (size <= SMALLEST_DATE && lineWidth(label, lineEnd, start, end, SMALLEST_DATE, paint) > width
+                    && dateUnder(view, label, start, end, lineEnd)) {
+                return;
+            }
             // Only a real change sets the text, which lays the cell out and comes back here. A date
             // already at most a hair smaller than it needs to be still fits, so it stays. Any other
             // shrink is set, however small: a line a pixel too wide wraps just the same.
@@ -305,6 +318,109 @@ public final class ProfileGridCount {
         SpannableStringBuilder sized = new SpannableStringBuilder(label);
         sized.setSpan(new DateSize(size), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         return Layout.getDesiredWidth(sized, 0, lineEnd, paint);
+    }
+
+    /**
+     * Moves the date after the count down to the start of the line under it, before the length if
+     * that line has one, the way Under the view count writes it (#829). The play icon goes onto the
+     * count's line, as for any label with a second line, and the bar grows to fit. The cell keeps
+     * that until its next bind. False leaves the label as it was.
+     */
+    private static boolean dateUnder(TextView view, SpannableStringBuilder label, int start, int end, int lineEnd) {
+        int cut = start - SEPARATOR.length();
+        if (cut < 0 || !SEPARATOR.contentEquals(label.subSequence(cut, start))) return false;
+        String date = label.subSequence(start, end).toString();
+        label.delete(cut, end);
+        int countLineEnd = lineEnd - (end - cut);
+        if (countLineEnd < label.length()) {
+            label.insert(countLineEnd + 1, date + SEPARATOR);
+        } else {
+            label.append('\n').append(date);
+        }
+        fitUnder(view, label, countLineEnd + 1, countLineEnd + 1 + date.length());
+        BESIDE.remove(view);
+        CharSequence shown = iconOnCountLine(view, label);
+        view.setText(shown);
+        fitBar(view);
+        Drawn drawn = DRAWN.get(view);
+        if (drawn != null) {
+            DRAWN.put(view, new Drawn(drawn.count, drawn.item, drawn.lite, drawn.icons, drawn.iconWas,
+                    view.getText().toString()));
+        }
+        return true;
+    }
+
+    /**
+     * Shrinks a date moved under the count until its line fits, the length after it included, so
+     * that line doesn't wrap either. The play icon leaves the side for the count's line, so this
+     * line has the cell's whole width less the end gap.
+     */
+    private static void fitUnder(TextView view, SpannableStringBuilder label, int start, int end) {
+        int lineEnd = TextUtils.indexOf(label, '\n', end);
+        if (lineEnd < 0) lineEnd = label.length();
+        int gap = Math.round(END_GAP_DP * view.getResources().getDisplayMetrics().density);
+        int width = view.getWidth() - view.getPaddingLeft() - view.getPaddingRight() - gap;
+        TextPaint paint = view.getPaint();
+        float line = Layout.getDesiredWidth(label, start, lineEnd, paint);
+        float own = Layout.getDesiredWidth(label, start, end, paint);
+        if (width <= 0 || own <= 0 || line <= width) return;
+        float size = Math.max(SMALLEST_DATE, Math.min(1f, (width - (line - own)) / own));
+        while (size > SMALLEST_DATE && underWidth(label, start, end, lineEnd, size, paint) > width) {
+            size = Math.max(SMALLEST_DATE, size - DATE_STEP);
+        }
+        label.setSpan(new DateSize(size), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+    }
+
+    private static float underWidth(SpannableStringBuilder label, int start, int end, int lineEnd, float size,
+                                    TextPaint paint) {
+        SpannableStringBuilder sized = new SpannableStringBuilder(label);
+        sized.setSpan(new DateSize(size), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        return Layout.getDesiredWidth(sized, start, lineEnd, paint);
+    }
+
+    /**
+     * The play icon on the count's line, level with the count (#829). An ImageSpan centers the
+     * icon on its line's box, and an icon taller than the text grows that box upward only, so the
+     * icon sat low beside the digits (and lower still before Android 10, where it stood on the
+     * line's bottom). This one centers on the middle of the text, the way Android centers TikTok's
+     * own icon on a one-line label, and grows the line evenly above and below when it's taller.
+     */
+    static final class CountIcon extends ImageSpan {
+        CountIcon(Drawable icon) {
+            super(icon, ALIGN_BOTTOM);
+        }
+
+        /** How far the icon's top sits from the baseline, for text drawn with {@code paint}. */
+        private int top(Paint paint) {
+            Paint.FontMetricsInt own = paint.getFontMetricsInt();
+            return (own.ascent + own.descent) / 2 - getDrawable().getBounds().height() / 2;
+        }
+
+        @Override
+        public int getSize(Paint paint, CharSequence text, int start, int end, Paint.FontMetricsInt fm) {
+            Rect bounds = getDrawable().getBounds();
+            if (fm != null) {
+                Paint.FontMetricsInt own = paint.getFontMetricsInt();
+                int top = top(paint);
+                int bottom = top + bounds.height();
+                fm.ascent = Math.min(own.ascent, top);
+                fm.descent = Math.max(own.descent, bottom);
+                fm.top = Math.min(own.top, top);
+                fm.bottom = Math.max(own.bottom, bottom);
+                fm.leading = own.leading;
+            }
+            return bounds.right;
+        }
+
+        @Override
+        public void draw(Canvas canvas, CharSequence text, int start, int end, float x, int top, int y,
+                         int bottom, Paint paint) {
+            Drawable icon = getDrawable();
+            canvas.save();
+            canvas.translate(x, y + top(paint) - icon.getBounds().top);
+            icon.draw(canvas);
+            canvas.restore();
+        }
     }
 
     /** Whether {@code key} is a switch the grid's label reads, or every key at once (null). */
@@ -393,11 +509,10 @@ public final class ProfileGridCount {
             boolean rtl = view.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;
             Drawable placed = new InsetDrawable(own, rtl ? gap : 0, 0, rtl ? 0 : gap, 0);
             placed.setBounds(0, 0, width + gap, height);
-            int align = Build.VERSION.SDK_INT >= 29 ? DynamicDrawableSpan.ALIGN_CENTER : DynamicDrawableSpan.ALIGN_BOTTOM;
             int at = SPOT_ABOVE.equals(dateSpot()) ? TextUtils.lastIndexOf(text, '\n') + 1 : 0;
             SpannableStringBuilder label = new SpannableStringBuilder(text);
             label.insert(at, " ");
-            label.setSpan(new ImageSpan(placed, align), at, at + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            label.setSpan(new CountIcon(placed), at, at + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
             view.setCompoundDrawablesRelative(null, icons[1], icons[2], icons[3]);
             return label;
         } catch (Throwable ex) {

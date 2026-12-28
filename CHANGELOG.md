@@ -27,6 +27,7 @@ Every Hushfeed release, newest first.
 * `Keep the For You list after a restart` writes your place before it saves the videos around it again. TikTok swiped out of Recents right after a swipe could open a few videos back (#761).
 * With `Show the handle instead of the name` on, the next video's creator line shows the handle before it scrolls in. The display name flashed first (#777).
 * TikTok Rewards and the LIVE wallet send your real region and SIM now, even with `Override SIM details` and the region switches under it on. A reward withdrawal sent with another country's region got "something went wrong, try again later" (#837).
+* On profile grid tiles with the date shown `After the view count`, the play icon sits level with the numbers. It used to sit low next to them. The date keeps a small gap from the tile's edge too, and one that can't fit even at its smallest goes on its own line under the count instead of breaking in the middle (#829).
 
 ### Changes
 

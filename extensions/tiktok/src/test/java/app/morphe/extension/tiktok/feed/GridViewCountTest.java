@@ -12,6 +12,9 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import android.content.Context;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.Rect;
 import android.graphics.Typeface;
@@ -545,7 +548,10 @@ public class GridViewCountTest {
                     SpannableStringBuilder floor = new SpannableStringBuilder(label);
                     floor.setSpan(new RelativeSizeSpan(ProfileGridCount.SMALLEST_DATE), dateAt,
                             dateAt + date.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-                    int narrowest = (int) Math.ceil(Layout.getDesiredWidth(floor, view.getPaint())) + 1;
+                    // The date also keeps its gap before the cell's end (#829).
+                    int gap = Math.round(ProfileGridCount.END_GAP_DP
+                            * view.getResources().getDisplayMetrics().density);
+                    int narrowest = (int) Math.ceil(Layout.getDesiredWidth(floor, view.getPaint())) + 1 + gap;
                     View root = (View) barOf(view).getParent();
                     int widest = (int) Math.ceil(line) - 1;
                     // Wider a pixel at a time, then narrower: a date fitted to the pixel before has
@@ -571,5 +577,100 @@ public class GridViewCountTest {
         }
         assertTrue("tried " + tried, tried > 100);
         assertEquals("widths where the year went to a second line:", "", wrapped.toString());
+    }
+
+    /**
+     * #829: with a date under the count, the play icon moves onto the count's line. As an
+     * ImageSpan it sat on the line's box, which a tall icon only grows upward, so it hung low
+     * beside the digits. It's level with the middle of the count now.
+     */
+    @Config(sdk = 35, qualifiers = "xxhdpi")
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    @Test public void thePlayIconSitsLevelWithTheCountOverADate() {
+        TextView view = countInBar();
+        view.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
+        view.setTextColor(Color.TRANSPARENT);
+        Drawable icon = new ColorDrawable(Color.RED);
+        icon.setBounds(0, 0, 48, 48);
+        view.setCompoundDrawablePadding(9);
+        view.setCompoundDrawablesRelative(icon, null, null, null);
+        ProfileGridCount.show(view, "1.2K\nOct 7, 2025");
+        View root = (View) barOf(view).getParent();
+        root.measure(View.MeasureSpec.makeMeasureSpec(600, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(400, View.MeasureSpec.EXACTLY));
+        root.layout(0, 0, 600, 400);
+        Bitmap bitmap = Bitmap.createBitmap(view.getWidth(), view.getHeight(), Bitmap.Config.ARGB_8888);
+        view.draw(new Canvas(bitmap));
+        int first = -1;
+        int last = -1;
+        for (int y = 0; y < bitmap.getHeight(); y++) {
+            for (int x = 0; x < bitmap.getWidth(); x++) {
+                int pixel = bitmap.getPixel(x, y);
+                if (Color.alpha(pixel) > 200 && Color.red(pixel) > 200 && Color.green(pixel) < 60) {
+                    if (first < 0) first = y;
+                    last = y;
+                    break;
+                }
+            }
+        }
+        assertTrue("the icon was drawn", first >= 0);
+        Layout layout = view.getLayout();
+        Paint.FontMetricsInt metrics = view.getPaint().getFontMetricsInt();
+        float textMiddle = view.getTotalPaddingTop() + layout.getLineBaseline(0)
+                + (metrics.ascent + metrics.descent) / 2f;
+        float iconMiddle = (first + last + 1) / 2f;
+        assertEquals("the icon's middle against the count's", textMiddle, iconMiddle, 1.5f);
+        assertTrue("the icon stays out of the date's line",
+                last < view.getTotalPaddingTop() + layout.getLineTop(1));
+    }
+
+    /**
+     * #829: a cell too narrow for the date after the count even at its smallest wrapped the line
+     * at the edge. The date goes to the line under the count instead, before the length, and the
+     * play icon goes with the count.
+     */
+    @Config(sdk = 35, qualifiers = "xxhdpi")
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    @Test public void aDateThatCantFitAfterTheCountGoesUnderItInsteadOfWrapping() {
+        Settings.PUBLISH_DATE_ON_GRID.save(true);
+        Settings.PUBLISH_DATE_GRID_SPOT.save("beside");
+        Cell item = new Cell();
+        String date = AlwaysShowPublishDatePatch.gridDate(item);
+        String dot = " " + (char) 0x00B7 + " ";
+        for (boolean length : new boolean[] {false, true}) {
+            Settings.VIDEO_LENGTH_ON_GRID.save(length);
+            TextView view = countInBar();
+            view.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
+            Drawable icon = new ColorDrawable(0xFFFFFFFF);
+            icon.setBounds(0, 0, 36, 36);
+            view.setCompoundDrawablePadding(12);
+            view.setCompoundDrawablesRelative(icon, null, null, null);
+            ProfileGridCount.show(view, ProfileGridCount.text("2.5M", item));
+            assertTrue(view.getText().toString(), view.getText().toString().startsWith("2.5M" + dot + date)
+                    || view.getText().toString().startsWith(" 2.5M" + dot + date));
+            TextPaint paint = view.getPaint();
+            SpannableStringBuilder floor = new SpannableStringBuilder("2.5M" + dot + date);
+            floor.setSpan(new RelativeSizeSpan(ProfileGridCount.SMALLEST_DATE), floor.length() - date.length(),
+                    floor.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            // A few pixels short of the count with the smallest date, beside the 36 px icon and its
+            // 12 px padding, less the end gap.
+            int gap = Math.round(ProfileGridCount.END_GAP_DP
+                    * view.getResources().getDisplayMetrics().density);
+            int width = (int) Math.floor(Layout.getDesiredWidth(floor, paint)) + 36 + 12 + gap - 4;
+            View root = (View) barOf(view).getParent();
+            // A tree no window holds never resolves its layout direction, and TextView then leaves
+            // a start icon out of its padding. TikTok's cell is in a window, so it counts.
+            root.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
+            for (int pass = 0; pass < 2; pass++) {
+                root.requestLayout();
+                root.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+                        View.MeasureSpec.makeMeasureSpec(400, View.MeasureSpec.EXACTLY));
+                root.layout(0, 0, width, 400);
+            }
+            String wanted = " 2.5M\n" + date + (length ? dot + "0:42" : "");
+            assertEquals("the date has the line under the count", wanted, view.getText().toString());
+            assertNull("the icon went onto the count's line", view.getCompoundDrawablesRelative()[0]);
+            assertEquals("no line wrapped", 2, view.getLayout().getLineCount());
+        }
     }
 }

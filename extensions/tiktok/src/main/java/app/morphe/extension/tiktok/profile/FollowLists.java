@@ -494,17 +494,7 @@ public final class FollowLists {
         // A page total can count only visible accounts. Use the same profile value throughout
         // this scan, including progress, even if that total is present (#663).
         int profile = SignedInUser.followingCount();
-        Result following = read(Kind.FOLLOWING, stopped, new Progress() {
-            @Override
-            public void read(int count) {
-                progress.following(count);
-            }
-
-            @Override
-            public void readOf(int count, int total) {
-                progress.followingOf(count, profile > 0 ? profile : total);
-            }
-        });
+        Result following = read(Kind.FOLLOWING, stopped, followingProgress(profile, progress));
         if (following.end != End.DONE && following.end != End.CAPPED) {
             return new NotFollowingBack(new LinkedHashMap<>(), following.end);
         }
@@ -537,6 +527,55 @@ public final class FollowLists {
         }
         return new NotFollowingBack(found, End.DONE, handles, counted, listed, capped, restricted,
                 followerCount, followers.accounts.size());
+    }
+
+    /**
+     * Reads who you follow for "unfollow everyone except the ones you keep" (#839): every account
+     * the list marks as followed, mutual ones included, in following-list order. Your followers
+     * aren't read, since who follows you back doesn't matter here. Inactive or restricted accounts
+     * are in it too, flagged, with an empty secure id so their unfollow sends the user id.
+     */
+    public static NotFollowingBack everyoneYouFollow(AtomicBoolean stopped, CheckProgress progress) {
+        int profile = SignedInUser.followingCount();
+        Result following = read(Kind.FOLLOWING, stopped, followingProgress(profile, progress));
+        if (following.end != End.DONE && following.end != End.CAPPED) {
+            return new NotFollowingBack(new LinkedHashMap<>(), following.end);
+        }
+        return everyoneIn(following, profile);
+    }
+
+    /** The followed accounts of a read following list, for {@link #everyoneYouFollow}. */
+    static NotFollowingBack everyoneIn(Result following, int profile) {
+        int counted = profile > 0 ? profile : following.total;
+        int listed = following.accounts.size();
+        boolean capped = following.end == End.CAPPED;
+        Map<String, String> found = new LinkedHashMap<>();
+        Map<String, String> handles = new HashMap<>();
+        Set<String> restricted = new HashSet<>();
+        for (Account account : following.accounts) {
+            if (!account.youFollow() || found.containsKey(account.uid)) continue;
+            found.put(account.uid, account.restricted ? "" : account.secUid);
+            if (account.handle != null && !account.handle.isEmpty()) handles.put(account.uid, account.handle);
+            if (account.restricted) restricted.add(account.uid);
+        }
+        Logger.printInfo(() -> "Following list for keep picks: TikTok counts " + counted + ", the list gave "
+                + listed + (capped ? " (capped)" : "") + ", " + found.size() + " followed");
+        return new NotFollowingBack(found, End.DONE, handles, counted, listed, capped, restricted, -1, -1);
+    }
+
+    /** Hands a following list read's count to a check, out of the profile's count once known. */
+    private static Progress followingProgress(int profile, CheckProgress progress) {
+        return new Progress() {
+            @Override
+            public void read(int count) {
+                progress.following(count);
+            }
+
+            @Override
+            public void readOf(int count, int total) {
+                progress.followingOf(count, profile > 0 ? profile : total);
+            }
+        };
     }
 
     /**

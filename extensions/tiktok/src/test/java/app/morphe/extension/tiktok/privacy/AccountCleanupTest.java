@@ -702,6 +702,50 @@ public class AccountCleanupTest {
         assertEquals("every unfollow waited, and so did the last look at the list", 3, pauses.size());
     }
 
+    @Test public void unfollowAllExceptUnfollowsOnlyWhoWasntKeptAfterTheKeepListIsConfirmed() {
+        FakeTikTok.Account account = new FakeTikTok.Account().following("MS4wa", "2", "MS4wfriend");
+        AccountCleanup.servicesForTests = account;
+        Map<String, String> handles = new LinkedHashMap<>();
+        handles.put("3", "friend");
+        AccountCleanup.checkerForTests = (stopped, progress) -> {
+            progress.following(3);
+            return new FollowLists.NotFollowingBack(notFollowingBack("1", "MS4wa", "2", "", "3", "MS4wfriend"),
+                    FollowLists.End.DONE, handles, 3, 3, false, Set.of("2"), -1, -1);
+        };
+        List<Runnable> later = new ArrayList<>();
+        AccountCleanup.executorForTests = later::add;
+
+        AccountCleanup.startUnfollowAllExcept(activity);
+        assertEquals("Checking who you follow: 0", shownText());
+        later.remove(0).run();
+        AlertDialog picker = unfollowPicker();
+        ListView list = picker.getListView();
+        Button unfollow = picker.getButton(DialogInterface.BUTTON_POSITIVE);
+        assertEquals("the restricted account is listed too, so nothing unseen goes", 3, list.getAdapter().getCount());
+        assertEquals("Inactive or restricted (2)", list.getAdapter().getItem(1));
+        assertEquals("Unfollow the rest (3)", unfollow.getText().toString());
+        assertFalse("nothing goes before at least one account is kept", unfollow.isEnabled());
+        pickAll(picker);
+        assertEquals("Unfollow the rest (0)", unfollow.getText().toString());
+        assertFalse("keeping everyone leaves nothing to unfollow", unfollow.isEnabled());
+        pickAll(picker);
+        toggleAccount(list, 2);
+        assertEquals("Unfollow the rest (2)", unfollow.getText().toString());
+        assertTrue(unfollow.isEnabled());
+        assertEquals("nothing is unfollowed while picking", List.of(), account.requests);
+        unfollowPicked(picker);
+        assertEquals("Accounts to unfollow: 2. Starting in 5", shownText());
+
+        AccountCleanup.executorForTests = Runnable::run;
+        looper.idleFor(Duration.ofSeconds(AccountCleanup.COUNTDOWN_SECONDS));
+        looper.idle();
+        assertEquals("Done. 2 unfollowed.", shownText());
+        assertEquals("the kept account is still followed", List.of("MS4wfriend"), account.following);
+        assertEquals(List.of(
+                "doPost /aweme/v1/commit/follow/user/ {sec_user_id=MS4wa, type=0, channel_id=-1, city=}",
+                "doPost /aweme/v1/commit/follow/user/ {user_id=2, type=0, channel_id=-1, city=}"), account.requests);
+    }
+
     @Test public void theCheckShowsItsCountAndStopUnfollowsNobody() {
         FakeTikTok.Account account = new FakeTikTok.Account().following("MS4wa");
         AccountCleanup.servicesForTests = account;
@@ -1115,7 +1159,7 @@ public class AccountCleanupTest {
         SettingsStatus.accountCleanupEnabled = true;
         SettingsMenuPreference privacy = privacyPage();
         List<Preference> rows = cleanupRows(privacy);
-        assertEquals(7, rows.size());
+        assertEquals(8, rows.size());
         assertEquals("Remove all reposts", rows.get(0).getTitle().toString());
         assertEquals("Removes every repost from your account one after another.", rows.get(0).getSummary().toString());
         assertEquals("Remove all likes", rows.get(1).getTitle().toString());
@@ -1134,6 +1178,9 @@ public class AccountCleanupTest {
         assertEquals("Unfollow accounts that don't follow you back", rows.get(6).getTitle().toString());
         assertEquals("Check who doesn't follow you back, then pick who to unfollow.",
                 rows.get(6).getSummary().toString());
+        assertEquals("Unfollow everyone except the ones you keep", rows.get(7).getTitle().toString());
+        assertEquals("Lists everyone you follow so you can pick who to keep, then unfollows the rest one at a time.",
+                rows.get(7).getSummary().toString());
         // The date range sits first under the heading, above the removals it applies to (#598).
         int heading = indexOf(privacy, rows.get(0)) - 2;
         assertEquals("Clean up your account", privacy.getPreference(heading).getTitle().toString());
@@ -1986,7 +2033,7 @@ public class AccountCleanupTest {
             if (key != null && (key.equals("action_remove_reposts") || key.equals("action_remove_likes")
                     || key.equals("action_clear_favorites") || key.equals("action_remove_comments")
                     || key.equals("action_pick_comments") || key.equals("action_remove_notifications")
-                    || key.equals("action_unfollow_not_following_back"))) {
+                    || key.equals("action_unfollow_not_following_back") || key.equals("action_unfollow_all_except"))) {
                 rows.add(row);
             }
         }

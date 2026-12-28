@@ -396,6 +396,8 @@ public final class PrivacyPreferenceCategory extends ConditionalPreferenceCatego
                 addPreference(new AccountCleanupPreference(context, Kind.NOTIFICATIONS_AND_SYSTEM));
             }
             addPreference(new AccountCleanupPreference(context, Kind.NOT_FOLLOWING_BACK));
+            // The same paced unfollow run over everyone you follow, minus the ones kept (#839).
+            addPreference(AccountCleanupPreference.unfollowAllExcept(context));
             addPreference(new BlockedAccountsPreference(context));
             addPreference(new ProfileViewHistoryPreference(context, false));
             addPreference(new ProfileViewHistoryPreference(context, true));

@@ -5025,3 +5025,9 @@ A tap on a comment's text, or one that misses the heart, no longer opens the rep
 Force this country	Закрепить эту страну
 Region forced to %1$s	Регион закреплён: %1$s
 Already forced to %1$s	Уже закреплено: %1$s
+Unfollow everyone except the ones you keep	Отписаться от всех, кроме тех, кого оставите
+Lists everyone you follow so you can pick who to keep, then unfollows the rest one at a time.	Показывает всех, на кого вы подписаны, чтобы вы выбрали, кого оставить, а затем по одному отписывается от остальных.
+Pick who to keep	Выберите, кого оставить
+Unfollow the rest (%1$d)	Отписаться от остальных (%1$d)
+You don't follow anyone	Вы ни на кого не подписаны
+Couldn't read who you follow. Try again.	Не удалось прочитать, на кого вы подписаны. Попробуйте ещё раз.

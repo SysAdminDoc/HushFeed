@@ -4171,3 +4171,9 @@ Reply only from the Reply button,仅通过“回复”按钮回复
 Force this country,强制使用此国家/地区
 Region forced to %1$s,已将地区强制为 %1$s
 Already forced to %1$s,已强制为 %1$s
+Unfollow everyone except the ones you keep,取消关注所有人，保留你选中的账号
+"Lists everyone you follow so you can pick who to keep, then unfollows the rest one at a time.",列出你关注的所有人，让你选择要保留的账号，然后逐个取消关注其余的账号.
+Pick who to keep,选择要保留的账号
+Unfollow the rest (%1$d),取消关注其余账号 (%1$d)
+You don't follow anyone,你没有关注任何人
+Couldn't read who you follow. Try again.,无法读取你关注的账号。请重试.

@@ -785,6 +785,7 @@ Couldn't read that file. Choose it again.,Couldn't read that file. Choose it aga
 Couldn't read that file. Try again.,Couldn't read that file. Try again.
 Couldn't read that photo. Try another one.,Couldn't read that photo. Try another one.
 Couldn't read the list. Try again in a moment.,Couldn't read the list. Try again in a moment.
+Couldn't read who you follow. Try again.,Couldn't read who you follow. Try again.
 Couldn't read your saved stickers. Try again.,Couldn't read your saved stickers. Try again.
 Couldn't rebuild search. Try again.,Couldn't rebuild search. Try again.
 Couldn't recover a change. Restore a backup if needed.,Couldn't recover a change. Restore a backup if needed.
@@ -1884,6 +1885,7 @@ Liquid glass look,Liquid glass look
 Liquid glass when held,Liquid glass when held
 List export file type,List export file type
 Listen for your name,Listen for your name
+"Lists everyone you follow so you can pick who to keep, then unfollows the rest one at a time.","Lists everyone you follow so you can pick who to keep, then unfollows the rest one at a time."
 "Lists people who blocked or unblocked you, newest first.","Lists people who blocked or unblocked you, newest first."
 "Lists the notifications kept, newest first.","Lists the notifications kept, newest first."
 "Lists the people kept and when TikTok showed them as active, newest first.","Lists the people kept and when TikTok showed them as active, newest first."
@@ -2393,6 +2395,7 @@ Pick what to leave off the small line with the room ID and your connection. The 
 "Pick which notifications never show in your Inbox. Their rows leave the Inbox, the Activity page leaves them out of every list but their own tab, and the Inbox badge stops counting them.","Pick which notifications never show in your Inbox. Their rows leave the Inbox, the Activity page leaves them out of every list but their own tab, and the Inbox badge stops counting them."
 Pick which notifications the Inbox badge and the bubble over it don't count. They still show in your Inbox. This applies the next time a count comes in.,Pick which notifications the Inbox badge and the bubble over it don't count. They still show in your Inbox. This applies the next time a count comes in.
 Pick which stories to save,Pick which stories to save
+Pick who to keep,Pick who to keep
 Pick who to unfollow,Pick who to unfollow
 "Picked %1$s. Save, then tap Pick all for more.","Picked %1$s. Save, then tap Pick all for more."
 Picked videos,Picked videos
@@ -3888,6 +3891,8 @@ Undo last restore or reset,Undo last restore or reset
 Undoing the last change,Undoing the last change
 Unfollow (%1$d),Unfollow (%1$d)
 Unfollow accounts that don't follow you back,Unfollow accounts that don't follow you back
+Unfollow everyone except the ones you keep,Unfollow everyone except the ones you keep
+Unfollow the rest (%1$d),Unfollow the rest (%1$d)
 Unfollow this account?,Unfollow this account?
 Unfollowed you: %1$s,Unfollowed you: %1$s
 Unfollowed: %1$d,Unfollowed: %1$d
@@ -4102,6 +4107,7 @@ Yes,Yes
 You can continue now.,You can continue now.
 You can keep %1$d presets. Delete one first.,You can keep %1$d presets. Delete one first.
 You can pick up to %1$s at a time,You can pick up to %1$s at a time
+You don't follow anyone,You don't follow anyone
 "You have %1$s. Update the patches in Morphe Manager, then patch TikTok again.","You have %1$s. Update the patches in Morphe Manager, then patch TikTok again."
 You have no saved stickers,You have no saved stickers
 You stay off the Profile views list of people whose profile you open. Needs Ghost mode on.,You stay off the Profile views list of people whose profile you open. Needs Ghost mode on.

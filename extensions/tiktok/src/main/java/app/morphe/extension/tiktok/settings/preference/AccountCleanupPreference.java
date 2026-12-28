@@ -24,10 +24,28 @@ public final class AccountCleanupPreference extends Preference implements Immedi
     static final String FAVORITES_KEY = "action_clear_favorites";
     static final String COMMENTS_KEY = "action_remove_comments";
     static final String UNFOLLOW_KEY = "action_unfollow_not_following_back";
+    static final String UNFOLLOW_ALL_EXCEPT_KEY = "action_unfollow_all_except";
     static final String NOTIFICATIONS_KEY = "action_remove_notifications";
 
     @Override public boolean actsOnTap() {
         return true;
+    }
+
+    /** Unfollow everyone except the accounts picked to keep (#839). */
+    public static AccountCleanupPreference unfollowAllExcept(Context context) {
+        return new AccountCleanupPreference(context);
+    }
+
+    private AccountCleanupPreference(Context context) {
+        super(context);
+        setKey(UNFOLLOW_ALL_EXCEPT_KEY);
+        setTitle(L10n.t(context, "Unfollow everyone except the ones you keep"));
+        setSummary(L10n.t(context, "Lists everyone you follow so you can pick who to keep, then "
+                + "unfollows the rest one at a time."));
+        setOnPreferenceClickListener(preference -> {
+            AccountCleanup.startUnfollowAllExcept(context);
+            return true;
+        });
     }
 
     public AccountCleanupPreference(Context context, Kind kind) {

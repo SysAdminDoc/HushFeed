@@ -24,7 +24,11 @@ import app.morphe.extension.tiktok.profile.FollowLists;
 import app.morphe.extension.tiktok.settings.L10n;
 import app.morphe.extension.tiktok.settings.preference.SettingsUi;
 
-/** Reviews the follow check before the countdown. Picks last for this run and its retries only. */
+/**
+ * Reviews the follow check before the countdown. Picks last for this run and its retries only.
+ * In keep mode (#839) the list is everyone you follow and the picks are who stays: the run gets
+ * every account left unpicked, and only once Unfollow the rest is tapped with at least one kept.
+ */
 final class UnfollowPicker {
     private UnfollowPicker() {
     }
@@ -34,16 +38,27 @@ final class UnfollowPicker {
     }
 
     static void show(Context context, FollowLists.NotFollowingBack found, Result result) {
+        show(context, found, false, result);
+    }
+
+    /** Lists everyone you follow to pick who to keep; the result is everyone else (#839). */
+    static void showKeep(Context context, FollowLists.NotFollowingBack found, Result result) {
+        show(context, found, true, result);
+    }
+
+    private static void show(Context context, FollowLists.NotFollowingBack found, boolean keep, Result result) {
         // Append optional rows after the ordinary ones so revealing them never moves a pick.
         List<String> ids = new ArrayList<>();
         List<String> labels = new ArrayList<>();
         List<String> hidden = new ArrayList<>();
         for (String id : found.accounts.keySet()) {
-            if (found.restricted.contains(id)) {
+            if (found.restricted.contains(id) && !keep) {
                 hidden.add(id);
             } else {
                 ids.add(id);
-                labels.add(label(found, id));
+                // Kept or not, an account nobody saw is never unfollowed, so keep mode lists all.
+                labels.add(found.restricted.contains(id)
+                        ? L10n.f(context, "Inactive or restricted (%1$s)", label(found, id)) : label(found, id));
             }
         }
         int visible = ids.size();
@@ -52,7 +67,8 @@ final class UnfollowPicker {
 
         LinearLayout header = new LinearLayout(context);
         header.setOrientation(LinearLayout.VERTICAL);
-        header.addView(SettingsUi.dialogTitle(context, L10n.t(context, "Pick who to unfollow")));
+        header.addView(SettingsUi.dialogTitle(context,
+                L10n.t(context, keep ? "Pick who to keep" : "Pick who to unfollow")));
         int side = SettingsUi.dp(context, 22);
         List<String> summary = AccountCleanup.checkSummary(context, found, false);
         if (!summary.isEmpty()) {
@@ -77,7 +93,7 @@ final class UnfollowPicker {
                 .setAdapter(adapter, null)
                 .setNegativeButton(L10n.t(context, "Cancel"), null)
                 .setNeutralButton(L10n.t(context, "Pick all"), null)
-                .setPositiveButton(L10n.f(context, "Unfollow (%1$d)", 0), null)
+                .setPositiveButton(unfollowLabel(context, keep, 0), null)
                 .create();
         // Back, Cancel and the settings window closing all return an empty selection.
         dialog.setOnDismissListener(ignored -> result.picked(picked));
@@ -93,8 +109,10 @@ final class UnfollowPicker {
         Button unfollow = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
         Runnable refresh = () -> {
             int count = list.getCheckedItemCount();
-            unfollow.setEnabled(count > 0);
-            unfollow.setText(L10n.f(context, "Unfollow (%1$d)", count));
+            int going = keep ? labels.size() - count : count;
+            // Keeping nobody isn't this list's job: one kept account is the least it takes.
+            unfollow.setEnabled(going > 0 && count > 0);
+            unfollow.setText(unfollowLabel(context, keep, going));
             all.setEnabled(!labels.isEmpty());
             all.setText(count > 0 && count == labels.size() ? L10n.t(context, "Clear all") : L10n.t(context, "Pick all"));
         };
@@ -118,12 +136,17 @@ final class UnfollowPicker {
             refresh.run();
         });
         unfollow.setOnClickListener(view -> {
-            if (list.getCheckedItemCount() == 0) return;
+            int count = list.getCheckedItemCount();
+            if (count == 0 || keep && count == labels.size()) return;
             for (int i = 0; i < labels.size(); i++) {
-                if (list.isItemChecked(i)) picked.put(ids.get(i), found.accounts.get(ids.get(i)));
+                if (list.isItemChecked(i) != keep) picked.put(ids.get(i), found.accounts.get(ids.get(i)));
             }
             dialog.dismiss();
         });
+    }
+
+    private static String unfollowLabel(Context context, boolean keep, int going) {
+        return keep ? L10n.f(context, "Unfollow the rest (%1$d)", going) : L10n.f(context, "Unfollow (%1$d)", going);
     }
 
     private static String label(FollowLists.NotFollowingBack found, String id) {

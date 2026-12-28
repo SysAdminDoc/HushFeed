@@ -78,6 +78,14 @@ public final class AccountCleanup {
         Utils.runOnMainThreadNowOrLater(() -> begin(context, Kind.NOT_FOLLOWING_BACK, null, null));
     }
 
+    /**
+     * Reads everyone you follow, then lets you pick who to keep; the rest go through the same
+     * countdown and paced unfollow run as {@link #startUnfollow} (#839).
+     */
+    public static void startUnfollowAllExcept(Context context) {
+        Utils.runOnMainThreadNowOrLater(() -> begin(context, Kind.NOT_FOLLOWING_BACK, null, null, null, true));
+    }
+
     /** The accounts an unfollow run left, for a second try: id to secure id, handles, what the check said. */
     private static final class Again {
         final Map<String, String> accounts;
@@ -198,6 +206,12 @@ public final class AccountCleanup {
 
     private static void begin(Context context, Kind kind, List<String> picked, List<Comment> pickedComments,
             Again again) {
+        begin(context, kind, picked, pickedComments, again, false);
+    }
+
+    /** {@code keep}: the unfollow check lists everyone you follow to keep from (#839). */
+    private static void begin(Context context, Kind kind, List<String> picked, List<Comment> pickedComments,
+            Again again, boolean keep) {
         String owner = SignedInUser.id();
         if (owner == null) {
             SettingsActionBanner.showNotice(context, L10n.t(context, "Sign in to TikTok first"));
@@ -233,6 +247,7 @@ public final class AccountCleanup {
                 return;
             }
             run = new Run(context, owner, kind, picked, pickedComments);
+            run.keep = keep;
             active = run;
         }
         CleanupBox last = lastBox;
@@ -325,6 +340,18 @@ public final class AccountCleanup {
                 return L10n.t(context, "Sign in to TikTok first");
             default:
                 return L10n.t(context, "Couldn't check who follows you back. Try again.");
+        }
+    }
+
+    /** As {@link #checkEndText}, when the check read everyone you follow to keep from (#839). */
+    static String keepCheckEndText(Context context, FollowLists.End end) {
+        switch (end) {
+            case DONE:
+                return L10n.t(context, "You don't follow anyone");
+            case FAILED:
+                return L10n.t(context, "Couldn't read who you follow. Try again.");
+            default:
+                return checkEndText(context, end);
         }
     }
 
@@ -520,6 +547,8 @@ public final class AccountCleanup {
         private volatile int listed = -1;
         /** What every pause of the run is multiplied by: more than 1 for a second try. */
         private int pace = 1;
+        /** The check lists everyone you follow and the picks are who stays (#839); main thread. */
+        boolean keep;
 
         Run(Context context, String owner, Kind kind, List<String> picked, List<Comment> pickedComments) {
             this.context = new WeakReference<>(context);
@@ -650,11 +679,13 @@ public final class AccountCleanup {
                     checked(stopped, true, count);
                 }
             };
+            boolean everyone = keep;
             background(() -> {
                 FollowLists.NotFollowingBack found;
                 try {
                     Checker checker = checkerForTests;
                     found = checker != null ? checker.check(stopped, progress)
+                            : everyone ? FollowLists.everyoneYouFollow(stopped, progress)
                             : FollowLists.notFollowingBack(stopped, progress);
                 } catch (Throwable unexpected) {
                     Logger.printException(() -> "Follow back check stopped on an error", unexpected);
@@ -690,7 +721,7 @@ public final class AccountCleanup {
                     return;
                 }
                 try {
-                    UnfollowPicker.show(ui(), found, selected -> {
+                    UnfollowPicker.Result onPicked = selected -> {
                         if (selected.isEmpty()) {
                             finished(this);
                             return;
@@ -702,7 +733,12 @@ public final class AccountCleanup {
                         }
                         summary = checkSummary(ui(), found, true);
                         tick(COUNTDOWN_SECONDS);
-                    });
+                    };
+                    if (keep) {
+                        UnfollowPicker.showKeep(ui(), found, onPicked);
+                    } else {
+                        UnfollowPicker.show(ui(), found, onPicked);
+                    }
                 } catch (WindowManager.BadTokenException | WindowManager.InvalidDisplayException gone) {
                     Logger.printException(() -> "Could not open the unfollow list", gone);
                     finished(this);
@@ -714,8 +750,9 @@ public final class AccountCleanup {
             // ends the check quietly, as a countdown out of sight does.
             if (inSight || checkStopped) {
                 Context ui = ui();
-                String text = checkEndText(ui, checkStopped ? FollowLists.End.STOPPED : found.end);
-                if (!checkStopped && found.end == FollowLists.End.DONE) {
+                String text = keep ? keepCheckEndText(ui, checkStopped ? FollowLists.End.STOPPED : found.end)
+                        : checkEndText(ui, checkStopped ? FollowLists.End.STOPPED : found.end);
+                if (!checkStopped && found.end == FollowLists.End.DONE && !keep) {
                     // A partial view of the list can't establish that everyone follows you back.
                     if (found.capped || found.unlisted() > 0) {
                         text = L10n.t(ui, "No one to unfollow in the scanned list.");

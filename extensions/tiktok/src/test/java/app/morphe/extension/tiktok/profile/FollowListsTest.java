@@ -316,6 +316,31 @@ public class FollowListsTest {
         assertEquals(expected, found);
     }
 
+    @Test public void theKeepListHoldsEveryoneYouFollowMutualAndRestrictedIncluded() {
+        List<Account> following = Arrays.asList(
+                new Account("1", "plain", "", "MS4w1", FollowStatus.FOLLOWING, 0),
+                new Account("2", "friend", "", "MS4w2", FollowStatus.MUTUAL, 1),
+                new Account("3", "fan", "", "MS4w3", FollowStatus.FOLLOWING, FollowStatus.FOLLOWING),
+                new Account("5", "unmarked", "", "MS4w5", 0, 0),
+                new Account("7", "gone", "", "MS4w7", FollowStatus.FOLLOWING, 0, true),
+                new Account("1", "plain", "", "MS4w1", FollowStatus.FOLLOWING, 0));
+        FollowLists.NotFollowingBack all = FollowLists.everyoneIn(new Result(following, End.DONE, 9), 8);
+        Map<String, String> expected = new LinkedHashMap<>();
+        expected.put("1", "MS4w1");
+        expected.put("2", "MS4w2");
+        expected.put("3", "MS4w3");
+        // A restricted account's unfollow goes by its user id.
+        expected.put("7", "");
+        assertEquals("followers don't matter, an unfollowed row and a repeat aren't listed", expected, all.accounts);
+        assertEquals(End.DONE, all.end);
+        assertEquals(Set.of("7"), all.restricted);
+        assertEquals("gone", all.handles.get("7"));
+        assertEquals("the profile's count wins over the list's total", 8, all.counted);
+        assertEquals(6, all.listed);
+        assertFalse(all.capped);
+        assertEquals("the followers list wasn't read", -1, all.followersListed);
+    }
+
     @Test public void theCheckReadsYourFollowersOnlyWhenSomeoneIsLeftToCheck() throws JSONException {
         List<Integer> followingCounts = new ArrayList<>();
         List<Integer> followerCounts = new ArrayList<>();

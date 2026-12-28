@@ -4812,3 +4812,9 @@ A tap on a comment's text, or one that misses the heart, no longer opens the rep
 Force this country	Bu ülkeyi zorla
 Region forced to %1$s	Bölge %1$s olarak zorlandı
 Already forced to %1$s	Zaten %1$s olarak zorlandı
+Unfollow everyone except the ones you keep	Tuttukların dışında herkesi takipten çık
+Lists everyone you follow so you can pick who to keep, then unfollows the rest one at a time.	Takip ettiğin herkesi listeler, kimi tutacağını seçersin, sonra kalanları tek tek takipten çıkarır.
+Pick who to keep	Tutacağın hesapları seç
+Unfollow the rest (%1$d)	Kalanları takipten çık (%1$d)
+You don't follow anyone	Kimseyi takip etmiyorsun
+Couldn't read who you follow. Try again.	Kimi takip ettiğin okunamadı. Tekrar deneyin.

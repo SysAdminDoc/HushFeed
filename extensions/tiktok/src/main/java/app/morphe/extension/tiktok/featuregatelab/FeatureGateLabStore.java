@@ -675,6 +675,14 @@ public final class FeatureGateLabStore {
             new Preset("live_translate", "LIVE chat auto-translate", CATALOG_BUILDS,
                     LIVE_RULE + "live_auto_translate_model_audience:INT:2")
                     .note("The Translate comments button in a LIVE room also needs a Japanese SIM. Turn on Override SIM details in Hushfeed settings > Region, set SIM country preset to Japan, NTT DOCOMO (44010), then restart TikTok."),
+            // TikTok's own small window for a LIVE you host (#778). Leaving the app pauses a camera
+            // LIVE; with anchor_float_window_continue_live at 1 (FloatWindowContinueLiveABSetting on
+            // 48.3.3) the LIVE settings before you go LIVE offer a small window that keeps the camera
+            // going while you're in another app. TikTok still asks for that setting and for showing
+            // over other apps, and leaves it out of guest, co-host and Shop LIVEs.
+            new Preset("live_small_window", "Keep your LIVE going in a small window", CATALOG_BUILDS,
+                    LIVE_RULE + "anchor_float_window_continue_live:INT:1")
+                    .note("Before you go LIVE, turn on the small window in TikTok's LIVE settings and let TikTok show over other apps. Your camera LIVE then keeps going in a small window while you use another app. It doesn't work with guests, a co-host or Shop LIVEs."),
             // Disable the client check; changing its separate maximum to 0 would reject all tags.
             new Preset("hashtag_limit", "More hashtags per post", CATALOG_BUILDS,
                     "studio_publish_limit_hashtag_switch:BOOLEAN:false"),

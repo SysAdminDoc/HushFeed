@@ -4,6 +4,10 @@ Every Hushfeed release, newest first.
 
 ## Unreleased
 
+### Features
+
+* Feature Gate Lab has a `Keep your LIVE going in a small window` preset. It turns on TikTok's own small window for a LIVE you host, so leaving TikTok for another app doesn't pause your camera. Turn the small window on in TikTok's LIVE settings before you go LIVE, and let TikTok show over other apps. It doesn't cover LIVEs with guests, a co-host or Shop (#778).
+
 ### Bug Fixes
 
 * A LIVE you open from search results isn't blank anymore with `Watch LIVEs unseen` on. It plays in the same page as videos you open from search, and there it had no eye, no host and no close button, so there was no way to join it. It gets all three now, and the first LIVE you watch unseen after TikTok starts says to tap the eye to join, chat and share (#834).

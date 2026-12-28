@@ -15,6 +15,7 @@ import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 import org.junit.After;
@@ -157,6 +158,33 @@ public class FeatureGatePresetsTest {
             text = ((TextView) preview.findViewById(android.R.id.message)).getText().toString();
             assertFalse(text, text.contains("SIM"));
         }
+    }
+
+    /**
+     * A LIVE you host pauses when you leave TikTok (#778). TikTok's own small window keeps it going
+     * once LIVE's anchor_float_window_continue_live is 1, which the preset sets as a LIVE setting and
+     * applies like any other: the rule lands in the Lab's store and one Undo takes it back.
+     */
+    @Test public void theHostSmallWindowPresetTurnsOnTikToksOwnSetting() throws Exception {
+        JSONObject preset = FeatureGateLabStore.reviewedPresets().getJSONObject("48.3.3")
+                .getJSONObject("live_small_window");
+        JSONArray rules = preset.getJSONArray("rules");
+        assertEquals(1, rules.length());
+        JSONObject rule = rules.getJSONObject(0);
+        assertEquals(FeatureGateLabStore.MANAGER_LIVE, rule.getString("manager"));
+        assertEquals("anchor_float_window_continue_live", rule.getString("key"));
+        assertEquals("INT", rule.getString("type"));
+        assertEquals("1", rule.getString("value"));
+        assertTrue(preset.getString("note").contains("small window in TikTok's LIVE settings"));
+
+        Map<String, FeatureGateCatalog.Entry> shipped = new LinkedHashMap<>();
+        for (FeatureGateCatalog.Entry entry : FeatureGateCatalog.readStaticCatalog("48.3.3")) {
+            if (entry.key.equals("anchor_float_window_continue_live")) shipped.put(entry.identity(), entry);
+        }
+        assertEquals(1, shipped.size());
+        FeatureGateLabUndo.applyPreset("48.3.3", "live_small_window", shipped);
+        assertEquals(1, FeatureGateLabStore.rules().size());
+        assertTrue(FeatureGateLabUndo.canUndo());
     }
 
     @Test public void aMissingGateOrAnotherBuildCannotApplyHalfAPreset() throws Exception {

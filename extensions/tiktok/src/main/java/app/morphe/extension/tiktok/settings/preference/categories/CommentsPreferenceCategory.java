@@ -211,6 +211,15 @@ public class CommentsPreferenceCategory extends ConditionalPreferenceCategory {
             ));
             addPreference(new TogglePreference(
                     context,
+                    "Reply only from the Reply button",
+                    "A tap on a comment's text, or one that misses the heart, no longer opens "
+                            + "the reply box. Tap Reply under the comment to answer it. Holding a "
+                            + "comment still opens its menu, and with a screen reader on, rows work "
+                            + "as before.",
+                    Settings.REPLY_ONLY_FROM_REPLY_BUTTON
+            ));
+            addPreference(new TogglePreference(
+                    context,
                     "Search within comments",
                     "Adds a search box that finds comments already loaded on this video, by "
                             + "words or username. It doesn't search all of TikTok.",

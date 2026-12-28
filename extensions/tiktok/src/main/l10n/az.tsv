@@ -4805,3 +4805,7 @@ No room left in this comment for the font	Bu şərhdə şrift üçün yer qalmay
 You're watching unseen	Görünmədən izləyirsiniz
 Tap the eye to join, chat and share	Qoşulmaq, söhbət etmək və paylaşmaq üçün gözə toxunun
 Double tap to join, chat and share	Qoşulmaq, yazmaq, paylaşmaq üçün iki dəfə toxunun
+# context: Comments page: switch that stops a tap on a comment's text, or a tap that misses the heart, from opening the reply box; only TikTok's Reply button under the comment does (#827)
+Reply only from the Reply button	Yalnız Cavab ver düyməsi ilə cavab
+# context: note under 'Reply only from the Reply button' (#827). 'Reply' is TikTok's own button label under each comment
+A tap on a comment's text, or one that misses the heart, no longer opens the reply box. Tap Reply under the comment to answer it. Holding a comment still opens its menu, and with a screen reader on, rows work as before.	Şərhin mətninə və ya ürəyin yanına toxunmaq artıq cavab qutusunu açmır. Cavab vermək üçün şərhin altındakı Cavab ver düyməsinə toxunun. Şərhi basıb saxlamaq yenə menyusunu açır, ekran oxuyucu açıq olanda isə hər şey əvvəlki kimi işləyir.

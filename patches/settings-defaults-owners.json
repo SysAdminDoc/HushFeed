@@ -232,7 +232,8 @@
       "SHARE_ANY_COMMENT",
       "COMMENT_SHARE_PANEL",
       "REPOST_FROM_COMMENT_MENU",
-      "LARGER_COMMENT_LIKE_TARGET"
+      "LARGER_COMMENT_LIKE_TARGET",
+      "REPLY_ONLY_FROM_REPLY_BUTTON"
     ],
     "Confirm feed interactions": [
       "CONFIRM_FOLLOW",

@@ -4808,3 +4808,7 @@ No room left in this comment for the font	В този коментар няма 
 You're watching unseen	Гледаш незабелязано
 Tap the eye to join, chat and share	Докосни окото, за да влезеш, пишеш и споделяш
 Double tap to join, chat and share	Докосни два пъти, за да влезеш, пишеш и споделяш
+# context: Comments page: switch that stops a tap on a comment's text, or a tap that misses the heart, from opening the reply box; only TikTok's Reply button under the comment does (#827)
+Reply only from the Reply button	Отговор само от бутона „Отговор“
+# context: note under 'Reply only from the Reply button' (#827). 'Reply' is TikTok's own button label under each comment
+A tap on a comment's text, or one that misses the heart, no longer opens the reply box. Tap Reply under the comment to answer it. Holding a comment still opens its menu, and with a screen reader on, rows work as before.	Докосване на текста на коментар или покрай сърцето вече не отваря полето за отговор. Докоснете „Отговор“ под коментара, за да отговорите. Задържането на коментар пак отваря менюто му, а с включен екранен четец всичко работи както преди.

@@ -2764,6 +2764,9 @@ public class Settings extends BaseSettings {
             new BooleanSetting("keep_video_size_under_comments", FALSE, true);
     public static final BooleanSetting LARGER_COMMENT_LIKE_TARGET =
             new BooleanSetting("larger_comment_like_target", FALSE, true);
+    /** Lets only a comment's Reply button open the reply box, not a tap on the row (#827). */
+    public static final BooleanSetting REPLY_ONLY_FROM_REPLY_BUTTON =
+            new BooleanSetting("reply_only_from_reply_button", FALSE);
     public static final BooleanSetting HIDE_COMMENT_EGGS = new BooleanSetting("hide_comment_eggs", FALSE);
     /** TikTok's own sets in the sticker panel of comments and chats, the ones it doesn't let you remove (#640). */
     public static final BooleanSetting HIDE_TIKTOK_STICKER_SETS =

@@ -4805,3 +4805,7 @@ No room left in this comment for the font	No queda espacio en este comentario pa
 You're watching unseen	Estás viendo sin que te vean
 Tap the eye to join, chat and share	Toca el ojo para unirte, chatear y compartir
 Double tap to join, chat and share	Toca dos veces para unirte, chatear y compartir
+# context: Comments page: switch that stops a tap on a comment's text, or a tap that misses the heart, from opening the reply box; only TikTok's Reply button under the comment does (#827)
+Reply only from the Reply button	Responder solo con el botón Responder
+# context: note under 'Reply only from the Reply button' (#827). 'Reply' is TikTok's own button label under each comment
+A tap on a comment's text, or one that misses the heart, no longer opens the reply box. Tap Reply under the comment to answer it. Holding a comment still opens its menu, and with a screen reader on, rows work as before.	Tocar el texto de un comentario, o fallar el corazón, ya no abre el cuadro de respuesta. Toca Responder debajo del comentario para contestar. Mantener pulsado un comentario sigue abriendo su menú y, con un lector de pantalla, todo funciona como antes.

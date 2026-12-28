@@ -5092,3 +5092,7 @@ No room left in this comment for the font	لا توجد مساحة كافية ف
 You're watching unseen	أنت تشاهد دون أن يراك أحد
 Tap the eye to join, chat and share	انقر على العين للانضمام والدردشة والمشاركة
 Double tap to join, chat and share	انقر مرتين للانضمام والدردشة والمشاركة
+# context: Comments page: switch that stops a tap on a comment's text, or a tap that misses the heart, from opening the reply box; only TikTok's Reply button under the comment does (#827)
+Reply only from the Reply button	الرد فقط من زر الرد
+# context: note under 'Reply only from the Reply button' (#827). 'Reply' is TikTok's own button label under each comment
+A tap on a comment's text, or one that misses the heart, no longer opens the reply box. Tap Reply under the comment to answer it. Holding a comment still opens its menu, and with a screen reader on, rows work as before.	لم يعد النقر على نص التعليق، أو النقر بجانب القلب، يفتح مربع الرد. انقر على رد أسفل التعليق للرد عليه. الضغط المطوّل على التعليق ما زال يفتح قائمته، ومع تشغيل قارئ الشاشة تعمل الصفوف كما كانت.

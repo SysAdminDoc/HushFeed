@@ -4805,3 +4805,7 @@ No room left in this comment for the font	Bu yorumda yazı tipi için yer kalmad
 You're watching unseen	Görünmeden izliyorsun
 Tap the eye to join, chat and share	Katılmak, sohbet etmek ve paylaşmak için göze dokun
 Double tap to join, chat and share	Katılmak, sohbet etmek ve paylaşmak için iki kez dokun
+# context: Comments page: switch that stops a tap on a comment's text, or a tap that misses the heart, from opening the reply box; only TikTok's Reply button under the comment does (#827)
+Reply only from the Reply button	Yalnızca Yanıtla düğmesiyle yanıtla
+# context: note under 'Reply only from the Reply button' (#827). 'Reply' is TikTok's own button label under each comment
+A tap on a comment's text, or one that misses the heart, no longer opens the reply box. Tap Reply under the comment to answer it. Holding a comment still opens its menu, and with a screen reader on, rows work as before.	Bir yorumun metnine ya da kalbin yanına dokunmak artık yanıt kutusunu açmaz. Yanıt vermek için yorumun altındaki Yanıtla'ya dokun. Yoruma basılı tutmak menüsünü yine açar ve ekran okuyucu açıkken her şey eskisi gibi çalışır.

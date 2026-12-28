@@ -232,7 +232,8 @@
       "share_any_comment",
       "comment_share_panel",
       "repost_from_comment_menu",
-      "larger_comment_like_target"
+      "larger_comment_like_target",
+      "reply_only_from_reply_button"
     ],
     "Confirm feed interactions": [
       "confirm_follow",
@@ -6126,6 +6127,12 @@
       "key": "remove_ads",
       "type": "boolean",
       "default": true
+    },
+    "reply_only_from_reply_button": {
+      "field": "REPLY_ONLY_FROM_REPLY_BUTTON",
+      "key": "reply_only_from_reply_button",
+      "type": "boolean",
+      "default": false
     },
     "report_newer_phone_to_effects": {
       "field": "REPORT_NEWER_PHONE_TO_EFFECTS",

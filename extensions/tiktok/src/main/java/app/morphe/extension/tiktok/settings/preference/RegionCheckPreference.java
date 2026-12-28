@@ -24,11 +24,16 @@ import android.widget.TextView;
 import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
 
 import app.morphe.extension.shared.settings.Setting;
 import app.morphe.extension.shared.settings.preference.AbstractPreferenceFragment;
+import app.morphe.extension.tiktok.feedfilter.RegionFilter;
 import app.morphe.extension.tiktok.settings.L10n;
 import app.morphe.extension.tiktok.settings.Settings;
+import app.morphe.extension.tiktok.settings.SettingsStatus;
+import app.morphe.extension.tiktok.spoof.region.RegionSpoof;
 import app.morphe.extension.tiktok.spoof.sim.RegionSignals;
 
 /**
@@ -36,7 +41,8 @@ import app.morphe.extension.tiktok.spoof.sim.RegionSignals;
  * region spoof is on, and the store region TikTok's servers gave, with one button that turns the
  * spoofs off. It states, it doesn't alarm: with TikTok's servers told the real SIM, their store
  * region following the real country is how it's meant to work, so only Hushfeed's own signals
- * naming different countries read as a mismatch.
+ * naming different countries read as a mismatch. A second button, Force this country (#807),
+ * sets every region switch to the SIM's country in one tap.
  *
  * <p>Its words are read each time it's drawn, so a switch or field changed on the page shows on
  * the card at once, and the page hides it while both spoofs are off ({@link #shows()}). Nothing
@@ -47,6 +53,8 @@ public final class RegionCheckPreference extends Preference {
     public static final String KEY = "hushfeed_region_check";
     /** Tags the button, for a test to find. */
     static final String BUTTON_TAG = "hushfeed_region_check_off";
+    /** Tags the Force this country button (#807). */
+    static final String FORCE_TAG = "hushfeed_region_check_force";
 
     public RegionCheckPreference(Context context) {
         super(context);
@@ -141,33 +149,105 @@ public final class RegionCheckPreference extends Preference {
         Context context = getContext();
         if (!Settings.SIM_SPOOF.savedValue()) return;
         Map<Setting<?>, Object> before = new LinkedHashMap<>();
-        before.put(Settings.SIM_SPOOF, Boolean.TRUE);
-        saveSimSpoof(false);
+        Map<Setting<?>, Object> after = new LinkedHashMap<>();
+        after.put(Settings.SIM_SPOOF, Boolean.FALSE);
+        // The country Force this country added to Only from these countries goes too, or the
+        // feed would stay on that country's videos with every override off (#807).
+        String forced = Settings.REGION_FORCED_COUNTRY.savedValue();
+        if (!forced.isEmpty()) {
+            Set<String> only = RegionFilter.countries(Settings.REGION_ONLY_FROM.savedValue());
+            if (only.remove(forced)) after.put(Settings.REGION_ONLY_FROM, String.join(", ", only));
+            after.put(Settings.REGION_FORCED_COUNTRY, "");
+        }
+        saveAll(after, before);
         TikTokPreferenceFragment.onSettingsBatchChanged(before);
         notifyChanged();
         SettingsActionBanner.showUndo(context, L10n.t(context, "Overrides turned off"), () -> {
             // Turned back on by hand since, so there's nothing left to undo.
             if (Settings.SIM_SPOOF.savedValue()) return;
-            Map<Setting<?>, Object> undone = new LinkedHashMap<>();
-            undone.put(Settings.SIM_SPOOF, Boolean.FALSE);
-            saveSimSpoof(true);
-            TikTokPreferenceFragment.onSettingsBatchChanged(undone);
-            notifyChanged();
-            SettingsActionBanner.showNotice(context, L10n.t(context, "Settings put back"));
+            putBack(context, before, after);
         });
     }
 
     /**
-     * Saves the switch the way a batch does: the page's own listener leaves the restart notice to
+     * Force this country (#807): every region switch on the page set to show only the SIM's
+     * country, in one tap with Undo. Match locale and timezone, Override store region, Match
+     * region fields in requests and Use the preset for TikTok's servers go on, Keep the For You
+     * feed on your real SIM goes off, and the country joins Only from these countries, so videos
+     * from anywhere else are hidden. Only the rows this build has are touched. Turn overrides off
+     * takes the country out of that list again.
+     */
+    void force() {
+        Context context = getContext();
+        if (!Settings.SIM_SPOOF.savedValue()) return;
+        String iso = Settings.SIM_SPOOF_ISO.savedValue();
+        if (!RegionSpoof.validCountry(iso)) return;
+        String country = iso.trim().toUpperCase(Locale.ROOT);
+        String name = country(country, L10n.shownLocale(context));
+        Map<Setting<?>, Object> after = new LinkedHashMap<>();
+        if (SettingsStatus.regionSpoofEnabled) {
+            after.put(Settings.REGION_SPOOF, Boolean.TRUE);
+            after.put(Settings.REGION_STORE_SPOOF, Boolean.TRUE);
+            after.put(Settings.REGION_REQUEST_SPOOF, Boolean.TRUE);
+        }
+        if (SettingsStatus.simSpoofEnabled) {
+            after.put(Settings.SIM_SPOOF_KEEP_NETWORK, Boolean.TRUE);
+            after.put(Settings.SIM_SPOOF_FEED_REAL, Boolean.FALSE);
+        }
+        if (SettingsStatus.feedFilterEnabled) {
+            Set<String> only = RegionFilter.countries(Settings.REGION_ONLY_FROM.savedValue());
+            if (only.add(country)) {
+                after.put(Settings.REGION_ONLY_FROM, String.join(", ", only));
+                after.put(Settings.REGION_FORCED_COUNTRY, country);
+            }
+        }
+        Map<Setting<?>, Object> before = new LinkedHashMap<>();
+        saveAll(after, before);
+        if (before.isEmpty()) {
+            SettingsActionBanner.showNotice(context, L10n.f(context, "Already forced to %1$s", name));
+            return;
+        }
+        TikTokPreferenceFragment.onSettingsBatchChanged(before);
+        notifyChanged();
+        SettingsActionBanner.showUndo(context, L10n.f(context, "Region forced to %1$s", name),
+                () -> putBack(context, before, after));
+    }
+
+    /**
+     * Saves each value that differs from what's saved, and puts the value it replaced in
+     * {@code before}, the way a batch does: the page's own listener leaves the restart notice to
      * {@link TikTokPreferenceFragment#onSettingsBatchChanged}, which records the debt once.
      */
-    private static void saveSimSpoof(boolean on) {
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    private static void saveAll(Map<Setting<?>, Object> values, Map<Setting<?>, Object> before) {
         AbstractPreferenceFragment.settingImportInProgress = true;
         try {
-            Settings.SIM_SPOOF.save(on);
+            for (Map.Entry<Setting<?>, Object> entry : values.entrySet()) {
+                Setting setting = entry.getKey();
+                Object was = setting.savedValue();
+                if (Objects.equals(was, entry.getValue())) continue;
+                before.put(setting, was);
+                setting.save(entry.getValue());
+            }
         } finally {
             AbstractPreferenceFragment.settingImportInProgress = false;
         }
+    }
+
+    /** Undo: each setting still holding what the tap saved gets its old value back. */
+    private void putBack(Context context, Map<Setting<?>, Object> before, Map<Setting<?>, Object> after) {
+        Map<Setting<?>, Object> back = new LinkedHashMap<>();
+        for (Map.Entry<Setting<?>, Object> entry : before.entrySet()) {
+            // One changed by hand since keeps what it was changed to.
+            if (Objects.equals(entry.getKey().savedValue(), after.get(entry.getKey()))) {
+                back.put(entry.getKey(), entry.getValue());
+            }
+        }
+        Map<Setting<?>, Object> undone = new LinkedHashMap<>();
+        saveAll(back, undone);
+        TikTokPreferenceFragment.onSettingsBatchChanged(undone);
+        notifyChanged();
+        SettingsActionBanner.showNotice(context, L10n.t(context, "Settings put back"));
     }
 
     @Override
@@ -192,25 +272,44 @@ public final class RegionCheckPreference extends Preference {
         summaryRoom.topMargin = SettingsUi.dp(context, 6);
         card.addView(summary, summaryRoom);
 
-        // A text button at the card's end, as tall as a touch target, read out as a button.
-        Button off = new Button(context);
-        off.setTag(BUTTON_TAG);
-        off.setAllCaps(false);
-        off.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
-        off.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
-        off.setMinHeight(SettingsUi.dp(context, 48));
-        off.setMinimumHeight(SettingsUi.dp(context, 48));
-        off.setMinWidth(SettingsUi.dp(context, 64));
-        off.setMinimumWidth(SettingsUi.dp(context, 64));
-        off.setPadding(SettingsUi.dp(context, 12), 0, SettingsUi.dp(context, 12), 0);
-        off.setStateListAnimator(null);
-        off.setOnClickListener(view -> turnOff());
+        // Text buttons at the card's end, as tall as a touch target, read out as buttons.
+        LinearLayout buttons = new LinearLayout(context);
+        buttons.setOrientation(LinearLayout.HORIZONTAL);
+        buttons.setGravity(Gravity.END);
+        buttons.addView(textButton(context, FORCE_TAG, view -> force()), new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        buttons.addView(textButton(context, BUTTON_TAG, view -> turnOff()), new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         LinearLayout.LayoutParams buttonRoom = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        buttonRoom.gravity = Gravity.END;
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         buttonRoom.topMargin = SettingsUi.dp(context, 2);
-        card.addView(off, buttonRoom);
+        card.addView(buttons, buttonRoom);
         return card;
+    }
+
+    private static Button textButton(Context context, String tag, View.OnClickListener tap) {
+        Button button = new Button(context);
+        button.setTag(tag);
+        button.setAllCaps(false);
+        button.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
+        button.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        button.setMinHeight(SettingsUi.dp(context, 48));
+        button.setMinimumHeight(SettingsUi.dp(context, 48));
+        button.setMinWidth(SettingsUi.dp(context, 64));
+        button.setMinimumWidth(SettingsUi.dp(context, 64));
+        button.setPadding(SettingsUi.dp(context, 12), 0, SettingsUi.dp(context, 12), 0);
+        button.setStateListAnimator(null);
+        button.setOnClickListener(tap);
+        return button;
+    }
+
+    private static void styleButton(Context context, ScreenColors colors, Button button, String text) {
+        button.setText(text);
+        button.setTextColor(colors.accent);
+        GradientDrawable press = new GradientDrawable();
+        press.setColor(0xFFFFFFFF);
+        press.setCornerRadius(SettingsUi.dp(context, 12));
+        button.setBackground(new RippleDrawable(ScreenColors.interactionRipple(colors.accent), null, press));
     }
 
     @Override
@@ -251,14 +350,9 @@ public final class RegionCheckPreference extends Preference {
                 summary.setText(text);
             }
         }
+        Button force = view.findViewWithTag(FORCE_TAG);
+        if (force != null) styleButton(context, colors, force, L10n.t(context, "Force this country"));
         Button off = view.findViewWithTag(BUTTON_TAG);
-        if (off != null) {
-            off.setText(L10n.t(context, "Turn overrides off"));
-            off.setTextColor(colors.accent);
-            GradientDrawable press = new GradientDrawable();
-            press.setColor(0xFFFFFFFF);
-            press.setCornerRadius(SettingsUi.dp(context, 12));
-            off.setBackground(new RippleDrawable(ScreenColors.interactionRipple(colors.accent), null, press));
-        }
+        if (off != null) styleButton(context, colors, off, L10n.t(context, "Turn overrides off"));
     }
 }

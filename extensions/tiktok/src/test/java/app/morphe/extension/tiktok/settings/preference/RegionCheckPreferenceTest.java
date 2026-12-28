@@ -73,14 +73,20 @@ public class RegionCheckPreferenceTest {
     private static List<Setting<?>> touched() {
         return Arrays.asList(Settings.SIM_SPOOF, Settings.REGION_SPOOF, Settings.SIM_SPOOF_ISO,
                 Settings.SIMSPOOF_MCCMNC, Settings.SIMSPOOF_OP_NAME, Settings.SIM_SPOOF_TIME_ZONE,
-                Settings.SIM_SPOOF_KEEP_NETWORK, Settings.REGION_STORE_SPOOF, Settings.SIM_SPOOF_PRESETS);
+                Settings.SIM_SPOOF_KEEP_NETWORK, Settings.REGION_STORE_SPOOF, Settings.SIM_SPOOF_PRESETS,
+                Settings.REGION_REQUEST_SPOOF, Settings.SIM_SPOOF_FEED_REAL, Settings.REGION_ONLY_FROM,
+                Settings.REGION_FORCED_COUNTRY);
     }
+
+    private boolean feedFilterPatch;
 
     @Before public void bothPatches() {
         simPatch = SettingsStatus.simSpoofEnabled;
         regionPatch = SettingsStatus.regionSpoofEnabled;
+        feedFilterPatch = SettingsStatus.feedFilterEnabled;
         SettingsStatus.simSpoofEnabled = true;
         SettingsStatus.regionSpoofEnabled = true;
+        SettingsStatus.feedFilterEnabled = true;
         for (Setting<?> setting : touched()) setting.resetToDefault();
         store().edit().clear().commit();
     }
@@ -90,6 +96,7 @@ public class RegionCheckPreferenceTest {
         store().edit().clear().commit();
         SettingsStatus.simSpoofEnabled = simPatch;
         SettingsStatus.regionSpoofEnabled = regionPatch;
+        SettingsStatus.feedFilterEnabled = feedFilterPatch;
         AbstractPreferenceFragment.restartPending.clear();
     }
 
@@ -330,6 +337,65 @@ public class RegionCheckPreferenceTest {
             assertTrue("the card didn't come back", positionOf(list(page), RegionCheckPreference.KEY) >= 0);
             message = content.findViewWithTag(SettingsActionBanner.MESSAGE_TAG);
             assertEquals("Settings put back", String.valueOf(message.getText()));
+        }
+    }
+
+    /**
+     * #807: Force this country sets every region switch to the SIM's country and lists it in Only
+     * from these countries, Undo puts each back, and Turn overrides off takes the listed country
+     * out again while a country typed there by hand stays.
+     */
+    @Test public void forceSetsEveryRegionSwitchForTheSimsCountryAndTurningOffTakesItBack() {
+        Settings.SIM_SPOOF.save(true);
+        Settings.SIM_SPOOF_ISO.save("jp");
+        Settings.SIM_SPOOF_FEED_REAL.save(true);
+        Settings.REGION_ONLY_FROM.save("BR");
+        try (var owner = Robolectric.buildActivity(PageActivity.class).setup().visible()) {
+            Activity activity = owner.get();
+            Utils.setContext(activity);
+            TikTokPreferenceFragment page = attach(activity, "REGION");
+            View view = rendered(list(page), positionOf(list(page), RegionCheckPreference.KEY));
+            TextView force = view.findViewWithTag(RegionCheckPreference.FORCE_TAG);
+            assertNotNull("the card has no Force button", force);
+            assertEquals("Force this country", String.valueOf(force.getText()));
+
+            assertTrue(force.performClick());
+            Shadows.shadowOf(Looper.getMainLooper()).idle();
+
+            assertTrue(Settings.REGION_SPOOF.savedValue());
+            assertTrue(Settings.REGION_STORE_SPOOF.savedValue());
+            assertTrue(Settings.REGION_REQUEST_SPOOF.savedValue());
+            assertTrue(Settings.SIM_SPOOF_KEEP_NETWORK.savedValue());
+            assertFalse("For You still asked with the real SIM", Settings.SIM_SPOOF_FEED_REAL.savedValue());
+            assertEquals("BR, JP", Settings.REGION_ONLY_FROM.savedValue());
+            assertEquals("JP", Settings.REGION_FORCED_COUNTRY.savedValue());
+            assertTrue("the change owes a restart", page.restartButtonShown());
+            View content = activity.findViewById(android.R.id.content);
+            TextView message = content.findViewWithTag(SettingsActionBanner.MESSAGE_TAG);
+            assertEquals("Region forced to Japan (JP)", String.valueOf(message.getText()));
+
+            TextView undo = content.findViewWithTag(SettingsActionBanner.ACTION_TAG);
+            assertTrue(undo.performClick());
+            Shadows.shadowOf(Looper.getMainLooper()).idle();
+            assertFalse(Settings.REGION_SPOOF.savedValue());
+            assertFalse(Settings.REGION_STORE_SPOOF.savedValue());
+            assertFalse(Settings.REGION_REQUEST_SPOOF.savedValue());
+            assertFalse(Settings.SIM_SPOOF_KEEP_NETWORK.savedValue());
+            assertTrue(Settings.SIM_SPOOF_FEED_REAL.savedValue());
+            assertEquals("BR", Settings.REGION_ONLY_FROM.savedValue());
+            assertEquals("", Settings.REGION_FORCED_COUNTRY.savedValue());
+
+            // Forced again, then every override off: the forced country leaves the list.
+            view = rendered(list(page), positionOf(list(page), RegionCheckPreference.KEY));
+            assertTrue(((TextView) view.findViewWithTag(RegionCheckPreference.FORCE_TAG)).performClick());
+            Shadows.shadowOf(Looper.getMainLooper()).idle();
+            assertEquals("BR, JP", Settings.REGION_ONLY_FROM.savedValue());
+            view = rendered(list(page), positionOf(list(page), RegionCheckPreference.KEY));
+            assertTrue(((TextView) view.findViewWithTag(RegionCheckPreference.BUTTON_TAG)).performClick());
+            Shadows.shadowOf(Looper.getMainLooper()).idle();
+            assertFalse(Settings.SIM_SPOOF.savedValue());
+            assertEquals("the country typed by hand stays", "BR", Settings.REGION_ONLY_FROM.savedValue());
+            assertEquals("", Settings.REGION_FORCED_COUNTRY.savedValue());
         }
     }
 

@@ -5022,3 +5022,6 @@ Double tap to join, chat and share	Нажмите дважды, чтобы во�
 Reply only from the Reply button	Отвечать только кнопкой «Ответить»
 # context: note under 'Reply only from the Reply button' (#827). 'Reply' is TikTok's own button label under each comment
 A tap on a comment's text, or one that misses the heart, no longer opens the reply box. Tap Reply under the comment to answer it. Holding a comment still opens its menu, and with a screen reader on, rows work as before.	Нажатие на текст комментария или мимо сердечка больше не открывает поле ответа. Чтобы ответить, нажмите «Ответить» под комментарием. Долгое нажатие по-прежнему открывает меню, а с программой чтения с экрана всё работает как раньше.
+Force this country	Закрепить эту страну
+Region forced to %1$s	Регион закреплён: %1$s
+Already forced to %1$s	Уже закреплено: %1$s

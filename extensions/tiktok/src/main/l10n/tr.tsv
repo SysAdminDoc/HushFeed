@@ -4809,3 +4809,6 @@ Double tap to join, chat and share	Katılmak, sohbet etmek ve paylaşmak için i
 Reply only from the Reply button	Yalnızca Yanıtla düğmesiyle yanıtla
 # context: note under 'Reply only from the Reply button' (#827). 'Reply' is TikTok's own button label under each comment
 A tap on a comment's text, or one that misses the heart, no longer opens the reply box. Tap Reply under the comment to answer it. Holding a comment still opens its menu, and with a screen reader on, rows work as before.	Bir yorumun metnine ya da kalbin yanına dokunmak artık yanıt kutusunu açmaz. Yanıt vermek için yorumun altındaki Yanıtla'ya dokun. Yoruma basılı tutmak menüsünü yine açar ve ekran okuyucu açıkken her şey eskisi gibi çalışır.
+Force this country	Bu ülkeyi zorla
+Region forced to %1$s	Bölge %1$s olarak zorlandı
+Already forced to %1$s	Zaten %1$s olarak zorlandı

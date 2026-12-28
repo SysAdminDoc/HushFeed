@@ -380,6 +380,7 @@ Allow storage for TikTok to save sounds,Allow storage for TikTok to save sounds
 Allow storage for TikTok to save stories,Allow storage for TikTok to save stories
 Allow storage for TikTok to save the clip,Allow storage for TikTok to save the clip
 Allow voice comments,Allow voice comments
+Already forced to %1$s,Already forced to %1$s
 Already marked as not interested,Already marked as not interested
 Already saved. Open TikTok to save another copy.,Already saved. Open TikTok to save another copy.
 Already saving your stickers,Already saving your stickers
@@ -1144,6 +1145,7 @@ For You tab name,For You tab name
 "For You, Following and the other feed tabs stay behind a calm panel and won't swipe. Messages, profiles and search work as usual, a link to one video still opens that video, and the app opens on Inbox instead of the feed.","For You, Following and the other feed tabs stay behind a calm panel and won't swipe. Messages, profiles and search work as usual, a link to one video still opens that video, and the app opens on Inbox instead of the feed."
 "For accounts TikTok took translation away from. Brings back See translation under video descriptions and in captions, and the translation rows on the Language page in Settings and privacy. Restart TikTok to see it on videos.","For accounts TikTok took translation away from. Brings back See translation under video descriptions and in captions, and the translation rows on the Language page in Settings and privacy. Restart TikTok to see it on videos."
 For accounts TikTok took translation away from. Brings back See translation under video descriptions and in captions. Restart TikTok to see the change.,For accounts TikTok took translation away from. Brings back See translation under video descriptions and in captions. Restart TikTok to see the change.
+Force this country,Force this country
 Forced %1$d gates,Forced %1$d gates
 Forced %1$d of %2$d gates,Forced %1$d of %2$d gates
 Forced 1 gate,Forced 1 gate
@@ -2586,6 +2588,7 @@ Refresh your Inbox,Refresh your Inbox
 Refreshing TikTok's current values…,Refreshing TikTok's current values…
 Region,Region
 Region check,Region check
+Region forced to %1$s,Region forced to %1$s
 Remember expanded comments,Remember expanded comments
 Remember saved videos,Remember saved videos
 Remember the last speed,Remember the last speed

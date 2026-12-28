@@ -4168,3 +4168,6 @@ You're watching unseen,你正在隐身观看
 "Double tap to join, chat and share",点按两下即可加入、聊天和分享
 Reply only from the Reply button,仅通过“回复”按钮回复
 "A tap on a comment's text, or one that misses the heart, no longer opens the reply box. Tap Reply under the comment to answer it. Holding a comment still opens its menu, and with a screen reader on, rows work as before.",点按评论文字或没点中爱心时，不再打开回复框。要回复，请点按评论下方的“回复”。长按评论仍会打开菜单，开启屏幕阅读器时一切照旧.
+Force this country,强制使用此国家/地区
+Region forced to %1$s,已将地区强制为 %1$s
+Already forced to %1$s,已强制为 %1$s

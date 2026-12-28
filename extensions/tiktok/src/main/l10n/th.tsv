@@ -4812,3 +4812,6 @@ Double tap to join, chat and share	แตะสองครั้งเพื่
 Reply only from the Reply button	ตอบกลับจากปุ่มตอบกลับเท่านั้น
 # context: note under 'Reply only from the Reply button' (#827). 'Reply' is TikTok's own button label under each comment
 A tap on a comment's text, or one that misses the heart, no longer opens the reply box. Tap Reply under the comment to answer it. Holding a comment still opens its menu, and with a screen reader on, rows work as before.	การแตะข้อความของความคิดเห็น หรือแตะพลาดหัวใจ จะไม่เปิดช่องตอบกลับอีกต่อไป แตะตอบกลับใต้ความคิดเห็นเพื่อตอบ การกดค้างที่ความคิดเห็นยังคงเปิดเมนูของมัน และเมื่อเปิดโปรแกรมอ่านหน้าจอ ทุกอย่างจะทำงานเหมือนเดิม
+Force this country	บังคับใช้ประเทศนี้
+Region forced to %1$s	บังคับภูมิภาคเป็น %1$s แล้ว
+Already forced to %1$s	บังคับเป็น %1$s อยู่แล้ว

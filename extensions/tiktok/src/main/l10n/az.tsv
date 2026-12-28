@@ -4809,3 +4809,6 @@ Double tap to join, chat and share	Qoşulmaq, yazmaq, paylaşmaq üçün iki də
 Reply only from the Reply button	Yalnız Cavab ver düyməsi ilə cavab
 # context: note under 'Reply only from the Reply button' (#827). 'Reply' is TikTok's own button label under each comment
 A tap on a comment's text, or one that misses the heart, no longer opens the reply box. Tap Reply under the comment to answer it. Holding a comment still opens its menu, and with a screen reader on, rows work as before.	Şərhin mətninə və ya ürəyin yanına toxunmaq artıq cavab qutusunu açmır. Cavab vermək üçün şərhin altındakı Cavab ver düyməsinə toxunun. Şərhi basıb saxlamaq yenə menyusunu açır, ekran oxuyucu açıq olanda isə hər şey əvvəlki kimi işləyir.
+Force this country	Bu ölkəni məcbur et
+Region forced to %1$s	Region %1$s olaraq məcbur edildi
+Already forced to %1$s	Artıq %1$s olaraq məcbur edilib

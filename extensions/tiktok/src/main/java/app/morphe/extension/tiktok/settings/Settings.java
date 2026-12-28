@@ -835,6 +835,13 @@ public class Settings extends BaseSettings {
     public static final StringSetting CREATOR_FILTER_EXCEPTIONS =
             new FeedRuleStringSetting("creator_filter_exceptions", true);
     public static final StringSetting REGION_ONLY_FROM = new StringSetting("region_only_from", "", true);
+    /**
+     * The country the Region check card's Force this country put in Only from these countries
+     * (#807), so Turn overrides off takes that one out again. Empty when it put none there. Kept
+     * out of backups: it says what one tap on this phone did.
+     */
+    public static final StringSetting REGION_FORCED_COUNTRY =
+            new StringSetting("region_forced_country", "", false, false);
     /** Caption languages to keep, by the video's original caption track; empty keeps every language. */
     public static final StringSetting CAPTION_LANGUAGES = new StringSetting("caption_languages", "");
     public static final StringSetting REGION_NEVER_FROM = new StringSetting("region_never_from", "", true);

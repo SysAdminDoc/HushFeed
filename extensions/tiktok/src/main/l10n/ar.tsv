@@ -5096,3 +5096,6 @@ Double tap to join, chat and share	انقر مرتين للانضمام والد
 Reply only from the Reply button	الرد فقط من زر الرد
 # context: note under 'Reply only from the Reply button' (#827). 'Reply' is TikTok's own button label under each comment
 A tap on a comment's text, or one that misses the heart, no longer opens the reply box. Tap Reply under the comment to answer it. Holding a comment still opens its menu, and with a screen reader on, rows work as before.	لم يعد النقر على نص التعليق، أو النقر بجانب القلب، يفتح مربع الرد. انقر على رد أسفل التعليق للرد عليه. الضغط المطوّل على التعليق ما زال يفتح قائمته، ومع تشغيل قارئ الشاشة تعمل الصفوف كما كانت.
+Force this country	فرض هذا البلد
+Region forced to %1$s	فُرضت المنطقة على %1$s
+Already forced to %1$s	مفروضة بالفعل على %1$s

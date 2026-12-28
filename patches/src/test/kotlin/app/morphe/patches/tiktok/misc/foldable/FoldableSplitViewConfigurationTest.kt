@@ -19,6 +19,7 @@ import com.android.tools.smali.dexlib2.iface.instruction.Instruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.RegisterRangeInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.WideLiteralInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import com.android.tools.smali.dexlib2.iface.reference.StringReference
@@ -34,9 +35,11 @@ import com.android.tools.smali.dexlib2.immutable.instruction.ImmutableInstructio
 import com.android.tools.smali.dexlib2.immutable.instruction.ImmutableInstruction21t
 import com.android.tools.smali.dexlib2.immutable.instruction.ImmutableInstruction22c
 import com.android.tools.smali.dexlib2.immutable.instruction.ImmutableInstruction23x
+import com.android.tools.smali.dexlib2.immutable.instruction.ImmutableInstruction31i
 import com.android.tools.smali.dexlib2.immutable.instruction.ImmutableInstruction35c
 import com.android.tools.smali.dexlib2.immutable.reference.ImmutableFieldReference
 import com.android.tools.smali.dexlib2.immutable.reference.ImmutableMethodReference
+import com.android.tools.smali.dexlib2.immutable.reference.ImmutableStringReference
 import com.android.tools.smali.dexlib2.immutable.reference.ImmutableTypeReference
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -466,6 +469,90 @@ class FoldableSplitViewConfigurationTest {
     )
 
     /** What FeedSplitContainerFingerprint matches on, read straight off the dex. */
+    /** The name isn't in the app's resources, so the comments panel kept swipes from the photos. */
+    @Test
+    fun `each declared build's split finds a slideshow's photo strip by its id`() {
+        Fixtures.forEachDeclared { apk ->
+            val container = Fixtures.dexContainer(apk, Opcodes.getDefault())
+            val lookups = mutableListOf<Method>()
+            val created = mutableListOf<Method>()
+            val pagers = mutableListOf<Method>()
+            container.dexEntryNames.forEach { entry ->
+                container.getEntry(entry)!!.dexFile.classes.forEach { classDef ->
+                    classDef.methods.filterTo(lookups) { method ->
+                        method.implementation?.instructions?.any {
+                            it.getReference<StringReference>()?.string == PHOTO_STRIP_NAME
+                        } == true
+                    }
+                    if (classDef.type == PHOTO_STRIP) classDef.methods.filterTo(created) { it.name == "onViewCreated" }
+                    if (classDef.type.endsWith("/post_mode_feed_item_slide_photos_v2;")) {
+                        classDef.methods.filterTo(pagers) { it.implementation != null && it.name != "<init>" }
+                    }
+                }
+            }
+            assertEquals("methods that name the photo strip", 1, lookups.size)
+            val id = created.single().photoStripId()
+            assertTrue("the slideshow's layout gives no view the id", pagers.any { method ->
+                method.implementation!!.instructions.any { (it as? WideLiteralInstruction)?.wideLiteral == id.toLong() }
+            })
+            assertAnswersWithId(lookups.single(), id)
+        }
+    }
+
+    @Test
+    fun `a lookup by name answers with the id, and one that looks nothing up is refused`() {
+        val name = ImmutableInstruction21c(Opcode.CONST_STRING, 1, ImmutableStringReference(PHOTO_STRIP_NAME))
+        val strings = List(3) { "Ljava/lang/String;" }
+        val lookup = ImmutableInstruction35c(Opcode.INVOKE_STATIC, 4, 3, 1, 0, 2, 0,
+            ImmutableMethodReference("LX/Names;", "find", listOf("Landroid/content/res/Resources;") + strings, "I"))
+        val answer = ImmutableInstruction11x(Opcode.MOVE_RESULT, 0)
+        val end = ImmutableInstruction11x(Opcode.RETURN_OBJECT, 0)
+        assertAnswersWithId(photoMethod(listOf(name, lookup, answer, end)), 0x7f0a5b5e)
+        listOf(listOf(name, end), listOf(lookup, answer, end), listOf(name, lookup, end)).forEach { code ->
+            assertRefused { MutableMethod(photoMethod(code)).findPhotoStripById(0x7f0a5b5e) }
+        }
+    }
+
+    @Test
+    fun `a photo strip looked up by anything but a resource id is refused`() {
+        val find = ImmutableInstruction35c(Opcode.INVOKE_VIRTUAL, 2, 1, 0, 0, 0, 0,
+            ImmutableMethodReference("Landroid/view/View;", "findViewById", listOf("I"), "Landroid/view/View;"))
+        fun id(value: Int) = ImmutableInstruction31i(Opcode.CONST, 0, value)
+        assertEquals(0x7f0a5b5e, photoMethod(listOf(id(0x7f0a5b5e), find)).photoStripId())
+        listOf(listOf(find), listOf(id(5), find), listOf(id(0x7f0a5b5e)),
+            listOf(id(0x7f0a5b5e), ImmutableInstruction11x(Opcode.MOVE_RESULT, 0), find)).forEach { code ->
+            assertRefused { photoMethod(code).photoStripId() }
+        }
+    }
+
+    private fun photoMethod(code: List<Instruction>): Method = ImmutableMethod(
+        "LX/Photos;", "invoke", emptyList(), "Ljava/lang/Object;", AccessFlags.PUBLIC.value or AccessFlags.STATIC.value,
+        null, null, ImmutableMethodImplementation(5, code, null, null),
+    )
+
+    private fun assertRefused(patch: () -> Unit) {
+        try {
+            patch()
+        } catch (expected: PatchException) {
+            return
+        }
+        fail("the patch took code it can't read")
+    }
+
+    private fun assertAnswersWithId(lookup: Method, id: Int) {
+        val mutable = MutableMethod(lookup)
+        val body = mutable.implementation!!.instructions.map { it.opcode }
+        mutable.findPhotoStripById(id)
+        val instructions = mutable.implementation!!.instructions.toList()
+        val added = instructions.indexOfFirst { (it as? WideLiteralInstruction)?.wideLiteral == id.toLong() }
+        assertTrue("the lookup never gets the id", added > 0)
+        assertEquals("the hook changed more than the answer", body,
+            instructions.filterIndexed { index, _ -> index != added }.map { it.opcode })
+        assertEquals("the id does not replace the lookup's answer", Opcode.MOVE_RESULT, instructions[added - 1].opcode)
+        assertEquals((instructions[added - 1] as OneRegisterInstruction).registerA,
+            (instructions[added] as OneRegisterInstruction).registerA)
+    }
+
     private fun Method.matchesFeedSplitContainer(): Boolean =
         returnType == "Landroid/view/View;" &&
             parameterTypes.map(CharSequence::toString) ==

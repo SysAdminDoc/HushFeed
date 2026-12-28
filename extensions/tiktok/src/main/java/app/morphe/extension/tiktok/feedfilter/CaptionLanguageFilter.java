@@ -101,10 +101,31 @@ public final class CaptionLanguageFilter implements IFilter {
         for (String entry : trimmed.split(SEPARATOR)) {
             // "en,,es" left a blank entry, which the filter skips, and the check refused the list
             // with an empty name in its message. The country check skips blanks the same way.
-            if (entry.isEmpty() || primary(entry) != null) continue;
+            if (entry.isEmpty() || isLanguage(primary(entry))) continue;
             return entry.trim();
         }
         return null;
+    }
+
+    /** The two-letter codes Android or TikTok may still spell the old way (Hebrew, Indonesian, Yiddish...). */
+    private static final Set<String> OLD_TWO_LETTER = new java.util.HashSet<>(
+            java.util.Arrays.asList("iw", "in", "ji", "jw", "mo", "sh"));
+    private static final Set<String> TWO_LETTER_LANGUAGES = twoLetterLanguages();
+
+    private static Set<String> twoLetterLanguages() {
+        Set<String> codes = new java.util.HashSet<>(java.util.Arrays.asList(Locale.getISOLanguages()));
+        codes.addAll(OLD_TWO_LETTER);
+        codes.addAll(java.util.Arrays.asList("he", "id", "yi", "jv"));
+        return codes;
+    }
+
+    /**
+     * Whether a primary subtag names a language: any three letters, and two only when they're an
+     * ISO 639-1 code. A country's two letters read as a language before, so "ph" for the
+     * Philippines was taken and matched nothing, and Tagalog comments still got translated (#815).
+     */
+    static boolean isLanguage(String primary) {
+        return primary != null && (primary.length() != 2 || TWO_LETTER_LANGUAGES.contains(primary));
     }
 
     /** The primary subtag of a tag like "en", "en-US" or "pt_BR", lower case, or null. */

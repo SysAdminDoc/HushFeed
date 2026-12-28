@@ -143,6 +143,24 @@ public class DoNotAutoTranslateTest {
         assertFalse(problem, problem.contains("video"));
     }
 
+    /**
+     * #815: "ph", the Philippines' two letters, passed as a language, so nothing was left alone
+     * and Tagalog comments kept coming in translated. A country code is caught now, and Tagalog
+     * goes in under both spellings TikTok may tag it with.
+     */
+    @Test
+    public void aCountryCodeIsCaughtAndTagalogTakesBothSpellings() {
+        String problem = DoNotAutoTranslate.languageProblem("ph");
+        assertNotNull("a country's two letters aren't a language", problem);
+        assertTrue(problem, problem.startsWith("ph "));
+        assertNull(DoNotAutoTranslate.languageProblem("tl, fil, he, iw, id, in, yi, zh-TW"));
+
+        Settings.DONT_AUTO_TRANSLATE_LANGUAGES.save("tl");
+        assertArrayEquals(new String[]{"en", "tl", "fil"}, DoNotAutoTranslate.withExcluded(new String[]{"en"}));
+        Settings.DONT_AUTO_TRANSLATE_LANGUAGES.save("fil, iw");
+        assertArrayEquals(new String[]{"fil", "tl", "iw", "he"}, DoNotAutoTranslate.withExcluded(null));
+    }
+
     /** Hushfeed's own comment translator reads TikTok's list too, and has to see the added languages. */
     @Test
     public void theCommentTranslatorSeesTheAddedLanguages() throws Exception {

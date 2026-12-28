@@ -221,7 +221,16 @@ public class CommentTranslateButtonTest {
         CommentTranslateButton.onToggleWritten(Boolean.FALSE, TIKTOKS_OWN_SOURCE);
         assertTrue("and its off leaves the reader's as it was", Settings.COMMENT_TRANSLATION_TURNED_OFF.get());
         CommentTranslateButton.onToggleWritten(Boolean.TRUE, TIKTOKS_OWN_SOURCE);
-        assertFalse("any on clears it", Settings.COMMENT_TRANSLATION_TURNED_OFF.get());
+        assertTrue("nor does its on (#815)", Settings.COMMENT_TRANSLATION_TURNED_OFF.get());
+        CommentTranslateButton.onToggleWritten(Boolean.TRUE,
+                new FakeSource(FakeKind.TRIGGER_BY_CLICK_SEE_TRANSLATION_SOMETIMES, null, null, null, 0));
+        assertTrue("or its offer", Settings.COMMENT_TRANSLATION_TURNED_OFF.get());
+        CommentTranslateButton.onToggleWritten(Boolean.TRUE,
+                new FakeSource(FakeKind.CLICK_COMMENT_TRANSLATION_TOGGLE, null, null, null, 0));
+        assertFalse("a tap on TikTok's own toggle clears it", Settings.COMMENT_TRANSLATION_TURNED_OFF.get());
+        CommentTranslateButton.onToggleWritten(Boolean.FALSE, null);
+        CommentTranslateButton.onToggleWritten(Boolean.TRUE, null);
+        assertFalse("and so does the header's on", Settings.COMMENT_TRANSLATION_TURNED_OFF.get());
 
         Settings.COMMENT_BATCH_TRANSLATION.save(false);
         CommentTranslateButton.onToggleWritten(Boolean.FALSE, null);
@@ -268,6 +277,37 @@ public class CommentTranslateButtonTest {
         CommentTranslateButton.onAutoTranslateChanged();
         PausedProcess.set(false);
         assertFalse("cleared even while paused", Settings.COMMENT_TRANSLATION_TURNED_OFF.get());
+    }
+
+    /**
+     * #815: Auto translate comments switched off, and comments kept coming in translated, after a
+     * new login too. TikTok's own toggle was on (its sync brings the account's on back), and with
+     * the translate button's switch on that stayed TikTok's answer.
+     */
+    @Test public void switchingAutoTranslateOffKeepsCommentsAsWrittenThroughTikToksSync() {
+        Settings.COMMENT_TRANSLATE_BUTTON.save(true);
+        Settings.COMMENT_BATCH_TRANSLATION.save(true);
+        CommentTranslateButton.onAutoTranslateChanged();
+        CommentTranslateButton.onToggleWritten(Boolean.TRUE, TIKTOKS_OWN_SOURCE);
+        assertTrue(CommentTranslateButton.toggleOn(true));
+
+        Settings.COMMENT_BATCH_TRANSLATION.save(false);
+        CommentTranslateButton.onAutoTranslateChanged();
+        assertFalse("comments stay as written", CommentTranslateButton.toggleOn(true));
+        CommentTranslateButton.onToggleWritten(Boolean.TRUE, TIKTOKS_OWN_SOURCE);
+        assertFalse("TikTok's sync after a login leaves them so", CommentTranslateButton.toggleOn(true));
+
+        PausedProcess.set(true);
+        assertTrue("paused, TikTok's own answer", CommentTranslateButton.toggleOn(true));
+        PausedProcess.set(false);
+
+        Object tap = CommentTranslateButton.headerSource(FakeSource.class, Boolean.TRUE);
+        CommentTranslateButton.onToggleWritten(Boolean.TRUE, tap);
+        assertTrue("the header's button turns translation back on", CommentTranslateButton.toggleOn(true));
+
+        Settings.COMMENT_BATCH_TRANSLATION.save(true);
+        CommentTranslateButton.onAutoTranslateChanged();
+        assertFalse("switching it on is a fresh start", Settings.COMMENT_TRANSLATION_TURNED_OFF.get());
     }
 
     @Test public void theOffChoiceIsThisPhonesOwnState() {

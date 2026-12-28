@@ -7,6 +7,8 @@ Every Hushfeed release, newest first.
 ### Bug Fixes
 
 * A LIVE you open from search results isn't blank anymore with `Watch LIVEs unseen` on. It plays in the same page as videos you open from search, and there it had no eye, no host and no close button, so there was no way to join it. It gets all three now, and the first LIVE you watch unseen after TikTok starts says to tap the eye to join, chat and share (#834).
+* Turning `Auto translate comments` off keeps comments the way they were written. TikTok's own translate setting stayed on underneath, so comments kept coming in translated, and after a new login TikTok turned it back on from your account. It now stays off until you tap the translate button in the comments or TikTok's own toggle (#815).
+* `Don't auto translate these languages` catches a country code now. "ph" for the Philippines was taken as a language and matched nothing, so Tagalog kept being translated. Use tl for Tagalog. It covers TikTok's fil spelling too (#815).
 
 ## 0.90.0 (2026-12-23)
 

@@ -156,6 +156,26 @@ public class SettingsSearchQueryTest {
         assertTrue("\"people you may know\" found " + titles, titles.contains("Hide inserted cards"));
     }
 
+    /** The battery governor's rows stopped saying "battery", so its patch name found nothing (#828). */
+    @Test public void batteryFindsTheBatteryGovernorsRows() throws Exception {
+        TikTokPreferenceFragment search = attachSearch();
+        java.util.List<String> titles = search(search, "battery");
+        assertTrue("\"battery\" found " + titles, titles.contains("Block motion sensors"));
+        assertTrue("\"battery\" found " + titles, titles.contains("Stop TikTok's speed tests"));
+        assertTrue("the patch's name found " + search(search, "battery governor"),
+                search(search, "battery governor").contains("Stop TikTok's speed tests"));
+    }
+
+    /** "launcher" found only the switch that empties the icon's menu, not the one that fills it (#717). */
+    @Test public void launcherFindsSavedCollectionsOnTheAppIcon() throws Exception {
+        TikTokPreferenceFragment search = attachSearch();
+        for (String query : new String[] {"launcher", "home screen shortcut", "saved collections"}) {
+            java.util.List<String> titles = search(search, query);
+            assertTrue("\"" + query + "\" found " + titles,
+                    titles.contains("Saved collections on the app icon"));
+        }
+    }
+
     @Test public void theInstalledFeatureGateLabCanBeFoundAndOpened() throws Exception {
         TikTokPreferenceFragment search = attachSearch();
         Method build = TikTokPreferenceFragment.class

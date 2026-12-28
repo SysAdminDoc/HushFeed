@@ -36,6 +36,8 @@ Every Hushfeed release, newest first.
 * The diagnostic report has a new `Floating bottom bar` section. It lists the levels the pill rose through and names anything drawn over its rounded top (#826).
 * The diagnostic report has a new `Hold menu` section. It lists the last few menus a hold opened and every dialog that was up a moment later, to track down the double menu some phones still get (#782).
 * Three settings call TikTok's bookmark button the Favorites button now, the way TikTok and the rest of Hushfeed do: `Hide the Favorites button on the feed`, `Hold TikTok's Favorites button to download` and the Favorites box in `Hide buttons in the right column` (#812).
+* Searching Hushfeed settings for "battery" finds `Block motion sensors` and `Stop TikTok's speed tests`, the two switches the Resource and battery governor patch adds (#828).
+* Searching for "launcher" or "home screen shortcut" finds `Saved collections on the app icon`. In Morphe Manager the Hide the launcher shortcuts patch now says it's also the one that swaps Start recording for Saved collections, so it's easy to tell you need it ticked for that (#717).
 
 ### Build
 

@@ -4181,3 +4181,5 @@ Auto-advance slide speed,自动前进的滑动速度
 Fast,快
 Slow,慢
 How quickly the next video slides in when Auto-advance or Auto scroll moves on by itself. Your own swipes keep their speed.,自动前进或自动滚动自行切换时，下一个视频滑入的速度。你自己的滑动保持原来的速度.
+"Resource and battery governor, battery saver",资源与电池管理，省电
+"launcher shortcut, home screen shortcut",启动器快捷方式，主屏幕快捷方式

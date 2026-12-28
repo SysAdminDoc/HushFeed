@@ -445,20 +445,40 @@ final class SettingsPageIndex {
      * page gets its old page's name here, so the name people remember still finds it. Each
      * alias needs a row in every l10n table.
      */
-    static final java.util.Map<String, String> SEARCH_ALIASES = java.util.Map.of(
-            BaseSettings.DEBUG.key, LOG_DIAGNOSTICS_KEYWORDS,
-            Settings.STOP_SEARCH_AUTOPLAY.key, "autoplay auto play",
-            Settings.PICTURE_IN_PICTURE.key, "picture in picture PiP",
-            Settings.HIDE_SEARCH_SUGGESTIONS.key, "search suggestions",
-            Settings.HIDE_INBOX_TAKO.key, "AI chat",
-            // Asked for as a new option by someone who had both (#776).
-            Settings.SEE_THROUGH_BOTTOM_BAR.key, TRANSPARENT_BAR_KEYWORDS,
-            Settings.PAGES_UNDER_BOTTOM_BAR.key, TRANSPARENT_BAR_KEYWORDS,
-            Settings.DOWNLOAD_ORIGINAL_PHOTOS.key, "save photos",
-            // The save button's switch sits with the other buttons on videos, on Feed screen, and
-            // people who call it the download button looked for it there in vain (#299).
-            Settings.DOWNLOAD_BUTTON.key, "download button",
-            Settings.STARTUP_MESSAGE.key, "dialog popup greeting");
+    static final java.util.Map<String, String> SEARCH_ALIASES = searchAliases();
+
+    /**
+     * The name of the patch that adds the battery governor's two rows (#828). Their descriptions
+     * stopped saying "battery", so someone who remembered the patch from Morphe Manager found
+     * neither switch.
+     */
+    static final String BATTERY_GOVERNOR_KEYWORDS = "Resource and battery governor, battery saver";
+
+    /** What the app icon's menu is called (#717): its row says "app icon", and "launcher" found only the other one. */
+    static final String LAUNCHER_KEYWORDS = "launcher shortcut, home screen shortcut";
+
+    private static java.util.Map<String, String> searchAliases() {
+        // More than Map.of takes.
+        java.util.Map<String, String> aliases = new java.util.HashMap<>();
+        aliases.put(BaseSettings.DEBUG.key, LOG_DIAGNOSTICS_KEYWORDS);
+        aliases.put(Settings.STOP_SEARCH_AUTOPLAY.key, "autoplay auto play");
+        aliases.put(Settings.PICTURE_IN_PICTURE.key, "picture in picture PiP");
+        aliases.put(Settings.HIDE_SEARCH_SUGGESTIONS.key, "search suggestions");
+        aliases.put(Settings.HIDE_INBOX_TAKO.key, "AI chat");
+        // Asked for as a new option by someone who had both (#776).
+        aliases.put(Settings.SEE_THROUGH_BOTTOM_BAR.key, TRANSPARENT_BAR_KEYWORDS);
+        aliases.put(Settings.PAGES_UNDER_BOTTOM_BAR.key, TRANSPARENT_BAR_KEYWORDS);
+        aliases.put(Settings.DOWNLOAD_ORIGINAL_PHOTOS.key, "save photos");
+        // The save button's switch sits with the other buttons on videos, on Feed screen, and
+        // people who call it the download button looked for it there in vain (#299).
+        aliases.put(Settings.DOWNLOAD_BUTTON.key, "download button");
+        aliases.put(Settings.STARTUP_MESSAGE.key, "dialog popup greeting");
+        aliases.put(Settings.BLOCK_MOTION_SENSORS.key, BATTERY_GOVERNOR_KEYWORDS);
+        aliases.put(Settings.STOP_BENCHMARK_RUNS.key, BATTERY_GOVERNOR_KEYWORDS);
+        aliases.put(Settings.LAUNCHER_SAVED_COLLECTIONS.key, LAUNCHER_KEYWORDS);
+        aliases.put(Settings.HIDE_LAUNCHER_SHORTCUTS.key, LAUNCHER_KEYWORDS);
+        return java.util.Collections.unmodifiableMap(aliases);
+    }
 
     /** The red line under a switch TikTok can see, in English, which stays searchable beside its translation. */
     static final String TIKTOK_SEES_KEYWORDS = "TikTok can see this.";

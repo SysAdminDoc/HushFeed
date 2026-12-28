@@ -1142,6 +1142,51 @@ public class CaptionToolsTest {
         }
     }
 
+
+    /**
+     * #428: in Clear display the kept line's black band ran the width of the screen, far past a
+     * short caption. The band is the line's own background, so the line is only as wide as its
+     * longest row of text, one row or two.
+     */
+    @Test @Config(qualifiers = "w360dp-h780dp-xxhdpi")
+    public void theKeptLinesBackgroundIsOnlyAsWideAsItsText() throws Exception {
+        try (var owner = Robolectric.buildActivity(CaptionActivity.class).setup().visible()) {
+            var activity = owner.get();
+            Utils.setContext(activity);
+            FrameLayout source = new FrameLayout(activity);
+            activity.setContentView(source);
+            owner.windowFocusChanged(true);
+            Settings.KEEP_CAPTIONS_CLEAR_DISPLAY.save(true);
+            Settings.CAPTION_BACKGROUND.save("black");
+            View decor = activity.getWindow().getDecorView();
+
+            CaptionTools.onVideoChanged("short");
+            CaptionTools.onCaption(source, "short", "EXPANDED", "Hi there");
+            CaptionTools.onClear(new Video("short"), true);
+            lay(decor);
+            TextView caption = find(decor, "Hi there");
+            assertNotNull(caption);
+            assertEquals(View.VISIBLE, caption.getVisibility());
+            int sides = caption.getCompoundPaddingLeft() + caption.getCompoundPaddingRight();
+            assertEquals("the band ran past a one-row caption",
+                    CaptionStyle.longestLine(caption.getLayout()) + sides, caption.getWidth(), 1);
+            assertTrue("the band filled the screen", caption.getWidth() < decor.getWidth() / 2);
+            int[] at = new int[2];
+            caption.getLocationInWindow(at);
+            assertEquals("the band left the middle", decor.getWidth() / 2, at[0] + caption.getWidth() / 2, 1);
+
+            String longCue = "This spoken caption is long enough that it has to wrap onto a second row";
+            CaptionTools.onCaption(source, "short", "EXPANDED", longCue);
+            lay(decor);
+            TextView wrapped = find(decor, longCue);
+            assertNotNull(wrapped);
+            assertTrue("the long cue didn't wrap", wrapped.getLayout().getLineCount() > 1);
+            assertEquals("the band ran past the longest row",
+                    CaptionStyle.longestLine(wrapped.getLayout()) + sides, wrapped.getWidth(), 1);
+            app.morphe.extension.tiktok.UiCapture.save(decor, "clear-display-caption-band.png");
+        }
+    }
+
     private static void lay(View decor) {
         layAt(decor, decor.getResources().getDisplayMetrics().heightPixels);
     }

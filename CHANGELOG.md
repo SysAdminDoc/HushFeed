@@ -21,6 +21,7 @@ Every Hushfeed release, newest first.
 * Holding the gesture handle at the bottom of the screen, for Circle to Search, no longer opens the video's menu or plays it at the hold speed first. It happened where the video reaches under the handle, with See-through bottom bar, a hidden bar or Clear display (#819).
 * With `Glass sheets and menus` on, a menu, help sheet or dialog over the blurred screen dims it only a little now. The blur plus Android's full dim turned the whole screen dark on some phones (#809).
 * With `Floating bottom bar` on, the pill's rounded top isn't cut flat anymore on phones where TikTok nests the bar deeper, like some OnePlus and Xiaomi ones (#826, #646).
+* In Clear display, the black band behind a kept caption is only as wide as its words now, on one row or two. It ran the width of the screen (#428).
 
 ### Changes
 

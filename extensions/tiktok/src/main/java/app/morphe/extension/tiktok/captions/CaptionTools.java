@@ -12,6 +12,7 @@ import android.content.ContextWrapper;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.os.Build;
+import android.text.Layout;
 import android.util.LruCache;
 import android.view.Gravity;
 import android.view.View;
@@ -310,7 +311,7 @@ public final class CaptionTools {
                 && existing.getRootView() == decor && observedDecor.get() == decor) return;
         detachOverlay();
         if (!(decor instanceof FrameLayout)) return;
-        TextView text = new TextView(activity);
+        TextView text = new KeptLine(activity);
         overlayTypeface = text.getTypeface();
         text.setTextColor(Color.WHITE);
         text.setGravity(Gravity.CENTER);
@@ -322,7 +323,8 @@ public final class CaptionTools {
         text.setFocusable(false);
         int padding = Math.round(12 * text.getResources().getDisplayMetrics().density);
         text.setPadding(padding, padding / 2, padding, padding / 2);
-        FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
+        // As wide as its text, since its background is the caption's band (#428).
+        FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
         params.bottomMargin = fallbackMargin(text);
         params.leftMargin = params.rightMargin = padding * 2;
         text.setVisibility(View.GONE);
@@ -342,6 +344,27 @@ public final class CaptionTools {
                 if (overlay.get() == view) detachOverlay();
             }
         });
+    }
+
+    /**
+     * The kept line. Its background is the caption's band, which ran the width of the screen past
+     * a short caption while the line filled the window (#428). Left to wrap its content, a
+     * TextView still takes all the room it's given once its text wraps, so a cue of two rows or
+     * more is measured again at its longest row.
+     */
+    private static final class KeptLine extends TextView {
+        KeptLine(Context context) {
+            super(context);
+        }
+
+        @Override protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+            super.onMeasure(widthMeasureSpec, heightMeasureSpec);
+            Layout layout = getLayout();
+            if (layout == null || layout.getLineCount() < 2) return;
+            int tight = CaptionStyle.longestLine(layout) + getCompoundPaddingLeft() + getCompoundPaddingRight();
+            if (tight >= getMeasuredWidth()) return;
+            super.onMeasure(MeasureSpec.makeMeasureSpec(tight, MeasureSpec.EXACTLY), heightMeasureSpec);
+        }
     }
 
     private static void detachOverlay() {

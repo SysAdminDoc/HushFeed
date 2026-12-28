@@ -97,6 +97,12 @@ internal object CommentPanelSizeFingerprint : Fingerprint(
 
 private val PANEL_SIZE_PARAMETERS = setOf(listOf("I", "Z"), listOf("Landroid/content/res/Configuration;"))
 
+/**
+ * The panel's class. Several of its methods match [CommentPanelSizeFingerprint] by design, so this asks
+ * for the one class they share rather than one method's class, which a strict (--validate) run refuses.
+ */
+internal fun commentPanelClass(): MutableClass = CommentPanelSizeFingerprint.matchAllClasses(range = 1..1).single()
+
 /** Every method of the panel's class with [CommentPanelSizeFingerprint]'s shape: 48.4.2 has three. */
 internal fun <M : Method> commentPanels(methods: Iterable<M>): List<M> = methods.filter { method ->
     method.returnType == "V" && method.parameterTypes.map(CharSequence::toString) in PANEL_SIZE_PARAMETERS &&
@@ -455,7 +461,7 @@ val commentSheetHeightPatch = bytecodePatch(
         val height = CommentSheetHeightFingerprint.method
         val sibling = fullHeightSibling(CommentSheetHeightFingerprint.classDef, height)
         val mode = sheetModeCall(height)
-        val panelClass = CommentPanelSizeFingerprint.classDef
+        val panelClass = commentPanelClass()
         val sizingMethods = commentPanels(panelClass.methods)
         sizeSheetHeight(height, sibling, sizingMethods)
 
@@ -464,7 +470,7 @@ val commentSheetHeightPatch = bytecodePatch(
         val panels = sizingMethods
             .mapNotNull { panel -> panelModeRead(panel, mode)?.let { panel to it } }
         if (panels.isEmpty()) {
-            throw PatchException("$PATCH: ${CommentPanelSizeFingerprint.method.name} reads no sheet mode")
+            throw PatchException("$PATCH: no panel in ${panelClass.type} reads the sheet mode")
         }
         for ((panel, modeRead) in panels) panel.sizePanelHere(modeRead)
 

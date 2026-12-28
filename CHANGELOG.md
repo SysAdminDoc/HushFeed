@@ -47,6 +47,10 @@ Every Hushfeed release, newest first.
 * Searching Hushfeed settings for "battery" finds `Block motion sensors` and `Stop TikTok's speed tests`, the two switches the Resource and battery governor patch adds (#828).
 * Searching for "launcher" or "home screen shortcut" finds `Saved collections on the app icon`. In Morphe Manager the Hide the launcher shortcuts patch now says it's also the one that swaps Start recording for Saved collections, so it's easy to tell you need it ticked for that (#717).
 
+### Bug Fixes
+
+* `Open the comments at full height` no longer fails on a strict patch run (morphe-desktop's `--validate`). TikTok's comment panel has more than one method of the shape it looks for, and a strict run refuses to pick one. Thanks to @toidicakhia (#811).
+
 ### Build
 
 * The Morphe patcher pin moves to 2.9.2, with its checksums in the dependency verification file. It brings the same smali, ARSCLib and Kotlin as 2.9.1. Every other pin was already the newest stable release.

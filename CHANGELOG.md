@@ -32,6 +32,7 @@ Every Hushfeed release, newest first.
 * TikTok Rewards and the LIVE wallet send your real region and SIM now, even with `Override SIM details` and the region switches under it on. A reward withdrawal sent with another country's region got "something went wrong, try again later" (#837).
 * On profile grid tiles with the date shown `After the view count`, the play icon sits level with the numbers. It used to sit low next to them. The date keeps a small gap from the tile's edge too, and one that can't fit even at its smallest goes on its own line under the count instead of breaking in the middle (#829).
 * With `Hide the creator's name` on, `Show the country and date under the caption` shows its line again, and a tap on the dot of `Fold the country into a dot` opens the country. Hiding the name made Hushfeed lose track of which row was the creator's, so the line never came (#732).
+* `Keep a streak going` waits for a working connection now. When the alarm came while the phone was offline, TikTok put the message in the chat and sent it whenever the phone got back online, sometimes hours later. It now waits, sends the moment the phone is back online that day and doesn't use up any of the day's tries. `Send it now` while offline says so and sends once you're back online (#626).
 
 ### Changes
 

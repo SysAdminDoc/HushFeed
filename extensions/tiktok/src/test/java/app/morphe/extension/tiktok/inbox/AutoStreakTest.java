@@ -17,6 +17,8 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.database.sqlite.SQLiteDatabase;
+import android.net.ConnectivityManager;
+import android.net.NetworkCapabilities;
 import android.net.Uri;
 import android.os.Looper;
 
@@ -41,6 +43,7 @@ import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
 import org.robolectric.shadows.ShadowAlarmManager;
+import org.robolectric.shadows.ShadowNetworkCapabilities;
 import org.robolectric.util.ReflectionHelpers;
 
 @RunWith(RobolectricTestRunner.class)
@@ -76,6 +79,20 @@ public class AutoStreakTest {
         StreakMessenger.readyForTests = true;
         SignedInUser.idForTests = "200";
         AutoStreak.nowForTests = at(2026, Calendar.SEPTEMBER, 30, 9, 0);
+        connected(true);
+    }
+
+    private ConnectivityManager networks() {
+        return (ConnectivityManager) context.getSystemService(Context.CONNECTIVITY_SERVICE);
+    }
+
+    /** A connection that reaches the internet when {@code working}, one Android's check failed when not. */
+    private void connected(boolean working) {
+        NetworkCapabilities caps = ShadowNetworkCapabilities.newInstance();
+        shadowOf(caps).addTransportType(NetworkCapabilities.TRANSPORT_WIFI);
+        shadowOf(caps).addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET);
+        if (working) shadowOf(caps).addCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED);
+        shadowOf(networks()).setNetworkCapabilities(networks().getActiveNetwork(), caps);
     }
 
     @After public void tearDown() {
@@ -1498,4 +1515,51 @@ public class AutoStreakTest {
         assertEquals(StreakMessenger.Answer.RETRYING, StreakMessenger.answerOf(true, new Retrying()));
     }
 
+    /**
+     * Offline, TikTok took the message and sent it whenever the phone was back, hours late (#626).
+     * The alarm now waits for a working connection, spends none of the day's tries, and sends the
+     * moment Android says the connection is up.
+     */
+    @Test public void anAlarmWithNoWorkingConnectionWaitsForOneAndSendsWhenItsBack() throws Exception {
+        contacts("200", "100", "friend.one", "Friend");
+        Settings.AUTO_STREAK.save(true);
+        Settings.AUTO_STREAK_RECIPIENT.save("friend.one");
+        AutoStreak.nowForTests = at(2026, Calendar.SEPTEMBER, 30, 13, 0);
+        AutoStreak.State state = active(at(2026, Calendar.SEPTEMBER, 30, 8, 0));
+        state.owner = "200";
+        Settings.AUTO_STREAK_STATE.save(state.format());
+        connected(false);
+
+        AutoStreak.onReceive(context, new Intent(AutoStreak.ACTION_SEND), null);
+        awaitTrue(() -> shadowOf(networks()).getNetworkCallbackPendingIntents().size() == 1);
+        awaitTrue(() -> shadowOf((AlarmManager) context.getSystemService(Context.ALARM_SERVICE))
+                .peekNextScheduledAlarm() != null);
+
+        assertTrue("an offline alarm handed TikTok the message", PushQuickActionReceiver.RECEIVED.isEmpty());
+        assertEquals("waiting cost a try", 0, AutoStreak.state().triesOn("2026-09-30"));
+        assertEquals("the alarm stopped looking in", at(2026, Calendar.SEPTEMBER, 30, 13, 15),
+                shadowOf((AlarmManager) context.getSystemService(Context.ALARM_SERVICE))
+                        .peekNextScheduledAlarm().getTriggerAtMs());
+        android.app.PendingIntent waiting = shadowOf(networks()).getNetworkCallbackPendingIntents().iterator().next();
+        Intent back = shadowOf(waiting).getSavedIntent();
+        assertEquals(AutoStreak.ACTION_ONLINE, back.getAction());
+
+        connected(true);
+        AutoStreak.onReceive(context, back, null);
+        java.util.concurrent.atomic.AtomicBoolean sending =
+                ReflectionHelpers.getStaticField(AutoStreak.class, "sending");
+        awaitTrue(() -> AutoStreak.state().triesOn("2026-09-30") == 1 && !sending.get());
+
+        assertEquals(1, PushQuickActionReceiver.RECEIVED.size());
+        assertTrue("the wait outlived the send", shadowOf(networks()).getNetworkCallbackPendingIntents().isEmpty());
+    }
+
+    private static void awaitTrue(java.util.function.BooleanSupplier condition) throws Exception {
+        long until = System.currentTimeMillis() + 20_000;
+        while (!condition.getAsBoolean() && System.currentTimeMillis() < until) {
+            shadowOf(Looper.getMainLooper()).idle();
+            Thread.sleep(10);
+        }
+        assertTrue("the streak worker never got there", condition.getAsBoolean());
+    }
 }

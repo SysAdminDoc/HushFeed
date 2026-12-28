@@ -107,7 +107,7 @@ internal fun hookGalleryVideoPreview(methods: (String) -> Iterable<MutableMethod
         goLive,
     )
     val departures = listOf(
-        target(PREVIEW, "dG()V", "onHideTab"),
+        target(PREVIEW, "GF()V", "onHideTab"),
         target(PREVIEW, "onDestroyView()V"),
         target(RECORDER, "onDestroyView()V"),
     )

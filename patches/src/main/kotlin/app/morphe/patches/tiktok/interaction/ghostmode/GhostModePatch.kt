@@ -53,6 +53,8 @@ import com.android.tools.smali.dexlib2.iface.instruction.Instruction
 import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
+import com.android.tools.smali.dexlib2.iface.reference.StringReference
+import com.android.tools.smali.dexlib2.iface.reference.TypeReference
 import com.android.tools.smali.dexlib2.immutable.reference.ImmutableMethodReference
 
 // The classes each reporter lives in, a suffix like /Name;, shared by its fingerprint and the
@@ -83,7 +85,10 @@ internal object ProfileViewReportFingerprint : Fingerprint(
     },
 )
 
-/** Pushes the "typing…" indicator into a conversation. */
+/**
+ * Pushes the "typing…" indicator into a conversation. TikTok Lite still has this class; TikTok
+ * 48.4.2 folded it into the chat box, where [TypingSendLaunchFingerprint] finds the send.
+ */
 internal object TypingStatusSenderFingerprint : Fingerprint(
     definingClass = TYPING_STATUS_SENDER,
     custom = { method, classDef ->
@@ -93,6 +98,86 @@ internal object TypingStatusSenderFingerprint : Fingerprint(
             method.returnType == "V"
     },
 )
+
+internal const val READ_STATE_ASSEM = "Lcom/ss/android/ugc/aweme/im/sdk/chat/feature/read/assem/ReadStateAssem;"
+
+/**
+ * The chat box's TextWatcher on 48.4.2, where R8 folded TypingStatusSenderTimer in:
+ * onTextChanged builds the send coroutine from the conversation id and launches it right there.
+ * The watcher holds the chat's ReadStateAssem; [planTypingSendGuard] checks the coroutine is the
+ * typing send.
+ */
+internal object TypingSendLaunchFingerprint : Fingerprint(
+    name = "onTextChanged",
+    returnType = "V",
+    parameters = listOf("Ljava/lang/CharSequence;", "I", "I", "I"),
+    custom = { method, classDef ->
+        classDef.fields.any { it.type == READ_STATE_ASSEM } && typingSendSite(method) >= 0
+    },
+)
+
+/**
+ * The first new-instance whose very next instruction builds that object from a String and one
+ * more argument (a coroutine's id and continuation), or -1.
+ */
+internal fun typingSendSite(method: Method): Int {
+    val code = method.implementation?.instructions?.toList() ?: return -1
+    return code.indices.firstOrNull { i ->
+        if (code[i].opcode != Opcode.NEW_INSTANCE || code.getOrNull(i + 1)?.opcode != Opcode.INVOKE_DIRECT) {
+            return@firstOrNull false
+        }
+        val type = code[i].getReference<TypeReference>()?.type
+        val init = code[i + 1].getReference<MethodReference>() ?: return@firstOrNull false
+        init.name == "<init>" && init.definingClass == type && init.returnType == "V" &&
+            init.parameterTypes.map(CharSequence::toString).let { it.size == 2 && it[0] == "Ljava/lang/String;" } &&
+            (code[i + 1] as FiveRegisterInstruction).registerC == (code[i] as OneRegisterInstruction).registerA
+    } ?: -1
+}
+
+/** The typing send's build at [index], the register holding the chat's id and the one the guard answers in. */
+internal data class TypingSendGuard(val index: Int, val conversation: Int, val free: Int)
+
+/**
+ * Where to hold the typing send back in a [TypingSendLaunchFingerprint] match, or null when what
+ * it launches isn't the typing send: the coroutine's invokeSuspend still carries the timer's trace
+ * tag ("TypingStatusSenderTimer@...sendTypingEvent$1"). [classOf] looks a class up by type.
+ */
+internal fun planTypingSendGuard(method: Method, classOf: (String) -> ClassDef?): TypingSendGuard? {
+    val at = typingSendSite(method).takeIf { it >= 0 } ?: return null
+    val code = method.implementation!!.instructions.toList()
+    val coroutine = classOf(code[at].getReference<TypeReference>()!!.type) ?: return null
+    val tagged = coroutine.methods.any { suspend ->
+        suspend.name == "invokeSuspend" && suspend.implementation?.instructions?.any { load ->
+            load.getReference<StringReference>()?.string?.let { "TypingStatusSenderTimer" in it && ".sendTypingEvent" in it } == true
+        } == true
+    }
+    if (!tagged) return null
+    // The build writes its register next, so the guard's answer can sit there until then.
+    return TypingSendGuard(at, (code[at + 1] as FiveRegisterInstruction).registerD, (code[at] as OneRegisterInstruction).registerA)
+}
+
+/**
+ * Asks the extension with the chat's id right before the typing send is built, and returns
+ * before it when the answer is yes. Anything that jumps onto the build runs the question first.
+ */
+internal fun MutableMethod.guardTypingSend(plan: TypingSendGuard) {
+    addInstructionsAtControlFlowLabel(
+        plan.index,
+        """
+            invoke-static/range {v${plan.conversation} .. v${plan.conversation}}, $GHOST_MODE_EXTENSION->shouldBlockTypingStatus(Ljava/lang/String;)Z
+            move-result v${plan.free}
+        """,
+    )
+    val send = plan.index + 2
+    addInstructionsWithLabels(
+        send,
+        """
+            if-eqz v${plan.free}, :send
+            return-void
+        """,
+        ExternalLabel("send", implementation!!.instructions.elementAt(send)),
+    )
+}
 
 /**
  * TikTok's play report sender (/aweme/v1/aweme/stats/). Every story view sends one with the
@@ -812,6 +897,12 @@ val ghostModePatch = bytecodePatch(
         if (profileConversion == null) {
             println("[Ghost mode] Excluded accounts by handle won't learn profiles on ${packageMetadata.versionName}: no profile conversion found.")
         }
+        // The typing indicator's send, launched straight from the chat box on 48.4.2.
+        val typingSends = TypingSendLaunchFingerprint.matchAllOrNull().orEmpty().mapNotNull { match ->
+            planTypingSendGuard(match.originalMethod) { classDefByOrNull(it) }?.let { match to it }
+        }
+        val (typingWatcher, typingSend) = typingSends.singleOrNull()
+            ?: throw PatchException("Ghost mode: expected one typing status send, found ${typingSends.size}.")
 
         SettingsStatusLoadFingerprint.method.addInstruction(
             0,
@@ -839,7 +930,6 @@ val ghostModePatch = bytecodePatch(
         listOf(
             StoryViewReportFingerprint to "shouldBlockStoryView",
             ProfileViewReportFingerprint to "shouldBlockProfileView",
-            TypingStatusSenderFingerprint to "shouldBlockTypingStatus",
         ).forEach { (fingerprint, guard) ->
             // Retrofit declarations have no body. Every concrete reporting method is mandatory.
             val matches = fingerprint.matchAll().filter { it.originalMethod.implementation != null }
@@ -853,6 +943,8 @@ val ghostModePatch = bytecodePatch(
             }
             if (lazy.isNotEmpty()) skipReportsAtEveryCallSite(lazy, guard)
         }
+        // Typing status: the guard reads the chat's id, so an excluded chat still sees you typing.
+        typingWatcher.method.guardTypingSend(typingSend)
 
         // The activity status report. Each body is a launched coroutine whose result nobody
         // reads, so a null return ends it before it sends; the guard answers false unless

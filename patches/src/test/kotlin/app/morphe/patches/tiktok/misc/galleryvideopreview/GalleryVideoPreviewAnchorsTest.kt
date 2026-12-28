@@ -33,7 +33,7 @@ class GalleryVideoPreviewAnchorsTest {
     private val live = "$LIVE->onViewCreated(Landroid/view/View;Landroid/os/Bundle;)V"
     private val dismiss = setOf(
         "LX/0z0G;->SA2(LX/0ybR;)V", "LX/0z0G;->W9(LX/0yV7;)V", CLICK,
-        "$LIVE->dG()V", "$LIVE->onDestroyView()V", "$SCENE->onDestroyView()V",
+        "$LIVE->GF()V", "$LIVE->onDestroyView()V", "$SCENE->onDestroyView()V",
     )
 
     @Test

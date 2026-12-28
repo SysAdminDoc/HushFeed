@@ -112,9 +112,12 @@ internal fun Method.seenLine(): SeenLine? {
     val created = (code[at + 2] as TwoRegisterInstruction).registerB
     val sent = code.take(at).indexOfLast { it.opcode == Opcode.MOVE_RESULT_WIDE && (it as OneRegisterInstruction).registerA == created }
     if (code.getOrNull(sent - 1)?.getReference<MethodReference>()?.name != "getCreatedAt") return null
-    // The test right before it is done with its register.
+    // The test right before it is done with its register. 48.4.2 tests v16 there, past the hook's
+    // 4-bit call, so the hook borrows the clock's register instead: the stock path writes it right
+    // after the hook and the print block never reads it.
     if (code[at - 1].opcode != Opcode.IF_EQZ) return null
-    val free = (code[at - 1] as OneRegisterInstruction).registerA
+    val tested = (code[at - 1] as OneRegisterInstruction).registerA
+    val free = if (tested <= 15) tested else (code[at + 1] as OneRegisterInstruction).registerA
 
     val put = code.indices.firstOrNull { it > at && code[it].opcode == Opcode.IPUT_OBJECT &&
         code[it].getReference<FieldReference>()?.type == "Ljava/lang/CharSequence;" } ?: return null

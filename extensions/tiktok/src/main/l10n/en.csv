@@ -2020,6 +2020,7 @@ Mute,Mute
 Mute feed videos,Mute feed videos
 Muted,Muted
 My likes on this phone,My likes on this phone
+My profile photo on this phone,My profile photo on this phone
 My watch history,My watch history
 Name copied,Name copied
 Names to listen for,Names to listen for
@@ -2344,6 +2345,7 @@ Pick a collection when you add a video to Favorites.,Pick a collection when you 
 Pick a cover,Pick a cover
 Pick a day,Pick a day
 "Pick a folder on internal storage, not an SD card","Pick a folder on internal storage, not an SD card"
+"Pick a picture to show as your profile photo, only on this phone. It's never uploaded, so everyone else still sees your real one.","Pick a picture to show as your profile photo, only on this phone. It's never uploaded, so everyone else still sees your real one."
 Pick a picture to show in place of the blue check while Local verified badge is on. It's kept on this phone only and nobody else sees it.,Pick a picture to show in place of the blue check while Local verified badge is on. It's kept on this phone only and nobody else sees it.
 Pick a profile picture,Pick a profile picture
 Pick a video quality to record the screen,Pick a video quality to record the screen
@@ -2587,6 +2589,7 @@ Remove all overrides,Remove all overrides
 Remove all reposts,Remove all reposts
 Remove an ID to unblock a sticker. Separate IDs with commas.,Remove an ID to unblock a sticker. Separate IDs with commas.
 Remove feed ads,Remove feed ads
+Remove my photo on this phone,Remove my photo on this phone
 Remove rings in comments,Remove rings in comments
 Remove rings on profiles,Remove rings on profiles
 Remove rings on the feed,Remove rings on the feed
@@ -4109,6 +4112,8 @@ Your other feed tabs,Your other feed tabs
 "Your own settings point to more than one country. Set them all to the same country, or turn the overrides off.","Your own settings point to more than one country. Set them all to the same country, or turn the overrides off."
 Your phone's share sheet,Your phone's share sheet
 Your photo,Your photo
+Your real photo is back,Your real photo is back
+Your real profile photo shows again on this phone.,Your real profile photo shows again on this phone.
 Your seen history changed before the import finished. Choose the file again.,Your seen history changed before the import finished. Choose the file again.
 Your settings,Your settings
 Your settings already match this preset,Your settings already match this preset

@@ -917,6 +917,73 @@ public class LocalOtherProfilesTest {
                 ShadowToast.getTextOfLatestToast());
     }
 
+    /** #814: a picture you pick for your own profile shows only on this phone, kept apart from the ones for others. */
+    @Test public void aPictureYouPickForYourOwnProfileShowsOnThisPhoneOnly() throws Exception {
+        AvatarComponent header = new AvatarComponent(activity);
+        header.avatar.setImageDrawable(new ColorDrawable(Color.RED));
+        Drawable stock = new ColorDrawable(Color.TRANSPARENT);
+        header.setForeground(stock);
+        LocalOtherProfiles.onHeaderAvatar(header, user("me"));
+        assertSame(stock, header.getForeground());
+        assertFalse(LocalOtherProfiles.hasMyPicture(context));
+        try {
+            File source = new File(context.getCacheDir(), "mine.png");
+            java.nio.file.Files.write(source.toPath(), png(50, 50, Color.BLUE));
+            LocalOtherProfileEditor.keepPicked(context, android.net.Uri.fromFile(source), "me", Picture.AVATAR, true);
+            Utils.awaitBackgroundTasksForTests();
+            idle();
+            assertEquals("Picture saved on this phone", ShadowToast.getTextOfLatestToast());
+            assertTrue(LocalOtherProfiles.hasMyPicture(context));
+            assertFalse("apart from the pictures kept for other profiles",
+                    LocalOtherProfiles.hasPicture(context, "me", Picture.AVATAR));
+            assertFalse("Local edits on other profiles stays off", Settings.LOCAL_OTHER_PROFILES.get());
+            assertEquals("the open profile shows it right away", Color.BLUE, drawn(header).getPixel(60, 50));
+            ImageView row = new ImageView(activity);
+            LocalOtherProfiles.onMessageAvatar(row, "me");
+            assertNotNull("messages show it too", row.getForeground());
+            LocalOtherProfiles.show(row, "me", Picture.COVER);
+            assertNull("only the profile photo", row.getForeground());
+
+            // It takes the placeholder's place, since it was picked on purpose.
+            Settings.HIDE_MY_PROFILE_PHOTO.save(true);
+            LocalOtherProfiles.onHeaderAvatar(header, user("me"));
+            assertEquals(Color.BLUE, drawn(header).getPixel(60, 50));
+            Settings.HIDE_MY_PROFILE_PHOTO.save(false);
+
+            // Paused, or another account signed in, TikTok's own shows.
+            PausedProcess.set(true);
+            LocalOtherProfiles.onHeaderAvatar(header, user("me"));
+            assertSame(stock, header.getForeground());
+            PausedProcess.set(false);
+            SignedInUser.idForTests = NASA;
+            LocalOtherProfiles.onHeaderAvatar(header, user("me"));
+            assertSame(stock, header.getForeground());
+            LocalOtherProfiles.onHeaderAvatar(header, user(NASA));
+            assertSame(stock, header.getForeground());
+            SignedInUser.idForTests = "me";
+            LocalOtherProfiles.onHeaderAvatar(header, user("me"));
+            assertEquals(Color.BLUE, drawn(header).getPixel(60, 50));
+
+            TikTokPreferenceFragment fragment = settings();
+            assertNotNull(fragment.findPreference(app.morphe.extension.tiktok.settings.preference.MyProfilePhotoPreference.PICK_KEY));
+            android.preference.Preference remove = fragment.findPreference(
+                    app.morphe.extension.tiktok.settings.preference.MyProfilePhotoPreference.REMOVE_KEY);
+            assertNotNull(remove);
+            remove.getOnPreferenceClickListener().onPreferenceClick(remove);
+            idle();
+            assertEquals("Your real photo is back", ShadowToast.getTextOfLatestToast());
+            assertFalse(LocalOtherProfiles.hasMyPicture(context));
+            assertSame("TikTok's photo is back on the open profile", stock, header.getForeground());
+            assertEquals(Color.RED, drawn(header).getPixel(60, 50));
+            remove.getOnPreferenceClickListener().onPreferenceClick(remove);
+            idle();
+            assertEquals("Nothing to remove", ShadowToast.getTextOfLatestToast());
+        } finally {
+            SignedInUser.idForTests = "me";
+            LocalOtherProfiles.removeMine(context);
+        }
+    }
+
     @Test public void theSwitchSitsWithTheOtherProfileRowsAndAsksForNoRestart() {
         SettingsStatus.followStatusEnabled = false;
         assertNull(settings().findPreference(Settings.LOCAL_OTHER_PROFILES.key));

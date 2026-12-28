@@ -272,25 +272,50 @@ public final class LocalOtherProfileEditor {
     }
 
     private static void pick(Activity activity, String uid, Picture kind) {
+        pick(activity, uid, kind, false);
+    }
+
+    private static void pick(Activity activity, String uid, Picture kind, boolean mine) {
         if (activity.isFinishing() || activity.isDestroyed()) return;
         if (activity.getFragmentManager().findFragmentByTag(PICKER_TAG) != null) return;
         Picker picker = new Picker();
         Bundle arguments = new Bundle();
         arguments.putString(Picker.UID, uid);
         arguments.putString(Picker.KIND, kind.name());
+        arguments.putBoolean(Picker.MINE, mine);
         picker.setArguments(arguments);
         activity.getFragmentManager().beginTransaction().add(picker, PICKER_TAG).commitAllowingStateLoss();
     }
 
+    /**
+     * From Hushfeed settings (#814): opens the photo picker for a picture that only this phone
+     * shows as your own profile photo. It's kept in TikTok's private files and never uploaded.
+     */
+    public static void pickMine(Context context) {
+        String uid = app.morphe.extension.tiktok.SignedInUser.id();
+        Activity activity = activityOf(context);
+        if (activity == null || !LocalProfileCounts.validUid(uid)) {
+            Utils.showToastShort(L10n.t(context, "Sign in to TikTok first"));
+            return;
+        }
+        pick(activity, uid, Picture.AVATAR, true);
+    }
+
     /** Reads and keeps the picked picture on a worker, then says how it went. */
     static void keepPicked(Context app, Uri uri, String uid, Picture kind) {
+        keepPicked(app, uri, uid, kind, false);
+    }
+
+    /** As above, as your own profile photo on this phone when {@code mine} (#814). */
+    static void keepPicked(Context app, Uri uri, String uid, Picture kind, boolean mine) {
         boolean queued = Utils.runOnBackgroundThread(() -> {
             String problem = null;
             try {
                 LocalOtherProfiles.Prepared prepared = LocalOtherProfiles.prepare(
                         app.getContentResolver().openInputStream(uri), kind);
                 try {
-                    LocalOtherProfiles.keep(app, uid, prepared);
+                    if (mine) LocalOtherProfiles.keepMine(app, uid, prepared);
+                    else LocalOtherProfiles.keep(app, uid, prepared);
                 } catch (IOException failure) {
                     Logger.printException(() -> "Local edits on other profiles: could not keep a picture", failure);
                     problem = L10n.t(app, "Couldn't save the picture in TikTok's storage. Free up some space and try again.");
@@ -337,7 +362,7 @@ public final class LocalOtherProfileEditor {
     /** Opens the photo picker for one profile's picture, hands the result on, and removes itself. */
     public static final class Picker extends Fragment {
         static final int REQUEST = 0x15D;
-        static final String UID = "uid", KIND = "kind";
+        static final String UID = "uid", KIND = "kind", MINE = "mine";
 
         public Picker() {
         }
@@ -370,7 +395,7 @@ public final class LocalOtherProfileEditor {
             } catch (IllegalArgumentException unknown) {
                 return;
             }
-            if (uid != null) keepPicked(activity.getApplicationContext(), uri, uid, kind);
+            if (uid != null) keepPicked(activity.getApplicationContext(), uri, uid, kind, arguments.getBoolean(MINE));
         }
 
         private void leave() {

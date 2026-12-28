@@ -447,7 +447,60 @@ public final class LocalOtherProfiles {
     /** Keeps the prepared picture for this profile in place of an older one, and shows it. */
     public static void keep(Context context, String uid, Prepared prepared) throws IOException {
         if (!LocalProfileCounts.validUid(uid)) throw new IOException("No profile to keep a picture for");
-        File target = file(context, uid, prepared.kind);
+        write(file(context, uid, prepared.kind), prepared);
+        if (prepared.kind == Picture.COVER) coversKept = Boolean.TRUE;
+        refresh(uid);
+    }
+
+    // ---- your own picture (#814) ----
+
+    /**
+     * Your own account: the signed-in one, with the profile patch in and Hushfeed not paused. The
+     * picture you picked for it shows only then.
+     */
+    static boolean myAccount(@Nullable String uid) {
+        return SettingsStatus.followStatusEnabled && !Setting.isPaused()
+                && LocalProfileCounts.validUid(uid) && uid.equals(SignedInUser.id());
+    }
+
+    /**
+     * Where the picture you picked for your own profile is kept. Apart from the pictures kept for
+     * other profiles, so an account you once edited from another one keeps its own photo when you
+     * sign in to it.
+     */
+    static File myFile(Context context, String uid) {
+        return new File(new File(context.getFilesDir(), DIRECTORY), "mine_" + fileStem(uid) + "_" + Picture.AVATAR.suffix);
+    }
+
+    /** Whether the signed-in account has a picture picked for it on this phone. */
+    public static boolean hasMyPicture(@Nullable Context context) {
+        String uid = SignedInUser.id();
+        return context != null && LocalProfileCounts.validUid(uid) && myFile(context, uid).isFile();
+    }
+
+    /** Keeps the prepared picture as this account's own profile photo on this phone, and shows it. Nothing is uploaded. */
+    public static void keepMine(Context context, String uid, Prepared prepared) throws IOException {
+        if (!LocalProfileCounts.validUid(uid) || prepared.kind != Picture.AVATAR) {
+            throw new IOException("No profile to keep a picture for");
+        }
+        write(myFile(context, uid), prepared);
+        refresh(uid);
+    }
+
+    /** Deletes the picture picked for the signed-in account, so TikTok's shows again. False when there was none. */
+    public static boolean removeMine(@Nullable Context context) {
+        String uid = SignedInUser.id();
+        if (context == null || !LocalProfileCounts.validUid(uid)) return false;
+        File kept = myFile(context, uid);
+        synchronized (PICTURES) {
+            PICTURES.remove(kept.getPath());
+        }
+        boolean removed = kept.isFile() && kept.delete();
+        refresh(uid);
+        return removed;
+    }
+
+    private static void write(File target, Prepared prepared) throws IOException {
         File folder = target.getParentFile();
         if (folder == null || !folder.mkdirs() && !folder.isDirectory()) throw new IOException("No folder for pictures");
         File temp = new File(target.getPath() + ".tmp");
@@ -469,8 +522,6 @@ public final class LocalOtherProfiles {
             PICTURES.put(target.getPath(), new Kept(prepared.picture, target.lastModified(), target.length()));
             trimPictures();
         }
-        if (prepared.kind == Picture.COVER) coversKept = Boolean.TRUE;
-        refresh(uid);
     }
 
     /**
@@ -926,20 +977,15 @@ public final class LocalOtherProfiles {
             if (uid == null) SHOWN.remove(target);
             else SHOWN.put(target, new Shown(uid, kind));
         }
-        if (hideMyPhoto(target, uid, kind)) return;
         Context context = target.getContext();
-        if (uid == null || context == null || !enabled() || !otherAccount(uid)) {
-            clear(target);
+        File kept = context == null ? null : keptFor(context, uid, kind);
+        if (kept == null) {
+            if (!hideMyPhoto(target, uid, kind)) clear(target);
             return;
         }
-        File kept = file(context, uid, kind);
         Bitmap ready = inMemory(kept);
         if (ready != null) {
             wear(target, ready, kind);
-            return;
-        }
-        if (!kept.isFile()) {
-            clear(target);
             return;
         }
         boolean queued = Utils.runOnBackgroundThread(() -> {
@@ -948,12 +994,30 @@ public final class LocalOtherProfiles {
             // the screen may never get.
             Utils.runOnMainThread(() -> {
                 if (!stillShowing(target, uid, kind)) return;
-                if (hideMyPhoto(target, uid, kind)) return;
-                if (read != null && enabled() && otherAccount(uid)) wear(target, read, kind);
-                else clear(target);
+                if (read != null && kept.equals(keptFor(context, uid, kind))) wear(target, read, kind);
+                else if (!hideMyPhoto(target, uid, kind)) clear(target);
             });
         });
-        if (!queued) clear(target);
+        if (!queued && !hideMyPhoto(target, uid, kind)) clear(target);
+    }
+
+    /**
+     * The kept picture a view bound to this account shows, or null for TikTok's own (or the
+     * placeholder). Your own account shows only the picture you picked for it (#814), and that
+     * takes the placeholder's place. Someone else's shows its kept one while Local edits is on.
+     */
+    @Nullable private static File keptFor(Context context, @Nullable String uid, Picture kind) {
+        if (uid == null) return null;
+        File kept;
+        if (myAccount(uid)) {
+            if (kind != Picture.AVATAR) return null;
+            kept = myFile(context, uid);
+        } else if (enabled() && otherAccount(uid)) {
+            kept = file(context, uid, kind);
+        } else {
+            return null;
+        }
+        return kept.isFile() ? kept : null;
     }
 
     private static boolean stillShowing(View target, String uid, Picture kind) {

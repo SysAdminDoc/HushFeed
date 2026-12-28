@@ -312,7 +312,8 @@ public class SdrPlaybackTest {
 
     /**
      * Asking the video decoder for SDR output turned the picture green and pink on a Galaxy S23
-     * Ultra and blocky on a vivo (#624, #633), so no hook hands the extension a decoder's format.
+     * Ultra and blocky on a vivo (#624, #633), so no SDR hook hands the extension a decoder's
+     * format.
      */
     @Test public void theVideoDecoderIsLeftAsTikTokSetsItUp() {
         for (Method method : SdrPlayback.class.getDeclaredMethods()) {

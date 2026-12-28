@@ -17,6 +17,7 @@ Every Hushfeed release, newest first.
 * `Auto-advance slide speed` is a new choice on the Playback page. It sets how quickly the next video slides in when Auto-advance or TikTok's Auto scroll moves on by itself, Fast, Normal or Slow. Your own swipes keep their speed (#732).
 * New `Hide your own videos in For You` switch in Hushfeed settings > Feed filter. TikTok sometimes slips your own posts into For You, and this keeps them out. They still show on your profile and in Following, and a post you open from a link or a notification still plays. Starts off (#784).
 * `Feed button size` on the Feed screen page goes below normal now, with `Smaller (0.75x)` and `Small (0.85x)` (#818).
+* `Decode videos at low priority` is a new switch in Hushfeed settings > Playback. It opens your phone's video decoder without real-time priority. Try it if videos keep freezing for a moment on a phone with a new Snapdragon chip. Starts off.
 
 ### Bug Fixes
 

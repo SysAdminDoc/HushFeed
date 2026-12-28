@@ -25,14 +25,14 @@ Hushfeed is a set of [Morphe](https://github.com/MorpheApp/morphe-manager) patch
 
 Most switches start off, so a freshly patched TikTok looks and works the way it ships until you turn something on. What changed in each version is in the [changelog](CHANGELOG.md).
 
-**[Add Hushfeed to Morphe](https://morphe.software/add-source?github=SysAdminDoc%2Fhushfeed)** | [Download the latest bundle](https://github.com/SysAdminDoc/hushfeed/releases/latest) | [Browse all 168 patches](#patches)
+**[Add Hushfeed to Morphe](https://morphe.software/add-source?github=SysAdminDoc%2Fhushfeed)** | [Download the latest bundle](https://github.com/SysAdminDoc/hushfeed/releases/latest) | [Browse all 169 patches](#patches)
 
 > [!IMPORTANT]
 > Hushfeed targets the global TikTok package, `com.zhiliaoapp.musically`, version [48.3.3](https://www.apkmirror.com/apk/tiktok-pte-ltd/tik-tok-including-musical-ly/tiktok-videos-shop-live-48-3-3-release/). Patch that exact build, as the bundle or the APK ([step 1](#install) says which). See [Supported target](#supported-target) for the build details.
 
 Hushfeed v0.90.0 contains 167 patches for TikTok 48.3.3. New in this one: Story circles sorted newest first for everyone you follow, a bottom bar that slides away on every tab, slower swipes, centered tall videos, and a lot of fixes for reports about 0.89.0. It needs Morphe Manager 2.12.0 or newer.
 
-The main branch contains 168 patches, the same set as v0.90.0.
+The main branch contains 169 patches, v0.90.0's set plus `Decode videos at low priority`.
 
 ## What it changes
 
@@ -169,6 +169,7 @@ Simple mode in Morphe Manager selects 150 of the 167 patches for TikTok. Each ro
 | `Custom launcher icon` | Gives TikTok's home screen icon a themed version that takes your wallpaper's color on Android 13 and up. The options can also make it black, plain, Material You, any background color or your own picture, and put Hushfeed's H in the status bar. With `Pick the icon in Hushfeed` on, an App icon row under Appearance switches between all of them on Android 8 and up, no repatch needed. Only patching again without it puts the old icons back. |
 | `Custom offline videos limit` | Lets you pick how many videos TikTok saves for watching offline, from 1 to 10,000, and keep them until you delete them. Handy when you're often without internet. Starts off. Turn it on in Hushfeed settings > Downloads. **Feed videos to preload** asks TikTok to load 1 to 20 upcoming videos as you watch. Set it to 0 for TikTok's usual behavior. Higher counts can use more data. Restart TikTok after changing it. |
 | `Dark mode` | TikTok Lite only. Turns on the dark theme Lite carries but never lets you pick. Starts off. Turn it on in Hushfeed settings > App, then restart TikTok Lite. |
+| `Decode videos at low priority` | Opens your phone's video decoder without real-time priority. Try it if videos keep freezing for a moment on a phone with a new Snapdragon chip. Starts off. Turn it on in Hushfeed settings > Playback. |
 | `Device privacy guard` | Stops TikTok reading what you copied and gives it a blank advertising ID. Can also hide a VPN connection and root status with details about root tools, and give TikTok a new device identity. Each switch starts off in Hushfeed settings > Privacy. Changing Hide root needs a restart. TikTok can see a new device identity. |
 | `Diagnostic tools` | Adds logs and reports you can save or share when something goes wrong, so a problem is easier to report and fix. Starts off. Turn it on in Hushfeed settings > Diagnostics. |
 | `Disable login requirement` | Stops TikTok from forcing you to sign in before you can keep browsing. Works as soon as you patch it in, with no switch. |

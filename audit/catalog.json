@@ -3950,6 +3950,44 @@
   "notes": "TikTok's offline list (a setting in TikTok's Data saver / Offline videos page) is a choice of fixed options; the patch appends the custom option and makes the limit, minutes and size follow it. The visible option appears in TikTok's own settings page for offline videos, which the audit does not drive. The expiry record needs TikTok to run its expiry routine, which it does on a start with offline videos stored; on a phone with none, 'kept until cleared' can be missing even though the hook is fine, so read the 'TikTok's lifetime' variant as the same hook."
  },
  {
+  "name": "Decode videos at low priority",
+  "category": "Playback",
+  "default": true,
+  "kind": "runtime",
+  "source": [
+   "patches/src/main/kotlin/app/morphe/patches/tiktok/interaction/quality/DecoderPriorityPatch.kt",
+   "extensions/tiktok/src/main/java/app/morphe/extension/tiktok/playback/DecoderPriority.java"
+  ],
+  "settings": [
+   {
+    "key": "low_priority_decode",
+    "default": false,
+    "type": "bool",
+    "row": "Decode videos at low priority"
+   }
+  ],
+  "surface": "feed",
+  "checks": [
+   {
+    "id": "patch-applied",
+    "what": "SettingsStatus.decoderPriorityEnabled is true, so the patch is in this APK and the extension loaded it.",
+    "steps": [
+     {
+      "probe": "fields",
+      "extras": {
+       "class": "app.morphe.extension.tiktok.settings.SettingsStatus",
+       "names": "decoderPriorityEnabled"
+      },
+      "expect": "\\bdecoderPriorityEnabled=true\\b",
+      "waitMs": 1500
+     }
+    ],
+    "auto": true
+   }
+  ],
+  "notes": "DecoderPriority writes one line per video format and process, \"Asked for a video/hevc decoder at low priority\" (or video/avc), when TikTok opens a decoder through AJMediaCodec.configure with the switch on. To check by hand, turn on low_priority_decode and hardware_decode, restart TikTok, play a few videos and look for that line. No line can also mean TikTok decoded in software, through its NDK decoder (off by default) or with the decoder it warms up for DRM video, which this hook doesn't reach. Whether it changes freezes inside TikTok is unproven."
+ },
+ {
   "name": "Device privacy guard",
   "category": "Privacy",
   "default": true,

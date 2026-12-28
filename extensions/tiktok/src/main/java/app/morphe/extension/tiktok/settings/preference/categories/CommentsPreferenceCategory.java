@@ -638,8 +638,9 @@ public class CommentsPreferenceCategory extends ConditionalPreferenceCategory {
         String[] values = new String[styles.length];
         for (int index = 0; index < styles.length; index++) {
             values[index] = styles[index].value;
+            // The sample goes on its own line: the name is a table entry and the sample a value.
             labels[index] = index == 0 ? names[index]
-                    : names[index] + "   " + CommentFonts.convert(styles[index], "Abc 123");
+                    : names[index] + "\n" + CommentFonts.convert(styles[index], "Abc 123");
         }
         addPreference(new ChoicePreference(context, "Comment font", Settings.COMMENT_FONT, labels, values)
                 .withNote("Letters and numbers you type in a comment change to this style as you write, "

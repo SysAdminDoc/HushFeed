@@ -601,6 +601,26 @@ public class VideoOverlayHiderTest {
             assertEquals(1.25f, glyphs[1].getScaleY(), 0f);
             assertEquals(1.25f, glyphs[3].getScaleX(), 0f);
 
+            // Smaller sizes too (#818), from the same bottom centre, and the frame pass keeps them.
+            for (String smaller : new String[] {"0.85", "0.75"}) {
+                Settings.TOUCH_TARGET_SCALE.save(smaller);
+                VideoOverlayHider.applyTo(activity);
+                float wanted = Float.parseFloat(smaller);
+                for (int i = 0; i < 4; i++) {
+                    assertEquals(names[i] + " glyph at " + smaller, wanted, glyphs[i].getScaleX(), 0f);
+                    assertEquals(names[i] + " glyph at " + smaller, wanted, glyphs[i].getScaleY(), 0f);
+                    assertEquals("the button itself is never scaled", 1f, buttons[i].getScaleX(), 0f);
+                }
+                assertEquals(40f, glyphs[1].getPivotY(), 0f);
+            }
+            glyphs[2].setScaleX(1f);
+            content.getViewTreeObserver().dispatchOnPreDraw();
+            assertEquals("a reset to 1 is shrunk again before the frame", 0.75f, glyphs[2].getScaleX(), 0f);
+            // Anything smaller than the smallest on offer is read as it.
+            Settings.TOUCH_TARGET_SCALE.save("0.5");
+            VideoOverlayHider.applyTo(activity);
+            assertEquals(VideoOverlayHider.MIN_TOUCH_SCALE, glyphs[1].getScaleX(), 0f);
+
             // Back to Normal: the walk writes 1, and the frame pass leaves the glyphs alone.
             Settings.TOUCH_TARGET_SCALE.save("1");
             VideoOverlayHider.applyTo(activity);

@@ -155,12 +155,13 @@ public final class InterfacePreferenceCategory extends ConditionalPreferenceCate
             addPreference(new TogglePreference(context, "Move video buttons to the bottom",
                     "Put Like, Comments, Favorites and Share below the caption on the main feed.",
                     Settings.BOTTOM_VIDEO_ACTIONS));
-            // Two choices, not four. The right column has no room between its slots, so a
-            // glyph grown by more than a quarter lands on the count under it or the button
-            // above it (S22, 2026-09-17); 1.5x and 2x were offered before that was measured.
+            // Nothing past 1.25x. The right column has no room between its slots, so a glyph
+            // grown by more than a quarter lands on the count under it or the button above it
+            // (S22, 2026-09-17); 1.5x and 2x were offered before that was measured. Smaller ones
+            // only leave room (#818).
             addPreference(new ChoicePreference(context, "Feed button size", Settings.TOUCH_TARGET_SCALE,
-                    new String[]{"Normal", "Larger (1.25x)"},
-                    new String[]{"1", "1.25"}));
+                    new String[]{"Smaller (0.75x)", "Small (0.85x)", "Normal", "Larger (1.25x)"},
+                    new String[]{"0.75", "0.85", "1", "1.25"}));
             addPreference(new ChoicePreference(context, "Right column colors", Settings.FEED_BUTTON_COLOR,
                     new String[]{"Native", "Black icons", "Black icons and counts"},
                     new String[]{"default", "black", "black_counts"}));

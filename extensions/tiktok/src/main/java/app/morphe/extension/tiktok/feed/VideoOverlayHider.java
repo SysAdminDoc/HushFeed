@@ -345,6 +345,12 @@ public final class VideoOverlayHider {
      */
     static final float MAX_TOUCH_SCALE = 1.25f;
     /**
+     * The smallest size on offer (#818). An icon shrunk from its bottom edge keeps its gap to the
+     * count under it, so nothing moves into a neighbour's slot; the slot's room above it stays
+     * empty.
+     */
+    static final float MIN_TOUCH_SCALE = 0.75f;
+    /**
      * The rail buttons the last walk scaled, put back to the chosen size before every frame
      * while a size other than Normal is chosen.
      *
@@ -865,7 +871,7 @@ public final class VideoOverlayHider {
                 touchScale = Float.parseFloat(Settings.TOUCH_TARGET_SCALE.get());
             } catch (NumberFormatException ignored) {
             }
-            touchScale = Math.min(MAX_TOUCH_SCALE, Math.max(1f, touchScale));
+            touchScale = Math.min(MAX_TOUCH_SCALE, Math.max(MIN_TOUCH_SCALE, touchScale));
             // The time over the bar asks the caption for room on the main feed (#173); an opened
             // video's caption already moves with its own bar (see alignBarRows), so none there.
             int roomAbove = detailPager || hideProgress ? 0 : SeekbarTime.roomAbove();

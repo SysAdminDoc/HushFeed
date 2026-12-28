@@ -630,6 +630,8 @@ public final class KeptFeed {
                 Codec codec = codec();
                 int first = Math.max(0, at - ABOVE);
                 int last = Math.min(videos.size() - 1, at + BELOW);
+                // The place goes first, from the copies already on the phone (#761).
+                Set<String> placed = keepPlace(videos, at, first, last, known, account);
                 boolean[] kept = new boolean[videos.size()];
                 int room = MOST_BYTES;
                 int written = 0;
@@ -665,13 +667,42 @@ public final class KeptFeed {
                 while (open <= last && !kept[open]) open++;
                 if (open > last) open = at;
                 while (!kept[open]) open--;
-                write(list, id(videos.get(open)), known, account);
+                if (!list.equals(placed) || open != at) write(list, id(videos.get(open)), known, account);
                 int count = written;
                 Logger.printInfo(() -> "Kept " + list.size() + " For You videos for the next start, " + count + " of them new");
             } catch (Throwable problem) {
                 Logger.printException(() -> "Couldn't keep the For You list", problem);
             }
         }
+    }
+
+    /**
+     * Writes the place before any video is turned into text, from the copies already on the
+     * phone, when the video on screen has one. Turning the videos on screen into text again takes
+     * a moment on a phone, and TikTok swiped out of Recents in that moment opened at an older
+     * video, four back on the reporter's phone (#761). Gives the list it wrote, or null.
+     */
+    private static Set<String> keepPlace(List<?> videos, int at, int first, int last, Set<String> known,
+            String account) throws IOException {
+        if (!worthKeeping(videos.get(at)) || !STORED.containsKey(id(videos.get(at)))) return null;
+        boolean[] kept = new boolean[videos.size()];
+        int room = MOST_BYTES;
+        for (int step = 0; step <= Math.max(at - first, last - at) && room > 0; step++) {
+            for (int side = 0; side < (step == 0 ? 1 : 2); side++) {
+                int index = side == 0 ? at + step : at - step;
+                if (index < first || index > last || !worthKeeping(videos.get(index))) continue;
+                Integer length = STORED.get(id(videos.get(index)));
+                if (length == null) continue;
+                room -= length;
+                if (room <= 0) break;
+                kept[index] = true;
+            }
+        }
+        if (!kept[at]) return null;
+        Set<String> list = new LinkedHashSet<>();
+        for (int i = first; i <= last; i++) if (kept[i]) list.add(id(videos.get(i)));
+        write(list, id(videos.get(at)), known, account);
+        return list;
     }
 
     /** Puts one video in its file. */

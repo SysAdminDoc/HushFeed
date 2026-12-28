@@ -77,6 +77,12 @@ public final class LiveUnseen {
      */
     private static final Set<String> BUILT =
             Collections.newSetFromMap(new ConcurrentHashMap<String, Boolean>());
+    /**
+     * Rooms TikTok tried to enter this visit, held or sent. A LIVE only previewing in a feed sends
+     * no enter, so this tells a room opened in the detail pager from one (#834).
+     */
+    private static final Set<String> TRIED =
+            Collections.newSetFromMap(new ConcurrentHashMap<String, Boolean>());
     /** The latest enter held for each room, guarded by itself. */
     private static final Map<String, HeldEnter> HELD = new LinkedHashMap<>();
     /** When an enter was last held, and when one was last held without a readable room. */
@@ -143,6 +149,7 @@ public final class LiveUnseen {
             Object path = Reflect.required(request, "getPath", HOOK_FAMILY);
             if (!isEnter(path instanceof String ? (String) path : null)) return;
             room = FollowDiagnostics.liveRoomIdOf(request);
+            if (room != null) TRIED.add(room);
             if (!on) {
                 if (room != null) BUILT.add(room);
                 return;
@@ -228,6 +235,7 @@ public final class LiveUnseen {
         LiveUnseenRoomBar.forgetOpenedHost(room);
         if (room == null) return;
         BUILT.remove(room);
+        TRIED.remove(room);
         if (ENTERED.remove(room)) REVEALED.remove(room);
     }
 
@@ -286,6 +294,14 @@ public final class LiveUnseen {
      */
     public static boolean unbuilt(String room) {
         return room != null && enabled() && !BUILT.contains(room);
+    }
+
+    /**
+     * Whether TikTok tried to enter {@code room} this visit, held or not. A LIVE opened from
+     * search plays in the detail pager, a feed window, as a room TikTok enters (#834).
+     */
+    public static boolean enterTried(String room) {
+        return room != null && TRIED.contains(room);
     }
 
     /** Gets the outcome of {@link #reveal}. API 24's Consumer is above the payload's floor. */
@@ -423,6 +439,7 @@ public final class LiveUnseen {
         REVEALED.clear();
         ENTERED.clear();
         BUILT.clear();
+        TRIED.clear();
         synchronized (HELD) {
             HELD.clear();
         }

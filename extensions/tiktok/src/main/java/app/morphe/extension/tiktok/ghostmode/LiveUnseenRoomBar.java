@@ -45,7 +45,6 @@ import org.json.JSONObject;
 
 import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.diagnostics.HookStatus;
-import app.morphe.extension.tiktok.blockauthor.FeedVisibility;
 import app.morphe.extension.tiktok.blockauthor.OverlayGlyphDrawable;
 import app.morphe.extension.tiktok.blockauthor.Reflect;
 import app.morphe.extension.tiktok.interaction.BioMentions;
@@ -232,7 +231,8 @@ public final class LiveUnseenRoomBar {
         if (activity == null) return;
         Object room = page == null ? null : LiveRecordChip.roomOf(page);
         boolean small = inPictureInPicture(activity);
-        boolean inRoom = !activity.isFinishing() && !activity.isDestroyed() && !FeedVisibility.isFeedWindow(activity);
+        // A LIVE opened from search plays in the detail pager, which is a feed window (#834).
+        boolean inRoom = LiveUnseenButton.roomWindow(activity, page);
         boolean unseen = LiveUnseenButton.enabled() && LiveUnseen.unbuilt(LiveRecordChip.roomKey(room))
                 && inRoom && (small || pausedOn.get() != activity);
         // The small window keeps only the video, so a room TikTok entered loses its own count

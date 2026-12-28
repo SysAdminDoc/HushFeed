@@ -4,6 +4,10 @@ Every Hushfeed release, newest first.
 
 ## Unreleased
 
+### Bug Fixes
+
+* A LIVE you open from search results isn't blank anymore with `Watch LIVEs unseen` on. It plays in the same page as videos you open from search, and there it had no eye, no host and no close button, so there was no way to join it. It gets all three now, and the first LIVE you watch unseen after TikTok starts says to tap the eye to join, chat and share (#834).
+
 ## 0.90.0 (2026-12-23)
 
 ### Features

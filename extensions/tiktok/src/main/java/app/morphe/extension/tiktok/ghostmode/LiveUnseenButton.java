@@ -78,6 +78,8 @@ public final class LiveUnseenButton {
     private static boolean revealing;
     /** Whether the button on screen draws the open eye, so a tick redraws it only on a change. */
     private static Boolean drawnRevealed;
+    /** Whether the eye's hint was shown since TikTok started (#834). */
+    private static boolean hinted;
 
     /** Called as a LIVE room's page begins to resume, with that page. */
     public static void noteRoomFragment(Object fragment) {
@@ -239,9 +241,13 @@ public final class LiveUnseenButton {
      */
     static void refresh(Activity activity) {
         if (activity == null) return;
-        LiveUnseenRoomBar.refresh(activity, pageInFront(activity));
-        boolean room = !activity.isFinishing() && !activity.isDestroyed() && !FeedVisibility.isFeedWindow(activity);
-        if (room && doubleTapInstead()) watchTaps(activity);
+        Object page = pageInFront(activity);
+        LiveUnseenRoomBar.refresh(activity, page);
+        boolean room = roomWindow(activity, page);
+        if (room && doubleTapInstead()) {
+            watchTaps(activity);
+            if (LiveUnseen.unbuilt(roomInFront(activity))) hintOnce(true);
+        }
         // In the long-press menu, the eye is a row there and nothing covers the stream (D#359).
         // A held room has no such menu, so there the eye stays: it's the only way out of the hold,
         // unless a double tap is.
@@ -259,12 +265,41 @@ public final class LiveUnseenButton {
             button = showButton(activity);
             if (button == null) return;
         }
-        draw(button, LiveUnseen.revealed(roomInFront(activity)));
+        String front = roomInFront(activity);
+        draw(button, LiveUnseen.revealed(front));
         // Clear screen hides the room's controls, and a screen recording hides Hushfeed's own
         // buttons so they aren't filmed (#265); the eye goes with them.
         boolean hidden = LiveRecordChip.clearScreenOn() || LiveRecordChip.filmingScreen();
         button.setVisibility(hidden ? View.INVISIBLE : View.VISIBLE);
         if (button.getParent() instanceof ViewGroup) LiveRecordChip.restack((ViewGroup) button.getParent());
+        if (!hidden && LiveUnseen.unbuilt(front)) hintOnce(false);
+    }
+
+    /**
+     * Whether {@code activity} shows {@code page} as a room of its own. The main feed and the
+     * detail pager play LIVEs inside the feed, with the feed's own buttons, and those send no
+     * enter. A LIVE opened from search results plays in the detail pager too, but TikTok enters
+     * its room there, and while that enter is held the room had no eye, host or close button,
+     * just the video, with no way to join it (#834).
+     */
+    static boolean roomWindow(Activity activity, Object page) {
+        if (activity == null || activity.isFinishing() || activity.isDestroyed()) return false;
+        if (!FeedVisibility.isFeedWindow(activity)) return true;
+        return FeedVisibility.isDetailPager(activity) && page != null
+                && LiveUnseen.enterTried(LiveRecordChip.roomKey(LiveRecordChip.roomOf(page)))
+                && LiveRecordChip.heightOnScreen(page) > 0;
+    }
+
+    /**
+     * Says once a start what the eye is for, the first time a held room shows it. A room watched
+     * unseen has no chat, comment box or share button, which read as a blank LIVE (#834).
+     */
+    private static void hintOnce(boolean doubleTap) {
+        if (hinted) return;
+        hinted = true;
+        Utils.showToastLong(L10n.t(doubleTap
+                ? "You're watching unseen. Double tap to join, chat and share."
+                : "You're watching unseen. Tap the eye to join, chat and share."));
     }
 
     private static boolean inPictureInPicture(Activity activity) {
@@ -504,5 +539,6 @@ public final class LiveUnseenButton {
         host = new WeakReference<>(null);
         watchedWindow = new WeakReference<>(null);
         revealing = false;
+        hinted = false;
     }
 }

@@ -203,7 +203,7 @@ public class KeepUnsentTest {
     }
 
     /** #833: the long "(unsent)" crowds a short message, so the mark can be a small bin instead. */
-    @Test public void theMarkCanBeASmallBinInsteadOfTheWord() {
+    @Test public void theMarkCanBeASmallBinInsteadOfTheWord() throws Exception {
         Settings.KEEP_UNSENT_MESSAGES.save(true);
         KeepUnsent.shouldKeep(null, "5001", "2000", null, 7);
         try {

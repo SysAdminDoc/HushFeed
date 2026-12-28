@@ -89,21 +89,28 @@ class ProfileThoughtsAnchorsTest {
             assertTrue("$version: $registers registers leave no local", registers - 4 >= 1)
 
             val before = native.implementation!!.instructions.toList()
-            assertTrue(AccessFlags.STATIC.isSet(native.accessFlags))
+            // A merged lambda's static case (48.3.3) is made with its case key after the avatar;
+            // a class of its own (48.4.2) takes the avatar alone and has a plain invoke.
+            val merged = AccessFlags.STATIC.isSet(native.accessFlags)
             val creation = methodsOf(apk) { owner, method ->
                 owner.type == PROFILE_AVATAR_ASSEM && method.implementation?.instructions?.any {
                     val call = it.getReference<MethodReference>()
                     call?.name == "<init>" && call.definingClass == native.definingClass &&
-                        call.parameterTypes.map(CharSequence::toString) == listOf(PROFILE_AVATAR_ASSEM, "I")
+                        call.parameterTypes.map(CharSequence::toString) ==
+                        if (merged) listOf(PROFILE_AVATAR_ASSEM, "I") else listOf(PROFILE_AVATAR_ASSEM)
                 } == true
             }.single().second.implementation!!.instructions.toList()
-            val init = creation.indexOfFirst {
-                val call = it.getReference<MethodReference>()
-                call?.name == "<init>" && call.definingClass == native.definingClass
+            if (merged) {
+                val init = creation.indexOfFirst {
+                    val call = it.getReference<MethodReference>()
+                    call?.name == "<init>" && call.definingClass == native.definingClass
+                }
+                val id = creation[init - 1] as NarrowLiteralInstruction
+                assertEquals((creation[init] as FiveRegisterInstruction).registerE, (id as OneRegisterInstruction).registerA)
+                assertEquals("invoke\$${id.narrowLiteral}", native.name)
+            } else {
+                assertEquals("invoke", native.name)
             }
-            val id = creation[init - 1] as NarrowLiteralInstruction
-            assertEquals((creation[init] as FiveRegisterInstruction).registerE, (id as OneRegisterInstruction).registerA)
-            assertEquals("invoke\$${id.narrowLiteral}", native.name)
             val read = before.indices.single {
                 before[it].getReference<MethodReference>()?.name == "booleanValue" &&
                     (before[it] as FiveRegisterInstruction).registerC == registers - 1

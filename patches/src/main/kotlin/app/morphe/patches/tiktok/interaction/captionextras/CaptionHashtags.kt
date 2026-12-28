@@ -141,7 +141,7 @@ internal fun MutableMethod.dropShortCaptionHashtags(text: FoldedCaption) {
 }
 
 /**
- * The feed caption's own view (07lf on 48.3.3) draws one set of lines and measures itself from them,
+ * The feed caption's own view (07lf on 48.4.2) draws one set of lines and measures itself from them,
  * reading their height through a hidden getHeight.
  */
 internal object CaptionViewMeasureFingerprint : Fingerprint(

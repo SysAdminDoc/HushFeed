@@ -46,16 +46,16 @@ import java.util.WeakHashMap;
  * {@link View#isShown} does not check: it reads visibility flags up the tree and nothing else.
  */
 public final class FeedVisibility {
-    private static final String[] HOME_TAB_RESOURCE_NAMES = {"48.3.3:q7a"};
-    private static final String[] INBOX_TAB_RESOURCE_NAMES = {"48.3.3:q7b"};
-    private static final String[] PROFILE_TAB_RESOURCE_NAMES = {"48.3.3:q7c"};
+    private static final String[] HOME_TAB_RESOURCE_NAMES = {"48.4.2:qmz"};
+    private static final String[] INBOX_TAB_RESOURCE_NAMES = {"48.4.2:qn0"};
+    private static final String[] PROFILE_TAB_RESOURCE_NAMES = {"48.4.2:qn1"};
     /**
      * The bottom Friends tab, the id FriendsTabProtocol loads on every declared build (one before
      * Home's). A build with no such view answers null and the tab is simply not covered.
      */
-    private static final String[] FRIENDS_TAB_RESOURCE_NAMES = {"48.3.3:q7_"};
-    private static final String[] COMMENT_SHEET_RESOURCE_NAMES = {"48.3.3:rf9"};
-    private static final String[] COMMENT_TITLE_RESOURCE_NAMES = {"48.3.3:y9_"};
+    private static final String[] FRIENDS_TAB_RESOURCE_NAMES = {"48.4.2:qmy"};
+    private static final String[] COMMENT_SHEET_RESOURCE_NAMES = {"48.4.2:rvm"};
+    private static final String[] COMMENT_TITLE_RESOURCE_NAMES = {"48.4.2:yl4"};
     // Built once: the sheet check runs on every layout pass of the feed's window.
     private static final String COMMENT_SHEET_DIAGNOSTIC_NAME =
             "sheet (" + joinResourceNames(COMMENT_SHEET_RESOURCE_NAMES) + ")";

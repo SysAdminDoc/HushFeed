@@ -10,11 +10,8 @@ import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.takes
 import app.morphe.util.getReference
 import com.android.tools.smali.dexlib2.AccessFlags
-import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.Instruction
-import com.android.tools.smali.dexlib2.iface.instruction.NarrowLiteralInstruction
-import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.RegisterRangeInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
@@ -23,7 +20,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class StreakPetAnchorsTest {
-    @Test fun `pet controls bind only the widget and the two native shortcut types`() {
+    @Test fun `pet controls bind only the widget and the + panel's native shortcut type`() {
         Fixtures.forEachDeclared { apk ->
             val version = Fixtures.versionOf(apk)
             val dex = Fixtures.dexContainer(apk)
@@ -58,24 +55,19 @@ class StreakPetAnchorsTest {
             assertEquals("onWidgetCreated", first.getReference<MethodReference>()!!.name)
             assertEquals(widget.implementation!!.registerCount - 1, first.startRegister)
 
-            val bar = bind(PetActionFingerprint)
-            val native = bar.implementation!!.instructions
-            val show = native.indexOfFirst { it.getReference<MethodReference>()?.name == "isShow" }
-            assertTrue("$version missing action visibility check", show >= 0)
-            assertEquals(Opcode.IF_NEZ, native[show + 2].opcode)
-            assertEquals(Opcode.RETURN_OBJECT, native[show + 3].opcode)
-            val empty = (native[show + 3] as OneRegisterInstruction).registerA
-            assertTrue(native.take(show).any {
-                it.opcode == Opcode.CONST_4 && (it as OneRegisterInstruction).registerA == empty &&
-                    (it as NarrowLiteralInstruction).narrowLiteral == 0
-            })
-            bar.hidePetAction()
-            verifyType(
-                bar.implementation!!.instructions,
-                "Lcom/ss/android/ugc/aweme/im/chatroom/api/actionbar/ActionBarButtonType;",
-                "Lcom/ss/android/ugc/aweme/im/chatroom/api/actionbar/ActionBarButtonConf;", "Ljava/lang/Integer;",
-            )
-            assertEquals(1, bar.implementation!!.instructions.count { it.getReference<MethodReference>()?.name == "hideAction" })
+            // The chat action bar's pet button went with the bar on 48.4.2: nothing but the
+            // ActionBarButtonConf model itself (and a class preload list) names it anymore. A build
+            // that maps the model to cells again needs that button hidden once more.
+            val conf = "Lcom/ss/android/ugc/aweme/im/chatroom/api/actionbar/ActionBarButtonConf;"
+            val readers = classes.values.filter { owner ->
+                owner.type != conf && owner.methods.any { method ->
+                    method.implementation?.instructions?.any {
+                        it.getReference<FieldReference>()?.definingClass == conf ||
+                            it.getReference<MethodReference>()?.let { ref -> ref.definingClass == conf && ref.name != "<init>" } == true
+                    } == true
+                }
+            }.map { it.type }
+            assertEquals("$version reads the action bar's buttons again", emptyList<String>(), readers)
 
             val page = bind(PetPageFingerprint)
             page.filterPetShortcut()

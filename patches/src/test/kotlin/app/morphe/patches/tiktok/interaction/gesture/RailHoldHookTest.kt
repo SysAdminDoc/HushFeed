@@ -241,9 +241,9 @@ class RailHoldHookTest {
     }
 
     /** 0BJ9's shape: the log, the login check, the offer, and Unit loaded and returned mid-method. */
-    private fun favoritesMenu(unitRegister: Int = 0) = method("LX/0AUj;", "invoke", listOf(), "Ljava/lang/Object;", 8, """
+    private fun favoritesMenu(unitRegister: Int = 0) = method("LX/0B4u;", "invoke", listOf(), "Ljava/lang/Object;", 8, """
         const-string v0, "$FAVORITES_MENU_EVENT"
-        invoke-static {}, LX/0bEN;->LJFF()Ljava/lang/Object;
+        invoke-static {}, LX/0hM3;->LJFF()Ljava/lang/Object;
         move-result-object v1
         if-eqz v1, :unit
         const-string/jumbo v0, "$FAVORITES_MENU_KEY"
@@ -283,7 +283,7 @@ class RailHoldHookTest {
 
     @Test
     fun `a Favorites offer with no register of its own to spare is refused`() {
-        val bare = method("LX/0AUj;", "invoke", listOf(), "Ljava/lang/Object;", 1, """
+        val bare = method("LX/0B4u;", "invoke", listOf(), "Ljava/lang/Object;", 1, """
             sget-object p0, Lkotlin/Unit;->LIZ:Lkotlin/Unit;
             return-object p0
         """)
@@ -291,9 +291,9 @@ class RailHoldHookTest {
     }
 
     /** 47.0.3's hold listener, cut down: the check on a press, and the post dropped in two places. */
-    private fun holdTouch(drops: Boolean = true) = method("LX/0B6m;", "onTouch", listOf(view, "Landroid/view/MotionEvent;"), "Z", 11, """
+    private fun holdTouch(drops: Boolean = true) = method("LX/0B9H;", "onTouch", listOf(view, "Landroid/view/MotionEvent;"), "Z", 11, """
         const/4 v5, 0x0
-        iget-object v4, p0, LX/0B6m;->LLJL:$EDGE_SPEEDUP_ABILITY
+        iget-object v4, p0, LX/0B9H;->LLJL:$EDGE_SPEEDUP_ABILITY
         invoke-virtual {p2}, Landroid/view/MotionEvent;->getActionMasked()I
         move-result v2
         if-nez v2, :later
@@ -302,10 +302,10 @@ class RailHoldHookTest {
         move-result v0
         return v0
         :later
-        iget-object v1, p0, LX/0B6m;->LL:Landroid/os/Handler;
-        iget-object v0, p0, LX/0B6m;->LLJLL:Ljava/lang/Runnable;
+        iget-object v1, p0, LX/0B9H;->LL:Landroid/os/Handler;
+        iget-object v0, p0, LX/0B9H;->LLJLL:Ljava/lang/Runnable;
         ${if (drops) "invoke-virtual {v1, v0}, Landroid/os/Handler;->removeCallbacks(Ljava/lang/Runnable;)V" else "invoke-virtual {v1, v0}, Landroid/os/Handler;->post(Ljava/lang/Runnable;)Z"}
-        iget-object v3, p0, LX/0B6m;->LL:Landroid/os/Handler;
+        iget-object v3, p0, LX/0B9H;->LL:Landroid/os/Handler;
         ${if (drops) "invoke-virtual {v3, v0}, Landroid/os/Handler;->removeCallbacks(Ljava/lang/Runnable;)V" else "nop"}
         return v5
     """)
@@ -341,10 +341,10 @@ class RailHoldHookTest {
 
     @Test
     fun `the hold's one post goes through the extension with TikTok's handler, start and delay`() {
-        val method = method("LX/0ATZ;", "onTouch", listOf(view, "Landroid/view/MotionEvent;"), "Z", 5, """
+        val method = method("LX/0B9M;", "onTouch", listOf(view, "Landroid/view/MotionEvent;"), "Z", 5, """
             const-wide/16 v2, 0x12c
-            iget-object v1, p0, LX/0ATZ;->handler:Landroid/os/Handler;
-            iget-object v0, p0, LX/0ATZ;->start:LX/0AUA;
+            iget-object v1, p0, LX/0B9M;->handler:Landroid/os/Handler;
+            iget-object v0, p0, LX/0B9M;->start:LX/0B9b;
             invoke-virtual {v1, v0, v2, v3}, Landroid/os/Handler;->postDelayed(Ljava/lang/Runnable;J)Z
             const/4 v0, 0x0
             return v0
@@ -363,9 +363,9 @@ class RailHoldHookTest {
         before.indices.filter { it != 3 }.forEach { assertSame(before[it], after[it]) }
     }
 
-    /** 48.3.3's press branch: the hold check asked with the press's place, its answer branched on. */
+    /** 48.4.2's press branch: the hold check asked with the press's place, its answer branched on. */
     private fun holdPress(beforeAsk: String = "", registers: Int = 11, afterAsk: String = "move-result v0") =
-        method("LX/0ATZ;", "onTouch", listOf(view, "Landroid/view/MotionEvent;"), "Z", registers, """
+        method("LX/0B9M;", "onTouch", listOf(view, "Landroid/view/MotionEvent;"), "Z", registers, """
             iget-object v4, p0, LX/0ATZ;->LLJLIL:$EDGE_SPEEDUP_ABILITY
             invoke-virtual {v4}, Ljava/lang/Object;->hashCode()I
             move-result v7
@@ -417,7 +417,7 @@ class RailHoldHookTest {
         assertThrows(PatchException::class.java) { holdPress(registers = 17).checkHoldAgainstDrawnButtons() }
     }
 
-    /** 48.3.3's second menu timer: the hold check asked with the press's place on the screen, a yes leaving at once. */
+    /** 48.4.2's second menu timer: the hold check asked with the press's place on the screen, a yes leaving at once. */
     private fun menuTimer(ask: String = "invoke-interface {v3, v1, v0}, $EDGE_SPEEDUP_ABILITY->zQ0(FF)Z", afterAsk: String = "move-result v0") =
         method("LY/ATListenerS420S0100000_20_I1;", "onTouch$0", listOf("LY/ATListenerS420S0100000_20_I1;", view, "Landroid/view/MotionEvent;"), "Z", 13, """
             const/4 v4, 0x1
@@ -467,8 +467,8 @@ class RailHoldHookTest {
 
     @Test
     fun `the hold menu's show asks the extension first and leaves when one is already up`() {
-        val method = method("LX/1EKk;", "show", emptyList(), "V", 3, """
-            invoke-super {p0}, LX/02oA;->show()V
+        val method = method("LX/1H9v;", "show", emptyList(), "V", 3, """
+            invoke-super {p0}, LX/036F;->show()V
             return-void
         """)
         val before = method.implementation!!.instructions.toList()
@@ -487,8 +487,8 @@ class RailHoldHookTest {
     @Test
     fun `each of Share's long presses goes through the extension with TikTok's view and listener`() {
         val method = method(VIDEO_SHARE_ASSEM, "onViewCreated", listOf(view), "V", 4, """
-            new-instance v0, LX/08pM;
-            invoke-direct {v0, p0}, LX/08pM;-><init>($VIDEO_SHARE_ASSEM)V
+            new-instance v0, LX/09ir;
+            invoke-direct {v0, p0}, LX/09ir;-><init>($VIDEO_SHARE_ASSEM)V
             invoke-virtual {p1, v0}, $view->setOnLongClickListener($onLongClick)V
             const v1, 0x7f0c0000
             invoke-virtual {p1, v1}, $view->findViewById(I)$view
@@ -525,12 +525,12 @@ class RailHoldHookTest {
      * 47.9.3's Favorites listener as a press lands, cut down: the icon check unboxed into v5, so a
      * register slip shows, then the long press's post.
      */
-    private fun favoritesTouch(checks: Int = 1) = method("LX/0BLd;", "onTouch", listOf(view, "Landroid/view/MotionEvent;"), "Z", 13, """
+    private fun favoritesTouch(checks: Int = 1) = method("LX/0CA0;", "onTouch", listOf(view, "Landroid/view/MotionEvent;"), "Z", 13, """
         const/4 v8, 0x0
         invoke-virtual {p2}, Landroid/view/MotionEvent;->getAction()I
         move-result v1
         if-nez v1, :done
-        iget-object v0, p0, LX/0BLd;->check:$function2
+        iget-object v0, p0, LX/0CA0;->check:$function2
         if-eqz v0, :post
         ${"""
         invoke-interface {v0, p1, p2}, $function2->invoke(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
@@ -542,7 +542,7 @@ class RailHoldHookTest {
         """.repeat(checks)}
         goto :done
         :post
-        iget-object v2, p0, LX/0BLd;->timer:Ljava/lang/Runnable;
+        iget-object v2, p0, LX/0CA0;->timer:Ljava/lang/Runnable;
         :done
         return v8
     """)
@@ -665,16 +665,16 @@ class RailHoldHookTest {
 
     @Test
     fun `the Favorites timer leads to the one touch listener it was built for`() {
-        val listener = classDef("LX/0BLd;", listOf("Landroid/view/View\$OnTouchListener;"))
-        val menu = classDef("LX/0BLb;", listOf("Lkotlin/jvm/functions/Function0;"))
+        val listener = classDef("LX/0CA0;", listOf("Landroid/view/View\$OnTouchListener;"))
+        val menu = classDef("LX/0C9z;", listOf("Lkotlin/jvm/functions/Function0;"))
         val constructor = ImmutableMethod(
-            "LX/0BLe;", "<init>", listOf(listener.type, menu.type).map { ImmutableMethodParameter(it, null, null) }, "V",
+            "LX/0CA1;", "<init>", listOf(listener.type, menu.type).map { ImmutableMethodParameter(it, null, null) }, "V",
             AccessFlags.PUBLIC.value or AccessFlags.CONSTRUCTOR.value, null, null, null,
         )
-        val timer = classDef("LX/0BLe;", listOf("Ljava/lang/Runnable;"), listOf(constructor))
+        val timer = classDef("LX/0CA1;", listOf("Ljava/lang/Runnable;"), listOf(constructor))
         val types = listOf(listener, menu).associateBy { it.type }
 
-        assertEquals("LX/0BLd;", favoritesTouchListenerType(timer) { types[it] })
+        assertEquals("LX/0CA0;", favoritesTouchListenerType(timer) { types[it] })
         assertThrows(PatchException::class.java) { favoritesTouchListenerType(timer) { null } }
     }
 }

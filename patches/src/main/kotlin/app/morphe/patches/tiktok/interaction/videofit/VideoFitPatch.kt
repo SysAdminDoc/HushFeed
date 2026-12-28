@@ -142,7 +142,7 @@ internal fun CellPostHooks.hook() {
 
 /**
  * One step of a portrait video going up over its comments, told by its own log
- * (`LX/1Wkg;->LJFF(FFZLX/0KBZ;)V` on 48.3.3). Its base class holds what the ways a video goes there share.
+ * (`LX/0Mqp;->LJFF(FFZLX/0NJn;)V` on 48.4.2). Its base class holds what the ways a video goes there share.
  */
 internal object CommentsStepFingerprint : Fingerprint(
     returnType = "V",

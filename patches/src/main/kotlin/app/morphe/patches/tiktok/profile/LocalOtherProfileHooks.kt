@@ -191,7 +191,7 @@ internal fun Method.coverSlotSite(): CoverSlotSite? {
 }
 
 /**
- * TikTok's JSON reader for profile data (`X.0JCW` on 48.3.3): the class of the one static
+ * TikTok's JSON reader for profile data (`X.0KSs` on 48.4.2): the class of the one static
  * `(String, Class) -> Object` call ProfileBackgroundComponent's static parser of a background's
  * data makes. The extension reads the cover's background with it, the way the server's is read.
  */

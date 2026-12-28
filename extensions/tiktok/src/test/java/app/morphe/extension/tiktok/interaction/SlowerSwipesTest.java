@@ -36,7 +36,7 @@ import app.morphe.extension.tiktok.settings.Settings;
 public class SlowerSwipesTest {
     /** The time is TikTok's faster paging on 48.3.3, and the finger let go 140 pixels into the page. */
     private static final int PAGE = 2_000, LENGTH = 300, MOVED = 140;
-    /** A flick on 48.3.3, past TikTok's 400 dp a second and 25 dp. */
+    /** A flick on 48.4.2, past TikTok's 400 dp a second and 25 dp. */
     private static final int FLICK = 2_500, FAR = 300;
 
     @Rule public final SettingsContextRule settings = new SettingsContextRule();
@@ -46,7 +46,7 @@ public class SlowerSwipesTest {
 
     @Before public void pager() {
         pager = pagerOnPage4();
-        // TikTok's curve on 48.3.3.
+        // TikTok's curve on 48.4.2.
         stock = new Scroller(pager.getContext(), t -> (float) (1 - Math.pow(1 - t, 5)));
     }
 

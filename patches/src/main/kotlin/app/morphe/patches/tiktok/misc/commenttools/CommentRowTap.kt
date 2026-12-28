@@ -24,7 +24,7 @@ internal const val COMMENT_ROW_REPLY_SOURCE = "click_text"
 /**
  * A tap on a comment's row, off its buttons (#827). The row's click listener, its single tap
  * after the double-tap wait and the screen reader's Reply action all call this method of
- * BaseCommentCell (P7 on 48.3.3), which checks the comment can be answered and opens the reply
+ * BaseCommentCell (W7 on 48.4.2, P7 on 48.3.3), which checks the comment can be answered and opens the reply
  * composer as "click_text"; the reply cell, CommentSecondaryItemCell, overrides it and opens a
  * video reply's video first. Reply itself calls the composer as "click_button" and never comes
  * here. The cells keep their names; the method is the one of each that loads both "click_text"

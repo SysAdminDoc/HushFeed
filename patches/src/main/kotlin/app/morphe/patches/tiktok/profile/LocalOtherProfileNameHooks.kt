@@ -67,7 +67,7 @@ internal fun Method.freeLocalsAt(index: Int, taken: Set<Int>): List<Int> {
 
 // ---- the @username under a profile's name ----
 
-/** AccountUserNameProtocol's bind (48.3.3 [PROTOCOL_BIND]): takes nothing, answers whether it drew, and sets the @username. */
+/** AccountUserNameProtocol's bind (48.4.2 [PROTOCOL_BIND]): takes nothing, answers whether it drew, and sets the @username. */
 internal fun ClassDef.profileUsernameBind(): Method? = methods.singleOrNull {
     it.name == PROTOCOL_BIND && it.parameterTypes.isEmpty() && it.returnType == "Z" && it.implementation != null
 }
@@ -159,7 +159,7 @@ internal fun MutableMethod.addProfileNameHook(commonInfo: Method) {
 
 // ---- the name at the top of someone else's profile and in its top bar ----
 
-/** The 48.3.3 header protocol that draws someone else's name; the renderers above draw only your own. */
+/** The 48.4.2 header protocol that draws someone else's name; the renderers above draw only your own. */
 internal const val OTHER_NICKNAME_OWNER = "Lcom/ss/android/ugc/profile/business/ur/nickname/ProfileInfoOtherNicknameProtocol;"
 /** Its top bar twin, which draws that name once the header scrolls away. */
 internal const val NAVBAR_OTHER_NICKNAME_OWNER = "Lcom/ss/android/ugc/profile/business/ur/ProfileNavbarOtherNicknameProtocol;"
@@ -343,7 +343,7 @@ internal fun MutableMethod.addChatNameHook(site: ChatNameSite) {
     )
 }
 
-/** 48.3.3 reads both ints together before formatting the compact numbers and their plural labels. */
+/** 48.4.2 reads both ints together before formatting the compact numbers and their plural labels. */
 internal class CardCountsSite(val index: Int, val user: Int, val following: Int, val followers: Int)
 
 internal fun Method.cardCountsSite(): CardCountsSite? {

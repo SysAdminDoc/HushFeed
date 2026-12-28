@@ -11,6 +11,7 @@ import app.morphe.patches.tiktok.shared.requireLocals
 import app.morphe.util.addInstructionsWithLabels
 import app.morphe.util.findFreeRegister
 import app.morphe.util.getReference
+import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.Method
 import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
@@ -48,19 +49,26 @@ internal object ProfileAvatarViewCreatedFingerprint : Fingerprint(
 /**
  * The callback the Thoughts builder calls with whether the bubble shows, handed in by the
  * profile picture's note binding. With true it opens a spacer above the picture, moves the
- * header down and logs the bubble as shown. On 48.3.3 several callbacks share one dispatcher.
- * Its static case takes the lambda, then the original three arguments. Only this case hands
- * the last Boolean to the avatar's layout method and stores it in the avatar itself.
+ * header down and logs the bubble as shown. On 48.3.3 several callbacks shared one dispatcher,
+ * whose static case took the lambda, then the original three arguments. 48.4.2 gives it a class
+ * of its own (`LX/0M4K;`) with a plain `invoke(Object, Object, Object)`. Either way the third
+ * argument is p3, and only this callback hands that Boolean to the avatar's layout method and
+ * stores it in the avatar itself.
  */
 internal object ThoughtVisibilityCallbackFingerprint : Fingerprint(
-    isStatic = true,
     returnType = "Ljava/lang/Object;",
-    parameters = listOf("L", "Ljava/lang/Object;", "Ljava/lang/Object;", "Ljava/lang/Object;"),
     custom = { method, _ -> isThoughtVisibilityCallback(method) },
 )
 
 internal fun isThoughtVisibilityCallback(method: Method): Boolean {
-    if (!method.name.startsWith("invoke\$") || method.parameterTypes.first().toString() != method.definingClass) return false
+    val parameters = method.parameterTypes.map(CharSequence::toString)
+    val shape = if (AccessFlags.STATIC.isSet(method.accessFlags)) {
+        method.name.startsWith("invoke\$") && parameters.size == 4 && parameters.first() == method.definingClass &&
+            parameters.drop(1).all { it == "Ljava/lang/Object;" }
+    } else {
+        method.name == "invoke" && parameters == List(3) { "Ljava/lang/Object;" }
+    }
+    if (!shape) return false
     val body = method.implementation ?: return false
     val code = body.instructions.toList()
     val unbox = code.indices.singleOrNull {

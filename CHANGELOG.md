@@ -37,6 +37,7 @@ Every Hushfeed release, newest first.
 
 ### Changes
 
+* Hushfeed now patches TikTok 48.4.2, and only that build. 48.3.3 isn't supported anymore. Get the 48.4.2 bundle or APK from APKMirror and patch it with your usual signing key so your login and settings come along.
 * Bundles from here on need Morphe Manager 2.13.0 or newer, or morphe-desktop 2.9.0 on a computer. Hushfeed is now built against Morphe patcher 2.9.2, the one those two ship, and older Managers won't load it.
 * When Hushfeed pauses itself after TikTok closed three times right after starting, or because the `hushfeed-safe-mode` file is there, a toast on TikTok's first screen says so and that Hushfeed settings turns it back on. Before, only Hushfeed settings and the diagnostic report said it was paused, so Ghost mode, hidden read receipts and the proxy were quietly off. Pausing it yourself with the Pause switch shows nothing new.
 * With `Send TikTok through a proxy` on but no host or port filled in, TikTok connects directly, and now you're told. The switch's row says the proxy isn't in use and which field is the problem, a toast says it once when TikTok opens, and the diagnostic report's proxy line gives the reason. Empty fields still save.

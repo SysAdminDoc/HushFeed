@@ -256,23 +256,24 @@ val accentColorPatch = resourcePatch(
 
 /**
  * The accent tokens per build, by the name TikTok's TUX token table gives each (the method that
- * returns an attr id per token name maps "UIShapePrimary" to attr a1h on 48.3.3): its dark palette
+ * returns an attr id per token name maps "UIShapePrimary" to attr a42 on 48.4.2, a1h on 48.3.3): its dark palette
  * literal, then its light one. The semantic attrs point at `?attr/<dark>` in the dark themes and
  * `?attr/<light>` in the light ones. A few themes send UIShapePrimary to a green of their own that
- * stays (`?attr/ea` through 48.1.3, `?attr/em` on 48.3.2). UIShapeDanger is red too and isn't listed:
+ * stays (`?attr/ea` through 48.1.3, `?attr/em` on 48.3.2, `?attr/h7` on 48.4.2). UIShapeDanger is red too and isn't listed:
  * warnings keep it. Every name moves a place or three from one build to the next (48.3.2 moved
- * each of these one name on from 48.2.3's, `ahs` to `aht` and so on, at the same attr ids).
+ * each of these one name on from 48.2.3's, `ahs` to `aht` and so on, at the same attr ids, and
+ * 48.4.2 moved them much further, `aht` to `akd` and so on, read off the attr ids).
  * AccentColorPaletteTest holds each declared build's fixture to its entry here.
  */
 internal val ACCENT_TOKENS: Map<String, Map<String, Pair<String, String>>> = linkedMapOf(
-    "48.3.3" to linkedMapOf(
-        "UIShapePrimary" to ("aht" to "ax6"),
-        "UIShapePrimary2" to ("ahu" to "ax7"),
-        "UIShapePrimary3" to ("ahv" to "ax8"),
-        "UIShapePrimary4" to ("ahw" to "ax9"),
-        "UIShapePrimary5" to ("ahx" to "ax_"),
-        "UITextPrimary" to ("ajl" to "ayy"),
-        "UITextPrimaryDisplay" to ("ajm" to "ayz"),
+    "48.4.2" to linkedMapOf(
+        "UIShapePrimary" to ("akd" to "azq"),
+        "UIShapePrimary2" to ("ake" to "azr"),
+        "UIShapePrimary3" to ("akf" to "azs"),
+        "UIShapePrimary4" to ("akg" to "azt"),
+        "UIShapePrimary5" to ("akh" to "azu"),
+        "UITextPrimary" to ("am6" to "b1i"),
+        "UITextPrimaryDisplay" to ("am7" to "b1j"),
     ),
 )
 
@@ -306,10 +307,11 @@ internal class AccentIcon(val name: String, val pixels: String = name)
  * ships `bwg` as a lossless WebP instead (48.2.3's `bw_` was a palette PNG), so its pixels come
  * from `eho`, a palette PNG beside it with the very same pixels (48.2.3's `bw_` file byte for
  * byte), and the recolored PNG goes into `bwg`'s file. Android reads a picture by its bytes, not
- * its file name. AccentColorPaletteTest holds each declared build's fixture to its entry here.
+ * its file name. 48.4.2 renamed the pair `bzd` and `ejn`, the same files byte for byte.
+ * AccentColorPaletteTest holds each declared build's fixture to its entry here.
  */
 internal val ACCENT_ICONS: Map<String, List<AccentIcon>> = linkedMapOf(
-    "48.3.3" to listOf(AccentIcon("bwg", pixels = "eho")),
+    "48.4.2" to listOf(AccentIcon("bzd", pixels = "ejn")),
 )
 
 /** The drawables to recolor on this build, or a refusal. */
@@ -349,11 +351,12 @@ internal fun missingAccentIconRefusal(name: String): String =
  * can't change. On 48.3.3 `by1` is the count pill the bottom bar puts on the Inbox tab (the tab
  * logic builds it in code and loads it through PreDrawableInflate) and `bz7` is the plain dot on a
  * tab or beside a list row. The LIVE bubble over the Inbox tab reads UIShapePrimary, so without
- * these it took the accent while the count under it stayed red (#192). AccentColorPaletteTest holds
- * each declared build's fixture to its entry here.
+ * these it took the accent while the count under it stayed red (#192). 48.4.2 renamed them `c0x` and
+ * `c23`, the same files byte for byte (`by1` has two identical siblings, and `c0x` is the one that
+ * keeps its place among them). AccentColorPaletteTest holds each declared build's fixture to its entry here.
  */
 internal val ACCENT_BADGES: Map<String, List<String>> = linkedMapOf(
-    "48.3.3" to listOf("by1", "bz7"),
+    "48.4.2" to listOf("c0x", "c23"),
 )
 
 /** The badge drawables to recolor on this build, or a refusal. */

@@ -64,8 +64,8 @@ class SeekbarExtrasAnchorsTest {
             assertEquals("Lcom/ss/android/ugc/aweme/feed/model/Aweme;", bottomFields["LLLFFI"])
             assertEquals("Z", bottomFields["LLJLLL"])
             assertTrue("Landscape player delegate", "LLLIILIL" in bottomFields)
-            assertTrue(build.byType.getValue("LX/050x;").methods.any {
-                it.name == "LIZ" && it.parameterTypes == listOf("LX/03Ll;", "Ljava/lang/Class;", "Ljava/lang/String;")
+            assertTrue(build.byType.getValue("LX/05VQ;").methods.any {
+                it.name == "LIZ" && it.parameterTypes == listOf("LX/03jd;", "Ljava/lang/Class;", "Ljava/lang/String;")
             })
             assertTrue(build.byType.containsKey(landscape + "component/ability/LandscapeFeedPlayerAbility;"))
             val component = build.byType.values.single { it.type.endsWith("/LandscapeFeedPlayerComponent;") }
@@ -80,7 +80,7 @@ class SeekbarExtrasAnchorsTest {
             })
             val landscapePanel = build.byType.getValue(landscape + "LandscapeFragmentPanel;")
             assertTrue(landscapePanel.methods.any {
-                it.name == "t3" && it.parameterTypes.isEmpty() && it.returnType == "LX/03Ll;"
+                it.name == "t3" && it.parameterTypes.isEmpty() && it.returnType == "LX/03jd;"
             })
             val fields = owner.fields.associate { it.name to it.type }
             assertEquals("Lcom/ss/android/ugc/aweme/feed/model/Aweme;", fields["LLJZIJLIL"])

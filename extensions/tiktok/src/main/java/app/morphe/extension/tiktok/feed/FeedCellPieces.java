@@ -24,7 +24,7 @@ import app.morphe.extension.shared.settings.preference.LogBufferManager;
  */
 public final class FeedCellPieces implements LogBufferManager.ReportSection {
     static final String TITLE = "PIECES ON VIDEOS";
-    /** More kinds than TikTok 48.3.3 has, so nothing is left out and a changed build can't grow it. */
+    /** More kinds than TikTok 48.4.2 has, so nothing is left out and a changed build can't grow it. */
     static final int MAX_PIECES = 256;
     private static final int PER_LINE = 6;
 

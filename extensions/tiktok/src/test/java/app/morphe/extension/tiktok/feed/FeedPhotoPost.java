@@ -19,7 +19,7 @@ import android.widget.ImageView;
  * (1485 of 2061 px), all of it for one cropped to the page.
  */
 final class FeedPhotoPost {
-    static final String PAGER_NAME = "48.3.3:srx";
+    static final String PAGER_NAME = "48.4.2:t7n";
     static final int PAGER_ID = 0x7f0a5b5e;
     /** What a photo shown whole leaves under its frame for the caption. */
     private static final int CAPTION = 576;

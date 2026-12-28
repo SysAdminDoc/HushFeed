@@ -455,6 +455,63 @@ public class StoryOverLiveTest {
         }
     }
 
+    /** 48.4.2's ViewModel: R8 renamed the class (`LX/00GP;`) and kept its Kotlin internal clear. */
+    public abstract static class RenamedViewModel {
+        public final void clear$lifecycle_viewmodel_release() {
+        }
+    }
+
+    static final class RenamedVM extends RenamedViewModel {
+        private final Machine machine = new Machine();
+
+        Machine machine() {
+            return machine;
+        }
+    }
+
+    static final class RenamedDelegate {
+        final RenamedVM model = new RenamedVM();
+
+        RenamedVM model() {
+            return model;
+        }
+    }
+
+    public static final class RenamedPicture extends View {
+        private final Map<Business, Object> active;
+        final RenamedDelegate delegate = new RenamedDelegate();
+
+        RenamedPicture(Map<Business, Object> active) {
+            super(RuntimeEnvironment.getApplication());
+            this.active = active;
+        }
+
+        private RenamedDelegate getAvatarDelegate() {
+            return delegate;
+        }
+
+        public Map<Business, Object> getCurrentActiveBusiness() {
+            return active;
+        }
+
+        public String getUid() {
+            return "story-creator";
+        }
+    }
+
+    @Test public void theViewModelIsFoundWhenR8RenamesAndroidXsViewModel() {
+        Settings.OPEN_STORY_OVER_LIVE.save(true);
+        Map<Business, Object> active = new EnumMap<>(Business.class);
+        active.put(Business.LIVE, new Object());
+        RenamedPicture picture = new RenamedPicture(active);
+        picture.delegate.model.machine().add("ring", new Candidate(Business.LIVE, new Object(), 1),
+                new Candidate(Business.STORY, new UnseenStory(opener), 3));
+
+        assertTrue("the first tap opens the Story", StoryOverLive.openStory(picture.getCurrentActiveBusiness(), picture));
+        assertEquals(1, opener.taps.size());
+        assertSame(picture, opener.taps.get(0));
+    }
+
     @Test public void theStoryIsFoundBehindTheViewModelsLazyWhenItsGetterIsGone() {
         Settings.OPEN_STORY_OVER_LIVE.save(true);
         Map<Business, Object> active = new EnumMap<>(Business.class);

@@ -53,7 +53,7 @@ import java.util.Set;
 public class WideVideoTest {
     @Rule public final SettingsContextRule settingsContext = new SettingsContextRule();
 
-    /** A 16:9 video at the width of a 1080 px screen, in the space 48.3.3 gives it there. */
+    /** A 16:9 video at the width of a 1080 px screen, in the space 48.4.2 gives it there. */
     private static final int WIDTH = 1080;
     private static final int HEIGHT = 608;
     private static final int SPACE = 2219;

@@ -38,7 +38,7 @@ import org.robolectric.RobolectricTestRunner;
 import org.robolectric.annotation.Config;
 
 /**
- * #552: what TikTok's server answers the LIVE sheets drawn as web pages, in the shapes 48.3.3's
+ * #552: what TikTok's server answers the LIVE sheets drawn as web pages, in the shapes 48.4.2's
  * Viewer rankings page and battle models read, and what the page gets of it.
  */
 @RunWith(RobolectricTestRunner.class)

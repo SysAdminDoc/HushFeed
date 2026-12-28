@@ -19,6 +19,7 @@ import app.morphe.util.namedRegisters
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.ClassDef
 import com.android.tools.smali.dexlib2.iface.Method
+import com.android.tools.smali.dexlib2.iface.instruction.Instruction
 import com.android.tools.smali.dexlib2.iface.instruction.OffsetInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
@@ -26,7 +27,7 @@ import com.android.tools.smali.dexlib2.iface.reference.StringReference
 import com.android.tools.smali.dexlib2.iface.reference.TypeReference
 
 internal const val CHAT_INTERVAL = "public_screen_first_interval"
-private const val CHANNEL = "Lcom/bytedance/android/livesdk/dataChannel/"
+private const val DATA_CHANNEL = "Lcom/bytedance/ies/sdk/datachannel/DataChannel;"
 private const val CONTROLS = "Lapp/morphe/extension/tiktok/live/LiveControls;"
 
 internal fun hookLiveChatTranslation() {
@@ -34,12 +35,26 @@ internal fun hookLiveChatTranslation() {
     installChatTranslation(owner, { classDefBy(it) }) { mutableClassDefBy(it.definingClass).findMutableMethodOf(it) }
 }
 
+/**
+ * The public screen's setup: it loads [CHAT_INTERVAL] and builds the two chat translators. Up to
+ * 48.3.3 it was also known by the LiveAutoTranslateNotify channel it reads, but 48.4.2's R8
+ * renamed every livesdk dataChannel class, and androidx.lifecycle with them.
+ */
 internal fun chatSetup(owner: ClassDef) = owner.methods.singleOrNull { method ->
     method.returnType == "V" && method.parameterTypes.size == 1 &&
         method.implementation?.instructions?.any { it.getReference<StringReference>()?.string == CHAT_INTERVAL } == true &&
-        method.implementation!!.instructions.any {
-            it.getReference<TypeReference>()?.type == "${CHANNEL}LiveAutoTranslateNotify;"
-        }
+        translatorInits(method.implementation!!.instructions.toList()).size == 2
+}
+
+/**
+ * The translators' constructors, `(owner, J, J, String, Z, Looper)`. The owner is androidx's
+ * LifecycleOwner up to 48.3.3 and R8's `LX/00HB;` for it on 48.4.2, so any object type passes.
+ */
+internal fun translatorInits(code: List<Instruction>) = code.indices.filter { i ->
+    val method = code[i].getReference<MethodReference>()
+    val types = method?.parameterTypes?.map { it.toString() }
+    method?.name == "<init>" && types != null && types.size == 6 && types[0].startsWith("L") &&
+        types.drop(1) == listOf("J", "J", "Ljava/lang/String;", "Z", "Landroid/os/Looper;")
 }
 
 /**
@@ -51,12 +66,7 @@ internal fun chatSetup(owner: ClassDef) = owner.methods.singleOrNull { method ->
 internal fun installChatTranslation(owner: ClassDef, lookup: (String) -> ClassDef, edit: (Method) -> MutableMethod) {
     val setup = edit(checkNotNull(chatSetup(owner)))
     val code = setup.implementation!!.instructions.toList()
-    val inits = code.indices.filter { i ->
-        val method = code[i].getReference<MethodReference>()
-        method?.name == "<init>" && method.parameterTypes.map { it.toString() } == listOf(
-            "Landroidx/lifecycle/LifecycleOwner;", "J", "J", "Ljava/lang/String;", "Z", "Landroid/os/Looper;",
-        )
-    }
+    val inits = translatorInits(code)
     check(inits.size == 2)
     val translator = lookup(inits.map { code[it].getReference<MethodReference>()!!.definingClass }.distinct().single())
     val stores = inits.map { code[it + 1].getReference<FieldReference>()!! }
@@ -71,8 +81,16 @@ internal fun installChatTranslation(owner: ClassDef, lookup: (String) -> ClassDe
     val offered = code[branch - 1].getReference<FieldReference>()!!
     val (answer, receiver) = code[branch - 1].namedRegisters()
     check(offered.definingClass == owner.type && code[branch].namedRegisters().single() == answer)
-    val anchor = code.indexOfFirst { it.getReference<TypeReference>()?.type == "${CHANNEL}UserIsAnchorChannel;" }
-    check(anchor >= 0)
+    // Whether the viewer hosts the room: the setup's first Boolean read from the room's data
+    // channel (UserIsAnchorChannel, real-named up to 48.3.3 and renamed by 48.4.2's R8).
+    val anchor = code.indices.firstOrNull { i ->
+        i >= 3 && code[i].opcode == Opcode.CHECK_CAST &&
+            code[i].getReference<TypeReference>()?.type == "Ljava/lang/Boolean;" &&
+            code[i - 3].opcode == Opcode.CONST_CLASS && code[i - 2].getReference<MethodReference>()?.let {
+                it.definingClass == DATA_CHANNEL && it.parameterTypes.map(CharSequence::toString) == listOf("Ljava/lang/Class;")
+            } == true
+    } ?: -1
+    check(anchor in 0 until branch)
     val role = (anchor until branch).first { code[it].getReference<MethodReference>()?.name == "booleanValue" } + 1
     val host = code[role].namedRegisters().single()
     check(code[role].opcode == Opcode.MOVE_RESULT && (role + 1 until branch).none {

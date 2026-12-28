@@ -31,7 +31,7 @@ import org.robolectric.annotation.Config;
 public class CaptionTranslationsTest {
     @Rule public final SettingsContextRule context = new SettingsContextRule();
 
-    /** CaptionLanguage as 48.3.3 has it, the server's word on live translation included. */
+    /** CaptionLanguage as 48.4.2 has it, the server's word on live translation included. */
     public static final class Language {
         public final String languageCode;
         public final long languageId;

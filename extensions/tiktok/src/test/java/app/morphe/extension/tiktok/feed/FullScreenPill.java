@@ -11,7 +11,7 @@ import android.widget.FrameLayout;
 import android.widget.RelativeLayout;
 
 /**
- * TikTok's Full screen button for a wide video, as 48.3.3 hangs it in a cell's widget layer: a slot
+ * TikTok's Full screen button for a wide video, as 48.4.2 hangs it in a cell's widget layer: a slot
  * beside the caption, with the button two frames down. {@link #place} is TikTok's own rule, run on
  * each layout. The slot goes 12 dp under the picture while that leaves 42 dp over the caption, and
  * 12 dp over the caption otherwise. Both ends are read off the layout, so a layer this app lifted

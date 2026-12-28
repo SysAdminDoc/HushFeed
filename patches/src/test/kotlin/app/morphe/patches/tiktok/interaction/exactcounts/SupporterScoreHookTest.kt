@@ -35,8 +35,8 @@ class SupporterScoreHookTest {
         assertTrue(liveControlsPatch !in showExactCountsPatch.dependencies)
     }
 
-    private val row = "LX/1Acw;"
-    private val formatter = "LX/1Cfn;"
+    private val row = "LX/16Vs;"
+    private val formatter = "LX/175v;"
 
     // 21 registers as on 48.0.2: Z in v17, J in v18 and v19, the row in v20, past a 4-bit field.
     private val stock = """
@@ -53,7 +53,7 @@ class SupporterScoreHookTest {
         assertNotNull(field)
         assertEquals("$row->LIZIZ:J", "${field!!.definingClass}->${field.name}:${field.type}")
         assertNull("a read handed to another class's formatter isn't the score",
-            scoreText(stock).supporterScoreField("LX/0BEv;"))
+            scoreText(stock).supporterScoreField("LX/0B6J;"))
         assertNull("a long of another type isn't the row's", scoreText("""
             move-object/from16 v0, p3
             iget-wide v1, v0, LX/0Other;->LIZIZ:J
@@ -97,7 +97,7 @@ class SupporterScoreHookTest {
 
     private fun scoreText(body: String) = MutableMethod(
         ImmutableMethod(
-            "LX/1Acy;",
+            "LX/16Vt;",
             "LIZ",
             listOf(
                 ImmutableMethodParameter("Z", null, null),

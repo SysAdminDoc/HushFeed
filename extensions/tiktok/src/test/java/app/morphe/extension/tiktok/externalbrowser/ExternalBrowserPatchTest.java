@@ -112,7 +112,7 @@ public class ExternalBrowserPatchTest {
         assertFalse(ExternalBrowserPatch.openStoryLink(new Object(), new Object()));
     }
 
-    /** A news link as TikTok 48.3.3 reads it: its own page, with the address in url (#764). */
+    /** A news link as TikTok 48.4.2 reads it: its own page, with the address in url (#764). */
     @Test public void aNewsLinkGivesThePageItsAddressNames() {
         String page = "https://www.cnn.com/2026/12/19/middleeast/story?a=1&b=two%20words";
         String once = android.net.Uri.encode(page);

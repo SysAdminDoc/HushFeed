@@ -24,22 +24,22 @@ class AccentColorWallpaperTest {
         val styles = parse(
             """
             <resources>
-              <style name="zl"><item name="aht">#fffe2c55</item><item name="ahu">#99fe2c55</item><item name="ahx">#21fe2c55</item><item name="agt">#ffff4c3a</item></style>
-              <style name="a_c"><item name="ahx">#ffffffff</item><item name="ayy">#ffb50030</item></style>
-              <style name="zh"><item name="a0x">?attr/aht</item></style>
-              <style name="zn"><item name="ajl">#fe2c55</item></style>
+              <style name="zl"><item name="akd">#fffe2c55</item><item name="ake">#99fe2c55</item><item name="akh">#21fe2c55</item><item name="agt">#ffff4c3a</item></style>
+              <style name="a_c"><item name="akh">#ffffffff</item><item name="b1i">#ffb50030</item></style>
+              <style name="zh"><item name="a0x">?attr/akd</item></style>
+              <style name="zn"><item name="am6">#fe2c55</item></style>
             </resources>
             """.trimIndent(),
         )
         val literals = mutableSetOf<String>()
 
-        val changed = recolorAccentItems(styles, accentTokens("48.3.3"), accentRecolor(true, TIKTOK_ACCENT, literals))
+        val changed = recolorAccentItems(styles, accentTokens("48.4.2"), accentRecolor(true, TIKTOK_ACCENT, literals))
 
-        assertEquals("a see-through red still counts as found", setOf("aht", "ahu", "ahx", "ayy", "ajl"), changed)
+        assertEquals("a see-through red still counts as found", setOf("akd", "ake", "akh", "b1i", "am6"), changed)
         assertEquals(
             listOf(
                 "@color/hushfeed_accent_fe2c55", "#99fe2c55", "#21fe2c55", "#ffff4c3a", "#ffffffff",
-                "@color/hushfeed_accent_b50030", "?attr/aht", "@color/hushfeed_accent_fe2c55",
+                "@color/hushfeed_accent_b50030", "?attr/akd", "@color/hushfeed_accent_fe2c55",
             ),
             values(styles),
         )
@@ -48,10 +48,10 @@ class AccentColorWallpaperTest {
 
     @Test
     fun `without the wallpaper choice the recolor is the preset shade, as before`() {
-        val styles = parse("""<resources><style name="zl"><item name="aht">#fffe2c55</item></style></resources>""")
+        val styles = parse("""<resources><style name="zl"><item name="akd">#fffe2c55</item></style></resources>""")
         val literals = mutableSetOf<String>()
 
-        recolorAccentItems(styles, accentTokens("48.3.3"), accentRecolor(false, "#2D7FF9", literals))
+        recolorAccentItems(styles, accentTokens("48.4.2"), accentRecolor(false, "#2D7FF9", literals))
 
         assertEquals(listOf("#ff2d7ff9"), values(styles))
         assertTrue(literals.isEmpty())

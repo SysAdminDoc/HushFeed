@@ -39,10 +39,21 @@ internal const val INBOX_RESULT_FRAGMENT = "Lcom/ss/android/ugc/aweme/notificati
 internal const val INBOX_LIST_CHANGE_CONFIG = "Lcom/ss/android/ugc/aweme/inbox/widget/change/InboxListChangeConfigModel;"
 internal const val INBOX_INDICES_GATE = "hushLoadedInboxIndicesEnabled"
 
+/**
+ * PowerList's ListState publication, the static `LIZ(ListState, List, Z, Z, Runnable, I)V`. ListState
+ * kept its real name (com.bytedance.ies.powerlist.ListState) up to 48.3.3, and 48.4.2's R8 renamed
+ * it, so it's known as the abstract class holding its listeners' CopyOnWriteArrayList whose static
+ * takes the class itself first.
+ */
 internal object InboxListPublication : Fingerprint(
-    definingClass = "Lcom/bytedance/ies/powerlist/ListState;", name = "LIZ", returnType = "V",
-    parameters = listOf("Lcom/bytedance/ies/powerlist/ListState;", "Ljava/util/List;", "Z", "Z", "Ljava/lang/Runnable;", "I"),
+    name = "LIZ", returnType = "V", accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.STATIC),
+    parameters = listOf("L", "Ljava/util/List;", "Z", "Z", "Ljava/lang/Runnable;", "I"),
+    custom = { method, classDef -> isListStatePublication(method, classDef) },
 )
+
+internal fun isListStatePublication(method: Method, owner: ClassDef) =
+    method.parameterTypes.firstOrNull()?.toString() == owner.type && AccessFlags.ABSTRACT.isSet(owner.accessFlags) &&
+        owner.fields.any { it.type == "Ljava/util/concurrent/CopyOnWriteArrayList;" }
 internal object InboxStubPublication : Fingerprint(
     definingClass = "Lcom/bytedance/ies/powerlist/PowerStub;", name = "onChanged", returnType = "V",
     parameters = listOf("Ljava/lang/Object;"),
@@ -230,7 +241,7 @@ internal fun MutableMethod.loadedRefreshHook(checkOnly: Boolean = false) {
 }
 
 internal fun MutableMethod.loadedPublicationHook(checkOnly: Boolean = false) {
-    check(definingClass == "Lcom/bytedance/ies/powerlist/ListState;" && name == "LIZ" && parameterTypes.size == 6)
+    check(name == "LIZ" && parameterTypes.size == 6 && parameterTypes.first().toString() == definingClass)
     check(implementation!!.registerCount - 5 <= 255) { "Loaded Inbox publication register changed" }
     if (checkOnly) return
     addInstructions(0, """

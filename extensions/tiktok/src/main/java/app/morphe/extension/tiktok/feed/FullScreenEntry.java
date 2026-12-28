@@ -28,7 +28,7 @@ import java.util.WeakHashMap;
  */
 final class FullScreenEntry {
     private static final int GAP_DP = 12;
-    /** How far above the bound view its slot can be: two frames on 48.3.3. */
+    /** How far above the bound view its slot can be: two frames on 48.4.2. */
     private static final int MOST_FRAMES = 5;
     /** The views TikTok bound the button with, one for each cell it built. */
     private static final Map<View, Boolean> NOTED = new WeakHashMap<>();

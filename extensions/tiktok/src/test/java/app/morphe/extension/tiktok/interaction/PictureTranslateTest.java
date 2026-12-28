@@ -285,9 +285,9 @@ public class PictureTranslateTest {
     /** The crop screen: a 2:1 picture across the top, the crop frame over it, "..." in the corner. */
     private VisualSearchDetailSingleActivity cropScreen(Frame[] frame, boolean mirrored) {
         VisualSearchDetailSingleActivity activity = screen(VisualSearchDetailSingleActivity.class);
-        CropTranslateButton.putIdForTests("48.3.3:qw", MORE);
-        CropTranslateButton.putIdForTests("48.3.3:q0", FRAME);
-        CropTranslateButton.putIdForTests("48.3.3:q1", PICTURE);
+        CropTranslateButton.putIdForTests("48.4.2:rd", MORE);
+        CropTranslateButton.putIdForTests("48.4.2:qh", FRAME);
+        CropTranslateButton.putIdForTests("48.4.2:qi", PICTURE);
         FrameLayout root = new FrameLayout(activity);
         ImageView picture = new ImageView(activity);
         picture.setId(PICTURE);

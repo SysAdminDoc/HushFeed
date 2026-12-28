@@ -39,6 +39,7 @@ import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
+import com.android.tools.smali.dexlib2.iface.reference.Reference
 import com.android.tools.smali.dexlib2.iface.reference.TypeReference
 import org.w3c.dom.Element
 
@@ -126,11 +127,14 @@ internal fun readyLookupIn(method: Method): Result<ReadyLookup> {
 internal const val LIGHT_INTERACTION_SERVICE =
     "Lcom/ss/android/ugc/aweme/im/lightinteract/api/platform/service/ILightInteractionPlatformService;"
 
+/** The package of TikTok's light interactions, where the service's one implementation lives too. */
+private const val LIGHT_INTERACTION_PACKAGE = "Lcom/ss/android/ugc/aweme/im/lightinteract/"
+
 /**
  * The chat's own spark send (#626): the streak quick action in a chat, which takes TikTok's
  * SPARK_V1 light interaction and hands it, with the spark tracking, to the light interaction
  * service's message send. The action bar press that names spark_v1 only notes the tap for the
- * bar and sends nothing. TikTok keeps more than one such quick action. They make the same send.
+ * bar and sends nothing. 48.3.3 kept two such quick actions, making the same send; 48.4.2 keeps one.
  */
 internal object ChatSparkSendFingerprint : Fingerprint(
     returnType = "V",
@@ -139,17 +143,29 @@ internal object ChatSparkSendFingerprint : Fingerprint(
 )
 
 /**
- * The calls the chat's spark makes: the static that hands over TikTok's light interaction
- * service, and the service's message send. The send takes the name, the chat, the person, the
- * message's extras, the tracking, five things the chat leaves empty, a send listener and one more
- * empty one.
+ * The calls the chat's spark makes: what hands over TikTok's light interaction service, and the
+ * service's message send. The send takes the name, the chat, the person, the message's extras, the
+ * tracking, five things the chat leaves empty, a send listener and one more empty one.
+ *
+ * Up to 48.3.3 the service came from a static getter ([service] a method) and the send went
+ * through the service's interface. 48.4.2's R8 folded the interface into its one implementation,
+ * `LightInteractionManager`: the chat reads that class's static instance ([service] a field) and
+ * calls the send on the class itself ([interfaceSend] false).
  */
 internal class LightInteractionSend(
-    val service: MethodReference,
+    val service: Reference,
     val send: MethodReference,
+    val interfaceSend: Boolean,
 ) {
     /** The send listener's type, which TikTok calls as the send goes, or fails. */
     val listener: String get() = send.parameterTypes[9].toString()
+
+    /** The type the service is handed over as: the interface, or the class R8 folded it into. */
+    val serviceType: String get() = when (service) {
+        is MethodReference -> service.returnType
+        is FieldReference -> service.type
+        else -> throw IllegalStateException("the service comes from $service")
+    }
 }
 
 /** The spark send in a chat's quick action, or a message saying which part is missing. */
@@ -159,22 +175,33 @@ internal fun lightInteractionSendIn(method: Method): Result<LightInteractionSend
     if (instructions.none { it.opcode == Opcode.SGET_OBJECT && it.getReference<FieldReference>()?.name == "SPARK_V1" }) {
         return missing("no SPARK_V1 read")
     }
-    val sends = instructions
-        .filter { it.opcode == Opcode.INVOKE_INTERFACE || it.opcode == Opcode.INVOKE_INTERFACE_RANGE }
-        .mapNotNull { it.getReference<MethodReference>() }
-        .filter { call ->
-            val parameters = call.parameterTypes.map { it.toString() }
-            call.definingClass == LIGHT_INTERACTION_SERVICE && call.returnType == "V" && parameters.size == 11 &&
-                parameters.subList(0, 3).all { it == "Ljava/lang/String;" } &&
-                parameters[3] == "Ljava/util/Map;" && parameters[4] == "Ljava/util/Map;" &&
-                parameters[9].startsWith("L")
-        }.distinctBy { it.toString() }
+    val calls = instructions.mapNotNull { instruction ->
+        val interfaceCall = instruction.opcode == Opcode.INVOKE_INTERFACE || instruction.opcode == Opcode.INVOKE_INTERFACE_RANGE
+        val virtualCall = instruction.opcode == Opcode.INVOKE_VIRTUAL || instruction.opcode == Opcode.INVOKE_VIRTUAL_RANGE
+        if (!interfaceCall && !virtualCall) return@mapNotNull null
+        instruction.getReference<MethodReference>()?.let { it to interfaceCall }
+    }
+    val sends = calls.filter { (call, interfaceCall) ->
+        val parameters = call.parameterTypes.map { it.toString() }
+        (if (interfaceCall) call.definingClass == LIGHT_INTERACTION_SERVICE else call.definingClass.startsWith(LIGHT_INTERACTION_PACKAGE)) &&
+            call.returnType == "V" && parameters.size == 11 &&
+            parameters.subList(0, 3).all { it == "Ljava/lang/String;" } &&
+            parameters[3] == "Ljava/util/Map;" && parameters[4] == "Ljava/util/Map;" &&
+            parameters[9].startsWith("L")
+    }.distinctBy { it.first.toString() }
     if (sends.size != 1) return missing("${sends.size} light interaction message sends")
-    val service = instructions.filter { it.opcode == Opcode.INVOKE_STATIC }
-        .mapNotNull { it.getReference<MethodReference>() }
-        .firstOrNull { it.parameterTypes.isEmpty() && it.returnType == LIGHT_INTERACTION_SERVICE }
-        ?: return missing("nothing hands over the light interaction service")
-    return Result.success(LightInteractionSend(service, sends.single()))
+    val (send, interfaceSend) = sends.single()
+    val service: Reference = if (interfaceSend) {
+        instructions.filter { it.opcode == Opcode.INVOKE_STATIC }
+            .mapNotNull { it.getReference<MethodReference>() }
+            .firstOrNull { it.parameterTypes.isEmpty() && it.returnType == LIGHT_INTERACTION_SERVICE }
+    } else {
+        // The class's own static instance of itself, the singleton the folded getter returned.
+        instructions.filter { it.opcode == Opcode.SGET_OBJECT }
+            .mapNotNull { it.getReference<FieldReference>() }
+            .firstOrNull { it.definingClass == send.definingClass && it.type == send.definingClass }
+    } ?: return missing("nothing hands over the light interaction service")
+    return Result.success(LightInteractionSend(service, send, interfaceSend))
 }
 
 /**
@@ -184,9 +211,14 @@ internal fun lightInteractionSendIn(method: Method): Result<LightInteractionSend
  * range call over them. The five the chat leaves empty, and the last, are cleared to null so each
  * passes as the type the send names, and the listener is cast to TikTok's.
  */
-internal fun LightInteractionSend.bridge() = """
-    invoke-static {}, $service
-    move-result-object p0
+internal fun LightInteractionSend.bridge(): String {
+    val handOver = when (service) {
+        is MethodReference -> "invoke-static {}, $service\n    move-result-object p0"
+        else -> "sget-object p0, $service"
+    }
+    val call = if (interfaceSend) "invoke-interface/range" else "invoke-virtual/range"
+    return """
+    $handOver
     if-eqz p0, :no_service
     const/16 p6, 0x0
     const/16 p7, 0x0
@@ -194,13 +226,14 @@ internal fun LightInteractionSend.bridge() = """
     const/16 p9, 0x0
     const/16 p11, 0x0
     check-cast p10, $listener
-    invoke-interface/range {p0 .. p11}, $send
+    $call {p0 .. p11}, $send
     const/4 p0, 0x1
     return p0
     :no_service
     const/4 p0, 0x0
     return p0
 """
+}
 
 /**
  * Where the quick reply's send ends (#626): the call to the chat sender and the register the

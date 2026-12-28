@@ -23,20 +23,20 @@ class SharePanelFixturesTest {
     @Test
     fun `every declared native panel safely reports its action row in both layouts`() {
         val expected = mapOf(
-            "48.3.3" to ("LX/0wbX;" to 0x7f0a0141),
+            "48.4.2" to ("LX/1HAt;" to 0x7f0a0144),
         )
         assertEquals(Fixtures.declaredVersions().toSet(), expected.keys)
         Fixtures.forEachDeclared { apk ->
             val version = Fixtures.versionOf(apk)
             val container = Fixtures.dexContainer(apk, Opcodes.getDefault())
             val classes = container.dexEntryNames.flatMap { container.getEntry(it)!!.dexFile.classes }
-            val bar = classes.single { it.type == "LX/0wbY;" }
+            val bar = classes.single { it.type == "LX/1H2s;" }
             val bind = MutableMethod(bar.methods.single { PostActionRowFingerprint.takes(it, bar) })
             bind.arrangePostActions()
             val rowCalls = bind.implementation!!.instructions.mapNotNull { it.getReference<MethodReference>()?.name }
             assertEquals(listOf("actionBar", "menuActions", "setData"),
                 rowCalls.filter { it in listOf("actionBar", "menuActions", "setData") })
-            val ownerOfSheet = classes.single { it.type == "LX/0AJm;" }
+            val ownerOfSheet = classes.single { it.type == "LX/0AhR;" }
             val show = MutableMethod(ownerOfSheet.methods.single { PostSheetFingerprint.takes(it, ownerOfSheet) })
             assertEquals(false, AccessFlags.STATIC.isSet(show.accessFlags))
             show.sizePostSheet()
@@ -46,13 +46,13 @@ class SharePanelFixturesTest {
             val asked = asks.indexOfFirst { it.startsWith("$post->start(") }
             assertEquals(listOf(
                 "$post->tallest(Landroid/content/Context;)I",
-                "LX/0KwV;->LIZJ(II)V",
-                "LX/0KwV;->LJIIL(I)V",
+                "LX/0K2B;->LIZJ(II)V",
+                "LX/0K2B;->LJIIL(I)V",
             ), asks.subList(asked + 1, asked + 4))
             // The builder keeps the two heights, and the sheet hands them to its view, which has
             // the accessors the extension settles them with.
             val sheet = classes.single { it.type == "Lcom/bytedance/tux/sheet/sheet/TuxSheet;" }
-            val kept = classes.single { it.type == "LX/0KwV;" }.methods
+            val kept = classes.single { it.type == "LX/0K2B;" }.methods
                 .single { it.name == "LIZJ" && it.parameterTypes.map(Any::toString) == listOf("I", "I") }
                 .implementation!!.instructions.filter { it.opcode == Opcode.IPUT }
                 .sortedBy { (it as TwoRegisterInstruction).registerA }

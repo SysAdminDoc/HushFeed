@@ -171,7 +171,7 @@ class SearchRewardsStorageTest {
     ): Method {
         val flags = AccessFlags.PUBLIC.value or AccessFlags.FINAL.value or (if (static) AccessFlags.STATIC.value else 0)
         val method = MutableMethod(ImmutableMethod(
-            "LX/0Kd7;", "LIZLLL", parameters.map { ImmutableMethodParameter(it, null, null) },
+            "LX/0LiR;", "LIZLLL", parameters.map { ImmutableMethodParameter(it, null, null) },
             "Ljava/lang/Object;", flags, null, null, ImmutableMethodImplementation(registers, emptyList(), null, null),
         ))
         val ask = if (asksTheFile) {
@@ -199,17 +199,17 @@ class SearchRewardsStorageTest {
         method.addInstructionsWithLabels(
             0,
             """
-                sget-object v4, LX/0AER;->LIZIZ:LX/0AER;
+                sget-object v4, LX/0AdD;->LIZIZ:LX/0AdD;
                 const/4 v2, 0x0
                 const-string v1, "$feature"
                 const/4 v0, 0x0
-                invoke-virtual {v4, v2, v1, v0}, LX/0AER;->LJI(Landroidx/fragment/app/Fragment;Ljava/lang/String;Z)Z
+                invoke-virtual {v4, v2, v1, v0}, LX/0AdD;->LJIIJ(Landroidx/fragment/app/Fragment;Ljava/lang/String;Z)Z
                 move-result v3
                 const/4 v2, 0x0
                 const-string v1, "$key"
                 invoke-static {v$boxed}, Ljava/lang/Boolean;->valueOf(Z)Ljava/lang/Boolean;
                 move-result-object v0
-                invoke-interface {v2, v0, v1}, LX/0EHl;->LIZJ(Ljava/lang/Object;Ljava/lang/String;)Z
+                invoke-interface {v2, v0, v1}, LX/0E4H;->LIZJ(Ljava/lang/Object;Ljava/lang/String;)Z
                 sget-object v0, Lkotlin/Unit;->LIZ:Lkotlin/Unit;
                 return-object v0
             """,

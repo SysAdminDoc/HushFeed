@@ -43,7 +43,7 @@ public final class LocationBadgeFilter implements IFilter {
     static final String TITLE_REASON = "titleTag";
     /**
      * Strips that name the film, show, short drama, book, podcast or game a video is about (#774).
-     * Every key is one TikTok 48.3.3's own code names. News, encyclopedia, sport, ticket and event
+     * Every key is one TikTok 48.4.2's own code names. News, encyclopedia, sport, ticket and event
      * strips stay.
      */
     static final Set<String> TITLE_KEYS = Set.of(
@@ -113,7 +113,7 @@ public final class LocationBadgeFilter implements IFilter {
 
     /**
      * The key TikTok gives a strip the server sent without one, by the strip's type number, for the
-     * strips the switches here take out. The table is TikTok 48.3.3's own: its feed fills the key in
+     * strips the switches here take out. The table is TikTok 48.4.2's own: its feed fills the key in
      * while a video is bound, so a strip read before that is still known (#773).
      */
     @Nullable

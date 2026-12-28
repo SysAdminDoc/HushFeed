@@ -57,7 +57,7 @@ public class PageUnderBarTest {
         Context context = RuntimeEnvironment.getApplication();
         Utils.setContext(context);
         VideoOverlayHider.resolveForTests("view_rootview", CELL_ID);
-        VideoOverlayHider.resolveForTests("48.3.3:q7i", BAR_ID);
+        VideoOverlayHider.resolveForTests("48.4.2:qn7", BAR_ID);
         SeeThroughBottomBar.reset();
         Settings.SEE_THROUGH_BOTTOM_BAR.save(true);
         Settings.FLOATING_BOTTOM_BAR.save(true);
@@ -70,7 +70,7 @@ public class PageUnderBarTest {
         Settings.FLOATING_BOTTOM_BAR.save(false);
         SeeThroughBottomBar.reset();
         VideoOverlayHider.resolveForTests("view_rootview", 0);
-        VideoOverlayHider.resolveForTests("48.3.3:q7i", 0);
+        VideoOverlayHider.resolveForTests("48.4.2:qn7", 0);
     }
 
     /** The main window: host, mask, the frame the pages hang in, and the tab bar over it. */
@@ -614,7 +614,7 @@ public class PageUnderBarTest {
     }
 
     /**
-     * The user's own profile runs on under the bar by TikTok's own layout on 48.3.3, its grid
+     * The user's own profile runs on under the bar by TikTok's own layout on 48.4.2, its grid
      * reaching the frame's bottom with no room kept for the tabs. The strip the pill stands in
      * drew a band across the grid there (#582), with Pages under the bar off or on.
      */
@@ -784,7 +784,7 @@ public class PageUnderBarTest {
     }
 
     /**
-     * Inbox on 48.3.3: a column shared by weight whose room for the bar is a Space, a view that
+     * Inbox on 48.4.2: a column shared by weight whose room for the bar is a Space, a view that
      * draws nothing and hides itself as it's made. It kept the bar's height from the page, so the
      * layout never took the room and Inbox was left as it was (#776).
      */
@@ -1085,7 +1085,7 @@ public class PageUnderBarTest {
     }
 
     /**
-     * The column the profile's header and pages hang in (LX/0B8S on 48.3.3): it scrolls the header
+     * The column the profile's header and pages hang in (LX/0B8S on 48.4.2): it scrolls the header
      * away before its page's list moves, and answers for that list on the way down.
      */
     private static final class HeaderColumn extends LinearLayout {

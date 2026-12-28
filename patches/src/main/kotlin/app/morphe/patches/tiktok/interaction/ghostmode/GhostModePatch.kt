@@ -39,6 +39,7 @@ import app.morphe.util.cloneMutable
 import app.morphe.util.findMutableMethodOf
 import app.morphe.util.singleOrPatchException
 import app.morphe.util.getReference
+import app.morphe.util.namedRegisters
 import app.morphe.util.numberOfParameterRegisters
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
@@ -202,7 +203,7 @@ internal const val LIVE_FEED_EXTRA = "Lcom/bytedance/android/live/base/model/fee
  * source, a time and its log fields, and it builds the first room's enter config. Its caller then
  * reads the first room's host for the follow status it passes along, so the list's rooms carry
  * their hosts, while the room page they open names none until its enter is answered. Static, and
- * the only method of that shape loading its live_square and related_live_tag log keys on 48.3.3.
+ * the only method of that shape loading its live_square and related_live_tag log keys on 48.4.2.
  */
 internal object LiveListEnterFingerprint : Fingerprint(
     accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.STATIC),
@@ -224,7 +225,7 @@ internal fun MutableMethod.noteLiveList() {
  * video or in a list. It takes the Context, the person and a new enter config, copies the room's
  * and the person's IDs into the config, and opens the room with the person's room data for its
  * stream. The person's name and picture go no further, so the room page names no host until its
- * enter is answered. The only method of that shape with a body that reads the room data on 48.3.3;
+ * enter is answered. The only method of that shape with a body that reads the room data on 48.4.2;
  * the stub TikTok uses without LIVE has the shape too.
  */
 internal object ProfileLiveOpenFingerprint : Fingerprint(
@@ -254,7 +255,7 @@ internal const val INBOX_HANDOVER_SWITCH = "enableInbox"
  * row's view and when it was shown. Before it opens the room it reads whether TikTok's player
  * handover experiment covers the Inbox, and with it on it plays the room's stream in a player of
  * the Inbox's own and hands that player to the room page. Its log key for a player host that
- * couldn't be set up is only here on 48.3.3.
+ * couldn't be set up is only here on 48.4.2.
  */
 internal object InboxLiveOpenFingerprint : Fingerprint(
     accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.STATIC),
@@ -278,9 +279,11 @@ internal class InboxHandover(val index: Int, val flag: Int, val config: Int, val
  * Finds the Inbox's first read of its handover switch, which is the one its handover hangs on,
  * and the registers holding the enter config and notice. The config parameter (p3) moves to a low
  * register first thing, and a null one is replaced, in that same register, with the config the
- * Inbox builds from the notice. Throws by name when the read is gone, when the config is moved
- * some other way or written with anything else before the read, or if a register is past v15.
- * The notice (p1) stays in its own register through that read.
+ * Inbox builds from the notice. On 48.4.2 that register first carries the row's view into the
+ * builder's call, which is fine because only that call reads it before the built config lands.
+ * Throws by name when the read is gone, when the config is moved some other way or written with
+ * anything else before the read, or if a register is past v15. The notice (p1) stays in its own
+ * register through that read.
  */
 internal fun planInboxHandover(method: Method): InboxHandover {
     val code = method.implementation?.instructions?.toList()
@@ -290,6 +293,17 @@ internal fun planInboxHandover(method: Method): InboxHandover {
     val flag = (code[index] as TwoRegisterInstruction).registerA
 
     val first = method.implementation!!.registerCount - method.numberOfParameterRegisters
+    fun builtConfig(i: Int) = code[i].opcode == Opcode.MOVE_RESULT_OBJECT &&
+        code[i - 1].getReference<MethodReference>()?.returnType == ENTER_ROOM_CONFIG
+    // A temporary argument of the config builder: the next write of the register is the built
+    // config, and only the builder's own call reads it in between.
+    fun feedsBuilder(i: Int, register: Int): Boolean {
+        val next = (i + 1..index).firstOrNull { j ->
+            code[j].opcode.setsRegister() && (code[j] as? OneRegisterInstruction)?.registerA == register
+        } ?: return false
+        return builtConfig(next) && register in code[next - 1].namedRegisters() &&
+            (i + 1 until next - 1).none { register in code[it].namedRegisters() }
+    }
     fun movedParameter(offset: Int, label: String): Int {
         val moves = (0 until index).filter {
             code[it].opcode in OBJECT_MOVES && (code[it] as TwoRegisterInstruction).registerB == first + offset
@@ -303,8 +317,7 @@ internal fun planInboxHandover(method: Method): InboxHandover {
             val written = instruction.registerA == register ||
                 (instruction.opcode.setsWideRegister() && instruction.registerA + 1 == register)
             if (!written) continue
-            val built = offset == 3 && instruction.opcode == Opcode.MOVE_RESULT_OBJECT &&
-                code[i - 1].getReference<MethodReference>()?.returnType == ENTER_ROOM_CONFIG
+            val built = offset == 3 && (builtConfig(i) || feedsBuilder(i, register))
             if (!built) throw PatchException("Ghost mode: the Inbox's LIVE open writes something else over its $label.")
         }
         return register

@@ -41,14 +41,9 @@ public class StreakPetTest {
         assertFalse(Settings.HIDE_STREAK_PET.defaultValue);
         Object camera = new Object(), pet = new Object(), share = new Object();
         assertEquals(Arrays.asList(camera, pet, share), page(camera, pet, share));
-        assertFalse(StreakPet.hideAction(20, 20));
 
         Settings.HIDE_STREAK_PET.save(true);
         assertEquals(Arrays.asList(camera, share), page(camera, pet, share));
-        assertTrue(StreakPet.hideAction(20, 20));
-        assertFalse(StreakPet.hideAction(null, 20));
-        assertFalse("the + panel and action bar have different enums", StreakPet.hideAction(4, 20));
-        assertTrue("match the host's type rather than a literal", StreakPet.hideAction(306, 306));
         assertFalse(NotificationControls.hideMessageStreaks());
         assertFalse(NotificationControls.hideStreakPopups());
         var invite = new NotificationControlsTest.Notice("streak_pet_invite_banner");
@@ -56,13 +51,11 @@ public class StreakPetTest {
 
         paused(true);
         assertEquals(Arrays.asList(camera, pet, share), page(camera, pet, share));
-        assertFalse(StreakPet.hideAction(20, 20));
         paused(false);
         Settings.HIDE_STREAK_PET.save(false);
         Settings.HIDE_MESSAGE_STREAKS.save(true);
         Settings.HIDE_STREAK_POPUPS.save(true);
         assertEquals(Arrays.asList(camera, pet, share), page(camera, pet, share));
-        assertFalse(StreakPet.hideAction(20, 20));
     }
 
     @Test public void theWidgetFrameKeepsItsSizeAndRestoresOnlyWhatWeHid() {

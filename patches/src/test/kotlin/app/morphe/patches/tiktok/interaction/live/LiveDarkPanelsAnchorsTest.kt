@@ -370,7 +370,7 @@ class LiveDarkPanelsAnchorsTest {
                 val read = (context - 1 downTo 0).first {
                     original[it].opcode == Opcode.IGET_OBJECT && (original[it] as TwoRegisterInstruction).registerB == labels.strip
                 }
-                assertEquals("${apk.name}: the strip", "LX/1AnS;", ((original[read] as ReferenceInstruction).reference as FieldReference).definingClass)
+                assertEquals("${apk.name}: the strip", "LX/1LdC;", ((original[read] as ReferenceInstruction).reference as FieldReference).definingClass)
             }
 
             // The hook as the patch writes it: right before the card walks the labels, the
@@ -412,7 +412,7 @@ class LiveDarkPanelsAnchorsTest {
             if ("47.4.3" in apk.name) {
                 // X/0wEX finds the box as id/hwn, the ConstraintLayout layout/ha3 draws on
                 // drawable/e9l, a white shape (2026-10-20).
-                assertEquals("${apk.name}: the event module", "LX/1BdI;", bind.definingClass)
+                assertEquals("${apk.name}: the event module", "LX/170I;", bind.definingClass)
                 val module = classes.getValue(bind.definingClass)
                 val hwn = module.methods.any { method ->
                     method.implementation?.instructions?.any { (it as? NarrowLiteralInstruction)?.narrowLiteral == 0x7f0a2ae3 } == true
@@ -475,11 +475,11 @@ class LiveDarkPanelsAnchorsTest {
             assertEquals("${apk.name}: the badge bind", 1, found.size)
             val bind = found.single()
             val calls = badgeTileCalls(bind)!!
-            if ("48.3.3" in apk.name) {
+            if ("48.4.2" in apk.name) {
                 // 48.3.2 inlined the tile into the user bind, and 48.3.3 gives it a bind of its own that
                 // takes the badge. The three branches paint the same lazy View. Another background
                 // belongs to a different View.
-                assertEquals("${apk.name}: the badge module", "LX/16TY;", bind.definingClass)
+                assertEquals("${apk.name}: the badge module", "LX/16KV;", bind.definingClass)
                 assertEquals("${apk.name}: the badge bind", "LJIJI", bind.name)
                 assertEquals("${apk.name}: the badge bind takes the badge", listOf(LIVE_BADGE), bind.parameterTypes.map { it.toString() })
                 assertEquals("${apk.name}: the badge bind returns nothing", "V", bind.returnType)
@@ -492,7 +492,7 @@ class LiveDarkPanelsAnchorsTest {
             val hooked = MutableMethod(bind)
             hookBadgeTiles(hooked)
             val code = hooked.implementation!!.instructions.toList()
-            if ("48.3.3" in apk.name) {
+            if ("48.4.2" in apk.name) {
                 val backgrounds = original.indices.filter {
                     val ref = (original[it] as? ReferenceInstruction)?.reference as? MethodReference
                     ref?.definingClass == "Landroid/view/View;" && ref.name == "setBackground"
@@ -990,14 +990,14 @@ class LiveDarkPanelsAnchorsTest {
                 assertTrue("${apk.name}: ${helper.name} keeps no applyStyle", hooked.implementation!!.instructions.none { appliesStyle(it) })
                 assertEquals("${apk.name}: ${helper.name}", emptyList<BridgeTypeFlow.Problem>(), BridgeTypeFlow.check(hooked))
             }
-            if ("48.3.3" in apk.name) {
+            if ("48.4.2" in apk.name) {
                 // On 48.2.1 setTheme applied six color scheme styles, style/aac to style/aai.
                 // It used X.052E.LIZ(Context) on 48.2.1 for style/aah and
                 // style/aai (48.1.3 applied all six in setTheme; dex and aapt2 dump, 2026-12-12).
                 assertEquals("${apk.name}: setTheme's styles", 4, setTheme.implementation!!.instructions.count { appliesStyle(it) })
                 val helpers = roomThemeHelpers(setTheme)
-                assertEquals("${apk.name}: setTheme's style helpers", listOf("LX/04kz;->LIZ"), helpers.map { "${it.definingClass}->${it.name}" })
-                val helper = classes.getValue("LX/04kz;").methods.single { it.name == "LIZ" && it.parameterTypes.size == 1 }
+                assertEquals("${apk.name}: setTheme's style helpers", listOf("LX/05AM;->LIZ"), helpers.map { "${it.definingClass}->${it.name}" })
+                val helper = classes.getValue("LX/05AM;").methods.single { it.name == "LIZ" && it.parameterTypes.size == 1 }
                 assertEquals("${apk.name}: the helper's styles", 2, helper.implementation!!.instructions.count { appliesStyle(it) })
             }
         }
@@ -1046,13 +1046,13 @@ class LiveDarkPanelsAnchorsTest {
             assertEquals(listOf(colorTheme.definingClass, colorTheme.name, listOf("Landroid/content/Context;", "Z")),
                 listOf(target.definingClass, target.name, target.parameterTypes.map(CharSequence::toString)))
             assertEquals(listOf(2, 0, 1), (back as FiveRegisterInstruction).let { listOf(it.registerCount, it.registerC, it.registerD) })
-            if ("48.3.3" in apk.name) {
-                // 48.3.3 applies style/vv or style/vx. They set attr/c9_ (0x7f060f8f)
-                // to #ff000000 and #fff5f5f5 respectively (aapt2 dump, 2026-12-19).
+            if ("48.4.2" in apk.name) {
+                // 48.4.2 applies style/wp or style/wr. They set attr/cac (0x7f060f7d)
+                // to #ff000000 and #fff5f5f5 respectively (aapt2 dump, 2026-12-28).
                 val instructions = colorTheme.implementation!!.instructions.toList()
                 val apply = instructions.indices.single { appliesStyle(instructions[it]) }
                 val style = (instructions[apply] as FiveRegisterInstruction).registerD
-                for (id in listOf(0x7f120300, 0x7f120302)) {
+                for (id in listOf(0x7f1202fa, 0x7f1202fc)) {
                     val load = instructions.indices.single { (instructions[it] as? NarrowLiteralInstruction)?.narrowLiteral == id }
                     assertEquals("${apk.name}: style register", style, (instructions[load] as OneRegisterInstruction).registerA)
                     assertEquals("${apk.name}: style reaches applyStyle", listOf(apply), colorTheme.literalReads(load))
@@ -1409,7 +1409,7 @@ class LiveDarkPanelsAnchorsTest {
      */
     private fun gapRow(
         registers: Int = 19,
-        lookup: String = "const v0, 0x7f061f39\ninvoke-static { v0, p1 }, LX/0Nj1;->LIZIZ(ILandroid/content/Context;)I",
+        lookup: String = "const v0, 0x7f061f39\ninvoke-static { v0, p1 }, LX/0Ull;->LIZIZ(ILandroid/content/Context;)I",
         after: String = "",
         body: String = """
             move-object/from16 v11, p5
@@ -1444,7 +1444,7 @@ class LiveDarkPanelsAnchorsTest {
             "invoke-static { p1 }, Lapp/morphe/Gap;->tint(Landroid/content/Context;)I")))
 
         // In 21 registers p1 is v16, which the hook's four-bit call can't take.
-        val wide = "const v15, 0x7f061f39\ninvoke-static/range { v15 .. v16 }, LX/0Nj1;->LIZIZ(ILandroid/content/Context;)I"
+        val wide = "const v15, 0x7f061f39\ninvoke-static/range { v15 .. v16 }, LX/0Ull;->LIZIZ(ILandroid/content/Context;)I"
         assertNull("a context past v15", gapInfoIcon(gapRow(registers = 21, lookup = wide)))
         // In 6 registers every one is a parameter: v0 is `this`, which the hook's copy would overwrite.
         val bare = """
@@ -1452,7 +1452,7 @@ class LiveDarkPanelsAnchorsTest {
             if-eqz p3, :done
             invoke-virtual { p4 }, Landroidx/appcompat/widget/AppCompatTextView;->getText()Ljava/lang/CharSequence;
             const p2, 0x7f061f39
-            invoke-static { p2, p1 }, LX/0Nj1;->LIZIZ(ILandroid/content/Context;)I
+            invoke-static { p2, p1 }, LX/0Ull;->LIZIZ(ILandroid/content/Context;)I
         """
         assertNull("no local to copy the text through", gapInfoIcon(gapRow(registers = 6, body = bare)))
         assertEquals("the same row with one local", 2 to 5, gapInfoIcon(gapRow(registers = 7, body = bare)))
@@ -1509,7 +1509,7 @@ class LiveDarkPanelsAnchorsTest {
             invoke-virtual { v7 }, $ANDROIDX_FRAGMENT->getContext()Landroid/content/Context;
             move-result-object v1
             const v0, 0x7f061dd8
-            invoke-static { v0, v1 }, LX/0Nj1;->LIZIZ(ILandroid/content/Context;)I
+            invoke-static { v0, v1 }, LX/0Ull;->LIZIZ(ILandroid/content/Context;)I
             $after
             return-void
         """)
@@ -1549,12 +1549,12 @@ class LiveDarkPanelsAnchorsTest {
 
     @Test
     fun `the page hook takes a context handed to a color or drawable lookup`() {
-        assertEquals("a color", listOf(1 to 1), pageContexts(pageMethod("LX/0Nj1;->LIZIZ(ILandroid/content/Context;)I")))
-        assertEquals("a drawable", listOf(1 to 1), pageContexts(pageMethod("LX/0NmZ;->LIZLLL(ILandroid/content/Context;)LX/0Uww;")))
+        assertEquals("a color", listOf(1 to 1), pageContexts(pageMethod("LX/0Ull;->LIZIZ(ILandroid/content/Context;)I")))
+        assertEquals("a drawable", listOf(1 to 1), pageContexts(pageMethod("LX/0bPN;->LIZLLL(ILandroid/content/Context;)LX/0bTi;")))
         for (lookup in listOf(
-            "LX/0NmZ;->keep(ILandroid/content/Context;)V",
-            "LX/0NmZ;->pick(ILandroid/content/Context;)Z",
-            "LX/0NmZ;->tint(Landroid/content/Context;I)I",
+            "LX/0bPN;->keep(ILandroid/content/Context;)V",
+            "LX/0bPN;->pick(ILandroid/content/Context;)Z",
+            "LX/0bPN;->tint(Landroid/content/Context;I)I",
         )) {
             assertThrows(lookup, PatchException::class.java) { pageContexts(pageMethod(lookup)) }
         }
@@ -1571,12 +1571,12 @@ class LiveDarkPanelsAnchorsTest {
             val (owner, make) = found.single()
             val binder = rowBinder(make, owner)!!
             if ("47.4.3" in apk.name) {
-                assertEquals("${apk.name}: the row binders' base", "LX/0zLp;", owner.type)
+                assertEquals("${apk.name}: the row binders' base", "LX/13El;", owner.type)
                 assertEquals(listOf("LIZIZ", "LIZJ", "LJIIIIZZ"),
                     listOf(binder.layout.name, binder.attach.name, binder.holder.name))
                 // The trending tab's rows come from the ranking's row binder, which builds on it.
                 assertTrue("${apk.name}: the ranking's row binder left the base",
-                    owner.type in generateSequence("LX/1Uco;") { classes[it]?.superclass }.toList())
+                    owner.type in generateSequence("LX/1WKL;") { classes[it]?.superclass }.toList())
             }
 
             // The hook as the patch writes it: the extension asked first, its row handed to the
@@ -1616,7 +1616,7 @@ class LiveDarkPanelsAnchorsTest {
             return-void
             :tinted
             const/4 v3, 0x1
-            invoke-static { v3, $context }, LX/0Nj1;->LIZIZ(ILandroid/content/Context;)I
+            invoke-static { v3, $context }, LX/0Ull;->LIZIZ(ILandroid/content/Context;)I
             $after
             return-void
         """)

@@ -46,7 +46,7 @@ public class StoryPagesTest {
 
     private static final class Loading {
         @Override public String toString() {
-            return "X.0Cnp@1";
+            return "X.0EHS@1";
         }
     }
 

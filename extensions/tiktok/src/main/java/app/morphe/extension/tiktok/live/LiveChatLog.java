@@ -208,13 +208,13 @@ final class LiveChatLog {
         return holder != null && Reflect.readField(holder, "itemView") == view ? holder : null;
     }
 
-    /** 48.3.3: the public-screen row's comment view, or null for another kind of row. */
+    /** 48.4.2: the public-screen row's comment view, or null for another kind of row. */
     static TextView lineOf(Object holder) {
         Object line = Reflect.readField(holder, "LLL");
         return line instanceof TextView ? (TextView) line : null;
     }
 
-    /** 48.3.3: the message that row shows now, from its current model. */
+    /** 48.4.2: the message that row shows now, from its current model. */
     static Object messageOf(Object holder) {
         return Reflect.readField(Reflect.readField(holder, "LLJJJIL"), "LJIL");
     }

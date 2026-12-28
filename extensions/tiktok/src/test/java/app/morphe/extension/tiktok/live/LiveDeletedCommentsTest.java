@@ -50,7 +50,7 @@ public class LiveDeletedCommentsTest {
     private Activity room;
     private FrameLayout chat;
 
-    /** The public screen's row, with the fields used in 48.3.3. */
+    /** The public screen's row, with the fields used in 48.4.2. */
     private static final class Model {
         ChatMessage LJIL;
     }

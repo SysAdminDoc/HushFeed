@@ -319,7 +319,7 @@ public class FitBelowTopTabsTest {
         }
     }
 
-    /** TikTok's own way with the video over its comments ({@code LX/1Wkj} on 48.3.3). */
+    /** TikTok's own way with the video over its comments ({@code LX/1Wkj} on 48.4.2). */
     private static final class OverComments {
         private final View video;
         private Float remembered;

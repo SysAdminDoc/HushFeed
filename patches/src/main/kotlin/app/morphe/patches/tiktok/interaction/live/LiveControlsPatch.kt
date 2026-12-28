@@ -244,7 +244,7 @@ internal const val LIVE_PREVIEW_HIGHLIGHT_KEY = "live_preview_highlight_enable"
 /**
  * Whether a feed LIVE preview plays its highlight (#625): a clip TikTok's server picked from
  * earlier in the stream (LiveRoomStruct.aiLivePreviewHighlight), played with TikTok's highlight
- * label over it until the preview is opened. X.0INw.LIZLLL on 48.3.3, a static that takes the
+ * label over it until the preview is opened. X.0J8p.LIZLLL on 48.4.2, a static that takes the
  * preview's room and answers Pair(play, reasons). Its first check reads the
  * live_preview_highlight_enable experiment and adds "ab_miss" when that's off. The preview's
  * holder (bind and view model) copies the answer into its session item, which the highlight
@@ -2555,8 +2555,6 @@ internal fun liveStudioSkip(start: Method, from: Int, pickRead: Int): Int {
 }
 
 internal const val PUSH_STREAM_QUALITY ="Lcom/bytedance/android/live/broadcast/model/PushStreamInfo\$Quality;"
-private const val AUDIENCE_SHARE_SCREEN_DEFINITION =
-    "Lcom/bytedance/android/livesdk/dataChannel/AudienceShareScreenDefinition;"
 
 /**
  * A pick in the older LIVE quality picker going through (#57). Share > Video quality opens
@@ -2567,7 +2565,9 @@ private const val AUDIENCE_SHARE_SCREEN_DEFINITION =
  * handleAudienceItemSelect). When the switch went through it copies the picked row's sdk key into
  * a PushStreamInfo.Quality for the room's AudienceShareScreenDefinition. It never calls the pull
  * stream service's setter the newer picker writes, so its picks were never saved: picking
- * Original there on the S22 left the saved pick at hd.
+ * Original there on the S22 left the saved pick at hd. 48.4.2's R8 renamed every livesdk
+ * dataChannel class (that one is `X.0hq4` there), so the match is the Quality going into the
+ * room's DataChannel through its `(Class, Object)` put rather than the channel's name.
  */
 internal object LiveDefinitionPickAppliedFingerprint : Fingerprint(
     returnType = "V",
@@ -2576,7 +2576,10 @@ internal object LiveDefinitionPickAppliedFingerprint : Fingerprint(
     custom = { method, _ ->
         method.references().any {
             it is FieldReference && it.definingClass == PUSH_STREAM_QUALITY && it.name == "sdkKey"
-        } && method.references().any { it.toString() == AUDIENCE_SHARE_SCREEN_DEFINITION }
+        } && method.references().any {
+            it is MethodReference && it.definingClass == DATA_CHANNEL && it.returnType == DATA_CHANNEL &&
+                it.parameterTypes.map(CharSequence::toString) == listOf("Ljava/lang/Class;", "Ljava/lang/Object;")
+        }
     },
 )
 

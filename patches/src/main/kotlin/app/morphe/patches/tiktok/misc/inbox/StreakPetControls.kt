@@ -8,8 +8,6 @@ import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.methodCall
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
-import app.morphe.patches.tiktok.shared.guardAtEntry
-import app.morphe.patches.tiktok.shared.requireLocals
 import app.morphe.util.addInstruction
 import app.morphe.util.addInstructions
 import app.morphe.util.getReference
@@ -24,8 +22,6 @@ import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 
 private const val PET = "Lapp/morphe/extension/tiktok/inbox/StreakPet;"
-private const val ACTION = "Lcom/ss/android/ugc/aweme/im/chatroom/api/actionbar/ActionBarButtonConf;"
-private const val ACTION_TYPE = "Lcom/ss/android/ugc/aweme/im/chatroom/api/actionbar/ActionBarButtonType;"
 private const val PANEL_ITEM = "Lcom/ss/android/ugc/aweme/im/strategy/businessconfig/PlusPanelItemState;"
 private const val PANEL_TYPE = "Lcom/ss/android/ugc/aweme/im/pluspanel/api/PlusPanelItemType;"
 
@@ -42,33 +38,10 @@ internal fun MutableMethod.hidePetWidget() {
     addInstruction(0, "invoke-static/range {p1 .. p1}, $PET->onWidgetCreated(Landroid/view/View;)V")
 }
 
-internal object PetActionFingerprint : Fingerprint(
-    definingClass = "Lcom/ss/android/ugc/aweme/im/sdk/chat/ui/base/assems/actionbar/SocialActionBarDataFetchAssem;",
-    parameters = listOf(ACTION),
-    isStatic = false,
-    returnType = "L",
-    filters = listOf(methodCall(definingClass = ACTION, name = "isShow")),
-)
-
-/** The action bar maps one button to a cell, or null for a button it doesn't show. */
-internal fun MutableMethod.hidePetAction() {
-    requireLocals("Notification controls", 2)
-    guardAtEntry(
-        "Notification controls",
-        """
-            move-object/from16 v0, p1
-            iget-object v0, v0, $ACTION->type:Ljava/lang/Integer;
-            sget-object v1, $ACTION_TYPE->STREAK_PET:$ACTION_TYPE
-            invoke-virtual {v1}, $ACTION_TYPE->getValue()I
-            move-result v1
-            invoke-static {v0, v1}, $PET->hideAction(Ljava/lang/Integer;I)Z
-        """.trimIndent(),
-        """
-            const/4 v0, 0x0
-            return-object v0
-        """,
-    )
-}
+// Up to 48.3.3 the chat's action bar above the message box had a pet button too
+// (SocialActionBarDataFetchAssem mapped each ActionBarButtonConf to a cell). 48.4.2 dropped that
+// bar: nothing outside the ActionBarButtonConf model reads it anymore, so there is no button left
+// to hide there, and StreakPetAnchorsTest fails if a later build brings it back.
 
 internal object PetPageFingerprint : Fingerprint(
     definingClass = "Lcom/ss/android/ugc/aweme/im/pluspanel/impl/ui/grid/PlusPanelGridPageCell;",

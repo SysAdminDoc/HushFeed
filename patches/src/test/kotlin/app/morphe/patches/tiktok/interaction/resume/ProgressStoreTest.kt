@@ -21,17 +21,17 @@ class ProgressStoreTest {
     /** The names on one build: the holder, its Lazy and its record type. */
     private class Build(val holder: String, val lazy: String, val record: String)
 
-    private val v4623 = Build("LX/1CPU;", "LX/01rh;", "LX/1HxR;")
-    private val v4683 = Build("LX/1I0x;", "LX/014v;", "LX/0JPK;")
+    private val v4623 = Build("LX/177g;", "LX/01yU;", "LX/0oNB;")
+    private val v4683 = Build("LX/1I0x;", "LX/01Al;", "LX/0KK9;")
 
     @Test
     fun `the store is read off the put that ends the progress callback`() {
         val store = storeOf(v4623)
-        assertEquals("LX/1CPU;->LIZLLL:LX/01rh;", store.cache.smali())
-        assertEquals("LX/01rh;->getValue()Ljava/lang/Object;", store.cacheValue.smali())
+        assertEquals("LX/177g;->LIZLLL:LX/01yU;", store.cache.smali())
+        assertEquals("LX/01yU;->getValue()Ljava/lang/Object;", store.cacheValue.smali())
         assertEquals("invoke-interface", store.cacheValueInvoke)
-        assertEquals("LX/1CPU;->LJ:LX/1HxR;", store.lastRecord.smali())
-        assertEquals("LX/1CPU;->LJFF:Ljava/lang/String;", store.lastAid.smali())
+        assertEquals("LX/177g;->LJ:LX/0oNB;", store.lastRecord.smali())
+        assertEquals("LX/177g;->LJFF:Ljava/lang/String;", store.lastAid.smali())
     }
 
     @Test
@@ -39,9 +39,9 @@ class ProgressStoreTest {
         // 46.8.3, where every one of the three classes has another name and LX/0Lze; is a
         // class with no fields at all.
         val store = storeOf(v4683)
-        assertEquals("LX/1I0x;->LIZLLL:LX/014v;", store.cache.smali())
-        assertEquals("LX/014v;->getValue()Ljava/lang/Object;", store.cacheValue.smali())
-        assertEquals("LX/1I0x;->LJ:LX/0JPK;", store.lastRecord.smali())
+        assertEquals("LX/1I0x;->LIZLLL:LX/01Al;", store.cache.smali())
+        assertEquals("LX/01Al;->getValue()Ljava/lang/Object;", store.cacheValue.smali())
+        assertEquals("LX/1I0x;->LJ:LX/0KK9;", store.lastRecord.smali())
         assertEquals("LX/1I0x;->LJFF:Ljava/lang/String;", store.lastAid.smali())
     }
 

@@ -212,7 +212,7 @@ public class CommentLanguagesTest {
         assertNull(CommentLanguages.result(value, "one"));
     }
 
-    /** What TikTok 48.3.3 answered for Amharic, Persian and Nepali on a phone (D#704). */
+    /** What TikTok 48.4.2 answered for Amharic, Persian and Nepali on a phone (D#704). */
     @Test public void anAnswerWithNoTextSaysTikTokHasNoTranslation() throws Exception {
         CommentLanguages.Translator works = CommentLanguages.translator;
         CommentLanguages.translator = (value, language, group) -> language.equals("en")
@@ -273,7 +273,7 @@ public class CommentLanguagesTest {
         }
     }
 
-    /** TikTok's reply row (48.3.3 res/b/aht.xml): the comment, and a grey thread line as tall as the row. */
+    /** TikTok's reply row (48.4.2 res/b/aht.xml): the comment, and a grey thread line as tall as the row. */
     private android.widget.FrameLayout replyRow(TextView text, int start) {
         android.widget.FrameLayout reply = new android.widget.FrameLayout(activity.get());
         android.widget.FrameLayout comment = new android.widget.FrameLayout(activity.get());

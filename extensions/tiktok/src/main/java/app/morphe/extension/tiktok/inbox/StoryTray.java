@@ -37,7 +37,7 @@ import app.morphe.extension.tiktok.settings.Settings;
  * Everything written is put back when the size goes back to TikTok's.
  */
 public final class StoryTray {
-    /** FollowingFeedSkylightProtocol's homepage_follow scene on 48.3.3. */
+    /** FollowingFeedSkylightProtocol's homepage_follow scene on 48.4.2. */
     private static final int FOLLOWING = 2;
     /** Not one of TikTok's scenes: the patch says it for the Inbox's own tray. */
     static final int INBOX = -1;

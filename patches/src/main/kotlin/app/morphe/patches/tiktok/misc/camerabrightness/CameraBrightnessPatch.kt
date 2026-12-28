@@ -31,7 +31,6 @@ import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 
 private const val PATCH = "Keep the screen's brightness in the camera"
 private const val EXTENSION = "Lapp/morphe/extension/tiktok/misc/CameraBrightness;"
-private const val LIFECYCLE_OWNER = "Landroidx/lifecycle/LifecycleOwner;"
 private const val LAYOUT_PARAMS = "Landroid/view/WindowManager\$LayoutParams;"
 private const val SCREEN_BRIGHTNESS = "screenBrightness"
 private const val SCENE = "Lcom/bytedance/scene/Scene;"
@@ -52,26 +51,29 @@ private fun savesThenRaises(): List<InstructionFilter> = listOf(
  * camera, editor, post screen and effect preview call it from onStart. It reads TikTok's server
  * config, then either hands the window to the light sensor or sets it once from the phone's own
  * level plus a step, and watches the brightness slider until the owner stops. The class keeps its
- * name; the method is the only static void one there taking a lifecycle owner second.
+ * name; the method is the only static void one there taking three arguments, a lifecycle owner
+ * second. 48.4.2's R8 renamed androidx's LifecycleOwner (`LX/00HB;` there), so only the count is
+ * matched.
  */
 internal object BrightnessBoostStartFingerprint : Fingerprint(
     definingClass = "Lcom/ss/android/ugc/aweme/property/BrightnessManager;",
     accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.STATIC),
     returnType = "V",
     custom = { method, _ ->
-        method.parameterTypes.size == 3 && method.parameterTypes[1].toString() == LIFECYCLE_OWNER
+        method.parameterTypes.size == 3 && method.parameterTypes.all { it.startsWith("L") }
     },
 )
 
 /**
  * The older start, in an obfuscated class (`LX/1P0U;` on 47.4.3). The same screens call it from
  * onCreate, and it returns straight away when the server flag picks the one above, so only one
- * of the two runs. It names its own server key and writes the window's brightness itself.
+ * of the two runs. It names its own server key and writes the window's brightness itself. Its
+ * second argument is the lifecycle owner, whose androidx name 48.4.2's R8 dropped.
  */
 internal object OldBrightnessBoostStartFingerprint : Fingerprint(
     accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.STATIC, AccessFlags.FINAL),
     returnType = "V",
-    parameters = listOf("L", LIFECYCLE_OWNER, "L"),
+    parameters = listOf("L", "L", "L"),
     strings = listOf("creative_tools_opti_max_brightness", "screen_brightness"),
     filters = listOf(fieldAccess(definingClass = LAYOUT_PARAMS, name = SCREEN_BRIGHTNESS, opcode = Opcode.IPUT)),
 )
@@ -85,7 +87,7 @@ internal object OldBrightnessBoostStartFingerprint : Fingerprint(
  */
 
 /**
- * The fill light's automatic full brightness on the record screen (`LX/0HO8;->LLLLLLZ()V`), made
+ * The fill light's automatic full brightness on the record screen (`LX/0IGX;->LLLLLLZ()V`), made
  * by FrontFlashAdjustmentCoordinator. It runs only while the fill light config allows it.
  */
 internal object FillLightFullBrightnessFingerprint : Fingerprint(
@@ -100,7 +102,7 @@ internal object FillLightFullBrightnessFingerprint : Fingerprint(
 
 /**
  * The front flash first reads its own "already raised" flag. The fill light first reads its
- * config. On 48.3.3 a branch to the window coordinator precedes the front flash's own flag.
+ * config. On 48.4.2 a branch to the window coordinator precedes the front flash's own flag.
  */
 internal object FrontFlashSceneFingerprint : Fingerprint(
     accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.FINAL),
@@ -116,7 +118,7 @@ internal object FrontFlashSceneFingerprint : Fingerprint(
 )
 
 /**
- * The screen flash behind a camera's flash button (`LX/1V1W;->gp(Z)V`), which then fades its
+ * The screen flash behind a camera's flash button (`LX/1Wx4;->gp(Z)V`), which then fades its
  * white overlay in with an alpha animator.
  */
 internal object ScreenFlashOnFingerprint : Fingerprint(

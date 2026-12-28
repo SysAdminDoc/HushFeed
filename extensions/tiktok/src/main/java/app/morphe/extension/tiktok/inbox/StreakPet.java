@@ -20,12 +20,10 @@ public final class StreakPet {
 
     private StreakPet() {}
 
-    /** The action bar above the message box and the + panel each use their own button type. */
-    public static boolean hideAction(Integer type, int petType) {
-        return type != null && type == petType && Settings.HIDE_STREAK_PET.get();
-    }
-
-    /** Keep TikTok's original page positions and click handlers on the other shortcuts. */
+    /**
+     * Keep TikTok's original page positions and click handlers on the other shortcuts. The + panel
+     * passes its own type for the pet, so a literal never stands in for it.
+     */
     public static void addShortcut(List<Object> items, Object item, int type, int petType) {
         if (type != petType || !Settings.HIDE_STREAK_PET.get()) items.add(item);
     }

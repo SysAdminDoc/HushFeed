@@ -159,11 +159,16 @@ class AutoStreakAnchorsTest {
                 }
             }
             assertTrue("$version: no chat spark send", sends.isNotEmpty())
-            // TikTok keeps more than one quick action that sends the spark. They make the same send.
+            // 48.3.3 kept two quick actions that send the spark, making the same send; 48.4.2 keeps one.
             assertEquals("$version: chat spark sends", 1, sends.map { "${it.service} ${it.send}" }.distinct().size)
             val spark = sends.first()
-            assertEquals(LIGHT_INTERACTION_SERVICE, spark.service.returnType)
-            val service = classes[LIGHT_INTERACTION_SERVICE] ?: error("$version: no light interaction service")
+            // The service is the interface, or on 48.4.2 the one class R8 folded it into, which
+            // still declares the interface and hands itself over through a static instance.
+            val service = classes[spark.serviceType] ?: error("$version: no light interaction service ${spark.serviceType}")
+            assertTrue("$version: ${spark.serviceType} isn't the light interaction service",
+                spark.serviceType == LIGHT_INTERACTION_SERVICE || LIGHT_INTERACTION_SERVICE in service.interfaces)
+            assertEquals("$version: the send's class", spark.serviceType, spark.send.definingClass)
+            assertEquals("$version: an interface send", AccessFlags.INTERFACE.isSet(service.accessFlags), spark.interfaceSend)
             assertTrue("$version: the service has no such send", service.methods.any {
                 it.name == spark.send.name &&
                     it.parameterTypes.map(CharSequence::toString) == spark.send.parameterTypes.map(CharSequence::toString)
@@ -183,7 +188,9 @@ class AutoStreakAnchorsTest {
                 ImmutableMethodImplementation(13, emptyList(), null, null),
             )).apply { addInstructionsWithLabels(0, spark.bridge()) }
             assertEquals("$version: the copied send", emptyList<BridgeTypeFlow.Problem>(), BridgeTypeFlow.check(stub))
-            val sendCall = stub.implementation!!.instructions.single { it.opcode == Opcode.INVOKE_INTERFACE_RANGE }
+            val sendCall = stub.implementation!!.instructions.single {
+                it.opcode == (if (spark.interfaceSend) Opcode.INVOKE_INTERFACE_RANGE else Opcode.INVOKE_VIRTUAL_RANGE)
+            }
             assertEquals("$version: the send gets the stub's parameters", 1, (sendCall as RegisterRangeInstruction).startRegister)
             assertEquals(12, sendCall.registerCount)
 

@@ -41,11 +41,11 @@ final class CropTranslateButton extends View implements ViewTreeObserver.OnPreDr
             "com.ss.android.ugc.aweme.search.pages.visualsearch.landingpage.VisualSearchDetailSingleActivity";
     private static final String SEARCH_MODULE_PACKAGE = "com.zhiliaoapp.musically.df_search_biz";
     /** The "..." button at the end of the header. */
-    private static final String[] MORE_IDS = {"48.3.3:qw"};
+    private static final String[] MORE_IDS = {"48.4.2:rd"};
     /** The crop frame, which says where on the screen it stands. */
-    private static final String[] FRAME_IDS = {"48.3.3:q0"};
+    private static final String[] FRAME_IDS = {"48.4.2:qh"};
     /** The picture under it. */
-    private static final String[] PICTURE_IDS = {"48.3.3:q1"};
+    private static final String[] PICTURE_IDS = {"48.4.2:qi"};
     private static final ResourceIdCache RESOURCE_IDS = new ResourceIdCache();
     private static final int SIZE_DP = 40;
     private static final int GAP_DP = 8;

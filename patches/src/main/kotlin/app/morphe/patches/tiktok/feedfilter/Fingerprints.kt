@@ -885,7 +885,7 @@ internal object TakoFeedTriggerBindFingerprint : Fingerprint(
 /**
  * The roof variant of the feed-level Tako trigger, which sits above the normal trigger and
  * covers the same slot from the "roof" layout position. Same (VideoItemParams)V pattern. Gone on
- * 48.3.3, which keeps only the normal trigger.
+ * 48.4.2, which keeps only the normal trigger.
  */
 internal object TakoFeedTriggerRoofBindFingerprint : Fingerprint(
     definingClass = "Lcom/ss/android/ugc/aweme/feed/assem/tikbot/TakoTriggerRoof;",
@@ -933,7 +933,7 @@ internal object TakoRightBottomInCellEntranceCreatedFingerprint : Fingerprint(
     parameters = listOf("Landroid/view/View;"),
 )
 
-/** 48.3.3's second entrance binds the item itself, casting it from Object at entry. */
+/** 48.4.2's second entrance binds the item itself, casting it from Object at entry. */
 internal object TakoRightBottomOptBindFingerprint : Fingerprint(
     definingClass = TAKO_OPT,
     returnType = "V",
@@ -1275,8 +1275,8 @@ internal const val SEARCH_CARD_PROTOCOL_CLASS_DESCRIPTOR =
  * The view holder every native search result card sits in, built once per card protocol with the
  * holder's view (p1) and that protocol (p4). The AI answer card at the top of the Top tab comes
  * from a plugin TikTok downloads (df_search_top1), so its own classes aren't in the APK, but its
- * holder is built here like every other card's. Real-named class; the third parameter is
- * R8-named, so it's matched by kind.
+ * holder is built here like every other card's. Real-named class; the second parameter (AndroidX's
+ * LifecycleOwner, which 48.4.2's R8 renames to `LX/00HB;`) and the third are matched by kind.
  */
 internal object SearchCardViewHolderConstructorFingerprint : Fingerprint(
     definingClass = "Lcom/ss/android/ugc/aweme/search/arch/v2/protocol/card/parser/SearchCardViewHolder;",
@@ -1284,7 +1284,7 @@ internal object SearchCardViewHolderConstructorFingerprint : Fingerprint(
     returnType = "V",
     parameters = listOf(
         "Landroid/view/View;",
-        "Landroidx/lifecycle/LifecycleOwner;",
+        "L",
         "L",
         SEARCH_CARD_PROTOCOL_CLASS_DESCRIPTOR,
         "Lkotlin/jvm/functions/Function0;",
@@ -1514,7 +1514,7 @@ internal object ShareGuideFingerprint : Fingerprint(
  * search is narrowed by the page's log_pb read, which about fifteen methods make on each build.
  *
  * <p>48.1.3 ({@code LX/0NO4;->LJLIIL}) added an object between that int and the mask, so whatever
- * follows the booleans may be an int or an object. 48.3.3 ({@code LX/0Uyx;->LJLIIL}) also puts a
+ * follows the booleans may be an int or an object. 48.4.2 ({@code LX/0bY5;->LJLIIL}) also puts a
  * long and two more booleans after the first four, so past the first boolean any of those follow.
  */
 internal object LiveDrawRoomPageFingerprint : Fingerprint(

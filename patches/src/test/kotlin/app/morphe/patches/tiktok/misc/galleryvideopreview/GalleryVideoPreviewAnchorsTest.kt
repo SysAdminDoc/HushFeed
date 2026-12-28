@@ -14,7 +14,6 @@ import com.android.tools.smali.dexlib2.iface.instruction.RegisterRangeInstructio
 import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
-import com.android.tools.smali.dexlib2.iface.reference.TypeReference
 import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
@@ -23,7 +22,7 @@ import org.junit.Test
 
 private const val SCENE = "Lcom/ss/android/ugc/aweme/shortvideo/ui/VideoRecordContainerScene;"
 private const val LIVE = "Lcom/bytedance/android/livesdk/broadcast/preview/LiveBroadcastPreviewFragment;"
-private const val CLICK = "LX/0aHh;->LIZ(Ljava/lang/Integer;Ljava/lang/Boolean;LX/0aHk;LX/033m;" +
+private const val CLICK = "LX/0hCB;->LIZ(Ljava/lang/Integer;Ljava/lang/Boolean;LX/0hCD;LX/03OK;" +
     "Lcom/bytedance/android/livesdkapi/depend/model/live/LiveMode;ZLkotlin/jvm/functions/Function0;" +
     "Lkotlin/jvm/functions/Function0;)V"
 private const val BRIDGE = "Lapp/morphe/extension/tiktok/camera/GalleryVideoPreview;"
@@ -33,7 +32,7 @@ class GalleryVideoPreviewAnchorsTest {
     private val recorder = "$SCENE->onActivityCreated(Landroid/os/Bundle;)V"
     private val live = "$LIVE->onViewCreated(Landroid/view/View;Landroid/os/Bundle;)V"
     private val dismiss = setOf(
-        "LX/0tP0;->sv2(LX/0sUJ;)V", "LX/0tP0;->O9(LX/0tP6;)V", CLICK,
+        "LX/0z0G;->SA2(LX/0ybR;)V", "LX/0z0G;->W9(LX/0yV7;)V", CLICK,
         "$LIVE->dG()V", "$LIVE->onDestroyView()V", "$SCENE->onDestroyView()V",
     )
 
@@ -80,10 +79,9 @@ class GalleryVideoPreviewAnchorsTest {
             assertEquals(view.implementation!!.registerCount - 3, range.startRegister)
             assertEquals(2, range.registerCount)
 
-            assertTrue(before.getValue(CLICK).any {
-                it.opcode == Opcode.CONST_CLASS && it.getReference<TypeReference>()?.type ==
-                    "Lcom/bytedance/android/livesdk/dataChannel/GoLiveButtonClickEvent;"
-            })
+            // 48.4.2 renamed the click event class, so the click is known by its LiveMode post.
+            assertTrue(postsGoLiveClick(methods.getValue(CLICK)))
+            assertTrue(methods.filterKeys { it != CLICK }.values.none(::postsGoLiveClick))
             for ((target, method) in methods) {
                 val after = method.code()
                 if (target in dismiss) {
@@ -114,7 +112,7 @@ class GalleryVideoPreviewAnchorsTest {
     private fun MutableMethod.code() = implementation?.instructions?.filter { it.opcode != Opcode.NOP }.orEmpty()
 
     private fun hosts(apk: File): Map<String, List<MutableMethod>> {
-        val wanted = setOf(SCENE, LIVE, "LX/0tP0;", "LX/0aHh;")
+        val wanted = setOf(SCENE, LIVE, "LX/0z0G;", "LX/0hCB;")
         val found = mutableMapOf<String, List<MutableMethod>>()
         val dex = Fixtures.dexContainer(apk)
         for (entry in dex.dexEntryNames) {

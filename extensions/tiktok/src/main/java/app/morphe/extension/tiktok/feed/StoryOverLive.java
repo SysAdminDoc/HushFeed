@@ -44,7 +44,7 @@ import app.morphe.extension.tiktok.settings.Settings;
  * <p>The enum and the story state are renamed every build, so both are found by what they hold:
  * the enum constants keep their names, and the state's opener is its one field that is a
  * View.OnClickListener. The state machine is the view model's getter whose type keeps its
- * candidates in ConcurrentHashMaps, or on a build with that getter inlined (48.3.3) the field,
+ * candidates in ConcurrentHashMaps, or on a build with that getter inlined (48.4.2) the field,
  * a Kotlin Lazy, it read. The candidate lists are the map whose values are lists.
  */
 public final class StoryOverLive {
@@ -54,6 +54,8 @@ public final class StoryOverLive {
     /** AvatarComponentView's private getter for the delegate that owns its view model. */
     static final String DELEGATE_GETTER = "getAvatarDelegate";
     private static final String VIEW_MODEL = "androidx.lifecycle.ViewModel";
+    /** ViewModel's own clear, under the name Kotlin gives an internal member, whatever R8 calls the class. */
+    static final String VIEW_MODEL_CLEAR = "clear$lifecycle_viewmodel_release";
 
     /** The picture the last Story opened from, so the next tap there goes to the LIVE. */
     private static WeakReference<View> storyOpenedFrom = new WeakReference<>(null);
@@ -185,7 +187,7 @@ public final class StoryOverLive {
         for (Field field : instanceFields(machine.getClass())) {
             Object value = field.get(machine);
             if (!(value instanceof ConcurrentHashMap)) continue;
-            // TikTok edits the lists under this map's lock (X.0NQx), so they're read under it too.
+            // TikTok edits the lists under this map's lock (X.0LfW), so they're read under it too.
             List<Object> candidates = new ArrayList<>();
             synchronized (value) {
                 for (Object list : ((ConcurrentHashMap<?, ?>) value).values()) {
@@ -302,10 +304,17 @@ public final class StoryOverLive {
         return null;
     }
 
-    /** AvatarControllerVM is the delegate's one getter that returns an AndroidX ViewModel. */
+    /**
+     * AvatarControllerVM is the delegate's one getter that returns an AndroidX ViewModel. 48.4.2's
+     * R8 renames ViewModel itself (`X.00GP`), but it keeps the Kotlin internal method that clears
+     * a view model's closeables, which no other class declares.
+     */
     private static boolean isViewModel(Class<?> type) {
         for (Class<?> step = type; step != null; step = step.getSuperclass()) {
             if (VIEW_MODEL.equals(step.getName())) return true;
+            for (Method method : step.getDeclaredMethods()) {
+                if (VIEW_MODEL_CLEAR.equals(method.getName()) && method.getParameterTypes().length == 0) return true;
+            }
         }
         return false;
     }

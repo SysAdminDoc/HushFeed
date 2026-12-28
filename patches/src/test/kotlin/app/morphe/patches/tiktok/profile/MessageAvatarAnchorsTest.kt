@@ -99,7 +99,7 @@ class MessageAvatarAnchorsTest {
                     val uid = load.request?.let { index ->
                         messageAvatarRequestUid(classes.getValue(load.method.parameterTypes[index].toString()), classes::get)
                     }
-                    // 48.3.3's second loader loads a picture by its address with one free register.
+                    // 48.4.2's second loader loads a picture by its address with one free register.
                     assertEntryIsFree(version, load.method, free = messageAvatarHookRegisters(load.request, uid))
                     val patched = MutableMethod(load.method).apply { addMessageAvatarHook(loader.view, load.request, uid) }
                     val code = patched.implementation!!.instructions.toList()

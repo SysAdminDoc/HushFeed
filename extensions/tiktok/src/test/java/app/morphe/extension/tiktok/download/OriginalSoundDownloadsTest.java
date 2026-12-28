@@ -225,6 +225,17 @@ public class OriginalSoundDownloadsTest {
         assertTrue(name, name.endsWith(".m4a"));
     }
 
+    @Test public void aTitleWithCharactersAFileNameCantHoldStillSaves() {
+        // The writer refuses : * ? " < > |, and the name kept every one, so "What Was I Made
+        // For?" failed with "That file name can't be saved".
+        Post post = new Post(new Music(
+                new PlayUrl(List.of("https://one.example/sound.m4a"), null), "Who? Me: \"Live\" <Remix> *|"));
+
+        String name = OriginalSoundDownloads.fileName(post, "m4a");
+        assertEquals("Who_ Me_ _Live_ _Remix_ __.m4a", name);
+        assertTrue(name, MediaFileWriter.isPlainName(name));
+    }
+
     @Test public void aSoundWithNoTitleFallsBackToThePostsOwnName() {
         Post post = new Post(new Music(
                 new PlayUrl(List.of("https://one.example/sound.m4a"), null), ""));

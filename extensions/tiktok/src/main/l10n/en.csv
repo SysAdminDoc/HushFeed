@@ -544,6 +544,8 @@ Blur the video behind the bar,Blur the video behind the bar
 Blurred backdrop for wide videos,Blurred backdrop for wide videos
 "Blurs the video behind the comments, more as you raise it. It shows best with a lower Comment sheet opacity. If that's at 100, the sheet turns a little see-through while this is above 0. Needs Android 12 and up.","Blurs the video behind the comments, more as you raise it. It shows best with a lower Comment sheet opacity. If that's at 100, the sheet turns a little see-through while this is above 0. Needs Android 12 and up."
 Bold,Bold
+Bold italic,Bold italic
+Bold without serifs,Bold without serifs
 Both,Both
 Bottom bar height,Bottom bar height
 Bottom bar icons,Bottom bar icons
@@ -675,6 +677,7 @@ Colors and language,Colors and language
 Colors these settings and Hushfeed's own pop-ups.,Colors these settings and Hushfeed's own pop-ups.
 "Comma separated names exactly as the row under a profile's bio shows them, such as TikTok Studio or Your orders. Restart TikTok to apply this.","Comma separated names exactly as the row under a profile's bio shows them, such as TikTok Studio or Your orders. Restart TikTok to apply this."
 Comment export failed,Comment export failed
+Comment font,Comment font
 Comment media filename,Comment media filename
 Comment panel side,Comment panel side
 Comment panel width,Comment panel width
@@ -1673,6 +1676,7 @@ Invite friends,Invite friends
 "It stopped before the end of the list, so the file is partial.","It stopped before the end of the list, so the file is partial."
 "It's in %1$s, under %2$s. Tap to go there.","It's in %1$s, under %2$s. Tap to go there."
 Italiano,Italiano
+Italic,Italic
 JSON,JSON
 Join Amplify,Join Amplify
 Joined,Joined
@@ -1839,6 +1843,7 @@ Let the video reach the bottom of the screen on the main feed and show the tabs 
 "Let the video reach the top of the screen, with the clock and status icons over it. Works on the main feed and on videos you open from search, a profile or your Liked and Favorites. The tabs at the top stay where they are.","Let the video reach the top of the screen, with the clock and status icons over it. Works on the main feed and on videos you open from search, a profile or your Liked and Favorites. The tabs at the top stay where they are."
 "Lets Profile, Inbox, Home's Community grid and other pages that stop above the tabs run on under the see-through bar, so they show through it in place of the black or white band. Their last row still scrolls up clear of the tabs. Needs See-through bottom bar.","Lets Profile, Inbox, Home's Community grid and other pages that stop above the tabs run on under the see-through bar, so they show through it in place of the black or white band. Their last row still scrolls up clear of the tabs. Needs See-through bottom bar."
 Lets TikTok use your phone's video decoder from the first video. It can still switch to software when needed.,Lets TikTok use your phone's video decoder from the first video. It can still switch to software when needed.
+"Letters and numbers you type in a comment change to this style as you write, and everyone sees them that way. @mentions, #hashtags and links stay as typed. Styled letters take twice the room, so a long comment fits less.","Letters and numbers you type in a comment change to this style as you write, and everyone sees them that way. @mentions, #hashtags and links stay as typed. Styled letters take twice the room, so a long comment fits less."
 Letting the host see you,Letting the host see you
 Licenses,Licenses
 Lift text length limits,Lift text length limits
@@ -2106,6 +2111,7 @@ No preset selected. Choose a preset above.,No preset selected. Choose a preset a
 No profile shortcuts have been seen yet,No profile shortcuts have been seen yet
 "No recording yet. Start one, use a feature, then return here.","No recording yet. Start one, use a feature, then return here."
 No reviewed presets for TikTok %1$s yet,No reviewed presets for TikTok %1$s yet
+No room left in this comment for the font,No room left in this comment for the font
 No rule matches this text.,No rule matches this text.
 "No rules yet, so nothing would match.","No rules yet, so nothing would match."
 No search tabs have been seen yet,No search tabs have been seen yet
@@ -2303,6 +2309,7 @@ Original photos,Original photos
 Original sound,Original sound
 Other,Other
 Other feed filters,Other feed filters
+Outlined,Outlined
 Outlined video buttons,Outlined video buttons
 Overridden,Overridden
 Override,Override
@@ -3844,6 +3851,7 @@ Type another model,Type another model
 "Type one language code here, like en.","Type one language code here, like en."
 Type some sample text to see whether these rules match it.,Type some sample text to see whether these rules match it.
 "Type the other app's ID, like com.dv.adm. The save button sends the video's link there instead of saving. Leave empty to save here.","Type the other app's ID, like com.dv.adm. The save button sends the video's link there instead of saving. Leave empty to save here."
+Typewriter,Typewriter
 Türkçe,Türkçe
 UI size,UI size
 Unavailable,Unavailable

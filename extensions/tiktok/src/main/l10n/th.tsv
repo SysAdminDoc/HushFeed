@@ -4799,3 +4799,11 @@ Lists the notifications kept, newest first.	แสดงการแจ้งเ
 The notification log is empty	บันทึกการแจ้งเตือนว่างเปล่า
 Notification log	บันทึกการแจ้งเตือน
 Notification log cleared	ล้างบันทึกการแจ้งเตือนแล้ว
+Italic	ตัวเอียง
+Bold italic	ตัวหนาเอียง
+Bold without serifs	ตัวหนาไม่มีเชิง
+Typewriter	พิมพ์ดีด
+Outlined	เส้นคู่
+Comment font	แบบอักษรความคิดเห็น
+Letters and numbers you type in a comment change to this style as you write, and everyone sees them that way. @mentions, #hashtags and links stay as typed. Styled letters take twice the room, so a long comment fits less.	ตัวอักษรและตัวเลขที่คุณพิมพ์ในความคิดเห็นจะเปลี่ยนเป็นสไตล์นี้ขณะพิมพ์ และทุกคนจะเห็นแบบนั้น @การกล่าวถึง #แฮชแท็ก และลิงก์จะคงไว้ตามที่พิมพ์ ตัวอักษรที่มีสไตล์ใช้พื้นที่สองเท่า ความคิดเห็นยาวจึงใส่ได้น้อยลง
+No room left in this comment for the font	ความคิดเห็นนี้ไม่มีพื้นที่เหลือสำหรับแบบอักษร

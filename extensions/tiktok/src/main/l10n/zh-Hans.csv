@@ -4157,3 +4157,11 @@ Show the notification log,查看通知记录
 The notification log is empty,通知记录为空
 Notification log,通知记录
 Notification log cleared,已清除通知记录
+Italic,斜体
+Bold italic,粗斜体
+Bold without serifs,无衬线粗体
+Typewriter,打字机
+Outlined,空心体
+Comment font,评论字体
+"Letters and numbers you type in a comment change to this style as you write, and everyone sees them that way. @mentions, #hashtags and links stay as typed. Styled letters take twice the room, so a long comment fits less.",你在评论里输入的字母和数字会在输入时变成这种样式，所有人看到的也是这样。@提及、#话题标签和链接保持原样。带样式的字母占两倍空间，所以长评论能写的字更少。
+No room left in this comment for the font,这条评论没有空间使用该字体了

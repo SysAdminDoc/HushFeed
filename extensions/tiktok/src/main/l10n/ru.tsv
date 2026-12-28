@@ -5009,3 +5009,11 @@ Lists the notifications kept, newest first.	Показывает сохранё�
 The notification log is empty	Журнал уведомлений пуст
 Notification log	Журнал уведомлений
 Notification log cleared	Журнал уведомлений очищен
+Italic	Курсив
+Bold italic	Жирный курсив
+Bold without serifs	Жирный без засечек
+Typewriter	Пишущая машинка
+Outlined	Контурный
+Comment font	Шрифт комментариев
+Letters and numbers you type in a comment change to this style as you write, and everyone sees them that way. @mentions, #hashtags and links stay as typed. Styled letters take twice the room, so a long comment fits less.	Буквы и цифры, которые вы вводите в комментарии, по ходу набора меняются на этот стиль, и все видят их так. @упоминания, #хештеги и ссылки остаются как есть. Стилизованные буквы занимают вдвое больше места, поэтому в длинный комментарий поместится меньше.
+No room left in this comment for the font	В этом комментарии не осталось места для шрифта

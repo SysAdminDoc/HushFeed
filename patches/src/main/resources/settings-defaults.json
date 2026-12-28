@@ -200,6 +200,7 @@
       "comment_export",
       "comment_search_folded",
       "comment_bracket_emoji",
+      "comment_font",
       "comment_links",
       "fold_long_comments",
       "fold_long_comments_lines",
@@ -2061,6 +2062,12 @@
       "key": "comment_export",
       "type": "boolean",
       "default": false
+    },
+    "comment_font": {
+      "field": "COMMENT_FONT",
+      "key": "comment_font",
+      "type": "string",
+      "default": "off"
     },
     "comment_keyword_filter": {
       "field": "COMMENT_KEYWORD_FILTER",

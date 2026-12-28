@@ -7,7 +7,9 @@ package app.morphe.extension.tiktok.settings.preference.categories;
 import android.content.Context;
 import android.preference.PreferenceScreen;
 
+import app.morphe.extension.tiktok.comment.CommentFonts;
 import app.morphe.extension.tiktok.feed.GlassSheets;
+import app.morphe.extension.tiktok.settings.L10n;
 import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.settings.SettingsStatus;
 import app.morphe.extension.tiktok.settings.preference.ChoicePreference;
@@ -237,6 +239,7 @@ public class CommentsPreferenceCategory extends ConditionalPreferenceCategory {
                             + "show as emoji on your phone. Other people may see the code.",
                     Settings.COMMENT_BRACKET_EMOJI
             ));
+            addCommentFontRow(context);
             addPreference(new TogglePreference(
                     context,
                     "Links in comments open",
@@ -617,6 +620,31 @@ public class CommentsPreferenceCategory extends ConditionalPreferenceCategory {
                     Settings.ENABLE_VOICE_COMMENTS
             ));
         }
+    }
+
+    /** The comment font (#832): each style's name, with a sample written in it. */
+    private void addCommentFontRow(Context context) {
+        CommentFonts.Style[] styles = CommentFonts.Style.values();
+        String[] names = {
+                L10n.t(context, "Normal"),
+                L10n.t(context, "Bold"),
+                L10n.t(context, "Italic"),
+                L10n.t(context, "Bold italic"),
+                L10n.t(context, "Bold without serifs"),
+                L10n.t(context, "Typewriter"),
+                L10n.t(context, "Outlined"),
+        };
+        String[] labels = new String[styles.length];
+        String[] values = new String[styles.length];
+        for (int index = 0; index < styles.length; index++) {
+            values[index] = styles[index].value;
+            labels[index] = index == 0 ? names[index]
+                    : names[index] + "   " + CommentFonts.convert(styles[index], "Abc 123");
+        }
+        addPreference(new ChoicePreference(context, "Comment font", Settings.COMMENT_FONT, labels, values)
+                .withNote("Letters and numbers you type in a comment change to this style as you write, "
+                        + "and everyone sees them that way. @mentions, #hashtags and links stay as typed. "
+                        + "Styled letters take twice the room, so a long comment fits less."));
     }
 
     /** What the translation switch brings back, by which of its two hooks this build has. */

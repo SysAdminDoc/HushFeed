@@ -4796,3 +4796,11 @@ Lists the notifications kept, newest first.	Elenca le notifiche conservate, dall
 The notification log is empty	Il registro delle notifiche è vuoto
 Notification log	Registro delle notifiche
 Notification log cleared	Registro delle notifiche cancellato
+Italic	Corsivo
+Bold italic	Grassetto corsivo
+Bold without serifs	Grassetto senza grazie
+Typewriter	Macchina da scrivere
+Outlined	Doppio tratto
+Comment font	Carattere dei commenti
+Letters and numbers you type in a comment change to this style as you write, and everyone sees them that way. @mentions, #hashtags and links stay as typed. Styled letters take twice the room, so a long comment fits less.	Lettere e numeri che scrivi in un commento passano a questo stile mentre scrivi, e tutti li vedono così. @menzioni, #hashtag e link restano come li hai scritti. Le lettere con stile occupano il doppio dello spazio, quindi in un commento lungo ci sta meno.
+No room left in this comment for the font	Non c'è più spazio in questo commento per il carattere

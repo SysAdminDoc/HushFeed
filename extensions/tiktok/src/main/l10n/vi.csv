@@ -4157,3 +4157,11 @@ Show the notification log,Xem nhật ký thông báo
 The notification log is empty,Nhật ký thông báo trống
 Notification log,Nhật ký thông báo
 Notification log cleared,Đã xóa nhật ký thông báo
+Italic,Nghiêng
+Bold italic,Đậm nghiêng
+Bold without serifs,Đậm không chân
+Typewriter,Máy đánh chữ
+Outlined,Nét đôi
+Comment font,Phông chữ bình luận
+"Letters and numbers you type in a comment change to this style as you write, and everyone sees them that way. @mentions, #hashtags and links stay as typed. Styled letters take twice the room, so a long comment fits less.","Chữ và số bạn gõ trong bình luận đổi sang kiểu này khi bạn viết, và mọi người đều thấy như vậy. @nhắc tên, #hashtag và liên kết giữ nguyên như đã gõ. Chữ có kiểu chiếm gấp đôi chỗ, nên bình luận dài chứa được ít hơn."
+No room left in this comment for the font,Bình luận này không còn chỗ cho phông chữ

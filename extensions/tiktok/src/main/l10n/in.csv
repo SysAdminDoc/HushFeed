@@ -4159,3 +4159,11 @@ Show the notification log,Tampilkan log notifikasi
 The notification log is empty,Log notifikasi kosong
 Notification log,Log notifikasi
 Notification log cleared,Log notifikasi dihapus
+Italic,Miring
+Bold italic,Tebal miring
+Bold without serifs,Tebal tanpa serif
+Typewriter,Mesin tik
+Outlined,Bergaris ganda
+Comment font,Font komentar
+"Letters and numbers you type in a comment change to this style as you write, and everyone sees them that way. @mentions, #hashtags and links stay as typed. Styled letters take twice the room, so a long comment fits less.","Huruf dan angka yang kamu ketik di komentar berubah ke gaya ini saat kamu menulis, dan semua orang melihatnya begitu. @sebutan, #tagar, dan tautan tetap seperti diketik. Huruf bergaya memakan tempat dua kali lipat, jadi komentar panjang muat lebih sedikit."
+No room left in this comment for the font,Tidak ada ruang lagi di komentar ini untuk font

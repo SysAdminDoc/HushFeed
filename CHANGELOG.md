@@ -10,6 +10,7 @@ Every Hushfeed release, newest first.
 * `Keep unsent messages` can mark a kept message with a small bin instead of the word (unsent), which takes less room in a short message. Turn on `Mark with a bin instead` under it in Hushfeed settings > Inbox (#833).
 * You can pick a picture that only your phone shows as your own profile photo. It's kept in TikTok's private files and never uploaded, so everyone else still sees your real one. It shows on your profile, the full-size view and in your chats. Pick it under `My profile photo on this phone` in Hushfeed settings > App, and `Remove my photo on this phone` brings your real one back (#814).
 * `Keep a notification log` keeps the time, title and text of every notification TikTok shows, on your phone only. A like or follow request that's taken back stays listed after TikTok removes its notification. Uploads, LIVEs and other ongoing notifications are left out. Turn it on in Hushfeed settings > Inbox, and `Show the notification log` lists them newest first (#814).
+* `Comment font` writes the comments you type in a Unicode style that everyone sees, with six to pick from, like bold, italic, typewriter or outlined letters. Letters change as the keyboard finishes each word, and @mentions, #hashtags and links stay as typed. Pick a style in Hushfeed settings > Comments (#832).
 
 ### Bug Fixes
 

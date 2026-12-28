@@ -93,6 +93,8 @@ public final class BracketEmoji {
             });
         }
         decorate(input, input.getText());
+        // The same editor takes the comment font (#832).
+        CommentFonts.watch(input);
     }
 
     public static void button(View icon) {

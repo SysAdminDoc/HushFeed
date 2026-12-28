@@ -4796,3 +4796,11 @@ Lists the notifications kept, newest first.	Saklanan bildirimleri en yenisi önc
 The notification log is empty	Bildirim kaydı boş
 Notification log	Bildirim kaydı
 Notification log cleared	Bildirim kaydı temizlendi
+Italic	İtalik
+Bold italic	Kalın italik
+Bold without serifs	Tırnaksız kalın
+Typewriter	Daktilo
+Outlined	Çift çizgili
+Comment font	Yorum yazı tipi
+Letters and numbers you type in a comment change to this style as you write, and everyone sees them that way. @mentions, #hashtags and links stay as typed. Styled letters take twice the room, so a long comment fits less.	Yorumda yazdığın harfler ve rakamlar yazarken bu stile dönüşür ve herkes onları böyle görür. @bahsetmeler, #etiketler ve bağlantılar yazıldığı gibi kalır. Stilli harfler iki kat yer kaplar, bu yüzden uzun bir yoruma daha az sığar.
+No room left in this comment for the font	Bu yorumda yazı tipi için yer kalmadı

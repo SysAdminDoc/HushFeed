@@ -2625,6 +2625,15 @@
           "values": null
         },
         {
+          "key": "comment_font",
+          "title": "Default: comment font",
+          "description": null,
+          "required": false,
+          "type": "kotlin.String",
+          "default": "off",
+          "values": null
+        },
+        {
           "key": "comment_links",
           "title": "Default: comment links",
           "description": null,

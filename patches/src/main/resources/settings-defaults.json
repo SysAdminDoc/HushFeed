@@ -381,6 +381,7 @@
       "hide_promotional_music",
       "hide_live_replays",
       "hide_unpersonalized_for_you",
+      "hide_own_for_you",
       "friends_mutuals_only",
       "following_latest_first",
       "remove_ads",
@@ -4120,6 +4121,12 @@
     "hide_opened_video_search": {
       "field": "HIDE_OPENED_VIDEO_SEARCH",
       "key": "hide_opened_video_search",
+      "type": "boolean",
+      "default": false
+    },
+    "hide_own_for_you": {
+      "field": "HIDE_OWN_FOR_YOU",
+      "key": "hide_own_for_you",
       "type": "boolean",
       "default": false
     },

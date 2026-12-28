@@ -5036,6 +5036,15 @@
           "values": null
         },
         {
+          "key": "hide_own_for_you",
+          "title": "Default: hide own for you",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
           "key": "friends_mutuals_only",
           "title": "Default: friends mutuals only",
           "description": null,

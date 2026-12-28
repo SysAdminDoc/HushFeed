@@ -5786,6 +5786,12 @@
     "row": "Hide unpersonalized For You videos"
    },
    {
+    "key": "hide_own_for_you",
+    "default": false,
+    "type": "bool",
+    "row": "Hide your own videos in For You"
+   },
+   {
     "key": "following_latest_first",
     "default": false,
     "type": "bool",

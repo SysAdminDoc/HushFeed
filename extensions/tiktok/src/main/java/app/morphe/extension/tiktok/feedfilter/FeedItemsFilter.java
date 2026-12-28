@@ -93,6 +93,9 @@ public final class FeedItemsFilter {
     /** Only show videos with these words, For You's other rule no other route runs (D#548). */
     private static final AdvancedFeedRules.KeptWordsFilter KEPT_WORDS_FILTER = new AdvancedFeedRules.KeptWordsFilter();
     static final String KEPT_WORDS_REASON = "KeptWordsFilter";
+    /** Hide your own videos in For You (#784): For You's own lists only, like Hide seen videos. */
+    private static final OwnVideosFilter OWN_FILTER = new OwnVideosFilter();
+    static final String OWN_REASON = "OwnVideosFilter";
     /** The AI filter's reason; the item log names the signal that caught it next to this. */
     static final String AI_REASON = "AiGeneratedFilter";
     /** The For You batch's distribute sources, counted while the unpersonalized rule is on. */
@@ -194,6 +197,8 @@ public final class FeedItemsFilter {
         List<IFilter> filters = new ArrayList<>(CONTENT_FILTERS);
         filters.add(UNPERSONALIZED_FILTER);
         filters.add(KEPT_WORDS_FILTER);
+        // First, so it names your own post before any rule your own posts are spared from.
+        filters.add(0, OWN_FILTER);
         return Collections.unmodifiableList(filters);
     }
 
@@ -1723,6 +1728,8 @@ public final class FeedItemsFilter {
         boolean seenHeldBack = isTikTokFeedItemList(owner) && !isMainFeedList((FeedItemList) owner)
             && activeContentFilters.remove(SEEN_FILTER);
         if (seenHeldBack) SeenVideoHistory.warmUp();
+        // Your own post opened from a link or a notification is one you chose to watch (#784).
+        if (isTikTokFeedItemList(owner) && !isMainFeedList((FeedItemList) owner)) activeContentFilters.remove(OWN_FILTER);
         List<IFilter> activeRangeFilters = getActiveFilters(RANGE_FILTERS);
         if (activeContentFilters.isEmpty() && activeRangeFilters.isEmpty()) {
             FeedCapture.noRules(source);
@@ -1799,7 +1806,9 @@ public final class FeedItemsFilter {
                 : watched ? watchedContentFilters : activeContentFilters, item,
                 putBack != null && putBack.aid.equals(aid) ? putBack.rule : null);
             String rangeReason = contentReason == null && !steady ? getFilterReason(activeRangeFilters, item) : null;
-            if ((contentReason != null || rangeReason != null) && own.owns(item)) {
+            // Every rule spares your own posts but the one that's about them (#784).
+            if ((contentReason != null || rangeReason != null) && !OWN_REASON.equals(contentReason)
+                    && own.owns(item)) {
                 if (capture != null) {
                     capture.spared(item, contentReason != null ? contentReason : rangeReason, OWN_POST);
                 }

@@ -320,6 +320,7 @@ public class CreatorExceptionsTest {
                 Settings.HIDE_INSERTED_CARDS, Settings.HIDE_SEEN_VIDEOS, Settings.HIDE_PROMOTIONAL_MUSIC,
                 Settings.HIDE_LIVE_REPLAYS, Settings.HIDE_UNPERSONALIZED_FOR_YOU, Settings.HIDE_OFFLINE_VIDEOS,
                 Settings.BLOCKED_WORDS_IN_STICKERS, Settings.HIDE_SUBSCRIBER_ONLY, Settings.HIDE_PLAYABLE_GAMES,
+                Settings.HIDE_OWN_FOR_YOU,
         };
     }
 
@@ -602,6 +603,44 @@ public class CreatorExceptionsTest {
         Item anonymous = tripped("anonymous", subjectiveCases().get(0));
         anonymous.author = null;
         assertEquals(List.of("plain"), survivors(page(anonymous, new Item("plain"))));
+    }
+
+    /**
+     * #784: Hide your own videos in For You takes the reader's own post out of For You's own
+     * lists, even past the rules that spare it. Their profile, Following and a list they opened
+     * from a link or a notification keep it, and so does a signed-out reader's feed.
+     */
+    @Test
+    public void hideYourOwnVideosTakesThemOutOfForYouAlone() {
+        try {
+            quiet();
+            SignedInUser.idForTests = UID;
+            assertEquals("off, it stays", List.of("mine", "plain"), survivors(page(new Item("mine"), stranger("plain"))));
+            Settings.HIDE_OWN_FOR_YOU.save(true);
+            assertEquals(List.of("plain"), survivors(page(new Item("mine"), stranger("plain"))));
+            Settings.HIDE_STORY.save(true);
+            Item story = new Item("mine");
+            story.story = true;
+            assertEquals("a rule that spares your posts doesn't keep it", List.of("plain"),
+                    survivors(page(story, stranger("plain"))));
+            Settings.HIDE_STORY.save(false);
+
+            FeedItemList profile = page(new Item("mine"), stranger("plain"));
+            profile.dataUserId = UID;
+            assertEquals("your profile", List.of("mine", "plain"), survivors(profile));
+            assertEquals("Following", List.of("mine", "plain"), followingSurvivors(new Item("mine"), stranger("plain")));
+            FeedItemList opened = page(new Item("mine"), stranger("plain"));
+            FeedItemsFilter.filterOnRead(opened);
+            assertNoFilterThrew();
+            List<String> left = new ArrayList<>();
+            for (Object item : opened.items) left.add(((Aweme) item).getAid());
+            assertEquals("a list you opened", List.of("mine", "plain"), left);
+
+            SignedInUser.idForTests = "";
+            assertEquals("signed out", List.of("mine", "plain"), survivors(page(new Item("mine"), stranger("plain"))));
+        } finally {
+            SignedInUser.idForTests = null;
+        }
     }
 
     @Test

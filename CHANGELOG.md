@@ -15,6 +15,7 @@ Every Hushfeed release, newest first.
 * New `Unfollow everyone except the ones you keep` under Privacy > Clean up your account. It lists everyone you follow, you tick the accounts to keep, and `Unfollow the rest` unfollows all the others one at a time with the same pauses as the follow back cleanup. Nothing is unfollowed until you've kept at least one account and tapped it, and the run stops at TikTok's first refusal (#839).
 * New `Reply only from the Reply button` switch on the Comments page. A tap on a comment's text, or one that misses the heart, doesn't open the reply box and keyboard anymore. Reply under the comment still does, a held comment still opens its menu, and a video reply still opens its video. Rows work as before while a screen reader is on. Starts off (#827).
 * `Auto-advance slide speed` is a new choice on the Playback page. It sets how quickly the next video slides in when Auto-advance or TikTok's Auto scroll moves on by itself, Fast, Normal or Slow. Your own swipes keep their speed (#732).
+* New `Hide your own videos in For You` switch in Hushfeed settings > Feed filter. TikTok sometimes slips your own posts into For You, and this keeps them out. They still show on your profile and in Following, and a post you open from a link or a notification still plays. Starts off (#784).
 * `Feed button size` on the Feed screen page goes below normal now, with `Smaller (0.75x)` and `Small (0.85x)` (#818).
 
 ### Bug Fixes

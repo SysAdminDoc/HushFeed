@@ -113,6 +113,12 @@ public class FeedFilterPreferenceCategory extends ConditionalPreferenceCategory 
                 "Hide the fill-in videos TikTok sends to For You without picking them for you. When a whole batch is fill-in, only its first video stays so the feed doesn't run dry.",
                 Settings.HIDE_UNPERSONALIZED_FOR_YOU
         ));
+        addPreference(new TogglePreference(
+                context,
+                "Hide your own videos in For You",
+                "Your own posts that TikTok slips into For You stay out of it. Your profile, Following and posts you open from a link or a notification keep them.",
+                Settings.HIDE_OWN_FOR_YOU
+        ));
         if (full) {
             addPreference(new TogglePreference(
                     context,

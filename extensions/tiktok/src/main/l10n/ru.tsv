@@ -5045,3 +5045,8 @@ You're offline. It'll send once you're online.	Нет сети. Уйдёт, ко
 Hushfeed is paused: TikTok kept closing at start	Hushfeed на паузе: TikTok закрывался при запуске
 Hushfeed is paused by the hushfeed-safe-mode file	Файл hushfeed-safe-mode поставил Hushfeed на паузу
 Turn it back on in Hushfeed settings	Снова включите его в настройках Hushfeed
+Proxy not in use: its host is empty	Прокси не используется: хост не указан
+Proxy not in use: its port is empty	Прокси не используется: порт не указан
+Proxy not in use: its host isn't valid	Прокси не используется: неверный хост
+Proxy not in use: its port isn't valid	Прокси не используется: неверный порт
+Proxy not in use: its type isn't valid	Прокси не используется: неверный тип

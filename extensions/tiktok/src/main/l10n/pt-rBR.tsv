@@ -4832,3 +4832,8 @@ You're offline. It'll send once you're online.	Sem internet. Ela vai quando a co
 Hushfeed is paused: TikTok kept closing at start	Hushfeed pausado: o TikTok fechava ao abrir
 Hushfeed is paused by the hushfeed-safe-mode file	O arquivo hushfeed-safe-mode pausou o Hushfeed
 Turn it back on in Hushfeed settings	Ative de novo nas configurações do Hushfeed
+Proxy not in use: its host is empty	Proxy fora de uso: o host está vazio
+Proxy not in use: its port is empty	Proxy fora de uso: a porta está vazia
+Proxy not in use: its host isn't valid	Proxy fora de uso: o host é inválido
+Proxy not in use: its port isn't valid	Proxy fora de uso: a porta é inválida
+Proxy not in use: its type isn't valid	Proxy fora de uso: o tipo é inválido

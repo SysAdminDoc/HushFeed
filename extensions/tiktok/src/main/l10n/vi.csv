@@ -4191,3 +4191,8 @@ You're offline. It'll send once you're online.,Bạn đang ngoại tuyến. Sẽ
 Hushfeed is paused: TikTok kept closing at start,Hushfeed đang tạm dừng: TikTok cứ đóng khi khởi động
 Hushfeed is paused by the hushfeed-safe-mode file,Tệp hushfeed-safe-mode đã tạm dừng Hushfeed
 Turn it back on in Hushfeed settings,Bật lại trong cài đặt Hushfeed
+Proxy not in use: its host is empty,Không dùng proxy: máy chủ đang trống
+Proxy not in use: its port is empty,Không dùng proxy: cổng đang trống
+Proxy not in use: its host isn't valid,Không dùng proxy: máy chủ không hợp lệ
+Proxy not in use: its port isn't valid,Không dùng proxy: cổng không hợp lệ
+Proxy not in use: its type isn't valid,Không dùng proxy: loại không hợp lệ

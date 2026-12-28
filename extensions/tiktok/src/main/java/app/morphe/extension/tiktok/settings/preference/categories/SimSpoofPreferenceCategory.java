@@ -7,8 +7,10 @@
 package app.morphe.extension.tiktok.settings.preference.categories;
 
 import android.content.Context;
+import android.preference.Preference;
 import android.preference.PreferenceScreen;
 
+import app.morphe.extension.shared.Utils;
 import app.morphe.extension.tiktok.network.NetworkProxy;
 import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.settings.SettingsStatus;
@@ -55,7 +57,7 @@ public class SimSpoofPreferenceCategory extends ConditionalPreferenceCategory {
      */
     private void addProxyRows(Context context) {
         addPreference(new SectionHeadingPreference(context, "Network proxy"));
-        addPreference(new TogglePreference(
+        TogglePreference proxy = new TogglePreference(
                 context,
                 "Send TikTok through a proxy",
                 "Sends TikTok's feed, search, comments and other app traffic through the proxy "
@@ -63,20 +65,37 @@ public class SimSpoofPreferenceCategory extends ConditionalPreferenceCategory {
                         + "short-link lookups from Hushfeed also connect directly, after their own "
                         + "address checks. Other apps aren't affected.",
                 Settings.NETWORK_PROXY
-        ));
-        addPreference(new ChoicePreference(context, "Proxy type", Settings.NETWORK_PROXY_TYPE,
+        );
+        // With the switch on and no usable host or port, TikTok connects directly, and the row
+        // says why. Each listener runs before its value is saved, so the line is read again on
+        // the next turn of the main thread.
+        Runnable refresh = () -> proxy.showExtraLine(NetworkProxy.unusedLine());
+        refresh.run();
+        Preference.OnPreferenceChangeListener later = (preference, value) -> {
+            Utils.runOnMainThread(refresh);
+            return true;
+        };
+        proxy.setOnPreferenceChangeListener(later);
+        addPreference(proxy);
+        ChoicePreference type = new ChoicePreference(context, "Proxy type", Settings.NETWORK_PROXY_TYPE,
                 new String[]{"HTTP", "SOCKS5"},
-                new String[]{NetworkProxy.TYPE_HTTP, NetworkProxy.TYPE_SOCKS5}));
-        addPreference(new InputTextPreference(
+                new String[]{NetworkProxy.TYPE_HTTP, NetworkProxy.TYPE_SOCKS5});
+        type.setOnPreferenceChangeListener(later);
+        addPreference(type);
+        InputTextPreference host = new InputTextPreference(
                 context,
                 "Proxy host", "The proxy's address, like 192.168.1.20 or proxy.example.com.",
                 Settings.NETWORK_PROXY_HOST
-        ).withCheck(NetworkProxy::hostProblem).withNameKeyboard());
-        addPreference(new InputTextPreference(
+        ).withCheck(NetworkProxy::hostProblem).withNameKeyboard();
+        host.setOnPreferenceChangeListener(later);
+        addPreference(host);
+        InputTextPreference port = new InputTextPreference(
                 context,
                 "Proxy port", "The port the proxy listens on, like 8080 or 1080.",
                 Settings.NETWORK_PROXY_PORT
-        ).withCheck(NetworkProxy::portProblem));
+        ).withCheck(NetworkProxy::portProblem);
+        port.setOnPreferenceChangeListener(later);
+        addPreference(port);
         addPreference(new InputTextPreference(
                 context,
                 "Proxy user name",

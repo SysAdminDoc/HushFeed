@@ -183,6 +183,10 @@ public final class NetworkProxy {
      */
     private static final AtomicLong checkedAt = new AtomicLong(-1);
     private static volatile boolean following;
+    /** Why this start connects directly though the switch is on, or null. Set once, at start-up. */
+    @Nullable private static volatile Unused unusedAtStart;
+    /** Whether this process's first screen already said so. */
+    private static final AtomicBoolean unusedTold = new AtomicBoolean();
     /** The relay in front of a proxy with a password, once something has asked for it. */
     @Nullable private static ProxyRelay relay;
 
@@ -288,6 +292,75 @@ public final class NetworkProxy {
             Logger.printDebug(() -> "Network proxy: the switch is on, but the host or port is empty or unusable, so TikTok connects directly");
         }
         return config;
+    }
+
+    /** Why the rows make no proxy while the switch is on. */
+    enum Unused { NO_HOST, NO_PORT, BAD_HOST, BAD_PORT, BAD_TYPE }
+
+    /**
+     * Why these values make no proxy, or null when {@link #parse} builds one from them. The two
+     * empty fields come first: they're what a reader who turned the switch on and stopped there
+     * has, and an empty field still saves.
+     */
+    @Nullable
+    static Unused unused(@Nullable String type, @Nullable String host, @Nullable String port) {
+        if (isBlank(host)) return Unused.NO_HOST;
+        if (isBlank(port)) return Unused.NO_PORT;
+        if (normalizeHost(host) == null) return Unused.BAD_HOST;
+        if (parsePort(port) < 0) return Unused.BAD_PORT;
+        String kind = type == null ? "" : type.trim().toLowerCase(Locale.ROOT);
+        return TYPE_HTTP.equals(kind) || TYPE_SOCKS5.equals(kind) ? null : Unused.BAD_TYPE;
+    }
+
+    /** Why the saved rows make no proxy with the switch on, or null when they make one or it's off. */
+    @Nullable
+    static Unused unusedNow() {
+        if (!SettingsStatus.networkProxyEnabled || Utils.getContext() == null
+                || !Settings.NETWORK_PROXY.get()) {
+            return null;
+        }
+        return unused(Settings.NETWORK_PROXY_TYPE.get(), Settings.NETWORK_PROXY_HOST.get(),
+                Settings.NETWORK_PROXY_PORT.get());
+    }
+
+    /** What the switch row and the start's toast say for a reason. */
+    static String unusedText(Unused why) {
+        switch (why) {
+            case NO_HOST: return L10n.t("Proxy not in use: its host is empty");
+            case NO_PORT: return L10n.t("Proxy not in use: its port is empty");
+            case BAD_HOST: return L10n.t("Proxy not in use: its host isn't valid");
+            case BAD_PORT: return L10n.t("Proxy not in use: its port isn't valid");
+            default: return L10n.t("Proxy not in use: its type isn't valid");
+        }
+    }
+
+    /**
+     * The line under the proxy switch: why the saved rows leave TikTok connecting directly, or
+     * null when they make a proxy or the switch is off.
+     */
+    @Nullable
+    public static String unusedLine() {
+        Unused why = unusedNow();
+        return why == null ? null : unusedText(why);
+    }
+
+    /** Why this start connects directly with the switch on, for the report. Null otherwise. */
+    @Nullable
+    static Unused startedUnused() {
+        return unusedAtStart;
+    }
+
+    /**
+     * Called when TikTok opens, from the startup message's hook, before the host's onCreate. The
+     * first opening of a start whose switch is on with no usable host or port says so once,
+     * since TikTok then connects directly and only a debug line used to say why.
+     */
+    public static boolean onOpening() {
+        Unused why = unusedAtStart;
+        if (why == null || !unusedTold.compareAndSet(false, true)) return false;
+        // Queued, so it shows on the screen the host is about to build.
+        Utils.runOnMainThread(() -> Utils.showToastLong(unusedText(why)));
+        return true;
     }
 
     @Nullable
@@ -400,7 +473,10 @@ public final class NetworkProxy {
         installed = true;
         try {
             Config config = configured();
-            if (config == null) return;
+            if (config == null) {
+                unusedAtStart = unusedNow();
+                return;
+            }
             active = config;
             Config route = route(config);
             ProxySelector.setDefault(new Selector(config, route, ProxySelector.getDefault()));
@@ -611,6 +687,8 @@ public final class NetworkProxy {
     static synchronized void resetForTests() {
         installed = false;
         active = null;
+        unusedAtStart = null;
+        unusedTold.set(false);
         if (relay != null) relay.close();
         relay = null;
         reported.set(false);

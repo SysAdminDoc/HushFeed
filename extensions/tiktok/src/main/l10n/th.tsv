@@ -4835,3 +4835,8 @@ You're offline. It'll send once you're online.	ออฟไลน์อยู่
 Hushfeed is paused: TikTok kept closing at start	Hushfeed หยุดชั่วคราว: TikTok ปิดตัวตอนเริ่มซ้ำๆ
 Hushfeed is paused by the hushfeed-safe-mode file	ไฟล์ hushfeed-safe-mode หยุด Hushfeed ไว้ชั่วคราว
 Turn it back on in Hushfeed settings	เปิดอีกครั้งได้ในการตั้งค่า Hushfeed
+Proxy not in use: its host is empty	ไม่ได้ใช้พร็อกซี: ไม่ได้ใส่โฮสต์
+Proxy not in use: its port is empty	ไม่ได้ใช้พร็อกซี: ไม่ได้ใส่พอร์ต
+Proxy not in use: its host isn't valid	ไม่ได้ใช้พร็อกซี: โฮสต์ไม่ถูกต้อง
+Proxy not in use: its port isn't valid	ไม่ได้ใช้พร็อกซี: พอร์ตไม่ถูกต้อง
+Proxy not in use: its type isn't valid	ไม่ได้ใช้พร็อกซี: ประเภทไม่ถูกต้อง

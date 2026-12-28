@@ -2517,6 +2517,11 @@ Proxy %1$s is down. Turn it off if TikTok won't load.,Proxy %1$s is down. Turn i
 Proxy %1$s needs a user name and password,Proxy %1$s needs a user name and password
 Proxy %1$s refused your user name or password,Proxy %1$s refused your user name or password
 Proxy host,Proxy host
+Proxy not in use: its host is empty,Proxy not in use: its host is empty
+Proxy not in use: its host isn't valid,Proxy not in use: its host isn't valid
+Proxy not in use: its port is empty,Proxy not in use: its port is empty
+Proxy not in use: its port isn't valid,Proxy not in use: its port isn't valid
+Proxy not in use: its type isn't valid,Proxy not in use: its type isn't valid
 Proxy password,Proxy password
 Proxy port,Proxy port
 Proxy type,Proxy type

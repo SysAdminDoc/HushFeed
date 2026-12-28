@@ -38,6 +38,7 @@ Every Hushfeed release, newest first.
 ### Changes
 
 * When Hushfeed pauses itself after TikTok closed three times right after starting, or because the `hushfeed-safe-mode` file is there, a toast on TikTok's first screen says so and that Hushfeed settings turns it back on. Before, only Hushfeed settings and the diagnostic report said it was paused, so Ghost mode, hidden read receipts and the proxy were quietly off. Pausing it yourself with the Pause switch shows nothing new.
+* With `Send TikTok through a proxy` on but no host or port filled in, TikTok connects directly, and now you're told. The switch's row says the proxy isn't in use and which field is the problem, a toast says it once when TikTok opens, and the diagnostic report's proxy line gives the reason. Empty fields still save.
 * The diagnostic report has a new `Floating bottom bar` section. It lists the levels the pill rose through and names anything drawn over its rounded top (#826).
 * The diagnostic report has a new `Hold menu` section. It lists the last few menus a hold opened and every dialog that was up a moment later, to track down the double menu some phones still get (#782).
 * Three settings call TikTok's bookmark button the Favorites button now, the way TikTok and the rest of Hushfeed do: `Hide the Favorites button on the feed`, `Hold TikTok's Favorites button to download` and the Favorites box in `Hide buttons in the right column` (#812).

@@ -4193,3 +4193,8 @@ You're offline. It'll send once you're online.,Kamu offline. Terkirim saat kemba
 Hushfeed is paused: TikTok kept closing at start,Hushfeed dijeda: TikTok terus tertutup saat dibuka
 Hushfeed is paused by the hushfeed-safe-mode file,Hushfeed dijeda oleh file hushfeed-safe-mode
 Turn it back on in Hushfeed settings,Aktifkan lagi di pengaturan Hushfeed
+Proxy not in use: its host is empty,Proxy tidak dipakai: host-nya kosong
+Proxy not in use: its port is empty,Proxy tidak dipakai: port-nya kosong
+Proxy not in use: its host isn't valid,Proxy tidak dipakai: host-nya tidak valid
+Proxy not in use: its port isn't valid,Proxy tidak dipakai: port-nya tidak valid
+Proxy not in use: its type isn't valid,Proxy tidak dipakai: jenisnya tidak valid

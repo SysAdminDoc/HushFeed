@@ -1012,6 +1012,78 @@ public class NetworkProxyTest {
         assertFalse(SimSpoofPreferenceCategory.isAvailable());
     }
 
+    /**
+     * The switch on with an empty host or port connects TikTok directly, and only a debug line
+     * said why. The row, the first screen of that start and the report say it now.
+     */
+    @Test public void aSwitchOnWithNoUsableHostOrPortSaysItIsNotInUse() {
+        List<String> toasts = Collections.synchronizedList(new ArrayList<>());
+        Utils.setToastObserver(toasts::add);
+        try {
+            turnOn("http", "", "8080", "", "");
+            NetworkProxy.install(context);
+            assertNull(NetworkProxy.active());
+            assertTrue(String.join(" | ", new NetworkRoutes().lines())
+                    .contains("proxy: off in this process, the switch is on but the host is empty"));
+
+            assertTrue(NetworkProxy.onOpening());
+            shadowOf(Looper.getMainLooper()).idle();
+            assertEquals(Collections.singletonList("Proxy not in use: its host is empty"), toasts);
+            assertFalse("a later screen of the same start said it again", NetworkProxy.onOpening());
+
+            SettingsStatus.simSpoofEnabled = false;
+            SettingsStatus.regionSpoofEnabled = false;
+            try (var controller = Robolectric.buildActivity(TestActivity.class).setup()) {
+                PreferenceActivity activity = controller.get();
+                Utils.setContext(activity);
+                PreferenceScreen screen = activity.getPreferenceManager().createPreferenceScreen(activity);
+                new SimSpoofPreferenceCategory(activity, screen);
+                Preference row = screen.findPreference("network_proxy");
+                assertTrue(String.valueOf(row.getSummary()), String.valueOf(row.getSummary())
+                        .endsWith("\nProxy not in use: its host is empty"));
+
+                // A host typed in moves the line on to the port, and a port to nothing.
+                Settings.NETWORK_PROXY_PORT.save("");
+                ((InputTextPreference) screen.findPreference("network_proxy_host")).callChangeListener("proxy.example.com");
+                Settings.NETWORK_PROXY_HOST.save("proxy.example.com");
+                shadowOf(Looper.getMainLooper()).idle();
+                assertTrue(String.valueOf(row.getSummary()), String.valueOf(row.getSummary())
+                        .endsWith("\nProxy not in use: its port is empty"));
+                ((InputTextPreference) screen.findPreference("network_proxy_port")).callChangeListener("8080");
+                Settings.NETWORK_PROXY_PORT.save("8080");
+                shadowOf(Looper.getMainLooper()).idle();
+                assertFalse(String.valueOf(row.getSummary()), String.valueOf(row.getSummary()).contains("not in use"));
+            } finally {
+                Utils.setContext(context);
+            }
+        } finally {
+            Utils.setToastObserver(null);
+        }
+
+        // The switch off, or a start with nothing to say, shows nothing.
+        NetworkProxy.resetForTests();
+        Settings.NETWORK_PROXY.save(false);
+        Settings.NETWORK_PROXY_HOST.save("");
+        assertNull(NetworkProxy.unusedLine());
+        NetworkProxy.install(context);
+        assertFalse(NetworkProxy.onOpening());
+        assertTrue(String.join(" | ", new NetworkRoutes().lines()).contains("proxy: off in this process | "));
+    }
+
+    @Test public void everyUnusableRowNamesItsReason() {
+        assertEquals(NetworkProxy.Unused.NO_HOST, NetworkProxy.unused("http", " ", "8080"));
+        assertEquals(NetworkProxy.Unused.NO_PORT, NetworkProxy.unused("http", "proxy.example.com", ""));
+        assertEquals(NetworkProxy.Unused.BAD_HOST, NetworkProxy.unused("http", "http://proxy.example.com", "8080"));
+        assertEquals(NetworkProxy.Unused.BAD_PORT, NetworkProxy.unused("socks5", "proxy.example.com", "70000"));
+        assertEquals(NetworkProxy.Unused.BAD_TYPE, NetworkProxy.unused("ftp", "proxy.example.com", "8080"));
+        assertNull(NetworkProxy.unused("SOCKS5", "proxy.example.com", "1080"));
+        // The same answer parse gives, one way or the other.
+        for (String[] row : new String[][]{{"http", "", "8080"}, {"ftp", "a.example", "1"}, {"http", "a.example", "1"}}) {
+            assertEquals((NetworkProxy.unused(row[0], row[1], row[2]) == null),
+                    NetworkProxy.parse(row[0], row[1], row[2], "", "") != null);
+        }
+    }
+
     // -- Helpers --------------------------------------------------------------------------------------
 
     private interface Handler {

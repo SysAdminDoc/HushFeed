@@ -209,6 +209,8 @@ public final class AuthorRegion {
      * the row's own bind is what does. Weak both ways: the row and the story are TikTok's.
      */
     private static final Map<View, WeakReference<Object>> BOUND_ROWS = new WeakHashMap<>();
+    /** Rows given their handle ahead of time, with the name TikTok wrote and the handle written over it. */
+    private static final Map<TextView, String[]> HANDLED = new WeakHashMap<>();
 
     /**
      * Called as TikTok binds a creator's row, on the feed and in the story viewer, with the row's
@@ -248,6 +250,47 @@ public final class AuthorRegion {
         return null;
     }
 
+    /**
+     * Puts the handle on every other creator's row in the window whose text is still that
+     * creator's display name (#777). Only the row on screen is decorated, and only once the player
+     * gets to its video, so the next row scrolled in with the display name and flicked to the
+     * handle as it settled. Each row's own bind says whose it is, and the layout after TikTok binds
+     * the next row runs this before that row is on screen. With the switch off, or Hushfeed
+     * paused, the names written here go back.
+     */
+    static void handlesOnOtherRows(View root, TextView current) {
+        boolean wanted = SettingsStatus.authorRegionEnabled && Settings.SHOW_AUTHOR_HANDLE.get();
+        if (!wanted) {
+            for (Map.Entry<TextView, String[]> handled : HANDLED.entrySet()) {
+                CharSequence now = handled.getKey().getText();
+                if (now != null && now.toString().equals(handled.getValue()[1])) {
+                    handled.getKey().setText(handled.getValue()[0]);
+                }
+            }
+            HANDLED.clear();
+            return;
+        }
+        if (root == null) return;
+        List<TextView> names = new ArrayList<>(3);
+        collectNames(root, names);
+        for (TextView name : names) {
+            if (name == current) continue;
+            Object aweme = boundStory(name);
+            if (aweme == null) continue;
+            Object author = Reflect.property(aweme, "getAuthor", "author");
+            String nickname = Reflect.string(author, "getNickname", "nickname");
+            String unique = Reflect.string(author, "getUniqueId", "uniqueId");
+            CharSequence text = name.getText();
+            if (nickname == null || unique == null || unique.trim().isEmpty() || text == null
+                    || !text.toString().equals(nickname)) {
+                continue;
+            }
+            String written = "@" + unique.trim();
+            name.setText(written);
+            HANDLED.put(name, new String[]{nickname, written});
+        }
+    }
+
     /** Search results have their own videos, independent of the player behind them. */
     public static CharSequence searchLabel(Context context, String date, Object video) {
         if (!SettingsStatus.authorRegionEnabled) return date;
@@ -282,6 +325,7 @@ public final class AuthorRegion {
             // The player can still name the previous feed item on a search result, and it
             // never names a photo story. The visible row knows its item in both cases.
             TextView name = findName(content);
+            if (!story) handlesOnOtherRows(activity.findViewById(android.R.id.content), name);
             Object bound = boundStory(name);
             Object aweme = bound != null || story ? bound : CurrentVideoAuthor.getAweme();
             boolean line = !story && CaptionLine.wanted();

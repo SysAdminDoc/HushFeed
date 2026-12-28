@@ -23,6 +23,7 @@ Every Hushfeed release, newest first.
 * With `Floating bottom bar` on, the pill's rounded top isn't cut flat anymore on phones where TikTok nests the bar deeper, like some OnePlus and Xiaomi ones (#826, #646).
 * In Clear display, the black band behind a kept caption is only as wide as its words now, on one row or two. It ran the width of the screen (#428).
 * `Keep the For You list after a restart` writes your place before it saves the videos around it again. TikTok swiped out of Recents right after a swipe could open a few videos back (#761).
+* With `Show the handle instead of the name` on, the next video's creator line shows the handle before it scrolls in. The display name flashed first (#777).
 
 ### Changes
 

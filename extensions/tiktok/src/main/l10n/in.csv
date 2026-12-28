@@ -4179,3 +4179,7 @@ Pick who to keep,Pilih akun yang ingin kamu simpan
 Unfollow the rest (%1$d),Berhenti mengikuti sisanya (%1$d)
 You don't follow anyone,Kamu tidak mengikuti siapa pun
 Couldn't read who you follow. Try again.,Tidak bisa membaca siapa yang kamu ikuti. Coba lagi.
+Auto-advance slide speed,Kecepatan geser lanjut otomatis
+Fast,Cepat
+Slow,Lambat
+How quickly the next video slides in when Auto-advance or Auto scroll moves on by itself. Your own swipes keep their speed.,Seberapa cepat video berikutnya bergeser masuk saat Lanjut otomatis atau Auto scroll berpindah sendiri. Geseranmu sendiri tetap dengan kecepatannya.

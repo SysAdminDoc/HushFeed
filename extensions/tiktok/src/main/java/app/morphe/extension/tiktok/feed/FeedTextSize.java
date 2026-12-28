@@ -312,6 +312,16 @@ public final class FeedTextSize {
         state.hiddenName = false;
     }
 
+    /**
+     * Whether {@code view} is a creator's name that Hide the creator's name took away, rather than
+     * one TikTok hid. The row is still the creator's, and the country and date line under the
+     * caption still belongs to it (#732).
+     */
+    static boolean hidesName(View view) {
+        AuthorSize state = view instanceof TextView ? AUTHORS.get(view) : null;
+        return state != null && state.hiddenName && view.getVisibility() == View.GONE;
+    }
+
     private static void restoreStyle(TextView text, AuthorSize state) {
         restoreName(text, state);
         state.tint.restore(text);

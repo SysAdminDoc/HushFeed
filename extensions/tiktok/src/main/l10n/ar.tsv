@@ -5105,3 +5105,7 @@ Pick who to keep	اختر من تريد إبقاءهم
 Unfollow the rest (%1$d)	إلغاء متابعة الباقين (%1$d)
 You don't follow anyone	أنت لا تتابع أي أحد
 Couldn't read who you follow. Try again.	تعذرت قراءة من تتابعهم. حاول مرة أخرى.
+Auto-advance slide speed	سرعة انزلاق التقدم التلقائي
+Fast	سريع
+Slow	بطيء
+How quickly the next video slides in when Auto-advance or Auto scroll moves on by itself. Your own swipes keep their speed.	مدى سرعة انزلاق الفيديو التالي عندما ينتقل التقدم التلقائي أو التمرير التلقائي من تلقاء نفسه. تحتفظ تمريراتك بسرعتها.

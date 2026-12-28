@@ -4821,3 +4821,7 @@ Pick who to keep	เลือกคนที่ต้องการเก็บ
 Unfollow the rest (%1$d)	เลิกติดตามคนที่เหลือ (%1$d)
 You don't follow anyone	คุณไม่ได้ติดตามใครเลย
 Couldn't read who you follow. Try again.	อ่านรายชื่อคนที่คุณติดตามไม่ได้ โปรดลองอีกครั้ง
+Auto-advance slide speed	ความเร็วการเลื่อนอัตโนมัติ
+Fast	เร็ว
+Slow	ช้า
+How quickly the next video slides in when Auto-advance or Auto scroll moves on by itself. Your own swipes keep their speed.	ความเร็วที่วิดีโอถัดไปเลื่อนเข้ามาเมื่อการเลื่อนอัตโนมัติหรือการเลื่อนอัตโนมัติของ TikTok ไปต่อเอง การปัดของคุณเองยังคงความเร็วเดิม

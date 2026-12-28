@@ -462,6 +462,7 @@ Auto translate comments,Auto translate comments
 Auto-advance,Auto-advance
 Auto-advance in search results,Auto-advance in search results
 Auto-advance session limit,Auto-advance session limit
+Auto-advance slide speed,Auto-advance slide speed
 Auto-advance stopped after %1$d videos,Auto-advance stopped after %1$d videos
 Auto-advance stopped after one video,Auto-advance stopped after one video
 Auto-advance videos,Auto-advance videos
@@ -1060,6 +1061,7 @@ Fade the top tabs,Fade the top tabs
 Fade the video controls,Fade the video controls
 Fall back to the watermarked copy,Fall back to the watermarked copy
 Family Pairing,Family Pairing
+Fast,Fast
 Favorites,Favorites
 Favorites (%1$s),Favorites (%1$s)
 Favorites range,Favorites range
@@ -1612,6 +1614,7 @@ How much of a video you watch before it's hidden next time. Zero counts it after
 How much of the screen the comment sheet opens at. Open the comments at full height wins while it's on.,How much of the screen the comment sheet opens at. Open the comments at full height wins while it's on.
 "How much of the window's width the comments take while they're beside the video. Use 0 for TikTok's width, or %1$d to %2$d percent. Restart TikTok to apply this.","How much of the window's width the comments take while they're beside the video. Use 0 for TikTok's width, or %1$d to %2$d percent. Restart TikTok to apply this."
 How much the video behind the glass pill on the main feed is blurred.,How much the video behind the glass pill on the main feed is blurred.
+How quickly the next video slides in when Auto-advance or Auto scroll moves on by itself. Your own swipes keep their speed.,How quickly the next video slides in when Auto-advance or Auto scroll moves on by itself. Your own swipes keep their speed.
 "How round the corners are, in dp. TikTok's own cards use about 8.","How round the corners are, in dp. TikTok's own cards use about 8."
 "How solid the buttons, caption and tabs are while dimmed, from %1$d to %2$d. Lower dims them more.","How solid the buttons, caption and tabs are while dimmed, from %1$d to %2$d. Lower dims them more."
 How tall the main feed's floating pill is inside the bar. Compact leaves more of the video showing around it. The tabs keep their size and their taps.,How tall the main feed's floating pill is inside the bar. Compact leaves more of the video showing around it. The tabs keep their size and their taps.
@@ -3217,6 +3220,7 @@ Skipping videos with %1$s,Skipping videos with %1$s
 Sleep timer off,Sleep timer off
 Slide across the tabs,Slide across the tabs
 Slide to change the hold speed,Slide to change the hold speed
+Slow,Slow
 Slower swipes in the feed,Slower swipes in the feed
 Small,Small
 Smaller text sizes,Smaller text sizes

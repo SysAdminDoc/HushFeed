@@ -1474,6 +1474,12 @@
     "default": 0,
     "type": "int",
     "row": "Auto-advance session limit"
+   },
+   {
+    "key": "auto_advance_slide_speed",
+    "default": "normal",
+    "type": "string",
+    "row": "Auto-advance slide speed"
    }
   ],
   "surface": "feed",

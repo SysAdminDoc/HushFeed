@@ -55,7 +55,51 @@ public class AutoTurnTest {
         Settings.AUTO_SCROLL_IN_MENU.resetToDefault();
         Settings.AUTO_ADVANCE_HIDE_PANEL_ACTION.resetToDefault();
         Settings.FULL_SCREEN_NEXT_VIDEOS.resetToDefault();
+        Settings.AUTO_ADVANCE_SLIDE_SPEED.resetToDefault();
+        Settings.SLOWER_FEED_SWIPES.resetToDefault();
         Utils.setActivity(null);
+    }
+
+    /** 16 ms frames from the slide's start until it lands, on a page turned by itself. */
+    private int framesToLand() {
+        pager.scrollTo(0, 3 * PAGE);
+        Scroller slide = AutoTurn.scroller(pager, stock, true);
+        slide.startScroll(0, 3 * PAGE, 0, PAGE, LENGTH);
+        frame(slide, 16);
+        int frames = 0;
+        int at = 3 * PAGE;
+        while (!slide.isFinished()) {
+            int next = frame(slide, 16);
+            assertTrue("back from " + at + " to " + next, next >= at);
+            at = next;
+            frames++;
+        }
+        assertEquals(4 * PAGE, at);
+        return frames;
+    }
+
+    /** #732: Auto-advance slide speed makes the slide quicker or slower than TikTok's, never a swipe. */
+    @Test public void autoAdvanceSlideSpeedSetsHowLongTheSlideTakes() {
+        Settings.AUTO_ADVANCE.save(true);
+        int normal = framesToLand();
+        assertEquals("half a second of 16 ms frames", 32, normal);
+        Settings.AUTO_ADVANCE_SLIDE_SPEED.save("fast");
+        assertEquals("0.6 of the time", 19, framesToLand());
+        Settings.AUTO_ADVANCE_SLIDE_SPEED.save("slow");
+        assertEquals("1.6 times as long", 50, framesToLand());
+
+        // A swipe keeps its own time, whatever Auto-advance's speed.
+        Settings.SLOWER_FEED_SWIPES.save("2");
+        pager.scrollTo(0, 3 * PAGE + 300);
+        Scroller swipe = AutoTurn.scroller(pager, stock, false);
+        assertTrue("a slowed swipe's slide", swipe instanceof AutoTurn.SwipeSlide);
+        swipe.startScroll(0, 3 * PAGE + 300, 0, PAGE - 300, LENGTH);
+        int frames = 0;
+        while (!swipe.isFinished()) {
+            frame(swipe, 16);
+            frames++;
+        }
+        assertEquals("twice TikTok's half second", 63, frames);
     }
 
     private static View pagerIn(Activity activity) {

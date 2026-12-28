@@ -335,6 +335,11 @@ public final class AuthorRegion {
             if (!under) {
                 InlineVideoDetails.bind(name == null ? null : CaptionLine.postTimeBeside(name), aweme, story);
             }
+            if (name != null && FeedTextSize.hidesName(name)) {
+                // Nothing shows a country written into a hidden name.
+                restore();
+                return;
+            }
             if (story) {
                 String country = SettingsStatus.authorRegionEnabled && Settings.SHOW_AUTHOR_REGION.get()
                         ? shown(region(aweme)) : null;
@@ -395,9 +400,11 @@ public final class AuthorRegion {
     private static void collectNames(View view, List<TextView> names) {
         // The post time marks the row even while it's hidden: TikTok keeps it GONE in the feed
         // unless the publish date is shown, and the name beside it still needs the country.
+        // A name Hide the creator's name took away still marks its row: the line under the caption
+        // and its folded country went with it (#732).
         if (view.getId() == postTimeViewId && view.getParent() instanceof ViewGroup) {
             View name = ((ViewGroup) view.getParent()).findViewById(nameViewId);
-            if (name instanceof TextView && name.getVisibility() == View.VISIBLE) {
+            if (name instanceof TextView && (name.getVisibility() == View.VISIBLE || FeedTextSize.hidesName(name))) {
                 names.add((TextView) name);
             }
         }

@@ -4821,3 +4821,7 @@ Pick who to keep	Избери кого да запазиш
 Unfollow the rest (%1$d)	Спри да следваш останалите (%1$d)
 You don't follow anyone	Не следваш никого
 Couldn't read who you follow. Try again.	Не можа да се прочете кого следваш. Опитай пак.
+Auto-advance slide speed	Скорост на плъзгане при автоматично преминаване
+Fast	Бързо
+Slow	Бавно
+How quickly the next video slides in when Auto-advance or Auto scroll moves on by itself. Your own swipes keep their speed.	Колко бързо се плъзга следващото видео, когато автоматичното преминаване или „Автоматично превъртане“ продължи само. Вашите плъзгания запазват скоростта си.

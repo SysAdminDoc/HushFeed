@@ -4821,3 +4821,7 @@ Pick who to keep	Konten zum Behalten auswählen
 Unfollow the rest (%1$d)	Den übrigen entfolgen (%1$d)
 You don't follow anyone	Du folgst niemandem
 Couldn't read who you follow. Try again.	Konnte nicht lesen, wem du folgst. Versuch es noch mal.
+Auto-advance slide speed	Wischtempo beim automatischen Weiterschalten
+Fast	Schnell
+Slow	Langsam
+How quickly the next video slides in when Auto-advance or Auto scroll moves on by itself. Your own swipes keep their speed.	Wie schnell das nächste Video hereingleitet, wenn das automatische Weiterschalten oder Auto-Scroll von selbst weitergeht. Deine eigenen Wischbewegungen behalten ihr Tempo.

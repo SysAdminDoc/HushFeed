@@ -4818,3 +4818,7 @@ Pick who to keep	Scegli chi tenere
 Unfollow the rest (%1$d)	Smetti di seguire gli altri (%1$d)
 You don't follow anyone	Non segui nessuno
 Couldn't read who you follow. Try again.	Impossibile leggere chi segui. Riprova.
+Auto-advance slide speed	Velocità di scorrimento dell'avanzamento automatico
+Fast	Veloce
+Slow	Lenta
+How quickly the next video slides in when Auto-advance or Auto scroll moves on by itself. Your own swipes keep their speed.	Quanto velocemente scorre dentro il video successivo quando l'avanzamento automatico o Scorrimento automatico passano da soli. I tuoi scorrimenti mantengono la loro velocità.

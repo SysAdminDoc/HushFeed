@@ -1628,6 +1628,11 @@ public class Settings extends BaseSettings {
      */
     public static final StringSetting SLOWER_FEED_SWIPES = new StringSetting("slower_feed_swipes", "off");
     /**
+     * How long Auto-advance's slide to the next video takes against TikTok's own: fast, normal or
+     * slow (#732). Read as each slide starts. See AutoTurn.
+     */
+    public static final StringSetting AUTO_ADVANCE_SLIDE_SPEED = new StringSetting("auto_advance_slide_speed", "normal");
+    /**
      * Quietens the feed while a comment sheet is open, and gives the sound back when it closes.
      * Off by default.
      */

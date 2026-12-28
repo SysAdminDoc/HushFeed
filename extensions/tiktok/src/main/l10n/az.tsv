@@ -4818,3 +4818,7 @@ Pick who to keep	Saxlayacağınız hesabları seçin
 Unfollow the rest (%1$d)	Qalanları izləmədən çıxar (%1$d)
 You don't follow anyone	Heç kimi izləmirsiniz
 Couldn't read who you follow. Try again.	İzlədiyiniz hesabları oxumaq mümkün olmadı. Yenidən cəhd edin.
+Auto-advance slide speed	Avtomatik keçidin sürüşmə sürəti
+Fast	Sürətli
+Slow	Yavaş
+How quickly the next video slides in when Auto-advance or Auto scroll moves on by itself. Your own swipes keep their speed.	Avtomatik keçid və ya Auto scroll özü keçəndə növbəti videonun nə qədər tez sürüşüb gəldiyi. Öz sürüşdürmələriniz sürətini saxlayır.

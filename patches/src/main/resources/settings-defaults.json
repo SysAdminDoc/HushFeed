@@ -125,7 +125,8 @@
       "auto_advance_hide_indicator",
       "auto_scroll_in_menu",
       "auto_advance_search",
-      "slower_feed_swipes"
+      "slower_feed_swipes",
+      "auto_advance_slide_speed"
     ],
     "Block author button": [
       "no_resume_on_foreground",
@@ -1505,6 +1506,12 @@
       "key": "auto_advance_search",
       "type": "boolean",
       "default": false
+    },
+    "auto_advance_slide_speed": {
+      "field": "AUTO_ADVANCE_SLIDE_SPEED",
+      "key": "auto_advance_slide_speed",
+      "type": "string",
+      "default": "normal"
     },
     "auto_captions_low_volume": {
       "field": "AUTO_CAPTIONS_LOW_VOLUME",

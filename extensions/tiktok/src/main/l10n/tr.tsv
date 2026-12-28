@@ -4818,3 +4818,7 @@ Pick who to keep	Tutacağın hesapları seç
 Unfollow the rest (%1$d)	Kalanları takipten çık (%1$d)
 You don't follow anyone	Kimseyi takip etmiyorsun
 Couldn't read who you follow. Try again.	Kimi takip ettiğin okunamadı. Tekrar deneyin.
+Auto-advance slide speed	Otomatik geçiş kaydırma hızı
+Fast	Hızlı
+Slow	Yavaş
+How quickly the next video slides in when Auto-advance or Auto scroll moves on by itself. Your own swipes keep their speed.	Otomatik geçiş veya Otomatik kaydırma kendi kendine ilerlediğinde sonraki videonun ne kadar hızlı kayarak geldiği. Kendi kaydırmalarınız hızını korur.

@@ -5031,3 +5031,7 @@ Pick who to keep	Выберите, кого оставить
 Unfollow the rest (%1$d)	Отписаться от остальных (%1$d)
 You don't follow anyone	Вы ни на кого не подписаны
 Couldn't read who you follow. Try again.	Не удалось прочитать, на кого вы подписаны. Попробуйте ещё раз.
+Auto-advance slide speed	Скорость прокрутки при автопереключении
+Fast	Быстро
+Slow	Медленно
+How quickly the next video slides in when Auto-advance or Auto scroll moves on by itself. Your own swipes keep their speed.	Как быстро въезжает следующее видео, когда автопереключение или автопрокрутка переходит сама. Ваши собственные свайпы сохраняют свою скорость.

@@ -4177,3 +4177,7 @@ Pick who to keep,选择要保留的账号
 Unfollow the rest (%1$d),取消关注其余账号 (%1$d)
 You don't follow anyone,你没有关注任何人
 Couldn't read who you follow. Try again.,无法读取你关注的账号。请重试.
+Auto-advance slide speed,自动前进的滑动速度
+Fast,快
+Slow,慢
+How quickly the next video slides in when Auto-advance or Auto scroll moves on by itself. Your own swipes keep their speed.,自动前进或自动滚动自行切换时，下一个视频滑入的速度。你自己的滑动保持原来的速度.

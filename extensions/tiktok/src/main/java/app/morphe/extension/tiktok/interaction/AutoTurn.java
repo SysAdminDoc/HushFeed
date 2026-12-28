@@ -108,6 +108,17 @@ public final class AutoTurn {
         }
     }
 
+    /** Auto-advance slide speed (#732) as a share of TikTok's time: fast is 0.6, slow 1.6. */
+    static final float FAST_SLIDE = 0.6f;
+    static final float SLOW_SLIDE = 1.6f;
+
+    static float slideSpeed() {
+        String speed = Settings.AUTO_ADVANCE_SLIDE_SPEED.get();
+        if ("fast".equals(speed)) return FAST_SLIDE;
+        if ("slow".equals(speed)) return SLOW_SLIDE;
+        return 1;
+    }
+
     private static int page(View pager) {
         return pager.getHeight() - pager.getPaddingTop() - pager.getPaddingBottom();
     }
@@ -162,13 +173,18 @@ public final class AutoTurn {
             return 0;
         }
 
+        /** How many times TikTok's time this slide takes: Auto-advance slide speed's (#732). */
+        float stretch() {
+            return slideSpeed();
+        }
+
         /** How far into the slide a frame goes that came this long after the one before it. */
         long step(long gap) {
             return gap > STALL_MS ? FRAME_MS : gap;
         }
 
         @Override public void startScroll(int x, int y, int dx, int dy, int duration) {
-            length = Math.max(1, duration);
+            length = Math.max(1, Math.round(duration * stretch()));
             shown = 0;
             last = -1;
             ease.share = 0;
@@ -201,6 +217,11 @@ public final class AutoTurn {
         /** The finger already moved the page, so the slide doesn't hold still for a frame. */
         @Override long firstFrame() {
             return FRAME_MS;
+        }
+
+        /** A swipe's time is stretched by Slower swipes in startScroll, never by Auto-advance's speed. */
+        @Override float stretch() {
+            return 1;
         }
 
         /**

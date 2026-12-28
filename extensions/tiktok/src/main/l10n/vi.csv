@@ -4177,3 +4177,7 @@ Pick who to keep,Chọn người bạn muốn giữ lại
 Unfollow the rest (%1$d),Bỏ theo dõi số còn lại (%1$d)
 You don't follow anyone,Bạn không theo dõi ai cả
 Couldn't read who you follow. Try again.,Không thể đọc danh sách người bạn theo dõi. Hãy thử lại.
+Auto-advance slide speed,Tốc độ trượt khi tự động chuyển tiếp
+Fast,Nhanh
+Slow,Chậm
+How quickly the next video slides in when Auto-advance or Auto scroll moves on by itself. Your own swipes keep their speed.,Tốc độ video tiếp theo trượt vào khi Tự động chuyển tiếp hoặc Tự động cuộn tự chuyển. Các lần vuốt của bạn vẫn giữ tốc độ cũ.

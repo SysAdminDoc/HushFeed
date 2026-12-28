@@ -14,6 +14,7 @@ Every Hushfeed release, newest first.
 * The Region check card at the top of Hushfeed settings > Region has a `Force this country` button. One tap turns on every region switch for your SIM country and adds that country to `Only from these countries`, so videos from anywhere else are hidden. `Turn overrides off` takes the country back out of that list. Restart TikTok after either one (#807).
 * New `Unfollow everyone except the ones you keep` under Privacy > Clean up your account. It lists everyone you follow, you tick the accounts to keep, and `Unfollow the rest` unfollows all the others one at a time with the same pauses as the follow back cleanup. Nothing is unfollowed until you've kept at least one account and tapped it, and the run stops at TikTok's first refusal (#839).
 * New `Reply only from the Reply button` switch on the Comments page. A tap on a comment's text, or one that misses the heart, doesn't open the reply box and keyboard anymore. Reply under the comment still does, a held comment still opens its menu, and a video reply still opens its video. Rows work as before while a screen reader is on. Starts off (#827).
+* `Auto-advance slide speed` is a new choice on the Playback page. It sets how quickly the next video slides in when Auto-advance or TikTok's Auto scroll moves on by itself, Fast, Normal or Slow. Your own swipes keep their speed (#732).
 
 ### Bug Fixes
 
@@ -28,6 +29,7 @@ Every Hushfeed release, newest first.
 * With `Show the handle instead of the name` on, the next video's creator line shows the handle before it scrolls in. The display name flashed first (#777).
 * TikTok Rewards and the LIVE wallet send your real region and SIM now, even with `Override SIM details` and the region switches under it on. A reward withdrawal sent with another country's region got "something went wrong, try again later" (#837).
 * On profile grid tiles with the date shown `After the view count`, the play icon sits level with the numbers. It used to sit low next to them. The date keeps a small gap from the tile's edge too, and one that can't fit even at its smallest goes on its own line under the count instead of breaking in the middle (#829).
+* With `Hide the creator's name` on, `Show the country and date under the caption` shows its line again, and a tap on the dot of `Fold the country into a dot` opens the country. Hiding the name made Hushfeed lose track of which row was the creator's, so the line never came (#732).
 
 ### Changes
 

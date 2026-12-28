@@ -1499,6 +1499,15 @@
           "type": "kotlin.String",
           "default": "off",
           "values": null
+        },
+        {
+          "key": "auto_advance_slide_speed",
+          "title": "Default: auto advance slide speed",
+          "description": null,
+          "required": false,
+          "type": "kotlin.String",
+          "default": "normal",
+          "values": null
         }
       ]
     },

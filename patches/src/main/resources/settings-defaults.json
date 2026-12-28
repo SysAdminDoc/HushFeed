@@ -822,7 +822,8 @@
     ],
     "Keep unsent messages": [
       "keep_unsent_messages",
-      "mark_kept_unsent_messages"
+      "mark_kept_unsent_messages",
+      "mark_kept_unsent_with_bin"
     ],
     "Keep your LIVE's quality up": [
       "keep_live_quality_up"
@@ -5347,6 +5348,12 @@
       "key": "mark_kept_unsent_messages",
       "type": "boolean",
       "default": true
+    },
+    "mark_kept_unsent_with_bin": {
+      "field": "MARK_KEPT_UNSENT_WITH_BIN",
+      "key": "mark_kept_unsent_with_bin",
+      "type": "boolean",
+      "default": false
     },
     "mark_saved_videos": {
       "field": "MARK_SAVED_VIDEOS",

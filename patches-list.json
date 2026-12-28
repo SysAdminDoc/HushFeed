@@ -10260,6 +10260,15 @@
           "type": "kotlin.Boolean",
           "default": true,
           "values": null
+        },
+        {
+          "key": "mark_kept_unsent_with_bin",
+          "title": "Default: mark kept unsent with bin",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
         }
       ]
     },

@@ -11725,6 +11725,12 @@
     "default": true,
     "type": "bool",
     "row": "Mark kept messages"
+   },
+   {
+    "key": "mark_kept_unsent_with_bin",
+    "default": false,
+    "type": "bool",
+    "row": "Mark with a bin instead"
    }
   ],
   "surface": "apk",

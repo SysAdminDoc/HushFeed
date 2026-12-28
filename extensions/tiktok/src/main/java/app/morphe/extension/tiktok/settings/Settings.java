@@ -685,6 +685,9 @@ public class Settings extends BaseSettings {
     /** Adds "unsent" after the text of a message Keep unsent messages kept. On by default. See KeepUnsent. */
     public static final BooleanSetting MARK_KEPT_UNSENT_MESSAGES =
             new BooleanSetting("mark_kept_unsent_messages", TRUE);
+    /** That mark as a small bin instead of the word (#833). Off by default. See KeepUnsent. */
+    public static final BooleanSetting MARK_KEPT_UNSENT_WITH_BIN = new BooleanSetting(
+            "mark_kept_unsent_with_bin", FALSE, false, Setting.parent(MARK_KEPT_UNSENT_MESSAGES));
     /**
      * Stops TikTok telling people you have read their messages: the request that marks a chat as read is not
      * sent. Off by default. See HideReadReceipts.

@@ -7,6 +7,7 @@ Every Hushfeed release, newest first.
 ### Features
 
 * Feature Gate Lab has a `Keep your LIVE going in a small window` preset. It turns on TikTok's own small window for a LIVE you host, so leaving TikTok for another app doesn't pause your camera. Turn the small window on in TikTok's LIVE settings before you go LIVE, and let TikTok show over other apps. It doesn't cover LIVEs with guests, a co-host or Shop (#778).
+* `Keep unsent messages` can mark a kept message with a small bin instead of the word (unsent), which takes less room in a short message. Turn on `Mark with a bin instead` under it in Hushfeed settings > Inbox (#833).
 
 ### Bug Fixes
 

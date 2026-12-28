@@ -4789,3 +4789,10 @@ Pick a picture to show as your profile photo, only on this phone. It's never upl
 Remove my photo on this phone	Bu telefondaki fotoğrafımı kaldır
 Your real profile photo shows again on this phone.	Gerçek profil fotoğrafın bu telefonda yeniden görünür.
 Your real photo is back	Gerçek fotoğrafın geri geldi
+Keep a notification log	Bildirim kaydı tut
+Keeps the time, title and text of each notification TikTok shows, on this phone only. A like or follow request that's taken back stays in the log after TikTok removes its notification. Uploads, LIVEs and other ongoing ones are left out.	TikTok'un gösterdiği her bildirimin saatini, başlığını ve metnini yalnızca bu telefonda saklar. Geri alınan bir beğeni veya takip isteği, TikTok bildirimini kaldırdıktan sonra da kayıtta kalır. Yüklemeler, LIVE'lar ve süren diğer bildirimler saklanmaz.
+Show the notification log	Bildirim kaydını göster
+Lists the notifications kept, newest first.	Saklanan bildirimleri en yenisi önce olacak şekilde listeler.
+The notification log is empty	Bildirim kaydı boş
+Notification log	Bildirim kaydı
+Notification log cleared	Bildirim kaydı temizlendi

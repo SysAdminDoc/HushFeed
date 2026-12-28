@@ -1690,6 +1690,7 @@ Keep Watch history on my profile,Keep Watch history on my profile
 Keep a follow history,Keep a follow history
 "Keep a follow history is off, so new reads aren't noted.","Keep a follow history is off, so new reads aren't noted."
 Keep a local record of what you have watched and hide those videos when the feed sends them again.,Keep a local record of what you have watched and hide those videos when the feed sends them again.
+Keep a notification log,Keep a notification log
 Keep a paused video paused,Keep a paused video paused
 "Keep a photo story on screen until you tap or swipe, instead of moving on after a few seconds.","Keep a photo story on screen until you tap or swipe, instead of moving on after a few seconds."
 Keep a streak going,Keep a streak going
@@ -1749,6 +1750,7 @@ Keep your place in chats,Keep your place in chats
 "Keeps every setting you changed from its default under a name, to apply later or share.","Keeps every setting you changed from its default under a name, to apply later or share."
 "Keeps logging until you turn it off, even after a restart. TikTok can feel slower while it's on.","Keeps logging until you turn it off, even after a restart. TikTok can feel slower while it's on."
 "Keeps the cover, creator, caption and post date of each video in your Favorites on this phone as the grid loads it. If one is later deleted or made private, its tile shows the kept cover and creator instead of a grey box, and a tap shows the rest. Videos that were already gone can't be recovered.","Keeps the cover, creator, caption and post date of each video in your Favorites on this phone as the grid loads it. If one is later deleted or made private, its tile shows the kept cover and creator instead of a grey box, and a tap shows the rest. Videos that were already gone can't be recovered."
+"Keeps the time, title and text of each notification TikTok shows, on this phone only. A like or follow request that's taken back stays in the log after TikTok removes its notification. Uploads, LIVEs and other ongoing ones are left out.","Keeps the time, title and text of each notification TikTok shows, on this phone only. A like or follow request that's taken back stays in the log after TikTok removes its notification. Uploads, LIVEs and other ongoing ones are left out."
 "Keeps the times TikTok shows people in your inbox as active, on this phone only, so you can look back at them. TikTok only shows this for people who share their activity status with you.","Keeps the times TikTok shows people in your inbox as active, on this phone only, so you can look back at them. TikTok only shows this for people who share their activity status with you."
 Keeps this shortcut once TikTok shows it for this account. Hidden shortcuts stay hidden.,Keeps this shortcut once TikTok shows it for this account. Hidden shortcuts stay hidden.
 Kept an interrupted change. Restart TikTok to apply.,Kept an interrupted change. Restart TikTok to apply.
@@ -1874,6 +1876,7 @@ Liquid glass when held,Liquid glass when held
 List export file type,List export file type
 Listen for your name,Listen for your name
 "Lists people who blocked or unblocked you, newest first.","Lists people who blocked or unblocked you, newest first."
+"Lists the notifications kept, newest first.","Lists the notifications kept, newest first."
 "Lists the people kept and when TikTok showed them as active, newest first.","Lists the people kept and when TikTok showed them as active, newest first."
 "Lists the videos you watch on this phone, with who posted each one and its caption. It stays on your phone.","Lists the videos you watch on this phone, with who posted each one and its caption. It stays on your phone."
 Lite mode,Lite mode
@@ -2165,6 +2168,8 @@ Nothing was recorded,Nothing was recorded
 Nothing was sent. Check the streak settings and try again.,Nothing was sent. Check the streak settings and try again.
 Noticed %1$s,Noticed %1$s
 Notices from this project and the ones it's built on,Notices from this project and the ones it's built on
+Notification log,Notification log
+Notification log cleared,Notification log cleared
 Notifications,Notifications
 Notifications removed: %1$d,Notifications removed: %1$d
 Now,Now
@@ -3119,6 +3124,7 @@ Show the hide button on videos,Show the hide button on videos
 "Show the like count under the like button on someone else's story, when TikTok sends it. Your own like adds to it.","Show the like count under the like button on someone else's story, when TikTok sends it. Your own like adds to it."
 "Show the main feed's tabs on a rounded, see-through dark pill that floats over the video. Needs See-through bottom bar.","Show the main feed's tabs on a rounded, see-through dark pill that floats over the video. Needs See-through bottom bar."
 Show the mute button on videos,Show the mute button on videos
+Show the notification log,Show the notification log
 Show the picture before saving,Show the picture before saving
 Show the progress bar,Show the progress bar
 Show the progress bar thumbnail,Show the progress bar thumbnail
@@ -3557,6 +3563,7 @@ The network proxy from that file is off. Check its address before you turn it on
 The note after a comment warns you once this many went out in the last hour. The comment still goes through. It needs Count my comments on.,The note after a comment warns you once this many went out in the last hour. The comment still goes through. It needs Count my comments on.
 "The note after a follow warns you once this many went out in the last hour, since quick bursts are what TikTok reacts to. The follow still goes through. It needs Count my likes and follows on.","The note after a follow warns you once this many went out in the last hour, since quick bursts are what TikTok reacts to. The follow still goes through. It needs Count my likes and follows on."
 "The note after a like warns you once this many went out in the last hour, since quick bursts are what TikTok reacts to. The like still goes through. It needs Count my likes and follows on.","The note after a like warns you once this many went out in the last hour, since quick bursts are what TikTok reacts to. The like still goes through. It needs Count my likes and follows on."
+The notification log is empty,The notification log is empty
 "The override changes no fields. Edit the field values, or reset the override.","The override changes no fields. Edit the field values, or reset the override."
 "The override couldn't be applied: %1$s. Edit the field values, or reset the override.","The override couldn't be applied: %1$s. Edit the field values, or reset the override."
 "The override doesn't say what list to return. Edit the field values, or reset the override.","The override doesn't say what list to return. Edit the field values, or reset the override."

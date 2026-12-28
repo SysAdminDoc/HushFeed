@@ -34,6 +34,7 @@ import app.morphe.extension.tiktok.settings.preference.SectionHeadingPreference;
 import app.morphe.extension.tiktok.settings.preference.SendStreakNowPreference;
 import app.morphe.extension.tiktok.settings.preference.ShowActivityLogPreference;
 import app.morphe.extension.tiktok.settings.preference.ShowBlocksPreference;
+import app.morphe.extension.tiktok.settings.preference.ShowNotificationLogPreference;
 import app.morphe.extension.tiktok.settings.preference.TogglePreference;
 
 @SuppressWarnings("deprecation")
@@ -524,6 +525,16 @@ public final class InboxPreferenceCategory extends ConditionalPreferenceCategory
                             + "as before.",
                     Settings.SWIPE_IN_APP_ALERTS_AWAY
             ));
+            addPreference(new TogglePreference(
+                    context,
+                    "Keep a notification log",
+                    "Keeps the time, title and text of each notification TikTok shows, on this "
+                            + "phone only. A like or follow request that's taken back stays in the "
+                            + "log after TikTok removes its notification. Uploads, LIVEs and other "
+                            + "ongoing ones are left out.",
+                    Settings.NOTIFICATION_LOG
+            ));
+            addPreference(new ShowNotificationLogPreference(context));
         }
         if (SettingsStatus.expandActivityListEnabled) {
             addPreference(new TogglePreference(

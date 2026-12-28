@@ -4792,3 +4792,10 @@ Pick a picture to show as your profile photo, only on this phone. It's never upl
 Remove my photo on this phone	ลบรูปของฉันบนโทรศัพท์เครื่องนี้
 Your real profile photo shows again on this phone.	รูปโปรไฟล์จริงของคุณจะแสดงอีกครั้งบนโทรศัพท์เครื่องนี้
 Your real photo is back	รูปจริงของคุณกลับมาแล้ว
+Keep a notification log	เก็บบันทึกการแจ้งเตือน
+Keeps the time, title and text of each notification TikTok shows, on this phone only. A like or follow request that's taken back stays in the log after TikTok removes its notification. Uploads, LIVEs and other ongoing ones are left out.	เก็บเวลา หัวข้อ และข้อความของการแจ้งเตือนแต่ละรายการที่ TikTok แสดง เฉพาะบนโทรศัพท์เครื่องนี้ การกดถูกใจหรือคำขอติดตามที่ถูกยกเลิกจะยังอยู่ในบันทึกแม้ TikTok จะลบการแจ้งเตือนไปแล้ว ไม่รวมการอัปโหลด LIVE และการแจ้งเตือนที่ยังดำเนินอยู่อื่น ๆ
+Show the notification log	แสดงบันทึกการแจ้งเตือน
+Lists the notifications kept, newest first.	แสดงการแจ้งเตือนที่เก็บไว้ ใหม่สุดก่อน
+The notification log is empty	บันทึกการแจ้งเตือนว่างเปล่า
+Notification log	บันทึกการแจ้งเตือน
+Notification log cleared	ล้างบันทึกการแจ้งเตือนแล้ว

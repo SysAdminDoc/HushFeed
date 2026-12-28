@@ -20,7 +20,9 @@ import app.morphe.extension.tiktok.settings.SettingsStatus;
  *
  * <p>Notification controls routes TikTok's notify calls through here too, for Turn off push
  * notifications ({@link PushShutoff}). Either patch can bring the routing in without the other,
- * so each check only counts in a build that carries its own patch.
+ * so each check only counts in a build that carries its own patch. Notification controls' log
+ * ({@link NotificationLog}) sees each one here too, before anything is dropped, apart from the
+ * suggested videos this drops.
  */
 @SuppressWarnings("unused")
 public final class SuggestedVideoPushBlock {
@@ -32,6 +34,7 @@ public final class SuggestedVideoPushBlock {
 
     public static void notify(NotificationManager manager, String tag, int id, Notification notification) {
         PushDeliveryReport.Stage blocked = blockReason(notification);
+        if (blocked != PushDeliveryReport.Stage.NOTIFY_SUGGESTED) NotificationLog.posted(notification);
         if (blocked != null) { PushDeliveryReport.notification(blocked, notification); return; }
         PushDeliveryReport.beforeNotify(manager, notification);
         boolean returned = false;
@@ -42,6 +45,7 @@ public final class SuggestedVideoPushBlock {
 
     public static void notify(NotificationManager manager, int id, Notification notification) {
         PushDeliveryReport.Stage blocked = blockReason(notification);
+        if (blocked != PushDeliveryReport.Stage.NOTIFY_SUGGESTED) NotificationLog.posted(notification);
         if (blocked != null) { PushDeliveryReport.notification(blocked, notification); return; }
         PushDeliveryReport.beforeNotify(manager, notification);
         boolean returned = false;

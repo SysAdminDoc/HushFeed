@@ -938,7 +938,8 @@
       "hide_message_streaks",
       "hide_streak_pet",
       "hide_streak_popups",
-      "swipe_in_app_alerts_away"
+      "swipe_in_app_alerts_away",
+      "notification_log"
     ],
     "Open external links directly": [
       "open_external_links"
@@ -5646,6 +5647,12 @@
     "notices_at_top": {
       "field": "NOTICES_AT_TOP",
       "key": "notices_at_top",
+      "type": "boolean",
+      "default": false
+    },
+    "notification_log": {
+      "field": "NOTIFICATION_LOG",
+      "key": "notification_log",
       "type": "boolean",
       "default": false
     },

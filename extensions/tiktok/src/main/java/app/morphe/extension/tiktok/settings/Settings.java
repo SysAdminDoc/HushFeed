@@ -676,6 +676,8 @@ public class Settings extends BaseSettings {
     /** Lets the alert banner TikTok slides in over the app go with a sideways swipe (#577). See InAppAlertSwipe. */
     public static final BooleanSetting SWIPE_IN_APP_ALERTS_AWAY =
             new BooleanSetting("swipe_in_app_alerts_away", FALSE);
+    /** Keeps the time, title and text of each notification TikTok shows, on this phone (#814). See NotificationLog. */
+    public static final BooleanSetting NOTIFICATION_LOG = new BooleanSetting("notification_log", FALSE);
     /**
      * Leaves a message in the chat when the other person unsends it. Messages you unsend
      * yourself are still removed. Off by default. See KeepUnsent.

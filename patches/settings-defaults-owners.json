@@ -938,7 +938,8 @@
       "HIDE_MESSAGE_STREAKS",
       "HIDE_STREAK_PET",
       "HIDE_STREAK_POPUPS",
-      "SWIPE_IN_APP_ALERTS_AWAY"
+      "SWIPE_IN_APP_ALERTS_AWAY",
+      "NOTIFICATION_LOG"
     ],
     "Open external links directly": [
       "OPEN_EXTERNAL_LINKS"

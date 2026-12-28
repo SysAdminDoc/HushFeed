@@ -9,6 +9,7 @@ Every Hushfeed release, newest first.
 * Feature Gate Lab has a `Keep your LIVE going in a small window` preset. It turns on TikTok's own small window for a LIVE you host, so leaving TikTok for another app doesn't pause your camera. Turn the small window on in TikTok's LIVE settings before you go LIVE, and let TikTok show over other apps. It doesn't cover LIVEs with guests, a co-host or Shop (#778).
 * `Keep unsent messages` can mark a kept message with a small bin instead of the word (unsent), which takes less room in a short message. Turn on `Mark with a bin instead` under it in Hushfeed settings > Inbox (#833).
 * You can pick a picture that only your phone shows as your own profile photo. It's kept in TikTok's private files and never uploaded, so everyone else still sees your real one. It shows on your profile, the full-size view and in your chats. Pick it under `My profile photo on this phone` in Hushfeed settings > App, and `Remove my photo on this phone` brings your real one back (#814).
+* `Keep a notification log` keeps the time, title and text of every notification TikTok shows, on your phone only. A like or follow request that's taken back stays listed after TikTok removes its notification. Uploads, LIVEs and other ongoing notifications are left out. Turn it on in Hushfeed settings > Inbox, and `Show the notification log` lists them newest first (#814).
 
 ### Bug Fixes
 

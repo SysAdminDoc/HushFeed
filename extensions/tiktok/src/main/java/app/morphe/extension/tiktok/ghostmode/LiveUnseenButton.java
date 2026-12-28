@@ -297,9 +297,11 @@ public final class LiveUnseenButton {
     private static void hintOnce(boolean doubleTap) {
         if (hinted) return;
         hinted = true;
+        // Two toasts, one sentence each: together they ran past the two lines a toast shows.
+        Utils.showToastLong(L10n.t("You're watching unseen."));
         Utils.showToastLong(L10n.t(doubleTap
-                ? "You're watching unseen. Double tap to join, chat and share."
-                : "You're watching unseen. Tap the eye to join, chat and share."));
+                ? "Double tap to join, chat and share."
+                : "Tap the eye to join, chat and share."));
     }
 
     private static boolean inPictureInPicture(Activity activity) {

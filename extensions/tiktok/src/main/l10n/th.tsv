@@ -4781,8 +4781,6 @@ Image search is off for this post	โพสต์นี้ปิดการค�
 Hide the + on my profile photo	ซ่อนเครื่องหมาย + บนรูปโปรไฟล์ของฉัน
 # context: Help under that switch
 Take the small blue plus button off your picture on your own profile.	เอาปุ่มบวกสีฟ้าเล็กๆ ออกจากรูปของคุณในโปรไฟล์ของคุณเอง
-You're watching unseen. Tap the eye to join, chat and share.	คุณกำลังดูโดยไม่มีใครเห็น แตะที่รูปตาเพื่อเข้าร่วม แชท และแชร์
-You're watching unseen. Double tap to join, chat and share.	คุณกำลังดูโดยไม่มีใครเห็น แตะสองครั้งเพื่อเข้าร่วม แชท และแชร์
 Keep your LIVE going in a small window	ให้ LIVE ของคุณดำเนินต่อในหน้าต่างเล็ก
 Before you go LIVE, turn on the small window in TikTok's LIVE settings and let TikTok show over other apps. Your camera LIVE then keeps going in a small window while you use another app. It doesn't work with guests, a co-host or Shop LIVEs.	ก่อนเริ่ม LIVE ให้เปิดหน้าต่างเล็กในการตั้งค่า LIVE ของ TikTok และอนุญาตให้ TikTok แสดงทับแอปอื่น จากนั้น LIVE จากกล้องจะดำเนินต่อในหน้าต่างเล็กขณะที่คุณใช้แอปอื่น ใช้ไม่ได้เมื่อมีแขกรับเชิญ ผู้ร่วมดำเนินรายการ หรือ LIVE ของ Shop
 Mark with a bin instead	ทำเครื่องหมายด้วยถังขยะแทน
@@ -4807,3 +4805,6 @@ Outlined	เส้นคู่
 Comment font	แบบอักษรความคิดเห็น
 Letters and numbers you type in a comment change to this style as you write, and everyone sees them that way. @mentions, #hashtags and links stay as typed. Styled letters take twice the room, so a long comment fits less.	ตัวอักษรและตัวเลขที่คุณพิมพ์ในความคิดเห็นจะเปลี่ยนเป็นสไตล์นี้ขณะพิมพ์ และทุกคนจะเห็นแบบนั้น @การกล่าวถึง #แฮชแท็ก และลิงก์จะคงไว้ตามที่พิมพ์ ตัวอักษรที่มีสไตล์ใช้พื้นที่สองเท่า ความคิดเห็นยาวจึงใส่ได้น้อยลง
 No room left in this comment for the font	ความคิดเห็นนี้ไม่มีพื้นที่เหลือสำหรับแบบอักษร
+You're watching unseen.	คุณกำลังดูโดยไม่มีใครเห็น
+Tap the eye to join, chat and share.	แตะที่รูปตาเพื่อเข้าร่วม แชท และแชร์
+Double tap to join, chat and share.	แตะสองครั้งเพื่อเข้าร่วม แชท และแชร์

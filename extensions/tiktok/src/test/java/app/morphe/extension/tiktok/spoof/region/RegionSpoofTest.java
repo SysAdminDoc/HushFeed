@@ -557,6 +557,63 @@ public class RegionSpoofTest {
     }
 
     /**
+     * #837: a reward withdrawal from Brazil with a Japanese preset, Override store region and Match
+     * region fields in requests on got "something went wrong". TikTok Rewards and wallet requests
+     * now go out with TikTok's own region and the phone's own SIM, as a puzzle request does, and
+     * every other request still takes the preset.
+     */
+    @Test public void aRewardsRequestGoesOutWithThePhonesOwnRegionAndSim() {
+        for (String path : new String[]{"/luckycat/tiktokm/v1/user/balance/get",
+                "/tiktok/incentive/v1/main/task_done", "//tiktok/ug/incentive/withdraw",
+                "/ug/incentive/share", "/tiktok/v1/ad/incentive/action/report/",
+                "/webcast/wallet_api_tiktok/withdraw/get_withdraw_version/"}) {
+            assertTrue(path, RegionSpoof.isRewards(path));
+        }
+        for (String path : new String[]{null, "", "/", "luckycat/tiktokm/v1/user/balance/get",
+                "/aweme/v1/incentive/", "/tiktok/incentives/", "/webcast/wallet/", "/LuckyCat/"}) {
+            assertFalse(String.valueOf(path), RegionSpoof.isRewards(path));
+        }
+
+        Settings.REGION_STORE_SPOOF.save(true);
+        Settings.REGION_REQUEST_SPOOF.save(true);
+        phoneSim("br", "", "72405", "Claro BR");
+        Map<String, String> reward = simParams();
+        Map<String, String> ordinary = simParams();
+        withSystem(new Locale("pt", "BR"), "America/Sao_Paulo", () -> {
+            RegionSpoof.requestUrl("https://api16-normal-c-useast1a.tiktokv.com/luckycat/tiktokm/v1/user/balance/get?aid=1233");
+            assertEquals("the getters answer TikTok's own inside a reward fill", "BR", RegionSpoof.country("BR"));
+            assertEquals("BR", RegionSpoof.storeCountry("BR"));
+            RegionSpoof.requestParams(reward);
+            RegionSpoof.requestDone();
+            assertEquals("JP", RegionSpoof.country("BR"));
+            assertEquals("JP", RegionSpoof.storeCountry("BR"));
+            RegionSpoof.requestPath("/aweme/v1/user/profile/self/");
+            RegionSpoof.requestParams(ordinary);
+            RegionSpoof.requestDone();
+        });
+        assertEquals("the saved region stays as TikTok set it", "US", reward.get("current_region"));
+        assertEquals("US", reward.get("residence"));
+        assertEquals("BR", reward.get("carrier_region"));
+        assertEquals("BR", reward.get("region"));
+        assertEquals("br", reward.get("sim_region"));
+        assertEquals("72405", reward.get("mcc_mnc"));
+        assertEquals("Claro BR", reward.get("carrier"));
+        assertEquals("BR", reward.get("sys_region"));
+        assertEquals("America/Sao_Paulo", reward.get("timezone_name"));
+        assertEquals("the preset goes out on every other request", "JP", ordinary.get("current_region"));
+        assertEquals("440", ordinary.get("carrier_region_v2"));
+        assertEquals("JP", ordinary.get("carrier_region"));
+
+        // Without the SIM override nothing was changed, so nothing is put back.
+        Settings.SIM_SPOOF.save(false);
+        Map<String, String> untouched = simParams();
+        RegionSpoof.requestPath("/luckycat/tiktokm/v1/balance/get");
+        RegionSpoof.requestParams(untouched);
+        RegionSpoof.requestDone();
+        assertEquals(simParams(), untouched);
+    }
+
+    /**
      * #523: with a SIM from where TikTok is restricted the network stack and every request keep the
      * preset, so a puzzle or security request keeps it too. Naming the real SIM there made it the
      * one request that did.

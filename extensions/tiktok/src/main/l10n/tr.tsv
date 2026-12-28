@@ -2140,7 +2140,7 @@ When Copy link gives a short vt.tiktok.com or vm.tiktok.com link, Hushfeed opens
 Full link copied	Tam bağlantı kopyalandı
 Mark saved videos	Kaydedilen videoları işaretle
 Puts a ✓ by videos and photo posts you saved with Hushfeed, on profile grids and next to the time in the feed. Works only while Check for already-saved videos is on.	Hushfeed ile kaydettiğin videolara ve fotoğraf gönderilerine profil ızgaralarında ve akışta saatin yanında ✓ koyar. Yalnızca “Önceden kaydedilen videoları kontrol et” açıkken çalışır.
-Also replaces the saved region and country code TikTok sends with every request. Signing in still sends your real region. Your IP address and your account's own rules still apply.	TikTok'un her istekle gönderdiği kayıtlı bölgeyi ve ülke kodunu da değiştirir. Giriş yaparken gerçek bölgen yine gönderilir. IP adresin ve hesabının kendi kuralları geçerli olmaya devam eder.
+Also replaces the saved region and country code TikTok sends with every request. Signing in and TikTok Rewards still send your real region. Your IP address and your account's own rules still apply.	TikTok'un her istekle gönderdiği kayıtlı bölgeyi ve ülke kodunu da değiştirir. Giriş yaparken ve TikTok Rewards'ta gerçek bölgen yine gönderilir. IP adresin ve hesabının kendi kuralları geçerli olmaya devam eder.
 Turn off double tap to react	Tepki için çift dokunmayı kapat
 A double tap on a message no longer adds a heart to it. A single tap and a long press work as before.	Bir mesaja çift dokunmak artık ona kalp eklemiyor. Tek dokunma ve uzun basma eskisi gibi çalışır.
 Turn off swipe to reply	Yanıtlamak için kaydırmayı kapat

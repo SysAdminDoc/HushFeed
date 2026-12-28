@@ -152,7 +152,7 @@ public class SimSpoofPreferenceCategory extends ConditionalPreferenceCategory {
                     "Use the preset for the region TikTok reports for your account and its shop too. May affect search.", Settings.REGION_STORE_SPOOF));
             addPreference(new TogglePreference(context, "Match region fields in requests",
                     "Also replaces the saved region and country code TikTok sends with every "
-                            + "request. Signing in still sends your real region. Your IP "
+                            + "request. Signing in and TikTok Rewards still send your real region. Your IP "
                             + "address and your account's own rules still apply.", Settings.REGION_REQUEST_SPOOF));
             addPreference(new InputTextPreference(
                     context,

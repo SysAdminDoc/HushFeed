@@ -186,7 +186,20 @@ public final class RegionSpoof {
     private static final long VERIFY_FILL = 4;
     /** A sign-in with Match region fields off: every field goes out as TikTok built it. */
     private static final long PLAIN_SIGN_IN_FILL = 5;
+    private static final long REWARDS_FILL = 6;
     private static final String SIGN_IN_PATH = "passport/";
+    /*
+     * TikTok Rewards and the wallet (#837). The reward pages (inapp.tiktokv.com's
+     * falcon/incentive_campaign, its task, coin and withdraw pages, and the Lynx incentive pages)
+     * ask for the balance, finish tasks and pay out through these paths, and the LIVE wallet
+     * through the last. A reward belongs to the account's own country: a withdrawal asked with
+     * another country's region got TikTok's "something went wrong, try again later" in Brazil
+     * with a preset on. These requests go out the way the puzzle's do, with TikTok's own region
+     * and the phone's own SIM.
+     */
+    static final String[] REWARDS_PATHS = {
+            "luckycat/", "tiktok/incentive/", "tiktok/ug/incentive/", "ug/incentive/",
+            "tiktok/v1/ad/incentive/", "webcast/wallet_api_tiktok/"};
     private static final String LIVE_FEED_PATH = "webcast/feed";
     /** Which country of LIVE feed countries the next LIVE feed page asks for. */
     private static final AtomicInteger liveTurn = new AtomicInteger();
@@ -254,6 +267,7 @@ public final class RegionSpoof {
             if (Settings.REGION_REQUEST_SPOOF.get()) return SIGN_IN_FILL;
             return Settings.SIM_SPOOF.get() ? PLAIN_SIGN_IN_FILL : 0;
         }
+        if (isRewards(path)) return Settings.SIM_SPOOF.get() ? REWARDS_FILL : 0;
         if (VerifyTraffic.isVerifyPath(path)) {
             return Settings.REGION_REQUEST_SPOOF.get() || Settings.SIM_SPOOF.get() ? VERIFY_FILL : 0;
         }
@@ -299,6 +313,18 @@ public final class RegionSpoof {
         int start = 0;
         while (start < path.length() && path.charAt(start) == '/') start++;
         return start > 0 && path.regionMatches(start, SIGN_IN_PATH, 0, SIGN_IN_PATH.length());
+    }
+
+    /** A request of TikTok Rewards or the wallet: a path that starts with one of {@link #REWARDS_PATHS}. */
+    static boolean isRewards(@Nullable String path) {
+        if (path == null) return false;
+        int start = 0;
+        while (start < path.length() && path.charAt(start) == '/') start++;
+        if (start == 0) return false;
+        for (String prefix : REWARDS_PATHS) {
+            if (path.regionMatches(start, prefix, 0, prefix.length())) return true;
+        }
+        return false;
     }
 
     /** The LIVE feed you swipe through: /webcast/feed/, a page of rooms at a time. */
@@ -421,6 +447,10 @@ public final class RegionSpoof {
                 verifyFields(params);
                 return;
             }
+            if (fill == REWARDS_FILL) {
+                rewardsFields(params);
+                return;
+            }
             if (fill == PLAIN_SIGN_IN_FILL) return;
             if (fill != SIGN_IN_FILL) keptNetworkCountry(params);
             if (!Settings.REGION_REQUEST_SPOOF.get()) return;
@@ -517,6 +547,23 @@ public final class RegionSpoof {
         else liveStartUpFields(params);
         VerifyTraffic.letThrough((sim ? "Override SIM details" : "Match region fields in requests")
                 + " let a puzzle request go out with the phone's own region and SIM");
+    }
+
+    /*
+     * A request of TikTok Rewards or the wallet (#837), with Override SIM details on: the getters
+     * answer TikTok's own region inside the fill, the saved region fields stay as TikTok set them,
+     * and the SIM fields get the phone's own SIM. Where the network stack keeps the preset the SIM
+     * fields keep it too, as a puzzle request's do (#523), since a request naming another country
+     * than the phone's traffic would be the odd one out.
+     */
+    @SuppressWarnings("rawtypes")
+    private static void rewardsFields(Map params) {
+        if (NetworkStackSim.keptReason() != null) {
+            keptNetworkCountry(params);
+            liveStartUpFields(params);
+            return;
+        }
+        realSimFields(params, "Rewards request");
     }
 
     @SuppressWarnings("rawtypes")

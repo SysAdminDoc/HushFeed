@@ -24,6 +24,7 @@ Every Hushfeed release, newest first.
 * In Clear display, the black band behind a kept caption is only as wide as its words now, on one row or two. It ran the width of the screen (#428).
 * `Keep the For You list after a restart` writes your place before it saves the videos around it again. TikTok swiped out of Recents right after a swipe could open a few videos back (#761).
 * With `Show the handle instead of the name` on, the next video's creator line shows the handle before it scrolls in. The display name flashed first (#777).
+* TikTok Rewards and the LIVE wallet send your real region and SIM now, even with `Override SIM details` and the region switches under it on. A reward withdrawal sent with another country's region got "something went wrong, try again later" (#837).
 
 ### Changes
 

@@ -63,6 +63,7 @@ Every Hushfeed release, newest first.
 * Three settings call TikTok's bookmark button the Favorites button now, the way TikTok and the rest of Hushfeed do: `Hide the Favorites button on the feed`, `Hold TikTok's Favorites button to download` and the Favorites box in `Hide buttons in the right column` (#812).
 * Searching Hushfeed settings for "battery" finds `Block motion sensors` and `Stop TikTok's speed tests`, the two switches the Resource and battery governor patch adds (#828).
 * Searching for "launcher" or "home screen shortcut" finds `Saved collections on the app icon`. In Morphe Manager the Hide the launcher shortcuts patch now says it's also the one that swaps Start recording for Saved collections, so it's easy to tell you need it ticked for that (#717).
+* A feed capture now counts how long the main screen's frames take while it runs: how many there were and the share that took longer than 16.7, 33 and 100 ms. It also lists which of Hushfeed's layout and pre-draw listeners sit on that screen, so a stutter can be told apart from a slow phone. It's in the capture file and in a new `Frames` section of the diagnostic report. Nothing listens outside a capture, and Android 6 doesn't give the data.
 
 ### Bug Fixes
 

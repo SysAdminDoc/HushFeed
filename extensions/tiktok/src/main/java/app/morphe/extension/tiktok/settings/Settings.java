@@ -3000,6 +3000,11 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting HIDE_MY_PROFILE_PHOTO = new BooleanSetting("hide_my_profile_photo", FALSE);
     /** The blue "+" at the corner of your own picture, on your own profile (#783). */
     public static final BooleanSetting HIDE_PROFILE_PHOTO_PLUS = new BooleanSetting("hide_profile_photo_plus", FALSE);
+    /**
+     * A Use default photo row in TikTok's Change photo sheet, which uploads TikTok's plain gray
+     * picture as your photo through TikTok's own crop and upload (#815).
+     */
+    public static final BooleanSetting DEFAULT_PROFILE_PHOTO_ROW = new BooleanSetting("default_profile_photo_row", TRUE);
     // An Edit on this phone button on someone else's profile: counts, a profile picture and a cover
     // drawn only on this phone, kept by account ID (#549). The counts stay out of settings backups.
     public static final BooleanSetting LOCAL_OTHER_PROFILES = new BooleanSetting("local_other_profiles", FALSE);

@@ -14132,6 +14132,15 @@
           "values": null
         },
         {
+          "key": "keep_share_copy_link",
+          "title": "Default: keep share copy link",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
           "key": "hide_share_actions",
           "title": "Default: hide share actions",
           "description": null,
@@ -14941,6 +14950,15 @@
           "required": false,
           "type": "kotlin.Boolean",
           "default": false,
+          "values": null
+        },
+        {
+          "key": "default_profile_photo_row",
+          "title": "Default: default profile photo row",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": true,
           "values": null
         }
       ]
@@ -16249,6 +16267,42 @@
           "required": false,
           "type": "kotlin.Boolean",
           "default": false,
+          "values": null
+        },
+        {
+          "key": "comment_translation_service",
+          "title": "Default: comment translation service",
+          "description": null,
+          "required": false,
+          "type": "kotlin.String",
+          "default": "tiktok",
+          "values": null
+        },
+        {
+          "key": "comment_translation_key",
+          "title": "Default: comment translation key",
+          "description": null,
+          "required": false,
+          "type": "kotlin.String",
+          "default": "",
+          "values": null
+        },
+        {
+          "key": "comment_translation_base_url",
+          "title": "Default: comment translation base url",
+          "description": null,
+          "required": false,
+          "type": "kotlin.String",
+          "default": "",
+          "values": null
+        },
+        {
+          "key": "comment_translation_model",
+          "title": "Default: comment translation model",
+          "description": null,
+          "required": false,
+          "type": "kotlin.String",
+          "default": "",
           "values": null
         },
         {

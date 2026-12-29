@@ -1174,7 +1174,8 @@
       "local_profile_count_values",
       "local_other_profile_values",
       "hide_my_profile_photo",
-      "hide_profile_photo_plus"
+      "hide_profile_photo_plus",
+      "default_profile_photo_row"
     ],
     "Show the progress bar": [
       "show_seekbar",
@@ -2415,6 +2416,12 @@
       "key": "date_saves_by_post_time",
       "type": "boolean",
       "default": false
+    },
+    "default_profile_photo_row": {
+      "field": "DEFAULT_PROFILE_PHOTO_ROW",
+      "key": "default_profile_photo_row",
+      "type": "boolean",
+      "default": true
     },
     "default_speed": {
       "field": "DEFAULT_SPEED",

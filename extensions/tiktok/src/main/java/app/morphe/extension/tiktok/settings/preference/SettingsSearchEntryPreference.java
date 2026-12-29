@@ -8,16 +8,17 @@ package app.morphe.extension.tiktok.settings.preference;
 
 import android.content.Context;
 import android.preference.Preference;
-import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.ImageView;
-import android.widget.LinearLayout;
-import android.widget.TextView;
 
 import app.morphe.extension.tiktok.settings.L10n;
 
-/** A compact entry to the searchable settings index without opening the keyboard on home. */
+/**
+ * Where the search field opens, on the main page and a category's alike. Since HushGram's
+ * 2026-12-28 redesign the field is folded away behind the bar's search button: this row holds the
+ * field's place in the list and draws nothing, so the page starts with its settings. The bar's
+ * button and Back open and fold it (TikTokPreferenceFragment.openSearch and closeSearch).
+ */
 @SuppressWarnings("deprecation")
 public final class SettingsSearchEntryPreference extends Preference {
     public static final String KEY = "hushfeed_search_entry";
@@ -29,35 +30,17 @@ public final class SettingsSearchEntryPreference extends Preference {
         setPersistent(false);
         setTitle(L10n.t(context, "Search settings"));
         setOnPreferenceClickListener(listener);
+        // Folded: a keyboard's focus or a tap never lands on a row nobody can see.
+        setSelectable(false);
         setOrder(-800);
     }
 
     @Override
     protected View onCreateView(ViewGroup parent) {
-        Context context = getContext();
-        LinearLayout row = new LinearLayout(context);
-        row.setTag(ROW_TAG);
-        row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setMinimumHeight(SettingsUi.dp(context, 48));
-        // On the cards' 18 dp side line, its icon on the line their icons start on.
-        row.setBackground(new android.graphics.drawable.InsetDrawable(
-                SettingsUi.pressAndFocusOver(context, SettingsUi.RADIUS_SETTINGS_FIELD,
-                        SettingsUi.borderedSurface(context, SettingsUi.RADIUS_SETTINGS_FIELD, false)),
-                SettingsUi.dp(context, 18), 0, SettingsUi.dp(context, 18), 0));
-        row.setPaddingRelative(SettingsUi.dp(context, 30), SettingsUi.dp(context, 8),
-                SettingsUi.dp(context, 30), SettingsUi.dp(context, 8));
-        SettingsUi.markAsButton(row);
-
-        ImageView icon = new ImageView(context);
-        icon.setImageDrawable(SettingsMenuPreference.lineIconDrawable(context, SettingsMenuPreference.Icon.SEARCH));
-        icon.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        row.addView(icon, new LinearLayout.LayoutParams(SettingsUi.dp(context, 24), SettingsUi.dp(context, 24)));
-        TextView title = SettingsUi.text(context, getTitle().toString(), 15,
-                SettingsUi.textSecondary(), 0);
-        title.setId(android.R.id.title);
-        LinearLayout.LayoutParams labelParams = new LinearLayout.LayoutParams(0, -2, 1);
-        labelParams.setMarginStart(SettingsUi.dp(context, 14));
-        row.addView(title, labelParams);
-        return row;
+        View folded = new View(getContext());
+        folded.setTag(ROW_TAG);
+        folded.setMinimumHeight(0);
+        folded.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        return folded;
     }
 }

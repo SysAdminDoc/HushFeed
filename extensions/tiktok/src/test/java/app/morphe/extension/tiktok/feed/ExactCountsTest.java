@@ -47,6 +47,34 @@ public class ExactCountsTest {
         assertEquals("1.234.567", ExactCounts.format(1_234_567L));
     }
 
+    /**
+     * #732: Short counts from 1K writes 1,000 to 9,999 the way TikTok's formatter writes 10,000 and
+     * up, thousands to one place rounded half up, and leaves every other count to TikTok. Show
+     * exact counts wins, and a supporter's score never comes back short.
+     */
+    @Test public void shortCountsShortenOnlyTheCountsTikTokWritesWhole() {
+        try {
+            Settings.SHORT_COUNTS.save(true);
+            assertEquals("4.3K", ExactCounts.format(4_345L));
+            assertEquals("4.4K", ExactCounts.format(4_350L));
+            assertEquals("1.0K", ExactCounts.format(1_000L));
+            assertEquals("10.0K", ExactCounts.format(9_999L));
+            assertNull(ExactCounts.format(999L));
+            assertNull("TikTok's own 43.4K", ExactCounts.format(43_488L));
+            assertNull(ExactCounts.format(-1L));
+            assertNull(ExactCounts.supporterScore(4_345L));
+
+            Settings.SHOW_EXACT_COUNTS.save(true);
+            Locale.setDefault(Locale.US);
+            assertEquals("4,345", ExactCounts.format(4_345L));
+            Settings.SHORT_COUNTS.save(false);
+            Settings.SHOW_EXACT_COUNTS.save(false);
+            assertNull(ExactCounts.format(4_345L));
+        } finally {
+            Settings.SHORT_COUNTS.resetToDefault();
+        }
+    }
+
     @Test public void aNegativeCountStaysTikToksToTurnIntoZero() {
         Settings.SHOW_EXACT_COUNTS.save(true);
         assertNull(ExactCounts.format(-1L));

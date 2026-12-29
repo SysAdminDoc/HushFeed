@@ -300,11 +300,10 @@ public final class SettingsBackupPreference extends Preference
             // saying: an older backup used to put every setting added since back to its
             // default, download folders included, without a word. Said first, in the same
             // banner as the outcome, since the banner shows one message at a time.
-            String kept = keptAsTheyWere == 1
-                    ? L10n.f("%1$d setting wasn't in that file and was left as it is", keptAsTheyWere)
-                    : keptAsTheyWere > 1
-                    ? L10n.f("%1$d settings weren't in that file and were left as they are", keptAsTheyWere)
-                    : null;
+            String kept = keptAsTheyWere <= 0 ? null : L10n.quantity(context, keptAsTheyWere,
+                    "%1$d setting wasn't in that file and was left as it is",
+                    "%1$d settings weren't in that file and were left as they are",
+                    keptAsTheyWere);
             // Each of these is one literal, because the translation gate reads the literal
             // handed to L10n and a string built from two of them is two entries it cannot find.
             // The action decides the sentence, and only then does it matter whether Lab

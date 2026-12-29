@@ -1840,7 +1840,6 @@ Export JSON,Ekspor JSON
 1 comment or reply loaded,1 komentar atau balasan dimuat
 %1$d comments and replies loaded,%1$d komentar dan balasan dimuat
 No comments are loaded to export yet.,Belum ada komentar yang dimuat untuk diekspor.
-Exported %1$d comments and %2$d replies,%1$d komentar dan %2$d balasan diekspor
 "Loading replies, %1$d of %2$d","Memuat balasan, %1$d dari %2$d"
 "Some replies weren't loaded, so they aren't in the file.","Beberapa balasan tidak termuat, jadi tidak ada di berkas."
 Comment export failed,Ekspor komentar gagal
@@ -3622,8 +3621,6 @@ Comments today: %1$d,Komentar hari ini: %1$d
 %1$d likes in the last hour. Slow down.,%1$d suka dalam satu jam terakhir. Pelan-pelan.
 %1$d follows in the last hour. Slow down.,%1$d ikuti dalam satu jam terakhir. Pelan-pelan.
 %1$d comments in the last hour. Slow down.,%1$d komentar dalam satu jam terakhir. Pelan-pelan.
-Only videos that fill the screen go under the bars,Hanya video yang memenuhi layar yang masuk ke bawah bilah
-"A video shorter than the screen stays between the status bar and the tabs on the main feed, the way TikTok shows it on an iPhone. A taller one still runs on under them. Needs See-through bottom bar.","Di feed utama, video yang lebih pendek dari layar tetap berada di antara bilah status dan tab, seperti yang ditampilkan TikTok di iPhone. Video yang lebih tinggi tetap berlanjut ke bawahnya. Perlu Bilah bawah transparan."
 Presets,Preset
 Apply a preset,Terapkan preset
 "Viewer, Privacy, Creator, Research or one of yours. Only its own settings change, and you see each change first.","Penonton, Privasi, Kreator, Riset, atau milikmu sendiri. Hanya pengaturannya sendiri yang berubah, dan kamu melihat tiap perubahan dulu."
@@ -3683,7 +3680,6 @@ Switches TikTok can see are off,Sakelar yang bisa dilihat TikTok sudah dimatikan
 None of them are on,Tidak ada yang hidup
 None of them are in this build,Tidak ada satu pun di build ini
 Hide Promote offers on your videos,Sembunyikan penawaran Promote di videomu
-"Hide the Promote banner and button on videos you posted, the Promote prompt TikTok shows right after you post, and Increase views in their share sheet.","Sembunyikan banner dan tombol Promote di video yang kamu posting, ajakan Promote yang ditampilkan TikTok tepat setelah kamu memposting, serta tombol Promote di menu bagikannya."
 Keep offline videos coming in For You,Terus tampilkan video offline di For You
 "For You plays your saved offline videos when it can't load new ones, but only the ones you haven't watched, and it holds some of those back. This hands it every one, and once you've watched them all, it starts over.","For You memutar video offline yang kamu simpan saat tidak bisa memuat video baru, tapi hanya yang belum kamu tonton, dan menyisihkan sebagian. Ini memberikan semuanya, dan setelah kamu menonton semuanya, mulai lagi dari awal."
 Repost from a comment's menu,Posting ulang dari menu komentar
@@ -3770,7 +3766,6 @@ Hide Join this hashtag,Sembunyikan Ikuti tagar ini
 Hide the button for posting a video on hashtag pages.,Sembunyikan tombol untuk memposting video di halaman tagar.
 Long-press menu actions,Tindakan saat ditekan lama
 Actions on Share,Tindakan di Bagikan
-Check actions to hide them. Use the arrows to change their order.,Centang tindakan untuk menyembunyikannya. Gunakan panah untuk mengubah urutannya.
 Open the long-press menu at full height,Buka menu tekan lama setinggi layar
 Open Share at full height,Buka Bagikan setinggi layar
 Long-press actions in view,Tindakan yang terlihat saat ditekan lama
@@ -3814,7 +3809,6 @@ Landscape,Mode lanskap
 Full screen button on vertical videos,Tombol layar penuh di video vertikal
 "Open a vertical video in landscape. On For You, swipe up for wide videos.","Buka video vertikal dalam mode lanskap. Di Untuk Kamu, usap ke atas untuk melihat video lebar."
 Clear display in landscape,Tampilan bersih dalam mode lanskap
-Hide controls right away. Tap the video and use the three-dot menu to turn this off.,Langsung sembunyikan kontrol. Ketuk video dan buka menu tiga titik untuk menonaktifkannya.
 Choose a collection in landscape,Pilih koleksi dalam mode lanskap
 Pick a collection when you add a video to Favorites.,Pilih koleksi saat menambahkan video ke Favorit.
 Black landscape menu,Menu hitam dalam mode lanskap
@@ -3858,7 +3852,6 @@ Remove the create button from the full list and from Collections on your profile
 Glass feed tabs,Tab beranda kaca
 "Show glass behind Following, For You and the other tabs at the top of the feed.","Tampilkan efek kaca di belakang Mengikuti, Untuk Anda dan tab lain di bagian atas beranda."
 Choose streak friends,Pilih teman untuk streak
-"Pick from your message contacts, recent chats first.",Pilih dari kontak pesanmu. Obrolan terbaru muncul lebih dulu.
 Saved sticker,Stiker tersimpan
 Choose a saved sticker for your streaks.,Pilih stiker tersimpan untuk streak kamu.
 Your sticker replaces the message while sparks are off.,Stiker menggantikan pesan saat percikan dinonaktifkan.
@@ -3875,6 +3868,8 @@ Show inactive or restricted accounts (%1$d),Tampilkan akun tidak aktif atau diba
 Inactive or restricted (%1$s),Tidak aktif atau dibatasi (%1$s)
 Allow hardware decoding at startup,Izinkan dekode perangkat keras saat aplikasi dibuka
 Lets TikTok use your phone's video decoder from the first video. It can still switch to software when needed.,TikTok bisa menggunakan dekoder video ponselmu sejak video pertama dan beralih ke perangkat lunak jika perlu.
+Decode videos at low priority,Dekode video dengan prioritas rendah
+"Opens your phone's video decoder without real-time priority. Try it if videos keep freezing for a moment on a phone with a new Snapdragon chip. If playback gets worse, turn it off.","Membuka dekoder video ponselmu tanpa prioritas waktu nyata. Coba ini jika video sering membeku sesaat di ponsel dengan chip Snapdragon baru. Jika pemutaran memburuk, matikan."
 Disable QUIC,Nonaktifkan QUIC
 Asks TikTok to use TCP. Works with or without a proxy.,Meminta TikTok menggunakan TCP. Bisa dipakai dengan atau tanpa proksi.
 Feed videos to preload,Video beranda yang dimuat lebih awal
@@ -4188,8 +4183,81 @@ Small (0.85x),"Kecil (0,85x)"
 Hide your own videos in For You,Sembunyikan videomu sendiri di Untuk Kamu
 "Your own posts that TikTok slips into For You stay out of it. Your profile, Following and posts you open from a link or a notification keep them.","Postinganmu sendiri yang diselipkan TikTok ke Untuk Kamu tetap di luar. Profilmu, Mengikuti, dan postingan yang kamu buka dari tautan atau notifikasi tetap menampilkannya."
 You're offline. It'll send once you're online.,Kamu offline. Terkirim saat kembali online.
+Hushfeed is paused: TikTok kept closing at start,Hushfeed dijeda: TikTok terus tertutup saat dibuka
+Hushfeed is paused by the hushfeed-safe-mode file,Hushfeed dijeda oleh file hushfeed-safe-mode
+Turn it back on in Hushfeed settings,Aktifkan lagi di pengaturan Hushfeed
+Proxy not in use: its host is empty,Proxy tidak dipakai: host-nya kosong
+Proxy not in use: its port is empty,Proxy tidak dipakai: port-nya kosong
+Proxy not in use: its host isn't valid,Proxy tidak dipakai: host-nya tidak valid
+Proxy not in use: its port isn't valid,Proxy tidak dipakai: port-nya tidak valid
+Proxy not in use: its type isn't valid,Proxy tidak dipakai: jenisnya tidak valid
+Change messages on this phone,Ubah pesan di ponsel ini
+"Holding a message adds Edit on this phone, and on your own messages Show as theirs. Only this phone shows the changes. Nothing is sent to TikTok.","Menahan pesan menambahkan Edit di ponsel ini, dan di pesanmu sendiri Tampilkan sebagai miliknya. Hanya ponsel ini yang menampilkan perubahannya. Tidak ada yang dikirim ke TikTok."
+Show as theirs,Tampilkan sebagai miliknya
+Show as yours,Tampilkan sebagai milikmu
+Saved. Open the chat again to see it.,Tersimpan. Buka lagi obrolannya untuk melihatnya.
+"Only this phone shows the new text. Nothing is sent to TikTok, and the other person still sees what was sent.","Hanya ponsel ini yang menampilkan teks baru. Tidak ada yang dikirim ke TikTok, dan orang lain tetap melihat apa yang dikirim."
+Use the real text,Pakai teks aslinya
+Changed so far: %1$d,Diubah sejauh ini: %1$d
+Undo message changes,Urungkan perubahan pesan
+Every message you changed on this phone shows its own text and side again.,Setiap pesan yang kamu ubah di ponsel ini kembali menampilkan teks dan sisinya sendiri.
+Nothing has been changed,Belum ada yang diubah
+Undone: %1$d. Open the chat again to see it.,Diurungkan: %1$d. Buka lagi obrolannya untuk melihatnya.
+Videos under the bar,Video di bawah bilah
+All go under,Semua masuk ke bawah
+Only ones that fill the screen,Hanya yang memenuhi layar
+None go under,Tidak ada yang masuk ke bawah
+"Which videos run on under the see-through bar on the main feed. Only ones that fill the screen keeps a shorter video between the status bar and the tabs, the way TikTok shows it on an iPhone. None go under leaves every video where a solid bar has it, and only the bar turns see-through. Needs See-through bottom bar.","Video mana di feed utama yang berlanjut ke bawah bilah transparan. ""Hanya yang memenuhi layar"" menjaga video yang lebih pendek tetap di antara bilah status dan tab, seperti yang ditampilkan TikTok di iPhone. ""Tidak ada yang masuk ke bawah"" membiarkan setiap video di tempatnya seperti dengan bilah biasa, dan hanya bilahnya yang jadi transparan. Perlu Bilah bawah transparan."
+"Hide the Promote banner, bubble and button on videos you posted, the Promote prompt TikTok shows right after you post, and Increase views in their share sheet.","Sembunyikan banner, gelembung, dan tombol Promote di video yang kamu posting, ajakan Promote yang ditampilkan TikTok tepat setelah kamu memposting, serta tombol Promote di menu bagikannya."
+Live Photo stories save as,Simpan story foto live sebagai
+Still only,Hanya gambar diam
+Still and clip,Gambar diam dan klip
+Motion Photo,Foto bergerak
+A Motion Photo is one picture that plays its moment in Google Photos and Samsung Gallery. Still and clip saves an MP4 beside the picture.,Foto bergerak adalah satu gambar yang memutar momennya di Google Foto dan Galeri Samsung. Gambar diam dan klip menyimpan MP4 di samping gambar.
+Short counts from 1K,Angka singkat mulai 1K
+"Show counts from 1,000 to 9,999 short, like 4.3K instead of 4345, the way TikTok writes bigger ones. Show exact counts wins when both are on.","Tampilkan angka 1,000 sampai 9,999 secara singkat, seperti 4.3K, bukan 4345, sama seperti TikTok menulis angka yang lebih besar. Jika keduanya aktif, Tampilkan angka persis yang dipakai."
+Open profile in the hold menu,Buka profil di menu tahan
+"Press and hold a video to go to the creator's profile, handy while Clear display hides the buttons.","Tahan video untuk membuka profil kreatornya, berguna saat Tampilan bersih menyembunyikan tombol."
+Switch feeds from the hold menu,Ganti feed dari menu tahan
+"Press and hold a video on For You to go to Following, or on Following to go back to For You, without leaving Clear display first.","Tahan video di Untuk Kamu untuk pindah ke Mengikuti, atau di Mengikuti untuk kembali ke Untuk Kamu, tanpa keluar dari Tampilan bersih dulu."
+Go to Following,Ke Mengikuti
+Go to For You,Ke Untuk Kamu
+Couldn't open that profile. Try again.,Tidak bisa membuka profil. Coba lagi.
+Couldn't switch feeds. Try again.,Tidak bisa ganti feed. Coba lagi.
+Hide controls right away. Tap the video and use the three-dot menu to turn this off or back on.,Langsung sembunyikan kontrol. Ketuk video dan buka menu tiga titik untuk menonaktifkan atau mengaktifkannya lagi.
+"Check actions to hide them. Press and hold one to drag it to a new place, or use the arrows.","Centang tindakan untuk menyembunyikannya. Tahan salah satunya untuk menyeretnya ke tempat baru, atau gunakan panah."
+Share sheet height,Tinggi menu bagikan
+How much of the screen Share opens at. Open Share at full height wins while it's on.,Seberapa tinggi layar yang dipakai Bagikan saat dibuka. Buka Bagikan setinggi layar diutamakan selama aktif.
+Share sheet opacity,Opasitas menu bagikan
+Lower this to see the video behind Share and the long-press menu. At 100 they keep their usual look.,Turunkan untuk melihat video di balik Bagikan dan menu tekan lama. Di 100 keduanya tetap seperti biasa.
+Share sheet blur,Keburaman menu bagikan
+"Blurs the screen behind Share and the long-press menu, more as you raise it. If Share sheet opacity is at 100, the sheet turns a little see-through while this is above 0. Needs Android 12 and up.","Memburamkan layar di balik Bagikan dan menu tekan lama, makin kuat saat dinaikkan. Jika Opasitas menu bagikan di 100, menu jadi sedikit tembus pandang selama nilai ini di atas 0. Perlu Android 12 ke atas."
+Right column position,Posisi kolom kanan
+"Moves the buttons on the right of a video sideways, with their counts.","Menggeser tombol di kanan video ke samping, beserta angkanya."
+Where TikTok puts them,Posisi bawaan TikTok
+%1$s dp to the left,%1$s dp ke kiri
+%1$s dp to the right,%1$s dp ke kanan
 Move video buttons,Pindahkan tombol video
 Right of the video,Di kanan video
 Left of the video,Di kiri video
 Below the video,Di bawah video
 Where the video buttons sit on the main feed.,Letak tombol video di beranda utama.
+"This phone couldn't lock the password away, so it wasn't saved. Try again.","Ponsel ini tidak bisa mengunci kata sandi dengan aman, jadi kata sandi tidak disimpan. Coba lagi."
+1 like in the last hour. Slow down.,1 suka dalam satu jam terakhir. Pelan-pelan.
+1 follow in the last hour. Slow down.,1 ikuti dalam satu jam terakhir. Pelan-pelan.
+1 comment in the last hour. Slow down.,1 komentar dalam satu jam terakhir. Pelan-pelan.
+"1 result, filtered to %2$s","1 hasil, difilter menurut %2$s"
+Imported 1 value,1 nilai diimpor
+Imported 1 value. The menu can undo it.,1 nilai diimpor. Bisa dibatalkan lewat menu.
+Sent to %1$d/%2$d chat. It won't get another message today.,Terkirim ke %1$d/%2$d chat. Hari ini tidak akan ada pesan lain.
+Sent to %1$d/%2$d chat. It still needs a message.,Terkirim ke %1$d/%2$d chat. Chat itu masih memerlukan pesan.
+Delivery unconfirmed: %1$d/%2$d chat. That chat won't be retried today.,Pengiriman belum terkonfirmasi: %1$d/%2$d chat. Chat tersebut tidak akan dicoba lagi hari ini.
+Delivery unconfirmed: %1$d/%2$d chat. It still needs a message.,Pengiriman belum terkonfirmasi: %1$d/%2$d chat. Chat itu masih memerlukan pesan.
+Exported %1$s and %2$s,%1$s dan %2$s diekspor
+1 comment,1 komentar
+%1$d comments,%1$d komentar
+1 reply,1 balasan
+%1$d replies,%1$d balasan
+"1 result so far, and more not counted","1 hasil sejauh ini, lainnya tidak dihitung"
+"Pick from your message contacts. Chats with a streak come first, then recent ones.","Pilih dari kontak pesanmu. Obrolan dengan streak muncul lebih dulu, lalu yang terbaru."
+"Nobody has reported a ban from Hushfeed, but TikTok can see the switches with a red !, so leave those off to be safe.","Belum ada yang melaporkan diblokir karena Hushfeed, tapi TikTok bisa melihat sakelar bertanda ! merah, jadi biarkan mati supaya aman."

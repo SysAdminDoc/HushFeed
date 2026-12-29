@@ -1876,7 +1876,6 @@ Export JSON	JSON dışa aktar
 1 comment or reply loaded	1 yorum veya yanıt yüklendi
 %1$d comments and replies loaded	%1$d yorum ve yanıt yüklendi
 No comments are loaded to export yet.	Dışa aktarılacak yüklenmiş yorum henüz yok.
-Exported %1$d comments and %2$d replies	%1$d yorum ve %2$d yanıt dışa aktarıldı
 # context: Shown beside the Export buttons while the replies load. The first number is the replies loaded so far, the second how many TikTok says there are
 Loading replies, %1$d of %2$d	Yanıtlar yükleniyor, %1$d / %2$d
 Some replies weren't loaded, so they aren't in the file.	Bazı yanıtlar yüklenemedi, bu yüzden dosyada yoklar.
@@ -4153,9 +4152,7 @@ Comments today: %1$d	Bugün yorum: %1$d
 %1$d follows in the last hour. Slow down.	Son bir saatte %1$d takip. Biraz yavaşla.
 %1$d comments in the last hour. Slow down.	Son bir saatte %1$d yorum. Biraz yavaşla.
 # context: Feed screen page, under 'Pages under the bar' with the other See-through bottom bar switches: a feed video whose shape is shorter than the screen sits between the status bar and the tabs instead of running on under them, the way TikTok lays it out on iPhones (#582)
-Only videos that fill the screen go under the bars	Yalnızca ekranı dolduran videolar çubukların altına uzanır
 # context: Feed screen page: note under 'Only videos that fill the screen go under the bars' (#582). 'See-through bottom bar' is the switch above it and keeps that switch's translated name
-A video shorter than the screen stays between the status bar and the tabs on the main feed, the way TikTok shows it on an iPhone. A taller one still runs on under them. Needs See-through bottom bar.	Ana akışta ekrandan kısa bir video, TikTok'un iPhone'da gösterdiği gibi durum çubuğu ile sekmeler arasında kalır. Daha uzun olanlar yine çubukların altına uzanır. Şeffaf alt çubuk açık olmalıdır.
 # context: heading on Backup and restore over the preset rows
 Presets	Hazır ayarlar
 Apply a preset	Hazır ayar uygula
@@ -4246,7 +4243,6 @@ None of them are on	Hiçbiri açık değil
 None of them are in this build	Bu sürümde hiçbiri yok
 # context: Feed screen row (#695). Promote is TikTok's paid boost for your own videos; keep the name Promote as TikTok shows it
 Hide Promote offers on your videos	Videolarındaki Promote tekliflerini gizle
-Hide the Promote banner and button on videos you posted, the Promote prompt TikTok shows right after you post, and Increase views in their share sheet.	Paylaştığın videolardaki Promote afişini ve düğmesini, TikTok'un paylaşımdan hemen sonra gösterdiği Promote önerisini ve paylaşım menüsündeki Promote düğmesini gizle.
 # context: Downloads page row (#627). For You is TikTok's main feed tab; use the name the other offline rows in this table use for it
 Keep offline videos coming in For You	Çevrimdışı videolar Sana Özel'de gelmeye devam etsin
 For You plays your saved offline videos when it can't load new ones, but only the ones you haven't watched, and it holds some of those back. This hands it every one, and once you've watched them all, it starts over.	Sana Özel, yeni video yükleyemediğinde kaydettiğin çevrimdışı videoları oynatır, ama yalnızca izlemediklerini ve bir kısmını kenarda tutar. Bu, hepsini ona verir ve hepsini izlediğinde baştan başlar.
@@ -4348,7 +4344,6 @@ Hide Join this hashtag	Bu etikete katıl düğmesini gizle
 Hide the button for posting a video on hashtag pages.	Etiket sayfalarındaki video paylaşma düğmesini gizle.
 Long-press menu actions	Uzun basma menüsü eylemleri
 Actions on Share	Paylaş menüsü eylemleri
-Check actions to hide them. Use the arrows to change their order.	Gizlemek istediğin eylemleri işaretle. Sırasını oklarla değiştir.
 Open the long-press menu at full height	Uzun basma menüsünü tam yükseklikte aç
 Open Share at full height	Paylaş menüsünü tam yükseklikte aç
 Long-press actions in view	Uzun basınca görünen eylemler
@@ -4392,7 +4387,6 @@ Landscape	Yatay mod
 Full screen button on vertical videos	Dikey videolarda tam ekran düğmesi
 Open a vertical video in landscape. On For You, swipe up for wide videos.	Dikey bir videoyu yatay modda aç. Geniş videolar için Senin İçin'de yukarı kaydır.
 Clear display in landscape	Yatay modda temiz ekran
-Hide controls right away. Tap the video and use the three-dot menu to turn this off.	Kontrolleri hemen gizle. Kapatmak için videoya dokun ve üç noktalı menüyü kullan.
 Choose a collection in landscape	Yatay modda koleksiyon seç
 Pick a collection when you add a video to Favorites.	Favorilerine video eklerken bir koleksiyon seç.
 Black landscape menu	Yatay modda siyah menü
@@ -4436,7 +4430,6 @@ Remove the create button from the full list and from Collections on your profile
 Glass feed tabs	Cam görünümlü akış sekmeleri
 Show glass behind Following, For You and the other tabs at the top of the feed.	Akışın üstündeki Takip Edilenler, Sizin İçin ve diğer sekmelere cam arka plan ekler.
 Choose streak friends	Seri arkadaşlarını seç
-Pick from your message contacts, recent chats first.	Mesaj kişilerinden seç. Son sohbetler en üstte görünür.
 Saved sticker	Kaydedilen çıkartma
 Choose a saved sticker for your streaks.	Serilerin için kayıtlı bir çıkartma seç.
 Your sticker replaces the message while sparks are off.	Kıvılcımlar kapalıyken mesaj yerine çıkartman gönderilir.
@@ -4453,6 +4446,8 @@ Show inactive or restricted accounts (%1$d)	Etkin olmayan veya kısıtlı hesapl
 Inactive or restricted (%1$s)	Etkin değil veya kısıtlı (%1$s)
 Allow hardware decoding at startup	Başlangıçta donanımla kod çözmeye izin ver
 Lets TikTok use your phone's video decoder from the first video. It can still switch to software when needed.	TikTok ilk videodan itibaren telefonunun video kod çözücüsünü kullanabilir. Gerektiğinde yazılımla kod çözmeye geçebilir.
+Decode videos at low priority	Videoların kodunu düşük öncelikle çöz
+Opens your phone's video decoder without real-time priority. Try it if videos keep freezing for a moment on a phone with a new Snapdragon chip. If playback gets worse, turn it off.	Telefonunun video kod çözücüsünü gerçek zamanlı öncelik olmadan açar. Yeni Snapdragon çipli bir telefonda videolar sık sık bir anlığına donuyorsa bunu dene. Oynatma kötüleşirse kapat.
 Disable QUIC	QUIC'i devre dışı bırak
 Asks TikTok to use TCP. Works with or without a proxy.	TikTok'tan TCP kullanmasını ister. Proxy olsa da olmasa da çalışır.
 Feed videos to preload	Akışta önceden yüklenecek videolar
@@ -4827,6 +4822,60 @@ Small (0.85x)	Küçük (0.85x)
 Hide your own videos in For You	Kendi videolarını Senin İçin'de gizle
 Your own posts that TikTok slips into For You stay out of it. Your profile, Following and posts you open from a link or a notification keep them.	TikTok'un Senin İçin'e kattığı kendi gönderilerin oradan uzak kalır. Profilin, Takip Edilenler ve bir bağlantıdan ya da bildirimden açtığın gönderiler onları tutar.
 You're offline. It'll send once you're online.	Çevrimdışısın. Bağlanınca gönderilecek.
+Hushfeed is paused: TikTok kept closing at start	Hushfeed duraklatıldı: TikTok açılışta kapanıyordu
+Hushfeed is paused by the hushfeed-safe-mode file	hushfeed-safe-mode dosyası Hushfeed'i duraklattı
+Turn it back on in Hushfeed settings	Hushfeed ayarlarından yeniden aç
+Proxy not in use: its host is empty	Proxy kullanılmıyor: sunucu adı boş
+Proxy not in use: its port is empty	Proxy kullanılmıyor: port boş
+Proxy not in use: its host isn't valid	Proxy kullanılmıyor: sunucu adı geçersiz
+Proxy not in use: its port isn't valid	Proxy kullanılmıyor: port geçersiz
+Proxy not in use: its type isn't valid	Proxy kullanılmıyor: türü geçersiz
+Change messages on this phone	Mesajları bu telefonda değiştir
+Holding a message adds Edit on this phone, and on your own messages Show as theirs. Only this phone shows the changes. Nothing is sent to TikTok.	Bir mesajı basılı tutunca «Bu telefonda düzenle», kendi mesajlarında ise «Onunki gibi göster» eklenir. Değişiklikleri yalnızca bu telefon gösterir. TikTok'a hiçbir şey gönderilmez.
+Show as theirs	Onunki gibi göster
+Show as yours	Seninki gibi göster
+Saved. Open the chat again to see it.	Kaydedildi. Görmek için sohbeti yeniden aç.
+Only this phone shows the new text. Nothing is sent to TikTok, and the other person still sees what was sent.	Yeni metni yalnızca bu telefon gösterir. TikTok'a hiçbir şey gönderilmez, karşı taraf da gönderileni görmeye devam eder.
+Use the real text	Gerçek metni kullan
+Changed so far: %1$d	Şimdiye kadar değiştirilen: %1$d
+Undo message changes	Mesaj değişikliklerini geri al
+Every message you changed on this phone shows its own text and side again.	Bu telefonda değiştirdiğin her mesaj yeniden kendi metnini ve tarafını gösterir.
+Nothing has been changed	Hiçbir şey değiştirilmedi
+Undone: %1$d. Open the chat again to see it.	Geri alındı: %1$d. Görmek için sohbeti yeniden aç.
+Videos under the bar	Çubuğun altındaki videolar
+All go under	Hepsi altına uzanır
+Only ones that fill the screen	Yalnızca ekranı dolduranlar
+None go under	Hiçbiri altına uzanmaz
+Which videos run on under the see-through bar on the main feed. Only ones that fill the screen keeps a shorter video between the status bar and the tabs, the way TikTok shows it on an iPhone. None go under leaves every video where a solid bar has it, and only the bar turns see-through. Needs See-through bottom bar.	Ana akışta hangi videoların şeffaf çubuğun altına uzandığı. "Yalnızca ekranı dolduranlar", daha kısa bir videoyu TikTok'un iPhone'da gösterdiği gibi durum çubuğu ile sekmeler arasında tutar. "Hiçbiri altına uzanmaz" her videoyu normal bir çubukta durduğu yerde bırakır ve yalnızca çubuk şeffaf olur. Şeffaf alt çubuk açık olmalıdır.
+Hide the Promote banner, bubble and button on videos you posted, the Promote prompt TikTok shows right after you post, and Increase views in their share sheet.	Paylaştığın videolardaki Promote afişini, baloncuğunu ve düğmesini, TikTok'un paylaşımdan hemen sonra gösterdiği Promote önerisini ve paylaşım menüsündeki Promote düğmesini gizle.
+Live Photo stories save as	Canlı fotoğraf hikayelerini şöyle kaydet
+Still only	Yalnızca sabit görüntü
+Still and clip	Sabit görüntü ve klip
+Motion Photo	Hareketli fotoğraf
+A Motion Photo is one picture that plays its moment in Google Photos and Samsung Gallery. Still and clip saves an MP4 beside the picture.	Hareketli fotoğraf, Google Fotoğraflar ve Samsung Galeri'de anını oynatan tek bir resimdir. Sabit görüntü ve klip, resmin yanına bir MP4 kaydeder.
+Short counts from 1K	1K'dan itibaren kısa sayılar
+Show counts from 1,000 to 9,999 short, like 4.3K instead of 4345, the way TikTok writes bigger ones. Show exact counts wins when both are on.	1,000 ile 9,999 arasındaki sayıları kısa göster, örneğin 4345 yerine 4.3K, TikTok'un büyük sayıları yazdığı gibi. İkisi de açıkken Tam sayıları göster geçerli olur.
+Open profile in the hold menu	Basılı tutma menüsünde profili aç
+Press and hold a video to go to the creator's profile, handy while Clear display hides the buttons.	İçerik üreticisinin profiline gitmek için bir videoya basılı tut. Temiz ekran düğmeleri gizlerken işe yarar.
+Switch feeds from the hold menu	Basılı tutma menüsünden akışlar arasında geç
+Press and hold a video on For You to go to Following, or on Following to go back to For You, without leaving Clear display first.	Senin İçin akışında bir videoya basılı tutarak Takip Edilenler'e, Takip Edilenler'de basılı tutarak Senin İçin'e dön. Önce Temiz ekrandan çıkman gerekmez.
+Go to Following	Takip Edilenler'e git
+Go to For You	Senin İçin'e git
+Couldn't open that profile. Try again.	Profil açılamadı. Tekrar dene.
+Couldn't switch feeds. Try again.	Akış değiştirilemedi. Tekrar dene.
+Hide controls right away. Tap the video and use the three-dot menu to turn this off or back on.	Kontrolleri hemen gizle. Kapatmak ya da yeniden açmak için videoya dokun ve üç noktalı menüyü kullan.
+Check actions to hide them. Press and hold one to drag it to a new place, or use the arrows.	Gizlemek istediğin eylemleri işaretle. Birini yeni bir yere sürüklemek için basılı tut ya da okları kullan.
+Share sheet height	Paylaşım menüsünün yüksekliği
+How much of the screen Share opens at. Open Share at full height wins while it's on.	Paylaş menüsünün açılırken ekranın ne kadarını kaplayacağı. Açıkken Paylaş menüsünü tam yükseklikte aç önceliklidir.
+Share sheet opacity	Paylaşım menüsünün opaklığı
+Lower this to see the video behind Share and the long-press menu. At 100 they keep their usual look.	Paylaş menüsünün ve uzun basma menüsünün arkasındaki videoyu görmek için düşür. 100'de her ikisi de her zamanki gibi görünür.
+Share sheet blur	Paylaşım menüsünün bulanıklığı
+Blurs the screen behind Share and the long-press menu, more as you raise it. If Share sheet opacity is at 100, the sheet turns a little see-through while this is above 0. Needs Android 12 and up.	Paylaş menüsünün ve uzun basma menüsünün arkasındaki ekranı bulanıklaştırır, değeri artırdıkça daha çok. Paylaşım menüsünün opaklığı 100'deyse bu değer 0'ın üstündeyken menü biraz şeffaflaşır. Android 12 veya üstü gerekir.
+Right column position	Sağ sütunun konumu
+Moves the buttons on the right of a video sideways, with their counts.	Videonun sağındaki düğmeleri sayılarıyla birlikte yana kaydırır.
+Where TikTok puts them	TikTok'un koyduğu yer
+%1$s dp to the left	%1$s dp sola
+%1$s dp to the right	%1$s dp sağa
 # context: Settings, a choice of place for Like, Comments, Favorites and Share
 Move video buttons	Video düğmelerini taşı
 # context: A choice of Move video buttons: over the video, along its right edge
@@ -4837,3 +4886,23 @@ Left of the video	Videonun solunda
 Below the video	Videonun altında
 # context: Help under Move video buttons
 Where the video buttons sit on the main feed.	Video düğmelerinin ana akıştaki yeri.
+This phone couldn't lock the password away, so it wasn't saved. Try again.	Bu telefon şifreyi güvenle saklayamadı, bu yüzden kaydedilmedi. Tekrar deneyin.
+1 like in the last hour. Slow down.	Son bir saatte 1 beğeni. Biraz yavaşla.
+1 follow in the last hour. Slow down.	Son bir saatte 1 takip. Biraz yavaşla.
+1 comment in the last hour. Slow down.	Son bir saatte 1 yorum. Biraz yavaşla.
+1 result, filtered to %2$s	1 sonuç, filtre: %2$s
+Imported 1 value	1 değer içe aktarıldı
+Imported 1 value. The menu can undo it.	1 değer içe aktarıldı. Menüden geri alabilirsin.
+Sent to %1$d/%2$d chat. It won't get another message today.	%1$d/%2$d sohbete gönderildi. Bugün başka mesaj almayacak.
+Sent to %1$d/%2$d chat. It still needs a message.	%1$d/%2$d sohbete gönderildi. Ona hâlâ mesaj gönderilmesi gerekiyor.
+Delivery unconfirmed: %1$d/%2$d chat. That chat won't be retried today.	Teslimat doğrulanmadı: %1$d/%2$d sohbet. Bugün bu sohbette tekrar denenmeyecek.
+Delivery unconfirmed: %1$d/%2$d chat. It still needs a message.	Teslimat doğrulanmadı: %1$d/%2$d sohbet. Ona hâlâ mesaj gönderilmesi gerekiyor.
+Exported %1$s and %2$s	%1$s ve %2$s dışa aktarıldı
+1 comment	1 yorum
+%1$d comments	%1$d yorum
+1 reply	1 yanıt
+%1$d replies	%1$d yanıt
+1 result so far, and more not counted	Şimdiye kadar 1 sonuç, sayılmayan başkaları da var
+Pick from your message contacts. Chats with a streak come first, then recent ones.	Mesaj kişilerinden seç. Serisi olan sohbetler önce, ardından son sohbetler görünür.
+# context: the one sentence on the account card at the top of Hushfeed's main settings page
+Nobody has reported a ban from Hushfeed, but TikTok can see the switches with a red !, so leave those off to be safe.	Şu ana kadar kimse Hushfeed yüzünden yasaklandığını bildirmedi, ancak TikTok kırmızı ! işaretli anahtarları görebilir, bu yüzden güvende olmak için bunları kapalı bırakın.

@@ -26,9 +26,12 @@ import com.android.tools.smali.dexlib2.immutable.ImmutableMethod
 import com.android.tools.smali.dexlib2.immutable.ImmutableMethodImplementation
 import com.android.tools.smali.dexlib2.immutable.ImmutableMethodParameter
 import com.android.tools.smali.dexlib2.immutable.instruction.ImmutableInstruction10x
+import com.android.tools.smali.dexlib2.immutable.instruction.ImmutableInstruction11x
 import com.android.tools.smali.dexlib2.immutable.instruction.ImmutableInstruction22c
 import com.android.tools.smali.dexlib2.immutable.instruction.ImmutableInstruction22x
+import com.android.tools.smali.dexlib2.immutable.instruction.ImmutableInstruction35c
 import com.android.tools.smali.dexlib2.immutable.reference.ImmutableFieldReference
+import com.android.tools.smali.dexlib2.immutable.reference.ImmutableMethodReference
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
@@ -149,6 +152,30 @@ class InboxLiveHandoverTest {
         )
         val plan = planInboxHandover(fine)
         assertEquals(listOf(2, 2, 3, 9), listOf(plan.index, plan.flag, plan.config, plan.notice))
+
+        // 48.4.2: a null config's register first carries the row's view (p4) into the builder.
+        val builder = ImmutableMethodReference("LX/Inbox;", "build", listOf(INBOX_LIVE_NOTICE, "I", "Landroid/view/View;"), ENTER_ROOM_CONFIG)
+        val viaView = inboxOpen(
+            ImmutableInstruction22x(Opcode.MOVE_OBJECT_FROM16, 9, 11),
+            ImmutableInstruction22x(Opcode.MOVE_OBJECT_FROM16, 3, 13),
+            ImmutableInstruction22x(Opcode.MOVE_OBJECT_FROM16, 3, 14),
+            ImmutableInstruction35c(Opcode.INVOKE_STATIC, 3, 9, 12, 3, 0, 0, builder),
+            ImmutableInstruction11x(Opcode.MOVE_RESULT_OBJECT, 3),
+            switchRead(flag = 2, from = 0),
+            ImmutableInstruction10x(Opcode.RETURN_VOID),
+        )
+        assertEquals(listOf(5, 2, 3, 9), planInboxHandover(viaView).let { listOf(it.index, it.flag, it.config, it.notice) })
+        // The view kept in that register past the builder is still something else over the config.
+        val viewKept = inboxOpen(
+            ImmutableInstruction22x(Opcode.MOVE_OBJECT_FROM16, 9, 11),
+            ImmutableInstruction22x(Opcode.MOVE_OBJECT_FROM16, 3, 13),
+            ImmutableInstruction22x(Opcode.MOVE_OBJECT_FROM16, 3, 14),
+            ImmutableInstruction35c(Opcode.INVOKE_STATIC, 3, 9, 12, 3, 0, 0, builder),
+            switchRead(flag = 2, from = 0),
+            ImmutableInstruction10x(Opcode.RETURN_VOID),
+        )
+        assertTrue(assertThrows(PatchException::class.java) { planInboxHandover(viewKept) }.message!!
+            .contains("writes something else over its config"))
     }
 
     /** A stand-in open of the real shape: 17 registers, the last 7 its parameters (p3 is v13). */

@@ -521,8 +521,15 @@ public final class DownloadFilenameFormatter {
     }
 
     private static String sanitizeBaseName(String value) {
-        String cleaned = value.replace('/', '_').replace('\\', '_');
-        cleaned = cleaned.replaceAll("[\\p{Cntrl}]", "_").replaceAll("\\s+", " ").trim();
+        // Every character the file writer refuses in a name, so a sound or creator called
+        // "What Was I Made For?" saves rather than failing at the writer. Control characters are
+        // among them.
+        StringBuilder safe = new StringBuilder(value.length());
+        for (int index = 0; index < value.length(); index++) {
+            char c = value.charAt(index);
+            safe.append(c == '/' || c == '\\' || DownloadDestination.isUnsafe(c) ? '_' : c);
+        }
+        String cleaned = safe.toString().replaceAll("\\s+", " ").trim();
         // Indices, then one cut: a substring per stripped character copied the rest each time,
         // and a restored template of a few thousand dots stalled the preview on the main thread.
         int start = 0;

@@ -23,7 +23,7 @@ import org.junit.Test
 
 /**
  * Search in the bottom bar (#558) adds no hook. The extension's SearchBottomTab puts a view of its
- * own at the end of TikTok's bottom bar, which only works while the bar is what 48.3.3 builds: a
+ * own at the end of TikTok's bottom bar, which only works while the bar is what 48.4.2 builds: a
  * horizontal LinearLayout that TikTok clears and refills with one cell per tab, each given a
  * weight of 1 so the cells share the width, and never read back by position (a sixth view there
  * would then be cast to TikTok's tab cell). The cell's icon and name getters are what the Search

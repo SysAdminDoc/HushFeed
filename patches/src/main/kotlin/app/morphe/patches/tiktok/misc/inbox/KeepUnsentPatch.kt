@@ -6,10 +6,17 @@
  */
 package app.morphe.patches.tiktok.misc.inbox
 
+import app.morphe.patcher.patch.classDefByOrNull
+import app.morphe.patcher.patch.classDefForEach
 import app.morphe.patcher.patch.mutableClassDefBy
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.patch.PatchException
+import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.patches.shared.compat.AppCompatibilities
+import app.morphe.patches.tiktok.interaction.downloads.DmMediaActions
+import app.morphe.patches.tiktok.interaction.downloads.DmStickerMenuRowsFingerprint
+import app.morphe.patches.tiktok.interaction.downloads.dmStickerMenu
+import app.morphe.patches.tiktok.interaction.downloads.swapDmStickerMenuStubs
 import app.morphe.patches.tiktok.misc.extension.sharedExtensionPatch
 import app.morphe.patches.tiktok.misc.settings.SettingsStatusLoadFingerprint
 import app.morphe.patches.tiktok.misc.settings.configurableBytecodePatch as bytecodePatch
@@ -21,11 +28,14 @@ import app.morphe.patches.tiktok.shared.requireLocals
 import app.morphe.patches.tiktok.shared.valueIn
 import app.morphe.util.addInstruction
 import app.morphe.util.addInstructions
+import app.morphe.util.addInstructionsAtControlFlowLabel
 import app.morphe.util.getReference
 import app.morphe.util.numberOfParameterRegisters
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
+import com.android.tools.smali.dexlib2.iface.ClassDef
 import com.android.tools.smali.dexlib2.iface.Method
+import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import com.android.tools.smali.dexlib2.iface.reference.TypeReference
@@ -145,12 +155,83 @@ internal fun extUpdateArguments(method: Method): Triple<String, String, String> 
     return Triple(register(0), register(1), register(body))
 }
 
+private const val LOCAL_EDITS = "Lapp/morphe/extension/tiktok/inbox/LocalMessageEdits;"
+private const val STICKER_SAVER = "Lapp/morphe/extension/tiktok/download/StickerGallerySaver;"
+
+/**
+ * One half of the chat list's choice of which side a message goes on (#833): an abstract cell
+ * maker that starts by asking a static check whether the message is the signed-in account's,
+ * branches on the answer and builds its cell only for its own side. TikTok has two, one for each
+ * side, asking the same check. [insertAt] is right after the answer is read, before the branch.
+ */
+internal data class MessageSidePick(val insertAt: Int, val message: Int, val answer: Int, val check: MethodReference, val opcode: Opcode)
+
+/** The side pick in [method] of [classDef], when it is one, for messages of [messageType]. */
+internal fun messageSidePick(classDef: ClassDef, method: Method, messageType: String): MessageSidePick? {
+    if (!AccessFlags.ABSTRACT.isSet(classDef.accessFlags) || classDef.interfaces.size != 1) return null
+    if (AccessFlags.STATIC.isSet(method.accessFlags) || AccessFlags.ABSTRACT.isSet(method.accessFlags)) return null
+    if (method.parameterTypes.map { it.toString() } != listOf("Ljava/util/List;", messageType, "I", "Ljava/lang/String;")) return null
+    val body = method.implementation ?: return null
+    val code = body.instructions.toList()
+    if (code.size < 3 || code[0].opcode != Opcode.INVOKE_STATIC) return null
+    val check = code[0].getReference<MethodReference>() ?: return null
+    if (check.returnType != "Z" || check.parameterTypes.map { it.toString() } != listOf(messageType)) return null
+    // The message is p2: this and the list come before it.
+    val message = body.registerCount - method.parameterRegisterCount + 2
+    if ((code[0] as FiveRegisterInstruction).registerC != message) return null
+    if (code[1].opcode != Opcode.MOVE_RESULT) return null
+    val answer = (code[1] as OneRegisterInstruction).registerA
+    if (code[2].opcode != Opcode.IF_EQZ && code[2].opcode != Opcode.IF_NEZ) return null
+    if ((code[2] as OneRegisterInstruction).registerA != answer || message > 15 || answer > 15) return null
+    return MessageSidePick(2, message, answer, check, code[2].opcode)
+}
+
+/** The parameter registers a method takes, this included. */
+private val Method.parameterRegisterCount: Int
+    get() = (if (AccessFlags.STATIC.isSet(accessFlags)) 0 else 1) +
+        parameterTypes.sumOf { if (it.toString() == "J" || it.toString() == "D") 2 else 1 }
+
+/**
+ * Hands a message's long-press rows, its message and its menu to the local edits right before
+ * the ordinary message actions return them (#833). The Downloads patch adds its Save media row
+ * at the same return; either order leaves both in, since each goes in at the return's label.
+ */
+internal fun MutableMethod.addLocalEditRowsHook() {
+    val body = implementation ?: throw PatchException("$KEEP_UNSENT_PATCH: the chat actions have no body")
+    val message = body.registerCount - 2
+    val rows = body.instructions.withIndex().single { it.value.opcode == Opcode.RETURN_OBJECT }
+    val result = (rows.value as OneRegisterInstruction).registerA
+    if (message !in 1..15 || result >= message - 1 || AccessFlags.STATIC.isSet(accessFlags)) {
+        throw PatchException("$KEEP_UNSENT_PATCH: the chat actions no longer return a separate list")
+    }
+    addInstructionsAtControlFlowLabel(
+        rows.index,
+        "invoke-static {v$result, p1, p0}, $LOCAL_EDITS->addRows(Ljava/util/List;Ljava/lang/Object;Ljava/lang/Object;)V",
+    )
+}
+
+/**
+ * The menu row bridges StickerGallerySaver's stubs get from the sticker menu, written here too so
+ * the local edit rows don't need the Downloads patch. When Downloads has written them already the
+ * stubs are left as they are, since its own hook has changed the rows lambda they're read from.
+ */
+private fun ensureDmMenuBridges() {
+    val saver = mutableClassDefBy(STICKER_SAVER)
+    val done = saver.methods.singleOrNull { it.name == "dmStickerMenuDone" && it.parameterTypes.isEmpty() }
+        ?: throw PatchException("$KEEP_UNSENT_PATCH: StickerGallerySaver has no dmStickerMenuDone stub")
+    val bridged = done.implementation?.instructions?.any { it.opcode == Opcode.SGET_OBJECT } == true
+    if (bridged) return
+    val rows = DmStickerMenuRowsFingerprint.method
+    saver.swapDmStickerMenuStubs(dmStickerMenu(rows, DmStickerMenuRowsFingerprint.classDef) { classDefByOrNull(it) })
+}
+
 @Suppress("unused")
 val keepUnsentMessagesPatch = bytecodePatch(
     name = "Keep unsent messages",
     description = "Keeps a message in your chat when the other person unsends it, instead of " +
         "removing it, and can mark it as unsent. A button removes the kept messages. Messages you " +
-        "unsend yourself are still removed. Starts off. Turn it on in Hushfeed settings > Inbox.",
+        "unsend yourself are still removed. It can also change a message's text, or show one of " +
+        "yours as theirs, on this phone only. Starts off. Turn it on in Hushfeed settings > Inbox.",
 ) {
     category("Inbox")
     dependsOn(settingsPatch, sharedExtensionPatch)
@@ -281,6 +362,34 @@ val keepUnsentMessagesPatch = bytecodePatch(
                 """
                     invoke-static {p0, v$register}, $KEEP_UNSENT->markContent(Ljava/lang/Object;Ljava/lang/String;)Ljava/lang/String;
                     move-result-object v$register
+                """,
+            )
+        }
+
+        // 4. Changes only this phone shows (#833): rows in the message's long-press menu, and the
+        // chat list's side pick asking which side one of your messages goes on. The text change
+        // goes through the content getter above.
+        ensureDmMenuBridges()
+        DmMediaActions.method.addLocalEditRowsHook()
+        val messageType = MessageContentFingerprint.originalClassDef.type
+        val picks = ArrayList<Pair<String, MessageSidePick>>()
+        classDefForEach { classDef ->
+            if (!AccessFlags.ABSTRACT.isSet(classDef.accessFlags) || classDef.interfaces.size != 1) return@classDefForEach
+            for (method in classDef.methods) {
+                val pick = messageSidePick(classDef, method, messageType) ?: continue
+                picks += classDef.type to pick
+            }
+        }
+        if (picks.size != 2 || picks.map { it.second.opcode }.toSet().size != 2 || picks.map { it.second.check }.toSet().size != 1) {
+            throw PatchException("$KEEP_UNSENT_PATCH: expected the chat list's two side picks, found ${picks.size}")
+        }
+        for ((owner, pick) in picks) {
+            val method = mutableClassDefBy(owner).methods.single { messageSidePick(mutableClassDefBy(owner), it, messageType) != null }
+            method.addInstructions(
+                pick.insertAt,
+                """
+                    invoke-static {v${pick.message}, v${pick.answer}}, $LOCAL_EDITS->sideOf(Ljava/lang/Object;I)Z
+                    move-result v${pick.answer}
                 """,
             )
         }

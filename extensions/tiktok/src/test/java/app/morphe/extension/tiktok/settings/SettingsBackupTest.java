@@ -88,6 +88,9 @@ public class SettingsBackupTest {
         // The retired Normal-weight captions switch comes back as Caption boldness's Normal (#206).
         expected.put(Settings.CAPTION_REGULAR_WEIGHT, false);
         expected.put(Settings.CAPTION_FONT_WEIGHT, "400");
+        // And the retired Only videos that fill the screen switch as Videos under the bar's choice (#793).
+        expected.put(Settings.ONLY_FULL_VIDEOS_UNDER_BARS, false);
+        expected.put(Settings.FEED_VIDEOS_UNDER_BAR, "shorter_stay");
         // So does the retired switch that put the video's buttons at the bottom.
         expected.put(Settings.BOTTOM_VIDEO_ACTIONS, false);
         FeatureGateLabStore.saveRule("abmock", "test_gate", "BOOLEAN", "true", true);
@@ -263,6 +266,34 @@ public class SettingsBackupTest {
         Settings.AD_SPLIT_CARRIED.resetToDefault();
     }
 
+    /**
+     * #793: Videos under the bar took the place of Only videos that fill the screen go under the
+     * bars. The switch left on, on the phone or in a file from before, comes back as Only ones that
+     * fill the screen, once, and a choice already made stays.
+     */
+    @Test public void onlyFullVideosLeftOnBecomesVideosUnderTheBarsMiddleChoice() throws Exception {
+        Settings.ONLY_FULL_VIDEOS_UNDER_BARS.save(true);
+        Settings.migrateOnlyFullVideos();
+        assertEquals("shorter_stay", Settings.FEED_VIDEOS_UNDER_BAR.get());
+        assertFalse(Settings.ONLY_FULL_VIDEOS_UNDER_BARS.get());
+        Settings.FEED_VIDEOS_UNDER_BAR.save("all");
+        Settings.migrateOnlyFullVideos();
+        assertEquals("a second start changed the choice again", "all", Settings.FEED_VIDEOS_UNDER_BAR.get());
+        Settings.ONLY_FULL_VIDEOS_UNDER_BARS.save(true);
+        Settings.FEED_VIDEOS_UNDER_BAR.save("none");
+        Settings.migrateOnlyFullVideos();
+        assertEquals("none", Settings.FEED_VIDEOS_UNDER_BAR.get());
+
+        Settings.ONLY_FULL_VIDEOS_UNDER_BARS.save(true);
+        String legacy = withoutKeys(SettingsBackup.create(false), Settings.FEED_VIDEOS_UNDER_BAR.key);
+        Settings.ONLY_FULL_VIDEOS_UNDER_BARS.resetToDefault();
+        Settings.FEED_VIDEOS_UNDER_BAR.save("none");
+        assertEquals(0, SettingsBackup.settingsNotInFile(legacy));
+        SettingsBackup.restore(Utils.getContext(), legacy, true);
+        assertEquals("shorter_stay", Settings.FEED_VIDEOS_UNDER_BAR.get());
+        assertFalse(Settings.ONLY_FULL_VIDEOS_UNDER_BARS.get());
+    }
+
     /** And on the phone: a switch left on becomes Normal once, and a boldness already chosen stays. */
     @Test public void normalWeightCaptionsLeftOnBecomesCaptionBoldnessNormalOnce() {
         Settings.CAPTION_REGULAR_WEIGHT.save(true);
@@ -278,6 +309,28 @@ public class SettingsBackupTest {
         Settings.migrateCaptionWeight();
         assertEquals("700", Settings.CAPTION_FONT_WEIGHT.get());
         assertFalse(Settings.CAPTION_REGULAR_WEIGHT.get());
+    }
+
+    /** On the phone too: the bottom switch left on becomes Below the video once, and a place already chosen stays. */
+    @Test public void theBottomButtonsSwitchLeftOnBecomesBelowTheVideoOnce() {
+        try {
+            Settings.BOTTOM_VIDEO_ACTIONS.save(true);
+            Settings.migrateVideoButtons();
+            assertEquals("below", Settings.VIDEO_BUTTONS_PLACE.get());
+            assertFalse(Settings.BOTTOM_VIDEO_ACTIONS.get());
+            Settings.VIDEO_BUTTONS_PLACE.save("right");
+            Settings.migrateVideoButtons();
+            assertEquals("a second start moved the buttons again", "right", Settings.VIDEO_BUTTONS_PLACE.get());
+
+            Settings.BOTTOM_VIDEO_ACTIONS.save(true);
+            Settings.VIDEO_BUTTONS_PLACE.save("left");
+            Settings.migrateVideoButtons();
+            assertEquals("left", Settings.VIDEO_BUTTONS_PLACE.get());
+            assertFalse(Settings.BOTTOM_VIDEO_ACTIONS.get());
+        } finally {
+            Settings.BOTTOM_VIDEO_ACTIONS.resetToDefault();
+            Settings.VIDEO_BUTTONS_PLACE.resetToDefault();
+        }
     }
 
     /**

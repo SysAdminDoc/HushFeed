@@ -37,7 +37,7 @@ import app.morphe.extension.tiktok.settings.SettingsStatus;
 public class ProfilePhotoPlusTest {
     @Rule public final SettingsContextRule settingsContext = new SettingsContextRule();
 
-    /** What TikTok's badges share: 48.3.3 hands each one the avatar it sits on. */
+    /** What TikTok's badges share: 48.4.2 hands each one the avatar it sits on. */
     public static final class Badge extends FrameLayout {
         public Badge(Context context) {
             super(context);

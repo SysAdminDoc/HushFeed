@@ -72,7 +72,7 @@ public final class AccountCleanupSources {
     static final String NOTICE_DELETE = "/aweme/v1/notice/del/";
     /**
      * The notice group the Activity page's "All activity" list asks for: every kind of
-     * notification in one list (48.3.3 X.0BnB.LIZJ, also {@code NoticeKinds}' default group).
+     * notification in one list (48.4.2 X.0Bks.LIZJ, also {@code NoticeKinds}' default group).
      */
     static final int ALL_ACTIVITY_GROUP = 602;
 
@@ -687,7 +687,7 @@ public final class AccountCleanupSources {
         }
     }
 
-    /** 48.3.3 SystemNotificationListViewModel.onRefresh and Pb3 use a single MultiNotice. */
+    /** 48.4.2 SystemNotificationListViewModel.onRefresh and Pb3 use a single MultiNotice. */
     private static JSONObject systemNotices(Services services, int group, JSONObject previous) throws Failure {
         Map<String, String> query = new LinkedHashMap<>();
         try {
@@ -701,7 +701,7 @@ public final class AccountCleanupSources {
             long read = previous == null ? 0 : previous.optLong("common_last_read_time");
             if (read > 0) request.put("first_read_time_in_session", read);
             query.put("group", request.toString());
-            // 48.3.3 X.16XW always requests the tabbed box. Leave optional presentation flags alone.
+            // 48.4.2 X.0qzf always requests the tabbed box. Leave optional presentation flags alone.
             query.put("experiment_params", "[{\"key\":\"system_notice_unsubscribe_experiment\",\"value\":\"1\"},"
                     + "{\"key\":\"enable_system_notice_box_tab\",\"value\":\"1\"}]");
         } catch (JSONException impossible) {

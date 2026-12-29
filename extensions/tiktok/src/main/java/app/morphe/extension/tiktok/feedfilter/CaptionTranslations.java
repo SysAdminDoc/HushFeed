@@ -18,7 +18,7 @@ import java.util.List;
  * Counts what TikTok offers to translate each For You video's captions with, so an export from an
  * account whose captions stay in their own language says which side turned it down (#786).
  *
- * <p>TikTok 48.3.3 shows a track the server sent in the reader's language when there is one. With
+ * <p>TikTok 48.4.2 shows a track the server sent in the reader's language when there is one. With
  * none it asks for a live translation, and only when all of these hold: the video's original
  * caption language says {@code canTranslateRealtimeSkipTranslationLangCheck}, the reader's language
  * is one its server lists for live translations, and the video came with a track in its original

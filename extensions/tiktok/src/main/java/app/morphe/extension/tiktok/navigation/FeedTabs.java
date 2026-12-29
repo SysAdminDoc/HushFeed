@@ -133,6 +133,40 @@ final class FeedTabs {
         }
     }
 
+    /**
+     * The key of the tab TikTok's tab host says is showing in the activity, or null. Its one
+     * instance method that takes nothing and returns a String hands back the shown tab's tag
+     * ("" for none), on 48.4.2 {@code Hb3}.
+     */
+    @Nullable
+    static String shownKey(@Nullable Activity activity) {
+        if (activity == null) return null;
+        try {
+            Class<?> host = classes.named(HOST_CLASS);
+            Object tabs = null;
+            Method shown = null;
+            for (Method method : host.getDeclaredMethods()) {
+                Class<?>[] takes = method.getParameterTypes();
+                boolean ofActivity = Modifier.isStatic(method.getModifiers());
+                if (ofActivity && method.getReturnType() == host && takes.length == 1
+                        && takes[0].isInstance(activity)) {
+                    method.setAccessible(true);
+                    tabs = method.invoke(null, activity);
+                } else if (!ofActivity && method.getReturnType() == String.class && takes.length == 0) {
+                    if (shown != null) return null;
+                    shown = method;
+                }
+            }
+            if (tabs == null || shown == null) return null;
+            shown.setAccessible(true);
+            Object tag = shown.invoke(tabs);
+            return tag instanceof String ? NavigationTabOptions.normalizeRuntimeTag((String) tag) : null;
+        } catch (Throwable error) {
+            Logger.printException(() -> "Could not read which feed tab is showing", error);
+            return null;
+        }
+    }
+
     static void resetForTests() {
         tags = Collections.emptyMap();
         menuOnly = Collections.emptySet();

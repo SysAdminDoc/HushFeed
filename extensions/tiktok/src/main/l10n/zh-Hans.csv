@@ -591,7 +591,6 @@ Export JSON,导出JSON
 Export comments,导出评论
 Export diagnostic report,导出诊断报告
 Export loaded values,导出加载的值
-Exported %1$d comments and %2$d replies,已导出 %1$d 评论和 %2$d 回复
 "Loading replies, %1$d of %2$d",正在加载回复，%1$d/%2$d
 "Some replies weren't loaded, so they aren't in the file.",有些回复未能加载，因此不在文件中.
 Exported %1$d loaded values,导出的 %1$d 加载值
@@ -3620,8 +3619,6 @@ Comments today: %1$d,今日评论：%1$d
 %1$d likes in the last hour. Slow down.,过去一小时点赞 %1$d 次。慢一点.
 %1$d follows in the last hour. Slow down.,过去一小时关注 %1$d 次。慢一点.
 %1$d comments in the last hour. Slow down.,过去一小时评论 %1$d 次。慢一点.
-Only videos that fill the screen go under the bars,只有填满屏幕的视频才延伸到栏下
-"A video shorter than the screen stays between the status bar and the tabs on the main feed, the way TikTok shows it on an iPhone. A taller one still runs on under them. Needs See-through bottom bar.",在主信息流中，比屏幕短的视频会停在状态栏和选项卡之间，就像 TikTok 在 iPhone 上显示的那样。更高的视频仍会延伸到它们下面。需要透明底栏.
 Presets,预设
 Apply a preset,应用预设
 "Viewer, Privacy, Creator, Research or one of yours. Only its own settings change, and you see each change first.",观众、隐私、创作者、研究，或你自己的预设。只改动它自己的设置，每项改动都会先给你看.
@@ -3681,7 +3678,6 @@ Switches TikTok can see are off,TikTok 能看到的开关已关闭
 None of them are on,它们都没有开启
 None of them are in this build,此版本中没有这些开关
 Hide Promote offers on your videos,隐藏你的视频上的 Promote 推广
-"Hide the Promote banner and button on videos you posted, the Promote prompt TikTok shows right after you post, and Increase views in their share sheet.",隐藏你发布的视频上的 Promote 横幅和按钮、你发布后 TikTok 立即显示的 Promote 提示，以及这些视频分享面板中的 Promote 按钮.
 Keep offline videos coming in For You,在“推荐”页循环播放离线视频
 "For You plays your saved offline videos when it can't load new ones, but only the ones you haven't watched, and it holds some of those back. This hands it every one, and once you've watched them all, it starts over.",无法加载新视频时，“推荐”页只会播放部分你还没看过的离线视频。开启后，所有已保存的离线视频都会参与播放，看完后再从头开始.
 Repost from a comment's menu,从评论菜单转发
@@ -3768,7 +3764,6 @@ Hide Join this hashtag,隐藏参与此话题按钮
 Hide the button for posting a video on hashtag pages.,隐藏话题页面上的视频发布按钮.
 Long-press menu actions,长按菜单操作
 Actions on Share,分享菜单操作
-Check actions to hide them. Use the arrows to change their order.,勾选要隐藏的操作。使用箭头调整顺序.
 Open the long-press menu at full height,以完整高度打开长按菜单
 Open Share at full height,以完整高度打开分享菜单
 Long-press actions in view,长按时显示的操作数
@@ -3812,7 +3807,6 @@ Landscape,横屏模式
 Full screen button on vertical videos,竖屏视频的全屏按钮
 "Open a vertical video in landscape. On For You, swipe up for wide videos.",横屏播放竖屏视频。在“推荐”页向上滑动即可观看宽屏视频.
 Clear display in landscape,横屏时清屏
-Hide controls right away. Tap the video and use the three-dot menu to turn this off.,立即隐藏控件。轻点视频后，打开三点菜单即可关闭此选项.
 Choose a collection in landscape,横屏时选择收藏夹
 Pick a collection when you add a video to Favorites.,收藏视频时选择收藏夹.
 Black landscape menu,横屏黑色菜单
@@ -3856,7 +3850,6 @@ Remove the create button from the full list and from Collections on your profile
 Glass feed tabs,信息流玻璃标签栏
 "Show glass behind Following, For You and the other tabs at the top of the feed.",为信息流顶部的关注、推荐和其他标签添加玻璃背景.
 Choose streak friends,选择续火花的好友
-"Pick from your message contacts, recent chats first.",从消息联系人中选择，最近的聊天排在前面.
 Saved sticker,已收藏的贴纸
 Choose a saved sticker for your streaks.,选择一张已收藏的贴纸来续火花.
 Your sticker replaces the message while sparks are off.,关闭发送火花后，将用贴纸代替消息.
@@ -3873,6 +3866,8 @@ Show inactive or restricted accounts (%1$d),显示不活跃或受限的账号 (%
 Inactive or restricted (%1$s),不活跃或受限 (%1$s)
 Allow hardware decoding at startup,启动时允许硬件解码
 Lets TikTok use your phone's video decoder from the first video. It can still switch to software when needed.,TikTok 可从第一个视频开始使用手机的硬件解码器，必要时仍可切换到软件解码.
+Decode videos at low priority,以低优先级解码视频
+"Opens your phone's video decoder without real-time priority. Try it if videos keep freezing for a moment on a phone with a new Snapdragon chip. If playback gets worse, turn it off.",打开手机的视频解码器时不使用实时优先级。如果在搭载新款骁龙芯片的手机上视频经常短暂卡住，可以试试。如果播放变差，请关闭.
 Disable QUIC,停用 QUIC
 Asks TikTok to use TCP. Works with or without a proxy.,让 TikTok 使用 TCP。无论是否使用代理都能生效.
 Feed videos to preload,预加载的视频数量
@@ -4186,8 +4181,81 @@ Small (0.85x),小 (0.85x)
 Hide your own videos in For You,在“推荐”中隐藏你自己的视频
 "Your own posts that TikTok slips into For You stay out of it. Your profile, Following and posts you open from a link or a notification keep them.",TikTok 塞进“推荐”的你自己的作品不会出现在那里。你的主页、关注页以及从链接或通知打开的作品仍会保留它们.
 You're offline. It'll send once you're online.,你已离线。恢复联网后就会发送.
+Hushfeed is paused: TikTok kept closing at start,Hushfeed 已暂停：TikTok 启动时反复关闭
+Hushfeed is paused by the hushfeed-safe-mode file,hushfeed-safe-mode 文件让 Hushfeed 暂停了
+Turn it back on in Hushfeed settings,可在 Hushfeed 设置中重新打开
+Proxy not in use: its host is empty,代理未使用：主机为空
+Proxy not in use: its port is empty,代理未使用：端口为空
+Proxy not in use: its host isn't valid,代理未使用：主机无效
+Proxy not in use: its port isn't valid,代理未使用：端口无效
+Proxy not in use: its type isn't valid,代理未使用：类型无效
+Change messages on this phone,在本机更改消息
+"Holding a message adds Edit on this phone, and on your own messages Show as theirs. Only this phone shows the changes. Nothing is sent to TikTok.",长按消息会出现“在本机编辑”，长按你自己的消息还会出现“显示为对方的”。只有本机显示这些更改，不会向 TikTok 发送任何内容.
+Show as theirs,显示为对方的
+Show as yours,显示为你的
+Saved. Open the chat again to see it.,已保存。请重新打开聊天查看.
+"Only this phone shows the new text. Nothing is sent to TikTok, and the other person still sees what was sent.",只有本机显示新文字。不会向 TikTok 发送任何内容，对方看到的仍是发送的原文.
+Use the real text,使用原文
+Changed so far: %1$d,目前已更改：%1$d
+Undo message changes,撤销消息更改
+Every message you changed on this phone shows its own text and side again.,你在本机更改过的每条消息都会重新显示其原文和原本的一侧.
+Nothing has been changed,没有更改任何消息
+Undone: %1$d. Open the chat again to see it.,已撤销：%1$d。请重新打开聊天查看.
+Videos under the bar,栏下的视频
+All go under,全部延伸到栏下
+Only ones that fill the screen,仅填满屏幕的
+None go under,都不延伸到栏下
+"Which videos run on under the see-through bar on the main feed. Only ones that fill the screen keeps a shorter video between the status bar and the tabs, the way TikTok shows it on an iPhone. None go under leaves every video where a solid bar has it, and only the bar turns see-through. Needs See-through bottom bar.",在主信息流中，哪些视频延伸到透明栏下。“仅填满屏幕的”会让较短的视频停在状态栏和选项卡之间，就像 TikTok 在 iPhone 上显示的那样。“都不延伸到栏下”会让每个视频留在普通底栏时的位置，只有底栏变透明。需要透明底栏.
+"Hide the Promote banner, bubble and button on videos you posted, the Promote prompt TikTok shows right after you post, and Increase views in their share sheet.",隐藏你发布的视频上的 Promote 横幅、气泡和按钮、你发布后 TikTok 立即显示的 Promote 提示，以及这些视频分享面板中的 Promote 按钮.
+Live Photo stories save as,实况照片快拍保存为
+Still only,仅静态照片
+Still and clip,静态照片和片段
+Motion Photo,动态照片
+A Motion Photo is one picture that plays its moment in Google Photos and Samsung Gallery. Still and clip saves an MP4 beside the picture.,动态照片是一张在 Google 相册和三星相册中播放其瞬间的照片。“静态照片和片段”会在照片旁边保存一个 MP4.
+Short counts from 1K,从 1K 起显示简短数字
+"Show counts from 1,000 to 9,999 short, like 4.3K instead of 4345, the way TikTok writes bigger ones. Show exact counts wins when both are on.","将 1,000 到 9,999 的数字显示为简短形式，例如用 4.3K 代替 4345，和 TikTok 显示更大数字的方式一样。两者都开启时，以“显示准确计数”为准."
+Open profile in the hold menu,在长按菜单中打开主页
+"Press and hold a video to go to the creator's profile, handy while Clear display hides the buttons.",长按视频即可前往创作者的主页，在清屏隐藏按钮时很方便.
+Switch feeds from the hold menu,在长按菜单中切换信息流
+"Press and hold a video on For You to go to Following, or on Following to go back to For You, without leaving Clear display first.",在推荐中长按视频可前往关注，在关注中长按可回到推荐，无需先退出清屏.
+Go to Following,前往关注
+Go to For You,前往推荐
+Couldn't open that profile. Try again.,无法打开主页。再试一次.
+Couldn't switch feeds. Try again.,无法切换信息流。再试一次.
+Hide controls right away. Tap the video and use the three-dot menu to turn this off or back on.,立即隐藏控件。轻点视频后，打开三点菜单即可关闭或重新开启此选项.
+"Check actions to hide them. Press and hold one to drag it to a new place, or use the arrows.",勾选要隐藏的操作。长按某项可将其拖到新位置，也可以使用箭头.
+Share sheet height,分享表高度
+How much of the screen Share opens at. Open Share at full height wins while it's on.,分享菜单打开时占屏幕的比例。开启“以完整高度打开分享菜单”时以它为准.
+Share sheet opacity,分享表不透明度
+Lower this to see the video behind Share and the long-press menu. At 100 they keep their usual look.,调低此值即可看到分享菜单和长按菜单后面的视频。设为 100 时保持原样.
+Share sheet blur,分享表模糊
+"Blurs the screen behind Share and the long-press menu, more as you raise it. If Share sheet opacity is at 100, the sheet turns a little see-through while this is above 0. Needs Android 12 and up.",模糊分享菜单和长按菜单后面的屏幕，数值越高越模糊。如果“分享表不透明度”为 100，此值大于 0 时菜单会变得略微透明。需要 Android 12 及以上版本.
+Right column position,右侧栏位置
+"Moves the buttons on the right of a video sideways, with their counts.",将视频右侧的按钮连同计数一起横向移动.
+Where TikTok puts them,TikTok 默认位置
+%1$s dp to the left,向左 %1$s dp
+%1$s dp to the right,向右 %1$s dp
 Move video buttons,移动视频按钮
 Right of the video,视频右侧
 Left of the video,视频左侧
 Below the video,视频下方
 Where the video buttons sit on the main feed.,视频按钮在主页信息流中的位置.
+"This phone couldn't lock the password away, so it wasn't saved. Try again.",这部手机无法安全地锁存密码，所以没有保存。再试一次.
+1 like in the last hour. Slow down.,过去一小时点赞 1 次。慢一点.
+1 follow in the last hour. Slow down.,过去一小时关注 1 次。慢一点.
+1 comment in the last hour. Slow down.,过去一小时评论 1 次。慢一点.
+"1 result, filtered to %2$s",1 个结果，过滤为 %2$s
+Imported 1 value,已导入 1 个值
+Imported 1 value. The menu can undo it.,已导入 1 个值，可在菜单中撤销.
+Sent to %1$d/%2$d chat. It won't get another message today.,发送到 %1$d/%2$d 聊天。今天它不会再收到任何消息了.
+Sent to %1$d/%2$d chat. It still needs a message.,发送到 %1$d/%2$d 聊天。它仍需要留言.
+Delivery unconfirmed: %1$d/%2$d chat. That chat won't be retried today.,交货未确认：%1$d/%2$d 聊天。今天不会重试这个聊天.
+Delivery unconfirmed: %1$d/%2$d chat. It still needs a message.,交货未确认：%1$d/%2$d 聊天。它仍然需要消息.
+Exported %1$s and %2$s,已导出 %1$s 和 %2$s
+1 comment,1 条评论
+%1$d comments,%1$d 条评论
+1 reply,1 条回复
+%1$d replies,%1$d 条回复
+"1 result so far, and more not counted",到目前为止 1 个结果，还有更多结果未计算在内
+"Pick from your message contacts. Chats with a streak come first, then recent ones.",从消息联系人中选择，有火花的聊天排在前面，其次是最近的聊天.
+"Nobody has reported a ban from Hushfeed, but TikTok can see the switches with a red !, so leave those off to be safe.",目前还没有人报告因 Hushfeed 被封禁，但 TikTok 能看到标有红色 ! 的开关，所以为了稳妥请保持关闭.

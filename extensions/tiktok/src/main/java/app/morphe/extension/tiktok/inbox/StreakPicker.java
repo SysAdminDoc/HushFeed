@@ -68,7 +68,7 @@ public final class StreakPicker extends Preference implements ImmediateAction {
         setKey(who != null ? "action_pick_streak_friends" : Settings.AUTO_STREAK_STICKER.key);
         if (who != null) {
             setTitle(L10n.t(context, "Choose streak friends"));
-            setSummary(L10n.t(context, "Pick from your message contacts, recent chats first."));
+            setSummary(L10n.t(context, "Pick from your message contacts. Chats with a streak come first, then recent ones."));
         } else {
             setTitle(L10n.t(context, "Saved sticker"));
             refreshStickerSummary();
@@ -172,7 +172,9 @@ public final class StreakPicker extends Preference implements ImmediateAction {
                 StreakContacts.Friend friend = shown.get(index);
                 boolean picked = selected.contains(friend.handle);
                 TextView cell = recycled instanceof TextView ? (TextView) recycled : new TextView(context);
-                cell.setText((picked ? "✓ " : "") + friend.name + "\n@" + friend.handle);
+                // The streak TikTok already keeps for the chat, so a friend with one is easy to spot.
+                cell.setText((picked ? "✓ " : "") + friend.name + "\n@" + friend.handle
+                        + (friend.streak > 0 ? "\n🔥 " + friend.streak : ""));
                 cell.setMaxLines(3);
                 cell.setGravity(Gravity.CENTER);
                 cell.setTextSize(13);

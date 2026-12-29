@@ -501,12 +501,14 @@ public final class KeepUnsent {
     }
 
     /**
-     * The message's content, with "unsent" after the text when it is one that was kept.
+     * The message's content, with the text changed on this phone in its place when there is one
+     * (#833), and "unsent" after the text when it is one that was kept.
      *
      * <p>Called from the message's own content getter, which the chat draws from, so it has to be
      * quick for every message that was not kept.
      */
     public static String markContent(Object message, String content) {
+        content = LocalMessageEdits.shown(message, content);
         if (content == null || !Settings.MARK_KEPT_UNSENT_MESSAGES.get()) return content;
         Set<Long> kept = KeptUnsentStore.ids();
         if (kept.isEmpty()) return content;

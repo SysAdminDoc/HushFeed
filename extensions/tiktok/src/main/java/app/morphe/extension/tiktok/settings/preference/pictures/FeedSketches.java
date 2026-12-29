@@ -377,6 +377,32 @@ final class FeedSketches {
         if (!on) p.rect(0, TABS - 0.6f, WIDTH, TABS + 0.6f, 0, p.accent);
     }
 
+    /**
+     * Videos under the bar: the video running on under the see-through tabs, then stopping at their
+     * top, where a solid bar has it, with the tabs still see-through.
+     */
+    static void videosUnderBar(Phone p, boolean none) {
+        float bottom = none ? TABS : HEIGHT - Phone.NAVIGATION;
+        p.video(0, bottom);
+        p.statusBar(p.line);
+        if (none) {
+            p.rect(0, TABS - 0.8f, WIDTH, TABS, 0, p.accent);
+        } else {
+            p.tint(TABS, bottom);
+        }
+        float middle = TABS + TAB_BAR / 2f;
+        for (int slot = 0; slot < Phone.TAB_COUNT; slot++) {
+            float center = Phone.tabX(slot, Phone.TAB_COUNT);
+            if (slot == Phone.TAB_COUNT / 2) {
+                p.rect(center - 4.5f, middle - 2.8f, center + 4.5f, middle + 2.8f, 1.6f, p.line);
+                p.plus(center, middle, 3, p.screen);
+            } else {
+                p.circle(center, middle, 1.8f, p.line);
+            }
+        }
+        p.navigationBar();
+    }
+
     static void hidePlaylistBar(Phone p, boolean on) {
         hides(p, on, PLAYLIST);
     }

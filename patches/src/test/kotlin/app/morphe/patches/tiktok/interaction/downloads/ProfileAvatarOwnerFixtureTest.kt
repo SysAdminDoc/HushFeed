@@ -13,6 +13,7 @@ import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OffsetInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
+import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import com.android.tools.smali.dexlib2.iface.reference.StringReference
 import org.junit.Assert.assertEquals
@@ -62,10 +63,18 @@ class ProfileAvatarOwnerFixtureTest {
                 original
             }
             assertEquals(2, handlers.distinct().size)
-            val ownHolds = classes.getValue(handlers.first().definingClass).methods.filter { method ->
-                listOf("photo", "video").all { method.hasString(it) } &&
+            // 48.3.3 kept the tap in the hold's class (a merged onClick$108(holder, View)) and cast to
+            // the assem; 48.4.2 gives the tap a class of its own (LX/0Na9 onClick(View) beside the
+            // hold's LX/0NaA) that reads the assem from a field. The new-avatar result callback
+            // (LX/0NaD invoke) loads "photo" and "video" too, so only a click handler counts.
+            val ownHolds = classes.values.flatMap { it.methods }.filter { method ->
+                method.name.startsWith("onClick") &&
+                    method.parameterTypes.lastOrNull()?.toString() == "Landroid/view/View;" &&
+                    listOf("photo", "video").all { method.hasString(it) } &&
                     method.implementation?.instructions?.any {
-                        ((it as? ReferenceInstruction)?.reference as? TypeReference)?.type == avatar + "MyProfileAvatarAssem;"
+                        val reference = (it as? ReferenceInstruction)?.reference
+                        (reference as? TypeReference)?.type == avatar + "MyProfileAvatarAssem;" ||
+                            (it.opcode == Opcode.IGET_OBJECT && (reference as? FieldReference)?.type == avatar + "MyProfileAvatarAssem;")
                     } == true
             }
             assertEquals("${apk.name}: one own-profile avatar tap", 1, ownHolds.size)

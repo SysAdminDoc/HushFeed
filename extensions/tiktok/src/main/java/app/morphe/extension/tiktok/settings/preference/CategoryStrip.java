@@ -8,26 +8,27 @@
 package app.morphe.extension.tiktok.settings.preference;
 
 import android.content.Context;
-import android.content.res.ColorStateList;
+import android.graphics.Color;
 import android.graphics.Typeface;
-import android.graphics.drawable.GradientDrawable;
-import android.graphics.drawable.InsetDrawable;
+import android.graphics.drawable.ColorDrawable;
+import android.graphics.drawable.Drawable;
+import android.graphics.drawable.LayerDrawable;
 import android.graphics.drawable.RippleDrawable;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.HorizontalScrollView;
-import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import java.util.List;
 
 /**
- * The row of chips pinned over an open category's page, one per category with its glyph and name.
- * The page showing wears an outline, and a tap on another switches to it in place. The strip sits
- * on the page's own background with a half-dp hairline under it, so rows scroll away beneath it.
+ * The row of tabs at the top of an open category's page, one per category by its name. The page
+ * showing is underlined, and a tap on another switches to it in place. The strip sits on the
+ * page's own background, and its pinned copy has a half-dp hairline under it, so rows scroll away
+ * beneath it.
  */
 final class CategoryStrip {
     /** Tags the strip, and each chip with its category's key, for tests and for scrolling to it. */
@@ -38,14 +39,12 @@ final class CategoryStrip {
     static final class Chip {
         final String key;
         final String title;
-        final SettingsMenuPreference.Icon icon;
         final boolean current;
         final Runnable open;
 
-        Chip(String key, String title, SettingsMenuPreference.Icon icon, boolean current, Runnable open) {
+        Chip(String key, String title, boolean current, Runnable open) {
             this.key = key;
             this.title = title;
-            this.icon = icon;
             this.current = current;
             this.open = open;
         }
@@ -101,9 +100,15 @@ final class CategoryStrip {
         }
     }
 
+    /** A tab's height, the room either side of its name, and its underline's thickness. */
+    static final int TAB_HEIGHT_DP = 48;
+    static final int TAB_SIDE_DP = 16;
+    static final int UNDERLINE_DP = 2;
+    static final int TAB_SP = 15;
+
     /**
      * The strip: [pinned] for the copy laid over the list's top, which ends in a hairline so rows
-     * scrolling under it have an edge; the row under Search has none.
+     * scrolling under it have an edge; the row at the page's top has none.
      */
     static View build(Context context, List<Chip> chips, boolean pinned) {
         ScreenColors colors = ScreenColors.current();
@@ -115,8 +120,13 @@ final class CategoryStrip {
         HorizontalScrollView scroller = new HorizontalScrollView(context);
         scroller.setHorizontalScrollBarEnabled(false);
         scroller.setClipToPadding(false);
-        int side = SettingsUi.dp(context, ScreenColors.CARD_SIDE_DP);
-        scroller.setPaddingRelative(side - SettingsUi.dp(context, 4), 0, side - SettingsUi.dp(context, 4), 0);
+        // A tab cut off at a screen edge fades out there, so it reads as "more this way" rather
+        // than a stray piece of a word. Only an edge with more tabs past it fades.
+        scroller.setHorizontalFadingEdgeEnabled(true);
+        scroller.setFadingEdgeLength(SettingsUi.dp(context, 24));
+        // The tabs' own side room lines their names up with the section labels under them.
+        int side = SettingsUi.dp(context, ScreenColors.LABEL_SIDE_DP - TAB_SIDE_DP);
+        scroller.setPaddingRelative(side, 0, side, 0);
         LinearLayout row = new LinearLayout(context);
         row.setOrientation(LinearLayout.HORIZONTAL);
         scroller.addView(row);
@@ -132,7 +142,7 @@ final class CategoryStrip {
         if (pinned) {
             View hairline = new View(context);
             hairline.setTag(HAIRLINE_TAG);
-            hairline.setBackgroundColor(colors.outline);
+            hairline.setBackgroundColor(colors.divider);
             int half = Math.max(1, Math.round(context.getResources().getDisplayMetrics().density / 2f));
             strip.addView(hairline, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, half));
         }
@@ -144,45 +154,33 @@ final class CategoryStrip {
         return strip;
     }
 
+    /**
+     * A tab (HushGram's 2026-12-28 redesign): the category's name alone, regular and grey, and the
+     * open one's medium in the title colour over a 2 dp bar in the accent. No glyph, outline or
+     * fill: a row of outlined chips with a glyph each was the busiest thing on the page.
+     */
     private static View chip(Context context, ScreenColors colors, Chip chip) {
         LinearLayout view = new LinearLayout(context);
         view.setOrientation(LinearLayout.HORIZONTAL);
         view.setGravity(Gravity.CENTER_VERTICAL);
         view.setTag(chip.key);
-        view.setMinimumHeight(SettingsUi.dp(context, 48));
-        view.setPaddingRelative(SettingsUi.dp(context, 16), 0, SettingsUi.dp(context, 16), 0);
-
-        ImageView glyph = new ImageView(context);
-        glyph.setImageDrawable(SettingsMenuPreference.lineIconDrawable(context, chip.icon));
-        glyph.setImageTintList(ColorStateList.valueOf(colors.heading));
-        glyph.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        int size = SettingsUi.dp(context, 18);
-        LinearLayout.LayoutParams glyphRoom = new LinearLayout.LayoutParams(size, size);
-        glyphRoom.setMarginEnd(SettingsUi.dp(context, 6));
-        view.addView(glyph, glyphRoom);
+        view.setMinimumHeight(SettingsUi.dp(context, TAB_HEIGHT_DP));
+        int side = SettingsUi.dp(context, TAB_SIDE_DP);
+        view.setPaddingRelative(side, 0, side, 0);
 
         TextView name = new TextView(context);
         name.setText(chip.title);
-        name.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
-        name.setTextColor(colors.title);
+        name.setTextSize(TypedValue.COMPLEX_UNIT_SP, TAB_SP);
+        name.setTextColor(chip.current ? colors.title : colors.summary);
         name.setSingleLine(true);
         name.setTypeface(Typeface.create(chip.current ? "sans-serif-medium" : "sans-serif", Typeface.NORMAL));
         view.addView(name);
 
-        // A 36 dp pill inside a 48 dp touch target: the current page outlined, the rest filled.
-        // Round ends, the shared Hush chip, whatever height the chip's text gives it.
-        GradientDrawable pill = new GradientDrawable();
-        pill.setCornerRadius(SettingsUi.dp(context, SettingsUi.RADIUS_ROUND_ENDS));
-        pill.setColor(chip.current ? colors.background : colors.card);
-        pill.setStroke(SettingsUi.dp(context, chip.current ? 2 : 1), chip.current ? colors.heading : colors.outline);
-        int gap = SettingsUi.dp(context, 6);
-        InsetDrawable inset = new InsetDrawable(pill, 0, gap, 0, gap);
-        view.setBackground(new RippleDrawable(ScreenColors.interactionRipple(colors.heading), inset, null));
-        LinearLayout.LayoutParams room = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        room.setMarginStart(SettingsUi.dp(context, 4));
-        room.setMarginEnd(SettingsUi.dp(context, 4));
-        view.setLayoutParams(room);
+        view.setBackground(new RippleDrawable(ScreenColors.interactionRipple(colors.heading),
+                chip.current ? underline(colors.accent, side, context.getResources().getDisplayMetrics().density)
+                        : null, new ColorDrawable(Color.WHITE)));
+        view.setLayoutParams(new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         view.setSelected(chip.current);
         view.setClickable(true);
@@ -192,5 +190,14 @@ final class CategoryStrip {
             if (!chip.current && chip.open != null) chip.open.run();
         });
         return view;
+    }
+
+    /** The open tab's bar: [color] along the bottom, under the name and as wide as it. */
+    static Drawable underline(int color, int side, float density) {
+        LayerDrawable bar = new LayerDrawable(new Drawable[]{new ColorDrawable(color)});
+        bar.setLayerGravity(0, Gravity.BOTTOM | Gravity.FILL_HORIZONTAL);
+        bar.setLayerHeight(0, Math.max(1, Math.round(UNDERLINE_DP * density)));
+        bar.setLayerInsetRelative(0, side, 0, side, 0);
+        return bar;
     }
 }

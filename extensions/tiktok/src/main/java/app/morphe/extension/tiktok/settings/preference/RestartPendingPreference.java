@@ -177,7 +177,7 @@ public final class RestartPendingPreference extends Preference {
         FrameLayout holder = new FrameLayout(context);
         holder.setBackgroundColor(SettingsUi.background());
         holder.setClipToPadding(false);
-        // The cards' and the search's 18 dp side line, with room under it for the shadow.
+        // The cards' and the search's side line, with room under it for the shadow.
         int side = SettingsUi.dp(context, ScreenColors.CARD_SIDE_DP);
         int ends = SettingsUi.dp(context, 10);
         holder.setPaddingRelative(side, ends, side, ends);

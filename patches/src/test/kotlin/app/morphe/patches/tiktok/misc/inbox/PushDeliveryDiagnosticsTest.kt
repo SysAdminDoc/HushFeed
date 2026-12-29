@@ -28,12 +28,12 @@ import org.junit.Test
  * MessageHandler, SSGcmListenerService, and the native interception event and its caller.
  */
 class PushDeliveryDiagnosticsTest {
-    private val intercept = "LX/0JgS;->LJIJ(LX/0Kou;ILjava/lang/String;)V"
+    private val intercept = "LX/0Axb;->LJIJ(LX/0Bu2;ILjava/lang/String;)V"
     private val showHandler = "Lcom/ss/android/ugc/awemepushlib/manager/MessageShowHandler;"
     private val controls = "Lapp/morphe/extension/tiktok/inbox/NotificationControls;"
     private val classes: List<ClassDef> by lazy {
         val owners = PUSH_NATIVE_METHODS.map { it.substringBefore("->") }.toSet() + intercept.substringBefore("->") + showHandler
-        val container = Fixtures.dexContainer(Fixtures.apkOf("48.3.3"), Opcodes.getDefault())
+        val container = Fixtures.dexContainer(Fixtures.apkOf("48.4.2"), Opcodes.getDefault())
         container.dexEntryNames.flatMap { name -> container.getEntry(name)!!.dexFile.classes.filter { it.type in owners } }
     }
     private fun native(descriptor: String): Method = classes.flatMap { it.methods }.single { it.pushDescriptor() == descriptor }
@@ -47,10 +47,10 @@ class PushDeliveryDiagnosticsTest {
     }
 
     @Test fun onlyTheExactGlobalProfileUsesNativeAnchors() {
-        assertTrue(supportsNativePushProfile("com.zhiliaoapp.musically", "48.3.3"))
-        assertFalse(supportsNativePushProfile("com.ss.android.ugc.trill", "48.3.3"))
+        assertTrue(supportsNativePushProfile("com.zhiliaoapp.musically", "48.4.2"))
+        assertFalse(supportsNativePushProfile("com.ss.android.ugc.trill", "48.4.2"))
         assertFalse(supportsNativePushProfile("com.zhiliaoapp.musically", "47.4.3"))
-        assertFalse(supportsNativePushProfile(null, "48.3.3"))
+        assertFalse(supportsNativePushProfile(null, "48.4.2"))
         assertFalse(supportsNativePushProfile("com.zhiliaoapp.musically", null))
     }
 

@@ -35,7 +35,7 @@ class DmTranslationAnchorsTest {
 
     @Test fun `the declared build has exactly the typed composer editor lifecycle`() {
         Fixtures.forEachDeclared { apk ->
-            assertEquals("48.3.3", Fixtures.versionOf(apk))
+            assertEquals("48.4.2", Fixtures.versionOf(apk))
             val owners = owners(apk)
             val targets = findDmPreviewTargets(owners::get)
             assertEquals(DM_ASSEM, targets.viewCreated.definingClass)
@@ -49,7 +49,7 @@ class DmTranslationAnchorsTest {
             assertEquals("onCleared", targets.cleared.name)
             assertEquals(0, targets.editorStore.input)
             assertEquals(6, targets.editorStore.editor)
-            assertEquals(DM_SESSION, owners.getValue("LX/0Kvf;").superclass)
+            assertEquals(DM_SESSION, owners.getValue("LX/0L2U;").superclass)
         }
     }
 
@@ -99,9 +99,9 @@ class DmTranslationAnchorsTest {
             val scopeFactory = owners.getValue("LY/AObjectS185S0100000_29_I1;").methods.single { it.name == "invoke\$1" }
             assertTrue(scopeFactory.implementation!!.instructions.any { it.getReference<StringReference>() == null &&
                 it.getReference<com.android.tools.smali.dexlib2.iface.reference.TypeReference>()?.type == DM_ABILITY })
-            assertTrue(calls(scopeFactory).any { it.definingClass == "LX/035Z;" && it.name == "getAbility" })
-            assertTrue(calls(scopeFactory).any { it.definingClass == "LX/02tf;" && it.name == "a" })
-            val factory = owners.getValue("LX/02tf;").methods.single { it.name == "a" }
+            assertTrue(calls(scopeFactory).any { it.definingClass == "LX/04DD;" && it.name == "getAbility" })
+            assertTrue(calls(scopeFactory).any { it.definingClass == "LX/03Fc;" && it.name == "a" })
+            val factory = owners.getValue("LX/03Fc;").methods.single { it.name == "a" }
             val call = factory.implementation!!.instructions.single { it.getReference<MethodReference>()?.let { target ->
                 target.definingClass == DM_COMPOSER && target.name == "<init>"
             } == true } as RegisterRangeInstruction
@@ -114,13 +114,13 @@ class DmTranslationAnchorsTest {
     @Test fun `the raw request has only text language and exclusion fields and exact response schemas`() {
         Fixtures.forEachDeclared { apk ->
             val owners = owners(apk)
-            val request = owners.getValue("LX/0E8y;").methods.single { it.name == "LIZLLL" }
-            assertEquals("/aweme/v1/translation/dm/", annotation(request.annotations, "LX/06Lv;"))
-            assertTrue(request.annotations.any { it.type == "LX/0711;" })
+            val request = owners.getValue("LX/0GO7;").methods.single { it.name == "LIZLLL" }
+            assertEquals("/aweme/v1/translation/dm/", annotation(request.annotations, "LX/06ZZ;"))
+            assertTrue(request.annotations.any { it.type == "LX/078n;" })
             assertEquals(listOf("original_list", "target_lang", "dnt_lang_list"),
                 request.parameters.map { annotation(it.annotations, "LX/0Baf;") })
             assertEquals(List(3) { "Ljava/lang/String;" }, request.parameterTypes.map(CharSequence::toString))
-            assertEquals("LX/02sc;", request.returnType)
+            assertEquals("LX/03Ay;", request.returnType)
             for ((owner, expected) in mapOf(
                 RESPONSE to mapOf("statusCode" to "status_code", "statusMsg" to "status_msg", "results" to "translated_list"),
                 RESULT to mapOf("translationStatusCode" to "translation_status_code", "originalText" to "original_text",
@@ -128,7 +128,7 @@ class DmTranslationAnchorsTest {
                 "Lcom/ss/android/ugc/aweme/translation/repo/BizCompTranslationContent;" to mapOf("originalText" to "original_text",
                     "sourceLang" to "source_lang", "textExtraList" to "text_extra_list"),
             )) {
-                assertEquals(expected, owners.getValue(owner).fields.filter { it.name in expected }.associate { it.name to annotation(it.annotations, "LX/02u6;") })
+                assertEquals(expected, owners.getValue(owner).fields.filter { it.name in expected }.associate { it.name to annotation(it.annotations, "LX/03GG;") })
             }
         }
     }
@@ -136,25 +136,25 @@ class DmTranslationAnchorsTest {
     @Test fun `the API factory uses the native Retrofit origin and target and DNT come from the same service`() {
         Fixtures.forEachDeclared { apk ->
             val owners = owners(apk)
-            val getter = owners.getValue("LX/0E5E;").methods.single { it.name == "LIZ" }
-            assertTrue(getter.implementation!!.instructions.any { it.getReference<FieldReference>()?.definingClass == "LX/0E5x;" })
-            val lazy = owners.getValue("LX/0E5x;").methods.single { it.name == "<clinit>" }
+            val getter = owners.getValue("LX/0GNw;").methods.single { it.name == "LIZ" }
+            assertTrue(getter.implementation!!.instructions.any { it.getReference<FieldReference>()?.definingClass == "LX/0GNz;" })
+            val lazy = owners.getValue("LX/0GNz;").methods.single { it.name == "<clinit>" }
             // 48.1.3 un-merged the lazy's factory from a shared lambda (AFwS145S0000000_8_I1's invoke$47 on
             // 48.0.4) into a class of its own.
-            assertTrue(calls(lazy).any { it.definingClass == "LX/0E8u;" && it.name == "<init>" })
-            val factory = owners.getValue("LX/0E8u;").methods.single { it.name == "invoke" }
+            assertTrue(calls(lazy).any { it.definingClass == "LX/0GO4;" && it.name == "<init>" })
+            val factory = owners.getValue("LX/0GO4;").methods.single { it.name == "invoke" }
             assertTrue(calls(factory).any { it.definingClass == "Lcom/ss/android/ugc/aweme/framework/services/ServiceManager;" && it.name == "getService" })
             assertTrue(factory.implementation!!.instructions.any { it.getReference<FieldReference>()?.let { field ->
-                field.definingClass == "LX/0E8x;" && field.name == "LIZ" && field.type == "Ljava/lang/String;"
+                field.definingClass == "LX/0GO5;" && field.name == "LIZ" && field.type == "Ljava/lang/String;"
             } == true })
             assertTrue(calls(factory).any { it.definingClass == "Lcom/bytedance/ies/ugc/aweme/network/IRetrofitFactory;" && it.name == "LIZ" })
-            assertTrue(calls(factory).any { it.definingClass == "LX/05wW;" && it.name == "create" })
-            val origin = owners.getValue("LX/0E8x;").methods.single { it.name == "<clinit>" }
+            assertTrue(calls(factory).any { it.definingClass == "LX/061D;" && it.name == "create" })
+            val origin = owners.getValue("LX/0GO5;").methods.single { it.name == "<clinit>" }
             assertTrue(strings(origin).contains("https://"))
-            assertTrue(origin.implementation!!.instructions.any { it.getReference<FieldReference>()?.definingClass == "LX/02np;" })
-            val caller = owners.getValue("LX/0vuy;").methods.single { it.name == "LJIILJJIL" }
-            assertTrue(calls(caller).any { it.definingClass == "LX/0E8y;" && it.name == "LIZLLL" })
-            assertTrue(calls(caller).any { it.definingClass == "LX/03lb;" && it.name == "LJJJJZ" })
+            assertTrue(origin.implementation!!.instructions.any { it.getReference<FieldReference>()?.definingClass == "LX/035x;" })
+            val caller = owners.getValue("LX/1Gni;").methods.single { it.name == "LJIILJJIL" }
+            assertTrue(calls(caller).any { it.definingClass == "LX/0GO7;" && it.name == "LIZLLL" })
+            assertTrue(calls(caller).any { it.definingClass == "LX/04De;" && it.name == "LJJJJZ" })
         }
     }
 
@@ -162,21 +162,21 @@ class DmTranslationAnchorsTest {
         Fixtures.forEachDeclared { apk ->
             val owners = owners(apk)
             // The execute adapter's cancel handle is LX/07z7; on 48.3.3 (48.3.2's LX/07yR;).
-            for ((adapter, operation, handle) in listOf(Triple("LX/07yj;", "execute", "LX/07z7;"), Triple("LX/0Adh;", "enqueue", "LX/0AeK;"))) {
+            for ((adapter, operation, handle) in listOf(Triple("LX/07mU;", "execute", "LX/07z7;"), Triple("LX/0AaO;", "enqueue", "LX/0AdZ;"))) {
                 val subscribe = owners.getValue(adapter).methods.single { it.name == "LJLIL" }
                 val calls = calls(subscribe)
-                val before = calls.indexOfFirst { it.definingClass == "LX/02s6;" && it.name == "onSubscribe" }
-                val after = calls.indexOfFirst { it.definingClass == "LX/05Gf;" && it.name == operation }
+                val before = calls.indexOfFirst { it.definingClass == "LX/03AQ;" && it.name == "onSubscribe" }
+                val after = calls.indexOfFirst { it.definingClass == "LX/05u4;" && it.name == operation }
                 assertTrue(before >= 0 && after > before)
                 val dispose = owners.getValue(handle).methods.single { it.name == "dispose" }
-                assertEquals(listOf("LX/05Gf;->cancel"), calls(dispose).map { "${it.definingClass}->${it.name}" })
+                assertEquals(listOf("LX/05u4;->cancel"), calls(dispose).map { "${it.definingClass}->${it.name}" })
                 val isDisposed = owners.getValue(handle).methods.single { it.name == "isDisposed" }
-                assertTrue(calls(isDisposed).any { it.definingClass == "LX/05Gf;" && it.name == "isCanceled" })
+                assertTrue(calls(isDisposed).any { it.definingClass == "LX/05u4;" && it.name == "isCanceled" })
             }
             for (name in listOf("onFailure", "onResponse")) {
-                val callback = owners.getValue("LX/0AeK;").methods.single { it.name == name }
+                val callback = owners.getValue("LX/0AdZ;").methods.single { it.name == name }
                 val methods = calls(callback)
-                assertTrue(methods.indexOfFirst { it.name == "isCanceled" } in 0 until methods.indexOfFirst { it.definingClass == "LX/02s6;" })
+                assertTrue(methods.indexOfFirst { it.name == "isCanceled" } in 0 until methods.indexOfFirst { it.definingClass == "LX/03AQ;" })
             }
         }
     }
@@ -188,7 +188,7 @@ class DmTranslationAnchorsTest {
             // 48.3.2's Rb3, X82 and Oz1.
             val send = owners.getValue(DM_COMPOSER).methods.single { it.name == "Rb3" }
             assertTrue(calls(send).any { it.definingClass == DM_ABILITY && it.name == "P82" })
-            assertTrue(calls(send).any { it.definingClass == "LX/0Khr;" && it.name == "Fz1" })
+            assertTrue(calls(send).any { it.definingClass == "LX/0MBm;" && it.name == "Fz1" })
             // 48.0.2 through 48.3.2 give this composer's text watcher a class of its own (48.1.3's As).
             val watcher = owners.getValue("LX/13Ct;").methods.single { it.name == "afterTextChanged" }
             // 48.2.1's Vs, 48.2.3's Ts, 48.3.2's Gt.
@@ -207,7 +207,7 @@ class DmTranslationAnchorsTest {
             val owners = owners(apk)
             val original = findDmPreviewTargets(owners::get)
             val duplicate = MutableMethod(original.viewCreated)
-            duplicate.addInstructions(0, "iget-object v1, p0, $DM_ASSEM->LLJJJJJIL:LX/02xo;\niput-object v1, v0, $DM_INPUT->LLJJJJ:Landroid/widget/EditText;")
+            duplicate.addInstructions(0, "iget-object v1, p0, $DM_ASSEM->LLJJJJJIL:LX/03F9;\niput-object v1, v0, $DM_INPUT->LLJJJJ:Landroid/widget/EditText;")
             rejected { duplicate.dmEditorStore() }
             val input = owners.getValue(DM_INPUT)
             val changed = copy(input, fields = input.fields.filterNot { it.name == "LLJJJJ" })
@@ -225,7 +225,7 @@ class DmTranslationAnchorsTest {
             val changedStore = changedComposer.methods.single { it.name == "<init>" }.implementation!!.instructions.elementAt(sessionStore)
             assertEquals(wrongConstructor.implementation!!.registerCount - 5, (changedStore as com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction).registerA)
             rejected { findDmPreviewTargets { if (it == DM_COMPOSER) changedComposer else owners[it] } }
-            val wrongSession = copy(owners.getValue("LX/0Kvf;"), superclass = "Ljava/lang/Object;")
+            val wrongSession = copy(owners.getValue("LX/0L2U;"), superclass = "Ljava/lang/Object;")
             rejected { findDmPreviewTargets { if (it == wrongSession.type) wrongSession else owners[it] } }
         }
     }

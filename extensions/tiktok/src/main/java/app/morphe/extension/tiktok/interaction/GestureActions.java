@@ -1396,7 +1396,7 @@ public final class GestureActions {
 
     /**
      * Whether this gesture starts on a video opened from its author's profile, with its comments
-     * closed. TikTok keeps the pager off there for good (DetailFragment.sT on 48.3.3: a
+     * closed. TikTok keeps the pager off there for good (DetailFragment.sT on 48.4.2: a
      * from_profile source and the post's author the account it was opened from), since the profile
      * is what you just came from, and your own videos have no profile page behind them at all. So
      * its no says nothing about the swipe, and waiting for a yes left Swipe left on profile
@@ -1617,9 +1617,9 @@ public final class GestureActions {
     static final String FAVORITE_SERVICE = "com.ss.android.ugc.aweme.favorites.service.IFavoriteService";
     static final String ACCOUNT_SERVICE = "com.ss.android.ugc.aweme.IAccountUserService";
     /** The view TikTok's own long press on Favorites places its popup beside (i_0 on 47.9.3). */
-    static final String[] FAVORITE_POPUP_ANCHOR_IDS = {"48.3.3:jtw"};
+    static final String[] FAVORITE_POPUP_ANCHOR_IDS = {"48.4.2:kfk"};
     /** The Favorites button itself, for a cell where that view isn't laid out. */
-    static final String[] FAVORITE_BUTTON_IDS = {"48.3.3:jv0"};
+    static final String[] FAVORITE_BUTTON_IDS = {"48.4.2:kgo"};
     static final ResourceIdCache ANCHOR_IDS = new ResourceIdCache();
     /** What TikTok's feed calls itself when it opens the popup with no cell to ask. */
     static final String FEED_ENTER_FROM = "homepage_hot";

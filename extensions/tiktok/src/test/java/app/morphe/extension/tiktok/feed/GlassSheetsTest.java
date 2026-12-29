@@ -607,6 +607,60 @@ public class GlassSheetsTest {
         assertEquals(backdrop.calls.toString(), "behind 0", backdrop.calls.get(backdrop.calls.size() - 1));
     }
 
+    @Test public void shareSheetOpacityAndBlurReachOnlyTheSheetShareLaidItsRowsIn() {
+        SettingsStatus.videoOverlaysEnabled = true;
+        Activity activity = Robolectric.buildActivity(Activity.class).setup().get();
+        assertEquals("the blur sizes below are for density 1", 1f,
+                activity.getResources().getDisplayMetrics().density, 0f);
+        FrameLayout surface = new FrameLayout(activity);
+        GradientDrawable theirs = new GradientDrawable();
+        theirs.setColor(Color.rgb(18, 18, 18));
+        surface.setBackground(theirs);
+        View rows = new View(activity);
+        surface.addView(rows, new FrameLayout.LayoutParams(100, 50));
+        Dialog share = sheetDialog(activity, surface);
+        View other = new View(activity);
+        GradientDrawable otherFill = new GradientDrawable();
+        otherFill.setColor(Color.rgb(18, 18, 18));
+        other.setBackground(otherFill);
+        Dialog menu = sheetDialog(activity, other);
+        View decor = share.getWindow().getDecorView();
+        try {
+            Settings.SHARE_SHEET_OPACITY.save(60);
+            GlassSheets.tuxSheetShown(share);
+            GlassSheets.tuxSheetShown(menu);
+            settle(decor);
+            assertSame("a TUX sheet is no share sheet until Share lays its rows out in it", theirs, surface.getBackground());
+
+            GlassSheets.shareSheetLaidOut(rows);
+            settle(decor);
+            settle(menu.getWindow().getDecorView());
+            assertEquals("60 percent of the fill shows", 153, surface.getBackground().getAlpha());
+            assertSame("another TUX sheet keeps TikTok's look", otherFill, other.getBackground());
+            assertTrue("no blur asked for at 0: " + backdrop.calls, backdrop.calls.isEmpty());
+
+            // From 3 dp just above 0 to 40 dp at 100, the scale Comment sheet blur uses.
+            Settings.SHARE_SHEET_BLUR.save(50);
+            decor.requestLayout();
+            settle(decor);
+            assertEquals(backdrop.calls.toString(), "behind 22", backdrop.calls.get(backdrop.calls.size() - 1));
+            Settings.SHARE_SHEET_BLUR.save(100);
+            decor.requestLayout();
+            settle(decor);
+            assertEquals(backdrop.calls.toString(), "behind 40", backdrop.calls.get(backdrop.calls.size() - 1));
+
+            Settings.SHARE_SHEET_OPACITY.save(100);
+            Settings.SHARE_SHEET_BLUR.save(0);
+            decor.requestLayout();
+            settle(decor);
+            assertSame(theirs, surface.getBackground());
+            assertEquals(backdrop.calls.toString(), "behind 0", backdrop.calls.get(backdrop.calls.size() - 1));
+        } finally {
+            Settings.SHARE_SHEET_OPACITY.resetToDefault();
+            Settings.SHARE_SHEET_BLUR.resetToDefault();
+        }
+    }
+
     /** An activity whose content view the fake backdrop names "content". */
     private static ActivityController<Activity> taggedActivity() {
         ActivityController<Activity> owner = Robolectric.buildActivity(Activity.class).setup();

@@ -18,22 +18,22 @@ class AmoledStyleItemsTest {
         val styles = parse(
             """
             <resources>
-              <style name="a9z"><item name="aha">#ff282828</item><item name="ci">#FF252525</item></style>
-              <style name="zb"><item name="aha">#ff1e1e1e</item><item name="ci">#ffffffff</item></style>
-              <style name="z6"><item name="dy">#1effffff</item><item name="aha">?attr/aut</item></style>
-              <style name="a_0"><item name="aha">#1d2026</item></style>
-              <style name="zf"><item name="aj1">#ff1e1e1e</item><item name="axl">#ffffffff</item></style>
-              <style name="zl"><item name="aj7">#ff1e1e1e</item><item name="aj9">#ff2c2c2c</item><item name="ahd">#ff1e1e1e</item></style>
-              <style name="zd"><item name="cc">#ff121212</item></style>
-              <style name="zo"><item name="cc">#ffffffff</item><item name="axz">#fff5f5f5</item><item name="avy">#ffffffff</item></style>
-              <style name="a_d"><item name="ahd">#1a1e24</item></style>
+              <style name="a9z"><item name="ajv">#ff282828</item><item name="f3">#FF252525</item></style>
+              <style name="zb"><item name="ajv">#ff1e1e1e</item><item name="f3">#ffffffff</item></style>
+              <style name="z6"><item name="dy">#1effffff</item><item name="ajv">?attr/aut</item></style>
+              <style name="a_0"><item name="ajv">#1d2026</item></style>
+              <style name="zf"><item name="all">#ff1e1e1e</item><item name="axl">#ffffffff</item></style>
+              <style name="zl"><item name="alr">#ff1e1e1e</item><item name="alt">#ff2c2c2c</item><item name="ajy">#ff1e1e1e</item></style>
+              <style name="zd"><item name="ex">#ff121212</item></style>
+              <style name="zo"><item name="ex">#ffffffff</item><item name="axz">#fff5f5f5</item><item name="avy">#ffffffff</item></style>
+              <style name="a_d"><item name="ajy">#1a1e24</item></style>
             </resources>
             """.trimIndent(),
         )
 
-        val changed = rewriteDarkStyleItems(styles, surfaceStyleItems("48.3.3"), "#000000")
+        val changed = rewriteDarkStyleItems(styles, surfaceStyleItems("48.4.2"), "#000000")
 
-        assertEquals(setOf("aha", "ci", "aj1", "aj7", "aj9", "cc", "ahd"), changed)
+        assertEquals(setOf("ajv", "f3", "all", "alr", "alt", "ex", "ajy"), changed)
         assertEquals(
             listOf(
                 "#000000", "#000000", "#000000", "#ffffffff", "#1effffff", "?attr/aut", "#000000", "#000000", "#ffffffff",
@@ -54,17 +54,17 @@ class AmoledStyleItemsTest {
         val styles = parse(
             """
             <resources>
-              <style name="zo"><item name="ah6">#ff000000</item><item name="ahb">#ff000000</item><item name="ah8">#ff1e1e1e</item></style>
-              <style name="a_k"><item name="ah6">#ff0c0e12</item><item name="ahb">#ff0c0e12</item><item name="ah8">#ff16191d</item></style>
-              <style name="a_b"><item name="ah7">#ff1e1e1e</item><item name="ahc">#ff1e1e1e</item></style>
+              <style name="zo"><item name="ajq">#ff000000</item><item name="ajw">#ff000000</item><item name="ajs">#ff1e1e1e</item></style>
+              <style name="a_k"><item name="ajq">#ff0c0e12</item><item name="ajw">#ff0c0e12</item><item name="ajs">#ff16191d</item></style>
+              <style name="a_b"><item name="ajr">#ff1e1e1e</item><item name="ajx">#ff1e1e1e</item></style>
               <style name="z6"><item name="aw4">#ffffffff</item><item name="aw_">#fff3f5f6</item><item name="aw6">#fff7f8f9</item></style>
             </resources>
             """.trimIndent(),
         )
 
-        val changed = rewriteDarkStyleItems(styles, surfaceStyleItems("48.3.3"), "#181825")
+        val changed = rewriteDarkStyleItems(styles, surfaceStyleItems("48.4.2"), "#181825")
 
-        assertEquals(setOf("ah6", "ah7", "ah8", "ahb", "ahc"), changed)
+        assertEquals(setOf("ajq", "ajr", "ajs", "ajw", "ajx"), changed)
         assertEquals(
             listOf(
                 "#181825", "#181825", "#181825",
@@ -77,7 +77,7 @@ class AmoledStyleItemsTest {
     }
 
     /**
-     * Toasts and popover menus fill with aj5, which the default palette sets to #3A3A3A but
+     * Toasts and popover menus fill with alp, which the default palette sets to #3A3A3A but
      * another to #484848 and the tinted ones to #363A41 (#368). A raised item goes black in all
      * of them; the same gray on a plain item stays, and so does a gray past the raised ceiling.
      */
@@ -86,17 +86,17 @@ class AmoledStyleItemsTest {
         val styles = parse(
             """
             <resources>
-              <style name="zo"><item name="aj5">#ff3a3a3a</item></style>
-              <style name="a_b"><item name="aj5">#ff484848</item><item name="aj9">#ff484848</item></style>
-              <style name="a_k"><item name="aj5">#ff363a41</item></style>
-              <style name="x"><item name="aj5">#ff505050</item><item name="aj5">#80202020</item></style>
+              <style name="zo"><item name="alp">#ff3a3a3a</item></style>
+              <style name="a_b"><item name="alp">#ff484848</item><item name="alt">#ff484848</item></style>
+              <style name="a_k"><item name="alp">#ff363a41</item></style>
+              <style name="x"><item name="alp">#ff505050</item><item name="alp">#80202020</item></style>
             </resources>
             """.trimIndent(),
         )
 
-        val changed = rewriteDarkStyleItems(styles, surfaceStyleItems("48.3.3"), "#000000", RAISED_STYLE_ITEMS.getValue("48.3.3"))
+        val changed = rewriteDarkStyleItems(styles, surfaceStyleItems("48.4.2"), "#000000", RAISED_STYLE_ITEMS.getValue("48.4.2"))
 
-        assertEquals(setOf("aj5"), changed)
+        assertEquals(setOf("alp"), changed)
         assertEquals(
             listOf("#000000", "#000000", "#ff484848", "#000000", "#ff505050", "#80202020"),
             values(styles),
@@ -107,8 +107,8 @@ class AmoledStyleItemsTest {
 
     @Test
     fun `nothing dark to rewrite is reported as nothing changed`() {
-        val styles = parse("""<resources><style name="zb"><item name="ci">#ffffffff</item></style></resources>""")
-        assertTrue(rewriteDarkStyleItems(styles, surfaceStyleItems("48.3.3"), "#000000").isEmpty())
+        val styles = parse("""<resources><style name="zb"><item name="f3">#ffffffff</item></style></resources>""")
+        assertTrue(rewriteDarkStyleItems(styles, surfaceStyleItems("48.4.2"), "#000000").isEmpty())
     }
 
     /**
@@ -119,7 +119,7 @@ class AmoledStyleItemsTest {
      */
     @Test
     fun `the palette is read for exactly the declared builds`() {
-        assertEquals(setOf("48.3.3"), declaredVersions())
+        assertEquals(setOf("48.4.2"), declaredVersions())
         assertEquals(declaredVersions(), DARK_BACKGROUND_COLORS.keys)
         assertEquals(declaredVersions(), SURFACE_STYLE_ITEMS.keys)
         assertEquals(declaredVersions(), RAISED_STYLE_ITEMS.keys)
@@ -131,7 +131,7 @@ class AmoledStyleItemsTest {
     /** Each build moves the grays to new names, and an older build's names are an accent and overlays. */
     @Test
     fun `the palette is each build's own and a build never read is refused`() {
-        assertEquals(setOf("a2d", "a2f", "a2g", "a2i", "a2q"), darkBackgroundColors("48.3.3"))
+        assertEquals(setOf("a2o", "a2q", "a2r", "a2t", "a31"), darkBackgroundColors("48.4.2"))
         declaredVersions().forEach { assertTrue("no palette for declared $it", darkBackgroundColors(it).size == 5) }
         listOf("46.9.3", "47.0.3", "47.1.3", "47.1.4", "47.4.3", "47.6.3").forEach { version ->
             assertRefused { darkBackgroundColors(version) }
@@ -141,7 +141,7 @@ class AmoledStyleItemsTest {
         assertRefused { surfaceStyleItems(null) }
         val refusal = unreadPaletteRefusal("47.1.4")
         assertTrue(refusal, refusal.contains("TikTok 47.1.4") && refusal.contains("nothing was changed"))
-        assertTrue(refusal, refusal.endsWith("The palette is known for TikTok 48.3.3."))
+        assertTrue(refusal, refusal.endsWith("The palette is known for TikTok 48.4.2."))
         assertTrue(unreadPaletteRefusal(null).contains("this TikTok build"))
     }
 

@@ -30,7 +30,7 @@ import app.morphe.extension.tiktok.settings.Settings;
  */
 public final class ProfilePhotoPlus {
     private static final String FAMILY = "profile photo plus";
-    /** What every badge TikTok puts on an avatar answers to. Its name survives R8 on 48.3.3. */
+    /** What every badge TikTok puts on an avatar answers to. Its name survives R8 on 48.4.2. */
     static final String BADGE_METHOD = "setContainerView";
 
     /** The values never hold the view strongly, or no profile would ever be let go. */

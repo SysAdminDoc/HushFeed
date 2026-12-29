@@ -17,6 +17,7 @@ import java.util.Iterator;
 import java.util.List;
 
 import app.morphe.extension.shared.Logger;
+import app.morphe.extension.tiktok.network.NetworkProxy;
 import app.morphe.extension.tiktok.settings.preference.SettingsUi;
 
 /**
@@ -77,6 +78,8 @@ public final class StartupMessage {
             }
             showing = null;
             UpdateNotice.onOpening(activity);
+            PauseNotice.onOpening(activity);
+            NetworkProxy.onOpening();
             if (!Settings.STARTUP_MESSAGE.get()) return;
             String title = Settings.STARTUP_MESSAGE_TITLE.get().trim();
             String text = Settings.STARTUP_MESSAGE_TEXT.get().trim();

@@ -42,7 +42,7 @@ public final class NetworkRoutes implements LogBufferManager.ReportSection {
         if (!SettingsStatus.networkProxyEnabled) return lines;
         NetworkProxy.Config active = NetworkProxy.active();
         String type = active == null ? null : active.socks() ? "SOCKS5" : "HTTP";
-        lines.add("proxy: " + (type == null ? "off in this process" : "on, " + type));
+        lines.add("proxy: " + (type == null ? "off in this process" + offBecause() : "on, " + type));
         lines.add("tiktok_api_and_java_connections: "
                 + (type == null ? "direct" : "through the proxy")
                 + " (TikTok's own network stack and the JVM's default proxy selector)");
@@ -54,5 +54,18 @@ public final class NetworkRoutes implements LogBufferManager.ReportSection {
         lines.add("proxy_sign_in: " + (active == null || !active.hasCredentials()
                 ? "none" : "through a relay on this phone, for TikTok's own stack and Java connections"));
         return lines;
+    }
+
+    /** Why the switch was on at start-up and TikTok connects directly all the same, or "". */
+    private static String offBecause() {
+        NetworkProxy.Unused why = NetworkProxy.startedUnused();
+        if (why == null) return "";
+        switch (why) {
+            case NO_HOST: return ", the switch is on but the host is empty";
+            case NO_PORT: return ", the switch is on but the port is empty";
+            case BAD_HOST: return ", the switch is on but the host isn't a server name or IP address";
+            case BAD_PORT: return ", the switch is on but the port isn't a number from 1 to 65535";
+            default: return ", the switch is on but the type isn't HTTP or SOCKS5";
+        }
     }
 }

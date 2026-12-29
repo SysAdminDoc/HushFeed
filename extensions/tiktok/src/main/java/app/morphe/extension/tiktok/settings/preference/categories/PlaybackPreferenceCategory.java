@@ -38,7 +38,8 @@ public final class PlaybackPreferenceCategory extends ConditionalPreferenceCateg
 
     private static boolean hasQualitySettings() {
         return SettingsStatus.playbackQualityEnabled || SettingsStatus.sdrPlaybackEnabled
-                || SettingsStatus.videoGrayscaleEnabled || SettingsStatus.h264PlaybackEnabled;
+                || SettingsStatus.videoGrayscaleEnabled || SettingsStatus.h264PlaybackEnabled
+                || SettingsStatus.decoderPriorityEnabled;
     }
 
     /** Whether this page has anything on it. The row into it asks the same question. */
@@ -122,7 +123,7 @@ public final class PlaybackPreferenceCategory extends ConditionalPreferenceCateg
                     "Open a vertical video in landscape. On For You, swipe up for wide videos.",
                     Settings.FULL_SCREEN_BUTTON));
             addPreference(new TogglePreference(context, "Clear display in landscape",
-                    "Hide controls right away. Tap the video and use the three-dot menu to turn this off.",
+                    "Hide controls right away. Tap the video and use the three-dot menu to turn this off or back on.",
                     Settings.FULL_SCREEN_CLEAR));
             addPreference(new TogglePreference(context, "Choose a collection in landscape",
                     "Pick a collection when you add a video to Favorites.",
@@ -787,6 +788,13 @@ public final class PlaybackPreferenceCategory extends ConditionalPreferenceCateg
                     "Lets TikTok use your phone's video decoder from the first video. "
                             + "It can still switch to software when needed.",
                     Settings.HARDWARE_DECODE));
+        }
+        if (SettingsStatus.decoderPriorityEnabled) {
+            addPreference(new TogglePreference(context, "Decode videos at low priority",
+                    "Opens your phone's video decoder without real-time priority. Try it if videos keep "
+                            + "freezing for a moment on a phone with a new Snapdragon chip. If playback gets "
+                            + "worse, turn it off.",
+                    Settings.LOW_PRIORITY_DECODE));
         }
         if (SettingsStatus.videoGrayscaleEnabled) {
             addPreference(new TogglePreference(context, "Grayscale videos",

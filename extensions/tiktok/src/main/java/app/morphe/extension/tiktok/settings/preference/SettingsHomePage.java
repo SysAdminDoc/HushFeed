@@ -107,8 +107,7 @@ final class SettingsHomePage {
         screen.addPreference(pageHeader);
         riskNotice = null;
         if (!Settings.RISK_NOTICE_DISMISSED.savedValue()) {
-            riskNotice = new RiskNoticePreference(context, this::dismissRiskNotice, this::showTikTokSees,
-                    this::turnOffTikTokSees);
+            riskNotice = new RiskNoticePreference(context, this::dismissRiskNotice, this::showTikTokSees);
             screen.addPreference(riskNotice);
         }
         searchEntry = new SettingsSearchEntryPreference(context, preference -> {
@@ -195,7 +194,7 @@ final class SettingsHomePage {
         if (activity != null && fragment.isAdded()) TikTokSeesList.show(activity, fragment.tiktokSees(RowMarks.TIKTOK_SEES));
     }
 
-    /** Turn them all off, on the account card and in its copy under About (#622). */
+    /** Turn them all off, in the notice's copy under About (#622); the card's list has its own. */
     private void turnOffTikTokSees() {
         Activity activity = fragment.getActivity();
         if (activity != null && fragment.isAdded()) TikTokSeesList.turnOff(activity, fragment.tiktokSees(RowMarks.TIKTOK_SEES));
@@ -208,7 +207,7 @@ final class SettingsHomePage {
                 || item == suspendedMenu || item == supportRow || item == resetRow);
     }
 
-    /** A chip per category, the open page's outlined, each opening its page in place. */
+    /** A tab per category, the open page's underlined, each opening its page in place. */
     List<CategoryStrip.Chip> chips(Context context, Section openPage) {
         List<CategoryStrip.Chip> chips = new ArrayList<>();
         if (context == null || openPage == null) return chips;
@@ -217,7 +216,7 @@ final class SettingsHomePage {
                 SettingsMenuPreference menu = sectionMenus.get(section);
                 if (menu == null) continue;
                 chips.add(new CategoryStrip.Chip(sectionKey(section), L10n.t(context, section.title),
-                        section.icon, section == openPage, () -> fragment.openPage(section)));
+                        section == openPage, () -> fragment.openPage(section)));
             }
         }
         return chips;

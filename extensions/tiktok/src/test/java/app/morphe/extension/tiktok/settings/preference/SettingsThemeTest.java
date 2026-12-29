@@ -140,7 +140,7 @@ public class SettingsThemeTest {
             row.addView(label);
             ScreenColors colors = ScreenColors.current();
             colors.paintRow(row, spacing, false, false, false);
-            assertEquals(64, row.getMinimumHeight());
+            assertEquals(52, row.getMinimumHeight());
             int normalPadding = row.getPaddingTop();
 
             assertTrue(spacing.getOnPreferenceChangeListener().onPreferenceChange(spacing, true));
@@ -159,7 +159,7 @@ public class SettingsThemeTest {
             assertTrue(spacing.getOnPreferenceChangeListener().onPreferenceChange(spacing, false));
             colors.paintRow(row, spacing, false, false, false);
             assertEquals(normalPadding, row.getPaddingTop());
-            assertEquals(64, row.getMinimumHeight());
+            assertEquals(52, row.getMinimumHeight());
         } finally {
             resetStyle("settings_compact_rows");
         }

@@ -96,7 +96,7 @@ internal fun MutableMethod.hideAddBio(show: AddBioShow) = addInstruction(
 
 /**
  * The header component that shows "+ Add college" under the bio on your own profile (#647). Its
- * real name is kept on 48.3.3.
+ * real name is kept on 48.4.2.
  */
 internal const val PROFILE_ADD_SCHOOL_COMPONENT =
     "Lcom/ss/android/ugc/profile/platform/business/header/business/bio/business/school/ProfileHeaderAddSchoolComponent;"
@@ -143,7 +143,7 @@ internal fun MutableMethod.hideAddSchool(returns: List<AddSchoolReturn>) {
 /**
  * What fills the row over the posts on your own profile (#767): a post idea out of TikTok's Creator
  * Search Insights, like "Design a creative triangle banner", with its Create button. Its real name
- * is kept on 48.3.3.
+ * is kept on 48.4.2.
  */
 internal const val POST_IDEA_MODEL =
     "Lcom/ss/android/ugc/aweme/search/csi/profile/model/SearchCSIBannerItemModel;"

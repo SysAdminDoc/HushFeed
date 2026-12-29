@@ -17,19 +17,46 @@ import app.morphe.util.addInstruction
 import app.morphe.util.getReference
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
+import com.android.tools.smali.dexlib2.iface.Method
+import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import com.android.tools.smali.dexlib2.iface.reference.StringReference
-import com.android.tools.smali.dexlib2.iface.reference.TypeReference
 
 private const val PATCH = "Gallery video preview"
 private const val EXTENSION = "Lapp/morphe/extension/tiktok/camera/GalleryVideoPreview;"
 private const val RECORDER = "Lcom/ss/android/ugc/aweme/shortvideo/ui/VideoRecordContainerScene;"
 private const val PREVIEW = "Lcom/bytedance/android/livesdk/broadcast/preview/LiveBroadcastPreviewFragment;"
-private const val GO_LIVE = "Lcom/bytedance/android/livesdk/dataChannel/GoLiveButtonClickEvent;"
+private const val LIVE_MODE = "Lcom/bytedance/android/livesdkapi/depend/model/live/LiveMode;"
+private const val GLOBAL_CHANNEL = "Lcom/bytedance/ies/sdk/datachannel/DataChannelGlobal;"
 private const val VIEW_CREATED = "onViewCreated(Landroid/view/View;Landroid/os/Bundle;)V"
+
+/**
+ * Whether [method] is the Go LIVE click: it posts the picked LiveMode to the global data channel
+ * under the click event's class (`const-class` right before a `(Class, Object)V` post whose
+ * object is the register `getModeFromServer` was read from). The event was GoLiveButtonClickEvent
+ * up to 48.3.3; 48.4.2's R8 renamed every livesdk dataChannel class, so the post is the tell.
+ */
+internal fun postsGoLiveClick(method: Method): Boolean {
+    val code = method.implementation?.instructions?.toList() ?: return false
+    val mode = code.firstNotNullOfOrNull { instruction ->
+        instruction.getReference<MethodReference>()
+            ?.takeIf { it.definingClass == LIVE_MODE && it.name == "getModeFromServer" }
+            ?.let { (instruction as FiveRegisterInstruction).registerC }
+    } ?: return false
+    return code.indices.any { i ->
+        val post = code[i].getReference<MethodReference>()
+        i > 0 && code[i - 1].opcode == Opcode.CONST_CLASS && post?.definingClass == GLOBAL_CHANNEL &&
+            post.returnType == "V" &&
+            post.parameterTypes.map { it.toString() } == listOf("Ljava/lang/Class;", "Ljava/lang/Object;") &&
+            (code[i] as FiveRegisterInstruction).let {
+                it.registerCount == 3 && it.registerD == (code[i - 1] as OneRegisterInstruction).registerA &&
+                    it.registerE == mode
+            }
+    }
+}
 
 /** Resolve both hosts and every exit before either host can offer a local preview. */
 internal fun hookGalleryVideoPreview(methods: (String) -> Iterable<MutableMethod>) {
@@ -68,21 +95,19 @@ internal fun hookGalleryVideoPreview(methods: (String) -> Iterable<MutableMethod
     val range = live.parameterInvoke("invoke-static", 0, 1)
 
     val goLive = target(
-        "LX/0aHh;",
-        "LIZ(Ljava/lang/Integer;Ljava/lang/Boolean;LX/0aHk;LX/033m;" +
+        "LX/0hCB;",
+        "LIZ(Ljava/lang/Integer;Ljava/lang/Boolean;LX/0hCD;LX/03OK;" +
             "Lcom/bytedance/android/livesdkapi/depend/model/live/LiveMode;ZLkotlin/jvm/functions/Function0;" +
             "Lkotlin/jvm/functions/Function0;)V",
     )
-    if (goLive.implementation!!.instructions.none {
-            it.opcode == Opcode.CONST_CLASS && it.getReference<TypeReference>()?.type == GO_LIVE
-        }) throw PatchException("$PATCH: can't locate the Go LIVE click event")
+    if (!postsGoLiveClick(goLive)) throw PatchException("$PATCH: can't locate the Go LIVE click event")
     val exits = listOf(
-        target("LX/0tP0;", "sv2(LX/0sUJ;)V", "RecordControl dispatchStartRecording"),
-        target("LX/0tP0;", "O9(LX/0tP6;)V", "RecordControl startRecording"),
+        target("LX/0z0G;", "SA2(LX/0ybR;)V", "RecordControl dispatchStartRecording"),
+        target("LX/0z0G;", "W9(LX/0yV7;)V", "RecordControl startRecording"),
         goLive,
     )
     val departures = listOf(
-        target(PREVIEW, "dG()V", "onHideTab"),
+        target(PREVIEW, "GF()V", "onHideTab"),
         target(PREVIEW, "onDestroyView()V"),
         target(RECORDER, "onDestroyView()V"),
     )

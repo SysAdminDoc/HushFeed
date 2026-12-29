@@ -3950,6 +3950,44 @@
   "notes": "TikTok's offline list (a setting in TikTok's Data saver / Offline videos page) is a choice of fixed options; the patch appends the custom option and makes the limit, minutes and size follow it. The visible option appears in TikTok's own settings page for offline videos, which the audit does not drive. The expiry record needs TikTok to run its expiry routine, which it does on a start with offline videos stored; on a phone with none, 'kept until cleared' can be missing even though the hook is fine, so read the 'TikTok's lifetime' variant as the same hook."
  },
  {
+  "name": "Decode videos at low priority",
+  "category": "Playback",
+  "default": true,
+  "kind": "runtime",
+  "source": [
+   "patches/src/main/kotlin/app/morphe/patches/tiktok/interaction/quality/DecoderPriorityPatch.kt",
+   "extensions/tiktok/src/main/java/app/morphe/extension/tiktok/playback/DecoderPriority.java"
+  ],
+  "settings": [
+   {
+    "key": "low_priority_decode",
+    "default": false,
+    "type": "bool",
+    "row": "Decode videos at low priority"
+   }
+  ],
+  "surface": "feed",
+  "checks": [
+   {
+    "id": "patch-applied",
+    "what": "SettingsStatus.decoderPriorityEnabled is true, so the patch is in this APK and the extension loaded it.",
+    "steps": [
+     {
+      "probe": "fields",
+      "extras": {
+       "class": "app.morphe.extension.tiktok.settings.SettingsStatus",
+       "names": "decoderPriorityEnabled"
+      },
+      "expect": "\\bdecoderPriorityEnabled=true\\b",
+      "waitMs": 1500
+     }
+    ],
+    "auto": true
+   }
+  ],
+  "notes": "DecoderPriority writes one line per video format and process, \"Asked for a video/hevc decoder at low priority\" (or video/avc), when TikTok opens a decoder through AJMediaCodec.configure with the switch on. To check by hand, turn on low_priority_decode and hardware_decode, restart TikTok, play a few videos and look for that line. No line can also mean TikTok decoded in software, through its NDK decoder (off by default) or with the decoder it warms up for DRM video, which this hook doesn't reach. Whether it changes freezes inside TikTok is unproven."
+ },
+ {
   "name": "Device privacy guard",
   "category": "Privacy",
   "default": true,
@@ -4127,7 +4165,7 @@
      },
      {
       "probe": "report",
-      "expect": "target_version: 48\\.3\\.3"
+      "expect": "target_version: 48\\.4\\.2"
      }
     ],
     "auto": true
@@ -5491,7 +5529,7 @@
   "checks": [
    {
     "id": "record-and-report",
-    "what": "A recording starts, TikTok's gate reads during a few feed swipes are captured, and the report names the 48.3.3 target with at least one gate.",
+    "what": "A recording starts, TikTok's gate reads during a few feed swipes are captured, and the report names the 48.4.2 target with at least one gate.",
     "steps": [
      {
       "open": "feed"
@@ -5529,7 +5567,7 @@
       "extras": {
        "op": "stop"
       },
-      "expect": "\\\"target\\\": \\\"TikTok 48\\.3\\.3\\\"[\\s\\S]*\\\"gate_count\\\": [1-9]"
+      "expect": "\\\"target\\\": \\\"TikTok 48\\.4\\.2\\\"[\\s\\S]*\\\"gate_count\\\": [1-9]"
      }
     ],
     "auto": true
@@ -10656,7 +10694,7 @@
      {
       "probe": "playerspeed",
       "extras": {
-       "holder": "X.03EF",
+       "holder": "X.03cB",
        "getter": "LJIJI",
        "gap": "1200"
       },
@@ -10719,7 +10757,7 @@
      {
       "probe": "playerspeed",
       "extras": {
-       "holder": "X.03EF",
+       "holder": "X.03cB",
        "getter": "LJIJI",
        "gap": "1200"
       },
@@ -11041,7 +11079,7 @@
      {
       "probe": "playerspeed",
       "extras": {
-       "holder": "X.03EF",
+       "holder": "X.03cB",
        "getter": "LJIJI",
        "gap": "1500"
       },
@@ -11743,6 +11781,12 @@
     "default": false,
     "type": "bool",
     "row": "Mark with a bin instead"
+   },
+   {
+    "key": "local_message_edits",
+    "default": false,
+    "type": "bool",
+    "row": "Change messages on this phone"
    }
   ],
   "surface": "apk",
@@ -12331,7 +12375,7 @@
      {
       "probe": "playerspeed",
       "extras": {
-       "holder": "X.03EF",
+       "holder": "X.03cB",
        "getter": "LJIJI",
        "gap": "1500"
       },
@@ -13379,7 +13423,7 @@
      {
       "probe": "playerspeed",
       "extras": {
-       "holder": "X.03EF",
+       "holder": "X.03cB",
        "getter": "LJIJI",
        "gap": "1500"
       },
@@ -13746,7 +13790,7 @@
      {
       "probe": "playerspeed",
       "extras": {
-       "holder": "X.03EF",
+       "holder": "X.03cB",
        "getter": "LJIJI",
        "gap": "1000"
       },
@@ -13775,7 +13819,7 @@
      {
       "probe": "playerspeed",
       "extras": {
-       "holder": "X.03EF",
+       "holder": "X.03cB",
        "getter": "LJIJI",
        "gap": "1000"
       },
@@ -14594,6 +14638,35 @@
   "notes": "Whether a ring exists to remove depends on whether the creator in the feed has a story or is live right then, which the test account cannot cause, so the runtime effect is review only. The Probe 'finddesc' / 'views' actions have no stable id for the ring (it is a drawable on the avatar). The hook returns 0 from User.getStoryStatus and filters the author-live and User.isLive reads, so it is mostly proved by the injected calls plus the diagnostic registration. 'story-status-answer' reads the hook itself: videoinfo's storyStatus=<stored>/<getter> on a creator with a story (a cyan ring was served on 2026-10-16). If it answers storyStatus=null/..., the stored field was renamed: find User's int field behind getStoryStatus in the dex and update the probe. ring-gone swipes to a creator with a story before each shot (videoinfo storyStatus 1 or more, up to 20 swipes, else inconclusive), since the feed's first video rarely has one (2026-10-16)."
  },
  {
+  "name": "Remove chosen permissions",
+  "category": "Privacy",
+  "default": false,
+  "kind": "static",
+  "source": [
+   "patches/src/main/kotlin/app/morphe/patches/tiktok/privacy/RemovePermissionsPatch.kt"
+  ],
+  "settings": [],
+  "surface": "apk",
+  "checks": [
+   {
+    "id": "manifest-permission-gone",
+    "what": "A build patched with permissions=READ_CONTACTS asks for no READ_CONTACTS, and still asks for INTERNET.",
+    "buildOptions": [
+     "Remove chosen permissions|permissions=READ_CONTACTS"
+    ],
+    "steps": [
+     {
+      "apk": "manifest",
+      "expect": "android\\.permission\\.INTERNET",
+      "expectNot": "android\\.permission\\.READ_CONTACTS"
+     }
+    ],
+    "auto": true
+   }
+  ],
+  "notes": "Needs a build made with the option (scripts/patch-for-device.ps1 -Option 'Remove chosen permissions|permissions=READ_CONTACTS'), into tiktok-<version>-options.json; a plain build doesn't select this patch. The manifest check runs against the patched APK with aapt2, no device. What TikTok does without a permission it asks for is up to TikTok: a dangerous one reads as denied, a normal one it uses can close the app."
+ },
+ {
   "name": "Remove content credential and card scanner assets",
   "category": "Performance",
   "default": false,
@@ -14649,7 +14722,7 @@
     "auto": true
    }
   ],
-  "notes": "The strip empties 6 reviewed files on the 48.3.3 universal APK (the C2PA libraries and libartlog_monitor for both ABIs; no Microblink card scanner files since 48.3.2); the split-bundle profile lacks the armeabi-v7a libtt_c2pa_sdk_d.so, so that debug twin is not asserted. libbytemonitor and libprofiler stay on purpose (other libraries list them in DT_NEEDED and an empty one kills TikTok at the Create tab). The card scanner and content credential screens are reached from payment and from a creator's content credential page; neither is exercised."
+  "notes": "The strip empties 6 reviewed files on the 48.4.2 universal APK (the C2PA libraries and libartlog_monitor for both ABIs; no Microblink card scanner files since 48.3.2); the split-bundle profile lacks both libtt_c2pa_sdk_d.so debug twins, so those are not asserted. libbytemonitor and libprofiler stay on purpose (other libraries list them in DT_NEEDED and an empty one kills TikTok at the Create tab). The card scanner and content credential screens are reached from payment and from a creator's content credential page; neither is exercised."
  },
  {
   "name": "Remove creation tools",
@@ -14715,7 +14788,7 @@
     "auto": true
    }
   ],
-  "notes": "The strip empties the effect and VE SDK plugin libraries for both ABIs; 48.3.3's split bundle carries both libraries for arm64-v8a only, so there the strip empties those two. The face model (#285: face effects and Retouch lost the face), libEffectCreatorJni (#285: All effects closed TikTok) and the camera feature dex (libdex_*.so) stay on purpose. On the S22 2026-11-08 with the plugins empty, the camera, Retouch, a face effect, All effects, effect search, the Create tab and the editor all worked and TikTok never tried to load either plugin. The camera walk is not scripted: it uses the camera, and a crash dialog on the audit phone costs a restart."
+  "notes": "The strip empties the effect and VE SDK plugin libraries for both ABIs; 48.4.2's split bundle carries neither library on either ABI, so there the strip has nothing of its own to empty. The face model (#285: face effects and Retouch lost the face), libEffectCreatorJni (#285: All effects closed TikTok) and the camera feature dex (libdex_*.so) stay on purpose. On the S22 2026-11-08 with the plugins empty, the camera, Retouch, a face effect, All effects, effect search, the Create tab and the editor all worked and TikTok never tried to load either plugin. The camera walk is not scripted: it uses the camera, and a crash dialog on the audit phone costs a restart."
  },
  {
   "name": "Remove unused language packs",
@@ -15095,7 +15168,7 @@
      {
       "probe": "playerspeed",
       "extras": {
-       "holder": "X.03EF",
+       "holder": "X.03cB",
        "getter": "LJIJI",
        "gap": "300"
       },
@@ -16585,7 +16658,7 @@
      {
       "probe": "countformat",
       "extras": {
-       "class": "X.0Ei8",
+       "class": "X.0GVv",
        "method": "LIZIZ",
        "count": "123456"
       },
@@ -16594,7 +16667,7 @@
      {
       "probe": "countformat",
       "extras": {
-       "class": "X.0iCG",
+       "class": "X.0NPL",
        "method": "LIZ",
        "count": "123456"
       },
@@ -16608,7 +16681,7 @@
      {
       "probe": "countformat",
       "extras": {
-       "class": "X.0Ei8",
+       "class": "X.0GVv",
        "method": "LIZIZ",
        "count": "123456"
       },
@@ -16617,7 +16690,7 @@
      {
       "probe": "countformat",
       "extras": {
-       "class": "X.0iCG",
+       "class": "X.0NPL",
        "method": "LIZ",
        "count": "123456"
       },
@@ -19376,7 +19449,7 @@
     "auto": true
    }
   ],
-  "notes": "Issue #476, inxomnyaa's pull request. TikTok's Text size page (Settings and privacy > Accessibility, DynamicFontSizeFragment) keeps a mode from 0 to 3 under dynamic_font_mode, and X.03kr's LIZ()F and LIZJ()F turn it into the factor its density rewrites scale the whole interface by, 1.0 for mode 0. With the switch on the slider (X.1Iaz) gets three positions below mode 0, smaller_text_size_level keeps the one confirmed (factors 0.93, 0.87 and 0.8) and TikTok still stores mode 0. The switch has a row; the level has none, the slider writes it. Check on a phone: switch on, restart, open Text size, confirm the leftmost stop, restart, and everything is smaller than at TikTok's smallest; switch off and restart, and TikTok's smallest is back."
+  "notes": "Issue #476, inxomnyaa's pull request. TikTok's Text size page (Settings and privacy > Accessibility, DynamicFontSizeFragment) keeps a mode from 0 to 3 under dynamic_font_mode, and X.049o's LIZ()F and LIZJ()F turn it into the factor its density rewrites scale the whole interface by, 1.0 for mode 0. With the switch on the slider (X.1S9G) gets three positions below mode 0, smaller_text_size_level keeps the one confirmed (factors 0.93, 0.87 and 0.8) and TikTok still stores mode 0. The switch has a row; the level has none, the slider writes it. Check on a phone: switch on, restart, open Text size, confirm the leftmost stop, restart, and everything is smaller than at TikTok's smallest; switch off and restart, and TikTok's smallest is back."
  },
  {
   "name": "UI scale",
@@ -19415,6 +19488,6 @@
     "auto": true
    }
   ],
-  "notes": "Issue #477, inxomnyaa's pull request. TikTok's two density rewrites in X.03kr, LIZLLL(Context) at startup (from TuxInitTask) and LJFF(Activity) for each activity, read the text size factor from LIZ()F and divide the screen width by it. UiScale multiplies that factor by ui_scale_percent / 100 right after the read, so 80 makes the whole interface a fifth smaller; 100 changes nothing. It composes with Smaller text sizes, which answers the factor itself. Check on a phone: set UI size to 80, restart, and the feed's buttons and text are smaller; set 100 and restart, and they're back."
+  "notes": "Issue #477, inxomnyaa's pull request. TikTok's two density rewrites in X.049o, LIZLLL(Context) at startup (from TuxInitTask) and LJFF(Activity) for each activity, read the text size factor from LIZ()F and divide the screen width by it. UiScale multiplies that factor by ui_scale_percent / 100 right after the read, so 80 makes the whole interface a fifth smaller; 100 changes nothing. It composes with Smaller text sizes, which answers the factor itself. Check on a phone: set UI size to 80, restart, and the feed's buttons and text are smaller; set 100 and restart, and they're back."
  }
 ]

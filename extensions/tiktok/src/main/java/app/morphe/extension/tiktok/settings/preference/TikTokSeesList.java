@@ -81,10 +81,14 @@ final class TikTokSeesList {
         }
         if (SettingsUi.dialogOpen(DIALOG_KEY, context)) return null;
         List<Row> shown = Collections.unmodifiableList(new ArrayList<>(rows));
+        // Turn them all off sits here since the risk notice was cut to one sentence and two buttons
+        // (HushGram's 2026-12-28 redesign): the list is where the reader sees what it turns off.
         AlertDialog dialog = new AlertDialog.Builder(context)
                 .setTitle(L10n.t(context, TITLE))
                 .setAdapter(new Listing(shown), (list, which) -> shown.get(which).open.run())
                 .setPositiveButton(L10n.t(context, "Close"), null)
+                .setNegativeButton(L10n.t(context, RiskNoticePreference.TURN_THEM_OFF),
+                        (list, which) -> turnOff(context, shown))
                 .create();
         dialog.show();
         SettingsUi.dialogOpened(DIALOG_KEY, context, dialog);

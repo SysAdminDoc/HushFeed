@@ -165,9 +165,9 @@ public class TabHoldMenuTest {
         profile = addTab(PROFILE_ID);
         content.addView(bar, new FrameLayout.LayoutParams(-1, 138, Gravity.BOTTOM));
         activity.setContentView(content);
-        FeedVisibility.resolveForTests(activity.getPackageName(), "48.3.3:q7a", HOME_ID);
-        FeedVisibility.resolveForTests(activity.getPackageName(), "48.3.3:q7b", INBOX_ID);
-        FeedVisibility.resolveForTests(activity.getPackageName(), "48.3.3:q7c", PROFILE_ID);
+        FeedVisibility.resolveForTests(activity.getPackageName(), "48.4.2:qmz", HOME_ID);
+        FeedVisibility.resolveForTests(activity.getPackageName(), "48.4.2:qn0", INBOX_ID);
+        FeedVisibility.resolveForTests(activity.getPackageName(), "48.4.2:qn1", PROFILE_ID);
         FeedTabs.classes = name -> {
             if (name.equals(FeedTabs.HOST_CLASS)) return Host.class;
             if (name.endsWith(".ServiceManager")) return Managers.class;
@@ -191,7 +191,7 @@ public class TabHoldMenuTest {
         HomeTabSettingsShortcut.resetForTests();
         NavigationTabsFilter.filterTopTabs(null);
         StartPage.signedInForTests = null;
-        for (String name : new String[]{"48.3.3:q7a", "48.3.3:q7b", "48.3.3:q7c"}) {
+        for (String name : new String[]{"48.4.2:qmz", "48.4.2:qn0", "48.4.2:qn1"}) {
             FeedVisibility.resolveForTests(activity.getPackageName(), name, 0);
         }
         ReflectionHelpers.setStaticField(SettingsStatus.class, "feedNavigationEnabled", false);
@@ -383,7 +383,7 @@ public class TabHoldMenuTest {
 
     @Test public void whenTheMenuCannotShowTikToksProfileHoldIsLeftAlone() {
         turnOn();
-        FeedVisibility.resolveForTests(activity.getPackageName(), "48.3.3:q7c", 0);
+        FeedVisibility.resolveForTests(activity.getPackageName(), "48.4.2:qn1", 0);
         bar.removeView(profile);
         assertFalse(ProfileTabWatchHistory.takesSwitcherPress(ProfileTabWatchHistory.PROFILE_TAG));
         assertNull(TabHoldMenu.openForTests());

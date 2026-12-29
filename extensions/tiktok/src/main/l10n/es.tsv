@@ -1876,7 +1876,6 @@ Export JSON	Exportar JSON
 1 comment or reply loaded	1 comentario o respuesta cargado
 %1$d comments and replies loaded	%1$d comentarios y respuestas cargados
 No comments are loaded to export yet.	Aún no hay comentarios cargados para exportar.
-Exported %1$d comments and %2$d replies	Se exportaron %1$d comentarios y %2$d respuestas
 # context: Shown beside the Export buttons while the replies load. The first number is the replies loaded so far, the second how many TikTok says there are
 Loading replies, %1$d of %2$d	Cargando respuestas, %1$d de %2$d
 Some replies weren't loaded, so they aren't in the file.	Algunas respuestas no se cargaron, así que no están en el archivo.
@@ -4153,9 +4152,7 @@ Comments today: %1$d	Comentarios hoy: %1$d
 %1$d follows in the last hour. Slow down.	%1$d seguimientos en la última hora. Más despacio.
 %1$d comments in the last hour. Slow down.	%1$d comentarios en la última hora. Más despacio.
 # context: Feed screen page, under 'Pages under the bar' with the other See-through bottom bar switches: a feed video whose shape is shorter than the screen sits between the status bar and the tabs instead of running on under them, the way TikTok lays it out on iPhones (#582)
-Only videos that fill the screen go under the bars	Solo los vídeos que llenan la pantalla pasan bajo las barras
 # context: Feed screen page: note under 'Only videos that fill the screen go under the bars' (#582). 'See-through bottom bar' is the switch above it and keeps that switch's translated name
-A video shorter than the screen stays between the status bar and the tabs on the main feed, the way TikTok shows it on an iPhone. A taller one still runs on under them. Needs See-through bottom bar.	En el feed principal, un vídeo más corto que la pantalla se queda entre la barra de estado y las pestañas, como lo muestra TikTok en un iPhone. Uno más alto sigue pasando por debajo de ellas. Necesita Barra inferior transparente.
 # context: heading on Backup and restore over the preset rows
 Presets	Preajustes
 Apply a preset	Aplicar un preajuste
@@ -4246,7 +4243,6 @@ None of them are on	Ninguno está activado
 None of them are in this build	Ninguno está en esta versión
 # context: Feed screen row (#695). Promote is TikTok's paid boost for your own videos; keep the name Promote as TikTok shows it
 Hide Promote offers on your videos	Ocultar las ofertas de Promote en tus videos
-Hide the Promote banner and button on videos you posted, the Promote prompt TikTok shows right after you post, and Increase views in their share sheet.	Oculta el banner y el botón de Promote en los videos que publicaste, el aviso de Promote que TikTok muestra justo después de publicar y el botón de Promote en su menú de compartir.
 # context: Downloads page row (#627). For You is TikTok's main feed tab; use the name the other offline rows in this table use for it
 Keep offline videos coming in For You	Seguir mostrando videos sin conexión en Para ti
 For You plays your saved offline videos when it can't load new ones, but only the ones you haven't watched, and it holds some of those back. This hands it every one, and once you've watched them all, it starts over.	Para ti reproduce tus videos guardados sin conexión cuando no puede cargar nuevos, pero solo los que no has visto, y guarda algunos aparte. Esto se los da todos, y cuando ya los viste todos, vuelve a empezar.
@@ -4348,7 +4344,6 @@ Hide Join this hashtag	Ocultar Unirse a este hashtag
 Hide the button for posting a video on hashtag pages.	Oculta el botón para publicar un vídeo en las páginas de hashtags.
 Long-press menu actions	Acciones al mantener pulsado
 Actions on Share	Acciones al compartir
-Check actions to hide them. Use the arrows to change their order.	Marca las acciones que quieras ocultar. Usa las flechas para cambiar su orden.
 Open the long-press menu at full height	Abrir el menú de pulsación larga a altura completa
 Open Share at full height	Abrir Compartir a altura completa
 Long-press actions in view	Acciones visibles al mantener pulsado
@@ -4392,7 +4387,6 @@ Landscape	Modo horizontal
 Full screen button on vertical videos	Botón de pantalla completa en vídeos verticales
 Open a vertical video in landscape. On For You, swipe up for wide videos.	Abre un vídeo vertical en horizontal. En Para ti, desliza hacia arriba para ver vídeos panorámicos.
 Clear display in landscape	Controles ocultos en horizontal
-Hide controls right away. Tap the video and use the three-dot menu to turn this off.	Oculta los controles de inmediato. Toca el vídeo y desactiva la opción en el menú de tres puntos.
 Choose a collection in landscape	Elegir colección en horizontal
 Pick a collection when you add a video to Favorites.	Elige una colección al añadir un vídeo a Favoritos.
 Black landscape menu	Menú negro en horizontal
@@ -4436,7 +4430,6 @@ Remove the create button from the full list and from Collections on your profile
 Glass feed tabs	Pestañas de cristal
 Show glass behind Following, For You and the other tabs at the top of the feed.	Usa un fondo de cristal en Siguiendo, Para ti y las demás pestañas de la parte superior.
 Choose streak friends	Elegir amigos para la racha
-Pick from your message contacts, recent chats first.	Elige entre tus contactos de mensajes. Los chats recientes aparecen primero.
 Saved sticker	Sticker guardado
 Choose a saved sticker for your streaks.	Elige un sticker guardado para tus rachas.
 Your sticker replaces the message while sparks are off.	El sticker sustituye al mensaje cuando las chispas están desactivadas.
@@ -4453,6 +4446,8 @@ Show inactive or restricted accounts (%1$d)	Mostrar cuentas inactivas o restring
 Inactive or restricted (%1$s)	Cuenta inactiva o restringida (%1$s)
 Allow hardware decoding at startup	Permitir la decodificación por hardware al iniciar
 Lets TikTok use your phone's video decoder from the first video. It can still switch to software when needed.	TikTok puede usar el decodificador de tu teléfono desde el primer video y cambiar a la decodificación por software si hace falta.
+Decode videos at low priority	Decodificar videos con prioridad baja
+Opens your phone's video decoder without real-time priority. Try it if videos keep freezing for a moment on a phone with a new Snapdragon chip. If playback gets worse, turn it off.	Abre el decodificador de video de tu teléfono sin prioridad de tiempo real. Pruébalo si los videos se congelan un momento una y otra vez en un teléfono con un chip Snapdragon nuevo. Si la reproducción empeora, desactívalo.
 Disable QUIC	Desactivar QUIC
 Asks TikTok to use TCP. Works with or without a proxy.	Pide a TikTok que use TCP. Funciona con o sin proxy.
 Feed videos to preload	Videos que se precargan en el feed
@@ -4827,6 +4822,60 @@ Small (0.85x)	Pequeño (0,85x)
 Hide your own videos in For You	Ocultar tus propios vídeos en Para ti
 Your own posts that TikTok slips into For You stay out of it. Your profile, Following and posts you open from a link or a notification keep them.	Tus propias publicaciones que TikTok cuela en Para ti se quedan fuera. Tu perfil, Siguiendo y las publicaciones que abres desde un enlace o una notificación las conservan.
 You're offline. It'll send once you're online.	Sin conexión. Se enviará al reconectarte.
+Hushfeed is paused: TikTok kept closing at start	Hushfeed está en pausa: TikTok se cerraba al abrir
+Hushfeed is paused by the hushfeed-safe-mode file	El archivo hushfeed-safe-mode pausó Hushfeed
+Turn it back on in Hushfeed settings	Vuelve a activarlo en los ajustes de Hushfeed
+Proxy not in use: its host is empty	Proxy sin usar: el host está vacío
+Proxy not in use: its port is empty	Proxy sin usar: el puerto está vacío
+Proxy not in use: its host isn't valid	Proxy sin usar: el host no es válido
+Proxy not in use: its port isn't valid	Proxy sin usar: el puerto no es válido
+Proxy not in use: its type isn't valid	Proxy sin usar: el tipo no es válido
+Change messages on this phone	Cambiar mensajes en este teléfono
+Holding a message adds Edit on this phone, and on your own messages Show as theirs. Only this phone shows the changes. Nothing is sent to TikTok.	Al mantener pulsado un mensaje aparece «Editar en este teléfono» y, en tus propios mensajes, «Mostrar como suyo». Solo este teléfono muestra los cambios. No se envía nada a TikTok.
+Show as theirs	Mostrar como suyo
+Show as yours	Mostrar como tuyo
+Saved. Open the chat again to see it.	Guardado. Vuelve a abrir el chat para verlo.
+Only this phone shows the new text. Nothing is sent to TikTok, and the other person still sees what was sent.	Solo este teléfono muestra el texto nuevo. No se envía nada a TikTok y la otra persona sigue viendo lo que se envió.
+Use the real text	Usar el texto real
+Changed so far: %1$d	Cambiados hasta ahora: %1$d
+Undo message changes	Deshacer los cambios en mensajes
+Every message you changed on this phone shows its own text and side again.	Cada mensaje que cambiaste en este teléfono vuelve a mostrar su propio texto y su lado.
+Nothing has been changed	No se ha cambiado nada
+Undone: %1$d. Open the chat again to see it.	Deshechos: %1$d. Vuelve a abrir el chat para verlo.
+Videos under the bar	Vídeos bajo la barra
+All go under	Todos pasan por debajo
+Only ones that fill the screen	Solo los que llenan la pantalla
+None go under	Ninguno pasa por debajo
+Which videos run on under the see-through bar on the main feed. Only ones that fill the screen keeps a shorter video between the status bar and the tabs, the way TikTok shows it on an iPhone. None go under leaves every video where a solid bar has it, and only the bar turns see-through. Needs See-through bottom bar.	Qué vídeos del feed principal pasan por debajo de la barra transparente. «Solo los que llenan la pantalla» deja un vídeo más corto entre la barra de estado y las pestañas, como lo muestra TikTok en un iPhone. «Ninguno pasa por debajo» deja cada vídeo donde lo tiene una barra normal, y solo la barra se vuelve transparente. Necesita Barra inferior transparente.
+Hide the Promote banner, bubble and button on videos you posted, the Promote prompt TikTok shows right after you post, and Increase views in their share sheet.	Oculta el banner, la burbuja y el botón de Promote en los videos que publicaste, el aviso de Promote que TikTok muestra justo después de publicar y el botón de Promote en su menú de compartir.
+Live Photo stories save as	Guardar historias con fotos en vivo como
+Still only	Solo la imagen fija
+Still and clip	Imagen fija y clip
+Motion Photo	Foto con movimiento
+A Motion Photo is one picture that plays its moment in Google Photos and Samsung Gallery. Still and clip saves an MP4 beside the picture.	Una foto con movimiento es una sola imagen que reproduce su momento en Google Fotos y en la Galería de Samsung. Imagen fija y clip guarda un MP4 junto a la imagen.
+Short counts from 1K	Cifras cortas desde 1K
+Show counts from 1,000 to 9,999 short, like 4.3K instead of 4345, the way TikTok writes bigger ones. Show exact counts wins when both are on.	Muestra las cifras de 1,000 a 9,999 en corto, como 4.3K en vez de 4345, igual que TikTok escribe las más grandes. Si las dos están activadas, gana Mostrar cifras exactas.
+Open profile in the hold menu	Abrir perfil en el menú al mantener pulsado
+Press and hold a video to go to the creator's profile, handy while Clear display hides the buttons.	Mantén pulsado un vídeo para ir al perfil de quien lo creó, útil cuando Controles ocultos esconde los botones.
+Switch feeds from the hold menu	Cambiar de feed desde el menú al mantener pulsado
+Press and hold a video on For You to go to Following, or on Following to go back to For You, without leaving Clear display first.	Mantén pulsado un vídeo en Para ti para ir a Siguiendo, o en Siguiendo para volver a Para ti, sin salir antes de Controles ocultos.
+Go to Following	Ir a Siguiendo
+Go to For You	Ir a Para ti
+Couldn't open that profile. Try again.	No se abrió el perfil. Reintenta.
+Couldn't switch feeds. Try again.	No se cambió de feed. Reintenta.
+Hide controls right away. Tap the video and use the three-dot menu to turn this off or back on.	Oculta los controles de inmediato. Toca el vídeo y desactiva o vuelve a activar la opción en el menú de tres puntos.
+Check actions to hide them. Press and hold one to drag it to a new place, or use the arrows.	Marca las acciones que quieras ocultar. Mantén pulsada una para arrastrarla a otro sitio, o usa las flechas.
+Share sheet height	Altura del panel de compartir
+How much of the screen Share opens at. Open Share at full height wins while it's on.	Cuánta pantalla ocupa Compartir al abrirse. Abrir Compartir a altura completa manda mientras esté activado.
+Share sheet opacity	Opacidad del panel de compartir
+Lower this to see the video behind Share and the long-press menu. At 100 they keep their usual look.	Bájalo para ver el video detrás de Compartir y del menú de mantener pulsado. En 100 conservan su aspecto de siempre.
+Share sheet blur	Desenfoque del panel de compartir
+Blurs the screen behind Share and the long-press menu, more as you raise it. If Share sheet opacity is at 100, the sheet turns a little see-through while this is above 0. Needs Android 12 and up.	Desenfoca la pantalla detrás de Compartir y del menú de mantener pulsado, más cuanto más lo subes. Si Opacidad del panel de compartir está en 100, el panel se vuelve un poco transparente mientras esto esté por encima de 0. Necesita Android 12 o posterior.
+Right column position	Posición de la columna derecha
+Moves the buttons on the right of a video sideways, with their counts.	Mueve hacia un lado los botones a la derecha del video, con sus contadores.
+Where TikTok puts them	Donde los pone TikTok
+%1$s dp to the left	%1$s dp a la izquierda
+%1$s dp to the right	%1$s dp a la derecha
 # context: Settings, a choice of place for Like, Comments, Favorites and Share
 Move video buttons	Mover los botones del vídeo
 # context: A choice of Move video buttons: over the video, along its right edge
@@ -4837,3 +4886,23 @@ Left of the video	A la izquierda del vídeo
 Below the video	Debajo del vídeo
 # context: Help under Move video buttons
 Where the video buttons sit on the main feed.	Dónde se colocan los botones del vídeo en el inicio.
+This phone couldn't lock the password away, so it wasn't saved. Try again.	Este teléfono no pudo guardar la contraseña bajo llave, así que no se guardó. Inténtalo de nuevo.
+1 like in the last hour. Slow down.	1 me gusta en la última hora. Más despacio.
+1 follow in the last hour. Slow down.	1 seguimiento en la última hora. Más despacio.
+1 comment in the last hour. Slow down.	1 comentario en la última hora. Más despacio.
+1 result, filtered to %2$s	1 resultado, filtrado por %2$s
+Imported 1 value	1 valor importado
+Imported 1 value. The menu can undo it.	1 valor importado. Deshacer en el menú.
+Sent to %1$d/%2$d chat. It won't get another message today.	Enviado a %1$d/%2$d chat. Hoy no recibirá otro mensaje.
+Sent to %1$d/%2$d chat. It still needs a message.	Enviado a %1$d/%2$d chat. Todavía necesita un mensaje.
+Delivery unconfirmed: %1$d/%2$d chat. That chat won't be retried today.	Entrega sin confirmar: %1$d/%2$d chat. No se volverá a intentar en ese chat hoy.
+Delivery unconfirmed: %1$d/%2$d chat. It still needs a message.	Entrega sin confirmar: %1$d/%2$d chat. Todavía necesita un mensaje.
+Exported %1$s and %2$s	Se exportaron %1$s y %2$s
+1 comment	1 comentario
+%1$d comments	%1$d comentarios
+1 reply	1 respuesta
+%1$d replies	%1$d respuestas
+1 result so far, and more not counted	1 resultado hasta ahora, y más sin contar
+Pick from your message contacts. Chats with a streak come first, then recent ones.	Elige entre tus contactos de mensajes. Primero aparecen los chats con racha y luego los recientes.
+# context: the one sentence on the account card at the top of Hushfeed's main settings page
+Nobody has reported a ban from Hushfeed, but TikTok can see the switches with a red !, so leave those off to be safe.	Nadie ha informado de un bloqueo por Hushfeed, pero TikTok puede ver los interruptores con un ! rojo, así que déjalos desactivados para ir a lo seguro.

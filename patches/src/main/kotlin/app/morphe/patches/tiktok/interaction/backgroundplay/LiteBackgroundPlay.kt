@@ -47,7 +47,7 @@ internal val LITE_FEED_FRAGMENTS = listOf(
     "Lcom/ss/android/ugc/aweme/main/homepage/fragment/FeedFragment;",
 )
 
-private val LITE_BACKGROUND_PLAY_PERMISSIONS = listOf(
+internal val LITE_BACKGROUND_PLAY_PERMISSIONS = listOf(
     "android.permission.FOREGROUND_SERVICE",
     "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK",
 )

@@ -15,7 +15,7 @@ internal const val SCREEN_RECORD_SERVICE = "app.morphe.extension.tiktok.live.Scr
 internal const val SCREEN_RECORD_CONSENT = "app.morphe.extension.tiktok.live.ScreenRecordConsentActivity"
 internal const val LIVE_WINDOW_MENU = "app.morphe.extension.tiktok.live.LiveWindowMenuActivity"
 
-private val SCREEN_RECORD_PERMISSIONS = listOf(
+internal val SCREEN_RECORD_PERMISSIONS = listOf(
     "android.permission.FOREGROUND_SERVICE",
     "android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION",
     "android.permission.FOREGROUND_SERVICE_DATA_SYNC",

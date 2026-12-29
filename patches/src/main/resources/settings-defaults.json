@@ -55,6 +55,7 @@
       "save_story",
       "save_story_from_share",
       "save_story_pick",
+      "live_photo_story_save",
       "pick_grid_videos",
       "delete_picked_posts",
       "save_whole_profile",
@@ -293,6 +294,9 @@
     ],
     "Dark mode": [
       "lite_dark_mode"
+    ],
+    "Decode videos at low priority": [
+      "low_priority_decode"
     ],
     "Device privacy guard": [
       "block_clipboard_reads",
@@ -708,7 +712,7 @@
       "see_through_bottom_bar",
       "see_through_video_in_window",
       "pages_under_bottom_bar",
-      "only_full_videos_under_bars",
+      "feed_videos_under_bar",
       "floating_bottom_bar",
       "collapse_bottom_bar",
       "hide_bottom_bar_line",
@@ -717,6 +721,8 @@
       "glass_sheets",
       "comment_sheet_opacity",
       "comment_sheet_blur",
+      "share_sheet_opacity",
+      "share_sheet_blur",
       "glass_video_blur",
       "glass_refraction",
       "glass_edge_light",
@@ -748,6 +754,7 @@
       "hide_status_bar_in_live",
       "live_under_status_bar",
       "touch_target_scale",
+      "feed_button_shift",
       "hide_opened_video_search",
       "hide_opened_video_back",
       "hide_profile_views_button",
@@ -827,7 +834,8 @@
     "Keep unsent messages": [
       "keep_unsent_messages",
       "mark_kept_unsent_messages",
-      "mark_kept_unsent_with_bin"
+      "mark_kept_unsent_with_bin",
+      "local_message_edits"
     ],
     "Keep your LIVE's quality up": [
       "keep_live_quality_up"
@@ -1090,11 +1098,14 @@
       "share_action_layout",
       "long_press_action_layout",
       "share_full_height",
+      "share_sheet_height",
       "long_press_full_height",
       "share_visible_actions",
       "long_press_visible_actions",
       "hide_share_not_interested",
       "share_block_author",
+      "profile_in_hold_menu",
+      "feed_tab_in_hold_menu",
       "hide_share_contacts",
       "share_tap_copies_link",
       "hide_share_new_group",
@@ -1132,7 +1143,8 @@
       "show_engagement_rate"
     ],
     "Show exact counts": [
-      "show_exact_counts"
+      "show_exact_counts",
+      "short_counts"
     ],
     "Show follow status": [
       "show_follow_status",
@@ -2828,6 +2840,12 @@
       "type": "string",
       "default": "default"
     },
+    "feed_button_shift": {
+      "field": "FEED_BUTTON_SHIFT",
+      "key": "feed_button_shift",
+      "type": "string",
+      "default": "0"
+    },
     "feed_description_text_size": {
       "field": "FEED_DESCRIPTION_TEXT_SIZE",
       "key": "feed_description_text_size",
@@ -2898,6 +2916,12 @@
       "minimum": 0,
       "maximum": 20
     },
+    "feed_tab_in_hold_menu": {
+      "field": "FEED_TAB_IN_HOLD_MENU",
+      "key": "feed_tab_in_hold_menu",
+      "type": "boolean",
+      "default": false
+    },
     "feed_text_backdrop": {
       "field": "FEED_TEXT_BACKDROP",
       "key": "feed_text_backdrop",
@@ -2917,6 +2941,12 @@
       "default": 0,
       "minimum": 0,
       "maximum": 64
+    },
+    "feed_videos_under_bar": {
+      "field": "FEED_VIDEOS_UNDER_BAR",
+      "key": "feed_videos_under_bar",
+      "type": "string",
+      "default": "all"
     },
     "fill_video_to_screen": {
       "field": "FILL_VIDEO_TO_SCREEN",
@@ -5178,6 +5208,12 @@
       "type": "boolean",
       "default": false
     },
+    "live_photo_story_save": {
+      "field": "LIVE_PHOTO_STORY_SAVE",
+      "key": "live_photo_story_save",
+      "type": "string",
+      "default": "motion_photo"
+    },
     "live_preview_no_highlight": {
       "field": "LIVE_PREVIEW_NO_HIGHLIGHT",
       "key": "live_preview_no_highlight",
@@ -5261,6 +5297,12 @@
       "key": "local_hide_button_position",
       "type": "string",
       "default": ""
+    },
+    "local_message_edits": {
+      "field": "LOCAL_MESSAGE_EDITS",
+      "key": "local_message_edits",
+      "type": "boolean",
+      "default": false
     },
     "local_other_profile_button": {
       "field": "LOCAL_OTHER_PROFILE_BUTTON",
@@ -5353,6 +5395,12 @@
       "default": 0,
       "minimum": 0,
       "maximum": 12
+    },
+    "low_priority_decode": {
+      "field": "LOW_PRIORITY_DECODE",
+      "key": "low_priority_decode",
+      "type": "boolean",
+      "default": false
     },
     "lynx_text_pick": {
       "field": "LYNX_TEXT_PICK",
@@ -5702,12 +5750,6 @@
       "type": "boolean",
       "default": false
     },
-    "only_full_videos_under_bars": {
-      "field": "ONLY_FULL_VIDEOS_UNDER_BARS",
-      "key": "only_full_videos_under_bars",
-      "type": "boolean",
-      "default": false
-    },
     "open_all_collections": {
       "field": "OPEN_ALL_COLLECTIONS",
       "key": "open_all_collections",
@@ -5891,6 +5933,12 @@
     "profile_hold_opens_local_watch_history": {
       "field": "PROFILE_HOLD_OPENS_LOCAL_WATCH_HISTORY",
       "key": "profile_hold_opens_local_watch_history",
+      "type": "boolean",
+      "default": false
+    },
+    "profile_in_hold_menu": {
+      "field": "PROFILE_IN_HOLD_MENU",
+      "key": "profile_in_hold_menu",
       "type": "boolean",
       "default": false
     },
@@ -6518,6 +6566,28 @@
       "type": "string",
       "default": "@video"
     },
+    "share_sheet_blur": {
+      "field": "SHARE_SHEET_BLUR",
+      "key": "share_sheet_blur",
+      "type": "integer",
+      "default": 0,
+      "minimum": 0,
+      "maximum": 100
+    },
+    "share_sheet_height": {
+      "field": "SHARE_SHEET_HEIGHT",
+      "key": "share_sheet_height",
+      "type": "string",
+      "default": "off"
+    },
+    "share_sheet_opacity": {
+      "field": "SHARE_SHEET_OPACITY",
+      "key": "share_sheet_opacity",
+      "type": "integer",
+      "default": 100,
+      "minimum": 40,
+      "maximum": 100
+    },
     "share_tap_copies_link": {
       "field": "SHARE_TAP_COPIES_LINK",
       "key": "share_tap_copies_link",
@@ -6547,6 +6617,12 @@
     "shop_bottom_tab": {
       "field": "SHOP_BOTTOM_TAB",
       "key": "shop_bottom_tab",
+      "type": "boolean",
+      "default": false
+    },
+    "short_counts": {
+      "field": "SHORT_COUNTS",
+      "key": "short_counts",
       "type": "boolean",
       "default": false
     },

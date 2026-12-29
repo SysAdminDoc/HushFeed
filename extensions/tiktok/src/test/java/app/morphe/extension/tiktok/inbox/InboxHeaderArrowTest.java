@@ -20,7 +20,7 @@ import app.morphe.extension.shared.Utils;
 
 /**
  * Issue #758: the Inbox header's add icon under TikTok's back arrow. The header is built to the
- * sizes and rules of TikTok 48.3.3's own layout, at one pixel a dp.
+ * sizes and rules of TikTok 48.4.2's own layout, at one pixel a dp.
  */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 28, qualifiers = "mdpi")

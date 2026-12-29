@@ -326,10 +326,11 @@ internal fun renamedPathCollisions(
  * holds every fixture's block to its entry here). Only the declared build is listed, so a build
  * the bundle moves to needs its own entry read off its fixture. 48.3.2's sit at a2d to a2q (48.2.3's
  * at a2f to a2s, the whole block two names back), well short of 47.6.3's a3w to a49, so a shift by
- * one would have painted other colors. The block's pure black is a token of its own and stays.
+ * one would have painted other colors. 48.4.2 moved them eleven names along (a2o to a31), and its
+ * a2d to a2q are other colors. The block's pure black is a token of its own and stays.
  */
 internal val DARK_BACKGROUND_COLORS: Map<String, Set<String>> = linkedMapOf(
-    "48.3.3" to setOf("a2d", "a2f", "a2g", "a2i", "a2q"),
+    "48.4.2" to setOf("a2o", "a2q", "a2r", "a2t", "a31"),
 )
 
 /** This build's background grays, or a refusal: a name carried over from another build is a guess. */
@@ -384,22 +385,23 @@ internal fun declaredVersions(): Set<String> =
  *   The X stayed on a gray circle on the black comments before (#371).
  * 48.2.1 moved every one of them two places along (ain is aj0, agx is ah_, c1 is cb) and gave the
  * old names to other colors, two of them dark, which the completeness check caught. 48.3.2 moved
- * each one more name along at the same attr ids (aj0 is aj1, ah_ is aha, cb is cc).
+ * each one more name along at the same attr ids (aj0 is aj1, ah_ is aha, cb is cc), and 48.4.2
+ * moved them further and unevenly (aj1 is all, aha is ajv, cc is ex, ci is f3), read off the attr ids.
  * The token names move a place or two with every build, and on 46.x a name these use now was
  * another surface tier, which is why only a build whose names were read is patched.
  */
 internal val SURFACE_STYLE_ITEMS: Map<String, Set<String>> = linkedMapOf(
-    "48.3.3" to setOf("aha", "ci", "aj1", "aj7", "aj9", "cc", "ahd", "ah6", "ah7", "ah8", "ahb", "ahc", "aj5", "aj3"),
+    "48.4.2" to setOf("ajv", "f3", "all", "alr", "alt", "ex", "ajy", "ajq", "ajr", "ajs", "ajw", "ajx", "alp", "aln"),
 )
 
 /**
- * Surface items a palette sets lighter than [isDarkOpaqueLiteral]'s gate. UISheetFlat3 (aip on 47.9.3, air on 48.1.3, aj4 on 48.2.1, aj5 on 48.3.2) is
+ * Surface items a palette sets lighter than [isDarkOpaqueLiteral]'s gate. UISheetFlat3 (aip on 47.9.3, air on 48.1.3, aj4 on 48.2.1, aj5 on 48.3.2, alp on 48.4.2) is
  * #484848 in a_b and #363A41 and #2E3239 in the two tinted palettes the dark-mode experiment
  * applies, so under the 0x40 gate only the default palette's toast went black. These are taken
  * up to [RAISED_SURFACE_CEILING]; every value they hold is a raised sheet gray, never text.
  */
 internal val RAISED_STYLE_ITEMS: Map<String, Set<String>> = linkedMapOf(
-    "48.3.3" to setOf("aj5"),
+    "48.4.2" to setOf("alp"),
 )
 
 internal const val RAISED_SURFACE_CEILING = 0x50

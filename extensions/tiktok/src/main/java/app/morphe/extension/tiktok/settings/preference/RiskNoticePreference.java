@@ -28,16 +28,19 @@ import app.morphe.extension.tiktok.settings.L10n;
 
 /**
  * The card at the top of the main page that says plainly where your TikTok account stands: a red
- * "!", "About your TikTok account" and a short why. Show them lists the switches with the red "!"
- * and Turn them all off turns those off, with Undo (#622). Got it takes the card off for good. It
- * never shows on a category's page.
+ * "!", "About your TikTok account" and one sentence (HushGram's 2026-12-28 redesign cut the card to
+ * one). Show them lists the switches with the red "!", where Turn them all off turns those off with
+ * Undo (#622). Got it takes the card off for good. It never shows on a category's page.
  */
 @SuppressWarnings("deprecation")
 public final class RiskNoticePreference extends Preference {
     public static final String KEY = "hushfeed_risk_notice";
     static final String TITLE = "About your TikTok account";
     // Only what reports show: no Hushfeed user has reported a ban, so it says that, not HushGram's
-    // ban wording. The app and its company are named in words anyone can follow.
+    // ban wording.
+    static final String SENTENCE = "Nobody has reported a ban from Hushfeed, but TikTok can see the switches "
+            + "with a red !, so leave those off to be safe.";
+    /** The whole why, in the dialog About opens again: the terms, and who sees the switches. */
     static final String SUMMARY = "TikTok's terms don't allow changed versions of its app like this one, but so "
             + "far nobody has reported an account banned for using Hushfeed. Switches with a red ! change what "
             + "the app tells ByteDance, the company behind TikTok, so it can see when they're on. Leave those off "
@@ -50,13 +53,11 @@ public final class RiskNoticePreference extends Preference {
     static final String AGAIN_SUMMARY = "Read the warning from the top of these settings again";
     static final String SHOW_THEM = "Show them";
     static final String TURN_THEM_OFF = "Turn them all off";
-    /** Tags the card's Show them and Turn them all off, for a test to find. */
+    /** Tags the card's Show them, for a test to find. */
     static final String SHOW_TAG = "hushfeed_risk_notice_show_them";
-    static final String TURN_OFF_TAG = "hushfeed_risk_notice_turn_off";
 
     private final Runnable dismiss;
     private final Runnable show;
-    private final Runnable turnOff;
 
     /**
      * The last row of About Hushfeed: the notice again, for whoever tapped Got it without reading
@@ -98,19 +99,18 @@ public final class RiskNoticePreference extends Preference {
     }
 
     /**
-     * The card. Got it runs [dismiss]; under the words, Show them runs [show], the list of the
-     * switches TikTok can see, and Turn them all off runs [turnOff] (#622). A null one has no button.
+     * The card. Got it runs [dismiss]; Show them beside it runs [show], the list of the switches
+     * TikTok can see, which holds Turn them all off (#622). A null one has no button.
      */
-    public RiskNoticePreference(Context context, Runnable dismiss, Runnable show, Runnable turnOff) {
+    public RiskNoticePreference(Context context, Runnable dismiss, Runnable show) {
         super(context);
         this.dismiss = dismiss;
         this.show = show;
-        this.turnOff = turnOff;
         setKey(KEY);
         setPersistent(false);
         setSelectable(false);
         setTitle(L10n.t(context, TITLE));
-        setSummary(L10n.t(context, SUMMARY));
+        setSummary(L10n.t(context, SENTENCE));
         // Over the search (-900), under the header (-1000).
         setOrder(-950);
     }
@@ -147,14 +147,12 @@ public final class RiskNoticePreference extends Preference {
         summaryRoom.topMargin = SettingsUi.dp(context, 6);
         card.addView(summary, summaryRoom);
 
-        // Show them and Turn them all off under the words (#622): the red ! switches sit on a
-        // dozen pages, and the card that points at them is where a reader acts on them. The
-        // first one's text starts where the words do. Got it shares their line at its end, so
-        // the card stays short enough for the home's first screen; a language too long for one
-        // line moves Got it down instead of cutting a label.
+        // Show them under the words (#622): the red ! switches sit on a dozen pages, and the card
+        // that points at them is where a reader finds them; the list it opens turns them all off.
+        // Got it shares their line at its end, so the card stays short enough for the main page's
+        // first screen; a language too long for one line moves Got it down instead of cutting it.
         ActionRow actions = new ActionRow(context);
         if (show != null) actions.addView(textButton(context, SHOW_TAG, show, true));
-        if (turnOff != null) actions.addView(textButton(context, TURN_OFF_TAG, turnOff, show == null));
         actions.addView(textButton(context, BUTTON_TAG, () -> {
             if (dismiss != null) dismiss.run();
         }, false));
@@ -259,9 +257,9 @@ public final class RiskNoticePreference extends Preference {
         Context context = getContext();
         ScreenColors colors = ScreenColors.current();
         int side = SettingsUi.dp(context, ScreenColors.CARD_SIDE_DP);
+        // A card like the groups under it: the raised grey, no outline of its own.
         GradientDrawable surface = new GradientDrawable();
         surface.setColor(colors.card);
-        surface.setStroke(SettingsUi.dp(context, 1), colors.outline);
         surface.setCornerRadius(SettingsUi.dp(context, ScreenColors.CARD_RADIUS_DP));
         view.setBackground(new InsetDrawable(surface, side, SettingsUi.dp(context, 4), side, SettingsUi.dp(context, 8)));
         int inside = SettingsUi.dp(context, SettingsHeader.SIDE_DP);
@@ -288,7 +286,6 @@ public final class RiskNoticePreference extends Preference {
             summary.setVisibility(TextUtils.isEmpty(getSummary()) ? View.GONE : View.VISIBLE);
         }
         paint(view.findViewWithTag(SHOW_TAG), L10n.t(context, SHOW_THEM), colors);
-        paint(view.findViewWithTag(TURN_OFF_TAG), L10n.t(context, TURN_THEM_OFF), colors);
         paint(view.findViewWithTag(BUTTON_TAG), L10n.t(context, GOT_IT), colors);
     }
 

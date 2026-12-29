@@ -136,12 +136,13 @@ public final class LandscapeControls {
         CELLS.put(view, new Controls(cell, model, show));
     }
 
-    private static void restore(Context context) {
+    /** Shows the current video's controls, or with {@code clear} hides them the way Clear display does. */
+    private static boolean restore(Context context, boolean clear) {
         try {
             Activity activity = viewer(context);
-            if (activity == null) return;
+            if (activity == null) return false;
             Aweme current = currentPost(activity);
-            if (current == null || current.getAid() == null || current.getAid().isEmpty()) return;
+            if (current == null || current.getAid() == null || current.getAid().isEmpty()) return false;
             // The viewer loses focus while the menu is open. Match the attached cell by window
             // and post, even when all its controls are currently hidden.
             View root = activity.getWindow().getDecorView();
@@ -155,13 +156,42 @@ public final class LandscapeControls {
                 if (!(post instanceof Aweme clip) || !current.getAid().equals(clip.getAid())) continue;
                 Object model = Reflect.required(cell, controls.model, FAMILY);
                 if (model == null) continue;
+                if (clear) return fullClean(model);
                 Method show = Reflect.requiredMethod(model.getClass(), controls.show, FAMILY);
-                if (show != null) show.invoke(model);
-                return;
+                if (show == null) return false;
+                show.invoke(model);
+                return true;
             }
         } catch (ReflectiveOperationException | RuntimeException | LinkageError failure) {
-            HookStatus.threw(FAMILY, "restore landscape controls", failure);
+            HookStatus.threw(FAMILY, clear ? "clear landscape controls" : "restore landscape controls", failure);
         }
+        return false;
+    }
+
+    /**
+     * Puts the cell's view model in its FULL_CLEAN state through the one method that takes just
+     * its clean-mode enum (48.4.2 {@code Fb3}). Only the enum's constant names are kept by the
+     * obfuscator, so the method is found by that shape.
+     */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static boolean fullClean(Object model) throws ReflectiveOperationException {
+        Method set = null;
+        for (Method method : model.getClass().getMethods()) {
+            Class<?>[] takes = method.getParameterTypes();
+            if (method.getReturnType() != void.class || takes.length != 1 || !takes[0].isEnum()) continue;
+            boolean full = false;
+            for (Object constant : takes[0].getEnumConstants()) full |= "FULL_CLEAN".equals(((Enum<?>) constant).name());
+            if (!full) continue;
+            if (set != null) return false;
+            set = method;
+        }
+        if (set == null) {
+            HookStatus.missingMember(FAMILY, "method", model.getClass().getName(), "(clean mode)V");
+            return false;
+        }
+        set.setAccessible(true);
+        set.invoke(model, Enum.valueOf((Class) set.getParameterTypes()[0], "FULL_CLEAN"));
+        return true;
     }
 
     public static Activity viewer(Context context) {
@@ -193,38 +223,43 @@ public final class LandscapeControls {
                     }
                 }
             }
-            if (!Settings.FULL_SCREEN_CLEAR.get() || bar.getChildCount() == 0) return;
+            if (bar.getChildCount() == 0) return;
             for (int i = 0; i < bar.getChildCount(); i++) {
                 if (bar.getChildAt(i) instanceof ExitButton) return;
             }
             View actions = bar.getChildAt(0);
             FrameLayout.LayoutParams layout = (FrameLayout.LayoutParams) actions.getLayoutParams();
-            ExitButton exit = new ExitButton(bar.getContext());
-            exit.setText(L10n.t("Exit clear display"));
-            exit.setTextColor(Color.WHITE);
-            exit.setGravity(Gravity.CENTER);
-            exit.setBackgroundColor(Color.BLACK);
-            exit.setFocusable(true);
+            // One row that turns Clear display on and off, so leaving it no longer takes the way
+            // back with it (#732).
+            ExitButton toggle = new ExitButton(bar.getContext());
+            toggle.setText(clearLabel());
+            toggle.setTextColor(Color.WHITE);
+            toggle.setGravity(Gravity.CENTER);
+            toggle.setBackgroundColor(Color.BLACK);
+            toggle.setFocusable(true);
             int height = Math.round(48 * bar.getResources().getDisplayMetrics().density);
             layout.topMargin += height;
             actions.setLayoutParams(layout);
-            exit.setOnClickListener(v -> {
+            toggle.setOnClickListener(v -> {
                 Activity activity = viewer(v.getContext());
                 if (activity == null) return;
                 List<View> pagers = new ArrayList<>();
                 FullScreenNextVideos.findPagers(activity.findViewById(android.R.id.content), pagers);
-                // Two pages can overlap for a frame. Keep Exit available until one wins.
+                // Two pages can overlap for a frame. Keep the row as it is until one wins.
                 if (pagers.size() > 1) return;
-                Settings.FULL_SCREEN_CLEAR.save(false);
-                restore(v.getContext());
-                layout.topMargin -= height;
-                actions.setLayoutParams(layout);
-                bar.removeView(exit);
+                boolean clear = !Settings.FULL_SCREEN_CLEAR.get();
+                Settings.FULL_SCREEN_CLEAR.save(clear);
+                restore(v.getContext(), clear);
+                toggle.setText(clearLabel());
             });
-            bar.addView(exit, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, height));
+            bar.addView(toggle, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, height));
         } catch (RuntimeException | LinkageError failure) {
             HookStatus.threw(FAMILY, "landscape menu", failure);
         }
+    }
+
+    private static String clearLabel() {
+        return Settings.FULL_SCREEN_CLEAR.get() ? L10n.t("Exit clear display") : L10n.t("Clear display");
     }
 
     private static final class ExitButton extends TextView {

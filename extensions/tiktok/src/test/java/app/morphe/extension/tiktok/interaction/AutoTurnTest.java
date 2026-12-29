@@ -46,7 +46,7 @@ public class AutoTurnTest {
 
     @Before public void pager() {
         pager = pagerIn(Robolectric.buildActivity(Activity.class).setup().get());
-        // TikTok's curve on 48.3.3.
+        // TikTok's curve on 48.4.2.
         stock = new Scroller(pager.getContext(), t -> (float) (1 - Math.pow(1 - t, 5)));
     }
 

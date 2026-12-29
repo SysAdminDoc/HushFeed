@@ -552,8 +552,10 @@ function Invoke-WalkScrollToEnd([string]$Name, [int]$Width, [int]$Height, [strin
 }
 
 function Test-WalkHushfeedHome([string]$HubLabel, [string]$Name) {
+    # The settings bar's search button, named by its content description: the search row it
+    # replaced (id "title") is folded behind it since the 2026-12-28 look.
     $hub = Get-WalkScreen $Name
-    return [bool]@(Find-UiNode -Nodes $hub -Label $HubLabel -Id 'title')
+    return [bool]@($hub | Where-Object { $_.Desc -match $HubLabel -and $_.Right -gt $_.Left -and $_.Bottom -gt $_.Top })
 }
 
 # Opens Hushfeed's home: Profile's menu > Settings and privacy > Hushfeed first, then a long press
@@ -798,7 +800,8 @@ try {
             if (-not $row) { $faults.Add("no row for $title on the Hushfeed home"); continue }
             Invoke-WalkTap $row "open $title" 2500 $label
             $page = Get-WalkScreen "page $title"
-            if (-not (& $onPage $page) -or -not @(Find-UiNode -Nodes $page -Label $label -Id 'title' | Where-Object { $_.Top -lt $H * 0.5 })) {
+            # The page names itself in the bar by Back, above the pinned tabs.
+            if (-not (& $onPage $page) -or -not @(Find-UiNode -Nodes $page -Label $label | Where-Object { $_.Text -and $_.Bottom -lt $H * 0.11 })) {
                 $faults.Add("$title opened no page of its own"); Invoke-WalkBack $title; continue
             }
             # Every page ends with Reset to defaults but the two with nothing of their own to reset
@@ -811,7 +814,10 @@ try {
             if ((& $onPage $backHome) -or -not @(Find-UiNode -Nodes $backHome -Label $pageLabel -Id 'title')) { $faults.Add("Back from $title didn't return to the Hushfeed home"); break }
             Complete-WalkScreen "settings: $title"
         }
-        $row = Find-WalkRow $searchLabel $W $H 'home for search' 'title'
+        # Search opens from the bar's button at the top of the home page.
+        $homeNodes = Get-WalkScreen 'home for search'
+        $row = @($homeNodes | Where-Object { $_.Desc -match $searchLabel -and $_.Bottom -lt $H * 0.11 -and $_.Right -gt $_.Left }) | Select-Object -First 1
+        if (-not $row) { $faults.Add('no search button in the Hushfeed bar') }
         if ($row) {
             Invoke-WalkTap $row 'Search settings' 2500 $searchLabel
             # English words stay searchable beside a translation, so "pause" finds

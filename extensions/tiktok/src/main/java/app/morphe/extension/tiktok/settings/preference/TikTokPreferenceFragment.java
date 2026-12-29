@@ -334,7 +334,7 @@ public class TikTokPreferenceFragment extends TikTokPreferenceBinding {
         pendingSummaries.clear();
         reasonSummaries.clear();
         // The bar isn't a row: onCreateView pins it above the list, so it stays as the rows scroll.
-        masterHeader = SettingsHeaderPreference.master(context, this::navigateBack);
+        masterHeader = SettingsHeaderPreference.master(context, this::navigateBack, this::openSearch);
         createMasterMenu(context, preferenceScreen);
         if (settingsAsList()) home.showAsList(true);
         Bundle arguments = getArguments();
@@ -499,15 +499,15 @@ public class TikTokPreferenceFragment extends TikTokPreferenceBinding {
     }
 
     /**
-     * The bar's title: Search settings while a search is typed, else Hushfeed, left off while the
-     * header's own name is on screen. A category's page has none: its bar is the back arrow alone,
-     * and the page names itself beside its tile.
+     * The bar's title: Search settings while the search is open, else the page's name on a
+     * category's page, else Hushfeed's logo and name (HushGram's SettingsListCore.showTitle, the
+     * 2026-12-28 redesign: the page used to name itself beside its tile under the chips).
      */
     private void showTitle() {
         if (barHeader == null) return;
-        boolean searching = searchScreen != null && !shownSearch.isEmpty();
-        barHeader.showTitle(searching ? L10n.t(getActivity(), "Search settings") : null,
-                openPage != null || headerNameShown());
+        SettingsMenuPreference page = openPage == null ? null : home.sectionMenus.get(openPage);
+        barHeader.showTitle(searchScreen != null ? L10n.t(getActivity(), "Search settings") : null,
+                page == null ? null : page.getTitle());
     }
 
     /**
@@ -549,31 +549,18 @@ public class TikTokPreferenceFragment extends TikTokPreferenceBinding {
         }
     }
 
-    /**
-     * Whether some of the header's name is on screen. A search scrolls its field to the top and the
-     * header away, and so can a reader, and then the bar names the page.
-     */
-    private boolean headerNameShown() {
-        View view = getView();
-        ListView list = view == null ? null : view.findViewById(android.R.id.list);
-        if (list == null || home.pageHeader == null) return false;
-        View name = list.findViewWithTag(SettingsHeader.NAME);
-        return name != null && name.isShown() && name.getLocalVisibleRect(new android.graphics.Rect());
-    }
-
     @Override
     public void onViewCreated(View view, Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
         ListView list = view.findViewById(android.R.id.list);
         if (list != null) {
-            // A layout calls this too, so the bar learns when the header comes and goes as well as scrolls.
+            // A layout calls this too, so the pinned chips come and go as the page's own ones do.
             list.setOnScrollListener(new android.widget.AbsListView.OnScrollListener() {
                 @Override public void onScrollStateChanged(android.widget.AbsListView view, int state) {
                 }
 
                 @Override public void onScroll(android.widget.AbsListView view, int first, int count, int total) {
-                    showTitle();
                     showPinnedChips();
                 }
             });

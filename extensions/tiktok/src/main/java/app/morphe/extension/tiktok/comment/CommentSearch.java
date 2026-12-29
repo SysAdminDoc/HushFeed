@@ -935,7 +935,8 @@ public final class CommentSearch {
                 next = L10n.t(context, "No matching comments. Try a different word, or clear "
                         + "the search with the X in the box.");
             } else if (matches.truncated) {
-                next = L10n.f(context, "%1$d results so far, and more not counted", matches.found);
+                next = L10n.quantity(context, matches.found, "1 result so far, and more not counted",
+                        "%1$d results so far, and more not counted");
             } else {
                 // "So far": TikTok pages comments and this has only seen the ones it loaded.
                 // The old line said "3 results" about the three rows that happened to be on

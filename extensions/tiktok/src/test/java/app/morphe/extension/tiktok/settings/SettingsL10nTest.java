@@ -3264,6 +3264,72 @@ public class SettingsL10nTest {
     }
 
     /**
+     * Every English row with a number before a plural word ("%1$d likes") is a form of an
+     * L10n.quantity call, or is listed here with the reason its number is never 1. Formatted
+     * through L10n.f, it read "Exported 1 comments" in English and took one Russian ending for
+     * every count.
+     */
+    @Test
+    public void everyCountedWordTakesItsFormOrSaysWhyNot() throws Exception {
+        Map<String, String> neverOne = new java.util.TreeMap<>();
+        String choice = "a choice label, and the choices are 10 or more";
+        for (String kind : new String[]{"comments", "follows", "likes"}) {
+            neverOne.put("%1$d " + kind + " a day", choice);
+            neverOne.put("%1$d " + kind + " an hour", choice);
+            String limit = "the word counts the day's limit, a choice of 20 or more";
+            neverOne.put("%1$d of %2$d " + kind + " today", limit);
+            neverOne.put("%1$d of %2$d " + kind + " today. Close to your limit.", limit);
+            neverOne.put("%1$d of %2$d " + kind + " today. Limit reached.", limit);
+        }
+        String confirm = "TapConfirmation.CONFIRM_WINDOW_SECONDS, 4";
+        neverOne.put("Tap Repost on the bar under a video twice within %1$d seconds. Where holding Like reposts, hold it twice. A repost with a note is left alone.", confirm);
+        neverOne.put("Tap a comment's heart twice within %1$d seconds. A double tap on the comment needs a second one too. Removing a like stays immediate.", confirm);
+        neverOne.put("Tap a story's heart twice within %1$d seconds. Removing a like stays immediate.", confirm);
+        neverOne.put("Tap the feed Follow button twice within %1$d seconds.", confirm);
+        neverOne.put("Tap the like heart twice within %1$d seconds. Removing a like stays immediate.", confirm);
+        String layoutDelay = "ScreenLayout's recording delay, 20 seconds";
+        neverOne.put("Go to the screen. Recording in %1$d seconds.", layoutDelay);
+        neverOne.put("Tap, then go to the screen with what you want hidden. After %1$d seconds Hushfeed records how that screen is built, without any of its text, for the diagnostic report.", layoutDelay);
+        neverOne.put("%1$s hid everything TikTok sent, %2$d times in a row. Turn it off if that's not what you wanted.",
+                "said from the third time on, FeedFilterFeedback.SUSPECT_AFTER_LISTS");
+        neverOne.put("Your filters hid everything TikTok sent, %1$d times in a row. Most were %2$s.",
+                "a single time has its own sentence");
+        neverOne.put("A link to one video opens just that video, and the feed won't swipe past it. It swipes again once another video plays, like after a refresh or a tap on Following, or when you come back to TikTok after %1$d minutes or more away. Auto-advance doesn't move on from it either.",
+                "FeedLock.AWAY_ENDS_ALONE_MS, 10 minutes");
+        neverOne.put("A tap shows the hidden controls again instead of pausing the video. They hide again after the delay, or after %1$d seconds if the delay is shorter.",
+                "RememberClearDisplayPatch.TAP_SHOW_MS, 3 seconds");
+        neverOne.put("When the budget runs out, the video on screen plays to its end before the hold starts, and you can't swipe to another video meanwhile. If the fade already dimmed the feed, the hold starts right away. Needs a hold. It waits %1$d minutes at most.",
+                "FinishLastVideo.LONGEST_MS, 3 minutes");
+        neverOne.put("Choose %1$d to %2$d videos. Values outside this range use the nearest valid limit. Restart TikTok to apply this.",
+                "the word counts CustomOfflineVideosLimitPatch.MAX_LIMIT, 10,000");
+        neverOne.put("Up to %1$d speeds from %2$s to %3$s, separated by commas. Example: 0.5, 1, 1.5, 2, 2.5, 3. Leave empty for TikTok's list. Restart TikTok to apply this.",
+                "PlaybackSpeedPatch.MAX_MENU_SPEEDS, 8");
+        neverOne.put("You can keep %1$d presets. Delete one first.", "FeedPresets.MAX_SAVED, 20");
+        neverOne.put("More than %1$d comments were loaded, so the rest aren't in the file.",
+                "CommentSearch.MAX_LOADED_COMMENTS, 2,000");
+        neverOne.put("Only the first %1$d accounts you follow were checked.",
+                "said when FollowLists.MAX_ROWS, 10,000, stopped the list");
+        neverOne.put("Entry %1$d has a field with the wrong data type.", "a position, not a count");
+
+        Set<String> forms = new LinkedHashSet<>();
+        forms.addAll(quantityForms(forms));
+        java.util.regex.Pattern counted = java.util.regex.Pattern.compile("%(?:\\d+\\$)?d\\s+[A-Za-z][A-Za-z'-]*s\\b");
+        List<String> unlisted = new ArrayList<>();
+        Set<String> listed = new LinkedHashSet<>();
+        for (String key : readTable(ENGLISH_BASE).keySet()) {
+            if (!counted.matcher(key).find() || forms.contains(key)) continue;
+            if (neverOne.containsKey(key)) listed.add(key);
+            else unlisted.add(key);
+        }
+        assertEquals("rows with a counted word that L10n.quantity doesn't word; move each to it, or list it "
+                + "here with the reason its number is never 1:\n" + String.join("\n", unlisted), 0, unlisted.size());
+        Set<String> stale = new java.util.TreeSet<>(neverOne.keySet());
+        stale.removeAll(listed);
+        assertEquals("listed rows that are gone or now go through L10n.quantity:\n" + String.join("\n", stale),
+                0, stale.size());
+    }
+
+    /**
      * The other form of every count the code words: the fourth argument of each L10n.quantity
      * call, and the plural unit of each number row, which NumberInputPreference hands to
      * L10n.quantity itself ("%1$s s" under Seek by needs its few row as much as a sentence
@@ -3274,6 +3340,11 @@ public class SettingsL10nTest {
      * and other form, is a symbol (s, dp, %) that reads the same for every count.
      */
     private static Set<String> quantityOtherForms() throws Exception {
+        return quantityForms(null);
+    }
+
+    /** As above, adding each literal one form to {@code ones} when it isn't null. */
+    private static Set<String> quantityForms(Set<String> ones) throws Exception {
         java.io.File root = new java.io.File("src/main/java/app/morphe/extension/tiktok");
         if (!root.isDirectory()) root = new java.io.File(
                 "extensions/tiktok/src/main/java/app/morphe/extension/tiktok");
@@ -3300,6 +3371,7 @@ public class SettingsL10nTest {
                     List<int[]> arguments = topLevelArguments(text, kind, match.end() - 1);
                     String one = arguments.size() > 3 ? literalArgument(text, kind, arguments.get(2)) : null;
                     String other = arguments.size() > 3 ? literalArgument(text, kind, arguments.get(3)) : null;
+                    if (ones != null && one != null) ones.add(one);
                     if (other != null) {
                         if (!other.isEmpty() && !other.equals(one)) others.add(other);
                     } else if (!numberInput) {

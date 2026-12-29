@@ -210,7 +210,7 @@ public class CommentHeaderButtonsTest {
         final RelativeLayout row;
         final View bar, closeButton, expandButton, anchor, banner, holder;
         final ImageView translate, translated, filter;
-        /** The bar's own title row and the filter icon at its end (48.3.3's a4s), or null. */
+        /** The bar's own title row and the filter icon at its end (48.4.2's a4s), or null. */
         final LinearLayout titleRow;
         final ImageView titleFilter;
 
@@ -437,7 +437,7 @@ public class CommentHeaderButtonsTest {
         }
     }
 
-    /** #558: on 48.3.3 the filter icon and the translate icon share one spot to the chevron's start. */
+    /** #558: on 48.4.2 the filter icon and the translate icon share one spot to the chevron's start. */
     @Test public void theFilterIconLinesUpBesideTheTranslateIconInsteadOfCoveringIt() {
         Settings.COMMENT_TRANSLATE_BUTTON.save(true);
         try (var owner = Robolectric.buildActivity(Activity.class).setup().visible()) {
@@ -573,7 +573,7 @@ public class CommentHeaderButtonsTest {
     }
 
     /**
-     * TikTok's regular bar (48.3.3's aid layout): a frame holding the title row, as wide as the
+     * TikTok's regular bar (48.4.2's aid layout): a frame holding the title row, as wide as the
      * bar and centering the "N comments" title and the small arrow that opens the sort menu, with
      * the button row laid over it. The close X sits at the end, the expand chevron to its start,
      * and to the chevron's start the translate icon, hidden until a test shows it.

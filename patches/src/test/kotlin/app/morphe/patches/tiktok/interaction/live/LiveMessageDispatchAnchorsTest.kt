@@ -41,7 +41,7 @@ class LiveMessageDispatchAnchorsTest {
                 "Lcom/bytedance/android/livesdkapi/message/BaseMessage;",
                 "Lcom/bytedance/android/livesdkapi/message/CommonMessageData;",
                 "$recycler\$LayoutParams;", "$recycler\$ViewHolder;",
-                "LX/1AN7;", "LX/1ANI;", "LX/1AKw;", "LX/1AKG;", "LX/1ALo;", "LX/1AKr;",
+                "LX/16UT;", "LX/16Vd;", "LX/16Tl;", "LX/16TG;", "LX/16Ti;", "LX/16UE;",
             )
             val classes = container.dexEntryNames.asSequence().flatMap {
                 container.getEntry(it)!!.dexFile.classes.asSequence()
@@ -56,16 +56,16 @@ class LiveMessageDispatchAnchorsTest {
             // The log only accepts the comment TextView and message bound to the same row.
             assertEquals("$recycler\$ViewHolder;", field("$recycler\$LayoutParams;", "mViewHolder"))
             assertEquals("Landroid/view/View;", field("$recycler\$ViewHolder;", "itemView"))
-            assertEquals("Lcom/bytedance/android/live/design/widget/SimpleLiveTextView;", field("LX/1AN7;", "LLL"))
-            assertEquals("LX/1AFO;", field("LX/1ANI;", "LLJJJIL"))
-            assertEquals("LX/0Aeg;", field("LX/1AKw;", "LJIL"))
-            assertTrue(classes.getValue("LX/1AKG;").methods.any {
+            assertEquals("Lcom/bytedance/android/live/design/widget/SimpleLiveTextView;", field("LX/16UT;", "LLL"))
+            assertEquals("LX/16bO;", field("LX/16Vd;", "LLJJJIL"))
+            assertEquals("LX/0BRD;", field("LX/16Tl;", "LJIL"))
+            assertTrue(classes.getValue("LX/16TG;").methods.any {
                 it.name == "<init>" && it.parameterTypes.map { p -> p.toString() } == listOf(chat)
             })
-            assertEquals("LX/1ALo;", classes.getValue("LX/1AKG;").superclass)
-            assertEquals("LX/1AKr;", classes.getValue("LX/1ALo;").superclass)
-            assertEquals("LX/1AKw;", classes.getValue("LX/1AKr;").superclass)
-            val bind = classes.getValue("LX/1ANI;").methods.single { it.name == "v6" }
+            assertEquals("LX/16Ti;", classes.getValue("LX/16TG;").superclass)
+            assertEquals("LX/16UE;", classes.getValue("LX/16Ti;").superclass)
+            assertEquals("LX/16Tl;", classes.getValue("LX/16UE;").superclass)
+            val bind = classes.getValue("LX/16Vd;").methods.single { it.name == "v6" }
             assertTrue(bind.implementation!!.instructions.any {
                 it.opcode == Opcode.IPUT_OBJECT &&
                     ((it as ReferenceInstruction).reference as FieldReference).name == "LLJJJIL"

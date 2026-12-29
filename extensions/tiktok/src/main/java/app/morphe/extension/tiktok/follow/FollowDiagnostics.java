@@ -538,7 +538,7 @@ public final class FollowDiagnostics {
     static final String CHAT_CARD_PATH = "/im/public/resource/refresh";
 
     /**
-     * A post shared in a chat is a card TikTok's server draws up for whoever looks at it. On 48.3.3
+     * A post shared in a chat is a card TikTok's server draws up for whoever looks at it. On 48.4.2
      * the card says "Unavailable" when its icon type is restricted or abnormal, and the app keeps
      * that type current with this one request, so its answer is what tells a card TikTok's server
      * turned away from a video that wouldn't load (#523). Only the types are counted. The card
@@ -629,7 +629,7 @@ public final class FollowDiagnostics {
 
     /**
      * A failure by the first class up its chain that kept its name: TikTok's own network errors
-     * are renamed by R8 (X.0TRV), and the Java or Cronet class they extend says what went wrong.
+     * are renamed by R8 (X.0Yvt), and the Java or Cronet class they extend says what went wrong.
      */
     static String failureName(Throwable throwable) {
         if (throwable == null) return "no error given";

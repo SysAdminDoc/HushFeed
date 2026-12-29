@@ -624,7 +624,6 @@ Export diagnostic report,Xuất báo cáo chẩn đoán
 Export loaded values,Xuất các giá trị đã tải
 Export may be incomplete. The recordings are kept.,Có thể xuất chưa đủ. Bản ghi hình vẫn được giữ.
 Export recording files,Xuất tệp ghi hình
-Exported %1$d comments and %2$d replies,Đã xuất %1$d bình luận và %2$d phản hồi
 "Loading replies, %1$d of %2$d","Đang tải phản hồi, %1$d/%2$d"
 "Some replies weren't loaded, so they aren't in the file.",Một số phản hồi không tải được nên không có trong tệp.
 Exported %1$d loaded values,Đã xuất %1$d giá trị đã tải
@@ -3620,8 +3619,6 @@ Comments today: %1$d,Bình luận hôm nay: %1$d
 %1$d likes in the last hour. Slow down.,%1$d lượt thích trong giờ qua. Hãy chậm lại.
 %1$d follows in the last hour. Slow down.,%1$d lượt theo dõi trong giờ qua. Hãy chậm lại.
 %1$d comments in the last hour. Slow down.,%1$d bình luận trong giờ qua. Hãy chậm lại.
-Only videos that fill the screen go under the bars,Chỉ video đầy màn hình mới tràn xuống dưới các thanh
-"A video shorter than the screen stays between the status bar and the tabs on the main feed, the way TikTok shows it on an iPhone. A taller one still runs on under them. Needs See-through bottom bar.","Trên bảng tin chính, video ngắn hơn màn hình nằm giữa thanh trạng thái và các thẻ, giống cách TikTok hiển thị trên iPhone. Video cao hơn vẫn tràn xuống dưới chúng. Yêu cầu bật Thanh dưới cùng trong suốt."
 Presets,Cấu hình sẵn
 Apply a preset,Áp dụng cấu hình sẵn
 "Viewer, Privacy, Creator, Research or one of yours. Only its own settings change, and you see each change first.","Người xem, Quyền riêng tư, Nhà sáng tạo, Nghiên cứu hoặc của bạn. Chỉ các cài đặt của nó thay đổi, và bạn xem từng thay đổi trước."
@@ -3681,7 +3678,6 @@ Switches TikTok can see are off,Đã tắt các công tắc TikTok có thể th�
 None of them are on,Không có công tắc nào đang bật
 None of them are in this build,Bản này không có công tắc nào như vậy
 Hide Promote offers on your videos,Ẩn ưu đãi Promote trên video của bạn
-"Hide the Promote banner and button on videos you posted, the Promote prompt TikTok shows right after you post, and Increase views in their share sheet.","Ẩn biểu ngữ và nút Promote trên các video bạn đã đăng, lời mời Promote mà TikTok hiện ngay sau khi bạn đăng, và nút Promote trong bảng chia sẻ của chúng."
 Keep offline videos coming in For You,Tiếp tục hiện video ngoại tuyến trong Dành cho bạn
 "For You plays your saved offline videos when it can't load new ones, but only the ones you haven't watched, and it holds some of those back. This hands it every one, and once you've watched them all, it starts over.","Dành cho bạn phát các video ngoại tuyến bạn đã lưu khi không tải được video mới, nhưng chỉ những video bạn chưa xem, và giữ lại một số. Tùy chọn này đưa ra tất cả, và khi bạn đã xem hết, nó bắt đầu lại từ đầu."
 Repost from a comment's menu,Đăng lại từ menu của bình luận
@@ -3768,7 +3764,6 @@ Hide Join this hashtag,Ẩn nút Tham gia hashtag này
 Hide the button for posting a video on hashtag pages.,Ẩn nút đăng video trên các trang hashtag.
 Long-press menu actions,Thao tác khi nhấn giữ
 Actions on Share,Thao tác trong mục Chia sẻ
-Check actions to hide them. Use the arrows to change their order.,Đánh dấu thao tác để ẩn. Dùng mũi tên để đổi thứ tự.
 Open the long-press menu at full height,Mở menu nhấn giữ hết chiều cao
 Open Share at full height,Mở mục Chia sẻ hết chiều cao
 Long-press actions in view,Số thao tác hiển thị khi nhấn giữ
@@ -3812,7 +3807,6 @@ Landscape,Chế độ ngang
 Full screen button on vertical videos,Nút toàn màn hình trên video dọc
 "Open a vertical video in landscape. On For You, swipe up for wide videos.","Mở video dọc ở chế độ ngang. Trong mục Dành cho bạn, vuốt lên để xem video màn ảnh rộng."
 Clear display in landscape,Ẩn nút điều khiển ở chế độ ngang
-Hide controls right away. Tap the video and use the three-dot menu to turn this off.,Ẩn ngay các nút điều khiển. Nhấn vào video rồi mở menu ba chấm để tắt tùy chọn này.
 Choose a collection in landscape,Chọn bộ sưu tập ở chế độ ngang
 Pick a collection when you add a video to Favorites.,Chọn bộ sưu tập khi thêm video vào mục Yêu thích.
 Black landscape menu,Menu màu đen ở chế độ ngang
@@ -3856,7 +3850,6 @@ Remove the create button from the full list and from Collections on your profile
 Glass feed tabs,Thẻ bảng tin dạng kính
 "Show glass behind Following, For You and the other tabs at the top of the feed.","Hiện nền kính sau mục Đang theo dõi, Dành cho bạn và các thẻ khác ở đầu bảng tin."
 Choose streak friends,Chọn bạn để duy trì chuỗi
-"Pick from your message contacts, recent chats first.",Chọn từ danh bạ tin nhắn. Các cuộc trò chuyện gần đây hiện trước.
 Saved sticker,Nhãn dán đã lưu
 Choose a saved sticker for your streaks.,Chọn một nhãn dán đã lưu cho chuỗi của bạn.
 Your sticker replaces the message while sparks are off.,Nhãn dán thay thế tin nhắn khi bạn tắt tia lửa.
@@ -3873,6 +3866,8 @@ Show inactive or restricted accounts (%1$d),Hiện tài khoản không hoạt đ
 Inactive or restricted (%1$s),Không hoạt động hoặc bị hạn chế (%1$s)
 Allow hardware decoding at startup,Cho phép giải mã bằng phần cứng khi khởi động
 Lets TikTok use your phone's video decoder from the first video. It can still switch to software when needed.,TikTok có thể dùng bộ giải mã video của điện thoại ngay từ video đầu tiên và chuyển sang giải mã bằng phần mềm khi cần.
+Decode videos at low priority,Giải mã video với mức ưu tiên thấp
+"Opens your phone's video decoder without real-time priority. Try it if videos keep freezing for a moment on a phone with a new Snapdragon chip. If playback gets worse, turn it off.","Mở bộ giải mã video của điện thoại mà không dùng mức ưu tiên thời gian thực. Hãy thử nếu video hay đứng hình trong chốc lát trên điện thoại dùng chip Snapdragon mới. Nếu phát video kém đi, hãy tắt."
 Disable QUIC,Tắt QUIC
 Asks TikTok to use TCP. Works with or without a proxy.,Yêu cầu TikTok dùng TCP. Hoạt động cả khi có và không có proxy.
 Feed videos to preload,Video trên bảng tin cần tải trước
@@ -4186,8 +4181,81 @@ Small (0.85x),Nhỏ (0.85x)
 Hide your own videos in For You,Ẩn video của chính bạn trong Dành cho bạn
 "Your own posts that TikTok slips into For You stay out of it. Your profile, Following and posts you open from a link or a notification keep them.","Bài đăng của chính bạn mà TikTok chèn vào Dành cho bạn sẽ không xuất hiện ở đó. Hồ sơ của bạn, Đang theo dõi và bài đăng bạn mở từ liên kết hoặc thông báo vẫn giữ chúng."
 You're offline. It'll send once you're online.,Bạn đang ngoại tuyến. Sẽ gửi khi có mạng lại.
+Hushfeed is paused: TikTok kept closing at start,Hushfeed đang tạm dừng: TikTok cứ đóng khi khởi động
+Hushfeed is paused by the hushfeed-safe-mode file,Tệp hushfeed-safe-mode đã tạm dừng Hushfeed
+Turn it back on in Hushfeed settings,Bật lại trong cài đặt Hushfeed
+Proxy not in use: its host is empty,Không dùng proxy: máy chủ đang trống
+Proxy not in use: its port is empty,Không dùng proxy: cổng đang trống
+Proxy not in use: its host isn't valid,Không dùng proxy: máy chủ không hợp lệ
+Proxy not in use: its port isn't valid,Không dùng proxy: cổng không hợp lệ
+Proxy not in use: its type isn't valid,Không dùng proxy: loại không hợp lệ
+Change messages on this phone,Thay đổi tin nhắn trên điện thoại này
+"Holding a message adds Edit on this phone, and on your own messages Show as theirs. Only this phone shows the changes. Nothing is sent to TikTok.","Nhấn giữ một tin nhắn sẽ thêm Sửa trên điện thoại này, và với tin nhắn của bạn thêm Hiện như của họ. Chỉ điện thoại này hiển thị các thay đổi. Không có gì được gửi tới TikTok."
+Show as theirs,Hiện như của họ
+Show as yours,Hiện như của bạn
+Saved. Open the chat again to see it.,Đã lưu. Hãy mở lại cuộc trò chuyện để xem.
+"Only this phone shows the new text. Nothing is sent to TikTok, and the other person still sees what was sent.","Chỉ điện thoại này hiển thị nội dung mới. Không có gì được gửi tới TikTok, và người kia vẫn thấy nội dung đã gửi."
+Use the real text,Dùng nội dung thật
+Changed so far: %1$d,Số lượng đã thay đổi: %1$d
+Undo message changes,Hoàn tác thay đổi tin nhắn
+Every message you changed on this phone shows its own text and side again.,Mọi tin nhắn bạn đã thay đổi trên điện thoại này sẽ hiện lại nội dung và phía của chính nó.
+Nothing has been changed,Chưa có tin nhắn nào được thay đổi
+Undone: %1$d. Open the chat again to see it.,Đã hoàn tác: %1$d. Hãy mở lại cuộc trò chuyện để xem.
+Videos under the bar,Video dưới thanh
+All go under,Tất cả tràn xuống dưới
+Only ones that fill the screen,Chỉ video đầy màn hình
+None go under,Không video nào tràn xuống dưới
+"Which videos run on under the see-through bar on the main feed. Only ones that fill the screen keeps a shorter video between the status bar and the tabs, the way TikTok shows it on an iPhone. None go under leaves every video where a solid bar has it, and only the bar turns see-through. Needs See-through bottom bar.","Những video nào trên bảng tin chính tràn xuống dưới thanh trong suốt. ""Chỉ video đầy màn hình"" giữ video ngắn hơn nằm giữa thanh trạng thái và các thẻ, giống cách TikTok hiển thị trên iPhone. ""Không video nào tràn xuống dưới"" để mọi video ở đúng chỗ như với thanh thường, và chỉ thanh trở nên trong suốt. Yêu cầu bật Thanh dưới cùng trong suốt."
+"Hide the Promote banner, bubble and button on videos you posted, the Promote prompt TikTok shows right after you post, and Increase views in their share sheet.","Ẩn biểu ngữ, bong bóng và nút Promote trên các video bạn đã đăng, lời mời Promote mà TikTok hiện ngay sau khi bạn đăng, và nút Promote trong bảng chia sẻ của chúng."
+Live Photo stories save as,Lưu tin ảnh động dưới dạng
+Still only,Chỉ ảnh tĩnh
+Still and clip,Ảnh tĩnh và clip
+Motion Photo,Ảnh chuyển động
+A Motion Photo is one picture that plays its moment in Google Photos and Samsung Gallery. Still and clip saves an MP4 beside the picture.,Ảnh chuyển động là một ảnh phát lại khoảnh khắc của nó trong Google Photos và Thư viện Samsung. Ảnh tĩnh và clip lưu một tệp MP4 bên cạnh ảnh.
+Short counts from 1K,Số rút gọn từ 1K
+"Show counts from 1,000 to 9,999 short, like 4.3K instead of 4345, the way TikTok writes bigger ones. Show exact counts wins when both are on.","Hiện các số từ 1,000 đến 9,999 ở dạng rút gọn, như 4.3K thay vì 4345, giống cách TikTok viết các số lớn hơn. Khi bật cả hai, Hiển thị số đếm chính xác được ưu tiên."
+Open profile in the hold menu,Mở hồ sơ trong menu nhấn giữ
+"Press and hold a video to go to the creator's profile, handy while Clear display hides the buttons.","Nhấn giữ video để đến hồ sơ của người tạo, tiện khi Xóa hiển thị đang ẩn các nút."
+Switch feeds from the hold menu,Chuyển bảng tin từ menu nhấn giữ
+"Press and hold a video on For You to go to Following, or on Following to go back to For You, without leaving Clear display first.","Nhấn giữ video ở Dành cho bạn để sang Đang theo dõi, hoặc ở Đang theo dõi để quay lại Dành cho bạn, mà không cần thoát Xóa hiển thị trước."
+Go to Following,Đến Đang theo dõi
+Go to For You,Đến Dành cho bạn
+Couldn't open that profile. Try again.,Không mở được hồ sơ. Thử lại.
+Couldn't switch feeds. Try again.,Không chuyển được bảng tin. Thử lại.
+Hide controls right away. Tap the video and use the three-dot menu to turn this off or back on.,Ẩn ngay các nút điều khiển. Nhấn vào video rồi mở menu ba chấm để tắt hoặc bật lại tùy chọn này.
+"Check actions to hide them. Press and hold one to drag it to a new place, or use the arrows.","Đánh dấu thao tác để ẩn. Nhấn giữ một thao tác để kéo sang chỗ mới, hoặc dùng mũi tên."
+Share sheet height,Chiều cao bảng chia sẻ
+How much of the screen Share opens at. Open Share at full height wins while it's on.,"Mục Chia sẻ mở ra chiếm bao nhiêu màn hình. Khi Mở mục Chia sẻ hết chiều cao đang bật, tùy chọn đó được ưu tiên."
+Share sheet opacity,Độ mờ đục của bảng chia sẻ
+Lower this to see the video behind Share and the long-press menu. At 100 they keep their usual look.,"Giảm giá trị này để thấy video phía sau mục Chia sẻ và menu nhấn giữ. Ở mức 100, chúng giữ giao diện như thường."
+Share sheet blur,Độ nhòe của bảng chia sẻ
+"Blurs the screen behind Share and the long-press menu, more as you raise it. If Share sheet opacity is at 100, the sheet turns a little see-through while this is above 0. Needs Android 12 and up.","Làm nhòe màn hình phía sau mục Chia sẻ và menu nhấn giữ, càng tăng càng nhòe. Nếu Độ mờ đục của bảng chia sẻ ở mức 100, bảng sẽ hơi trong suốt khi giá trị này lớn hơn 0. Cần Android 12 trở lên."
+Right column position,Vị trí cột bên phải
+"Moves the buttons on the right of a video sideways, with their counts.","Dời các nút bên phải video sang ngang, cùng với số đếm của chúng."
+Where TikTok puts them,Vị trí mặc định của TikTok
+%1$s dp to the left,%1$s dp sang trái
+%1$s dp to the right,%1$s dp sang phải
 Move video buttons,Chuyển các nút video
 Right of the video,Bên phải video
 Left of the video,Bên trái video
 Below the video,Bên dưới video
 Where the video buttons sit on the main feed.,Vị trí của các nút video trên bảng tin chính.
+"This phone couldn't lock the password away, so it wasn't saved. Try again.",Điện thoại này không khóa được mật khẩu một cách an toàn nên chưa lưu. Hãy thử lại.
+1 like in the last hour. Slow down.,1 lượt thích trong giờ qua. Hãy chậm lại.
+1 follow in the last hour. Slow down.,1 lượt theo dõi trong giờ qua. Hãy chậm lại.
+1 comment in the last hour. Slow down.,1 bình luận trong giờ qua. Hãy chậm lại.
+"1 result, filtered to %2$s","1 kết quả, đã lọc thành %2$s"
+Imported 1 value,Đã nhập 1 giá trị
+Imported 1 value. The menu can undo it.,Đã nhập 1 giá trị. Có thể hoàn tác trong menu.
+Sent to %1$d/%2$d chat. It won't get another message today.,Đã gửi tới %1$d/%2$d đoạn chat. Đoạn chat này sẽ không nhận thêm tin nhắn nào khác trong hôm nay.
+Sent to %1$d/%2$d chat. It still needs a message.,Đã gửi tới %1$d/%2$d đoạn chat. Đoạn chat này vẫn cần gửi tin nhắn.
+Delivery unconfirmed: %1$d/%2$d chat. That chat won't be retried today.,Chưa xác nhận gửi: %1$d/%2$d đoạn chat. Đoạn chat đó sẽ không được thử lại trong hôm nay.
+Delivery unconfirmed: %1$d/%2$d chat. It still needs a message.,Chưa xác nhận gửi: %1$d/%2$d đoạn chat. Đoạn chat này vẫn cần gửi tin nhắn.
+Exported %1$s and %2$s,Đã xuất %1$s và %2$s
+1 comment,1 bình luận
+%1$d comments,%1$d bình luận
+1 reply,1 phản hồi
+%1$d replies,%1$d phản hồi
+"1 result so far, and more not counted",Cho đến nay có 1 kết quả và còn nhiều kết quả khác chưa được tính
+"Pick from your message contacts. Chats with a streak come first, then recent ones.","Chọn từ danh bạ tin nhắn. Các cuộc trò chuyện có chuỗi hiện trước, sau đó là các cuộc gần đây."
+"Nobody has reported a ban from Hushfeed, but TikTok can see the switches with a red !, so leave those off to be safe.","Chưa ai báo bị cấm vì Hushfeed, nhưng TikTok có thể thấy các công tắc có dấu ! màu đỏ, nên hãy để chúng tắt cho an toàn."

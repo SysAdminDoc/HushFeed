@@ -32,7 +32,7 @@ import org.robolectric.android.controller.ActivityController;
 import org.robolectric.annotation.Config;
 
 /**
- * Only videos that fill the screen go under the bars (#582), the way TikTok lays the feed out on
+ * Videos under the bar's Only ones that fill the screen (#582), the way TikTok lays the feed out on
  * an iPhone: with See-through bottom bar on, a picture shorter than its cell isn't grown under the
  * clear tabs, it sits centered between the bars, its cover and its stickers with it. A picture as
  * tall as the cell runs on under the bar as before, TikTok's own move of it changes nothing, a cell
@@ -70,7 +70,7 @@ public class OnlyFullVideosUnderBarsTest {
     public void tearDown() {
         PausedProcess.set(false);
         for (Setting<?> setting : new Setting<?>[] {Settings.SEE_THROUGH_BOTTOM_BAR,
-                Settings.ONLY_FULL_VIDEOS_UNDER_BARS, Settings.SEE_THROUGH_STATUS_BAR, Settings.FLOATING_BOTTOM_BAR,
+                Settings.FEED_VIDEOS_UNDER_BAR, Settings.SEE_THROUGH_STATUS_BAR, Settings.FLOATING_BOTTOM_BAR,
                 Settings.FIT_VIDEO_TO_SCREEN}) setting.resetToDefault();
         feed.settle();
         boolean back = feed.asTikTokHasIt();
@@ -95,7 +95,7 @@ public class OnlyFullVideosUnderBarsTest {
         feed.settle();
         assertTrue("the fill without the switch changed", feed.drawnBottom() >= HEIGHT);
 
-        Settings.ONLY_FULL_VIDEOS_UNDER_BARS.save(true);
+        Settings.FEED_VIDEOS_UNDER_BAR.save("shorter_stay");
         feed.settle();
         assertBetweenTheBars("9:16");
         feed.settle();
@@ -112,7 +112,7 @@ public class OnlyFullVideosUnderBarsTest {
         feed.settle();
         assertBetweenTheBars("9:16 again");
 
-        Settings.ONLY_FULL_VIDEOS_UNDER_BARS.save(false);
+        Settings.FEED_VIDEOS_UNDER_BAR.save("all");
         feed.settle();
         assertTrue("off didn't fill again", feed.drawnBottom() >= HEIGHT);
     }
@@ -126,14 +126,14 @@ public class OnlyFullVideosUnderBarsTest {
     public void aPictureTikTokMovedKeepsThePlaceItHasOverASolidBar() {
         float edge = (BAR_TOP - STATUS - 1920) / 2f;
         for (float moved : new float[] {-edge, -20f, 0f, 30f, edge}) {
-            Settings.ONLY_FULL_VIDEOS_UNDER_BARS.save(false);
+            Settings.FEED_VIDEOS_UNDER_BAR.save("all");
             Settings.SEE_THROUGH_BOTTOM_BAR.save(false);
             feed.surface.setTranslationY(moved);
             feed.settle();
             float solid = feed.middle(feed.surface);
             assertEquals("not where TikTok has it", CLEAR + moved, solid, 1f);
 
-            Settings.ONLY_FULL_VIDEOS_UNDER_BARS.save(true);
+            Settings.FEED_VIDEOS_UNDER_BAR.save("shorter_stay");
             Settings.SEE_THROUGH_BOTTOM_BAR.save(true);
             feed.settle();
             assertEquals("moved " + moved, solid, feed.middle(feed.surface), 1f);
@@ -149,7 +149,7 @@ public class OnlyFullVideosUnderBarsTest {
      */
     @Test
     public void aPictureMovedForATallerPageKeepsItsPlaceToo() {
-        Settings.ONLY_FULL_VIDEOS_UNDER_BARS.save(true);
+        Settings.FEED_VIDEOS_UNDER_BAR.save("shorter_stay");
         feed.surface.setTranslationY(-(BAR_TOP - STATUS - 1920) / 2f - 21f);
         feed.settle();
         assertEquals("not at the top of its space", STATUS, feed.drawnTop(), 1.5f);
@@ -159,7 +159,7 @@ public class OnlyFullVideosUnderBarsTest {
     /** A cell sliding in from below is placed where it will settle, so its picture doesn't drift up as it comes. */
     @Test
     public void aCellStillSlidingInGetsThePlaceItSettlesWith() {
-        Settings.ONLY_FULL_VIDEOS_UNDER_BARS.save(true);
+        Settings.FEED_VIDEOS_UNDER_BAR.save("shorter_stay");
         feed.settle();
         assertBetweenTheBars("settled");
         feed.cell.setTranslationY(900f);
@@ -175,7 +175,7 @@ public class OnlyFullVideosUnderBarsTest {
 
     @Test
     public void pauseAndFitTheVideoGiveThePlaceBack() {
-        Settings.ONLY_FULL_VIDEOS_UNDER_BARS.save(true);
+        Settings.FEED_VIDEOS_UNDER_BAR.save("shorter_stay");
         feed.settle();
         assertBetweenTheBars("on");
         PausedProcess.set(true);
@@ -196,7 +196,7 @@ public class OnlyFullVideosUnderBarsTest {
     /** With See-through status bar on too, the picture keeps clear of the clock as well. */
     @Test
     public void aClearStatusBarIsKeptClearToo() {
-        Settings.ONLY_FULL_VIDEOS_UNDER_BARS.save(true);
+        Settings.FEED_VIDEOS_UNDER_BAR.save("shorter_stay");
         Settings.SEE_THROUGH_STATUS_BAR.save(true);
         feed.settle();
         assertBetweenTheBars("both clear");
@@ -209,10 +209,38 @@ public class OnlyFullVideosUnderBarsTest {
         assertEquals("its stickers stayed behind", middle, feed.middle(feed.sticker), 1f);
     }
 
+    /**
+     * None go under (#793): the bar's background still goes clear, but the strip under the pager
+     * stays and no picture is grown, so a video that fills the screen stops at the bar's top like
+     * a short one, where a solid bar has it. All goes back to running it on under the bar.
+     */
+    @Test
+    public void noneGoUnderClearsOnlyTheBarAndMovesNoVideo() {
+        Settings.FEED_VIDEOS_UNDER_BAR.save("none");
+        feed.playFull(1240, 2205);
+        feed.settle();
+        assertTrue("the bar's background wasn't cleared: " + feed.bar.getBackground(),
+                feed.bar.getBackground() instanceof android.graphics.drawable.ColorDrawable
+                        && ((android.graphics.drawable.ColorDrawable) feed.bar.getBackground()).getColor()
+                        == android.graphics.Color.TRANSPARENT);
+        assertEquals("the strip under the pager went", android.view.View.VISIBLE, feed.strip.getVisibility());
+        assertEquals("the cell ran on under the bar", BAR_TOP, feed.space.getBottom());
+        assertEquals("the tall picture was grown", 1f, feed.surface.getScaleY(), 0f);
+        assertEquals("the tall picture moved", CLEAR, feed.middle(feed.surface), 1f);
+
+        feed.playFull(WIDTH, 1920);
+        feed.settle();
+        assertBetweenTheBars("a short one");
+
+        Settings.FEED_VIDEOS_UNDER_BAR.save("all");
+        feed.settle();
+        assertTrue("all didn't fill again", feed.drawnBottom() >= HEIGHT);
+    }
+
     /** Floating bottom bar's pill stands above the bar, and a picture that fits over it does. */
     @Test
     public void aFloatingPillIsKeptClear() {
-        Settings.ONLY_FULL_VIDEOS_UNDER_BARS.save(true);
+        Settings.FEED_VIDEOS_UNDER_BAR.save("shorter_stay");
         Settings.FLOATING_BOTTOM_BAR.save(true);
         feed.playFull(WIDTH, 1800);
         feed.settle();

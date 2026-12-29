@@ -1879,7 +1879,6 @@ Export JSON	ส่งออกเป็น JSON
 1 comment or reply loaded	โหลดแล้ว 1 ความคิดเห็นหรือการตอบกลับ
 %1$d comments and replies loaded	โหลดแล้ว %1$d ความคิดเห็นและการตอบกลับ
 No comments are loaded to export yet.	ยังไม่มีความคิดเห็นที่โหลดไว้เพื่อส่งออก
-Exported %1$d comments and %2$d replies	ส่งออกแล้ว %1$d ความคิดเห็นและ %2$d การตอบกลับ
 # context: Shown beside the Export buttons while the replies load. The first number is the replies loaded so far, the second how many TikTok says there are
 Loading replies, %1$d of %2$d	กำลังโหลดการตอบกลับ %1$d จาก %2$d
 Some replies weren't loaded, so they aren't in the file.	การตอบกลับบางส่วนโหลดไม่สำเร็จ จึงไม่อยู่ในไฟล์
@@ -4156,9 +4155,7 @@ Comments today: %1$d	ความคิดเห็นวันนี้: %1$d
 %1$d follows in the last hour. Slow down.	ติดตาม %1$d ครั้งในชั่วโมงที่ผ่านมา ช้าลงหน่อย
 %1$d comments in the last hour. Slow down.	ความคิดเห็น %1$d ครั้งในชั่วโมงที่ผ่านมา ช้าลงหน่อย
 # context: Feed screen page, under 'Pages under the bar' with the other See-through bottom bar switches: a feed video whose shape is shorter than the screen sits between the status bar and the tabs instead of running on under them, the way TikTok lays it out on iPhones (#582)
-Only videos that fill the screen go under the bars	เฉพาะวิดีโอที่เต็มจอเท่านั้นที่แสดงใต้แถบ
 # context: Feed screen page: note under 'Only videos that fill the screen go under the bars' (#582). 'See-through bottom bar' is the switch above it and keeps that switch's translated name
-A video shorter than the screen stays between the status bar and the tabs on the main feed, the way TikTok shows it on an iPhone. A taller one still runs on under them. Needs See-through bottom bar.	บนฟีดหลัก วิดีโอที่สั้นกว่าหน้าจอจะอยู่ระหว่างแถบสถานะกับแท็บ แบบที่ TikTok แสดงบน iPhone ส่วนวิดีโอที่สูงกว่ายังคงแสดงต่อลงไปใต้แถบ ต้องใช้แถบด้านล่างแบบโปร่งใส
 # context: heading on Backup and restore over the preset rows
 Presets	พรีเซ็ต
 Apply a preset	ใช้พรีเซ็ต
@@ -4249,7 +4246,6 @@ None of them are on	ไม่มีสวิตช์ใดเปิดอยู
 None of them are in this build	บิลด์นี้ไม่มีสวิตช์เหล่านี้เลย
 # context: Feed screen row (#695). Promote is TikTok's paid boost for your own videos; keep the name Promote as TikTok shows it
 Hide Promote offers on your videos	ซ่อนข้อเสนอ Promote บนวิดีโอของคุณ
-Hide the Promote banner and button on videos you posted, the Promote prompt TikTok shows right after you post, and Increase views in their share sheet.	ซ่อนแบนเนอร์และปุ่ม Promote บนวิดีโอที่คุณโพสต์ ข้อความชวน Promote ที่ TikTok แสดงทันทีหลังจากคุณโพสต์ และปุ่ม Promote ในเมนูแชร์ของวิดีโอเหล่านั้น
 # context: Downloads page row (#627). For You is TikTok's main feed tab; use the name the other offline rows in this table use for it
 Keep offline videos coming in For You	แสดงวิดีโอออฟไลน์ในฟีดสำหรับคุณต่อไป
 For You plays your saved offline videos when it can't load new ones, but only the ones you haven't watched, and it holds some of those back. This hands it every one, and once you've watched them all, it starts over.	ฟีดสำหรับคุณจะเล่นวิดีโอออฟไลน์ที่คุณบันทึกไว้เมื่อโหลดวิดีโอใหม่ไม่ได้ แต่เฉพาะวิดีโอที่คุณยังไม่ได้ดู และจะเก็บบางส่วนไว้ ตัวเลือกนี้ให้ทุกวิดีโอ และเมื่อคุณดูครบทั้งหมดแล้วจะเริ่มใหม่ตั้งแต่ต้น
@@ -4351,7 +4347,6 @@ Hide Join this hashtag	ซ่อนปุ่มเข้าร่วมแฮช
 Hide the button for posting a video on hashtag pages.	ซ่อนปุ่มโพสต์วิดีโอในหน้าแฮชแท็ก
 Long-press menu actions	ตัวเลือกเมื่อกดค้าง
 Actions on Share	ตัวเลือกในเมนูแชร์
-Check actions to hide them. Use the arrows to change their order.	ทำเครื่องหมายที่ตัวเลือกเพื่อซ่อน ใช้ลูกศรเพื่อจัดลำดับ
 Open the long-press menu at full height	เปิดเมนูกดค้างเต็มความสูง
 Open Share at full height	เปิดเมนูแชร์เต็มความสูง
 Long-press actions in view	ตัวเลือกที่เห็นเมื่อกดค้าง
@@ -4395,7 +4390,6 @@ Landscape	โหมดแนวนอน
 Full screen button on vertical videos	ปุ่มเต็มหน้าจอบนวิดีโอแนวตั้ง
 Open a vertical video in landscape. On For You, swipe up for wide videos.	เปิดวิดีโอแนวตั้งในโหมดแนวนอน ปัดขึ้นในหน้าสำหรับคุณเพื่อดูวิดีโอจอกว้าง
 Clear display in landscape	ล้างหน้าจอในโหมดแนวนอน
-Hide controls right away. Tap the video and use the three-dot menu to turn this off.	ซ่อนปุ่มควบคุมทันที แตะวิดีโอแล้วปิดตัวเลือกนี้ในเมนูสามจุด
 Choose a collection in landscape	เลือกคอลเลกชันในโหมดแนวนอน
 Pick a collection when you add a video to Favorites.	เลือกคอลเลกชันเมื่อเพิ่มวิดีโอในรายการโปรด
 Black landscape menu	เมนูสีดำในโหมดแนวนอน
@@ -4439,7 +4433,6 @@ Remove the create button from the full list and from Collections on your profile
 Glass feed tabs	แท็บฟีดแบบกระจก
 Show glass behind Following, For You and the other tabs at the top of the feed.	แสดงพื้นหลังกระจกใต้แท็บกำลังติดตาม สำหรับคุณ และแท็บอื่น ๆ ด้านบนของฟีด
 Choose streak friends	เลือกเพื่อนสำหรับสตรีก
-Pick from your message contacts, recent chats first.	เลือกจากรายชื่อติดต่อในข้อความ โดยแสดงแชทล่าสุดก่อน
 Saved sticker	สติกเกอร์ที่บันทึกไว้
 Choose a saved sticker for your streaks.	เลือกสติกเกอร์ที่บันทึกไว้สำหรับสตรีก
 Your sticker replaces the message while sparks are off.	สติกเกอร์จะแทนที่ข้อความเมื่อปิดประกายไฟ
@@ -4456,6 +4449,8 @@ Show inactive or restricted accounts (%1$d)	แสดงบัญชีที่
 Inactive or restricted (%1$s)	ไม่ได้ใช้งานหรือถูกจำกัด (%1$s)
 Allow hardware decoding at startup	อนุญาตให้ถอดรหัสด้วยฮาร์ดแวร์เมื่อเปิดแอป
 Lets TikTok use your phone's video decoder from the first video. It can still switch to software when needed.	ให้ TikTok ใช้ตัวถอดรหัสวิดีโอของโทรศัพท์ตั้งแต่วิดีโอแรก และยังเปลี่ยนไปใช้ซอฟต์แวร์ได้เมื่อจำเป็น
+Decode videos at low priority	ถอดรหัสวิดีโอด้วยลำดับความสำคัญต่ำ
+Opens your phone's video decoder without real-time priority. Try it if videos keep freezing for a moment on a phone with a new Snapdragon chip. If playback gets worse, turn it off.	เปิดตัวถอดรหัสวิดีโอของโทรศัพท์โดยไม่ใช้ลำดับความสำคัญแบบเรียลไทม์ ลองใช้หากวิดีโอค้างชั่วครู่บ่อยๆ บนโทรศัพท์ที่ใช้ชิป Snapdragon รุ่นใหม่ หากการเล่นแย่ลง ให้ปิด
 Disable QUIC	ปิด QUIC
 Asks TikTok to use TCP. Works with or without a proxy.	ขอให้ TikTok ใช้ TCP ใช้ได้ทั้งเมื่อเปิดและปิดพร็อกซี
 Feed videos to preload	จำนวนวิดีโอในฟีดที่โหลดล่วงหน้า
@@ -4830,6 +4825,60 @@ Small (0.85x)	เล็ก (0.85x)
 Hide your own videos in For You	ซ่อนวิดีโอของคุณเองใน "สำหรับคุณ"
 Your own posts that TikTok slips into For You stay out of it. Your profile, Following and posts you open from a link or a notification keep them.	โพสต์ของคุณเองที่ TikTok แทรกเข้ามาใน "สำหรับคุณ" จะไม่แสดงที่นั่น โปรไฟล์ของคุณ กำลังติดตาม และโพสต์ที่คุณเปิดจากลิงก์หรือการแจ้งเตือนยังคงแสดงอยู่
 You're offline. It'll send once you're online.	ออฟไลน์อยู่ จะส่งเมื่อกลับมาออนไลน์
+Hushfeed is paused: TikTok kept closing at start	Hushfeed หยุดชั่วคราว: TikTok ปิดตัวตอนเริ่มซ้ำๆ
+Hushfeed is paused by the hushfeed-safe-mode file	ไฟล์ hushfeed-safe-mode หยุด Hushfeed ไว้ชั่วคราว
+Turn it back on in Hushfeed settings	เปิดอีกครั้งได้ในการตั้งค่า Hushfeed
+Proxy not in use: its host is empty	ไม่ได้ใช้พร็อกซี: ไม่ได้ใส่โฮสต์
+Proxy not in use: its port is empty	ไม่ได้ใช้พร็อกซี: ไม่ได้ใส่พอร์ต
+Proxy not in use: its host isn't valid	ไม่ได้ใช้พร็อกซี: โฮสต์ไม่ถูกต้อง
+Proxy not in use: its port isn't valid	ไม่ได้ใช้พร็อกซี: พอร์ตไม่ถูกต้อง
+Proxy not in use: its type isn't valid	ไม่ได้ใช้พร็อกซี: ประเภทไม่ถูกต้อง
+Change messages on this phone	เปลี่ยนข้อความบนโทรศัพท์นี้
+Holding a message adds Edit on this phone, and on your own messages Show as theirs. Only this phone shows the changes. Nothing is sent to TikTok.	การกดข้อความค้างไว้จะเพิ่ม แก้ไขบนโทรศัพท์นี้ และในข้อความของคุณเองจะเพิ่ม แสดงเป็นของอีกฝ่าย มีเพียงโทรศัพท์นี้ที่แสดงการเปลี่ยนแปลง ไม่มีอะไรถูกส่งไปยัง TikTok
+Show as theirs	แสดงเป็นของอีกฝ่าย
+Show as yours	แสดงเป็นของคุณ
+Saved. Open the chat again to see it.	บันทึกแล้ว เปิดแชทอีกครั้งเพื่อดู
+Only this phone shows the new text. Nothing is sent to TikTok, and the other person still sees what was sent.	มีเพียงโทรศัพท์นี้ที่แสดงข้อความใหม่ ไม่มีอะไรถูกส่งไปยัง TikTok และอีกฝ่ายยังเห็นสิ่งที่ส่งไป
+Use the real text	ใช้ข้อความจริง
+Changed so far: %1$d	เปลี่ยนแล้ว: %1$d
+Undo message changes	เลิกทำการเปลี่ยนข้อความ
+Every message you changed on this phone shows its own text and side again.	ทุกข้อความที่คุณเปลี่ยนบนโทรศัพท์นี้จะกลับมาแสดงข้อความและฝั่งเดิมของมัน
+Nothing has been changed	ยังไม่ได้เปลี่ยนข้อความใด
+Undone: %1$d. Open the chat again to see it.	เลิกทำแล้ว: %1$d เปิดแชทอีกครั้งเพื่อดู
+Videos under the bar	วิดีโอใต้แถบ
+All go under	ทั้งหมดแสดงใต้แถบ
+Only ones that fill the screen	เฉพาะที่เต็มจอ
+None go under	ไม่มีวิดีโอใดแสดงใต้แถบ
+Which videos run on under the see-through bar on the main feed. Only ones that fill the screen keeps a shorter video between the status bar and the tabs, the way TikTok shows it on an iPhone. None go under leaves every video where a solid bar has it, and only the bar turns see-through. Needs See-through bottom bar.	วิดีโอใดบนฟีดหลักที่แสดงต่อลงไปใต้แถบโปร่งใส "เฉพาะที่เต็มจอ" จะให้วิดีโอที่สั้นกว่าอยู่ระหว่างแถบสถานะกับแท็บ แบบที่ TikTok แสดงบน iPhone ส่วน "ไม่มีวิดีโอใดแสดงใต้แถบ" จะให้ทุกวิดีโออยู่ตำแหน่งเดียวกับตอนที่แถบทึบ และมีเพียงแถบที่โปร่งใส ต้องใช้แถบด้านล่างแบบโปร่งใส
+Hide the Promote banner, bubble and button on videos you posted, the Promote prompt TikTok shows right after you post, and Increase views in their share sheet.	ซ่อนแบนเนอร์ บับเบิล และปุ่ม Promote บนวิดีโอที่คุณโพสต์ ข้อความชวน Promote ที่ TikTok แสดงทันทีหลังจากคุณโพสต์ และปุ่ม Promote ในเมนูแชร์ของวิดีโอเหล่านั้น
+Live Photo stories save as	บันทึกสตอรี่ภาพถ่ายไลฟ์เป็น
+Still only	ภาพนิ่งเท่านั้น
+Still and clip	ภาพนิ่งและคลิป
+Motion Photo	ภาพเคลื่อนไหว
+A Motion Photo is one picture that plays its moment in Google Photos and Samsung Gallery. Still and clip saves an MP4 beside the picture.	ภาพเคลื่อนไหวคือภาพเดียวที่เล่นช่วงเวลาของมันใน Google Photos และแกลเลอรี Samsung ส่วนภาพนิ่งและคลิปจะบันทึกไฟล์ MP4 ไว้ข้างภาพ
+Short counts from 1K	ตัวเลขแบบย่อตั้งแต่ 1K
+Show counts from 1,000 to 9,999 short, like 4.3K instead of 4345, the way TikTok writes bigger ones. Show exact counts wins when both are on.	แสดงตัวเลขตั้งแต่ 1,000 ถึง 9,999 แบบย่อ เช่น 4.3K แทน 4345 แบบที่ TikTok เขียนตัวเลขที่ใหญ่กว่า เมื่อเปิดทั้งสองอย่าง แสดงจำนวนที่แน่นอน จะมีผลก่อน
+Open profile in the hold menu	เปิดโปรไฟล์ในเมนูกดค้าง
+Press and hold a video to go to the creator's profile, handy while Clear display hides the buttons.	กดค้างที่วิดีโอเพื่อไปยังโปรไฟล์ของผู้สร้าง สะดวกตอนที่ล้างหน้าจอซ่อนปุ่มไว้
+Switch feeds from the hold menu	สลับฟีดจากเมนูกดค้าง
+Press and hold a video on For You to go to Following, or on Following to go back to For You, without leaving Clear display first.	กดค้างที่วิดีโอในสำหรับคุณเพื่อไปที่กำลังติดตาม หรือในกำลังติดตามเพื่อกลับไปที่สำหรับคุณ โดยไม่ต้องออกจากล้างหน้าจอก่อน
+Go to Following	ไปที่กำลังติดตาม
+Go to For You	ไปที่สำหรับคุณ
+Couldn't open that profile. Try again.	เปิดโปรไฟล์ไม่ได้ โปรดลองอีกครั้ง
+Couldn't switch feeds. Try again.	สลับฟีดไม่ได้ โปรดลองอีกครั้ง
+Hide controls right away. Tap the video and use the three-dot menu to turn this off or back on.	ซ่อนปุ่มควบคุมทันที แตะวิดีโอแล้วปิดหรือเปิดตัวเลือกนี้อีกครั้งในเมนูสามจุด
+Check actions to hide them. Press and hold one to drag it to a new place, or use the arrows.	ทำเครื่องหมายที่ตัวเลือกเพื่อซ่อน กดค้างที่ตัวเลือกเพื่อลากไปไว้ที่ใหม่ หรือใช้ลูกศร
+Share sheet height	ความสูงของเมนูแชร์
+How much of the screen Share opens at. Open Share at full height wins while it's on.	สัดส่วนของหน้าจอที่เมนูแชร์เปิดขึ้นมา ระหว่างที่เปิด เปิดเมนูแชร์เต็มความสูง อยู่ ตัวนั้นจะมีผลก่อน
+Share sheet opacity	ความทึบของเมนูแชร์
+Lower this to see the video behind Share and the long-press menu. At 100 they keep their usual look.	ลดค่านี้เพื่อให้เห็นวิดีโอด้านหลังเมนูแชร์และเมนูกดค้าง ที่ 100 ทั้งสองจะดูเหมือนเดิม
+Share sheet blur	ความเบลอของเมนูแชร์
+Blurs the screen behind Share and the long-press menu, more as you raise it. If Share sheet opacity is at 100, the sheet turns a little see-through while this is above 0. Needs Android 12 and up.	เบลอหน้าจอด้านหลังเมนูแชร์และเมนูกดค้าง ยิ่งเพิ่มค่ายิ่งเบลอมาก ถ้า ความทึบของเมนูแชร์ อยู่ที่ 100 เมนูจะโปร่งขึ้นเล็กน้อยระหว่างที่ค่านี้มากกว่า 0 ต้องใช้ Android 12 ขึ้นไป
+Right column position	ตำแหน่งคอลัมน์ด้านขวา
+Moves the buttons on the right of a video sideways, with their counts.	เลื่อนปุ่มด้านขวาของวิดีโอไปด้านข้าง พร้อมตัวเลขของปุ่ม
+Where TikTok puts them	ตำแหน่งเดิมของ TikTok
+%1$s dp to the left	ไปทางซ้าย %1$s dp
+%1$s dp to the right	ไปทางขวา %1$s dp
 # context: Settings, a choice of place for Like, Comments, Favorites and Share
 Move video buttons	ย้ายปุ่มวิดีโอ
 # context: A choice of Move video buttons: over the video, along its right edge
@@ -4840,3 +4889,23 @@ Left of the video	ด้านซ้ายของวิดีโอ
 Below the video	ใต้วิดีโอ
 # context: Help under Move video buttons
 Where the video buttons sit on the main feed.	ตำแหน่งของปุ่มวิดีโอในฟีดหลัก
+This phone couldn't lock the password away, so it wasn't saved. Try again.	โทรศัพท์นี้ล็อกรหัสผ่านเก็บไว้อย่างปลอดภัยไม่ได้ จึงไม่ได้บันทึก โปรดลองอีกครั้ง
+1 like in the last hour. Slow down.	ถูกใจ 1 ครั้งในชั่วโมงที่ผ่านมา ช้าลงหน่อย
+1 follow in the last hour. Slow down.	ติดตาม 1 ครั้งในชั่วโมงที่ผ่านมา ช้าลงหน่อย
+1 comment in the last hour. Slow down.	ความคิดเห็น 1 ครั้งในชั่วโมงที่ผ่านมา ช้าลงหน่อย
+1 result, filtered to %2$s	ผลลัพธ์ 1 รายการ กรองตาม %2$s
+Imported 1 value	นำเข้าแล้ว 1 ค่า
+Imported 1 value. The menu can undo it.	นำเข้าแล้ว 1 ค่า คุณสามารถเลิกทำได้จากเมนู
+Sent to %1$d/%2$d chat. It won't get another message today.	ส่งไปยัง %1$d/%2$d แชทแล้ว แชทนี้จะไม่ได้รับข้อความอื่นอีกในวันนี้
+Sent to %1$d/%2$d chat. It still needs a message.	ส่งไปยัง %1$d/%2$d แชทแล้ว แชทนี้ยังคงต้องส่งข้อความ
+Delivery unconfirmed: %1$d/%2$d chat. That chat won't be retried today.	ยังไม่ยืนยันการส่ง: %1$d/%2$d แชท แชทนั้นจะไม่ถูกลองส่งใหม่ในวันนี้
+Delivery unconfirmed: %1$d/%2$d chat. It still needs a message.	ยังไม่ยืนยันการส่ง: %1$d/%2$d แชท แชทนี้ยังคงต้องส่งข้อความ
+Exported %1$s and %2$s	ส่งออกแล้ว %1$s และ %2$s
+1 comment	1 ความคิดเห็น
+%1$d comments	%1$d ความคิดเห็น
+1 reply	1 การตอบกลับ
+%1$d replies	%1$d การตอบกลับ
+1 result so far, and more not counted	ผลลัพธ์ 1 รายการจนถึงตอนนี้ และมีมากกว่านี้ที่ไม่ได้นับ
+Pick from your message contacts. Chats with a streak come first, then recent ones.	เลือกจากรายชื่อติดต่อในข้อความ แชทที่มีสตรีคจะแสดงก่อน ตามด้วยแชทล่าสุด
+# context: the one sentence on the account card at the top of Hushfeed's main settings page
+Nobody has reported a ban from Hushfeed, but TikTok can see the switches with a red !, so leave those off to be safe.	ยังไม่มีใครรายงานว่าถูกแบนเพราะ Hushfeed แต่ TikTok มองเห็นสวิตช์ที่มีเครื่องหมาย ! สีแดงได้ จึงควรปิดไว้เพื่อความปลอดภัย

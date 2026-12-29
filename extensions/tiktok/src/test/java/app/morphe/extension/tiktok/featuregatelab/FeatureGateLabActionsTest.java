@@ -327,7 +327,7 @@ public class FeatureGateLabActionsTest {
             fragment.onActivityResult(started.requestCode, Activity.RESULT_OK, new Intent().setData(provider.uri));
             // No prompt before the import; the result comes after it, as a dialog with the
             // counts on their own lines.
-            waitForImportDialog("Imported 1 values", "1 already matched", "1 unavailable", "2 rejected");
+            waitForImportDialog("Imported 1 value", "1 already matched", "1 unavailable", "2 rejected");
             assertFalse(FeatureGateLabStore.rule("abmock", "gate", "BOOLEAN").enabled);
             assertEquals("true", FeatureGateLabStore.rule("abmock", "gate", "BOOLEAN").value);
             assertEquals(1, FeatureGateLabStore.rules().size());
@@ -350,7 +350,7 @@ public class FeatureGateLabActionsTest {
             var provider = DocumentExportProvider.register(activity)
                     .contents(root.toString().getBytes(StandardCharsets.UTF_8));
             fragment.onActivityResult(started.requestCode, Activity.RESULT_OK, new Intent().setData(provider.uri));
-            waitForImportDialog("Imported 1 values", "0 rejected");
+            waitForImportDialog("Imported 1 value", "0 rejected");
             assertFalse(FeatureGateLabStore.rule("abmock", "gate", "BOOLEAN").enabled);
             assertEquals("true", FeatureGateLabStore.rule("abmock", "gate", "BOOLEAN").value);
         }
@@ -362,14 +362,14 @@ public class FeatureGateLabActionsTest {
         app.morphe.extension.shared.BuildNames.setRunningBuildForTests("47.4.3");
         try {
             FeatureGateLabStore.resetAllLabData();
-            // A gate 48.3.3 carries, one under a type it doesn't, and one it dropped.
+            // A gate 48.4.2 carries, one under a type it doesn't, and one it dropped.
             FeatureGateLabStore.saveRule("abmock", "1005_max_limit_count_daily", "INT", "9", true);
             FeatureGateLabStore.saveRule("abmock", "1005_max_limit_count_daily", "LONG", "9", true);
             FeatureGateLabStore.saveRule("abmock", "comment_cell_badge_dedup", "BOOLEAN", "true", true);
-            app.morphe.extension.shared.BuildNames.setRunningBuildForTests("48.3.3");
+            app.morphe.extension.shared.BuildNames.setRunningBuildForTests("48.4.2");
             try (var owner = Robolectric.buildActivity(TestActivity.class).setup().visible()) {
                 attach(owner.get());
-                waitFor("Turned off 2 overrides. Check them for TikTok 48.3.3.");
+                waitFor("Turned off 2 overrides. Check them for TikTok 48.4.2.");
                 assertTrue(FeatureGateLabStore.rule("abmock", "1005_max_limit_count_daily", "INT").enabled);
             }
         } finally {
@@ -464,7 +464,7 @@ public class FeatureGateLabActionsTest {
             var started = Shadows.shadowOf(activity).getNextStartedActivityForResult();
             var provider = DocumentExportProvider.register(activity).contents(bytes.toByteArray());
             fragment.onActivityResult(started.requestCode, Activity.RESULT_OK, new Intent().setData(provider.uri));
-            waitForImportDialog("Imported 1 values", "0 already matched", "14999 unavailable", "0 rejected");
+            waitForImportDialog("Imported 1 value", "0 already matched", "14999 unavailable", "0 rejected");
             assertEquals("true", FeatureGateLabStore.rule("abmock", "gate", "BOOLEAN").value);
 
             // The same file, unpacked, as someone reading it in a text editor would leave it.
@@ -676,7 +676,7 @@ public class FeatureGateLabActionsTest {
 
             // With the Lab gone there is nothing to hang the dialog on, so the one line goes
             // out as a toast, with the way back named.
-            waitFor("Imported 1 values. The menu can undo it.");
+            waitFor("Imported 1 value. The menu can undo it.");
             assertEquals("true", FeatureGateLabStore.rule(
                     "abmock", "gate", "BOOLEAN").value);
         }
@@ -859,7 +859,7 @@ public class FeatureGateLabActionsTest {
             } finally {
                 release.countDown();
             }
-            waitForImportDialog("Imported 1 values");
+            waitForImportDialog("Imported 1 value");
             assertSame("the result went to a window that's gone", rebuilt,
                     activityOf(ShadowDialog.getLatestDialog().getContext()));
         }

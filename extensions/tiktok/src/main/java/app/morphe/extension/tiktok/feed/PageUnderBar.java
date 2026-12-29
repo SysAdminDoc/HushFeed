@@ -58,7 +58,7 @@ final class PageUnderBar {
     private static final int CELL_DEPTH = 4;
     /**
      * How far above the bar's top a page may stop and still count as stopping at it. Favorites on
-     * the user's own profile keeps 58 dp free on 48.3.3, 9 more than the bar is tall (#788).
+     * the user's own profile keeps 58 dp free on 48.4.2, 9 more than the bar is tall (#788).
      */
     private static final int ABOVE_DP = 12;
     /** The same with the bar put away. Shop's own page keeps those 58 dp free too. */

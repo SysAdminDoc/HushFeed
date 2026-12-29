@@ -422,14 +422,14 @@ class CommentTranslateButtonAnchorsTest {
         parameters: List<String> = emptyList(),
     ) = method("LIZIZ", parameters, "Z", 2, owner = owner, static = static).apply {
         val value = if (readsLazy) {
-            "invoke-interface { v0 }, LX/01rg;->getValue()Ljava/lang/Object;\nmove-result-object v0"
+            "invoke-interface { v0 }, LX/01yT;->getValue()Ljava/lang/Object;\nmove-result-object v0"
         } else {
             "const/4 v0, 0x0"
         }
         addInstructionsWithLabels(
             0,
             """
-                sget-object v0, $owner->LIZ:LX/01rg;
+                sget-object v0, $owner->LIZ:LX/01yT;
                 $value
                 $unwrap
                 return v0
@@ -472,7 +472,7 @@ class CommentTranslateButtonAnchorsTest {
     private fun toggleWrite(
         key: String = TOGGLE_STATE_KEY,
         static: Boolean = true,
-        parameters: List<String> = listOf("Ljava/lang/Boolean;", "LX/0u7s;"),
+        parameters: List<String> = listOf("Ljava/lang/Boolean;", "LX/0ann;"),
         owner: String = TOGGLE_OWNER,
         opening: String = "",
     ) = method("LJIIL", parameters, "V", 4, owner = owner, static = static).apply {

@@ -109,6 +109,59 @@ class PromoteOffersAnchorsTest {
         }
     }
 
+    /**
+     * The Promote bubble over a video you posted (#695): one runnable shows it, only for a PROMOTE
+     * bubble with text, logging Promote_bubble_show from the listener it hands the tip. The guard
+     * in front returns before any of that runs.
+     */
+    @Test
+    fun `the Promote bubble's runnable is one method, guarded to return before it shows`() {
+        Fixtures.forEachDeclared { apk ->
+            val version = Fixtures.versionOf(apk)
+            val classes = classesOf(apk)
+            val taken = classes.flatMap { classDef ->
+                classDef.methods.filter { PromoteBubbleFingerprint.takes(it, classDef) }
+            }
+            assertEquals("$version: ${taken.map { "${it.definingClass}->${it.name}" }}", 1, taken.size)
+            val native = taken.single()
+            val before = native.implementation!!.instructions.toList()
+            val references = before.mapNotNull { it.getReference<MethodReference>() }
+            assertTrue("$version: it doesn't read the bubble", references.any { it.name == "getBubbleInfo" })
+            // The listener it hands the tip is the one that logs the bubble as shown.
+            val listener = before.mapNotNull { it.getReference<MethodReference>() }
+                .filter { it.name == "<init>" && it.definingClass != native.definingClass }
+                .mapNotNull { ref -> classes.firstOrNull { it.type == ref.definingClass } }
+                .filter { listenerClass ->
+                    listenerClass.methods.any { method ->
+                        method.implementation?.instructions?.any {
+                            (it.getReference<StringReference>())?.string == "Promote_bubble_show"
+                        } == true
+                    }
+                }
+            assertEquals("$version: no listener of it logs Promote_bubble_show", 1, listener.size)
+
+            val patched = MutableMethod(native)
+            patched.skipPromoteBubble()
+            val after = patched.implementation!!.instructions.toList()
+            assertEquals(
+                "$version: the guard",
+                listOf(Opcode.INVOKE_STATIC, Opcode.MOVE_RESULT, Opcode.IF_EQZ, Opcode.RETURN_VOID, Opcode.NOP),
+                after.take(5).map { it.opcode },
+            )
+            val call = after[0].getReference<MethodReference>()!!
+            assertEquals(PROMOTE_OFFERS_CLASS, call.definingClass)
+            assertEquals("hideBubble", call.name)
+            assertEquals("Z", call.returnType)
+            assertEquals("$version: a shown bubble skips to TikTok's own code", 4,
+                (after[2] as BuilderOffsetInstruction).target.location.index)
+            assertEquals(
+                "$version: TikTok's own code follows unchanged",
+                before.map { it.opcode }.filter { it != Opcode.NOP },
+                after.drop(5).map { it.opcode }.filter { it != Opcode.NOP },
+            )
+        }
+    }
+
     /** The banner the first check decides on is the one the banner filter takes out by key. */
     @Test
     fun `the banner check's caller looks for the banner key the filter removes`() {

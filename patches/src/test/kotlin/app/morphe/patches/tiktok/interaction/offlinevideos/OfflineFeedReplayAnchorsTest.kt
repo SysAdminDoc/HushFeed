@@ -61,9 +61,9 @@ class OfflineFeedReplayAnchorsTest {
             assertEquals("$version: reset statements ${statements.map(::name)}", 1, statements.size)
             assertEquals("$version: DAOs ${daos.map { it.type }}", 1, daos.size)
             val keep = keeps.single()
-            // 48.3.3 shares the lazy lambda across many calls. Match the count's own
+            // 48.4.2 shares the lazy lambda across many calls. Match the count's own
             // static branch, never every result of the shared dispatcher.
-            if (version == "48.3.3") {
+            if (version == "48.4.2") {
                 assertTrue(AccessFlags.STATIC.isSet(keep.accessFlags))
                 assertEquals(listOf(keep.definingClass), types(keep))
             }

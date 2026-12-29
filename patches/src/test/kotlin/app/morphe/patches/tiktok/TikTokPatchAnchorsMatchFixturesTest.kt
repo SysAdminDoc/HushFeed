@@ -384,7 +384,7 @@ class TikTokPatchAnchorsMatchFixturesTest {
             val classes = container.dexEntryNames.asSequence()
                 .flatMap { container.getEntry(it)!!.dexFile.classes.asSequence() }
                 .filter { it.type in listOf(fixed, cell, opt) }.associateBy { it.type }
-            val expected = setOf(fixed, if (Fixtures.versionOf(apk) == "48.3.3") opt else cell)
+            val expected = setOf(fixed, if (Fixtures.versionOf(apk) == "48.4.2") opt else cell)
             assertEquals("${apk.name}: bottom right Tako entrances", expected, classes.keys)
             val variants = takoRightBottomVariants(classes::containsKey)
             assertEquals(expected.size, variants.size)
@@ -916,7 +916,7 @@ class TikTokPatchAnchorsMatchFixturesTest {
      * is formatted, and hands the extension the text and the cell's Aweme. One bind per declared
      * build, the item in the register its statistics were asked of, and the text the one the
      * cell's next setText writes (v7 and v12 on 47.9.2, v9 and v13 on 47.8.3, v8 and v13 on
-     * 48.0.2, v9 and v13 on 48.0.4 and 48.1.3, v8 and v11 on 48.2.1). The register pin is per build; the move-result and setText checks below hold the
+     * 48.0.2, v9 and v13 on 48.0.4 and 48.1.3, v8 and v11 on 48.2.1 and 48.4.2, v7 and v11 on 48.3.3). The register pin is per build; the move-result and setText checks below hold the
      * site to the dex itself.
      */
     @Test
@@ -929,7 +929,7 @@ class TikTokPatchAnchorsMatchFixturesTest {
             assertEquals("profile grid binds", 1, binds.size)
             val bind = binds.single()
             val site = runCatching { bind.gridCountSite() }.getOrElse { throw AssertionError(it.message, it) }
-            assertEquals("text and item registers", 7 to 11, site.textRegister to site.itemRegister)
+            assertEquals("text and item registers", 8 to 11, site.textRegister to site.itemRegister)
             val instructions = bind.implementation!!.instructions.toList()
             val result = instructions[site.insertAt - 1]
             assertEquals(Opcode.MOVE_RESULT_OBJECT, result.opcode)

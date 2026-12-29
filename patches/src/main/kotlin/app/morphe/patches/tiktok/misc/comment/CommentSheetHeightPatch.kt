@@ -61,7 +61,7 @@ private fun Method.isStaticContextToInt() =
 /**
  * The comment sheet's height in pixels (`LX/0FRY;->LIZ(Context)I` on 47.4.3). It reads the
  * sheet's mode from TikTok's server config and turns it into 68 or 73 percent of the content
- * view's height, a ratio from the config, or a fixed height from TikTok's resources. 48.3.3
+ * view's height, a ratio from the config, or a fixed height from TikTok's resources. 48.4.2
  * takes a UI scale before the context and moves the cache out to its callers.
  */
 internal object CommentSheetHeightFingerprint : Fingerprint(
@@ -97,7 +97,13 @@ internal object CommentPanelSizeFingerprint : Fingerprint(
 
 private val PANEL_SIZE_PARAMETERS = setOf(listOf("I", "Z"), listOf("Landroid/content/res/Configuration;"))
 
-/** Every method of the panel's class with [CommentPanelSizeFingerprint]'s shape: 48.3.3 has three. */
+/**
+ * The panel's class. Several of its methods match [CommentPanelSizeFingerprint] by design, so this asks
+ * for the one class they share rather than one method's class, which a strict (--validate) run refuses.
+ */
+internal fun commentPanelClass(): MutableClass = CommentPanelSizeFingerprint.matchAllClasses(range = 1..1).single()
+
+/** Every method of the panel's class with [CommentPanelSizeFingerprint]'s shape: 48.4.2 has three. */
 internal fun <M : Method> commentPanels(methods: Iterable<M>): List<M> = methods.filter { method ->
     method.returnType == "V" && method.parameterTypes.map(CharSequence::toString) in PANEL_SIZE_PARAMETERS &&
         method.implementation?.instructions?.any {
@@ -201,7 +207,7 @@ private const val AWEME = "Lcom/ss/android/ugc/aweme/feed/model/Aweme;"
 private fun MethodReference.isStaticFlagCall() = parameterTypes.isEmpty() && returnType == "Z"
 
 /**
- * The header anchor flag [panel] tests after the mode (TikTok 48.3.3): the panel takes its fill
+ * The header anchor flag [panel] tests after the mode (TikTok 48.4.2): the panel takes its fill
  * branch, where the list fills the panel by weight and the panel gets the height asked for, only
  * when this flag is set, or when TikTok's expand button experiment (a static `()Z`) answers yes for
  * a sheet that isn't the title panel. Otherwise the list keeps a fixed 430 dp and the panel wraps
@@ -243,7 +249,7 @@ internal fun panelSizingFields(sizing: Method): Pair<FieldReference, FieldRefere
 }
 
 /**
- * The sheet's bind of a video (`fZ(LX/0BWm;Aweme)V` on 48.3.3): it calls its super first, and under
+ * The sheet's bind of a video (`fZ(LX/0CEt;Aweme)V` on 48.4.2): it calls its super first, and under
  * TikTok's expand button experiment it runs the `(IZ)V` panel sizing again. TikTok sizes the panel
  * when the sheet's video changes, so without that experiment a height switched on in settings only
  * showed after a restart. Null when the class has no single such method.
@@ -265,7 +271,7 @@ internal fun Instruction.panelSizingCall(sizing: Method): MethodReference? =
  * Swaps each panel height [writes] puts on a view's layout params for the extension's answer,
  * last first so the earlier indexes still hold. The second sizing pass writes its share over the
  * full height and the input check shrinks it again later on (#261), so their writes get it, and so
- * do the panel sizing's own (48.3.3).
+ * do the panel sizing's own (48.4.2).
  */
 internal fun MutableMethod.keepPanelHeight(writes: List<Triple<Int, Int, Int>>) {
     if (writes.isEmpty()) throw PatchException("$PATCH: $definingClass->$name writes no panel height")
@@ -285,7 +291,7 @@ internal fun MutableMethod.keepPanelHeight(writes: List<Triple<Int, Int, Int>>) 
 
 /**
  * Hooks one panel sizing method that reads the sheet mode at [modeRead]. The panel only asks for
- * the tall height when the mode is above 0 (exactly 1 on 48.3.3), so the mode is lifted while the
+ * the tall height when the mode is above 0 (exactly 1 on 48.4.2), so the mode is lifted while the
  * sheet is sized here; the register is the method's own scratch, written again before anything
  * else reads it. 48.2.1 also fills the panel with the list only when the header anchor flag is set
  * or the account has TikTok's expand button. Without either the list kept a fixed 430 dp and the
@@ -374,7 +380,7 @@ internal fun sizeSheetHeight(height: MutableMethod, sibling: Method, panels: Lis
         return
     }
 
-    // On 48.3.3 both the large-screen panel and the comment parser cache the result of
+    // On 48.4.2 both the large-screen panel and the comment parser cache the result of
     // (float, Context)I. Changing it there would stick after switching off, and a warm cache
     // would skip our hook. The panel gets its layout params after the two paths join, before
     // comparing the requested height to the current one and choosing either height write.
@@ -455,7 +461,7 @@ val commentSheetHeightPatch = bytecodePatch(
         val height = CommentSheetHeightFingerprint.method
         val sibling = fullHeightSibling(CommentSheetHeightFingerprint.classDef, height)
         val mode = sheetModeCall(height)
-        val panelClass = CommentPanelSizeFingerprint.classDef
+        val panelClass = commentPanelClass()
         val sizingMethods = commentPanels(panelClass.methods)
         sizeSheetHeight(height, sibling, sizingMethods)
 
@@ -464,7 +470,7 @@ val commentSheetHeightPatch = bytecodePatch(
         val panels = sizingMethods
             .mapNotNull { panel -> panelModeRead(panel, mode)?.let { panel to it } }
         if (panels.isEmpty()) {
-            throw PatchException("$PATCH: ${CommentPanelSizeFingerprint.method.name} reads no sheet mode")
+            throw PatchException("$PATCH: no panel in ${panelClass.type} reads the sheet mode")
         }
         for ((panel, modeRead) in panels) panel.sizePanelHere(modeRead)
 

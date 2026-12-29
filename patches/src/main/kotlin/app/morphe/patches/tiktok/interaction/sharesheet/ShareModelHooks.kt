@@ -194,15 +194,15 @@ private fun Method.referencesMethod(
         reference.returnType == result
 }
 
-// 48.3.3. Check the row read and the handoff to TuxSheet before using the local registers.
-private const val SNAPSHOT = "LX/0wi9;"
+// 48.4.2. Check the row read and the handoff to TuxSheet before using the local registers.
+private const val SNAPSHOT = "LX/0Qbe;"
 private const val SHEET = "Lcom/bytedance/tux/sheet/sheet/TuxSheet;"
 private const val POST_MENU = "Lapp/morphe/extension/tiktok/share/ShareModelFilter;"
 private const val SHEET_HEIGHT = "Lapp/morphe/extension/tiktok/share/ShareSheetHeight;"
 
 internal object PostActionRowFingerprint : Fingerprint(
-    definingClass = "LX/0wbY;",
-    parameters = listOf(SNAPSHOT, "LX/0wbX;", "Landroid/content/Context;", "LX/0wXd;"),
+    definingClass = "LX/1H2s;",
+    parameters = listOf(SNAPSHOT, "LX/1HAt;", "Landroid/content/Context;", "LX/1HFU;"),
     returnType = "V",
 )
 
@@ -241,8 +241,8 @@ internal fun MutableMethod.sizePostSheet() {
     val load = code[store - 1] as TwoRegisterInstruction
     check(implementation!!.registerCount == 20 && code[store - 1].opcode == Opcode.IGET_OBJECT &&
         load.registerA == 1 && load.registerB == 5 &&
-        code[store - 1].getReference<FieldReference>()?.toString() == "LX/0KwV;->LIZ:$SHEET" &&
-        code.any { it.getReference<MethodReference>()?.toString() == "LX/0KwV;->LJIIL(I)V" }) {
+        code[store - 1].getReference<FieldReference>()?.toString() == "LX/0K2B;->LIZ:$SHEET" &&
+        code.any { it.getReference<MethodReference>()?.toString() == "LX/0K2B;->LJIIL(I)V" }) {
         "Share actions: the native sheet builder changed"
     }
     // The common handoff follows both the compact and expanded paths. v0 and v1 are
@@ -257,9 +257,9 @@ internal fun MutableMethod.sizePostSheet() {
         if-lez v0, :native_size
         invoke-static {v1}, $SHEET_HEIGHT->tallest(Landroid/content/Context;)I
         move-result v1
-        invoke-virtual {v5, v0, v1}, LX/0KwV;->LIZJ(II)V
+        invoke-virtual {v5, v0, v1}, LX/0K2B;->LIZJ(II)V
         const/4 v0, 0x2
-        invoke-virtual {v5, v0}, LX/0KwV;->LJIIL(I)V
+        invoke-virtual {v5, v0}, LX/0K2B;->LJIIL(I)V
         :native_size
         nop
     """)

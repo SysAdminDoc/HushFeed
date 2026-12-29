@@ -23,8 +23,8 @@ class VideoGrayscaleFixturesTest {
     @Test fun `the feed, reused player and search choose the hooked texture holders on the declared host`() {
         Fixtures.forEachDeclared { apk ->
             val config = "Lcom/ss/android/ugc/aweme/video/simkit/PlayerGlobalConfigImpl;"
-            val names = videoTextures.map { it.holder }.toSet() + setOf(config, "LX/06Jg;", "LX/0heM;",
-                "LX/07of;", "LX/1QW4;", "LX/0hhN;", "LX/0hmB;", "LX/0hmC;", "LX/09zk;", "LX/0BqQ;", "LX/1QW6;")
+            val names = videoTextures.map { it.holder }.toSet() + setOf(config, "LX/077z;", "LX/0heM;",
+                "LX/08gV;", "LX/0Nrq;", "LX/0OxA;", "LX/0PAT;", "LX/1O58;", "LX/0BHx;", "LX/0CfX;", "LX/1MCf;")
             val dex = Fixtures.dexContainer(apk, Opcodes.getDefault())
             val classes = dex.dexEntryNames.asSequence()
                 .flatMap { dex.getEntry(it)!!.dexFile.classes.asSequence() }
@@ -34,25 +34,25 @@ class VideoGrayscaleFixturesTest {
             fun calls(owner: String, method: String) = body(owner, method).mapNotNull {
                 it.getReference<MethodReference>()?.let { call -> call.definingClass + "->" + call.name }
             }
-            for ((owner, key) in mapOf("LX/06Jg;" to "player_enable_surface_surfaceview",
+            for ((owner, key) in mapOf("LX/077z;" to "player_enable_surface_surfaceview",
                 "LX/0heM;" to "search_player_surface_view")) {
                 assertTrue(body(owner, "LIZ").any { it.getReference<StringReference>()?.string == key })
                 assertTrue("Lbv4/m;->LJIIJJI" in calls(owner, "LIZ"))
             }
-            assertTrue("LX/06Jg;->LIZ" in calls(config, "isUseSurfaceView"))
+            assertTrue("LX/077z;->LIZ" in calls(config, "isUseSurfaceView"))
             assertTrue("$config->isUseSurfaceView" in calls(config, "isUseSurfaceControl"))
-            assertTrue("LX/07of;->LIZLLL" in calls("LX/07of;", "LIZIZ"))
-            assertTrue(calls("LX/07of;", "LIZLLL").containsAll(listOf("LX/0BnI;-><init>", "LX/1QXI;-><init>")))
+            assertTrue("LX/08gV;->LIZLLL" in calls("LX/08gV;", "LIZIZ"))
+            assertTrue(calls("LX/08gV;", "LIZLLL").containsAll(listOf("LX/0ClP;-><init>", "LX/1SGe;-><init>")))
             assertTrue("Lcom/ss/android/ugc/aweme/simkit/impl/player/TextureViewHolder;-><init>" in
-                calls("LX/1QW4;", "LIZJ"))
-            assertTrue("LX/0heM;->LIZ" in calls("LX/0hhN;", "<init>"))
-            assertTrue(body("LX/0hhN;", "<init>").any {
-                it.opcode == Opcode.NEW_INSTANCE && it.getReference<TypeReference>()?.type == "LX/09zk;"
+                calls("LX/0Nrq;", "LIZJ"))
+            assertTrue("LX/0heM;->LIZ" in calls("LX/0OxA;", "<init>"))
+            assertTrue(body("LX/0OxA;", "<init>").any {
+                it.opcode == Opcode.NEW_INSTANCE && it.getReference<TypeReference>()?.type == "LX/0BHx;"
             })
-            assertTrue("LX/07of;->LJ" in calls("LX/0hmB;", "<init>"))
-            assertTrue("LX/07of;->LJ" in calls("LX/0hmC;", "<init>"))
-            assertTrue("LX/0BnI;-><init>" in calls("LX/07of;", "LJ"))
-            for (type in listOf("LX/09zk;", "LX/0BqQ;", "LX/1QW6;")) {
+            assertTrue("LX/08gV;->LJ" in calls("LX/0PAT;", "<init>"))
+            assertTrue("LX/08gV;->LJ" in calls("LX/1O58;", "<init>"))
+            assertTrue("LX/0ClP;-><init>" in calls("LX/08gV;", "LJ"))
+            for (type in listOf("LX/0BHx;", "LX/0CfX;", "LX/1MCf;")) {
                 assertEquals("Landroid/view/TextureView;", classes.getValue(type).superclass)
             }
             assertEquals(4, videoTextures.size)

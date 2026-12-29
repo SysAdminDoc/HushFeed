@@ -18,6 +18,7 @@ import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.ResourceIdCache;
 import app.morphe.extension.shared.Utils;
 import app.morphe.extension.shared.diagnostics.HookStatus;
+import app.morphe.extension.tiktok.feed.GlassSheets;
 import app.morphe.extension.tiktok.settings.preference.SettingsUi;
 import app.morphe.extension.tiktok.settings.Settings;
 
@@ -63,10 +64,10 @@ import java.util.WeakHashMap;
 public final class ShareSheetTools {
     /** One family for everything that touches the sheet, so an export reads as one surface. */
     private static final String FAMILY = ShareModelFilter.FAMILY;
-    private static final String[] CONTACTS_SECTION_IDS = {"48.3.3:kc3"};
-    private static final String[] CONTACTS_LIST_IDS = {"48.3.3:won"};
-    private static final String[] CHANNELS_LIST_IDS = {"48.3.3:fn9"};
-    private static final String[] ACTIONS_LIST_IDS = {"48.3.3:bxc"};
+    private static final String[] CONTACTS_SECTION_IDS = {"48.4.2:kyj"};
+    private static final String[] CONTACTS_LIST_IDS = {"48.4.2:x1t"};
+    private static final String[] CHANNELS_LIST_IDS = {"48.4.2:gar"};
+    private static final String[] ACTIONS_LIST_IDS = {"48.4.2:cmc"};
 
     private static final ResourceIdCache RESOURCE_IDS = new ResourceIdCache();
 
@@ -360,6 +361,7 @@ public final class ShareSheetTools {
         hideByLabel("actions", actions, hidden);
         sizeActions(actions);
         ShareSheetHeight.settle(actions);
+        GlassSheets.shareSheetLaidOut(actions);
     }
 
     /**

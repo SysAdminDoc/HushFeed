@@ -29,6 +29,7 @@ import app.morphe.patches.tiktok.shared.requireLocals
 import app.morphe.util.numberOfParameterRegisters
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
+import com.android.tools.smali.dexlib2.builder.BuilderOffsetInstruction
 import com.android.tools.smali.dexlib2.iface.ClassDef
 import com.android.tools.smali.dexlib2.iface.Method
 import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
@@ -40,6 +41,7 @@ import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.WideLiteralInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
+import com.android.tools.smali.dexlib2.iface.reference.StringReference
 
 private const val EXTENSION = "Lapp/morphe/extension/tiktok/foldable/FoldableSplitView;"
 private const val FEED_ACTIVITY = "Lcom/ss/android/ugc/aweme/main/MainActivity;"
@@ -361,6 +363,62 @@ internal fun MutableMethod.moveSeekBarRoom() {
     addInstruction(call + 1, "invoke-static/range {v$view .. v$view}, $EXTENSION->movePanelRoom(Landroid/view/View;)V")
 }
 
+internal const val PHOTO_STRIP = "Lcom/ss/android/ugc/aweme/ui/feed/photos/assem/PhotoSlideViewPagerComponent;"
+internal const val PHOTO_STRIP_NAME = "photos_view_slide_pager_v2"
+
+/**
+ * The split's lookup of a slideshow's photo strip by its resource name (AwS582S0100000_41_I1 on 48.4.2).
+ * The split leaves sideways drags to the strip it finds, and takes them itself where it finds none.
+ * The fingerprint's string is matched inside longer strings too, and the slideshow's AB setting
+ * names "SlidePhotosViewPagerV2/photos_view_slide_pager_v2" in another Object-returning invoke, so
+ * only a load of exactly the name counts.
+ */
+internal object PhotoStripLookupFingerprint : Fingerprint(
+    returnType = "Ljava/lang/Object;",
+    strings = listOf(PHOTO_STRIP_NAME),
+    custom = { method, _ -> method.loadsPhotoStripName() },
+)
+
+internal fun Method.loadsPhotoStripName(): Boolean =
+    implementation?.instructions?.any { it.getReference<StringReference>()?.string == PHOTO_STRIP_NAME } == true
+
+/** The strip's id, the first one the slideshow looks up as its view is created. */
+internal fun Method.photoStripId(): Int {
+    val instructions = implementation?.instructions?.toList() ?: emptyList()
+    val find = instructions.indexOfFirst {
+        it.opcode == Opcode.INVOKE_VIRTUAL && it.getReference<MethodReference>()?.name == "findViewById"
+    }
+    if (find < 0) throw PatchException("Split view: $definingClass->$name looks up no view.")
+    val register = (instructions[find] as FiveRegisterInstruction).registerD
+    val id = instructions.take(find).lastOrNull {
+        it.opcode.setsRegister() && (it as? OneRegisterInstruction)?.registerA == register
+    } as? WideLiteralInstruction
+    return id?.wideLiteral?.toInt()?.takeIf { it ushr 24 == 0x7f }
+        ?: throw PatchException("Split view: $definingClass->$name looks up its photo strip by no resource id.")
+}
+
+/**
+ * Answers the lookup with [id]. TikTok's build shortens the resource's name, so the lookup finds
+ * nothing and the open comments panel keeps every sideways swipe from the photos.
+ */
+internal fun MutableMethod.findPhotoStripById(id: Int) {
+    val instructions = implementation!!.instructions.toList()
+    val nameLoad = instructions.indexOfFirst { it.getReference<StringReference>()?.string == PHOTO_STRIP_NAME }
+    val lookup = (nameLoad + 1 until instructions.size).firstOrNull { index ->
+        instructions[index].getReference<MethodReference>()?.let {
+            it.returnType == "I" && it.parameterTypes.count { type -> type.toString() == "Ljava/lang/String;" } == 3
+        } == true
+    }
+    if (nameLoad < 0 || lookup == null || instructions.getOrNull(lookup + 1)?.opcode != Opcode.MOVE_RESULT) {
+        throw PatchException("Split view: $definingClass->$name looks up no photo strip by name.")
+    }
+    if (instructions.any { (it as? BuilderOffsetInstruction)?.target?.location?.index == lookup + 2 }) {
+        throw PatchException("Split view: $definingClass->$name branches onto its photo strip's answer.")
+    }
+    val register = getInstruction<OneRegisterInstruction>(lookup + 1).registerA
+    addInstruction(lookup + 2, "const v$register, $id")
+}
+
 /** An instance method that takes a configuration change itself, rather than a declaration. */
 internal fun Method.isConfigurationChange(): Boolean =
     name == "onConfigurationChanged" &&
@@ -430,6 +488,15 @@ val foldableSplitViewPatch = bytecodePatch(
             println("[Foldable split comment view] Left out Comment panel side on ${packageMetadata.versionName}: ${problem.message}")
             null
         }
+        val photoStrip = try {
+            val slideshow = classDefByOrNull(PHOTO_STRIP)?.methods?.singleOrNull { it.name == "onViewCreated" }
+                ?: throw PatchException("Split view: $PHOTO_STRIP creates no view.")
+            PhotoStripLookupFingerprint.method to slideshow.photoStripId()
+        } catch (problem: Exception) {
+            if (packageMetadata.versionName in declaredVersions()) throw problem
+            println("[Foldable split comment view] Left out slideshow swipes on ${packageMetadata.versionName}: ${problem.message}")
+            null
+        }
         listOf(LiveCheck.method to true, ContainerCheck.method to false).forEach { (method, live) ->
             check(AccessFlags.STATIC.isSet(method.accessFlags)) {
                 "Split view: ${method.name} is not static, so p0 is not its first argument."
@@ -447,6 +514,7 @@ val foldableSplitViewPatch = bytecodePatch(
             """)
         }
         feedContainer.registerSplitContainerOnWideWindows(serverRead)
+        photoStrip?.let { (lookup, id) -> lookup.findPhotoStripById(id) }
         mutableClassDefBy(configurationChange.definingClass).methods
             .single { it.isConfigurationChange() }
             .handConfigurationChangesToSplitView()

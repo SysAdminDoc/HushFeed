@@ -52,6 +52,7 @@
       "SAVE_STORY",
       "SAVE_STORY_FROM_SHARE",
       "SAVE_STORY_PICK",
+      "LIVE_PHOTO_STORY_SAVE",
       "PICK_GRID_VIDEOS",
       "DELETE_PICKED_POSTS",
       "SAVE_WHOLE_PROFILE",
@@ -293,6 +294,9 @@
     ],
     "Dark mode": [
       "LITE_DARK_MODE"
+    ],
+    "Decode videos at low priority": [
+      "LOW_PRIORITY_DECODE"
     ],
     "Device privacy guard": [
       "BLOCK_CLIPBOARD_READS",
@@ -708,7 +712,7 @@
       "SEE_THROUGH_BOTTOM_BAR",
       "SEE_THROUGH_VIDEO_IN_WINDOW",
       "PAGES_UNDER_BOTTOM_BAR",
-      "ONLY_FULL_VIDEOS_UNDER_BARS",
+      "FEED_VIDEOS_UNDER_BAR",
       "FLOATING_BOTTOM_BAR",
       "COLLAPSE_BOTTOM_BAR",
       "HIDE_BOTTOM_BAR_LINE",
@@ -717,6 +721,8 @@
       "GLASS_SHEETS",
       "COMMENT_SHEET_OPACITY",
       "COMMENT_SHEET_BLUR",
+      "SHARE_SHEET_OPACITY",
+      "SHARE_SHEET_BLUR",
       "GLASS_VIDEO_BLUR",
       "GLASS_REFRACTION",
       "GLASS_EDGE_LIGHT",
@@ -748,6 +754,7 @@
       "HIDE_STATUS_BAR_IN_LIVE",
       "LIVE_UNDER_STATUS_BAR",
       "TOUCH_TARGET_SCALE",
+      "FEED_BUTTON_SHIFT",
       "HIDE_OPENED_VIDEO_SEARCH",
       "HIDE_OPENED_VIDEO_BACK",
       "HIDE_PROFILE_VIEWS_BUTTON",
@@ -827,7 +834,8 @@
     "Keep unsent messages": [
       "KEEP_UNSENT_MESSAGES",
       "MARK_KEPT_UNSENT_MESSAGES",
-      "MARK_KEPT_UNSENT_WITH_BIN"
+      "MARK_KEPT_UNSENT_WITH_BIN",
+      "LOCAL_MESSAGE_EDITS"
     ],
     "Keep your LIVE's quality up": [
       "KEEP_LIVE_QUALITY_UP"
@@ -1081,11 +1089,14 @@
       "SHARE_ACTION_LAYOUT",
       "LONG_PRESS_ACTION_LAYOUT",
       "SHARE_FULL_HEIGHT",
+      "SHARE_SHEET_HEIGHT",
       "LONG_PRESS_FULL_HEIGHT",
       "SHARE_VISIBLE_ACTIONS",
       "LONG_PRESS_VISIBLE_ACTIONS",
       "HIDE_SHARE_NOT_INTERESTED",
       "SHARE_BLOCK_AUTHOR",
+      "PROFILE_IN_HOLD_MENU",
+      "FEED_TAB_IN_HOLD_MENU",
       "HIDE_SHARE_CONTACTS",
       "SHARE_TAP_COPIES_LINK",
       "HIDE_SHARE_NEW_GROUP",
@@ -1120,7 +1131,8 @@
       "SHOW_ENGAGEMENT_RATE"
     ],
     "Show exact counts": [
-      "SHOW_EXACT_COUNTS"
+      "SHOW_EXACT_COUNTS",
+      "SHORT_COUNTS"
     ],
     "Show follow status": [
       "SHOW_FOLLOW_STATUS",
@@ -1275,6 +1287,7 @@
     "UNREAD_COUNT_VALUES": "Unread counts belong to the account and conversation on this phone.",
     "BOTTOM_VIDEO_ACTIONS": "Runtime state or legacy migration data; not a configurable feature default.",
     "CAPTION_REGULAR_WEIGHT": "Runtime state or legacy migration data; not a configurable feature default.",
+    "ONLY_FULL_VIDEOS_UNDER_BARS": "Runtime state or legacy migration data; not a configurable feature default.",
     "LIVE_LISTEN_SOUND_IGNORED": "Runtime state or legacy migration data; not a configurable feature default.",
     "RECENT_SETTINGS_SEARCHES": "Runtime state or legacy migration data; not a configurable feature default.",
     "RISK_NOTICE_DISMISSED": "Runtime state or legacy migration data; not a configurable feature default.",

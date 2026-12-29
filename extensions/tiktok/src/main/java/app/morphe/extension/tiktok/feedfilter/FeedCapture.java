@@ -10,6 +10,7 @@ import android.os.Build;
 
 import app.morphe.extension.shared.Utils;
 import app.morphe.extension.shared.diagnostics.DiagnosticRedactor;
+import app.morphe.extension.shared.diagnostics.FramePacing;
 import com.ss.android.ugc.aweme.feed.model.Aweme;
 import com.ss.android.ugc.aweme.feed.model.AwemeBizExtKt;
 import com.ss.android.ugc.aweme.feed.model.AwemeStatistics;
@@ -81,16 +82,20 @@ public final class FeedCapture {
         start(BUDGET_BYTES);
     }
 
-    /** A capture with a smaller buffer, so a test can fill it. */
+    /**
+     * A capture with a smaller buffer, so a test can fill it. The main screen's frames are
+     * counted for as long as it runs, and only then.
+     */
     static void start(int budgetBytes) {
         active = new Recording(budgetBytes);
+        FramePacing.start(Utils.getActivity());
     }
 
     /** Ends the capture and hands it back to be saved, or null when none was running. */
     public static Recording stop() {
         Recording recording = active;
         active = null;
-        if (recording != null) recording.stop();
+        if (recording != null) recording.stop(FramePacing.stop());
         return recording;
     }
 
@@ -137,14 +142,18 @@ public final class FeedCapture {
         private long droppedEvents;
         private long droppedBytes;
         private long stoppedAtMs;
+        /** The main screen's frame lines as they stood at the stop, or null while running. */
+        private List<String> frames;
 
         private Recording(int budget) {
             this.budget = budget;
             new SecureRandom().nextBytes(salt);
         }
 
-        private synchronized void stop() {
-            if (stoppedAtMs == 0) stoppedAtMs = System.currentTimeMillis();
+        private synchronized void stop(List<String> frameLines) {
+            if (stoppedAtMs != 0) return;
+            stoppedAtMs = System.currentTimeMillis();
+            frames = new ArrayList<>(frameLines);
         }
 
         private synchronized void add(String event) {
@@ -240,6 +249,7 @@ public final class FeedCapture {
             long droppedNow;
             long droppedBytesNow;
             long stoppedNow;
+            List<String> frameLines;
             synchronized (this) {
                 copy = new ArrayList<>(events);
                 unchangedCopy = new LinkedHashMap<>(unchanged);
@@ -248,7 +258,9 @@ public final class FeedCapture {
                 droppedNow = droppedEvents;
                 droppedBytesNow = droppedBytes;
                 stoppedNow = stoppedAtMs;
+                frameLines = frames;
             }
+            if (frameLines == null) frameLines = FramePacing.current();
             long end = stoppedNow == 0 ? System.currentTimeMillis() : stoppedNow;
             StringBuilder text = new StringBuilder((int) Math.min(Integer.MAX_VALUE - 1024L, usedNow + 2048L));
             text.append("Hushfeed feed capture\n")
@@ -272,8 +284,11 @@ public final class FeedCapture {
                     .append("No rule on, counted only: ").append(counts(noRulesCopy)).append('\n')
                     .append("Verdicts: KEEP stays, HIDE is hidden by the named rule, SPARE matched a rule")
                     .append(" and stays anyway, BACK was hidden and put back, PASS was never checked.\n")
-                    .append("Item and creator codes are a salted hash made for this capture only.\n\n")
-                    .append("Events\n");
+                    .append("Item and creator codes are a salted hash made for this capture only.\n\n");
+            // How long the main screen's frames took while this ran, beside what the filters did.
+            text.append("Frames on the main screen\n");
+            for (String line : frameLines) text.append(line).append('\n');
+            text.append('\n').append("Events\n");
             if (copy.isEmpty()) {
                 text.append("Nothing was recorded. Check that the feed filter patch is in this build")
                         .append(" and that a feed was scrolled while the capture ran.\n");

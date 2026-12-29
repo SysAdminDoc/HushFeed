@@ -67,7 +67,7 @@ internal fun hookTranslateInto() {
 /** The server setting that lists the languages TikTok translates captions live into. */
 private const val LIVE_LANGUAGES = "octr_target_language_code"
 
-/** The class initializer that reads [LIVE_LANGUAGES] into a map of its own (09N3 on 48.3.3). */
+/** The class initializer that reads [LIVE_LANGUAGES] into a map of its own (09N3 on 48.4.2). */
 internal object LiveLanguagesFingerprint : Fingerprint(
     name = "<clinit>",
     returnType = "V",

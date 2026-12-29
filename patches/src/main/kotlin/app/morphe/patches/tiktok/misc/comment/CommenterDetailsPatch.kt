@@ -349,7 +349,7 @@ internal fun Method.replyLabelSite(): ReplyLabelSite {
  * runs right after that write and asks the getter again, into a local nothing reads from there on,
  * so it gets the comment the time was read from without needing a register to hold it across the
  * write: 47.9.3 reuses the comment's register for a flag and a Context before its second layout's
- * write. 48.3.3's row copies the cell into a local first and asks that, so a local whose one write
+ * write. 48.4.2's row copies the cell into a local first and asks that, so a local whose one write
  * in the whole method is a copy of the cell counts as the cell. The getter call has to sit on
  * every path to the write, the cell (p0) is never written,
  * and the write has to fall through to the hook. A jump straight to the instruction after the

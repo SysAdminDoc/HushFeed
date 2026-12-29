@@ -19,24 +19,24 @@ class AccentColorItemsTest {
         val styles = parse(
             """
             <resources>
-              <style name="zl"><item name="aht">#fffe2c55</item><item name="ahu">#99fe2c55</item><item name="ahx">#21fe2c55</item><item name="agt">#ffff4c3a</item><item name="al1">#ff00aa5b</item><item name="a40">#fffe2c55</item></style>
-              <style name="a_c"><item name="ahx">#ffffffff</item><item name="ax_">#ffffffff</item><item name="ayy">#ffb50030</item></style>
-              <style name="zh"><item name="a0x">?attr/aht</item><item name="ea">?attr/a6t</item></style>
-              <style name="zn"><item name="ajl">#fe2c55</item></style>
+              <style name="zl"><item name="akd">#fffe2c55</item><item name="ake">#99fe2c55</item><item name="akh">#21fe2c55</item><item name="agt">#ffff4c3a</item><item name="al1">#ff00aa5b</item><item name="a40">#fffe2c55</item></style>
+              <style name="a_c"><item name="akh">#ffffffff</item><item name="azu">#ffffffff</item><item name="b1i">#ffb50030</item></style>
+              <style name="zh"><item name="a0x">?attr/akd</item><item name="ea">?attr/a6t</item></style>
+              <style name="zn"><item name="am6">#fe2c55</item></style>
             </resources>
             """.trimIndent(),
         )
 
-        val changed = recolorAccentItems(styles, accentTokens("48.3.3"), "#2D7FF9")
+        val changed = recolorAccentItems(styles, accentTokens("48.4.2"), "#2D7FF9")
 
-        assertEquals(setOf("aht", "ahu", "ahx", "ayy", "ajl"), changed)
+        assertEquals(setOf("akd", "ake", "akh", "b1i", "am6"), changed)
         val values = values(styles)
         assertEquals("#ff2d7ff9", values[0])
         assertEquals("the alpha stays", "#99", values[1].take(3))
         assertEquals("the alpha stays", "#21", values[2].take(3))
         assertEquals(
             "danger, ea's green, an unlisted red, white, references and ea itself stay",
-            listOf("#ffff4c3a", "#ff00aa5b", "#fffe2c55", "#ffffffff", "#ffffffff", "?attr/aht", "?attr/a6t"),
+            listOf("#ffff4c3a", "#ff00aa5b", "#fffe2c55", "#ffffffff", "#ffffffff", "?attr/akd", "?attr/a6t"),
             listOf(values[3], values[4], values[5], values[6], values[7], values[9], values[10]),
         )
         assertTrue("a darker red stays darker: ${values[8]}", hsl(rgbOf(values[8])).l < hsl(0x2D7FF9).l)
@@ -111,7 +111,7 @@ class AccentColorItemsTest {
     fun `the tokens are read for exactly the declared builds and any other is refused`() {
         assertEquals(declaredVersions(), ACCENT_TOKENS.keys)
         assertEquals(declaredVersions(), ACCENT_BADGES.keys)
-        assertEquals(14, accentTokens("48.3.3").size)
+        assertEquals(14, accentTokens("48.4.2").size)
         for (version in listOf("47.6.3", "47.4.3", "47.1.4", "47.1.3", "47.0.3", "46.9.3", null)) {
             for (read in listOf(::accentTokens, ::accentBadges)) {
                 try {
@@ -122,7 +122,7 @@ class AccentColorItemsTest {
                 }
             }
         }
-        assertTrue(unreadAccentRefusal("47.1.4").endsWith("The palette is known for TikTok 48.3.3."))
+        assertTrue(unreadAccentRefusal("47.1.4").endsWith("The palette is known for TikTok 48.4.2."))
         assertTrue(incompleteAccentRefusal(setOf("awk", "aha")).contains("aha, awk"))
         assertTrue(renamedPathsRefusal(3, "Accent color").startsWith("Accent color: this TikTok APK"))
         assertTrue(renamedPathsRefusal(3).startsWith("AMOLED dark theme: this TikTok APK"))

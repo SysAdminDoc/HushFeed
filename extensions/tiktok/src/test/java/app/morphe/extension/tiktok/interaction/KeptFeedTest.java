@@ -109,7 +109,7 @@ public class KeptFeedTest {
     public void setUp() {
         Utils.setContext(RuntimeEnvironment.getApplication());
         KeptFeed.restartForTests();
-        KeptFeed.versionForTests = "48.3.3";
+        KeptFeed.versionForTests = "48.4.2";
         KeptFeed.codecForTests = new KeptFeed.Codec() {
             @Override public String write(Object video) throws Exception {
                 Video item = (Video) video;
@@ -367,9 +367,9 @@ public class KeptFeedTest {
         leaveAt(videos(0, 9), 4);
         KeptFeed.Saved saved = KeptFeed.read(KeptFeed.file());
         long hour = 60 * 60 * 1000L;
-        assertNull(KeptFeed.reject(saved, "48.3.3", saved.at + 47 * hour));
-        assertEquals("it's too old", KeptFeed.reject(saved, "48.3.3", saved.at + 49 * hour));
-        assertEquals("a clock set back", "it's too old", KeptFeed.reject(saved, "48.3.3", saved.at - hour));
+        assertNull(KeptFeed.reject(saved, "48.4.2", saved.at + 47 * hour));
+        assertEquals("it's too old", KeptFeed.reject(saved, "48.4.2", saved.at + 49 * hour));
+        assertEquals("a clock set back", "it's too old", KeptFeed.reject(saved, "48.4.2", saved.at - hour));
     }
 
     /** #790 */
@@ -380,12 +380,12 @@ public class KeptFeedTest {
         long hour = 60 * 60 * 1000L;
         for (int hours : new int[]{6, 12, 24, 72}) {
             Settings.KEEP_FOR_YOU_LIST_HOURS.save(String.valueOf(hours));
-            assertNull(hours + " hours", KeptFeed.reject(saved, "48.3.3", saved.at + (hours - 1) * hour));
-            assertEquals(hours + " hours", "it's too old", KeptFeed.reject(saved, "48.3.3", saved.at + (hours + 1) * hour));
+            assertNull(hours + " hours", KeptFeed.reject(saved, "48.4.2", saved.at + (hours - 1) * hour));
+            assertEquals(hours + " hours", "it's too old", KeptFeed.reject(saved, "48.4.2", saved.at + (hours + 1) * hour));
         }
         Settings.KEEP_FOR_YOU_LIST_HOURS.save("a while");
-        assertNull("no number is two days", KeptFeed.reject(saved, "48.3.3", saved.at + 47 * hour));
-        assertEquals("it's too old", KeptFeed.reject(saved, "48.3.3", saved.at + 49 * hour));
+        assertNull("no number is two days", KeptFeed.reject(saved, "48.4.2", saved.at + 47 * hour));
+        assertEquals("it's too old", KeptFeed.reject(saved, "48.4.2", saved.at + 49 * hour));
     }
 
     /** #790: TikTok started on another tab, and Refresh For You came before the feed was ever up. */

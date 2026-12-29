@@ -376,6 +376,12 @@ public class DownloadsPreferenceCategory extends ConditionalPreferenceCategory {
             addPreference(new TogglePreference(context, "Pick which stories to save",
                     "When someone has more than one story, saving asks which ones to keep. The story "
                             + "you're watching is already checked.", Settings.SAVE_STORY_PICK));
+            // #835: a Live Photo story kept moving, as one Motion Photo or the clip beside its still.
+            addPreference(new ChoicePreference(context, "Live Photo stories save as", Settings.LIVE_PHOTO_STORY_SAVE,
+                    new String[]{"Still only", "Still and clip", "Motion Photo"},
+                    new String[]{"still", "still_and_clip", "motion_photo"})
+                    .withNote("A Motion Photo is one picture that plays its moment in Google Photos and "
+                            + "Samsung Gallery. Still and clip saves an MP4 beside the picture."));
         }
         if (SettingsStatus.subtitleToolsEnabled) {
             addPreference(new SectionHeadingPreference(context, "Subtitles"));

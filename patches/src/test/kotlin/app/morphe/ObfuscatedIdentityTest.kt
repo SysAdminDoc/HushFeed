@@ -28,8 +28,8 @@ class ObfuscatedIdentityTest {
     @Test
     fun `java binary class names are inventoried as exact tokens`() {
         assertEquals(
-            setOf("X.167u"),
-            identitiesIn("""Class.forName("X.167u")""", extensionTree = true),
+            setOf("X.1IFO"),
+            identitiesIn("""Class.forName("X.1IFO")""", extensionTree = true),
         )
         assertTrue(
             identitiesIn("""Class.forName("LX.0Lze")""", extensionTree = true).isEmpty(),
@@ -164,10 +164,10 @@ class ObfuscatedIdentityTest {
         /** A whole name of the shape [MEMBER_LITERAL] finds: `LIZ`, `LJFF`, `LL`. */
         val MEMBER_NAME = Regex("""L[IJLZF]{1,19}""")
 
-        /** A class R8 named for one build: `LX/0lIg;`, or a merged lambda group `LY/...;`. */
+        /** A class R8 named for one build: `LX/0oZO;`, or a merged lambda group `LY/...;`. */
         val OBFUSCATED_TYPE = Regex("""L[XY]/[0-9A-Za-z_$]+;""")
 
-        /** The Java binary spelling of an R8 class name: `X.0FVX`. */
+        /** The Java binary spelling of an R8 class name: `X.0Gh6`. */
         val JAVA_BINARY_TYPE = Regex("""(?<![0-9A-Za-z_$])X\.[0-9A-Za-z]{4}(?![0-9A-Za-z_$])""")
 
         /** A member name of the shape R8 gives TikTok's: `"LIZ"`, `"LJFF"`, `"LLJJIJIIJIL"`. */

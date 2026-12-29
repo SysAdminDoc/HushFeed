@@ -59,7 +59,7 @@ internal object FeedCacheRequestFingerprint : Fingerprint(
 
 /**
  * Where For You leaves the videos nobody saw as it closes. The holder is told apart by what its
- * own hand-over reports, and the write by its shape. On 48.3.3 it is LX/06Hf;->LJ.
+ * own hand-over reports, and the write by its shape. On 48.4.2 it is LX/06kS;->LJ.
  */
 internal object UnwatchedFeedStashFingerprint : Fingerprint(
     returnType = "V",

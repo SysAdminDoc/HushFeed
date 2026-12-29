@@ -24,7 +24,7 @@ private const val JSON_OBJECT = "Lorg/json/JSONObject;"
 private const val STRING = "Ljava/lang/String;"
 
 /**
- * The request a LIVE web page makes through TikTok's LIVE "fetch" bridge (X.1JrZ.apply on 48.3.3,
+ * The request a LIVE web page makes through TikTok's LIVE "fetch" bridge (X.1FHN.apply on 48.4.2,
  * #552). Viewer rankings and a battle's contributors are such pages: each asks for its own list,
  * so the server's answer goes to the page without passing TikTok's decoders or formatters. The
  * method sends the request by post or get, times it, and makes JSON of the answer's bytes.
@@ -115,7 +115,7 @@ internal const val PREFETCH_WORKER = "Lcom/bytedance/lynx/hybrid/prefetch/bridge
 
 /**
  * Viewer rankings opens with a list a worker fetched for it beforehand (audience-rank's
- * prefetch.js on 48.3.3, #552), so that request never goes through the page's own. The worker
+ * prefetch.js on 48.4.2, #552), so that request never goes through the page's own. The worker
  * hands its list to one of these two, whole or in parts, and the page is given what they keep.
  */
 internal val PREFETCH_SAVES = setOf("save", "saveSegmenting")

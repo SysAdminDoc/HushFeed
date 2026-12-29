@@ -305,9 +305,10 @@ private fun file(path: String, sha256: String) = ResourceFileContract(path, sha2
 // 2026-12-09). 48.2.3 rebuilt the avmdl relay and kept the rest (read 2026-12-13). 48.3.2 rebuilt
 // the log monitor and the avmdl relay, ships none of the Microblink card scanner's 13 files in the
 // universal APK or the bundle, and kept the rest (read 2026-12-18). 48.3.3's universal APK
-// kept every file listed here byte for byte (read 2026-12-21). The strip still scans
+// kept every file listed here byte for byte (read 2026-12-21). 48.4.2 rebuilt the log monitor
+// and the avmdl relay and kept the rest (read 2026-12-28). The strip still scans
 // assets/microblink, so a build that brings them back matches no set here.
-private const val REVIEWED_BUILD = "48.3.3"
+private const val REVIEWED_BUILD = "48.4.2"
 
 private val c2paArm64Files = listOf(
     file("lib/arm64-v8a/libtt_c2pa_sdk.so", "4b4b8e8435f9d1786b5e54c13690ca7b728bd976abd10c3ccf67a257fcd9b763"),
@@ -319,22 +320,23 @@ private val c2paArmeabiFiles = listOf(
     file("lib/armeabi-v7a/libtt_c2pa_sdk_d.so", "a96af4a99de68503234e3ab658d9702ac436ae1e0650dc5551e4e29a89700b0c"),
 )
 
-// 48.3.2 and 48.3.3 (APKMirror's universal APKs, read 2026-12-18 and 2026-12-21; 48.2.1 and
-// 48.2.3 shared another pair).
+// 48.4.2 (APKMirror's universal APK, read 2026-12-28; 48.3.2 and 48.3.3 shared another pair, as
+// did 48.2.1 and 48.2.3).
 // The split bundle holds the universal APK's bytes for every file it carries.
 private val monitorFiles = listOf(
-    file("lib/arm64-v8a/libartlog_monitor.so", "50ebf04ab7a339980d63573f9d7d2282f65111452ec5767844de5589c75447fb"),
-    file("lib/armeabi-v7a/libartlog_monitor.so", "facec47fd0bc606f49d8b09906c7796f1d91525a157a28fa8b3ddbf2cfb00184"),
+    file("lib/arm64-v8a/libartlog_monitor.so", "bbf2626e2bbe9a08dbb8ad2756b5cc6cdef7a77388f92f6ead2fc66d439425c1"),
+    file("lib/armeabi-v7a/libartlog_monitor.so", "1944ad890ab59cc406b49383e2a25f2ddf4494dd337b1c5fc18b0f4c80e9cffa"),
 )
 
-// APKMirror also sells TikTok as a split bundle (tiktok-48-3-3, "arm64-v8a + armeabi-v7a",
-// 120-640dpi, read on 2026-12-21, base.apk and 86 feature splits where 48.3.2's had 45). Morphe
-// Manager and the desktop CLI merge every split in one, and every file the merged APK shares with
-// the universal APK is byte-identical. 48.3.3's bundle leaves out only the armeabi-v7a copies of
-// the effect and editor plugins, the C2PA debug library, the speech epg and spg libraries and
-// every P2P relay library, as 48.2.3's did (48.3.2's left out the arm64 plugins, debug library and
-// avmdl relay too). Each bundle profile is the universal APK's profile less those files. It keeps
-// 27 languages.
+// APKMirror also sells TikTok as a split bundle (tiktok-48-4-2, "arm64-v8a + armeabi-v7a",
+// 120-640dpi, read on 2026-12-28, base.apk and 43 feature splits where 48.3.3's had 86: it drops
+// 15 on-demand modules, df_live_p2p, df_player and df_camera among them, and adds df_feed_biz).
+// Morphe Manager and the desktop CLI merge every split in one, and every file the merged APK
+// shares with the universal APK is byte-identical. 48.4.2's bundle leaves out both C2PA debug
+// libraries, all four effect and editor plugins, every P2P relay library on both ABIs and the
+// armeabi-v7a speech epg and spg libraries (48.3.3's kept the arm64 plugins, debug library and
+// relay). Each bundle profile is the universal APK's profile less those files. It keeps 25
+// languages.
 
 /**
  * [profile] without [absent], every one of which it must list: its build's split bundle. A bundle
@@ -357,6 +359,7 @@ internal val coreAssetProfiles = listOf(
     coreAssets,
     bundleOf(
         coreAssets,
+        "lib/arm64-v8a/libtt_c2pa_sdk_d.so",
         "lib/armeabi-v7a/libtt_c2pa_sdk_d.so",
     ),
 )
@@ -379,6 +382,8 @@ internal val studioAssetProfiles = listOf(
     studioAssets,
     bundleOf(
         studioAssets,
+        "lib/arm64-v8a/libeffect_plugin.so",
+        "lib/arm64-v8a/libttvesdk_plugin.so",
         "lib/armeabi-v7a/libeffect_plugin.so",
         "lib/armeabi-v7a/libttvesdk_plugin.so",
     ),
@@ -397,9 +402,9 @@ internal val liveAssetProfiles = listOf(
 private val p2pRelay = ResourceProfile(
     "TikTok $REVIEWED_BUILD",
     listOf(
-        file("lib/arm64-v8a/libavmdlp2pv2.so", "c3f44a4406630a3dda78f5a56228e7ef6a9bbf94dbbbbe472b01c5e5a914a5c6"),
+        file("lib/arm64-v8a/libavmdlp2pv2.so", "4dce3a364f53ab5a4a74234a35f73523bae44800820ff609b648403d97c481db"),
         file("lib/arm64-v8a/libp2plivevdp.so", "ed35b032fac7c169860d3f37bc3be1933df9bddc8ac6785413f9608945946337"),
-        file("lib/armeabi-v7a/libavmdlp2pv2.so", "c0079b9169ed01cfff475b5f1026bc8f309ff818d2cb848676e035b4a21c3503"),
+        file("lib/armeabi-v7a/libavmdlp2pv2.so", "1da49d6638bc2a0cf3874f8adc3c963b127700a403661f7d8c0cbdcac6465400"),
         file("lib/armeabi-v7a/libp2plivevdp.so", "dd8a626f8b0efe36a883096923bed56ecb457e9408b26262c844442901dc1d09"),
         // The LIVE relay's own base and NAT punch libraries (#70). Only libp2plivevdp needs
         // libbase_live, and nothing links libpunch. libbase_live is also df_live_p2p's load probe,
@@ -416,6 +421,10 @@ internal val p2pRelayProfiles = listOf(
     p2pRelay,
     bundleOf(
         p2pRelay,
+        "lib/arm64-v8a/libavmdlp2pv2.so",
+        "lib/arm64-v8a/libp2plivevdp.so",
+        "lib/arm64-v8a/libbase_live.so",
+        "lib/arm64-v8a/libpunch.so",
         "lib/armeabi-v7a/libavmdlp2pv2.so",
         "lib/armeabi-v7a/libp2plivevdp.so",
         "lib/armeabi-v7a/libbase_live.so",
@@ -456,16 +465,16 @@ internal val languageInventories = listOf(
             "ru", "sk", "sl", "sq", "sv", "sw", "ta", "te", "th", "tr", "uk", "ur", "uz", "vi", "zh", "zu",
         ),
         pathManifestSha256 = "38f412319f00a31a025e03095ea9bf4266b412c2322d2a6b0b4a031a073b0c08",
-        contentManifestSha256 = setOf("a0694160deff9f537a4d8bb5cd2e47f3fb79bd372b2c68455071d7da3bc386b5"),
+        contentManifestSha256 = setOf("7f95aeb8ddd71aa3f58c0f33cf1434c4e6f3da06bee3cbfbac48879fbe9dceac"),
     ),
-    // The split bundle: 27 language directories and 106 files. The Hebrew split (he and iw) comes
-    // and goes: 47.8.3, 47.9.3 and 48.3.3 have it, 47.9.1, 47.9.2 and 48.0.2 to 48.3.2 don't.
+    // The split bundle: 25 language directories and 102 files. The Hebrew split (he and iw) comes
+    // and goes: 47.8.3, 47.9.3 and 48.3.3 have it, 47.9.1, 47.9.2, 48.0.2 to 48.3.2 and 48.4.2 don't.
     LanguageInventoryContract(
         directories = setOf(
-            "ar", "de", "en", "es", "et", "fi", "fr", "he", "hi", "hu", "id", "in", "it", "iw",
+            "ar", "de", "en", "es", "et", "fi", "fr", "hi", "hu", "id", "in", "it",
             "ja", "ko", "ms", "nl", "pl", "pt", "ru", "sv", "th", "tr", "uk", "vi", "zh",
         ),
-        pathManifestSha256 = "1b372a3b46779664920ebc1031ca38eb787dce81da9089a5867723290041dcac",
-        contentManifestSha256 = setOf("eb1d6747f34f643448d23616d6efb116d148b0686470366c5dcfc01556d7bc6f"),
+        pathManifestSha256 = "33aad0753feebf540e226b415eecfc59323d40f7b52dfc70a06bd278e7acc9a6",
+        contentManifestSha256 = setOf("446a4a9cea0fd67022c5ff747f77e3ca8e4a2e5a3332cb46a9390bd1e7d9e30d"),
     ),
 )

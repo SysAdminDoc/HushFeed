@@ -231,6 +231,10 @@ public class FeedCaptureTest {
         assertTrue(text, lines[11].startsWith("Verdicts: KEEP stays, HIDE "));
         int events = Arrays.asList(lines).indexOf("Events");
         assertTrue(text, events > 11);
+        // The main screen's frames come just before the events, what the capture counted of them.
+        int frames = Arrays.asList(lines).indexOf("Frames on the main screen");
+        assertTrue(text, frames > 11 && frames < events);
+        assertTrue(text, lines[frames + 1].startsWith("frames: "));
         assertTrue(text, lines[events + 1].startsWith("+"));
         assertTrue(text, text.endsWith("\n"));
 

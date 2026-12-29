@@ -30,19 +30,32 @@ public final class SettingsHeaderPreference extends Preference {
         CAPTION
     }
 
+    /** Tags of the bar's parts, for the tests and the device walk. */
+    static final String PAGE_NAME_TAG = "hushfeed_bar_page_name";
+    static final String SEARCH_TITLE_TAG = "hushfeed_bar_search_title";
+    static final String SEARCH_BUTTON_TAG = "hushfeed_bar_search";
+
     private final Kind kind;
     private final String heading;
     private final String detail;
     private final Runnable backAction;
-    private TextView titleView;
+    private Runnable searchAction;
+    private View brandView;
+    private TextView pageNameView;
+    private TextView searchTitleView;
+    private View searchButton;
 
     /**
-     * The main page's bar. It carries the back arrow alone, as every Hush package's does
-     * (HushGram's SettingsDialog): whether Hushfeed is on, paused or owed a restart stays in sight
-     * on the page itself, in its status card and the green button while a restart is owed.
+     * The settings' bar, on the main page and a category's alike (HushGram's SettingsDialog, the
+     * 2026-12-28 redesign): Back, then Hushfeed's logo and name on the main page or the page's
+     * own name on a category's, and the search button at the end, which opens the search field
+     * folded away under it. Whether Hushfeed is on, paused or owed a restart stays in sight on the
+     * page itself, in its status card and the green button while a restart is owed.
      */
-    public static SettingsHeaderPreference master(Context context, Runnable backAction) {
-        return new SettingsHeaderPreference(context, Kind.MASTER, BRAND_MARK, null, backAction);
+    public static SettingsHeaderPreference master(Context context, Runnable backAction, Runnable searchAction) {
+        SettingsHeaderPreference bar = new SettingsHeaderPreference(context, Kind.MASTER, BRAND_MARK, null, backAction);
+        bar.searchAction = searchAction;
+        return bar;
     }
 
     public static SettingsHeaderPreference section(Context context, String title, Runnable backAction) {
@@ -81,37 +94,116 @@ public final class SettingsHeaderPreference extends Preference {
     }
 
     private View createMasterHeader() {
-        LinearLayout header = createHeader(getContext(), heading, backAction, true);
-        titleView = header.findViewWithTag("hushfeed_page_title");
+        Context context = getContext();
+        LinearLayout header = createHeader(context, null, backAction, true);
+        LinearLayout toolbar = header.findViewWithTag("hushfeed_toolbar");
+        toolbar.setPaddingRelative(0, 0, SettingsUi.dp(context, 4), 0);
+
+        LinearLayout brand = SettingsHeader.brand(context);
+        brandView = brand;
+        LinearLayout.LayoutParams brandSpace = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1);
+        brandSpace.setMarginStart(SettingsUi.dp(context, 4));
+        toolbar.addView(brand, brandSpace);
+
+        // A category's name, in plain text by Back: the gradient is Hushfeed's own, and the page
+        // used to carry its name in a row of its own under the tabs.
+        pageNameView = barText(context, PAGE_NAME_TAG);
+        toolbar.addView(pageNameView, barTextSpace(context));
+        searchTitleView = barText(context, SEARCH_TITLE_TAG);
+        searchTitleView.setText(L10n.t(context, "Search settings"));
+        toolbar.addView(searchTitleView, barTextSpace(context));
+
+        ImageView find = new ImageView(context);
+        find.setTag(SEARCH_BUTTON_TAG);
+        find.setContentDescription(L10n.t(context, "Search settings"));
+        SettingsUi.markAsButton(find);
+        // A 24 dp magnifier in the middle of its 48 dp target.
+        find.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        int inset = SettingsUi.dp(context, 12);
+        find.setPadding(inset, inset, inset, inset);
+        find.setImageDrawable(SettingsIcons.icon(context, SettingsIcons.SEARCH, SettingsUi.textPrimary()));
+        find.setFocusable(true);
+        android.graphics.drawable.LayerDrawable findSurface = new android.graphics.drawable.LayerDrawable(
+                new Drawable[]{new android.graphics.drawable.ColorDrawable(SettingsUi.background()),
+                        SettingsUi.focusRing(context, SettingsUi.RADIUS_CONTROL)});
+        find.setBackground(SettingsUi.pressAndFocusOver(context, SettingsUi.RADIUS_CONTROL, findSurface));
+        find.setOnClickListener(view -> { if (searchAction != null) searchAction.run(); });
+        searchButton = find;
+        toolbar.addView(find, new LinearLayout.LayoutParams(SettingsUi.dp(context, 48), SettingsUi.dp(context, 48)));
         return header;
+    }
+
+    /** A plain title for the bar: a page's name or the search's, 20 sp medium on one line. */
+    private static TextView barText(Context context, String tag) {
+        TextView text = new TextView(context);
+        text.setTag(tag);
+        text.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, SettingsHeader.NAME_SP);
+        text.setTypeface(android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL));
+        text.setTextColor(SettingsUi.textPrimary());
+        text.setSingleLine(true);
+        text.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        text.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
+        // Next to the back arrow in a right-to-left layout too, not at the bar's far end.
+        text.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
+        SettingsUi.markHeading(text);
+        text.setVisibility(View.GONE);
+        return text;
+    }
+
+    private static LinearLayout.LayoutParams barTextSpace(Context context) {
+        LinearLayout.LayoutParams space = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1);
+        space.setMarginStart(SettingsUi.dp(context, 8));
+        return space;
     }
 
     @Override
     protected void onBindView(View view) {
         super.onBindView(view);
-        if (kind == Kind.MASTER) titleView = view.findViewWithTag("hushfeed_page_title");
+        if (kind != Kind.MASTER) return;
+        brandView = view.findViewWithTag(SettingsHeader.BRAND);
+        pageNameView = view.findViewWithTag(PAGE_NAME_TAG);
+        searchTitleView = view.findViewWithTag(SEARCH_TITLE_TAG);
+        searchButton = view.findViewWithTag(SEARCH_BUTTON_TAG);
     }
 
     /**
-     * Lets go of the bar's title once the page's views are gone. The preference outlives them on a
-     * page another one opened over, and its title holds the whole old page through its parents;
+     * Lets go of the bar's views once the page's views are gone. The preference outlives them on a
+     * page another one opened over, and its views hold the whole old page through their parents;
      * the bar built for the page's next view finds its own.
      */
     void forgetViews() {
-        titleView = null;
+        brandView = null;
+        pageNameView = null;
+        searchTitleView = null;
+        searchButton = null;
     }
 
     /**
-     * The bar's title: [searchTitle] while a search is typed, else the page's name, which it
-     * leaves off while the header below shows that name. Hidden rather than gone, so the bar keeps
-     * its height and the rows don't jump.
+     * What the bar shows beside Back: [searchTitle] while a search is open, else [pageName] on a
+     * category's page, else Hushfeed's logo and name. One of the three at a time. The search button
+     * shows while there's a page of settings to search from, so not while a search is open.
      */
-    public void showTitle(CharSequence searchTitle, boolean headerNameShown) {
-        if (titleView == null) return;
-        CharSequence text = searchTitle != null ? searchTitle : heading;
-        if (!android.text.TextUtils.equals(titleView.getText(), text)) titleView.setText(text);
-        int visibility = searchTitle == null && headerNameShown ? View.INVISIBLE : View.VISIBLE;
-        if (titleView.getVisibility() != visibility) titleView.setVisibility(visibility);
+    public void showTitle(CharSequence searchTitle, CharSequence pageName) {
+        boolean searching = searchTitle != null;
+        boolean named = !searching && pageName != null;
+        if (searchTitleView != null) {
+            if (searching && !android.text.TextUtils.equals(searchTitleView.getText(), searchTitle)) {
+                searchTitleView.setText(searchTitle);
+            }
+            show(searchTitleView, searching);
+        }
+        if (pageNameView != null) {
+            // A new text asks for a layout, which a scroll in the middle of one shouldn't.
+            if (named && !android.text.TextUtils.equals(pageNameView.getText(), pageName)) pageNameView.setText(pageName);
+            show(pageNameView, named);
+        }
+        if (brandView != null) show(brandView, !searching && !named);
+        if (searchButton != null) show(searchButton, !searching);
+    }
+
+    private static void show(View view, boolean shown) {
+        int visibility = shown ? View.VISIBLE : View.GONE;
+        if (view.getVisibility() != visibility) view.setVisibility(visibility);
     }
 
     private View createSectionHeader() { return createHeader(getContext(), heading, backAction); }
@@ -144,6 +236,9 @@ public final class SettingsHeaderPreference extends Preference {
                         SettingsUi.focusRing(context, SettingsUi.RADIUS_CONTROL)});
         back.setBackground(SettingsUi.pressAndFocusOver(context, SettingsUi.RADIUS_CONTROL, backSurface));
         toolbar.addView(back, new LinearLayout.LayoutParams(SettingsUi.dp(context, 48), SettingsUi.dp(context, 48)));
+        header.addView(toolbar, new LinearLayout.LayoutParams(-1, -2));
+        // The settings' own bar fills the rest itself: see createMasterHeader.
+        if (compact) return header;
         TextView heading = SettingsUi.text(context, title, headingSizeSp(context, title),
                 SettingsUi.textPrimary(), 1);
         heading.setTag("hushfeed_page_title");
@@ -151,13 +246,12 @@ public final class SettingsHeaderPreference extends Preference {
         heading.setHyphenationFrequency(android.text.Layout.HYPHENATION_FREQUENCY_NONE);
         SettingsUi.markHeading(heading);
         ShimmerTitle.wear(heading);
-        boolean stacked = !compact && context.getResources().getConfiguration().fontScale >= 1.3f;
+        boolean stacked = context.getResources().getConfiguration().fontScale >= 1.3f;
         if (!stacked) {
             LinearLayout.LayoutParams titleParams = new LinearLayout.LayoutParams(0, -2, 1);
             titleParams.setMarginStart(SettingsUi.dp(context, 12));
             toolbar.addView(heading, titleParams);
         }
-        header.addView(toolbar, new LinearLayout.LayoutParams(-1, -2));
         if (stacked) {
             heading.setPaddingRelative(SettingsUi.dp(context, 16), 0, SettingsUi.dp(context, 16), 0);
             header.addView(heading, new LinearLayout.LayoutParams(-1, -2));

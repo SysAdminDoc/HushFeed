@@ -1881,7 +1881,7 @@ public class SettingsPagesTest {
     }
 
     @Test @Config(qualifiers = "de-rDE-w480dp-h960dp-night-mdpi", fontScale = 2f)
-    public void aPageNameUsesTheHostWidthAndGivesARecycledMenuRowItsLayoutBack() {
+    public void aPagesHeadIsASpacerAndGivesARecycledMenuRowItsLayoutBack() {
         try (var owner = Robolectric.buildActivity(PageActivity.class).setup().visible()) {
             Activity activity = owner.get();
             Utils.setContext(activity);
@@ -1893,19 +1893,13 @@ public class SettingsPagesTest {
             TextView title = row.findViewById(android.R.id.title);
             View labels = (View) title.getParent();
             View frame = row.findViewById(android.R.id.icon_frame);
-            for (int width : new int[]{480, 320, 480}) {
-                row.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
-                        View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
-                row.layout(0, 0, width, row.getMeasuredHeight());
-                assertPageName(title);
-                assertEquals("Kommentare fits across the page", 1, title.getLineCount());
-                if (width == 320) {
-                    assertTrue("the tile crowds the name", frame.getBottom() <= labels.getTop());
-                } else {
-                    assertTrue("the name fits beside the tile", frame.getRight() <= labels.getLeft());
-                    assertTrue("the title grew taller than one row", row.getHeight() <= 80);
-                }
-            }
+            // HushGram's 2026-12-28 pages: the bar names the page, so its head is about 10 dp of air.
+            row.measure(View.MeasureSpec.makeMeasureSpec(480, View.MeasureSpec.EXACTLY),
+                    View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+            row.layout(0, 0, 480, row.getMeasuredHeight());
+            assertEquals("the page's head isn't a 10 dp spacer", 10, row.getHeight());
+            assertEquals(View.GONE, title.getVisibility());
+            assertEquals(View.GONE, frame.getVisibility());
             menu.setHero(false);
             menu.setSelectable(true);
             menu.setCompact(true);
@@ -1929,7 +1923,7 @@ public class SettingsPagesTest {
             layout(page.getView(), 360, 800);
             Shadows.shadowOf(Looper.getMainLooper()).idle();
             UiCapture.save(page.getView(), "pages/dark/backup-german-large.png", 360, 800);
-            TextView heading = menuTitle(page, "section_backup");
+            TextView heading = barPageName(page);
             assertNotNull(heading);
             assertEquals("the page title is not in German, so this proves nothing",
                     "Sichern und wiederherstellen", heading.getText().toString());
@@ -1961,7 +1955,7 @@ public class SettingsPagesTest {
             layout(page.getView(), 320, 800);
             Shadows.shadowOf(Looper.getMainLooper()).idle();
 
-            TextView heading = menuTitle(page, "section_comments");
+            TextView heading = barPageName(page);
             assertNotNull(heading);
             assertEquals("the page title is not in Spanish, so this proves nothing",
                     "Comentarios", heading.getText().toString());
@@ -1986,7 +1980,7 @@ public class SettingsPagesTest {
             layout(page.getView(), 320, 800);
             Shadows.shadowOf(Looper.getMainLooper()).idle();
             assertNoPurposeLine(page, "section_comments");
-            TextView title = menuTitle(page, "section_comments");
+            TextView title = barPageName(page);
             assertNotNull(title);
             assertPageName(title);
             assertRowsReadable(page.getView().findViewById(android.R.id.list), 48);
@@ -2024,7 +2018,7 @@ public class SettingsPagesTest {
                 TikTokPreferenceFragment page = attachSection(activity, section);
                 layout(page.getView(), 320, 800);
                 Shadows.shadowOf(Looper.getMainLooper()).idle();
-                TextView heading = menuTitle(page, "section_" + section.toLowerCase(java.util.Locale.ROOT));
+                TextView heading = barPageName(page);
                 assertNotNull(section, heading);
                 assertPageName(heading);
                 assertRowsReadable(page.getView().findViewById(android.R.id.list), 48);
@@ -2062,7 +2056,7 @@ assertEquals(View.LAYOUT_DIRECTION_RTL, configuration.getLayoutDirection());
             assertRowsReadable(page.getView().findViewById(android.R.id.list), 48);
             assertTrue("no switch row was on screen, so this proves nothing",
                     assertSwitchRowsReflowed(page.getView().findViewById(android.R.id.list), true) > 0);
-            TextView heading = menuTitle(page, "section_comments");
+            TextView heading = barPageName(page);
             assertNotNull(heading);
             assertPageName(heading);
             UiCapture.save(page.getView(), "pages/dark/rtl-large.png", 320, 800);
@@ -2075,7 +2069,7 @@ assertEquals(View.LAYOUT_DIRECTION_RTL, configuration.getLayoutDirection());
                 layout(other.getView(), 320, 800);
                 Shadows.shadowOf(Looper.getMainLooper()).idle();
                 forceRtl(other.getView());
-                TextView title = menuTitle(other, "section_" + section.toLowerCase(java.util.Locale.ROOT));
+                TextView title = barPageName(other);
                 assertNotNull(section, title);
                 assertPageName(title);
                 assertRowsReadable(other.getView().findViewById(android.R.id.list), 48);
@@ -2110,7 +2104,7 @@ assertEquals(View.LAYOUT_DIRECTION_RTL, configuration.getLayoutDirection());
             layout(page.getView(), 320, 800);
 assertEquals(View.LAYOUT_DIRECTION_RTL, configuration.getLayoutDirection());
             assertBackArrowPointsTheWayTheReaderReads(page.getView());
-            TextView heading = menuTitle(page, "section_comments");
+            TextView heading = barPageName(page);
             assertNotNull(heading);
             assertPageName(heading);
             assertRowsReadable(page.getView().findViewById(android.R.id.list), 48);
@@ -2703,23 +2697,30 @@ assertEquals(View.LAYOUT_DIRECTION_RTL, configuration.getLayoutDirection());
         return null;
     }
 
-    /** The page's name must be visible in full, including names longer than the space by the icon. */
+    /** The open page's name, which the bar carries now that the page's head is only air. */
+    private static TextView barPageName(TikTokPreferenceFragment page) {
+        TextView name = page.getView().findViewWithTag("hushfeed_bar_page_name");
+        assertNotNull("the bar has no page name", name);
+        return name;
+    }
+
+    /**
+     * The bar names the open page on one line, shown, inside the bar and not cut at the top or
+     * bottom at any text size. A name longer than the bar ends in an ellipsis, as HushGram's
+     * does, and TalkBack still reads the whole of it.
+     */
     private static void assertPageName(TextView name) {
         assertNotNull(name);
-        assertTextFits(name);
-        android.text.Layout layout = name.getLayout();
         String label = String.valueOf(name.getText());
-        assertEquals(label, label.length(), layout.getLineEnd(layout.getLineCount() - 1));
-        int width = name.getWidth() - name.getCompoundPaddingLeft() - name.getCompoundPaddingRight();
-        for (int line = 0; line < layout.getLineCount(); line++) {
-            assertEquals(label, 0, layout.getEllipsisCount(line));
-            assertTrue(label + " extends beyond the title", layout.getLineMax(line) <= width + 1);
-        }
-        assertNoBreakInsideAWordThatFits(name);
-        View labels = (View) name.getParent();
-        View row = (View) labels.getParent();
-        assertTrue(label, labels.getLeft() >= 0 && labels.getRight() <= row.getWidth());
-        assertTrue(label, labels.getTop() >= 0 && labels.getBottom() <= row.getHeight());
+        assertEquals(label + " is not shown in the bar", View.VISIBLE, name.getVisibility());
+        assertNotNull(label, name.getLayout());
+        assertEquals(label, 1, name.getLineCount());
+        assertTrue(label, name.getWidth() > 0);
+        assertTrue(label + " is cut at the top or bottom", name.getHeight() >= name.getCompoundPaddingTop()
+                + name.getLayout().getHeight() + name.getCompoundPaddingBottom());
+        View bar = (View) name.getParent();
+        assertTrue(label, name.getLeft() >= 0 && name.getRight() <= bar.getWidth());
+        assertTrue(label, name.getTop() >= 0 && name.getBottom() <= bar.getHeight());
     }
 
     /** An open page's head is its tile and name only: the purpose line stays on the main page. */
@@ -2756,7 +2757,8 @@ assertEquals(View.LAYOUT_DIRECTION_RTL, configuration.getLayoutDirection());
             TextView title = row.findViewById(android.R.id.title);
             if (item instanceof app.morphe.extension.tiktok.settings.preference.SettingsMenuPreference
                     && ((app.morphe.extension.tiktok.settings.preference.SettingsMenuPreference) item).isHero()) {
-                assertPageName(title);
+                // The page names itself in the bar; its head row is a bare spacer.
+                assertTrue("the page's head row still shows its name", title == null || !title.isShown());
                 continue;
             }
             if (title != null && title.getLayout() != null) assertTextFits(title);

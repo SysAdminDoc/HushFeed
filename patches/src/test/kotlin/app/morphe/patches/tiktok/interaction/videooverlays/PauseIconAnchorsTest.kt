@@ -60,7 +60,7 @@ class PauseIconAnchorsTest {
                     it.getReference<MethodReference>()?.let { call -> call.definingClass == "Landroid/view/View;" && call.name == "animate" } == true
                 })
                 if (type == PLAY_BUTTON_COMPONENT) {
-                    // The component asks its own getter, then fades in to its answer, or on 48.3.3 to the
+                    // The component asks its own getter, then fades in to its answer, or on 48.4.2 to the
                     // same 0.3 R8 folded in for the answer it proved constant.
                     val getter = getters.single()
                     val asked = (at - 1 downTo 0).firstOrNull { code[it].getReference<MethodReference>()?.name == getter.name }

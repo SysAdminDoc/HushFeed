@@ -540,6 +540,15 @@ public final class AutoStreak {
         }
     }
 
+    /** From the quick reply, as it hands the message to TikTok's older sender, which never answers. */
+    public static void quickReplyHandedOver(Object receiver) {
+        try {
+            StreakMessenger.quickReplyHandedOver(receiver);
+        } catch (RuntimeException | LinkageError unreadable) {
+            Logger.printException(() -> "Auto streak: the older sender's hand-off unreadable", unreadable);
+        }
+    }
+
     /**
      * From {@link AutoStreakReceiver}: an alarm, a reboot, an update, a clock change or a working
      * connection coming back.
@@ -1349,6 +1358,9 @@ public final class AutoStreak {
                         + ", dispatch reserved today=" + day(now).equals(record.dispatchDay)) + own);
             }
             lines.add("Delivery: DISPATCHED once TikTok's send says it went, UNCONFIRMED when it never answered");
+            if (StreakMessenger.olderSenderSeen) {
+                lines.add("Quick reply: TikTok's older sender, which never answers, so a clean hand-off counts as sent");
+            }
             // The chats stay out: a missed try is its time, why and which of the day's tries.
             JSONArray kept = missed();
             lines.add("Missed tries kept: " + kept.length());
@@ -1394,18 +1406,21 @@ public final class AutoStreak {
         if (dispatches[0] == 0) return null;
         // TikTok took every one of these without an error. Only a hand-off that threw or never
         // wrote its result stays unconfirmed. A clean one used to read as a failure too (#92).
+        // The word for chats counts all of them, so one streak chat reads "1/1 chat".
+        int sent = dispatches[0];
+        int chats = dispatches[1];
         if (dispatches[2] == 0) {
-            return dispatches[0] == dispatches[1]
-                    ? L10n.f(context, "Sent to %1$d/%2$d chats. They won't get another message today.",
-                    dispatches[0], dispatches[1])
-                    : L10n.f(context, "Sent to %1$d/%2$d chats. The rest still need a message.",
-                    dispatches[0], dispatches[1]);
+            return sent == chats
+                    ? L10n.quantity(context, chats, "Sent to %1$d/%2$d chat. It won't get another message today.",
+                    "Sent to %1$d/%2$d chats. They won't get another message today.", sent, chats)
+                    : L10n.quantity(context, chats, "Sent to %1$d/%2$d chat. It still needs a message.",
+                    "Sent to %1$d/%2$d chats. The rest still need a message.", sent, chats);
         }
-        return dispatches[0] == dispatches[1]
-                ? L10n.f(context, "Delivery unconfirmed: %1$d/%2$d chats. Those chats won't be retried today.",
-                dispatches[0], dispatches[1])
-                : L10n.f(context, "Delivery unconfirmed: %1$d/%2$d chats. Remaining chats still need a message.",
-                dispatches[0], dispatches[1]);
+        return sent == chats
+                ? L10n.quantity(context, chats, "Delivery unconfirmed: %1$d/%2$d chat. That chat won't be retried today.",
+                "Delivery unconfirmed: %1$d/%2$d chats. Those chats won't be retried today.", sent, chats)
+                : L10n.quantity(context, chats, "Delivery unconfirmed: %1$d/%2$d chat. It still needs a message.",
+                "Delivery unconfirmed: %1$d/%2$d chats. Remaining chats still need a message.", sent, chats);
     }
 
     /** The line under the switch: what happened last and what happens next. */

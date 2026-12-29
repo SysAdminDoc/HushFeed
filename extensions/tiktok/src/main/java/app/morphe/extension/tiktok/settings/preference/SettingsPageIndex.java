@@ -468,6 +468,8 @@ final class SettingsPageIndex {
         // Asked for as a new option by someone who had both (#776).
         aliases.put(Settings.SEE_THROUGH_BOTTOM_BAR.key, TRANSPARENT_BAR_KEYWORDS);
         aliases.put(Settings.PAGES_UNDER_BOTTOM_BAR.key, TRANSPARENT_BAR_KEYWORDS);
+        // Asked for as transparent bottom tabs that leave the videos where they are (#793).
+        aliases.put(Settings.FEED_VIDEOS_UNDER_BAR.key, TRANSPARENT_BAR_KEYWORDS);
         aliases.put(Settings.DOWNLOAD_ORIGINAL_PHOTOS.key, "save photos");
         // The save button's switch sits with the other buttons on videos, on Feed screen, and
         // people who call it the download button looked for it there in vain (#299).

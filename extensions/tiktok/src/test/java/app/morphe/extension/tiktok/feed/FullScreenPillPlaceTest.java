@@ -53,7 +53,7 @@ public class FullScreenPillPlaceTest {
         SettingsStatus.videoOverlaysEnabled = true;
         FeedCellTree.resolve();
         VideoOverlayHider.resolveForTests("widget_container", LAYER_ID);
-        VideoOverlayHider.resolveForTests("48.3.3:dis", CAPTION_ID);
+        VideoOverlayHider.resolveForTests("48.4.2:e86", CAPTION_ID);
         SeeThroughBottomBar.reset();
         controller = Robolectric.buildActivity(Activity.class);
         Activity activity = controller.get();
@@ -74,7 +74,7 @@ public class FullScreenPillPlaceTest {
         settle();
         float left = pill.slot.getTranslationY();
         VideoOverlayHider.resolveForTests("widget_container", 0);
-        VideoOverlayHider.resolveForTests("48.3.3:dis", 0);
+        VideoOverlayHider.resolveForTests("48.4.2:e86", 0);
         SettingsStatus.videoOverlaysEnabled = overlays;
         SeeThroughBottomBar.reset();
         FeedCellTree.forget();

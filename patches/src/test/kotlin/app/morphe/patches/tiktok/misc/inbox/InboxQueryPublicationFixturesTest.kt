@@ -54,7 +54,8 @@ class InboxQueryPublicationFixturesTest {
             assertTrue(original.any { it.getReference<MethodReference>()?.name == "postValue" })
             val aggregate = classes.aggregate()
             assertTrue(original.any { it.getReference<MethodReference>()?.definingClass == aggregate })
-            assertEquals("Lcom/bytedance/ies/powerlist/ListState;", owner.type)
+            // ListState, real-named up to 48.3.3 and renamed by 48.4.2's R8: the rows' state extends it.
+            assertEquals("LX/09YQ;", owner.type)
         }
     }
 

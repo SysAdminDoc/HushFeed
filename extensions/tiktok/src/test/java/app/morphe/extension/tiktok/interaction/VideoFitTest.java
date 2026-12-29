@@ -804,7 +804,7 @@ public class VideoFitTest {
     }
 
     /**
-     * What TikTok 48.3.3 does to a portrait video while its comments are open: it keeps the scale
+     * What TikTok 48.4.2 does to a portrait video while its comments are open: it keeps the scale
      * and offsets the view has, draws it smaller and higher, and writes those back at the end. The
      * view's own size is never touched, so a crop is gone while the sheet is up and back after it.
      */

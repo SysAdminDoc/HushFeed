@@ -32,7 +32,7 @@ public final class LocalProfileAppearance {
     public static final String RESTRICTION_NOTICE = "user_account_ags_warning";
     // The declared host's native blue verified icon, also used by its older nickname renderer.
     // LocalProfileAppearanceAnchorsTest holds it to the patch's NATIVE_BLUE_BADGE.
-    public static final int VERIFIED_BADGE = 0x7f010270;
+    public static final int VERIFIED_BADGE = 0x7f010267;
     /** Which header drew your own name's check, and whether a picked picture took its place (#549). */
     public static final String BADGE_PICTURE = "profile badge picture";
     static final String MEASURED_HEADER = "header v2";

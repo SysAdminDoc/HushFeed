@@ -84,6 +84,7 @@ public class ShareSheetHeightTest {
 
     @After public void reset() {
         Settings.SHARE_FULL_HEIGHT.resetToDefault();
+        Settings.SHARE_SHEET_HEIGHT.resetToDefault();
         Settings.LONG_PRESS_FULL_HEIGHT.resetToDefault();
         Settings.LONG_PRESS_VISIBLE_ACTIONS.resetToDefault();
     }
@@ -114,6 +115,25 @@ public class ShareSheetHeightTest {
         assertEquals(1, sheet.asked);
         ShareSheetHeight.settle(rows);
         assertEquals("a settled sheet asks for no more layouts", 1, sheet.asked);
+    }
+
+    @Test public void shareSheetHeightOpensSharePartWayUpAndFullHeightWins() {
+        View decor = activity.getWindow().getDecorView();
+        decor.layout(0, 0, WIDTH, HEIGHT);
+        int room = HEIGHT - bar;
+        Settings.SHARE_SHEET_HEIGHT.save("60");
+        assertEquals(room * 60 / 100, ShareSheetHeight.start(new Post("click_share_button"), activity));
+        assertEquals("the long-press menu keeps its own rows", 0, ShareSheetHeight.start(new Post("long_press"), activity));
+        ShareSheetHeight.bound(new Post("click_share_button"), rows);
+        ShareSheetHeight.settle(rows);
+        assertEquals(room * 60 / 100, sheet.start);
+        assertEquals("the rest is a pull away", room, sheet.tallest);
+
+        Settings.SHARE_FULL_HEIGHT.save(true);
+        assertEquals(room, ShareSheetHeight.start(new Post("click_share_button"), activity));
+        Settings.SHARE_FULL_HEIGHT.save(false);
+        Settings.SHARE_SHEET_HEIGHT.save("150");
+        assertEquals("a height not on offer leaves TikTok's", 0, ShareSheetHeight.start(new Post("click_share_button"), activity));
     }
 
     @Test public void theChosenNumberOfActionsIsInView() {

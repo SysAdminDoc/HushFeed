@@ -1879,7 +1879,6 @@ Export JSON	Експорт в JSON
 1 comment or reply loaded	Зареден е 1 коментар или отговор
 %1$d comments and replies loaded	Заредени са %1$d коментара и отговора
 No comments are loaded to export yet.	Все още няма заредени коментари за експортиране.
-Exported %1$d comments and %2$d replies	Експортирани са %1$d коментара и %2$d отговора
 # context: Shown beside the Export buttons while the replies load. The first number is the replies loaded so far, the second how many TikTok says there are
 Loading replies, %1$d of %2$d	Зареждане на отговорите, %1$d от %2$d
 Some replies weren't loaded, so they aren't in the file.	Някои отговори не се заредиха, затова не са във файла.
@@ -4156,9 +4155,7 @@ Comments today: %1$d	Коментари днес: %1$d
 %1$d follows in the last hour. Slow down.	%1$d следвания за последния час. По-бавно.
 %1$d comments in the last hour. Slow down.	%1$d коментара за последния час. По-бавно.
 # context: Feed screen page, under 'Pages under the bar' with the other See-through bottom bar switches: a feed video whose shape is shorter than the screen sits between the status bar and the tabs instead of running on under them, the way TikTok lays it out on iPhones (#582)
-Only videos that fill the screen go under the bars	Само видеата, които запълват екрана, минават под лентите
 # context: Feed screen page: note under 'Only videos that fill the screen go under the bars' (#582). 'See-through bottom bar' is the switch above it and keeps that switch's translated name
-A video shorter than the screen stays between the status bar and the tabs on the main feed, the way TikTok shows it on an iPhone. A taller one still runs on under them. Needs See-through bottom bar.	В основната лента видео, по-ниско от екрана, остава между лентата на състоянието и разделите, както TikTok го показва на iPhone. По-високото пак продължава под тях. Изисква „Прозрачна долна лента“.
 # context: heading on Backup and restore over the preset rows
 Presets	Готови настройки
 Apply a preset	Приложи готова настройка
@@ -4249,7 +4246,6 @@ None of them are on	Нито един не е включен
 None of them are in this build	Нито един от тях не е в тази версия
 # context: Feed screen row (#695). Promote is TikTok's paid boost for your own videos; keep the name Promote as TikTok shows it
 Hide Promote offers on your videos	Скриване на офертите за Promote в твоите видеоклипове
-Hide the Promote banner and button on videos you posted, the Promote prompt TikTok shows right after you post, and Increase views in their share sheet.	Скрива банера и бутона Promote във видеоклиповете, които си публикувал, подканата за Promote, която TikTok показва веднага след публикуване, и бутона Promote в менюто им за споделяне.
 # context: Downloads page row (#627). For You is TikTok's main feed tab; use the name the other offline rows in this table use for it
 Keep offline videos coming in For You	Офлайн видеата да продължат да идват в „За вас“
 For You plays your saved offline videos when it can't load new ones, but only the ones you haven't watched, and it holds some of those back. This hands it every one, and once you've watched them all, it starts over.	„За вас“ пуска запазените ти офлайн видеа, когато не може да зареди нови, но само тези, които не си гледал, и задържа част от тях. Това му дава всички, а щом ги изгледаш всичките, започва отначало.
@@ -4351,7 +4347,6 @@ Hide Join this hashtag	Скриване на бутона за участие в
 Hide the button for posting a video on hashtag pages.	Скрий бутона за публикуване на видео в страниците с хаштагове.
 Long-press menu actions	Действия при задържане
 Actions on Share	Действия при споделяне
-Check actions to hide them. Use the arrows to change their order.	Отметни действията за скриване. Подреди ги със стрелките.
 Open the long-press menu at full height	Отваряй менюто при задържане на цялата височина
 Open Share at full height	Отваряй споделянето на цялата височина
 Long-press actions in view	Видими действия при задържане
@@ -4395,7 +4390,6 @@ Landscape	Хоризонтален режим
 Full screen button on vertical videos	Бутон за цял екран на вертикални видеа
 Open a vertical video in landscape. On For You, swipe up for wide videos.	Отворете вертикално видео в хоризонтален режим. В „За вас“ плъзнете нагоре за широки видеа.
 Clear display in landscape	Изчистен изглед в хоризонтален режим
-Hide controls right away. Tap the video and use the three-dot menu to turn this off.	Скрийте бутоните веднага. Докоснете видеото и изключете опцията от менюто с трите точки.
 Choose a collection in landscape	Избор на колекция в хоризонтален режим
 Pick a collection when you add a video to Favorites.	Изберете колекция, когато добавяте видео в „Любими“.
 Black landscape menu	Черно меню в хоризонтален режим
@@ -4439,7 +4433,6 @@ Remove the create button from the full list and from Collections on your profile
 Glass feed tabs	Стъклени раздели на канала
 Show glass behind Following, For You and the other tabs at the top of the feed.	Показва стъклен фон зад Следвани, За вас и другите раздели в горната част на канала.
 Choose streak friends	Избери приятели за серията
-Pick from your message contacts, recent chats first.	Избери от контактите в съобщенията. Последните чатове са най-отгоре.
 Saved sticker	Запазен стикер
 Choose a saved sticker for your streaks.	Избери запазен стикер за сериите си.
 Your sticker replaces the message while sparks are off.	Стикерът замества съобщението, когато искрите са изключени.
@@ -4456,6 +4449,8 @@ Show inactive or restricted accounts (%1$d)	Показвай неактивни�
 Inactive or restricted (%1$s)	Неактивен или ограничен профил (%1$s)
 Allow hardware decoding at startup	Разреши хардуерно декодиране при стартиране
 Lets TikTok use your phone's video decoder from the first video. It can still switch to software when needed.	TikTok може да използва видеодекодера на телефона още от първото видео. При нужда може да премине към софтуерно декодиране.
+Decode videos at low priority	Декодиране на видео с нисък приоритет
+Opens your phone's video decoder without real-time priority. Try it if videos keep freezing for a moment on a phone with a new Snapdragon chip. If playback gets worse, turn it off.	Отваря видеодекодера на телефона без приоритет в реално време. Опитай, ако видеата често замръзват за момент на телефон с нов чип Snapdragon. Ако възпроизвеждането се влоши, го изключи.
 Disable QUIC	Изключване на QUIC
 Asks TikTok to use TCP. Works with or without a proxy.	Задава на TikTok да използва TCP. Работи със или без прокси.
 Feed videos to preload	Предварително зареждане на видеа в емисията
@@ -4830,6 +4825,60 @@ Small (0.85x)	Малък (0.85x)
 Hide your own videos in For You	Скриване на вашите видеа в „За вас“
 Your own posts that TikTok slips into For You stay out of it. Your profile, Following and posts you open from a link or a notification keep them.	Вашите публикации, които TikTok пъха в „За вас“, остават извън него. Профилът ви, „Следвате“ и публикациите, отворени от връзка или известие, ги запазват.
 You're offline. It'll send once you're online.	Няма връзка. Ще се изпрати, щом се свържеш.
+Hushfeed is paused: TikTok kept closing at start	Hushfeed е на пауза: TikTok се затваряше при старт
+Hushfeed is paused by the hushfeed-safe-mode file	Файлът hushfeed-safe-mode спря Hushfeed на пауза
+Turn it back on in Hushfeed settings	Включи го отново от настройките на Hushfeed
+Proxy not in use: its host is empty	Проксито не се ползва: хостът е празен
+Proxy not in use: its port is empty	Проксито не се ползва: портът е празен
+Proxy not in use: its host isn't valid	Проксито не се ползва: хостът е невалиден
+Proxy not in use: its port isn't valid	Проксито не се ползва: портът е невалиден
+Proxy not in use: its type isn't valid	Проксито не се ползва: типът е невалиден
+Change messages on this phone	Промяна на съобщенията на този телефон
+Holding a message adds Edit on this phone, and on your own messages Show as theirs. Only this phone shows the changes. Nothing is sent to TikTok.	При задържане на съобщение се добавя „Промяна на този телефон“, а при вашите съобщения и „Покажи като негово“. Само този телефон показва промените. Нищо не се изпраща на TikTok.
+Show as theirs	Покажи като негово
+Show as yours	Покажи като ваше
+Saved. Open the chat again to see it.	Запазено. Отворете чата отново, за да го видите.
+Only this phone shows the new text. Nothing is sent to TikTok, and the other person still sees what was sent.	Само този телефон показва новия текст. Нищо не се изпраща на TikTok, а другият човек още вижда изпратеното.
+Use the real text	Използвай истинския текст
+Changed so far: %1$d	Променени досега: %1$d
+Undo message changes	Отмяна на промените в съобщенията
+Every message you changed on this phone shows its own text and side again.	Всяко съобщение, което сте променили на този телефон, отново показва собствения си текст и страна.
+Nothing has been changed	Нищо не е променено
+Undone: %1$d. Open the chat again to see it.	Отменени: %1$d. Отворете чата отново, за да го видите.
+Videos under the bar	Видеа под лентата
+All go under	Всички минават под нея
+Only ones that fill the screen	Само запълващите екрана
+None go under	Нито едно не минава под нея
+Which videos run on under the see-through bar on the main feed. Only ones that fill the screen keeps a shorter video between the status bar and the tabs, the way TikTok shows it on an iPhone. None go under leaves every video where a solid bar has it, and only the bar turns see-through. Needs See-through bottom bar.	Кои видеа в основната лента продължават под прозрачната лента. „Само запълващите екрана“ държи по-ниското видео между лентата на състоянието и разделите, както TikTok го показва на iPhone. „Нито едно не минава под нея“ оставя всяко видео там, където е при обикновена лента, и само лентата става прозрачна. Изисква „Прозрачна долна лента“.
+Hide the Promote banner, bubble and button on videos you posted, the Promote prompt TikTok shows right after you post, and Increase views in their share sheet.	Скрива банера, балончето и бутона Promote във видеоклиповете, които си публикувал, подканата за Promote, която TikTok показва веднага след публикуване, и бутона Promote в менюто им за споделяне.
+Live Photo stories save as	Историите с живи снимки се запазват като
+Still only	Само неподвижната снимка
+Still and clip	Неподвижна снимка и клип
+Motion Photo	Снимка с движение
+A Motion Photo is one picture that plays its moment in Google Photos and Samsung Gallery. Still and clip saves an MP4 beside the picture.	Снимката с движение е една снимка, която пуска своя момент в Google Снимки и Samsung Галерия. „Неподвижна снимка и клип“ запазва MP4 до снимката.
+Short counts from 1K	Кратки бройки от 1K
+Show counts from 1,000 to 9,999 short, like 4.3K instead of 4345, the way TikTok writes bigger ones. Show exact counts wins when both are on.	Показва бройките от 1,000 до 9,999 съкратено, например 4.3K вместо 4345, както TikTok пише по-големите. Когато и двете са включени, важи Показване на точните бройки.
+Open profile in the hold menu	Отвори профила от менюто при задържане
+Press and hold a video to go to the creator's profile, handy while Clear display hides the buttons.	Задръж видео, за да отидеш в профила на автора. Удобно е, когато Изчистен изглед скрива бутоните.
+Switch feeds from the hold menu	Смяна на емисиите от менюто при задържане
+Press and hold a video on For You to go to Following, or on Following to go back to For You, without leaving Clear display first.	Задръж видео в За вас, за да отидеш в Следвате, или в Следвате, за да се върнеш в За вас, без първо да излизаш от Изчистен изглед.
+Go to Following	Към Следвате
+Go to For You	Към За вас
+Couldn't open that profile. Try again.	Профилът не се отвори. Опитай пак.
+Couldn't switch feeds. Try again.	Емисията не се смени. Опитай пак.
+Hide controls right away. Tap the video and use the three-dot menu to turn this off or back on.	Скрийте бутоните веднага. Докоснете видеото и изключете или пак включете опцията от менюто с трите точки.
+Check actions to hide them. Press and hold one to drag it to a new place, or use the arrows.	Отметни действията за скриване. Задръж някое, за да го плъзнеш на ново място, или използвай стрелките.
+Share sheet height	Височина на менюто за споделяне
+How much of the screen Share opens at. Open Share at full height wins while it's on.	Колко от екрана заема споделянето при отваряне. „Отваряй споделянето на цялата височина“ има предимство, докато е включено.
+Share sheet opacity	Непрозрачност на менюто за споделяне
+Lower this to see the video behind Share and the long-press menu. At 100 they keep their usual look.	Намали стойността, за да виждаш видеото зад споделянето и менюто при задържане. При 100 изглеждат както обикновено.
+Share sheet blur	Размазване зад менюто за споделяне
+Blurs the screen behind Share and the long-press menu, more as you raise it. If Share sheet opacity is at 100, the sheet turns a little see-through while this is above 0. Needs Android 12 and up.	Размазва екрана зад споделянето и менюто при задържане, толкова повече, колкото повече увеличиш стойността. Ако „Непрозрачност на менюто за споделяне“ е на 100, менюто става леко прозрачно, докато тази стойност е над 0. Изисква Android 12 или по-нов.
+Right column position	Позиция на дясната колона
+Moves the buttons on the right of a video sideways, with their counts.	Премества бутоните вдясно на видеото встрани, заедно с броячите им.
+Where TikTok puts them	Където ги слага TikTok
+%1$s dp to the left	%1$s dp наляво
+%1$s dp to the right	%1$s dp надясно
 # context: Settings, a choice of place for Like, Comments, Favorites and Share
 Move video buttons	Преместване на бутоните на видеото
 # context: A choice of Move video buttons: over the video, along its right edge
@@ -4840,3 +4889,23 @@ Left of the video	Вляво на видеото
 Below the video	Под видеото
 # context: Help under Move video buttons
 Where the video buttons sit on the main feed.	Къде стоят бутоните на видеото в основния канал.
+This phone couldn't lock the password away, so it wasn't saved. Try again.	Този телефон не успя да заключи паролата на сигурно място, затова тя не е запазена. Опитайте отново.
+1 like in the last hour. Slow down.	1 харесване за час. Забави темпото.
+1 follow in the last hour. Slow down.	1 следване за последния час. По-бавно.
+1 comment in the last hour. Slow down.	1 коментар за последния час. По-бавно.
+1 result, filtered to %2$s	1 резултат, филтриран по %2$s
+Imported 1 value	Импортирана е 1 стойност
+Imported 1 value. The menu can undo it.	Импорт на 1 стойност. Менюто може да го отмени.
+Sent to %1$d/%2$d chat. It won't get another message today.	Изпратено до %1$d/%2$d чат. Днес няма да получи друго съобщение.
+Sent to %1$d/%2$d chat. It still needs a message.	Изпратено до %1$d/%2$d чат. На него още трябва да се изпрати съобщение.
+Delivery unconfirmed: %1$d/%2$d chat. That chat won't be retried today.	Непотвърдена доставка: %1$d/%2$d чат. За този чат няма да се опитва отново днес.
+Delivery unconfirmed: %1$d/%2$d chat. It still needs a message.	Непотвърдена доставка: %1$d/%2$d чат. Той още чака съобщение.
+Exported %1$s and %2$s	Експортирани са %1$s и %2$s
+1 comment	1 коментар
+%1$d comments	%1$d коментара
+1 reply	1 отговор
+%1$d replies	%1$d отговора
+1 result so far, and more not counted	1 резултат досега и още непреброени
+Pick from your message contacts. Chats with a streak come first, then recent ones.	Избери от контактите в съобщенията. Първо са чатовете с поредица, след тях последните.
+# context: the one sentence on the account card at the top of Hushfeed's main settings page
+Nobody has reported a ban from Hushfeed, but TikTok can see the switches with a red !, so leave those off to be safe.	Никой не е съобщил за блокиране заради Hushfeed, но TikTok вижда превключвателите с червен !, така че ги остави изключени за всеки случай.

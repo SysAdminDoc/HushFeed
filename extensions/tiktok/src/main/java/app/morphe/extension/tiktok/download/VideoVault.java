@@ -56,6 +56,16 @@ final class VideoVault {
         return generator.generateKey();
     }
 
+    /**
+     * The device key when it's there, or null. Never makes one: a read that made a fresh key
+     * would only fail to open what the old one sealed, and could hide that it went.
+     */
+    static synchronized SecretKey existingDeviceKey() throws GeneralSecurityException, IOException {
+        KeyStore store = KeyStore.getInstance("AndroidKeyStore");
+        store.load(null);
+        return store.containsAlias(KEY) ? (SecretKey) store.getKey(KEY, null) : null;
+    }
+
     static byte[] seal(SecretKey key, String purpose, byte[] input) throws GeneralSecurityException {
         Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
         cipher.init(Cipher.ENCRYPT_MODE, key);

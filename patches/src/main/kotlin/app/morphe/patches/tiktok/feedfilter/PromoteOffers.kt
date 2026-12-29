@@ -5,6 +5,8 @@
 package app.morphe.patches.tiktok.feedfilter
 
 import app.morphe.patcher.Fingerprint
+import app.morphe.patcher.fieldAccess
+import app.morphe.patcher.methodCall
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.patches.tiktok.shared.guardAtEntry
 
@@ -47,6 +49,32 @@ internal object PromotePostPushFingerprint : Fingerprint(
     returnType = "Z",
     parameters = listOf("L", PROMOTE_AWEME, PROMOTE_STRING),
     strings = listOf("promote_post_push_list"),
+)
+
+internal const val PROMOTE_BUBBLE_BUSINESS = "Lcom/ss/android/ugc/aweme/feed/model/AwemeBubbleBusiness;"
+
+/**
+ * The Promote bubble over a video you posted (#695), the "Promote_bubble_show" tip. The cell's
+ * first-frame runnable shows it, and only for a video of yours with a Promote entry whose bubble
+ * TikTok sent as PROMOTE business with text, so no other bubble passes through here. Its class
+ * and method are renamed by every build; it's the one method outside the enum that reads
+ * AwemeBubbleBusiness.PROMOTE, on a runnable.
+ */
+internal object PromoteBubbleFingerprint : Fingerprint(
+    returnType = "V",
+    parameters = listOf(),
+    filters = listOf(
+        methodCall(definingClass = PROMOTE_AWEME, name = "getHasPromoteEntry"),
+        fieldAccess(definingClass = PROMOTE_BUBBLE_BUSINESS, name = "PROMOTE"),
+    ),
+    custom = { _, classDef -> "Ljava/lang/Runnable;" in classDef.interfaces },
+)
+
+/** Puts the switch in front of the Promote bubble: on, it returns before TikTok builds it. */
+internal fun MutableMethod.skipPromoteBubble() = guardAtEntry(
+    "Feed filter",
+    "invoke-static {}, $PROMOTE_OFFERS_CLASS->hideBubble()Z",
+    "return-void",
 )
 
 /** The three checks, in the order the row's summary names the offers. */

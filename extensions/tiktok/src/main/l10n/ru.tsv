@@ -2014,7 +2014,6 @@ Export JSON	Экспорт JSON
 1 comment or reply loaded	Загружен 1 комментарий или ответ
 %1$d comments and replies loaded	Загружено комментариев и ответов: %1$d
 No comments are loaded to export yet.	Пока нет загруженных комментариев для экспорта.
-Exported %1$d comments and %2$d replies	Экспортировано комментариев: %1$d, ответов: %2$d
 # context: Shown beside the Export buttons while the replies load. The first number is the replies loaded so far, the second how many TikTok says there are
 Loading replies, %1$d of %2$d	Загрузка ответов: %1$d из %2$d
 Some replies weren't loaded, so they aren't in the file.	Некоторые ответы не загрузились, поэтому их нет в файле.
@@ -4366,9 +4365,7 @@ Comments today: %1$d	Комментариев сегодня: %1$d
 %1$d follows in the last hour. Slow down.	%1$d подписок за последний час. Сбавьте темп.
 %1$d comments in the last hour. Slow down.	%1$d комментариев за последний час. Сбавьте темп.
 # context: Feed screen page, under 'Pages under the bar' with the other See-through bottom bar switches: a feed video whose shape is shorter than the screen sits between the status bar and the tabs instead of running on under them, the way TikTok lays it out on iPhones (#582)
-Only videos that fill the screen go under the bars	Под панели заходят только видео на весь экран
 # context: Feed screen page: note under 'Only videos that fill the screen go under the bars' (#582). 'See-through bottom bar' is the switch above it and keeps that switch's translated name
-A video shorter than the screen stays between the status bar and the tabs on the main feed, the way TikTok shows it on an iPhone. A taller one still runs on under them. Needs See-through bottom bar.	В основной ленте видео ниже экрана остаётся между строкой состояния и вкладками, как TikTok показывает его на iPhone. Более высокое по-прежнему заходит под них. Нужна «Прозрачная нижняя панель».
 # context: heading on Backup and restore over the preset rows
 Presets	Предустановки
 Apply a preset	Применить предустановку
@@ -4459,7 +4456,6 @@ None of them are on	Ни один не включён
 None of them are in this build	В этой сборке нет ни одного из них
 # context: Feed screen row (#695). Promote is TikTok's paid boost for your own videos; keep the name Promote as TikTok shows it
 Hide Promote offers on your videos	Скрывать предложения Promote в ваших видео
-Hide the Promote banner and button on videos you posted, the Promote prompt TikTok shows right after you post, and Increase views in their share sheet.	Скрывать баннер и кнопку Promote под вашими видео, предложение Promote, которое TikTok показывает сразу после публикации, и кнопку Promote в их меню «Поделиться».
 # context: Downloads page row (#627). For You is TikTok's main feed tab; use the name the other offline rows in this table use for it
 Keep offline videos coming in For You	Продолжать показывать офлайн-видео в «Рекомендациях»
 For You plays your saved offline videos when it can't load new ones, but only the ones you haven't watched, and it holds some of those back. This hands it every one, and once you've watched them all, it starts over.	«Рекомендации» показывают ваши сохранённые офлайн-видео, когда не могут загрузить новые, но только те, что вы ещё не смотрели, и часть из них придерживают. Это отдаёт им все, а когда вы посмотрите все, показ начнётся сначала.
@@ -4561,7 +4557,6 @@ Hide Join this hashtag	Скрыть кнопку участия в хештег�
 Hide the button for posting a video on hashtag pages.	Скрывать кнопку публикации видео на страницах хештегов.
 Long-press menu actions	Действия при долгом нажатии
 Actions on Share	Действия в меню «Поделиться»
-Check actions to hide them. Use the arrows to change their order.	Отметьте действия, чтобы скрыть их. Стрелками можно менять порядок.
 Open the long-press menu at full height	Открывать меню долгого нажатия на всю высоту
 Open Share at full height	Открывать меню «Поделиться» на всю высоту
 Long-press actions in view	Видимые действия при долгом нажатии
@@ -4605,7 +4600,6 @@ Landscape	Альбомный режим
 Full screen button on vertical videos	Кнопка полного экрана на вертикальных видео
 Open a vertical video in landscape. On For You, swipe up for wide videos.	Откройте вертикальное видео в альбомном режиме. В «Рекомендациях» смахните вверх, чтобы увидеть широкие видео.
 Clear display in landscape	Чистый вид в альбомном режиме
-Hide controls right away. Tap the video and use the three-dot menu to turn this off.	Сразу скрывать кнопки. Чтобы отключить, коснитесь видео и откройте меню с тремя точками.
 Choose a collection in landscape	Выбор коллекции в альбомном режиме
 Pick a collection when you add a video to Favorites.	Выберите коллекцию при добавлении видео в «Избранное».
 Black landscape menu	Чёрное меню в альбомном режиме
@@ -4649,7 +4643,6 @@ Remove the create button from the full list and from Collections on your profile
 Glass feed tabs	Стеклянные вкладки ленты
 Show glass behind Following, For You and the other tabs at the top of the feed.	Стеклянный фон для вкладок «Подписки», «Рекомендации» и других вкладок вверху ленты.
 Choose streak friends	Выбрать друзей для серии
-Pick from your message contacts, recent chats first.	Выберите получателей из контактов переписки. Недавние чаты идут первыми.
 Saved sticker	Сохранённый стикер
 Choose a saved sticker for your streaks.	Выберите сохранённый стикер для серий сообщений.
 Your sticker replaces the message while sparks are off.	Когда искры отключены, стикер заменяет сообщение.
@@ -4666,6 +4659,8 @@ Show inactive or restricted accounts (%1$d)	Показать неактивны�
 Inactive or restricted (%1$s)	Неактивный или ограниченный аккаунт (%1$s)
 Allow hardware decoding at startup	Разрешить аппаратное декодирование при запуске
 Lets TikTok use your phone's video decoder from the first video. It can still switch to software when needed.	TikTok сможет использовать видеодекодер телефона с первого ролика и при необходимости переключаться на программное декодирование.
+Decode videos at low priority	Декодировать видео с низким приоритетом
+Opens your phone's video decoder without real-time priority. Try it if videos keep freezing for a moment on a phone with a new Snapdragon chip. If playback gets worse, turn it off.	Открывает видеодекодер телефона без приоритета реального времени. Попробуйте, если на телефоне с новым чипом Snapdragon видео то и дело замирает на мгновение. Если воспроизведение станет хуже, выключите.
 Disable QUIC	Отключить QUIC
 Asks TikTok to use TCP. Works with or without a proxy.	Просит TikTok использовать TCP. Работает с прокси и без него.
 Feed videos to preload	Предзагрузка видео в ленте
@@ -5040,6 +5035,60 @@ Small (0.85x)	Мелкие (0,85x)
 Hide your own videos in For You	Скрывать свои видео в Рекомендациях
 Your own posts that TikTok slips into For You stay out of it. Your profile, Following and posts you open from a link or a notification keep them.	Ваши публикации, которые TikTok подкладывает в Рекомендации, туда не попадают. В профиле, Подписках и публикациях, открытых по ссылке или из уведомления, они остаются.
 You're offline. It'll send once you're online.	Нет сети. Уйдёт, когда появится связь.
+Hushfeed is paused: TikTok kept closing at start	Hushfeed на паузе: TikTok закрывался при запуске
+Hushfeed is paused by the hushfeed-safe-mode file	Файл hushfeed-safe-mode поставил Hushfeed на паузу
+Turn it back on in Hushfeed settings	Снова включите его в настройках Hushfeed
+Proxy not in use: its host is empty	Прокси не используется: хост не указан
+Proxy not in use: its port is empty	Прокси не используется: порт не указан
+Proxy not in use: its host isn't valid	Прокси не используется: неверный хост
+Proxy not in use: its port isn't valid	Прокси не используется: неверный порт
+Proxy not in use: its type isn't valid	Прокси не используется: неверный тип
+Change messages on this phone	Менять сообщения на этом телефоне
+Holding a message adds Edit on this phone, and on your own messages Show as theirs. Only this phone shows the changes. Nothing is sent to TikTok.	При удержании сообщения появляется «Изменить на этом телефоне», а у ваших сообщений ещё «Показать как его». Изменения видны только на этом телефоне. В TikTok ничего не отправляется.
+Show as theirs	Показать как его
+Show as yours	Показать как ваше
+Saved. Open the chat again to see it.	Сохранено. Откройте чат снова, чтобы увидеть.
+Only this phone shows the new text. Nothing is sent to TikTok, and the other person still sees what was sent.	Новый текст виден только на этом телефоне. В TikTok ничего не отправляется, а собеседник по-прежнему видит отправленное.
+Use the real text	Вернуть настоящий текст
+Changed so far: %1$d	Изменено на данный момент: %1$d
+Undo message changes	Отменить изменения сообщений
+Every message you changed on this phone shows its own text and side again.	Каждое сообщение, которое вы изменили на этом телефоне, снова показывает свой текст и свою сторону.
+Nothing has been changed	Ничего не изменено
+Undone: %1$d. Open the chat again to see it.	Отменено: %1$d. Откройте чат снова, чтобы увидеть.
+Videos under the bar	Видео под панелью
+All go under	Все заходят под неё
+Only ones that fill the screen	Только на весь экран
+None go under	Ни одно не заходит под неё
+Which videos run on under the see-through bar on the main feed. Only ones that fill the screen keeps a shorter video between the status bar and the tabs, the way TikTok shows it on an iPhone. None go under leaves every video where a solid bar has it, and only the bar turns see-through. Needs See-through bottom bar.	Какие видео в основной ленте заходят под прозрачную панель. «Только на весь экран» оставляет более короткое видео между строкой состояния и вкладками, как TikTok показывает его на iPhone. «Ни одно не заходит под неё» оставляет каждое видео там, где оно при обычной панели, и прозрачной становится только панель. Нужна «Прозрачная нижняя панель».
+Hide the Promote banner, bubble and button on videos you posted, the Promote prompt TikTok shows right after you post, and Increase views in their share sheet.	Скрывать баннер, всплывающую подсказку и кнопку Promote под вашими видео, предложение Promote, которое TikTok показывает сразу после публикации, и кнопку Promote в их меню «Поделиться».
+Live Photo stories save as	Сохранять истории с живыми фото как
+Still only	Только снимок
+Still and clip	Снимок и клип
+Motion Photo	Фото с движением
+A Motion Photo is one picture that plays its moment in Google Photos and Samsung Gallery. Still and clip saves an MP4 beside the picture.	Фото с движением сохраняется одним снимком, который проигрывает свой момент в Google Фото и Галерее Samsung. «Снимок и клип» сохраняет MP4 рядом со снимком.
+Short counts from 1K	Короткие числа от 1K
+Show counts from 1,000 to 9,999 short, like 4.3K instead of 4345, the way TikTok writes bigger ones. Show exact counts wins when both are on.	Показывать числа от 1,000 до 9,999 коротко, например 4.3K вместо 4345, как TikTok пишет большие. Если включены оба, действует Показывать точные числа.
+Open profile in the hold menu	Открыть профиль в меню долгого нажатия
+Press and hold a video to go to the creator's profile, handy while Clear display hides the buttons.	Нажмите и удерживайте видео, чтобы перейти в профиль автора. Удобно, когда Чистый вид скрывает кнопки.
+Switch feeds from the hold menu	Переключать ленты в меню долгого нажатия
+Press and hold a video on For You to go to Following, or on Following to go back to For You, without leaving Clear display first.	Нажмите и удерживайте видео в Рекомендациях, чтобы перейти в Подписки, или в Подписках, чтобы вернуться в Рекомендации, не выходя сначала из Чистого вида.
+Go to Following	К подпискам
+Go to For You	К рекомендациям
+Couldn't open that profile. Try again.	Профиль не открылся. Повторите.
+Couldn't switch feeds. Try again.	Лента не переключилась. Повторите.
+Hide controls right away. Tap the video and use the three-dot menu to turn this off or back on.	Сразу скрывать кнопки. Чтобы отключить или снова включить, коснитесь видео и откройте меню с тремя точками.
+Check actions to hide them. Press and hold one to drag it to a new place, or use the arrows.	Отметьте действия, чтобы скрыть их. Удерживайте действие, чтобы перетащить его на новое место, или используйте стрелки.
+Share sheet height	Высота меню «Поделиться»
+How much of the screen Share opens at. Open Share at full height wins while it's on.	Какую часть экрана занимает меню «Поделиться» при открытии. Пока включено «Открывать меню «Поделиться» на всю высоту», действует оно.
+Share sheet opacity	Непрозрачность меню «Поделиться»
+Lower this to see the video behind Share and the long-press menu. At 100 they keep their usual look.	Уменьшите значение, чтобы видеть видео за меню «Поделиться» и меню долгого нажатия. При 100 они выглядят как обычно.
+Share sheet blur	Размытие за меню «Поделиться»
+Blurs the screen behind Share and the long-press menu, more as you raise it. If Share sheet opacity is at 100, the sheet turns a little see-through while this is above 0. Needs Android 12 and up.	Размывает экран за меню «Поделиться» и меню долгого нажатия, тем сильнее, чем выше значение. Если «Непрозрачность меню «Поделиться»» на 100, меню становится немного прозрачным, пока это значение выше 0. Нужен Android 12 или новее.
+Right column position	Положение правой колонки
+Moves the buttons on the right of a video sideways, with their counts.	Сдвигает кнопки справа от видео вбок вместе с их счётчиками.
+Where TikTok puts them	Как у TikTok
+%1$s dp to the left	%1$s dp влево
+%1$s dp to the right	%1$s dp вправо
 # context: Settings, a choice of place for Like, Comments, Favorites and Share
 Move video buttons	Перенести кнопки видео
 # context: A choice of Move video buttons: over the video, along its right edge
@@ -5050,3 +5099,71 @@ Left of the video	Слева на видео
 Below the video	Под видео
 # context: Help under Move video buttons
 Where the video buttons sit on the main feed.	Где находятся кнопки видео в основной ленте.
+This phone couldn't lock the password away, so it wasn't saved. Try again.	Телефон не смог надёжно спрятать пароль, поэтому он не сохранён. Попробуйте снова.
+1 like in the last hour. Slow down.	1 лайк за последний час. Сбавьте темп.
+%1$d likes in the last hour. Slow down.|one	%1$d лайк за последний час. Сбавьте темп.
+%1$d likes in the last hour. Slow down.|few	%1$d лайка за последний час. Сбавьте темп.
+%1$d likes in the last hour. Slow down.|many	%1$d лайков за последний час. Сбавьте темп.
+1 follow in the last hour. Slow down.	1 подписка за последний час. Сбавьте темп.
+%1$d follows in the last hour. Slow down.|one	%1$d подписка за последний час. Сбавьте темп.
+%1$d follows in the last hour. Slow down.|few	%1$d подписки за последний час. Сбавьте темп.
+%1$d follows in the last hour. Slow down.|many	%1$d подписок за последний час. Сбавьте темп.
+1 comment in the last hour. Slow down.	1 комментарий за последний час. Сбавьте темп.
+%1$d comments in the last hour. Slow down.|one	%1$d комментарий за последний час. Сбавьте темп.
+%1$d comments in the last hour. Slow down.|few	%1$d комментария за последний час. Сбавьте темп.
+%1$d comments in the last hour. Slow down.|many	%1$d комментариев за последний час. Сбавьте темп.
+%1$d fields overridden|one	Переопределено полей: %1$d
+%1$d fields overridden|few	Переопределено полей: %1$d
+%1$d fields overridden|many	Переопределено полей: %1$d
+%1$d fields will be overridden when requested|one	При запросе будет переопределено полей: %1$d
+%1$d fields will be overridden when requested|few	При запросе будет переопределено полей: %1$d
+%1$d fields will be overridden when requested|many	При запросе будет переопределено полей: %1$d
+1 result, filtered to %2$s	1 результат, фильтр: %2$s
+%1$d results, filtered to %2$s|one	Результатов: %1$d, фильтр: %2$s
+%1$d results, filtered to %2$s|few	Результатов: %1$d, фильтр: %2$s
+%1$d results, filtered to %2$s|many	Результатов: %1$d, фильтр: %2$s
+Imported 1 value	Импортировано 1 значение
+Imported %1$d values|one	Импортировано значений: %1$d
+Imported %1$d values|few	Импортировано значений: %1$d
+Imported %1$d values|many	Импортировано значений: %1$d
+Imported 1 value. The menu can undo it.	Импортировано 1 значение. Отмена в меню.
+Imported %1$d values. The menu can undo it.|one	Импортировано значений: %1$d. Отмена в меню.
+Imported %1$d values. The menu can undo it.|few	Импортировано значений: %1$d. Отмена в меню.
+Imported %1$d values. The menu can undo it.|many	Импортировано значений: %1$d. Отмена в меню.
+%1$d settings weren't in that file and were left as they are|one	Не найдено в файле и оставлено без изменений: %1$d
+%1$d settings weren't in that file and were left as they are|few	Не найдено в файле и оставлено без изменений: %1$d
+%1$d settings weren't in that file and were left as they are|many	Не найдено в файле и оставлено без изменений: %1$d
+Sent to %1$d/%2$d chat. It won't get another message today.	Отправлено в %1$d/%2$d чат. Сегодня он больше не получит сообщений.
+Sent to %1$d/%2$d chats. They won't get another message today.|one	Отправлено в %1$d/%2$d чат. Сегодня они больше не получат сообщений.
+Sent to %1$d/%2$d chats. They won't get another message today.|few	Отправлено в %1$d/%2$d чата. Сегодня они больше не получат сообщений.
+Sent to %1$d/%2$d chats. They won't get another message today.|many	Отправлено в %1$d/%2$d чатов. Сегодня они больше не получат сообщений.
+Sent to %1$d/%2$d chat. It still needs a message.	Отправлено в %1$d/%2$d чат. В него ещё нужно отправить сообщение.
+Sent to %1$d/%2$d chats. The rest still need a message.|one	Отправлено в %1$d/%2$d чат. В остальные чаты ещё нужно отправить сообщение.
+Sent to %1$d/%2$d chats. The rest still need a message.|few	Отправлено в %1$d/%2$d чата. В остальные чаты ещё нужно отправить сообщение.
+Sent to %1$d/%2$d chats. The rest still need a message.|many	Отправлено в %1$d/%2$d чатов. В остальные чаты ещё нужно отправить сообщение.
+Delivery unconfirmed: %1$d/%2$d chat. That chat won't be retried today.	Доставка не подтверждена: %1$d/%2$d чат. Сегодня повторных попыток в этом чате не будет.
+Delivery unconfirmed: %1$d/%2$d chats. Those chats won't be retried today.|one	Доставка не подтверждена: %1$d/%2$d чат. Сегодня повторных попыток в этих чатах не будет.
+Delivery unconfirmed: %1$d/%2$d chats. Those chats won't be retried today.|few	Доставка не подтверждена: %1$d/%2$d чата. Сегодня повторных попыток в этих чатах не будет.
+Delivery unconfirmed: %1$d/%2$d chats. Those chats won't be retried today.|many	Доставка не подтверждена: %1$d/%2$d чатов. Сегодня повторных попыток в этих чатах не будет.
+Delivery unconfirmed: %1$d/%2$d chat. It still needs a message.	Доставка не подтверждена: %1$d/%2$d чат. В него ещё нужно отправить сообщение.
+Delivery unconfirmed: %1$d/%2$d chats. Remaining chats still need a message.|one	Доставка не подтверждена: %1$d/%2$d чат. В остальные чаты ещё нужно отправить сообщение.
+Delivery unconfirmed: %1$d/%2$d chats. Remaining chats still need a message.|few	Доставка не подтверждена: %1$d/%2$d чата. В остальные чаты ещё нужно отправить сообщение.
+Delivery unconfirmed: %1$d/%2$d chats. Remaining chats still need a message.|many	Доставка не подтверждена: %1$d/%2$d чатов. В остальные чаты ещё нужно отправить сообщение.
+Exported %1$s and %2$s	Экспортировано: %1$s и %2$s
+1 comment	1 комментарий
+%1$d comments	%1$d комментариев
+%1$d comments|one	%1$d комментарий
+%1$d comments|few	%1$d комментария
+%1$d comments|many	%1$d комментариев
+1 reply	1 ответ
+%1$d replies	%1$d ответов
+%1$d replies|one	%1$d ответ
+%1$d replies|few	%1$d ответа
+%1$d replies|many	%1$d ответов
+1 result so far, and more not counted	Пока 1 результат, остальные не учтены
+%1$d results so far, and more not counted|one	Результатов пока: %1$d, остальные не учтены
+%1$d results so far, and more not counted|few	Результатов пока: %1$d, остальные не учтены
+%1$d results so far, and more not counted|many	Результатов пока: %1$d, остальные не учтены
+Pick from your message contacts. Chats with a streak come first, then recent ones.	Выберите получателей из контактов переписки. Сначала идут чаты с серией, потом недавние.
+# context: the one sentence on the account card at the top of Hushfeed's main settings page
+Nobody has reported a ban from Hushfeed, but TikTok can see the switches with a red !, so leave those off to be safe.	Пока никто не сообщал о блокировке из-за Hushfeed, но TikTok видит переключатели с красным !, поэтому для надёжности не включайте их.

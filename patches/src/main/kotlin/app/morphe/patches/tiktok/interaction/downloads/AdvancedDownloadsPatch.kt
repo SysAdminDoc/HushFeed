@@ -46,6 +46,7 @@ import com.android.tools.smali.dexlib2.iface.Field
 import com.android.tools.smali.dexlib2.iface.ClassDef
 import com.android.tools.smali.dexlib2.iface.Method
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import com.android.tools.smali.dexlib2.iface.reference.StringReference
 import com.android.tools.smali.dexlib2.iface.reference.TypeReference
@@ -140,9 +141,11 @@ private fun Method.containsString(value: String) =
 private const val AVATAR = "Lcom/ss/android/ugc/profile/business/avatar/"
 
 /**
- * 48.3.3 passes the actual image preview to a zero-argument lambda. The View needed for the
+ * 48.3.3 and 48.4.2 pass the actual image preview to a zero-argument lambda. The View needed for the
  * save menu still belongs to the outer long-press listener. Match its receiver and the call
  * that schedules the preview. The ordinary tap and the social avatar have different actions.
+ * 48.3.3's listener is a merged group that casts its Object capture to the assem; 48.4.2 gives it a
+ * class of its own (`LX/0NaA;`) whose field is typed as the assem, so either names the component.
  */
 internal class AvatarHoldFingerprint(component: String) : Fingerprint(
     returnType = "V",
@@ -150,7 +153,10 @@ internal class AvatarHoldFingerprint(component: String) : Fingerprint(
     custom = { method, classDef ->
         val code = method.implementation?.instructions
         method.isAvatarLongPressShape(classDef.type) && code != null &&
-            code.any { it.opcode == Opcode.CHECK_CAST && it.getReference<TypeReference>()?.type == AVATAR + component } &&
+            code.any {
+                (it.opcode == Opcode.CHECK_CAST && it.getReference<TypeReference>()?.type == AVATAR + component) ||
+                    (it.opcode == Opcode.IGET_OBJECT && it.getReference<FieldReference>()?.type == AVATAR + component)
+            } &&
             code.any {
                 val call = it.getReference<MethodReference>()
                 call?.definingClass == AVATAR + "ProfileAvatarAssem;" && call.returnType == "V" &&

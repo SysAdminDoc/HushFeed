@@ -724,7 +724,7 @@ val feedFilterPatch = bytecodePatch(
             "invoke-static {}, $TAKO_AI_FILTER_CLASS_DESCRIPTOR->shouldHideAskBar()Z",
             "return-void",
         )
-        // 48.3.3 has no roof variant any more, only the trigger above.
+        // 48.4.2 has no roof variant any more, only the trigger above.
         TakoFeedTriggerRoofBindFingerprint.methodOrNull?.guardAtEntry(
             "Feed filter",
             "invoke-static {}, $TAKO_AI_FILTER_CLASS_DESCRIPTOR->shouldHideAskBar()Z",
@@ -956,6 +956,9 @@ val feedFilterPatch = bytecodePatch(
             val check = if (declaredBuild) fingerprint.method else fingerprint.methodOrNull
             check?.answerNoToPromote(hook)
         }
+        // And the Promote bubble over a video you posted, which no check of the service decides.
+        (if (declaredBuild) PromoteBubbleFingerprint.method else PromoteBubbleFingerprint.methodOrNull)
+            ?.skipPromoteBubble()
 
         TakoAiFeedButtonBindFingerprint.method.apply {
             // After the base class has laid the view out, which is what index 2 meant on 46.2.3

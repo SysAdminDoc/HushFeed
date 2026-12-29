@@ -50,11 +50,11 @@ class SearchSuggestionsNativeHooksTest {
 
     @Test
     fun `initial parameter hook receives the original key and object without losing native work`() {
-        val method = method("LX/0Fwm;", "LIZ", listOf("Ljava/lang/String;"), "Ljava/lang/Object;", 3, true, """
-            invoke-static {}, LX/09LX;->LJ()LX/09LX;
+        val method = method("LX/0FqT;", "LIZ", listOf("Ljava/lang/String;"), "Ljava/lang/Object;", 3, true, """
+            invoke-static {}, LX/0AHR;->LJ()LX/0AHR;
             move-result-object v1
             const/4 v0, 0x0
-            invoke-virtual {v1, p0, v0}, LX/09LX;->LJIIJJI(Ljava/lang/String;Z)Ljava/lang/Object;
+            invoke-virtual {v1, p0, v0}, LX/0AHR;->LJIIJJI(Ljava/lang/String;Z)Ljava/lang/Object;
             move-result-object v0
             return-object v0
         """)
@@ -83,23 +83,23 @@ class SearchSuggestionsNativeHooksTest {
      */
     @Test
     fun `search page address passes through the Popular LIVE note on every return`() {
-        val method = method("LX/0D19;", "LIZ", emptyList(), "Ljava/lang/String;", 3, true, """
-            sget v2, LX/0D19;->LIZIZ:I
+        val method = method("LX/0Dye;", "LIZ", emptyList(), "Ljava/lang/String;", 3, true, """
+            sget v2, LX/0Dye;->LIZIZ:I
             const/4 v1, 0x1
             if-eq v2, v1, :cached
-            invoke-static {}, LX/09LX;->LJ()LX/09LX;
+            invoke-static {}, LX/0AHR;->LJ()LX/0AHR;
             move-result-object v1
             const-string v2, "search_intermediate_schema"
             const/4 v0, 0x0
-            invoke-virtual {v1, v2, v0}, LX/09LX;->LJIIJJI(Ljava/lang/String;Z)Ljava/lang/Object;
+            invoke-virtual {v1, v2, v0}, LX/0AHR;->LJIIJJI(Ljava/lang/String;Z)Ljava/lang/Object;
             move-result-object v0
             return-object v0
             :cached
-            invoke-static {}, LX/09LX;->LJ()LX/09LX;
+            invoke-static {}, LX/0AHR;->LJ()LX/0AHR;
             move-result-object v1
             const-string v2, "search_intermediate_schema"
             const/4 v0, 0x0
-            invoke-virtual {v1, v2, v0}, LX/09LX;->LJIIJJI(Ljava/lang/String;Z)Ljava/lang/Object;
+            invoke-virtual {v1, v2, v0}, LX/0AHR;->LJIIJJI(Ljava/lang/String;Z)Ljava/lang/Object;
             move-result-object v0
             return-object v0
         """)
@@ -130,11 +130,11 @@ class SearchSuggestionsNativeHooksTest {
             "Lcom/ss/android/ugc/aweme/search/middle/DynamicSingleIntermediateFragmentNew;", "GS",
             listOf("Lcom/ss/android/ugc/aweme/search/middle/SearchStartViewModel;", "Ljava/lang/Boolean;"),
             "V", 21, false, """
-                invoke-static {}, LX/0EKG;->LJIIIZ()LX/0EKG;
+                invoke-static {}, LX/0FRd;->LJIIIZ()LX/0FRd;
                 move-result-object v8
                 const/16 v0, 0x7c00
                 const-string v1, "show_suggest_search_words"
-                invoke-virtual {v8, v0, v13, v1, v5}, LX/0EKG;->LJIIJJI(IILjava/lang/String;Z)I
+                invoke-virtual {v8, v0, v13, v1, v5}, LX/0FRd;->LJIIJJI(IILjava/lang/String;Z)I
                 move-result v0
                 invoke-virtual {v2, v1, v0}, Lorg/json/JSONObject;->put(Ljava/lang/String;I)Lorg/json/JSONObject;
                 const-string v1, "is_lynx_request_suggest"
@@ -216,9 +216,9 @@ class SearchSuggestionsNativeHooksTest {
                     pending = when (target.definingClass) {
                         "Lapp/morphe/extension/tiktok/search/SearchSuggestions;",
                         "Lapp/morphe/extension/tiktok/search/SearchPopularLive;" -> filter(target.name, args)
-                        "LX/09LX;", "LX/0EKG;" -> if (target.name == "LJIIJJI") {
+                        "LX/0AHR;", "LX/0FRd;" -> if (target.name == "LJIIJJI") {
                             assertEquals(1, ++nativeReads)
-                            assertEquals(if (target.definingClass == "LX/09LX;") initial[2]
+                            assertEquals(if (target.definingClass == "LX/0AHR;") initial[2]
                                 else "show_suggest_search_words", args[args.size - 2])
                             nativeValue
                         } else Any()

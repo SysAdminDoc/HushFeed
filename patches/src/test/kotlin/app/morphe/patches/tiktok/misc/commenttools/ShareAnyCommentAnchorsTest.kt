@@ -114,8 +114,8 @@ class ShareAnyCommentAnchorsTest {
     @Test
     fun `past its gate the chat check refuses only an under-16 account, a story and the comment's own state`() {
         // #667: with the gate answered 1 and the block answered 0, these are all that stand
-        // between a comment and its send to chat row (48.3.3 `LX/0vgW;->LIZ`: Under16Feature,
-        // the story check `LX/07oj;->LJJIFFI`, the gate twice, getStatus and the block). A build
+        // between a comment and its send to chat row (48.4.2 `LX/11g3;->LIZ`: Under16Feature,
+        // the story check `LX/08Iu;->LJJIFFI`, the gate twice, getStatus and the block). A build
         // that adds another yes/no or number ask to the check shows up here by name.
         Fixtures.forEachDeclared { apk ->
             val version = Fixtures.versionOf(apk)
@@ -172,7 +172,7 @@ class ShareAnyCommentAnchorsTest {
 
     /**
      * #667: the box beside a comment's heart is one control. Behind comment_share_expose_revamp at
-     * 1 or more its tap shares, and the long-press panel gets a Dislike row in exchange (48.3.3
+     * 1 or more its tap shares, and the long-press panel gets a Dislike row in exchange (48.4.2
      * `CommentLongPressRepository.LIZJ` builds it only then), so Share any comment's 1 puts Share
      * back without taking Dislike away. Below 1 the same tap dislikes and the panel has no row.
      */
@@ -209,7 +209,7 @@ class ShareAnyCommentAnchorsTest {
             )
 
             val touches = build.methods.filter { (_, method) ->
-                // R8 files a grouped listener's handler under its case number (48.3.3's onTouch$7).
+                // R8 files a grouped listener's handler under its case number (48.4.2's onTouch$7).
                 (method.name == "onTouch" || method.name.startsWith("onTouch\$")) && method.implementation?.instructions?.any {
                     it.getReference<MethodReference>()?.name == "getOnExposeShareClick"
                 } == true
@@ -224,7 +224,7 @@ class ShareAnyCommentAnchorsTest {
 
     /**
      * #667: Send to is a row of the full long-press menu, built only past the chat check. With the
-     * share gate at exactly 3 the hold fills a small popover and returns before that menu (48.3.3
+     * share gate at exactly 3 the hold fills a small popover and returns before that menu (48.4.2
      * `CommentActionMenuVM.Wb3`), so Hold a comment to share answers 2 for 3.
      */
     @Test

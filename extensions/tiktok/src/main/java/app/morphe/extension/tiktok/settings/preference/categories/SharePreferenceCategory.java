@@ -9,8 +9,10 @@ package app.morphe.extension.tiktok.settings.preference.categories;
 import android.content.Context;
 import android.preference.PreferenceScreen;
 
+import app.morphe.extension.tiktok.feed.GlassSheets;
 import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.settings.SettingsStatus;
+import app.morphe.extension.tiktok.settings.preference.ChoicePreference;
 import app.morphe.extension.tiktok.settings.preference.InputTextPreference;
 import app.morphe.extension.tiktok.settings.preference.NumberInputPreference;
 import app.morphe.extension.tiktok.settings.preference.ShareActionChecklistPreference;
@@ -54,6 +56,14 @@ public final class SharePreferenceCategory extends ConditionalPreferenceCategory
                     Settings.HIDE_SHARE_NOT_INTERESTED
             ));
             addPreference(new TogglePreference(context, "Block this creator", null, Settings.SHARE_BLOCK_AUTHOR));
+            addPreference(new TogglePreference(context, "Open profile in the hold menu",
+                    "Press and hold a video to go to the creator's profile, handy while Clear display hides the buttons.",
+                    Settings.PROFILE_IN_HOLD_MENU));
+            if (SettingsStatus.feedNavigationEnabled) {
+                addPreference(new TogglePreference(context, "Switch feeds from the hold menu",
+                        "Press and hold a video on For You to go to Following, or on Following to go back to For You, without leaving Clear display first.",
+                        Settings.FEED_TAB_IN_HOLD_MENU));
+            }
             addPreference(new TogglePreference(
                     context,
                     "Copy the link with one press on Share",
@@ -82,6 +92,35 @@ public final class SharePreferenceCategory extends ConditionalPreferenceCategory
                     Settings.LONG_PRESS_VISIBLE_ACTIONS, "").zeroMeans("Default"));
             addPreference(new ShareActionChecklistPreference(context, false));
             addPreference(new TogglePreference(context, "Open Share at full height", null, Settings.SHARE_FULL_HEIGHT));
+            // The labels are numbers with a percent sign in the shown language's own way, as on
+            // Comment sheet height, so they need no table entry.
+            String[] shares = {"off", "40", "50", "60", "70", "80", "90"};
+            String[] labels = new String[shares.length];
+            labels[0] = "TikTok's height";
+            java.text.NumberFormat percent = java.text.NumberFormat.getPercentInstance(
+                    app.morphe.extension.tiktok.settings.L10n.shownLocale(context));
+            for (int i = 1; i < shares.length; i++) {
+                labels[i] = percent.format(Integer.parseInt(shares[i]) / 100.0);
+            }
+            addPreference(new ChoicePreference(context, "Share sheet height", Settings.SHARE_SHEET_HEIGHT,
+                    labels, shares)
+                    .withNote("How much of the screen Share opens at. Open Share at full height wins while it's on."));
+            if (GlassSheets.canAdjustShare()) {
+                addPreference(new NumberInputPreference(
+                        context,
+                        "Share sheet opacity",
+                        "Lower this to see the video behind Share and the long-press menu. At 100 they keep their usual look.",
+                        Settings.SHARE_SHEET_OPACITY, "%1$s%%"
+                ).withSlider());
+                addPreference(new NumberInputPreference(
+                        context,
+                        "Share sheet blur",
+                        "Blurs the screen behind Share and the long-press menu, more as you raise it. If "
+                                + "Share sheet opacity is at 100, the sheet turns a little see-through while "
+                                + "this is above 0. Needs Android 12 and up.",
+                        Settings.SHARE_SHEET_BLUR, "%1$s%%"
+                ).withSlider().zeroMeansOff());
+            }
             addPreference(new NumberInputPreference(context, "Share actions in view",
                     "Choose how many actions to show at first, or as many as fit side by side. "
                             + "Zero keeps TikTok's layout. Full height takes priority.",

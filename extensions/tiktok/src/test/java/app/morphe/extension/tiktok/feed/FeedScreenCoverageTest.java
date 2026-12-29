@@ -99,7 +99,7 @@ public class FeedScreenCoverageTest {
      * after which its entry says YES, NO or NONE and it comes off this list.
      */
     static final Set<String> WAITING_FOR_A_DEVICE = Set.of(
-            "show_exact_counts", "hide_story_rings", "hide_live_ring", "hide_feed_search_button",
+            "show_exact_counts", "short_counts", "hide_story_rings", "hide_live_ring", "hide_feed_search_button",
             "hide_playlist_bar", "hide_event_badge", "hide_inserted_cards", "hide_share_guide",
             "caption_text_size", "caption_background", "keep_captions_clear_display", "caption_font_weight",
             "caption_bottom_offset", "caption_landscape_offset", "caption_clear_display_offset",
@@ -132,6 +132,8 @@ public class FeedScreenCoverageTest {
         // An opened video keeps its buttons in the rail.
         put("video_buttons_place", YES, Reach.NO, NONE, "on the main feed");
         put("touch_target_scale", YES, YES, NONE);
+        // The same walk as the size, on the same column (#784).
+        put("feed_button_shift", YES, YES, NONE);
         // The disc's turn hangs on two AB settings read once per launch, which the cover assem
         // of every cell asks, in either window (#68).
         put("spin_music_disc", YES, YES, NONE);
@@ -141,6 +143,7 @@ public class FeedScreenCoverageTest {
         // Formatters and model getters every screen reads; whether a LIVE room reads them too
         // is the open part.
         put("show_exact_counts", YES, YES, UNCHECKED);
+        put("short_counts", YES, YES, UNCHECKED);
         put("hide_story_rings", YES, YES, UNCHECKED);
         put("hide_live_ring", YES, YES, UNCHECKED);
         // Where the two ring switches reach (#351): the feed column and the comment sheet live in
@@ -378,9 +381,9 @@ public class FeedScreenCoverageTest {
         // The tab pages under that same bar (#436), Community's grid, profiles and the inbox: none
         // of the three windows, whose feed it leaves where it is.
         put("pages_under_bottom_bar", NONE, NONE, NONE);
-        // Where a short picture sits against that bar and a clear status bar (#582). An opened
+        // Which pictures go under that bar and a clear status bar (#582, #793). An opened
         // video has no tab bar, and its picture still fills under a see-through status bar.
-        put("only_full_videos_under_bars", YES, Reach.NO, NONE, "on the main feed");
+        put("feed_videos_under_bar", YES, Reach.NO, NONE, "on the main feed");
         // Only the look of that same bar (#124).
         put("floating_bottom_bar", YES, NONE, NONE);
         // And of that pill (#218).
@@ -628,14 +631,14 @@ public class FeedScreenCoverageTest {
         int cellId = 0x7f0a1c01;
         Map<String, Integer> ids = new LinkedHashMap<>();
         ids.put("desc", 0x7f0a1c02);
-        ids.put("48.3.3:pq2", 0x7f0a1c03);
-        ids.put("48.3.3:n1g", 0x7f0a1c04);
-        ids.put("48.3.3:gwf", 0x7f0a1c05);
+        ids.put("48.4.2:q7k", 0x7f0a1c03);
+        ids.put("48.4.2:nlb", 0x7f0a1c04);
+        ids.put("48.4.2:hjo", 0x7f0a1c05);
         Map<BooleanSetting, String> switches = new LinkedHashMap<>();
         switches.put(Settings.HIDE_FEED_CAPTION, "desc");
-        switches.put(Settings.HIDE_FEED_MUSIC, "48.3.3:pq2");
-        switches.put(Settings.HIDE_FEED_ACTION_BAR, "48.3.3:n1g");
-        switches.put(Settings.HIDE_FEED_SURVEYS, "48.3.3:gwf");
+        switches.put(Settings.HIDE_FEED_MUSIC, "48.4.2:q7k");
+        switches.put(Settings.HIDE_FEED_ACTION_BAR, "48.4.2:nlb");
+        switches.put(Settings.HIDE_FEED_SURVEYS, "48.4.2:hjo");
         for (BooleanSetting setting : switches.keySet()) {
             Coverage coverage = TABLE.get(setting.key);
             assertNotNull(setting.key, coverage);

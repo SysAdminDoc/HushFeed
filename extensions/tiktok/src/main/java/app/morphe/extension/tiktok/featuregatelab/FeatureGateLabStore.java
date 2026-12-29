@@ -677,7 +677,7 @@ public final class FeatureGateLabStore {
                     .note("The Translate comments button in a LIVE room also needs a Japanese SIM. Turn on Override SIM details in Hushfeed settings > Region, set SIM country preset to Japan, NTT DOCOMO (44010), then restart TikTok."),
             // TikTok's own small window for a LIVE you host (#778). Leaving the app pauses a camera
             // LIVE; with anchor_float_window_continue_live at 1 (FloatWindowContinueLiveABSetting on
-            // 48.3.3) the LIVE settings before you go LIVE offer a small window that keeps the camera
+            // 48.3.3 and 48.4.2) the LIVE settings before you go LIVE offer a small window that keeps the camera
             // going while you're in another app. TikTok still asks for that setting and for showing
             // over other apps, and leaves it out of guest, co-host and Shop LIVEs.
             new Preset("live_small_window", "Keep your LIVE going in a small window", CATALOG_BUILDS,

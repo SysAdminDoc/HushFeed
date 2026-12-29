@@ -11,7 +11,6 @@ import app.morphe.patches.tiktok.interaction.downloads.StickerPreviewSourceFinge
 import app.morphe.patches.tiktok.interaction.gesture.CoordinateLongPressCallbackFingerprint
 import app.morphe.patches.tiktok.interaction.ghostmode.ProfileViewReportFingerprint
 import app.morphe.patches.tiktok.interaction.ghostmode.StoryViewReportFingerprint
-import app.morphe.patches.tiktok.interaction.ghostmode.TypingStatusSenderFingerprint
 import app.morphe.patches.tiktok.interaction.resume.FeedProgressContinueGateFingerprint
 import app.morphe.patches.tiktok.interaction.speed.EdgeSpeedupTouchFingerprint
 import app.morphe.patches.tiktok.interaction.videofit.SlideContainerCropFingerprint
@@ -54,7 +53,6 @@ class NarrowedFingerprintsTest {
     private val narrowed = listOf(
         Narrowed("StoryViewReport", StoryViewReportFingerprint, addedClassAndName = true),
         Narrowed("ProfileViewReport", ProfileViewReportFingerprint, addedClassAndName = true),
-        Narrowed("TypingStatusSender", TypingStatusSenderFingerprint, addedClassAndName = true),
         Narrowed("MandatoryLoginService", MandatoryLoginServiceFingerprint, addedClassAndName = true),
         Narrowed("MandatoryLoginService2", MandatoryLoginService2Fingerprint, addedClassAndName = true),
         Narrowed("RefreshRateWrite", RefreshRateWriteFingerprint),

@@ -8,6 +8,8 @@ import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.content.Context;
+import android.os.Looper;
+
 
 import app.morphe.extension.shared.Utils;
 import app.morphe.extension.shared.settings.BaseSettings;
@@ -22,6 +24,9 @@ import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.Shadows;
 import org.robolectric.annotation.Config;
+
+import java.time.Duration;
+import java.util.List;
 
 /** TikTok's "Videos you might like" pushes are dropped by default, and nothing else is. */
 @RunWith(RobolectricTestRunner.class)
@@ -61,7 +66,38 @@ public class SuggestedVideoPushBlockTest {
         assertEquals(Boolean.TRUE, Settings.BLOCK_SUGGESTED_VIDEO_NOTIFICATIONS.defaultValue);
         SuggestedVideoPushBlock.notify(manager, "app_notify_ame", 1, on(SUGGESTED));
         SuggestedVideoPushBlock.notify(manager, 2, on(SUGGESTED));
-        assertEquals("a suggested video reached the drawer", 0, posted());
+        for (Notification shown : Shadows.shadowOf(manager).getAllNotifications()) {
+            assertEquals("a suggested video reached the drawer",
+                    SuggestedVideoPushBlock.STAND_IN_CHANNEL, shown.getChannelId());
+        }
+    }
+
+    @Test
+    public void aDroppedSuggestionLeavesABlankSilentStandInThatGoesAway() {
+        // Firebase demotes an app whose high priority pushes post nothing, and LIVE alerts ride
+        // the same delivery (#699), so the drop posts a stand-in instead of skipping the post.
+        SuggestedVideoPushBlock.notify(manager, "app_notify_ame", 7, on(SUGGESTED));
+        List<Notification> shown = Shadows.shadowOf(manager).getAllNotifications();
+        assertEquals(1, shown.size());
+        Notification standIn = shown.get(0);
+        assertEquals(SuggestedVideoPushBlock.STAND_IN_CHANNEL, standIn.getChannelId());
+        assertEquals(null, standIn.extras.getCharSequence(Notification.EXTRA_TITLE));
+        assertEquals(SuggestedVideoPushBlock.STAND_IN_MS, standIn.getTimeoutAfter());
+        NotificationChannel channel = manager.getNotificationChannel(SuggestedVideoPushBlock.STAND_IN_CHANNEL);
+        assertEquals(NotificationManager.IMPORTANCE_MIN, channel.getImportance());
+        assertEquals(null, channel.getSound());
+        assertFalse(channel.shouldVibrate());
+        assertFalse(channel.canShowBadge());
+
+        Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(SuggestedVideoPushBlock.STAND_IN_MS));
+        assertEquals("the stand-in stayed posted", 0, posted());
+    }
+
+    @Test
+    public void aPostThatIsntDroppedMakesNoStandIn() {
+        Settings.BLOCK_SUGGESTED_VIDEO_NOTIFICATIONS.save(false);
+        SuggestedVideoPushBlock.notify(manager, "app_notify_ame", 1, on(MESSAGES));
+        assertEquals(null, manager.getNotificationChannel(SuggestedVideoPushBlock.STAND_IN_CHANNEL));
     }
 
     @Test

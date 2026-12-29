@@ -63,6 +63,7 @@ Every Hushfeed release, newest first.
 * With `Crop and stretch to fill the screen`, `Stretch the video to the screen` or `Keep the middle unstretched` on under a see-through bar, a nearly square video keeps one size. It's grown only into the space TikTok leaves between its blanks, and Hushfeed took those blanks away and gave them back on every pass, so the video jumped between two sizes and every other video seemed to glitch (#821).
 * A count of one reads right now. An export of one comment and one reply says "Exported 1 comment and 1 reply", one streak chat says "Sent to 1/1 chat", and an import of one Feature Gate Lab value says "Imported 1 value". Russian and Arabic take the right word for every count in these messages too, the hourly like, follow and comment warnings included.
 * `Open the comments at full height` no longer fails on a strict patch run (morphe-desktop's `--validate`). TikTok's comment panel has more than one method of the shape it looks for, and a strict run refuses to pick one. Thanks to @toidicakhia (#811).
+* `Block suggested video notifications` no longer leaves TikTok's push messages unanswered. A dropped suggestion now posts a blank, silent notice that's gone again in a second and a half, with no sound, icon or badge. Android lowers the priority of an app whose urgent pushes never show anything, and that could hold back LIVE alerts while the phone is locked (#699).
 
 ### Changes
 

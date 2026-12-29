@@ -125,11 +125,20 @@ public class PushDeliveryReportTest {
         assertFalse(text().contains("NATIVE_UPLOAD_ACCEPTED UNKNOWN"));
     }
 
+    /** TikTok's own notifications in the drawer, leaving out the blank stand-ins a dropped suggestion posts. */
+    private int tikToksPosted() {
+        int count = 0;
+        for (android.app.Notification shown : Shadows.shadowOf(manager).getAllNotifications()) {
+            if (!SuggestedVideoPushBlock.STAND_IN_CHANNEL.equals(shown.getChannelId())) count++;
+        }
+        return count;
+    }
+
     private static final String STAMP = "\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}";
 
     @Test public void aDroppedSuggestedPushIsStillInTheReportAfterARestart() {
         SuggestedVideoPushBlock.notify(manager, 79, notification("recommend_video_push_associated_4"));
-        assertEquals(0, Shadows.shadowOf(manager).getAllNotifications().size());
+        assertEquals(0, tikToksPosted());
         assertTrue(text().contains("NOTIFY_SUGGESTED SUGGESTED 1"));
 
         PushDeliveryReport.resetForTests(); // a new process: every count held in memory is gone
@@ -167,7 +176,7 @@ public class PushDeliveryReportTest {
         });
         SuggestedVideoPushBlock.notify(manager, 82, notification("recommend_video_push_associated_4"));
         SuggestedVideoPushBlock.notify(manager, 83, notification("im_push_associated_4"));
-        assertEquals("the IM push still posts", 1, Shadows.shadowOf(manager).getAllNotifications().size());
+        assertEquals("the IM push still posts", 1, tikToksPosted());
         String text = text();
         assertTrue(text, text.contains("NOTIFY_SUGGESTED SUGGESTED 1"));
         assertTrue(text, text.contains("NOTIFY_RETURNED IM 1"));
@@ -295,7 +304,7 @@ public class PushDeliveryReportTest {
         SuggestedVideoPushBlock.notify(manager, "private-tag-sentinel", 77, notification("im_push_associated_4"));
         SuggestedVideoPushBlock.notify(manager, 78, notification("live_push_associated_4"));
         SuggestedVideoPushBlock.notify(manager, 79, notification("recommend_video_push_associated_4"));
-        assertEquals(2, Shadows.shadowOf(manager).getAllNotifications().size());
+        assertEquals(2, tikToksPosted());
         assertTrue(text().contains("HANDLER_FOLLOWER FOLLOWER 1"));
         assertTrue(text().contains("NOTIFY_RETURNED IM 1"));
         assertTrue(text().contains("NOTIFY_RETURNED LIVE 1"));

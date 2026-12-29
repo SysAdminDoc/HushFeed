@@ -86,6 +86,24 @@ public class InputTextPreference extends EditTextPreference {
 
     @Nullable
     private SamplePreview samplePreview;
+
+    /**
+     * Seals what's typed before it's saved and opens the saved value for the editor, so the
+     * preferences file holds the sealed form and the reader still edits the real text.
+     */
+    public interface Sealing {
+        /** The form to save, or a throw when it can't be sealed, which keeps the editor open. */
+        String seal(String typed) throws java.io.IOException;
+
+        /**
+         * The text a saved value holds, or "" when it can't be opened. Not named open: the
+         * settings text scan follows method names, and this one hands text to the editor.
+         */
+        String reveal(String saved);
+    }
+
+    @Nullable
+    private Sealing sealing;
     private String sampleHint = "";
     private int sampleMaxChars = 4_000;
 
@@ -263,6 +281,19 @@ public class InputTextPreference extends EditTextPreference {
         getEditText().setTransformationMethod(PasswordTransformationMethod.getInstance());
         rebuildSummary();
         return this;
+    }
+
+    /** Saves the value sealed, and opens it again for the editor. For a password. */
+    public InputTextPreference withSealing(Sealing sealing) {
+        this.sealing = sealing;
+        return this;
+    }
+
+    @Override
+    protected void onBindDialogView(View view) {
+        super.onBindDialogView(view);
+        // The editor shows what the reader typed, not the sealed form the row keeps.
+        if (sealing != null) getEditText().setText(sealing.reveal(getText() == null ? "" : getText()));
     }
 
     /**
@@ -509,8 +540,20 @@ public class InputTextPreference extends EditTextPreference {
      */
     private boolean saveTypedValue() {
         String typed = String.valueOf(getEditText().getText());
+        String saved = typed;
+        if (sealing != null && !typed.isEmpty()) {
+            try {
+                saved = sealing.seal(typed);
+            } catch (java.io.IOException | RuntimeException failure) {
+                // The field says so below, so the log adds no toast of its own.
+                Logger.printInfo(() -> "Could not seal " + getKey(), failure);
+                SettingsUi.reportFieldError(getEditText(), L10n.t(getContext(),
+                        "This phone couldn't lock the password away, so it wasn't saved. Try again."));
+                return false;
+            }
+        }
         if (!callChangeListener(typed)) return false;
-        setText(typed);
+        setText(saved);
         return true;
     }
 

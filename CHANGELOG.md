@@ -64,6 +64,7 @@ Every Hushfeed release, newest first.
 * Searching Hushfeed settings for "battery" finds `Block motion sensors` and `Stop TikTok's speed tests`, the two switches the Resource and battery governor patch adds (#828).
 * Searching for "launcher" or "home screen shortcut" finds `Saved collections on the app icon`. In Morphe Manager the Hide the launcher shortcuts patch now says it's also the one that swaps Start recording for Saved collections, so it's easy to tell you need it ticked for that (#717).
 * A feed capture now counts how long the main screen's frames take while it runs: how many there were and the share that took longer than 16.7, 33 and 100 ms. It also lists which of Hushfeed's layout and pre-draw listeners sit on that screen, so a stutter can be told apart from a slow phone. It's in the capture file and in a new `Frames` section of the diagnostic report. Nothing listens outside a capture, and Android 6 doesn't give the data.
+* The password for `Send TikTok through a proxy` is saved locked with your phone's keystore now, like the WebDAV sign-in, so TikTok's settings file never holds it as text. One you saved before gets locked the first time TikTok uses it. After a restore onto another phone it reads as empty, so type it again there.
 
 ### Bug Fixes
 

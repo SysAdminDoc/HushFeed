@@ -14,6 +14,7 @@ import androidx.annotation.Nullable;
 
 import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.Utils;
+import app.morphe.extension.tiktok.download.SealedText;
 import app.morphe.extension.tiktok.settings.L10n;
 import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.settings.SettingsStatus;
@@ -285,13 +286,101 @@ public final class NetworkProxy {
                 || !Settings.NETWORK_PROXY.get()) {
             return null;
         }
-        Config config = parse(Settings.NETWORK_PROXY_TYPE.get(), Settings.NETWORK_PROXY_HOST.get(),
-                Settings.NETWORK_PROXY_PORT.get(), Settings.NETWORK_PROXY_USER.get(),
-                Settings.NETWORK_PROXY_PASSWORD.get());
-        if (config == null) {
+        String type = Settings.NETWORK_PROXY_TYPE.get();
+        String host = Settings.NETWORK_PROXY_HOST.get();
+        String port = Settings.NETWORK_PROXY_PORT.get();
+        if (unused(type, host, port) != null) {
             Logger.printDebug(() -> "Network proxy: the switch is on, but the host or port is empty or unusable, so TikTok connects directly");
+            return null;
         }
-        return config;
+        // The password is opened only for a proxy that signs in, so a plain proxy never asks the keystore.
+        String user = Settings.NETWORK_PROXY_USER.get();
+        return parse(type, host, port, user, isBlank(user) ? "" : password());
+    }
+
+    /** The authenticated data the saved password is sealed with, so it opens as nothing else. */
+    static final String PASSWORD_PURPOSE = "network proxy password";
+
+    /** Seals and opens the saved password. The phone's keystore key; tests put a stand-in in. */
+    interface Sealer {
+        String seal(String plain) throws IOException;
+
+        String unseal(String stored) throws IOException;
+    }
+
+    private static final Sealer KEYSTORE = new Sealer() {
+        @Override public String seal(String plain) throws IOException {
+            return SealedText.seal(PASSWORD_PURPOSE, plain);
+        }
+
+        @Override public String unseal(String stored) throws IOException {
+            return SealedText.unseal(PASSWORD_PURPOSE, stored);
+        }
+    };
+
+    static volatile Sealer sealer = KEYSTORE;
+
+    private static final Object PASSWORD_LOCK = new Object();
+    /** The stored value last opened and what it held, so each connection doesn't open it again. */
+    @Nullable
+    private static String[] opened;
+
+    /**
+     * The saved proxy password as it was typed. The row saves it sealed with the phone's
+     * keystore key, the way the WebDAV sign-in is kept, so TikTok's preferences file never holds
+     * the text. A value an older version saved plain is sealed in place on its first read here,
+     * in the main process, and stays plain should the keystore refuse. One that can't be opened,
+     * after a restore onto another phone say, reads as no password, and the stored value is
+     * kept untouched for the reader to type again.
+     */
+    static String password() {
+        String stored = Settings.NETWORK_PROXY_PASSWORD.get();
+        if (stored == null || stored.isEmpty()) return "";
+        synchronized (PASSWORD_LOCK) {
+            String[] last = opened;
+            if (last != null && last[0].equals(stored)) return last[1];
+            String plain;
+            String kept = stored;
+            if (SealedText.isSealed(stored)) {
+                try {
+                    plain = sealer.unseal(stored);
+                } catch (IOException failure) {
+                    Logger.printInfo(() -> "Network proxy: the saved password can't be opened on this phone", failure);
+                    return "";
+                }
+            } else {
+                plain = stored;
+                if (Utils.isMainProcess()) {
+                    try {
+                        String sealed = sealer.seal(plain);
+                        if (Settings.NETWORK_PROXY_PASSWORD.save(sealed)) kept = sealed;
+                    } catch (IOException failure) {
+                        Logger.printInfo(() -> "Network proxy: the saved password stays as it was, the keystore wouldn't seal it", failure);
+                    }
+                }
+            }
+            opened = new String[]{kept, plain};
+            return plain;
+        }
+    }
+
+    /** The password row's sealing: what's typed is saved sealed, and the editor shows the text. */
+    public static app.morphe.extension.tiktok.settings.preference.InputTextPreference.Sealing passwordSealing() {
+        return new app.morphe.extension.tiktok.settings.preference.InputTextPreference.Sealing() {
+            @Override public String seal(String typed) throws IOException {
+                return sealer.seal(typed);
+            }
+
+            @Override public String reveal(String saved) {
+                if (!SealedText.isSealed(saved)) return saved;
+                try {
+                    return sealer.unseal(saved);
+                } catch (IOException failure) {
+                    Logger.printInfo(() -> "Network proxy: the saved password can't be opened for the editor", failure);
+                    return "";
+                }
+            }
+        };
     }
 
     /** Why the rows make no proxy while the switch is on. */
@@ -689,6 +778,10 @@ public final class NetworkProxy {
         active = null;
         unusedAtStart = null;
         unusedTold.set(false);
+        synchronized (PASSWORD_LOCK) {
+            opened = null;
+        }
+        sealer = KEYSTORE;
         if (relay != null) relay.close();
         relay = null;
         reported.set(false);

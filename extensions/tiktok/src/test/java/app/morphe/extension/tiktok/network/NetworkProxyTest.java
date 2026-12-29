@@ -15,11 +15,14 @@ import android.preference.PreferenceActivity;
 import android.preference.PreferenceGroup;
 import android.preference.PreferenceScreen;
 import android.text.InputType;
+import android.view.View;
+import android.widget.FrameLayout;
 
 import app.morphe.extension.shared.Utils;
 import app.morphe.extension.shared.diagnostics.DiagnosticRedactor;
 import app.morphe.extension.shared.settings.Setting;
 import app.morphe.extension.shared.settings.StringSetting;
+import app.morphe.extension.tiktok.download.SealedText;
 import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.settings.SettingsBackup;
 import app.morphe.extension.tiktok.settings.SettingsStatus;
@@ -988,6 +991,100 @@ public class NetworkProxyTest {
             host.setText("proxy.example.com");
             assertTrue(host.getSummary().toString().contains("proxy.example.com"));
         }
+    }
+
+    /** Stands in for the keystore: the sealed form is the text backwards behind the prefix. */
+    private static final class FakeSealer implements NetworkProxy.Sealer {
+        boolean refuse;
+        int opens;
+
+        @Override public String seal(String plain) throws IOException {
+            if (refuse) throw new IOException("no keystore here");
+            return SealedText.PREFIX + new StringBuilder(plain).reverse();
+        }
+
+        @Override public String unseal(String stored) throws IOException {
+            opens++;
+            if (refuse || !SealedText.isSealed(stored)) throw new IOException("not this phone's");
+            return new StringBuilder(stored.substring(SealedText.PREFIX.length())).reverse().toString();
+        }
+    }
+
+    @Test public void aTypedPasswordIsSavedSealedAndStillSignsInAfterARestart() {
+        FakeSealer fake = new FakeSealer();
+        NetworkProxy.sealer = fake;
+        turnOn(NetworkProxy.TYPE_HTTP, "proxy.example.com", "8080", USER, "");
+        try (var controller = Robolectric.buildActivity(TestActivity.class).setup()) {
+            Context activity = controller.get();
+            InputTextPreference row = new InputTextPreference(activity, "Proxy password",
+                    "Optional, used with the user name. It isn't shown, logged or put in a backup.",
+                    Settings.NETWORK_PROXY_PASSWORD).withSecret().withSealing(NetworkProxy.passwordSealing());
+            row.getEditText().setText(PASSWORD);
+            ReflectionHelpers.callInstanceMethod(row, "onDialogClosed", ClassParameter.from(boolean.class, true));
+            String kept = row.getText();
+            assertTrue(kept, SealedText.isSealed(kept));
+            assertFalse(kept, kept.contains(PASSWORD));
+            // What the page writes to TikTok's preferences file is what the row holds.
+            Settings.NETWORK_PROXY_PASSWORD.save(kept);
+
+            ReflectionHelpers.callInstanceMethod(row, "onBindDialogView",
+                    ClassParameter.from(View.class, new FrameLayout(activity)));
+            assertEquals("the editor shows what was typed", PASSWORD, row.getEditText().getText().toString());
+
+            fake.refuse = true;
+            row.getEditText().setText("another-pass");
+            boolean saved = ReflectionHelpers.callInstanceMethod(row, "saveTypedValue");
+            assertFalse("a keystore that won't seal saves nothing", saved);
+            assertEquals(kept, row.getText());
+            fake.refuse = false;
+        }
+
+        NetworkProxy.resetForTests();
+        NetworkProxy.sealer = fake;
+        NetworkProxy.Config config = NetworkProxy.configured();
+        assertNotNull(config);
+        assertEquals(PASSWORD, config.password);
+        assertTrue(SealedText.isSealed(Settings.NETWORK_PROXY_PASSWORD.get()));
+    }
+
+    @Test public void anOlderPlainPasswordIsSealedTheFirstTimeItsRead() {
+        FakeSealer fake = new FakeSealer();
+        NetworkProxy.sealer = fake;
+        turnOn(NetworkProxy.TYPE_SOCKS5, "proxy.example.com", "1080", USER, PASSWORD);
+
+        assertEquals(PASSWORD, NetworkProxy.configured().password);
+        String stored = Settings.NETWORK_PROXY_PASSWORD.get();
+        assertTrue(stored, SealedText.isSealed(stored));
+        assertFalse(stored, stored.contains(PASSWORD));
+
+        NetworkProxy.resetForTests();
+        NetworkProxy.sealer = fake;
+        assertEquals("the sealed copy opens after a restart", PASSWORD, NetworkProxy.configured().password);
+        assertEquals(stored, Settings.NETWORK_PROXY_PASSWORD.get());
+
+        // A proxy that doesn't sign in never asks the keystore.
+        NetworkProxy.resetForTests();
+        NetworkProxy.sealer = fake;
+        fake.opens = 0;
+        Settings.NETWORK_PROXY_USER.save("");
+        assertEquals("", NetworkProxy.configured().password);
+        assertEquals(0, fake.opens);
+    }
+
+    @Test public void aPasswordThatWontOpenReadsAsNoneAndStaysStored() {
+        FakeSealer fake = new FakeSealer();
+        fake.refuse = true;
+        NetworkProxy.sealer = fake;
+        String elsewhere = SealedText.PREFIX + "sealed-on-another-phone";
+        turnOn(NetworkProxy.TYPE_HTTP, "proxy.example.com", "8080", USER, elsewhere);
+
+        assertEquals("", NetworkProxy.configured().password);
+        assertEquals("kept for the reader to type again", elsewhere, Settings.NETWORK_PROXY_PASSWORD.get());
+
+        // A keystore that won't seal leaves an older plain one working as it was.
+        Settings.NETWORK_PROXY_PASSWORD.save(PASSWORD);
+        assertEquals(PASSWORD, NetworkProxy.configured().password);
+        assertEquals(PASSWORD, Settings.NETWORK_PROXY_PASSWORD.get());
     }
 
     @Test public void aBundleWithOnlyTheProxyShowsOnlyTheProxyRows() {

@@ -108,7 +108,7 @@ public class SimSpoofPreferenceCategory extends ConditionalPreferenceCategory {
                 context,
                 "Proxy password", "Optional, used with the user name. It isn't shown, logged or put in a backup.",
                 Settings.NETWORK_PROXY_PASSWORD
-        ).withSecret());
+        ).withSecret().withSealing(NetworkProxy.passwordSealing()));
         addPreference(new TogglePreference(
                 context,
                 "Disable QUIC",

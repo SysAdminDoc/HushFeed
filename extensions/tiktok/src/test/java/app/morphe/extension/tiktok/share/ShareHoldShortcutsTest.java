@@ -186,6 +186,19 @@ public class ShareHoldShortcutsTest {
         assertEquals("Open profile", OwnedShareActions.label(withoutTabs.get(0)));
     }
 
+    /** #732: on a creator's profile or your own, Open profile would only reopen the page you're on. */
+    @Test public void aHoldOnAProfileLeavesOutOpenProfile() {
+        Settings.FEED_TAB_IN_HOLD_MENU.save(false);
+        for (String page : new String[] {"others_homepage", "personal_homepage"}) {
+            AwemeSharePackage pkg = hold(new Clip("maker"));
+            pkg.extras.putString("enter_from", page);
+            assertEquals(page, stock, ShareModelFilter.menuActions(pkg, stock));
+        }
+        AwemeSharePackage search = hold(new Clip("maker"));
+        search.extras.putString("enter_from", "search_result");
+        assertEquals("Open profile", OwnedShareActions.label(ShareModelFilter.menuActions(search, stock).get(0)));
+    }
+
     @Test public void aFailedSwitchSaysSoAndNeverOpensReport() {
         switches = false;
         AwemeSharePackage pkg = hold(new Clip("maker"));

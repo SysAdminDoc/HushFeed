@@ -13,6 +13,7 @@ import android.graphics.drawable.Drawable;
 import android.graphics.drawable.ShapeDrawable;
 import android.graphics.drawable.shapes.PathShape;
 import android.net.Uri;
+import android.os.Bundle;
 import android.widget.ImageView;
 
 import app.morphe.extension.shared.Utils;
@@ -136,6 +137,21 @@ final class ShareHoldShortcuts {
         return BioMentions.profileLink(handle) == null ? null : handle;
     }
 
+    /**
+     * A video held on a creator's profile or your own, where Open profile only reopens the page
+     * you're on (#732). The hold sheet copies its page into the package's enter_from (48.4.2
+     * {@code 1H2Z}); the post's own source covers a package without it.
+     */
+    private static boolean onProfile(Object pkg, Aweme post) {
+        Object extras = Reflect.readField(pkg, "extras");
+        String page = extras instanceof Bundle bundle ? bundle.getString("enter_from") : null;
+        if (page == null || page.isEmpty()) page = GestureActions.enterFromOf(post);
+        return OTHER_PROFILE.equals(page) || OWN_PROFILE.equals(page);
+    }
+
+    private static final String OTHER_PROFILE = "others_homepage";
+    private static final String OWN_PROFILE = "personal_homepage";
+
     /** Puts the two rows at the front of the finished list; Full screen goes ahead of them after. */
     static synchronized List<?> pin(Object pkg, List<?> items) {
         if (items == null) return null;
@@ -152,7 +168,7 @@ final class ShareHoldShortcuts {
             }
             Activity from = Utils.getVisibleActivity();
             Aweme post = wantProfile || wantFeed ? post(from, pkg) : null;
-            String user = wantProfile && post != null ? handle(post) : null;
+            String user = wantProfile && post != null && !onProfile(pkg, post) ? handle(post) : null;
             String other = wantFeed && post != null && FeedVisibility.isMainFeed(from)
                     ? FeedTabSwitch.otherFeed(from, GestureActions.enterFromOf(post)) : null;
             Row madeProfile = row(Kind.PROFILE, profile, from, pkg, post, user);

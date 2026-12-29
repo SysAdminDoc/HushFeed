@@ -85,6 +85,8 @@ public class KeptFeedTest {
         final List<Aweme> videos;
         int current;
         final List<String> moves = new ArrayList<>();
+        /** How often TikTok's own check for more ran. */
+        int checks;
 
         Panel(List<Aweme> videos, int current) {
             this.videos = videos;
@@ -94,6 +96,7 @@ public class KeptFeedTest {
         public List<Aweme> getAwemeList() { return videos; }
         public Aweme getCurrentAweme() { return videos.get(current); }
         public void moveTo(int position, boolean smooth) { moves.add(position + " " + smooth); }
+        public void checkLoadMore() { checks++; }
     }
 
     private final List<String> written = new ArrayList<>();
@@ -200,6 +203,42 @@ public class KeptFeedTest {
         assertEquals(1, panel.moves.size());
     }
 
+    /** A page of For You from the server, as TikTok's fetch hands it over. */
+    private static FeedItemList fetched(List<Aweme> videos) {
+        FeedItemList page = new FeedItemList();
+        page.items = new ArrayList<>(videos);
+        KeptFeed.asks(2);
+        KeptFeed.withoutRepeats(page);
+        return page;
+    }
+
+    /**
+     * #761 on the S22, pass y: after a cold start For You opened on the kept video, its last, and
+     * never asked for the page after it. For You asks for more only once a page came from the
+     * server, and the list put back goes in as TikTok's feed cache list, which never counts as one.
+     */
+    @Test
+    public void aListPutBackAtAStartLetsTikTokAskForTheNextPage() throws Exception {
+        leaveAt(videos(0, 15), 15);
+        FeedItemList list = restart(null);
+        assertEquals(ids(videos(0, 15)), ids(list.items));
+        assertEquals("TikTok's own answer, before anything is put back", 0, KeptFeed.armed(0));
+
+        Panel panel = new Panel(new ArrayList<>(list.items), 0);
+        KeptFeed.arrived(panel, list.items, "moveTo");
+        assertEquals(List.of("15 false"), panel.moves);
+        assertEquals("the list put back counts as a page from the server", 1, KeptFeed.armed(0));
+        shadowOf(Looper.getMainLooper()).idle();
+        assertEquals("with no page below to swipe to, TikTok checks for more itself", 1, panel.checks);
+
+        fetched(videos(100, 105));
+        assertEquals("a page from the server marks the feed on TikTok's own", 0, KeptFeed.armed(0));
+        assertEquals(1, KeptFeed.armed(1));
+        KeptFeed.arrived(panel, panel.videos, "moveTo");
+        shadowOf(Looper.getMainLooper()).idle();
+        assertEquals("a delivery that isn't the list put back is TikTok's own", 1, panel.checks);
+    }
+
     /** What TikTok stashes as For You closes: the videos below the one on screen, in a copy of its last page. */
     private static FeedItemList stash(List<Aweme> videos, int current) {
         FeedItemList unwatched = new FeedItemList();
@@ -235,6 +274,10 @@ public class KeptFeedTest {
         shown = new Panel(new ArrayList<>(unwatched.items), 0);
         KeptFeed.arrived(shown, unwatched.items, "moveTo");
         assertEquals("v40, without scrolling there", List.of("20 false"), shown.moves);
+        // Pass y on the S22: opened there, then stuck four videos on with no page asked for.
+        assertEquals("For You may ask the server for more", 1, KeptFeed.armed(0));
+        shadowOf(Looper.getMainLooper()).idle();
+        assertEquals("and checks for more once the pager is on it", 1, shown.checks);
         KeptFeed.arrived(shown, shown.videos, "moveTo");
         assertEquals("a refresh afterwards is TikTok's own", 1, shown.moves.size());
     }

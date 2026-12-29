@@ -18,6 +18,7 @@ import app.morphe.patches.tiktok.interaction.offlinevideos.FeedStrategyFingerpri
 import app.morphe.patches.tiktok.interaction.offlinevideos.ForYouAppendFingerprint
 import app.morphe.patches.tiktok.interaction.offlinevideos.ForYouRefreshFingerprint
 import app.morphe.patches.tiktok.interaction.offlinevideos.prepareFeedPrefetch
+import app.morphe.patches.tiktok.misc.optimizer.isBranchTarget
 import app.morphe.takes
 import app.morphe.util.getReference
 import com.android.tools.smali.dexlib2.AccessFlags
@@ -77,7 +78,44 @@ class KeepForYouListTest {
             val pager = MutableMethod(stockPager)
             val stockFetch = classes.the(MainFeedResponseFingerprint, version)
             val fetch = MutableMethod(stockFetch)
-            prepareKeepForYouList(load, take, delivery, move, stash, pager, fetch)()
+            val stockGate = classes.the(ForYouMayLoadMoreFingerprint, version)
+            val gate = MutableMethod(stockGate)
+            prepareKeepForYouList(load, take, delivery, move, stash, pager, fetch, gate)()
+
+            // #761: For You asks the server for more only while its feed model marks a page from the
+            // server, and the mark goes through the extension right where it's read and tested.
+            val stockGateCode = stockGate.code()
+            val gateCode = gate.code()
+            val mark = stockGateCode.indexOfFirst { it.opcode == Opcode.IGET_BOOLEAN }
+            val armed = (stockGateCode[mark] as TwoRegisterInstruction).registerA
+            assertTrue("$version: TikTok's own loading check comes first", stockGateCode.take(mark).any {
+                it.getReference<MethodReference>()?.name == "isLoading"
+            })
+            assertEquals("$extension->armed(I)I", gateCode[mark + 1].getReference<MethodReference>()?.smali())
+            assertEquals(armed, (gateCode[mark + 1] as FiveRegisterInstruction).registerC)
+            assertEquals(Opcode.MOVE_RESULT, gateCode[mark + 2].opcode)
+            assertEquals(armed, (gateCode[mark + 2] as OneRegisterInstruction).registerA)
+            assertEquals(armed, (gateCode[mark + 3] as OneRegisterInstruction).registerA)
+            assertEquals(stockGateCode.map { it.opcode }, (gateCode.take(mark + 1) + gateCode.drop(mark + 3)).map { it.opcode })
+            assertTrue("$version: something jumps past the extension onto the test", !stockGate.isBranchTarget(mark + 1))
+            // The mark is the one the feed model sets from a page in handleMsg, unless the page was
+            // read from its feed cache, which is how the cold start list comes in.
+            val field = stockGateCode[mark].getReference<FieldReference>()!!
+            val model = byType.getValue(field.definingClass)
+            val fromCache = model.methods.single { method ->
+                method.returnType == "Z" && method.parameterTypes.map(CharSequence::toString) == listOf("Landroid/os/Message;") &&
+                    method.implementation?.instructions?.any {
+                        it.getReference<StringReference>()?.string == "is_from_feed_cache"
+                    } == true
+            }
+            val handle = model.methods.single { it.name == "handleMsg" }.code()
+            val write = handle.indexOfFirst {
+                it.opcode == Opcode.IPUT_BOOLEAN && it.getReference<FieldReference>()?.name == field.name
+            }
+            assertEquals("$version: only a page that isn't from the cache sets the mark",
+                listOf(fromCache.name, null, null),
+                handle.subList(write - 3, write).map { it.getReference<MethodReference>()?.name })
+            assertEquals(Opcode.IF_NEZ, handle[write - 1].opcode)
 
             // The pull type is the request's second number, as TikTok's own constructor takes them,
             // and it's read before anything else runs.
@@ -168,7 +206,7 @@ class KeepForYouListTest {
                 closing.map { "${it.definingClass}->${it.name}" })
 
             for ((stock, patched) in listOf(stockLoad to load, stockTake to take, stockDelivery to delivery,
-                stockStash to stash)) {
+                stockStash to stash, stockGate to gate)) {
                 assertEquals("$version: ${stock.name} takes what its registers hold",
                     BridgeTypeFlow.check(stock).map { it.message }, BridgeTypeFlow.check(patched).map { it.message })
             }
@@ -191,6 +229,7 @@ class KeepForYouListTest {
                         MutableMethod(classes.the(UnwatchedFeedStashFingerprint, version)),
                         MutableMethod(classes.the(FeedPagerPageSelectedFingerprint, version)),
                         MutableMethod(classes.the(MainFeedResponseFingerprint, version)),
+                        MutableMethod(classes.the(ForYouMayLoadMoreFingerprint, version)),
                     )()
                 }
                 val preload = {
@@ -223,9 +262,13 @@ class KeepForYouListTest {
             val move = classesOf(apk).the(FeedPanelMoveFingerprint, version)
             assertTrue("$version: the panel doesn't have the move", panel.any { it.type == move.definingClass })
             assertTrue(AccessFlags.PUBLIC.isSet(move.accessFlags))
-            for ((name, type) in listOf("getAwemeList" to "Ljava/util/List;", "getCurrentAweme" to aweme)) {
+            for ((name, type) in listOf("getAwemeList" to "Ljava/util/List;", "getCurrentAweme" to aweme,
+                "checkLoadMore" to "V")) {
                 assertTrue("$version: $name", panel.any { owner ->
-                    owner.methods.any { it.name == name && it.parameterTypes.isEmpty() && it.returnType == type }
+                    owner.methods.any {
+                        it.name == name && it.parameterTypes.isEmpty() && it.returnType == type &&
+                            AccessFlags.PUBLIC.isSet(it.accessFlags)
+                    }
                 })
             }
 

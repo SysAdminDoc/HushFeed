@@ -10,6 +10,7 @@ import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.string
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.patcher.util.smali.ExternalLabel
+import app.morphe.patches.tiktok.misc.optimizer.isBranchTarget
 import app.morphe.patches.tiktok.shared.requireLocals
 import app.morphe.util.RegisterLiveness
 import app.morphe.util.addInstructions
@@ -20,6 +21,7 @@ import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.Method
 import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import com.android.tools.smali.dexlib2.iface.reference.StringReference
@@ -61,6 +63,23 @@ internal object UnwatchedFeedStashFingerprint : Fingerprint(
     },
 )
 
+/**
+ * Whether For You may ask the server for more: not while it's loading, and only once its feed
+ * model marks a page from the server since the last refresh. A list read from TikTok's feed cache
+ * never sets that mark. On 48.4.2 it is RecommendFeedComponent->LJJJJI.
+ */
+internal object ForYouMayLoadMoreFingerprint : Fingerprint(
+    definingClass = "Lcom/ss/android/ugc/aweme/feed/component/RecommendFeedComponent;",
+    returnType = "Z",
+    parameters = emptyList(),
+    custom = { method, _ ->
+        method.implementation?.instructions?.let { code ->
+            code.any { it.getReference<MethodReference>()?.name == "isLoading" } &&
+                code.count { it.opcode == Opcode.IGET_BOOLEAN } == 1
+        } == true
+    },
+)
+
 /** The panel's own pager move: a position, and whether to scroll there. */
 internal object FeedPanelMoveFingerprint : Fingerprint(
     definingClass = "Lcom/ss/android/ugc/aweme/feed/panel/BaseListFragmentPanel;",
@@ -92,6 +111,11 @@ internal object FeedPanelMoveFingerprint : Fingerprint(
  * page was asked for, which is how the extension knows one that starts the feed over from more
  * videos for under the list.
  *
+ * [mayLoadMore] is For You's gate for asking the server for more. Its mark for a page from the
+ * server goes through the extension where it's read, so the list put back counts as that page
+ * until one comes. Taken in as TikTok's cache list it never set the mark, and the feed stopped at
+ * its last video after a cold start and after a quick return alike (#761).
+ *
  * Finds and checks everything first, and answers the writes.
  */
 internal fun prepareKeepForYouList(
@@ -102,6 +126,7 @@ internal fun prepareKeepForYouList(
     stash: MutableMethod,
     pager: MutableMethod,
     fetch: MutableMethod,
+    mayLoadMore: MutableMethod,
 ): () -> Unit {
     fun missing(what: String): Nothing = throw PatchException("$NAME: could not locate $what.")
     load.requireLocals(NAME, 1)
@@ -144,7 +169,29 @@ internal fun prepareKeepForYouList(
     fetch.requireLocals(NAME, 1)
     if (fetch.implementation!!.registerCount > 16) missing("registers a feed request can be read with")
 
+    // The mark is read once, after TikTok's own check that it isn't loading, into a register the
+    // next instruction tests.
+    val gate = mayLoadMore.implementation?.instructions?.toList() ?: missing("For You's check for more")
+    val loading = gate.indexOfFirst { it.getReference<MethodReference>()?.name == "isLoading" }
+    val mark = gate.indices.singleOrNull { it > loading && gate[it].opcode == Opcode.IGET_BOOLEAN }
+        ?: missing("For You's mark for a page from the server")
+    val armed = (gate[mark] as TwoRegisterInstruction).registerA
+    val test = gate.getOrNull(mark + 1)
+    if (loading < 0 || test !is OneRegisterInstruction || test.registerA != armed ||
+        (test.opcode != Opcode.IF_EQZ && test.opcode != Opcode.IF_NEZ)
+    ) {
+        missing("the test of For You's mark")
+    }
+    if (mayLoadMore.isBranchTarget(mark + 1)) missing("a place in For You's check for more nothing jumps onto")
+
     return {
+        mayLoadMore.addInstructions(
+            mark + 1,
+            """
+                invoke-static {v$armed}, $KEPT_FEED->armed(I)I
+                move-result v$armed
+            """,
+        )
         fetch.addInstructions(
             0,
             """

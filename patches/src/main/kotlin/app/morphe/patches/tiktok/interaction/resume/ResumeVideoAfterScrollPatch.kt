@@ -119,6 +119,7 @@ val resumeVideoAfterScrollPatch = bytecodePatch(
                 UnwatchedFeedStashFingerprint.method,
                 FeedPagerPageSelectedFingerprint.method,
                 MainFeedResponseFingerprint.method,
+                ForYouMayLoadMoreFingerprint.method,
             )
         } catch (problem: Exception) {
             if (packageMetadata.versionName in declaredVersions()) throw problem

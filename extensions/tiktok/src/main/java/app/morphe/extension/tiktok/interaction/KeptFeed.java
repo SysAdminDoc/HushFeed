@@ -60,9 +60,14 @@ import com.ss.android.ugc.aweme.feed.model.FeedItemList;
  * <p>The videos around the one on screen are on the phone, each in a file of its own as the JSON
  * TikTok's own feed cache keeps a video as, and one more file says which they are and which is on
  * screen. On the next start they take the place of the list TikTok caches for a cold start, and the
- * pager is put on the same video before it's first drawn. TikTok adds its first page from the
- * server below a cold start list, so new videos carry on under the last one. Nothing is asked of
- * the server beyond what a start always asks.
+ * pager is put on the same video before it's first drawn.
+ *
+ * <p>For You asks the server for more only once a page came from the server since its last
+ * refresh, and a list read from TikTok's feed cache never counts as one. So a list put back sat
+ * there with nothing coming under it, after a cold start and after a quick return alike (#761).
+ * Until a page comes, the list put back counts as one, and TikTok's own check for more runs once
+ * the pager is on it, since a list that ends at its video has no page below to swipe to. The ask
+ * itself is TikTok's, made when TikTok would make it.
  *
  * <p>All of it is written while the reader watches, a moment after each new video, and once more as
  * the app leaves the screen. Swiped out of Recents right after a video, TikTok is often gone before
@@ -143,6 +148,10 @@ public final class KeptFeed {
     private static volatile String opening;
     /** Whether For You's activity was closed in this process, and no list has gone in since. */
     private static volatile boolean closed;
+    /** Whether For You shows a list put back, and no page came from the server since. */
+    private static volatile boolean putBack;
+    /** Whether For You's check for more was reported for the list put back. */
+    private static volatile boolean checkTold;
     /** The latest write, which may still be going. */
     private static volatile Future<?> saving;
     /** The number of the latest write. An older one still waiting has nothing to add. */
@@ -305,6 +314,7 @@ public final class KeptFeed {
     public static void forget() {
         closed = false;
         opening = null;
+        putBack = false;
         synchronized (LOCK) {
             looked = true;
             unpacked = null;
@@ -476,6 +486,14 @@ public final class KeptFeed {
             opening = null;
             if (wanted == null) return;
             int at = now.indexOf(wanted);
+            if (at >= 0 && isOn()) {
+                putBack = true;
+                checkTold = false;
+                // TikTok checks for more as the pager goes to a new page, and a kept list that ends
+                // at its video has no page below to go to. Posted, so the pager is on it by then.
+                WeakReference<Object> asking = new WeakReference<>(forYou);
+                MAIN.post(() -> askForMore(asking.get()));
+            }
             // Zero is where the pager is already.
             if (at > 0) {
                 forYou.getClass().getMethod(setCurrentItem, int.class, boolean.class).invoke(forYou, at, false);
@@ -486,6 +504,34 @@ public final class KeptFeed {
         } catch (Throwable problem) {
             HookStatus.threw(FAMILY, "position", problem);
         }
+    }
+
+    /** TikTok's own check for more, which asks the server only near the end of the list. */
+    private static void askForMore(Object forYou) {
+        if (forYou == null || !putBack) return;
+        try {
+            forYou.getClass().getMethod("checkLoadMore").invoke(forYou);
+        } catch (Throwable problem) {
+            HookStatus.threw(FAMILY, "asking for more", problem);
+        }
+    }
+
+    /**
+     * Called on the main thread as For You decides whether it may ask the server for more, once
+     * TikTok found it isn't loading already. {@code fetched} is TikTok's own mark for a page from
+     * the server since the feed's last refresh, which a list read from its feed cache never sets.
+     * The list put back goes in as that cache list, so For You never asked for the page after it
+     * (#761). Until a page comes, the list put back counts as one. Answers TikTok's mark, non-zero
+     * for yes.
+     */
+    public static int armed(int fetched) {
+        if (!putBack) return fetched;
+        if (!checkTold) {
+            checkTold = true;
+            Logger.printInfo(() -> "Kept For You list: For You checks for more"
+                    + (fetched != 0 ? "" : ", and the list put back stands in for a page from the server"));
+        }
+        return 1;
     }
 
     /**
@@ -536,6 +582,8 @@ public final class KeptFeed {
      */
     public static void withoutRepeats(FeedItemList page) {
         try {
+            // A page from the server marks For You for more on TikTok's own.
+            if (page != null && page.items != null && !page.items.isEmpty()) putBack = false;
             Set<String> shown = shownBefore;
             if (shown.isEmpty() || page == null || page.items == null || !isOn()) return;
             if (Boolean.TRUE.equals(STARTS_OVER.get()) && !stillBelow.isEmpty()) {
@@ -967,6 +1015,8 @@ public final class KeptFeed {
         startOver();
         opening = null;
         closed = false;
+        putBack = false;
+        checkTold = false;
         saving = null;
         home = new WeakReference<>(null);
         panel = new WeakReference<>(null);

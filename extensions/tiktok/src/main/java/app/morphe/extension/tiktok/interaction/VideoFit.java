@@ -230,9 +230,16 @@ public final class VideoFit {
      * SurfaceView anywhere leaves every video cropped and stretched until a restart (#468), so
      * search gets its low bit taken off too. Whatever answer the feed's key ends up with is noted,
      * the see-through bottom bar's own 0 and Play SDR instead of HDR's (#575) included, since
-     * those hooks may run after this one.
+     * those hooks may run after this one. The slide from a search result into the opened video
+     * goes through a SurfaceView of its own too, so it's turned off the same way.
      */
     public static int videoSurfaceGate(String key, int value) {
+        if (KeepMiddle.SEAMLESS_OPEN_GATE.equals(key)) {
+            if (value == 0 || !KeepMiddle.wanted()) return value;
+            Logger.printInfo(() -> "Search results open without TikTok's overlay layer to keep the middle unstretched: "
+                    + key + " came back " + value);
+            return 0;
+        }
         if (KeepMiddle.SEARCH_SURFACE_VIEW_GATE.equals(key)) {
             if ((value & 1) == 0 || !KeepMiddle.wanted()) return value;
             Logger.printInfo(() -> "Search video drawn in the app's window to keep its middle unstretched: "

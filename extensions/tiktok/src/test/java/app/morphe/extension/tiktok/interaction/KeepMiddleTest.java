@@ -133,9 +133,13 @@ public class KeepMiddleTest {
      */
     @Test public void searchVideosStayInTheWindowToo() {
         String search = "search_player_surface_view";
+        String seamless = "search_detail_seamless_transition_v1";
         assertEquals(1, VideoFit.videoSurfaceGate(search, 1));
+        assertEquals(1, VideoFit.videoSurfaceGate(seamless, 1));
 
         Settings.KEEP_MIDDLE_VIDEO_TO_SCREEN.save(true);
+        // Opening a playing result would slide it in on a SurfaceView laid over the screen.
+        assertEquals(0, VideoFit.videoSurfaceGate(seamless, 1));
         assertEquals(0, VideoFit.videoSurfaceGate(search, 1));
         assertEquals(2, VideoFit.videoSurfaceGate(search, 3));
         assertEquals(2, VideoFit.videoSurfaceGate(search, 2));

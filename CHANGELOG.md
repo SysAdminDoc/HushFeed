@@ -34,6 +34,7 @@ Every Hushfeed release, newest first.
 
 ### Bug Fixes
 
+* `Play SDR instead of HDR`, `Grayscale videos` and `Keep the middle unstretched` reach a video you open from search results now. When TikTok slid a playing result into the opened page, it carried the video on a layer of its own over the screen, which none of the three could touch, so HDR brightness and color came back. That slide is off while one of them is on, and the video opens the usual way.
 * Previewing a video from your gallery works on the camera screen now, not just on the LIVE setup screen. Hushfeed couldn't tell whether the camera's record controls were showing, so it never started the preview there.
 * A sound whose title has `: * ? " < > |` in it saves now. `Original sound` and `Save sound` name the file after the sound, kept those characters, and the save failed with "That file name can't be saved" for a title like "What Was I Made For?". They become `_` in the file name, and the same goes for a creator folder or profile save named after a display name.
 * `Hide Promote offers on your videos` hides the Promote bubble that pops up over a video you posted, too. It kept showing even after the post was up (#695).

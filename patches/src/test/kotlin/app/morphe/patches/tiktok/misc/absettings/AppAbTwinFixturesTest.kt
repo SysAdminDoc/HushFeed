@@ -40,6 +40,7 @@ class AppAbTwinFixturesTest {
         "favorite_reverse",
         "new_user_favorite_full_reversal_exp",
         "player_enable_surface_surfaceview",
+        "search_detail_seamless_transition_v1",
         "comment_share_expose_revamp",
         "long_press_to_share_comment",
         "comment_panel_full_page",

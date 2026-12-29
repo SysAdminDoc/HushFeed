@@ -69,12 +69,15 @@ public class VideoGrayscaleTest {
         assertEquals(2, SdrPlayback.videoSurfaceGate(search, 3));
         assertEquals(2, SdrPlayback.videoSurfaceGate(search, 2));
         assertEquals(1, SdrPlayback.videoSurfaceGate("other", 1));
+        // The slide from a search result would carry the opened video on a layer the paint misses.
+        assertEquals(0, SdrPlayback.videoSurfaceGate(SdrPlayback.SEAMLESS_OPEN_GATE, 1));
         assertTrue(SdrPlayback.inWindow());
         assertFalse(SdrPlayback.forceHdrOff(false));
         PausedProcess.set(true);
         assertFalse(SdrPlayback.inWindow());
         assertEquals(1, SdrPlayback.videoSurfaceGate(feed, 1));
         assertEquals(3, SdrPlayback.videoSurfaceGate(search, 3));
+        assertEquals(1, SdrPlayback.videoSurfaceGate(SdrPlayback.SEAMLESS_OPEN_GATE, 1));
     }
 
     @Test public void onlyTheVideoPaintRemovesChromaAndKeepsTheOriginalAlpha() {

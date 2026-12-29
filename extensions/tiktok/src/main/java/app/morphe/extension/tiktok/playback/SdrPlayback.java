@@ -81,6 +81,14 @@ public final class SdrPlayback {
      * TextureView. 48.4.2's search player always makes a TextureView and never asks it.
      */
     static final String SEARCH_SURFACE_VIEW_GATE = "search_player_surface_view";
+    /**
+     * Opening a search result that's playing can move its video onto a SurfaceView TikTok lays
+     * over the whole screen for the slide into the opened video, and only an opened video on a
+     * SurfaceView of its own takes that layer over. The layer is outside the window, so HDR
+     * reaches the screen and the grayscale paint never touches it. 1 turns the slide on; 0,
+     * TikTok's own default, opens the video the usual way.
+     */
+    static final String SEAMLESS_OPEN_GATE = "search_detail_seamless_transition_v1";
     /** Android 13, the first whose window renderer tone maps an HDR texture to SDR by itself. */
     static final int WINDOW_TONE_MAPS_FROM = 33;
 
@@ -250,11 +258,20 @@ public final class SdrPlayback {
     }
 
     /**
-     * Every App AB int TikTok reads passes here. Only the two that pick the player's view are
-     * answered, and only while {@link #inWindow} holds: the feed's with 0 and search's without
-     * its low bit, so both play into a TextureView the window draws and tone maps (#575).
+     * Every App AB int TikTok reads passes here. Only the ones that pick where a video is drawn
+     * are answered, and only while {@link #inWindow} holds: the feed's with 0 and search's without
+     * its low bit, so both play into a TextureView the window draws and tone maps (#575), and the
+     * slide from a search result into the opened video with 0, so that video never leaves the
+     * window on TikTok's overlay layer either.
      */
     public static int videoSurfaceGate(String key, int value) {
+        if (SEAMLESS_OPEN_GATE.equals(key)) {
+            if (value == 0 || !inWindow()) return value;
+            HookStatus.bound(FAMILY, "search result opened in the window");
+            Logger.printInfo(() -> "SDR playback opens search results without TikTok's overlay layer: "
+                    + key + " came back " + value);
+            return 0;
+        }
         boolean feed = SURFACE_VIEW_GATE.equals(key);
         if (!feed && !SEARCH_SURFACE_VIEW_GATE.equals(key)) return value;
         int answer = feed ? 0 : value & ~1;

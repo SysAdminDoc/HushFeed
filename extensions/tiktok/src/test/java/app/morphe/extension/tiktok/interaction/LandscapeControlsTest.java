@@ -8,14 +8,21 @@ import static org.junit.Assert.*;
 
 import android.app.Activity;
 import android.app.Dialog;
+import android.content.Context;
 import android.graphics.Color;
+import android.graphics.PorterDuff;
+import android.graphics.PorterDuffColorFilter;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
+import android.os.Looper;
 import android.view.ContextThemeWrapper;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.FrameLayout;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import android.widget.TextView;
 
 import com.ss.android.ugc.aweme.common.widget.VerticalViewPager;
@@ -30,6 +37,7 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
+import org.robolectric.Shadows;
 import org.robolectric.annotation.Config;
 
 import app.morphe.extension.shared.Utils;
@@ -200,10 +208,26 @@ public class LandscapeControlsTest {
     }
 
     /** The landscape three-dot menu: its row reads HORIZONTAL and the share click says not portrait. */
-    private static SharePanel threeDotMenu(android.content.Context context) {
+    private static SharePanel threeDotMenu(Context context) {
         SharePanel panel = new SharePanel(context, ShowStyle.HORIZONTAL);
         panel.LLJLLIL.LJIJJ.extras.putBoolean("is_portrait", false);
         return panel;
+    }
+
+    /** 48.4.2 layouts dlm, dln and dlo hold the action bar in a vertical list: a title, the bar, a divider. */
+    private static LinearLayout list(SharePanel bar) {
+        Context context = bar.getContext();
+        LinearLayout list = new LinearLayout(context);
+        list.setOrientation(LinearLayout.VERTICAL);
+        list.addView(new TextView(context));
+        list.addView(bar, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        list.addView(new View(context), new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 1));
+        return list;
+    }
+
+    /** The row goes in once TikTok's attach is done, from a post. */
+    private static void idle() {
+        Shadows.shadowOf(Looper.getMainLooper()).idle();
     }
 
     /**
@@ -221,17 +245,148 @@ public class LandscapeControlsTest {
                 if (portrait != null) sheet.LLJLLIL.LJIJJ.extras.putBoolean("is_portrait", portrait);
                 View actions = new View(viewer);
                 sheet.addView(actions);
+                LinearLayout list = list(sheet);
+                show(viewer, list);
                 LandscapeControls.menu(sheet);
-                assertEquals(style + " hold sheet, is_portrait " + portrait, 1, sheet.getChildCount());
+                idle();
+                String what = style + " hold sheet, is_portrait " + portrait;
+                assertEquals(what, 3, list.getChildCount());
+                assertEquals(what, 1, sheet.getChildCount());
                 assertEquals(0, ((FrameLayout.LayoutParams) actions.getLayoutParams()).topMargin);
                 assertEquals(Color.BLACK, ((ColorDrawable) sheet.getBackground()).getColor());
             }
-            SharePanel menu = new SharePanel(viewer, style);
-            menu.LLJLLIL.LJIJJ.extras.putBoolean("is_portrait", false);
+            SharePanel menu = threeDotMenu(viewer);
             menu.addView(new View(viewer));
+            LinearLayout list = list(menu);
+            show(viewer, list);
             LandscapeControls.menu(menu);
-            assertEquals(style + " three-dot menu", 2, menu.getChildCount());
-            assertEquals("Clear display", ((TextView) menu.getChildAt(1)).getText().toString());
+            idle();
+            assertEquals(style + " three-dot menu", 4, list.getChildCount());
+            assertEquals("Clear display", ((TextView) list.getChildAt(1)).getText().toString());
+            assertEquals(1, menu.getChildCount());
+        }
+    }
+
+    /**
+     * ConstraintLayout as 48.4.2 layout dlm uses it: the scroll view is wrap_content under the
+     * title with nothing holding its bottom, so it's measured against the whole height and laid
+     * out below the title.
+     */
+    private static final class Constraint extends ViewGroup {
+        Constraint(Context context) { super(context); }
+
+        @Override protected void onMeasure(int width, int height) {
+            for (int i = 0; i < getChildCount(); i++) {
+                View child = getChildAt(i);
+                ViewGroup.LayoutParams params = child.getLayoutParams();
+                child.measure(getChildMeasureSpec(width, 0, params.width), getChildMeasureSpec(height, 0, params.height));
+            }
+            setMeasuredDimension(MeasureSpec.getSize(width), MeasureSpec.getSize(height));
+        }
+
+        @Override protected void onLayout(boolean changed, int left, int top, int right, int bottom) {
+            int y = 0;
+            for (int i = 0; i < getChildCount(); i++) {
+                View child = getChildAt(i);
+                child.layout(0, y, child.getMeasuredWidth(), y + child.getMeasuredHeight());
+                y += child.getMeasuredHeight();
+            }
+        }
+    }
+
+    /**
+     * #732 point 1: TikTok's attach sets the action list's top margin again after the hook (48.4.2
+     * 1HAt.LJFF, then 05nR.LJIIIZ to 9dp), so a row inside the bar sat on the action icons, and
+     * the panel's scroll view ran a title's height past the bottom edge, cutting the Copy video ID
+     * chip. The row takes its own slot in the list above the bar, and the panel scrolls to its end.
+     */
+    @Test public void theClearDisplayRowTakesItsOwnPlaceAndThePanelScrollsToItsEnd() {
+        Activity viewer = Robolectric.buildActivity(LandscapeFeedActivity.class).setup().visible().get();
+        Utils.setActivity(viewer);
+        Constraint panel = new Constraint(viewer);
+        panel.addView(new TextView(viewer), new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 35));
+        ScrollView scroll = new ScrollView(viewer);
+        panel.addView(scroll, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        LinearLayout content = new LinearLayout(viewer);
+        content.setOrientation(LinearLayout.VERTICAL);
+        scroll.addView(content);
+        content.addView(new View(viewer), new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 250));
+        SharePanel bar = threeDotMenu(viewer);
+        View actions = new View(viewer);
+        bar.addView(actions, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 89));
+        LinearLayout list = list(bar);
+        content.addView(list);
+        View last = new View(viewer);
+        content.addView(last, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 40));
+        FrameLayout window = new FrameLayout(viewer);
+        window.addView(panel, new FrameLayout.LayoutParams(800, 400));
+        show(viewer, window);
+        LandscapeControls.menu(bar);
+        ((FrameLayout.LayoutParams) actions.getLayoutParams()).topMargin = 9;
+        actions.requestLayout();
+        for (int i = 0; i < 3; i++) {
+            idle();
+            show(viewer, window);
+        }
+        assertEquals(1, bar.getChildCount());
+        View above = list.getChildAt(list.indexOfChild(bar) - 1);
+        assertTrue("the row sits in the list right above the bar", above instanceof TextView);
+        assertEquals("Clear display", ((TextView) above).getText().toString());
+        assertTrue(above.getHeight() > 0);
+        assertTrue(above.getBottom() <= bar.getTop());
+        int[] row = new int[2];
+        int[] icons = new int[2];
+        above.getLocationInWindow(row);
+        actions.getLocationInWindow(icons);
+        assertTrue("the icons start below the row", icons[1] >= row[1] + above.getHeight());
+        assertTrue("the scroll view ends inside the panel", scroll.getBottom() <= panel.getHeight());
+        scroll.scrollTo(0, 100_000);
+        int[] end = new int[2];
+        int[] edge = new int[2];
+        last.getLocationInWindow(end);
+        panel.getLocationInWindow(edge);
+        assertTrue("the last row scrolls fully into view", end[1] + last.getHeight() <= edge[1] + panel.getHeight());
+    }
+
+    /** TikTok's sheet frame (48.4.2 0K2b): its handle (03PC) frames the 48 by 4dp pill image. */
+    private static final class Sheet extends FrameLayout {
+        final FrameLayout handle;
+        Sheet(Context context) {
+            super(context);
+            handle = new FrameLayout(context);
+            handle.addView(new ImageView(context));
+            addView(handle);
+        }
+        public FrameLayout getHandleView() { return handle; }
+    }
+
+    /**
+     * #732 point 3: the hold sheet's grab handle is a see-through dark pill that vanished on the
+     * black paint. With Black landscape menu on it's drawn light grey; off, it stays TikTok's.
+     */
+    @Test public void blackMenuLightsTheHoldSheetHandleOnlyWhenOn() {
+        Activity viewer = Robolectric.buildActivity(LandscapeFeedActivity.class).setup().visible().get();
+        Utils.setActivity(viewer);
+        for (boolean on : new boolean[] {true, false}) {
+            Settings.FULL_SCREEN_BLACK_MENU.save(on);
+            Sheet sheet = new Sheet(viewer);
+            FrameLayout fragment = new FrameLayout(viewer);
+            fragment.setTag("SKELETON_SHARE_FRAGMENT_ROOT_VIEW");
+            SharePanel bar = new SharePanel(viewer, ShowStyle.VERTICAL);
+            bar.LLJLLIL.LJIJJ.extras.putBoolean("is_portrait", true);
+            bar.addView(new View(viewer));
+            fragment.addView(bar);
+            sheet.addView(fragment);
+            show(viewer, sheet);
+            LandscapeControls.menu(bar);
+            ImageView pill = (ImageView) sheet.handle.getChildAt(0);
+            if (on) {
+                assertEquals(new PorterDuffColorFilter(0xFFCCCCCC, PorterDuff.Mode.SRC), pill.getColorFilter());
+                assertEquals(Color.BLACK, ((ColorDrawable) fragment.getBackground()).getColor());
+            } else {
+                assertNull(pill.getColorFilter());
+                assertNull(fragment.getBackground());
+            }
         }
     }
 
@@ -270,7 +425,8 @@ public class LandscapeControlsTest {
                 title.setTextColor(Color.WHITE);
                 LinearLayout list = new LinearLayout(context);
                 list.setBackground(shared.getConstantState().newDrawable());
-                FrameLayout rows = new FrameLayout(context);
+                LinearLayout rows = new LinearLayout(context);
+                rows.setOrientation(LinearLayout.VERTICAL);
                 SharePanel bar = new SharePanel(context, ShowStyle.HORIZONTAL);
                 if (portrait != null) bar.LLJLLIL.LJIJJ.extras.putBoolean("is_portrait", portrait);
                 bar.addView(new View(context));
@@ -284,6 +440,7 @@ public class LandscapeControlsTest {
                 View decor = dialog.getWindow().getDecorView();
                 Drawable window = decor.getBackground();
                 LandscapeControls.menu(bar);
+                idle();
                 String what = (on ? "on" : "off") + ", is_portrait " + portrait;
                 boolean threeDot = Boolean.FALSE.equals(portrait);
                 int fill = on && threeDot ? Color.BLACK : GRAY;
@@ -298,7 +455,8 @@ public class LandscapeControlsTest {
                 assertNull(what, decor.findViewById(android.R.id.content).getBackground());
                 assertSame(what, window, decor.getBackground());
                 assertEquals(what, Color.WHITE, title.getCurrentTextColor());
-                assertEquals(what, threeDot ? 2 : 1, bar.getChildCount());
+                assertEquals(what, threeDot ? 2 : 1, rows.getChildCount());
+                assertEquals(what, 1, bar.getChildCount());
                 dialog.dismiss();
             }
         }
@@ -308,39 +466,40 @@ public class LandscapeControlsTest {
     @Test public void landscapeMenuTurnsClearDisplayOffAndBackOnWithoutDuplicatingTheRow() {
         Activity viewer = Robolectric.buildActivity(LandscapeFeedActivity.class).setup().visible().get();
         Utils.setActivity(viewer);
-        FrameLayout panel = threeDotMenu(new ContextThemeWrapper(viewer, android.R.style.Theme_Material));
+        SharePanel panel = threeDotMenu(new ContextThemeWrapper(viewer, android.R.style.Theme_Material));
         FrameLayout window = new FrameLayout(viewer);
         FrameLayout sheet = new FrameLayout(viewer);
         sheet.setTag("SKELETON_SHARE_FRAGMENT_ROOT_VIEW");
         window.addView(sheet);
-        sheet.addView(panel);
         View actions = new View(viewer);
         panel.addView(actions);
+        LinearLayout list = list(panel);
+        sheet.addView(list);
+        show(viewer, window);
         assertTrue(LandscapeControls.showTitle(true));
         LandscapeControls.menu(panel);
-        assertEquals(2, panel.getChildCount());
-        assertEquals("Clear display", ((TextView) panel.getChildAt(1)).getText().toString());
-        panel.removeViewAt(1);
-        ((FrameLayout.LayoutParams) actions.getLayoutParams()).topMargin = 0;
+        idle();
+        assertEquals(4, list.getChildCount());
+        assertEquals("Clear display", ((TextView) list.getChildAt(1)).getText().toString());
+        list.removeViewAt(1);
         Settings.FULL_SCREEN_CLEAR.save(true);
         Settings.FULL_SCREEN_BLACK_MENU.save(true);
         assertFalse(LandscapeControls.showTitle(true));
         LandscapeControls.menu(panel);
         LandscapeControls.menu(panel);
+        idle();
         assertEquals(Color.BLACK, ((ColorDrawable) panel.getBackground()).getColor());
         assertEquals(Color.BLACK, ((ColorDrawable) sheet.getBackground()).getColor());
         assertNull(window.getBackground());
-        assertEquals(2, panel.getChildCount());
-        assertSame(actions, panel.getChildAt(0));
-        int row = ((FrameLayout.LayoutParams) actions.getLayoutParams()).topMargin;
-        assertTrue(row > 0);
-        TextView toggle = (TextView) panel.getChildAt(1);
+        assertEquals(4, list.getChildCount());
+        assertEquals(1, panel.getChildCount());
+        assertEquals(0, ((FrameLayout.LayoutParams) actions.getLayoutParams()).topMargin);
+        TextView toggle = (TextView) list.getChildAt(1);
         assertEquals("Exit clear display", toggle.getText().toString());
         assertTrue(toggle.performClick());
         assertFalse(Settings.FULL_SCREEN_CLEAR.get());
-        assertEquals(2, panel.getChildCount());
+        assertEquals(4, list.getChildCount());
         assertEquals("Clear display", toggle.getText().toString());
-        assertEquals(row, ((FrameLayout.LayoutParams) actions.getLayoutParams()).topMargin);
         assertTrue(LandscapeControls.showTitle(true));
         assertTrue(toggle.performClick());
         assertTrue(Settings.FULL_SCREEN_CLEAR.get());
@@ -403,25 +562,28 @@ public class LandscapeControlsTest {
         View second = new View(viewer);
         pager.addView(first);
         pager.addView(second);
-        FrameLayout panel = threeDotMenu(viewer);
+        SharePanel panel = threeDotMenu(viewer);
         panel.setBackgroundColor(Color.BLACK);
         panel.addView(new View(viewer));
-        window.addView(panel);
+        LinearLayout list = list(panel);
+        window.addView(list);
         show(viewer, window);
         LandscapeControls.controls(current, first, "controls", "show");
         LandscapeControls.controls(next, second, "controls", "show");
         LandscapeControls.menu(panel);
+        idle();
+        View row = list.getChildAt(1);
         VerticalViewPager leaving = new VerticalViewPager(viewer);
         leaving.adapter = new Adapter();
         leaving.current = 0;
         window.addView(leaving);
         show(viewer, window);
-        assertTrue(panel.getChildAt(1).performClick());
+        assertTrue(row.performClick());
         assertTrue("Exit is still available during a page change", Settings.FULL_SCREEN_CLEAR.get());
-        assertEquals(2, panel.getChildCount());
+        assertEquals(4, list.getChildCount());
         window.removeView(leaving);
         assertEquals(0, current.model.restores);
-        assertTrue(panel.getChildAt(1).performClick());
+        assertTrue(row.performClick());
         assertEquals(1, current.model.restores);
         // #732: shown behind the open menu, they stay until a tap instead of TikTok's 3 s timer.
         assertEquals(1, current.model.kept);
@@ -429,11 +591,55 @@ public class LandscapeControlsTest {
         assertEquals(0, next.model.kept);
         assertFalse(Settings.FULL_SCREEN_CLEAR.get());
         // Back on: only the current video's controls go, straight to TikTok's full clean.
-        assertTrue(panel.getChildAt(1).performClick());
+        assertTrue(row.performClick());
         assertTrue(Settings.FULL_SCREEN_CLEAR.get());
         assertEquals(Mode.FULL_CLEAN, current.model.state);
         assertNull(next.model.state);
         assertEquals(1, current.model.restores);
+    }
+
+    /**
+     * #732 point 2: on the S22 Clear display found "no landscape cell for the current video". The
+     * cells were kept by the view each got at creation, but 48.4.2's landscape adapter reuses
+     * views, so a later cell took over the current one's entry, and a cell whose view was swapped
+     * out was skipped. TikTok's own clean-mode event picks the cell by its post alone, and so does
+     * the row now.
+     */
+    @Test public void clearDisplayFindsTheCurrentCellWhateverViewItWasMadeWith() {
+        Activity viewer = Robolectric.buildActivity(LandscapeFeedActivity.class).setup().visible().get();
+        Utils.setActivity(viewer);
+        FrameLayout window = new FrameLayout(viewer);
+        VerticalViewPager pager = new VerticalViewPager(viewer);
+        Adapter adapter = new Adapter();
+        pager.current = 0;
+        pager.adapter = adapter;
+        window.addView(pager);
+        View page = new View(viewer);
+        pager.addView(page);
+        Cell swappedOut = new Cell(adapter.clip);
+        Cell current = new Cell(adapter.clip);
+        Cell next = new Cell(new Clip() { @Override public String getAid() { return "43"; } });
+        LandscapeControls.controls(swappedOut, new View(viewer), "controls", "show");
+        LandscapeControls.controls(current, page, "controls", "show");
+        LandscapeControls.controls(next, page, "controls", "show");
+        SharePanel panel = threeDotMenu(viewer);
+        panel.addView(new View(viewer));
+        LinearLayout list = list(panel);
+        window.addView(list);
+        show(viewer, window);
+        LandscapeControls.menu(panel);
+        idle();
+        View row = list.getChildAt(1);
+        assertTrue(row.performClick());
+        assertTrue(Settings.FULL_SCREEN_CLEAR.get());
+        assertEquals(Mode.FULL_CLEAN, current.model.state);
+        assertEquals(Mode.FULL_CLEAN, swappedOut.model.state);
+        assertNull(next.model.state);
+        assertTrue(row.performClick());
+        assertFalse(Settings.FULL_SCREEN_CLEAR.get());
+        assertEquals(1, current.model.restores);
+        assertEquals(1, current.model.kept);
+        assertEquals(0, next.model.restores);
     }
 
     @Test public void ordinarySharePanelStaysStockEvenOnAWideScreen() {

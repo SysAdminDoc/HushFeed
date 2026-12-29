@@ -8,13 +8,18 @@ import android.app.Activity;
 import android.content.Context;
 import android.content.ContextWrapper;
 import android.graphics.Color;
+import android.graphics.PorterDuff;
+import android.graphics.PorterDuffColorFilter;
 import android.graphics.Rect;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.FrameLayout;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import com.ss.android.ugc.aweme.feed.model.Aweme;
@@ -24,6 +29,7 @@ import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import java.util.ArrayList;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
@@ -125,23 +131,28 @@ public final class LandscapeControls {
         return stock && !Settings.FULL_SCREEN_CLEAR.get();
     }
 
-    // A cell owns its view. Keep both weakly and read the post at click time after any reuse.
-    private static final Map<View, Controls> CELLS = new WeakHashMap<>();
+    // TikTok's clean-mode assem of each landscape cell, kept weakly by the assem itself. The view it
+    // got at creation is no key for it: on the S22 that lookup found no cell for the playing video
+    // (#732). The post is read at click time, after any reuse.
+    private static final Map<Object, Controls> CELLS = new WeakHashMap<>();
 
     private static final class Controls {
-        final WeakReference<Object> cell;
+        final WeakReference<View> view;
         final String model;
         final String show;
 
-        Controls(Object cell, String model, String show) {
-            this.cell = new WeakReference<>(cell);
+        Controls(View view, String model, String show) {
+            this.view = new WeakReference<>(view);
             this.model = model;
             this.show = show;
         }
     }
 
     public static void controls(Object cell, View view, String model, String show) {
-        CELLS.put(view, new Controls(cell, model, show));
+        if (cell == null) return;
+        synchronized (CELLS) {
+            CELLS.put(cell, new Controls(view, model, show));
+        }
     }
 
     /**
@@ -157,31 +168,51 @@ public final class LandscapeControls {
             if (activity == null) return "the landscape viewer isn't showing";
             Aweme current = currentPost(activity);
             if (current == null || current.getAid() == null || current.getAid().isEmpty()) return "no current video";
-            // The viewer loses focus while the menu is open. Match the attached cell by window
-            // and post, even when all its controls are currently hidden.
-            View root = activity.getWindow().getDecorView();
-            for (Map.Entry<View, Controls> entry : CELLS.entrySet()) {
-                View view = entry.getKey();
-                if (!view.isAttachedToWindow() || view.getRootView() != root) continue;
+            // TikTok's own clean-mode event picks its cell by the bound post's ID alone (48.4.2
+            // LandscapeCellCleanModeAssem.onLandscapeCleanModeEvent), so match the same way. Only a
+            // cell whose view sits in another activity is left out.
+            Map<Object, Controls> cells;
+            synchronized (CELLS) {
+                cells = new IdentityHashMap<>(CELLS);
+            }
+            String did = null;
+            int here = 0;
+            for (Map.Entry<Object, Controls> entry : cells.entrySet()) {
+                Object cell = entry.getKey();
                 Controls controls = entry.getValue();
-                Object cell = controls.cell.get();
-                Object item = Reflect.invoke(cell, "getItem");
-                Object post = Reflect.invoke(item, "getAweme");
+                View view = controls.view.get();
+                if (view != null && otherActivity(view.getContext(), activity)) continue;
+                here++;
+                Object post = Reflect.invoke(Reflect.invoke(cell, "getItem"), "getAweme");
                 if (!(post instanceof Aweme clip) || !current.getAid().equals(clip.getAid())) continue;
                 Object model = Reflect.required(cell, controls.model, FAMILY);
                 if (model == null) continue;
-                if (clear) return fullClean(model) ? "controls hidden" : "TikTok's clean mode setter is missing";
-                Method show = Reflect.requiredMethod(model.getClass(), controls.show, FAMILY);
-                if (show == null) return "TikTok's show controls call is missing";
-                show.invoke(model);
-                return keepShown(model) ? "controls shown until a tap on the video"
-                        : "controls shown for TikTok's three seconds";
+                did = clear ? (fullClean(model) ? "controls hidden" : "TikTok's clean mode setter is missing")
+                        : show(model, controls.show);
             }
-            return "no landscape cell for the current video";
+            if (did != null) return did;
+            return "no landscape cell for the current video (" + here + " landscape cells, none showing it)";
         } catch (ReflectiveOperationException | RuntimeException | LinkageError failure) {
             HookStatus.threw(FAMILY, clear ? "clear landscape controls" : "restore landscape controls", failure);
             return "failed, see the hook status";
         }
+    }
+
+    private static String show(Object model, String name) throws ReflectiveOperationException {
+        Method show = Reflect.requiredMethod(model.getClass(), name, FAMILY);
+        if (show == null) return "TikTok's show controls call is missing";
+        show.invoke(model);
+        return keepShown(model) ? "controls shown until a tap on the video" : "controls shown for TikTok's three seconds";
+    }
+
+    /** Whether a context belongs to an activity other than {@code activity}. Unknown counts as no. */
+    private static boolean otherActivity(Context context, Activity activity) {
+        for (int depth = 0; context != null && depth < 16; depth++) {
+            if (context instanceof Activity) return context != activity;
+            if (!(context instanceof ContextWrapper wrapper)) return false;
+            context = wrapper.getBaseContext();
+        }
+        return false;
     }
 
     /**
@@ -247,7 +278,10 @@ public final class LandscapeControls {
         return null;
     }
 
-    /** Both native layouts attach a scrolling list inside a FrameLayout. Leave that list intact. */
+    /**
+     * Called from the action bar's attach (48.4.2 1HAt.onAttachedToWindow, a FrameLayout holding
+     * the scrolling action list). Leave that list intact.
+     */
     public static void menu(View panel) {
         try {
             if (!(panel instanceof FrameLayout bar) || viewer(bar.getContext()) == null) return;
@@ -262,13 +296,34 @@ public final class LandscapeControls {
                     }
                 }
                 if (threeDot) blackDialog(bar);
+                lightHandle(bar);
             }
-            if (bar.getChildCount() == 0 || !threeDot) return;
-            for (int i = 0; i < bar.getChildCount(); i++) {
-                if (bar.getChildAt(i) instanceof ExitButton) return;
+            if (!threeDot) return;
+            // The rest of TikTok's attach runs after this call and sets the action list's top
+            // margin again (48.4.2 1HAt.LJFF to 0, then 05nR.LJIIIZ to 9dp for the landscape
+            // dialog), so the row can't make room inside the bar: it sat on the action icons
+            // (#732). It takes its own place in the panel's vertical list instead, once that
+            // attach, and the parent's pass over its children, are done.
+            bar.post(() -> clearRow(bar));
+        } catch (RuntimeException | LinkageError failure) {
+            HookStatus.threw(FAMILY, "landscape menu", failure);
+        }
+    }
+
+    /**
+     * Puts the Clear display row in the three-dot panel's vertical list (48.4.2 layouts dlm, dln
+     * and dlo, LinearLayout y86 inside the panel's NestedScrollView), just above the action bar.
+     * Everything under it moves down and the panel scrolls to show the rest.
+     */
+    private static void clearRow(FrameLayout bar) {
+        try {
+            if (!(bar.getParent() instanceof LinearLayout list) || list.getOrientation() != LinearLayout.VERTICAL) {
+                Logger.printDebug(() -> "Landscape Clear display row left out: the action bar isn't in a vertical list");
+                return;
             }
-            View actions = bar.getChildAt(0);
-            FrameLayout.LayoutParams layout = (FrameLayout.LayoutParams) actions.getLayoutParams();
+            for (int i = 0; i < list.getChildCount(); i++) {
+                if (list.getChildAt(i) instanceof ExitButton) return;
+            }
             // One row that turns Clear display on and off, so leaving it no longer takes the way
             // back with it (#732).
             ExitButton toggle = new ExitButton(bar.getContext());
@@ -278,8 +333,6 @@ public final class LandscapeControls {
             toggle.setBackgroundColor(Color.BLACK);
             toggle.setFocusable(true);
             int height = Math.round(48 * bar.getResources().getDisplayMetrics().density);
-            layout.topMargin += height;
-            actions.setLayoutParams(layout);
             toggle.setOnClickListener(v -> {
                 Activity activity = viewer(v.getContext());
                 if (activity == null) return;
@@ -293,10 +346,93 @@ public final class LandscapeControls {
                 Logger.printDebug(() -> "Landscape Clear display turned " + (clear ? "on" : "off") + ": " + did);
                 toggle.setText(clearLabel());
             });
-            bar.addView(toggle, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, height));
+            list.addView(toggle, list.indexOfChild(bar),
+                    new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, height));
+            fitScroll(list);
         } catch (RuntimeException | LinkageError failure) {
             HookStatus.threw(FAMILY, "landscape menu", failure);
         }
+    }
+
+    /**
+     * The panel's scroll view (48.4.2 02N5, a NestedScrollView) is wrap_content under the title of
+     * a ConstraintLayout with no bottom constraint. Once its content is taller than the screen it
+     * measures as tall as the whole panel, so its last part, the title's height, sits past the
+     * bottom edge where no scroll reaches: that cut the Copy video ID chip in half (#732). It's
+     * held to the space under its top instead, so it scrolls to the very end.
+     */
+    private static void fitScroll(View list) {
+        for (View view = list; view.getParent() instanceof View parent; view = parent) {
+            if (!scrolls(parent)) continue;
+            parent.removeOnLayoutChangeListener(FIT);
+            parent.addOnLayoutChangeListener(FIT);
+            return;
+        }
+    }
+
+    private static final View.OnLayoutChangeListener FIT = (scroll, left, top, right, bottom, l, t, r, b) -> {
+        if (!(scroll.getParent() instanceof View parent)) return;
+        int limit = parent.getHeight() - parent.getPaddingBottom();
+        if (bottom <= limit || top >= limit) return;
+        int height = limit - top;
+        scroll.post(() -> {
+            ViewGroup.LayoutParams params = scroll.getLayoutParams();
+            if (params == null || params.height == height) return;
+            params.height = height;
+            scroll.setLayoutParams(params);
+        });
+    };
+
+    /** A scrolling container overrides View's scroll range; plain layouts never do. */
+    private static boolean scrolls(View view) {
+        for (Class<?> type = view.getClass(); type != null && type != View.class; type = type.getSuperclass()) {
+            try {
+                type.getDeclaredMethod("computeVerticalScrollRange");
+                return true;
+            } catch (NoSuchMethodException next) {
+                // Keep climbing.
+            }
+        }
+        return false;
+    }
+
+    /** TikTok's sheet handle as its light sheet shows it, (204, 204, 204). */
+    static final int HANDLE = 0xFFCCCCCC;
+
+    /**
+     * A landscape hold sheet is a TuxSheet, and its grab handle (48.4.2 0K2b.getHandleView(), an
+     * ImageView holding a 48 by 4dp pill drawable, 0K5S) is drawn in a see-through dark color that
+     * vanishes on the black this switch paints (#732). It's drawn light grey in its own shape
+     * instead: the pill's drawable applies a color filter to its paint.
+     */
+    private static void lightHandle(View bar) {
+        for (View view = bar; view.getParent() instanceof View parent; view = parent) {
+            Method handle;
+            try {
+                handle = parent.getClass().getMethod("getHandleView");
+            } catch (NoSuchMethodException none) {
+                continue;
+            }
+            if (!View.class.isAssignableFrom(handle.getReturnType())) continue;
+            try {
+                handle.setAccessible(true);
+                ImageView pill = firstImage((View) handle.invoke(parent));
+                if (pill != null) pill.setColorFilter(new PorterDuffColorFilter(HANDLE, PorterDuff.Mode.SRC));
+            } catch (ReflectiveOperationException unreadable) {
+                HookStatus.threw(FAMILY, "landscape sheet handle", unreadable);
+            }
+            return;
+        }
+    }
+
+    private static ImageView firstImage(View view) {
+        if (view instanceof ImageView image) return image;
+        if (!(view instanceof ViewGroup group)) return null;
+        for (int i = 0; i < group.getChildCount(); i++) {
+            ImageView image = firstImage(group.getChildAt(i));
+            if (image != null) return image;
+        }
+        return null;
     }
 
     /**

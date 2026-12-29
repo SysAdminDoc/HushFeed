@@ -85,7 +85,11 @@ public class SaveProgressTest {
         throw new IllegalStateException("the media pool never emptied");
     }
 
-    /** Holds all three media workers until the latch opens, so every save after this waits. */
+    /**
+     * Holds all three media workers until the latch opens, so every save after this waits. The
+     * hold has no time limit of its own: a timed one let go after ten real seconds on a loaded
+     * PC, and the saves meant to wait in line started running mid-test. tearDown opens it.
+     */
     private CountDownLatch holdWorkers() throws Exception {
         CountDownLatch hold = new CountDownLatch(1);
         holds.add(hold);
@@ -93,11 +97,19 @@ public class SaveProgressTest {
         for (int index = 0; index < MediaJobScheduler.MAX_RUNNING_JOBS; index++) {
             assertTrue(MediaJobScheduler.submit("progress test hold", () -> {
                 started.countDown();
-                await(hold);
+                awaitRelease(hold);
             }));
         }
-        assertTrue("the media workers never started", started.await(5, TimeUnit.SECONDS));
+        assertTrue("the media workers never started", started.await(30, TimeUnit.SECONDS));
         return hold;
+    }
+
+    private static void awaitRelease(CountDownLatch latch) {
+        try {
+            latch.await();
+        } catch (InterruptedException interrupted) {
+            Thread.currentThread().interrupt();
+        }
     }
 
     private static void await(CountDownLatch latch) {

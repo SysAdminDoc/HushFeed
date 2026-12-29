@@ -4196,3 +4196,15 @@ Proxy not in use: its port is empty,代理未使用：端口为空
 Proxy not in use: its host isn't valid,代理未使用：主机无效
 Proxy not in use: its port isn't valid,代理未使用：端口无效
 Proxy not in use: its type isn't valid,代理未使用：类型无效
+Change messages on this phone,在本机更改消息
+"Holding a message adds Edit on this phone, and on your own messages Show as theirs. Only this phone shows the changes. Nothing is sent to TikTok.",长按消息会出现“在本机编辑”，长按你自己的消息还会出现“显示为对方的”。只有本机显示这些更改，不会向 TikTok 发送任何内容.
+Show as theirs,显示为对方的
+Show as yours,显示为你的
+Saved. Open the chat again to see it.,已保存。请重新打开聊天查看.
+"Only this phone shows the new text. Nothing is sent to TikTok, and the other person still sees what was sent.",只有本机显示新文字。不会向 TikTok 发送任何内容，对方看到的仍是发送的原文.
+Use the real text,使用原文
+Changed so far: %1$d,目前已更改：%1$d
+Undo message changes,撤销消息更改
+Every message you changed on this phone shows its own text and side again.,你在本机更改过的每条消息都会重新显示其原文和原本的一侧.
+Nothing has been changed,没有更改任何消息
+Undone: %1$d. Open the chat again to see it.,已撤销：%1$d。请重新打开聊天查看.

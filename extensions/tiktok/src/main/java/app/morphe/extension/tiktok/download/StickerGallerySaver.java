@@ -321,12 +321,7 @@ public final class StickerGallerySaver {
 
         @Override
         public Object row(String title, int icon, View.OnClickListener action) throws ReflectiveOperationException {
-            Object done = dmStickerMenuDone();
-            if (done == null) return null;
-            // Kotlin keeps its own names in TikTok, and the extension shares the app's class loader.
-            Class<?> function = Class.forName("kotlin.jvm.functions.Function1", false,
-                    StickerGallerySaver.class.getClassLoader());
-            return dmStickerMenuRow(DM_MENU_ROW, title, icon, dmMenuClick(function, done, action));
+            return nativeDmMenuRow(DM_MENU_ROW, title, icon, action);
         }
 
         @Override
@@ -336,6 +331,32 @@ public final class StickerGallerySaver {
     };
 
     static DmMenuRows dmMenuRows = NATIVE_DM_MENU_ROWS;
+
+    private static Object nativeDmMenuRow(String name, String title, int icon, View.OnClickListener action)
+            throws ReflectiveOperationException {
+        Object done = dmStickerMenuDone();
+        if (done == null) return null;
+        // Kotlin keeps its own names in TikTok, and the extension shares the app's class loader.
+        Class<?> function = Class.forName("kotlin.jvm.functions.Function1", false,
+                StickerGallerySaver.class.getClassLoader());
+        return dmStickerMenuRow(name, title, icon, dmMenuClick(function, done, action));
+    }
+
+    /**
+     * One of TikTok's message menu rows for another Hushfeed feature, under a name of its own so
+     * no two of Hushfeed's rows in one menu share a name (#833). Null on a build the patch didn't
+     * write the bridges into.
+     */
+    public static Object dmMenuRow(String name, String title, int icon, View.OnClickListener action)
+            throws ReflectiveOperationException {
+        DmMenuRows pieces = dmMenuRows;
+        return pieces == NATIVE_DM_MENU_ROWS ? nativeDmMenuRow(name, title, icon, action) : pieces.row(title, icon, action);
+    }
+
+    /** Closes a message menu the way TikTok's own rows do once they're tapped. */
+    public static void dismissDmMenu(Object menu) {
+        dmMenuRows.dismiss(menu);
+    }
 
     /**
      * A row click of TikTok's kind: its menu hands the tapped row's view to the function's one

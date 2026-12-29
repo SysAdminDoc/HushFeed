@@ -691,6 +691,11 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting MARK_KEPT_UNSENT_WITH_BIN = new BooleanSetting(
             "mark_kept_unsent_with_bin", FALSE, false, Setting.parent(MARK_KEPT_UNSENT_MESSAGES));
     /**
+     * Adds Edit on this phone and Show as theirs to a message's long-press menu: changes only this
+     * phone shows (#833). Off by default. See LocalMessageEdits.
+     */
+    public static final BooleanSetting LOCAL_MESSAGE_EDITS = new BooleanSetting("local_message_edits", FALSE);
+    /**
      * Stops TikTok telling people you have read their messages: the request that marks a chat as read is not
      * sent. Off by default. See HideReadReceipts.
      */

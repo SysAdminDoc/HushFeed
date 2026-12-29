@@ -4198,3 +4198,15 @@ Proxy not in use: its port is empty,Proxy tidak dipakai: port-nya kosong
 Proxy not in use: its host isn't valid,Proxy tidak dipakai: host-nya tidak valid
 Proxy not in use: its port isn't valid,Proxy tidak dipakai: port-nya tidak valid
 Proxy not in use: its type isn't valid,Proxy tidak dipakai: jenisnya tidak valid
+Change messages on this phone,Ubah pesan di ponsel ini
+"Holding a message adds Edit on this phone, and on your own messages Show as theirs. Only this phone shows the changes. Nothing is sent to TikTok.","Menahan pesan menambahkan Edit di ponsel ini, dan di pesanmu sendiri Tampilkan sebagai miliknya. Hanya ponsel ini yang menampilkan perubahannya. Tidak ada yang dikirim ke TikTok."
+Show as theirs,Tampilkan sebagai miliknya
+Show as yours,Tampilkan sebagai milikmu
+Saved. Open the chat again to see it.,Tersimpan. Buka lagi obrolannya untuk melihatnya.
+"Only this phone shows the new text. Nothing is sent to TikTok, and the other person still sees what was sent.","Hanya ponsel ini yang menampilkan teks baru. Tidak ada yang dikirim ke TikTok, dan orang lain tetap melihat apa yang dikirim."
+Use the real text,Pakai teks aslinya
+Changed so far: %1$d,Diubah sejauh ini: %1$d
+Undo message changes,Urungkan perubahan pesan
+Every message you changed on this phone shows its own text and side again.,Setiap pesan yang kamu ubah di ponsel ini kembali menampilkan teks dan sisinya sendiri.
+Nothing has been changed,Belum ada yang diubah
+Undone: %1$d. Open the chat again to see it.,Diurungkan: %1$d. Buka lagi obrolannya untuk melihatnya.

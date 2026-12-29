@@ -4840,3 +4840,15 @@ Proxy not in use: its port is empty	Proxy nicht aktiv: Port ist leer
 Proxy not in use: its host isn't valid	Proxy nicht aktiv: Host ist ungültig
 Proxy not in use: its port isn't valid	Proxy nicht aktiv: Port ist ungültig
 Proxy not in use: its type isn't valid	Proxy nicht aktiv: Typ ist ungültig
+Change messages on this phone	Nachrichten auf diesem Handy ändern
+Holding a message adds Edit on this phone, and on your own messages Show as theirs. Only this phone shows the changes. Nothing is sent to TikTok.	Wenn du eine Nachricht gedrückt hältst, erscheint „Auf diesem Handy bearbeiten“ und bei deinen eigenen Nachrichten „Als seine anzeigen“. Nur dieses Handy zeigt die Änderungen. Nichts wird an TikTok gesendet.
+Show as theirs	Als seine anzeigen
+Show as yours	Als deine anzeigen
+Saved. Open the chat again to see it.	Gespeichert. Öffne den Chat erneut, um es zu sehen.
+Only this phone shows the new text. Nothing is sent to TikTok, and the other person still sees what was sent.	Nur dieses Handy zeigt den neuen Text. Nichts wird an TikTok gesendet, und die andere Person sieht weiter, was gesendet wurde.
+Use the real text	Echten Text zeigen
+Changed so far: %1$d	Bisher geändert: %1$d
+Undo message changes	Nachrichtenänderungen zurücknehmen
+Every message you changed on this phone shows its own text and side again.	Jede Nachricht, die du auf diesem Handy geändert hast, zeigt wieder ihren eigenen Text und ihre Seite.
+Nothing has been changed	Es wurde nichts geändert
+Undone: %1$d. Open the chat again to see it.	Zurückgesetzt: %1$d. Öffne den Chat neu.

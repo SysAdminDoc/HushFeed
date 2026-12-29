@@ -4837,3 +4837,15 @@ Proxy not in use: its port is empty	Proxy fora de uso: a porta está vazia
 Proxy not in use: its host isn't valid	Proxy fora de uso: o host é inválido
 Proxy not in use: its port isn't valid	Proxy fora de uso: a porta é inválida
 Proxy not in use: its type isn't valid	Proxy fora de uso: o tipo é inválido
+Change messages on this phone	Mudar mensagens neste celular
+Holding a message adds Edit on this phone, and on your own messages Show as theirs. Only this phone shows the changes. Nothing is sent to TikTok.	Ao segurar uma mensagem aparece “Editar neste celular” e, nas suas mensagens, “Mostrar como dele”. Só este celular mostra as mudanças. Nada é enviado ao TikTok.
+Show as theirs	Mostrar como dele
+Show as yours	Mostrar como sua
+Saved. Open the chat again to see it.	Salvo. Abra a conversa de novo para ver.
+Only this phone shows the new text. Nothing is sent to TikTok, and the other person still sees what was sent.	Só este celular mostra o texto novo. Nada é enviado ao TikTok, e a outra pessoa continua vendo o que foi enviado.
+Use the real text	Usar o texto real
+Changed so far: %1$d	Mudadas até agora: %1$d
+Undo message changes	Desfazer mudanças nas mensagens
+Every message you changed on this phone shows its own text and side again.	Cada mensagem que você mudou neste celular volta a mostrar o próprio texto e lado.
+Nothing has been changed	Nada foi mudado
+Undone: %1$d. Open the chat again to see it.	Desfeitas: %1$d. Abra a conversa de novo para ver.

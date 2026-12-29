@@ -10243,7 +10243,7 @@
     },
     {
       "name": "Keep unsent messages",
-      "description": "Keeps a message in your chat when the other person unsends it, instead of removing it, and can mark it as unsent. A button removes the kept messages. Messages you unsend yourself are still removed. Starts off. Turn it on in Hushfeed settings > Inbox.",
+      "description": "Keeps a message in your chat when the other person unsends it, instead of removing it, and can mark it as unsent. A button removes the kept messages. Messages you unsend yourself are still removed. It can also change a message's text, or show one of yours as theirs, on this phone only. Starts off. Turn it on in Hushfeed settings > Inbox.",
       "category": "Inbox",
       "use": true,
       "dependencies": [
@@ -10300,6 +10300,15 @@
         {
           "key": "mark_kept_unsent_with_bin",
           "title": "Default: mark kept unsent with bin",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "local_message_edits",
+          "title": "Default: local message edits",
           "description": null,
           "required": false,
           "type": "kotlin.Boolean",

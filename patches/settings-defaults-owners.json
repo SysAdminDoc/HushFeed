@@ -827,7 +827,8 @@
     "Keep unsent messages": [
       "KEEP_UNSENT_MESSAGES",
       "MARK_KEPT_UNSENT_MESSAGES",
-      "MARK_KEPT_UNSENT_WITH_BIN"
+      "MARK_KEPT_UNSENT_WITH_BIN",
+      "LOCAL_MESSAGE_EDITS"
     ],
     "Keep your LIVE's quality up": [
       "KEEP_LIVE_QUALITY_UP"

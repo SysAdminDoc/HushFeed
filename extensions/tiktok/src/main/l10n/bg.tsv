@@ -4840,3 +4840,15 @@ Proxy not in use: its port is empty	Проксито не се ползва: п�
 Proxy not in use: its host isn't valid	Проксито не се ползва: хостът е невалиден
 Proxy not in use: its port isn't valid	Проксито не се ползва: портът е невалиден
 Proxy not in use: its type isn't valid	Проксито не се ползва: типът е невалиден
+Change messages on this phone	Промяна на съобщенията на този телефон
+Holding a message adds Edit on this phone, and on your own messages Show as theirs. Only this phone shows the changes. Nothing is sent to TikTok.	При задържане на съобщение се добавя „Промяна на този телефон“, а при вашите съобщения и „Покажи като негово“. Само този телефон показва промените. Нищо не се изпраща на TikTok.
+Show as theirs	Покажи като негово
+Show as yours	Покажи като ваше
+Saved. Open the chat again to see it.	Запазено. Отворете чата отново, за да го видите.
+Only this phone shows the new text. Nothing is sent to TikTok, and the other person still sees what was sent.	Само този телефон показва новия текст. Нищо не се изпраща на TikTok, а другият човек още вижда изпратеното.
+Use the real text	Използвай истинския текст
+Changed so far: %1$d	Променени досега: %1$d
+Undo message changes	Отмяна на промените в съобщенията
+Every message you changed on this phone shows its own text and side again.	Всяко съобщение, което сте променили на този телефон, отново показва собствения си текст и страна.
+Nothing has been changed	Нищо не е променено
+Undone: %1$d. Open the chat again to see it.	Отменени: %1$d. Отворете чата отново, за да го видите.

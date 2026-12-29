@@ -827,7 +827,8 @@
     "Keep unsent messages": [
       "keep_unsent_messages",
       "mark_kept_unsent_messages",
-      "mark_kept_unsent_with_bin"
+      "mark_kept_unsent_with_bin",
+      "local_message_edits"
     ],
     "Keep your LIVE's quality up": [
       "keep_live_quality_up"
@@ -5267,6 +5268,12 @@
       "key": "local_hide_button_position",
       "type": "string",
       "default": ""
+    },
+    "local_message_edits": {
+      "field": "LOCAL_MESSAGE_EDITS",
+      "key": "local_message_edits",
+      "type": "boolean",
+      "default": false
     },
     "local_other_profile_button": {
       "field": "LOCAL_OTHER_PROFILE_BUTTON",

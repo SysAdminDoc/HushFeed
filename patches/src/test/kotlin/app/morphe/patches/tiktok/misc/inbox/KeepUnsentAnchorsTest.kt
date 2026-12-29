@@ -263,4 +263,31 @@ class KeepUnsentAnchorsTest {
             assertTrue("$version: the chat service $core has no public getUid()J", declaresUid(core))
         }
     }
+
+    /**
+     * Show as theirs (#833) wraps the one check the chat list's two side picks ask, so a message
+     * of yours gets the other side's cell. Each pick must start with that check on the message,
+     * read its answer into a register a plain call reaches, and branch on it, one each way.
+     */
+    @Test
+    fun `the chat list picks a message's side in two places that ask one check`() {
+        Fixtures.forEachDeclared { apk ->
+            val version = Fixtures.versionOf(apk)
+            val classes = classesOf(apk)
+            val message = classes.single { classDef ->
+                classDef.methods.any { it.name == "getContentPB" } && classDef.methods.any { MessageContentFingerprint.takes(it, classDef) }
+            }.type
+            val picks = classes.flatMap { classDef -> classDef.methods.mapNotNull { messageSidePick(classDef, it, message) } }
+            assertEquals("$version: side picks", 2, picks.size)
+            assertEquals("$version: one pick for each side", setOf(Opcode.IF_EQZ, Opcode.IF_NEZ), picks.map { it.opcode }.toSet())
+            assertEquals("$version: both picks ask one check", 1, picks.map { it.check }.toSet().size)
+            val check = picks.first().check
+            val body = classes.single { it.type == check.definingClass }.methods
+                .single { it.name == check.name && it.parameterTypes.map { type -> type.toString() } == listOf(message) }
+                .implementation!!.instructions.mapNotNull { it.getReference<MethodReference>() }
+            assertTrue("$version: the side check no longer asks the message isSelf", body.any {
+                it.definingClass == message && it.name == "isSelf" && it.returnType == "Z"
+            })
+        }
+    }
 }

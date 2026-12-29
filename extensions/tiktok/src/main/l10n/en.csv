@@ -595,6 +595,8 @@ Capture crash reports locally,Capture crash reports locally
 Capture the feed,Capture the feed
 "Capturing. Find the problem, then come back to stop.","Capturing. Find the problem, then come back to stop."
 Center tall videos,Center tall videos
+Change messages on this phone,Change messages on this phone
+Changed so far: %1$d,Changed so far: %1$d
 Changes in Hushfeed %1$s,Changes in Hushfeed %1$s
 Changes to %1$s at %2$s,Changes to %1$s at %2$s
 Chat is off while you watch unseen.,Chat is off while you watch unseen.
@@ -1025,6 +1027,7 @@ Episode %1$s,Episode %1$s
 Errors,Errors
 Español,Español
 Every line is hidden. Clear some boxes under Hide lines in Account facts in Hushfeed settings.,Every line is hidden. Clear some boxes under Hide lines in Account facts in Hushfeed settings.
+Every message you changed on this phone shows its own text and side again.,Every message you changed on this phone shows its own text and side again.
 "Every setting is at its default, so there's nothing to save.","Every setting is at its default, so there's nothing to save."
 Everyone you follow follows you back,Everyone you follow follows you back
 Everything,Everything
@@ -1593,6 +1596,7 @@ Hold speed slide direction,Hold speed slide direction
 Hold the emoji button while writing a comment to pick a face. Codes like [proud] show as emoji on your phone. Other people may see the code.,Hold the emoji button while writing a comment to pick a face. Codes like [proud] show as emoji on your phone. Other people may see the code.
 Hold the feed after the budget,Hold the feed after the budget
 "Hold the music disc at the bottom of the right column still, even where TikTok turns it. This overrides Spin the music disc.","Hold the music disc at the bottom of the right column still, even where TikTok turns it. This overrides Spin the music disc."
+"Holding a message adds Edit on this phone, and on your own messages Show as theirs. Only this phone shows the changes. Nothing is sent to TikTok.","Holding a message adds Edit on this phone, and on your own messages Show as theirs. Only this phone shows the changes. Nothing is sent to TikTok."
 Home,Home
 Home screen shortcuts,Home screen shortcuts
 Home tab name,Home tab name
@@ -2164,6 +2168,7 @@ Not saved. The file wasn't a playable video.,Not saved. The file wasn't a playab
 Not seen,Not seen
 Not seen yet,Not seen yet
 Not unfollowed: %1$d,Not unfollowed: %1$d
+Nothing has been changed,Nothing has been changed
 "Nothing has been checked yet, so there's nothing to report.","Nothing has been checked yet, so there's nothing to report."
 Nothing has been kept,Nothing has been kept
 "Nothing has been looked up yet. Use the app for a moment, then come back.","Nothing has been looked up yet. Use the app for a moment, then come back."
@@ -2258,6 +2263,7 @@ Only the first %1$d accounts you follow were checked.,Only the first %1$d accoun
 Only the first %1$s are in the file.,Only the first %1$s are in the file.
 Only the first %1$s characters of the sample were checked.,Only the first %1$s characters of the sample were checked.
 Only these caption languages,Only these caption languages
+"Only this phone shows the new text. Nothing is sent to TikTok, and the other person still sees what was sent.","Only this phone shows the new text. Nothing is sent to TikTok, and the other person still sees what was sent."
 "Only this stream will be saved, even if you leave. Use the notification to stop it.","Only this stream will be saved, even if you leave. Use the notification to stop it."
 Only videos posted %1$s to %2$s,Only videos posted %1$s to %2$s
 Only videos posted after %1$s,Only videos posted after %1$s
@@ -2842,6 +2848,7 @@ Saved videos put back,Saved videos put back
 Saved videos that go away show up here,Saved videos that go away show up here
 "Saved, but a later save may make a second copy","Saved, but a later save may make a second copy"
 "Saved, override off","Saved, override off"
+Saved. Open the chat again to see it.,Saved. Open the chat again to see it.
 Saved. Open the profile again.,Saved. Open the profile again.
 Saved. Restart TikTok to apply this.,Saved. Restart TikTok to apply this.
 Saves TikTok's latest crash report on this phone so it can go in the diagnostic report.,Saves TikTok's latest crash report on this phone so it can go in the diagnostic report.
@@ -3077,6 +3084,8 @@ Show a video preview thumbnail while dragging the progress bar.,Show a video pre
 Show account country,Show account country
 Show all comments,Show all comments
 Show all settings as a list,Show all settings as a list
+Show as theirs,Show as theirs
+Show as yours,Show as yours
 "Show available captions at or below your chosen media volume, even in Clear display.","Show available captions at or below your chosen media volume, even in Clear display."
 "Show available captions when your phone is on silent or vibrate, even in Clear display.","Show available captions when your phone is on silent or vibrate, even in Clear display."
 Show captions at low volume,Show captions at low volume
@@ -3904,7 +3913,9 @@ Undo didn't finish. Some settings may still be changed. Try Undo again.,Undo did
 Undo forgetting saved videos,Undo forgetting saved videos
 Undo last Lab change,Undo last Lab change
 Undo last restore or reset,Undo last restore or reset
+Undo message changes,Undo message changes
 Undoing the last change,Undoing the last change
+Undone: %1$d. Open the chat again to see it.,Undone: %1$d. Open the chat again to see it.
 Unfollow (%1$d),Unfollow (%1$d)
 Unfollow accounts that don't follow you back,Unfollow accounts that don't follow you back
 Unfollow everyone except the ones you keep,Unfollow everyone except the ones you keep
@@ -3956,6 +3967,7 @@ Use system emoji,Use system emoji
 Use system font,Use system font
 Use the preset for TikTok's servers,Use the preset for TikTok's servers
 Use the preset for the region TikTok reports for your account and its shop too. May affect search.,Use the preset for the region TikTok reports for your account and its shop too. May affect search.
+Use the real text,Use the real text
 "Use the split layout on wider screens. Restart TikTok to apply this. If the old layout is still there, unfold again.","Use the split layout on wider screens. Restart TikTok to apply this. If the old layout is still there, unfold again."
 Use the video from your gallery to add it to your Story. Only streak days are required.,Use the video from your gallery to add it to your Story. Only streak days are required.
 "Use this account's TikTok JSON export, up to %1$s MB and %2$s entries. Dates without a time zone use this phone's time zone.","Use this account's TikTok JSON export, up to %1$s MB and %2$s entries. Dates without a time zone use this phone's time zone."

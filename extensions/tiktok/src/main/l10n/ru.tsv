@@ -5050,3 +5050,15 @@ Proxy not in use: its port is empty	Прокси не используется: 
 Proxy not in use: its host isn't valid	Прокси не используется: неверный хост
 Proxy not in use: its port isn't valid	Прокси не используется: неверный порт
 Proxy not in use: its type isn't valid	Прокси не используется: неверный тип
+Change messages on this phone	Менять сообщения на этом телефоне
+Holding a message adds Edit on this phone, and on your own messages Show as theirs. Only this phone shows the changes. Nothing is sent to TikTok.	При удержании сообщения появляется «Изменить на этом телефоне», а у ваших сообщений ещё «Показать как его». Изменения видны только на этом телефоне. В TikTok ничего не отправляется.
+Show as theirs	Показать как его
+Show as yours	Показать как ваше
+Saved. Open the chat again to see it.	Сохранено. Откройте чат снова, чтобы увидеть.
+Only this phone shows the new text. Nothing is sent to TikTok, and the other person still sees what was sent.	Новый текст виден только на этом телефоне. В TikTok ничего не отправляется, а собеседник по-прежнему видит отправленное.
+Use the real text	Вернуть настоящий текст
+Changed so far: %1$d	Изменено на данный момент: %1$d
+Undo message changes	Отменить изменения сообщений
+Every message you changed on this phone shows its own text and side again.	Каждое сообщение, которое вы изменили на этом телефоне, снова показывает свой текст и свою сторону.
+Nothing has been changed	Ничего не изменено
+Undone: %1$d. Open the chat again to see it.	Отменено: %1$d. Откройте чат снова, чтобы увидеть.

@@ -11743,6 +11743,12 @@
     "default": false,
     "type": "bool",
     "row": "Mark with a bin instead"
+   },
+   {
+    "key": "local_message_edits",
+    "default": false,
+    "type": "bool",
+    "row": "Change messages on this phone"
    }
   ],
   "surface": "apk",

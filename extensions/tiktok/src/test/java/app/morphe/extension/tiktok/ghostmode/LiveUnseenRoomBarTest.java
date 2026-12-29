@@ -1195,6 +1195,93 @@ public class LiveUnseenRoomBarTest {
         }
     }
 
+    /**
+     * A LIVE room page as 48.4.2's LivePlayFragment is when opened from search with its enter
+     * held: no room on the page until the enter is answered, only the room ID it was opened with
+     * behind its own getRoomId().
+     */
+    public static final class SearchRoomPage {
+        Room room;
+        final EnterRoomConfig config = new EnterRoomConfig();
+        private final Activity activity;
+        private final long roomId;
+
+        SearchRoomPage(Activity activity, long roomId) {
+            this.activity = activity;
+            this.roomId = roomId;
+        }
+
+        public long getRoomId() {
+            return roomId;
+        }
+
+        public Activity getActivity() {
+            return activity;
+        }
+
+        public boolean isResumed() {
+            return true;
+        }
+    }
+
+    /**
+     * #834 on 48.4.2: the held room opened from search was found in front, but its page had no
+     * room yet, so the eye showed with no host and no close button, and its tap said it couldn't
+     * tell which LIVE this was. The page's own room ID names the room: the host comes from the
+     * room its enter config loaded, the close button shows, and the eye's tap has the page enter
+     * the room again.
+     */
+    @Test public void aHeldRoomPageWithOnlyItsRoomIdStillGetsTheHostCloseAndEye() throws Exception {
+        on();
+        Activity activity = Robolectric.buildActivity(Activity.class).setup().get();
+        ViewGroup content = activity.findViewById(android.R.id.content);
+        SearchRoomPage page = new SearchRoomPage(activity, Long.parseLong(ROOM));
+        Room loaded = new Room();
+        loaded.idStr = ROOM;
+        loaded.owner = new User(7_000_000_001L, "Search Host");
+        page.config.mRoomsData.enterRoomCache = loaded;
+        java.util.List<String> toasts = new java.util.ArrayList<>();
+        app.morphe.extension.shared.Utils.setToastObserver(toasts::add);
+        java.util.List<Object> entered = new java.util.ArrayList<>();
+        LiveUnseen.reentry = (onPage, room) -> {
+            entered.add(onPage);
+            entered.add(room);
+            return true;
+        };
+        LiveUnseenTest.Interceptor enter = new LiveUnseenTest.Interceptor(ENTER);
+        try {
+            assertThrows(IOException.class, () -> LiveUnseen.holdEnter(enter, "chain"));
+            assertTrue("the held enter keeps the room open", LiveUnseen.keepRoom(page, LiveUnseenTest.Leave.ENTER_FAILED));
+            LiveUnseenButton.noteRoomFragment(page);
+            Shadows.shadowOf(Looper.getMainLooper()).idle();
+            assertEquals(ROOM, LiveUnseenButton.roomInFront(activity));
+            LiveUnseenButton.refresh(activity);
+            layOut(activity);
+            assertNotNull("a way out", close(content));
+            LinearLayout bar = bar(content);
+            assertNotNull("and its host", bar);
+            assertEquals("Search Host", ((TextView) ((LinearLayout) bar.getChildAt(0)).getChildAt(1)).getText().toString());
+
+            View eye = null;
+            for (int i = 0; i < content.getChildCount(); i++) {
+                if ("Let the host see you".equals(String.valueOf(content.getChildAt(i).getContentDescription()))) {
+                    eye = content.getChildAt(i);
+                }
+            }
+            assertNotNull("the eye", eye);
+            toasts.clear();
+            assertTrue(eye.performClick());
+            Shadows.shadowOf(Looper.getMainLooper()).idle();
+            assertEquals(Arrays.asList(page, Long.parseLong(ROOM)), entered);
+            assertEquals(Arrays.asList("The host can see you now"), toasts);
+            assertTrue(LiveUnseen.revealed(ROOM));
+            assertTrue("nothing else was sent", enter.sentWith.isEmpty());
+        } finally {
+            app.morphe.extension.shared.Utils.setToastObserver(null);
+            activity.finish();
+        }
+    }
+
     /** #744: TikTok's enter went out for this room, so TikTok drew its own close button. */
     @Test public void aRoomTikTokEnteredKeepsOnlyItsOwnCloseButton() throws Exception {
         on();

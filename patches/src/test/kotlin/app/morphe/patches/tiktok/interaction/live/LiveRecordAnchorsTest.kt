@@ -14,6 +14,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.File
 
 /**
  * #37: the Record button learns which LIVE room is on screen from the room page's resume. Each
@@ -53,6 +54,17 @@ class LiveRecordAnchorsTest {
 
             val page = byType.getValue(LIVE_PLAY_FRAGMENT)
             assertTrue("${apk.name}: the room field", liveRoomField(page).isNotEmpty())
+            // #834: a page opened from search has no room until its enter is answered, so the eye
+            // reads the room ID the page was opened with through the page's own getter, by the
+            // name the extension calls.
+            val getter = pageRoomIdGetter()
+            assertTrue(
+                "${apk.name}: the page has no public $getter()J",
+                page.methods.any {
+                    it.name == getter && it.returnType == "J" && it.parameterTypes.isEmpty() &&
+                        AccessFlags.PUBLIC.isSet(it.accessFlags) && !AccessFlags.STATIC.isSet(it.accessFlags)
+                },
+            )
 
             fun requireFields(type: String, vararg names: String) {
                 val cls = byType[type]
@@ -85,6 +97,14 @@ class LiveRecordAnchorsTest {
             }
             assertTrue("${apk.name}: the owner's handle field", found)
         }
+    }
+
+    /** The room page getter LiveRecordChip.pageRoomKey calls, read out of the extension source. */
+    private fun pageRoomIdGetter(): String {
+        val repo = if (File("src/main/kotlin").isDirectory) File("..") else File(".")
+        val source = File(repo, "extensions/tiktok/src/main/java/app/morphe/extension/tiktok/live/LiveRecordChip.java").readText()
+        return Regex("""String PAGE_ROOM_ID = "(\w+)";""").find(source)?.groupValues?.get(1)
+            ?: throw AssertionError("LiveRecordChip no longer names the room page's room ID getter")
     }
 
     /**

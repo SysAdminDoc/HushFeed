@@ -291,7 +291,7 @@ public final class LiveUnseenButton {
         if (activity == null || activity.isFinishing() || activity.isDestroyed()) return false;
         if (!FeedVisibility.isFeedWindow(activity)) return true;
         return FeedVisibility.isDetailPager(activity) && page != null
-                && LiveUnseen.enterTried(LiveRecordChip.roomKey(LiveRecordChip.roomOf(page)))
+                && LiveUnseen.enterTried(LiveRecordChip.pageRoomKey(page))
                 && LiveRecordChip.heightOnScreen(page) > 0;
     }
 
@@ -442,7 +442,7 @@ public final class LiveUnseenButton {
     static void onTapped(Activity activity) {
         if (revealing) return;
         Object page = pageInFront(activity);
-        String room = page == null ? null : LiveRecordChip.roomKey(LiveRecordChip.roomOf(page));
+        String room = LiveRecordChip.pageRoomKey(page);
         if (room == null) {
             Logger.printInfo(() -> "LIVE eye tapped with no room in front: " + pagesSeen(activity, page));
             Utils.showToastShort(L10n.t("Couldn't tell which LIVE this is. Open it again."));
@@ -490,8 +490,7 @@ public final class LiveUnseenButton {
 
     /** The room of the page with the most of itself on screen, or the only page known. */
     static String roomInFront(Activity activity) {
-        Object page = pageInFront(activity);
-        return page == null ? null : LiveRecordChip.roomKey(LiveRecordChip.roomOf(page));
+        return LiveRecordChip.pageRoomKey(pageInFront(activity));
     }
 
     /** The room page with the most of itself on screen, or the only page known. */

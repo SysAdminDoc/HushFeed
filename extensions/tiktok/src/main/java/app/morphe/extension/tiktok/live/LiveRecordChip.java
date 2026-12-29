@@ -68,6 +68,8 @@ public final class LiveRecordChip {
     private static final long PIP_TRANSITION_MS = 1500;
     /** A LIVE activity can be destroyed while TikTok itself remains open (including after PiP). */
     static final LiveRecorder.End LIVE_ACTIVITY_DESTROYED_END = LiveRecorder.End.LEFT_ROOM;
+    /** The LIVE room page's own getter of the room ID it was opened with (#834). */
+    public static final String PAGE_ROOM_ID = "getRoomId";
 
     private static final Handler HANDLER = new Handler(Looper.getMainLooper());
 
@@ -1363,6 +1365,20 @@ public final class LiveRecordChip {
         if (text instanceof String && !((String) text).isEmpty()) return (String) text;
         Object numeric = Reflect.readField(room, "id");
         return numeric instanceof Number ? String.valueOf(((Number) numeric).longValue()) : null;
+    }
+
+    /**
+     * The room ID of a LIVE room page: its room's, else the ID the page was opened with, from the
+     * page's own {@code getRoomId()}. A LIVE opened from search on 48.4.2 gets no room on its page
+     * until TikTok's answer to the room enter, which Watch LIVEs unseen holds back, so the eye
+     * couldn't tell which LIVE it was in (#834). Null when neither names one.
+     */
+    public static String pageRoomKey(Object page) {
+        if (page == null) return null;
+        String key = roomKey(roomOf(page));
+        if (key != null) return key;
+        Object opened = Reflect.invoke(page, PAGE_ROOM_ID);
+        return opened instanceof Long && (Long) opened > 0 ? String.valueOf(opened) : null;
     }
 
     /** The Room-typed field on a room page or a native clear-screen controller. */

@@ -230,10 +230,13 @@ public final class LiveUnseenRoomBar {
     private static void draw(Activity activity, Object page, long nowMs) {
         if (activity == null) return;
         Object room = page == null ? null : LiveRecordChip.roomOf(page);
+        // A LIVE opened from search on 48.4.2 has no room on its page until its enter is
+        // answered, only the room ID it was opened with (#834).
+        String key = LiveRecordChip.pageRoomKey(page);
         boolean small = inPictureInPicture(activity);
         // A LIVE opened from search plays in the detail pager, which is a feed window (#834).
         boolean inRoom = LiveUnseenButton.roomWindow(activity, page);
-        boolean unseen = LiveUnseenButton.enabled() && LiveUnseen.unbuilt(LiveRecordChip.roomKey(room))
+        boolean unseen = LiveUnseenButton.enabled() && LiveUnseen.unbuilt(key)
                 && inRoom && (small || pausedOn.get() != activity);
         // The small window keeps only the video, so a room TikTok entered loses its own count
         // there too: the line stands in for it when asked (#554).
@@ -245,8 +248,9 @@ public final class LiveUnseenRoomBar {
         else if (!small) PictureInPicture.unfitLiveVideos();
         Host host = unseen && !small ? host(room, page) : null;
         // The profile shortcut can supply just a room ID and a playing stream. Its menu
-        // still works even if TikTok never supplies a name or viewer count (#744).
-        boolean offerMenu = unseen && !small && menuOffered();
+        // still works even if TikTok never supplies a name or viewer count (#744). The menu's
+        // rows act on the room, so a page with only its room ID offers none.
+        boolean offerMenu = unseen && !small && room != null && menuOffered();
         String line = wanted ? line(room, page, nowMs, small ? "\n" : SEPARATOR) : "";
         // Clear screen hides the room's controls, and a screen recording hides Hushfeed's own
         // buttons so they aren't filmed (#265); the bar and the close button go with them.
@@ -257,7 +261,6 @@ public final class LiveUnseenRoomBar {
             drawClose(activity, closes, hidden);
             return;
         }
-        String key = LiveRecordChip.roomKey(room);
         if (drawnKey != null && !drawnKey.equals(key)) removeBar();
         FrameLayout window = small ? liveWindowContent(activity, page) : null;
         FrameLayout content = window != null ? window : roomContent(activity);
@@ -503,7 +506,9 @@ public final class LiveUnseenRoomBar {
             know(key, ownerId, own);
             return own;
         }
-        if (room == null) return null;
+        // A page with no room yet still names the room it was opened with (#834).
+        if (room == null) key = LiveRecordChip.pageRoomKey(page);
+        if (room == null && key == null) return null;
         String[] source = new String[1];
         Host found = fromEnterConfig(LiveRoomStream.enterConfigOf(page), room, key, ownerId, source);
         if (found == null) {
@@ -880,7 +885,11 @@ public final class LiveUnseenRoomBar {
             if (started == 0) started = LiveRoomInfo.startedAtMs(cached);
             if (viewers <= 0 && cached != null) viewers = viewers(cached);
         }
-        if (started == 0) started = startedAtMs(room, nowMs);
+        if (started == 0) {
+            // A page with no room yet: the time its ID was made, the ID it was opened with (#834).
+            started = room != null || page == null ? startedAtMs(room, nowMs)
+                    : startedFromId(LiveRecordChip.pageRoomKey(page), nowMs);
+        }
         if (started > 0) parts.add(L10n.f("LIVE for %1$s", LiveRoomInfo.runningTime(nowMs - started)));
         if (viewers > 0) {
             parts.add(L10n.f("%1$s watching", viewerCount(viewers, exactViewers(), Locale.getDefault())));
@@ -896,7 +905,12 @@ public final class LiveUnseenRoomBar {
     public static long startedAtMs(Object room, long nowMs) {
         long started = LiveRoomInfo.startedAtMs(room);
         if (started > 0) return started;
-        long fromId = AlwaysShowPublishDatePatch.fromId(LiveRecordChip.roomKey(room), nowMs) * 1000L;
+        return startedFromId(LiveRecordChip.roomKey(room), nowMs);
+    }
+
+    /** The time a room ID was made, in milliseconds, when that's within the last week, else 0. */
+    private static long startedFromId(String key, long nowMs) {
+        long fromId = AlwaysShowPublishDatePatch.fromId(key, nowMs) * 1000L;
         return fromId > 0 && nowMs - fromId <= LONGEST_FROM_ID_MS ? fromId : 0;
     }
 

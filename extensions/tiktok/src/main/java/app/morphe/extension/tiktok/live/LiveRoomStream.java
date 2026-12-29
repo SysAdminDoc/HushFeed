@@ -381,9 +381,13 @@ public final class LiveRoomStream {
         }
     }
 
-    /** A room the pager loaded before entering, if it still matches the selected LIVE. */
+    /**
+     * A room the pager loaded before entering, if it still matches the selected LIVE: {@code room},
+     * or with no room yet, the room ID the page was opened with (#834).
+     */
     public static Object cachedRoom(Object page, Object room) {
-        return matchingCache(Reflect.readField(enterConfigOf(page), "mRoomsData"), room, LiveRecordChip.roomKey(room));
+        String key = room == null ? LiveRecordChip.pageRoomKey(page) : LiveRecordChip.roomKey(room);
+        return matchingCache(Reflect.readField(enterConfigOf(page), "mRoomsData"), room, key);
     }
 
     private static Object matchingCache(Object rooms, Object room, String roomId) {

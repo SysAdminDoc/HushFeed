@@ -204,7 +204,7 @@ public final class LiveUnseen {
         try {
             if (!(reason instanceof Enum) || !ENTER_FAILED.equals(((Enum<?>) reason).name())) return false;
             if (!enabled()) return false;
-            String room = LiveRecordChip.roomKey(LiveRecordChip.roomOf(page));
+            String room = LiveRecordChip.pageRoomKey(page);
             if (!heldFor(room, SystemClock.elapsedRealtime())) return false;
         } catch (Throwable unreadable) {
             HookStatus.threw(HOOK_FAMILY, ROOM_KEPT, unreadable);
@@ -228,7 +228,7 @@ public final class LiveUnseen {
     static void endVisit(Object page) {
         String room;
         try {
-            room = LiveRecordChip.roomKey(LiveRecordChip.roomOf(page));
+            room = LiveRecordChip.pageRoomKey(page);
         } catch (Throwable unreadable) {
             room = null;
         }

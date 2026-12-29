@@ -3765,7 +3765,6 @@ Hide Join this hashtag,Ẩn nút Tham gia hashtag này
 Hide the button for posting a video on hashtag pages.,Ẩn nút đăng video trên các trang hashtag.
 Long-press menu actions,Thao tác khi nhấn giữ
 Actions on Share,Thao tác trong mục Chia sẻ
-Check actions to hide them. Use the arrows to change their order.,Đánh dấu thao tác để ẩn. Dùng mũi tên để đổi thứ tự.
 Open the long-press menu at full height,Mở menu nhấn giữ hết chiều cao
 Open Share at full height,Mở mục Chia sẻ hết chiều cao
 Long-press actions in view,Số thao tác hiển thị khi nhấn giữ
@@ -3809,7 +3808,6 @@ Landscape,Chế độ ngang
 Full screen button on vertical videos,Nút toàn màn hình trên video dọc
 "Open a vertical video in landscape. On For You, swipe up for wide videos.","Mở video dọc ở chế độ ngang. Trong mục Dành cho bạn, vuốt lên để xem video màn ảnh rộng."
 Clear display in landscape,Ẩn nút điều khiển ở chế độ ngang
-Hide controls right away. Tap the video and use the three-dot menu to turn this off.,Ẩn ngay các nút điều khiển. Nhấn vào video rồi mở menu ba chấm để tắt tùy chọn này.
 Choose a collection in landscape,Chọn bộ sưu tập ở chế độ ngang
 Pick a collection when you add a video to Favorites.,Chọn bộ sưu tập khi thêm video vào mục Yêu thích.
 Black landscape menu,Menu màu đen ở chế độ ngang
@@ -4216,3 +4214,15 @@ Still only,Chỉ ảnh tĩnh
 Still and clip,Ảnh tĩnh và clip
 Motion Photo,Ảnh chuyển động
 A Motion Photo is one picture that plays its moment in Google Photos and Samsung Gallery. Still and clip saves an MP4 beside the picture.,Ảnh chuyển động là một ảnh phát lại khoảnh khắc của nó trong Google Photos và Thư viện Samsung. Ảnh tĩnh và clip lưu một tệp MP4 bên cạnh ảnh.
+Short counts from 1K,Số rút gọn từ 1K
+"Show counts from 1,000 to 9,999 short, like 4.3K instead of 4345, the way TikTok writes bigger ones. Show exact counts wins when both are on.","Hiện các số từ 1,000 đến 9,999 ở dạng rút gọn, như 4.3K thay vì 4345, giống cách TikTok viết các số lớn hơn. Khi bật cả hai, Hiển thị số đếm chính xác được ưu tiên."
+Open profile in the hold menu,Mở hồ sơ trong menu nhấn giữ
+"Press and hold a video to go to the creator's profile, handy while Clear display hides the buttons.","Nhấn giữ video để đến hồ sơ của người tạo, tiện khi Xóa hiển thị đang ẩn các nút."
+Switch feeds from the hold menu,Chuyển bảng tin từ menu nhấn giữ
+"Press and hold a video on For You to go to Following, or on Following to go back to For You, without leaving Clear display first.","Nhấn giữ video ở Dành cho bạn để sang Đang theo dõi, hoặc ở Đang theo dõi để quay lại Dành cho bạn, mà không cần thoát Xóa hiển thị trước."
+Go to Following,Đến Đang theo dõi
+Go to For You,Đến Dành cho bạn
+Couldn't open that profile. Try again.,Không mở được hồ sơ. Thử lại.
+Couldn't switch feeds. Try again.,Không chuyển được bảng tin. Thử lại.
+Hide controls right away. Tap the video and use the three-dot menu to turn this off or back on.,Ẩn ngay các nút điều khiển. Nhấn vào video rồi mở menu ba chấm để tắt hoặc bật lại tùy chọn này.
+"Check actions to hide them. Press and hold one to drag it to a new place, or use the arrows.","Đánh dấu thao tác để ẩn. Nhấn giữ một thao tác để kéo sang chỗ mới, hoặc dùng mũi tên."

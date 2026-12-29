@@ -122,7 +122,7 @@ public final class PlaybackPreferenceCategory extends ConditionalPreferenceCateg
                     "Open a vertical video in landscape. On For You, swipe up for wide videos.",
                     Settings.FULL_SCREEN_BUTTON));
             addPreference(new TogglePreference(context, "Clear display in landscape",
-                    "Hide controls right away. Tap the video and use the three-dot menu to turn this off.",
+                    "Hide controls right away. Tap the video and use the three-dot menu to turn this off or back on.",
                     Settings.FULL_SCREEN_CLEAR));
             addPreference(new TogglePreference(context, "Choose a collection in landscape",
                     "Pick a collection when you add a video to Favorites.",

@@ -188,6 +188,54 @@ public class ShareActionChecklistTest {
         }
     }
 
+    /** #732: a held row drags to a new place, and the list scrolls on while the finger rests at its edge. */
+    @Test public void aHeldRowDragsToANewPlaceAndTheListScrollsUnderItAtTheEdge() {
+        try (var owner = Robolectric.buildActivity(Activity.class).setup().visible()) {
+            Activity activity = owner.get();
+            Utils.setContext(activity);
+            StringBuilder seen = new StringBuilder();
+            for (int i = 0; i < 14; i++) {
+                if (i > 0) seen.append('\n');
+                seen.append('a').append(i).append("\tAction ").append(i).append("\tv");
+            }
+            Settings.SHARE_ACTION_CATALOG.save(seen.toString());
+            var preference = new ShareActionChecklistPreference(activity, true);
+            View view = preference.onCreateDialogView();
+            activity.setContentView(view);
+            org.robolectric.shadows.ShadowLooper.idleMainLooper();
+
+            CheckBox first = findCheckBox(view, "share_action_a0");
+            ViewGroup rows = (ViewGroup) ((View) first.getParent()).getParent();
+            android.widget.ScrollView scroll = (android.widget.ScrollView) rows.getParent();
+            assertTrue(scroll.getHeight() < rows.getHeight());
+            assertTrue(first.performLongClick());
+            // Each action is its row and its identifier, so the third action's row is child 4.
+            View third = rows.getChildAt(4);
+            move(rows, android.view.MotionEvent.ACTION_MOVE, third.getTop() + third.getHeight() / 2f);
+            move(rows, android.view.MotionEvent.ACTION_UP, third.getTop() + third.getHeight() / 2f);
+
+            CheckBox held = findCheckBox(view, "share_action_a3");
+            assertTrue(held.performLongClick());
+            move(rows, android.view.MotionEvent.ACTION_MOVE, scroll.getScrollY() + scroll.getHeight() - 2);
+            org.robolectric.shadows.ShadowLooper.idleMainLooper(2, java.util.concurrent.TimeUnit.SECONDS);
+            assertTrue("the list scrolled on under the resting finger", scroll.getScrollY() > 0);
+            move(rows, android.view.MotionEvent.ACTION_UP, scroll.getScrollY() + scroll.getHeight() - 2);
+
+            preference.onDialogClosed(true);
+            String saved = Settings.LONG_PRESS_ACTION_LAYOUT.get();
+            assertTrue(saved, saved.startsWith("+a1\n+a2\n+a0\n+a4\n"));
+            assertTrue(saved, saved.indexOf("+a3") > saved.indexOf("+a10"));
+        } finally {
+            Settings.LONG_PRESS_ACTION_LAYOUT.resetToDefault();
+        }
+    }
+
+    private static void move(ViewGroup rows, int action, float y) {
+        android.view.MotionEvent event = android.view.MotionEvent.obtain(0, 50, action, 20, y, 0);
+        rows.dispatchTouchEvent(event);
+        event.recycle();
+    }
+
     private static CheckBox findCheckBox(View view, String tag) {
         if (view instanceof CheckBox && tag.equals(view.getTag())) {
             return (CheckBox) view;

@@ -134,7 +134,8 @@ public final class ShareBlockAuthor {
     public static List<?> actions(Object sharePackage, List<?> actions) {
         List<?> row = withBlock(sharePackage, actions);
         // The native panel skips an empty snapshot before its adapter can pin Full screen.
-        return row != null && row.isEmpty() ? ShareFullScreen.pin(sharePackage, row) : row;
+        return row != null && row.isEmpty()
+                ? ShareFullScreen.pin(sharePackage, ShareHoldShortcuts.pin(sharePackage, row)) : row;
     }
 
     /** Remove stale owned actions even when disabled or on another surface. */

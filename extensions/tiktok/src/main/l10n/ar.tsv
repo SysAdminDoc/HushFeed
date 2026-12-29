@@ -4632,7 +4632,6 @@ Hide Join this hashtag	إخفاء زر المشاركة في الهاشتاج
 Hide the button for posting a video on hashtag pages.	إخفاء زر نشر فيديو في صفحات الهاشتاج.
 Long-press menu actions	إجراءات قائمة الضغط المطوّل
 Actions on Share	إجراءات المشاركة
-Check actions to hide them. Use the arrows to change their order.	حدّد الإجراءات لإخفائها. استخدم الأسهم لتغيير ترتيبها.
 Open the long-press menu at full height	فتح قائمة الضغط المطوّل بارتفاع الشاشة
 Open Share at full height	فتح المشاركة بارتفاع الشاشة
 Long-press actions in view	الإجراءات الظاهرة عند الضغط المطوّل
@@ -4676,7 +4675,6 @@ Landscape	الوضع الأفقي
 Full screen button on vertical videos	زر ملء الشاشة للفيديوهات العمودية
 Open a vertical video in landscape. On For You, swipe up for wide videos.	افتح فيديو عموديًا بالعرض. في «لك»، اسحب لأعلى لمشاهدة فيديوهات عريضة.
 Clear display in landscape	عرض نظيف في الوضع الأفقي
-Hide controls right away. Tap the video and use the three-dot menu to turn this off.	إخفاء عناصر التحكم فورًا. اضغط على الفيديو واستخدم قائمة النقاط الثلاث لإيقاف هذا الخيار.
 Choose a collection in landscape	اختيار مجموعة في الوضع الأفقي
 Pick a collection when you add a video to Favorites.	اختر مجموعة عند إضافة فيديو إلى المفضلة.
 Black landscape menu	قائمة سوداء في الوضع الأفقي
@@ -5144,3 +5142,15 @@ Still only	الصورة الثابتة فقط
 Still and clip	الصورة الثابتة والمقطع
 Motion Photo	صورة متحركة
 A Motion Photo is one picture that plays its moment in Google Photos and Samsung Gallery. Still and clip saves an MP4 beside the picture.	الصورة المتحركة صورة واحدة تعرض لحظتها في صور Google ومعرض Samsung. أما الصورة الثابتة والمقطع فيحفظ ملف MP4 بجانب الصورة.
+Short counts from 1K	أعداد مختصرة من 1K
+Show counts from 1,000 to 9,999 short, like 4.3K instead of 4345, the way TikTok writes bigger ones. Show exact counts wins when both are on.	إظهار الأعداد من 1,000 إلى 9,999 مختصرة، مثل 4.3K بدلًا من 4345، كما يكتب TikTok الأعداد الأكبر. عند تشغيل الاثنين معًا يُطبَّق «إظهار الأعداد الدقيقة».
+Open profile in the hold menu	فتح الملف الشخصي في قائمة الضغط المطوّل
+Press and hold a video to go to the creator's profile, handy while Clear display hides the buttons.	اضغط مطوّلًا على فيديو للانتقال إلى الملف الشخصي لصانعه، وهذا مفيد عندما يُخفي العرض النظيف الأزرار.
+Switch feeds from the hold menu	التبديل بين الخلاصات من قائمة الضغط المطوّل
+Press and hold a video on For You to go to Following, or on Following to go back to For You, without leaving Clear display first.	اضغط مطوّلًا على فيديو في لك للانتقال إلى أتابعه، أو في أتابعه للعودة إلى لك، دون الخروج من العرض النظيف أولًا.
+Go to Following	الانتقال إلى أتابعه
+Go to For You	الانتقال إلى لك
+Couldn't open that profile. Try again.	تعذّر فتح الملف الشخصي. حاول مرة أخرى.
+Couldn't switch feeds. Try again.	تعذّر تبديل الخلاصة. حاول مرة أخرى.
+Hide controls right away. Tap the video and use the three-dot menu to turn this off or back on.	إخفاء عناصر التحكم فورًا. اضغط على الفيديو واستخدم قائمة النقاط الثلاث لإيقاف هذا الخيار أو تشغيله من جديد.
+Check actions to hide them. Press and hold one to drag it to a new place, or use the arrows.	حدّد الإجراءات لإخفائها. اضغط مطوّلًا على إجراء لسحبه إلى مكان جديد، أو استخدم الأسهم.

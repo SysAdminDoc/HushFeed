@@ -4348,7 +4348,6 @@ Hide Join this hashtag	Скриване на бутона за участие в
 Hide the button for posting a video on hashtag pages.	Скрий бутона за публикуване на видео в страниците с хаштагове.
 Long-press menu actions	Действия при задържане
 Actions on Share	Действия при споделяне
-Check actions to hide them. Use the arrows to change their order.	Отметни действията за скриване. Подреди ги със стрелките.
 Open the long-press menu at full height	Отваряй менюто при задържане на цялата височина
 Open Share at full height	Отваряй споделянето на цялата височина
 Long-press actions in view	Видими действия при задържане
@@ -4392,7 +4391,6 @@ Landscape	Хоризонтален режим
 Full screen button on vertical videos	Бутон за цял екран на вертикални видеа
 Open a vertical video in landscape. On For You, swipe up for wide videos.	Отворете вертикално видео в хоризонтален режим. В „За вас“ плъзнете нагоре за широки видеа.
 Clear display in landscape	Изчистен изглед в хоризонтален режим
-Hide controls right away. Tap the video and use the three-dot menu to turn this off.	Скрийте бутоните веднага. Докоснете видеото и изключете опцията от менюто с трите точки.
 Choose a collection in landscape	Избор на колекция в хоризонтален режим
 Pick a collection when you add a video to Favorites.	Изберете колекция, когато добавяте видео в „Любими“.
 Black landscape menu	Черно меню в хоризонтален режим
@@ -4860,3 +4858,15 @@ Still only	Само неподвижната снимка
 Still and clip	Неподвижна снимка и клип
 Motion Photo	Снимка с движение
 A Motion Photo is one picture that plays its moment in Google Photos and Samsung Gallery. Still and clip saves an MP4 beside the picture.	Снимката с движение е една снимка, която пуска своя момент в Google Снимки и Samsung Галерия. „Неподвижна снимка и клип“ запазва MP4 до снимката.
+Short counts from 1K	Кратки бройки от 1K
+Show counts from 1,000 to 9,999 short, like 4.3K instead of 4345, the way TikTok writes bigger ones. Show exact counts wins when both are on.	Показва бройките от 1,000 до 9,999 съкратено, например 4.3K вместо 4345, както TikTok пише по-големите. Когато и двете са включени, важи Показване на точните бройки.
+Open profile in the hold menu	Отвори профила от менюто при задържане
+Press and hold a video to go to the creator's profile, handy while Clear display hides the buttons.	Задръж видео, за да отидеш в профила на автора. Удобно е, когато Изчистен изглед скрива бутоните.
+Switch feeds from the hold menu	Смяна на емисиите от менюто при задържане
+Press and hold a video on For You to go to Following, or on Following to go back to For You, without leaving Clear display first.	Задръж видео в За вас, за да отидеш в Следвате, или в Следвате, за да се върнеш в За вас, без първо да излизаш от Изчистен изглед.
+Go to Following	Към Следвате
+Go to For You	Към За вас
+Couldn't open that profile. Try again.	Профилът не се отвори. Опитай пак.
+Couldn't switch feeds. Try again.	Емисията не се смени. Опитай пак.
+Hide controls right away. Tap the video and use the three-dot menu to turn this off or back on.	Скрийте бутоните веднага. Докоснете видеото и изключете или пак включете опцията от менюто с трите точки.
+Check actions to hide them. Press and hold one to drag it to a new place, or use the arrows.	Отметни действията за скриване. Задръж някое, за да го плъзнеш на ново място, или използвай стрелките.

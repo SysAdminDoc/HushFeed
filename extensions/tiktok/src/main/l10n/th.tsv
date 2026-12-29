@@ -4348,7 +4348,6 @@ Hide Join this hashtag	ซ่อนปุ่มเข้าร่วมแฮช
 Hide the button for posting a video on hashtag pages.	ซ่อนปุ่มโพสต์วิดีโอในหน้าแฮชแท็ก
 Long-press menu actions	ตัวเลือกเมื่อกดค้าง
 Actions on Share	ตัวเลือกในเมนูแชร์
-Check actions to hide them. Use the arrows to change their order.	ทำเครื่องหมายที่ตัวเลือกเพื่อซ่อน ใช้ลูกศรเพื่อจัดลำดับ
 Open the long-press menu at full height	เปิดเมนูกดค้างเต็มความสูง
 Open Share at full height	เปิดเมนูแชร์เต็มความสูง
 Long-press actions in view	ตัวเลือกที่เห็นเมื่อกดค้าง
@@ -4392,7 +4391,6 @@ Landscape	โหมดแนวนอน
 Full screen button on vertical videos	ปุ่มเต็มหน้าจอบนวิดีโอแนวตั้ง
 Open a vertical video in landscape. On For You, swipe up for wide videos.	เปิดวิดีโอแนวตั้งในโหมดแนวนอน ปัดขึ้นในหน้าสำหรับคุณเพื่อดูวิดีโอจอกว้าง
 Clear display in landscape	ล้างหน้าจอในโหมดแนวนอน
-Hide controls right away. Tap the video and use the three-dot menu to turn this off.	ซ่อนปุ่มควบคุมทันที แตะวิดีโอแล้วปิดตัวเลือกนี้ในเมนูสามจุด
 Choose a collection in landscape	เลือกคอลเลกชันในโหมดแนวนอน
 Pick a collection when you add a video to Favorites.	เลือกคอลเลกชันเมื่อเพิ่มวิดีโอในรายการโปรด
 Black landscape menu	เมนูสีดำในโหมดแนวนอน
@@ -4860,3 +4858,15 @@ Still only	ภาพนิ่งเท่านั้น
 Still and clip	ภาพนิ่งและคลิป
 Motion Photo	ภาพเคลื่อนไหว
 A Motion Photo is one picture that plays its moment in Google Photos and Samsung Gallery. Still and clip saves an MP4 beside the picture.	ภาพเคลื่อนไหวคือภาพเดียวที่เล่นช่วงเวลาของมันใน Google Photos และแกลเลอรี Samsung ส่วนภาพนิ่งและคลิปจะบันทึกไฟล์ MP4 ไว้ข้างภาพ
+Short counts from 1K	ตัวเลขแบบย่อตั้งแต่ 1K
+Show counts from 1,000 to 9,999 short, like 4.3K instead of 4345, the way TikTok writes bigger ones. Show exact counts wins when both are on.	แสดงตัวเลขตั้งแต่ 1,000 ถึง 9,999 แบบย่อ เช่น 4.3K แทน 4345 แบบที่ TikTok เขียนตัวเลขที่ใหญ่กว่า เมื่อเปิดทั้งสองอย่าง แสดงจำนวนที่แน่นอน จะมีผลก่อน
+Open profile in the hold menu	เปิดโปรไฟล์ในเมนูกดค้าง
+Press and hold a video to go to the creator's profile, handy while Clear display hides the buttons.	กดค้างที่วิดีโอเพื่อไปยังโปรไฟล์ของผู้สร้าง สะดวกตอนที่ล้างหน้าจอซ่อนปุ่มไว้
+Switch feeds from the hold menu	สลับฟีดจากเมนูกดค้าง
+Press and hold a video on For You to go to Following, or on Following to go back to For You, without leaving Clear display first.	กดค้างที่วิดีโอในสำหรับคุณเพื่อไปที่กำลังติดตาม หรือในกำลังติดตามเพื่อกลับไปที่สำหรับคุณ โดยไม่ต้องออกจากล้างหน้าจอก่อน
+Go to Following	ไปที่กำลังติดตาม
+Go to For You	ไปที่สำหรับคุณ
+Couldn't open that profile. Try again.	เปิดโปรไฟล์ไม่ได้ โปรดลองอีกครั้ง
+Couldn't switch feeds. Try again.	สลับฟีดไม่ได้ โปรดลองอีกครั้ง
+Hide controls right away. Tap the video and use the three-dot menu to turn this off or back on.	ซ่อนปุ่มควบคุมทันที แตะวิดีโอแล้วปิดหรือเปิดตัวเลือกนี้อีกครั้งในเมนูสามจุด
+Check actions to hide them. Press and hold one to drag it to a new place, or use the arrows.	ทำเครื่องหมายที่ตัวเลือกเพื่อซ่อน กดค้างที่ตัวเลือกเพื่อลากไปไว้ที่ใหม่ หรือใช้ลูกศร

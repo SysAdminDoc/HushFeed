@@ -208,6 +208,13 @@ public final class InterfacePreferenceCategory extends ConditionalPreferenceCate
                     "Show counts as full numbers, like 1,234,567 instead of 1.2M.",
                     Settings.SHOW_EXACT_COUNTS
             ));
+            // #732: the other way, for the counts TikTok writes whole.
+            addPreference(new TogglePreference(
+                    context,
+                    "Short counts from 1K",
+                    "Show counts from 1,000 to 9,999 short, like 4.3K instead of 4345, the way TikTok writes bigger ones. Show exact counts wins when both are on.",
+                    Settings.SHORT_COUNTS
+            ));
         }
         if (SettingsStatus.avatarRingsEnabled) {
             addPreference(new TogglePreference(

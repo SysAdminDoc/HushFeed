@@ -14018,6 +14018,24 @@
           "values": null
         },
         {
+          "key": "profile_in_hold_menu",
+          "title": "Default: profile in hold menu",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "feed_tab_in_hold_menu",
+          "title": "Default: feed tab in hold menu",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
           "key": "hide_share_contacts",
           "title": "Default: hide share contacts",
           "description": null,
@@ -14447,7 +14465,7 @@
     },
     {
       "name": "Show exact counts",
-      "description": "Shows likes, comments and other counts as full numbers, like 1,234,567 instead of 1.2M. Starts off. Turn it on in Hushfeed settings > Feed screen.",
+      "description": "Shows likes, comments and other counts as full numbers, like 1,234,567 instead of 1.2M, or the ones under 10,000 short, like 4.3K. Starts off. Turn it on in Hushfeed settings > Feed screen.",
       "category": "Feed",
       "use": true,
       "dependencies": [
@@ -14486,6 +14504,15 @@
         {
           "key": "show_exact_counts",
           "title": "Default: show exact counts",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "short_counts",
+          "title": "Default: short counts",
           "description": null,
           "required": false,
           "type": "kotlin.Boolean",

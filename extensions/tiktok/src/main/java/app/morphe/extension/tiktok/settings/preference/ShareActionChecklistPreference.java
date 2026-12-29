@@ -52,7 +52,7 @@ public final class ShareActionChecklistPreference extends DialogPreference {
     private boolean reordered;
     private final List<ShareActionCatalog.Entry> catalog = new ArrayList<>();
     private final Set<String> selected = new LinkedHashSet<>();
-    private LinearLayout rows;
+    private DragReorderRows rows;
     private EditText search;
     private TextView resultCount;
     private String originalHidden = "";
@@ -69,7 +69,7 @@ public final class ShareActionChecklistPreference extends DialogPreference {
         layout = longPress ? Settings.LONG_PRESS_ACTION_LAYOUT : Settings.SHARE_ACTION_LAYOUT;
         setKey(layout.key);
         setTitle(longPress ? "Long-press menu actions" : "Actions on Share");
-        setSummary("Check actions to hide them. Use the arrows to change their order.");
+        setSummary("Check actions to hide them. Press and hold one to drag it to a new place, or use the arrows.");
     }
 
     public ShareActionChecklistPreference(Context context, ShareSurface surface) {
@@ -161,8 +161,18 @@ public final class ShareActionChecklistPreference extends DialogPreference {
         root.addView(resultCount, resultParams);
 
         ScrollView scroll = new ScrollView(context);
-        rows = new LinearLayout(context);
-        rows.setOrientation(LinearLayout.VERTICAL);
+        // Each action is its row and the identifier under it. A held row drags to a new place (#732).
+        rows = new DragReorderRows(context, 2);
+        rows.setListener(new DragReorderRows.Listener() {
+            @Override public void moved(int from, int to) {
+                catalog.add(to, catalog.remove(from));
+                reordered = true;
+            }
+
+            @Override public void dropped() {
+                renderRows("");
+            }
+        });
         scroll.addView(rows, new ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         LinearLayout.LayoutParams scrollParams = new LinearLayout.LayoutParams(
@@ -211,6 +221,12 @@ public final class ShareActionChecklistPreference extends DialogPreference {
                 int index = catalog.indexOf(entry);
                 line.addView(arrow(entry, index, -1, normalized.isEmpty()));
                 line.addView(arrow(entry, index, 1, normalized.isEmpty()));
+                // Search results are a slice of the list, so only the whole list drags.
+                if (normalized.isEmpty()) {
+                    View.OnLongClickListener pickUp = held -> search.isEnabled() && rows.pickUp(line);
+                    line.setOnLongClickListener(pickUp);
+                    check.setOnLongClickListener(pickUp);
+                }
                 rows.addView(line, new LinearLayout.LayoutParams(
                         ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
             } else {

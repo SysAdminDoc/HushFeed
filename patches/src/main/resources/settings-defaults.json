@@ -1097,6 +1097,8 @@
       "long_press_visible_actions",
       "hide_share_not_interested",
       "share_block_author",
+      "profile_in_hold_menu",
+      "feed_tab_in_hold_menu",
       "hide_share_contacts",
       "share_tap_copies_link",
       "hide_share_new_group",
@@ -1134,7 +1136,8 @@
       "show_engagement_rate"
     ],
     "Show exact counts": [
-      "show_exact_counts"
+      "show_exact_counts",
+      "short_counts"
     ],
     "Show follow status": [
       "show_follow_status",
@@ -2905,6 +2908,12 @@
       "default": 0,
       "minimum": 0,
       "maximum": 20
+    },
+    "feed_tab_in_hold_menu": {
+      "field": "FEED_TAB_IN_HOLD_MENU",
+      "key": "feed_tab_in_hold_menu",
+      "type": "boolean",
+      "default": false
     },
     "feed_text_backdrop": {
       "field": "FEED_TEXT_BACKDROP",
@@ -5914,6 +5923,12 @@
       "type": "boolean",
       "default": false
     },
+    "profile_in_hold_menu": {
+      "field": "PROFILE_IN_HOLD_MENU",
+      "key": "profile_in_hold_menu",
+      "type": "boolean",
+      "default": false
+    },
     "profile_picture_viewer": {
       "field": "PROFILE_PICTURE_VIEWER",
       "key": "profile_picture_viewer",
@@ -6567,6 +6582,12 @@
     "shop_bottom_tab": {
       "field": "SHOP_BOTTOM_TAB",
       "key": "shop_bottom_tab",
+      "type": "boolean",
+      "default": false
+    },
+    "short_counts": {
+      "field": "SHORT_COUNTS",
+      "key": "short_counts",
       "type": "boolean",
       "default": false
     },

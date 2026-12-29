@@ -54,6 +54,14 @@ public final class SharePreferenceCategory extends ConditionalPreferenceCategory
                     Settings.HIDE_SHARE_NOT_INTERESTED
             ));
             addPreference(new TogglePreference(context, "Block this creator", null, Settings.SHARE_BLOCK_AUTHOR));
+            addPreference(new TogglePreference(context, "Open profile in the hold menu",
+                    "Press and hold a video to go to the creator's profile, handy while Clear display hides the buttons.",
+                    Settings.PROFILE_IN_HOLD_MENU));
+            if (SettingsStatus.feedNavigationEnabled) {
+                addPreference(new TogglePreference(context, "Switch feeds from the hold menu",
+                        "Press and hold a video on For You to go to Following, or on Following to go back to For You, without leaving Clear display first.",
+                        Settings.FEED_TAB_IN_HOLD_MENU));
+            }
             addPreference(new TogglePreference(
                     context,
                     "Copy the link with one press on Share",

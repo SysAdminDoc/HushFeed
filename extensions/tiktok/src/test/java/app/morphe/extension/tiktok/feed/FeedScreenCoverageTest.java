@@ -99,7 +99,7 @@ public class FeedScreenCoverageTest {
      * after which its entry says YES, NO or NONE and it comes off this list.
      */
     static final Set<String> WAITING_FOR_A_DEVICE = Set.of(
-            "show_exact_counts", "hide_story_rings", "hide_live_ring", "hide_feed_search_button",
+            "show_exact_counts", "short_counts", "hide_story_rings", "hide_live_ring", "hide_feed_search_button",
             "hide_playlist_bar", "hide_event_badge", "hide_inserted_cards", "hide_share_guide",
             "caption_text_size", "caption_background", "keep_captions_clear_display", "caption_font_weight",
             "caption_bottom_offset", "caption_landscape_offset", "caption_clear_display_offset",
@@ -141,6 +141,7 @@ public class FeedScreenCoverageTest {
         // Formatters and model getters every screen reads; whether a LIVE room reads them too
         // is the open part.
         put("show_exact_counts", YES, YES, UNCHECKED);
+        put("short_counts", YES, YES, UNCHECKED);
         put("hide_story_rings", YES, YES, UNCHECKED);
         put("hide_live_ring", YES, YES, UNCHECKED);
         // Where the two ring switches reach (#351): the feed column and the comment sheet live in

@@ -4558,7 +4558,6 @@ Hide Join this hashtag	Скрыть кнопку участия в хештег�
 Hide the button for posting a video on hashtag pages.	Скрывать кнопку публикации видео на страницах хештегов.
 Long-press menu actions	Действия при долгом нажатии
 Actions on Share	Действия в меню «Поделиться»
-Check actions to hide them. Use the arrows to change their order.	Отметьте действия, чтобы скрыть их. Стрелками можно менять порядок.
 Open the long-press menu at full height	Открывать меню долгого нажатия на всю высоту
 Open Share at full height	Открывать меню «Поделиться» на всю высоту
 Long-press actions in view	Видимые действия при долгом нажатии
@@ -4602,7 +4601,6 @@ Landscape	Альбомный режим
 Full screen button on vertical videos	Кнопка полного экрана на вертикальных видео
 Open a vertical video in landscape. On For You, swipe up for wide videos.	Откройте вертикальное видео в альбомном режиме. В «Рекомендациях» смахните вверх, чтобы увидеть широкие видео.
 Clear display in landscape	Чистый вид в альбомном режиме
-Hide controls right away. Tap the video and use the three-dot menu to turn this off.	Сразу скрывать кнопки. Чтобы отключить, коснитесь видео и откройте меню с тремя точками.
 Choose a collection in landscape	Выбор коллекции в альбомном режиме
 Pick a collection when you add a video to Favorites.	Выберите коллекцию при добавлении видео в «Избранное».
 Black landscape menu	Чёрное меню в альбомном режиме
@@ -5070,3 +5068,15 @@ Still only	Только снимок
 Still and clip	Снимок и клип
 Motion Photo	Фото с движением
 A Motion Photo is one picture that plays its moment in Google Photos and Samsung Gallery. Still and clip saves an MP4 beside the picture.	Фото с движением сохраняется одним снимком, который проигрывает свой момент в Google Фото и Галерее Samsung. «Снимок и клип» сохраняет MP4 рядом со снимком.
+Short counts from 1K	Короткие числа от 1K
+Show counts from 1,000 to 9,999 short, like 4.3K instead of 4345, the way TikTok writes bigger ones. Show exact counts wins when both are on.	Показывать числа от 1,000 до 9,999 коротко, например 4.3K вместо 4345, как TikTok пишет большие. Если включены оба, действует Показывать точные числа.
+Open profile in the hold menu	Открыть профиль в меню долгого нажатия
+Press and hold a video to go to the creator's profile, handy while Clear display hides the buttons.	Нажмите и удерживайте видео, чтобы перейти в профиль автора. Удобно, когда Чистый вид скрывает кнопки.
+Switch feeds from the hold menu	Переключать ленты в меню долгого нажатия
+Press and hold a video on For You to go to Following, or on Following to go back to For You, without leaving Clear display first.	Нажмите и удерживайте видео в Рекомендациях, чтобы перейти в Подписки, или в Подписках, чтобы вернуться в Рекомендации, не выходя сначала из Чистого вида.
+Go to Following	К подпискам
+Go to For You	К рекомендациям
+Couldn't open that profile. Try again.	Профиль не открылся. Повторите.
+Couldn't switch feeds. Try again.	Лента не переключилась. Повторите.
+Hide controls right away. Tap the video and use the three-dot menu to turn this off or back on.	Сразу скрывать кнопки. Чтобы отключить или снова включить, коснитесь видео и откройте меню с тремя точками.
+Check actions to hide them. Press and hold one to drag it to a new place, or use the arrows.	Отметьте действия, чтобы скрыть их. Удерживайте действие, чтобы перетащить его на новое место, или используйте стрелки.

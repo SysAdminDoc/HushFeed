@@ -32,12 +32,13 @@ public final class OwnedShareActions {
         return ShareBlockAuthor.owns(action) || ShareSaveCover.owns(action) || ShareSaveSound.owns(action)
                 || ShareLiveQuality.owns(action) || ShareMakeSticker.owns(action)
                 || ShareSaveEpisodes.owns(action) || ShareLiveButtons.owns(action)
-                || ShareFullScreen.owns(action);
+                || ShareFullScreen.owns(action) || ShareHoldShortcuts.owns(action);
     }
 
     public static String key(Object action) {
         if (ShareFullScreen.owns(action)) return ShareFullScreen.KEY;
-        String key = ShareBlockAuthor.key(action);
+        String key = ShareHoldShortcuts.key(action);
+        if (key == null) key = ShareBlockAuthor.key(action);
         if (key == null) key = ShareSaveCover.key(action);
         if (key == null) key = ShareSaveSound.key(action);
         if (key == null) key = ShareMakeSticker.key(action);
@@ -48,7 +49,8 @@ public final class OwnedShareActions {
 
     public static String label(Object action) {
         if (ShareFullScreen.owns(action)) return ShareFullScreen.label();
-        String label = ShareBlockAuthor.label(action);
+        String label = ShareHoldShortcuts.label(action);
+        if (label == null) label = ShareBlockAuthor.label(action);
         if (label == null) label = ShareSaveCover.label(action);
         if (label == null) label = ShareSaveSound.label(action);
         if (label == null) label = ShareMakeSticker.label(action);
@@ -59,6 +61,7 @@ public final class OwnedShareActions {
 
     public static boolean click(Object action, Context context, Object sharePackage) {
         return ShareFullScreen.click(action, context, sharePackage)
+                || ShareHoldShortcuts.click(action, context, sharePackage)
                 || ShareBlockAuthor.click(action, context, sharePackage)
                 || ShareSaveCover.click(action, context, sharePackage)
                 || ShareSaveSound.click(action, context, sharePackage)
@@ -89,6 +92,10 @@ public final class OwnedShareActions {
     public static void bindIcon(Object action, ImageView image) {
         if (ShareFullScreen.owns(action)) {
             ShareFullScreen.bindIcon(image);
+            return;
+        }
+        if (ShareHoldShortcuts.owns(action)) {
+            ShareHoldShortcuts.bindIcon(action, image);
             return;
         }
         ShareBlockAuthor.bindIcon(action, image);

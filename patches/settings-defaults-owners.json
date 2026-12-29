@@ -1088,6 +1088,8 @@
       "LONG_PRESS_VISIBLE_ACTIONS",
       "HIDE_SHARE_NOT_INTERESTED",
       "SHARE_BLOCK_AUTHOR",
+      "PROFILE_IN_HOLD_MENU",
+      "FEED_TAB_IN_HOLD_MENU",
       "HIDE_SHARE_CONTACTS",
       "SHARE_TAP_COPIES_LINK",
       "HIDE_SHARE_NEW_GROUP",
@@ -1122,7 +1124,8 @@
       "SHOW_ENGAGEMENT_RATE"
     ],
     "Show exact counts": [
-      "SHOW_EXACT_COUNTS"
+      "SHOW_EXACT_COUNTS",
+      "SHORT_COUNTS"
     ],
     "Show follow status": [
       "SHOW_FOLLOW_STATUS",

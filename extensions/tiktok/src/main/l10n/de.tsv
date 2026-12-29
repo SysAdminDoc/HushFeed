@@ -4348,7 +4348,6 @@ Hide Join this hashtag	Bei diesem Hashtag mitmachen ausblenden
 Hide the button for posting a video on hashtag pages.	Blende die Schaltfläche zum Posten eines Videos auf Hashtag-Seiten aus.
 Long-press menu actions	Aktionen bei langem Drücken
 Actions on Share	Aktionen beim Teilen
-Check actions to hide them. Use the arrows to change their order.	Markiere Aktionen zum Ausblenden. Ändere ihre Reihenfolge mit den Pfeilen.
 Open the long-press menu at full height	Menü bei langem Drücken in voller Höhe öffnen
 Open Share at full height	Teilen in voller Höhe öffnen
 Long-press actions in view	Sichtbare Aktionen bei langem Drücken
@@ -4392,7 +4391,6 @@ Landscape	Querformat
 Full screen button on vertical videos	Vollbildtaste bei Hochformatvideos
 Open a vertical video in landscape. On For You, swipe up for wide videos.	Öffne ein Hochformatvideo im Querformat. Wische unter „Für dich“ nach oben, um breite Videos zu sehen.
 Clear display in landscape	Freie Ansicht im Querformat
-Hide controls right away. Tap the video and use the three-dot menu to turn this off.	Blende die Steuerelemente sofort aus. Tippe auf das Video und schalte die Option im Dreipunktmenü aus.
 Choose a collection in landscape	Im Querformat eine Sammlung auswählen
 Pick a collection when you add a video to Favorites.	Wähle eine Sammlung aus, wenn du ein Video zu deinen Favoriten hinzufügst.
 Black landscape menu	Schwarzes Menü im Querformat
@@ -4860,3 +4858,15 @@ Still only	Nur das Standbild
 Still and clip	Standbild und Clip
 Motion Photo	Bewegtes Foto
 A Motion Photo is one picture that plays its moment in Google Photos and Samsung Gallery. Still and clip saves an MP4 beside the picture.	Ein bewegtes Foto ist ein einziges Bild, das seinen Moment in Google Fotos und der Samsung Galerie abspielt. Standbild und Clip speichert ein MP4 neben dem Bild.
+Short counts from 1K	Kurze Zahlen ab 1K
+Show counts from 1,000 to 9,999 short, like 4.3K instead of 4345, the way TikTok writes bigger ones. Show exact counts wins when both are on.	Zeigt Zahlen von 1,000 bis 9,999 kurz an, etwa 4.3K statt 4345, so wie TikTok größere Zahlen schreibt. Sind beide an, gilt Genaue Zahlen anzeigen.
+Open profile in the hold menu	Profil öffnen im Haltemenü
+Press and hold a video to go to the creator's profile, handy while Clear display hides the buttons.	Halte ein Video gedrückt, um zum Profil der Person zu gehen. Praktisch, wenn Freie Ansicht die Buttons ausblendet.
+Switch feeds from the hold menu	Feeds im Haltemenü wechseln
+Press and hold a video on For You to go to Following, or on Following to go back to For You, without leaving Clear display first.	Halte ein Video in Für dich gedrückt, um zu Gefolgt zu wechseln, oder in Gefolgt, um zurück zu Für dich zu gehen, ohne vorher die Freie Ansicht zu verlassen.
+Go to Following	Zu Gefolgt
+Go to For You	Zu Für dich
+Couldn't open that profile. Try again.	Profil nicht geöffnet. Erneut versuchen.
+Couldn't switch feeds. Try again.	Feed nicht gewechselt. Erneut versuchen.
+Hide controls right away. Tap the video and use the three-dot menu to turn this off or back on.	Blende die Steuerelemente sofort aus. Tippe auf das Video und schalte die Option im Dreipunktmenü aus oder wieder ein.
+Check actions to hide them. Press and hold one to drag it to a new place, or use the arrows.	Markiere Aktionen zum Ausblenden. Halte eine gedrückt, um sie an eine neue Stelle zu ziehen, oder nutze die Pfeile.

@@ -3765,7 +3765,6 @@ Hide Join this hashtag,隐藏参与此话题按钮
 Hide the button for posting a video on hashtag pages.,隐藏话题页面上的视频发布按钮.
 Long-press menu actions,长按菜单操作
 Actions on Share,分享菜单操作
-Check actions to hide them. Use the arrows to change their order.,勾选要隐藏的操作。使用箭头调整顺序.
 Open the long-press menu at full height,以完整高度打开长按菜单
 Open Share at full height,以完整高度打开分享菜单
 Long-press actions in view,长按时显示的操作数
@@ -3809,7 +3808,6 @@ Landscape,横屏模式
 Full screen button on vertical videos,竖屏视频的全屏按钮
 "Open a vertical video in landscape. On For You, swipe up for wide videos.",横屏播放竖屏视频。在“推荐”页向上滑动即可观看宽屏视频.
 Clear display in landscape,横屏时清屏
-Hide controls right away. Tap the video and use the three-dot menu to turn this off.,立即隐藏控件。轻点视频后，打开三点菜单即可关闭此选项.
 Choose a collection in landscape,横屏时选择收藏夹
 Pick a collection when you add a video to Favorites.,收藏视频时选择收藏夹.
 Black landscape menu,横屏黑色菜单
@@ -4216,3 +4214,15 @@ Still only,仅静态照片
 Still and clip,静态照片和片段
 Motion Photo,动态照片
 A Motion Photo is one picture that plays its moment in Google Photos and Samsung Gallery. Still and clip saves an MP4 beside the picture.,动态照片是一张在 Google 相册和三星相册中播放其瞬间的照片。“静态照片和片段”会在照片旁边保存一个 MP4.
+Short counts from 1K,从 1K 起显示简短数字
+"Show counts from 1,000 to 9,999 short, like 4.3K instead of 4345, the way TikTok writes bigger ones. Show exact counts wins when both are on.","将 1,000 到 9,999 的数字显示为简短形式，例如用 4.3K 代替 4345，和 TikTok 显示更大数字的方式一样。两者都开启时，以“显示准确计数”为准."
+Open profile in the hold menu,在长按菜单中打开主页
+"Press and hold a video to go to the creator's profile, handy while Clear display hides the buttons.",长按视频即可前往创作者的主页，在清屏隐藏按钮时很方便.
+Switch feeds from the hold menu,在长按菜单中切换信息流
+"Press and hold a video on For You to go to Following, or on Following to go back to For You, without leaving Clear display first.",在推荐中长按视频可前往关注，在关注中长按可回到推荐，无需先退出清屏.
+Go to Following,前往关注
+Go to For You,前往推荐
+Couldn't open that profile. Try again.,无法打开主页。再试一次.
+Couldn't switch feeds. Try again.,无法切换信息流。再试一次.
+Hide controls right away. Tap the video and use the three-dot menu to turn this off or back on.,立即隐藏控件。轻点视频后，打开三点菜单即可关闭或重新开启此选项.
+"Check actions to hide them. Press and hold one to drag it to a new place, or use the arrows.",勾选要隐藏的操作。长按某项可将其拖到新位置，也可以使用箭头.

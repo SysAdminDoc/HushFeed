@@ -4345,7 +4345,6 @@ Hide Join this hashtag	Həştəqə qoşul düyməsini gizlət
 Hide the button for posting a video on hashtag pages.	Həştəq səhifələrində video paylaşmaq düyməsini gizlət.
 Long-press menu actions	Uzun basma menyusunun əməliyyatları
 Actions on Share	Paylaşma əməliyyatları
-Check actions to hide them. Use the arrows to change their order.	Gizlətmək üçün əməliyyatları işarələyin. Sıranı oxlarla dəyişin.
 Open the long-press menu at full height	Uzun basma menyusunu tam hündürlükdə aç
 Open Share at full height	Paylaşmanı tam hündürlükdə aç
 Long-press actions in view	Uzun basanda görünən əməliyyatlar
@@ -4389,7 +4388,6 @@ Landscape	Üfüqi rejim
 Full screen button on vertical videos	Şaquli videolarda tam ekran düyməsi
 Open a vertical video in landscape. On For You, swipe up for wide videos.	Şaquli videonu üfüqi rejimdə açın. «Sənin üçün» bölməsində geniş videolar üçün yuxarı sürüşdürün.
 Clear display in landscape	Üfüqi rejimdə təmiz ekran
-Hide controls right away. Tap the video and use the three-dot menu to turn this off.	İdarəetmə düymələrini dərhal gizlədin. Söndürmək üçün videoya toxunun və üç nöqtəli menyudan istifadə edin.
 Choose a collection in landscape	Üfüqi rejimdə kolleksiya seçimi
 Pick a collection when you add a video to Favorites.	Videonu Sevimlilərə əlavə edəndə kolleksiya seçin.
 Black landscape menu	Üfüqi rejimdə qara menyu
@@ -4857,3 +4855,15 @@ Still only	Yalnız sabit şəkil
 Still and clip	Sabit şəkil və klip
 Motion Photo	Hərəkətli foto
 A Motion Photo is one picture that plays its moment in Google Photos and Samsung Gallery. Still and clip saves an MP4 beside the picture.	Hərəkətli foto Google Foto və Samsung Qalereyada öz anını oynadan tək şəkildir. Sabit şəkil və klip şəklin yanında MP4 saxlayır.
+Short counts from 1K	1K-dan qısa rəqəmlər
+Show counts from 1,000 to 9,999 short, like 4.3K instead of 4345, the way TikTok writes bigger ones. Show exact counts wins when both are on.	1,000-dən 9,999-a qədər rəqəmləri qısa göstər, məsələn 4345 əvəzinə 4.3K, TikTok böyük rəqəmləri belə yazır. İkisi də açıq olanda Dəqiq rəqəmləri göstər keçərlidir.
+Open profile in the hold menu	Basılı saxlama menyusunda profili aç
+Press and hold a video to go to the creator's profile, handy while Clear display hides the buttons.	Yaradıcının profilinə keçmək üçün videonu basılı saxla. Təmiz ekran düymələri gizlədəndə işə yarayır.
+Switch feeds from the hold menu	Basılı saxlama menyusundan lentləri dəyiş
+Press and hold a video on For You to go to Following, or on Following to go back to For You, without leaving Clear display first.	Sənin üçün bölməsində videonu basılı saxlayaraq İzlənilənlər bölməsinə, İzlənilənlərdə isə Sənin üçün bölməsinə qayıt. Əvvəlcə Təmiz ekrandan çıxmaq lazım deyil.
+Go to Following	İzlənilənlərə keç
+Go to For You	Sənin üçün bölməsinə keç
+Couldn't open that profile. Try again.	Profili açmaq olmadı. Yenidən cəhd edin.
+Couldn't switch feeds. Try again.	Lenti dəyişmək olmadı. Yenidən cəhd edin.
+Hide controls right away. Tap the video and use the three-dot menu to turn this off or back on.	İdarəetmə düymələrini dərhal gizlədin. Söndürmək və ya yenidən yandırmaq üçün videoya toxunun və üç nöqtəli menyudan istifadə edin.
+Check actions to hide them. Press and hold one to drag it to a new place, or use the arrows.	Gizlətmək üçün əməliyyatları işarələyin. Birini yeni yerə sürükləmək üçün basılı saxlayın və ya oxlardan istifadə edin.

@@ -601,7 +601,7 @@ Changed so far: %1$d,Changed so far: %1$d
 Changes in Hushfeed %1$s,Changes in Hushfeed %1$s
 Changes to %1$s at %2$s,Changes to %1$s at %2$s
 Chat is off while you watch unseen.,Chat is off while you watch unseen.
-Check actions to hide them. Use the arrows to change their order.,Check actions to hide them. Use the arrows to change their order.
+"Check actions to hide them. Press and hold one to drag it to a new place, or use the arrows.","Check actions to hide them. Press and hold one to drag it to a new place, or use the arrows."
 Check for Hushfeed updates,Check for Hushfeed updates
 Check for already-saved videos,Check for already-saved videos
 Check for updates,Check for updates
@@ -772,6 +772,7 @@ Couldn't load your comments. Try again.,Couldn't load your comments. Try again.
 Couldn't make the sticker. Try again.,Couldn't make the sticker. Try again.
 Couldn't make the video. Try again.,Couldn't make the video. Try again.
 Couldn't open full screen. Try again.,Couldn't open full screen. Try again.
+Couldn't open that profile. Try again.,Couldn't open that profile. Try again.
 Couldn't open that video. Try again.,Couldn't open that video. Try again.
 Couldn't open the file picker to export. Try again.,Couldn't open the file picker to export. Try again.
 Couldn't open the file picker to import. Try again.,Couldn't open the file picker to import. Try again.
@@ -823,6 +824,7 @@ Couldn't start the import. Try again in a moment.,Couldn't start the import. Try
 Couldn't start the report export. Try again.,Couldn't start the report export. Try again.
 Couldn't start the settings change. Try again in a moment.,Couldn't start the settings change. Try again in a moment.
 Couldn't stop it. Try again.,Couldn't stop it. Try again.
+Couldn't switch feeds. Try again.,Couldn't switch feeds. Try again.
 Couldn't tell which LIVE this is. Open it again.,Couldn't tell which LIVE this is. Open it again.
 Couldn't tell which folder to update. Choose it again.,Couldn't tell which folder to update. Choose it again.
 Couldn't translate this draft. Try again.,Couldn't translate this draft. Try again.
@@ -1222,6 +1224,8 @@ Glass feed tabs,Glass feed tabs
 Glass lens on the current tab,Glass lens on the current tab
 Glass opacity,Glass opacity
 Glass sheets and menus,Glass sheets and menus
+Go to Following,Go to Following
+Go to For You,Go to For You
 Go to the screen. Recording in %1$d seconds.,Go to the screen. Recording in %1$d seconds.
 Going slower this time,Going slower this time
 Got it,Got it
@@ -1316,7 +1320,7 @@ Hide comments made of an image or a sticker instead of words.,Hide comments made
 "Hide comments that send you to a profile, a bio link, a website or a messenger, or offer free followers. Your own comments stay, and so do the creator's and the ones they pinned or liked.","Hide comments that send you to a profile, a bio link, a website or a messenger, or offer free followers. Your own comments stay, and so do the creator's and the ones they pinned or liked."
 Hide comments with trending stickers,Hide comments with trending stickers
 Hide controls after each video starts. Tap to restore them.,Hide controls after each video starts. Tap to restore them.
-Hide controls right away. Tap the video and use the three-dot menu to turn this off.,Hide controls right away. Tap the video and use the three-dot menu to turn this off.
+Hide controls right away. Tap the video and use the three-dot menu to turn this off or back on.,Hide controls right away. Tap the video and use the three-dot menu to turn this off or back on.
 Hide conversations,Hide conversations
 Hide creator commission posts,Hide creator commission posts
 "Hide creator posts labeled as earning a commission, including location-affiliate labels.","Hide creator posts labeled as earning a commission, including location-affiliate labels."
@@ -2288,6 +2292,7 @@ Open comments,Open comments
 Open external links directly,Open external links directly
 Open messages,Open messages
 Open profile,Open profile
+Open profile in the hold menu,Open profile in the hold menu
 Open setting location,Open setting location
 Open shared links privately,Open shared links privately
 Open shared videos alone,Open shared videos alone
@@ -2478,6 +2483,8 @@ Press and hold a comment to find Block this commenter in its menu. Their comment
 "Press and hold a comment, then tap Only comments by that person. It covers the comments that have loaded, so open a thread to include its replies. Highlight, in the same menu, marks their comments on every video.","Press and hold a comment, then tap Only comments by that person. It covers the comments that have loaded, so open a thread to include its replies. Highlight, in the same menu, marks their comments on every video."
 Press and hold a profile picture to save the full size original to your photo destination.,Press and hold a profile picture to save the full size original to your photo destination.
 "Press and hold a story to save it. Stories have no save button of their own, and holding one is how TikTok pauses it, so this takes that gesture over.","Press and hold a story to save it. Stories have no save button of their own, and holding one is how TikTok pauses it, so this takes that gesture over."
+"Press and hold a video on For You to go to Following, or on Following to go back to For You, without leaving Clear display first.","Press and hold a video on For You to go to Following, or on Following to go back to For You, without leaving Clear display first."
+"Press and hold a video to go to the creator's profile, handy while Clear display hides the buttons.","Press and hold a video to go to the creator's profile, handy while Clear display hides the buttons."
 Press and hold the Favorites button in the right column to save the video with your download settings. A tap still adds it to Favorites. It wins over Hold speed on Favorites.,Press and hold the Favorites button in the right column to save the video with your download settings. A tap still adds it to Favorites. It wins over Hold speed on Favorites.
 Press and hold the Home tab to open these settings. A tap on Home works as before.,Press and hold the Home tab to open these settings. A tap on Home works as before.
 "Press and hold the Inbox tab to turn Hide read receipts on or off. A message says which. A tap on Inbox works as before. If holding Inbox does something for you already, this takes that press.","Press and hold the Inbox tab to turn Hide read receipts on or off. A message says which. A tap on Inbox works as before. If holding Inbox does something for you already, this takes that press."
@@ -3061,6 +3068,7 @@ Shop rating,Shop rating
 Shop tab name,Shop tab name
 "Shop takes the second spot in the bottom bar, in place of Friends, Discover or Community. What it shows is up to TikTok Shop, so it can be empty in a country that doesn't have it.","Shop takes the second spot in the bottom bar, in place of Friends, Discover or Community. What it shows is up to TikTok Shop, so it can be empty in a country that doesn't have it."
 Short,Short
+Short counts from 1K,Short counts from 1K
 Short date,Short date
 Short pulse,Short pulse
 Shorter,Shorter
@@ -3101,6 +3109,7 @@ Show collections in the bottom right when you swipe left.,Show collections in th
 Show commenters' handles,Show commenters' handles
 Show comments,Show comments
 "Show counts as full numbers, like 1,234,567 instead of 1.2M.","Show counts as full numbers, like 1,234,567 instead of 1.2M."
+"Show counts from 1,000 to 9,999 short, like 4.3K instead of 4345, the way TikTok writes bigger ones. Show exact counts wins when both are on.","Show counts from 1,000 to 9,999 short, like 4.3K instead of 4345, the way TikTok writes bigger ones. Show exact counts wins when both are on."
 Show dates on profile grids,Show dates on profile grids
 Show descriptions under each setting,Show descriptions under each setting
 Show download progress,Show download progress
@@ -3427,6 +3436,7 @@ Swipe left on profile videos,Swipe left on profile videos
 Swiping a message sideways no longer starts a reply to it. Taps and long presses work as before.,Swiping a message sideways no longer starts a reply to it. Taps and long presses work as before.
 "Swiping right on the For You feed no longer opens TikTok's side menu, with Your orders, TikTok Minis and more.","Swiping right on the For You feed no longer opens TikTok's side menu, with Your orders, TikTok Minis and more."
 Switch account,Switch account
+Switch feeds from the hold menu,Switch feeds from the hold menu
 Switched to %1$s,Switched to %1$s
 Switches TikTok can see,Switches TikTok can see
 Switches TikTok can see are off,Switches TikTok can see are off

@@ -66,7 +66,7 @@ public final class ShareModelFilter {
 
     /** Runs at the adapter, after TikTok sorts the list and Hushfeed adds its own actions. */
     public static List<?> menuActions(Object pkg, List<?> items) {
-        return ShareFullScreen.pin(pkg, arrange(pkg, items));
+        return ShareFullScreen.pin(pkg, ShareHoldShortcuts.pin(pkg, arrange(pkg, items)));
     }
 
     private static List<?> arrange(Object pkg, List<?> items) {

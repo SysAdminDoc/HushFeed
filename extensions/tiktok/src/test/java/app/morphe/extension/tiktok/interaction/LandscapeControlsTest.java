@@ -175,7 +175,8 @@ public class LandscapeControlsTest {
         assertFalse(LandscapeControls.offer(false, null));
     }
 
-    @Test public void landscapeMenuLetsYouLeaveAutomaticClearDisplayWithoutDuplicatingTheRow() {
+    /** #732: the row stays after leaving Clear display, so the same menu turns it back on. */
+    @Test public void landscapeMenuTurnsClearDisplayOffAndBackOnWithoutDuplicatingTheRow() {
         Activity viewer = Robolectric.buildActivity(LandscapeFeedActivity.class).setup().visible().get();
         Utils.setActivity(viewer);
         FrameLayout panel = new FrameLayout(new ContextThemeWrapper(viewer, android.R.style.Theme_Material));
@@ -188,7 +189,10 @@ public class LandscapeControlsTest {
         panel.addView(actions);
         assertTrue(LandscapeControls.showTitle(true));
         LandscapeControls.menu(panel);
-        assertEquals(1, panel.getChildCount());
+        assertEquals(2, panel.getChildCount());
+        assertEquals("Clear display", ((TextView) panel.getChildAt(1)).getText().toString());
+        panel.removeViewAt(1);
+        ((FrameLayout.LayoutParams) actions.getLayoutParams()).topMargin = 0;
         Settings.FULL_SCREEN_CLEAR.save(true);
         Settings.FULL_SCREEN_BLACK_MENU.save(true);
         assertFalse(LandscapeControls.showTitle(true));
@@ -199,13 +203,20 @@ public class LandscapeControlsTest {
         assertNull(window.getBackground());
         assertEquals(2, panel.getChildCount());
         assertSame(actions, panel.getChildAt(0));
-        TextView exit = (TextView) panel.getChildAt(1);
-        assertEquals("Exit clear display", exit.getText().toString());
-        assertTrue(exit.performClick());
+        int row = ((FrameLayout.LayoutParams) actions.getLayoutParams()).topMargin;
+        assertTrue(row > 0);
+        TextView toggle = (TextView) panel.getChildAt(1);
+        assertEquals("Exit clear display", toggle.getText().toString());
+        assertTrue(toggle.performClick());
         assertFalse(Settings.FULL_SCREEN_CLEAR.get());
-        assertEquals(1, panel.getChildCount());
-        assertEquals(0, ((FrameLayout.LayoutParams) actions.getLayoutParams()).topMargin);
+        assertEquals(2, panel.getChildCount());
+        assertEquals("Clear display", toggle.getText().toString());
+        assertEquals(row, ((FrameLayout.LayoutParams) actions.getLayoutParams()).topMargin);
         assertTrue(LandscapeControls.showTitle(true));
+        assertTrue(toggle.performClick());
+        assertTrue(Settings.FULL_SCREEN_CLEAR.get());
+        assertEquals("Exit clear display", toggle.getText().toString());
+        assertFalse(LandscapeControls.showTitle(true));
         assertFalse(LandscapeControls.showTitle(false));
         assertTrue(Settings.FULL_SCREEN_BLACK_MENU.get());
     }
@@ -232,9 +243,16 @@ public class LandscapeControlsTest {
         public Controls controls() { return model; }
     }
 
+    /** TikTok's clean-mode enum: the obfuscator keeps only its constant names. */
+    private enum Mode { NO_CLEAN, TITLE_CLEAN, FULL_CLEAN }
+
     private static final class Controls {
         int restores;
+        Mode state;
         public void show() { restores++; }
+        // The setter and its delayed look-alike, as 48.4.2 names them.
+        public void Fb3(Mode mode) { state = mode; }
+        public void Eb3(Mode mode, long delay) { throw new AssertionError("not the setter"); }
     }
 
     @Test public void exitImmediatelyRestoresOnlyTheCurrentPostBehindTheOpenMenu() {
@@ -274,6 +292,13 @@ public class LandscapeControlsTest {
         assertTrue(panel.getChildAt(1).performClick());
         assertEquals(1, current.model.restores);
         assertEquals(0, next.model.restores);
+        assertFalse(Settings.FULL_SCREEN_CLEAR.get());
+        // Back on: only the current video's controls go, straight to TikTok's full clean.
+        assertTrue(panel.getChildAt(1).performClick());
+        assertTrue(Settings.FULL_SCREEN_CLEAR.get());
+        assertEquals(Mode.FULL_CLEAN, current.model.state);
+        assertNull(next.model.state);
+        assertEquals(1, current.model.restores);
     }
 
     @Test public void ordinarySharePanelStaysStockEvenOnAWideScreen() {

@@ -3767,7 +3767,6 @@ Hide Join this hashtag,Sembunyikan Ikuti tagar ini
 Hide the button for posting a video on hashtag pages.,Sembunyikan tombol untuk memposting video di halaman tagar.
 Long-press menu actions,Tindakan saat ditekan lama
 Actions on Share,Tindakan di Bagikan
-Check actions to hide them. Use the arrows to change their order.,Centang tindakan untuk menyembunyikannya. Gunakan panah untuk mengubah urutannya.
 Open the long-press menu at full height,Buka menu tekan lama setinggi layar
 Open Share at full height,Buka Bagikan setinggi layar
 Long-press actions in view,Tindakan yang terlihat saat ditekan lama
@@ -3811,7 +3810,6 @@ Landscape,Mode lanskap
 Full screen button on vertical videos,Tombol layar penuh di video vertikal
 "Open a vertical video in landscape. On For You, swipe up for wide videos.","Buka video vertikal dalam mode lanskap. Di Untuk Kamu, usap ke atas untuk melihat video lebar."
 Clear display in landscape,Tampilan bersih dalam mode lanskap
-Hide controls right away. Tap the video and use the three-dot menu to turn this off.,Langsung sembunyikan kontrol. Ketuk video dan buka menu tiga titik untuk menonaktifkannya.
 Choose a collection in landscape,Pilih koleksi dalam mode lanskap
 Pick a collection when you add a video to Favorites.,Pilih koleksi saat menambahkan video ke Favorit.
 Black landscape menu,Menu hitam dalam mode lanskap
@@ -4218,3 +4216,15 @@ Still only,Hanya gambar diam
 Still and clip,Gambar diam dan klip
 Motion Photo,Foto bergerak
 A Motion Photo is one picture that plays its moment in Google Photos and Samsung Gallery. Still and clip saves an MP4 beside the picture.,Foto bergerak adalah satu gambar yang memutar momennya di Google Foto dan Galeri Samsung. Gambar diam dan klip menyimpan MP4 di samping gambar.
+Short counts from 1K,Angka singkat mulai 1K
+"Show counts from 1,000 to 9,999 short, like 4.3K instead of 4345, the way TikTok writes bigger ones. Show exact counts wins when both are on.","Tampilkan angka 1,000 sampai 9,999 secara singkat, seperti 4.3K, bukan 4345, sama seperti TikTok menulis angka yang lebih besar. Jika keduanya aktif, Tampilkan angka persis yang dipakai."
+Open profile in the hold menu,Buka profil di menu tahan
+"Press and hold a video to go to the creator's profile, handy while Clear display hides the buttons.","Tahan video untuk membuka profil kreatornya, berguna saat Tampilan bersih menyembunyikan tombol."
+Switch feeds from the hold menu,Ganti feed dari menu tahan
+"Press and hold a video on For You to go to Following, or on Following to go back to For You, without leaving Clear display first.","Tahan video di Untuk Kamu untuk pindah ke Mengikuti, atau di Mengikuti untuk kembali ke Untuk Kamu, tanpa keluar dari Tampilan bersih dulu."
+Go to Following,Ke Mengikuti
+Go to For You,Ke Untuk Kamu
+Couldn't open that profile. Try again.,Tidak bisa membuka profil. Coba lagi.
+Couldn't switch feeds. Try again.,Tidak bisa ganti feed. Coba lagi.
+Hide controls right away. Tap the video and use the three-dot menu to turn this off or back on.,Langsung sembunyikan kontrol. Ketuk video dan buka menu tiga titik untuk menonaktifkan atau mengaktifkannya lagi.
+"Check actions to hide them. Press and hold one to drag it to a new place, or use the arrows.","Centang tindakan untuk menyembunyikannya. Tahan salah satunya untuk menyeretnya ke tempat baru, atau gunakan panah."

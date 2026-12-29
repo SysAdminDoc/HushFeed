@@ -4345,7 +4345,6 @@ Hide Join this hashtag	Bu etikete katıl düğmesini gizle
 Hide the button for posting a video on hashtag pages.	Etiket sayfalarındaki video paylaşma düğmesini gizle.
 Long-press menu actions	Uzun basma menüsü eylemleri
 Actions on Share	Paylaş menüsü eylemleri
-Check actions to hide them. Use the arrows to change their order.	Gizlemek istediğin eylemleri işaretle. Sırasını oklarla değiştir.
 Open the long-press menu at full height	Uzun basma menüsünü tam yükseklikte aç
 Open Share at full height	Paylaş menüsünü tam yükseklikte aç
 Long-press actions in view	Uzun basınca görünen eylemler
@@ -4389,7 +4388,6 @@ Landscape	Yatay mod
 Full screen button on vertical videos	Dikey videolarda tam ekran düğmesi
 Open a vertical video in landscape. On For You, swipe up for wide videos.	Dikey bir videoyu yatay modda aç. Geniş videolar için Senin İçin'de yukarı kaydır.
 Clear display in landscape	Yatay modda temiz ekran
-Hide controls right away. Tap the video and use the three-dot menu to turn this off.	Kontrolleri hemen gizle. Kapatmak için videoya dokun ve üç noktalı menüyü kullan.
 Choose a collection in landscape	Yatay modda koleksiyon seç
 Pick a collection when you add a video to Favorites.	Favorilerine video eklerken bir koleksiyon seç.
 Black landscape menu	Yatay modda siyah menü
@@ -4857,3 +4855,15 @@ Still only	Yalnızca sabit görüntü
 Still and clip	Sabit görüntü ve klip
 Motion Photo	Hareketli fotoğraf
 A Motion Photo is one picture that plays its moment in Google Photos and Samsung Gallery. Still and clip saves an MP4 beside the picture.	Hareketli fotoğraf, Google Fotoğraflar ve Samsung Galeri'de anını oynatan tek bir resimdir. Sabit görüntü ve klip, resmin yanına bir MP4 kaydeder.
+Short counts from 1K	1K'dan itibaren kısa sayılar
+Show counts from 1,000 to 9,999 short, like 4.3K instead of 4345, the way TikTok writes bigger ones. Show exact counts wins when both are on.	1,000 ile 9,999 arasındaki sayıları kısa göster, örneğin 4345 yerine 4.3K, TikTok'un büyük sayıları yazdığı gibi. İkisi de açıkken Tam sayıları göster geçerli olur.
+Open profile in the hold menu	Basılı tutma menüsünde profili aç
+Press and hold a video to go to the creator's profile, handy while Clear display hides the buttons.	İçerik üreticisinin profiline gitmek için bir videoya basılı tut. Temiz ekran düğmeleri gizlerken işe yarar.
+Switch feeds from the hold menu	Basılı tutma menüsünden akışlar arasında geç
+Press and hold a video on For You to go to Following, or on Following to go back to For You, without leaving Clear display first.	Senin İçin akışında bir videoya basılı tutarak Takip Edilenler'e, Takip Edilenler'de basılı tutarak Senin İçin'e dön. Önce Temiz ekrandan çıkman gerekmez.
+Go to Following	Takip Edilenler'e git
+Go to For You	Senin İçin'e git
+Couldn't open that profile. Try again.	Profil açılamadı. Tekrar dene.
+Couldn't switch feeds. Try again.	Akış değiştirilemedi. Tekrar dene.
+Hide controls right away. Tap the video and use the three-dot menu to turn this off or back on.	Kontrolleri hemen gizle. Kapatmak ya da yeniden açmak için videoya dokun ve üç noktalı menüyü kullan.
+Check actions to hide them. Press and hold one to drag it to a new place, or use the arrows.	Gizlemek istediğin eylemleri işaretle. Birini yeni bir yere sürüklemek için basılı tut ya da okları kullan.

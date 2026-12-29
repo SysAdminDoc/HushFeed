@@ -21,6 +21,7 @@ import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.patches.shared.compat.AppCompatibilities
 import app.morphe.patches.tiktok.interaction.live.ENTER_ROOM_CONFIG
 import app.morphe.patches.tiktok.interaction.live.LIVE_PLAY_FRAGMENT
+import app.morphe.patches.tiktok.interaction.live.LIVE_ROOM_STRUCT
 import app.morphe.patches.tiktok.interaction.live.LivePlayFragmentResumeFingerprint
 import app.morphe.patches.tiktok.interaction.publishdate.LikedListRequestFingerprint
 import app.morphe.patches.tiktok.misc.theme.declaredVersions
@@ -326,6 +327,29 @@ internal fun MutableMethod.noteProfileLiveHost() {
         0,
         "invoke-static/range {p2 .. p3}, " +
             "$LIVE_UNSEEN_BAR_EXTENSION->noteProfileHost(Ljava/lang/Object;Ljava/lang/Object;)V",
+    )
+}
+
+/**
+ * TikTok's one turn of a LIVE it loaded outside the LIVE screens (the feed's LiveRoomStruct) into
+ * the enter config a room page opens with (#834). Search's LIVE tab sends the room tapped and each
+ * room of its results through it. It copies the room's and the host's IDs and the stream, and
+ * leaves the host's name and picture and the viewer count behind, so the room page names no host
+ * until its enter is answered. Static, and the only method of that shape logging its "RoomId
+ * Exception" on 48.4.2.
+ */
+internal object LiveRoomStructEnterFingerprint : Fingerprint(
+    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.STATIC),
+    returnType = "V",
+    parameters = listOf(LIVE_ROOM_STRUCT, ENTER_ROOM_CONFIG),
+    strings = listOf("RoomId Exception", "anchor_id"),
+)
+
+/** Hands the room (p0) to the bar's host lookup first (#834); nothing is read back. */
+internal fun MutableMethod.noteLiveRoomStruct() {
+    addInstruction(
+        0,
+        "invoke-static/range {p0 .. p0}, $LIVE_UNSEEN_BAR_EXTENSION->noteLiveRoomStruct(Ljava/lang/Object;)V",
     )
 }
 
@@ -884,6 +908,11 @@ val ghostModePatch = bytecodePatch(
         if (profileOpen == null) {
             println("[Ghost mode] LIVEs opened from a profile picture name no host while unseen on ${packageMetadata.versionName}: no such open found.")
         }
+        val roomStructEnter = if (packageMetadata.versionName in declaredVersions()) LiveRoomStructEnterFingerprint.method
+        else LiveRoomStructEnterFingerprint.methodOrNull
+        if (roomStructEnter == null) {
+            println("[Ghost mode] LIVEs opened from search name no host while unseen on ${packageMetadata.versionName}: no LIVE room conversion found.")
+        }
         val reEnter = planLiveReEnter(roomEnters.single(), roomResets.single()) { classDefByOrNull(it) }
         val unseen = mutableClassDefBy(LIVE_UNSEEN_EXTENSION)
         val reEnterStub = unseen.methods.filter { it.name == "enterAgain" }
@@ -1022,6 +1051,8 @@ val ghostModePatch = bytecodePatch(
         if (inboxOpen != null && inboxHandover != null) inboxOpen.openHiddenInboxLivesWithoutHandover(inboxHandover)
         // The host of a LIVE opened from their picture, for a room page that names none (#744).
         profileOpen?.noteProfileLiveHost()
+        // The host and viewer count of a LIVE opened from search, for a room page that names none (#834).
+        roomStructEnter?.noteLiveRoomStruct()
 
         // Open shared links privately (#613). A link from outside gets the extension before
         // TikTok reads it: the startup check, which sends a cold start's short link to TikTok's

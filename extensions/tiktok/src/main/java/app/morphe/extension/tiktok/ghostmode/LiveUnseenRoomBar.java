@@ -154,6 +154,17 @@ public final class LiveUnseenRoomBar {
             return size() > LISTED_KEPT;
         }
     };
+    /**
+     * How many watched each room TikTok turned into a room page's enter config from outside the
+     * LIVE screens, a search result's room among them (#834), by the room's key. Newest last.
+     */
+    private static final Map<String, Long> LISTED_VIEWERS = new LinkedHashMap<String, Long>(16, 0.75f, true) {
+        @Override protected boolean removeEldestEntry(Map.Entry<String, Long> eldest) {
+            return size() > LISTED_KEPT;
+        }
+    };
+    /** The hook that reads the host off a LIVE TikTok opens from outside the LIVE screens (#834). */
+    static final String ROOM_STRUCT_HOST = "LIVE host from search";
     private static final String ROOM_CLASS = "com.bytedance.android.livesdkapi.depend.model.live.Room";
     /** Rooms the log said where their host came from, or that none was found, once each. */
     private static final Set<String> HOST_NOTED = new HashSet<>();
@@ -494,7 +505,8 @@ public final class LiveUnseenRoomBar {
      * TikTok never filled one in, so the bar showed no pill and no menu. When the room names no
      * one, the page's enter config is read too: the room it was opened with as TikTok loaded it,
      * the host details its opener passed along, and the room data it was opened with. Then the
-     * room as the LIVE list it was opened from had it ({@link #noteLiveList}), and last the host
+     * room as the LIVE list or the search results it was opened from had it ({@link #noteLiveList},
+     * {@link #noteLiveRoomStruct}), and last the host
      * the bar showed for this room, or for this host's ID, before. Read again each
      * second, so the pill shows as soon as any of them has the host. Main thread only.
      */
@@ -513,7 +525,7 @@ public final class LiveUnseenRoomBar {
         Host found = fromEnterConfig(LiveRoomStream.enterConfigOf(page), room, key, ownerId, source);
         if (found == null) {
             found = listed(key, ownerId);
-            source[0] = "the LIVE list it was opened from";
+            source[0] = "the LIVE list or search results it was opened from";
         }
         if (found == null) {
             found = known(key, ownerId);
@@ -522,6 +534,9 @@ public final class LiveUnseenRoomBar {
         if (found == null) {
             Host opened = openedHost(key, ownerId);
             if (opened != null) return opened;
+            source[0] = room != null ? "the room names no one"
+                    : LiveRoomStream.enterConfigOf(page) == null ? "its page has no room and no enter config yet"
+                    : "its page has no room yet and its enter config names no one";
         }
         noteSource(key, found, source[0]);
         if (found != null) know(key, ownerId, found);
@@ -808,6 +823,55 @@ public final class LiveUnseenRoomBar {
         }
     }
 
+    /**
+     * TikTok is turning {@code struct}, a LIVE it loaded outside the LIVE screens, into the enter
+     * config a room page opens with (#834). A LIVE opened from search's LIVE tab goes through this
+     * for the room tapped and for each room of the results the room page can swipe to. Only the
+     * room's and the host's IDs and the stream go into the config, so the room page names no host
+     * and no viewer count until its enter is answered, which Watch LIVEs unseen holds back, while
+     * the room TikTok loaded with the results has both. So its host and viewer count are kept by
+     * the room's key and the host's ID, for {@link #host(Object, Object)} and the line. Reads only
+     * what TikTok already loaded and sends nothing. Called first in that conversion. Never throws.
+     */
+    public static void noteLiveRoomStruct(Object struct) {
+        try {
+            if (struct == null || !LiveUnseenButton.enabled()) return;
+            String key = idText(Reflect.readField(struct, "idStr"));
+            if (key == null) key = idText(Reflect.readField(struct, "id"));
+            if (key == null) return;
+            Object owner = Reflect.readField(struct, "owner");
+            String ownerId = idText(Reflect.readField(owner, "uid"));
+            if (ownerId == null) ownerId = idText(Reflect.readField(struct, "ownerUserId"));
+            Host host = owner == null ? null : profileHost(owner);
+            Object count = Reflect.readField(struct, "user_count");
+            long viewers = count instanceof Number ? ((Number) count).longValue() : 0;
+            if (viewers > 0) {
+                synchronized (LISTED_VIEWERS) {
+                    LISTED_VIEWERS.put(key, viewers);
+                }
+            }
+            if (host != null) {
+                synchronized (LISTED_HOSTS) {
+                    LISTED_HOSTS.put("room:" + key, host);
+                    if (ownerId != null) LISTED_HOSTS.put("user:" + ownerId, host);
+                }
+                GhostModeExclusions.rememberLiveRoom(key, ownerId, null, host.handle);
+            }
+            HookStatus.bound(LiveUnseen.HOOK_FAMILY, ROOM_STRUCT_HOST);
+        } catch (Throwable unreadable) {
+            HookStatus.threw(LiveUnseen.HOOK_FAMILY, ROOM_STRUCT_HOST, unreadable);
+        }
+    }
+
+    /** How many watched the room with {@code key} when TikTok loaded it outside the LIVE screens, or 0. */
+    static long listedViewers(String key) {
+        if (key == null) return 0;
+        synchronized (LISTED_VIEWERS) {
+            Long viewers = LISTED_VIEWERS.get(key);
+            return viewers == null ? 0 : viewers;
+        }
+    }
+
     /** The room a LIVE list's item holds, or null when it holds none. */
     private static Object listedRoom(Object item) {
         if (item == null) return null;
@@ -839,7 +903,11 @@ public final class LiveUnseenRoomBar {
         return host == null || host.handle == null || host.handle.trim().isEmpty() ? null : host.handle;
     }
 
-    /** Says once per room where a host the room didn't name came from, or that none was found. */
+    /**
+     * Says once per room where a host the room didn't name came from, or why none was found. The
+     * second is an info line, so it's there with Log diagnostics off and in the diagnostics
+     * report even when the phone's own log has dropped it (#834).
+     */
     private static void noteSource(String key, Host host, String source) {
         String room = key == null ? "?" : key;
         String note = room + (host == null ? "" : " " + host.name);
@@ -848,8 +916,8 @@ public final class LiveUnseenRoomBar {
             if (!HOST_NOTED.add(note)) return;
         }
         if (host == null) {
-            Logger.printDebug(() -> "LIVE host: room " + room
-                    + " names no host, and neither does its page's enter config yet");
+            Logger.printInfo(() -> "LIVE host: room " + room + " names no host: " + source
+                    + ", and no LIVE list, search result, earlier visit or profile it was opened from named one");
         } else {
             Logger.printDebug(() -> "LIVE host: room " + room + " names no host, so the pill shows "
                     + host.name + " from " + source);
@@ -884,6 +952,8 @@ public final class LiveUnseenRoomBar {
             Object cached = LiveRoomStream.cachedRoom(page, room);
             if (started == 0) started = LiveRoomInfo.startedAtMs(cached);
             if (viewers <= 0 && cached != null) viewers = viewers(cached);
+            // A page with no room yet, opened from search: the count the results loaded it with (#834).
+            if (viewers <= 0 && room == null) viewers = listedViewers(LiveRecordChip.pageRoomKey(page));
         }
         if (started == 0) {
             // A page with no room yet: the time its ID was made, the ID it was opened with (#834).
@@ -1236,6 +1306,9 @@ public final class LiveUnseenRoomBar {
         }
         synchronized (LISTED_HOSTS) {
             LISTED_HOSTS.clear();
+        }
+        synchronized (LISTED_VIEWERS) {
+            LISTED_VIEWERS.clear();
         }
         synchronized (HOST_NOTED) {
             HOST_NOTED.clear();

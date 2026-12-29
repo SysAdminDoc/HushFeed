@@ -12,13 +12,16 @@ import app.morphe.patches.tiktok.shared.guardAtEntry
 import app.morphe.patches.tiktok.shared.objectIn
 import app.morphe.util.addInstructions
 import app.morphe.util.getReference
+import app.morphe.util.numberOfParameterRegisters
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.builder.instruction.BuilderInstruction10t
 import com.android.tools.smali.dexlib2.builder.instruction.BuilderInstruction11x
 import com.android.tools.smali.dexlib2.builder.instruction.BuilderInstruction3rc
 import com.android.tools.smali.dexlib2.iface.Method
+import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.RegisterRangeInstruction
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import com.android.tools.smali.dexlib2.iface.reference.TypeReference
 import com.android.tools.smali.dexlib2.immutable.reference.ImmutableMethodReference
@@ -210,6 +213,50 @@ internal object StoryViewerPagesFingerprint : Fingerprint(
 )
 
 /**
+ * The name of the getter the story viewer's own page list reads its model's items through (#449).
+ * On 48.4.2 the viewer has two no-argument getters that answer that model's type: this one reads
+ * it from a lazy, and the other builds a new model for the way the viewer opened, writing the
+ * viewer's listeners as it goes. The extension is handed only the one TikTok's page list calls.
+ */
+internal fun Method.storyViewerModelGetter(patch: String): String {
+    val code = implementation ?: throw PatchException("$patch: $definingClass->$name has no implementation")
+    val instructions = code.instructions.toList()
+    // The page list takes nothing, so its own object is the frame's last register.
+    val self = code.registerCount - 1
+    val names = instructions.indices.mapNotNull { index ->
+        val items = instructions[index]
+        if (items.getReference<MethodReference>()?.name != "listGetAll") return@mapNotNull null
+        val model = when (items) {
+            is FiveRegisterInstruction -> items.registerC
+            is RegisterRangeInstruction -> items.startRegister
+            else -> return@mapNotNull null
+        }
+        // Back past null checks and casts of the model to the result it came from.
+        var at = index - 1
+        while (at > 0) {
+            val previous = instructions[at]
+            val register = (previous as? OneRegisterInstruction)?.registerA
+            when {
+                previous.opcode == Opcode.MOVE_RESULT_OBJECT && register == model -> break
+                previous.opcode in setOf(Opcode.IF_EQZ, Opcode.IF_NEZ, Opcode.CHECK_CAST) && register == model -> at--
+                else -> return@mapNotNull null
+            }
+        }
+        val call = instructions.getOrNull(at - 1) ?: return@mapNotNull null
+        val getter = call.getReference<MethodReference>() ?: return@mapNotNull null
+        val receiver = when (call) {
+            is FiveRegisterInstruction -> call.registerC.takeIf { call.registerCount == 1 }
+            is RegisterRangeInstruction -> call.startRegister.takeIf { call.registerCount == 1 }
+            else -> null
+        }
+        getter.name.takeIf { receiver == self && getter.parameterTypes.isEmpty() }
+    }.distinct()
+    return names.singleOrNull() ?: throw PatchException(
+        "$patch: $definingClass->$name reads its items through ${names.ifEmpty { listOf("no getter of its own") }}",
+    )
+}
+
+/**
  * Answers null from a story page mapping before it runs when the extension drops the item, the
  * answer TikTok's own mapping gives an item with no story, so the viewer's list skips it.
  */
@@ -225,12 +272,13 @@ internal fun MutableMethod.dropSuggestedStoryPages(patch: String) = guardAtEntry
  * becomes a goto to one trailing block per register that filters vN and returns it, the way
  * `filterFollowFeedReturns` does, so the call never sits in a try range and every label stays
  * where it was. The viewer's own page list goes the same way under its own two extension calls,
- * [read] with the viewer and [filter] with each list.
+ * [read] with the viewer and the name of its model's [getter], and [filter] with each list.
  */
 internal fun MutableMethod.filterStoryViewerList(
     patch: String,
     read: String = "onStoryListRead",
     filter: String = "storyPages",
+    getter: String? = null,
 ) {
     val code = implementation ?: throw PatchException("$patch: $definingClass->$name has no implementation")
     val returns = code.instructions.withIndex()
@@ -249,13 +297,25 @@ internal fun MutableMethod.filterStoryViewerList(
     returns.forEach { (index, register) ->
         code.replaceInstruction(index, BuilderInstruction10t(Opcode.GOTO, code.newLabelForIndex(blocks.getValue(register))))
     }
+    if (getter == null) {
+        addInstructions(
+            0,
+            callThroughLocals(patch, "invoke-static", "$INBOX_FILTER->$read(Ljava/lang/Object;)V", objectIn("p0")),
+        )
+        return
+    }
+    // No local is live at the top, so the first one carries the getter's name.
+    if (code.registerCount - numberOfParameterRegisters < 1) {
+        throw PatchException("$patch: $definingClass->$name has no local for its getter's name")
+    }
     addInstructions(
         0,
-        callThroughLocals(
+        "const-string v0, \"$getter\"\n" + callThroughLocals(
             patch,
             "invoke-static",
-            "$INBOX_FILTER->$read(Ljava/lang/Object;)V",
+            "$INBOX_FILTER->$read(Ljava/lang/Object;Ljava/lang/String;)V",
             objectIn("p0"),
+            objectIn("v0"),
         ),
     )
 }

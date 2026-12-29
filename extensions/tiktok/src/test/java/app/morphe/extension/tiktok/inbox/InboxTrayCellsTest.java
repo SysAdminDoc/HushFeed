@@ -204,21 +204,30 @@ public class InboxTrayCellsTest {
         }
     }
 
-    /** TikTok's full-screen story viewer, whose model sits behind one more such getter. */
+    /**
+     * TikTok's full-screen story viewer as 48.4.2 names it: Eu() reads its model from a lazy, and
+     * Gu() answers the same type by building a new model and writing the viewer's listeners.
+     */
     public static final class StoryViewer extends StoryViewerBase {
         private final StoryListModel model;
         int read;
+        int built;
 
         StoryViewer(StoryListModel model) {
             this.model = model;
         }
 
-        public final StoryListModel d() {
+        public final StoryListModel Eu() {
             read++;
             return model;
         }
 
-        public StoryListModel e(int which) {
+        public final StoryListModel Gu() {
+            built++;
+            return model;
+        }
+
+        public StoryListModel Eu(int which) {
             throw new AssertionError("a getter that takes something isn't the model's");
         }
     }
@@ -469,16 +478,17 @@ public class InboxTrayCellsTest {
                 new FollowingStoryItem("400", true), new FollowingStoryItem("100", true), new Object()));
         List<Page> pages = java.util.Arrays.asList(new Page("300"), new Page("200"), new Page("100"), new Page("400"),
                 new Page("500"));
-        InboxFilter.onStoryViewerRead(viewer);
+        InboxFilter.onStoryViewerRead(viewer, "Eu");
         assertEquals("[300, 100, 500]", String.valueOf(InboxFilter.storyViewerPages(pages)));
         assertEquals("the model's getter is the only one asked", 0, viewer.asked);
+        assertEquals("the getter that builds a new model is never asked", 0, viewer.built);
         assertEquals(1, viewer.read);
         assertTrue(String.join(" ", HookStatus.report()).contains("suggested stories"));
 
         List<Page> kept = java.util.Arrays.asList(new Page("300"), new Page("500"));
-        InboxFilter.onStoryViewerRead(viewer);
+        InboxFilter.onStoryViewerRead(viewer, "Eu");
         assertTrue("nothing to drop hands the same list back", kept == InboxFilter.storyViewerPages(kept));
-        InboxFilter.onStoryViewerRead(viewer);
+        InboxFilter.onStoryViewerRead(viewer, "Eu");
         assertNull(InboxFilter.storyViewerPages(null));
     }
 
@@ -492,26 +502,28 @@ public class InboxTrayCellsTest {
         Settings.HIDE_INBOX_SUGGESTED_STORIES.save(true);
         InboxFilter.onStoryCellBound(new Cell(tray.getChildAt(0)), story("200", true));
         List<Page> pages = java.util.Arrays.asList(new Page("200"), new Page("300"));
-        InboxFilter.onStoryViewerRead(new StoryViewer(new StoryListModel(new PlainStoryItem(), new Object())));
+        InboxFilter.onStoryViewerRead(new StoryViewer(new StoryListModel(new PlainStoryItem(), new Object())), "Eu");
         assertTrue(pages == InboxFilter.storyViewerPages(pages));
-        InboxFilter.onStoryViewerRead(new StoryViewer(null));
+        InboxFilter.onStoryViewerRead(new StoryViewer(null), "Eu");
         assertTrue("a viewer with no model yet", pages == InboxFilter.storyViewerPages(pages));
-        InboxFilter.onStoryViewerRead(new Object());
+        InboxFilter.onStoryViewerRead(new Object(), "Eu");
         assertTrue(pages == InboxFilter.storyViewerPages(pages));
-        InboxFilter.onStoryViewerRead(null);
+        InboxFilter.onStoryViewerRead(null, "Eu");
         assertTrue(pages == InboxFilter.storyViewerPages(pages));
+        InboxFilter.onStoryViewerRead(new StoryViewer(new StoryListModel(story("200", true))), null);
+        assertTrue("a read with no getter named", pages == InboxFilter.storyViewerPages(pages));
 
         StoryViewer fromTray = new StoryViewer(new StoryListModel(story("200", true)));
-        InboxFilter.onStoryViewerRead(fromTray);
+        InboxFilter.onStoryViewerRead(fromTray, "Eu");
         assertEquals("[300]", String.valueOf(InboxFilter.storyViewerPages(pages)));
         assertTrue("each read stands for itself", pages == InboxFilter.storyViewerPages(pages));
-        InboxFilter.onStoryViewerRead(fromTray);
-        InboxFilter.onStoryViewerRead(new StoryViewer(new StoryListModel(new PlainStoryItem())));
+        InboxFilter.onStoryViewerRead(fromTray, "Eu");
+        InboxFilter.onStoryViewerRead(new StoryViewer(new StoryListModel(new PlainStoryItem())), "Eu");
         assertTrue("a profile's viewer read after a tray's", pages == InboxFilter.storyViewerPages(pages));
 
         Settings.HIDE_INBOX_SUGGESTED_STORIES.save(false);
         int read = fromTray.read;
-        InboxFilter.onStoryViewerRead(fromTray);
+        InboxFilter.onStoryViewerRead(fromTray, "Eu");
         assertTrue("off leaves the list alone", pages == InboxFilter.storyViewerPages(pages));
         assertEquals("and asks the viewer nothing", read, fromTray.read);
     }

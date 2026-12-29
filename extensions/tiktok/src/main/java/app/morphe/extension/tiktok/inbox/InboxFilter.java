@@ -32,8 +32,6 @@ import app.morphe.extension.tiktok.blockauthor.FeedVisibility;
 import app.morphe.extension.tiktok.navigation.FrontWindow;
 
 import java.lang.ref.WeakReference;
-import java.lang.reflect.Method;
-import java.lang.reflect.Modifier;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -435,24 +433,24 @@ public final class InboxFilter {
 
     /** Set while the story viewer's page read under way on this thread is one a tray's viewer makes. */
     private static final ThreadLocal<Boolean> VIEWER_FROM_TRAY = new ThreadLocal<>();
-    /** Each story viewer class's getters whose answer lists the items it opened with, found once. */
-    private static final Map<Class<?>, Method[]> VIEWER_MODEL_GETTERS = new HashMap<>();
 
     /**
-     * Called at the top of the full-screen story viewer's own page list, with the viewer (#449).
-     * On 48.4.2 it builds its pages from its model's items itself for most of the ways it opens,
-     * past {@link #dropStoryPage} and {@link #onStoryListRead}, so a story whose circle the tray
-     * hid was still a page to swipe to. Every tray item the model holds is asked here, the ones
-     * never bound on screen too. A viewer opened from a profile or a video holds no tray items,
-     * and its pages are left as they are: that story was asked for.
+     * Called at the top of the full-screen story viewer's own page list, with the viewer and the
+     * name of the getter that list reads its model through (#449). On 48.4.2 it builds its pages
+     * from its model's items itself for most of the ways it opens, past {@link #dropStoryPage} and
+     * {@link #onStoryListRead}, so a story whose circle the tray hid was still a page to swipe to.
+     * Every tray item the model holds is asked here, the ones never bound on screen too. A viewer
+     * opened from a profile or a video holds no tray items, and its pages are left as they are:
+     * that story was asked for. Only the named getter is called: the viewer's other getter of the
+     * same type builds a new model and writes the viewer's listeners as it goes.
      */
-    public static void onStoryViewerRead(Object viewer) {
+    public static void onStoryViewerRead(Object viewer, String getter) {
         boolean fromTray = false;
         try {
-            if (viewer != null && Settings.HIDE_INBOX_SUGGESTED_STORIES.get()) {
-                for (Method getter : viewerModelGetters(viewer.getClass())) {
-                    Object items = app.morphe.extension.tiktok.blockauthor.Reflect.invoke(getter.invoke(viewer), "listGetAll");
-                    if (!(items instanceof Iterable)) continue;
+            if (viewer != null && getter != null && Settings.HIDE_INBOX_SUGGESTED_STORIES.get()) {
+                Object model = app.morphe.extension.tiktok.blockauthor.Reflect.invoke(viewer, getter);
+                Object items = app.morphe.extension.tiktok.blockauthor.Reflect.invoke(model, "listGetAll");
+                if (items instanceof Iterable) {
                     for (Object item : (Iterable<?>) items) {
                         // Only a tray's items say whether the viewer follows their account.
                         if (!(app.morphe.extension.tiktok.blockauthor.Reflect.invoke(item, "isUnfollow") instanceof Boolean)) {
@@ -481,40 +479,6 @@ public final class InboxFilter {
         if (!fromTray) return pages;
         HookStatus.bound("suggested stories", "viewer list read");
         return storyPages(pages);
-    }
-
-    /**
-     * The no-argument getters on {@code viewer} and its parents whose answer has TikTok's
-     * {@code listGetAll()}: the viewer's model, under whatever name this build gives its getter.
-     */
-    private static Method[] viewerModelGetters(Class<?> viewer) {
-        synchronized (VIEWER_MODEL_GETTERS) {
-            Method[] known = VIEWER_MODEL_GETTERS.get(viewer);
-            if (known != null) return known;
-        }
-        List<Method> found = new ArrayList<>();
-        Set<String> names = new HashSet<>();
-        for (Class<?> type = viewer; type != null && type != Object.class; type = type.getSuperclass()) {
-            for (Method method : type.getDeclaredMethods()) {
-                if (method.getParameterTypes().length != 0 || Modifier.isStatic(method.getModifiers())) continue;
-                try {
-                    Class<?> answer = method.getReturnType();
-                    if (answer.isPrimitive() || answer.isArray() || answer.getName().startsWith("java.")) continue;
-                    answer.getMethod("listGetAll");
-                } catch (NoSuchMethodException | LinkageError other) {
-                    continue;
-                }
-                if (!names.add(method.getName())) continue;
-                method.setAccessible(true);
-                found.add(method);
-            }
-        }
-        Method[] getters = found.toArray(new Method[0]);
-        if (getters.length == 0) Logger.printInfo(() -> "Story viewer " + viewer.getName() + " has no model getter");
-        synchronized (VIEWER_MODEL_GETTERS) {
-            VIEWER_MODEL_GETTERS.put(viewer, getters);
-        }
-        return getters;
     }
 
     private static String authorUid(Object story) {

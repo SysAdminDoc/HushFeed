@@ -199,7 +199,7 @@ val inboxFilterPatch = bytecodePatch(
         // The viewer's own page list, which builds its pages past both of those on 48.4.2 (#449),
         // held by InboxTrayCellsAnchorsTest as well.
         val storyViewerPages = try {
-            StoryViewerPagesFingerprint.method
+            StoryViewerPagesFingerprint.method.let { it to it.storyViewerModelGetter(PATCH_NAME) }
         } catch (problem: Exception) {
             if (packageMetadata.versionName in declaredVersions()) throw problem
             println("[$PATCH_NAME] Left out suggested stories in the story viewer's own list on ${packageMetadata.versionName}: ${problem.message}")
@@ -432,7 +432,9 @@ val inboxFilterPatch = bytecodePatch(
                 followingBind.reportInboxStoryBind(PATCH_NAME)
             }
             // The extension filters only a viewer whose model holds a tray's items.
-            storyViewerPages?.filterStoryViewerList(PATCH_NAME, "onStoryViewerRead", "storyViewerPages")
+            storyViewerPages?.let { (pages, getter) ->
+                pages.filterStoryViewerList(PATCH_NAME, "onStoryViewerRead", "storyViewerPages", getter)
+            }
             SettingsStatusLoadFingerprint.method.addInstruction(
                 0,
                 "invoke-static {}, Lapp/morphe/extension/tiktok/settings/SettingsStatus;->enableInboxSuggestedStories()V",

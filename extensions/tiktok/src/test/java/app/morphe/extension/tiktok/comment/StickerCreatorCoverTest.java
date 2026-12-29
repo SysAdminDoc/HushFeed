@@ -26,6 +26,7 @@ import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
 import org.robolectric.annotation.GraphicsMode;
 import org.robolectric.shadows.ShadowToast;
+import org.robolectric.util.ReflectionHelpers;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -34,18 +35,30 @@ import java.io.OutputStream;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /** Make sticker in the share sheet (#88): the video's cover goes through the photo path and is cleaned up. */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 28)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 public class StickerCreatorCoverTest {
+    private static final long WAIT_SECONDS = 60;
+
     @Rule public final SettingsContextRule settingsContext = new SettingsContextRule();
 
     private final StickerCreator.CoverFetcher stockFetcher = StickerCreator.coverFetcher;
     private final List<File> targets = new ArrayList<>();
 
-    @After public void tearDown() {
+    /**
+     * One worker makes every sticker and a busy one turns the next tap away with "Making your
+     * sticker", so a job still decoding on a loaded machine would fail the cases after it. Wait it
+     * out before the next case, and only then put the stock fetcher back, since the job reads the
+     * fetcher when it runs.
+     */
+    @After public void tearDown() throws InterruptedException {
+        AtomicBoolean busy = ReflectionHelpers.getStaticField(StickerCreator.class, "BUSY");
+        long end = System.nanoTime() + TimeUnit.SECONDS.toNanos(WAIT_SECONDS);
+        while (busy.get() && System.nanoTime() < end) Thread.sleep(20);
         StickerCreator.coverFetcher = stockFetcher;
     }
 
@@ -99,9 +112,12 @@ public class StickerCreatorCoverTest {
         StickerCreator.fromCover(null, new Object());
     }
 
-    /** The worker toasts its answer through the main thread, after "Making your sticker". */
+    /**
+     * The worker toasts its answer through the main thread, after "Making your sticker". The bound
+     * is wall-clock and generous: the JPEG and PNG work runs at low priority beside other builds.
+     */
     private static void awaitToast(String wanted) throws InterruptedException {
-        long end = System.nanoTime() + TimeUnit.SECONDS.toNanos(10);
+        long end = System.nanoTime() + TimeUnit.SECONDS.toNanos(WAIT_SECONDS);
         while (System.nanoTime() < end) {
             shadowOf(Looper.getMainLooper()).idle();
             if (wanted.equals(ShadowToast.getTextOfLatestToast())) {

@@ -8,7 +8,11 @@ package app.morphe.extension.tiktok.playback;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.media.MediaCodecInfo;
+import android.media.MediaCodecList;
+import android.media.MediaFormat;
 import android.net.ConnectivityManager;
+import android.os.Build;
 import android.os.SystemClock;
 
 import app.morphe.extension.shared.Logger;
@@ -24,6 +28,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -101,12 +106,60 @@ public final class PlaybackQuality {
      * TikTok marks early play requests for software decoding even when the same video can
      * play in hardware later. Let its regular decoder selection run from the first play.
      * This leaves any software requirement already on the request or video model intact.
+     *
+     * <p>A phone with no hardware HEVC decoder has nothing to hand ByteVC1 (TikTok's HEVC) to,
+     * so it keeps TikTok's software start. A hardware decoder that fails on a video falls back
+     * to software the way every later play's does, since only the startup window changes.
      */
     public static int startupSoftwareLimit(int play, int limit) {
         if (play < 1 || play >= limit || !SettingsStatus.playbackQualityEnabled
-                || !Settings.HARDWARE_DECODE.get()) return limit;
+                || !Settings.HARDWARE_DECODE.get() || !hasHardwareHevc()) return limit;
         HookStatus.bound(FAMILY, "startup software limit skipped");
         return 0;
+    }
+
+    /** Whether this phone has a hardware HEVC decoder, asked once per process; null until then. */
+    private static volatile Boolean hardwareHevc;
+
+    static boolean hasHardwareHevc() {
+        Boolean known = hardwareHevc;
+        if (known == null) {
+            known = findHardwareHevc();
+            hardwareHevc = known;
+        }
+        return known;
+    }
+
+    /** Can't tell counts as none, which leaves TikTok's own start as it is. */
+    private static boolean findHardwareHevc() {
+        try {
+            for (MediaCodecInfo codec : new MediaCodecList(MediaCodecList.REGULAR_CODECS).getCodecInfos()) {
+                if (codec.isEncoder() || !decodesHevc(codec) || !inHardware(codec)) continue;
+                String name = codec.getName();
+                Logger.printInfo(() -> "Allow hardware decoding at startup: the phone decodes HEVC with " + name);
+                return true;
+            }
+            Logger.printInfo(() -> "Allow hardware decoding at startup: no hardware HEVC decoder, "
+                    + "so TikTok's software start stays");
+        } catch (RuntimeException unreadable) {
+            Logger.printException(() -> "Allow hardware decoding at startup: couldn't list the phone's decoders",
+                    unreadable);
+        }
+        return false;
+    }
+
+    private static boolean decodesHevc(MediaCodecInfo codec) {
+        for (String type : codec.getSupportedTypes()) {
+            if (MediaFormat.MIMETYPE_VIDEO_HEVC.equalsIgnoreCase(type)) return true;
+        }
+        return false;
+    }
+
+    /** Android 10 and later say so themselves; before that, Android's own software decoders go by name. */
+    private static boolean inHardware(MediaCodecInfo codec) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) return codec.isHardwareAccelerated();
+        String name = codec.getName().toLowerCase(Locale.US);
+        return !name.startsWith("omx.google.") && !name.startsWith("c2.android.") && !name.contains(".sw.");
     }
 
     /**
@@ -608,6 +661,7 @@ public final class PlaybackQuality {
         }
         parsedForTests = 0;
         meteredState = null;
+        hardwareHevc = null;
     }
 
     /**

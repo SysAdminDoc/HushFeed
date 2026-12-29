@@ -1,6 +1,8 @@
 package app.morphe.extension.tiktok.playback;
 
 import static org.junit.Assert.*;
+import android.media.MediaCodecInfo;
+import android.media.MediaFormat;
 import android.os.Looper;
 import app.morphe.extension.tiktok.SettingsContextRule;
 import app.morphe.extension.shared.Utils;
@@ -21,6 +23,8 @@ import org.robolectric.RuntimeEnvironment;
 import org.robolectric.Shadows;
 import org.robolectric.annotation.Config;
 import org.robolectric.annotation.GraphicsMode;
+import org.robolectric.shadows.MediaCodecInfoBuilder;
+import org.robolectric.shadows.ShadowMediaCodecList;
 
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 28)
@@ -363,7 +367,23 @@ public class PlaybackQualityTest {
                 .getJSONArray("dynamic_video_list").getJSONObject(0).getString("gear_name"));
     }
 
+    /** A video decoder as Android lists it: its name, its type and (Android 10 on) whether it's hardware. */
+    private static void addDecoder(String name, String type, boolean hardware) {
+        ShadowMediaCodecList.addCodec(MediaCodecInfoBuilder.newBuilder()
+                .setName(name)
+                .setIsEncoder(false)
+                .setIsHardwareAccelerated(hardware)
+                .setIsSoftwareOnly(!hardware)
+                .setCapabilities(MediaCodecInfoBuilder.CodecCapabilitiesBuilder.newBuilder()
+                        .setMediaFormat(MediaFormat.createVideoFormat(type, 1080, 1920))
+                        .setIsEncoder(false)
+                        .setColorFormats(new int[]{MediaCodecInfo.CodecCapabilities.COLOR_FormatYUV420Flexible})
+                        .build())
+                .build());
+    }
+
     @Test public void onlyTheStartupSoftwareWindowIsRemovedAndOnlyWhileEnabled() {
+        addDecoder("c2.qti.hevc.decoder", MediaFormat.MIMETYPE_VIDEO_HEVC, true);
         assertFalse(Settings.HARDWARE_DECODE.get());
         SettingsStatus.playbackQualityEnabled = true;
         assertEquals(4, PlaybackQuality.startupSoftwareLimit(1, 4));
@@ -376,6 +396,34 @@ public class PlaybackQualityTest {
         assertEquals(0, PlaybackQuality.startupSoftwareLimit(1, 0));
         SettingsStatus.playbackQualityEnabled = false;
         assertEquals(4, PlaybackQuality.startupSoftwareLimit(1, 4));
+    }
+
+    @Test public void aPhoneWithoutAHardwareHevcDecoderKeepsTikToksSoftwareStart() {
+        SettingsStatus.playbackQualityEnabled = true;
+        Settings.HARDWARE_DECODE.save(true);
+        // Android's own software HEVC decoder and a hardware one for H.264 only.
+        addDecoder("c2.android.hevc.decoder", MediaFormat.MIMETYPE_VIDEO_HEVC, false);
+        addDecoder("OMX.google.hevc.decoder", MediaFormat.MIMETYPE_VIDEO_HEVC, false);
+        addDecoder("c2.qti.avc.decoder", MediaFormat.MIMETYPE_VIDEO_AVC, true);
+        assertEquals(4, PlaybackQuality.startupSoftwareLimit(1, 4));
+    }
+
+    // Android lists a process's decoders once, so each list below is its own test.
+    @Config(sdk = 33)
+    @Test public void onAndroidTenAndLaterAVendorDecoderAndroidCallsSoftwareKeepsTheStart() {
+        SettingsStatus.playbackQualityEnabled = true;
+        Settings.HARDWARE_DECODE.save(true);
+        // A vendor name, but Android's own answer counts, not the name.
+        addDecoder("c2.exynos.hevc.decoder.sw", MediaFormat.MIMETYPE_VIDEO_HEVC, false);
+        assertEquals(4, PlaybackQuality.startupSoftwareLimit(1, 4));
+    }
+
+    @Config(sdk = 33)
+    @Test public void onAndroidTenAndLaterAHardwareHevcDecoderSkipsTheStart() {
+        SettingsStatus.playbackQualityEnabled = true;
+        Settings.HARDWARE_DECODE.save(true);
+        addDecoder("c2.exynos.hevc.decoder", MediaFormat.MIMETYPE_VIDEO_HEVC, true);
+        assertEquals(0, PlaybackQuality.startupSoftwareLimit(1, 4));
     }
 
     @Test public void standalonePatchShowsPlaybackChoice() throws Exception {

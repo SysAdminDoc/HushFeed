@@ -72,6 +72,7 @@ Every Hushfeed release, newest first.
 
 ### Changes
 
+* `Allow hardware decoding at startup` checks that your phone has a hardware HEVC decoder first. On a phone without one, the first videos after TikTok starts keep TikTok's own software decoding.
 * Hushfeed now patches TikTok 48.4.2, and only that build. 48.3.3 isn't supported anymore. Get the 48.4.2 bundle or APK from APKMirror and patch it with your usual signing key so your login and settings come along.
 * Bundles from here on need Morphe Manager 2.13.0 or newer, or morphe-desktop 2.9.0 on a computer. Hushfeed is now built against Morphe patcher 2.9.2, the one those two ship, and older Managers won't load it.
 * `Freeze TikTok's experiments` also holds the combined settings request TikTok sends at start, which carries its general, compliance and LIVE settings. Before, only the experiment settings were kept, so those could still change under the freeze.

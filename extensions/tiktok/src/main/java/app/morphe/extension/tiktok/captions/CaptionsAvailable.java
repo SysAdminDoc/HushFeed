@@ -97,6 +97,27 @@ public final class CaptionsAvailable {
     }
 
     /**
+     * Whether TikTok's caption layer treats a video's own captions as replaced by a translation,
+     * after TikTok answered {@code translated} (#786). With TikTok's Always translate posts on, a
+     * video TikTok can't translate (no track in the target language and no live translation for
+     * it) still reads as translated, and the layer then hides its captions as a foreign language.
+     * On an account TikTok gives no translations every caption vanished. While the setting is on,
+     * that video keeps its own captions. {@code shown} is what TikTok hands its question as the
+     * translation already showing, and a yes there leaves TikTok's answer as it is.
+     */
+    public static int foreignOriginal(Object shown, int translated) {
+        if (translated == 0 || Boolean.TRUE.equals(shown)) return translated;
+        try {
+            if (!keepAvailable()) return translated;
+            HookStatus.bound(HOOK_FAMILY, "kept the captions of a video TikTok can't translate");
+            return 0;
+        } catch (Exception ex) {
+            Logger.printDebug(() -> "[CaptionsAvailable] left the captions of an untranslated video to TikTok", ex);
+            return translated;
+        }
+    }
+
+    /**
      * Whether TikTok's own lookup finds a track: one whose language id is the original caption
      * language's. The export's Captions line asks the same question.
      */

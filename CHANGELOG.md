@@ -65,6 +65,7 @@ Every Hushfeed release, newest first.
 * `Open the comments at full height` no longer fails on a strict patch run (morphe-desktop's `--validate`). TikTok's comment panel has more than one method of the shape it looks for, and a strict run refuses to pick one. Thanks to @toidicakhia (#811).
 * `Block suggested video notifications` no longer leaves TikTok's push messages unanswered. A dropped suggestion now posts a blank, silent notice that's gone again in a second and a half, with no sound, icon or badge. Android lowers the priority of an app whose urgent pushes never show anything, and that could hold back LIVE alerts while the phone is locked (#699).
 * With `Hide the floating Inbox count` on, the count on the Inbox tab shows up again right after TikTok opens. Hiding the bubble also skipped the setup that keeps that count current, so it came late, or only after you opened the Inbox, and could stay missing after Clear display went off (#717).
+* With `Keep captions available` on, turning on TikTok's `Always translate posts` no longer makes captions vanish. A video TikTok can't translate read as translated anyway, so TikTok hid its captions as a foreign language, and on an account that gets no translations every caption disappeared. Those videos now keep their own captions (#786).
 
 ### Changes
 

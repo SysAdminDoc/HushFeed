@@ -15,9 +15,11 @@ import com.android.tools.smali.dexlib2.Opcodes
 import com.android.tools.smali.dexlib2.builder.BuilderOffsetInstruction
 import com.android.tools.smali.dexlib2.iface.ClassDef
 import com.android.tools.smali.dexlib2.iface.Method
+import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.NarrowLiteralInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.RegisterRangeInstruction
+import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import com.android.tools.smali.dexlib2.immutable.ImmutableMethod
 import com.android.tools.smali.dexlib2.immutable.ImmutableMethodImplementation
@@ -72,6 +74,62 @@ class CaptionsAvailableAnchorsTest {
             checkControlsGuard(version, question)
         }
     }
+
+    /**
+     * #786: the caption layer that hides a video's own captions as foreign, one per declared build.
+     * Its translated-or-not question is TikTok's (it checks for OVERRIDE_TO_TRANSLATED), and the
+     * hook hands the question's Boolean and its answer to the extension right after the answer.
+     */
+    @Test
+    fun `each build's caption layer asks TikTok's translated question and the hook fits after it`() {
+        Fixtures.forEachDeclared { apk ->
+            val version = Fixtures.versionOf(apk)
+            val container = Fixtures.dexContainer(apk, Opcodes.getDefault())
+            val classes = HashMap<String, ClassDef>()
+            for (entry in container.dexEntryNames) {
+                for (classDef in container.getEntry(entry)!!.dexFile.classes) classes[classDef.type] = classDef
+            }
+            val layers = classes.values.flatMap { classDef ->
+                classDef.methods.filter { CaptionDisplayStateFingerprint.takes(it, classDef) }
+            }
+            assertEquals("$version: caption layers ${layers.map { "${it.definingClass}->${it.name}" }}", 1, layers.size)
+            val native = layers.single()
+            val before = native.implementation!!.instructions.toList()
+            val answer = native.translatedAnswer()
+            val question = before[answer - 1].getReference<MethodReference>()!!
+            val asked = classes.getValue(question.definingClass).methods.single {
+                it.name == question.name &&
+                    it.parameterTypes.map { type -> type.toString() } == question.parameterTypes.map { type -> type.toString() }
+            }
+            val fields = asked.implementation!!.instructions.mapNotNull { it.getReference<FieldReference>()?.name }
+            assertTrue("$version: ${question.definingClass}->${question.name} checks for a forced translation",
+                "OVERRIDE_TO_TRANSLATED" in fields)
+
+            val patched = MutableMethod(native)
+            patched.keepForeignOriginal(PATCH)
+            val after = patched.implementation!!.instructions.toList()
+            assertEquals("$version: two instructions added", before.size + 2, after.size)
+            val call = after[answer + 1]
+            assertEquals(Opcode.INVOKE_STATIC, call.opcode)
+            val target = call.getReference<MethodReference>()!!
+            assertEquals(CAPTIONS_AVAILABLE, target.definingClass)
+            assertEquals("foreignOriginal", target.name)
+            assertEquals(listOf("Ljava/lang/Object;", "I"), target.parameterTypes.map { it.toString() })
+            assertEquals("I", target.returnType)
+            val result = (before[answer] as OneRegisterInstruction).registerA
+            val boolean = (before[answer - 1] as FiveRegisterInstruction).registerD
+            assertEquals("$version: the question's Boolean goes in", boolean, (call as FiveRegisterInstruction).registerC)
+            assertEquals("$version: and its answer", result, call.registerD)
+            assertEquals(Opcode.MOVE_RESULT, after[answer + 2].opcode)
+            assertEquals("$version: the extension's answer replaces it", result, (after[answer + 2] as OneRegisterInstruction).registerA)
+            assertEquals("$version: TikTok's code around the hook", before.map { kind(it.opcode) },
+                (after.take(answer + 1) + after.drop(answer + 3)).map { kind(it.opcode) })
+            assertEquals(emptyList<BridgeTypeFlow.Problem>(), BridgeTypeFlow.check(patched))
+        }
+    }
+
+    /** A goto the insert pushed past its reach is widened, and is still the same goto. */
+    private fun kind(opcode: Opcode) = if (opcode == Opcode.GOTO_16 || opcode == Opcode.GOTO_32) Opcode.GOTO else opcode
 
     private fun checkRowHook(version: String, native: Method) {
         val before = native.implementation!!.instructions.toList()

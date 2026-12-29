@@ -99,6 +99,28 @@ public class CaptionsAvailableTest {
         assertFalse(CaptionsAvailable.captionControls());
     }
 
+    /**
+     * #786: with Always translate posts on, TikTok's caption layer reads a video it can't translate
+     * as translated and hides its captions as foreign. The switch keeps them, and leaves alone a
+     * video TikTok says shows a translation and one it never called translated.
+     */
+    @Test
+    public void aVideoTikTokCantTranslateKeepsItsOwnCaptions() {
+        assertEquals("off, TikTok hides them", 1, CaptionsAvailable.foreignOriginal(null, 1));
+
+        Settings.KEEP_CAPTIONS_AVAILABLE.save(true);
+        assertEquals("on, the video's own captions stay", 0, CaptionsAvailable.foreignOriginal(null, 1));
+        assertEquals("a translation TikTok says shows", 1, CaptionsAvailable.foreignOriginal(Boolean.TRUE, 1));
+        assertEquals("not translated in the first place", 0, CaptionsAvailable.foreignOriginal(null, 0));
+        assertEquals(0, CaptionsAvailable.foreignOriginal(Boolean.FALSE, 0));
+
+        String report = String.join("\n", HookStatus.report());
+        assertTrue(report, report.contains("captions available"));
+
+        PausedProcess.set(true);
+        assertEquals("paused, TikTok's answer", 1, CaptionsAvailable.foreignOriginal(null, 1));
+    }
+
     @Test
     public void aPausedHushfeedLeavesTikTokAlone() {
         Settings.KEEP_CAPTIONS_AVAILABLE.save(true);

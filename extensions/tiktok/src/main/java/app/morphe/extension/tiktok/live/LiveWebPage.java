@@ -12,7 +12,12 @@ import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.net.Uri;
 
+import java.lang.ref.WeakReference;
+import java.util.ArrayList;
+import java.util.Iterator;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -29,13 +34,19 @@ import app.morphe.extension.tiktok.settings.SettingsStatus;
  * preview, a search result, the LIVE feed) opens TikTok's sign-in screen, and letting the room
  * open anyway doesn't help: TikTok's server answers a signed-out viewer "Please login first" and
  * closes the room within half a minute. tiktok.com plays the same room signed out, so with the
- * switch on a signed-out tap opens the room's web page in the phone's browser instead.
+ * switch on a signed-out tap opens the room's web page instead: in a full-screen page of
+ * Hushfeed's own ({@link LiveWebView}), or in the phone's browser when that can't open.
  *
  * <p>The patch calls {@link #enterRoom}, {@link #enterRoomWith} or {@link #enterLiveFeed} first
  * thing in each way in, with what that way was handed, and {@link #signedOutTap} on the branch
  * TikTok takes when its own sign-in check says no, right where it would build the sign-in
  * screen. Signed in, that branch never runs, so nothing changes. When the host can't be told
  * from what the tap carried, TikTok's sign-in screen shows as before.
+ *
+ * <p>Some ways in carry no handle in the enter config. A link names the host only in the
+ * string LiveHostWatch is handed beside it ({@link #nameHost}), a profile's LIVE ring in the
+ * person it opens from ({@link #nameHostFrom}), and a search Users row only by the person's id,
+ * which {@link #noteSearchUser} pairs with the handle as each row is shown.
  */
 @SuppressWarnings("unused")
 public final class LiveWebPage {
@@ -47,8 +58,22 @@ public final class LiveWebPage {
     /** The longest handle accepted; TikTok's own limit is shorter. */
     private static final int LONGEST_HANDLE = 64;
 
+    /** How many enter configs a host is kept named for, newest last. */
+    private static final int NAMED_KEPT = 16;
+    /** How many people's handles are kept by their user id, newest last. */
+    private static final int PEOPLE_KEPT = 64;
+
     /** What the last way into a room on this thread was handed, until its sign-in branch reads it. */
     private static final ThreadLocal<Object[]> PENDING = new ThreadLocal<>();
+    /** Enter configs (held weakly) and the host something named for each before it was opened. */
+    private static final List<Named> NAMED = new ArrayList<>();
+    /** Handles by user id, of the people search rows and profiles showed while signed out. */
+    private static final Map<String, String> PEOPLE = new LinkedHashMap<String, String>(16, 0.75f, true) {
+        @Override
+        protected boolean removeEldestEntry(Map.Entry<String, String> eldest) {
+            return size() > PEOPLE_KEPT;
+        }
+    };
     private static volatile boolean loggedOpen;
     private static volatile boolean loggedNoHost;
 
@@ -78,6 +103,110 @@ public final class LiveWebPage {
         hold(context, LIVE_FEED, null);
     }
 
+    /**
+     * A link's way in (LiveHostWatch's watchLive and watchLiveFromSchemaNoLogin): {@code handle}
+     * is the unique_id the link named, which the enter config handed on with it never carries.
+     */
+    public static void nameHost(Object config, String handle) {
+        try {
+            if (watching()) name(config, handle(handle));
+        } catch (Throwable problem) {
+            Logger.printException(() -> "Watch LIVEs signed out: couldn't note the link's host", problem);
+        }
+    }
+
+    /** A profile's LIVE ring: {@code user} is the person whose LIVE {@code config} opens. */
+    public static void nameHostFrom(Object user, Object config) {
+        try {
+            if (!watching()) return;
+            String host = handle(Reflect.string(user, "getUniqueId", "uniqueId"));
+            name(config, host);
+            rememberPerson(user, host);
+        } catch (Throwable problem) {
+            Logger.printException(() -> "Watch LIVEs signed out: couldn't note the profile's host", problem);
+        }
+    }
+
+    /**
+     * A search Users row was shown. Its LIVE ring opens the room with only the person's id in the
+     * enter config, so the handle is kept by that id for the tap.
+     */
+    public static void noteSearchUser(Object searchUser) {
+        try {
+            if (!watching()) return;
+            Object user = Reflect.property(searchUser, "getUser", "user");
+            rememberPerson(user, handle(Reflect.string(user, "getUniqueId", "uniqueId")));
+        } catch (Throwable problem) {
+            Logger.printException(() -> "Watch LIVEs signed out: couldn't note a search row's person", problem);
+        }
+    }
+
+    /** True while a signed-out tap would open a LIVE's page, the only time a host is worth noting. */
+    private static boolean watching() {
+        return enabled() && SignedInUser.confirmedGuest();
+    }
+
+    private static void name(Object config, String host) {
+        if (config == null || host == null) return;
+        synchronized (NAMED) {
+            for (Iterator<Named> each = NAMED.iterator(); each.hasNext(); ) {
+                Object held = each.next().config.get();
+                if (held == null || held == config) each.remove();
+            }
+            NAMED.add(new Named(config, host));
+            while (NAMED.size() > NAMED_KEPT) NAMED.remove(0);
+        }
+    }
+
+    /** The host named for this very enter config, or null. */
+    private static String named(Object config) {
+        if (config == null) return null;
+        synchronized (NAMED) {
+            for (int i = NAMED.size() - 1; i >= 0; i--) {
+                Named entry = NAMED.get(i);
+                if (entry.config.get() == config) return entry.host;
+            }
+        }
+        return null;
+    }
+
+    private static void rememberPerson(Object user, String host) {
+        if (host == null) return;
+        String id = Reflect.string(user, "getUid", "uid");
+        if (id == null) return;
+        synchronized (PEOPLE) {
+            PEOPLE.put(id, host);
+        }
+    }
+
+    /** The handle of the person the enter config names by id (the room's host), if one was shown. */
+    private static String person(Object config) {
+        Object rooms = Reflect.readField(config, "mRoomsData");
+        String id = text(Reflect.readField(rooms, "userId"));
+        if (id == null) id = text(Reflect.readField(Reflect.readField(config, "mSearchData"), "uid"));
+        if (id == null) return null;
+        synchronized (PEOPLE) {
+            return PEOPLE.get(id);
+        }
+    }
+
+    private static String text(Object value) {
+        if (value == null) return null;
+        String text = value.toString().trim();
+        return text.isEmpty() ? null : text;
+    }
+
+    /** An enter config, held weakly so a room never opened is let go, and its host. */
+    private static final class Named {
+        final WeakReference<Object> config;
+        final String host;
+
+        Named(Object config, String host) {
+            this.config = new WeakReference<>(config);
+            this.host = host;
+        }
+    }
+
     private static void hold(Context context, Object config, Object item) {
         try {
             // Only a signed-out viewer reaches the branch that reads this; anyone else would leave
@@ -95,8 +224,8 @@ public final class LiveWebPage {
 
     /**
      * TikTok's sign-in check said no on a way into a room, and it's about to open its sign-in
-     * screen. True when the room's web page opened in the browser instead, and TikTok returns
-     * without the sign-in screen; false leaves TikTok to show it.
+     * screen. True when the room's web page opened instead, and TikTok returns without the
+     * sign-in screen; false leaves TikTok to show it.
      */
     public static boolean signedOutTap() {
         Object[] entry = PENDING.get();
@@ -108,7 +237,9 @@ public final class LiveWebPage {
             if (page == null) {
                 if (!loggedNoHost) {
                     loggedNoHost = true;
-                    Logger.printInfo(() -> "Watch LIVEs signed out: the LIVE tapped named no host, so TikTok's sign-in shows");
+                    String carried = carried(entry[1], entry[2]);
+                    Logger.printInfo(() -> "Watch LIVEs signed out: the LIVE tapped named no host (it carried "
+                            + carried + "), so TikTok's sign-in shows");
                 }
                 return false;
             }
@@ -116,7 +247,7 @@ public final class LiveWebPage {
             boolean opened = open(context, page);
             if (opened && !loggedOpen) {
                 loggedOpen = true;
-                Logger.printInfo(() -> "Watch LIVEs signed out: opened " + page + " in the browser");
+                Logger.printInfo(() -> "Watch LIVEs signed out: opened " + page);
             }
             return opened;
         } catch (Throwable problem) {
@@ -133,12 +264,34 @@ public final class LiveWebPage {
 
     /**
      * The host's handle from what a way into a room was handed: the room the enter config was
-     * opened with, the host details its opener passed along, the room data it came with, then
-     * the item beside it. Null when none of them names the host.
+     * opened with, the host details its opener passed along, the room data it came with, a host
+     * named for the config before it got here, the item beside it, then the person the config
+     * names by id. Null when none of them names the host.
      */
     static String hostOf(Object config, Object item) {
         String host = fromEnterConfig(config);
-        return host != null ? host : fromItem(item);
+        if (host == null) host = named(config);
+        if (host == null) host = fromItem(item);
+        if (host == null) host = person(config);
+        return host;
+    }
+
+    /** What a tap that named no host carried, by field name only, for the log. */
+    static String carried(Object config, Object item) {
+        StringBuilder out = new StringBuilder();
+        Object rooms = Reflect.readField(config, "mRoomsData");
+        if (config == null) out.append("no enter config");
+        else if (rooms == null) out.append("no mRoomsData");
+        else {
+            for (String field : new String[]{"enterRoomCache", "configRoomExtraInfo", "preLoadRoomInfo", "userId"}) {
+                Object value = Reflect.readField(rooms, field);
+                boolean present = value != null && !(value instanceof String && ((String) value).trim().isEmpty());
+                if (present) out.append(out.length() == 0 ? "" : ", ").append(field);
+            }
+            if (out.length() == 0) out.append("an empty mRoomsData");
+        }
+        out.append("; item ").append(item == null ? "none" : item.getClass().getSimpleName());
+        return out.toString();
     }
 
     private static String fromEnterConfig(Object config) {
@@ -220,12 +373,18 @@ public final class LiveWebPage {
         return value;
     }
 
+    /** Opens {@code page} in a page of Hushfeed's own, else the browser. False when neither opened. */
+    static boolean open(Context context, Uri page) {
+        if (LiveWebView.show(context, page)) return true;
+        return openInBrowser(context, page);
+    }
+
     /**
      * Opens {@code page} in a browser. TikTok claims tiktok.com/@... addresses for itself, so the
      * view is sent to a browser by name: the one that opens TikTok's LIVE page (an address TikTok
      * doesn't claim) by default, else the first that can. False when the phone has none.
      */
-    static boolean open(Context context, Uri page) {
+    static boolean openInBrowser(Context context, Uri page) {
         if (context == null) return false;
         String browser = browser(context);
         if (browser == null) {

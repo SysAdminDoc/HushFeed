@@ -11,9 +11,14 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import android.app.Activity;
+import android.app.Dialog;
 import android.content.ComponentName;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.view.ViewGroup;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
 
 import app.morphe.extension.shared.Utils;
 import app.morphe.extension.tiktok.SettingsContextRule;
@@ -30,6 +35,8 @@ import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.Shadows;
 import org.robolectric.annotation.Config;
+import org.robolectric.shadows.ShadowDialog;
+import org.robolectric.shadows.ShadowLooper;
 import org.robolectric.shadows.ShadowPackageManager;
 
 /**
@@ -37,7 +44,8 @@ import org.robolectric.shadows.ShadowPackageManager;
  * have: EnterRoomConfig.mRoomsData, RoomsData.enterRoomCache / configRoomExtraInfo /
  * preLoadRoomInfo, the LIVE Room's owner (a LIVE User whose username field is the server's
  * display_id), ConfigRoomExtraInfo.username, Aweme.getAuthor() and LiveRoomStruct.owner (profile
- * Users with getUniqueId()).
+ * Users with getUniqueId()), RoomsData.userId, EnterRoomConfig.mSearchData with its uid, the
+ * profile User's getUid() and SearchUser.getUser().
  */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 28)
@@ -46,8 +54,9 @@ public class LiveWebPageTest {
 
     private static final String BROWSER = "org.example.browser";
 
-    public static final class EnterRoomConfig { Object mRoomsData; }
-    public static final class RoomsData { Object enterRoomCache; Object configRoomExtraInfo; String preLoadRoomInfo; }
+    public static final class EnterRoomConfig { Object mRoomsData; Object mSearchData; }
+    public static final class RoomsData { Object enterRoomCache; Object configRoomExtraInfo; String preLoadRoomInfo; String userId; }
+    public static final class SearchWrapData { String uid; }
     public static final class Room { Object owner; }
     public static final class ConfigRoomExtraInfo { String username; String nickName; }
 
@@ -62,10 +71,19 @@ public class LiveWebPageTest {
 
     public static final class ProfileUser {
         String uniqueId;
+        String uid;
         String nickname = "Shown Name";
         ProfileUser(String uniqueId) { this.uniqueId = uniqueId; }
+        ProfileUser(String uniqueId, String uid) { this.uniqueId = uniqueId; this.uid = uid; }
         public String getUniqueId() { return uniqueId; }
+        public String getUid() { return uid; }
         public String getNickname() { return nickname; }
+    }
+
+    public static final class SearchUser {
+        final ProfileUser user;
+        SearchUser(ProfileUser user) { this.user = user; }
+        public ProfileUser getUser() { return user; }
     }
 
     public static final class Aweme {
@@ -89,6 +107,7 @@ public class LiveWebPageTest {
     }
 
     @After public void restore() {
+        LiveWebView.refuseForTests = false;
         SettingsStatus.liveSignedOutEnabled = statusBefore;
         Settings.LIVE_SIGNED_OUT.resetToDefault();
         SignedInUser.idForTests = null;
@@ -120,6 +139,18 @@ public class LiveWebPageTest {
         ConfigRoomExtraInfo info = new ConfigRoomExtraInfo();
         info.username = username;
         return info;
+    }
+
+    private static EnterRoomConfig byUserId(String userId) {
+        EnterRoomConfig config = config(null, null, null);
+        ((RoomsData) config.mRoomsData).userId = userId;
+        return config;
+    }
+
+    /** The WebView the page of its own shows, from the dialog it sits in. */
+    private static WebView webIn(Dialog dialog) {
+        ViewGroup content = dialog.getWindow().findViewById(android.R.id.content);
+        return (WebView) content.getChildAt(0);
     }
 
     /** A browser as a phone carries one: an activity that takes https web links. */
@@ -157,12 +188,96 @@ public class LiveWebPageTest {
     }
 
     @Test
-    public void aSignedOutTapOpensTheRoomsPageInTheBrowser() {
+    public void theHostIsNamedBeforeTheWayInWhenTheEnterConfigDoesNotCarryIt() {
+        // A link: LiveHostWatch is handed the handle beside a config that never carries it.
+        EnterRoomConfig linked = new EnterRoomConfig();
+        LiveWebPage.nameHost(linked, "@grace");
+        assertEquals("grace", LiveWebPage.hostOf(linked, "grace"));
+        assertNull("only that config is named", LiveWebPage.hostOf(new EnterRoomConfig(), null));
+        assertNull("a bare string beside a config isn't read as a handle", LiveWebPage.hostOf(new EnterRoomConfig(), "others_homepage"));
+
+        // A profile's LIVE ring: the person it opens from.
+        EnterRoomConfig profile = byUserId("4242");
+        LiveWebPage.nameHostFrom(new ProfileUser("henry", "4242"), profile);
+        assertEquals("henry", LiveWebPage.hostOf(profile, null));
+
+        // A search Users row: shown first, then its LIVE ring opens with only the person's id.
+        LiveWebPage.noteSearchUser(new SearchUser(new ProfileUser("ivy.v", "7777")));
+        assertEquals("ivy.v", LiveWebPage.hostOf(byUserId("7777"), "general_search"));
+        EnterRoomConfig searched = new EnterRoomConfig();
+        SearchWrapData search = new SearchWrapData();
+        search.uid = "7777";
+        searched.mSearchData = search;
+        assertEquals("ivy.v", LiveWebPage.hostOf(searched, null));
+        assertNull("nobody shown with that id", LiveWebPage.hostOf(byUserId("9999"), null));
+        assertEquals("userId; item String", LiveWebPage.carried(byUserId("9999"), "general_search"));
+
+        // Signed in, nothing is noted.
+        SignedInUser.idForTests = "123";
+        EnterRoomConfig signedIn = new EnterRoomConfig();
+        LiveWebPage.nameHost(signedIn, "jack");
+        LiveWebPage.noteSearchUser(new SearchUser(new ProfileUser("kate", "8888")));
+        SignedInUser.idForTests = "";
+        assertNull(LiveWebPage.hostOf(signedIn, null));
+        assertNull(LiveWebPage.hostOf(byUserId("8888"), null));
+    }
+
+    @Test
+    public void aSignedOutTapOpensTheRoomsPageInAPageOfItsOwn() {
         try (var controller = Robolectric.buildActivity(Activity.class).setup()) {
             Activity activity = controller.get();
             Utils.setContext(activity);
             installBrowser(activity);
 
+            LiveWebPage.enterRoomWith(activity, config(liveUser("alice", null), null, null), "share");
+            assertTrue(LiveWebPage.signedOutTap());
+            Dialog page = ShadowDialog.getLatestDialog();
+            assertTrue(page.isShowing());
+            WebView web = webIn(page);
+            assertEquals("https://www.tiktok.com/@alice/live", Shadows.shadowOf(web).getLastLoadedUrl());
+            WebSettings settings = web.getSettings();
+            assertTrue(settings.getUserAgentString().startsWith("Mozilla/5.0 (Windows NT 10.0; Win64; x64)"));
+            assertTrue(settings.getUseWideViewPort());
+            assertTrue(settings.getLoadWithOverviewMode());
+            assertTrue(settings.getJavaScriptEnabled());
+            assertTrue(settings.getDomStorageEnabled());
+            assertFalse(settings.getMediaPlaybackRequiresUserGesture());
+            assertNull("nothing goes to the browser", Shadows.shadowOf(activity).getNextStartedActivity());
+
+            // The page stays on tiktok.com: another site or an app address never replaces it.
+            WebViewClient client = Shadows.shadowOf(web).getWebViewClient();
+            assertFalse(client.shouldOverrideUrlLoading(web, "https://www.tiktok.com/login?redirect_url=x"));
+            assertTrue(client.shouldOverrideUrlLoading(web, "https://example.com/"));
+            assertTrue(client.shouldOverrideUrlLoading(web, "snssdk1233://live?room_id=1"));
+
+            // Back closes it.
+            page.onBackPressed();
+            ShadowLooper.idleMainLooper();
+            assertFalse(page.isShowing());
+
+            LiveWebPage.enterLiveFeed(activity);
+            assertTrue(LiveWebPage.signedOutTap());
+            Dialog feed = ShadowDialog.getLatestDialog();
+            assertEquals("https://www.tiktok.com/live", Shadows.shadowOf(webIn(feed)).getLastLoadedUrl());
+            feed.dismiss();
+            ShadowLooper.idleMainLooper();
+
+            // A tap that named no host leaves TikTok's sign-in screen to show.
+            LiveWebPage.enterRoom(activity, new EnterRoomConfig());
+            assertFalse(LiveWebPage.signedOutTap());
+            assertEquals(feed, ShadowDialog.getLatestDialog());
+            assertNull(Shadows.shadowOf(activity).getNextStartedActivity());
+        }
+    }
+
+    @Test
+    public void theBrowserTakesTheLiveWithoutAWebViewOrWhenThePageFails() {
+        try (var controller = Robolectric.buildActivity(Activity.class).setup()) {
+            Activity activity = controller.get();
+            Utils.setContext(activity);
+            installBrowser(activity);
+
+            LiveWebView.refuseForTests = true;
             LiveWebPage.enterRoomWith(activity, config(liveUser("alice", null), null, null), "share");
             assertTrue(LiveWebPage.signedOutTap());
             Intent sent = Shadows.shadowOf(activity).getNextStartedActivity();
@@ -172,15 +287,30 @@ public class LiveWebPageTest {
             assertEquals("https://www.tiktok.com/@alice/live", sent.getDataString());
             assertTrue(sent.hasCategory(Intent.CATEGORY_BROWSABLE));
 
-            LiveWebPage.enterLiveFeed(activity);
+            LiveWebView.refuseForTests = false;
+            LiveWebPage.enterRoomWith(activity, config(liveUser("bob", null), null, null), "share");
             assertTrue(LiveWebPage.signedOutTap());
-            assertEquals("https://www.tiktok.com/live", Shadows.shadowOf(activity).getNextStartedActivity().getDataString());
-
-            // A tap that named no host leaves TikTok's sign-in screen to show.
-            LiveWebPage.enterRoom(activity, new EnterRoomConfig());
-            assertFalse(LiveWebPage.signedOutTap());
-            assertNull(Shadows.shadowOf(activity).getNextStartedActivity());
+            Dialog page = ShadowDialog.getLatestDialog();
+            WebView web = webIn(page);
+            Shadows.shadowOf(web).getWebViewClient().onReceivedError(web, WebViewClient.ERROR_HOST_LOOKUP,
+                    "net::ERR_NAME_NOT_RESOLVED", "https://www.tiktok.com/@bob/live");
+            ShadowLooper.idleMainLooper();
+            assertFalse(page.isShowing());
+            Intent fallback = Shadows.shadowOf(activity).getNextStartedActivity();
+            assertNotNull(fallback);
+            assertEquals(BROWSER, fallback.getPackage());
+            assertEquals("https://www.tiktok.com/@bob/live", fallback.getDataString());
         }
+    }
+
+    @Test
+    public void theDesktopUserAgentKeepsTheWebViewsChromeVersion() {
+        String mobile = "Mozilla/5.0 (Linux; Android 16; sdk_gphone64_x86_64 Build/BP2A; wv) AppleWebKit/537.36 "
+                + "(KHTML, like Gecko) Version/4.0 Chrome/138.0.7204.179 Mobile Safari/537.36";
+        assertEquals("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) "
+                + "Chrome/138.0.0.0 Safari/537.36", LiveWebView.desktopUserAgent(mobile));
+        assertTrue(LiveWebView.desktopUserAgent(null).contains("Chrome/" + LiveWebView.FALLBACK_CHROME + ".0.0.0"));
+        assertTrue(LiveWebView.desktopUserAgent("Dalvik/2.1.0").contains("Chrome/" + LiveWebView.FALLBACK_CHROME + ".0.0.0"));
     }
 
     @Test

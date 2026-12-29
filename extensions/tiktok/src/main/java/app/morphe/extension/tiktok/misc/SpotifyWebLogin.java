@@ -22,10 +22,8 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
 import java.lang.reflect.Field;
-import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
-import java.lang.reflect.Proxy;
 
 import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.Utils;
@@ -330,74 +328,9 @@ public final class SpotifyWebLogin {
         if (!loadPastTikTokHooks(web, client, page.toString())) web.loadUrl(page.toString());
     }
 
-    /**
-     * Gives the page and its client straight to the WebView's own provider. TikTok wraps every
-     * WebView's provider in a proxy ({@code WebViewHooker} on 48.4.2) whose delegates send a page
-     * from another site to a Custom Tab, so Spotify's sign-in left this dialog for the browser,
-     * twice, and the dialog stayed black (#569). The proxy keeps the provider it wraps in a field.
-     * False when the WebView isn't wrapped that way, and the caller loads the page as usual.
-     */
+    /** Loads the sign-in page past TikTok's WebView hooks (#569); false when the WebView isn't wrapped. */
     static boolean loadPastTikTokHooks(WebView web, WebViewClient client, String url) {
-        try {
-            Object provider = providerOf(web);
-            if (provider == null || !Proxy.isProxyClass(provider.getClass())) return false;
-            Object real = wrappedProvider(Proxy.getInvocationHandler(provider));
-            if (real == null) {
-                Logger.printInfo(() -> "Spotify sign-in: the WebView's wrapper holds no provider, loading through it");
-                return false;
-            }
-            Method setClient = real.getClass().getMethod("setWebViewClient", WebViewClient.class);
-            Method load = real.getClass().getMethod("loadUrl", String.class);
-            // The provider class comes from the WebView package and needn't be public.
-            setClient.setAccessible(true);
-            load.setAccessible(true);
-            setClient.invoke(real, client);
-            load.invoke(real, url);
-            Logger.printDebug(() -> "Spotify sign-in page opened past TikTok's WebView hooks");
-            return true;
-        } catch (Exception | LinkageError ex) {
-            Logger.printException(() -> "Spotify sign-in could not reach the WebView's own provider", ex);
-            return false;
-        }
-    }
-
-    /** The WebView's provider, read the way TikTok's own hook reads WebViewFactory when a plain read is refused. */
-    private static Object providerOf(WebView web) throws ReflectiveOperationException {
-        Field field;
-        try {
-            field = WebView.class.getDeclaredField("mProvider");
-        } catch (NoSuchFieldException refused) {
-            Method declaredField = Class.class.getDeclaredMethod("getDeclaredField", String.class);
-            field = (Field) declaredField.invoke(WebView.class, "mProvider");
-        }
-        if (field == null) return null;
-        field.setAccessible(true);
-        return field.get(web);
-    }
-
-    /** The provider a proxy's handler wraps: its {@code real} field, or failing that any field holding a WebViewProvider. */
-    static Object wrappedProvider(InvocationHandler handler) throws IllegalAccessException {
-        Object found = null;
-        for (Class<?> type = handler.getClass(); type != null && type != Object.class; type = type.getSuperclass()) {
-            for (Field field : type.getDeclaredFields()) {
-                if (Modifier.isStatic(field.getModifiers()) || field.getType().isPrimitive()) continue;
-                field.setAccessible(true);
-                Object value = field.get(handler);
-                if (value == null || !isWebViewProvider(value.getClass())) continue;
-                if ("real".equals(field.getName())) return value;
-                if (found == null) found = value;
-            }
-        }
-        return found;
-    }
-
-    private static boolean isWebViewProvider(Class<?> type) {
-        for (Class<?> at = type; at != null; at = at.getSuperclass()) {
-            for (Class<?> face : at.getInterfaces()) {
-                if ("android.webkit.WebViewProvider".equals(face.getName())) return true;
-            }
-        }
-        return false;
+        return WebViewPastHooks.load(web, client, null, url, "Spotify sign-in page");
     }
 
     /** Hands {@code reply} to the LoginActivity that asked, the way Android returns a result. */

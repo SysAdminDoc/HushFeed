@@ -159,8 +159,9 @@ public class AndroidTargetChangesGuardTest {
     /**
      * Addresses written into the payload, and what is done with them.
      *
-     * <p>Three are fetched: the opt-in update check's api.github.com address (#377), Spotify's
-     * sign-in page (SpotifyWebLogin, in a WebView) and Shazam's tag address (SongRecognition),
+     * <p>Four are fetched: the opt-in update check's api.github.com address (#377), Spotify's
+     * sign-in page (SpotifyWebLogin, in a WebView), a LIVE's tiktok.com page (LiveWebView, in a
+     * WebView, #823) and Shazam's tag address (SongRecognition),
      * whose public certificates are logged like any public CA's, so none needs a Certificate
      * Transparency opt-out. Every URL the media transport opens arrives from TikTok's own model objects, is
      * required to be https, and is re-resolved and re-checked on every redirect hop, so there is
@@ -173,12 +174,13 @@ public class AndroidTargetChangesGuardTest {
 
     static {
         REVIEWED_ADDRESSES.put("https://www.tiktok.com/@",
-                "not fetched: built for an ACTION_SEND extra handed to another installed app, and "
-                        + "finished as a host's LIVE page for an ACTION_VIEW intent sent to the "
-                        + "phone's browser by name (Watch LIVEs signed out)");
+                "built for an ACTION_SEND extra handed to another installed app, and finished as "
+                        + "a host's LIVE page that Watch LIVEs signed out loads in a WebView of its "
+                        + "own over https, a public tiktok.com certificate, or sends to the phone's "
+                        + "browser by name");
         REVIEWED_ADDRESSES.put("https://www.tiktok.com/live",
-                "not fetched: the LIVE feed's page for an ACTION_VIEW intent sent to the phone's "
-                        + "browser, and the address the default browser is looked up with");
+                "the LIVE feed's page, loaded the same way, and the address the default browser "
+                        + "is looked up with");
         REVIEWED_ADDRESSES.put("https://www.tiktok.com/music/x-",
                 "not fetched: built for the clipboard");
         REVIEWED_ADDRESSES.put("https://music.youtube.com/search?q=",

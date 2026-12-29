@@ -4433,7 +4433,6 @@ Remove the create button from the full list and from Collections on your profile
 Glass feed tabs	Стъклени раздели на канала
 Show glass behind Following, For You and the other tabs at the top of the feed.	Показва стъклен фон зад Следвани, За вас и другите раздели в горната част на канала.
 Choose streak friends	Избери приятели за серията
-Pick from your message contacts, recent chats first.	Избери от контактите в съобщенията. Последните чатове са най-отгоре.
 Saved sticker	Запазен стикер
 Choose a saved sticker for your streaks.	Избери запазен стикер за сериите си.
 Your sticker replaces the message while sparks are off.	Стикерът замества съобщението, когато искрите са изключени.
@@ -4907,3 +4906,4 @@ Exported %1$s and %2$s	Експортирани са %1$s и %2$s
 1 reply	1 отговор
 %1$d replies	%1$d отговора
 1 result so far, and more not counted	1 резултат досега и още непреброени
+Pick from your message contacts. Chats with a streak come first, then recent ones.	Избери от контактите в съобщенията. Първо са чатовете с поредица, след тях последните.

@@ -4430,7 +4430,6 @@ Remove the create button from the full list and from Collections on your profile
 Glass feed tabs	Pestañas de cristal
 Show glass behind Following, For You and the other tabs at the top of the feed.	Usa un fondo de cristal en Siguiendo, Para ti y las demás pestañas de la parte superior.
 Choose streak friends	Elegir amigos para la racha
-Pick from your message contacts, recent chats first.	Elige entre tus contactos de mensajes. Los chats recientes aparecen primero.
 Saved sticker	Sticker guardado
 Choose a saved sticker for your streaks.	Elige un sticker guardado para tus rachas.
 Your sticker replaces the message while sparks are off.	El sticker sustituye al mensaje cuando las chispas están desactivadas.
@@ -4904,3 +4903,4 @@ Exported %1$s and %2$s	Se exportaron %1$s y %2$s
 1 reply	1 respuesta
 %1$d replies	%1$d respuestas
 1 result so far, and more not counted	1 resultado hasta ahora, y más sin contar
+Pick from your message contacts. Chats with a streak come first, then recent ones.	Elige entre tus contactos de mensajes. Primero aparecen los chats con racha y luego los recientes.

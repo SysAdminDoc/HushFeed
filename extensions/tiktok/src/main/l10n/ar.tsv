@@ -4717,7 +4717,6 @@ Remove the create button from the full list and from Collections on your profile
 Glass feed tabs	علامات تبويب زجاجية للخلاصة
 Show glass behind Following, For You and the other tabs at the top of the feed.	أظهر خلفية زجاجية خلف أتابعه ولك وعلامات التبويب الأخرى أعلى الخلاصة.
 Choose streak friends	اختيار أصدقاء السلسلة
-Pick from your message contacts, recent chats first.	اختر من جهات اتصال الرسائل، مع عرض أحدث المحادثات أولًا.
 Saved sticker	ملصق محفوظ
 Choose a saved sticker for your streaks.	اختر ملصقًا محفوظًا لسلاسل المحادثات.
 Your sticker replaces the message while sparks are off.	يحل الملصق محل الرسالة عند إيقاف الشرارات.
@@ -5255,3 +5254,4 @@ Exported %1$s and %2$s	تم تصدير %1$s و%2$s
 %1$d results so far, and more not counted|many	%1$d نتيجة حتى الآن، والمزيد لم يحتسب
 %1$d results so far, and more not counted|zero	%1$d نتيجة حتى الآن، والمزيد لم يحتسب
 %1$d results so far, and more not counted|two	%1$d نتيجتان حتى الآن، والمزيد لم يحتسب
+Pick from your message contacts. Chats with a streak come first, then recent ones.	اختر من جهات اتصال الرسائل. تظهر المحادثات التي لديها سلسلة أولًا، ثم أحدث المحادثات.

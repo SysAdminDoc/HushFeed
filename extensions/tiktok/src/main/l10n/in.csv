@@ -3852,7 +3852,6 @@ Remove the create button from the full list and from Collections on your profile
 Glass feed tabs,Tab beranda kaca
 "Show glass behind Following, For You and the other tabs at the top of the feed.","Tampilkan efek kaca di belakang Mengikuti, Untuk Anda dan tab lain di bagian atas beranda."
 Choose streak friends,Pilih teman untuk streak
-"Pick from your message contacts, recent chats first.",Pilih dari kontak pesanmu. Obrolan terbaru muncul lebih dulu.
 Saved sticker,Stiker tersimpan
 Choose a saved sticker for your streaks.,Pilih stiker tersimpan untuk streak kamu.
 Your sticker replaces the message while sparks are off.,Stiker menggantikan pesan saat percikan dinonaktifkan.
@@ -4260,3 +4259,4 @@ Exported %1$s and %2$s,%1$s dan %2$s diekspor
 1 reply,1 balasan
 %1$d replies,%1$d balasan
 "1 result so far, and more not counted","1 hasil sejauh ini, lainnya tidak dihitung"
+"Pick from your message contacts. Chats with a streak come first, then recent ones.","Pilih dari kontak pesanmu. Obrolan dengan streak muncul lebih dulu, lalu yang terbaru."

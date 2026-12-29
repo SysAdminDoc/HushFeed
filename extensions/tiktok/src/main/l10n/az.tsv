@@ -4430,7 +4430,6 @@ Remove the create button from the full list and from Collections on your profile
 Glass feed tabs	Şüşə lent nişanları
 Show glass behind Following, For You and the other tabs at the top of the feed.	Lentin yuxarısında İzlənilənlər, Sizin üçün və digər nişanların fonunu şüşə kimi göstər.
 Choose streak friends	Seriya üçün dost seç
-Pick from your message contacts, recent chats first.	Mesaj kontaktlarından seç. Son söhbətlər əvvəl göstərilir.
 Saved sticker	Yadda saxlanmış stiker
 Choose a saved sticker for your streaks.	Seriyalar üçün yadda saxlanmış stiker seç.
 Your sticker replaces the message while sparks are off.	Qığılcımlar söndürüldükdə stiker mesajı əvəz edir.
@@ -4904,3 +4903,4 @@ Exported %1$s and %2$s	%1$s və %2$s ixrac edildi
 1 reply	1 cavab
 %1$d replies	%1$d cavab
 1 result so far, and more not counted	Hələlik 1 nəticə, sayılmayanlar da var
+Pick from your message contacts. Chats with a streak come first, then recent ones.	Mesaj kontaktlarından seç. Seriyası olan söhbətlər əvvəl, sonra son söhbətlər göstərilir.

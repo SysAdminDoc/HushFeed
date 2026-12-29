@@ -4433,7 +4433,6 @@ Remove the create button from the full list and from Collections on your profile
 Glass feed tabs	Feed-Tabs in Glasoptik
 Show glass behind Following, For You and the other tabs at the top of the feed.	Zeige Glas hinter Gefolgt, Für dich und den weiteren Tabs oben im Feed.
 Choose streak friends	Freunde für deine Serie auswählen
-Pick from your message contacts, recent chats first.	Wähle aus deinen Nachrichtenkontakten. Die letzten Chats stehen oben.
 Saved sticker	Gespeicherter Sticker
 Choose a saved sticker for your streaks.	Wähle einen gespeicherten Sticker für deine Serien.
 Your sticker replaces the message while sparks are off.	Sind Funken aus, ersetzt dein Sticker die Nachricht.
@@ -4907,3 +4906,4 @@ Exported %1$s and %2$s	%1$s und %2$s exportiert
 1 reply	1 Antwort
 %1$d replies	%1$d Antworten
 1 result so far, and more not counted	1 Ergebnis bisher, weitere nicht gezählt
+Pick from your message contacts. Chats with a streak come first, then recent ones.	Wähle aus deinen Nachrichtenkontakten. Chats mit einer Serie stehen oben, danach die letzten.

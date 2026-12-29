@@ -4430,7 +4430,6 @@ Remove the create button from the full list and from Collections on your profile
 Glass feed tabs	Schede del feed in vetro
 Show glass behind Following, For You and the other tabs at the top of the feed.	Mostra un effetto vetro dietro Seguiti, Per te e le altre schede in alto nel feed.
 Choose streak friends	Scegli gli amici per la serie
-Pick from your message contacts, recent chats first.	Scegli tra i contatti dei messaggi. Le chat recenti sono in cima.
 Saved sticker	Sticker salvato
 Choose a saved sticker for your streaks.	Scegli uno sticker salvato per le tue serie.
 Your sticker replaces the message while sparks are off.	Lo sticker sostituisce il messaggio quando le scintille sono disattivate.
@@ -4904,3 +4903,4 @@ Exported %1$s and %2$s	Esportati %1$s e %2$s
 1 reply	1 risposta
 %1$d replies	%1$d risposte
 1 result so far, and more not counted	1 risultato finora, altri non conteggiati
+Pick from your message contacts. Chats with a streak come first, then recent ones.	Scegli tra i contatti dei messaggi. Prima le chat con una serie, poi quelle recenti.

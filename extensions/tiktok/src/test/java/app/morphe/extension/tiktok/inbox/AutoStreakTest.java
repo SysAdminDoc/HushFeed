@@ -574,6 +574,50 @@ public class AutoStreakTest {
         assertTrue(PushQuickActionReceiver.RECEIVED.isEmpty());
     }
 
+    /**
+     * The picker reads the streaks TikTok already keeps in the same contacts file, with no
+     * request (#804): a chat with one comes first and says its days, a streak in its "send
+     * today" window still counts, and an ended one or another account's doesn't.
+     */
+    @Test public void chatsWithAStreakComeFirstWithTheirDays() {
+        long now = 1_800_000_000L;
+        contacts("200", "100", "alice", "Alice");
+        contacts("200", "300", "zoe", "Zoe");
+        contacts("200", "500", "max", "Max");
+        GroupChats.seen(new RecentChat());
+        streak("200", "0:1:100:200:200", "{\"conv_id\":\"0:1:100:200\",\"streak\":7,\"users\":[],"
+                + "\"active_start\":" + (now - 100) + ",\"active_before\":" + (now + 1000)
+                + ",\"end_at\":" + (now + 2000) + "}");
+        streak("200", "0:1:200:500:200", "{\"streak\":2,\"users\":[],\"active_start\":" + (now - 5000)
+                + ",\"active_before\":" + (now - 10) + ",\"end_at\":" + (now + 100) + "}");
+        streak("200", "0:1:200:300:200", "{\"conv_id\":\"0:1:200:300\",\"streak\":3,\"users\":[],"
+                + "\"active_start\":" + (now - 9000) + ",\"active_before\":" + (now - 5000)
+                + ",\"end_at\":" + (now - 1) + "}");
+        streak("200", "0:1:200:300:201", "{\"conv_id\":\"0:1:200:300\",\"streak\":40,\"users\":[],"
+                + "\"active_start\":" + (now - 100) + ",\"active_before\":" + (now + 1000)
+                + ",\"end_at\":" + (now + 2000) + "}");
+        streak("200", "0:1:200:999:200", "not json");
+
+        List<StreakContacts.Friend> friends = StreakContacts.friends(context, "200", now);
+        assertEquals(3, friends.size());
+        assertEquals("alice", friends.get(0).handle);
+        assertEquals(7, friends.get(0).streak);
+        assertEquals("max", friends.get(1).handle);
+        assertEquals(2, friends.get(1).streak);
+        // The most recent chat, but its streak ended.
+        assertEquals("zoe", friends.get(2).handle);
+        assertEquals(0, friends.get(2).streak);
+    }
+
+    private void streak(String self, String id, String data) {
+        File file = context.getDatabasePath("db_im_contact-" + self);
+        try (SQLiteDatabase database = SQLiteDatabase.openOrCreateDatabase(file, null)) {
+            database.execSQL("CREATE TABLE IF NOT EXISTS USER_INTERACTION (ID TEXT NOT NULL, TARGET_TYPE INTEGER"
+                    + " NOT NULL, BUSINESS_TYPE INTEGER NOT NULL, DATA TEXT, PRIMARY KEY (ID, TARGET_TYPE, BUSINESS_TYPE))");
+            database.execSQL("INSERT INTO USER_INTERACTION VALUES (?, 2, 1, ?)", new Object[]{id, data});
+        }
+    }
+
     @Test public void aBlankOrFailedPreviewCannotBeChosen() {
         android.widget.ImageView tile = new android.widget.ImageView(context);
         tile.setImageBitmap(null);

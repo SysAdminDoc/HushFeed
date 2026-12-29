@@ -93,6 +93,10 @@ public class AndroidTargetChangesGuardTest {
             new ReviewedWrites("comment/CommentTools.java", 1,
                     "safe: writes pollInfo on a comment model instance, and skips static fields "
                             + "where it reads them"),
+            new ReviewedWrites("comment/CommentFonts.java", 1,
+                    "safe: atSend writes the text of the publish parameters TikTok just handed "
+                            + "it, an instance field, since its field loop skips static fields "
+                            + "before it picks the one CharSequence"),
             new ReviewedWrites("comment/CommentMenuBlock.java", 4,
                     "safe: fields() rejects static fields before all four writes; the receivers "
                             + "are comment-menu instances or objects this class just created"),
@@ -319,7 +323,8 @@ public class AndroidTargetChangesGuardTest {
         // row's LIVE order for #511 on 2026-11-23. Fix Spotify login's sign-in client hold for #569
         // on 2026-11-29. TikTok's block event after a Hushfeed block for #449 on 2026-12-05.
         // The LIVE room page letting go of its small window's dialog for #413 on 2026-12-23.
-        assertEquals("the audit counted thirty-three reflective writes on 2026-12-23", 33, total);
+        // Comment font's last word at send on 2026-12-29.
+        assertEquals("the audit counted thirty-four reflective writes on 2026-12-29", 34, total);
     }
 
     @Test

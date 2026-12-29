@@ -392,6 +392,37 @@ public class CommentExportTest {
             assertEquals("top, with a comma", parsed.get(1).get(5));
             assertEquals("reply", parsed.get(2).get(2));
             assertEquals("1", parsed.get(2).get(1));
+            assertEquals("Exported 2 comments and 1 reply", bannerText(activity));
+        } finally {
+            CommentSearch.setQuery("");
+            Settings.COMMENT_SEARCH.save(false);
+            Settings.COMMENT_EXPORT.save(false);
+        }
+    }
+
+    /** Each count takes its own form: one of each used to read "Exported 1 comments and 1 replies". */
+    @Test public void oneCommentAndOneReplyAreSaidInTheSingular() throws Exception {
+        try (var controller = Robolectric.buildActivity(SettingsWindow.class).setup().visible()) {
+            Activity activity = controller.get();
+            Utils.setContext(activity);
+            Settings.COMMENT_SEARCH.save(true);
+            Settings.COMMENT_EXPORT.save(true);
+            LinearLayout column = new LinearLayout(activity);
+            column.setOrientation(LinearLayout.VERTICAL);
+            activity.setContentView(column);
+            Comment parent = new Comment("1", "the only comment", "a", "A");
+            parent.replyComments.add(new Comment("2", "the only reply", "b", "B"));
+            sheet(activity, column, parent);
+
+            LinearLayout buttons = (LinearLayout) column.findViewWithTag(CommentSearch.EXPORT_TAG);
+            var provider = DocumentExportProvider.register(activity);
+            buttons.getChildAt(1).performClick();
+            shadowOf(Looper.getMainLooper()).idle();
+            var started = shadowOf(activity).getNextStartedActivityForResult();
+            assertNotNull("the file picker was never opened", started);
+            answer(activity, started.requestCode, provider);
+            awaitWorker(DocumentOperation.Kind.COMMENT_FILE);
+            assertEquals("Exported 1 comment and 1 reply", bannerText(activity));
         } finally {
             CommentSearch.setQuery("");
             Settings.COMMENT_SEARCH.save(false);

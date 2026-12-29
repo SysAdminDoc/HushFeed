@@ -591,7 +591,6 @@ Export JSON,导出JSON
 Export comments,导出评论
 Export diagnostic report,导出诊断报告
 Export loaded values,导出加载的值
-Exported %1$d comments and %2$d replies,已导出 %1$d 评论和 %2$d 回复
 "Loading replies, %1$d of %2$d",正在加载回复，%1$d/%2$d
 "Some replies weren't loaded, so they aren't in the file.",有些回复未能加载，因此不在文件中.
 Exported %1$d loaded values,导出的 %1$d 加载值
@@ -4243,3 +4242,19 @@ Left of the video,视频左侧
 Below the video,视频下方
 Where the video buttons sit on the main feed.,视频按钮在主页信息流中的位置.
 "This phone couldn't lock the password away, so it wasn't saved. Try again.",这部手机无法安全地锁存密码，所以没有保存。再试一次.
+1 like in the last hour. Slow down.,过去一小时点赞 1 次。慢一点.
+1 follow in the last hour. Slow down.,过去一小时关注 1 次。慢一点.
+1 comment in the last hour. Slow down.,过去一小时评论 1 次。慢一点.
+"1 result, filtered to %2$s",1 个结果，过滤为 %2$s
+Imported 1 value,已导入 1 个值
+Imported 1 value. The menu can undo it.,已导入 1 个值，可在菜单中撤销.
+Sent to %1$d/%2$d chat. It won't get another message today.,发送到 %1$d/%2$d 聊天。今天它不会再收到任何消息了.
+Sent to %1$d/%2$d chat. It still needs a message.,发送到 %1$d/%2$d 聊天。它仍需要留言.
+Delivery unconfirmed: %1$d/%2$d chat. That chat won't be retried today.,交货未确认：%1$d/%2$d 聊天。今天不会重试这个聊天.
+Delivery unconfirmed: %1$d/%2$d chat. It still needs a message.,交货未确认：%1$d/%2$d 聊天。它仍然需要消息.
+Exported %1$s and %2$s,已导出 %1$s 和 %2$s
+1 comment,1 条评论
+%1$d comments,%1$d 条评论
+1 reply,1 条回复
+%1$d replies,%1$d 条回复
+"1 result so far, and more not counted",到目前为止 1 个结果，还有更多结果未计算在内

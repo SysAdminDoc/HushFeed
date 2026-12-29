@@ -1840,7 +1840,6 @@ Export JSON,Ekspor JSON
 1 comment or reply loaded,1 komentar atau balasan dimuat
 %1$d comments and replies loaded,%1$d komentar dan balasan dimuat
 No comments are loaded to export yet.,Belum ada komentar yang dimuat untuk diekspor.
-Exported %1$d comments and %2$d replies,%1$d komentar dan %2$d balasan diekspor
 "Loading replies, %1$d of %2$d","Memuat balasan, %1$d dari %2$d"
 "Some replies weren't loaded, so they aren't in the file.","Beberapa balasan tidak termuat, jadi tidak ada di berkas."
 Comment export failed,Ekspor komentar gagal
@@ -4245,3 +4244,19 @@ Left of the video,Di kiri video
 Below the video,Di bawah video
 Where the video buttons sit on the main feed.,Letak tombol video di beranda utama.
 "This phone couldn't lock the password away, so it wasn't saved. Try again.","Ponsel ini tidak bisa mengunci kata sandi dengan aman, jadi kata sandi tidak disimpan. Coba lagi."
+1 like in the last hour. Slow down.,1 suka dalam satu jam terakhir. Pelan-pelan.
+1 follow in the last hour. Slow down.,1 ikuti dalam satu jam terakhir. Pelan-pelan.
+1 comment in the last hour. Slow down.,1 komentar dalam satu jam terakhir. Pelan-pelan.
+"1 result, filtered to %2$s","1 hasil, difilter menurut %2$s"
+Imported 1 value,1 nilai diimpor
+Imported 1 value. The menu can undo it.,1 nilai diimpor. Bisa dibatalkan lewat menu.
+Sent to %1$d/%2$d chat. It won't get another message today.,Terkirim ke %1$d/%2$d chat. Hari ini tidak akan ada pesan lain.
+Sent to %1$d/%2$d chat. It still needs a message.,Terkirim ke %1$d/%2$d chat. Chat itu masih memerlukan pesan.
+Delivery unconfirmed: %1$d/%2$d chat. That chat won't be retried today.,Pengiriman belum terkonfirmasi: %1$d/%2$d chat. Chat tersebut tidak akan dicoba lagi hari ini.
+Delivery unconfirmed: %1$d/%2$d chat. It still needs a message.,Pengiriman belum terkonfirmasi: %1$d/%2$d chat. Chat itu masih memerlukan pesan.
+Exported %1$s and %2$s,%1$s dan %2$s diekspor
+1 comment,1 komentar
+%1$d comments,%1$d komentar
+1 reply,1 balasan
+%1$d replies,%1$d balasan
+"1 result so far, and more not counted","1 hasil sejauh ini, lainnya tidak dihitung"

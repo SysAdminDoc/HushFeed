@@ -1406,18 +1406,21 @@ public final class AutoStreak {
         if (dispatches[0] == 0) return null;
         // TikTok took every one of these without an error. Only a hand-off that threw or never
         // wrote its result stays unconfirmed. A clean one used to read as a failure too (#92).
+        // The word for chats counts all of them, so one streak chat reads "1/1 chat".
+        int sent = dispatches[0];
+        int chats = dispatches[1];
         if (dispatches[2] == 0) {
-            return dispatches[0] == dispatches[1]
-                    ? L10n.f(context, "Sent to %1$d/%2$d chats. They won't get another message today.",
-                    dispatches[0], dispatches[1])
-                    : L10n.f(context, "Sent to %1$d/%2$d chats. The rest still need a message.",
-                    dispatches[0], dispatches[1]);
+            return sent == chats
+                    ? L10n.quantity(context, chats, "Sent to %1$d/%2$d chat. It won't get another message today.",
+                    "Sent to %1$d/%2$d chats. They won't get another message today.", sent, chats)
+                    : L10n.quantity(context, chats, "Sent to %1$d/%2$d chat. It still needs a message.",
+                    "Sent to %1$d/%2$d chats. The rest still need a message.", sent, chats);
         }
-        return dispatches[0] == dispatches[1]
-                ? L10n.f(context, "Delivery unconfirmed: %1$d/%2$d chats. Those chats won't be retried today.",
-                dispatches[0], dispatches[1])
-                : L10n.f(context, "Delivery unconfirmed: %1$d/%2$d chats. Remaining chats still need a message.",
-                dispatches[0], dispatches[1]);
+        return sent == chats
+                ? L10n.quantity(context, chats, "Delivery unconfirmed: %1$d/%2$d chat. That chat won't be retried today.",
+                "Delivery unconfirmed: %1$d/%2$d chats. Those chats won't be retried today.", sent, chats)
+                : L10n.quantity(context, chats, "Delivery unconfirmed: %1$d/%2$d chat. It still needs a message.",
+                "Delivery unconfirmed: %1$d/%2$d chats. Remaining chats still need a message.", sent, chats);
     }
 
     /** The line under the switch: what happened last and what happens next. */

@@ -674,7 +674,10 @@ public final class CommentExport {
             file.finish();
             int top = topLevel(rows);
             // The count has no full stop of its own in any language, so what follows starts a line.
-            String exported = L10n.f(context, "Exported %1$d comments and %2$d replies", top, rows.size() - top);
+            // Each count takes its own form, so one of each reads "1 comment and 1 reply".
+            String exported = L10n.f(context, "Exported %1$s and %2$s",
+                    L10n.quantity(context, top, "1 comment", "%1$d comments"),
+                    L10n.quantity(context, rows.size() - top, "1 reply", "%1$d replies"));
             if (!repliesComplete) {
                 exported += "\n" + L10n.t(context, "Some replies weren't loaded, so they aren't in the file.");
             }

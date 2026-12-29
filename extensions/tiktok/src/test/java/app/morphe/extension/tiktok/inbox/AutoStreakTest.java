@@ -531,7 +531,7 @@ public class AutoStreakTest {
         Settings.AUTO_STREAK_RECIPIENT.save("@friend.one");
         Settings.AUTO_STREAK_MESSAGE.save("🔥");
 
-        assertTrue(sendNow().contains("Sent to 1/1 chats. They won't get another message today."));
+        assertTrue(sendNow().contains("Sent to 1/1 chat. It won't get another message today."));
 
         assertEquals(1, PushQuickActionReceiver.RECEIVED.size());
         Intent handed = PushQuickActionReceiver.RECEIVED.get(0);
@@ -603,7 +603,7 @@ public class AutoStreakTest {
                 return true;
             }
         };
-        assertTrue(sendNow().contains("Sent to 1/1 chats."));
+        assertTrue(sendNow().contains("Sent to 1/1 chat."));
         assertEquals(List.of("0:1:100:200"), sent);
         assertTrue(PushQuickActionReceiver.RECEIVED.isEmpty());
         assertEquals(AutoStreak.Result.DISPATCHED, AutoStreak.state().result);
@@ -640,7 +640,7 @@ public class AutoStreakTest {
             return true;
         };
 
-        assertTrue(sendNow().contains("Sent to 1/1 chats."));
+        assertTrue(sendNow().contains("Sent to 1/1 chat."));
 
         assertEquals(List.of("0:1:100:200 100 spark_v1 {interaction_name=spark, interaction_type=quick_reaction, message_from=spark}"), sent);
         assertTrue(PushQuickActionReceiver.RECEIVED.isEmpty());
@@ -720,7 +720,7 @@ public class AutoStreakTest {
         assertEquals(AutoStreak.Result.FAILED, AutoStreak.state().result);
         assertEquals("", AutoStreak.state().sentDay);
 
-        assertTrue(sendNow().contains("Sent to 1/1 chats."));
+        assertTrue(sendNow().contains("Sent to 1/1 chat."));
         assertEquals(2, tries.get());
     }
 
@@ -744,7 +744,7 @@ public class AutoStreakTest {
         assertTrue(AutoStreak.isDue(state, at(2026, Calendar.SEPTEMBER, 30, 13, 0), NOON));
         assertEquals(1, AutoStreak.missed().length());
 
-        assertTrue(sendNow().contains("Sent to 1/1 chats. They won't get another message today."));
+        assertTrue(sendNow().contains("Sent to 1/1 chat. It won't get another message today."));
         assertEquals(2, PushQuickActionReceiver.RECEIVED.size());
         assertEquals(AutoStreak.Result.DISPATCHED, AutoStreak.state().result);
     }
@@ -799,7 +799,7 @@ public class AutoStreakTest {
 
         String toast = sendNow();
 
-        assertTrue(toast, toast.startsWith("Sent to 1/1 chats."));
+        assertTrue(toast, toast.startsWith("Sent to 1/1 chat."));
         assertEquals(AutoStreak.Result.DISPATCHED, AutoStreak.state().recipient("friend.one").result);
         assertTrue(String.join("\n", AutoStreak.Report.INSTANCE.lines()).contains("TikTok's older sender"));
 
@@ -857,7 +857,7 @@ public class AutoStreakTest {
         Settings.AUTO_STREAK_RECIPIENT.save("squad D83DDD25");
         Settings.AUTO_STREAK_MESSAGE.save("D83DDD25 streak");
 
-        assertTrue(sendNow().contains("Sent to 1/1 chats."));
+        assertTrue(sendNow().contains("Sent to 1/1 chat."));
 
         assertEquals(1, PushQuickActionReceiver.RECEIVED.size());
         Uri link = Uri.parse(PushQuickActionReceiver.RECEIVED.get(0).getStringExtra(StreakMessenger.REPLY_EXTRA));
@@ -903,7 +903,7 @@ public class AutoStreakTest {
         contacts("200", "100", "Friend.One", "Friend");
         Settings.AUTO_STREAK.save(true);
         Settings.AUTO_STREAK_RECIPIENT.save("@friend.one");
-        assertTrue(sendNow().contains("Sent to 1/1 chats."));
+        assertTrue(sendNow().contains("Sent to 1/1 chat."));
 
         // They rename. TikTok's contacts carry the new handle under the same uid.
         File file = context.getDatabasePath("db_im_contact-200");
@@ -913,7 +913,7 @@ public class AutoStreakTest {
         assertEquals("Found Friend in your chats.", AutoStreak.recipientNote(context, "@friend.one"));
 
         AutoStreak.nowForTests = at(2026, Calendar.OCTOBER, 1, 9, 0);
-        assertTrue(sendNow().contains("Sent to 1/1 chats."));
+        assertTrue(sendNow().contains("Sent to 1/1 chat."));
 
         assertEquals(2, PushQuickActionReceiver.RECEIVED.size());
         Uri link = Uri.parse(PushQuickActionReceiver.RECEIVED.get(1).getStringExtra(StreakMessenger.REPLY_EXTRA));
@@ -1045,7 +1045,7 @@ public class AutoStreakTest {
         Settings.AUTO_STREAK.save(true);
         Settings.AUTO_STREAK_RECIPIENT.save("friend.one,old.name");
 
-        assertTrue(sendNow().contains("Sent to 1/1 chats. They won't get another message today."));
+        assertTrue(sendNow().contains("Sent to 1/1 chat. It won't get another message today."));
         assertEquals(List.of("0:1:100:200"), receivedChats());
         assertEquals("2026-09-30", AutoStreak.state().recipient("old.name").dispatchDay);
     }
@@ -1115,7 +1115,7 @@ public class AutoStreakTest {
         contacts("200", "100", "friend.one", "First");
         Settings.AUTO_STREAK_RECIPIENT.save("friend.one");
 
-        assertTrue(sendNow().contains("Sent to 1/1 chats. They won't get another message today."));
+        assertTrue(sendNow().contains("Sent to 1/1 chat. It won't get another message today."));
         assertEquals(List.of("0:1:100:200"), receivedChats());
         assertNull(AutoStreak.statusLine(context));
     }
@@ -1258,7 +1258,7 @@ public class AutoStreakTest {
         sendNow();
         assertEquals(AutoStreak.Result.UNCONFIRMED, AutoStreak.state().recipient("friend.one").result);
         assertTrue("a throw after the hand-off isn't called sent",
-                AutoStreak.statusLine(context).startsWith("Delivery unconfirmed: 1/1 chats."));
+                AutoStreak.statusLine(context).startsWith("Delivery unconfirmed: 1/1 chat."));
         PushQuickActionReceiver.AFTER_RECEIVE = null;
         sendNow();
         assertEquals(List.of("0:1:100:200"), receivedChats());

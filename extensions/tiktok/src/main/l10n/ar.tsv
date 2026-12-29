@@ -2067,7 +2067,6 @@ Export JSON	تصدير JSON
 %1$d comments and replies loaded|few	%1$d تعليقات وردود محملة
 %1$d comments and replies loaded|many	%1$d تعليق ورد محمل
 No comments are loaded to export yet.	لم يتم تحميل أي تعليقات للتصدير بعد.
-Exported %1$d comments and %2$d replies	تم تصدير %1$d تعليق و%2$d رد
 # context: Shown beside the Export buttons while the replies load. The first number is the replies loaded so far, the second how many TikTok says there are
 Loading replies, %1$d of %2$d	جارٍ تحميل الردود، %1$d من %2$d
 Some replies weren't loaded, so they aren't in the file.	لم يتم تحميل بعض الردود، لذا ليست في الملف.
@@ -5176,3 +5175,83 @@ Below the video	أسفل الفيديو
 # context: Help under Move video buttons
 Where the video buttons sit on the main feed.	مكان أزرار الفيديو في الخلاصة الرئيسية.
 This phone couldn't lock the password away, so it wasn't saved. Try again.	لم يتمكن هذا الهاتف من حفظ كلمة المرور في مكان آمن، لذلك لم تُحفظ. حاول مرة أخرى.
+1 like in the last hour. Slow down.	إعجاب واحد في الساعة الأخيرة. تمهّل.
+%1$d likes in the last hour. Slow down.|few	%1$d إعجابات في الساعة الأخيرة. تمهّل.
+%1$d likes in the last hour. Slow down.|many	%1$d إعجابًا في الساعة الأخيرة. تمهّل.
+%1$d likes in the last hour. Slow down.|zero	%1$d إعجاب في الساعة الأخيرة. تمهّل.
+%1$d likes in the last hour. Slow down.|two	%1$d إعجابان في الساعة الأخيرة. تمهّل.
+1 follow in the last hour. Slow down.	متابعة واحدة في الساعة الأخيرة. تمهّل.
+%1$d follows in the last hour. Slow down.|few	%1$d متابعات في الساعة الأخيرة. تمهّل.
+%1$d follows in the last hour. Slow down.|many	%1$d متابعة في الساعة الأخيرة. تمهّل.
+%1$d follows in the last hour. Slow down.|zero	%1$d متابعة في الساعة الأخيرة. تمهّل.
+%1$d follows in the last hour. Slow down.|two	%1$d متابعتان في الساعة الأخيرة. تمهّل.
+1 comment in the last hour. Slow down.	تعليق واحد في الساعة الأخيرة. تمهّل.
+%1$d comments in the last hour. Slow down.|few	%1$d تعليقات في الساعة الأخيرة. تمهّل.
+%1$d comments in the last hour. Slow down.|many	%1$d تعليقًا في الساعة الأخيرة. تمهّل.
+%1$d comments in the last hour. Slow down.|zero	%1$d تعليق في الساعة الأخيرة. تمهّل.
+%1$d comments in the last hour. Slow down.|two	%1$d تعليقان في الساعة الأخيرة. تمهّل.
+%1$d fields overridden|few	تم تجاوز %1$d حقول
+%1$d fields overridden|many	تم تجاوز %1$d حقلًا
+%1$d fields overridden|zero	تم تجاوز %1$d حقل
+%1$d fields overridden|two	تم تجاوز %1$d حقلين
+%1$d fields will be overridden when requested|few	سيتم تجاوز %1$d حقول عند الطلب
+%1$d fields will be overridden when requested|many	سيتم تجاوز %1$d حقلًا عند الطلب
+%1$d fields will be overridden when requested|zero	سيتم تجاوز %1$d حقل عند الطلب
+%1$d fields will be overridden when requested|two	سيتم تجاوز %1$d حقلين عند الطلب
+1 result, filtered to %2$s	نتيجة واحدة، مفلترة إلى %2$s
+%1$d results, filtered to %2$s|few	%1$d نتائج، مفلترة إلى %2$s
+%1$d results, filtered to %2$s|many	%1$d نتيجة، مفلترة إلى %2$s
+%1$d results, filtered to %2$s|zero	%1$d نتيجة، مفلترة إلى %2$s
+%1$d results, filtered to %2$s|two	%1$d نتيجتان، مفلترة إلى %2$s
+Imported 1 value	تم استيراد قيمة واحدة
+Imported %1$d values|few	تم استيراد %1$d قيم
+Imported %1$d values|many	تم استيراد %1$d قيمة
+Imported %1$d values|zero	تم استيراد %1$d قيمة
+Imported %1$d values|two	تم استيراد %1$d قيمتين
+Imported 1 value. The menu can undo it.	تم استيراد قيمة واحدة. يمكن التراجع من القائمة.
+Imported %1$d values. The menu can undo it.|few	تم استيراد %1$d قيم. يمكن التراجع من القائمة.
+Imported %1$d values. The menu can undo it.|many	تم استيراد %1$d قيمة. يمكن التراجع من القائمة.
+Imported %1$d values. The menu can undo it.|zero	تم استيراد %1$d قيمة. يمكن التراجع من القائمة.
+Imported %1$d values. The menu can undo it.|two	تم استيراد %1$d قيمتين. يمكن التراجع من القائمة.
+%1$d settings weren't in that file and were left as they are|few	%1$d إعدادات لم تكن في ذلك الملف وبقيت كما هي
+%1$d settings weren't in that file and were left as they are|many	%1$d إعدادًا لم يكن في ذلك الملف وبقي كما هو
+%1$d settings weren't in that file and were left as they are|zero	%1$d إعدادات لم تكن في ذلك الملف وبقيت كما هي
+%1$d settings weren't in that file and were left as they are|two	%1$d إعدادان لم يكونا في ذلك الملف وبقيا كما هما
+Sent to %1$d/%2$d chat. It won't get another message today.	تم الإرسال إلى %1$d/%2$d محادثة. لن تتلقى رسالة أخرى اليوم.
+Sent to %1$d/%2$d chats. They won't get another message today.|few	تم الإرسال إلى %1$d/%2$d محادثات. لن يتلقوا رسالة أخرى اليوم.
+Sent to %1$d/%2$d chats. They won't get another message today.|many	تم الإرسال إلى %1$d/%2$d محادثة. لن يتلقوا رسالة أخرى اليوم.
+Sent to %1$d/%2$d chats. They won't get another message today.|zero	تم الإرسال إلى %1$d/%2$d محادثة. لن يتلقوا رسالة أخرى اليوم.
+Sent to %1$d/%2$d chats. They won't get another message today.|two	تم الإرسال إلى %1$d/%2$d محادثتين. لن يتلقوا رسالة أخرى اليوم.
+Sent to %1$d/%2$d chat. It still needs a message.	تم الإرسال إلى %1$d/%2$d محادثة. لا تزال بحاجة إلى رسالة.
+Sent to %1$d/%2$d chats. The rest still need a message.|few	تم الإرسال إلى %1$d/%2$d محادثات. الباقي لا يزال بحاجة إلى رسالة.
+Sent to %1$d/%2$d chats. The rest still need a message.|many	تم الإرسال إلى %1$d/%2$d محادثة. الباقي لا يزال بحاجة إلى رسالة.
+Sent to %1$d/%2$d chats. The rest still need a message.|zero	تم الإرسال إلى %1$d/%2$d محادثة. الباقي لا يزال بحاجة إلى رسالة.
+Sent to %1$d/%2$d chats. The rest still need a message.|two	تم الإرسال إلى %1$d/%2$d محادثتين. الباقي لا يزال بحاجة إلى رسالة.
+Delivery unconfirmed: %1$d/%2$d chat. That chat won't be retried today.	التسليم غير مؤكد: %1$d/%2$d محادثة. لن تتم إعادة المحاولة لهذه المحادثة اليوم.
+Delivery unconfirmed: %1$d/%2$d chats. Those chats won't be retried today.|few	التسليم غير مؤكد: %1$d/%2$d محادثات. لن تتم إعادة المحاولة لهذه المحادثات اليوم.
+Delivery unconfirmed: %1$d/%2$d chats. Those chats won't be retried today.|many	التسليم غير مؤكد: %1$d/%2$d محادثة. لن تتم إعادة المحاولة لهذه المحادثات اليوم.
+Delivery unconfirmed: %1$d/%2$d chats. Those chats won't be retried today.|zero	التسليم غير مؤكد: %1$d/%2$d محادثة. لن تتم إعادة المحاولة لهذه المحادثات اليوم.
+Delivery unconfirmed: %1$d/%2$d chats. Those chats won't be retried today.|two	التسليم غير مؤكد: %1$d/%2$d محادثتين. لن تتم إعادة المحاولة لهاتين المحادثتين اليوم.
+Delivery unconfirmed: %1$d/%2$d chat. It still needs a message.	التسليم غير مؤكد: %1$d/%2$d محادثة. ما زالت بحاجة إلى رسالة.
+Delivery unconfirmed: %1$d/%2$d chats. Remaining chats still need a message.|few	التسليم غير مؤكد: %1$d/%2$d محادثات. المحادثات المتبقية ما زالت بحاجة إلى رسالة.
+Delivery unconfirmed: %1$d/%2$d chats. Remaining chats still need a message.|many	التسليم غير مؤكد: %1$d/%2$d محادثة. المحادثات المتبقية ما زالت بحاجة إلى رسالة.
+Delivery unconfirmed: %1$d/%2$d chats. Remaining chats still need a message.|zero	التسليم غير مؤكد: %1$d/%2$d محادثة. المحادثات المتبقية ما زالت بحاجة إلى رسالة.
+Delivery unconfirmed: %1$d/%2$d chats. Remaining chats still need a message.|two	التسليم غير مؤكد: %1$d/%2$d محادثتين. المحادثات المتبقية ما زالت بحاجة إلى رسالة.
+Exported %1$s and %2$s	تم تصدير %1$s و%2$s
+1 comment	تعليق واحد
+%1$d comments	%1$d تعليق
+%1$d comments|few	%1$d تعليقات
+%1$d comments|many	%1$d تعليقًا
+%1$d comments|zero	%1$d تعليق
+%1$d comments|two	%1$d تعليقان
+1 reply	رد واحد
+%1$d replies	%1$d رد
+%1$d replies|few	%1$d ردود
+%1$d replies|many	%1$d ردًا
+%1$d replies|zero	%1$d رد
+%1$d replies|two	%1$d ردان
+1 result so far, and more not counted	1 نتيجة حتى الآن، والمزيد لم يحتسب
+%1$d results so far, and more not counted|few	%1$d نتائج حتى الآن، والمزيد لم يحتسب
+%1$d results so far, and more not counted|many	%1$d نتيجة حتى الآن، والمزيد لم يحتسب
+%1$d results so far, and more not counted|zero	%1$d نتيجة حتى الآن، والمزيد لم يحتسب
+%1$d results so far, and more not counted|two	%1$d نتيجتان حتى الآن، والمزيد لم يحتسب

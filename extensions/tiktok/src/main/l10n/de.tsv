@@ -1879,7 +1879,6 @@ Export JSON	JSON exportieren
 1 comment or reply loaded	1 Kommentar oder Antwort geladen
 %1$d comments and replies loaded	%1$d Kommentare und Antworten geladen
 No comments are loaded to export yet.	Es sind noch keine Kommentare zum Exportieren geladen.
-Exported %1$d comments and %2$d replies	%1$d Kommentare und %2$d Antworten exportiert
 # context: Shown beside the Export buttons while the replies load. The first number is the replies loaded so far, the second how many TikTok says there are
 Loading replies, %1$d of %2$d	Antworten werden geladen, %1$d von %2$d
 Some replies weren't loaded, so they aren't in the file.	Einige Antworten wurden nicht geladen und fehlen daher in der Datei.
@@ -4892,3 +4891,19 @@ Below the video	Unter dem Video
 # context: Help under Move video buttons
 Where the video buttons sit on the main feed.	Wo die Video-Schaltflächen im Hauptfeed stehen.
 This phone couldn't lock the password away, so it wasn't saved. Try again.	Dieses Handy konnte das Passwort nicht sicher wegschließen, daher wurde es nicht gespeichert. Versuche es erneut.
+1 like in the last hour. Slow down.	1 Like in der letzten Stunde. Mach langsamer.
+1 follow in the last hour. Slow down.	1 Follow in der letzten Stunde. Mach langsamer.
+1 comment in the last hour. Slow down.	1 Kommentar in einer Stunde. Mach langsamer.
+1 result, filtered to %2$s	1 Ergebnis, gefiltert nach %2$s
+Imported 1 value	1 Wert importiert
+Imported 1 value. The menu can undo it.	1 Wert importiert. Rückgängig im Menü.
+Sent to %1$d/%2$d chat. It won't get another message today.	An %1$d/%2$d Chat gesendet. Er bekommt heute keine weitere Nachricht.
+Sent to %1$d/%2$d chat. It still needs a message.	An %1$d/%2$d Chat gesendet. Er braucht noch eine Nachricht.
+Delivery unconfirmed: %1$d/%2$d chat. That chat won't be retried today.	Zustellung unbestätigt: %1$d/%2$d Chat. Für diesen Chat gibt es heute keinen weiteren Versuch.
+Delivery unconfirmed: %1$d/%2$d chat. It still needs a message.	Zustellung unbestätigt: %1$d/%2$d Chat. Er braucht noch eine Nachricht.
+Exported %1$s and %2$s	%1$s und %2$s exportiert
+1 comment	1 Kommentar
+%1$d comments	%1$d Kommentare
+1 reply	1 Antwort
+%1$d replies	%1$d Antworten
+1 result so far, and more not counted	1 Ergebnis bisher, weitere nicht gezählt

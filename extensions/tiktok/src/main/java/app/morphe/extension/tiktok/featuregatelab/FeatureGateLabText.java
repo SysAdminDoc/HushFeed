@@ -199,15 +199,10 @@ final class FeatureGateLabText {
                     entry.manager, entry.key, entry.type);
             if ("OBJECT".equals(entry.type)) {
                 int fields = structuredFieldCount(rule.value);
-                if (fields == 1) {
-                    return L10n.t(context, triggered
-                            ? "1 field overridden"
-                            : "1 field will be overridden when requested");
-                }
-                return L10n.f(context, triggered
-                                ? "%1$d fields overridden"
-                                : "%1$d fields will be overridden when requested",
-                        fields);
+                return triggered
+                        ? L10n.quantity(context, fields, "1 field overridden", "%1$d fields overridden")
+                        : L10n.quantity(context, fields, "1 field will be overridden when requested",
+                                "%1$d fields will be overridden when requested");
             }
             return L10n.f(context, triggered
                             ? "%1$s (override returned)"

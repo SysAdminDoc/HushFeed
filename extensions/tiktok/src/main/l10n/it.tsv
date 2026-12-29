@@ -1876,7 +1876,6 @@ Export JSON	Esporta JSON
 1 comment or reply loaded	1 commento o risposta caricato
 %1$d comments and replies loaded	%1$d commenti e risposte caricati
 No comments are loaded to export yet.	Non ci sono ancora commenti caricati da esportare.
-Exported %1$d comments and %2$d replies	Esportati %1$d commenti e %2$d risposte
 # context: Shown beside the Export buttons while the replies load. The first number is the replies loaded so far, the second how many TikTok says there are
 Loading replies, %1$d of %2$d	Caricamento risposte, %1$d di %2$d
 Some replies weren't loaded, so they aren't in the file.	Alcune risposte non sono state caricate, quindi non sono nel file.
@@ -4889,3 +4888,19 @@ Below the video	Sotto il video
 # context: Help under Move video buttons
 Where the video buttons sit on the main feed.	Dove si trovano i pulsanti del video nel feed principale.
 This phone couldn't lock the password away, so it wasn't saved. Try again.	Questo telefono non è riuscito a mettere al sicuro la password, quindi non è stata salvata. Riprova.
+1 like in the last hour. Slow down.	1 Mi piace nell'ultima ora. Rallenta.
+1 follow in the last hour. Slow down.	1 follow nell'ultima ora. Rallenta.
+1 comment in the last hour. Slow down.	1 commento nell'ultima ora. Rallenta.
+1 result, filtered to %2$s	1 risultato, filtrato per %2$s
+Imported 1 value	1 valore importato
+Imported 1 value. The menu can undo it.	1 valore importato. Puoi annullare dal menu.
+Sent to %1$d/%2$d chat. It won't get another message today.	Inviato a %1$d/%2$d chat. Oggi non riceverà un altro messaggio.
+Sent to %1$d/%2$d chat. It still needs a message.	Inviato a %1$d/%2$d chat. Ha ancora bisogno di un messaggio.
+Delivery unconfirmed: %1$d/%2$d chat. That chat won't be retried today.	Consegna non confermata: %1$d/%2$d chat. Non verrà ritentata oggi.
+Delivery unconfirmed: %1$d/%2$d chat. It still needs a message.	Consegna non confermata: %1$d/%2$d chat. Ha ancora bisogno di un messaggio.
+Exported %1$s and %2$s	Esportati %1$s e %2$s
+1 comment	1 commento
+%1$d comments	%1$d commenti
+1 reply	1 risposta
+%1$d replies	%1$d risposte
+1 result so far, and more not counted	1 risultato finora, altri non conteggiati

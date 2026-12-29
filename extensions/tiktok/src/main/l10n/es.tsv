@@ -1876,7 +1876,6 @@ Export JSON	Exportar JSON
 1 comment or reply loaded	1 comentario o respuesta cargado
 %1$d comments and replies loaded	%1$d comentarios y respuestas cargados
 No comments are loaded to export yet.	Aún no hay comentarios cargados para exportar.
-Exported %1$d comments and %2$d replies	Se exportaron %1$d comentarios y %2$d respuestas
 # context: Shown beside the Export buttons while the replies load. The first number is the replies loaded so far, the second how many TikTok says there are
 Loading replies, %1$d of %2$d	Cargando respuestas, %1$d de %2$d
 Some replies weren't loaded, so they aren't in the file.	Algunas respuestas no se cargaron, así que no están en el archivo.
@@ -4889,3 +4888,19 @@ Below the video	Debajo del vídeo
 # context: Help under Move video buttons
 Where the video buttons sit on the main feed.	Dónde se colocan los botones del vídeo en el inicio.
 This phone couldn't lock the password away, so it wasn't saved. Try again.	Este teléfono no pudo guardar la contraseña bajo llave, así que no se guardó. Inténtalo de nuevo.
+1 like in the last hour. Slow down.	1 me gusta en la última hora. Más despacio.
+1 follow in the last hour. Slow down.	1 seguimiento en la última hora. Más despacio.
+1 comment in the last hour. Slow down.	1 comentario en la última hora. Más despacio.
+1 result, filtered to %2$s	1 resultado, filtrado por %2$s
+Imported 1 value	1 valor importado
+Imported 1 value. The menu can undo it.	1 valor importado. Deshacer en el menú.
+Sent to %1$d/%2$d chat. It won't get another message today.	Enviado a %1$d/%2$d chat. Hoy no recibirá otro mensaje.
+Sent to %1$d/%2$d chat. It still needs a message.	Enviado a %1$d/%2$d chat. Todavía necesita un mensaje.
+Delivery unconfirmed: %1$d/%2$d chat. That chat won't be retried today.	Entrega sin confirmar: %1$d/%2$d chat. No se volverá a intentar en ese chat hoy.
+Delivery unconfirmed: %1$d/%2$d chat. It still needs a message.	Entrega sin confirmar: %1$d/%2$d chat. Todavía necesita un mensaje.
+Exported %1$s and %2$s	Se exportaron %1$s y %2$s
+1 comment	1 comentario
+%1$d comments	%1$d comentarios
+1 reply	1 respuesta
+%1$d replies	%1$d respuestas
+1 result so far, and more not counted	1 resultado hasta ahora, y más sin contar

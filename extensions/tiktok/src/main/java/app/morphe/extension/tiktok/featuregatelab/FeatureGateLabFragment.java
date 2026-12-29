@@ -878,8 +878,8 @@ public final class FeatureGateLabFragment extends Fragment {
         if (result.selectedFilter == FILTER_ALL) {
             SettingsUi.setResultCount(count, visible.size());
         } else {
-            SettingsUi.setTextIfChanged(count, L10n.f(getContext(),
-                    "%1$d results, filtered to %2$s",
+            SettingsUi.setTextIfChanged(count, L10n.quantity(getContext(), visible.size(),
+                    "1 result, filtered to %2$s", "%1$d results, filtered to %2$s",
                     visible.size(), filterLabels(getContext())[result.selectedFilter]));
         }
         updateEmptyState(result.query);
@@ -1798,7 +1798,8 @@ public final class FeatureGateLabFragment extends Fragment {
         lines.setPadding(side, FeatureGateLabUi.dp(context, 8), side, 0);
         // The title already says nothing came in.
         if (accepted > 0) {
-            lines.addView(FeatureGateLabUi.body(context, L10n.f(context, "Imported %1$d values", accepted)),
+            lines.addView(FeatureGateLabUi.body(context,
+                            L10n.quantity(context, accepted, "Imported 1 value", "Imported %1$d values")),
                     FeatureGateLabUi.matchWrap());
         }
         lines.addView(FeatureGateLabUi.label(context, L10n.f(context, "%1$d already matched", matched)),
@@ -1825,7 +1826,8 @@ public final class FeatureGateLabFragment extends Fragment {
             // dialog on, so the one line that matters goes out the way every other change is told.
             Utils.showToastLong(accepted == 0
                     ? L10n.t(Utils.getContext(), "Nothing new was imported")
-                    : L10n.f(Utils.getContext(), "Imported %1$d values. The menu can undo it.", accepted));
+                    : L10n.quantity(Utils.getContext(), accepted, "Imported 1 value. The menu can undo it.",
+                            "Imported %1$d values. The menu can undo it."));
             return;
         }
         AlertDialog.Builder builder = new AlertDialog.Builder(activity)

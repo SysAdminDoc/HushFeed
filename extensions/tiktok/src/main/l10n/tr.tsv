@@ -1876,7 +1876,6 @@ Export JSON	JSON dışa aktar
 1 comment or reply loaded	1 yorum veya yanıt yüklendi
 %1$d comments and replies loaded	%1$d yorum ve yanıt yüklendi
 No comments are loaded to export yet.	Dışa aktarılacak yüklenmiş yorum henüz yok.
-Exported %1$d comments and %2$d replies	%1$d yorum ve %2$d yanıt dışa aktarıldı
 # context: Shown beside the Export buttons while the replies load. The first number is the replies loaded so far, the second how many TikTok says there are
 Loading replies, %1$d of %2$d	Yanıtlar yükleniyor, %1$d / %2$d
 Some replies weren't loaded, so they aren't in the file.	Bazı yanıtlar yüklenemedi, bu yüzden dosyada yoklar.
@@ -4889,3 +4888,19 @@ Below the video	Videonun altında
 # context: Help under Move video buttons
 Where the video buttons sit on the main feed.	Video düğmelerinin ana akıştaki yeri.
 This phone couldn't lock the password away, so it wasn't saved. Try again.	Bu telefon şifreyi güvenle saklayamadı, bu yüzden kaydedilmedi. Tekrar deneyin.
+1 like in the last hour. Slow down.	Son bir saatte 1 beğeni. Biraz yavaşla.
+1 follow in the last hour. Slow down.	Son bir saatte 1 takip. Biraz yavaşla.
+1 comment in the last hour. Slow down.	Son bir saatte 1 yorum. Biraz yavaşla.
+1 result, filtered to %2$s	1 sonuç, filtre: %2$s
+Imported 1 value	1 değer içe aktarıldı
+Imported 1 value. The menu can undo it.	1 değer içe aktarıldı. Menüden geri alabilirsin.
+Sent to %1$d/%2$d chat. It won't get another message today.	%1$d/%2$d sohbete gönderildi. Bugün başka mesaj almayacak.
+Sent to %1$d/%2$d chat. It still needs a message.	%1$d/%2$d sohbete gönderildi. Ona hâlâ mesaj gönderilmesi gerekiyor.
+Delivery unconfirmed: %1$d/%2$d chat. That chat won't be retried today.	Teslimat doğrulanmadı: %1$d/%2$d sohbet. Bugün bu sohbette tekrar denenmeyecek.
+Delivery unconfirmed: %1$d/%2$d chat. It still needs a message.	Teslimat doğrulanmadı: %1$d/%2$d sohbet. Ona hâlâ mesaj gönderilmesi gerekiyor.
+Exported %1$s and %2$s	%1$s ve %2$s dışa aktarıldı
+1 comment	1 yorum
+%1$d comments	%1$d yorum
+1 reply	1 yanıt
+%1$d replies	%1$d yanıt
+1 result so far, and more not counted	Şimdiye kadar 1 sonuç, sayılmayan başkaları da var

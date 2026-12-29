@@ -179,9 +179,19 @@ public final class LikeFollowCount {
 
     /** The toast once the last hour reached the hourly number picked for this kind. */
     static String hourMessage(String kind, int lastHour) {
-        if (LIKE.equals(kind)) return L10n.f("%1$d likes in the last hour. Slow down.", lastHour);
-        if (FOLLOW.equals(kind)) return L10n.f("%1$d follows in the last hour. Slow down.", lastHour);
-        return L10n.f("%1$d comments in the last hour. Slow down.", lastHour);
+        // The hourly numbers start at 10, so English never says the one form, but Russian
+        // takes another word for 21 or 22 likes than for 25.
+        Context context = Utils.getContext();
+        if (LIKE.equals(kind)) {
+            return L10n.quantity(context, lastHour, "1 like in the last hour. Slow down.",
+                    "%1$d likes in the last hour. Slow down.");
+        }
+        if (FOLLOW.equals(kind)) {
+            return L10n.quantity(context, lastHour, "1 follow in the last hour. Slow down.",
+                    "%1$d follows in the last hour. Slow down.");
+        }
+        return L10n.quantity(context, lastHour, "1 comment in the last hour. Slow down.",
+                "%1$d comments in the last hour. Slow down.");
     }
 
     /**

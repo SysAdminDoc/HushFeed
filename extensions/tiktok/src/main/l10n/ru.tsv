@@ -2014,7 +2014,6 @@ Export JSON	Экспорт JSON
 1 comment or reply loaded	Загружен 1 комментарий или ответ
 %1$d comments and replies loaded	Загружено комментариев и ответов: %1$d
 No comments are loaded to export yet.	Пока нет загруженных комментариев для экспорта.
-Exported %1$d comments and %2$d replies	Экспортировано комментариев: %1$d, ответов: %2$d
 # context: Shown beside the Export buttons while the replies load. The first number is the replies loaded so far, the second how many TikTok says there are
 Loading replies, %1$d of %2$d	Загрузка ответов: %1$d из %2$d
 Some replies weren't loaded, so they aren't in the file.	Некоторые ответы не загрузились, поэтому их нет в файле.
@@ -5102,3 +5101,67 @@ Below the video	Под видео
 # context: Help under Move video buttons
 Where the video buttons sit on the main feed.	Где находятся кнопки видео в основной ленте.
 This phone couldn't lock the password away, so it wasn't saved. Try again.	Телефон не смог надёжно спрятать пароль, поэтому он не сохранён. Попробуйте снова.
+1 like in the last hour. Slow down.	1 лайк за последний час. Сбавьте темп.
+%1$d likes in the last hour. Slow down.|one	%1$d лайк за последний час. Сбавьте темп.
+%1$d likes in the last hour. Slow down.|few	%1$d лайка за последний час. Сбавьте темп.
+%1$d likes in the last hour. Slow down.|many	%1$d лайков за последний час. Сбавьте темп.
+1 follow in the last hour. Slow down.	1 подписка за последний час. Сбавьте темп.
+%1$d follows in the last hour. Slow down.|one	%1$d подписка за последний час. Сбавьте темп.
+%1$d follows in the last hour. Slow down.|few	%1$d подписки за последний час. Сбавьте темп.
+%1$d follows in the last hour. Slow down.|many	%1$d подписок за последний час. Сбавьте темп.
+1 comment in the last hour. Slow down.	1 комментарий за последний час. Сбавьте темп.
+%1$d comments in the last hour. Slow down.|one	%1$d комментарий за последний час. Сбавьте темп.
+%1$d comments in the last hour. Slow down.|few	%1$d комментария за последний час. Сбавьте темп.
+%1$d comments in the last hour. Slow down.|many	%1$d комментариев за последний час. Сбавьте темп.
+%1$d fields overridden|one	Переопределено полей: %1$d
+%1$d fields overridden|few	Переопределено полей: %1$d
+%1$d fields overridden|many	Переопределено полей: %1$d
+%1$d fields will be overridden when requested|one	При запросе будет переопределено полей: %1$d
+%1$d fields will be overridden when requested|few	При запросе будет переопределено полей: %1$d
+%1$d fields will be overridden when requested|many	При запросе будет переопределено полей: %1$d
+1 result, filtered to %2$s	1 результат, фильтр: %2$s
+%1$d results, filtered to %2$s|one	Результатов: %1$d, фильтр: %2$s
+%1$d results, filtered to %2$s|few	Результатов: %1$d, фильтр: %2$s
+%1$d results, filtered to %2$s|many	Результатов: %1$d, фильтр: %2$s
+Imported 1 value	Импортировано 1 значение
+Imported %1$d values|one	Импортировано значений: %1$d
+Imported %1$d values|few	Импортировано значений: %1$d
+Imported %1$d values|many	Импортировано значений: %1$d
+Imported 1 value. The menu can undo it.	Импортировано 1 значение. Отмена в меню.
+Imported %1$d values. The menu can undo it.|one	Импортировано значений: %1$d. Отмена в меню.
+Imported %1$d values. The menu can undo it.|few	Импортировано значений: %1$d. Отмена в меню.
+Imported %1$d values. The menu can undo it.|many	Импортировано значений: %1$d. Отмена в меню.
+%1$d settings weren't in that file and were left as they are|one	Не найдено в файле и оставлено без изменений: %1$d
+%1$d settings weren't in that file and were left as they are|few	Не найдено в файле и оставлено без изменений: %1$d
+%1$d settings weren't in that file and were left as they are|many	Не найдено в файле и оставлено без изменений: %1$d
+Sent to %1$d/%2$d chat. It won't get another message today.	Отправлено в %1$d/%2$d чат. Сегодня он больше не получит сообщений.
+Sent to %1$d/%2$d chats. They won't get another message today.|one	Отправлено в %1$d/%2$d чат. Сегодня они больше не получат сообщений.
+Sent to %1$d/%2$d chats. They won't get another message today.|few	Отправлено в %1$d/%2$d чата. Сегодня они больше не получат сообщений.
+Sent to %1$d/%2$d chats. They won't get another message today.|many	Отправлено в %1$d/%2$d чатов. Сегодня они больше не получат сообщений.
+Sent to %1$d/%2$d chat. It still needs a message.	Отправлено в %1$d/%2$d чат. В него ещё нужно отправить сообщение.
+Sent to %1$d/%2$d chats. The rest still need a message.|one	Отправлено в %1$d/%2$d чат. В остальные чаты ещё нужно отправить сообщение.
+Sent to %1$d/%2$d chats. The rest still need a message.|few	Отправлено в %1$d/%2$d чата. В остальные чаты ещё нужно отправить сообщение.
+Sent to %1$d/%2$d chats. The rest still need a message.|many	Отправлено в %1$d/%2$d чатов. В остальные чаты ещё нужно отправить сообщение.
+Delivery unconfirmed: %1$d/%2$d chat. That chat won't be retried today.	Доставка не подтверждена: %1$d/%2$d чат. Сегодня повторных попыток в этом чате не будет.
+Delivery unconfirmed: %1$d/%2$d chats. Those chats won't be retried today.|one	Доставка не подтверждена: %1$d/%2$d чат. Сегодня повторных попыток в этих чатах не будет.
+Delivery unconfirmed: %1$d/%2$d chats. Those chats won't be retried today.|few	Доставка не подтверждена: %1$d/%2$d чата. Сегодня повторных попыток в этих чатах не будет.
+Delivery unconfirmed: %1$d/%2$d chats. Those chats won't be retried today.|many	Доставка не подтверждена: %1$d/%2$d чатов. Сегодня повторных попыток в этих чатах не будет.
+Delivery unconfirmed: %1$d/%2$d chat. It still needs a message.	Доставка не подтверждена: %1$d/%2$d чат. В него ещё нужно отправить сообщение.
+Delivery unconfirmed: %1$d/%2$d chats. Remaining chats still need a message.|one	Доставка не подтверждена: %1$d/%2$d чат. В остальные чаты ещё нужно отправить сообщение.
+Delivery unconfirmed: %1$d/%2$d chats. Remaining chats still need a message.|few	Доставка не подтверждена: %1$d/%2$d чата. В остальные чаты ещё нужно отправить сообщение.
+Delivery unconfirmed: %1$d/%2$d chats. Remaining chats still need a message.|many	Доставка не подтверждена: %1$d/%2$d чатов. В остальные чаты ещё нужно отправить сообщение.
+Exported %1$s and %2$s	Экспортировано: %1$s и %2$s
+1 comment	1 комментарий
+%1$d comments	%1$d комментариев
+%1$d comments|one	%1$d комментарий
+%1$d comments|few	%1$d комментария
+%1$d comments|many	%1$d комментариев
+1 reply	1 ответ
+%1$d replies	%1$d ответов
+%1$d replies|one	%1$d ответ
+%1$d replies|few	%1$d ответа
+%1$d replies|many	%1$d ответов
+1 result so far, and more not counted	Пока 1 результат, остальные не учтены
+%1$d results so far, and more not counted|one	Результатов пока: %1$d, остальные не учтены
+%1$d results so far, and more not counted|few	Результатов пока: %1$d, остальные не учтены
+%1$d results so far, and more not counted|many	Результатов пока: %1$d, остальные не учтены

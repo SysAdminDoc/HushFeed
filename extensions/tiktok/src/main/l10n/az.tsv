@@ -1876,7 +1876,6 @@ Export JSON	JSON ixracı
 1 comment or reply loaded	1 şərh və ya cavab yüklənib
 %1$d comments and replies loaded	%1$d şərh və cavab yüklənib
 No comments are loaded to export yet.	İxrac üçün hələ şərh yüklənməyib.
-Exported %1$d comments and %2$d replies	%1$d şərh və %2$d cavab ixrac edildi
 # context: Shown beside the Export buttons while the replies load. The first number is the replies loaded so far, the second how many TikTok says there are
 Loading replies, %1$d of %2$d	Cavablar yüklənir, %1$d / %2$d
 Some replies weren't loaded, so they aren't in the file.	Bəzi cavablar yüklənmədi, ona görə də faylda yoxdur.
@@ -4889,3 +4888,19 @@ Below the video	Videonun altında
 # context: Help under Move video buttons
 Where the video buttons sit on the main feed.	Video düymələrinin əsas lentdəki yeri.
 This phone couldn't lock the password away, so it wasn't saved. Try again.	Bu telefon parolu qoruya bilmədi, ona görə də saxlanmadı. Yenidən cəhd edin.
+1 like in the last hour. Slow down.	Son saatda 1 bəyənmə. Yavaşlayın.
+1 follow in the last hour. Slow down.	Son saatda 1 izləmə. Yavaşlayın.
+1 comment in the last hour. Slow down.	Son saatda 1 şərh. Yavaşlayın.
+1 result, filtered to %2$s	1 nəticə, filtr: %2$s
+Imported 1 value	1 dəyər idxal edildi
+Imported 1 value. The menu can undo it.	1 dəyər idxal edildi. Menyudan geri qaytarın.
+Sent to %1$d/%2$d chat. It won't get another message today.	%1$d/%2$d söhbətə göndərildi. Bu gün başqa mesaj almayacaq.
+Sent to %1$d/%2$d chat. It still needs a message.	%1$d/%2$d söhbətə göndərildi. Ona hələ də mesaj lazımdır.
+Delivery unconfirmed: %1$d/%2$d chat. That chat won't be retried today.	Çatdırılma təsdiqlənməyib: %1$d/%2$d söhbət. Bu söhbət bu gün yenidən cəhd edilməyəcək.
+Delivery unconfirmed: %1$d/%2$d chat. It still needs a message.	Çatdırılma təsdiqlənməyib: %1$d/%2$d söhbət. Ona hələ də mesaj lazımdır.
+Exported %1$s and %2$s	%1$s və %2$s ixrac edildi
+1 comment	1 şərh
+%1$d comments	%1$d şərh
+1 reply	1 cavab
+%1$d replies	%1$d cavab
+1 result so far, and more not counted	Hələlik 1 nəticə, sayılmayanlar da var

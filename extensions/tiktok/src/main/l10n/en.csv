@@ -1,6 +1,7 @@
 source,target
 %1$d already matched,%1$d already matched
 %1$d areas were checked and everything they need is here.,%1$d areas were checked and everything they need is here.
+%1$d comments,%1$d comments
 %1$d comments a day,%1$d comments a day
 %1$d comments an hour,%1$d comments an hour
 %1$d comments and replies loaded,%1$d comments and replies loaded
@@ -26,6 +27,7 @@ source,target
 %1$d of %2$d likes today. Close to your limit.,%1$d of %2$d likes today. Close to your limit.
 %1$d of %2$d likes today. Limit reached.,%1$d of %2$d likes today. Limit reached.
 %1$d rejected,%1$d rejected
+%1$d replies,%1$d replies
 %1$d results,%1$d results
 %1$d results so far,%1$d results so far
 "%1$d results so far, and more not counted","%1$d results so far, and more not counted"
@@ -162,14 +164,21 @@ source,target
 %d min,%d min
 (unsent),(unsent)
 0 to 999,0 to 999
+1 comment,1 comment
+1 comment in the last hour. Slow down.,1 comment in the last hour. Slow down.
 1 comment or reply loaded,1 comment or reply loaded
 1 field overridden,1 field overridden
 1 field will be overridden when requested,1 field will be overridden when requested
 1 filtered out,1 filtered out
+1 follow in the last hour. Slow down.,1 follow in the last hour. Slow down.
 1 gate selected,1 gate selected
+1 like in the last hour. Slow down.,1 like in the last hour. Slow down.
 1 min left,1 min left
+1 reply,1 reply
 1 result,1 result
 1 result so far,1 result so far
+"1 result so far, and more not counted","1 result so far, and more not counted"
+"1 result, filtered to %2$s","1 result, filtered to %2$s"
 1 second,1 second
 1 unwatched offline video left,1 unwatched offline video left
 1 video left,1 video left
@@ -917,6 +926,8 @@ Deletes every comment you've posted one after another.,Deletes every comment you
 Deletes every notification on your Activity page one after another.,Deletes every notification on your Activity page one after another.
 "Deletes the picture, and the blue check comes back.","Deletes the picture, and the blue check comes back."
 Deleting Activity and system notifications in %1$d,Deleting Activity and system notifications in %1$d
+Delivery unconfirmed: %1$d/%2$d chat. It still needs a message.,Delivery unconfirmed: %1$d/%2$d chat. It still needs a message.
+Delivery unconfirmed: %1$d/%2$d chat. That chat won't be retried today.,Delivery unconfirmed: %1$d/%2$d chat. That chat won't be retried today.
 Delivery unconfirmed: %1$d/%2$d chats. Remaining chats still need a message.,Delivery unconfirmed: %1$d/%2$d chats. Remaining chats still need a message.
 Delivery unconfirmed: %1$d/%2$d chats. Those chats won't be retried today.,Delivery unconfirmed: %1$d/%2$d chats. Those chats won't be retried today.
 Description text size,Description text size
@@ -1057,8 +1068,8 @@ Export loaded values,Export loaded values
 Export may be incomplete. The recordings are kept.,Export may be incomplete. The recordings are kept.
 Export recording files,Export recording files
 Export settings,Export settings
-Exported %1$d comments and %2$d replies,Exported %1$d comments and %2$d replies
 Exported %1$d loaded values,Exported %1$d loaded values
+Exported %1$s and %2$s,Exported %1$s and %2$s
 Exported 1 loaded value,Exported 1 loaded value
 Extra bold,Extra bold
 Extra button in the bottom bar,Extra button in the bottom bar
@@ -1672,6 +1683,8 @@ Import settings,Import settings
 Import watch history,Import watch history
 Imported %1$d values,Imported %1$d values
 Imported %1$d values. The menu can undo it.,Imported %1$d values. The menu can undo it.
+Imported 1 value,Imported 1 value
+Imported 1 value. The menu can undo it.,Imported 1 value. The menu can undo it.
 Imported: %1$s. Pick another file to replace it.,Imported: %1$s. Pick another file to replace it.
 Importing new history ended Undo for the earlier clear. You can clear the imported history.,Importing new history ended Undo for the earlier clear. You can clear the imported history.
 Importing watch history,Importing watch history
@@ -2985,6 +2998,8 @@ Sending the message,Sending the message
 "Sends at a different time each day, somewhere between When to send and Latest time.","Sends at a different time each day, somewhere between When to send and Latest time."
 "Sends one message a day to each person below at the time below, so your streaks keep going on days you don't open TikTok.","Sends one message a day to each person below at the time below, so your streaks keep going on days you don't open TikTok."
 Sends today's message right away. The daily one then waits for tomorrow.,Sends today's message right away. The daily one then waits for tomorrow.
+Sent to %1$d/%2$d chat. It still needs a message.,Sent to %1$d/%2$d chat. It still needs a message.
+Sent to %1$d/%2$d chat. It won't get another message today.,Sent to %1$d/%2$d chat. It won't get another message today.
 Sent to %1$d/%2$d chats. The rest still need a message.,Sent to %1$d/%2$d chats. The rest still need a message.
 Sent to %1$d/%2$d chats. They won't get another message today.,Sent to %1$d/%2$d chats. They won't get another message today.
 "Separate account handles or user IDs with commas. Videos from these accounts are always hidden. An entry between slashes, like /^news_/, is a search pattern checked against the handle and display name.","Separate account handles or user IDs with commas. Videos from these accounts are always hidden. An entry between slashes, like /^news_/, is a search pattern checked against the handle and display name."

@@ -1879,7 +1879,6 @@ Export JSON	ส่งออกเป็น JSON
 1 comment or reply loaded	โหลดแล้ว 1 ความคิดเห็นหรือการตอบกลับ
 %1$d comments and replies loaded	โหลดแล้ว %1$d ความคิดเห็นและการตอบกลับ
 No comments are loaded to export yet.	ยังไม่มีความคิดเห็นที่โหลดไว้เพื่อส่งออก
-Exported %1$d comments and %2$d replies	ส่งออกแล้ว %1$d ความคิดเห็นและ %2$d การตอบกลับ
 # context: Shown beside the Export buttons while the replies load. The first number is the replies loaded so far, the second how many TikTok says there are
 Loading replies, %1$d of %2$d	กำลังโหลดการตอบกลับ %1$d จาก %2$d
 Some replies weren't loaded, so they aren't in the file.	การตอบกลับบางส่วนโหลดไม่สำเร็จ จึงไม่อยู่ในไฟล์
@@ -4892,3 +4891,19 @@ Below the video	ใต้วิดีโอ
 # context: Help under Move video buttons
 Where the video buttons sit on the main feed.	ตำแหน่งของปุ่มวิดีโอในฟีดหลัก
 This phone couldn't lock the password away, so it wasn't saved. Try again.	โทรศัพท์นี้ล็อกรหัสผ่านเก็บไว้อย่างปลอดภัยไม่ได้ จึงไม่ได้บันทึก โปรดลองอีกครั้ง
+1 like in the last hour. Slow down.	ถูกใจ 1 ครั้งในชั่วโมงที่ผ่านมา ช้าลงหน่อย
+1 follow in the last hour. Slow down.	ติดตาม 1 ครั้งในชั่วโมงที่ผ่านมา ช้าลงหน่อย
+1 comment in the last hour. Slow down.	ความคิดเห็น 1 ครั้งในชั่วโมงที่ผ่านมา ช้าลงหน่อย
+1 result, filtered to %2$s	ผลลัพธ์ 1 รายการ กรองตาม %2$s
+Imported 1 value	นำเข้าแล้ว 1 ค่า
+Imported 1 value. The menu can undo it.	นำเข้าแล้ว 1 ค่า คุณสามารถเลิกทำได้จากเมนู
+Sent to %1$d/%2$d chat. It won't get another message today.	ส่งไปยัง %1$d/%2$d แชทแล้ว แชทนี้จะไม่ได้รับข้อความอื่นอีกในวันนี้
+Sent to %1$d/%2$d chat. It still needs a message.	ส่งไปยัง %1$d/%2$d แชทแล้ว แชทนี้ยังคงต้องส่งข้อความ
+Delivery unconfirmed: %1$d/%2$d chat. That chat won't be retried today.	ยังไม่ยืนยันการส่ง: %1$d/%2$d แชท แชทนั้นจะไม่ถูกลองส่งใหม่ในวันนี้
+Delivery unconfirmed: %1$d/%2$d chat. It still needs a message.	ยังไม่ยืนยันการส่ง: %1$d/%2$d แชท แชทนี้ยังคงต้องส่งข้อความ
+Exported %1$s and %2$s	ส่งออกแล้ว %1$s และ %2$s
+1 comment	1 ความคิดเห็น
+%1$d comments	%1$d ความคิดเห็น
+1 reply	1 การตอบกลับ
+%1$d replies	%1$d การตอบกลับ
+1 result so far, and more not counted	ผลลัพธ์ 1 รายการจนถึงตอนนี้ และมีมากกว่านี้ที่ไม่ได้นับ

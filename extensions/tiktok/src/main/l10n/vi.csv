@@ -624,7 +624,6 @@ Export diagnostic report,Xuất báo cáo chẩn đoán
 Export loaded values,Xuất các giá trị đã tải
 Export may be incomplete. The recordings are kept.,Có thể xuất chưa đủ. Bản ghi hình vẫn được giữ.
 Export recording files,Xuất tệp ghi hình
-Exported %1$d comments and %2$d replies,Đã xuất %1$d bình luận và %2$d phản hồi
 "Loading replies, %1$d of %2$d","Đang tải phản hồi, %1$d/%2$d"
 "Some replies weren't loaded, so they aren't in the file.",Một số phản hồi không tải được nên không có trong tệp.
 Exported %1$d loaded values,Đã xuất %1$d giá trị đã tải
@@ -4243,3 +4242,19 @@ Left of the video,Bên trái video
 Below the video,Bên dưới video
 Where the video buttons sit on the main feed.,Vị trí của các nút video trên bảng tin chính.
 "This phone couldn't lock the password away, so it wasn't saved. Try again.",Điện thoại này không khóa được mật khẩu một cách an toàn nên chưa lưu. Hãy thử lại.
+1 like in the last hour. Slow down.,1 lượt thích trong giờ qua. Hãy chậm lại.
+1 follow in the last hour. Slow down.,1 lượt theo dõi trong giờ qua. Hãy chậm lại.
+1 comment in the last hour. Slow down.,1 bình luận trong giờ qua. Hãy chậm lại.
+"1 result, filtered to %2$s","1 kết quả, đã lọc thành %2$s"
+Imported 1 value,Đã nhập 1 giá trị
+Imported 1 value. The menu can undo it.,Đã nhập 1 giá trị. Có thể hoàn tác trong menu.
+Sent to %1$d/%2$d chat. It won't get another message today.,Đã gửi tới %1$d/%2$d đoạn chat. Đoạn chat này sẽ không nhận thêm tin nhắn nào khác trong hôm nay.
+Sent to %1$d/%2$d chat. It still needs a message.,Đã gửi tới %1$d/%2$d đoạn chat. Đoạn chat này vẫn cần gửi tin nhắn.
+Delivery unconfirmed: %1$d/%2$d chat. That chat won't be retried today.,Chưa xác nhận gửi: %1$d/%2$d đoạn chat. Đoạn chat đó sẽ không được thử lại trong hôm nay.
+Delivery unconfirmed: %1$d/%2$d chat. It still needs a message.,Chưa xác nhận gửi: %1$d/%2$d đoạn chat. Đoạn chat này vẫn cần gửi tin nhắn.
+Exported %1$s and %2$s,Đã xuất %1$s và %2$s
+1 comment,1 bình luận
+%1$d comments,%1$d bình luận
+1 reply,1 phản hồi
+%1$d replies,%1$d phản hồi
+"1 result so far, and more not counted",Cho đến nay có 1 kết quả và còn nhiều kết quả khác chưa được tính

@@ -1879,7 +1879,6 @@ Export JSON	Експорт в JSON
 1 comment or reply loaded	Зареден е 1 коментар или отговор
 %1$d comments and replies loaded	Заредени са %1$d коментара и отговора
 No comments are loaded to export yet.	Все още няма заредени коментари за експортиране.
-Exported %1$d comments and %2$d replies	Експортирани са %1$d коментара и %2$d отговора
 # context: Shown beside the Export buttons while the replies load. The first number is the replies loaded so far, the second how many TikTok says there are
 Loading replies, %1$d of %2$d	Зареждане на отговорите, %1$d от %2$d
 Some replies weren't loaded, so they aren't in the file.	Някои отговори не се заредиха, затова не са във файла.
@@ -4892,3 +4891,19 @@ Below the video	Под видеото
 # context: Help under Move video buttons
 Where the video buttons sit on the main feed.	Къде стоят бутоните на видеото в основния канал.
 This phone couldn't lock the password away, so it wasn't saved. Try again.	Този телефон не успя да заключи паролата на сигурно място, затова тя не е запазена. Опитайте отново.
+1 like in the last hour. Slow down.	1 харесване за час. Забави темпото.
+1 follow in the last hour. Slow down.	1 следване за последния час. По-бавно.
+1 comment in the last hour. Slow down.	1 коментар за последния час. По-бавно.
+1 result, filtered to %2$s	1 резултат, филтриран по %2$s
+Imported 1 value	Импортирана е 1 стойност
+Imported 1 value. The menu can undo it.	Импорт на 1 стойност. Менюто може да го отмени.
+Sent to %1$d/%2$d chat. It won't get another message today.	Изпратено до %1$d/%2$d чат. Днес няма да получи друго съобщение.
+Sent to %1$d/%2$d chat. It still needs a message.	Изпратено до %1$d/%2$d чат. На него още трябва да се изпрати съобщение.
+Delivery unconfirmed: %1$d/%2$d chat. That chat won't be retried today.	Непотвърдена доставка: %1$d/%2$d чат. За този чат няма да се опитва отново днес.
+Delivery unconfirmed: %1$d/%2$d chat. It still needs a message.	Непотвърдена доставка: %1$d/%2$d чат. Той още чака съобщение.
+Exported %1$s and %2$s	Експортирани са %1$s и %2$s
+1 comment	1 коментар
+%1$d comments	%1$d коментара
+1 reply	1 отговор
+%1$d replies	%1$d отговора
+1 result so far, and more not counted	1 резултат досега и още непреброени

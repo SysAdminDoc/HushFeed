@@ -16,6 +16,7 @@ import android.content.ComponentName;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.view.ViewGroup;
+import android.view.WindowManager;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
@@ -243,6 +244,13 @@ public class LiveWebPageTest {
             assertTrue(settings.getDomStorageEnabled());
             assertFalse(settings.getMediaPlaybackRequiresUserGesture());
             assertNull("nothing goes to the browser", Shadows.shadowOf(activity).getNextStartedActivity());
+            assertEquals("the chat box's keyboard resizes the page", WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE,
+                    page.getWindow().getAttributes().softInputMode & WindowManager.LayoutParams.SOFT_INPUT_MASK_ADJUST);
+
+            // Once it loads, the desktop page is laid out at its narrowest width and zoomed to fit.
+            Shadows.shadowOf(web).getWebViewClient().onPageFinished(web, "https://www.tiktok.com/@alice/live");
+            assertEquals(LiveWebView.FIT_PAGE, Shadows.shadowOf(web).getLastEvaluatedJavascript());
+            assertTrue(LiveWebView.FIT_PAGE.contains("var w=960;"));
 
             // The page stays on tiktok.com: another site or an app address never replaces it.
             WebViewClient client = Shadows.shadowOf(web).getWebViewClient();

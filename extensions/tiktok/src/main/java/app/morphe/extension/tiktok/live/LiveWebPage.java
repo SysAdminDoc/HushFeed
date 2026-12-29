@@ -74,7 +74,6 @@ public final class LiveWebPage {
             return size() > PEOPLE_KEPT;
         }
     };
-    private static volatile boolean loggedOpen;
     private static volatile boolean loggedNoHost;
 
     private LiveWebPage() {
@@ -245,10 +244,7 @@ public final class LiveWebPage {
             }
             Context context = entry[0] instanceof Context ? (Context) entry[0] : Utils.getContext();
             boolean opened = open(context, page);
-            if (opened && !loggedOpen) {
-                loggedOpen = true;
-                Logger.printInfo(() -> "Watch LIVEs signed out: opened " + page);
-            }
+            if (opened) Logger.printInfo(() -> "Watch LIVEs signed out: opened " + page);
             return opened;
         } catch (Throwable problem) {
             Logger.printException(() -> "Watch LIVEs signed out: couldn't open the LIVE's web page", problem);

@@ -14,6 +14,7 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.view.ViewGroup;
 import android.view.ViewParent;
+import android.view.WindowManager;
 import android.webkit.ConsoleMessage;
 import android.webkit.CookieManager;
 import android.webkit.RenderProcessGoneDetail;
@@ -31,8 +32,9 @@ import app.morphe.extension.tiktok.misc.WebViewPastHooks;
 
 /**
  * The LIVE's web page in a full-screen page of Hushfeed's own (#823). tiktok.com plays a LIVE
- * signed out on a computer, and its phone page only offers the app, so the page is asked for the
- * way a desktop Chrome asks, laid out wide and zoomed to fit. Nothing of TikTok's is handed to
+ * signed out on a computer, and its phone page stalls on its loading skeleton, so the page is
+ * asked for the way a desktop Chrome asks, laid out at the desktop page's narrowest width and
+ * zoomed to fit the screen, which keeps the video and the chat beside it. Nothing of TikTok's is handed to
  * it: no cookies are set, third-party cookies are off, and it leaves for no other site. Back
  * closes it. When the phone has no WebView, or the page doesn't load, the LIVE goes to the
  * browser instead.
@@ -42,10 +44,25 @@ final class LiveWebView {
     static final String FALLBACK_CHROME = "140";
     /** How many of the page's console lines a page writes to the log. */
     private static final int CONSOLE_LINES = 40;
+    /** The narrowest width tiktok.com's desktop page lays out at, in CSS pixels. */
+    static final int PAGE_WIDTH = 960;
+    /**
+     * Lays the page out {@link #PAGE_WIDTH} wide and zooms it to the screen's width. The desktop
+     * page asks for the device's width at a scale of 1, which on a phone shows a slice of its
+     * left side. Put back whenever the page rewrites its viewport.
+     */
+    static final String FIT_PAGE = "(function(){var w=" + PAGE_WIDTH + ";"
+            + "function fit(){var m=document.querySelector('meta[name=viewport]');"
+            + "if(!m){m=document.createElement('meta');m.name='viewport';(document.head||document.documentElement).appendChild(m);}"
+            + "var s=Math.min(1,screen.width/w).toFixed(4);"
+            + "var c='width='+w+', initial-scale='+s+', minimum-scale='+s;"
+            + "if(m.getAttribute('content')!==c)m.setAttribute('content',c);}"
+            + "fit();"
+            + "if(!window.hushfeedFit){window.hushfeedFit=1;new MutationObserver(fit).observe(document.head||document.documentElement,"
+            + "{subtree:true,childList:true,attributes:true,attributeFilter:['content']});}})();";
 
     /** Stands in for a phone without a working WebView. */
     static volatile boolean refuseForTests;
-    private static volatile boolean loggedShown;
 
     private LiveWebView() {
     }
@@ -119,6 +136,16 @@ final class LiveWebView {
             }
 
             @Override
+            public void onPageCommitVisible(WebView view, String address) {
+                fit(view);
+            }
+
+            @Override
+            public void onPageFinished(WebView view, String address) {
+                fit(view);
+            }
+
+            @Override
             @SuppressWarnings("deprecation")
             public void onReceivedError(WebView view, int code, String description, String failingUrl) {
                 // Only the page itself lands here, never what it loads.
@@ -136,13 +163,16 @@ final class LiveWebView {
         };
         WebChromeClient chrome = new WebChromeClient() {
             private int lines;
+            private String last;
 
             @Override
             public boolean onConsoleMessage(ConsoleMessage message) {
-                if (lines++ < CONSOLE_LINES) {
-                    Logger.printInfo(() -> "LIVE page console " + message.messageLevel() + ": "
-                            + message.message() + " (line " + message.lineNumber() + ")");
+                String text = message.messageLevel() + ": " + message.message() + " (line " + message.lineNumber() + ")";
+                // A page repeats one line many times over; each different line is logged once in a row.
+                if (!text.equals(last) && lines++ < CONSOLE_LINES) {
+                    Logger.printInfo(() -> "LIVE page console " + text);
                 }
+                last = text;
                 return true;
             }
         };
@@ -160,13 +190,23 @@ final class LiveWebView {
             open.close();
             return false;
         }
+        if (dialog.getWindow() != null) {
+            // The chat box's keyboard shrinks the page rather than covering it.
+            dialog.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
+        }
         open.follow();
         if (!WebViewPastHooks.load(web, client, chrome, url, "Watch LIVEs signed out page")) web.loadUrl(url);
-        if (!loggedShown) {
-            loggedShown = true;
-            Logger.printInfo(() -> "Watch LIVEs signed out: showing " + url + " in a page of its own");
-        }
+        Logger.printInfo(() -> "Watch LIVEs signed out: showing " + url + " in a page of its own");
         return true;
+    }
+
+    /** Fits the page to the screen; see {@link #FIT_PAGE}. */
+    private static void fit(WebView view) {
+        try {
+            view.evaluateJavascript(FIT_PAGE, null);
+        } catch (RuntimeException gone) {
+            Logger.printDebug(() -> "Watch LIVEs signed out: couldn't fit the LIVE's page to the screen");
+        }
     }
 
     /**

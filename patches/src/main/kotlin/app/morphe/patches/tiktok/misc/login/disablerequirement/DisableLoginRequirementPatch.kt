@@ -19,7 +19,7 @@ val disableLoginRequirementPatch = bytecodePatch(
     name = "Disable login requirement",
     description = "Stops TikTok from forcing you to sign in before you can keep browsing. " +
         "Works as soon as you patch it in, with no switch. Watch LIVEs signed out under Playback " +
-        "opens a LIVE's web page in your browser while you're signed out.",
+        "plays a LIVE on tiktok.com's page inside TikTok while you're signed out.",
     default = true,
 ) {
     category("Settings")
@@ -37,7 +37,8 @@ val disableLoginRequirementPatch = bytecodePatch(
 
         // Watch LIVEs signed out (#823), a switch that starts off. On every way into a LIVE, the
         // branch TikTok takes to show its sign-in screen first asks the extension, which opens
-        // the room's web page in the browser instead while the switch is on. Letting the room
+        // the room's tiktok.com page in a WebView of its own (the browser when that can't open)
+        // instead while the switch is on. Letting the room
         // open signed out doesn't work: TikTok's server closes it. A build the patch is forced
         // onto keeps the forced-login fix without it.
         try {

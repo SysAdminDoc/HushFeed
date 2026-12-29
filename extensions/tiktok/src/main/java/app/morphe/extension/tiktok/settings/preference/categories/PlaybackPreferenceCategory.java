@@ -174,8 +174,8 @@ public final class PlaybackPreferenceCategory extends ConditionalPreferenceCateg
         }
         if (SettingsStatus.liveSignedOutEnabled) {
             addPreference(new TogglePreference(context, "Watch LIVEs signed out",
-                    "While you're signed out, a LIVE you tap opens on tiktok.com in your browser "
-                            + "instead of TikTok's sign-in screen. Signed in, LIVEs open as usual.",
+                    "While you're signed out, a LIVE you tap plays on tiktok.com's page inside "
+                            + "TikTok instead of TikTok's sign-in screen. Signed in, LIVEs open as usual.",
                     Settings.LIVE_SIGNED_OUT));
         }
         if (SettingsStatus.liveControlsEnabled) {

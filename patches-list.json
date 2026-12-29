@@ -3970,7 +3970,7 @@
     },
     {
       "name": "Disable login requirement",
-      "description": "Stops TikTok from forcing you to sign in before you can keep browsing. Works as soon as you patch it in, with no switch. Watch LIVEs signed out under Playback opens a LIVE's web page in your browser while you're signed out.",
+      "description": "Stops TikTok from forcing you to sign in before you can keep browsing. Works as soon as you patch it in, with no switch. Watch LIVEs signed out under Playback plays a LIVE on tiktok.com's page inside TikTok while you're signed out.",
       "category": "Settings",
       "use": true,
       "dependencies": [

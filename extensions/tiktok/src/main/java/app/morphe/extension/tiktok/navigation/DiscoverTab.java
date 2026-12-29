@@ -11,10 +11,13 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
 
 import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.diagnostics.HookStatus;
+import app.morphe.extension.tiktok.blockauthor.Reflect;
 import app.morphe.extension.tiktok.settings.Settings;
+import app.morphe.extension.tiktok.settings.SettingsStatus;
 
 /**
  * Puts Discover in the bottom bar, in the second spot where Friends sits (#98). Indonesia gets
@@ -26,8 +29,9 @@ import app.morphe.extension.tiktok.settings.Settings;
  * TabConfig's {@code bottomTab} map holds five spots, "0" to "4", each a list
  * of candidate tabs, and TikTok shows the first candidate of a spot that passes its rules. In the
  * US spot "1" is [friends, discover], so Friends wins. With the switch on that spot holds Discover
- * alone. TikTok checks the layout before using it, and a map without all five spots sends it back
- * to its built-in layout, so the one spot is replaced and every other one stays as sent.
+ * alone, or every tab asked for, and {@link #addTabs} shows the ones behind the first. TikTok
+ * checks the layout before using it, and a map without all five spots sends it back to its
+ * built-in layout, so the one spot is replaced and every other one stays as sent.
  *
  * <p>The layout only says what's on offer. TikTok's Friends tabs each ask a check of their own, and
  * to TikTok "Friends is on top" and "Friends is in the bottom bar" are one answer: with Friends on
@@ -72,33 +76,92 @@ public final class DiscoverTab {
     }
 
     /**
-     * The key the switches give the second spot, or null when TikTok keeps its own. Friends on top
-     * hands that spot to Discover, and Community, asked for by name, wins over both. Shop wins over
-     * Community, which still has its place on top then.
+     * The keys of the tabs the switches ask for in the second spot, none when TikTok keeps its own.
+     * TikTok shows the first, and {@link #addTabs} the others where that hook was found.
      */
-    static String secondSpot() {
-        if (Settings.SHOP_BOTTOM_TAB.get()) {
-            return MALL;
+    static List<String> spotTabs() {
+        List<String> tabs = new ArrayList<>();
+        if (Settings.SHOP_BOTTOM_TAB.get()) tabs.add(MALL);
+        if (Settings.COMMUNITY_BOTTOM_TAB.get()) tabs.add(EXPLORE);
+        // Friends on top leaves its spot to Discover, unless another tab was asked for.
+        if (Settings.DISCOVER_BOTTOM_TAB.get() || tabs.isEmpty() && Settings.FRIENDS_TOP_TAB.get()) tabs.add(DISCOVER);
+        List<String> order = BottomBarLayout.split(Settings.BOTTOM_BAR_ORDER.get());
+        // The old switches only ever gave one tab, so a bar the editor hasn't saved keeps that one.
+        if (order.isEmpty() || !SettingsStatus.severalBottomTabsEnabled) return tabs.size() > 1 ? tabs.subList(0, 1) : tabs;
+        // Friends has no switch: it stays when the bar it was arranged on has it.
+        if (!tabs.isEmpty() && !Settings.FRIENDS_TOP_TAB.get() && order.contains(BottomNavigationTabOptions.FRIENDS)) {
+            tabs.add(0, FRIENDS);
         }
-        if (Settings.COMMUNITY_BOTTOM_TAB.get()) {
-            return EXPLORE;
+        return tabs;
+    }
+
+    /** Whether the switches ask for the tab with this layout key. */
+    static boolean asksFor(String key) {
+        return spotTabs().contains(key);
+    }
+
+    /**
+     * TikTok's finished list of bottom tabs, with the ones asked for that lost the second spot to
+     * another. TikTok pairs the buttons with the tabs they're for, and both lists get them.
+     */
+    @SuppressWarnings("unused")
+    public static Object addTabs(Object maker, Object context, Object made) {
+        try {
+            List<String> wanted = spotTabs();
+            if (made == null || wanted.size() < 2) return made;
+            List<Object> buttons = new ArrayList<>((List<?>) Reflect.invoke(made, "getFirst"));
+            List<Object> tabs = new ArrayList<>((List<?>) Reflect.invoke(made, "getSecond"));
+            boolean added = false;
+            for (String key : wanted) {
+                Object tab = bottomTab(maker, key);
+                if (tab == null || !Boolean.TRUE.equals(Reflect.invoke(tab, "enable"))) {
+                    Logger.printInfo(() -> "Bottom bar: TikTok has no " + key + " tab for this account");
+                    continue;
+                }
+                if (placeOf(tabs, tagOf(tab)) >= 0) continue;
+                Object button = bottomTabButton(maker, context, tab);
+                if (button == null) continue;
+                tabs.add(nextSpot(tabs), tab);
+                buttons.add(nextSpot(buttons), button);
+                added = true;
+            }
+            return added ? made.getClass().getConstructor(Object.class, Object.class).newInstance(buttons, tabs) : made;
+        } catch (Throwable problem) {
+            Logger.printException(() -> "Bottom bar: left TikTok's own tabs, without the extra ones", problem);
+            return made;
         }
-        return Settings.DISCOVER_BOTTOM_TAB.get() || Settings.FRIENDS_TOP_TAB.get() ? DISCOVER : null;
     }
 
-    static boolean discoverHasTheSpot() {
-        return DISCOVER.equals(secondSpot());
+    /** TikTok's bottom tab with this layout key, or null. The patch writes the body. */
+    private static Object bottomTab(Object maker, String key) {
+        return tabsForTests == null ? null : tabsForTests.apply(key);
     }
 
-    static boolean communityHasTheSpot() {
-        return EXPLORE.equals(secondSpot());
+    /** The button TikTok makes for one of its bottom tabs. The patch writes the body. */
+    private static Object bottomTabButton(Object maker, Object context, Object tab) {
+        return tabsForTests == null ? null : tab;
     }
 
-    static boolean shopHasTheSpot() {
-        return MALL.equals(secondSpot());
+    /** Stands in for the patched bodies in a test. */
+    static Function<String, Object> tabsForTests;
+
+    private static String tagOf(Object tab) {
+        return BottomNavigationTabOptions.normalizeRuntimeTag(NavigationTabsFilter.getTag(tab));
     }
 
-    /** The {@code hookdetails} family for a tab that has a place in both rows, or null for Discover. */
+    private static int placeOf(List<Object> tabs, String tag) {
+        for (int i = 0; i < tabs.size(); i++) if (tag != null && tag.equals(tagOf(tabs.get(i)))) return i;
+        return -1;
+    }
+
+    /** Behind the last tab in the second spot, or behind Home. */
+    private static int nextSpot(List<Object> tabs) {
+        int last = 0;
+        for (int i = 0; i < tabs.size(); i++) if (BottomBarLayout.sharesASpot(tagOf(tabs.get(i)))) last = i;
+        return Math.min(last + 1, tabs.size());
+    }
+
+    /** The {@code hookdetails} family for a tab that has a place in both rows, or null for Discover and Friends. */
     private static String family(String spot) {
         return MALL.equals(spot) ? SHOP_FAMILY : EXPLORE.equals(spot) ? COMMUNITY_FAMILY : null;
     }
@@ -110,21 +173,20 @@ public final class DiscoverTab {
                 || !(GATE_KEY.equals(key) || OLDER_GATE_KEY.equals(key) || FRAME_GATE_KEY.equals(key))) {
             return value;
         }
-        String spot = secondSpot();
-        String family = family(spot);
+        List<String> tabs = spotTabs();
         try {
-            if (spot != null && putInSecondSpot(value, spot) && family != null) {
-                HookStatus.bound(family, "bottom bar");
+            if (!tabs.isEmpty() && putInSecondSpot(value, tabs)) {
+                for (String tab : tabs) if (family(tab) != null) HookStatus.bound(family(tab), "bottom bar");
             }
         } catch (Throwable problem) {
-            Logger.printException(() -> "Bottom bar: left the second spot as TikTok sent it, without " + spot, problem);
+            Logger.printException(() -> "Bottom bar: left the second spot as TikTok sent it, without " + tabs, problem);
         }
         try {
-            if (family != null && takeOffTopRow(value, spot)) {
-                HookStatus.bound(family, "top row");
+            for (String tab : tabs) {
+                if (family(tab) != null && takeOffTopRow(value, tab)) HookStatus.bound(family(tab), "top row");
             }
         } catch (Throwable problem) {
-            Logger.printException(() -> "Bottom bar: left the top tabs as TikTok sent them, with " + spot, problem);
+            Logger.printException(() -> "Bottom bar: left the top tabs as TikTok sent them, with " + tabs, problem);
         }
         try {
             if (Settings.FRIENDS_TOP_TAB.get()) {
@@ -151,31 +213,31 @@ public final class DiscoverTab {
     /** Whether TikTok's Friends tab stays in the bottom bar, so with this off the tab picked for the spot wins it. */
     @SuppressWarnings("unused")
     public static boolean friendsInBottomBar(boolean sent) {
-        return sent && secondSpot() == null;
+        return sent && (spotTabs().isEmpty() || asksFor(FRIENDS));
     }
 
     /** TikTok's fast start reuses the last run's tab list and asks none of the checks above. */
     @SuppressWarnings("unused")
     public static boolean useSavedTabs(boolean sent) {
-        return sent && secondSpot() == null;
+        return sent && spotTabs().isEmpty();
     }
 
     /** Whether the bottom bar offers Shop. TikTok asks an older experiment where this layout isn't in use. */
     @SuppressWarnings("unused")
     public static boolean shopInBottomBar(boolean sent) {
-        return sent || shopHasTheSpot();
+        return sent || asksFor(MALL);
     }
 
     /** Whether the top row offers Shop. TikTok shows it in one of the two rows, never both. */
     @SuppressWarnings("unused")
     public static boolean shopOnTop(boolean sent) {
-        return sent && !shopHasTheSpot();
+        return sent && !asksFor(MALL);
     }
 
     /** Whether TikTok's server gave this account a Shop tab. Every Shop tab asks it after the two above. */
     @SuppressWarnings("unused")
     public static boolean accountHasShop(boolean sent) {
-        return sent || shopHasTheSpot();
+        return sent || asksFor(MALL);
     }
 
     /**
@@ -261,11 +323,11 @@ public final class DiscoverTab {
     }
 
     /**
-     * Makes a tab with the key the only candidate of the second spot. False when the layout has no
+     * Makes tabs with these keys the only candidates of the second spot. False when the layout has no
      * such spot or no tab to copy the class from, which leaves it as it was.
      */
     @SuppressWarnings({"unchecked", "rawtypes"})
-    static boolean putInSecondSpot(Object config, String wanted) throws ReflectiveOperationException {
+    static boolean putInSecondSpot(Object config, List<String> wanted) throws ReflectiveOperationException {
         Field slotsField = findField(config.getClass(), "bottomTab");
         if (slotsField == null) {
             return false;
@@ -281,17 +343,17 @@ public final class DiscoverTab {
             return false;
         }
         List<?> candidates = (List<?>) spot;
-        if (candidates.size() == 1 && wanted.equals(tabKey(candidates.get(0), BOTTOM_KEY_FIELD))) {
-            return true;
-        }
+        List<String> keys = new ArrayList<>();
+        for (Object candidate : candidates) keys.add(tabKey(candidate, BOTTOM_KEY_FIELD));
+        if (keys.equals(wanted)) return true;
         Object template = anyTab(map);
         if (template == null) {
             return false;
         }
         // A new one rather than TikTok's own Discover candidate, whose rules may be what keeps it
         // out where it is listed. The field is declared as an ArrayList.
-        ArrayList<Object> only = new ArrayList<>(1);
-        only.add(newTab(template.getClass(), wanted));
+        ArrayList<Object> only = new ArrayList<>(wanted.size());
+        for (String key : wanted) only.add(newTab(template.getClass(), key));
         try {
             map.put(SPOT, only);
         } catch (UnsupportedOperationException readOnly) {

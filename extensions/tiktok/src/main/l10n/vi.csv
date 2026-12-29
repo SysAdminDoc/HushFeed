@@ -141,7 +141,6 @@ A long press on Share plays the video at the hold speed instead of opening the q
 A long press on a video you opened from search opens the same menu as on For You. It needs Long press on TikTok default.,"Nhấn giữ vào video mở từ kết quả tìm kiếm sẽ hiển thị menu giống như trên mục Dành cho bạn. Yêu cầu bật ""Nhấn giữ trên TikTok ở mặc định""."
 "A long press on a video you opened from someone's profile opens the same menu as on For You, not the small share sheet. It needs Long press on TikTok default.","Nhấn giữ vào video mở từ trang cá nhân của ai đó sẽ hiển thị menu giống như trên mục Dành cho bạn, thay vì bảng chia sẻ nhỏ. Yêu cầu bật Nhấn giữ trên TikTok ở mặc định."
 A message is already on its way,Tin nhắn đang được gửi đi
-A name of your own under this tab's icon. Leave it empty to keep TikTok's.,Tên riêng của bạn hiển thị dưới biểu tượng của thẻ này. Để trống nếu muốn giữ nguyên tên của TikTok.
 A port is a whole number from 1 to 65535,Cổng là số nguyên từ 1 đến 65535
 A press on Share under a video copies its link instead of opening the share sheet. Press Share again right after to open the sheet.,Nhấn vào nút Chia sẻ dưới video sẽ sao chép liên kết thay vì mở bảng chia sẻ. Nhấn lại nút Chia sẻ ngay sau đó để mở bảng chia sẻ.
 "A screen's layout is recorded. Export the diagnostic report to send it, or tap to record another.",Bố cục màn hình đã được ghi lại. Hãy xuất báo cáo chẩn đoán để gửi hoặc chạm để ghi lại bố cục khác.
@@ -710,7 +709,6 @@ Found %1$s in your chats.,Đã tìm thấy %1$s trong các đoạn chat của b�
 Frame saved to %1$s,Đã lưu khung hình vào %1$s
 Friends,Bạn bè
 Discover,Khám phá
-Friends tab name,Tên thẻ Bạn bè
 "Friends won't see a green dot or Active now while you're in TikTok. Needs Ghost mode on. Their status may stop updating for you, and your last status can linger.",Bạn bè sẽ không thấy chấm xanh lá hoặc trạng thái Đang hoạt động khi bạn dùng TikTok. Yêu cầu bật Chế độ ẩn danh (Ghost mode). Trạng thái của họ có thể ngừng cập nhật đối với bạn và trạng thái cuối cùng của bạn có thể vẫn hiển thị.
 Frosted,Kính mờ
 Full changelog,Nhật ký thay đổi đầy đủ
@@ -1022,7 +1020,6 @@ Hold speed on Share,Nhấn giữ nút Chia sẻ để chỉnh tốc độ phát
 Hold the feed after the budget,Tạm giữ bảng tin sau khi hết ngân sách
 "Hold the music disc at the bottom of the right column still, even where TikTok turns it. This overrides Spin the music disc.",Giữ cố định đĩa nhạc ở cuối cột bên phải ngay cả khi TikTok làm nó xoay. Tùy chọn này sẽ ghi đè tính năng Xoay đĩa nhạc.
 Home,Trang chủ
-Home tab name,Tên thẻ Trang chủ
 Hook status,Trạng thái Hook
 How far each edge press moves the video.,Khoảng cách video di chuyển khi nhấn vào mép màn hình.
 How many saves run at the same time. The others wait in line and start as each one ends.,Số lượng tệp được tải xuống cùng một lúc. Các tệp còn lại sẽ xếp hàng chờ và bắt đầu tải khi có tệp hoàn tất.
@@ -1053,7 +1050,6 @@ Importing new history ended Undo for the earlier clear. You can clear the import
 Importing watch history,Đang nhập lịch sử xem
 In a chat,Trong một đoạn chat
 Inbox,Hộp thư đến
-Inbox tab name,Tên thẻ Hộp thư đến
 Include diagnostic events,Bao gồm các sự kiện chẩn đoán
 Included diagnostics,Báo cáo chẩn đoán đính kèm
 Includes all diagnostic events.,Bao gồm tất cả các sự kiện chẩn đoán.
@@ -1522,8 +1518,6 @@ Press and hold a comment to find Block this commenter in its menu. Their comment
 Press and hold a profile picture to save the full size original to your photo destination.,Nhấn giữ ảnh đại diện để lưu ảnh gốc kích thước đầy đủ vào thư mục lưu ảnh của bạn.
 "Press and hold a story to save it. Stories have no save button of their own, and holding one is how TikTok pauses it, so this takes that gesture over.","Nhấn giữ một tin (story) để lưu lại. Các tin không có nút lưu riêng và nhấn giữ vốn là thao tác tạm dừng của TikTok, nên tính năng này sẽ ghi đè lên cử chỉ đó."
 Press and hold the Home tab to open these settings. A tap on Home works as before.,Nhấn giữ thẻ Trang chủ để mở các cài đặt này. Thao tác chạm một lần vào Trang chủ vẫn hoạt động như trước.
-Search instead of Home,Tìm kiếm thay cho Trang chủ
-"The Home tab becomes a search button. Its icon and name say Search, and a tap opens TikTok's search instead of For You. TikTok starts on Inbox, or on Profile when Inbox is hidden, so the feed doesn't play when you open it.","Thẻ Trang chủ trở thành nút tìm kiếm. Biểu tượng và tên của nó là Tìm kiếm, và chạm vào sẽ mở trang tìm kiếm của TikTok thay vì Dành cho bạn. TikTok mở ở Hộp thư, hoặc ở Hồ sơ khi Hộp thư bị ẩn, nên bảng tin không phát khi bạn mở ứng dụng."
 "Press and hold the Profile tab to open your Watch history. A tap on Profile works as before. If holding Profile switches accounts for you, this takes that press, and the name at the top of your profile still switches accounts.","Nhấn giữ thẻ Trang cá nhân để mở Lịch sử xem của bạn. Thao tác chạm bình thường vào Trang cá nhân vẫn hoạt động như cũ. Nếu việc nhấn giữ Trang cá nhân dùng để chuyển đổi tài khoản trên thiết bị của bạn, tính năng này sẽ thay thế cử chỉ đó, và bạn vẫn có thể chuyển đổi tài khoản bằng tên ở đầu trang cá nhân."
 Press and hold the left or right third of the screen to jump back or forward. The middle third keeps the Long press action.,Nhấn giữ một phần ba bên trái hoặc bên phải màn hình để tua lại hoặc tua tới. Một phần ba ở giữa vẫn giữ thao tác Nhấn giữ thông thường.
 Preview a translation from a received text message's menu. The original message stays unchanged.,Xem bản dịch xem trước từ menu của tin nhắn văn bản đã nhận. Tin nhắn gốc vẫn giữ nguyên.
@@ -1543,7 +1537,6 @@ Profile banner and new profile layout,Biểu ngữ trang cá nhân và bố cụ
 Profile picture,Ảnh đại diện
 Profile picture saved to %1$s,Đã lưu ảnh đại diện vào %1$s
 Profile share actions,Thao tác chia sẻ trang cá nhân
-Profile tab name,Tên thẻ Trang cá nhân
 Promotional music,Âm nhạc quảng cáo
 Proof,Bằng chứng
 Protect external pages in TikTok's browser,Bảo vệ các trang web bên ngoài trong trình duyệt của TikTok
@@ -1848,7 +1841,6 @@ Shares range,Phạm vi lượt chia sẻ
 Shop,Cửa hàng (Shop)
 Shop order updates and coupon messages no longer take up rows in the Inbox. Your orders are unchanged.,Cập nhật đơn hàng và tin nhắn phiếu giảm giá không còn chiếm các hàng trong Hộp thư đến. Đơn hàng của bạn vẫn giữ nguyên.
 Shop posts,Bài đăng cửa hàng (Shop)
-Shop tab name,Tên thẻ Cửa hàng
 Short date,Ngày định dạng ngắn
 Short pulse,Xung ngắn
 Shortest first,Ngắn nhất trước
@@ -2669,7 +2661,6 @@ In the menu: %1$s,Trong menu: %1$s
 Nothing in the menu.,Không có gì trong menu.
 Your other feed tabs,Các thẻ bảng tin khác của bạn
 Hidden feed tabs in the Home menu,Thẻ bảng tin đã ẩn trong menu Trang chủ
-"Feed tabs you turned off above stay in the Home menu, with no name above the feed. Swiping between the feeds reaches them too. Restart TikTok to apply this.","Các thẻ bảng tin bạn đã tắt ở trên vẫn có trong menu Trang chủ, không có tên phía trên bảng tin. Vuốt giữa các bảng tin cũng đến được các thẻ đó. Khởi động lại TikTok để áp dụng."
 Show read receipts,Hiện trạng thái đã đọc
 Hushfeed settings,Cài đặt Hushfeed
 Compact long-press menu everywhere,Menu nhấn giữ gọn ở mọi nơi
@@ -2770,8 +2761,6 @@ Offer Audio only in LIVE quality,Thêm Chỉ âm thanh vào chất lượng LIVE
 Audio only,Chỉ âm thanh
 "Adds Audio only to a LIVE's Video quality list. The room plays its sound without the picture, which uses much less data, until you pick another quality or leave. Recording from the stream still saves the video.","Thêm Chỉ âm thanh vào danh sách chất lượng video của LIVE. Phòng phát âm thanh mà không có hình, tốn ít dữ liệu hơn nhiều, cho đến khi bạn chọn chất lượng khác hoặc rời đi. Ghi từ luồng vẫn lưu video."
 Pick a video quality to record the screen,Chọn chất lượng video để quay màn hình
-Discover in the bottom bar,Khám phá ở thanh dưới cùng
-"Discover takes the place of Friends in the bottom bar, the way TikTok lays it out in some countries. Your region and your feed stay as they are.","Khám phá thay chỗ Bạn bè ở thanh dưới cùng, giống cách TikTok sắp xếp ở một số quốc gia. Khu vực và bảng tin của bạn vẫn giữ nguyên."
 "%1$s, new","%1$s, mới"
 Startup message,Thông báo khi mở
 Show a message of your own each time TikTok opens.,Hiện một thông báo của riêng bạn mỗi lần mở TikTok.
@@ -2834,7 +2823,6 @@ Drag handle and jump buttons on grids,Tay cầm kéo và nút chuyển nhanh tr�
 Top,Đầu
 End,Cuối
 Bottom bar icons,Biểu tượng thanh dưới
-"TikTok tests more than one set of icons for the bottom bar. Pick one here, or leave it to TikTok.",TikTok đang thử nhiều bộ biểu tượng cho thanh dưới. Chọn một bộ ở đây hoặc để TikTok quyết định.
 New style 1,Kiểu mới 1
 New style 2,Kiểu mới 2
 Bottom bar height,Chiều cao thanh dưới
@@ -3284,8 +3272,6 @@ Stopped. Something opened over the list.,Đã dừng. Có thứ gì đó mở ra
 Stopped because you left the list,Đã dừng vì bạn rời khỏi danh sách
 Stopped. TikTok asked for a check.,Đã dừng. TikTok yêu cầu xác minh.
 Stopped. TikTok showed an error.,Đã dừng. TikTok hiển thị lỗi.
-Community in the bottom bar,Cộng đồng ở thanh dưới cùng
-"Community leaves the tabs at the top of the feed and gets a button in the bottom bar, with TikTok's own icon for it. TikTok only lets it sit in the second spot, so it takes the place of Friends or Discover there.","Cộng đồng rời khỏi các thẻ ở đầu bảng tin và có một nút ở thanh dưới cùng, với biểu tượng riêng của TikTok. TikTok chỉ cho nó nằm ở vị trí thứ hai, nên ở đó nó thay chỗ Bạn bè hoặc Khám phá."
 Leave out of the Inbox badge,Không tính vào huy hiệu Hộp thư đến
 Pick which notifications the Inbox badge and the bubble over it don't count. They still show in your Inbox. This applies the next time a count comes in.,Chọn những thông báo mà huy hiệu Hộp thư đến và bong bóng phía trên không đếm. Chúng vẫn hiển thị trong Hộp thư đến. Thay đổi có hiệu lực ở lần đếm tiếp theo.
 System and other notices,Thông báo hệ thống và thông báo khác
@@ -3322,8 +3308,6 @@ Left,Trái
 Comment panel width,Chiều rộng bảng bình luận
 "How much of the window's width the comments take while they're beside the video. Use 0 for TikTok's width, or %1$d to %2$d percent. Restart TikTok to apply this.","Bình luận chiếm bao nhiêu phần chiều rộng cửa sổ khi nằm bên cạnh video. Dùng 0 để giữ chiều rộng của TikTok, hoặc từ %1$d đến %2$d phần trăm. Khởi động lại TikTok để áp dụng."
 TikTok's width,Chiều rộng của TikTok
-Search in the bottom bar,Tìm kiếm ở thanh dưới cùng
-"Adds a Search tab after your last bottom tab. A tap opens TikTok's search, and Home, Friends, Inbox and Profile stay where they are. Search instead of Home replaces it while that's on.","Thêm thẻ Tìm kiếm sau thẻ cuối cùng ở thanh dưới. Chạm vào sẽ mở trang tìm kiếm của TikTok, còn Trang chủ, Bạn bè, Hộp thư đến và Trang cá nhân vẫn ở nguyên chỗ cũ. Tìm kiếm thay cho Trang chủ sẽ thay thế thẻ này khi tùy chọn đó đang bật."
 Show likes on stories,Hiện lượt thích trên tin (story)
 "Show the like count under the like button on someone else's story, when TikTok sends it. Your own like adds to it.","Hiện số lượt thích dưới nút thích trên tin của người khác, khi TikTok gửi con số này. Lượt thích của bạn cũng được cộng vào."
 Allow playlists,Cho phép danh sách phát
@@ -3578,10 +3562,7 @@ On,Bật
 "Picture: %1$s, %2$s, then %3$s","Hình: %1$s, %2$s, rồi %3$s"
 Show settings by category,Hiện cài đặt theo danh mục
 Show categories as rows,Hiện danh mục dạng hàng
-Extra button in the bottom bar,Nút thêm ở thanh dưới cùng
-"One more button after your last bottom tab. A tap opens the TikTok page picked here, and your other tabs stay where they are.","Thêm một nút sau thẻ cuối cùng ở thanh dưới. Chạm vào sẽ mở trang TikTok bạn chọn ở đây, các thẻ khác vẫn ở nguyên chỗ cũ."
 Watch history,Lịch sử xem
-Settings and privacy,Cài đặt và quyền riêng tư
 History,Lịch sử
 TikTok didn't open that page,TikTok không mở được trang đó
 Vehicle motion cues,Tín hiệu chuyển động của xe
@@ -4107,8 +4088,6 @@ Collapse the bottom bar,Thu gọn thanh dưới cùng
 "Tap a small arrow beside Profile to slide the bottom bar away, on the feed and on every other tab. What's on the page moves down into the bar's place. The arrow brings the bar back.","Chạm vào mũi tên nhỏ cạnh Trang cá nhân để trượt thanh dưới cùng đi, trên bảng tin và trên mọi thẻ khác. Nội dung trên trang hạ xuống chỗ của thanh. Mũi tên đó đưa thanh trở lại."
 Hide the bottom bar,Ẩn thanh dưới cùng
 Show the bottom bar,Hiện thanh dưới cùng
-Shop in the bottom bar,Cửa hàng (Shop) ở thanh dưới cùng
-"Shop takes the second spot in the bottom bar, in place of Friends, Discover or Community. What it shows is up to TikTok Shop, so it can be empty in a country that doesn't have it.","Cửa hàng (Shop) nằm ở vị trí thứ hai trên thanh dưới cùng, thay chỗ Bạn bè, Khám phá hoặc Cộng đồng. Nội dung do TikTok Shop quyết định, nên có thể trống ở quốc gia chưa có dịch vụ này."
 "Hide film, show and game tags","Ẩn thẻ phim, chương trình và trò chơi"
 "Hide the tags above a video's description that name the film, series, anime, book, podcast or game it's about. Location labels and effect tags have their own switches.","Ẩn các thẻ phía trên phần mô tả video nêu tên bộ phim, loạt phim, anime, sách, podcast hoặc trò chơi mà video nói đến. Nhãn vị trí và thẻ hiệu ứng có công tắc riêng."
 transparent navigation bar transparent bottom bar translucent bar,thanh điều hướng trong suốt thanh dưới trong suốt thanh trong mờ
@@ -4258,3 +4237,24 @@ Exported %1$s and %2$s,Đã xuất %1$s và %2$s
 %1$d replies,%1$d phản hồi
 "1 result so far, and more not counted",Cho đến nay có 1 kết quả và còn nhiều kết quả khác chưa được tính
 "Pick from your message contacts. Chats with a streak come first, then recent ones.","Chọn từ danh bạ tin nhắn. Các cuộc trò chuyện có chuỗi hiện trước, sau đó là các cuộc gần đây."
+Behavior,Hành vi
+"Feed tabs you turned off stay in the Home menu, with no name above the feed. Swiping between the feeds reaches them too. Restart TikTok to apply this.","Các thẻ bảng tin bạn đã tắt vẫn có trong menu Trang chủ, không có tên phía trên bảng tin. Vuốt giữa các bảng tin cũng đến được các thẻ đó. Khởi động lại TikTok để áp dụng."
+Modify bottom bar,Sửa thanh dưới cùng
+Pick the buttons on TikTok's bottom bar and put them in your order.,Chọn các nút trên thanh dưới cùng của TikTok và xếp theo thứ tự của bạn.
+On the bar: %1$s,Trên thanh: %1$s
+Hold a button and drag it onto the bar. Drag it back up to take it off.,Giữ một nút rồi kéo vào thanh. Kéo ngược lên để bỏ ra.
+Your bottom bar,Thanh dưới cùng của bạn
+"TikTok has one spot for Friends, Discover, Community and Shop. This takes the place of %1$s.","TikTok chỉ có một chỗ cho Bạn bè, Khám phá, Cộng đồng và Cửa hàng (Shop). Nút này thay chỗ %1$s."
+"Shows on Home and Friends, where the videos are.","Hiện ở Trang chủ và Bạn bè, nơi có video."
+Community,Cộng đồng
+Favorite video,Yêu thích video
+Add to the bar,Thêm vào thanh
+Take off the bar,Bỏ khỏi thanh
+Saving isn't available for this video,Không thể lưu video này
+Sharing isn't available for this video,Không thể chia sẻ video này
+Rename,Đổi tên
+Rename %1$s,Đổi tên %1$s
+Tap a button to change its name.,Chạm vào một nút để đổi tên.
+TikTok shows no name under this button.,TikTok không hiện tên dưới nút này.
+Keep Profile or Settings on the bar. They lead back to these settings.,Hãy giữ Trang cá nhân hoặc Cài đặt trên thanh. Từ đó bạn quay lại được phần cài đặt này.
+Home has to stay on the bar. You can still move it.,Trang chủ phải ở lại trên thanh. Bạn vẫn có thể di chuyển nó.

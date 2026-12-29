@@ -5,6 +5,7 @@
 package app.morphe.extension.tiktok.navigation;
 
 import android.graphics.Matrix;
+import android.graphics.RectF;
 import android.os.Build;
 import android.view.Gravity;
 import android.view.View;
@@ -347,6 +348,26 @@ public final class BottomBarHeight {
         } catch (Throwable problem) {
             return 0f;
         }
+    }
+
+    /**
+     * Puts where {@code view} is drawn in {@code tab} in {@code spot}, with this class's shift and scale.
+     * False when it isn't in that tab.
+     */
+    static boolean drawnIn(View view, View tab, RectF spot) {
+        spot.set(0f, 0f, view.getWidth(), view.getHeight());
+        View at = view;
+        for (int step = 0; step < 8; step++) {
+            if (at == tab) return true;
+            synchronized (drawn) {
+                Matrix matrix = drawn.get(at);
+                if (matrix != null) matrix.mapRect(spot);
+            }
+            spot.offset(at.getLeft(), at.getTop());
+            if (!(at.getParent() instanceof View)) return false;
+            at = (View) at.getParent();
+        }
+        return false;
     }
 
     /** Puts a drawing on a view on top of its own scale and the like. Tests swap it for a recorder. */

@@ -458,8 +458,6 @@ Disable	Devre dışı bırak
 Stop analytics and tracking	Analitiği ve izlemeyi durdur
 Long-press Home for Hushfeed settings	Hushfeed ayarları için Ana Sayfa'ya basılı tut
 Press and hold the Home tab to open these settings. A tap on Home works as before.	Bu ayarları açmak için Ana Sayfa sekmesine basılı tut. Ana Sayfa'ya dokunmak eskisi gibi çalışır.
-Search instead of Home	Ana Sayfa yerine Arama
-The Home tab becomes a search button. Its icon and name say Search, and a tap opens TikTok's search instead of For You. TikTok starts on Inbox, or on Profile when Inbox is hidden, so the feed doesn't play when you open it.	Ana Sayfa sekmesi bir arama düğmesine dönüşür. Simgesi ve adı Arama olur ve dokunmak Sana Özel yerine TikTok aramasını açar. TikTok Gelen Kutusu'nda, Gelen Kutusu gizliyse Profil'de açılır, böylece açtığında akış oynamaz.
 Keep For You on a Home tap	Ana Sayfa'ya dokununca Senin İçin'i koru
 Keep For You on a pull down	Aşağı çekince Senin İçin'i koru
 Keep long press from quick sharing	Uzun basma hızlı paylaşmasın
@@ -2146,12 +2144,6 @@ Turn off swipe to reply	Yanıtlamak için kaydırmayı kapat
 Swiping a message sideways no longer starts a reply to it. Taps and long presses work as before.	Bir mesajı yana kaydırmak artık ona yanıt başlatmıyor. Dokunmalar ve uzun basmalar eskisi gibi çalışır.
 Hide the bottom tab names	Alt sekme adlarını gizle
 The words under the bottom tab icons go away. The icons stay, and each tab opens what it always did.	Alt sekme simgelerinin altındaki yazılar kaybolur. Simgeler kalır ve her sekme her zamanki yeri açar.
-Home tab name	Ana sayfa sekmesinin adı
-Friends tab name	Arkadaşlar sekmesinin adı
-Inbox tab name	Gelen kutusu sekmesinin adı
-Profile tab name	Profil sekmesinin adı
-Shop tab name	Mağaza sekmesinin adı
-A name of your own under this tab's icon. Leave it empty to keep TikTok's.	Bu sekmenin simgesinin altında kendi adınız. TikTok'un adını korumak için boş bırakın.
 Hide TikTok's wind-down screens	TikTok'un dinlenme ekranlarını gizle
 Stops the bedtime wind-down, the breathing exercise and the daily limit screen TikTok puts over the feed. Works only on accounts TikTok knows belong to adults. Teen accounts, and ones a parent links with Family Pairing, keep them. With Leave when TikTok says time is up on, the daily limit screen still shows so that switch can work.	TikTok'un akışın üstüne koyduğu uyku öncesi sakinleşme, nefes egzersizi ve günlük sınır ekranını durdurur. Yalnızca TikTok'un yetişkin olduğunu bildiği hesaplarda çalışır. Genç hesapları ve bir ebeveynin Family Pairing ile bağladığı hesaplar bunları korur. “TikTok süre doldu deyince uygulamadan çık” açıkken günlük sınır ekranı yine görünür, böylece o anahtar çalışabilir.
 Hide Footnotes	Footnotes'u gizle
@@ -2743,7 +2735,6 @@ In the menu: %1$s	Menüde: %1$s
 Nothing in the menu.	Menüde bir şey yok.
 Your other feed tabs	Diğer akış sekmelerin
 Hidden feed tabs in the Home menu	Gizli akış sekmeleri Ana Sayfa menüsünde
-Feed tabs you turned off above stay in the Home menu, with no name above the feed. Swiping between the feeds reaches them too. Restart TikTok to apply this.	Yukarıda kapattığın akış sekmeleri, akışın üstünde adları olmadan Ana Sayfa menüsünde kalır. Akışlar arasında kaydırarak da onlara ulaşılır. Bunu uygulamak için TikTok'u yeniden başlat.
 Show read receipts	Okundu bilgisini göster
 Hushfeed settings	Hushfeed ayarları
 Compact long-press menu everywhere	Her yerde kompakt uzun basma menüsü
@@ -2847,9 +2838,6 @@ Offer Audio only in LIVE quality	LIVE kalitesinde Yalnızca ses seçeneği sun
 Audio only	Yalnızca ses
 Adds Audio only to a LIVE's Video quality list. The room plays its sound without the picture, which uses much less data, until you pick another quality or leave. Recording from the stream still saves the video.	LIVE'ın Video kalitesi listesine Yalnızca ses ekler. Oda, görüntü olmadan sesi çalar ve bu çok daha az veri kullanır, siz başka bir kalite seçene ya da çıkana kadar. Yayından kayıt yine videoyu kaydeder.
 Pick a video quality to record the screen	Ekranı kaydetmek için bir video kalitesi seç
-Discover in the bottom bar	Alt çubukta Keşfet
-Discover takes the place of Friends in the bottom bar, the way TikTok lays it out in some countries. Your region and your feed stay as they are.	Keşfet, alt çubukta Arkadaşlar'ın yerini alır, TikTok bazı ülkelerde çubuğu böyle dizer. Bölgeniz ve akışınız olduğu gibi kalır.
-# context: what screen readers say for a setting an update added, next to its blue dot; %1$s is the setting's title (#349)
 %1$s, new	%1$s, yeni
 Startup message	Açılış mesajı
 Show a message of your own each time TikTok opens.	TikTok her açıldığında kendi mesajınızı gösterir.
@@ -2951,9 +2939,6 @@ Top	Başa
 End	Sona
 # context: Row title of the Feed tabs choice that picks which of TikTok's icon sets the bottom bar draws
 Bottom bar icons	Alt çubuk simgeleri
-# context: Note under that choice
-TikTok tests more than one set of icons for the bottom bar. Pick one here, or leave it to TikTok.	TikTok alt çubuk için birden fazla simge seti deniyor. Buradan birini seç veya seçimi TikTok'a bırak.
-# context: Choice value for the bottom bar's icons, one of TikTok's newer icon sets
 New style 1	Yeni stil 1
 # context: Choice value for the bottom bar's icons, TikTok's other newer icon set
 New style 2	Yeni stil 2
@@ -3571,11 +3556,6 @@ Stopped because you left the list	Listeden çıktığın için durdu
 Stopped. TikTok asked for a check.	Durdu. TikTok bir doğrulama istedi.
 # context: Toast when the list's error page came up while it loaded; what loaded is still saved
 Stopped. TikTok showed an error.	Durdu. TikTok bir hata gösterdi.
-# context: Feed tabs row title: TikTok's Community top tab moves to the bottom bar
-Community in the bottom bar	Alt çubukta Topluluk
-# context: Summary of the row above; Friends and Discover are TikTok's names for the bottom tabs that usually sit in that second spot
-Community leaves the tabs at the top of the feed and gets a button in the bottom bar, with TikTok's own icon for it. TikTok only lets it sit in the second spot, so it takes the place of Friends or Discover there.	Topluluk, akışın üstündeki sekmelerden çıkar ve alt çubukta TikTok'un kendi simgesiyle bir düğme alır. TikTok onu yalnızca ikinci sıraya koymaya izin verir, bu yüzden orada Arkadaşlar'ın ya da Keşfet'in yerini alır.
-# context: Inbox settings row title; opens a checklist of notification kinds the red count or dot on TikTok's Inbox tab, and the bubble over it, don't count
 Leave out of the Inbox badge	Gelen Kutusu sayacına katma
 # context: Summary of the row above; the badge is the red count or dot on TikTok's Inbox tab, the bubble the one that pops up over it when TikTok opens
 Pick which notifications the Inbox badge and the bubble over it don't count. They still show in your Inbox. This applies the next time a count comes in.	Gelen Kutusu sayacının ve üstündeki baloncuğun saymayacağı bildirimleri seç. Bunlar Gelen Kutusu'nda görünmeye devam eder. Bu, bir sonraki sayım geldiğinde geçerli olur.
@@ -3642,11 +3622,6 @@ Comment panel width	Yorum panelinin genişliği
 How much of the window's width the comments take while they're beside the video. Use 0 for TikTok's width, or %1$d to %2$d percent. Restart TikTok to apply this.	Yorumlar videonun yanındayken pencere genişliğinin ne kadarını kaplar. TikTok'un genişliği için 0, ya da yüzde %1$d ile %2$d arasında bir değer kullan. Bunu uygulamak için TikTok'u yeniden başlat.
 # context: What Comment panel width shows when it's 0: TikTok picks the panel's width itself
 TikTok's width	TikTok'un genişliği
-# context: Feed tabs row title: a Search tab added after the last bottom tab that opens TikTok's search
-Search in the bottom bar	Alt çubukta Arama
-# context: Summary of the row above; Home, Friends, Inbox and Profile are TikTok's names for its bottom tabs, and Search instead of Home is the Feed tabs row just above this one
-Adds a Search tab after your last bottom tab. A tap opens TikTok's search, and Home, Friends, Inbox and Profile stay where they are. Search instead of Home replaces it while that's on.	Son alt sekmenden sonra bir Arama sekmesi ekler. Dokunmak TikTok aramasını açar, Ana Sayfa, Arkadaşlar, Gelen Kutusu ve Profil yerinde kalır. Ana Sayfa yerine Arama açıkken bu sekmenin yerini o alır.
-# context: Playback page row title, under Loop a story and Hold a photo story: a like count shown under the heart on other people's stories
 Show likes on stories	Hikayelerde beğenileri göster
 # context: Summary of the row above; "it" in the last sentence is the count, which goes up by one when you like the story yourself
 Show the like count under the like button on someone else's story, when TikTok sends it. Your own like adds to it.	Başka birinin hikayesinde beğeni düğmesinin altında beğeni sayısını gösterir, TikTok bu sayıyı gönderdiğinde. Senin beğenin de sayıya eklenir.
@@ -4091,15 +4066,7 @@ Picture: %1$s, %2$s, then %3$s	Resim: %1$s, %2$s, sonra %3$s
 Show settings by category	Ayarları kategoriye göre göster
 # context: switch on the settings home page that turns the category grid back into rows
 Show categories as rows	Kategorileri satır olarak göster
-# context: row title in Feed navigation; picks a TikTok page for one more bottom-bar button
-Extra button in the bottom bar	Alt çubukta ek düğme
-# context: note under Extra button in the bottom bar
-One more button after your last bottom tab. A tap opens the TikTok page picked here, and your other tabs stay where they are.	Son alt sekmenizden sonra bir düğme daha. Dokunmak burada seçilen TikTok sayfasını açar, diğer sekmeleriniz yerinde kalır.
-# context: TikTok's own page name (Settings and privacy > Activity center > Watch history); use TikTok's label in this language
 Watch history	İzleme geçmişi
-# context: TikTok's own page name (profile menu > Settings and privacy); use TikTok's label in this language
-Settings and privacy	Ayarlar ve gizlilik
-# context: short name under the extra bottom-bar button that opens Watch history; as short as TikTok's tab names
 History	Geçmiş
 # context: toast when the extra bottom-bar button's page fails to open; fits two lines of 28
 TikTok didn't open that page	TikTok o sayfayı açmadı
@@ -4730,10 +4697,6 @@ Tap a small arrow beside Profile to slide the bottom bar away, on the feed and o
 # context: spoken label of the small arrow beside Profile (#766); a tap slides the bottom tab bar away or back
 Hide the bottom bar	Alt çubuğu gizle
 Show the bottom bar	Alt çubuğu göster
-# context: Settings > Feed tabs, a switch. Shop is TikTok's own bottom tab with that name, TikTok Shop the service it opens
-Shop in the bottom bar	Alt çubukta Mağaza
-Shop takes the second spot in the bottom bar, in place of Friends, Discover or Community. What it shows is up to TikTok Shop, so it can be empty in a country that doesn't have it.	Mağaza, alt çubukta Arkadaşlar, Keşfet ya da Topluluk yerine ikinci sırayı alır. Ne göstereceğine TikTok Shop karar verir, bu yüzden hizmetin olmadığı bir ülkede boş olabilir.
-# context: Settings > Feed screen, a switch. TikTok's small tag above a caption that names the film, TV show, anime, book or game in the video
 Hide film, show and game tags	Film, dizi ve oyun etiketlerini gizle
 Hide the tags above a video's description that name the film, series, anime, book, podcast or game it's about. Location labels and effect tags have their own switches.	Bir videonun açıklamasının üstünde, videonun konusu olan filmin, dizinin, animenin, kitabın, podcast'in veya oyunun adını veren etiketleri gizle. Konum ve efekt etiketlerinin kendi anahtarları var.
 # context: search words for the bottom bar's see-through switches, never shown
@@ -4904,3 +4867,49 @@ Exported %1$s and %2$s	%1$s ve %2$s dışa aktarıldı
 %1$d replies	%1$d yanıt
 1 result so far, and more not counted	Şimdiye kadar 1 sonuç, sayılmayan başkaları da var
 Pick from your message contacts. Chats with a streak come first, then recent ones.	Mesaj kişilerinden seç. Serisi olan sohbetler önce, ardından son sohbetler görünür.
+Behavior	Davranış
+Feed tabs you turned off stay in the Home menu, with no name above the feed. Swiping between the feeds reaches them too. Restart TikTok to apply this.	Kapattığın akış sekmeleri, akışın üstünde adları olmadan Ana Sayfa menüsünde kalır. Akışlar arasında kaydırarak da onlara ulaşılır. Bunu uygulamak için TikTok'u yeniden başlat.
+# context: what screen readers say for a setting an update added, next to its blue dot; %1$s is the setting's title (#349)
+# context: Choice value for the bottom bar's icons, one of TikTok's newer icon sets
+# context: Inbox settings row title; opens a checklist of notification kinds the red count or dot on TikTok's Inbox tab, and the bubble over it, don't count
+# context: Playback page row title, under Loop a story and Hold a photo story: a like count shown under the heart on other people's stories
+# context: TikTok's own page name (Settings and privacy > Activity center > Watch history); use TikTok's label in this language
+# context: short name under the extra bottom-bar button that opens Watch history; as short as TikTok's tab names
+# context: Settings > Feed screen, a switch. TikTok's small tag above a caption that names the film, TV show, anime, book or game in the video
+# context: Settings, a row that opens an editor for TikTok's bottom bar
+Modify bottom bar	Alt çubuğu düzenle
+# context: Help under Modify bottom bar
+Pick the buttons on TikTok's bottom bar and put them in your order.	TikTok'un alt çubuğundaki düğmeleri seçin ve istediğiniz sıraya koyun.
+# context: Under Modify bottom bar, %1$s is the names of the buttons on the bar
+On the bar: %1$s	Çubukta: %1$s
+# context: Help at the top of the bottom bar editor
+Hold a button and drag it onto the bar. Drag it back up to take it off.	Bir düğmeyi basılı tutup çubuğa sürükleyin. Kaldırmak için tekrar yukarı sürükleyin.
+# context: Heading over the bar in the bottom bar editor
+Your bottom bar	Alt çubuğunuz
+# context: The bottom bar editor's answer when one tab pushes another off, %1$s is a tab name
+TikTok has one spot for Friends, Discover, Community and Shop. This takes the place of %1$s.	TikTok'ta Arkadaşlar, Keşfet, Topluluk ve Mağaza için tek yer var. Bu, %1$s yerine geçer.
+# context: The bottom bar editor, after Like, Comments, Favorites or Share goes on the bar
+Shows on Home and Friends, where the videos are.	Videoların olduğu Ana Sayfa ve Arkadaşlar'da görünür.
+# context: TikTok's Community tab, in the bottom bar editor
+Community	Topluluk
+# context: In the bottom bar editor, the button that adds the video to Favorites. A verb
+Favorite video	Videoyu favorilere ekle
+# context: What a screen reader says a button in the bottom bar editor does
+Add to the bar	Çubuğa ekle
+# context: What a screen reader says an action in the bottom bar editor does
+Take off the bar	Çubuktan kaldır
+# context: Message after a tap on Favorites in the bottom bar
+Saving isn't available for this video	Bu video kaydedilemiyor
+# context: Message after a tap on Share in the bottom bar
+Sharing isn't available for this video	Bu video paylaşılamıyor
+# context: Button in the bottom bar editor that turns renaming on. A verb
+Rename	Yeniden adlandır
+# context: Title of the dialog that asks for a bottom bar button's name, %1$s is its usual name
+Rename %1$s	Yeniden adlandır: %1$s
+# context: The bottom bar editor while renaming is on
+Tap a button to change its name.	Adını değiştirmek için bir düğmeye dokunun.
+# context: The bottom bar editor, after a tap on Create while renaming is on
+TikTok shows no name under this button.	TikTok bu düğmenin altında ad göstermiyor.
+# context: The bottom bar editor's answer to taking off the last button that opens Hushfeed's settings
+Keep Profile or Settings on the bar. They lead back to these settings.	Profil veya Ayarlar çubukta kalmalı. Bu ayarlara oradan dönülür.
+Home has to stay on the bar. You can still move it.	Ana Sayfa çubukta kalmalı. Yine de yerini değiştirebilirsin.

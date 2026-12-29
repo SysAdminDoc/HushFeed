@@ -25,6 +25,7 @@ import android.view.Window;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 import android.view.WindowManager;
+import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.Nullable;
@@ -2366,6 +2367,53 @@ public final class VideoOverlayHider {
         for (int i = 0; i < group.getChildCount(); i++) {
             collectClearFadeTargets(group.getChildAt(i), cellId, layerId, barIds, shown, out);
         }
+    }
+
+    /** The video's button in {@code cell}, shown or not: 0 Like, 1 Comments, 2 Save, 3 Share. */
+    @Nullable
+    public static View videoButton(@Nullable View cell, int button) {
+        int slot = RAIL_COUNT_BUTTON_INDEX[button];
+        return named(cell, RAIL_BUTTON_IDS[slot]);
+    }
+
+    /**
+     * Whether TikTok shows that button as on, or null when it isn't there.
+     * Its picture changes with the tap, while the post's flag waits for the server.
+     */
+    @Nullable
+    public static Boolean videoButtonOn(@Nullable View cell, int button) {
+        return pictureSelected(videoButton(cell, button), 0);
+    }
+
+    @Nullable
+    private static Boolean pictureSelected(@Nullable View view, int depth) {
+        if (view instanceof ImageView) return view.isSelected();
+        if (!(view instanceof ViewGroup) || depth > 6) return null;
+        Boolean on = null;
+        ViewGroup group = (ViewGroup) view;
+        for (int i = 0; i < group.getChildCount(); i++) {
+            Boolean child = pictureSelected(group.getChildAt(i), depth + 1);
+            if (Boolean.TRUE.equals(child)) return true;
+            if (child != null) on = child;
+        }
+        return on;
+    }
+
+    /** The number TikTok wrote under that button, empty where it wrote none. */
+    public static String videoButtonCount(@Nullable View cell, int button) {
+        View count = named(cell, RAIL_COUNT_TEXT_IDS[button]);
+        return count instanceof TextView ? String.valueOf(((TextView) count).getText()).trim() : "";
+    }
+
+    @Nullable
+    private static View named(@Nullable View cell, String[] names) {
+        if (cell == null) return null;
+        for (String name : names) {
+            int id = RESOURCE_IDS.resolve(cell.getResources(), cell.getContext().getPackageName(), name, false);
+            View view = id == 0 ? null : cell.findViewById(id);
+            if (view != null) return view;
+        }
+        return null;
     }
 
     /** The id of the widget layer each cell holds, 0 where this build has none. */

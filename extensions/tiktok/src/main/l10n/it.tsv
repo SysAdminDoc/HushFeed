@@ -459,8 +459,6 @@ Disable	Disattiva
 Stop analytics and tracking	Interrompi l'analisi e il tracciamento
 Long-press Home for Hushfeed settings	Tieni premuto su Home per le impostazioni di Hushfeed
 Press and hold the Home tab to open these settings. A tap on Home works as before.	Tieni premuto sulla scheda Home per aprire queste impostazioni. Un tocco su Home funziona come prima.
-Search instead of Home	Cerca al posto di Home
-The Home tab becomes a search button. Its icon and name say Search, and a tap opens TikTok's search instead of For You. TikTok starts on Inbox, or on Profile when Inbox is hidden, so the feed doesn't play when you open it.	La scheda Home diventa un pulsante di ricerca. Icona e nome dicono Cerca, e un tocco apre la ricerca di TikTok invece di Per te. TikTok si apre su Posta, o su Profilo se Posta è nascosta, così il feed non parte quando lo apri.
 Keep For You on a Home tap	Mantieni “Per te” con un tocco su Home
 Keep For You on a pull down	Mantieni “Per te” con uno scorrimento verso il basso
 Keep long press from quick sharing	Impedisci che la pressione prolungata condivida rapidamente
@@ -2146,12 +2144,6 @@ Turn off swipe to reply	Disattiva lo scorrimento per rispondere
 Swiping a message sideways no longer starts a reply to it. Taps and long presses work as before.	Scorrere un messaggio di lato non avvia più una risposta. I tocchi e le pressioni prolungate funzionano come prima.
 Hide the bottom tab names	Nascondi i nomi delle schede in basso
 The words under the bottom tab icons go away. The icons stay, and each tab opens what it always did.	Le parole sotto le icone delle schede in basso scompaiono. Le icone restano e ogni scheda apre ciò che ha sempre aperto.
-Home tab name	Nome della scheda Home
-Friends tab name	Nome della scheda Amici
-Inbox tab name	Nome della scheda Posta
-Profile tab name	Nome della scheda Profilo
-Shop tab name	Nome della scheda Shop
-A name of your own under this tab's icon. Leave it empty to keep TikTok's.	Un nome tuo sotto l'icona di questa scheda. Lascialo vuoto per tenere quello di TikTok.
 Hide TikTok's wind-down screens	Nascondi le schermate di relax di TikTok
 Stops the bedtime wind-down, the breathing exercise and the daily limit screen TikTok puts over the feed. Works only on accounts TikTok knows belong to adults. Teen accounts, and ones a parent links with Family Pairing, keep them. With Leave when TikTok says time is up on, the daily limit screen still shows so that switch can work.	Blocca la pausa serale, l'esercizio di respirazione e la schermata del limite giornaliero che TikTok mette sopra il feed. Funziona solo sugli account che TikTok sa essere di adulti. Gli account di adolescenti, e quelli che un genitore collega con Family Pairing, li mantengono. Con «Esci quando TikTok dice che il tempo è scaduto» attivo, la schermata del limite giornaliero compare comunque così quell'interruttore può agire.
 Hide Footnotes	Nascondi Footnotes
@@ -2743,7 +2735,6 @@ In the menu: %1$s	Nel menu: %1$s
 Nothing in the menu.	Niente nel menu.
 Your other feed tabs	Le altre schede del feed
 Hidden feed tabs in the Home menu	Schede del feed nascoste nel menu di Home
-Feed tabs you turned off above stay in the Home menu, with no name above the feed. Swiping between the feeds reaches them too. Restart TikTok to apply this.	Le schede del feed che hai disattivato sopra restano nel menu di Home, senza nome sopra il feed. Ci arrivi anche scorrendo tra i feed. Riavvia TikTok per applicare la modifica.
 Show read receipts	Mostra le conferme di lettura
 Hushfeed settings	Impostazioni di Hushfeed
 Compact long-press menu everywhere	Menu compatto con la pressione lunga ovunque
@@ -2847,9 +2838,6 @@ Offer Audio only in LIVE quality	Offri Solo audio nella qualità LIVE
 Audio only	Solo audio
 Adds Audio only to a LIVE's Video quality list. The room plays its sound without the picture, which uses much less data, until you pick another quality or leave. Recording from the stream still saves the video.	Aggiunge Solo audio all'elenco della qualità video di una LIVE. La stanza riproduce l'audio senza immagine, che usa molti meno dati, finché non scegli un'altra qualità o esci. Registrare dallo stream salva comunque il video.
 Pick a video quality to record the screen	Scegli una qualità video per registrare lo schermo
-Discover in the bottom bar	Scopri nella barra in basso
-Discover takes the place of Friends in the bottom bar, the way TikTok lays it out in some countries. Your region and your feed stay as they are.	Scopri prende il posto di Amici nella barra in basso, come TikTok la dispone in alcuni paesi. La tua regione e il tuo feed restano come sono.
-# context: what screen readers say for a setting an update added, next to its blue dot; %1$s is the setting's title (#349)
 %1$s, new	%1$s, nuovo
 Startup message	Messaggio di avvio
 Show a message of your own each time TikTok opens.	Mostra un tuo messaggio ogni volta che TikTok si apre.
@@ -2951,9 +2939,6 @@ Top	Inizio
 End	Fine
 # context: Row title of the Feed tabs choice that picks which of TikTok's icon sets the bottom bar draws
 Bottom bar icons	Icone della barra inferiore
-# context: Note under that choice
-TikTok tests more than one set of icons for the bottom bar. Pick one here, or leave it to TikTok.	TikTok prova più set di icone per la barra inferiore. Scegline uno qui o lascia fare a TikTok.
-# context: Choice value for the bottom bar's icons, one of TikTok's newer icon sets
 New style 1	Nuovo stile 1
 # context: Choice value for the bottom bar's icons, TikTok's other newer icon set
 New style 2	Nuovo stile 2
@@ -3571,11 +3556,6 @@ Stopped because you left the list	Interrotto perché hai lasciato l'elenco
 Stopped. TikTok asked for a check.	Interrotto. TikTok ha chiesto una verifica.
 # context: Toast when the list's error page came up while it loaded; what loaded is still saved
 Stopped. TikTok showed an error.	Interrotto. TikTok ha mostrato un errore.
-# context: Feed tabs row title: TikTok's Community top tab moves to the bottom bar
-Community in the bottom bar	Community nella barra in basso
-# context: Summary of the row above; Friends and Discover are TikTok's names for the bottom tabs that usually sit in that second spot
-Community leaves the tabs at the top of the feed and gets a button in the bottom bar, with TikTok's own icon for it. TikTok only lets it sit in the second spot, so it takes the place of Friends or Discover there.	Community lascia le schede in alto nel feed e ha un pulsante nella barra in basso, con l'icona di TikTok. TikTok lo permette solo al secondo posto, quindi lì prende il posto di Amici o Scopri.
-# context: Inbox settings row title; opens a checklist of notification kinds the red count or dot on TikTok's Inbox tab, and the bubble over it, don't count
 Leave out of the Inbox badge	Escludi dal badge di Posta in arrivo
 # context: Summary of the row above; the badge is the red count or dot on TikTok's Inbox tab, the bubble the one that pops up over it when TikTok opens
 Pick which notifications the Inbox badge and the bubble over it don't count. They still show in your Inbox. This applies the next time a count comes in.	Scegli quali notifiche il badge di Posta in arrivo e la bolla sopra non contano. Continuano a comparire nella tua Posta in arrivo. Si applica al prossimo conteggio in arrivo.
@@ -3642,11 +3622,6 @@ Comment panel width	Larghezza del pannello dei commenti
 How much of the window's width the comments take while they're beside the video. Use 0 for TikTok's width, or %1$d to %2$d percent. Restart TikTok to apply this.	Quanta parte della larghezza della finestra occupano i commenti quando sono accanto al video. Usa 0 per la larghezza di TikTok, oppure da %1$d a %2$d per cento. Riavvia TikTok per applicare la modifica.
 # context: What Comment panel width shows when it's 0: TikTok picks the panel's width itself
 TikTok's width	Larghezza di TikTok
-# context: Feed tabs row title: a Search tab added after the last bottom tab that opens TikTok's search
-Search in the bottom bar	Ricerca nella barra in basso
-# context: Summary of the row above; Home, Friends, Inbox and Profile are TikTok's names for its bottom tabs, and Search instead of Home is the Feed tabs row just above this one
-Adds a Search tab after your last bottom tab. A tap opens TikTok's search, and Home, Friends, Inbox and Profile stay where they are. Search instead of Home replaces it while that's on.	Aggiunge una scheda Ricerca dopo l'ultima scheda in basso. Un tocco apre la ricerca di TikTok, e Home, Amici, Posta in arrivo e Profilo restano dove sono. Cerca al posto di Home la sostituisce finché è attivo.
-# context: Playback page row title, under Loop a story and Hold a photo story: a like count shown under the heart on other people's stories
 Show likes on stories	Mostra i Mi piace nelle storie
 # context: Summary of the row above; "it" in the last sentence is the count, which goes up by one when you like the story yourself
 Show the like count under the like button on someone else's story, when TikTok sends it. Your own like adds to it.	Mostra il numero di Mi piace sotto il pulsante Mi piace nella storia di un'altra persona, quando TikTok lo invia. Il tuo Mi piace si aggiunge al conteggio.
@@ -4091,15 +4066,7 @@ Picture: %1$s, %2$s, then %3$s	Immagine: %1$s, %2$s, poi %3$s
 Show settings by category	Mostra le impostazioni per categoria
 # context: switch on the settings home page that turns the category grid back into rows
 Show categories as rows	Mostra le categorie come righe
-# context: row title in Feed navigation; picks a TikTok page for one more bottom-bar button
-Extra button in the bottom bar	Pulsante extra nella barra in basso
-# context: note under Extra button in the bottom bar
-One more button after your last bottom tab. A tap opens the TikTok page picked here, and your other tabs stay where they are.	Un pulsante in più dopo la tua ultima scheda in basso. Un tocco apre la pagina di TikTok scelta qui, e le altre schede restano dove sono.
-# context: TikTok's own page name (Settings and privacy > Activity center > Watch history); use TikTok's label in this language
 Watch history	Cronologia visualizzazioni
-# context: TikTok's own page name (profile menu > Settings and privacy); use TikTok's label in this language
-Settings and privacy	Impostazioni e privacy
-# context: short name under the extra bottom-bar button that opens Watch history; as short as TikTok's tab names
 History	Cronologia
 # context: toast when the extra bottom-bar button's page fails to open; fits two lines of 28
 TikTok didn't open that page	TikTok non ha aperto la pagina
@@ -4730,10 +4697,6 @@ Tap a small arrow beside Profile to slide the bottom bar away, on the feed and o
 # context: spoken label of the small arrow beside Profile (#766); a tap slides the bottom tab bar away or back
 Hide the bottom bar	Nascondi la barra inferiore
 Show the bottom bar	Mostra la barra inferiore
-# context: Settings > Feed tabs, a switch. Shop is TikTok's own bottom tab with that name, TikTok Shop the service it opens
-Shop in the bottom bar	Shop nella barra in basso
-Shop takes the second spot in the bottom bar, in place of Friends, Discover or Community. What it shows is up to TikTok Shop, so it can be empty in a country that doesn't have it.	Shop prende il secondo posto nella barra in basso, al posto di Amici, Scopri o Community. Quello che mostra dipende da TikTok Shop, quindi può essere vuoto in un paese in cui non c'è.
-# context: Settings > Feed screen, a switch. TikTok's small tag above a caption that names the film, TV show, anime, book or game in the video
 Hide film, show and game tags	Nascondi i tag di film, serie e giochi
 Hide the tags above a video's description that name the film, series, anime, book, podcast or game it's about. Location labels and effect tags have their own switches.	Nasconde i tag sopra la descrizione di un video che indicano il film, la serie, l'anime, il libro, il podcast o il gioco di cui parla. Le indicazioni di posizione e i tag degli effetti hanno interruttori propri.
 # context: search words for the bottom bar's see-through switches, never shown
@@ -4904,3 +4867,49 @@ Exported %1$s and %2$s	Esportati %1$s e %2$s
 %1$d replies	%1$d risposte
 1 result so far, and more not counted	1 risultato finora, altri non conteggiati
 Pick from your message contacts. Chats with a streak come first, then recent ones.	Scegli tra i contatti dei messaggi. Prima le chat con una serie, poi quelle recenti.
+Behavior	Comportamento
+Feed tabs you turned off stay in the Home menu, with no name above the feed. Swiping between the feeds reaches them too. Restart TikTok to apply this.	Le schede del feed che hai disattivato restano nel menu di Home, senza nome sopra il feed. Ci arrivi anche scorrendo tra i feed. Riavvia TikTok per applicare la modifica.
+# context: what screen readers say for a setting an update added, next to its blue dot; %1$s is the setting's title (#349)
+# context: Choice value for the bottom bar's icons, one of TikTok's newer icon sets
+# context: Inbox settings row title; opens a checklist of notification kinds the red count or dot on TikTok's Inbox tab, and the bubble over it, don't count
+# context: Playback page row title, under Loop a story and Hold a photo story: a like count shown under the heart on other people's stories
+# context: TikTok's own page name (Settings and privacy > Activity center > Watch history); use TikTok's label in this language
+# context: short name under the extra bottom-bar button that opens Watch history; as short as TikTok's tab names
+# context: Settings > Feed screen, a switch. TikTok's small tag above a caption that names the film, TV show, anime, book or game in the video
+# context: Settings, a row that opens an editor for TikTok's bottom bar
+Modify bottom bar	Modifica la barra in basso
+# context: Help under Modify bottom bar
+Pick the buttons on TikTok's bottom bar and put them in your order.	Scegli i pulsanti della barra in basso di TikTok e mettili nel tuo ordine.
+# context: Under Modify bottom bar, %1$s is the names of the buttons on the bar
+On the bar: %1$s	Nella barra: %1$s
+# context: Help at the top of the bottom bar editor
+Hold a button and drag it onto the bar. Drag it back up to take it off.	Tieni premuto un pulsante e trascinalo nella barra. Trascinalo di nuovo in alto per toglierlo.
+# context: Heading over the bar in the bottom bar editor
+Your bottom bar	La tua barra in basso
+# context: The bottom bar editor's answer when one tab pushes another off, %1$s is a tab name
+TikTok has one spot for Friends, Discover, Community and Shop. This takes the place of %1$s.	TikTok ha un solo posto per Amici, Scopri, Community e Shop. Questo prende il posto di %1$s.
+# context: The bottom bar editor, after Like, Comments, Favorites or Share goes on the bar
+Shows on Home and Friends, where the videos are.	Appare in Home e Amici, dove ci sono i video.
+# context: TikTok's Community tab, in the bottom bar editor
+Community	Community
+# context: In the bottom bar editor, the button that adds the video to Favorites. A verb
+Favorite video	Video nei preferiti
+# context: What a screen reader says a button in the bottom bar editor does
+Add to the bar	Aggiungi alla barra
+# context: What a screen reader says an action in the bottom bar editor does
+Take off the bar	Togli dalla barra
+# context: Message after a tap on Favorites in the bottom bar
+Saving isn't available for this video	Non è possibile salvare questo video
+# context: Message after a tap on Share in the bottom bar
+Sharing isn't available for this video	Non è possibile condividere questo video
+# context: Button in the bottom bar editor that turns renaming on. A verb
+Rename	Rinomina
+# context: Title of the dialog that asks for a bottom bar button's name, %1$s is its usual name
+Rename %1$s	Rinomina %1$s
+# context: The bottom bar editor while renaming is on
+Tap a button to change its name.	Tocca un pulsante per cambiarne il nome.
+# context: The bottom bar editor, after a tap on Create while renaming is on
+TikTok shows no name under this button.	TikTok non mostra un nome sotto questo pulsante.
+# context: The bottom bar editor's answer to taking off the last button that opens Hushfeed's settings
+Keep Profile or Settings on the bar. They lead back to these settings.	Lascia Profilo o Impostazioni nella barra. Da lì si torna a queste impostazioni.
+Home has to stay on the bar. You can still move it.	Home deve restare nella barra. Puoi comunque spostarla.

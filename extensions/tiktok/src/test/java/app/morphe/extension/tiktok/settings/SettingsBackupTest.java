@@ -239,6 +239,36 @@ public class SettingsBackupTest {
         }
     }
 
+    @Test public void aBackupFromBeforeTheBarEditorBringsItsTabsBack() throws Exception {
+        try {
+            Settings.DISCOVER_BOTTOM_TAB.save(true);
+            Settings.BOTTOM_TAB_NAME_HOME.save("Start");
+            String older = withoutKeys(SettingsBackup.create(false),
+                    Settings.BOTTOM_BAR_ORDER.key, Settings.BOTTOM_BAR_REMOVED.key);
+            Settings.DISCOVER_BOTTOM_TAB.save(false);
+            Settings.BOTTOM_TAB_NAME_HOME.resetToDefault();
+            Settings.BOTTOM_BAR_ORDER.save("HOME,INBOX,PROFILE");
+            Settings.BOTTOM_BAR_REMOVED.save("DISCOVER,FRIENDS");
+            String newer = SettingsBackup.create(false);
+
+            assertEquals(0, SettingsBackup.settingsNotInFile(older));
+            SettingsBackup.restore(Utils.getContext(), older, true);
+            assertTrue(Settings.DISCOVER_BOTTOM_TAB.get());
+            assertEquals("Start", Settings.BOTTOM_TAB_NAME_HOME.get());
+            assertEquals("", Settings.BOTTOM_BAR_ORDER.get());
+            assertEquals("Discover stayed off the bar", "", Settings.BOTTOM_BAR_REMOVED.get());
+
+            SettingsBackup.restore(Utils.getContext(), newer, true);
+            assertEquals("HOME,INBOX,PROFILE", Settings.BOTTOM_BAR_ORDER.get());
+            assertEquals("DISCOVER,FRIENDS", Settings.BOTTOM_BAR_REMOVED.get());
+        } finally {
+            Settings.DISCOVER_BOTTOM_TAB.resetToDefault();
+            Settings.BOTTOM_TAB_NAME_HOME.resetToDefault();
+            Settings.BOTTOM_BAR_ORDER.resetToDefault();
+            Settings.BOTTOM_BAR_REMOVED.resetToDefault();
+        }
+    }
+
     private static void adSplit(boolean ads, boolean commission, boolean partnerships, boolean music,
                                 boolean profiles) {
         Settings.REMOVE_ADS.save(ads);

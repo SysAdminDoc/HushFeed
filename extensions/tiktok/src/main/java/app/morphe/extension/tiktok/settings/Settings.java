@@ -1022,11 +1022,21 @@ public class Settings extends BaseSettings {
      */
     public static final BooleanSetting SEARCH_BOTTOM_TAB = new BooleanSetting("search_bottom_tab", FALSE);
     /**
-     * One more bottom button, after TikTok's last tab and after Search in the bottom bar, that
-     * opens a TikTok page the reader picks (#659): Watch history, Activity center, Favorites or
-     * Settings and privacy. "off" adds none.
+     * More bottom buttons, each opening a TikTok page (#659): a comma list of Watch history,
+     * Activity center, Favorites and Settings and privacy. "off" adds none.
      */
     public static final StringSetting BOTTOM_SHORTCUT_TAB = new StringSetting("bottom_shortcut_tab", "off");
+    /** The video's own buttons as buttons in the bottom bar, while a feed is in front. */
+    public static final BooleanSetting BOTTOM_BAR_LIKE = new BooleanSetting("bottom_bar_like", FALSE);
+    public static final BooleanSetting BOTTOM_BAR_COMMENTS = new BooleanSetting("bottom_bar_comments", FALSE);
+    public static final BooleanSetting BOTTOM_BAR_SAVE = new BooleanSetting("bottom_bar_save", FALSE);
+    public static final BooleanSetting BOTTOM_BAR_SHARE = new BooleanSetting("bottom_bar_share", FALSE);
+    /** The bottom bar's buttons from left to right (BottomBarLayout). Empty keeps TikTok's order. */
+    public static final StringSetting BOTTOM_BAR_ORDER = new StringSetting("bottom_bar_order", "");
+    /** TikTok's tabs taken off the bottom bar. Home never is, and Profile only while Settings is on it. */
+    public static final StringSetting BOTTOM_BAR_REMOVED = new StringSetting("bottom_bar_removed", "");
+    /** The reader's names for the buttons without a name setting above, as key=name pairs (BottomTabLabels). */
+    public static final StringSetting BOTTOM_BAR_NAMES = new StringSetting("bottom_bar_names", "");
     /**
      * A long press on the Profile tab opens TikTok's Watch history (#199). Off by default: on some
      * accounts that press is TikTok's account switcher, which this takes over while it's on.

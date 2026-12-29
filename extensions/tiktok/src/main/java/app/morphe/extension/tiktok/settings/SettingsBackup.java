@@ -808,6 +808,7 @@ public final class SettingsBackup {
         absent -= migrateOnlyFullVideos(values, updates);
         absent -= migrateVideoButtons(values, updates);
         absent -= migrateAdSplit(values, updates);
+        absent -= clearBottomBar(values, updates);
         List<DownloadDestination.Kind> keptFolders = holdRuleLists
                 ? keepUsableFolders(values, updates) : Collections.<DownloadDestination.Kind>emptyList();
         // Read against the phone as it is now, so it means something only before the restore.
@@ -994,6 +995,19 @@ public final class SettingsBackup {
             updates.put(setting, hidden);
         }
         return filled;
+    }
+
+    /**
+     * A file from before Modify bottom bar has the switches it replaced. The bar arranged on this
+     * device goes, or a tab the file asks for could stay off.
+     *
+     * @return how many settings the file lacked and this filled in, so they aren't also counted as missing.
+     */
+    private static int clearBottomBar(JSONObject values, Map<Setting<?>, Object> updates) {
+        if (!values.has(Settings.DISCOVER_BOTTOM_TAB.key) || values.has(Settings.BOTTOM_BAR_ORDER.key)) return 0;
+        updates.put(Settings.BOTTOM_BAR_ORDER, Settings.BOTTOM_BAR_ORDER.defaultValue);
+        updates.put(Settings.BOTTOM_BAR_REMOVED, Settings.BOTTOM_BAR_REMOVED.defaultValue);
+        return 2;
     }
 
     @SuppressWarnings({"rawtypes", "unchecked"})

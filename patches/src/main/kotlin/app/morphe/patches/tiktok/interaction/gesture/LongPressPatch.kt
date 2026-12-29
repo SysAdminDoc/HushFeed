@@ -188,6 +188,14 @@ internal object LikeViewFingerprint : Fingerprint(
     returnType = "V",
 )
 
+/** The Save button's assem, registered like the heart's, for Save in the bottom bar. */
+internal object SaveViewFingerprint : Fingerprint(
+    definingClass = VIDEO_FAVORITE_ASSEM,
+    name = "onViewCreated",
+    parameters = listOf("Landroid/view/View;"),
+    returnType = "V",
+)
+
 /**
  * Runs before TikTok's own long press handling, which is the 2x hold and the quick share
  * sheet. When the setting asks for something else the gesture is swallowed here, so those
@@ -278,6 +286,12 @@ val longPressPatch = bytecodePatch(
                 ExternalLabel("original", getInstruction(0)),
             )
         }
+
+        SaveViewFingerprint.method.addInstruction(
+            0,
+            "invoke-static/range { p0 .. p1 }, " +
+                "$EXTENSION->registerSaveView(Ljava/lang/Object;Landroid/view/View;)V",
+        )
 
         LikeViewFingerprint.method.addInstruction(
             0,

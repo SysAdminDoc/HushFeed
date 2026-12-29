@@ -15,6 +15,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewParent;
 
+import androidx.annotation.Nullable;
 
 import app.morphe.extension.shared.diagnostics.HookStatus;
 import app.morphe.extension.shared.Logger;
@@ -415,6 +416,12 @@ public final class FeedVisibility {
                 reference -> commentTitleReference = reference, "comments sheet",
                 COMMENT_TITLE_DIAGNOSTIC_NAME);
         return sheet != null && title != null && sheet.isShown() && !isScrolledAway(sheet);
+    }
+
+    /** The comment sheet while it's open, or null. */
+    @Nullable
+    public static View openCommentSheet(Activity activity) {
+        return isCommentSheetVisible(activity) ? commentSheetReference.get() : null;
     }
 
     /**

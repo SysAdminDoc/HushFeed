@@ -148,7 +148,6 @@ A long press on Share plays the video at the hold speed instead of opening the q
 A long press on a video you opened from search opens the same menu as on For You. It needs Long press on TikTok default.,长按从搜索结果打开的视频，就能看到和“推荐”页一样的菜单。需将“长按”设为“TikTok 默认值”.
 "A long press on a video you opened from someone's profile opens the same menu as on For You, not the small share sheet. It needs Long press on TikTok default.",长按从个人主页打开的视频，就能看到和“推荐”页一样的菜单，不再弹出小分享面板。需将“长按”设为“TikTok 默认值”.
 A message is already on its way,一条消息已经在路上
-A name of your own under this tab's icon. Leave it empty to keep TikTok's.,此选项卡图标下有你自己的名称。将其留空以保留 TikTok.
 A port is a whole number from 1 to 65535,端口是 1 到 65535 之间的整数
 A press on Share under a video copies its link instead of opening the share sheet. Press Share again right after to open the sheet.,按视频下的“共享”会复制其链接，而不是打开共享表。之后再次按“共享”即可打开工作表.
 "A screen's layout is recorded. Export the diagnostic report to send it, or tap to record another.",屏幕的布局被记录。导出诊断报告以发送它，或点击以记录另一个报告.
@@ -672,7 +671,6 @@ Found %1$s in your chats.,在你的聊天中发现%1$s.
 Frame saved to %1$s,帧保存到 %1$s
 Friends,朋友
 Discover,发现
-Friends tab name,好友选项卡名称
 "Friends won't see a green dot or Active now while you're in TikTok. Needs Ghost mode on. Their status may stop updating for you, and your last status can linger.",当你处于 TikTok 时，朋友现在不会看到绿点或“活动”。需要开启幽灵模式。他们的状态可能会停止为你更新，并且你的最后状态可能会持续存在.
 Full changelog,完整变更日志
 Full comment sort options,完整评论排序选项
@@ -922,7 +920,6 @@ Hold speed on Share,保持共享速度
 Hold the feed after the budget,在预算之后保留信息流
 "Hold the music disc at the bottom of the right column still, even where TikTok turns it. This overrides Spin the music disc.",保持右栏底部的音乐光盘不动，即使 TikTok 转动它。这会覆盖旋转音乐光盘.
 Home,首页
-Home tab name,主页选项卡名称
 Hook status,挂钩状态
 How far each edge press moves the video.,每次边缘按压会使视频移动多远.
 How much of a video you watch before it's hidden next time. Zero counts it after a few seconds.,下次视频被隐藏之前你观看了多少视频。几秒钟后零开始计数.
@@ -951,7 +948,6 @@ Importing new history ended Undo for the earlier clear. You can clear the import
 Importing watch history,导入观看历史记录
 In a chat,在聊天中
 Inbox,收件箱
-Inbox tab name,收件箱选项卡名称
 Include diagnostic events,包括诊断事件
 Included diagnostics,包含诊断
 Includes all diagnostic events.,包括所有诊断事件.
@@ -1368,8 +1364,6 @@ Press and hold a comment to find Block this commenter in its menu. Their comment
 Press and hold a profile picture to save the full size original to your photo destination.,按住个人资料图片可将全尺寸原件保存到你的照片目的地.
 "Press and hold a story to save it. Stories have no save button of their own, and holding one is how TikTok pauses it, so this takes that gesture over.",按住一个故事即可保存它。故事没有自己的保存按钮，按住一个按钮就是 TikTok 暂停它的方式，所以这会接管该手势.
 Press and hold the Home tab to open these settings. A tap on Home works as before.,按住“主页”选项卡可打开这些设置。点击“主页”即可像以前一样工作.
-Search instead of Home,用搜索替换主页
-"The Home tab becomes a search button. Its icon and name say Search, and a tap opens TikTok's search instead of For You. TikTok starts on Inbox, or on Profile when Inbox is hidden, so the feed doesn't play when you open it.",“主页”选项卡变成搜索按钮。它的图标和名称显示为“搜索”，点击会打开 TikTok 的搜索，而不是“推荐”页。TikTok 启动时打开收件箱，收件箱被隐藏时打开个人资料，因此打开时不会播放推荐内容.
 Press and hold the left or right third of the screen to jump back or forward. The middle third keeps the Long press action.,按住屏幕的左侧或右侧三分之一可向后或向前跳。中间三分之一保持长按动作.
 Preview a translation from a received text message's menu. The original message stays unchanged.,从收到的短信菜单中预览翻译。原始消息保持不变.
 Preview a translation of your draft before sending it.,在发送之前预览草稿的翻译.
@@ -1388,7 +1382,6 @@ Profile banner and new profile layout,个人资料横幅和新的个人资料布
 Profile picture,个人资料图片
 Profile picture saved to %1$s,个人资料图片已保存至 %1$s
 Profile share actions,个人资料分享操作
-Profile tab name,配置文件选项卡名称
 Promotional music,宣传音乐
 Proof,证明
 Protect external pages in TikTok's browser,保护 TikTok 浏览器中的外部页面
@@ -1665,7 +1658,6 @@ Shares range,股票范围
 Shop,商店
 Shop order updates and coupon messages no longer take up rows in the Inbox. Your orders are unchanged.,商店订单更新和优惠券消息不再占用收件箱中的行。你的订单没有变化.
 Shop posts,商店帖子
-Shop tab name,商店选项卡名称
 Short date,短日期
 Show,显示
 Show @username beside a video instead of the display name the creator chose.,在视频旁边显示@用户名，而不是创建者选择的显示名称.
@@ -2669,7 +2661,6 @@ In the menu: %1$s,菜单中：%1$s
 Nothing in the menu.,菜单中没有任何内容.
 Your other feed tabs,其他信息流标签页
 Hidden feed tabs in the Home menu,在“首页”菜单中显示隐藏的信息流标签页
-"Feed tabs you turned off above stay in the Home menu, with no name above the feed. Swiping between the feeds reaches them too. Restart TikTok to apply this.",你在上方关闭的信息流标签页会保留在“首页”菜单中，但信息流上方不显示其名称。在信息流之间滑动也能到达这些标签页。重新启动 TikTok 以应用此更改.
 Show read receipts,显示已读回执
 Hushfeed settings,Hushfeed 设置
 Compact long-press menu everywhere,处处使用紧凑的长按菜单
@@ -2770,8 +2761,6 @@ Offer Audio only in LIVE quality,在 LIVE 画质中提供仅音频
 Audio only,仅音频
 "Adds Audio only to a LIVE's Video quality list. The room plays its sound without the picture, which uses much less data, until you pick another quality or leave. Recording from the stream still saves the video.",在 LIVE 的视频画质列表中加入仅音频。直播间只播放声音、不显示画面，流量少得多，直到你选择其他画质或离开。从直播流录制仍会保存视频.
 Pick a video quality to record the screen,请选择视频画质再录屏
-Discover in the bottom bar,底部栏显示“发现”
-"Discover takes the place of Friends in the bottom bar, the way TikTok lays it out in some countries. Your region and your feed stay as they are.",在底部栏中用“发现”替换“好友”，与 TikTok 在部分国家的布局相同。你的地区和推荐内容保持不变.
 "%1$s, new","%1$s，新"
 Startup message,启动消息
 Show a message of your own each time TikTok opens.,每次打开 TikTok 时显示你自己的消息.
@@ -2834,7 +2823,6 @@ Drag handle and jump buttons on grids,网格上的拖动手柄和跳转按钮
 Top,顶部
 End,末尾
 Bottom bar icons,底部栏图标
-"TikTok tests more than one set of icons for the bottom bar. Pick one here, or leave it to TikTok.",TikTok 正在为底部栏测试多套图标。可在此选择一套，或交给 TikTok 决定.
 New style 1,新样式 1
 New style 2,新样式 2
 Bottom bar height,底部栏高度
@@ -3284,8 +3272,6 @@ Stopped. Something opened over the list.,已停止。有内容在列表上方打
 Stopped because you left the list,已停止，因为你离开了列表
 Stopped. TikTok asked for a check.,已停止。TikTok 要求进行验证.
 Stopped. TikTok showed an error.,已停止。TikTok 显示了错误.
-Community in the bottom bar,底部栏显示“社区”
-"Community leaves the tabs at the top of the feed and gets a button in the bottom bar, with TikTok's own icon for it. TikTok only lets it sit in the second spot, so it takes the place of Friends or Discover there.",“社区”会离开信息流顶部的标签，在底部栏获得一个按钮，使用 TikTok 自己的图标。TikTok 只允许它放在第二个位置，所以它会在那里占据“朋友”或“发现”的位置.
 Leave out of the Inbox badge,不计入收件箱角标
 Pick which notifications the Inbox badge and the bubble over it don't count. They still show in your Inbox. This applies the next time a count comes in.,选择收件箱角标和上方气泡不计入的通知。它们仍会显示在收件箱中。下次收到计数时生效.
 System and other notices,系统及其他通知
@@ -3322,8 +3308,6 @@ Left,左侧
 Comment panel width,评论面板宽度
 "How much of the window's width the comments take while they're beside the video. Use 0 for TikTok's width, or %1$d to %2$d percent. Restart TikTok to apply this.",评论在视频旁边时占窗口宽度的比例。使用 0 保留 TikTok 的宽度，或使用 %1$d 到 %2$d 的百分比。重新启动 TikTok 以应用此操作.
 TikTok's width,TikTok 的宽度
-Search in the bottom bar,底部栏显示“搜索”
-"Adds a Search tab after your last bottom tab. A tap opens TikTok's search, and Home, Friends, Inbox and Profile stay where they are. Search instead of Home replaces it while that's on.",在最后一个底部标签之后添加一个“搜索”标签。点击会打开 TikTok 的搜索，“首页”“朋友”“收件箱”和“个人主页”保持原位。开启“用搜索替换主页”时，它会取代这个标签.
 Show likes on stories,在故事中显示点赞数
 "Show the like count under the like button on someone else's story, when TikTok sends it. Your own like adds to it.",在别人的故事中，于点赞按钮下方显示点赞数（TikTok 发送该数字时）。你自己的点赞也会计入.
 Allow playlists,允许播放列表
@@ -3578,10 +3562,7 @@ On,开启
 "Picture: %1$s, %2$s, then %3$s",图片：%1$s，%2$s，然后 %3$s
 Show settings by category,按类别显示设置
 Show categories as rows,按行显示类别
-Extra button in the bottom bar,底部栏的额外按钮
-"One more button after your last bottom tab. A tap opens the TikTok page picked here, and your other tabs stay where they are.",在最后一个底部标签后再加一个按钮。点按会打开这里选择的 TikTok 页面，其他标签的位置不变.
 Watch history,观看历史
-Settings and privacy,设置和隐私
 History,历史
 TikTok didn't open that page,TikTok 没有打开那个页面
 Vehicle motion cues,车辆运动提示
@@ -4107,8 +4088,6 @@ Collapse the bottom bar,收起底栏
 "Tap a small arrow beside Profile to slide the bottom bar away, on the feed and on every other tab. What's on the page moves down into the bar's place. The arrow brings the bar back.",点按“个人主页”旁边的小箭头，即可在信息流和其他所有选项卡中滑走底栏。页面内容会下移到底栏的位置。再点箭头底栏就会回来.
 Hide the bottom bar,隐藏底栏
 Show the bottom bar,显示底栏
-Shop in the bottom bar,底部栏显示“商店”
-"Shop takes the second spot in the bottom bar, in place of Friends, Discover or Community. What it shows is up to TikTok Shop, so it can be empty in a country that doesn't have it.",“商店”会占据底部栏的第二个位置，取代“朋友”“发现”或“社区”。显示的内容由 TikTok Shop 决定，所以在没有该服务的国家可能是空的.
 "Hide film, show and game tags",隐藏影视和游戏标签
 "Hide the tags above a video's description that name the film, series, anime, book, podcast or game it's about. Location labels and effect tags have their own switches.",隐藏视频描述上方写明相关电影、剧集、动漫、书籍、播客或游戏名称的标签。位置标签和效果标签有各自的开关.
 transparent navigation bar transparent bottom bar translucent bar,透明导航栏 透明底栏 半透明底栏
@@ -4258,3 +4237,24 @@ Exported %1$s and %2$s,已导出 %1$s 和 %2$s
 %1$d replies,%1$d 条回复
 "1 result so far, and more not counted",到目前为止 1 个结果，还有更多结果未计算在内
 "Pick from your message contacts. Chats with a streak come first, then recent ones.",从消息联系人中选择，有火花的聊天排在前面，其次是最近的聊天.
+Behavior,行为
+"Feed tabs you turned off stay in the Home menu, with no name above the feed. Swiping between the feeds reaches them too. Restart TikTok to apply this.",你关闭的信息流标签页会保留在“首页”菜单中，但信息流上方不显示其名称。在信息流之间滑动也能到达这些标签页。重新启动 TikTok 以应用此更改.
+Modify bottom bar,修改底部栏
+Pick the buttons on TikTok's bottom bar and put them in your order.,选择 TikTok 底部栏上的按钮，并按您的顺序排列.
+On the bar: %1$s,底部栏上：%1$s
+Hold a button and drag it onto the bar. Drag it back up to take it off.,按住按钮并拖到底部栏。往上拖回即可移除.
+Your bottom bar,您的底部栏
+"TikTok has one spot for Friends, Discover, Community and Shop. This takes the place of %1$s.",TikTok 只有一个位置可放朋友、发现、社区和商店。此按钮会取代%1$s.
+"Shows on Home and Friends, where the videos are.",在有视频的首页和朋友中显示.
+Community,社区
+Favorite video,收藏视频
+Add to the bar,添加到底部栏
+Take off the bar,从底部栏移除
+Saving isn't available for this video,无法保存此视频
+Sharing isn't available for this video,无法分享此视频
+Rename,重命名
+Rename %1$s,重命名“%1$s”
+Tap a button to change its name.,点按按钮即可更改名称.
+TikTok shows no name under this button.,TikTok 不在此按钮下显示名称.
+Keep Profile or Settings on the bar. They lead back to these settings.,请在底部栏保留个人主页或设置，以便返回这些设置.
+Home has to stay on the bar. You can still move it.,首页必须留在底部栏，但仍可移动.

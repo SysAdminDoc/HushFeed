@@ -363,6 +363,7 @@ public final class StartPage {
     }
 
     private static boolean bottomTabShown(String key) {
+        if (BottomBarLayout.isRemoved(key)) return false;
         return !Settings.BOTTOM_NAVIGATION.get()
                 || BottomNavigationTabOptions.parseEnabledKeys(Settings.BOTTOM_NAVIGATION_TABS.get()).contains(key);
     }

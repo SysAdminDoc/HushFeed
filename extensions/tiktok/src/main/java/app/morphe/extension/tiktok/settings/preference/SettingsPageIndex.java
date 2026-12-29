@@ -340,6 +340,14 @@ final class SettingsPageIndex {
                 }
                 continue;
             }
+            if (preference instanceof BottomBarEditorPreference) {
+                for (Setting<?> setting : ((BottomBarEditorPreference) preference).settings()) {
+                    if (!rows.containsKey(setting.key)) {
+                        rows.put(setting.key, new SettingRow(preference.getTitle().toString(), page, null));
+                    }
+                }
+                continue;
+            }
             String key = preference.getKey();
             CharSequence title = preference.getTitle();
             if (key == null || title == null || title.length() == 0 || rows.containsKey(key)
@@ -383,6 +391,10 @@ final class SettingsPageIndex {
                     && ((android.preference.ListPreference) preference).getEntries() != null) {
                 for (CharSequence choice : ((android.preference.ListPreference) preference).getEntries())
                     choices.append(choice).append(' ');
+            }
+            // The buttons are only named inside the editor, and the row's summary has those on the bar.
+            if (preference instanceof BottomBarEditorPreference) {
+                for (String label : ((BottomBarEditorPreference) preference).labels()) choices.append(label).append(' ');
             }
             SearchResult result = new SearchResult(
                     section,

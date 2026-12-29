@@ -115,6 +115,9 @@ public final class ReactionPick {
 
     @Nullable
     private static volatile Plan plan;
+    /** What Like color and Save color were when the plan was made, or null for As patched. */
+    @Nullable
+    private static volatile Integer likePicked, savePicked;
     @Nullable
     private static volatile String factsForTests;
 
@@ -294,9 +297,9 @@ public final class ReactionPick {
                 Resources resources = context.getResources();
                 String packageName = context.getPackageName();
                 boolean rows = SettingsStatus.reactionPickEnabled;
-                known = decide(parseFacts(facts),
-                        rows ? colorOf(Settings.LIKE_PICK.get()) : null,
-                        rows ? colorOf(Settings.SAVE_PICK.get()) : null,
+                likePicked = rows ? colorOf(Settings.LIKE_PICK.get()) : null;
+                savePicked = rows ? colorOf(Settings.SAVE_PICK.get()) : null;
+                known = decide(parseFacts(facts), likePicked, savePicked,
                         AccentPick.pickedColor(),
                         (type, name) -> pictureId(resources, packageName, type, name));
                 if (known.isEmpty()) known = NONE;
@@ -307,6 +310,31 @@ public final class ReactionPick {
         }
         plan = known;
         return known == NONE ? null : known;
+    }
+
+    /** The color this process draws a liked heart in, 0xRRGGBB: TikTok's red, or the one picked. */
+    public static int likedColor() {
+        return drawnColor("like", true, AccentColors.TIKTOK_RED);
+    }
+
+    /** The color this process draws a saved bookmark in, 0xRRGGBB: TikTok's yellow, or the one picked. */
+    public static int savedColor() {
+        return drawnColor("save", false, TIKTOK_YELLOW);
+    }
+
+    /** The picked color, the one the patch left the files in, or TikTok's where it touched none. */
+    private static int drawnColor(String key, boolean like, int stock) {
+        try {
+            if (plan() == null && plan != NONE) return stock;
+            Integer picked = like ? likePicked : savePicked;
+            if (picked != null) return picked;
+            List<String> patched = parseFacts(facts()).get(key);
+            Integer left = patched == null || patched.isEmpty() ? null : AccentColors.parse(patched.get(0));
+            return left == null ? stock : left;
+        } catch (Throwable failure) {
+            HookStatus.threw(HOOK_FAMILY, "color", failure);
+            return stock;
+        }
     }
 
     private static String facts() {
@@ -539,6 +567,7 @@ public final class ReactionPick {
 
     static void resetForTests() {
         plan = null;
+        likePicked = savePicked = null;
         recoloredFiles.clear();
         recoloredIcons.clear();
         tintedBadges.clear();

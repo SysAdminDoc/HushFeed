@@ -523,8 +523,6 @@ Disable	تعطيل
 Stop analytics and tracking	إيقاف التحليلات والتتبع
 Long-press Home for Hushfeed settings	اضغط باستمرار على «الرئيسية» لفتح إعدادات Hushfeed
 Press and hold the Home tab to open these settings. A tap on Home works as before.	اضغط باستمرار على تبويب Home لفتح هذه الإعدادات. النقر على Home يعمل كما في السابق.
-Search instead of Home	البحث بدلاً من الرئيسية
-The Home tab becomes a search button. Its icon and name say Search, and a tap opens TikTok's search instead of For You. TikTok starts on Inbox, or on Profile when Inbox is hidden, so the feed doesn't play when you open it.	يتحول تبويب الرئيسية إلى زر بحث. تعرض أيقونته واسمه «بحث»، والنقر عليه يفتح بحث TikTok بدلا من «لك». يبدأ TikTok على «صندوق الوارد»، أو على «الملف الشخصي» عندما يكون «صندوق الوارد» مخفيا، حتى لا تعمل الخلاصة عند فتحه.
 Keep For You on a Home tap	إبقاء لك عند النقر على الرئيسية
 Keep For You on a pull down	إبقاء لك عند السحب للأسفل
 Keep long press from quick sharing	امنع الضغط المطول من المشاركة السريعة
@@ -2373,12 +2371,6 @@ Turn off swipe to reply	إيقاف التمرير للرد
 Swiping a message sideways no longer starts a reply to it. Taps and long presses work as before.	لم يعد سحب الرسالة جانبًا يبدأ الرد عليها. النقرات والضغط المطول يعملان كما في السابق.
 Hide the bottom tab names	إخفاء أسماء التبويبات السفلية
 The words under the bottom tab icons go away. The icons stay, and each tab opens what it always did.	تختفي الكلمات الموجودة أسفل أيقونات التبويب السفلية. تبقى الأيقونات، وكل تبويب يفتح ما كان يفتحه دائما.
-Home tab name	اسم تبويب الرئيسية
-Friends tab name	اسم تبويب الأصدقاء
-Inbox tab name	اسم تبويب صندوق الوارد
-Profile tab name	اسم تبويب الملف الشخصي
-Shop tab name	اسم تبويب المتجر
-A name of your own under this tab's icon. Leave it empty to keep TikTok's.	اسم خاص بك تحت أيقونة هذا التبويب. اتركه فارغا للاحتفاظ باسم TikTok.
 Hide TikTok's wind-down screens	إخفاء شاشات الاسترخاء من TikTok
 Stops the bedtime wind-down, the breathing exercise and the daily limit screen TikTok puts over the feed. Works only on accounts TikTok knows belong to adults. Teen accounts, and ones a parent links with Family Pairing, keep them. With Leave when TikTok says time is up on, the daily limit screen still shows so that switch can work.	يوقف التهدئة قبل النوم، وتمرين التنفس، وشاشة الحد اليومي التي يعرضها TikTok فوق الخلاصة. يعمل فقط على الحسابات التي يعرف TikTok أنها لبالغين. حسابات المراهقين، وتلك التي يربطها أحد الوالدين عبر Family Pairing، تحتفظ بها. عند تفعيل «اخرج عندما يقول TikTok أن الوقت انتهى»، تظل شاشة الحد اليومي تظهر حتى يعمل هذا المفتاح.
 Hide Footnotes	إخفاء Footnotes
@@ -2994,7 +2986,6 @@ In the menu: %1$s	في القائمة: %1$s
 Nothing in the menu.	لا شيء في القائمة.
 Your other feed tabs	تبويبات الخلاصة الأخرى لديك
 Hidden feed tabs in the Home menu	تبويبات الخلاصة المخفية في قائمة «الرئيسية»
-Feed tabs you turned off above stay in the Home menu, with no name above the feed. Swiping between the feeds reaches them too. Restart TikTok to apply this.	تبقى تبويبات الخلاصة التي أوقفتها أعلاه في قائمة «الرئيسية» من دون اسم فوق الخلاصة. ويصل إليها التمرير بين الخلاصات أيضًا. أعد تشغيل TikTok لتطبيق هذا.
 Show read receipts	إظهار إيصالات القراءة
 Hushfeed settings	إعدادات Hushfeed
 Compact long-press menu everywhere	قائمة ضغط مطول مضغوطة في كل مكان
@@ -3098,9 +3089,6 @@ Offer Audio only in LIVE quality	إتاحة خيار «الصوت فقط» في 
 Audio only	الصوت فقط
 Adds Audio only to a LIVE's Video quality list. The room plays its sound without the picture, which uses much less data, until you pick another quality or leave. Recording from the stream still saves the video.	يضيف «الصوت فقط» إلى قائمة جودة الفيديو في LIVE. تشغل الغرفة صوتها بدون الصورة، ما يستهلك بيانات أقل بكثير، حتى تختار جودة أخرى أو تغادر. التسجيل من البث يحفظ الفيديو أيضًا.
 Pick a video quality to record the screen	اختر جودة فيديو لتسجيل الشاشة
-Discover in the bottom bar	اكتشف في الشريط السفلي
-Discover takes the place of Friends in the bottom bar, the way TikTok lays it out in some countries. Your region and your feed stay as they are.	يحل اكتشف محل الأصدقاء في الشريط السفلي، بالطريقة التي يرتبها TikTok في بعض البلدان. تبقى منطقتك وخلاصتك كما هي.
-# context: what screen readers say for a setting an update added, next to its blue dot; %1$s is the setting's title (#349)
 %1$s, new	%1$s، جديد
 Startup message	رسالة بدء التشغيل
 Show a message of your own each time TikTok opens.	إظهار رسالة خاصة بك عند كل فتح لـ TikTok.
@@ -3202,9 +3190,6 @@ Top	البداية
 End	النهاية
 # context: Row title of the Feed tabs choice that picks which of TikTok's icon sets the bottom bar draws
 Bottom bar icons	أيقونات الشريط السفلي
-# context: Note under that choice
-TikTok tests more than one set of icons for the bottom bar. Pick one here, or leave it to TikTok.	يختبر TikTok أكثر من مجموعة أيقونات للشريط السفلي. اختر واحدة هنا، أو اترك الأمر لـ TikTok.
-# context: Choice value for the bottom bar's icons, one of TikTok's newer icon sets
 New style 1	النمط الجديد 1
 # context: Choice value for the bottom bar's icons, TikTok's other newer icon set
 New style 2	النمط الجديد 2
@@ -3850,11 +3835,6 @@ Stopped because you left the list	توقف لأنك غادرت القائمة
 Stopped. TikTok asked for a check.	توقف. طلب TikTok إجراء تحقق.
 # context: Toast when the list's error page came up while it loaded; what loaded is still saved
 Stopped. TikTok showed an error.	توقف. أظهر TikTok خطأ.
-# context: Feed tabs row title: TikTok's Community top tab moves to the bottom bar
-Community in the bottom bar	المجتمع في الشريط السفلي
-# context: Summary of the row above; Friends and Discover are TikTok's names for the bottom tabs that usually sit in that second spot
-Community leaves the tabs at the top of the feed and gets a button in the bottom bar, with TikTok's own icon for it. TikTok only lets it sit in the second spot, so it takes the place of Friends or Discover there.	يغادر «المجتمع» التبويبات أعلى الخلاصة ويحصل على زر في الشريط السفلي، بأيقونة TikTok الخاصة به. لا يسمح TikTok بوضعه إلا في الخانة الثانية، لذا يحل هناك محل الأصدقاء أو اكتشف.
-# context: Inbox settings row title; opens a checklist of notification kinds the red count or dot on TikTok's Inbox tab, and the bubble over it, don't count
 Leave out of the Inbox badge	استبعاد من شارة صندوق الوارد
 # context: Summary of the row above; the badge is the red count or dot on TikTok's Inbox tab, the bubble the one that pops up over it when TikTok opens
 Pick which notifications the Inbox badge and the bubble over it don't count. They still show in your Inbox. This applies the next time a count comes in.	اختر الإشعارات التي لا تحسبها شارة صندوق الوارد والفقاعة فوقه. ستظل تظهر في صندوق الوارد. يسري هذا عند وصول العدد التالي.
@@ -3921,11 +3901,6 @@ Comment panel width	عرض لوحة التعليقات
 How much of the window's width the comments take while they're beside the video. Use 0 for TikTok's width, or %1$d to %2$d percent. Restart TikTok to apply this.	مقدار ما تأخذه التعليقات من عرض النافذة حين تكون بجانب الفيديو. استخدم 0 لعرض TikTok، أو من %1$d إلى %2$d بالمئة. أعد تشغيل TikTok لتطبيق هذا.
 # context: What Comment panel width shows when it's 0: TikTok picks the panel's width itself
 TikTok's width	عرض TikTok
-# context: Feed tabs row title: a Search tab added after the last bottom tab that opens TikTok's search
-Search in the bottom bar	البحث في الشريط السفلي
-# context: Summary of the row above; Home, Friends, Inbox and Profile are TikTok's names for its bottom tabs, and Search instead of Home is the Feed tabs row just above this one
-Adds a Search tab after your last bottom tab. A tap opens TikTok's search, and Home, Friends, Inbox and Profile stay where they are. Search instead of Home replaces it while that's on.	يضيف تبويب «بحث» بعد آخر تبويب في الشريط السفلي. النقر عليه يفتح بحث TikTok، وتبقى الرئيسية والأصدقاء وصندوق الوارد والملف الشخصي في أماكنها. يحل «البحث بدلاً من الرئيسية» محله ما دام مفعلا.
-# context: Playback page row title, under Loop a story and Hold a photo story: a like count shown under the heart on other people's stories
 Show likes on stories	عرض الإعجابات في القصص
 # context: Summary of the row above; "it" in the last sentence is the count, which goes up by one when you like the story yourself
 Show the like count under the like button on someone else's story, when TikTok sends it. Your own like adds to it.	اعرض عدد الإعجابات تحت زر الإعجاب في قصة شخص آخر، عندما يرسله TikTok. إعجابك يُضاف إليه.
@@ -4378,15 +4353,7 @@ Picture: %1$s, %2$s, then %3$s	صورة: %1$s، %2$s، ثم %3$s
 Show settings by category	عرض الإعدادات حسب الفئة
 # context: switch on the settings home page that turns the category grid back into rows
 Show categories as rows	عرض الفئات كصفوف
-# context: row title in Feed navigation; picks a TikTok page for one more bottom-bar button
-Extra button in the bottom bar	زر إضافي في الشريط السفلي
-# context: note under Extra button in the bottom bar
-One more button after your last bottom tab. A tap opens the TikTok page picked here, and your other tabs stay where they are.	زر إضافي بعد آخر علامة تبويب في الأسفل. النقر عليه يفتح صفحة TikTok المختارة هنا، وتبقى علامات التبويب الأخرى في أماكنها.
-# context: TikTok's own page name (Settings and privacy > Activity center > Watch history); use TikTok's label in this language
 Watch history	سجل المشاهدة
-# context: TikTok's own page name (profile menu > Settings and privacy); use TikTok's label in this language
-Settings and privacy	الإعدادات والخصوصية
-# context: short name under the extra bottom-bar button that opens Watch history; as short as TikTok's tab names
 History	السجل
 # context: toast when the extra bottom-bar button's page fails to open; fits two lines of 28
 TikTok didn't open that page	لم يفتح TikTok تلك الصفحة
@@ -5017,10 +4984,6 @@ Tap a small arrow beside Profile to slide the bottom bar away, on the feed and o
 # context: spoken label of the small arrow beside Profile (#766); a tap slides the bottom tab bar away or back
 Hide the bottom bar	إخفاء الشريط السفلي
 Show the bottom bar	إظهار الشريط السفلي
-# context: Settings > Feed tabs, a switch. Shop is TikTok's own bottom tab with that name, TikTok Shop the service it opens
-Shop in the bottom bar	المتجر في الشريط السفلي
-Shop takes the second spot in the bottom bar, in place of Friends, Discover or Community. What it shows is up to TikTok Shop, so it can be empty in a country that doesn't have it.	يأخذ المتجر الخانة الثانية في الشريط السفلي بدلًا من الأصدقاء أو اكتشف أو المجتمع. ما يعرضه يحدده TikTok Shop، لذا قد يكون فارغًا في بلد لا تتوفر فيه الخدمة.
-# context: Settings > Feed screen, a switch. TikTok's small tag above a caption that names the film, TV show, anime, book or game in the video
 Hide film, show and game tags	إخفاء وسوم الأفلام والمسلسلات والألعاب
 Hide the tags above a video's description that name the film, series, anime, book, podcast or game it's about. Location labels and effect tags have their own switches.	إخفاء الوسوم فوق وصف الفيديو التي تذكر اسم الفيلم أو المسلسل أو الأنمي أو الكتاب أو البودكاست أو اللعبة التي يتحدث عنها. لتسميات الموقع ووسوم المؤثرات مفاتيح خاصة بها.
 # context: search words for the bottom bar's see-through switches, never shown
@@ -5255,3 +5218,49 @@ Exported %1$s and %2$s	تم تصدير %1$s و%2$s
 %1$d results so far, and more not counted|zero	%1$d نتيجة حتى الآن، والمزيد لم يحتسب
 %1$d results so far, and more not counted|two	%1$d نتيجتان حتى الآن، والمزيد لم يحتسب
 Pick from your message contacts. Chats with a streak come first, then recent ones.	اختر من جهات اتصال الرسائل. تظهر المحادثات التي لديها سلسلة أولًا، ثم أحدث المحادثات.
+Behavior	السلوك
+Feed tabs you turned off stay in the Home menu, with no name above the feed. Swiping between the feeds reaches them too. Restart TikTok to apply this.	تبقى تبويبات الخلاصة التي أوقفتها في قائمة «الرئيسية» من دون اسم فوق الخلاصة. ويصل إليها التمرير بين الخلاصات أيضًا. أعد تشغيل TikTok لتطبيق هذا.
+# context: what screen readers say for a setting an update added, next to its blue dot; %1$s is the setting's title (#349)
+# context: Choice value for the bottom bar's icons, one of TikTok's newer icon sets
+# context: Inbox settings row title; opens a checklist of notification kinds the red count or dot on TikTok's Inbox tab, and the bubble over it, don't count
+# context: Playback page row title, under Loop a story and Hold a photo story: a like count shown under the heart on other people's stories
+# context: TikTok's own page name (Settings and privacy > Activity center > Watch history); use TikTok's label in this language
+# context: short name under the extra bottom-bar button that opens Watch history; as short as TikTok's tab names
+# context: Settings > Feed screen, a switch. TikTok's small tag above a caption that names the film, TV show, anime, book or game in the video
+# context: Settings, a row that opens an editor for TikTok's bottom bar
+Modify bottom bar	تعديل الشريط السفلي
+# context: Help under Modify bottom bar
+Pick the buttons on TikTok's bottom bar and put them in your order.	اختر أزرار الشريط السفلي في TikTok ورتّبها كما تريد.
+# context: Under Modify bottom bar, %1$s is the names of the buttons on the bar
+On the bar: %1$s	في الشريط: %1$s
+# context: Help at the top of the bottom bar editor
+Hold a button and drag it onto the bar. Drag it back up to take it off.	اضغط مطولاً على زر واسحبه إلى الشريط. اسحبه إلى الأعلى مجددًا لإزالته.
+# context: Heading over the bar in the bottom bar editor
+Your bottom bar	شريطك السفلي
+# context: The bottom bar editor's answer when one tab pushes another off, %1$s is a tab name
+TikTok has one spot for Friends, Discover, Community and Shop. This takes the place of %1$s.	لدى TikTok مكان واحد للأصدقاء واكتشف والمجتمع والمتجر. يحل هذا محل %1$s.
+# context: The bottom bar editor, after Like, Comments, Favorites or Share goes on the bar
+Shows on Home and Friends, where the videos are.	يظهر في الرئيسية والأصدقاء حيث توجد الفيديوهات.
+# context: TikTok's Community tab, in the bottom bar editor
+Community	المجتمع
+# context: In the bottom bar editor, the button that adds the video to Favorites. A verb
+Favorite video	إضافة الفيديو إلى المفضلة
+# context: What a screen reader says a button in the bottom bar editor does
+Add to the bar	إضافة إلى الشريط
+# context: What a screen reader says an action in the bottom bar editor does
+Take off the bar	إزالة من الشريط
+# context: Message after a tap on Favorites in the bottom bar
+Saving isn't available for this video	الحفظ غير متاح لهذا الفيديو
+# context: Message after a tap on Share in the bottom bar
+Sharing isn't available for this video	المشاركة غير متاحة لهذا الفيديو
+# context: Button in the bottom bar editor that turns renaming on. A verb
+Rename	إعادة تسمية
+# context: Title of the dialog that asks for a bottom bar button's name, %1$s is its usual name
+Rename %1$s	إعادة تسمية %1$s
+# context: The bottom bar editor while renaming is on
+Tap a button to change its name.	اضغط على زر لتغيير اسمه.
+# context: The bottom bar editor, after a tap on Create while renaming is on
+TikTok shows no name under this button.	لا يعرض TikTok اسماً تحت هذا الزر.
+# context: The bottom bar editor's answer to taking off the last button that opens Hushfeed's settings
+Keep Profile or Settings on the bar. They lead back to these settings.	أبقِ الملف الشخصي أو الإعدادات في الشريط. منهما تعود إلى هذه الإعدادات.
+Home has to stay on the bar. You can still move it.	يجب أن تبقى الرئيسية في الشريط. يمكنك نقلها إلى موضع آخر.

@@ -506,7 +506,7 @@ public final class SettingsMenuPreference extends PreferenceGroup {
             this(context, 0);
         }
 
-        private ChevronDrawable(Context context, int verticalDirection) {
+        ChevronDrawable(Context context, int verticalDirection) {
             this.verticalDirection = verticalDirection;
             setLayoutDirection(context.getResources().getConfiguration().getLayoutDirection());
             enabledColor = SettingsUi.textSecondary();

@@ -484,6 +484,13 @@
       "search_instead_of_home",
       "search_bottom_tab",
       "bottom_shortcut_tab",
+      "bottom_bar_like",
+      "bottom_bar_comments",
+      "bottom_bar_save",
+      "bottom_bar_share",
+      "bottom_bar_order",
+      "bottom_bar_removed",
+      "bottom_bar_names",
       "start_page",
       "exit_with_one_back",
       "show_feed_buttons",
@@ -1822,11 +1829,53 @@
       "type": "boolean",
       "default": false
     },
+    "bottom_bar_comments": {
+      "field": "BOTTOM_BAR_COMMENTS",
+      "key": "bottom_bar_comments",
+      "type": "boolean",
+      "default": false
+    },
     "bottom_bar_height": {
       "field": "BOTTOM_BAR_HEIGHT",
       "key": "bottom_bar_height",
       "type": "string",
       "default": "tiktok"
+    },
+    "bottom_bar_like": {
+      "field": "BOTTOM_BAR_LIKE",
+      "key": "bottom_bar_like",
+      "type": "boolean",
+      "default": false
+    },
+    "bottom_bar_names": {
+      "field": "BOTTOM_BAR_NAMES",
+      "key": "bottom_bar_names",
+      "type": "string",
+      "default": ""
+    },
+    "bottom_bar_order": {
+      "field": "BOTTOM_BAR_ORDER",
+      "key": "bottom_bar_order",
+      "type": "string",
+      "default": ""
+    },
+    "bottom_bar_removed": {
+      "field": "BOTTOM_BAR_REMOVED",
+      "key": "bottom_bar_removed",
+      "type": "string",
+      "default": ""
+    },
+    "bottom_bar_save": {
+      "field": "BOTTOM_BAR_SAVE",
+      "key": "bottom_bar_save",
+      "type": "boolean",
+      "default": false
+    },
+    "bottom_bar_share": {
+      "field": "BOTTOM_BAR_SHARE",
+      "key": "bottom_bar_share",
+      "type": "boolean",
+      "default": false
     },
     "bottom_navigation": {
       "field": "BOTTOM_NAVIGATION",

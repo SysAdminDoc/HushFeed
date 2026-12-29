@@ -4922,3 +4922,5 @@ Smooth progress bar	แถบความคืบหน้าแบบลื่
 Let the progress bar glide along as the video plays instead of moving in small jumps. It's TikTok's own glide, which most accounts don't get.	ให้แถบความคืบหน้าเลื่อนไปอย่างลื่นไหลขณะวิดีโอเล่น แทนการขยับเป็นช่วงสั้นๆ นี่คือการเลื่อนแบบลื่นไหลของ TikTok เอง ซึ่งบัญชีส่วนใหญ่ไม่ได้รับ
 Plain names in comments	ชื่อแบบธรรมดาในความคิดเห็น
 An @name in a comment is drawn in the same color as the rest of the comment instead of TikTok's blue. A tap on it still opens the profile.	@ชื่อ ในความคิดเห็นจะแสดงเป็นสีเดียวกับข้อความส่วนอื่นของความคิดเห็น แทนสีฟ้าของ TikTok แตะที่ชื่อก็ยังเปิดโปรไฟล์ได้เหมือนเดิม
+Play the next video in the background	เล่นวิดีโอถัดไปในเบื้องหลัง
+When a video ends while TikTok plays in the background, the feed moves on to the next video instead of stopping. With Replay in the background on too, the last video in the feed starts over.	เมื่อวิดีโอจบขณะที่ TikTok เล่นอยู่ในเบื้องหลัง ฟีดจะไปที่วิดีโอถัดไปแทนการหยุด หากเปิดเล่นซ้ำในเบื้องหลังไว้ด้วย วิดีโอสุดท้ายในฟีดจะเริ่มใหม่

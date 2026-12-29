@@ -4,17 +4,23 @@
  */
 package app.morphe.extension.tiktok.misc;
 
+import android.app.Activity;
 import android.app.ActivityManager;
 import android.content.Context;
 import android.media.AudioManager;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
+import android.view.View;
+import android.view.ViewGroup;
+
+import java.lang.reflect.Method;
 
 import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.Utils;
 import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.settings.SettingsStatus;
+import app.morphe.extension.tiktok.wellbeing.SessionBudget;
 
 /**
  * Keeps TikTok's own background play on (#52).
@@ -35,6 +41,12 @@ import app.morphe.extension.tiktok.settings.SettingsStatus;
  * background session holds one video: it turns the player's looping off when the session starts,
  * and when the video ends it rewinds it and pauses, leaving the Play button in the notification.
  * With the switch on, that Play is pressed for you once TikTok has finished pausing.
+ *
+ * <p>Play the next video in the background (#99) moves the feed on instead, through the pager's
+ * own page change. TikTok's feed plays a page selected while its screen is away when its
+ * background session holds the player, so the next video starts the way it would after a swipe.
+ * A daily budget that has run out stops it, and with no page after the video Replay in the
+ * background, when it's on, starts it over.
  */
 public final class BackgroundPlay {
     /** The Feature Gate Lab key the switch decides while it's on. */
@@ -51,6 +63,8 @@ public final class BackgroundPlay {
      * over and over.
      */
     static final long REPLAY_GAP_MS = 1_500L;
+    /** TikTok's feed pager, the class BlockFeedAdvance moves on after a block. */
+    static final String FEED_PAGER = "com.ss.android.ugc.aweme.common.widget.VerticalViewPager";
 
     /** What the replay needs from the phone and from TikTok, which tests stand in for. */
     interface Host {
@@ -62,6 +76,9 @@ public final class BackgroundPlay {
 
         /** Presses Play on TikTok's background session, the way its notification does. */
         void pressPlay(Object listener);
+
+        /** Moves the feed on to its next video. False when there's none to move to. */
+        boolean playNext();
     }
 
     static Host host = new Host() {
@@ -80,6 +97,10 @@ public final class BackgroundPlay {
 
         @Override public void pressPlay(Object listener) {
             replay(listener);
+        }
+
+        @Override public boolean playNext() {
+            return pageForward(Utils.getActivity());
         }
     };
 
@@ -153,7 +174,7 @@ public final class BackgroundPlay {
      */
     public static void onBackgroundEnd(boolean single, Object listener) {
         try {
-            if (!single || listener == null || !replays()) return;
+            if (!single || listener == null || !(replays() || playsNext())) return;
             MAIN.post(() -> replayIfStillAway(listener));
         } catch (Throwable error) {
             Logger.printException(() -> "Could not replay the video in the background", error);
@@ -165,20 +186,73 @@ public final class BackgroundPlay {
             long now = SystemClock.elapsedRealtime();
             if (!shouldReplay(true, host.importance(), host.audioMode(), now, lastReplay)) return;
             lastReplay = now;
-            host.pressPlay(listener);
+            // TikTok's own page change starts the next video: its feed plays a newly selected
+            // page while the activity is away as long as its background session holds the
+            // player. With nothing after this video, Replay in the background starts it over.
+            if (playsNext() && !SessionBudget.isLocked() && host.playNext()) return;
+            if (replays()) host.pressPlay(listener);
         } catch (Throwable error) {
             Logger.printException(() -> "Could not replay the video in the background", error);
         }
     }
 
     /**
-     * Whether to press Play now. The switches are read again, since the replay waits a moment.
-     * If a TikTok screen is showing, you came back and TikTok picks the video up itself. During
-     * a call it stays paused, and so does a video that ended again straight after a replay.
+     * Whether to press Play or move on now. The switches are read again, since this waits a
+     * moment. If a TikTok screen is showing, you came back and TikTok picks the video up itself.
+     * During a call it stays paused, and so does a video that ended again straight after.
      */
     static boolean shouldReplay(boolean single, int importance, int audioMode, long now, long last) {
-        return single && replays() && hidden(importance) && !inCall(audioMode)
+        return single && (replays() || playsNext()) && hidden(importance) && !inCall(audioMode)
                 && now - last >= REPLAY_GAP_MS;
+    }
+
+    /** Whether a video that ends in the background moves the feed on. Both switches have to be on. */
+    static boolean playsNext() {
+        return Settings.BACKGROUND_PLAY.get() && Settings.BACKGROUND_NEXT.get();
+    }
+
+    /**
+     * Moves the feed pager of {@code activity} on by one page, the way BlockFeedAdvance does
+     * after a block: through the pager's own setCurrentItem, which runs TikTok's page change. The
+     * activity is stopped, and a stopped activity's window is hidden, so the pager is found by
+     * its own visibility below the window rather than by what's on screen. A pager that is
+     * mid-scroll or has no page after this one is left alone.
+     */
+    static boolean pageForward(Activity activity) {
+        if (activity == null || activity.isFinishing() || activity.isDestroyed()) return false;
+        View root = activity.getWindow() == null ? null : activity.getWindow().peekDecorView();
+        View pager = root == null ? null : feedPager(root, root);
+        if (pager == null) return false;
+        try {
+            Method current = pager.getClass().getMethod("getCurrentItem");
+            Object position = current.invoke(pager);
+            Object state = pager.getClass().getMethod("getScrollState").invoke(pager);
+            if (!(position instanceof Integer) || (Integer) position < 0
+                    || !Integer.valueOf(0).equals(state) || !pager.canScrollVertically(1)) return false;
+            int next = (Integer) position + 1;
+            pager.getClass().getMethod("setCurrentItem", int.class).invoke(pager, next);
+            boolean moved = Integer.valueOf(next).equals(current.invoke(pager));
+            if (moved) Logger.printInfo(() -> "Play the next video in the background: moved the feed to page " + next);
+            return moved;
+        } catch (Exception error) {
+            Logger.printException(() -> "Could not move the feed on in the background", error);
+            return false;
+        }
+    }
+
+    /** The feed's vertical pager under {@code view} whose views up to {@code root} are all visible. */
+    private static View feedPager(View view, View root) {
+        if (view != root && view.getVisibility() != View.VISIBLE) return null;
+        if (FEED_PAGER.equals(view.getClass().getName())) return view;
+        if (view instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup) view;
+            for (int index = 0; index < group.getChildCount(); index++) {
+                View child = group.getChildAt(index);
+                View found = child == null ? null : feedPager(child, root);
+                if (found != null) return found;
+            }
+        }
+        return null;
     }
 
     /** Whether the phone's audio mode says a call is ringing, on, or being screened. */

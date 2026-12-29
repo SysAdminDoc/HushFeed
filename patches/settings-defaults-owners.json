@@ -801,7 +801,8 @@
     "Keep playing in the background": [
       "BACKGROUND_PLAY",
       "BACKGROUND_PLAY_MENU",
-      "BACKGROUND_REPLAY"
+      "BACKGROUND_REPLAY",
+      "BACKGROUND_NEXT"
     ],
     "Keep pulled sounds": [
       "KEEP_PULLED_SOUNDS"

@@ -801,7 +801,8 @@
     "Keep playing in the background": [
       "background_play",
       "background_play_menu",
-      "background_replay"
+      "background_replay",
+      "background_next"
     ],
     "Keep pulled sounds": [
       "keep_pulled_sounds"
@@ -1644,6 +1645,12 @@
       "default": 1000,
       "minimum": 0,
       "maximum": 30000
+    },
+    "background_next": {
+      "field": "BACKGROUND_NEXT",
+      "key": "background_next",
+      "type": "boolean",
+      "default": false
     },
     "background_play": {
       "field": "BACKGROUND_PLAY",

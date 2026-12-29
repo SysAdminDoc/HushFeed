@@ -6,6 +6,7 @@ Every Hushfeed release, newest first.
 
 ### Features
 
+* New `Play the next video in the background` switch on the Playback page, under `Keep playing in the background`. When a video ends while TikTok plays in the background, the feed moves on to the next one instead of stopping. With `Replay in the background` on too, the last video in the feed starts over. Starts off (#99).
 * New `Smooth progress bar` switch on the Playback page. The progress bar glides along as a video plays instead of moving in small jumps. It's TikTok's own glide, which most accounts never get, and it takes a TikTok restart to come on. Starts off (#777).
 * New `Plain names in comments` switch under Comment tools. An @name in a comment is drawn in the same color as the rest of the comment instead of TikTok's blue, and a tap on it still opens the profile. Starts off (#777).
 * The settings screen now comes in Polish, shown when TikTok runs in Polish or when you pick it under `Hushfeed language`. It's a first pass, so corrections from Polish speakers are welcome (#802).

@@ -5180,3 +5180,5 @@ Smooth progress bar	Плавная полоса прогресса
 Let the progress bar glide along as the video plays instead of moving in small jumps. It's TikTok's own glide, which most accounts don't get.	Полоса прогресса плавно движется во время воспроизведения, а не перескакивает маленькими шагами. Это собственная плавная анимация TikTok, которой у большинства аккаунтов нет.
 Plain names in comments	Обычные имена в комментариях
 An @name in a comment is drawn in the same color as the rest of the comment instead of TikTok's blue. A tap on it still opens the profile.	@имя в комментарии рисуется тем же цветом, что и остальной текст комментария, а не синим цветом TikTok. Нажатие на него по-прежнему открывает профиль.
+Play the next video in the background	Следующее видео в фоне
+When a video ends while TikTok plays in the background, the feed moves on to the next video instead of stopping. With Replay in the background on too, the last video in the feed starts over.	Когда видео заканчивается, пока TikTok играет в фоне, лента переходит к следующему видео, а не останавливается. Если Повтор в фоне тоже включён, последнее видео в ленте начинается заново.

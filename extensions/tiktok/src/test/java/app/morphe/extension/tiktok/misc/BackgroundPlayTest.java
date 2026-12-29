@@ -18,6 +18,7 @@ import app.morphe.extension.tiktok.SettingsContextRule;
 import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.settings.SettingsStatus;
 import app.morphe.extension.tiktok.settings.preference.categories.PlaybackPreferenceCategory;
+import com.ss.android.ugc.aweme.common.widget.VerticalViewPager;
 
 import java.time.Duration;
 import java.util.ArrayList;
@@ -146,6 +147,7 @@ public class BackgroundPlayTest {
             new PlaybackPreferenceCategory(activity, without);
             assertNull(without.findPreference(Settings.BACKGROUND_PLAY.key));
             assertNull(without.findPreference(Settings.BACKGROUND_REPLAY.key));
+            assertNull(without.findPreference(Settings.BACKGROUND_NEXT.key));
 
             SettingsStatus.backgroundPlayEnabled = true;
             assertTrue(PlaybackPreferenceCategory.isAvailable());
@@ -153,6 +155,7 @@ public class BackgroundPlayTest {
             new PlaybackPreferenceCategory(activity, with);
             assertNotNull(with.findPreference(Settings.BACKGROUND_PLAY.key));
             assertNotNull(with.findPreference(Settings.BACKGROUND_REPLAY.key));
+            assertNotNull(with.findPreference(Settings.BACKGROUND_NEXT.key));
         } finally {
             SettingsStatus.backgroundPlayEnabled = was;
         }
@@ -165,11 +168,17 @@ public class BackgroundPlayTest {
     private static final class FakeHost implements BackgroundPlay.Host {
         int importance = AWAY;
         int audioMode = AudioManager.MODE_NORMAL;
+        boolean hasNext = true;
+        int nexts;
         final List<Object> pressed = new ArrayList<>();
 
         @Override public int importance() { return importance; }
         @Override public int audioMode() { return audioMode; }
         @Override public void pressPlay(Object listener) { pressed.add(listener); }
+        @Override public boolean playNext() {
+            nexts++;
+            return hasNext;
+        }
     }
 
     private static void idle() {
@@ -294,11 +303,112 @@ public class BackgroundPlayTest {
             BackgroundPlay.onBackgroundEnd(true, listener);
             idle();
             assertEquals(3, fake.pressed.size());
+            assertEquals("Play the next video is off", 0, fake.nexts);
         } finally {
             BackgroundPlay.host = was;
             BackgroundPlay.lastReplay = -BackgroundPlay.REPLAY_GAP_MS;
             Settings.BACKGROUND_PLAY.save(false);
             Settings.BACKGROUND_REPLAY.save(false);
+        }
+    }
+
+    @Test public void anEndInTheBackgroundMovesTheFeedOnAndReplayTakesTheLastVideo() {
+        BackgroundPlay.Host was = BackgroundPlay.host;
+        FakeHost fake = new FakeHost();
+        Object listener = new Object();
+        try {
+            BackgroundPlay.host = fake;
+            BackgroundPlay.lastReplay = -BackgroundPlay.REPLAY_GAP_MS;
+            Settings.BACKGROUND_NEXT.save(true);
+            BackgroundPlay.onBackgroundEnd(true, listener);
+            idle();
+            assertEquals("Keep playing in the background is off", 0, fake.nexts);
+
+            Settings.BACKGROUND_PLAY.save(true);
+            BackgroundPlay.onBackgroundEnd(true, listener);
+            assertEquals("moved before TikTok finished with the end", 0, fake.nexts);
+            idle();
+            assertEquals(1, fake.nexts);
+            assertTrue("the next video plays on TikTok's own page change", fake.pressed.isEmpty());
+
+            // The last video in the feed: it stays paused, unless Replay in the background is on.
+            waitOutTheGap();
+            fake.hasNext = false;
+            BackgroundPlay.onBackgroundEnd(true, listener);
+            idle();
+            assertEquals(2, fake.nexts);
+            assertTrue(fake.pressed.isEmpty());
+            waitOutTheGap();
+            Settings.BACKGROUND_REPLAY.save(true);
+            BackgroundPlay.onBackgroundEnd(true, listener);
+            idle();
+            assertEquals(3, fake.nexts);
+            assertEquals(Collections.singletonList(listener), fake.pressed);
+
+            // With a next video both on move on, and the same rules hold: back in TikTok, a call,
+            // a session that moves on by itself, or an end straight after the last one.
+            waitOutTheGap();
+            fake.hasNext = true;
+            BackgroundPlay.onBackgroundEnd(true, listener);
+            idle();
+            assertEquals(4, fake.nexts);
+            assertEquals(1, fake.pressed.size());
+            BackgroundPlay.onBackgroundEnd(true, listener);
+            idle();
+            waitOutTheGap();
+            fake.importance = SHOWING;
+            BackgroundPlay.onBackgroundEnd(true, listener);
+            idle();
+            fake.importance = AWAY;
+            fake.audioMode = AudioManager.MODE_IN_CALL;
+            BackgroundPlay.onBackgroundEnd(true, listener);
+            idle();
+            fake.audioMode = AudioManager.MODE_NORMAL;
+            BackgroundPlay.onBackgroundEnd(false, listener);
+            idle();
+            assertEquals(4, fake.nexts);
+
+            // Off again: Replay in the background alone starts it over.
+            Settings.BACKGROUND_NEXT.save(false);
+            BackgroundPlay.onBackgroundEnd(true, listener);
+            idle();
+            assertEquals(4, fake.nexts);
+            assertEquals(2, fake.pressed.size());
+        } finally {
+            BackgroundPlay.host = was;
+            BackgroundPlay.lastReplay = -BackgroundPlay.REPLAY_GAP_MS;
+            Settings.BACKGROUND_PLAY.save(false);
+            Settings.BACKGROUND_REPLAY.save(false);
+            Settings.BACKGROUND_NEXT.save(false);
+        }
+    }
+
+    @Test public void theFeedPagerMovesOnWhileItsWindowIsHidden() {
+        try (var controller = Robolectric.buildActivity(android.app.Activity.class).setup()) {
+            android.app.Activity activity = controller.get();
+            android.widget.FrameLayout column = new android.widget.FrameLayout(activity);
+            android.widget.FrameLayout hiddenTab = new android.widget.FrameLayout(activity);
+            VerticalViewPager otherTab = new VerticalViewPager(activity);
+            hiddenTab.addView(otherTab);
+            hiddenTab.setVisibility(android.view.View.GONE);
+            VerticalViewPager feed = new VerticalViewPager(activity);
+            column.addView(hiddenTab);
+            column.addView(feed);
+            activity.setContentView(column);
+            // A stopped activity's window hides its decor view.
+            activity.getWindow().getDecorView().setVisibility(android.view.View.INVISIBLE);
+
+            assertTrue(BackgroundPlay.pageForward(activity));
+            assertEquals(4, feed.current);
+            assertEquals("a tab that isn't showing is left alone", 0, otherTab.advances);
+
+            feed.scrollState = 1;
+            assertFalse("mid-scroll", BackgroundPlay.pageForward(activity));
+            feed.scrollState = 0;
+            feed.hasNext = false;
+            assertFalse("no page after this one", BackgroundPlay.pageForward(activity));
+            assertEquals(1, feed.advances);
+            assertFalse(BackgroundPlay.pageForward(null));
         }
     }
 }

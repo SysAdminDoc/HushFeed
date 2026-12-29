@@ -635,6 +635,11 @@ public final class PlaybackPreferenceCategory extends ConditionalPreferenceCateg
                             + "instead of waiting for you to press Play in the notification. A "
                             + "call or another app's sound still pauses it.",
                     Settings.BACKGROUND_REPLAY));
+            addPreference(new TogglePreference(context, "Play the next video in the background",
+                    "When a video ends while TikTok plays in the background, the feed moves on to "
+                            + "the next video instead of stopping. With Replay in the background "
+                            + "on too, the last video in the feed starts over.",
+                    Settings.BACKGROUND_NEXT));
             addPreference(new TogglePreference(context, "Background play in the long-press menu",
                     "Adds TikTok's own background play row to the long-press menu, so you pick it "
                             + "for one video and other videos stop as usual. Has no effect while "

@@ -594,6 +594,12 @@ public class Settings extends BaseSettings {
      */
     public static final BooleanSetting BACKGROUND_REPLAY = new BooleanSetting(
             "background_replay", FALSE, false, Setting.parent(BACKGROUND_PLAY));
+    /**
+     * Play the next video in the background (#99): a video that ends while TikTok plays in the
+     * background moves the feed on to the next one. Read at each end, so no restart.
+     */
+    public static final BooleanSetting BACKGROUND_NEXT = new BooleanSetting(
+            "background_next", FALSE, false, Setting.parent(BACKGROUND_PLAY));
     public static final BooleanSetting HIDE_LAUNCHER_SHORTCUTS =
             new BooleanSetting("hide_launcher_shortcuts", FALSE);
     public static final BooleanSetting LAUNCHER_SAVED_COLLECTIONS =

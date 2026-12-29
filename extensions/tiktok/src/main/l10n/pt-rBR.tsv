@@ -4919,3 +4919,5 @@ Smooth progress bar	Barra de progresso suave
 Let the progress bar glide along as the video plays instead of moving in small jumps. It's TikTok's own glide, which most accounts don't get.	Faz a barra de progresso deslizar enquanto o vídeo toca, em vez de andar aos pulinhos. É o deslize do próprio TikTok, que a maioria das contas não recebe.
 Plain names in comments	Nomes sem destaque nos comentários
 An @name in a comment is drawn in the same color as the rest of the comment instead of TikTok's blue. A tap on it still opens the profile.	Um @nome num comentário aparece na mesma cor do resto do comentário, em vez do azul do TikTok. Tocar nele ainda abre o perfil.
+Play the next video in the background	Reproduzir o próximo vídeo em segundo plano
+When a video ends while TikTok plays in the background, the feed moves on to the next video instead of stopping. With Replay in the background on too, the last video in the feed starts over.	Quando um vídeo termina enquanto o TikTok toca em segundo plano, o feed passa para o próximo vídeo em vez de parar. Com Repetir em segundo plano também ativado, o último vídeo do feed recomeça.

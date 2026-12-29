@@ -4919,3 +4919,5 @@ Smooth progress bar	Akıcı ilerleme çubuğu
 Let the progress bar glide along as the video plays instead of moving in small jumps. It's TikTok's own glide, which most accounts don't get.	İlerleme çubuğu video oynarken küçük sıçramalarla değil, akıcı biçimde ilerlesin. Bu, TikTok'un kendi akıcı kaymasıdır ve çoğu hesapta yoktur.
 Plain names in comments	Yorumlarda sade adlar
 An @name in a comment is drawn in the same color as the rest of the comment instead of TikTok's blue. A tap on it still opens the profile.	Yorumdaki bir @ad, TikTok'un mavisi yerine yorumun geri kalanıyla aynı renkte gösterilir. Ona dokunmak yine profili açar.
+Play the next video in the background	Sonraki videoyu arka planda oynat
+When a video ends while TikTok plays in the background, the feed moves on to the next video instead of stopping. With Replay in the background on too, the last video in the feed starts over.	TikTok arka planda oynarken bir video bittiğinde akış durmak yerine sonraki videoya geçer. Arka planda yeniden oynat da açıksa akıştaki son video baştan başlar.

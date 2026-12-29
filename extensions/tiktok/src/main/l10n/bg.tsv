@@ -4922,3 +4922,5 @@ Smooth progress bar	Плавна лента за напредъка
 Let the progress bar glide along as the video plays instead of moving in small jumps. It's TikTok's own glide, which most accounts don't get.	Лентата за напредъка се плъзга плавно, докато видеото върви, вместо да се движи на малки скокове. Това е собственото плавно движение на TikTok, което повечето профили не получават.
 Plain names in comments	Обикновени имена в коментарите
 An @name in a comment is drawn in the same color as the rest of the comment instead of TikTok's blue. A tap on it still opens the profile.	@име в коментар се показва в същия цвят като останалия коментар вместо в синьото на TikTok. Докосването му пак отваря профила.
+Play the next video in the background	Пускане на следващото видео на заден план
+When a video ends while TikTok plays in the background, the feed moves on to the next video instead of stopping. With Replay in the background on too, the last video in the feed starts over.	Когато видео свърши, докато TikTok възпроизвежда на заден план, лентата минава към следващото видео, вместо да спре. Ако и Повторно пускане на заден план е включено, последното видео в лентата започва отначало.

@@ -295,6 +295,9 @@
     "Dark mode": [
       "lite_dark_mode"
     ],
+    "Decode videos at low priority": [
+      "low_priority_decode"
+    ],
     "Device privacy guard": [
       "block_clipboard_reads",
       "hide_vpn",
@@ -5392,6 +5395,12 @@
       "default": 0,
       "minimum": 0,
       "maximum": 12
+    },
+    "low_priority_decode": {
+      "field": "LOW_PRIORITY_DECODE",
+      "key": "low_priority_decode",
+      "type": "boolean",
+      "default": false
     },
     "lynx_text_pick": {
       "field": "LYNX_TEXT_PICK",

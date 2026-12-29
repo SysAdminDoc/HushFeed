@@ -4448,6 +4448,8 @@ Show inactive or restricted accounts (%1$d)	Etkin olmayan veya kısıtlı hesapl
 Inactive or restricted (%1$s)	Etkin değil veya kısıtlı (%1$s)
 Allow hardware decoding at startup	Başlangıçta donanımla kod çözmeye izin ver
 Lets TikTok use your phone's video decoder from the first video. It can still switch to software when needed.	TikTok ilk videodan itibaren telefonunun video kod çözücüsünü kullanabilir. Gerektiğinde yazılımla kod çözmeye geçebilir.
+Decode videos at low priority	Videoların kodunu düşük öncelikle çöz
+Opens your phone's video decoder without real-time priority. Try it if videos keep freezing for a moment on a phone with a new Snapdragon chip. If playback gets worse, turn it off.	Telefonunun video kod çözücüsünü gerçek zamanlı öncelik olmadan açar. Yeni Snapdragon çipli bir telefonda videolar sık sık bir anlığına donuyorsa bunu dene. Oynatma kötüleşirse kapat.
 Disable QUIC	QUIC'i devre dışı bırak
 Asks TikTok to use TCP. Works with or without a proxy.	TikTok'tan TCP kullanmasını ister. Proxy olsa da olmasa da çalışır.
 Feed videos to preload	Akışta önceden yüklenecek videolar

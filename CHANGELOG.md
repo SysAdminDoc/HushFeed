@@ -27,6 +27,7 @@ Every Hushfeed release, newest first.
 * Share can open part way up the screen. Pick 40% to 90% in `Share sheet height` in Hushfeed settings > Share sheet, the way `Comment sheet height` works for comments. `Open Share at full height` still wins while it's on (#784).
 * `Share sheet opacity` and `Share sheet blur` on the Share sheet page let you see the video behind Share and the long-press menu and blur it, like the comment sheet's two sliders. Blur needs Android 12 and up (#784).
 * `Move video buttons` takes the place of the `Move video buttons to the bottom` switch, with three spots to pick from: the right side, where TikTok puts them, the left side or a row below the caption. On the left, TikTok's whole button column moves across and the caption shifts right to make room. If you had the old switch on, your buttons stay below the video. Thanks to @HazyArc14 (#845).
+* New `Decode videos at low priority` switch on the Playback page. It opens your phone's video decoder without real-time priority. Try it if videos keep freezing for a moment on a phone with a new Snapdragon chip. It starts off and takes a restart of TikTok. Thanks to @ThePhaseless (#843).
 
 ### Bug Fixes
 

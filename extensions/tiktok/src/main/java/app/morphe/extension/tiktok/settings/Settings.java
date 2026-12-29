@@ -239,6 +239,8 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting PLAY_SDR_IN_WINDOW = new BooleanSetting(
             "play_sdr_in_window", TRUE, true, Setting.parent(PLAY_SDR));
     public static final BooleanSetting HARDWARE_DECODE = new BooleanSetting("hardware_decode", FALSE);
+    /** Restart: TikTok can hand a decoder it already opened to the next video, with the priority it had. */
+    public static final BooleanSetting LOW_PRIORITY_DECODE = new BooleanSetting("low_priority_decode", FALSE, true);
     public static final BooleanSetting PREFER_H264 = new BooleanSetting("prefer_h264", FALSE);
     public static final StringSetting DOWNLOAD_VIDEO_QUALITY = new StringSetting("download_video_quality", "auto");
     /** At the same height a save takes H.264 first ("auto"), HEVC first ("hevc") or H.264 alone ("h264"). */

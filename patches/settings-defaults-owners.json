@@ -295,6 +295,9 @@
     "Dark mode": [
       "LITE_DARK_MODE"
     ],
+    "Decode videos at low priority": [
+      "LOW_PRIORITY_DECODE"
+    ],
     "Device privacy guard": [
       "BLOCK_CLIPBOARD_READS",
       "HIDE_VPN",

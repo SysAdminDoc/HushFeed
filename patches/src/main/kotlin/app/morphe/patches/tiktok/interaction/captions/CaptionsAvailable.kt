@@ -192,9 +192,11 @@ private const val BOOLEAN = "Ljava/lang/Boolean;"
 /**
  * TikTok's caption layer working out what it shows (#786), `X.0D0l.LIZLLL(08Tc, Z)V` on 48.4.2,
  * which logs "calculating UI display state". It first asks whether the video's captions are
- * replaced by a translation, `X.08bP.LJJIJIL(Aweme, Boolean)Z`. With Always translate posts on,
- * that answer is yes for a video TikTok can't translate, and the layer then hides the video's own
- * captions as a foreign language, logging [FOREIGN_ORIGINAL_HIDDEN].
+ * replaced by a translation, `X.08bP.LJJIJIL(Aweme, Boolean)Z`, handing it whether the line on
+ * screen is the video's own (`X.0KOC.LIZIZ`, set in `Oe2` for the original track's sub id or a
+ * live line's -1). With Always translate posts on, a yes there or no line yet reads as
+ * translated, so the layer hides the video's own captions as a foreign language, logging
+ * [FOREIGN_ORIGINAL_HIDDEN], or "hidden_waiting_realtime" for a video TikTok may translate live.
  */
 internal object CaptionDisplayStateFingerprint : Fingerprint(
     returnType = "V",
@@ -219,9 +221,9 @@ internal fun Method.translatedAnswer(): Int {
 }
 
 /**
- * The question's answer goes through the extension, which says no for a video TikTok can't
- * translate, so its own captions stay. The Boolean TikTok asked with goes along, read before
- * anything after the call can change its register.
+ * The question's answer goes through the extension, which says no while no translated line is
+ * on screen, so the video's own captions stay. The Boolean TikTok asked with goes along, read
+ * before anything after the call can change its register.
  */
 internal fun MutableMethod.keepForeignOriginal(patch: String) {
     val answer = translatedAnswer()

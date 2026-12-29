@@ -101,15 +101,19 @@ public final class CaptionsAvailable {
      * after TikTok answered {@code translated} (#786). With TikTok's Always translate posts on, a
      * video TikTok can't translate (no track in the target language and no live translation for
      * it) still reads as translated, and the layer then hides its captions as a foreign language.
-     * On an account TikTok gives no translations every caption vanished. While the setting is on,
-     * that video keeps its own captions. {@code shown} is what TikTok hands its question as the
-     * translation already showing, and a yes there leaves TikTok's answer as it is.
+     * On an account TikTok gives no translations every caption vanished. A video TikTok may
+     * translate live goes the same way: the layer hides the video's own lines while it waits for
+     * the live translation, and when that never comes (a target language like Basa Jawa) the box
+     * stays empty. While the setting is on, the video's own captions show until a translated line
+     * does. {@code ownLine} is what the layer hands TikTok's question: true when the line on
+     * screen is the video's own track (or the live stream's line, sub id -1), null before any
+     * line, false when a translated line is showing, and only that last one is TikTok's call.
      */
-    public static int foreignOriginal(Object shown, int translated) {
-        if (translated == 0 || Boolean.TRUE.equals(shown)) return translated;
+    public static int foreignOriginal(Object ownLine, int translated) {
+        if (translated == 0 || Boolean.FALSE.equals(ownLine)) return translated;
         try {
             if (!keepAvailable()) return translated;
-            HookStatus.bound(HOOK_FAMILY, "kept the captions of a video TikTok can't translate");
+            HookStatus.bound(HOOK_FAMILY, "kept the video's own captions while no translation showed");
             return 0;
         } catch (Exception ex) {
             Logger.printDebug(() -> "[CaptionsAvailable] left the captions of an untranslated video to TikTok", ex);

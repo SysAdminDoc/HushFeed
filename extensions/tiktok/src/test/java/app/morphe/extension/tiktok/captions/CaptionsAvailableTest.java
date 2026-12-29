@@ -102,15 +102,20 @@ public class CaptionsAvailableTest {
     /**
      * #786: with Always translate posts on, TikTok's caption layer reads a video it can't translate
      * as translated and hides its captions as foreign. The switch keeps them, and leaves alone a
-     * video TikTok says shows a translation and one it never called translated.
+     * translated line on screen and a video TikTok never called translated. The layer's Boolean is
+     * true when the line on screen is the video's own: a live-translatable video (Basa Jawa, the
+     * phone's "liveAllowed") hid exactly those while it waited for a translation that never came.
      */
     @Test
     public void aVideoTikTokCantTranslateKeepsItsOwnCaptions() {
         assertEquals("off, TikTok hides them", 1, CaptionsAvailable.foreignOriginal(null, 1));
+        assertEquals("off, the own line waits for live", 1, CaptionsAvailable.foreignOriginal(Boolean.TRUE, 1));
 
         Settings.KEEP_CAPTIONS_AVAILABLE.save(true);
         assertEquals("on, the video's own captions stay", 0, CaptionsAvailable.foreignOriginal(null, 1));
-        assertEquals("a translation TikTok says shows", 1, CaptionsAvailable.foreignOriginal(Boolean.TRUE, 1));
+        assertEquals("on, the own line shows while live never comes", 0,
+                CaptionsAvailable.foreignOriginal(Boolean.TRUE, 1));
+        assertEquals("a translated line on screen is TikTok's", 1, CaptionsAvailable.foreignOriginal(Boolean.FALSE, 1));
         assertEquals("not translated in the first place", 0, CaptionsAvailable.foreignOriginal(null, 0));
         assertEquals(0, CaptionsAvailable.foreignOriginal(Boolean.FALSE, 0));
 

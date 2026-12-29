@@ -237,6 +237,24 @@ public class PromoSkipTest {
         assertNull(PromoSkip.spanAt(found, 4_000));
     }
 
+    @Test public void codeExamplesQuotedAdsAndPastPurchasesAreNotCallsToBuy() {
+        SettingsStatus.sponsorReadsEnabled = true;
+        List<CaptionCues.Cue> lines = List.of(
+            new CaptionCues.Cue(0, 2_000, "Use my sample code to calculate a discount on every row"),
+            new CaptionCues.Cue(2_000, 4_000, "Their ad said use my code for a bonus"),
+            new CaptionCues.Cue(4_000, 6_000, "Оплатил со скидкой по ссылке из письма"),
+            new CaptionCues.Cue(6_000, 8_000, "В обзоре он говорит, что по его ссылке будет скидка"));
+        assertTrue(PromoSkip.spans(lines, KeywordRules.parse("")).isEmpty());
+    }
+
+    @Test public void paidReviewDisclosuresCountInEitherLanguage() {
+        SettingsStatus.sponsorReadsEnabled = true;
+        List<CaptionCues.Cue> lines = List.of(
+            new CaptionCues.Cue(0, 2_000, "North Labs paid me to try this"),
+            new CaptionCues.Cue(6_000, 8_000, "За этот обзор мне заплатил производитель"));
+        assertEquals(2, PromoSkip.spans(lines, KeywordRules.parse("")).size());
+    }
+
     @Test public void pauseAndMissingCaptionsStillWinWithSponsorReads() throws Exception {
         SettingsStatus.sponsorReadsEnabled = true;
         Settings.SKIP_PROMO_WORDS.save("");

@@ -33,6 +33,7 @@ public class AttachedCommentTranslationTest {
         Utils.setContext(RuntimeEnvironment.getApplication());
         savedSwitch = Settings.COMMENT_BATCH_TRANSLATION.get();
         Settings.COMMENT_BATCH_TRANSLATION.save(true);
+        CommentBatchTranslator.forgetAsked();
     }
 
     @After public void tearDown() {
@@ -88,6 +89,30 @@ public class AttachedCommentTranslationTest {
         assertEquals(1, controller.translates);
     }
 
+    /**
+     * #815 on the S22: after the header's translate went off and on, four Spanish rows that
+     * scrolled in stayed as written. TikTok keeps each comment's override by cid and its off reset
+     * only the rows on screen, so those came back marked translated with no translation.
+     */
+    @Test public void aRowStillMarkedFromBeforeTheHeadersOffAndOnIsAskedAgain() {
+        Comment spanish = new Comment("es", false);
+        Controller first = new Controller(spanish);
+        CommentBatchTranslator.onTranslationControllerAttached(first);
+        assertEquals(1, first.translates);
+
+        // Off and on from TikTok's toggle while the row is scrolled away.
+        CommentTranslateButton.onToggleWritten(Boolean.FALSE, null);
+        CommentTranslateButton.onToggleWritten(Boolean.TRUE, null);
+
+        Controller back = new Controller(spanish);
+        back.override = Override.OVERRIDE_TO_TRANSLATED;
+        CommentBatchTranslator.onTranslationControllerAttached(back);
+        assertEquals("the stale mark is asked again", 1, back.translates);
+
+        CommentBatchTranslator.onTranslationControllerAttached(back);
+        assertEquals("once, while that translation is on its way", 1, back.translates);
+    }
+
     @Test public void seeOriginalSticks() {
         Controller controller = new Controller(new Comment("zh", false));
         controller.override = Override.OVERRIDE_TO_ORIGINAL;
@@ -128,14 +153,16 @@ public class AttachedCommentTranslationTest {
             CommentBatchTranslator.onTranslationControllerAttached(unknown);
             CommentBatchTranslator.onTranslationControllerAttached(unknown);
             Controller asked = new Controller(new Comment("es", false));
-            asked.override = Override.OVERRIDE_TO_TRANSLATED;
+            CommentBatchTranslator.onTranslationControllerAttached(asked);
+            CommentBatchTranslator.onTranslationControllerAttached(asked);
             CommentBatchTranslator.onTranslationControllerAttached(asked);
 
             String log = LogBufferManager.buildExportText();
             assertEquals(0, unknown.translates);
+            assertEquals(1, asked.translates);
             assertEquals(1, count(log, "row left alone: TikTok gave it no language"));
-            assertEquals("asked before, its translation never landed", 1,
-                    count(log, "row left alone: it already carries an override (OVERRIDE_TO_TRANSLATED), language=es"));
+            assertEquals("asked, its translation still on its way", 1,
+                    count(log, "row left alone: it was asked already and its translation hasn't landed, language=es"));
         } finally {
             BaseSettings.DEBUG.resetToDefault();
             LogBufferManager.clearLogBuffer();

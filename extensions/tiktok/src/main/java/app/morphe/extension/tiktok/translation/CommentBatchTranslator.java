@@ -519,9 +519,15 @@ public final class CommentBatchTranslator {
             Object comment = members.comment.get(controller);
             if (comment == null || isTranslated(comment)) return;
             Object override = members.override.invoke(controller);
-            if (!(override instanceof Enum) || !NOT_OVERRIDDEN.equals(((Enum<?>) override).name())) {
-                // OVERRIDE_TO_TRANSLATED on a comment that isn't translated: it was asked before
-                // and TikTok's translation never landed. OVERRIDE_TO_ORIGINAL: See original.
+            String mark = override instanceof Enum ? ((Enum<?>) override).name() : null;
+            String cid = invokeStringQuiet(comment, "getCid");
+            boolean stale = TO_TRANSLATED.equals(mark) && !askedSinceToggle(cid);
+            if (TO_TRANSLATED.equals(mark) && !stale) {
+                noteLeftAlone(comment, "it was asked already and its translation hasn't landed");
+                return;
+            }
+            if (!stale && !NOT_OVERRIDDEN.equals(mark)) {
+                // OVERRIDE_TO_ORIGINAL: See original.
                 noteLeftAlone(comment, "it already carries an override (" + override + ")");
                 return;
             }
@@ -534,6 +540,11 @@ public final class CommentBatchTranslator {
                 return;
             }
 
+            if (stale) {
+                Logger.printDebug(() -> "[Morphe CommentBatchTranslator] row asked again: its translate mark"
+                        + " was left from before translation was last turned off or on");
+            }
+            noteAsked(cid);
             members.translate.invoke(controller);
         } catch (Throwable ex) {
             Logger.printDebug(() -> "[Morphe CommentBatchTranslator] controller translate failed", asException(ex));
@@ -567,6 +578,45 @@ public final class CommentBatchTranslator {
 
     /** The override TikTok keeps for a comment nobody flipped, by its enum constant's name. */
     private static final String NOT_OVERRIDDEN = "NOT_OVERWRITTEN";
+    /** The override a translate leaves, by its enum constant's name. */
+    private static final String TO_TRANSLATED = "OVERRIDE_TO_TRANSLATED";
+
+    /**
+     * The comments asked to translate since translation was last turned on or off, by cid. TikTok
+     * keeps each comment's override by cid (#815): turned off from the header, it resets only the
+     * rows on screen, so a row asked before and scrolled away came back after the next on still
+     * marked translated, with no translation, and was left as written. Such a mark from before the
+     * last toggle is asked again; one from a request since is still on its way.
+     */
+    private static final LinkedHashSet<String> ASKED = new LinkedHashSet<>();
+    private static final int ASKED_KEPT = 500;
+
+    private static boolean askedSinceToggle(String cid) {
+        if (isBlank(cid)) return true;
+        synchronized (ASKED) {
+            return ASKED.contains(cid);
+        }
+    }
+
+    private static void noteAsked(String cid) {
+        if (isBlank(cid)) return;
+        synchronized (ASKED) {
+            ASKED.remove(cid);
+            ASKED.add(cid);
+            if (ASKED.size() > ASKED_KEPT) {
+                Iterator<String> oldest = ASKED.iterator();
+                oldest.next();
+                oldest.remove();
+            }
+        }
+    }
+
+    /** Comment translation was turned on or off: a translate mark from before it is stale. */
+    static void forgetAsked() {
+        synchronized (ASKED) {
+            ASKED.clear();
+        }
+    }
 
     /** Each controller class's members, or {@link #NO_CONTROLLER_MEMBERS}, so a class is searched once. */
     private static final Map<Class<?>, ControllerMembers> CONTROLLER_MEMBERS = new ConcurrentHashMap<>();

@@ -198,6 +198,8 @@ public final class CommentTranslateButton {
             if (Settings.COMMENT_TRANSLATE_BUTTON_TURNED_ON.get() != ours) {
                 Settings.COMMENT_TRANSLATE_BUTTON_TURNED_ON.save(ours);
             }
+            // Turned on or off, a translate mark a comment kept from before is stale (#815).
+            if (value != null) CommentBatchTranslator.forgetAsked();
             // A null is TikTok erasing the toggle, which it does each time the comment page closes,
             // so it leaves the reader's off as it was.
             if (Boolean.TRUE.equals(value)) {
@@ -233,6 +235,7 @@ public final class CommentTranslateButton {
             // reads off while its stored value is on.
             boolean on = Boolean.TRUE.equals(Settings.COMMENT_BATCH_TRANSLATION.savedValue());
             Settings.COMMENT_TRANSLATION_TURNED_OFF.save(!on);
+            CommentBatchTranslator.forgetAsked();
         } catch (RuntimeException problem) {
             Logger.printException(() -> "Comment translate button: could not clear the off choice", problem);
         }

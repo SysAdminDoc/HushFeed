@@ -1647,20 +1647,22 @@ public final class SettingsUi {
     }
 
     /**
-     * A dialog's button as a plain text button, like the account notice's Got it: its words in
-     * medium, with no outline, fill or pill behind them, and a rounded ripple and focus wash
-     * only while pressed or focused.
+     * A dialog's button. The action to take is filled in the accent on the settings fields'
+     * 12dp corners, with its words in the colour drawn on the accent, the way HushGram's apply
+     * button is. Every other button is plain words in the heading colour, with no fill or box,
+     * and a 2dp heading outline only while it has focus.
      *
-     * <p>The action to take wears the accent in bold and the rest the secondary text colour, so
-     * it ranks above Cancel by colour and weight both, and every label reads at 4.5:1 or better
-     * on either theme's dialog. The 48dp touch area stays the button's whole box.
+     * <p>The fill and the bold rank the action to take above Cancel, and every label reads at
+     * 4.5:1 or better on either theme's dialog. The 48dp touch area stays the button's whole box.
      */
     public static void styleActionButton(Button button, boolean primary) {
         if (button == null) {
             return;
         }
         Context context = button.getContext();
-        button.setTextColor(enabledTextColors(primary ? accent() : textSecondary()));
+        ScreenColors colors = ScreenColors.current();
+        button.setTextColor(primary ? ScreenColors.dimmedWhenDisabled(colors.onAccent)
+                : enabledTextColors(colors.heading));
         button.setAllCaps(false);
         button.setTypeface(Typeface.create("sans-serif-medium", primary ? Typeface.BOLD : Typeface.NORMAL));
         button.setTextSize(TEXT_BODY);
@@ -1673,9 +1675,24 @@ public final class SettingsUi {
         button.setMinimumHeight(dp(context, 48));
         button.setMinWidth(dp(context, 64));
         button.setMinimumWidth(dp(context, 64));
+        GradientDrawable surface = new GradientDrawable();
+        surface.setColor(primary ? ScreenColors.dimmedWhenDisabled(colors.accent)
+                : ColorStateList.valueOf(Color.TRANSPARENT));
+        surface.setCornerRadius(dp(context, RADIUS_SETTINGS_FIELD));
+        surface.setStroke(Math.max(2, dp(context, FOCUS_RING_DP)), primary
+                ? colors.interactionOutline(colors.accent, colors.onAccent)
+                : colors.interactionOutline(Color.TRANSPARENT, colors.heading, Color.TRANSPARENT));
+        // The mask keeps a press visible on the clear button too: with no mask the ripple is
+        // clipped to the clear fill, which shows nothing.
+        GradientDrawable mask = new GradientDrawable();
+        mask.setCornerRadius(dp(context, RADIUS_SETTINGS_FIELD));
+        mask.setColor(Color.WHITE);
         button.setBackgroundTintList(null);
-        button.setBackground(pressAndFocus(context, RADIUS_SETTINGS_FIELD, new ColorDrawable(Color.TRANSPARENT)));
-        button.setPaddingRelative(dp(context, 12), dp(context, 12), dp(context, 12), dp(context, 12));
+        // View's tint pass mutates the background after setting its state. Mutate first so that
+        // pass can't swap the enabled fill for a fresh, empty-state copy.
+        button.setBackground(new RippleDrawable(ScreenColors.interactionRipple(
+                primary ? colors.onAccent : colors.heading), surface, mask).mutate());
+        button.setPaddingRelative(dp(context, 16), dp(context, 12), dp(context, 16), dp(context, 12));
     }
 
     /** Move controls show a direction and speak the translated action together with the row. */

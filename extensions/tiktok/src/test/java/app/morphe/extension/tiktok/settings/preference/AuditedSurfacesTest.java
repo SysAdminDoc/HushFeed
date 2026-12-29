@@ -187,15 +187,26 @@ public class AuditedSurfacesTest {
             Button cancel = dialog.getButton(DialogInterface.BUTTON_NEGATIVE);
             Button selectAll = dialog.getButton(DialogInterface.BUTTON_NEUTRAL);
             assertEquals("Save", save.getText().toString());
-            assertEquals("Save lost the accent", SettingsUi.accent(), save.getCurrentTextColor());
+            assertEquals("Save lost the accent fill", SettingsUi.accent(), fillOf(save));
+            assertEquals("Save's words aren't the colour on the accent",
+                    ScreenColors.current().onAccent, save.getCurrentTextColor());
             assertTrue("Save does not read as the action to take", bold(save.getTypeface()));
             for (Button other : new Button[]{cancel, selectAll}) {
                 assertEquals(other.getText() + " reads as a positive action",
-                        SettingsUi.textSecondary(), other.getCurrentTextColor());
+                        ScreenColors.current().heading, other.getCurrentTextColor());
+                assertEquals(other.getText() + " is filled like the action to take",
+                        android.graphics.Color.TRANSPARENT, fillOf(other));
                 assertFalse(other.getText() + " reads as the action to take", bold(other.getTypeface()));
             }
             dialog.dismiss();
         }
+    }
+
+    /** A dialog button's fill while enabled and at rest. */
+    private static int fillOf(Button button) {
+        android.graphics.drawable.GradientDrawable shape = (android.graphics.drawable.GradientDrawable)
+                ((android.graphics.drawable.RippleDrawable) button.getBackground()).getDrawable(0);
+        return shape.getColor().getColorForState(new int[]{android.R.attr.state_enabled}, 0);
     }
 
     /** Read from the style: under the legacy graphics mode a face built bold still answers isBold false. */

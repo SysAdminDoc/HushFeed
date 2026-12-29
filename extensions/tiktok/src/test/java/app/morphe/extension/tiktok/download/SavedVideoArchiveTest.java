@@ -202,7 +202,7 @@ public class SavedVideoArchiveTest {
         assertTrue(choice.isShowing());
         assertEquals("Open", choice.getButton(AlertDialog.BUTTON_NEGATIVE).getText().toString());
         assertEquals("Save again", choice.getButton(AlertDialog.BUTTON_POSITIVE).getText().toString());
-        assertEquals("The dialog retained another screen's colors", SettingsUi.accentOn(theme.equals("dark")),
+        assertEquals("The dialog retained another screen's colors", SettingsUi.onAccentOn(theme.equals("dark")),
                 choice.getButton(AlertDialog.BUTTON_POSITIVE).getCurrentTextColor());
         assertEquals("The duplicate check fetched another video before asking", 1, requests.get());
         android.view.View dialog = choice.getWindow().getDecorView();

@@ -347,8 +347,11 @@ public class SettingsLookTest {
         }
     }
 
-    /** The ? help sheet keeps its corners and colour with no outline, and Close is a plain text button. */
-    @Test public void theHelpSheetHasNoOutlineAndItsCloseIsPlainText() throws Exception {
+    /**
+     * The ? help sheet keeps its corners and colour with no outline, and Close, its main button,
+     * is filled in the accent on the fields' 12dp corners rather than a pill or plain words.
+     */
+    @Test public void theHelpSheetHasNoOutlineAndItsCloseIsFilled() throws Exception {
         try (var owner = Robolectric.buildActivity(ThemeActivity.class).setup().visible()) {
             Activity activity = owner.get();
             Utils.setContext(activity);
@@ -365,8 +368,18 @@ public class SettingsLookTest {
             assertEquals("the sheet lost its colour", SettingsUi.liftedSurface(), shape.getColor().getDefaultColor());
             android.widget.Button close = sheet.getButton(android.content.DialogInterface.BUTTON_POSITIVE);
             assertEquals("Close", String.valueOf(close.getText()));
-            assertFalse("Close sits in a box or pill", boxAtRest(close.getBackground()));
-            assertTrue("Close lost the accent's bold", (close.getTypeface().getStyle() & Typeface.BOLD) != 0);
+            assertTrue("Close isn't a button shape: " + close.getBackground(),
+                    close.getBackground() instanceof RippleDrawable);
+            Drawable closeShape = ((RippleDrawable) close.getBackground()).getDrawable(0);
+            assertTrue(closeShape instanceof GradientDrawable);
+            GradientDrawable fill = (GradientDrawable) closeShape;
+            assertEquals("Close isn't filled in the accent", SettingsUi.accent(),
+                    fill.getColor().getColorForState(new int[]{android.R.attr.state_enabled}, 0));
+            assertEquals("Close is a pill, not the fields' 12dp corners",
+                    dp(activity, SettingsUi.RADIUS_SETTINGS_FIELD), fill.getCornerRadius(), 0.01f);
+            assertEquals("Close's words aren't the colour on the accent",
+                    ScreenColors.current().onAccent, close.getCurrentTextColor());
+            assertTrue("Close lost its bold", (close.getTypeface().getStyle() & Typeface.BOLD) != 0);
             sheet.dismiss();
         }
     }

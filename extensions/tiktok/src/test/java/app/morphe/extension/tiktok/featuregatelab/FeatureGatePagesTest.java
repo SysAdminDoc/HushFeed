@@ -214,9 +214,11 @@ public class FeatureGatePagesTest {
             assertNotNull(use);
             assertNotNull(cancel);
 
-            assertEquals("Use value lost the accent", SettingsUi.accent(),
+            // The action to take is filled in the accent, so its words wear the colour on the accent.
+            int onAccent = SettingsUi.onAccentOn(SettingsUi.isDarkMode());
+            assertEquals("Use value lost the colour on the accent", onAccent,
                     use.getCurrentTextColor());
-            assertEquals("Cancel was promoted to a positive action", SettingsUi.textSecondary(),
+            assertEquals("Cancel was promoted to a positive action", SettingsUi.heading(),
                     cancel.getCurrentTextColor());
             assertNotEquals("both actions read as equally primary",
                     use.getCurrentTextColor(), cancel.getCurrentTextColor());
@@ -224,7 +226,7 @@ public class FeatureGatePagesTest {
             // The state list has to survive too, or a disabled action stops looking disabled.
             use.setEnabled(false);
             assertNotEquals("the positive action kept its live colour while disabled",
-                    SettingsUi.accent(), use.getCurrentTextColor());
+                    onAccent, use.getCurrentTextColor());
             dialog.dismiss();
         }
     }

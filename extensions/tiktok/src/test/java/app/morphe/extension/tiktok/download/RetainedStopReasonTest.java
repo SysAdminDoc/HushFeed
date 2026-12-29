@@ -452,7 +452,7 @@ public class RetainedStopReasonTest {
                 ((GradientDrawable) decor.getBackground()).getColor().getDefaultColor());
         assertTrue("the title wears the moving gradient", ShimmerTitle.wears(find(decor, title)));
         assertEquals(
-                SettingsUi.textSecondary(),
+                SettingsUi.heading(),
                 dialog.getButton(DialogInterface.BUTTON_NEGATIVE).getCurrentTextColor());
         View item = dialog.getListView().getChildAt(0);
         assertNotNull(item);

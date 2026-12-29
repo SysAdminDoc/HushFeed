@@ -235,9 +235,8 @@ public class CreatorListPreference extends DialogPreference {
         SettingsUi.labelEditor(addLabel, addEditText);
         addRow.addView(addEditText, new LinearLayout.LayoutParams(0,
                 ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        // Flat, like the Cancel and Save two rows below it. styleActionButton sets the colour
-        // and the weight and leaves the platform background, so this was the only raised button
-        // in any Hushfeed dialog.
+        // Flat accent words, not a raised platform button. Only the dialog's own Save, two rows
+        // below, is filled: Add puts a name in the list and leaves the dialog open.
         TextView addButton = new TextView(context);
         addButton.setTag("creator_list_add_button");
         addButton.setText(L10n.t(context, "Add"));

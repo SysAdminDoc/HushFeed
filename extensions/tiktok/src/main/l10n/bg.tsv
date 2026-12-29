@@ -4870,3 +4870,14 @@ Couldn't open that profile. Try again.	Профилът не се отвори. 
 Couldn't switch feeds. Try again.	Емисията не се смени. Опитай пак.
 Hide controls right away. Tap the video and use the three-dot menu to turn this off or back on.	Скрийте бутоните веднага. Докоснете видеото и изключете или пак включете опцията от менюто с трите точки.
 Check actions to hide them. Press and hold one to drag it to a new place, or use the arrows.	Отметни действията за скриване. Задръж някое, за да го плъзнеш на ново място, или използвай стрелките.
+Share sheet height	Височина на менюто за споделяне
+How much of the screen Share opens at. Open Share at full height wins while it's on.	Колко от екрана заема споделянето при отваряне. „Отваряй споделянето на цялата височина“ има предимство, докато е включено.
+Share sheet opacity	Непрозрачност на менюто за споделяне
+Lower this to see the video behind Share and the long-press menu. At 100 they keep their usual look.	Намали стойността, за да виждаш видеото зад споделянето и менюто при задържане. При 100 изглеждат както обикновено.
+Share sheet blur	Размазване зад менюто за споделяне
+Blurs the screen behind Share and the long-press menu, more as you raise it. If Share sheet opacity is at 100, the sheet turns a little see-through while this is above 0. Needs Android 12 and up.	Размазва екрана зад споделянето и менюто при задържане, толкова повече, колкото повече увеличиш стойността. Ако „Непрозрачност на менюто за споделяне“ е на 100, менюто става леко прозрачно, докато тази стойност е над 0. Изисква Android 12 или по-нов.
+Right column position	Позиция на дясната колона
+Moves the buttons on the right of a video sideways, with their counts.	Премества бутоните вдясно на видеото встрани, заедно с броячите им.
+Where TikTok puts them	Където ги слага TikTok
+%1$s dp to the left	%1$s dp наляво
+%1$s dp to the right	%1$s dp надясно

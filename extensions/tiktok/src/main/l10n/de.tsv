@@ -4870,3 +4870,14 @@ Couldn't open that profile. Try again.	Profil nicht geöffnet. Erneut versuchen.
 Couldn't switch feeds. Try again.	Feed nicht gewechselt. Erneut versuchen.
 Hide controls right away. Tap the video and use the three-dot menu to turn this off or back on.	Blende die Steuerelemente sofort aus. Tippe auf das Video und schalte die Option im Dreipunktmenü aus oder wieder ein.
 Check actions to hide them. Press and hold one to drag it to a new place, or use the arrows.	Markiere Aktionen zum Ausblenden. Halte eine gedrückt, um sie an eine neue Stelle zu ziehen, oder nutze die Pfeile.
+Share sheet height	Höhe des Teilen-Menüs
+How much of the screen Share opens at. Open Share at full height wins while it's on.	Wie viel vom Bildschirm Teilen beim Öffnen einnimmt. „Teilen in voller Höhe öffnen“ hat Vorrang, solange es an ist.
+Share sheet opacity	Deckkraft des Teilen-Menüs
+Lower this to see the video behind Share and the long-press menu. At 100 they keep their usual look.	Verringere den Wert, um das Video hinter Teilen und dem Menü beim langen Drücken zu sehen. Bei 100 sehen beide aus wie gewohnt.
+Share sheet blur	Unschärfe hinter dem Teilen-Menü
+Blurs the screen behind Share and the long-press menu, more as you raise it. If Share sheet opacity is at 100, the sheet turns a little see-through while this is above 0. Needs Android 12 and up.	Macht den Bildschirm hinter Teilen und dem Menü beim langen Drücken unscharf, stärker mit höherem Wert. Steht „Deckkraft des Teilen-Menüs“ auf 100, wird das Menü etwas durchsichtig, solange dieser Wert über 0 liegt. Braucht Android 12 oder neuer.
+Right column position	Position der rechten Spalte
+Moves the buttons on the right of a video sideways, with their counts.	Verschiebt die Schaltflächen rechts neben dem Video seitlich, samt ihren Zahlen.
+Where TikTok puts them	Wo TikTok sie hinsetzt
+%1$s dp to the left	%1$s dp nach links
+%1$s dp to the right	%1$s dp nach rechts

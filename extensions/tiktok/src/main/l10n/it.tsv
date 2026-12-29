@@ -4867,3 +4867,14 @@ Couldn't open that profile. Try again.	Impossibile aprire il profilo. Riprova.
 Couldn't switch feeds. Try again.	Impossibile cambiare feed. Riprova.
 Hide controls right away. Tap the video and use the three-dot menu to turn this off or back on.	Nascondi subito i comandi. Tocca il video e apri il menu con i tre puntini per disattivare o riattivare questa opzione.
 Check actions to hide them. Press and hold one to drag it to a new place, or use the arrows.	Seleziona le azioni da nascondere. Tienine premuta una per trascinarla in un altro punto, o usa le frecce.
+Share sheet height	Altezza del menu di condivisione
+How much of the screen Share opens at. Open Share at full height wins while it's on.	Quanta parte dello schermo occupa Condividi all'apertura. Apri Condividi a tutta altezza ha la precedenza finché è attivo.
+Share sheet opacity	Opacità del menu di condivisione
+Lower this to see the video behind Share and the long-press menu. At 100 they keep their usual look.	Abbassa il valore per vedere il video dietro Condividi e il menu della pressione prolungata. A 100 restano come sempre.
+Share sheet blur	Sfocatura del menu di condivisione
+Blurs the screen behind Share and the long-press menu, more as you raise it. If Share sheet opacity is at 100, the sheet turns a little see-through while this is above 0. Needs Android 12 and up.	Sfoca lo schermo dietro Condividi e il menu della pressione prolungata, di più man mano che alzi il valore. Se Opacità del menu di condivisione è a 100, il menu diventa un po' trasparente finché questo valore è sopra 0. Richiede Android 12 o successivo.
+Right column position	Posizione della colonna destra
+Moves the buttons on the right of a video sideways, with their counts.	Sposta di lato i pulsanti a destra del video, insieme ai loro contatori.
+Where TikTok puts them	Dove li mette TikTok
+%1$s dp to the left	%1$s dp a sinistra
+%1$s dp to the right	%1$s dp a destra

@@ -4226,3 +4226,14 @@ Couldn't open that profile. Try again.,无法打开主页。再试一次.
 Couldn't switch feeds. Try again.,无法切换信息流。再试一次.
 Hide controls right away. Tap the video and use the three-dot menu to turn this off or back on.,立即隐藏控件。轻点视频后，打开三点菜单即可关闭或重新开启此选项.
 "Check actions to hide them. Press and hold one to drag it to a new place, or use the arrows.",勾选要隐藏的操作。长按某项可将其拖到新位置，也可以使用箭头.
+Share sheet height,分享表高度
+How much of the screen Share opens at. Open Share at full height wins while it's on.,分享菜单打开时占屏幕的比例。开启“以完整高度打开分享菜单”时以它为准.
+Share sheet opacity,分享表不透明度
+Lower this to see the video behind Share and the long-press menu. At 100 they keep their usual look.,调低此值即可看到分享菜单和长按菜单后面的视频。设为 100 时保持原样.
+Share sheet blur,分享表模糊
+"Blurs the screen behind Share and the long-press menu, more as you raise it. If Share sheet opacity is at 100, the sheet turns a little see-through while this is above 0. Needs Android 12 and up.",模糊分享菜单和长按菜单后面的屏幕，数值越高越模糊。如果“分享表不透明度”为 100，此值大于 0 时菜单会变得略微透明。需要 Android 12 及以上版本.
+Right column position,右侧栏位置
+"Moves the buttons on the right of a video sideways, with their counts.",将视频右侧的按钮连同计数一起横向移动.
+Where TikTok puts them,TikTok 默认位置
+%1$s dp to the left,向左 %1$s dp
+%1$s dp to the right,向右 %1$s dp

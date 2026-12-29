@@ -4867,3 +4867,14 @@ Couldn't open that profile. Try again.	Profili açmaq olmadı. Yenidən cəhd ed
 Couldn't switch feeds. Try again.	Lenti dəyişmək olmadı. Yenidən cəhd edin.
 Hide controls right away. Tap the video and use the three-dot menu to turn this off or back on.	İdarəetmə düymələrini dərhal gizlədin. Söndürmək və ya yenidən yandırmaq üçün videoya toxunun və üç nöqtəli menyudan istifadə edin.
 Check actions to hide them. Press and hold one to drag it to a new place, or use the arrows.	Gizlətmək üçün əməliyyatları işarələyin. Birini yeni yerə sürükləmək üçün basılı saxlayın və ya oxlardan istifadə edin.
+Share sheet height	Paylaşma vərəqinin hündürlüyü
+How much of the screen Share opens at. Open Share at full height wins while it's on.	Paylaşmanın ekranın nə qədərini tutaraq açılması. Açıq olduqda «Paylaşmanı tam hündürlükdə aç» üstün gəlir.
+Share sheet opacity	Paylaşma vərəqinin qeyri-şəffaflığı
+Lower this to see the video behind Share and the long-press menu. At 100 they keep their usual look.	Paylaşmanın və uzun basma menyusunun arxasındakı videonu görmək üçün dəyəri azaldın. 100-də adi görünüşlərini saxlayırlar.
+Share sheet blur	Paylaşma vərəqinin bulanıqlığı
+Blurs the screen behind Share and the long-press menu, more as you raise it. If Share sheet opacity is at 100, the sheet turns a little see-through while this is above 0. Needs Android 12 and up.	Paylaşmanın və uzun basma menyusunun arxasındakı ekranı bulanıqlaşdırır, dəyəri artırdıqca daha çox. «Paylaşma vərəqinin qeyri-şəffaflığı» 100-dədirsə, bu dəyər 0-dan yuxarı olduqca vərəq bir az şəffaflaşır. Android 12 və ya daha yenisi lazımdır.
+Right column position	Sağ sütunun yeri
+Moves the buttons on the right of a video sideways, with their counts.	Videonun sağındakı düymələri sayları ilə birlikdə yana sürüşdürür.
+Where TikTok puts them	TikTok-un qoyduğu yer
+%1$s dp to the left	%1$s dp sola
+%1$s dp to the right	%1$s dp sağa

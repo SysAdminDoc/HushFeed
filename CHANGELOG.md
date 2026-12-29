@@ -23,6 +23,9 @@ Every Hushfeed release, newest first.
 * `Auto-advance slide speed` is a new choice on the Playback page. It sets how quickly the next video slides in when Auto-advance or TikTok's Auto scroll moves on by itself, Fast, Normal or Slow. Your own swipes keep their speed (#732).
 * New `Hide your own videos in For You` switch in Hushfeed settings > Feed filter. TikTok sometimes slips your own posts into For You, and this keeps them out. They still show on your profile and in Following, and a post you open from a link or a notification still plays. Starts off (#784).
 * `Feed button size` on the Feed screen page goes below normal now, with `Smaller (0.75x)` and `Small (0.85x)` (#818).
+* `Feed button size` has a slider now that steps through every size from 0.75x to 1.25x, and the four named sizes are still on it. Next to it, `Right column position` moves the buttons on the right of a video up to 48 dp to the left, or a little to the right, counts and all (#784).
+* Share can open part way up the screen. Pick 40% to 90% in `Share sheet height` in Hushfeed settings > Share sheet, the way `Comment sheet height` works for comments. `Open Share at full height` still wins while it's on (#784).
+* `Share sheet opacity` and `Share sheet blur` on the Share sheet page let you see the video behind Share and the long-press menu and blur it, like the comment sheet's two sliders. Blur needs Android 12 and up (#784).
 
 ### Bug Fixes
 

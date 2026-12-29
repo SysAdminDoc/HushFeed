@@ -8989,6 +8989,24 @@
           "values": null
         },
         {
+          "key": "share_sheet_opacity",
+          "title": "Default: share sheet opacity",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Int",
+          "default": 100,
+          "values": null
+        },
+        {
+          "key": "share_sheet_blur",
+          "title": "Default: share sheet blur",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Int",
+          "default": 0,
+          "values": null
+        },
+        {
           "key": "glass_video_blur",
           "title": "Default: glass video blur",
           "description": null,
@@ -9265,6 +9283,15 @@
           "required": false,
           "type": "kotlin.String",
           "default": "1",
+          "values": null
+        },
+        {
+          "key": "feed_button_shift",
+          "title": "Default: feed button shift",
+          "description": null,
+          "required": false,
+          "type": "kotlin.String",
+          "default": "0",
           "values": null
         },
         {
@@ -13970,6 +13997,15 @@
           "required": false,
           "type": "kotlin.Boolean",
           "default": false,
+          "values": null
+        },
+        {
+          "key": "share_sheet_height",
+          "title": "Default: share sheet height",
+          "description": null,
+          "required": false,
+          "type": "kotlin.String",
+          "default": "off",
           "values": null
         },
         {

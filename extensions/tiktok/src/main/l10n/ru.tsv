@@ -5080,3 +5080,14 @@ Couldn't open that profile. Try again.	Профиль не открылся. П�
 Couldn't switch feeds. Try again.	Лента не переключилась. Повторите.
 Hide controls right away. Tap the video and use the three-dot menu to turn this off or back on.	Сразу скрывать кнопки. Чтобы отключить или снова включить, коснитесь видео и откройте меню с тремя точками.
 Check actions to hide them. Press and hold one to drag it to a new place, or use the arrows.	Отметьте действия, чтобы скрыть их. Удерживайте действие, чтобы перетащить его на новое место, или используйте стрелки.
+Share sheet height	Высота меню «Поделиться»
+How much of the screen Share opens at. Open Share at full height wins while it's on.	Какую часть экрана занимает меню «Поделиться» при открытии. Пока включено «Открывать меню «Поделиться» на всю высоту», действует оно.
+Share sheet opacity	Непрозрачность меню «Поделиться»
+Lower this to see the video behind Share and the long-press menu. At 100 they keep their usual look.	Уменьшите значение, чтобы видеть видео за меню «Поделиться» и меню долгого нажатия. При 100 они выглядят как обычно.
+Share sheet blur	Размытие за меню «Поделиться»
+Blurs the screen behind Share and the long-press menu, more as you raise it. If Share sheet opacity is at 100, the sheet turns a little see-through while this is above 0. Needs Android 12 and up.	Размывает экран за меню «Поделиться» и меню долгого нажатия, тем сильнее, чем выше значение. Если «Непрозрачность меню «Поделиться»» на 100, меню становится немного прозрачным, пока это значение выше 0. Нужен Android 12 или новее.
+Right column position	Положение правой колонки
+Moves the buttons on the right of a video sideways, with their counts.	Сдвигает кнопки справа от видео вбок вместе с их счётчиками.
+Where TikTok puts them	Как у TikTok
+%1$s dp to the left	%1$s dp влево
+%1$s dp to the right	%1$s dp вправо

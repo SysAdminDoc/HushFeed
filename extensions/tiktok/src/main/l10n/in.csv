@@ -4228,3 +4228,14 @@ Couldn't open that profile. Try again.,Tidak bisa membuka profil. Coba lagi.
 Couldn't switch feeds. Try again.,Tidak bisa ganti feed. Coba lagi.
 Hide controls right away. Tap the video and use the three-dot menu to turn this off or back on.,Langsung sembunyikan kontrol. Ketuk video dan buka menu tiga titik untuk menonaktifkan atau mengaktifkannya lagi.
 "Check actions to hide them. Press and hold one to drag it to a new place, or use the arrows.","Centang tindakan untuk menyembunyikannya. Tahan salah satunya untuk menyeretnya ke tempat baru, atau gunakan panah."
+Share sheet height,Tinggi menu bagikan
+How much of the screen Share opens at. Open Share at full height wins while it's on.,Seberapa tinggi layar yang dipakai Bagikan saat dibuka. Buka Bagikan setinggi layar diutamakan selama aktif.
+Share sheet opacity,Opasitas menu bagikan
+Lower this to see the video behind Share and the long-press menu. At 100 they keep their usual look.,Turunkan untuk melihat video di balik Bagikan dan menu tekan lama. Di 100 keduanya tetap seperti biasa.
+Share sheet blur,Keburaman menu bagikan
+"Blurs the screen behind Share and the long-press menu, more as you raise it. If Share sheet opacity is at 100, the sheet turns a little see-through while this is above 0. Needs Android 12 and up.","Memburamkan layar di balik Bagikan dan menu tekan lama, makin kuat saat dinaikkan. Jika Opasitas menu bagikan di 100, menu jadi sedikit tembus pandang selama nilai ini di atas 0. Perlu Android 12 ke atas."
+Right column position,Posisi kolom kanan
+"Moves the buttons on the right of a video sideways, with their counts.","Menggeser tombol di kanan video ke samping, beserta angkanya."
+Where TikTok puts them,Posisi bawaan TikTok
+%1$s dp to the left,%1$s dp ke kiri
+%1$s dp to the right,%1$s dp ke kanan

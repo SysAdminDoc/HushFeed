@@ -893,6 +893,11 @@ public class Settings extends BaseSettings {
     public static final StringSetting SHARE_ACTION_LAYOUT = new StringSetting("share_action_layout", "");
     public static final StringSetting LONG_PRESS_ACTION_LAYOUT = new StringSetting("long_press_action_layout", "");
     public static final BooleanSetting SHARE_FULL_HEIGHT = new BooleanSetting("share_full_height", FALSE);
+    /**
+     * How tall Share opens while Open Share at full height is off: "off" for TikTok's own height,
+     * or the share of the room under the status bar in percent, "40" to "90" (#784).
+     */
+    public static final StringSetting SHARE_SHEET_HEIGHT = new StringSetting("share_sheet_height", "off");
     public static final BooleanSetting LONG_PRESS_FULL_HEIGHT = new BooleanSetting("long_press_full_height", FALSE);
     public static final IntegerSetting SHARE_VISIBLE_ACTIONS =
             new IntegerSetting("share_visible_actions", 0).withRange(0, 12);
@@ -2033,6 +2038,15 @@ public class Settings extends BaseSettings {
      */
     public static final IntegerSetting COMMENT_SHEET_BLUR =
             new IntegerSetting("comment_sheet_blur", 0).withRange(0, 100);
+    /** Comment sheet opacity for Share and the long-press menu (#784): at 100 they keep TikTok's look. */
+    public static final IntegerSetting SHARE_SHEET_OPACITY =
+            new IntegerSetting("share_sheet_opacity", 100).withRange(40, 100);
+    /**
+     * Blurs the screen behind Share and the long-press menu on Android 12 and newer (#784), more
+     * at higher values. At 0 the sheet is as Share sheet opacity and the glass make it.
+     */
+    public static final IntegerSetting SHARE_SHEET_BLUR =
+            new IntegerSetting("share_sheet_blur", 0).withRange(0, 100);
     /**
      * With Liquid glass look on Android 12 and newer, blurs the strip of video behind the glass
      * pill instead of drawing a frost over it (#231). The strip is read back from the player's
@@ -2158,6 +2172,11 @@ public class Settings extends BaseSettings {
     /** Only the black strip TikTok keeps for the bar goes; the bar stays over the stream (#137). */
     public static final BooleanSetting LIVE_UNDER_STATUS_BAR = new BooleanSetting("live_under_status_bar", FALSE);
     public static final StringSetting TOUCH_TARGET_SCALE = new StringSetting("touch_target_scale", "1");
+    /**
+     * Moves the right column sideways by this many dp, negative to the left (#784). "0" leaves it
+     * where TikTok puts it. VideoOverlayHider reads it on each pass.
+     */
+    public static final StringSetting FEED_BUTTON_SHIFT = new StringSetting("feed_button_shift", "0");
     public static final BooleanSetting HIDE_SENSITIVE_WARNINGS = new BooleanSetting("hide_sensitive_warnings", FALSE);
     /** The Check sources banner on a video TikTok flags as unverified, and the share warnings that read it. */
     public static final BooleanSetting HIDE_UNVERIFIED_NOTICES = new BooleanSetting("hide_unverified_notices", FALSE);

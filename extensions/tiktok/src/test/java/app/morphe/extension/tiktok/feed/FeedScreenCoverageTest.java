@@ -132,6 +132,8 @@ public class FeedScreenCoverageTest {
         // An opened video keeps its buttons in the rail.
         put("bottom_video_actions", YES, Reach.NO, NONE, "on the main feed");
         put("touch_target_scale", YES, YES, NONE);
+        // The same walk as the size, on the same column (#784).
+        put("feed_button_shift", YES, YES, NONE);
         // The disc's turn hangs on two AB settings read once per launch, which the cover assem
         // of every cell asks, in either window (#68).
         put("spin_music_disc", YES, YES, NONE);

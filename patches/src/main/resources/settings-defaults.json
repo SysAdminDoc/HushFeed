@@ -718,6 +718,8 @@
       "glass_sheets",
       "comment_sheet_opacity",
       "comment_sheet_blur",
+      "share_sheet_opacity",
+      "share_sheet_blur",
       "glass_video_blur",
       "glass_refraction",
       "glass_edge_light",
@@ -749,6 +751,7 @@
       "hide_status_bar_in_live",
       "live_under_status_bar",
       "touch_target_scale",
+      "feed_button_shift",
       "hide_opened_video_search",
       "hide_opened_video_back",
       "hide_profile_views_button",
@@ -1092,6 +1095,7 @@
       "share_action_layout",
       "long_press_action_layout",
       "share_full_height",
+      "share_sheet_height",
       "long_press_full_height",
       "share_visible_actions",
       "long_press_visible_actions",
@@ -2838,6 +2842,12 @@
       "key": "feed_button_color",
       "type": "string",
       "default": "default"
+    },
+    "feed_button_shift": {
+      "field": "FEED_BUTTON_SHIFT",
+      "key": "feed_button_shift",
+      "type": "string",
+      "default": "0"
     },
     "feed_description_text_size": {
       "field": "FEED_DESCRIPTION_TEXT_SIZE",
@@ -6552,6 +6562,28 @@
       "key": "share_hidden_items_profile",
       "type": "string",
       "default": "@video"
+    },
+    "share_sheet_blur": {
+      "field": "SHARE_SHEET_BLUR",
+      "key": "share_sheet_blur",
+      "type": "integer",
+      "default": 0,
+      "minimum": 0,
+      "maximum": 100
+    },
+    "share_sheet_height": {
+      "field": "SHARE_SHEET_HEIGHT",
+      "key": "share_sheet_height",
+      "type": "string",
+      "default": "off"
+    },
+    "share_sheet_opacity": {
+      "field": "SHARE_SHEET_OPACITY",
+      "key": "share_sheet_opacity",
+      "type": "integer",
+      "default": 100,
+      "minimum": 40,
+      "maximum": 100
     },
     "share_tap_copies_link": {
       "field": "SHARE_TAP_COPIES_LINK",

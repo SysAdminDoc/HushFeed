@@ -4867,3 +4867,14 @@ Couldn't open that profile. Try again.	Profil açılamadı. Tekrar dene.
 Couldn't switch feeds. Try again.	Akış değiştirilemedi. Tekrar dene.
 Hide controls right away. Tap the video and use the three-dot menu to turn this off or back on.	Kontrolleri hemen gizle. Kapatmak ya da yeniden açmak için videoya dokun ve üç noktalı menüyü kullan.
 Check actions to hide them. Press and hold one to drag it to a new place, or use the arrows.	Gizlemek istediğin eylemleri işaretle. Birini yeni bir yere sürüklemek için basılı tut ya da okları kullan.
+Share sheet height	Paylaşım menüsünün yüksekliği
+How much of the screen Share opens at. Open Share at full height wins while it's on.	Paylaş menüsünün açılırken ekranın ne kadarını kaplayacağı. Açıkken Paylaş menüsünü tam yükseklikte aç önceliklidir.
+Share sheet opacity	Paylaşım menüsünün opaklığı
+Lower this to see the video behind Share and the long-press menu. At 100 they keep their usual look.	Paylaş menüsünün ve uzun basma menüsünün arkasındaki videoyu görmek için düşür. 100'de her ikisi de her zamanki gibi görünür.
+Share sheet blur	Paylaşım menüsünün bulanıklığı
+Blurs the screen behind Share and the long-press menu, more as you raise it. If Share sheet opacity is at 100, the sheet turns a little see-through while this is above 0. Needs Android 12 and up.	Paylaş menüsünün ve uzun basma menüsünün arkasındaki ekranı bulanıklaştırır, değeri artırdıkça daha çok. Paylaşım menüsünün opaklığı 100'deyse bu değer 0'ın üstündeyken menü biraz şeffaflaşır. Android 12 veya üstü gerekir.
+Right column position	Sağ sütunun konumu
+Moves the buttons on the right of a video sideways, with their counts.	Videonun sağındaki düğmeleri sayılarıyla birlikte yana kaydırır.
+Where TikTok puts them	TikTok'un koyduğu yer
+%1$s dp to the left	%1$s dp sola
+%1$s dp to the right	%1$s dp sağa

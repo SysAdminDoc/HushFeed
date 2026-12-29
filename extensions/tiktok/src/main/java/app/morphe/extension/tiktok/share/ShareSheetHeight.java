@@ -19,8 +19,9 @@ import java.lang.reflect.Method;
 import java.util.WeakHashMap;
 
 /**
- * How tall the Share sheet and the long-press menu of a post open (#732): all the way up, or with
- * the chosen number of actions in view.
+ * How tall the Share sheet and the long-press menu of a post open (#732): all the way up, with
+ * the chosen number of actions in view, or for Share the part of the screen picked in Share sheet
+ * height (#784).
  *
  * <p>TikTok's sheet has a type that opens at one height and can be pulled up to another. The patch
  * picks that type with the two heights from here. The full-screen type it used before is always as
@@ -43,13 +44,35 @@ public final class ShareSheetHeight {
 
     private ShareSheetHeight() {}
 
-    /** {@link #FULL}, a number of actions, or 0 for TikTok's own size. */
+    /**
+     * Share sheet height's share of the room, in percent, is kept above this, so it never reads
+     * as a number of actions.
+     */
+    private static final int SHARE_OF_ROOM = 1000;
+    /** Share sheet height's smallest and largest choices (#784). */
+    private static final int SMALLEST_SHARE = 40, LARGEST_SHARE = 90;
+
+    /** {@link #FULL}, a number of actions, a share of the room past {@link #SHARE_OF_ROOM}, or 0 for TikTok's own size. */
     private static int wanted(Object pkg) {
         Boolean press = ShareModelFilter.longPress(pkg);
         if (press == null) return 0;
         if ((press ? Settings.LONG_PRESS_FULL_HEIGHT : Settings.SHARE_FULL_HEIGHT).get()) return FULL;
-        // Share's actions run sideways, so their number says nothing about its height.
-        return press ? Math.max(0, Settings.LONG_PRESS_VISIBLE_ACTIONS.get()) : 0;
+        if (press) return Math.max(0, Settings.LONG_PRESS_VISIBLE_ACTIONS.get());
+        // Share's actions run sideways, so their number says nothing about its height. Share
+        // sheet height picks it as a part of the screen instead, the way the comments' does.
+        int share = shareOf(Settings.SHARE_SHEET_HEIGHT.get());
+        return share > 0 ? SHARE_OF_ROOM + share : 0;
+    }
+
+    /** A saved Share sheet height as a share in percent, or 0 for "off" and anything unreadable. */
+    static int shareOf(String saved) {
+        if (saved == null) return 0;
+        try {
+            int share = Integer.parseInt(saved.trim());
+            return share >= SMALLEST_SHARE && share <= LARGEST_SHARE ? share : 0;
+        } catch (NumberFormatException notANumber) {
+            return 0;
+        }
     }
 
     /** Injection point. The height the sheet opens at in pixels, or 0 to leave TikTok's size alone. */
@@ -59,6 +82,7 @@ public final class ShareSheetHeight {
             if (wanted == 0 || context == null) return 0;
             int tallest = tallest(context);
             if (wanted == FULL || tallest <= 0) return Math.max(0, tallest);
+            if (wanted > SHARE_OF_ROOM) return (int) ((long) tallest * (wanted - SHARE_OF_ROOM) / 100);
             // The handle, the rows and the gaps between their groups.
             float density = context.getResources().getDisplayMetrics().density;
             return Math.min(tallest, Math.round((43 + 54 * wanted) * density));
@@ -113,6 +137,8 @@ public final class ShareSheetHeight {
             Integer wanted = WANTED.get(bar);
             if (wanted == FULL) {
                 start = tallest;
+            } else if (wanted > SHARE_OF_ROOM) {
+                start = (int) ((long) tallest * (wanted - SHARE_OF_ROOM) / 100);
             } else if (!MEASURED.containsKey(bar)) {
                 int end = endOf(rows, wanted, sheet);
                 if (end > 0) {

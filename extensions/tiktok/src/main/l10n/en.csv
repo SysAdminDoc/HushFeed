@@ -56,6 +56,8 @@ source,target
 %1$s deleted,%1$s deleted
 %1$s destinations must start with %2$s,%1$s destinations must start with %2$s
 %1$s dp,%1$s dp
+%1$s dp to the left,%1$s dp to the left
+%1$s dp to the right,%1$s dp to the right
 %1$s entries skipped.,%1$s entries skipped.
 %1$s entry skipped.,%1$s entry skipped.
 %1$s follower,%1$s follower
@@ -546,6 +548,7 @@ Blur strength,Blur strength
 Blur the video behind Hushfeed's notices so they look like frosted glass. Needs Android 12 and up. Away from a video they keep the plain dark look.,Blur the video behind Hushfeed's notices so they look like frosted glass. Needs Android 12 and up. Away from a video they keep the plain dark look.
 Blur the video behind the bar,Blur the video behind the bar
 Blurred backdrop for wide videos,Blurred backdrop for wide videos
+"Blurs the screen behind Share and the long-press menu, more as you raise it. If Share sheet opacity is at 100, the sheet turns a little see-through while this is above 0. Needs Android 12 and up.","Blurs the screen behind Share and the long-press menu, more as you raise it. If Share sheet opacity is at 100, the sheet turns a little see-through while this is above 0. Needs Android 12 and up."
 "Blurs the video behind the comments, more as you raise it. It shows best with a lower Comment sheet opacity. If that's at 100, the sheet turns a little see-through while this is above 0. Needs Android 12 and up.","Blurs the video behind the comments, more as you raise it. It shows best with a lower Comment sheet opacity. If that's at 100, the sheet turns a little see-through while this is above 0. Needs Android 12 and up."
 Bold,Bold
 Bold italic,Bold italic
@@ -1621,6 +1624,7 @@ How many lines of a long comment show before more.,How many lines of a long comm
 "How many posts to save, counted from the top of the profile grid, up to %1$s. With 0 it saves only the picture, the cover and the details file.","How many posts to save, counted from the top of the profile grid, up to %1$s. With 0 it saves only the picture, the cover and the details file."
 How many saves run at the same time. The others wait in line and start as each one ends.,How many saves run at the same time. The others wait in line and start as each one ends.
 How much of a video you watch before it's hidden next time. Zero counts it after a few seconds.,How much of a video you watch before it's hidden next time. Zero counts it after a few seconds.
+How much of the screen Share opens at. Open Share at full height wins while it's on.,How much of the screen Share opens at. Open Share at full height wins while it's on.
 How much of the screen the comment sheet opens at. Open the comments at full height wins while it's on.,How much of the screen the comment sheet opens at. Open the comments at full height wins while it's on.
 "How much of the window's width the comments take while they're beside the video. Use 0 for TikTok's width, or %1$d to %2$d percent. Restart TikTok to apply this.","How much of the window's width the comments take while they're beside the video. Use 0 for TikTok's width, or %1$d to %2$d percent. Restart TikTok to apply this."
 How much the video behind the glass pill on the main feed is blurred.,How much the video behind the glass pill on the main feed is blurred.
@@ -1962,6 +1966,7 @@ Looking for apps,Looking for apps
 Looking up the song,Looking up the song
 Loop a story,Loop a story
 Lower this to see the full-size video behind comments. At 100 the sheet keeps its usual look.,Lower this to see the full-size video behind comments. At 100 the sheet keeps its usual look.
+Lower this to see the video behind Share and the long-press menu. At 100 they keep their usual look.,Lower this to see the video behind Share and the long-press menu. At 100 they keep their usual look.
 "Lower, near the bottom","Lower, near the bottom"
 Lowest,Lowest
 Lynx text color,Lynx text color
@@ -2044,6 +2049,7 @@ Moves Animated text's colors along the text of comments too.,Moves Animated text
 Moves Animated text's colors along the view counts on profile grids.,Moves Animated text's colors along the view counts on profile grids.
 "Moves colors along the row titles in these settings and along your name and @username at the top of your profile. When the phone's animations are off, the colors hold still.","Moves colors along the row titles in these settings and along your name and @username at the top of your profile. When the phone's animations are off, the colors hold still."
 "Moves colors along the row titles in these settings. When the phone's animations are off, the colors hold still.","Moves colors along the row titles in these settings. When the phone's animations are off, the colors hold still."
+"Moves the buttons on the right of a video sideways, with their counts.","Moves the buttons on the right of a video sideways, with their counts."
 Moves the country and the post date off the creator's row onto a line of their own below the caption.,Moves the country and the post date off the creator's row onto a line of their own below the caption.
 Music,Music
 Music disc,Music disc
@@ -2742,6 +2748,7 @@ Right,Right
 Right away,Right away
 Right column,Right column
 Right column colors,Right column colors
+Right column position,Right column position
 Right edge strip,Right edge strip
 Room ID,Room ID
 Room ID %1$s,Room ID %1$s
@@ -3053,6 +3060,9 @@ Share any comment,Share any comment
 Share in a LIVE's small window,Share in a LIVE's small window
 Share profile,Share profile
 Share sheet,Share sheet
+Share sheet blur,Share sheet blur
+Share sheet height,Share sheet height
+Share sheet opacity,Share sheet opacity
 Share the video after a save,Share the video after a save
 Share this LIVE,Share this LIVE
 Shared posts stay visible.,Shared posts stay visible.
@@ -4099,6 +4109,7 @@ When to use swipe left,When to use swipe left
 "When you leave TikTok while a video plays, it keeps playing in a small window over your other apps, with buttons to pause it and to go to the previous or next video. Works in the feed, in LIVEs and on videos you open from a profile, search or a sound. Needs Android 8 or later.","When you leave TikTok while a video plays, it keeps playing in a small window over your other apps, with buttons to pause it and to go to the previous or next video. Works in the feed, in LIVEs and on videos you open from a profile, search or a sound. Needs Android 8 or later."
 "When you open TikTok from its icon, the first video in the feed waits for one tap before it plays. A link, a notification or a shortcut opens as usual.","When you open TikTok from its icon, the first video in the feed waits for one tap before it plays. A link, a notification or a shortcut opens as usual."
 "When your profile loads, the views, likes, comments, shares and saves TikTok shows for your videos are noted over time. Your video stats shows how fast each one grew. It stays on this phone.","When your profile loads, the views, likes, comments, shares and saves TikTok shows for your videos are noted over time. Your video stats shows how fast each one grew. It stays on this phone."
+Where TikTok puts them,Where TikTok puts them
 Where TikTok shows it,Where TikTok shows it
 Where the comments sit while they're beside the video.,Where the comments sit while they're beside the video.
 Where the date goes on grids,Where the date goes on grids

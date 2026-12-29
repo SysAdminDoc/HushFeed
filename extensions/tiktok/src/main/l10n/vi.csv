@@ -4226,3 +4226,14 @@ Couldn't open that profile. Try again.,Không mở được hồ sơ. Thử lạ
 Couldn't switch feeds. Try again.,Không chuyển được bảng tin. Thử lại.
 Hide controls right away. Tap the video and use the three-dot menu to turn this off or back on.,Ẩn ngay các nút điều khiển. Nhấn vào video rồi mở menu ba chấm để tắt hoặc bật lại tùy chọn này.
 "Check actions to hide them. Press and hold one to drag it to a new place, or use the arrows.","Đánh dấu thao tác để ẩn. Nhấn giữ một thao tác để kéo sang chỗ mới, hoặc dùng mũi tên."
+Share sheet height,Chiều cao bảng chia sẻ
+How much of the screen Share opens at. Open Share at full height wins while it's on.,"Mục Chia sẻ mở ra chiếm bao nhiêu màn hình. Khi Mở mục Chia sẻ hết chiều cao đang bật, tùy chọn đó được ưu tiên."
+Share sheet opacity,Độ mờ đục của bảng chia sẻ
+Lower this to see the video behind Share and the long-press menu. At 100 they keep their usual look.,"Giảm giá trị này để thấy video phía sau mục Chia sẻ và menu nhấn giữ. Ở mức 100, chúng giữ giao diện như thường."
+Share sheet blur,Độ nhòe của bảng chia sẻ
+"Blurs the screen behind Share and the long-press menu, more as you raise it. If Share sheet opacity is at 100, the sheet turns a little see-through while this is above 0. Needs Android 12 and up.","Làm nhòe màn hình phía sau mục Chia sẻ và menu nhấn giữ, càng tăng càng nhòe. Nếu Độ mờ đục của bảng chia sẻ ở mức 100, bảng sẽ hơi trong suốt khi giá trị này lớn hơn 0. Cần Android 12 trở lên."
+Right column position,Vị trí cột bên phải
+"Moves the buttons on the right of a video sideways, with their counts.","Dời các nút bên phải video sang ngang, cùng với số đếm của chúng."
+Where TikTok puts them,Vị trí mặc định của TikTok
+%1$s dp to the left,%1$s dp sang trái
+%1$s dp to the right,%1$s dp sang phải

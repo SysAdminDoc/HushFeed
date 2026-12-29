@@ -500,6 +500,8 @@ public final class VideoOverlayHider {
     private static final Map<View, float[]> DISCS_LIFTED = new WeakHashMap<>();
     /** Rail columns lifted clear of the row when Share is their lowest button, with the offset written. */
     private static final Map<View, Float> RAILS_LIFTED = new WeakHashMap<>();
+    /** Rail columns moved sideways by Right column position (#784), with the offset written. */
+    private static final Map<View, Float> RAILS_SHIFTED = new WeakHashMap<>();
     /** When a disc's offset first changed under a lift this second, how often, and a pause until. */
     private static final Map<View, long[]> DISC_CHANGES = new WeakHashMap<>();
 
@@ -876,6 +878,7 @@ public final class VideoOverlayHider {
             } catch (NumberFormatException ignored) {
             }
             touchScale = Math.min(MAX_TOUCH_SCALE, Math.max(MIN_TOUCH_SCALE, touchScale));
+            float railShift = railShiftPx(activity);
             // The time over the bar asks the caption for room on the main feed (#173); an opened
             // video's caption already moves with its own bar (see alignBarRows), so none there.
             int roomAbove = detailPager || hideProgress ? 0 : SeekbarTime.roomAbove();
@@ -905,7 +908,8 @@ public final class VideoOverlayHider {
                     || fadeLevel != 100 || anchorLevel != 100 || topTabsLevel != 100 || bottomBarLevel != 100
                     || !FADED_TO.isEmpty() || !BAR_ROWS_MOVED.isEmpty()
                     || !CAPTIONS_LIFTED.isEmpty() || !DISCS_LIFTED.isEmpty() || !RAILS_LIFTED.isEmpty()
-                    || touchScale != 1f || scaledLastPass || roomAbove > 0 || raise > 0
+                    || touchScale != 1f || scaledLastPass || railShift != 0f || !RAILS_SHIFTED.isEmpty()
+                    || roomAbove > 0 || raise > 0
                     || CollapsibleBar.holdsAny()) {
                 ViewGroup root = activity.findViewById(android.R.id.content);
                 int[] ids = TRAVERSAL.ids;
@@ -1197,6 +1201,7 @@ public final class VideoOverlayHider {
                     FeedButtonColors.refresh(root);
                     rememberScaled(scaled, touchScale, root);
                     scaledLastPass = touchScale != 1f;
+                    shiftRails(selectedViews(found, TRAVERSAL.selected, ACTION_BAR_TARGET), railShift);
                 } finally {
                     for (List<View> views : found) {
                         views.clear();
@@ -2226,6 +2231,55 @@ public final class VideoOverlayHider {
     static float withRise(float gained, float full, int rise) {
         if (rise <= 0 || full <= 0f) return gained;
         return Math.round(gained + rise * Math.min(1f, gained / full));
+    }
+
+    /** The most Right column position moves the column left and right, in dp (#784). */
+    static final int MOST_RAIL_SHIFT_LEFT_DP = 48, MOST_RAIL_SHIFT_RIGHT_DP = 8;
+
+    /**
+     * Right column position in px on {@code activity}'s screen, negative to the left, 0 while
+     * TikTok's place stands (#784). Past the column's own margin on the right the buttons would
+     * leave the screen, so that side stops sooner.
+     */
+    static float railShiftPx(Activity activity) {
+        int dp;
+        try {
+            dp = Integer.parseInt(Settings.FEED_BUTTON_SHIFT.get().trim());
+        } catch (NumberFormatException unreadable) {
+            return 0f;
+        }
+        dp = Math.max(-MOST_RAIL_SHIFT_LEFT_DP, Math.min(MOST_RAIL_SHIFT_RIGHT_DP, dp));
+        return dp == 0 ? 0f : Math.round(dp * activity.getResources().getDisplayMetrics().density);
+    }
+
+    /**
+     * Moves each rail column sideways by {@code shift}, and puts back any this class moved that
+     * is no longer found or wanted. A column whose offset TikTok changed since is left as it is.
+     */
+    static void shiftRails(List<View> columns, float shift) {
+        for (View column : columns) {
+            Float wrote = RAILS_SHIFTED.get(column);
+            float now = column.getTranslationX();
+            if (wrote != null && now != wrote) {
+                RAILS_SHIFTED.remove(column);
+                continue;
+            }
+            if (shift == 0f) {
+                if (wrote != null) {
+                    column.setTranslationX(0f);
+                    RAILS_SHIFTED.remove(column);
+                }
+            } else if (wrote != null || now == 0f) {
+                if (now != shift) column.setTranslationX(shift);
+                RAILS_SHIFTED.put(column, shift);
+            }
+        }
+        if (RAILS_SHIFTED.isEmpty()) return;
+        for (View column : new ArrayList<>(RAILS_SHIFTED.keySet())) {
+            if (columns.contains(column)) continue;
+            if (column.getTranslationX() == RAILS_SHIFTED.get(column)) column.setTranslationX(0f);
+            RAILS_SHIFTED.remove(column);
+        }
     }
 
     /** Raise the caption and buttons in px on {@code activity}'s screen, 0 while it's off (#680). */

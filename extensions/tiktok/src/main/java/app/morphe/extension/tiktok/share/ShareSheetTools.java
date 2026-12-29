@@ -18,6 +18,7 @@ import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.ResourceIdCache;
 import app.morphe.extension.shared.Utils;
 import app.morphe.extension.shared.diagnostics.HookStatus;
+import app.morphe.extension.tiktok.feed.GlassSheets;
 import app.morphe.extension.tiktok.settings.preference.SettingsUi;
 import app.morphe.extension.tiktok.settings.Settings;
 
@@ -360,6 +361,7 @@ public final class ShareSheetTools {
         hideByLabel("actions", actions, hidden);
         sizeActions(actions);
         ShareSheetHeight.settle(actions);
+        GlassSheets.shareSheetLaidOut(actions);
     }
 
     /**

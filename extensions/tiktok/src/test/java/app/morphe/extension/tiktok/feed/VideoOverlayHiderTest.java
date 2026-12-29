@@ -630,7 +630,22 @@ public class VideoOverlayHiderTest {
             glyphs[1].setScaleX(1.3f);
             content.getViewTreeObserver().dispatchOnPreDraw();
             assertEquals("Normal must not keep rewriting TikTok's own scale", 1.3f, glyphs[1].getScaleX(), 0f);
+
+            // Right column position (#784) moves the whole column sideways, counts and all, no
+            // further than the row offers, and puts it back where TikTok had it.
+            float density = activity.getResources().getDisplayMetrics().density;
+            Settings.FEED_BUTTON_SHIFT.save("-24");
+            VideoOverlayHider.applyTo(activity);
+            assertEquals(Math.round(-24 * density), column.getTranslationX(), 0f);
+            assertEquals("the buttons inside move with it, not on their own", 0f, buttons[1].getTranslationX(), 0f);
+            Settings.FEED_BUTTON_SHIFT.save("-200");
+            VideoOverlayHider.applyTo(activity);
+            assertEquals(Math.round(-VideoOverlayHider.MOST_RAIL_SHIFT_LEFT_DP * density), column.getTranslationX(), 0f);
+            Settings.FEED_BUTTON_SHIFT.save("0");
+            VideoOverlayHider.applyTo(activity);
+            assertEquals(0f, column.getTranslationX(), 0f);
         } finally {
+            Settings.FEED_BUTTON_SHIFT.resetToDefault();
             Settings.TOUCH_TARGET_SCALE.resetToDefault();
             VideoOverlayHider.resolveForTests("view_rootview", 0);
             VideoOverlayHider.resolveForTests("48.4.2:nlb", 0);

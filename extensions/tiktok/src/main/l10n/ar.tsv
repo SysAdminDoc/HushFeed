@@ -5154,3 +5154,14 @@ Couldn't open that profile. Try again.	تعذّر فتح الملف الشخصي
 Couldn't switch feeds. Try again.	تعذّر تبديل الخلاصة. حاول مرة أخرى.
 Hide controls right away. Tap the video and use the three-dot menu to turn this off or back on.	إخفاء عناصر التحكم فورًا. اضغط على الفيديو واستخدم قائمة النقاط الثلاث لإيقاف هذا الخيار أو تشغيله من جديد.
 Check actions to hide them. Press and hold one to drag it to a new place, or use the arrows.	حدّد الإجراءات لإخفائها. اضغط مطوّلًا على إجراء لسحبه إلى مكان جديد، أو استخدم الأسهم.
+Share sheet height	ارتفاع قائمة المشاركة
+How much of the screen Share opens at. Open Share at full height wins while it's on.	مقدار الشاشة الذي تفتح به المشاركة. يتقدّم «فتح المشاركة بارتفاع الشاشة» ما دام مفعّلًا.
+Share sheet opacity	عتامة قائمة المشاركة
+Lower this to see the video behind Share and the long-press menu. At 100 they keep their usual look.	خفّض القيمة لترى الفيديو خلف المشاركة وقائمة الضغط المطوّل. عند 100 تبقيان بشكلهما المعتاد.
+Share sheet blur	ضبابية قائمة المشاركة
+Blurs the screen behind Share and the long-press menu, more as you raise it. If Share sheet opacity is at 100, the sheet turns a little see-through while this is above 0. Needs Android 12 and up.	يطمس الشاشة خلف المشاركة وقائمة الضغط المطوّل، أكثر كلما رفعت القيمة. إذا كانت «عتامة قائمة المشاركة» عند 100، تصبح القائمة شفافة قليلًا ما دامت هذه القيمة فوق 0. يتطلب Android 12 أو أحدث.
+Right column position	موضع العمود الأيمن
+Moves the buttons on the right of a video sideways, with their counts.	يحرّك الأزرار على يمين الفيديو إلى الجانب مع أعدادها.
+Where TikTok puts them	حيث يضعها TikTok
+%1$s dp to the left	%1$s dp إلى اليسار
+%1$s dp to the right	%1$s dp إلى اليمين

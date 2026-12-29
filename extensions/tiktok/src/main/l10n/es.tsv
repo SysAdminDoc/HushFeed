@@ -4867,3 +4867,14 @@ Couldn't open that profile. Try again.	No se abrió el perfil. Reintenta.
 Couldn't switch feeds. Try again.	No se cambió de feed. Reintenta.
 Hide controls right away. Tap the video and use the three-dot menu to turn this off or back on.	Oculta los controles de inmediato. Toca el vídeo y desactiva o vuelve a activar la opción en el menú de tres puntos.
 Check actions to hide them. Press and hold one to drag it to a new place, or use the arrows.	Marca las acciones que quieras ocultar. Mantén pulsada una para arrastrarla a otro sitio, o usa las flechas.
+Share sheet height	Altura del panel de compartir
+How much of the screen Share opens at. Open Share at full height wins while it's on.	Cuánta pantalla ocupa Compartir al abrirse. Abrir Compartir a altura completa manda mientras esté activado.
+Share sheet opacity	Opacidad del panel de compartir
+Lower this to see the video behind Share and the long-press menu. At 100 they keep their usual look.	Bájalo para ver el video detrás de Compartir y del menú de mantener pulsado. En 100 conservan su aspecto de siempre.
+Share sheet blur	Desenfoque del panel de compartir
+Blurs the screen behind Share and the long-press menu, more as you raise it. If Share sheet opacity is at 100, the sheet turns a little see-through while this is above 0. Needs Android 12 and up.	Desenfoca la pantalla detrás de Compartir y del menú de mantener pulsado, más cuanto más lo subes. Si Opacidad del panel de compartir está en 100, el panel se vuelve un poco transparente mientras esto esté por encima de 0. Necesita Android 12 o posterior.
+Right column position	Posición de la columna derecha
+Moves the buttons on the right of a video sideways, with their counts.	Mueve hacia un lado los botones a la derecha del video, con sus contadores.
+Where TikTok puts them	Donde los pone TikTok
+%1$s dp to the left	%1$s dp a la izquierda
+%1$s dp to the right	%1$s dp a la derecha

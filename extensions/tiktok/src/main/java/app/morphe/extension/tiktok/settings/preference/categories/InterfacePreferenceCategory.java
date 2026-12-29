@@ -158,10 +158,35 @@ public final class InterfacePreferenceCategory extends ConditionalPreferenceCate
             // Nothing past 1.25x. The right column has no room between its slots, so a glyph
             // grown by more than a quarter lands on the count under it or the button above it
             // (S22, 2026-09-17); 1.5x and 2x were offered before that was measured. Smaller ones
-            // only leave room (#818).
+            // only leave room (#818). The slider steps through every size between them (#784);
+            // the four named ones keep their names, the rest are numbers in the shown language.
+            String[] sizes = {"0.75", "0.8", "0.85", "0.9", "0.95", "1", "1.05", "1.1", "1.15", "1.2", "1.25"};
+            String[] sizeLabels = new String[sizes.length];
+            java.text.NumberFormat decimal = java.text.NumberFormat.getNumberInstance(
+                    app.morphe.extension.tiktok.settings.L10n.shownLocale(context));
+            decimal.setMinimumFractionDigits(2);
+            for (int i = 0; i < sizes.length; i++) {
+                switch (sizes[i]) {
+                    case "0.75" -> sizeLabels[i] = "Smaller (0.75x)";
+                    case "0.85" -> sizeLabels[i] = "Small (0.85x)";
+                    case "1" -> sizeLabels[i] = "Normal";
+                    case "1.25" -> sizeLabels[i] = "Larger (1.25x)";
+                    default -> sizeLabels[i] = decimal.format(Double.parseDouble(sizes[i])) + "x";
+                }
+            }
             addPreference(new ChoicePreference(context, "Feed button size", Settings.TOUCH_TARGET_SCALE,
-                    new String[]{"Smaller (0.75x)", "Small (0.85x)", "Normal", "Larger (1.25x)"},
-                    new String[]{"0.75", "0.85", "1", "1.25"}));
+                    sizeLabels, sizes).withSlider());
+            String[] shifts = {"-48", "-40", "-32", "-24", "-16", "-8", "0", "8"};
+            String[] shiftLabels = new String[shifts.length];
+            for (int i = 0; i < shifts.length; i++) {
+                int dp = Integer.parseInt(shifts[i]);
+                shiftLabels[i] = dp == 0 ? L10n.t(context, "Where TikTok puts them")
+                        : L10n.f(context, dp < 0 ? "%1$s dp to the left" : "%1$s dp to the right",
+                                java.text.NumberFormat.getIntegerInstance(L10n.shownLocale(context)).format(Math.abs(dp)));
+            }
+            addPreference(new ChoicePreference(context, "Right column position", Settings.FEED_BUTTON_SHIFT,
+                    shiftLabels, shifts).withSlider()
+                    .withNote("Moves the buttons on the right of a video sideways, with their counts."));
             addPreference(new ChoicePreference(context, "Right column colors", Settings.FEED_BUTTON_COLOR,
                     new String[]{"Native", "Black icons", "Black icons and counts"},
                     new String[]{"default", "black", "black_counts"}));

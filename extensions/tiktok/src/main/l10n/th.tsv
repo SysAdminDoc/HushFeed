@@ -4870,3 +4870,14 @@ Couldn't open that profile. Try again.	เปิดโปรไฟล์ไม�
 Couldn't switch feeds. Try again.	สลับฟีดไม่ได้ โปรดลองอีกครั้ง
 Hide controls right away. Tap the video and use the three-dot menu to turn this off or back on.	ซ่อนปุ่มควบคุมทันที แตะวิดีโอแล้วปิดหรือเปิดตัวเลือกนี้อีกครั้งในเมนูสามจุด
 Check actions to hide them. Press and hold one to drag it to a new place, or use the arrows.	ทำเครื่องหมายที่ตัวเลือกเพื่อซ่อน กดค้างที่ตัวเลือกเพื่อลากไปไว้ที่ใหม่ หรือใช้ลูกศร
+Share sheet height	ความสูงของเมนูแชร์
+How much of the screen Share opens at. Open Share at full height wins while it's on.	สัดส่วนของหน้าจอที่เมนูแชร์เปิดขึ้นมา ระหว่างที่เปิด เปิดเมนูแชร์เต็มความสูง อยู่ ตัวนั้นจะมีผลก่อน
+Share sheet opacity	ความทึบของเมนูแชร์
+Lower this to see the video behind Share and the long-press menu. At 100 they keep their usual look.	ลดค่านี้เพื่อให้เห็นวิดีโอด้านหลังเมนูแชร์และเมนูกดค้าง ที่ 100 ทั้งสองจะดูเหมือนเดิม
+Share sheet blur	ความเบลอของเมนูแชร์
+Blurs the screen behind Share and the long-press menu, more as you raise it. If Share sheet opacity is at 100, the sheet turns a little see-through while this is above 0. Needs Android 12 and up.	เบลอหน้าจอด้านหลังเมนูแชร์และเมนูกดค้าง ยิ่งเพิ่มค่ายิ่งเบลอมาก ถ้า ความทึบของเมนูแชร์ อยู่ที่ 100 เมนูจะโปร่งขึ้นเล็กน้อยระหว่างที่ค่านี้มากกว่า 0 ต้องใช้ Android 12 ขึ้นไป
+Right column position	ตำแหน่งคอลัมน์ด้านขวา
+Moves the buttons on the right of a video sideways, with their counts.	เลื่อนปุ่มด้านขวาของวิดีโอไปด้านข้าง พร้อมตัวเลขของปุ่ม
+Where TikTok puts them	ตำแหน่งเดิมของ TikTok
+%1$s dp to the left	ไปทางซ้าย %1$s dp
+%1$s dp to the right	ไปทางขวา %1$s dp

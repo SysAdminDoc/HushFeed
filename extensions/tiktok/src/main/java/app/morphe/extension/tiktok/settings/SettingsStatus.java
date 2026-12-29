@@ -248,6 +248,8 @@ public class SettingsStatus {
      *  the sound preview seek bar. */
     public static boolean seekbarExtrasEnabled = false;
     public static boolean storySeekbarEnabled = false;
+    /** Smooth progress bar: the App AB float boundary that answers TikTok's own glide (#777). */
+    public static boolean seekbarSmoothEnabled = false;
     public static boolean soundSeekbarEnabled = false;
     public static boolean sanitizeShareUrlsEnabled = false;
     public static boolean contactListBlockerEnabled = false;
@@ -597,6 +599,10 @@ public class SettingsStatus {
 
     public static void enableStorySeekbar() {
         storySeekbarEnabled = true;
+    }
+
+    public static void enableSeekbarSmooth() {
+        seekbarSmoothEnabled = true;
     }
 
     public static void enableSoundSeekbar() {

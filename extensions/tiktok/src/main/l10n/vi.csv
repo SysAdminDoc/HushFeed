@@ -4268,3 +4268,7 @@ Exported %1$s and %2$s,Đã xuất %1$s và %2$s
 "1 result so far, and more not counted",Cho đến nay có 1 kết quả và còn nhiều kết quả khác chưa được tính
 "Pick from your message contacts. Chats with a streak come first, then recent ones.","Chọn từ danh bạ tin nhắn. Các cuộc trò chuyện có chuỗi hiện trước, sau đó là các cuộc gần đây."
 "Nobody has reported a ban from Hushfeed, but TikTok can see the switches with a red !, so leave those off to be safe.","Chưa ai báo bị cấm vì Hushfeed, nhưng TikTok có thể thấy các công tắc có dấu ! màu đỏ, nên hãy để chúng tắt cho an toàn."
+Smooth progress bar,Thanh tiến trình mượt
+"Let the progress bar glide along as the video plays instead of moving in small jumps. It's TikTok's own glide, which most accounts don't get.","Để thanh tiến trình trôi mượt khi video phát thay vì nhích từng bước nhỏ. Đây là hiệu ứng trôi mượt của chính TikTok, mà đa số tài khoản không có."
+Plain names in comments,Tên thường trong bình luận
+An @name in a comment is drawn in the same color as the rest of the comment instead of TikTok's blue. A tap on it still opens the profile.,@tên trong bình luận được hiển thị cùng màu với phần còn lại của bình luận thay vì màu xanh của TikTok. Chạm vào vẫn mở trang cá nhân.

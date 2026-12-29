@@ -5266,3 +5266,7 @@ Exported %1$s and %2$s	تم تصدير %1$s و%2$s
 Pick from your message contacts. Chats with a streak come first, then recent ones.	اختر من جهات اتصال الرسائل. تظهر المحادثات التي لديها سلسلة أولًا، ثم أحدث المحادثات.
 # context: the one sentence on the account card at the top of Hushfeed's main settings page
 Nobody has reported a ban from Hushfeed, but TikTok can see the switches with a red !, so leave those off to be safe.	لم يُبلغ أحد عن حظر بسبب Hushfeed، لكن TikTok يرى المفاتيح التي عليها علامة ! حمراء، لذا اتركها متوقفة لتبقى في أمان.
+Smooth progress bar	شريط تقدم سلس
+Let the progress bar glide along as the video plays instead of moving in small jumps. It's TikTok's own glide, which most accounts don't get.	اجعل شريط التقدم ينساب أثناء تشغيل الفيديو بدلًا من التحرك بقفزات صغيرة. إنه انسياب TikTok نفسه، الذي لا تحصل عليه معظم الحسابات.
+Plain names in comments	أسماء عادية في التعليقات
+An @name in a comment is drawn in the same color as the rest of the comment instead of TikTok's blue. A tap on it still opens the profile.	يظهر @الاسم في التعليق بلون باقي التعليق نفسه بدلًا من أزرق TikTok. ولا يزال النقر عليه يفتح الملف الشخصي.

@@ -150,6 +150,7 @@ public final class Sketches {
         toggle("hide_comment_quick_reactions", PageSketches::hideQuickReactions);
         toggle("hide_comment_eggs", PageSketches::hideCommentAds);
         toggle("hide_first_comment_label", PageSketches::hideFirstCommentLabel);
+        toggle("comment_plain_mentions", PageSketches::plainMentions);
         toggle("enable_voice_comments", PageSketches::voiceComments);
         // Inbox and chats.
         toggle("hide_inbox_new_followers", PageSketches::hideNewFollowers);

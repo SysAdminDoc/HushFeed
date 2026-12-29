@@ -62,6 +62,8 @@ final class PageSketches {
     /** The video's shapes showing through the sheet, sharp or blurred. */
     static final int SHARP = 1 << 14;
     static final int BLURRED = 1 << 15;
+    /** An @name at the start of every other comment. */
+    static final int MENTION = 1 << 16;
 
     /** The comment sheet over a video, with [shown] parts and [changed] ones in the accent. */
     static void comments(Phone p, int shown, int changed) {
@@ -110,7 +112,12 @@ final class PageSketches {
             } else {
                 p.text(16, row - 4, 16, name);
             }
-            p.text(16, row, 46, p.line);
+            if ((shown & MENTION) != 0 && index % 2 == 0) {
+                p.text(16, row, 12, color(p, changed, MENTION, p.line));
+                p.text(30, row, 32, p.line);
+            } else {
+                p.text(16, row, 46, p.line);
+            }
             boolean first = index == 1 && (shown & FIRST) != 0;
             if (first) p.rect(16, row + 2.4f, 38, row + 6.4f, 1.2f, color(p, changed, FIRST, p.block));
             p.text(16, row + (first ? 9 : 4), 8, p.block);
@@ -205,6 +212,10 @@ final class PageSketches {
 
     static void hideFirstCommentLabel(Phone p, boolean on) {
         comments(p, on ? 0 : FIRST, FIRST);
+    }
+
+    static void plainMentions(Phone p, boolean on) {
+        comments(p, MENTION, on ? 0 : MENTION);
     }
 
     static void voiceComments(Phone p, boolean on) {

@@ -259,6 +259,13 @@ public class CommentsPreferenceCategory extends ConditionalPreferenceCategory {
             ));
             addPreference(new TogglePreference(
                     context,
+                    "Plain names in comments",
+                    "An @name in a comment is drawn in the same color as the rest of the "
+                            + "comment instead of TikTok's blue. A tap on it still opens the profile.",
+                    Settings.COMMENT_PLAIN_MENTIONS
+            ));
+            addPreference(new TogglePreference(
+                    context,
                     "Fold long comments",
                     "A long comment shows its first few lines and more. Tap more to read the rest "
                             + "right where it is.",

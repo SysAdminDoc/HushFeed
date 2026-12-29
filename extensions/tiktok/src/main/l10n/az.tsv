@@ -4915,3 +4915,7 @@ Exported %1$s and %2$s	%1$s və %2$s ixrac edildi
 Pick from your message contacts. Chats with a streak come first, then recent ones.	Mesaj kontaktlarından seç. Seriyası olan söhbətlər əvvəl, sonra son söhbətlər göstərilir.
 # context: the one sentence on the account card at the top of Hushfeed's main settings page
 Nobody has reported a ban from Hushfeed, but TikTok can see the switches with a red !, so leave those off to be safe.	Hələ heç kim Hushfeed-ə görə bloklandığını bildirməyib, amma TikTok qırmızı ! olan açarları görə bilir, ona görə də ehtiyat üçün onları söndürülmüş saxlayın.
+Smooth progress bar	Hamar irəliləyiş paneli
+Let the progress bar glide along as the video plays instead of moving in small jumps. It's TikTok's own glide, which most accounts don't get.	Video oynadıqca irəliləyiş paneli kiçik sıçrayışlarla deyil, axıcı şəkildə irəliləsin. Bu, TikTok-un öz axıcılığıdır, əksər hesablarda isə yoxdur.
+Plain names in comments	Şərhlərdə adi adlar
+An @name in a comment is drawn in the same color as the rest of the comment instead of TikTok's blue. A tap on it still opens the profile.	Şərhdəki @ad TikTok-un mavi rəngi əvəzinə şərhin qalan hissəsi ilə eyni rəngdə göstərilir. Ona toxunmaq yenə profili açır.

@@ -5176,3 +5176,7 @@ Exported %1$s and %2$s	Экспортировано: %1$s и %2$s
 Pick from your message contacts. Chats with a streak come first, then recent ones.	Выберите получателей из контактов переписки. Сначала идут чаты с серией, потом недавние.
 # context: the one sentence on the account card at the top of Hushfeed's main settings page
 Nobody has reported a ban from Hushfeed, but TikTok can see the switches with a red !, so leave those off to be safe.	Пока никто не сообщал о блокировке из-за Hushfeed, но TikTok видит переключатели с красным !, поэтому для надёжности не включайте их.
+Smooth progress bar	Плавная полоса прогресса
+Let the progress bar glide along as the video plays instead of moving in small jumps. It's TikTok's own glide, which most accounts don't get.	Полоса прогресса плавно движется во время воспроизведения, а не перескакивает маленькими шагами. Это собственная плавная анимация TikTok, которой у большинства аккаунтов нет.
+Plain names in comments	Обычные имена в комментариях
+An @name in a comment is drawn in the same color as the rest of the comment instead of TikTok's blue. A tap on it still opens the profile.	@имя в комментарии рисуется тем же цветом, что и остальной текст комментария, а не синим цветом TikTok. Нажатие на него по-прежнему открывает профиль.

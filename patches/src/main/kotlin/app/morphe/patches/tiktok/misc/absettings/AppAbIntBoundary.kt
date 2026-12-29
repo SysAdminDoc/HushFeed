@@ -106,6 +106,9 @@ internal const val APP_AB_INT_KEY_REGISTER = "p3"
 /** The boolean getter's key sits after `this` and one int, which [APP_AB_BOOLEAN] holds it to. */
 internal const val APP_AB_BOOLEAN_KEY_REGISTER = "p2"
 
+/** The float getter's key sits after `this` and one int, which [APP_AB_FLOAT] holds it to. */
+internal const val APP_AB_FLOAT_KEY_REGISTER = "p2"
+
 private class AppAbClasses(val main: String, val twins: List<String>)
 
 private val resolved = WeakHashMap<PackageMetadata, AppAbClasses>()
@@ -195,6 +198,12 @@ internal fun hookAppAbBooleanBoundary(
     extensionDescriptor: String,
     extensionMethod: String,
 ) = hookAppAbBoundary(APP_AB_BOOLEAN, APP_AB_BOOLEAN_KEY_REGISTER, "Z", "App AB boolean boundary", extensionDescriptor, extensionMethod)
+
+/** As [hookAppAbIntBoundary], for the float getter: `(String key, float value)` returning float. */
+internal fun hookAppAbFloatBoundary(
+    extensionDescriptor: String,
+    extensionMethod: String,
+) = hookAppAbBoundary(APP_AB_FLOAT, APP_AB_FLOAT_KEY_REGISTER, "F", "App AB float boundary", extensionDescriptor, extensionMethod)
 
 private fun hookAppAbBoundary(
     shape: MethodShape,

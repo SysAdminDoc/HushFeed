@@ -46,6 +46,7 @@ class AppAbTwinFixturesTest {
         "comment_panel_full_page",
         "video_shrink_by_comment",
         "seekbar_show_thumbnail_when_drag",
+        "opt_progress_animation",
         "enable_non_personalized_search",
         "feed_speed_up_increase_priority",
     )

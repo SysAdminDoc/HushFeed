@@ -1191,6 +1191,8 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting SEEKBAR_FULL_WIDTH = new BooleanSetting("seekbar_full_width", FALSE);
     /** A larger handle and a slightly thicker line on the progress bar at rest (#90). */
     public static final BooleanSetting SEEKBAR_BIG_HANDLE = new BooleanSetting("seekbar_big_handle", FALSE);
+    /** The progress bar glides between the player's reports, TikTok's own glide (#777). Read once per process. */
+    public static final BooleanSetting SEEKBAR_SMOOTH = new BooleanSetting("seekbar_smooth", FALSE, true);
     /** A line along the bottom of a video story that can be dragged to seek (#72). */
     public static final BooleanSetting STORY_SEEKBAR = new BooleanSetting("story_seekbar", FALSE);
     /** A line along the bottom of a sound page's cover while its preview plays, which seeks the preview (#185). */
@@ -2748,6 +2750,8 @@ public class Settings extends BaseSettings {
     /** A Unicode style for the letters and numbers of comments you write (#832): off or a CommentFonts.Style value. */
     public static final StringSetting COMMENT_FONT = new StringSetting("comment_font", "off");
     public static final BooleanSetting COMMENT_LINKS = new BooleanSetting("comment_links", FALSE);
+    /** @names in comments take the color of the comment's own text instead of TikTok's blue (#777). */
+    public static final BooleanSetting COMMENT_PLAIN_MENTIONS = new BooleanSetting("comment_plain_mentions", FALSE);
     /** Shows the first few lines of a long comment and a "more" that opens the rest in place. */
     public static final BooleanSetting FOLD_LONG_COMMENTS = new BooleanSetting("fold_long_comments", FALSE);
     public static final IntegerSetting FOLD_LONG_COMMENTS_LINES = new IntegerSetting(

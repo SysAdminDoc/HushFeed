@@ -468,6 +468,15 @@ public final class PlaybackPreferenceCategory extends ConditionalPreferenceCateg
                     Settings.SEEKBAR_BIG_HANDLE
             ));
         }
+        if (SettingsStatus.showSeekbarEnabled && SettingsStatus.seekbarSmoothEnabled) {
+            addPreference(new TogglePreference(
+                    context,
+                    "Smooth progress bar",
+                    "Let the progress bar glide along as the video plays instead of moving in "
+                            + "small jumps. It's TikTok's own glide, which most accounts don't get.",
+                    Settings.SEEKBAR_SMOOTH
+            ));
+        }
         if (SettingsStatus.showSeekbarEnabled && SettingsStatus.storySeekbarEnabled) {
             addPreference(new TogglePreference(
                     context,

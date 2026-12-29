@@ -4268,3 +4268,7 @@ Exported %1$s and %2$s,已导出 %1$s 和 %2$s
 "1 result so far, and more not counted",到目前为止 1 个结果，还有更多结果未计算在内
 "Pick from your message contacts. Chats with a streak come first, then recent ones.",从消息联系人中选择，有火花的聊天排在前面，其次是最近的聊天.
 "Nobody has reported a ban from Hushfeed, but TikTok can see the switches with a red !, so leave those off to be safe.",目前还没有人报告因 Hushfeed 被封禁，但 TikTok 能看到标有红色 ! 的开关，所以为了稳妥请保持关闭.
+Smooth progress bar,平滑进度条
+"Let the progress bar glide along as the video plays instead of moving in small jumps. It's TikTok's own glide, which most accounts don't get.",让进度条在视频播放时平滑移动，而不是一小步一小步地跳。这是 TikTok 自带的平滑效果，大多数账号都没有.
+Plain names in comments,评论中的普通名字
+An @name in a comment is drawn in the same color as the rest of the comment instead of TikTok's blue. A tap on it still opens the profile.,评论中的 @名字 会显示成与评论其他文字相同的颜色，而不是 TikTok 的蓝色。点按它仍会打开个人主页.

@@ -406,6 +406,9 @@ val commentToolsPatch = bytecodePatch(
                 val write: CommentToolsWrite = { writes.forEach { it() } }
                 write
             },
+            // Plain names in comments (#777): an @name's span asks for its color as it paints, and
+            // the switch answers with the comment's own text color instead of TikTok's blue.
+            { resolvePlainMentions() },
             {
                 // The comment box's photo, @ and gift buttons go to Hide comment box buttons as the
                 // input's setup stores them. The bar's click listeners say which field is which.

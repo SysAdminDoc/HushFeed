@@ -4918,3 +4918,7 @@ Exported %1$s and %2$s	ส่งออกแล้ว %1$s และ %2$s
 Pick from your message contacts. Chats with a streak come first, then recent ones.	เลือกจากรายชื่อติดต่อในข้อความ แชทที่มีสตรีคจะแสดงก่อน ตามด้วยแชทล่าสุด
 # context: the one sentence on the account card at the top of Hushfeed's main settings page
 Nobody has reported a ban from Hushfeed, but TikTok can see the switches with a red !, so leave those off to be safe.	ยังไม่มีใครรายงานว่าถูกแบนเพราะ Hushfeed แต่ TikTok มองเห็นสวิตช์ที่มีเครื่องหมาย ! สีแดงได้ จึงควรปิดไว้เพื่อความปลอดภัย
+Smooth progress bar	แถบความคืบหน้าแบบลื่นไหล
+Let the progress bar glide along as the video plays instead of moving in small jumps. It's TikTok's own glide, which most accounts don't get.	ให้แถบความคืบหน้าเลื่อนไปอย่างลื่นไหลขณะวิดีโอเล่น แทนการขยับเป็นช่วงสั้นๆ นี่คือการเลื่อนแบบลื่นไหลของ TikTok เอง ซึ่งบัญชีส่วนใหญ่ไม่ได้รับ
+Plain names in comments	ชื่อแบบธรรมดาในความคิดเห็น
+An @name in a comment is drawn in the same color as the rest of the comment instead of TikTok's blue. A tap on it still opens the profile.	@ชื่อ ในความคิดเห็นจะแสดงเป็นสีเดียวกับข้อความส่วนอื่นของความคิดเห็น แทนสีฟ้าของ TikTok แตะที่ชื่อก็ยังเปิดโปรไฟล์ได้เหมือนเดิม

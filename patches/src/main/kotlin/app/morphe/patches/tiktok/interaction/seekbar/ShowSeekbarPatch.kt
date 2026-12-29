@@ -16,6 +16,7 @@ import app.morphe.util.addInstructionsWithLabels
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patches.tiktok.misc.settings.configurableBytecodePatch as bytecodePatch
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
+import app.morphe.patches.tiktok.misc.absettings.hookAppAbFloatBoundary
 import app.morphe.patches.tiktok.misc.absettings.hookAppAbIntBoundary
 import app.morphe.patches.tiktok.misc.extension.sharedExtensionPatch
 import app.morphe.patches.tiktok.misc.settings.SettingsStatusLoadFingerprint
@@ -28,6 +29,7 @@ import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 
 private const val EXTENSION_CLASS_DESCRIPTOR = "Lapp/morphe/extension/tiktok/seekbar/SeekbarPatch;"
+private const val SEEKBAR_SMOOTH_DESCRIPTOR = "Lapp/morphe/extension/tiktok/seekbar/SeekbarSmooth;"
 
 /**
  * Answers TikTok's progress bar predicate yes for a video while Show the progress bar is on, and
@@ -173,6 +175,13 @@ val showSeekbarPatch = bytecodePatch(
                 bar.methods.named(showType.barStyle()).barStyleHook(),
                 mutableClassDefBy(event.definingClass).methods.named(event).progressTickHook(),
             )
+        }
+
+        // The smooth progress bar (#777), a switch that starts off. TikTok glides its bar between
+        // reports while the App AB float opt_progress_animation is above 0; the float getter's
+        // answer passes the extension, which raises TikTok's default -1 to a 1dp step.
+        extra("the smooth progress bar", "enableSeekbarSmooth") {
+            listOf({ hookAppAbFloatBoundary(SEEKBAR_SMOOTH_DESCRIPTOR, "progressAnimation") })
         }
 
         // The seek bar on video stories (#72), a switch that starts off. The story cell reports

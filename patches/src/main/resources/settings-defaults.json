@@ -204,6 +204,7 @@
       "comment_bracket_emoji",
       "comment_font",
       "comment_links",
+      "comment_plain_mentions",
       "fold_long_comments",
       "fold_long_comments_lines",
       "hide_comment_media",
@@ -1175,6 +1176,7 @@
       "seekbar_time_placement",
       "seekbar_full_width",
       "seekbar_big_handle",
+      "seekbar_smooth",
       "story_seekbar",
       "sound_seekbar"
     ],
@@ -2094,6 +2096,12 @@
     "comment_links": {
       "field": "COMMENT_LINKS",
       "key": "comment_links",
+      "type": "boolean",
+      "default": false
+    },
+    "comment_plain_mentions": {
+      "field": "COMMENT_PLAIN_MENTIONS",
+      "key": "comment_plain_mentions",
       "type": "boolean",
       "default": false
     },
@@ -6362,6 +6370,12 @@
     "seekbar_full_width": {
       "field": "SEEKBAR_FULL_WIDTH",
       "key": "seekbar_full_width",
+      "type": "boolean",
+      "default": false
+    },
+    "seekbar_smooth": {
+      "field": "SEEKBAR_SMOOTH",
+      "key": "seekbar_smooth",
       "type": "boolean",
       "default": false
     },

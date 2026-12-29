@@ -6,7 +6,12 @@
  */
 package app.morphe.extension.tiktok.inbox;
 
+import android.os.SystemClock;
+
 import java.lang.reflect.Field;
+import java.util.Iterator;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.diagnostics.HookStatus;
@@ -28,6 +33,12 @@ import app.morphe.extension.tiktok.settings.Settings;
  * (#644). Each asks here, and each one held back is counted under "read receipts" in the
  * diagnostic report.
  *
+ * <p>With Send them once I reply on as well, a chat you send a message in lets its own read
+ * receipts through for {@link #RELEASE_MS} after each message, so the other person sees you read
+ * the chat once you've answered. TikTok builds every chat request in one place, including the
+ * newer chat layer's sends, which pass neither sender, so the patch hands each request body to
+ * {@link #noteSend} as it's built. A batch read mark covers several chats at once and stays held.
+ *
  * <p>Anything unexpected, such as a request body shaped differently from the one this was written
  * for, is sent as TikTok always did. Missing a receipt to hide is better than a message that
  * never goes out.
@@ -38,11 +49,22 @@ public final class HideReadReceipts {
     static final String USE_CASE = "read use case";
     static final String BATCH = "batch read";
     static final String GREETING_CARD = "greeting card opened";
+    static final String REPLY = "your reply seen";
+    static final String RELEASED = "sent after your reply";
+
+    /** How long after a message you send in a chat that chat's read receipts go through. */
+    static final long RELEASE_MS = 5 * 60_000L;
+
+    /** When you last sent a message in each chat, by conversation id, on the elapsed-time clock. */
+    private static final Map<String, Long> REPLIED = new ConcurrentHashMap<>();
 
     private static volatile Class<?> knownType;
     private static volatile Field markRead;
     private static volatile Field batchMarkRead;
     private static volatile Field requestBody;
+    private static volatile Class<?> knownSendType;
+    private static volatile Field sendMessage;
+    private static volatile Field sendDirect;
 
     private HideReadReceipts() {}
 
@@ -112,6 +134,31 @@ public final class HideReadReceipts {
         }
     }
 
+    /**
+     * Notes the chat a message you're sending goes to, for Send them once I reply. Every chat
+     * request body passes here as TikTok builds its request, so anything that isn't a message is
+     * let go at once.
+     *
+     * @param requestBody the request body TikTok is building a request around, whatever it is
+     */
+    public static void noteSend(Object requestBody) {
+        try {
+            if (requestBody == null || !Settings.HIDE_READ_RECEIPTS.get()
+                    || !Settings.READ_RECEIPTS_AFTER_REPLY.get()) return;
+            String chat = sentTo(requestBody);
+            if (chat == null) return;
+            long now = SystemClock.elapsedRealtime();
+            for (Iterator<Long> sent = REPLIED.values().iterator(); sent.hasNext(); ) {
+                if (now - sent.next() > RELEASE_MS) sent.remove();
+            }
+            REPLIED.put(chat, now);
+            HookStatus.bound(HOOK_FAMILY, REPLY);
+        } catch (Throwable error) {
+            // The chat stays unread for the other person, as it would with the switch off.
+            Logger.printDebug(() -> "Couldn't read the chat a message went to: " + error);
+        }
+    }
+
     private static boolean receipt(Object requestBody, String path) throws ReflectiveOperationException {
         Class<?> type = requestBody.getClass();
         if (type != knownType) {
@@ -119,9 +166,57 @@ public final class HideReadReceipts {
             batchMarkRead = type.getField("batch_mark_read_body");
             knownType = type;
         }
-        boolean receipt = markRead.get(requestBody) != null || batchMarkRead.get(requestBody) != null;
-        if (receipt) held(path);
-        return receipt;
+        Object read = markRead.get(requestBody);
+        if (read == null && batchMarkRead.get(requestBody) == null) return false;
+        if (read != null && answered(read)) {
+            HookStatus.bound(HOOK_FAMILY, RELEASED);
+            Logger.printDebug(() -> "Let a read receipt through after your reply (" + path + ")");
+            return false;
+        }
+        held(path);
+        return true;
+    }
+
+    /** True when Send them once I reply is on and you sent a message in this receipt's chat lately. */
+    private static boolean answered(Object read) {
+        try {
+            if (!Settings.READ_RECEIPTS_AFTER_REPLY.get()) return false;
+            String chat = chatOf(read);
+            Long sent = chat == null ? null : REPLIED.get(chat);
+            return sent != null && SystemClock.elapsedRealtime() - sent <= RELEASE_MS;
+        } catch (Throwable error) {
+            return false;
+        }
+    }
+
+    /** The chat a message body goes to, or null when the body isn't a message you're sending. */
+    private static String sentTo(Object requestBody) throws ReflectiveOperationException {
+        Class<?> type = requestBody.getClass();
+        if (type != knownSendType) {
+            sendMessage = type.getField("send_message_body");
+            Field direct;
+            try {
+                direct = type.getField("send_message_p2p_body");
+            } catch (NoSuchFieldException absent) {
+                direct = null;
+            }
+            sendDirect = direct;
+            knownSendType = type;
+        }
+        Object message = sendMessage.get(requestBody);
+        Field direct = sendDirect;
+        if (message == null && direct != null) message = direct.get(requestBody);
+        return message == null ? null : chatOf(message);
+    }
+
+    private static String chatOf(Object body) throws ReflectiveOperationException {
+        Object id = body.getClass().getField("conversation_id").get(body);
+        return id instanceof String && !((String) id).isEmpty() ? (String) id : null;
+    }
+
+    /** Forgets every reply, for tests. */
+    static void forgetReplies() {
+        REPLIED.clear();
     }
 
     private static void held(String path) {

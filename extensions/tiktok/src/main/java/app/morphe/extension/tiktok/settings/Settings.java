@@ -717,6 +717,12 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting HIDE_READ_RECEIPTS =
             new BooleanSetting("hide_read_receipts", FALSE);
     /**
+     * Lets a chat's read receipts through for a while after you send a message in it, so a chat reads as seen
+     * once you reply. Off by default. See HideReadReceipts.
+     */
+    public static final BooleanSetting READ_RECEIPTS_AFTER_REPLY = new BooleanSetting(
+            "read_receipts_after_reply", FALSE, false, Setting.parent(HIDE_READ_RECEIPTS));
+    /**
      * Dispatches one message per selected chat a day at {@link #AUTO_STREAK_MINUTE},
      * so a streak with them keeps going on a day nobody opens the app. Off by default. See
      * AutoStreak.

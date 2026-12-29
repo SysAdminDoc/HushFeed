@@ -11730,6 +11730,12 @@
     "default": false,
     "type": "bool",
     "row": "Hide read receipts"
+   },
+   {
+    "key": "read_receipts_after_reply",
+    "default": false,
+    "type": "bool",
+    "row": "Send them once I reply"
    }
   ],
   "surface": "apk",

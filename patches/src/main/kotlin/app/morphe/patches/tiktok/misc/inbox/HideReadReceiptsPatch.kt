@@ -21,6 +21,7 @@ import app.morphe.patches.tiktok.shared.guardAtEntry
 import app.morphe.patches.tiktok.shared.objectIn
 import app.morphe.patches.tiktok.shared.requireLocals
 import app.morphe.util.addInstruction
+import app.morphe.util.addInstructions
 import app.morphe.util.getReference
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
@@ -63,6 +64,23 @@ internal object ChatRequestSendWithHeadersFingerprint : Fingerprint(
         val types = method.parameterTypes.map { it.toString() }
         types.size == 5 && types[0] == "I" && types[1] == REQUEST_BODY && types[3] == "Ljava/util/Map;" &&
             types[4] == "[Ljava/lang/Object;"
+    },
+)
+
+/**
+ * The one place TikTok's IM SDK turns a request body into a request: the SDK, the command, the
+ * inbox type, the body and a tag, answering the request. Both senders above build theirs here,
+ * and so does the newer chat layer when it sends a message, past both senders, so it's where a
+ * message you send is seen for Send them once I reply. Only the body and request types keep
+ * readable names.
+ */
+internal object ChatRequestBuildFingerprint : Fingerprint(
+    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.STATIC),
+    returnType = REQUEST,
+    custom = { method, _ ->
+        val types = method.parameterTypes.map { it.toString() }
+        types.size == 5 && types[1] == "I" && types[2] == "I" && types[3] == REQUEST_BODY &&
+            types[4] == "Ljava/lang/String;"
     },
 )
 
@@ -194,6 +212,25 @@ internal fun MutableMethod.hookReadUseCase(result: ReadSentResult) {
     )
 }
 
+/**
+ * Hands the request builder's body to the extension at its entry, where no local is live yet. The
+ * body is the fourth parameter of a static method, so it's p3, and nothing else changes.
+ */
+internal fun MutableMethod.hookRequestBuild() {
+    if (parameterTypes.getOrNull(3)?.toString() != REQUEST_BODY) {
+        throw PatchException("$HIDE_READ_RECEIPTS_PATCH: the request builder no longer takes the body fourth")
+    }
+    addInstructions(
+        0,
+        callThroughLocals(
+            HIDE_READ_RECEIPTS_PATCH,
+            "invoke-static",
+            "$HIDE_READ_RECEIPTS->noteSend(Ljava/lang/Object;)V",
+            objectIn("p3"),
+        ),
+    )
+}
+
 /** Asks before the batch handler marks [p1], its chats, read on the server; held back, it returns Unit. */
 internal fun MutableMethod.hookBatchRead(unit: String) {
     guardAtEntry(
@@ -230,8 +267,9 @@ internal fun MutableMethod.hookCardOpened(unit: String) {
 @Suppress("unused")
 val hideReadReceiptsPatch = bytecodePatch(
     name = "Hide read receipts",
-    description = "Stops TikTok telling people you've read their messages. Your own unread badges still " +
-        "clear as usual. Starts off. Turn it on in Hushfeed settings > Inbox. TikTok can see this one.",
+    description = "Stops TikTok telling people you've read their messages, or tells them only once you reply " +
+        "in that chat. Your own unread badges still clear as usual. Starts off. Turn it on in Hushfeed " +
+        "settings > Inbox. TikTok can see this one.",
 ) {
     category("Inbox")
     dependsOn(settingsPatch, sharedExtensionPatch)
@@ -271,6 +309,9 @@ val hideReadReceiptsPatch = bytecodePatch(
                 "return-void",
             )
         }
+        // Every request body passes the request builder, a message you send included, so it notes
+        // which chat you answered for Send them once I reply. It only reads the body.
+        ChatRequestBuildFingerprint.method.hookRequestBuild()
         // The newer chat layer's read use case: a request it holds back is answered with the
         // result it builds for one that went out, so it carries on and nothing retries (#595).
         ReadUseCaseSendFingerprint.method.apply { hookReadUseCase(readSentResult()) }

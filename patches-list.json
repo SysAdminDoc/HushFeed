@@ -8252,7 +8252,7 @@
     },
     {
       "name": "Hide read receipts",
-      "description": "Stops TikTok telling people you've read their messages. Your own unread badges still clear as usual. Starts off. Turn it on in Hushfeed settings > Inbox. TikTok can see this one.",
+      "description": "Stops TikTok telling people you've read their messages, or tells them only once you reply in that chat. Your own unread badges still clear as usual. Starts off. Turn it on in Hushfeed settings > Inbox. TikTok can see this one.",
       "category": "Inbox",
       "use": true,
       "dependencies": [
@@ -8291,6 +8291,15 @@
         {
           "key": "hide_read_receipts",
           "title": "Default: hide read receipts",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "read_receipts_after_reply",
+          "title": "Default: read receipts after reply",
           "description": null,
           "required": false,
           "type": "kotlin.Boolean",

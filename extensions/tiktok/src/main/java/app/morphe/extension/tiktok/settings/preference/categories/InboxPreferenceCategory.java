@@ -93,6 +93,13 @@ public final class InboxPreferenceCategory extends ConditionalPreferenceCategory
                             + "as usual.",
                     Settings.HIDE_READ_RECEIPTS
             ));
+            addPreference(new TogglePreference(
+                    context,
+                    "Send them once I reply",
+                    "A chat stays unread for the other person until you send a message in it. For five minutes "
+                            + "after each message you send there, they see when you've read the chat.",
+                    Settings.READ_RECEIPTS_AFTER_REPLY
+            ));
         }
         if (SettingsStatus.receivedDmTranslationPreviewEnabled) {
             addPreference(new TogglePreference(context, "Received message translation",

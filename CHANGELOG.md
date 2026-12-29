@@ -34,6 +34,7 @@ Every Hushfeed release, newest first.
 * `Move video buttons` takes the place of the `Move video buttons to the bottom` switch, with three spots to pick from: the right side, where TikTok puts them, the left side or a row below the caption. On the left, TikTok's whole button column moves across and the caption shifts right to make room. If you had the old switch on, your buttons stay below the video. Thanks to @HazyArc14 (#845).
 * New `Decode videos at low priority` switch on the Playback page. It opens your phone's video decoder without real-time priority. Try it if videos keep freezing for a moment on a phone with a new Snapdragon chip. It starts off and takes a restart of TikTok. Thanks to @ThePhaseless (#843).
 * New `Remove chosen permissions` patch. Type the permissions you don't want TikTok to have in its options, like READ_CONTACTS or ACCESS_FINE_LOCATION, and they're taken out of the patched app, so Android never asks you for them. INTERNET and the ones Hushfeed's own patches add, like the streak alarm's, stay. It isn't picked for you, it adds next to nothing to the memory patching needs, and TikTok can close when it reaches for one you took away.
+* New `Send them once I reply` switch under `Hide read receipts` on the Inbox page. A chat stays unread for the other person until you send a message in it, and for five minutes after each message you send there they can see you've read it. Starts off.
 
 ### Bug Fixes
 

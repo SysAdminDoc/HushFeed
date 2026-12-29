@@ -30,6 +30,7 @@ import org.junit.Test
 
 private const val REQUEST_BODY = "Lcom/bytedance/im/core/proto/RequestBody;"
 private const val READ_RECEIPTS_EXTENSION = "Lapp/morphe/extension/tiktok/inbox/HideReadReceipts;"
+private const val SEND_MESSAGE_BODY = "Lcom/bytedance/im/core/proto/SendMessageRequestBody;"
 
 /**
  * Hide read receipts puts its question in front of the two methods every chat request handler of
@@ -236,6 +237,52 @@ class HideReadReceiptsAnchorsTest {
             assertEquals(unit, body[3].getReference<FieldReference>().toString())
             assertEquals("$version: the answer stays a report when it says no", 5, branchTarget(body, 2))
             assertStockKept(stock, body.drop(5))
+        }
+    }
+
+    /**
+     * Send them once I reply has to see the messages you send. The newer chat layer sends them
+     * past both guarded senders, so the hook goes on the one request builder those sends call,
+     * where it hands the body over and changes nothing else.
+     */
+    @Test
+    fun `a message you send builds its request past both senders and the builder hands its body over`() {
+        Fixtures.forEachDeclared { apk ->
+            val version = Fixtures.versionOf(apk)
+            val classes = classesOf(apk)
+            val matches = classes.flatMap { classDef ->
+                classDef.methods.filter { it.parameterTypes.size == 5 && ChatRequestBuildFingerprint.takes(it, classDef) }
+                    .map { classDef to it }
+            }
+            assertEquals("$version: request builders matched", 1, matches.size)
+            val (owner, method) = matches.single()
+            val builder = "${owner.type}->${method.name}(${method.parameterTypes.joinToString("")})${method.returnType}"
+
+            // The reproduction: the methods that put a message into a request body build the request here, never through a guarded sender.
+            val guarded = guardedSenders(classes)
+            val sends = classes.flatMap { classDef ->
+                classDef.methods.filter { candidate ->
+                    val code = candidate.implementation?.instructions?.toList() ?: emptyList()
+                    code.any { it.opcode == Opcode.IPUT_OBJECT && it.getReference<FieldReference>()?.type == SEND_MESSAGE_BODY } &&
+                        code.any { it.getReference<MethodReference>()?.toString() == builder }
+                }
+            }
+            assertTrue("$version: no message send builds its request through $builder", sends.isNotEmpty())
+            for (send in sends) {
+                assertTrue("$version: ${send.name} sends through a guarded sender after all",
+                    send.implementation!!.instructions.mapNotNull { it.getReference<MethodReference>()?.toString() }.none { it in guarded })
+            }
+            assertEntryIsFree(version, method)
+
+            val stock = method.implementation!!.instructions.toList()
+            val patched = MutableMethod(method).apply { hookRequestBuild() }
+            val body = patched.implementation!!.instructions.toList()
+            assertEquals("$READ_RECEIPTS_EXTENSION->noteSend(Ljava/lang/Object;)V", body[0].getReference<MethodReference>().toString())
+            val call = body[0] as FiveRegisterInstruction
+            val p3 = method.implementation!!.registerCount - method.numberOfParameterRegisters + 3
+            assertEquals("$version: the builder hands over something other than its body", p3, call.registerC)
+            assertEquals(1, call.registerCount)
+            assertStockKept(stock, body.drop(1))
         }
     }
 

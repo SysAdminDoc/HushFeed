@@ -657,7 +657,8 @@
       "story_highlights"
     ],
     "Hide read receipts": [
-      "hide_read_receipts"
+      "hide_read_receipts",
+      "read_receipts_after_reply"
     ],
     "Hide search suggestions": [
       "hide_search_rewards",
@@ -6089,6 +6090,12 @@
     "rail_hold_share": {
       "field": "RAIL_HOLD_SHARE",
       "key": "rail_hold_share",
+      "type": "boolean",
+      "default": false
+    },
+    "read_receipts_after_reply": {
+      "field": "READ_RECEIPTS_AFTER_REPLY",
+      "key": "read_receipts_after_reply",
       "type": "boolean",
       "default": false
     },

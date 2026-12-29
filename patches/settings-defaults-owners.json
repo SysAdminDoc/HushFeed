@@ -654,7 +654,8 @@
       "STORY_HIGHLIGHTS"
     ],
     "Hide read receipts": [
-      "HIDE_READ_RECEIPTS"
+      "HIDE_READ_RECEIPTS",
+      "READ_RECEIPTS_AFTER_REPLY"
     ],
     "Hide search suggestions": [
       "HIDE_SEARCH_REWARDS",

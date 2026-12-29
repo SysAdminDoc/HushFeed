@@ -2447,6 +2447,7 @@
       "category": "Comments",
       "use": true,
       "dependencies": [
+        "Comment publish diagnostics",
         "Double-tap controls",
         "Patch",
         "Settings"

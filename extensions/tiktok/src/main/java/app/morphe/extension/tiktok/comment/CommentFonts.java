@@ -7,6 +7,8 @@ package app.morphe.extension.tiktok.comment;
 import android.text.Editable;
 import android.text.InputFilter;
 import android.text.Selection;
+import android.text.SpannableStringBuilder;
+import android.text.Spanned;
 import android.text.TextWatcher;
 import android.text.style.ReplacementSpan;
 import android.view.inputmethod.BaseInputConnection;
@@ -14,6 +16,10 @@ import android.widget.EditText;
 
 import androidx.annotation.Nullable;
 
+import java.lang.ref.WeakReference;
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
+import java.lang.reflect.Modifier;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.WeakHashMap;
@@ -35,6 +41,9 @@ import app.morphe.extension.tiktok.settings.SettingsStatus;
  * a suggestion. @mentions, #hashtags, [codes], web addresses and anything another span draws
  * stay as typed, so they keep working. Each styled letter is two characters long, so a change
  * that would pass the box's length limit is skipped, with one toast.</p>
+ *
+ * <p>A word the keyboard still holds when send is tapped would go out as typed, so the publish
+ * entry hands its parameters to {@link #atSend} first, and that last word changes there.</p>
  */
 public final class CommentFonts {
     /** A style: its setting value and the first code point of its capitals, small letters and digits. */
@@ -65,6 +74,9 @@ public final class CommentFonts {
 
     private static final WeakHashMap<EditText, Boolean> WATCHED = new WeakHashMap<>();
     private static final WeakHashMap<EditText, Boolean> TOLD_FULL = new WeakHashMap<>();
+
+    /** The comment box typed in last, whose length limit the send-time change keeps to. */
+    private static WeakReference<EditText> lastTyped = new WeakReference<>(null);
 
     private CommentFonts() {
     }
@@ -169,6 +181,7 @@ public final class CommentFonts {
             @Override public void afterTextChanged(Editable text) {
                 if (busy) return;
                 busy = true;
+                if (lastTyped.get() != input) lastTyped = new WeakReference<>(input);
                 try {
                     restyle(input, text);
                 } catch (RuntimeException error) {
@@ -188,8 +201,116 @@ public final class CommentFonts {
         int composingEnd = BaseInputConnection.getComposingSpanEnd(text);
         boolean[] keep = kept(text, Math.min(composingStart, composingEnd), Math.max(composingStart, composingEnd));
         List<int[]> changes = new ArrayList<>();
+        int grows = collect(style, text, keep, 0, changes);
+        if (changes.isEmpty()) return;
+        if (!fits(text.getFilters(), text.length() + grows)) {
+            if (TOLD_FULL.put(input, true) == null) {
+                Utils.showToastShort(L10n.t(input.getContext(), "No room left in this comment for the font"));
+            }
+            return;
+        }
+        int selectionStart = Selection.getSelectionStart(text);
+        int selectionEnd = Selection.getSelectionEnd(text);
+        int newStart = moved(changes, selectionStart), newEnd = moved(changes, selectionEnd);
+        apply(text, changes);
+        if (selectionStart >= 0 && selectionEnd >= 0 && newStart <= text.length() && newEnd <= text.length()) {
+            Selection.setSelection(text, newStart, newEnd);
+        }
+    }
+
+    /**
+     * Called first thing in TikTok's publish entry with its publish parameters, before it reads
+     * them for the request or for the comment it shows right away. The keyboard can still hold the
+     * last word when send is tapped, and nothing changes a word it holds, so that word would go out
+     * as typed. This puts it in the style. Only the plain tail after the last space changes, and
+     * only past the end of every mention or hashtag TikTok marked, so the offsets it sends and the
+     * spans on the text still point at the same letters. Nothing changes with the font off.
+     *
+     * <p>The parameters' names are R8's: the text is their one field declared as a CharSequence
+     * (48.4.2's X.0H0j.LIZ), and the marks are the items of their lists that have getEnd(), the
+     * way TextExtraStruct does.</p>
+     */
+    public static void atSend(@Nullable Object params) {
+        if (params == null || chosen() == Style.OFF) return;
+        try {
+            Field textField = null;
+            int marked = 0;
+            for (Class<?> type = params.getClass(); type != null && type != Object.class; type = type.getSuperclass()) {
+                for (Field field : type.getDeclaredFields()) {
+                    if (Modifier.isStatic(field.getModifiers())) continue;
+                    if (field.getType() == CharSequence.class) {
+                        if (textField != null) {
+                            Logger.printInfo(() -> "Comment fonts: the publish parameters hold two texts, so the last word is left as typed");
+                            return;
+                        }
+                        textField = field;
+                    } else if (List.class.isAssignableFrom(field.getType())) {
+                        field.setAccessible(true);
+                        marked = Math.max(marked, lastEnd((List<?>) field.get(params)));
+                    }
+                }
+            }
+            if (textField == null) {
+                Logger.printInfo(() -> "Comment fonts: no text in the publish parameters, so the last word is left as typed");
+                return;
+            }
+            textField.setAccessible(true);
+            CharSequence text = (CharSequence) textField.get(params);
+            CharSequence styled = styleTail(text, marked);
+            if (styled == text) return;
+            textField.set(params, styled);
+            Logger.printDebug(() -> "Comment fonts: put the last word in the style at send");
+        } catch (Throwable error) {
+            Logger.printException(() -> "Comment fonts: could not style the last word at send", error);
+        }
+    }
+
+    /**
+     * The text with its last word in the chosen style, from {@code from} on at the earliest, or the
+     * same object when nothing changes. A Spanned text comes back as a copy with its spans kept.
+     */
+    static CharSequence styleTail(@Nullable CharSequence text, int from) {
+        Style style = chosen();
+        if (style == Style.OFF || text == null) return text;
+        int length = text.length();
+        int start = length;
+        while (start > 0 && !Character.isWhitespace(text.charAt(start - 1))) start--;
+        start = Math.max(start, from);
+        if (start >= length) return text;
+        List<int[]> changes = new ArrayList<>();
+        int grows = collect(style, text, kept(text, -1, -1), start, changes);
+        if (changes.isEmpty()) return text;
+        EditText box = lastTyped.get();
+        if (box != null && !fits(box.getFilters(), length + grows)) {
+            Logger.printInfo(() -> "Comment fonts: no room in this comment to style the last word at send");
+            return text;
+        }
+        SpannableStringBuilder out = new SpannableStringBuilder(text);
+        apply(out, changes);
+        return text instanceof Spanned ? out : out.toString();
+    }
+
+    /** The furthest end among the list's items that have getEnd(), TikTok's marked mentions and hashtags. */
+    private static int lastEnd(@Nullable List<?> items) throws ReflectiveOperationException {
+        int end = 0;
+        if (items == null) return end;
+        for (Object item : items) {
+            if (item == null) continue;
+            Method getter;
+            try {
+                getter = item.getClass().getMethod("getEnd");
+            } catch (NoSuchMethodException notAMark) {
+                continue;
+            }
+            if (getter.getReturnType() == int.class) end = Math.max(end, (Integer) getter.invoke(item));
+        }
+        return end;
+    }
+
+    /** Adds each letter from {@code from} on that changes in the style, and returns how much longer the text gets. */
+    private static int collect(Style style, CharSequence text, boolean[] keep, int from, List<int[]> changes) {
         int grows = 0;
-        for (int index = 0; index < text.length(); ) {
+        for (int index = from; index < text.length(); ) {
             int c = Character.codePointAt(text, index);
             int width = Character.charCount(c);
             if (!keep[index]) {
@@ -201,26 +322,22 @@ public final class CommentFonts {
             }
             index += width;
         }
-        if (changes.isEmpty()) return;
-        for (InputFilter filter : text.getFilters()) {
-            if (filter instanceof InputFilter.LengthFilter
-                    && text.length() + grows > ((InputFilter.LengthFilter) filter).getMax()) {
-                if (TOLD_FULL.put(input, true) == null) {
-                    Utils.showToastShort(L10n.t(input.getContext(), "No room left in this comment for the font"));
-                }
-                return;
-            }
+        return grows;
+    }
+
+    /** Whether a text this long passes every length limit among the filters. */
+    private static boolean fits(InputFilter[] filters, int length) {
+        for (InputFilter filter : filters) {
+            if (filter instanceof InputFilter.LengthFilter && length > ((InputFilter.LengthFilter) filter).getMax()) return false;
         }
-        int selectionStart = Selection.getSelectionStart(text);
-        int selectionEnd = Selection.getSelectionEnd(text);
-        int newStart = moved(changes, selectionStart), newEnd = moved(changes, selectionEnd);
-        // From the end, so each earlier index still holds.
+        return true;
+    }
+
+    /** Makes the changes, from the end so each earlier index still holds. */
+    private static void apply(Editable text, List<int[]> changes) {
         for (int position = changes.size() - 1; position >= 0; position--) {
             int[] change = changes.get(position);
             text.replace(change[0], change[0] + change[1], new String(Character.toChars(change[2])));
-        }
-        if (selectionStart >= 0 && selectionEnd >= 0 && newStart <= text.length() && newEnd <= text.length()) {
-            Selection.setSelection(text, newStart, newEnd);
         }
     }
 

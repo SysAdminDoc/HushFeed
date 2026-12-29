@@ -45,8 +45,12 @@ public final class CommentPublishDiagnostics {
 
     private CommentPublishDiagnostics() {}
 
-    /** Called first thing in the publish entry, with the view model and the publish parameters. */
+    /**
+     * Called first thing in the publish entry, with the view model and the publish parameters.
+     * The comment font gets the last word first (#832), so the length logged is the one sent.
+     */
     public static void onPublishRequested(Object viewModel, Object params) {
+        CommentFonts.atSend(params);
         publishing = new WeakReference<>(viewModel);
         topPage = new WeakReference<>(null);
         String state;

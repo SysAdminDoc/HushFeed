@@ -46,6 +46,7 @@ Every Hushfeed release, newest first.
 * With `Hide the creator's name` on, `Show the country and date under the caption` shows its line again, and a tap on the dot of `Fold the country into a dot` opens the country. Hiding the name made Hushfeed lose track of which row was the creator's, so the line never came (#732).
 * `Keep a streak going` waits for a working connection now. When the alarm came while the phone was offline, TikTok put the message in the chat and sent it whenever the phone got back online, sometimes hours later. It now waits, sends the moment the phone is back online that day and doesn't use up any of the day's tries. `Send it now` while offline says so and sends once you're back online (#626).
 * `Keep a streak going` counts a message as sent when TikTok's older message sender took it. Some accounts still get that sender, and it never says how a send went, so every message read as unconfirmed even though it arrived. Hushfeed didn't try those chats again, and `Send it now` sent nothing to them for the rest of the day (#626).
+* With `Comments beside the video` on, a slideshow's photos swipe while its comments are open beside them. The comments panel took the swipe, so it closed the comments or did nothing. Thanks to @HazyArc14 (#842).
 
 ### Changes
 

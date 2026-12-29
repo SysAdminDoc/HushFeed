@@ -5035,6 +5035,8 @@ Right of the video	Po prawej stronie filmu
 Left of the video	Po lewej stronie filmu
 # context: A choice of Move video buttons: in a row under the caption
 Below the video	Pod filmem
+# context: A choice of Move video buttons: off the main feed, opened videos keep theirs
+Hidden	Ukryte
 # context: Help under Move video buttons
 Where the video buttons sit on the main feed.	Gdzie są przyciski filmu w głównym kanale.
 This phone couldn't lock the password away, so it wasn't saved. Try again.	Ten telefon nie mógł bezpiecznie zamknąć hasła, więc go nie zapisano. Spróbuj ponownie.

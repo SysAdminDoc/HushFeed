@@ -718,7 +718,15 @@ public final class VideoOverlayHider {
             // one over the video goes with it rather than showing twice.
             boolean caption = Settings.HIDE_FEED_CAPTION.get() || Settings.CAPTION_ABOVE_COMMENTS.get();
             boolean music = Settings.HIDE_FEED_MUSIC.get();
-            boolean actionBar = Settings.HIDE_FEED_ACTION_BAR.get();
+            // Move video buttons' Hidden (#851) is the main feed's alone: a video opened from a
+            // profile plays in the detail pager, and one opened from search can play in a page
+            // over the main feed, and both keep their buttons. That's how it differs from Hide
+            // the right column, which takes them off those videos too. A moved button can still
+            // be reached; a hidden one can't, so Hidden asks for the feed itself where Left and
+            // Below ask only for the window.
+            boolean mainFeedButtonsHidden = !detailPager && !HushfeedPause.isPaused()
+                    && VIDEO_BUTTONS_HIDDEN.equals(videoButtons()) && !FeedVisibility.isDetailVisible();
+            boolean actionBar = Settings.HIDE_FEED_ACTION_BAR.get() || mainFeedButtonsHidden;
             boolean surveys = Settings.HIDE_FEED_SURVEYS.get();
             // Clear display hides the tab strip when it starts and TikTok brings it back on
             // the first swipe. Following the live state keeps it away until the tap that ends
@@ -853,8 +861,9 @@ public final class VideoOverlayHider {
             boolean detailBackButton = detailSearchBox && Settings.HIDE_OPENED_VIDEO_BACK.get();
             boolean[] rail = TRAVERSAL.rail;
             updateRailButtonsWanted(rail);
+            // Hidden over an opened video is TikTok's own place, Right column position included.
             boolean bottomActions = !detailPager && !actionBar && !carry && !HushfeedPause.isPaused()
-                    && !VIDEO_BUTTONS_RIGHT.equals(videoButtons());
+                    && !VIDEO_BUTTONS_RIGHT.equals(videoButtons()) && !VIDEO_BUTTONS_HIDDEN.equals(videoButtons());
             String colors = overlaysOn ? Settings.FEED_BUTTON_COLOR.get() : "default";
             boolean blackCounts = "black_counts".equals(colors);
             boolean blackIcons = blackCounts || "black".equals(colors);
@@ -2294,12 +2303,13 @@ public final class VideoOverlayHider {
 
     /** The places Move video buttons offers, TikTok's own first. */
     public static final String VIDEO_BUTTONS_RIGHT = "right", VIDEO_BUTTONS_LEFT = "left",
-            VIDEO_BUTTONS_BELOW = "below";
+            VIDEO_BUTTONS_BELOW = "below", VIDEO_BUTTONS_HIDDEN = "hidden";
 
     /** Where the video's buttons go. TikTok's own place for a value that's none of these. */
     private static String videoButtons() {
         String place = Settings.VIDEO_BUTTONS_PLACE.get();
-        return VIDEO_BUTTONS_LEFT.equals(place) || VIDEO_BUTTONS_BELOW.equals(place) ? place : VIDEO_BUTTONS_RIGHT;
+        return VIDEO_BUTTONS_LEFT.equals(place) || VIDEO_BUTTONS_BELOW.equals(place)
+                || VIDEO_BUTTONS_HIDDEN.equals(place) ? place : VIDEO_BUTTONS_RIGHT;
     }
 
     /** Raise the caption and buttons in px on {@code activity}'s screen, 0 while it's off (#680). */

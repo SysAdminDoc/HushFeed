@@ -159,9 +159,9 @@ public final class InterfacePreferenceCategory extends ConditionalPreferenceCate
             String own = mirrored ? "Left of the video" : "Right of the video";
             String other = mirrored ? "Right of the video" : "Left of the video";
             addPreference(new ChoicePreference(context, "Move video buttons", Settings.VIDEO_BUTTONS_PLACE,
-                    new String[]{own, other, "Below the video"},
+                    new String[]{own, other, "Below the video", "Hidden"},
                     new String[]{VideoOverlayHider.VIDEO_BUTTONS_RIGHT, VideoOverlayHider.VIDEO_BUTTONS_LEFT,
-                            VideoOverlayHider.VIDEO_BUTTONS_BELOW})
+                            VideoOverlayHider.VIDEO_BUTTONS_BELOW, VideoOverlayHider.VIDEO_BUTTONS_HIDDEN})
                     .withNote("Where the video buttons sit on the main feed."));
             // Nothing past 1.25x. The right column has no room between its slots, so a glyph
             // grown by more than a quarter lands on the count under it or the button above it

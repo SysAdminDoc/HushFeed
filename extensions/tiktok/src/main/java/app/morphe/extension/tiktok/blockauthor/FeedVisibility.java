@@ -162,7 +162,8 @@ public final class FeedVisibility {
         return null;
     }
 
-    static boolean isDetailVisible() {
+    /** Whether an opened video's page is on screen, in the detail pager or over the main feed. */
+    public static boolean isDetailVisible() {
         for (PageState state : DETAIL_PAGES.values()) {
             View view = state.view.get();
             if (state.resumed && state.visible && view != null && view.isShown()) return true;

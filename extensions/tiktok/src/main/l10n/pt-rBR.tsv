@@ -4893,6 +4893,8 @@ Right of the video	À direita do vídeo
 Left of the video	À esquerda do vídeo
 # context: A choice of Move video buttons: in a row under the caption
 Below the video	Abaixo do vídeo
+# context: A choice of Move video buttons: off the main feed, opened videos keep theirs
+Hidden	Ocultos
 # context: Help under Move video buttons
 Where the video buttons sit on the main feed.	Onde os botões do vídeo ficam no feed principal.
 This phone couldn't lock the password away, so it wasn't saved. Try again.	Este celular não conseguiu guardar a senha com segurança, então ela não foi salva. Tente de novo.

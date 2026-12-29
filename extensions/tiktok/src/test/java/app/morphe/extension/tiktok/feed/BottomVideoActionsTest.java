@@ -29,6 +29,7 @@ import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.settings.SettingsStatus;
 
 import com.ss.android.ugc.aweme.common.widget.VerticalViewPager;
+import com.ss.android.ugc.aweme.detail.ui.DetailActivity;
 
 import org.junit.After;
 import org.junit.Before;
@@ -704,6 +705,59 @@ public class BottomVideoActionsTest {
         assertEquals(0f, caption.getTranslationX(), 0f);
         assertTrue("the column isn't as TikTok drew it", now.rail.getMatrix().isIdentity());
         assertFalse(VideoButtonSide.holdsAny());
+    }
+
+    /**
+     * Hidden (#851) takes TikTok's whole column off the main feed and puts no row in its place. A
+     * video opened from search plays in a page over the main feed, and one opened from a profile in
+     * the detail pager: both keep their buttons, which is how Hidden differs from Hide the right
+     * column.
+     */
+    @Test
+    public void hiddenTakesTheButtonsOffTheMainFeedOnly() {
+        settle();
+        Settings.VIDEO_BUTTONS_PLACE.save("hidden");
+        settle();
+        assertFalse("a row stayed", BottomVideoActions.active());
+        assertEquals("this video kept its column", View.GONE, now.rail.getVisibility());
+        assertEquals("the next video kept its column", View.GONE, next.rail.getVisibility());
+        assertEquals("a button left TikTok's column", now.rail, slotOf(now.like).getParent());
+
+        Cell opened = new Cell();
+        mask.addView(opened.root, new FrameLayout.LayoutParams(WIDTH, HEIGHT));
+        Object page = new Object();
+        FeedVisibility.onDetailView(page, opened.root);
+        FeedVisibility.onDetailResume(page);
+        try {
+            settle();
+            assertEquals("the video opened from search lost its buttons", View.VISIBLE, opened.rail.getVisibility());
+            assertEquals("a button left the opened video's column", opened.rail, slotOf(opened.like).getParent());
+            assertFalse("the opened video got a row", BottomVideoActions.active());
+        } finally {
+            FeedVisibility.onDetailDestroyed(page);
+            mask.removeView(opened.root);
+        }
+        settle();
+        assertEquals("back on the feed its column came back", View.GONE, now.rail.getVisibility());
+
+        Activity feed = activity;
+        try (ActivityController<DetailActivity> detail = Robolectric.buildActivity(DetailActivity.class).setup().visible()) {
+            activity = detail.get();
+            Cell fromProfile = new Cell();
+            activity.setContentView(fromProfile.root, new ViewGroup.LayoutParams(WIDTH, HEIGHT));
+            idle();
+            for (int i = 0; i < 4; i++) {
+                VideoOverlayHider.applyTo(activity);
+                idle();
+            }
+            assertEquals("the video opened from a profile lost its buttons", View.VISIBLE, fromProfile.rail.getVisibility());
+        } finally {
+            activity = feed;
+        }
+
+        Settings.VIDEO_BUTTONS_PLACE.save("right");
+        settle();
+        assertEquals(View.VISIBLE, now.rail.getVisibility());
     }
 
     private void assertSpread(String when, View... icons) {

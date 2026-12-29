@@ -80,6 +80,8 @@ public final class LiveUnseenButton {
     private static Boolean drawnRevealed;
     /** Whether the eye's hint was shown since TikTok started (#834). */
     private static boolean hinted;
+    /** The room page the pager last said it moved onto, for when no page is mostly on screen (#834). */
+    private static WeakReference<Object> shownPage = new WeakReference<>(null);
 
     /** Called as a LIVE room's page begins to resume, with that page. */
     public static void noteRoomFragment(Object fragment) {
@@ -101,7 +103,10 @@ public final class LiveUnseenButton {
         try {
             if (fragment == null || shown == 0) return;
             // Posted: the pager says which page is shown before it commits the pages it just made.
-            HANDLER.post(() -> onRoomPage(fragment));
+            HANDLER.post(() -> {
+                shownPage = new WeakReference<>(fragment);
+                onRoomPage(fragment);
+            });
         } catch (Throwable failure) {
             Logger.printException(() -> "Could not note the LIVE room page shown for Ghost mode", failure);
         }
@@ -439,6 +444,7 @@ public final class LiveUnseenButton {
         Object page = pageInFront(activity);
         String room = page == null ? null : LiveRecordChip.roomKey(LiveRecordChip.roomOf(page));
         if (room == null) {
+            Logger.printInfo(() -> "LIVE eye tapped with no room in front: " + pagesSeen(activity, page));
             Utils.showToastShort(L10n.t("Couldn't tell which LIVE this is. Open it again."));
             return;
         }
@@ -511,7 +517,53 @@ public final class LiveUnseenButton {
         if (best == null && pages == 1 && (small || !Boolean.FALSE.equals(Reflect.invoke(only, "isResumed")))) {
             best = only;
         }
+        if (best == null && pages > 0 && !small && !FeedVisibility.isFeedWindow(activity)) {
+            best = heldPageInFront(activity);
+        }
         return best;
+    }
+
+    /**
+     * A LIVE opened from search on 48.4.2 plays in a room window whose held room page has none of
+     * itself mostly on screen, beside the next room's page, which TikTok resumes too. The eye
+     * showed, but read no room: no host, no close button, and its tap said it couldn't tell which
+     * LIVE this was (#834). There the page in front is the one the pager last said it moved onto,
+     * else the only resumed page. The feed's windows never get here: one of their pages that
+     * isn't on screen isn't the LIVE in front.
+     */
+    private static Object heldPageInFront(Activity activity) {
+        Object shown = shownPage.get();
+        if (shown != null && PAGES.containsKey(shown) && Reflect.invoke(shown, "getActivity") == activity
+                && !Boolean.TRUE.equals(Reflect.invoke(shown, "isRemoving"))
+                && !Boolean.TRUE.equals(Reflect.invoke(shown, "isDetached"))) {
+            return shown;
+        }
+        Object resumed = null;
+        for (Object fragment : new ArrayList<>(PAGES.keySet())) {
+            if (fragment == null || Reflect.invoke(fragment, "getActivity") != activity
+                    || !Boolean.TRUE.equals(Reflect.invoke(fragment, "isResumed"))) {
+                continue;
+            }
+            if (resumed != null) return null;
+            resumed = fragment;
+        }
+        return resumed;
+    }
+
+    /** What the eye knew of the room window's pages, for the log when it can't name the room. */
+    static String pagesSeen(Activity activity, Object page) {
+        int pages = 0;
+        int resumed = 0;
+        int onScreen = 0;
+        for (Object fragment : new ArrayList<>(PAGES.keySet())) {
+            if (fragment == null || Reflect.invoke(fragment, "getActivity") != activity) continue;
+            pages++;
+            if (Boolean.TRUE.equals(Reflect.invoke(fragment, "isResumed"))) resumed++;
+            if (LiveRecordChip.heightOnScreen(fragment) > 0) onScreen++;
+        }
+        String front = page == null ? "none in front" : "the one in front has no room ID";
+        return pages + " room pages in " + activity.getClass().getSimpleName() + ", " + resumed + " resumed, "
+                + onScreen + " mostly on screen, " + front;
     }
 
     /**
@@ -536,6 +588,7 @@ public final class LiveUnseenButton {
         HANDLER.removeCallbacksAndMessages(null);
         ticking = false;
         PAGES.clear();
+        shownPage = new WeakReference<>(null);
         removeButton();
         LiveUnseenRoomBar.resetForTests();
         host = new WeakReference<>(null);

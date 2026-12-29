@@ -12,7 +12,6 @@ import android.app.Activity;
 import android.graphics.Rect;
 import android.os.Bundle;
 import android.os.Looper;
-import android.preference.Preference;
 import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.ListView;
@@ -39,8 +38,9 @@ import org.robolectric.android.controller.ActivityController;
 import org.robolectric.annotation.Config;
 
 /**
- * The main page shows Hushfeed's name once: the header's while it's on the screen, and the bar's
- * otherwise. A search names itself in the bar either way, and the bar stays put above the rows.
+ * The main page names Hushfeed once, in the bar by Back, wherever the rows are scrolled (HushGram's
+ * 2026-12-28 bar; the header row under it is empty). A search names itself in the bar instead, and
+ * the bar stays put above the rows.
  */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = {28, 34}, qualifiers = "w320dp-h480dp-night-mdpi")
@@ -132,7 +132,7 @@ public class SettingsTitleBarTest {
         assertEquals("at the top", 0, list.getFirstVisiblePosition());
     }
 
-    /** How many times a person reading the screen sees the page's name: in the bar, the header or both. */
+    /** How many times a person reading the screen sees Hushfeed's name: in the bar, in a row, or both. */
     private int namesShown() {
         int count = 0;
         TextView title = barTitle();
@@ -140,6 +140,10 @@ public class SettingsTitleBarTest {
         View name = list().findViewWithTag(SettingsHeader.NAME);
         if (name != null && name.isShown() && name.getLocalVisibleRect(new Rect())) count++;
         return count;
+    }
+
+    private TextView searchTitle() {
+        return page.getView().findViewWithTag(SettingsHeaderPreference.SEARCH_TITLE_TAG);
     }
 
     private void type(String query) throws Exception {
@@ -152,25 +156,23 @@ public class SettingsTitleBarTest {
         layoutPage();
     }
 
-    @Test public void theMainPageShowsTheNameOnceInItsHeader() {
+    @Test public void theMainPageShowsTheNameOnceInItsBar() {
         openHome();
-        TextView name = list().findViewWithTag(SettingsHeader.NAME);
-        assertNotNull("the header's name is on the page", name);
-        assertTrue(name.isShown());
-        assertEquals("the bar leaves the name to the header", View.INVISIBLE, barTitle().getVisibility());
-        assertEquals("the bar keeps the page's name for when it shows", "Hushfeed", barTitle().getText().toString());
+        assertNull("a row still carries Hushfeed's name", list().findViewWithTag(SettingsHeader.NAME));
+        assertTrue("the bar doesn't name Hushfeed", barTitle().isShown());
+        assertEquals("Hushfeed", barTitle().getText().toString());
         assertEquals(1, namesShown());
         LinearLayout toolbar = page.getView().findViewWithTag("hushfeed_toolbar");
         assertTrue("Back stays in the bar", toolbar.getChildAt(0).isShown());
         View status = page.getView().findViewWithTag("hushfeed_compact_status");
-        assertTrue("the bar holds the back arrow alone", status == null || !status.isShown());
+        assertTrue("the bar carries a status line", status == null || !status.isShown());
     }
 
     @Test @Config(qualifiers = "w320dp-h480dp-notnight-mdpi")
     public void theLightPageShowsTheNameOnceToo() {
         openHome();
         assertSame(ScreenColors.LIGHT, ScreenColors.current());
-        assertEquals(View.INVISIBLE, barTitle().getVisibility());
+        assertTrue(barTitle().isShown());
         assertEquals(1, namesShown());
     }
 
@@ -190,39 +192,36 @@ public class SettingsTitleBarTest {
         return where[1];
     }
 
-    @Test public void scrollingTheHeaderAwayPutsTheNameBackInTheBar() {
+    @Test public void theNameStaysInTheBarWhereverTheRowsScroll() {
         openHome();
-        assertEquals(View.INVISIBLE, barTitle().getVisibility());
         scrollBy(list().getHeight());
         assertTrue("the header row has scrolled off", list().getFirstVisiblePosition() > 0);
-        assertEquals(View.VISIBLE, barTitle().getVisibility());
-        assertEquals("Hushfeed", barTitle().getText().toString());
+        assertTrue(barTitle().isShown());
         assertEquals(1, namesShown());
         scrollToTop();
-        assertEquals(View.INVISIBLE, barTitle().getVisibility());
+        assertTrue(barTitle().isShown());
         assertEquals(1, namesShown());
     }
 
     @Test public void aSearchNamesItselfInTheBarAndClosingItHandsTheNameBack() throws Exception {
         openHome();
         int height = bar().getHeight();
-        Preference search = page.findPreference("action_search_settings");
-        assertTrue(search.getOnPreferenceClickListener().onPreferenceClick(search));
+        View button = page.getView().findViewWithTag(SettingsHeaderPreference.SEARCH_BUTTON_TAG);
+        assertTrue(button.performClick());
         layoutPage();
-        assertEquals("an empty search is still the page", 1, namesShown());
+        assertTrue("an open search doesn't name itself", searchTitle().isShown());
+        assertEquals("Search settings", searchTitle().getText().toString());
+        assertEquals("the bar named Hushfeed over a search", 0, namesShown());
         type("speed");
-        assertEquals(View.VISIBLE, barTitle().getVisibility());
-        assertEquals("Search settings", barTitle().getText().toString());
-        assertEquals("the rows don't move when the title shows", height, bar().getHeight());
+        assertTrue(searchTitle().isShown());
+        assertEquals("the rows moved when the title showed", height, bar().getHeight());
         type("");
-        assertEquals("the page is named once after a search is cleared", 1, namesShown());
+        assertTrue("a cleared search isn't still the search", searchTitle().isShown());
         assertTrue(page.closeInlineSearch());
         layoutPage();
-        assertEquals("the page is named once after a search", 1, namesShown());
-        scrollToTop();
-        assertEquals("back at the top the header has the name", View.INVISIBLE, barTitle().getVisibility());
-        assertEquals("Hushfeed", barTitle().getText().toString());
-        assertEquals(1, namesShown());
+        assertFalse(searchTitle().isShown());
+        assertEquals("the page isn't named once after a search", 1, namesShown());
+        assertTrue(button.isShown());
         assertEquals(height, bar().getHeight());
     }
 
@@ -235,7 +234,7 @@ public class SettingsTitleBarTest {
         layoutPage();
         View root = page.getView();
         assertEquals(1, count(root, "hushfeed_page_header"));
-        assertEquals(View.INVISIBLE, barTitle().getVisibility());
+        assertTrue(barTitle().isShown());
         assertEquals(1, namesShown());
     }
 

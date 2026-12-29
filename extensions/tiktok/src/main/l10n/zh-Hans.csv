@@ -47,8 +47,8 @@ Turned off %1$d overrides. Check them for TikTok %2$s.,已关闭 %1$d 个覆盖�
 %1$s is removed. Restart TikTok to see the change.,%1$s 已删除。重新启动 TikTok 以查看更改.
 "%1$s is too long for a settings backup. Shorten it, then save the backup again.",%1$s 对于设置备份来说太长。缩短它，然后再次保存备份.
 "%1$s isn't a country code, so no video would ever match it. Use two letters, like GB, IE or US.",%1$s 不是国家/地区代码，因此没有视频与其匹配。使用两个字母，例如 GB、IE 或 US.
-"%1$s isn't a language code, so no video would ever match it. Use two letters, like en, es or de.",%1$s 不是语言代码，因此没有视频可以匹配它。使用两个字母，例如 en、es 或 de.
-"%1$s isn't a language code. Use two letters, like en, es or de.",%1$s 不是语言代码。使用两个字母，例如 en、es 或 de.
+"%1$s isn't a language code, so no video would ever match it. Use a code like en, es or fil.",%1$s 不是语言代码，因此没有视频可以匹配它。使用语言代码，例如 en、es 或 fil.
+"%1$s isn't a language code. Use a code like en, es or fil.",%1$s 不是语言代码。使用语言代码，例如 en、es 或 fil.
 %1$s isn't in this Lab catalog.,%1$s 不在该实验室目录中.
 %1$s isn't installed or doesn't take links,%1$s 未安装或未获取链接
 %1$s left,%1$s 左
@@ -3792,6 +3792,8 @@ Choose a collection in landscape,横屏时选择收藏夹
 Pick a collection when you add a video to Favorites.,收藏视频时选择收藏夹.
 Black landscape menu,横屏黑色菜单
 Give the three-dot menu a solid black background.,为三点菜单使用不透明的纯黑背景.
+Hold for the menu in landscape,横屏长按打开菜单
+Hold the middle of a video to open the same menu a hold opens in portrait. Holding either side still plays at 2x.,长按视频中间可打开与竖屏长按相同的菜单. 长按两侧仍以 2x 播放.
 Exit clear display,退出清屏
 Hide the creator's name,隐藏创作者名称
 Hide the name or @username above the caption. The date stays visible.,隐藏文案上方的名称或 @username。日期仍然可见.
@@ -4237,6 +4239,7 @@ Exported %1$s and %2$s,已导出 %1$s 和 %2$s
 %1$d replies,%1$d 条回复
 "1 result so far, and more not counted",到目前为止 1 个结果，还有更多结果未计算在内
 "Pick from your message contacts. Chats with a streak come first, then recent ones.",从消息联系人中选择，有火花的聊天排在前面，其次是最近的聊天.
+"Nobody has reported a ban from Hushfeed, but TikTok can see the switches with a red !, so leave those off to be safe.",目前还没有人报告因 Hushfeed 被封禁，但 TikTok 能看到标有红色 ! 的开关，所以为了稳妥请保持关闭.
 Behavior,行为
 "Feed tabs you turned off stay in the Home menu, with no name above the feed. Swiping between the feeds reaches them too. Restart TikTok to apply this.",你关闭的信息流标签页会保留在“首页”菜单中，但信息流上方不显示其名称。在信息流之间滑动也能到达这些标签页。重新启动 TikTok 以应用此更改.
 Modify bottom bar,修改底部栏

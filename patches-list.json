@@ -10281,6 +10281,15 @@
           "values": null
         },
         {
+          "key": "full_screen_hold_menu",
+          "title": "Default: full screen hold menu",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
           "key": "full_screen_in_hold_menu",
           "title": "Default: full screen in hold menu",
           "description": null,

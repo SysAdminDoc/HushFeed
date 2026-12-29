@@ -276,7 +276,7 @@ public final class LandscapeControls {
         return current != null && aid.equals(current.getAid()) ? current : null;
     }
 
-    private static Aweme currentPost(Activity activity) throws ReflectiveOperationException {
+    static Aweme currentPost(Activity activity) throws ReflectiveOperationException {
         List<View> pagers = new ArrayList<>();
         FullScreenNextVideos.findPagers(activity.findViewById(android.R.id.content), pagers);
         // During a transition both pagers can still report a matching, visible video.

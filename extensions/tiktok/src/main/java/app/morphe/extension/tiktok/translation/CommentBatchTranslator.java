@@ -455,9 +455,53 @@ public final class CommentBatchTranslator {
      * <p>Not once the header's translate toggle is turned off either ({@link #translatesComments}).
      * Turning it off puts every cell on screen back to no override, and the cells that attach
      * after it carry none, so the override alone can't tell those from comments nobody flipped.
+     *
+     * <p>The header's translate button, with its switch on, turns translation on here as well
+     * (#815): on this path TikTok's toggle by itself translated nothing.
      */
     public static void onTranslationControllerAttached(Object controller) {
-        if (controller == null || !translatesComments()) return;
+        if (controller == null) return;
+        if (CommentTranslateButton.isOn()) remember(controller);
+        if (translatesAttached()) translateIfDue(controller);
+    }
+
+    /** Whether comments the newer path attaches are asked to translate. */
+    static boolean translatesAttached() {
+        return translatesComments() || CommentTranslateButton.headerTranslates();
+    }
+
+    /** The controllers attached lately, newest last, so a header tap reaches the comments on screen. */
+    private static final java.util.ArrayDeque<WeakReference<Object>> ATTACHED = new java.util.ArrayDeque<>();
+    private static final int ATTACHED_KEPT = 48;
+
+    private static void remember(Object controller) {
+        synchronized (ATTACHED) {
+            for (Iterator<WeakReference<Object>> kept = ATTACHED.iterator(); kept.hasNext(); ) {
+                Object held = kept.next().get();
+                if (held == null || held == controller) kept.remove();
+            }
+            ATTACHED.addLast(new WeakReference<>(controller));
+            while (ATTACHED.size() > ATTACHED_KEPT) ATTACHED.removeFirst();
+        }
+    }
+
+    /**
+     * The header's button just turned translation on (#815): the comments already attached never
+     * see it on TikTok's newer path, so each is asked now, by the same rules as one attaching.
+     */
+    static void translateAttachedNow() {
+        if (!translatesAttached()) return;
+        List<Object> controllers = new ArrayList<>();
+        synchronized (ATTACHED) {
+            for (WeakReference<Object> kept : ATTACHED) {
+                Object held = kept.get();
+                if (held != null) controllers.add(held);
+            }
+        }
+        for (Object controller : controllers) translateIfDue(controller);
+    }
+
+    private static void translateIfDue(Object controller) {
         try {
             ControllerMembers members = controllerMembers(controller.getClass());
             if (members == NO_CONTROLLER_MEMBERS) return;

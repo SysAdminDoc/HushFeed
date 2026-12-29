@@ -1,4 +1,4 @@
-%1$s isn't a language code. Use two letters, like en, es or de.	%1$s ist kein Sprachcode. Nutze zwei Buchstaben, etwa en, es oder de.
+%1$s isn't a language code. Use a code like en, es or fil.	%1$s ist kein Sprachcode. Nutze einen Code wie en, es oder fil.
 Adds Save cover next to Download when you share a video, so you save the cover only when you want it. While this is on, Download saves just the video, even with Save the cover as well on.	Fügt beim Teilen eines Videos „Titelbild speichern“ neben Herunterladen hinzu, damit du das Titelbild nur speicherst, wenn du es willst. Solange das an ist, speichert Herunterladen nur das Video, auch wenn Titelbild ebenfalls speichern an ist.
 Also hide them on profiles	Auch auf Profilen ausblenden
 Applies to Save the sound as well and to Save the original sound on a long press. Opus makes a smaller file. Opus and MP3 are encoded again from TikTok's copy, unless it's an MP3 already.	Gilt für Ton ebenfalls speichern und für Originalsound speichern beim langen Drücken. Opus ergibt eine kleinere Datei. Opus und MP3 werden aus TikToks Kopie neu kodiert, außer sie ist schon ein MP3.
@@ -93,7 +93,7 @@ Turned off %1$d overrides. Check them for TikTok %2$s.	%1$d Überschreibungen au
 %1$s is already hidden	%1$s ist bereits ausgeblendet
 %1$s destinations must start with %2$s	%1$s-Ziele müssen mit %2$s beginnen
 %1$s is too long for a settings backup. Shorten it, then save the backup again.	%1$s ist zu lang für eine Einstellungssicherung. Kürze die Liste und speichere die Sicherung dann erneut.
-%1$s isn't a language code, so no video would ever match it. Use two letters, like en, es or de.	%1$s ist kein Sprachcode, deshalb würde kein Video dazu passen. Nutze zwei Buchstaben, etwa en, es oder de.
+%1$s isn't a language code, so no video would ever match it. Use a code like en, es or fil.	%1$s ist kein Sprachcode, deshalb würde kein Video dazu passen. Nutze einen Code wie en, es oder fil.
 %1$s needs fixing. %2$s.	%1$s muss korrigiert werden. %2$s.
 %1$s is a kind of value the Lab can't override.	%1$s ist eine Art von Wert, die das Lab nicht überschreiben kann.
 %1$s has type %2$s, but the file says %3$s.	%1$s hat den Typ %2$s, in der Datei steht %3$s.
@@ -4361,6 +4361,8 @@ Choose a collection in landscape	Im Querformat eine Sammlung auswählen
 Pick a collection when you add a video to Favorites.	Wähle eine Sammlung aus, wenn du ein Video zu deinen Favoriten hinzufügst.
 Black landscape menu	Schwarzes Menü im Querformat
 Give the three-dot menu a solid black background.	Gib dem Dreipunktmenü einen deckend schwarzen Hintergrund.
+Hold for the menu in landscape	Halten für das Menü im Querformat
+Hold the middle of a video to open the same menu a hold opens in portrait. Holding either side still plays at 2x.	Halte die Mitte eines Videos gedrückt, um dasselbe Menü wie beim Halten im Hochformat zu öffnen. Hältst du eine Seite, läuft es weiter mit 2x.
 Exit clear display	Freie Ansicht beenden
 Hide the creator's name	Namen des Erstellers ausblenden
 Hide the name or @username above the caption. The date stays visible.	Blende den Namen oder @username über der Beschreibung aus. Das Datum bleibt sichtbar.
@@ -4870,6 +4872,8 @@ Exported %1$s and %2$s	%1$s und %2$s exportiert
 %1$d replies	%1$d Antworten
 1 result so far, and more not counted	1 Ergebnis bisher, weitere nicht gezählt
 Pick from your message contacts. Chats with a streak come first, then recent ones.	Wähle aus deinen Nachrichtenkontakten. Chats mit einer Serie stehen oben, danach die letzten.
+# context: the one sentence on the account card at the top of Hushfeed's main settings page
+Nobody has reported a ban from Hushfeed, but TikTok can see the switches with a red !, so leave those off to be safe.	Bisher hat niemand eine Sperre wegen Hushfeed gemeldet, aber TikTok sieht die Schalter mit einem roten !, also lass sie sicherheitshalber aus.
 Behavior	Verhalten
 Feed tabs you turned off stay in the Home menu, with no name above the feed. Swiping between the feeds reaches them too. Restart TikTok to apply this.	Feed-Tabs, die du ausgeschaltet hast, bleiben im Menü von Startseite, ohne Namen über dem Feed. Auch durch Wischen zwischen den Feeds erreichst du sie. Starte TikTok neu, damit das gilt.
 # context: what screen readers say for a setting an update added, next to its blue dot; %1$s is the setting's title (#349)

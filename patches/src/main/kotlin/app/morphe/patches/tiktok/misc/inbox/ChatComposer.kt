@@ -42,6 +42,9 @@ internal val composerControls = listOf(
 private const val COMPOSER = "Lapp/morphe/extension/tiktok/inbox/ChatComposer;"
 private const val ICON_BASE = "Lcom/ss/android/ugc/aweme/im/marshal/UiStateViewAssem;"
 
+/** The base's getter for the control's role (48.3.3's b8), read by the fingerprint and called by the hook. */
+private const val ICON_ROLE = "r8"
+
 // 48.4.2. Both AwemeCardAssem and the other card holder pass this implementation into the
 // shared button binder. The binder also handles unrelated actions on the very same view.
 internal object TryEffectButtonFingerprint : Fingerprint(
@@ -54,7 +57,7 @@ internal object TryEffectButtonFingerprint : Fingerprint(
 
 internal object ComposerRoleFingerprint : Fingerprint(
     definingClass = ICON_BASE,
-    name = "r8",
+    name = ICON_ROLE,
     parameters = emptyList(),
     returnType = "Ljava/lang/String;",
 )
@@ -71,7 +74,7 @@ internal fun MutableMethod.bindComposerControl(control: ComposerControl) {
             if (code.registerCount > 16) throw PatchException("Hide inbox items: chat control registers moved.")
             if (control.callback == "icon") {
                 addInstructions(0, """
-                    invoke-virtual {p0}, $ICON_BASE->b8()Ljava/lang/String;
+                    invoke-virtual {p0}, $ICON_BASE->$ICON_ROLE()Ljava/lang/String;
                     move-result-object v0
                     invoke-static {v0, p1}, $callback(Ljava/lang/String;Landroid/view/View;)V
                 """)

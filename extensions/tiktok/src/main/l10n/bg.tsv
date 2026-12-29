@@ -1,4 +1,4 @@
-%1$s isn't a language code. Use two letters, like en, es or de.	%1$s не е езиков код. Използвай две букви, например en, es или de.
+%1$s isn't a language code. Use a code like en, es or fil.	%1$s не е езиков код. Използвай код, например en, es или fil.
 Adds Save cover next to Download when you share a video, so you save the cover only when you want it. While this is on, Download saves just the video, even with Save the cover as well on.	Добавя „Запази корицата“ до „Изтегляне“, когато споделяш видео, така че запазваш корицата само когато искаш. Докато това е включено, „Изтегляне“ запазва само видеото, дори ако „Запазване и на корицата“ е включено.
 Also hide them on profiles	Скриване и в профилите
 Applies to Save the sound as well and to Save the original sound on a long press. Opus makes a smaller file. Opus and MP3 are encoded again from TikTok's copy, unless it's an MP3 already.	Важи за „Запазване и на звука“ и за „Запазване на оригиналния звук“ при дълго натискане. Opus прави по-малък файл. Opus и MP3 се кодират наново от копието на TikTok, освен ако вече не е MP3.
@@ -97,7 +97,7 @@ Turned off %1$d overrides. Check them for TikTok %2$s.	Изключени са %
 %1$s is already hidden	%1$s вече е скрит
 %1$s destinations must start with %2$s	Адресите за %1$s трябва да започват с %2$s
 %1$s is too long for a settings backup. Shorten it, then save the backup again.	%1$s е твърде дълго за резервно копие на настройките. Съкрати го и запази резервното копие отново.
-%1$s isn't a language code, so no video would ever match it. Use two letters, like en, es or de.	%1$s не е езиков код, така че никое видео няма да съвпадне с него. Използвай две букви, например en, es или de.
+%1$s isn't a language code, so no video would ever match it. Use a code like en, es or fil.	%1$s не е езиков код, така че никое видео няма да съвпадне с него. Използвай код, например en, es или fil.
 %1$s needs fixing. %2$s.	%1$s трябва да се поправи. %2$s.
 %1$s is a kind of value the Lab can't override.	%1$s е вид стойност, която Lab не може да замени.
 %1$s has type %2$s, but the file says %3$s.	%1$s е от тип %2$s, но във файла пише %3$s.
@@ -4361,6 +4361,8 @@ Choose a collection in landscape	Избор на колекция в хориз�
 Pick a collection when you add a video to Favorites.	Изберете колекция, когато добавяте видео в „Любими“.
 Black landscape menu	Черно меню в хоризонтален режим
 Give the three-dot menu a solid black background.	Задайте плътен черен фон на менюто с трите точки.
+Hold for the menu in landscape	Задържане за менюто в хоризонтален режим
+Hold the middle of a video to open the same menu a hold opens in portrait. Holding either side still plays at 2x.	Задръжте средата на видеото, за да отворите същото меню, което задържането отваря във вертикален режим. Задържането отстрани пак пуска видеото с 2x.
 Exit clear display	Изход от изчистения изглед
 Hide the creator's name	Скрий името на автора
 Hide the name or @username above the caption. The date stays visible.	Скрий името или @username над описанието. Датата остава видима.
@@ -4870,6 +4872,8 @@ Exported %1$s and %2$s	Експортирани са %1$s и %2$s
 %1$d replies	%1$d отговора
 1 result so far, and more not counted	1 резултат досега и още непреброени
 Pick from your message contacts. Chats with a streak come first, then recent ones.	Избери от контактите в съобщенията. Първо са чатовете с поредица, след тях последните.
+# context: the one sentence on the account card at the top of Hushfeed's main settings page
+Nobody has reported a ban from Hushfeed, but TikTok can see the switches with a red !, so leave those off to be safe.	Никой не е съобщил за блокиране заради Hushfeed, но TikTok вижда превключвателите с червен !, така че ги остави изключени за всеки случай.
 Behavior	Поведение
 Feed tabs you turned off stay in the Home menu, with no name above the feed. Swiping between the feeds reaches them too. Restart TikTok to apply this.	Разделите на лентата, които изключи, остават в менюто на „Начало“, без име над лентата. До тях се стига и с плъзгане между лентите. Рестартирай TikTok, за да се приложи това.
 # context: what screen readers say for a setting an update added, next to its blue dot; %1$s is the setting's title (#349)

@@ -1,4 +1,4 @@
-%1$s isn't a language code. Use two letters, like en, es or de.	%1$s bir dil kodu değil. en, es veya de gibi iki harf kullan.
+%1$s isn't a language code. Use a code like en, es or fil.	%1$s bir dil kodu değil. en, es veya fil gibi bir kod kullan.
 Adds Save cover next to Download when you share a video, so you save the cover only when you want it. While this is on, Download saves just the video, even with Save the cover as well on.	Bir videoyu paylaşırken İndir'in yanına Kapağı kaydet ekler, böylece kapağı yalnızca istediğinde kaydedersin. Bu açıkken, Kapağı da kaydet açık olsa bile İndir yalnızca videoyu kaydeder.
 Also hide them on profiles	Profillerde de gizle
 Applies to Save the sound as well and to Save the original sound on a long press. Opus makes a smaller file. Opus and MP3 are encoded again from TikTok's copy, unless it's an MP3 already.	Sesi de kaydet ve uzun basmadaki Orijinal sesi kaydet için geçerlidir. Opus daha küçük bir dosya oluşturur. Opus ve MP3, TikTok'un kopyasından yeniden kodlanır, ama kopya zaten MP3 ise olduğu gibi kaydedilir.
@@ -89,7 +89,7 @@ Turned off %1$d overrides. Check them for TikTok %2$s.	%1$d geçersiz kılma kap
 %1$s appears more than once in this file.	%1$s bu dosyada birden fazla kez geçiyor.
 %1$s destinations must start with %2$s	%1$s hedefleri %2$s ile başlamalı
 %1$s is too long for a settings backup. Shorten it, then save the backup again.	%1$s bir ayar yedeği için çok uzun. Kısaltın, ardından yedeği yeniden kaydedin.
-%1$s isn't a language code, so no video would ever match it. Use two letters, like en, es or de.	%1$s bir dil kodu değil, bu yüzden hiçbir video eşleşmez. en, es veya de gibi iki harf kullan.
+%1$s isn't a language code, so no video would ever match it. Use a code like en, es or fil.	%1$s bir dil kodu değil, bu yüzden hiçbir video eşleşmez. en, es veya fil gibi bir kod kullan.
 %1$s needs fixing. %2$s.	%1$s düzeltilmeli. %2$s.
 %1$s is a kind of value the Lab can't override.	%1$s, Lab'in geçersiz kılamayacağı bir değer türü.
 %1$s has type %2$s, but the file says %3$s.	%1$s türü %2$s, ama dosyada %3$s yazıyor.
@@ -4358,6 +4358,8 @@ Choose a collection in landscape	Yatay modda koleksiyon seç
 Pick a collection when you add a video to Favorites.	Favorilerine video eklerken bir koleksiyon seç.
 Black landscape menu	Yatay modda siyah menü
 Give the three-dot menu a solid black background.	Üç noktalı menüde düz siyah arka plan kullan.
+Hold for the menu in landscape	Yatay modda menü için basılı tut
+Hold the middle of a video to open the same menu a hold opens in portrait. Holding either side still plays at 2x.	Dikey modda basılı tutunca açılan menüyü açmak için videonun ortasını basılı tut. Kenarlardan birini basılı tutmak yine 2x oynatır.
 Exit clear display	Temiz ekrandan çık
 Hide the creator's name	İçerik üreticisinin adını gizle
 Hide the name or @username above the caption. The date stays visible.	Açıklamanın üzerindeki adı veya @username bilgisini gizler. Tarih görünür kalır.
@@ -4867,6 +4869,8 @@ Exported %1$s and %2$s	%1$s ve %2$s dışa aktarıldı
 %1$d replies	%1$d yanıt
 1 result so far, and more not counted	Şimdiye kadar 1 sonuç, sayılmayan başkaları da var
 Pick from your message contacts. Chats with a streak come first, then recent ones.	Mesaj kişilerinden seç. Serisi olan sohbetler önce, ardından son sohbetler görünür.
+# context: the one sentence on the account card at the top of Hushfeed's main settings page
+Nobody has reported a ban from Hushfeed, but TikTok can see the switches with a red !, so leave those off to be safe.	Şu ana kadar kimse Hushfeed yüzünden yasaklandığını bildirmedi, ancak TikTok kırmızı ! işaretli anahtarları görebilir, bu yüzden güvende olmak için bunları kapalı bırakın.
 Behavior	Davranış
 Feed tabs you turned off stay in the Home menu, with no name above the feed. Swiping between the feeds reaches them too. Restart TikTok to apply this.	Kapattığın akış sekmeleri, akışın üstünde adları olmadan Ana Sayfa menüsünde kalır. Akışlar arasında kaydırarak da onlara ulaşılır. Bunu uygulamak için TikTok'u yeniden başlat.
 # context: what screen readers say for a setting an update added, next to its blue dot; %1$s is the setting's title (#349)

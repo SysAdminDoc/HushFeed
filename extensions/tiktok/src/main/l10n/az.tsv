@@ -1,4 +1,4 @@
-%1$s isn't a language code. Use two letters, like en, es or de.	%1$s dil kodu deyil. İki hərf yazın, məsələn en, es və ya de.
+%1$s isn't a language code. Use a code like en, es or fil.	%1$s dil kodu deyil. Kod yazın, məsələn en, es və ya fil.
 Adds Save cover next to Download when you share a video, so you save the cover only when you want it. While this is on, Download saves just the video, even with Save the cover as well on.	Videonu paylaşanda Endir düyməsinin yanına Örtüyü saxla əlavə edir, beləliklə örtüyü yalnız istədiyiniz zaman saxlayırsınız. Bu açıq olduqca, Örtüyü də saxla açıq olsa belə, Endir yalnız videonu saxlayır.
 Also hide them on profiles	Profillərdə də gizlədin
 Applies to Save the sound as well and to Save the original sound on a long press. Opus makes a smaller file. Opus and MP3 are encoded again from TikTok's copy, unless it's an MP3 already.	Səsi də saxla və uzun basmada Orijinal səsi saxlayın üçün keçərlidir. Opus daha kiçik fayl yaradır. Opus və MP3 TikTok-un nüsxəsindən yenidən kodlanır, nüsxə artıq MP3 deyilsə.
@@ -89,7 +89,7 @@ Turned off %1$d overrides. Check them for TikTok %2$s.	%1$d əvəzləmə söndü
 %1$s appears more than once in this file.	%1$s bu faylda bir neçə dəfə rast gəlinir.
 %1$s destinations must start with %2$s	%1$s təyinatları %2$s ilə başlamalıdır
 %1$s is too long for a settings backup. Shorten it, then save the backup again.	%1$s ayarların ehtiyat nüsxəsi üçün çox uzundur. Onu qısaldın, sonra ehtiyat nüsxəni yenidən saxlayın.
-%1$s isn't a language code, so no video would ever match it. Use two letters, like en, es or de.	%1$s dil kodu deyil, ona görə heç bir video onunla uyğun gəlməyəcək. İki hərf yazın, məsələn en, es və ya de.
+%1$s isn't a language code, so no video would ever match it. Use a code like en, es or fil.	%1$s dil kodu deyil, ona görə heç bir video onunla uyğun gəlməyəcək. Kod yazın, məsələn en, es və ya fil.
 %1$s needs fixing. %2$s.	%1$s düzəliş tələb edir. %2$s.
 %1$s is a kind of value the Lab can't override.	%1$s Lab-ın əvəzləyə bilmədiyi dəyər növüdür.
 %1$s has type %2$s, but the file says %3$s.	%1$s növü %2$s-dir, lakin faylda %3$s yazılıb.
@@ -4358,6 +4358,8 @@ Choose a collection in landscape	Üfüqi rejimdə kolleksiya seçimi
 Pick a collection when you add a video to Favorites.	Videonu Sevimlilərə əlavə edəndə kolleksiya seçin.
 Black landscape menu	Üfüqi rejimdə qara menyu
 Give the three-dot menu a solid black background.	Üç nöqtəli menyunun fonunu tam qara edin.
+Hold for the menu in landscape	Üfüqi rejimdə menyu üçün basıb saxlayın
+Hold the middle of a video to open the same menu a hold opens in portrait. Holding either side still plays at 2x.	Şaquli rejimdə basıb saxlayanda açılan menyunu açmaq üçün videonun ortasını basıb saxlayın. Kənarlardan birini basıb saxlamaq yenə 2x sürətlə oynadır.
 Exit clear display	Təmiz ekrandan çıx
 Hide the creator's name	Müəllifin adını gizlət
 Hide the name or @username above the caption. The date stays visible.	Açıqlamanın üstündəki adı və ya @username adını gizlədin. Tarix görünür.
@@ -4867,6 +4869,8 @@ Exported %1$s and %2$s	%1$s və %2$s ixrac edildi
 %1$d replies	%1$d cavab
 1 result so far, and more not counted	Hələlik 1 nəticə, sayılmayanlar da var
 Pick from your message contacts. Chats with a streak come first, then recent ones.	Mesaj kontaktlarından seç. Seriyası olan söhbətlər əvvəl, sonra son söhbətlər göstərilir.
+# context: the one sentence on the account card at the top of Hushfeed's main settings page
+Nobody has reported a ban from Hushfeed, but TikTok can see the switches with a red !, so leave those off to be safe.	Hələ heç kim Hushfeed-ə görə bloklandığını bildirməyib, amma TikTok qırmızı ! olan açarları görə bilir, ona görə də ehtiyat üçün onları söndürülmüş saxlayın.
 Behavior	Davranış
 Feed tabs you turned off stay in the Home menu, with no name above the feed. Swiping between the feeds reaches them too. Restart TikTok to apply this.	Söndürdüyünüz lent nişanları lentin üstündə adı olmadan Ana səhifə menyusunda qalır. Lentlər arasında sürüşdürmə ilə də onlara çatmaq olur. Tətbiq etmək üçün TikTok-u yenidən başladın.
 # context: what screen readers say for a setting an update added, next to its blue dot; %1$s is the setting's title (#349)

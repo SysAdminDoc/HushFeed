@@ -1147,6 +1147,54 @@ public class LiveUnseenRoomBarTest {
         }
     }
 
+    /**
+     * #834 on 48.4.2: a LIVE opened from search plays in the room window, and the held room's
+     * page has none of itself mostly on screen while TikTok resumes the next room's page beside
+     * it. The eye showed but read no room: no host, no close button, and its tap said it couldn't
+     * tell which LIVE this was. The page in front is the one the pager moved onto, else the only
+     * resumed one.
+     */
+    @Test public void aHeldRoomPageThatIsntOnScreenIsStillTheLiveInFront() throws Exception {
+        on();
+        Activity activity = Robolectric.buildActivity(Activity.class).setup().get();
+        ViewGroup content = activity.findViewById(android.R.id.content);
+        View heldView = new View(activity);
+        heldView.setVisibility(View.INVISIBLE);
+        content.addView(heldView, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT));
+        View nextView = new View(activity);
+        nextView.setTranslationY(2_000);
+        content.addView(nextView, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT));
+        ShownRoomPage held = new ShownRoomPage(activity, ROOM, heldView);
+        held.room.owner = new User(7_000_000_001L, "Search Host");
+        ShownRoomPage next = new ShownRoomPage(activity, "7571234567890123457", nextView);
+        try {
+            layOut(activity);
+            assertThrows(IOException.class, () -> LiveUnseen.holdEnter(new LiveUnseenTest.Interceptor(ENTER), "chain"));
+            LiveUnseenButton.noteRoomFragment(held);
+            LiveUnseenButton.noteRoomFragment(next);
+            LiveUnseenButton.notePageShown(held, 1);
+            Shadows.shadowOf(Looper.getMainLooper()).idle();
+            assertSame(held, LiveUnseenButton.pageInFront(activity));
+            assertEquals(ROOM, LiveUnseenButton.roomInFront(activity));
+            LiveUnseenButton.refresh(activity);
+            layOut(activity);
+            assertNotNull("a way out", close(content));
+            assertNotNull("and its host", bar(content));
+
+            // No word from the pager, and the room before it still noted but no longer resumed.
+            LiveUnseenButton.resetForTests();
+            PausedPage before = new PausedPage(activity, "7571234567890123458", nextView);
+            LiveUnseenButton.noteRoomFragment(before);
+            LiveUnseenButton.noteRoomFragment(held);
+            Shadows.shadowOf(Looper.getMainLooper()).idle();
+            assertSame(held, LiveUnseenButton.pageInFront(activity));
+        } finally {
+            activity.finish();
+        }
+    }
+
     /** #744: TikTok's enter went out for this room, so TikTok drew its own close button. */
     @Test public void aRoomTikTokEnteredKeepsOnlyItsOwnCloseButton() throws Exception {
         on();

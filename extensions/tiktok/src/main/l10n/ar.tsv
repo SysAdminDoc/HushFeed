@@ -1,4 +1,4 @@
-%1$s isn't a language code. Use two letters, like en, es or de.	%1$s ليس رمز لغة. استخدم حرفين، مثل en أو es أو de.
+%1$s isn't a language code. Use a code like en, es or fil.	%1$s ليس رمز لغة. استخدم رمزًا مثل en أو es أو fil.
 Adds Save cover next to Download when you share a video, so you save the cover only when you want it. While this is on, Download saves just the video, even with Save the cover as well on.	يضيف حفظ الغلاف بجانب تنزيل عند مشاركة فيديو، بحيث تحفظ الغلاف فقط عندما تريده. بينما يكون هذا مفعلاً، يحفظ خيار تنزيل الفيديو فقط، حتى مع تفعيل حفظ الغلاف أيضًا.
 Also hide them on profiles	إخفاؤها في الملفات الشخصية أيضًا
 Applies to Save the sound as well and to Save the original sound on a long press. Opus makes a smaller file. Opus and MP3 are encoded again from TikTok's copy, unless it's an MP3 already.	ينطبق على حفظ الصوت أيضًا وعلى حفظ الصوت الأصلي عند الضغط المطول. ينتج Opus ملفًا أصغر حجمًا. يتم إعادة ترميز Opus و MP3 من نسخة TikTok، ما لم تكن MP3 بالفعل.
@@ -133,7 +133,7 @@ Turned off %1$d overrides. Check them for TikTok %2$s.|many	تم إيقاف %1$d
 %1$s is already hidden	%1$s مخفي بالفعل
 %1$s destinations must start with %2$s	وجهات %1$s يجب أن تبدأ بـ %2$s
 %1$s is too long for a settings backup. Shorten it, then save the backup again.	%1$s طويل جداً لنسخة احتياطية للإعدادات. اختصره ثم احفظ النسخة الاحتياطية مرة أخرى.
-%1$s isn't a language code, so no video would ever match it. Use two letters, like en, es or de.	%1$s ليس رمز لغة، لذلك لن يطابقه أي فيديو أبدًا. استخدم حرفين، مثل en أو es أو de.
+%1$s isn't a language code, so no video would ever match it. Use a code like en, es or fil.	%1$s ليس رمز لغة، لذلك لن يطابقه أي فيديو أبدًا. استخدم رمزًا مثل en أو es أو fil.
 %1$s needs fixing. %2$s.	%1$s يحتاج إلى إصلاح. %2$s.
 %1$s is a kind of value the Lab can't override.	%1$s نوع من القيم لا يمكن للمختبر تجاوزه.
 %1$s has type %2$s, but the file says %3$s.	%1$s نوعه %2$s، لكن الملف يذكر %3$s.
@@ -4645,6 +4645,8 @@ Choose a collection in landscape	اختيار مجموعة في الوضع ال�
 Pick a collection when you add a video to Favorites.	اختر مجموعة عند إضافة فيديو إلى المفضلة.
 Black landscape menu	قائمة سوداء في الوضع الأفقي
 Give the three-dot menu a solid black background.	استخدم خلفية سوداء معتمة لقائمة النقاط الثلاث.
+Hold for the menu in landscape	اضغط مطولًا لفتح القائمة في الوضع الأفقي
+Hold the middle of a video to open the same menu a hold opens in portrait. Holding either side still plays at 2x.	اضغط مطولًا على منتصف الفيديو لفتح القائمة نفسها التي يفتحها الضغط المطول في الوضع الرأسي. الضغط المطول على أي من الجانبين يبقى يشغّل الفيديو بسرعة 2x.
 Exit clear display	إنهاء العرض النظيف
 Hide the creator's name	إخفاء اسم منشئ المحتوى
 Hide the name or @username above the caption. The date stays visible.	أخفِ الاسم أو ‎@username‎ فوق الوصف. يظل التاريخ ظاهرًا.
@@ -5218,6 +5220,8 @@ Exported %1$s and %2$s	تم تصدير %1$s و%2$s
 %1$d results so far, and more not counted|zero	%1$d نتيجة حتى الآن، والمزيد لم يحتسب
 %1$d results so far, and more not counted|two	%1$d نتيجتان حتى الآن، والمزيد لم يحتسب
 Pick from your message contacts. Chats with a streak come first, then recent ones.	اختر من جهات اتصال الرسائل. تظهر المحادثات التي لديها سلسلة أولًا، ثم أحدث المحادثات.
+# context: the one sentence on the account card at the top of Hushfeed's main settings page
+Nobody has reported a ban from Hushfeed, but TikTok can see the switches with a red !, so leave those off to be safe.	لم يُبلغ أحد عن حظر بسبب Hushfeed، لكن TikTok يرى المفاتيح التي عليها علامة ! حمراء، لذا اتركها متوقفة لتبقى في أمان.
 Behavior	السلوك
 Feed tabs you turned off stay in the Home menu, with no name above the feed. Swiping between the feeds reaches them too. Restart TikTok to apply this.	تبقى تبويبات الخلاصة التي أوقفتها في قائمة «الرئيسية» من دون اسم فوق الخلاصة. ويصل إليها التمرير بين الخلاصات أيضًا. أعد تشغيل TikTok لتطبيق هذا.
 # context: what screen readers say for a setting an update added, next to its blue dot; %1$s is the setting's title (#349)

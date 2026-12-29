@@ -40,8 +40,8 @@ source,target
 %1$s is removed. Restart TikTok to see the change.,%1$s đã bị xóa. Khởi động lại TikTok để xem thay đổi.
 "%1$s is too long for a settings backup. Shorten it, then save the backup again.",%1$s quá dài để làm bản sao lưu cài đặt. Hãy rút ngắn lại rồi lưu lại bản sao lưu.
 "%1$s isn't a country code, so no video would ever match it. Use two letters, like GB, IE or US.","%1$s không phải là mã quốc gia nên không có video nào khớp. Hãy dùng hai chữ ký tự, như GB, IE hoặc US."
-"%1$s isn't a language code, so no video would ever match it. Use two letters, like en, es or de.","%1$s không phải là mã ngôn ngữ nên không có video nào khớp. Hãy dùng hai ký tự, như en, es hoặc de."
-"%1$s isn't a language code. Use two letters, like en, es or de.","%1$s không phải là mã ngôn ngữ. Hãy dùng hai ký tự, như en, es hoặc de."
+"%1$s isn't a language code, so no video would ever match it. Use a code like en, es or fil.","%1$s không phải là mã ngôn ngữ nên không có video nào khớp. Hãy dùng mã như en, es hoặc fil."
+"%1$s isn't a language code. Use a code like en, es or fil.","%1$s không phải là mã ngôn ngữ. Hãy dùng mã như en, es hoặc fil."
 %1$s isn't in this Lab catalog.,%1$s không có trong danh mục Lab này.
 %1$s isn't installed or doesn't take links,%1$s chưa được cài đặt hoặc không hỗ trợ liên kết
 %1$s left,Còn lại %1$s
@@ -3792,6 +3792,8 @@ Choose a collection in landscape,Chọn bộ sưu tập ở chế độ ngang
 Pick a collection when you add a video to Favorites.,Chọn bộ sưu tập khi thêm video vào mục Yêu thích.
 Black landscape menu,Menu màu đen ở chế độ ngang
 Give the three-dot menu a solid black background.,Dùng nền đen không trong suốt cho menu ba chấm.
+Hold for the menu in landscape,Nhấn giữ để mở menu ở chế độ ngang
+Hold the middle of a video to open the same menu a hold opens in portrait. Holding either side still plays at 2x.,Nhấn giữ giữa video để mở cùng menu như khi nhấn giữ ở chế độ dọc. Nhấn giữ một bên vẫn phát ở tốc độ 2x.
 Exit clear display,Hiện lại nút điều khiển
 Hide the creator's name,Ẩn tên nhà sáng tạo
 Hide the name or @username above the caption. The date stays visible.,Ẩn tên hoặc @username phía trên chú thích. Ngày vẫn hiển thị.
@@ -4237,6 +4239,7 @@ Exported %1$s and %2$s,Đã xuất %1$s và %2$s
 %1$d replies,%1$d phản hồi
 "1 result so far, and more not counted",Cho đến nay có 1 kết quả và còn nhiều kết quả khác chưa được tính
 "Pick from your message contacts. Chats with a streak come first, then recent ones.","Chọn từ danh bạ tin nhắn. Các cuộc trò chuyện có chuỗi hiện trước, sau đó là các cuộc gần đây."
+"Nobody has reported a ban from Hushfeed, but TikTok can see the switches with a red !, so leave those off to be safe.","Chưa ai báo bị cấm vì Hushfeed, nhưng TikTok có thể thấy các công tắc có dấu ! màu đỏ, nên hãy để chúng tắt cho an toàn."
 Behavior,Hành vi
 "Feed tabs you turned off stay in the Home menu, with no name above the feed. Swiping between the feeds reaches them too. Restart TikTok to apply this.","Các thẻ bảng tin bạn đã tắt vẫn có trong menu Trang chủ, không có tên phía trên bảng tin. Vuốt giữa các bảng tin cũng đến được các thẻ đó. Khởi động lại TikTok để áp dụng."
 Modify bottom bar,Sửa thanh dưới cùng

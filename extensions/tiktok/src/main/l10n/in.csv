@@ -1,5 +1,5 @@
 source,target
-"%1$s isn't a language code. Use two letters, like en, es or de.","%1$s bukan kode bahasa. Gunakan dua huruf, seperti en, es, atau de."
+"%1$s isn't a language code. Use a code like en, es or fil.","%1$s bukan kode bahasa. Gunakan kode seperti en, es, atau fil."
 "Adds Save cover next to Download when you share a video, so you save the cover only when you want it. While this is on, Download saves just the video, even with Save the cover as well on.","Menambahkan Simpan sampul di sebelah Unduh saat kamu membagikan video, jadi kamu menyimpan sampul hanya saat kamu mau. Selama ini aktif, Unduh hanya menyimpan videonya, meskipun Simpan sampulnya juga aktif."
 Also hide them on profiles,Sembunyikan juga di profil
 "Applies to Save the sound as well and to Save the original sound on a long press. Opus makes a smaller file. Opus and MP3 are encoded again from TikTok's copy, unless it's an MP3 already.","Berlaku untuk Simpan suaranya juga dan Simpan suara asli saat tekan lama. Opus menghasilkan berkas lebih kecil. Opus dan MP3 dikodekan ulang dari salinan TikTok, kecuali salinannya sudah MP3."
@@ -88,7 +88,7 @@ Turned off %1$d overrides. Check them for TikTok %2$s.,%1$d penggantian dimatika
 %1$s is already hidden,%1$s sudah disembunyikan
 %1$s destinations must start with %2$s,Tujuan %1$s harus diawali %2$s
 "%1$s is too long for a settings backup. Shorten it, then save the backup again.","%1$s terlalu panjang untuk cadangan pengaturan. Persingkat, lalu simpan cadangan lagi."
-"%1$s isn't a language code, so no video would ever match it. Use two letters, like en, es or de.","%1$s bukan kode bahasa, jadi tidak ada video yang akan cocok. Gunakan dua huruf, seperti en, es, atau de."
+"%1$s isn't a language code, so no video would ever match it. Use a code like en, es or fil.","%1$s bukan kode bahasa, jadi tidak ada video yang akan cocok. Gunakan kode seperti en, es, atau fil."
 %1$s needs fixing. %2$s.,Nilai %1$s perlu diperbaiki. %2$s.
 %1$s is a kind of value the Lab can't override.,%1$s adalah jenis nilai yang tidak bisa ditimpa Lab.
 "%1$s has type %2$s, but the file says %3$s.","%1$s bertipe %2$s, tetapi file menyebutkan %3$s."
@@ -3794,6 +3794,8 @@ Choose a collection in landscape,Pilih koleksi dalam mode lanskap
 Pick a collection when you add a video to Favorites.,Pilih koleksi saat menambahkan video ke Favorit.
 Black landscape menu,Menu hitam dalam mode lanskap
 Give the three-dot menu a solid black background.,Gunakan latar hitam pekat untuk menu tiga titik.
+Hold for the menu in landscape,Tahan untuk menu dalam mode lanskap
+Hold the middle of a video to open the same menu a hold opens in portrait. Holding either side still plays at 2x.,Tahan bagian tengah video untuk membuka menu yang sama seperti saat menahan dalam mode potret. Menahan salah satu sisi tetap memutar 2x.
 Exit clear display,Keluar dari tampilan bersih
 Hide the creator's name,Sembunyikan nama kreator
 Hide the name or @username above the caption. The date stays visible.,Sembunyikan nama atau @username di atas keterangan. Tanggal tetap terlihat.
@@ -4239,6 +4241,7 @@ Exported %1$s and %2$s,%1$s dan %2$s diekspor
 %1$d replies,%1$d balasan
 "1 result so far, and more not counted","1 hasil sejauh ini, lainnya tidak dihitung"
 "Pick from your message contacts. Chats with a streak come first, then recent ones.","Pilih dari kontak pesanmu. Obrolan dengan streak muncul lebih dulu, lalu yang terbaru."
+"Nobody has reported a ban from Hushfeed, but TikTok can see the switches with a red !, so leave those off to be safe.","Belum ada yang melaporkan diblokir karena Hushfeed, tapi TikTok bisa melihat sakelar bertanda ! merah, jadi biarkan mati supaya aman."
 Behavior,Perilaku
 "Feed tabs you turned off stay in the Home menu, with no name above the feed. Swiping between the feeds reaches them too. Restart TikTok to apply this.","Tab feed yang Anda matikan tetap ada di menu Beranda, tanpa nama di atas feed. Menggeser antar feed juga sampai ke tab itu. Mulai ulang TikTok agar berlaku."
 Modify bottom bar,Ubah bilah bawah

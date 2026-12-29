@@ -56,10 +56,15 @@ public class ScreenColorsAccessibilityTest {
         readable(ScreenColors.LIGHT);
     }
 
-    @Test public void theBlackPageStaysTheDefaultAndItsCardsAndDialogsAreBlack() {
+    /** HushGram's 2026-12-28 palette: a black page, #121214 cards on it, black dialogs. */
+    @Test public void theBlackPageStaysTheDefaultWithRaisedCardsAndBlackDialogs() {
         assertEquals(Color.BLACK, ScreenColors.DARK.background);
-        assertEquals(Color.BLACK, ScreenColors.DARK.card);
+        assertEquals(0xFF121214, ScreenColors.DARK.card);
         assertEquals(Color.BLACK, ScreenColors.DARK.dialog);
+        assertEquals(0xFF2A2A2D, ScreenColors.DARK.divider);
+        assertEquals(0xFFF5F5F7, ScreenColors.DARK.title);
+        assertEquals(0xFFA1A1A6, ScreenColors.DARK.summary);
+        assertEquals(0xFF8E8E93, ScreenColors.DARK.hint);
         assertNotEquals(Color.BLACK, ScreenColors.LIGHT.card);
         for (ScreenColors look : looks()) {
             contrast("card edge", look.outline, look.card, 1.3);
@@ -112,6 +117,8 @@ public class ScreenColorsAccessibilityTest {
             int title = disabled(ScreenColors.dimmedWhenDisabled(look.title));
             assertEquals("a disabled title sits at 38%", 0x61, Color.alpha(title));
             assertEquals(look.title, ScreenColors.dimmedWhenDisabled(look.title).getDefaultColor());
+            assertEquals("a disabled row's title doesn't sit at 60%", 0x99,
+                    Color.alpha(disabled(ScreenColors.titleWhenDisabled(look.title))));
         }
     }
 

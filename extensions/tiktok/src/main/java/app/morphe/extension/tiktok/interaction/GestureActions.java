@@ -596,7 +596,7 @@ public final class GestureActions {
     }
 
     /** {@link #sideOf(float)} for a press that may have no event to place. */
-    private static int sideOf(MotionEvent event) {
+    static int sideOf(MotionEvent event) {
         return event == null ? SIDE_UNKNOWN : sideOf(event.getX());
     }
 

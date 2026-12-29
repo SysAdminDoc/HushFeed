@@ -4,11 +4,8 @@
  */
 package app.morphe.extension.tiktok.translation;
 
-import java.util.Arrays;
-import java.util.HashSet;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Set;
 
 import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.diagnostics.HookStatus;
@@ -29,8 +26,6 @@ import app.morphe.extension.tiktok.settings.Settings;
  */
 @SuppressWarnings("unused")
 public final class TranslateInto {
-    private static final Set<String> TWO_LETTER = new HashSet<>(Arrays.asList(Locale.getISOLanguages()));
-
     /** The language TikTok was last told to translate into, for the export (#786). */
     private static volatile String lastTarget;
 
@@ -121,7 +116,7 @@ public final class TranslateInto {
         if (primary == null) return null;
         // Two letters are checked against the language list. Three are left only for languages
         // without two (fil), which the list doesn't hold, so they need a name the phone knows.
-        if (primary.length() == 2 ? !TWO_LETTER.contains(primary) : !named(primary)) return null;
+        if (primary.length() == 2 ? !CaptionLanguageFilter.isTwoLetterLanguage(primary) : !named(primary)) return null;
         if (primary.equals("zh")) return DoNotAutoTranslate.traditional(value) ? "zh-Hant" : "zh-Hans";
         return primary;
     }
@@ -142,7 +137,7 @@ public final class TranslateInto {
             return L10n.t("Type one language code here, like en.");
         }
         if (code(trimmed) == null) {
-            return L10n.f("%1$s isn't a language code. Use two letters, like en, es or de.", trimmed);
+            return L10n.f("%1$s isn't a language code. Use a code like en, es or fil.", trimmed);
         }
         return null;
     }

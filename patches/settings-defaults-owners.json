@@ -830,6 +830,7 @@
       "FULL_SCREEN_CLEAR",
       "FULL_SCREEN_COLLECTIONS",
       "FULL_SCREEN_BLACK_MENU",
+      "FULL_SCREEN_HOLD_MENU",
       "FULL_SCREEN_IN_HOLD_MENU"
     ],
     "Keep the screen's brightness in the camera": [

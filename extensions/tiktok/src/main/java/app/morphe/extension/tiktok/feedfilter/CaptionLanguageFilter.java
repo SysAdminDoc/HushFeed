@@ -36,22 +36,38 @@ public final class CaptionLanguageFilter implements IFilter {
     /** A BCP 47 primary language subtag: two or three letters. */
     private static final Pattern PRIMARY = Pattern.compile("[a-z]{2,3}");
     /**
+     * Every ISO 639-1 code, carried here because the phone's list can't be trusted to hold them
+     * all: Android 17's has no "tl", so Tagalog was refused with advice to type what it refused
+     * (#815). Whatever the phone's list adds is taken as well.
+     */
+    private static final String ISO_639_1 = "aa ab ae af ak am an ar as av ay az ba be bg bh bi bm bn bo"
+            + " br bs ca ce ch co cr cs cu cv cy da de dv dz ee el en eo es et eu fa ff fi fj fo fr fy ga"
+            + " gd gl gn gu gv ha he hi ho hr ht hu hy hz ia id ie ig ii ik io is it iu ja jv ka kg ki kj"
+            + " kk kl km kn ko kr ks ku kv kw ky la lb lg li ln lo lt lu lv mg mh mi mk ml mn mr ms mt my"
+            + " na nb nd ne ng nl nn no nr nv ny oc oj om or os pa pi pl ps pt qu rm rn ro ru rw sa sc sd"
+            + " se sg si sk sl sm sn so sq sr ss st su sv sw ta te tg th ti tk tl tn to tr ts tt tw ty ug"
+            + " uk ur uz ve vi vo wa wo xh yi yo za zh zu";
+    /**
      * Three-letter codes of the languages that have two-letter ones, mapped to those. TikTok
      * tags captions with the two letters, so "eng, spa" matched nothing and hid every English
      * and Spanish video the list was meant to keep.
      */
-    private static final java.util.Map<String, String> TWO_LETTER = twoLetterCodes();
+    private static final java.util.Map<String, String> TWO_LETTER = twoLetterCodes(Locale.getISOLanguages());
 
-    private static java.util.Map<String, String> twoLetterCodes() {
+    static java.util.Map<String, String> twoLetterCodes(String[] platform) {
         java.util.Map<String, String> codes = new java.util.HashMap<>();
-        for (String two : Locale.getISOLanguages()) {
+        // The carried codes first, so a language with an old spelling too ("he" and "iw") maps
+        // to the same one on every phone.
+        for (String two : isoLanguages(platform)) {
             try {
                 String three = new Locale(two).getISO3Language();
-                if (three.length() == 3) codes.put(three, two);
+                if (three.length() == 3 && !codes.containsKey(three)) codes.put(three, two);
             } catch (java.util.MissingResourceException ignored) {
                 // No three-letter form for this one; its two letters are the only spelling.
             }
         }
+        // A phone without "tl" may have no three-letter form for it either.
+        if (!codes.containsKey("tgl")) codes.put("tgl", "tl");
         // ISO 639-2 spells twenty of them a second way, the bibliographic codes, which the
         // platform's tables don't give: "ger" and "fre" are as likely to be typed as "deu".
         String[][] bibliographic = {{"alb", "sq"}, {"arm", "hy"}, {"baq", "eu"}, {"bur", "my"},
@@ -89,7 +105,7 @@ public final class CaptionLanguageFilter implements IFilter {
     public static String languageProblem(String value) {
         String bad = firstBadEntry(value);
         return bad == null ? null : L10n.f(
-                "%1$s isn't a language code, so no video would ever match it. Use two letters, like en, es or de.",
+                "%1$s isn't a language code, so no video would ever match it. Use a code like en, es or fil.",
                 bad);
     }
 
@@ -110,13 +126,25 @@ public final class CaptionLanguageFilter implements IFilter {
     /** The two-letter codes Android or TikTok may still spell the old way (Hebrew, Indonesian, Yiddish...). */
     private static final Set<String> OLD_TWO_LETTER = new java.util.HashSet<>(
             java.util.Arrays.asList("iw", "in", "ji", "jw", "mo", "sh"));
-    private static final Set<String> TWO_LETTER_LANGUAGES = twoLetterLanguages();
+    private static final Set<String> TWO_LETTER_LANGUAGES = twoLetterLanguages(Locale.getISOLanguages());
 
-    private static Set<String> twoLetterLanguages() {
-        Set<String> codes = new java.util.HashSet<>(java.util.Arrays.asList(Locale.getISOLanguages()));
-        codes.addAll(OLD_TWO_LETTER);
-        codes.addAll(java.util.Arrays.asList("he", "id", "yi", "jv"));
+    /** The carried ISO 639-1 codes, then any the phone's list adds. */
+    private static Set<String> isoLanguages(String[] platform) {
+        Set<String> codes = new LinkedHashSet<>(java.util.Arrays.asList(ISO_639_1.split(" ")));
+        if (platform != null) codes.addAll(java.util.Arrays.asList(platform));
         return codes;
+    }
+
+    /** Every two-letter code a language list takes, given the phone's own list. */
+    static Set<String> twoLetterLanguages(String[] platform) {
+        Set<String> codes = isoLanguages(platform);
+        codes.addAll(OLD_TWO_LETTER);
+        return Collections.unmodifiableSet(codes);
+    }
+
+    /** Whether two letters are a language code; Translate into takes the same ones. */
+    public static boolean isTwoLetterLanguage(String code) {
+        return code != null && TWO_LETTER_LANGUAGES.contains(code);
     }
 
     /**

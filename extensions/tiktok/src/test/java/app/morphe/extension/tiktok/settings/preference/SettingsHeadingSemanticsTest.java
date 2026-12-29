@@ -73,7 +73,13 @@ public class SettingsHeadingSemanticsTest {
             menu.setSelectable(false);
             View hero = menu.getView(null, null);
             TextView name = hero.findViewById(android.R.id.title);
-            assertTrue("the open category has no heading", isHeading(hero) || isHeading(name));
+            // The open category names itself in the bar now, which is the heading; its old head
+            // row is a bare spacer a screen reader passes over.
+            assertFalse("the spacer is a second heading", isHeading(hero) || isHeading(name));
+            assertEquals(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS, hero.getImportantForAccessibility());
+            TextView barName = SettingsHeaderPreference.master(activity, () -> { }, () -> { }).getView(null, null)
+                    .findViewWithTag(SettingsHeaderPreference.PAGE_NAME_TAG);
+            assertTrue("the bar's page name is not a heading", isHeading(barName));
             menu.setHero(false);
             menu.setSelectable(true);
             View link = menu.getView(hero, null);

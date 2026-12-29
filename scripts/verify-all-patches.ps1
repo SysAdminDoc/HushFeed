@@ -20,7 +20,9 @@
     ResourceTableCheck.java: every resource of every package has to resolve by its id with its
     type and each configuration's value, and every file and reference the patched values name
     has to be there. A failure names the id. What the patches rewrote, what the rebuild renamed
-    and what was added go in a report beside the result file.
+    and what was added go in a report beside the result file. PatchedReferenceCheck.java then
+    resolves every method and field reference the patched code added against the patched APK's
+    own classes, so a hook left on another build's member name fails here, not on a phone.
 
 .EXAMPLE
     scripts/verify-all-patches.ps1 -Apk C:\path\to\native-fixture.apk `
@@ -119,8 +121,16 @@ New-Item -ItemType Directory -Force -Path $runDir | Out-Null
 $out = Resolve-WithinRoot -Path (Join-Path $runDir 'verify-all.apk') -Root $workRoot
 $temp = Resolve-WithinRoot -Path (Join-Path $runDir 'verify-all-tmp') -Root $workRoot
 $result = Resolve-WithinRoot -Path (Join-Path $workRoot "verify-all-result-$runId.json") -Root $workRoot
+$needsInput = @(Get-PatchesNeedingInput -PatchList $catalog -Names $names)
+$unfilled = @($needsInput | Where-Object { -not $script:VerifyPatchInput.ContainsKey($_) })
+if ($unfilled.Count -gt 0) {
+    throw "No sample input for $($unfilled -join ', '). Add one to VerifyPatchInput in scripts/patch-target.ps1."
+}
 $enable = @()
-foreach ($name in $names) { $enable += '-e'; $enable += $name }
+foreach ($name in $names) {
+    $enable += '-e'; $enable += $name
+    if ($name -in $needsInput) { foreach ($assignment in $script:VerifyPatchInput[$name]) { $enable += '-O'; $enable += $assignment } }
+}
 $arguments = @('patch', '--exclusive', '--continue-on-error', '--unsigned', '-p', $Bundle,
     '-o', $out, '-t', $temp, '-r', $result)
 if ($forced) { $arguments += '-f' }
@@ -183,7 +193,25 @@ try {
         }
         $resourceOutput | ForEach-Object { Write-Host "[verify] $_" }
         Write-Host "[verify] resource report: $resourceReport"
+        # Every member a hook or the extension names has to exist in this build; a hook left on
+        # another build's name applies cleanly and throws NoSuchMethodError when TikTok runs it.
+        $referenceExitCode = 1
         if ($resourceExitCode -eq 0) {
+            $global:LASTEXITCODE = 0
+            $ErrorActionPreference = 'Continue'
+            try {
+                $referenceOutput = @(& $Java '-Xmx3g' '-cp' $DesktopJar (Join-Path $PSScriptRoot 'PatchedReferenceCheck.java') `
+                    $Apk $out 2>&1)
+                $referenceExitCode = $LASTEXITCODE
+            } finally {
+                $ErrorActionPreference = $preference
+            }
+            $referenceOutput | ForEach-Object { Write-Host "[verify] $_" }
+            if ($referenceExitCode -ne 0) {
+                Write-Warning "[verify] the patched code names members this build doesn't have (exit $referenceExitCode)."
+            }
+        }
+        if ($resourceExitCode -eq 0 -and $referenceExitCode -eq 0) {
             # This command uses each patch's default options. Selecting every patch must not
             # silently replace TikTok's native translations with English (#67). A run without
             # that patch, TikTok Lite's, leaves the packs alone and has none of TikTok's to check.
@@ -230,7 +258,7 @@ try {
             }
             Write-Host '[verify] success: every requested patch applied to a valid APK whose resource table holds every stock resource.'
             $exitCode = 0
-        } else {
+        } elseif ($resourceExitCode -ne 0) {
             Write-Warning "[verify] the patched resource table failed its check against the stock one (exit $resourceExitCode)."
         }
     }

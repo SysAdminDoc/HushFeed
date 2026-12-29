@@ -1,6 +1,11 @@
 package app.morphe.extension.tiktok.translation;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
+import static org.robolectric.Shadows.shadowOf;
+
+import android.os.Looper;
 
 import app.morphe.extension.shared.Utils;
 import app.morphe.extension.tiktok.settings.Settings;
@@ -32,6 +37,44 @@ public class AttachedCommentTranslationTest {
         Settings.COMMENT_BATCH_TRANSLATION.save(savedSwitch);
         Settings.COMMENT_TRANSLATION_TURNED_OFF.save(false);
         Settings.COMMENT_TRANSLATE_BUTTON_TURNED_ON.save(false);
+        Settings.COMMENT_TRANSLATE_BUTTON.resetToDefault();
+        CommentTranslateButton.toggleOn(false);
+    }
+
+    /**
+     * #815 on 48.4.2: with Auto translate comments off, the header's translate button turned
+     * TikTok's toggle on and nothing translated, not even after the sheet was opened again. On this
+     * path a comment waits for its controller to be asked, and only Auto translate asked.
+     */
+    @Test public void theHeadersButtonTranslatesTheCommentsOnScreenAndTheOnesAfter() {
+        Settings.COMMENT_BATCH_TRANSLATION.save(false);
+        CommentTranslateButton.onAutoTranslateChanged();
+        Settings.COMMENT_TRANSLATE_BUTTON.save(true);
+        Controller shown = new Controller(new Comment("es", false));
+        assertFalse(CommentTranslateButton.toggleOn(false));
+        CommentBatchTranslator.onTranslationControllerAttached(shown);
+        assertEquals("nothing asked while translation is off", 0, shown.translates);
+
+        // The header's tap: TikTok reads the toggle, reports the write, stores it and reads again.
+        CommentTranslateButton.toggleOn(false);
+        CommentTranslateButton.onToggleWritten(Boolean.TRUE, null);
+        assertTrue(CommentTranslateButton.toggleOn(true));
+        shadowOf(Looper.getMainLooper()).idle();
+        assertEquals("the comment already on screen is asked", 1, shown.translates);
+
+        Controller next = new Controller(new Comment("es", false));
+        CommentBatchTranslator.onTranslationControllerAttached(next);
+        assertEquals("a comment that attaches after it is asked too", 1, next.translates);
+
+        // Off from the header: TikTok resets the cells, and the next ones stay as written.
+        CommentTranslateButton.onToggleWritten(Boolean.FALSE, null);
+        assertFalse(CommentTranslateButton.toggleOn(false));
+        Controller after = new Controller(new Comment("es", false));
+        CommentBatchTranslator.onTranslationControllerAttached(after);
+        assertEquals(0, after.translates);
+
+        Settings.COMMENT_TRANSLATE_BUTTON.save(false);
+        assertFalse("the switch off leaves the header nothing to turn on", CommentTranslateButton.headerTranslates());
     }
 
     @Test public void aForeignCommentIsTranslatedOnceAndNotAskedAgainWhenItScrollsBackIn() {

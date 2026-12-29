@@ -182,14 +182,18 @@ public class TikTokSeesListTest {
             Settings.HIDE_VPN.save(true);
             TikTokPreferenceFragment home = attach(activity);
             View card = rendered(list(home), positionOf(list(home), RiskNoticePreference.KEY));
-            Button turnOff = card.findViewWithTag(RiskNoticePreference.TURN_OFF_TAG);
-            assertNotNull("the card has no Turn them all off", turnOff);
+            // The card is one sentence with Show them and Got it; the list it opens turns them off.
+            Button show = card.findViewWithTag(RiskNoticePreference.SHOW_TAG);
+            assertTrue(show.performClick());
+            idle();
+            AlertDialog listed = (AlertDialog) ShadowAlertDialog.getLatestAlertDialog();
+            Button turnOff = listed.getButton(DialogInterface.BUTTON_NEGATIVE);
             assertEquals("Turn them all off", String.valueOf(turnOff.getText()));
-            assertTrue(turnOff.getMinHeight() >= 48);
             assertTrue(turnOff.performClick());
             idle();
 
-            assertNull("Turn them all off asked first", ShadowAlertDialog.getLatestAlertDialog());
+            assertFalse("the list stayed open", listed.isShowing());
+            assertSame("Turn them all off asked first", listed, ShadowAlertDialog.getLatestAlertDialog());
             for (BooleanSetting setting : markedSwitches()) assertFalse(setting.key + " is still on", setting.get());
             assertTrue("a switch TikTok can't see was turned off", Settings.HIDE_VPN.get());
             assertEquals("Switches TikTok can see are off", banner(activity, "hushfeed_settings_action_message"));
@@ -204,7 +208,7 @@ public class TikTokSeesListTest {
             assertTrue(Settings.HIDE_VPN.get());
 
             for (BooleanSetting setting : markedSwitches()) setting.save(false);
-            assertTrue(turnOff.performClick());
+            TikTokSeesList.turnOff(activity, home.tiktokSees(RowMarks.TIKTOK_SEES));
             idle();
             assertEquals("None of them are on", banner(activity, "hushfeed_settings_action_message"));
             assertNull("a notice with nothing to undo offered Undo",
@@ -255,9 +259,9 @@ public class TikTokSeesListTest {
     }
 
     /**
-     * Got it shares the line with Show them and Turn them all off, at its end, so the card stays
-     * short enough for the home's first screen. Too narrow a line moves Got it down whole, and a
-     * right-to-left language mirrors the row.
+     * Got it shares the line with Show them, at its end, so the card stays short enough for the
+     * home's first screen. Too narrow a line moves Got it down whole, and a right-to-left language
+     * mirrors the row. Those two are the card's only buttons (HushGram's 2026-12-28 notice).
      */
     @Test public void theCardsButtonsShareOneLineWithGotItAtTheEnd() throws Exception {
         try (var owner = Robolectric.buildActivity(Window.class).setup().visible()) {
@@ -266,26 +270,21 @@ public class TikTokSeesListTest {
             TikTokPreferenceFragment home = attach(activity);
             View card = rendered(list(home), positionOf(list(home), RiskNoticePreference.KEY));
             Button show = card.findViewWithTag(RiskNoticePreference.SHOW_TAG);
-            Button turnOff = card.findViewWithTag(RiskNoticePreference.TURN_OFF_TAG);
             Button gotIt = card.findViewWithTag(RiskNoticePreference.BUTTON_TAG);
             assertNotNull(show);
-            assertNotNull(turnOff);
             assertNotNull("the card has no Got it", gotIt);
             assertTrue(gotIt.getMinHeight() >= 48);
             ViewGroup row = (ViewGroup) show.getParent();
             assertSame("the buttons sit in different rows", row, gotIt.getParent());
-            assertSame(row, turnOff.getParent());
-            assertEquals("Got it isn't on the line with the other two", show.getTop(), gotIt.getTop());
-            assertEquals(show.getTop(), turnOff.getTop());
+            assertEquals("the card has a button besides Show them and Got it", 2, row.getChildCount());
+            assertEquals("Got it isn't on the line with Show them", show.getTop(), gotIt.getTop());
             assertEquals("Show them doesn't start the line", 0, show.getLeft());
-            assertEquals("Turn them all off doesn't follow Show them", show.getRight(), turnOff.getLeft());
             assertEquals("Got it isn't at the line's end", row.getWidth(), gotIt.getRight());
             assertEquals("the row is taller than one line", gotIt.getHeight(), row.getHeight());
 
             int full = row.getWidth();
-            int narrow = show.getWidth() + turnOff.getWidth() + gotIt.getWidth() - 1;
+            int narrow = show.getWidth() + gotIt.getWidth() - 1;
             lay(row, narrow);
-            assertEquals(show.getTop(), turnOff.getTop());
             assertEquals("Got it didn't move down when it didn't fit", show.getBottom(), gotIt.getTop());
             assertEquals("Got it isn't at its line's end", narrow, gotIt.getRight());
             assertEquals(show.getHeight() + gotIt.getHeight(), row.getMeasuredHeight());
@@ -293,7 +292,6 @@ public class TikTokSeesListTest {
             row.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
             lay(row, full);
             assertEquals("Show them doesn't start a right-to-left line", full, show.getRight());
-            assertEquals(show.getLeft(), turnOff.getRight());
             assertEquals("Got it isn't at a right-to-left line's end", 0, gotIt.getLeft());
             assertEquals(show.getTop(), gotIt.getTop());
         }

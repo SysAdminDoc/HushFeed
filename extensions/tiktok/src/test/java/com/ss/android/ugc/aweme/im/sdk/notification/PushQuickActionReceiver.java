@@ -33,8 +33,17 @@ public class PushQuickActionReceiver extends BroadcastReceiver {
         if (callback != null) callback.accept(intent);
         Object answer = ANSWERS.isEmpty() ? ANSWER : ANSWERS.poll();
         if (answer == null) return;
+        if (answer == OLDER_SENDER) {
+            // TikTok's older sender: the patched reply says it handed the message over, and the
+            // send itself returns nothing.
+            AutoStreak.quickReplyHandedOver(this);
+            return;
+        }
         AutoStreak.quickReplyAnswered(this, answer);
     }
+
+    /** As {@link #ANSWER}: the reply goes through TikTok's older sender, which never answers. */
+    public static final Object OLDER_SENDER = new Object();
 
     public static void reset() {
         last = null;

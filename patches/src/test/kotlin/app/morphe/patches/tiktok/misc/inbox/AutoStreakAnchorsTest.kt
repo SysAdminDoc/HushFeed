@@ -308,6 +308,45 @@ class AutoStreakAnchorsTest {
         }
     }
 
+    @Test
+    fun `the quick reply's older sender tells the extension it took the message on each build`() {
+        // With im_send_msg_refactor off, the reply's message goes out through a sender that never
+        // answers, and every streak message read as unconfirmed (#626).
+        Fixtures.forEachDeclared { apk ->
+            val version = Fixtures.versionOf(apk)
+            val receiver = wanted(apk)[QUICK_REPLY_RECEIVER] ?: error("$version: no quick reply receiver")
+            val send = receiver.methods.single { QuickReplySendFingerprint.takes(it, receiver) }
+            val lookup = readyLookupIn(send).getOrElse { throw AssertionError("$version: ${it.message}") }
+            val answer = quickReplyAnswerIn(send, lookup).getOrElse { throw AssertionError("$version: ${it.message}") }
+            val handOver = quickReplyHandOverIn(send).getOrElse { throw AssertionError("$version: ${it.message}") }
+
+            val code = send.implementation!!.instructions.toList()
+            val addresses = code.runningFold(0) { at, instruction -> at + instruction.codeUnits }
+            val landings = send.branchLandings() +
+                send.implementation!!.tryBlocks.flatMap { block -> block.exceptionHandlers.map { it.handlerCodeAddress } }
+            assertFalse("$version: something lands right after the older send", addresses[handOver.sendIndex + 1] in landings)
+
+            val hooked = MutableMethod(send).also { hookQuickReply(it, answer, handOver) }
+            val after = hooked.implementation!!.instructions.toList()
+            fun calls(name: String) = after.indices.filter {
+                ((after[it] as? ReferenceInstruction)?.reference as? MethodReference)?.let { called ->
+                    called.definingClass == "Lapp/morphe/extension/tiktok/inbox/AutoStreak;" && called.name == name
+                } == true
+            }
+            assertEquals("$version: TikTok's answer is still read at both spots", 2, calls("quickReplyAnswered").size)
+            val call = calls("quickReplyHandedOver").single()
+            assertEquals("$version: straight after the older send",
+                (code[handOver.sendIndex] as ReferenceInstruction).reference.toString(),
+                (after[call - 2] as ReferenceInstruction).reference.toString())
+            val receiverRegister = send.implementation!!.registerCount - MethodUtil.getParameterRegisterCount(send)
+            val transfer = after[call - 1] as TwoRegisterInstruction
+            assertEquals(receiverRegister, transfer.registerB)
+            assertEquals(handOver.scratch, transfer.registerA)
+            assertEquals(handOver.scratch, (after[call] as FiveRegisterInstruction).registerC)
+            assertEquals("$version: TikTok's own next step follows", code[handOver.sendIndex + 1].opcode, after[call + 1].opcode)
+        }
+    }
+
     /** Every code address a branch, goto or switch case in the method lands on. */
     private fun Method.branchLandings(): Set<Int> {
         val code = implementation!!.instructions.toList()

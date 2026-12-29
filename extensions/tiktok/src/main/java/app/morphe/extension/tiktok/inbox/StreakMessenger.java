@@ -704,6 +704,29 @@ final class StreakMessenger {
         }
     }
 
+    /** Whether a quick reply in this process went through TikTok's older sender, for the report. */
+    static volatile boolean olderSenderSeen;
+
+    /**
+     * The quick reply handed the message to TikTok's older sender, which sends it and never says
+     * how it went (#626). TikTok 48.3.3 and 48.4.2 take that path when the account's
+     * {@code im_send_msg_refactor} setting is off, and then no answer ever comes: every message
+     * read as unconfirmed and was never tried again that day, Send it now included, while it had
+     * gone. A hand-off without an error is all there is to go on there, as it was before TikTok's
+     * answer was read.
+     */
+    static void quickReplyHandedOver(Object receiver) {
+        if (!(receiver instanceof BroadcastReceiver)) return;
+        Waiter waiter;
+        synchronized (waiters) {
+            waiter = waiters.remove(receiver);
+        }
+        if (waiter == null) return;
+        olderSenderSeen = true;
+        Logger.printInfo(() -> "Auto streak: TikTok's older sender took the quick reply, and it never answers");
+        waiter.settle(Answer.SENT);
+    }
+
     /**
      * Reads TikTok's answer by the names its message and error kept: a message says whether it
      * went ({@code isSuccessStatus}), an error carries a status message ({@code getStatusMsg}),

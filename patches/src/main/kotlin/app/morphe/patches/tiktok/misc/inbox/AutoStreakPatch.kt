@@ -326,37 +326,104 @@ internal fun quickReplyAnswerIn(method: Method, lookup: ReadyLookup): Result<Qui
     )
 }
 
+private const val ANSWERED = "$AUTO_STREAK->quickReplyAnswered(Ljava/lang/Object;Ljava/lang/Object;)V"
+
+/** Hands the extension what the quick reply's send returned, as it returns. */
+internal fun QuickReplyAnswer.hookAtSend(method: MutableMethod) {
+    method.addInstructionsWithLabels(
+        sendIndex + 2,
+        """
+            if-eq v$result, v$suspended, :morphe_streak_suspended
+            move-object/from16 v$scratch, p0
+            invoke-static {v$scratch, v$result}, $ANSWERED
+        """,
+        ExternalLabel("morphe_streak_suspended", method.getInstruction(sendIndex + 2)),
+    )
+}
+
+/** Hands the extension what the quick reply's suspended send returned, as it resumes. */
+internal fun QuickReplyAnswer.hookAtResume(method: MutableMethod) {
+    method.addInstructions(
+        resumeIndex,
+        """
+            move-object/from16 v$resumedScratch, p0
+            invoke-static {v$resumedScratch, v$resumedResult}, $ANSWERED
+        """,
+    )
+}
+
 /** Hands the extension what the quick reply's send returned, as it returns and as it resumes. */
 internal fun QuickReplyAnswer.hookInto(method: MutableMethod) {
-    val answered = "$AUTO_STREAK->quickReplyAnswered(Ljava/lang/Object;Ljava/lang/Object;)V"
-    val atSend = {
-        method.addInstructionsWithLabels(
-            sendIndex + 2,
-            """
-                if-eq v$result, v$suspended, :morphe_streak_suspended
-                move-object/from16 v$scratch, p0
-                invoke-static {v$scratch, v$result}, $answered
-            """,
-            ExternalLabel("morphe_streak_suspended", method.getInstruction(sendIndex + 2)),
-        )
-    }
-    val atResume = {
-        method.addInstructions(
-            resumeIndex,
-            """
-                move-object/from16 v$resumedScratch, p0
-                invoke-static {v$resumedScratch, v$resumedResult}, $answered
-            """,
-        )
-    }
     // The later spot first, so the earlier index still holds.
     if (resumeIndex > sendIndex) {
-        atResume()
-        atSend()
+        hookAtResume(method)
+        hookAtSend(method)
     } else {
-        atSend()
-        atResume()
+        hookAtSend(method)
+        hookAtResume(method)
     }
+}
+
+private const val REFERENCE_INFO = "Lcom/bytedance/im/core/proto/ReferenceInfo;"
+
+/**
+ * Where the quick reply hands its message to TikTok's older sender (#626), and a register free
+ * right after. With the account's `im_send_msg_refactor` setting off, the reply skips the send
+ * that returns a result and fills in a message on the older sender instead, the reply's
+ * reference info among it, then sends it with a call that returns nothing. No answer ever comes
+ * from that path, so the extension is told the hand-off happened.
+ */
+internal class QuickReplyHandOver(val sendIndex: Int, val scratch: Int)
+
+/** The quick reply's hand-off to the older sender, or a message saying which part is missing. */
+internal fun quickReplyHandOverIn(method: Method): Result<QuickReplyHandOver> {
+    fun missing(what: String) = Result.failure<QuickReplyHandOver>(IllegalStateException(what))
+    val instructions = method.implementation?.instructions?.toList() ?: return missing("the send has no body")
+    val builders = instructions.mapNotNull { instruction ->
+        instruction.getReference<MethodReference>()?.takeIf {
+            instruction.opcode == Opcode.INVOKE_INTERFACE && it.returnType == it.definingClass &&
+                it.parameterTypes.map(CharSequence::toString) == listOf(REFERENCE_INFO)
+        }?.definingClass
+    }.distinct()
+    if (builders.size != 1) return missing("${builders.size} older senders taking the reply's reference")
+    val sends = instructions.withIndex().filter { (_, instruction) ->
+        instruction.opcode == Opcode.INVOKE_INTERFACE && instruction.getReference<MethodReference>()?.let {
+            it.definingClass == builders.single() && it.parameterTypes.isEmpty() && it.returnType == "V"
+        } == true
+    }
+    if (sends.size != 1) return missing("${sends.size} sends on the older sender")
+    val sendIndex = sends.single().index
+    if (sendIndex + 1 >= instructions.size) return missing("the method ends at the older send")
+    if (AccessFlags.STATIC.isSet(method.accessFlags)) return missing("no receiver instance")
+    val receiver = method.implementation!!.registerCount - MethodUtil.getParameterRegisterCount(method)
+    if (instructions.any {
+            it is OneRegisterInstruction && (it.opcode.setsRegister() && it.registerA == receiver ||
+                it.opcode.setsWideRegister() && it.registerA + 1 == receiver)
+        }) return missing("the receiver register is overwritten")
+    val used = RegisterLiveness.of(method).liveInto(sendIndex + 1)
+    val scratch = (0 until minOf(16, receiver)).firstOrNull { it !in used }
+        ?: return missing("no scratch register after the older send")
+    return Result.success(QuickReplyHandOver(sendIndex, scratch))
+}
+
+/** Tells the extension the older sender took the message, right after its send. */
+internal fun QuickReplyHandOver.hookInto(method: MutableMethod) {
+    method.addInstructions(
+        sendIndex + 1,
+        """
+            move-object/from16 v$scratch, p0
+            invoke-static {v$scratch}, $AUTO_STREAK->quickReplyHandedOver(Ljava/lang/Object;)V
+        """,
+    )
+}
+
+/** All three of the quick reply's hooks, from the last spot back, so each earlier index still holds. */
+internal fun hookQuickReply(method: MutableMethod, answer: QuickReplyAnswer, handOver: QuickReplyHandOver) {
+    listOf<Pair<Int, (MutableMethod) -> Unit>>(
+        answer.sendIndex + 2 to answer::hookAtSend,
+        answer.resumeIndex to answer::hookAtResume,
+        handOver.sendIndex + 1 to handOver::hookInto,
+    ).sortedByDescending { it.first }.forEach { (_, hook) -> hook(method) }
 }
 
 private fun Element.child(tag: String, attributes: Map<String, String>): Element {
@@ -454,10 +521,15 @@ val autoStreakPatch = bytecodePatch(
         )
 
         // A streak message counts as sent only once TikTok's send says so (#626): the quick
-        // reply hands the extension what its send returned.
-        quickReplyAnswerIn(QuickReplySendFingerprint.method, lookup).getOrElse {
+        // reply hands the extension what its send returned, or that its older sender, which
+        // never answers, took the message.
+        val answer = quickReplyAnswerIn(QuickReplySendFingerprint.method, lookup).getOrElse {
             throw PatchException("Keep a streak going: the quick reply's send changed, ${it.message}.")
-        }.hookInto(QuickReplySendFingerprint.method)
+        }
+        val handOver = quickReplyHandOverIn(QuickReplySendFingerprint.method).getOrElse {
+            throw PatchException("Keep a streak going: the quick reply's older sender changed, ${it.message}.")
+        }
+        hookQuickReply(QuickReplySendFingerprint.method, answer, handOver)
 
         // Send a spark instead (#626): the chat's own spark send, copied into the stub, with
         // TikTok's send listener type for the extension to answer to. What the stubs did before

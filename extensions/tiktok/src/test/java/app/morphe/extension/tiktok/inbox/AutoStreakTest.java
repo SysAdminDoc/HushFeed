@@ -136,6 +136,7 @@ public class AutoStreakTest {
         ReflectionHelpers.setStaticField(AutoStreak.class, "notePeers", null);
         ReflectionHelpers.setStaticField(AutoStreak.class, "noteMiss", false);
         ReflectionHelpers.setStaticField(AutoStreak.class, "noteAt", 0L);
+        StreakMessenger.olderSenderSeen = false;
     }
 
     private static long at(int year, int month, int day, int hour, int minute) {
@@ -781,6 +782,30 @@ public class AutoStreakTest {
 
         assertTrue(sendNow().startsWith("Delivery unconfirmed: 2/2 chats."));
         assertEquals("nothing goes out twice", 2, PushQuickActionReceiver.RECEIVED.size());
+    }
+
+    /**
+     * With TikTok's im_send_msg_refactor setting off, the quick reply goes through TikTok's older
+     * sender, which never answers (#626). Every message went, yet read as unconfirmed, wasn't
+     * tried again, and Send it now sent nothing. The hand-off now counts as sent, and a chat with
+     * no message yet still gets one.
+     */
+    @Test public void aMessageTikToksOlderSenderTookCountsAsSent() throws Exception {
+        contacts("200", "100", "Friend.One", "Friend");
+        contacts("200", "101", "Friend.Two", "Two");
+        Settings.AUTO_STREAK.save(true);
+        Settings.AUTO_STREAK_RECIPIENT.save("@friend.one");
+        PushQuickActionReceiver.ANSWER = PushQuickActionReceiver.OLDER_SENDER;
+
+        String toast = sendNow();
+
+        assertTrue(toast, toast.startsWith("Sent to 1/1 chats."));
+        assertEquals(AutoStreak.Result.DISPATCHED, AutoStreak.state().recipient("friend.one").result);
+        assertTrue(String.join("\n", AutoStreak.Report.INSTANCE.lines()).contains("TikTok's older sender"));
+
+        Settings.AUTO_STREAK_RECIPIENT.save("@friend.one, @friend.two");
+        assertTrue(sendNow().startsWith("Sent to 2/2 chats."));
+        assertEquals("only the chat without today's message got one", 2, PushQuickActionReceiver.RECEIVED.size());
     }
 
     /**

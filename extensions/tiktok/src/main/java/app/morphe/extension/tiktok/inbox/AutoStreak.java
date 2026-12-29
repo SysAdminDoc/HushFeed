@@ -540,6 +540,15 @@ public final class AutoStreak {
         }
     }
 
+    /** From the quick reply, as it hands the message to TikTok's older sender, which never answers. */
+    public static void quickReplyHandedOver(Object receiver) {
+        try {
+            StreakMessenger.quickReplyHandedOver(receiver);
+        } catch (RuntimeException | LinkageError unreadable) {
+            Logger.printException(() -> "Auto streak: the older sender's hand-off unreadable", unreadable);
+        }
+    }
+
     /**
      * From {@link AutoStreakReceiver}: an alarm, a reboot, an update, a clock change or a working
      * connection coming back.
@@ -1349,6 +1358,9 @@ public final class AutoStreak {
                         + ", dispatch reserved today=" + day(now).equals(record.dispatchDay)) + own);
             }
             lines.add("Delivery: DISPATCHED once TikTok's send says it went, UNCONFIRMED when it never answered");
+            if (StreakMessenger.olderSenderSeen) {
+                lines.add("Quick reply: TikTok's older sender, which never answers, so a clean hand-off counts as sent");
+            }
             // The chats stay out: a missed try is its time, why and which of the day's tries.
             JSONArray kept = missed();
             lines.add("Missed tries kept: " + kept.length());

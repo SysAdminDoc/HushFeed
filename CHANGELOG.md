@@ -80,6 +80,7 @@ Every Hushfeed release, newest first.
 
 * The Morphe patcher pin moves to 2.9.2, with its checksums in the dependency verification file. It brings the same smali, ARSCLib and Kotlin as 2.9.1. Every other pin was already the newest stable release.
 * `scripts/walk-app.ps1` opens Hushfeed's settings search from the bar's search button and knows a page by its name in the bar.
+* `scripts/patch-for-device.ps1` leaves out a patch that needs something typed in (Remove chosen permissions' list) unless `-Option` gives it, instead of failing the whole build, and `scripts/verify-all-patches.ps1` runs such a patch with a sample value so every patch still gets applied.
 * **Docs:** Coming from Kveld in the README gives Kveld's current TikTok target (48.3.3 on v2.14.1) and its ten patches that share a name with Hushfeed's, Ghost Mode now among them, and says where Kveld's Watch LIVEs Unseen lives in Hushfeed.
 
 ## 0.90.0 (2026-12-23)

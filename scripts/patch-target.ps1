@@ -104,6 +104,34 @@ function Get-PackagePatchNames {
         } | ForEach-Object { [string]$_.name })
 }
 
+function Get-PatchesNeedingInput {
+    <#
+    The patches among $Names with a required option the catalog gives no default, like Remove chosen
+    permissions' list. The CLI fails such a patch, and without --continue-on-error the whole run,
+    unless a -O types the value in.
+    #>
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory = $true)][object]$PatchList,
+        [Parameter(Mandatory = $true)][AllowEmptyCollection()][string[]]$Names
+    )
+
+    @($PatchList.patches | Where-Object {
+            $_.name -in $Names -and @($_.options | Where-Object {
+                    $_ -and $_.required -and ($null -eq $_.default -or [string]::IsNullOrWhiteSpace([string]$_.default))
+                }).Count -gt 0
+        } | ForEach-Object { [string]$_.name })
+}
+
+<#
+What verify-all types into each patch that needs input, so it still runs every patch: a permission
+TikTok 48.4.2 and Lite 47.8.2 both ask for. A new patch with a required option and no default needs
+a line here, or verify-all stops before patching.
+#>
+$script:VerifyPatchInput = @{
+    'Remove chosen permissions' = @('permissions=READ_CONTACTS')
+}
+
 function Get-DeclaredPatchTargets {
     <# The advertised package and its exact versions, with every patch that declares it. #>
     [CmdletBinding()]

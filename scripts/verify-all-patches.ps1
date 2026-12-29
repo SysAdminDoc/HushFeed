@@ -119,8 +119,16 @@ New-Item -ItemType Directory -Force -Path $runDir | Out-Null
 $out = Resolve-WithinRoot -Path (Join-Path $runDir 'verify-all.apk') -Root $workRoot
 $temp = Resolve-WithinRoot -Path (Join-Path $runDir 'verify-all-tmp') -Root $workRoot
 $result = Resolve-WithinRoot -Path (Join-Path $workRoot "verify-all-result-$runId.json") -Root $workRoot
+$needsInput = @(Get-PatchesNeedingInput -PatchList $catalog -Names $names)
+$unfilled = @($needsInput | Where-Object { -not $script:VerifyPatchInput.ContainsKey($_) })
+if ($unfilled.Count -gt 0) {
+    throw "No sample input for $($unfilled -join ', '). Add one to VerifyPatchInput in scripts/patch-target.ps1."
+}
 $enable = @()
-foreach ($name in $names) { $enable += '-e'; $enable += $name }
+foreach ($name in $names) {
+    $enable += '-e'; $enable += $name
+    if ($name -in $needsInput) { foreach ($assignment in $script:VerifyPatchInput[$name]) { $enable += '-O'; $enable += $assignment } }
+}
 $arguments = @('patch', '--exclusive', '--continue-on-error', '--unsigned', '-p', $Bundle,
     '-o', $out, '-t', $temp, '-r', $result)
 if ($forced) { $arguments += '-f' }

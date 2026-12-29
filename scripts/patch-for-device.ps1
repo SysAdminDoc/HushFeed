@@ -106,6 +106,14 @@ foreach ($excluded in $Exclude) {
     if ($excluded -notin ($catalog.patches | ForEach-Object { $_.name })) { throw "No patch named '$excluded' to exclude." }
 }
 if ($Exclude.Count -gt 0) { Write-Host "[device] leaving out: $($Exclude -join ', ')" }
+# A patch that needs something typed in (Remove chosen permissions' list) runs only when an -Option
+# gives it; otherwise the CLI fails it and the whole build with it.
+$optionPatches = @($Option | ForEach-Object { ($_ -split '\|', 2)[0] })
+$waiting = @(Get-PatchesNeedingInput -PatchList $catalog -Names $names | Where-Object { $_ -notin $optionPatches })
+if ($waiting.Count -gt 0) {
+    $names = @($names | Where-Object { $_ -notin $waiting })
+    Write-Host "[device] leaving out $($waiting -join ', '): each needs an option typed in (-Option '<patch>|<key>=<value>')"
+}
 $dependencyNames = @(Get-PatchDependencyNames -PatchList $catalog -RequestedNames $names)
 $auditBundleHash = (Get-FileHash -LiteralPath $bundle -Algorithm SHA256).Hash.ToLowerInvariant()
 $auditInputHash = (Get-FileHash -LiteralPath $Apk -Algorithm SHA256).Hash.ToLowerInvariant()

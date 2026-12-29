@@ -37,8 +37,13 @@ public final class ShortcutGlyph extends Drawable {
         return image;
     }
 
-    /** The last eight are only in the menu on a held tab ({@link TabHoldMenu}). */
-    enum Kind { CLOCK, BELL, BOOKMARK, GEAR, PERSON, PEOPLE, FEED, CHECKS, SWITCH, PLUS, REFRESH, IMAGE_SEARCH }
+    /** The first row is for {@link ShortcutBottomTab}, then {@link TabHoldMenu}, {@link VideoBottomButtons} and {@link BottomBarLayout}. */
+    enum Kind {
+        CLOCK, BELL, BOOKMARK, GEAR,
+        PERSON, PEOPLE, FEED, CHECKS, SWITCH, PLUS, REFRESH, IMAGE_SEARCH,
+        HEART, BUBBLE, ARROW,
+        HOUSE, INBOX, BAG, COMPASS, PLANET
+    }
 
     private final Kind kind;
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -58,6 +63,18 @@ public final class ShortcutGlyph extends Drawable {
 
     Kind kind() {
         return kind;
+    }
+
+    /** Whether the mark is filled in, as a liked video's heart is. */
+    void setFilled(boolean filled) {
+        Paint.Style style = filled ? Paint.Style.FILL_AND_STROKE : Paint.Style.STROKE;
+        if (paint.getStyle() == style) return;
+        paint.setStyle(style);
+        invalidateSelf();
+    }
+
+    boolean isFilled() {
+        return paint.getStyle() != Paint.Style.STROKE;
     }
 
     void setColor(int color) {
@@ -181,6 +198,100 @@ public final class ShortcutGlyph extends Drawable {
                 float tipY = y - radius * 0.71f;
                 canvas.drawLine(tipX, tipY, tipX, tipY - side * 0.17f, paint);
                 canvas.drawLine(tipX, tipY, tipX - side * 0.17f, tipY, paint);
+                break;
+            }
+            case HEART: {
+                path.rewind();
+                path.moveTo(x, top + side * 0.84f);
+                path.cubicTo(left + side * 0.3f, top + side * 0.68f, left + side * 0.12f, top + side * 0.52f,
+                        left + side * 0.12f, top + side * 0.38f);
+                path.cubicTo(left + side * 0.12f, top + side * 0.14f, left + side * 0.4f, top + side * 0.1f,
+                        x, top + side * 0.3f);
+                path.cubicTo(left + side * 0.6f, top + side * 0.1f, left + side * 0.88f, top + side * 0.14f,
+                        left + side * 0.88f, top + side * 0.38f);
+                path.cubicTo(left + side * 0.88f, top + side * 0.52f, left + side * 0.7f, top + side * 0.68f,
+                        x, top + side * 0.84f);
+                path.close();
+                canvas.drawPath(path, paint);
+                break;
+            }
+            case BUBBLE: {
+                // A round bubble with its tail at the lower left, and three dots in it.
+                oval.set(left + side * 0.12f, top + side * 0.14f, left + side * 0.88f, top + side * 0.76f);
+                path.rewind();
+                path.arcTo(oval, 150, 330, true);
+                path.lineTo(left + side * 0.26f, top + side * 0.88f);
+                path.close();
+                canvas.drawPath(path, paint);
+                for (int dot = -1; dot <= 1; dot++) {
+                    canvas.drawPoint(x + dot * side * 0.17f, top + side * 0.45f, paint);
+                }
+                break;
+            }
+            case ARROW: {
+                path.rewind();
+                path.moveTo(left + side * 0.54f, top + side * 0.18f);
+                path.lineTo(left + side * 0.88f, top + side * 0.48f);
+                path.lineTo(left + side * 0.54f, top + side * 0.78f);
+                path.lineTo(left + side * 0.54f, top + side * 0.6f);
+                path.quadTo(left + side * 0.26f, top + side * 0.58f, left + side * 0.12f, top + side * 0.82f);
+                path.quadTo(left + side * 0.16f, top + side * 0.4f, left + side * 0.54f, top + side * 0.36f);
+                path.close();
+                canvas.drawPath(path, paint);
+                break;
+            }
+            case HOUSE: {
+                path.rewind();
+                path.moveTo(left + side * 0.16f, top + side * 0.46f);
+                path.lineTo(x, top + side * 0.16f);
+                path.lineTo(left + side * 0.84f, top + side * 0.46f);
+                path.lineTo(left + side * 0.84f, top + side * 0.84f);
+                path.lineTo(left + side * 0.16f, top + side * 0.84f);
+                path.close();
+                canvas.drawPath(path, paint);
+                canvas.drawLine(x, top + side * 0.62f, x, top + side * 0.84f, paint);
+                break;
+            }
+            case INBOX: {
+                oval.set(left + side * 0.14f, top + side * 0.18f, left + side * 0.86f, top + side * 0.74f);
+                path.rewind();
+                path.addRoundRect(oval, side * 0.14f, side * 0.14f, Path.Direction.CW);
+                canvas.drawPath(path, paint);
+                canvas.drawLine(left + side * 0.42f, top + side * 0.74f, x, top + side * 0.86f, paint);
+                canvas.drawLine(x, top + side * 0.86f, left + side * 0.58f, top + side * 0.74f, paint);
+                canvas.drawLine(left + side * 0.34f, top + side * 0.46f, left + side * 0.66f, top + side * 0.46f, paint);
+                break;
+            }
+            case BAG: {
+                path.rewind();
+                path.moveTo(left + side * 0.22f, top + side * 0.34f);
+                path.lineTo(left + side * 0.78f, top + side * 0.34f);
+                path.lineTo(left + side * 0.84f, top + side * 0.86f);
+                path.lineTo(left + side * 0.16f, top + side * 0.86f);
+                path.close();
+                canvas.drawPath(path, paint);
+                oval.set(left + side * 0.36f, top + side * 0.12f, left + side * 0.64f, top + side * 0.56f);
+                canvas.drawArc(oval, 180, 180, false, paint);
+                break;
+            }
+            case COMPASS: {
+                canvas.drawCircle(x, y, side * 0.37f, paint);
+                path.rewind();
+                path.moveTo(left + side * 0.66f, top + side * 0.34f);
+                path.lineTo(left + side * 0.56f, top + side * 0.56f);
+                path.lineTo(left + side * 0.34f, top + side * 0.66f);
+                path.lineTo(left + side * 0.44f, top + side * 0.44f);
+                path.close();
+                canvas.drawPath(path, paint);
+                break;
+            }
+            case PLANET: {
+                canvas.drawCircle(x, y, side * 0.26f, paint);
+                canvas.save();
+                canvas.rotate(-25, x, y);
+                oval.set(x - side * 0.44f, y - side * 0.13f, x + side * 0.44f, y + side * 0.13f);
+                canvas.drawArc(oval, -35, 250, false, paint);
+                canvas.restore();
                 break;
             }
             case IMAGE_SEARCH: {

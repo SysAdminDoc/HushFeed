@@ -523,8 +523,6 @@ Disable	تعطيل
 Stop analytics and tracking	إيقاف التحليلات والتتبع
 Long-press Home for Hushfeed settings	اضغط باستمرار على «الرئيسية» لفتح إعدادات Hushfeed
 Press and hold the Home tab to open these settings. A tap on Home works as before.	اضغط باستمرار على تبويب Home لفتح هذه الإعدادات. النقر على Home يعمل كما في السابق.
-Search instead of Home	البحث بدلاً من الرئيسية
-The Home tab becomes a search button. Its icon and name say Search, and a tap opens TikTok's search instead of For You. TikTok starts on Inbox, or on Profile when Inbox is hidden, so the feed doesn't play when you open it.	يتحول تبويب الرئيسية إلى زر بحث. تعرض أيقونته واسمه «بحث»، والنقر عليه يفتح بحث TikTok بدلا من «لك». يبدأ TikTok على «صندوق الوارد»، أو على «الملف الشخصي» عندما يكون «صندوق الوارد» مخفيا، حتى لا تعمل الخلاصة عند فتحه.
 Keep For You on a Home tap	إبقاء لك عند النقر على الرئيسية
 Keep For You on a pull down	إبقاء لك عند السحب للأسفل
 Keep long press from quick sharing	امنع الضغط المطول من المشاركة السريعة
@@ -2373,12 +2371,6 @@ Turn off swipe to reply	إيقاف التمرير للرد
 Swiping a message sideways no longer starts a reply to it. Taps and long presses work as before.	لم يعد سحب الرسالة جانبًا يبدأ الرد عليها. النقرات والضغط المطول يعملان كما في السابق.
 Hide the bottom tab names	إخفاء أسماء التبويبات السفلية
 The words under the bottom tab icons go away. The icons stay, and each tab opens what it always did.	تختفي الكلمات الموجودة أسفل أيقونات التبويب السفلية. تبقى الأيقونات، وكل تبويب يفتح ما كان يفتحه دائما.
-Home tab name	اسم تبويب الرئيسية
-Friends tab name	اسم تبويب الأصدقاء
-Inbox tab name	اسم تبويب صندوق الوارد
-Profile tab name	اسم تبويب الملف الشخصي
-Shop tab name	اسم تبويب المتجر
-A name of your own under this tab's icon. Leave it empty to keep TikTok's.	اسم خاص بك تحت أيقونة هذا التبويب. اتركه فارغا للاحتفاظ باسم TikTok.
 Hide TikTok's wind-down screens	إخفاء شاشات الاسترخاء من TikTok
 Stops the bedtime wind-down, the breathing exercise and the daily limit screen TikTok puts over the feed. Works only on accounts TikTok knows belong to adults. Teen accounts, and ones a parent links with Family Pairing, keep them. With Leave when TikTok says time is up on, the daily limit screen still shows so that switch can work.	يوقف التهدئة قبل النوم، وتمرين التنفس، وشاشة الحد اليومي التي يعرضها TikTok فوق الخلاصة. يعمل فقط على الحسابات التي يعرف TikTok أنها لبالغين. حسابات المراهقين، وتلك التي يربطها أحد الوالدين عبر Family Pairing، تحتفظ بها. عند تفعيل «اخرج عندما يقول TikTok أن الوقت انتهى»، تظل شاشة الحد اليومي تظهر حتى يعمل هذا المفتاح.
 Hide Footnotes	إخفاء Footnotes
@@ -2531,8 +2523,6 @@ Hushfeed	Hushfeed
 Open Hushfeed settings	فتح إعدادات Hushfeed
 Several photos in one comment	عدة صور في تعليق واحد
 Scrolling comments on videos	تعليقات متحركة فوق الفيديو
-See-through bottom bar	شريط سفلي شفاف
-Let the video reach the bottom of the screen on the main feed and show the tabs over it with no bar behind them.	اجعل الفيديو يصل إلى أسفل الشاشة في الخلاصة الرئيسية واعرض علامات التبويب فوقه بدون شريط خلفها.
 LIVE chat auto-translate	ترجمة تلقائية لدردشة LIVE
 
 The Translate comments button in a LIVE room also needs a Japanese SIM. Turn on Override SIM details in Hushfeed settings > Region, set SIM country preset to Japan, NTT DOCOMO (44010), then restart TikTok.	زر «ترجمة التعليقات» في غرفة LIVE يحتاج أيضًا إلى شريحة SIM يابانية. فعّل تجاوز تفاصيل SIM في إعدادات Hushfeed > المنطقة، واضبط إعداد الدولة لبطاقة SIM على Japan، NTT DOCOMO (44010)، ثم أعد تشغيل TikTok.
@@ -2628,11 +2618,9 @@ Close TikTok's Get Coins page and its coin package sheets as they open, so no co
 Hide Balance from the menu your profile's top right button opens. Your coins and gifts stay as they are.	أخف الرصيد من القائمة التي يفتحها الزر أعلى يمين ملفك الشخصي. عملاتك وهداياك تبقى كما هي.
 See-through status bar	شريط حالة شفاف
 Let the video reach the top of the screen, with the clock and status icons over it. Works on the main feed and on videos you open from search, a profile or your Liked and Favorites. The tabs at the top stay where they are.	يتيح للفيديو أن يصل إلى أعلى الشاشة، مع ظهور الساعة وأيقونات الحالة فوقه. يعمل في الخلاصة الرئيسية وفي الفيديوهات التي تفتحها من البحث أو من ملف شخصي أو من الإعجابات والمفضلة. تبقى علامات التبويب في الأعلى مكانها.
-Floating bottom bar	شريط سفلي عائم
-Show the main feed's tabs on a rounded, see-through dark pill that floats over the video. Needs See-through bottom bar.	اعرض تبويبات الخلاصة الرئيسية على كبسولة مستديرة شفافة داكنة تطفو فوق الفيديو. يتطلب شريط سفلي شفاف.
-Liquid glass look	مظهر الزجاج السائل
-Draw the main feed's floating pill as glass, lighter and more see-through, with a bright rim along its top edge. Needs Floating bottom bar.	ارسم الكبسولة العائمة في الخلاصة الرئيسية كزجاج، أخف وأكثر شفافية، مع حافة ساطعة على طول حافتها العلوية. يتطلب شريط سفلي عائم.
 Glass lens on the current tab	عدسة زجاجية على التبويب الحالي
+Pill width	عرض الشريط
+How much of the main feed's width the floating pill takes, folded or unfolded. The tabs move closer together on a narrower pill.	مقدار ما تشغله الكبسولة العائمة من عرض الخلاصة الرئيسية، والهاتف مطوي أو مفتوح. تتقارب التبويبات كلما ضاقت الكبسولة.
 Pill height	ارتفاع الشريط
 Compact	مضغوط
 Standard	قياسي
@@ -2644,23 +2632,17 @@ Glass opacity	شفافية الزجاج
 Most see-through	الأكثر شفافية
 More see-through	أكثر شفافية
 Frosted	مصنفر
-On the main feed, a raised bubble of glass sits behind the tab you're on and slides to the next tab you pick. Works on any bottom bar, with or without Liquid glass look.	في الخلاصة الرئيسية، توجد فقاعة زجاجية بارزة خلف التبويب الذي أنت فيه وتنزلق إلى التبويب التالي الذي تختاره. يعمل مع أي شريط سفلي، مع مظهر الزجاج السائل أو بدونه.
 Slide across the tabs	التمرير عبر التبويبات
-On the main feed, slide a finger along the tabs and the lens follows it. Let go and that tab opens. Taps and long presses work as before. Needs Glass lens on the current tab.	في الخلاصة الرئيسية، مرر إصبعك على التبويبات وستتبعه العدسة. اترك إصبعك وسيفتح هذا التبويب. النقرات والضغط المطول يعملان كما في السابق. يتطلب عدسة زجاجية على التبويب الحالي.
 Liquid glass when held	زجاج سائل عند الإمساك
-On the main feed, hold a finger on the tabs and the glass lens slides under it and swells, the tab beneath it grows, and they wobble back when you let go. On Android 13 and up the tabs bend at the lens's edge and split into color, and with Blur the video behind the bar so does the video. Needs Glass lens on the current tab.	في الخلاصة الرئيسية، أبقِ إصبعك على التبويبات فتنزلق العدسة الزجاجية تحته وتنتفخ، ويكبر التبويب الذي تحتها، ثم تعود متمايلة عندما ترفع إصبعك. على Android 13 وأحدث تنحني التبويبات عند حافة العدسة وتنقسم إلى ألوان، ومع ضبابية الفيديو خلف الشريط يحدث ذلك للفيديو أيضًا. يتطلب عدسة زجاجية على التبويب الحالي.
 Haptics on the tabs	الاهتزاز على التبويبات
-On the main feed, a light tick each time the glass lens passes a tab, as it slides after a tap or under your finger. Needs Glass lens on the current tab.	في الخلاصة الرئيسية، صوت نقرة خفيفة في كل مرة تمر فيها العدسة الزجاجية فوق تبويب، أثناء انزلاقها بعد النقر أو تحت إصبعك. يتطلب «عدسة زجاجية على التبويب الحالي».
 Haptic style	نمط الاهتزاز
 Short pulse	نبضة قصيرة
 Phone's click	نقرة الهاتف
 Soft tick	نقرة خفيفة
 Full tick	نقرة كاملة
 The tick on the main feed's tabs. Short pulse is one quick tap of the motor. Phone's click is the click your phone makes elsewhere. Soft tick rings a little longer. Full tick is the phone's strongest tick.	النقرة على تبويبات الخلاصة الرئيسية. النبضة القصيرة هي ضغطة سريعة واحدة على المحرك. نقرة الهاتف هي النقرة التي يصدرها هاتفك في أماكن أخرى. النقرة الناعمة ترن لفترة أطول قليلاً. النقرة الكاملة هي أقوى نقرة في الهاتف.
-Blur strength	قوة الضبابية
 Soft blur	تمويه ناعم
 Strong blur	تمويه قوي
-How much the video behind the glass pill on the main feed is blurred.	مدى تعتيم الفيديو خلف الحبة الزجاجية في الخلاصة الرئيسية.
 # context: a switch on the Comments page. Language, Settings and privacy and App language are TikTok's own labels: its language page, the menu that page sits in, and the page's first row
 Bring back TikTok's translation	استعادة ترجمة TikTok
 Brings back the translation rows on TikTok's Language page, under Settings and privacy, for accounts that only see App language there.	يعيد صفوف الترجمة في صفحة اللغة في TikTok، ضمن الإعدادات والخصوصية، للحسابات التي ترى هناك لغة التطبيق فقط.
@@ -2716,7 +2698,6 @@ Sorts the videos on a sound's page the same way, loading up to %1$s of them whil
 Same as profile grids	مثل شبكات الملف الشخصي
 Sort this grid	فرز هذه الشبكة
 Blur the video behind the bar	ضبابية الفيديو خلف الشريط
-Blur the part of the video that sits behind the glass pill on the main feed, so it looks like frosted glass. Needs Liquid glass look and Android 12 and up.	يجعل الجزء من الفيديو الذي يقع خلف الكبسولة الزجاجية في الخلاصة الرئيسية ضبابيا، بحيث يبدو كزجاج مصنفر. يتطلب «مظهر الزجاج السائل» ونظام Android 12 أو أحدث.
 LIVE recording source	مصدر تسجيل LIVE
 Stream only	البث فقط
 Screen	الشاشة
@@ -2994,7 +2975,6 @@ In the menu: %1$s	في القائمة: %1$s
 Nothing in the menu.	لا شيء في القائمة.
 Your other feed tabs	تبويبات الخلاصة الأخرى لديك
 Hidden feed tabs in the Home menu	تبويبات الخلاصة المخفية في قائمة «الرئيسية»
-Feed tabs you turned off above stay in the Home menu, with no name above the feed. Swiping between the feeds reaches them too. Restart TikTok to apply this.	تبقى تبويبات الخلاصة التي أوقفتها أعلاه في قائمة «الرئيسية» من دون اسم فوق الخلاصة. ويصل إليها التمرير بين الخلاصات أيضًا. أعد تشغيل TikTok لتطبيق هذا.
 Show read receipts	إظهار إيصالات القراءة
 Hushfeed settings	إعدادات Hushfeed
 Compact long-press menu everywhere	قائمة ضغط مطول مضغوطة في كل مكان
@@ -3098,9 +3078,6 @@ Offer Audio only in LIVE quality	إتاحة خيار «الصوت فقط» في 
 Audio only	الصوت فقط
 Adds Audio only to a LIVE's Video quality list. The room plays its sound without the picture, which uses much less data, until you pick another quality or leave. Recording from the stream still saves the video.	يضيف «الصوت فقط» إلى قائمة جودة الفيديو في LIVE. تشغل الغرفة صوتها بدون الصورة، ما يستهلك بيانات أقل بكثير، حتى تختار جودة أخرى أو تغادر. التسجيل من البث يحفظ الفيديو أيضًا.
 Pick a video quality to record the screen	اختر جودة فيديو لتسجيل الشاشة
-Discover in the bottom bar	اكتشف في الشريط السفلي
-Discover takes the place of Friends in the bottom bar, the way TikTok lays it out in some countries. Your region and your feed stay as they are.	يحل اكتشف محل الأصدقاء في الشريط السفلي، بالطريقة التي يرتبها TikTok في بعض البلدان. تبقى منطقتك وخلاصتك كما هي.
-# context: what screen readers say for a setting an update added, next to its blue dot; %1$s is the setting's title (#349)
 %1$s, new	%1$s، جديد
 Startup message	رسالة بدء التشغيل
 Show a message of your own each time TikTok opens.	إظهار رسالة خاصة بك عند كل فتح لـ TikTok.
@@ -3117,11 +3094,8 @@ Don't show again	لا تظهر مجددا
 # context: a switch under See-through bottom bar; it stops the video blinking as it slides under the clear tab bar
 Stop the blink under the bar	إيقاف الوميض أسفل الشريط
 Pages under the bar	الصفحات أسفل الشريط
-If the feed's video blinks as you swipe with See-through bottom bar on, this draws it inside TikTok instead of on a layer of its own. It can use a little more battery. Needs See-through bottom bar.	إذا كان فيديو الخلاصة يومض أثناء التمرير مع تفعيل شريط سفلي شفاف، فهذا يرسمه داخل TikTok بدلًا من طبقة خاصة به. قد يستهلك بطارية أكثر قليلًا. يتطلب شريط سفلي شفاف.
-Lets Profile, Inbox, Home's Community grid and other pages that stop above the tabs run on under the see-through bar, so they show through it in place of the black or white band. Their last row still scrolls up clear of the tabs. Needs See-through bottom bar.	يجعل الملف الشخصي والبريد الوارد وشبكة المجتمع في الرئيسية والصفحات الأخرى التي تنتهي فوق علامات التبويب تمتد أسفل الشريط الشفاف، فتظهر من خلاله بدلًا من الشريط الأسود أو الأبيض. ويظل آخر صف قابلًا للتمرير إلى ما فوق علامات التبويب. يتطلب شريط سفلي شفاف.
 # context: a switch under Blur the video behind the bar; the glass tab bar's rim bends the blurred video like a lens edge
 Bend the video at the edges	ثني الفيديو عند الحواف
-The glass pill's edges bend the blurred feed video behind them, like the rim of real glass, and its colors come through a little richer. Needs Blur the video behind the bar and Android 13 and up.	حواف الكبسولة الزجاجية تكسر فيديو الخلاصة الضبابي خلفها، مثل حافة زجاج حقيقي، وتظهر ألوانها أغنى قليلًا. يتطلب ضبابية الفيديو خلف الشريط وAndroid 13 أو أحدث.
 # context: Inbox settings, the switch that hides the On this day memory TikTok puts first in the stories tray. On this day is TikTok's own name for it, kept in English like Footnotes.
 Hide On this day	إخفاء On this day
 The On this day memory at the front of the stories tray goes, and the stories after it move into its place. Nothing is deleted.	تختفي ذكرى On this day الموجودة في مقدمة شريط القصص، وتنتقل القصص التي بعدها إلى مكانها. لا يتم حذف أي شيء.
@@ -3202,9 +3176,6 @@ Top	البداية
 End	النهاية
 # context: Row title of the Feed tabs choice that picks which of TikTok's icon sets the bottom bar draws
 Bottom bar icons	أيقونات الشريط السفلي
-# context: Note under that choice
-TikTok tests more than one set of icons for the bottom bar. Pick one here, or leave it to TikTok.	يختبر TikTok أكثر من مجموعة أيقونات للشريط السفلي. اختر واحدة هنا، أو اترك الأمر لـ TikTok.
-# context: Choice value for the bottom bar's icons, one of TikTok's newer icon sets
 New style 1	النمط الجديد 1
 # context: Choice value for the bottom bar's icons, TikTok's other newer icon set
 New style 2	النمط الجديد 2
@@ -3856,11 +3827,6 @@ Stopped because you left the list	توقف لأنك غادرت القائمة
 Stopped. TikTok asked for a check.	توقف. طلب TikTok إجراء تحقق.
 # context: Toast when the list's error page came up while it loaded; what loaded is still saved
 Stopped. TikTok showed an error.	توقف. أظهر TikTok خطأ.
-# context: Feed tabs row title: TikTok's Community top tab moves to the bottom bar
-Community in the bottom bar	المجتمع في الشريط السفلي
-# context: Summary of the row above; Friends and Discover are TikTok's names for the bottom tabs that usually sit in that second spot
-Community leaves the tabs at the top of the feed and gets a button in the bottom bar, with TikTok's own icon for it. TikTok only lets it sit in the second spot, so it takes the place of Friends or Discover there.	يغادر «المجتمع» التبويبات أعلى الخلاصة ويحصل على زر في الشريط السفلي، بأيقونة TikTok الخاصة به. لا يسمح TikTok بوضعه إلا في الخانة الثانية، لذا يحل هناك محل الأصدقاء أو اكتشف.
-# context: Inbox settings row title; opens a checklist of notification kinds the red count or dot on TikTok's Inbox tab, and the bubble over it, don't count
 Leave out of the Inbox badge	استبعاد من شارة صندوق الوارد
 # context: Summary of the row above; the badge is the red count or dot on TikTok's Inbox tab, the bubble the one that pops up over it when TikTok opens
 Pick which notifications the Inbox badge and the bubble over it don't count. They still show in your Inbox. This applies the next time a count comes in.	اختر الإشعارات التي لا تحسبها شارة صندوق الوارد والفقاعة فوقه. ستظل تظهر في صندوق الوارد. يسري هذا عند وصول العدد التالي.
@@ -3906,10 +3872,8 @@ Hide Not interested	إخفاء «غير مهتم»
 Removes Not interested from the share sheet, so a stray press can't change your For You feed.	يزيل «غير مهتم» من قائمة المشاركة، حتى لا تغيّر نقرة خاطئة صفحة «لك».
 # context: Settings > Interface, a switch under Liquid glass look that lights the glass pill's rim from the top left
 Light the glass rim	إضاءة حافة الزجاج
-Light the main feed's glass pill from the top left, so its rim shines on the curve facing the light and stays faint where it turns away, in place of the plain bright line along the top. Needs Liquid glass look and Android 13 and up.	أضئ الكبسولة الزجاجية في الخلاصة الرئيسية من أعلى اليسار، فتلمع حافتها عند الانحناء المواجه للضوء وتبقى خافتة حيث تبتعد عنه، بدلًا من الخط الساطع البسيط على طول الحافة العلوية. يتطلب مظهر الزجاج السائل وAndroid 13 أو أحدث.
 # context: Settings > Interface, a switch under Liquid glass look that makes the glass pill swell and light up under a held finger and squish while the feed scrolls
 Glass bar motion	حركة شريط الزجاج
-The main feed's glass pill swells a little when you press and hold anywhere on it, lighting up under your finger, and squishes while the feed scrolls, then springs back. Needs Liquid glass look and Android 13 and up.	تنتفخ الكبسولة الزجاجية في الخلاصة الرئيسية قليلًا عند الضغط مطولًا في أي مكان عليها وتضيء تحت إصبعك، وتنضغط أثناء تمرير الخلاصة ثم ترتد إلى شكلها. يتطلب مظهر الزجاج السائل وAndroid 13 أو أحدث.
 # context: Settings > Playback, a switch under the hold speed rows that draws TikTok's pull-down lock prompt as a dark see-through pill like the Floating bottom bar
 See-through lock prompt	تلميح قفل شفاف
 Draws the prompt to pull down and lock the hold speed like the floating bottom bar, a dark see-through pill, so the video shows behind it. It still turns white once letting go locks.	يرسم تلميح السحب للأسفل لقفل سرعة التثبيت مثل الشريط السفلي العائم، كبسولة داكنة شفافة، فيظهر الفيديو من خلفه. يبقى يتحول إلى الأبيض عندما يصبح الإفلات قفلًا.
@@ -3927,11 +3891,6 @@ Comment panel width	عرض لوحة التعليقات
 How much of the window's width the comments take while they're beside the video. Use 0 for TikTok's width, or %1$d to %2$d percent. Restart TikTok to apply this.	مقدار ما تأخذه التعليقات من عرض النافذة حين تكون بجانب الفيديو. استخدم 0 لعرض TikTok، أو من %1$d إلى %2$d بالمئة. أعد تشغيل TikTok لتطبيق هذا.
 # context: What Comment panel width shows when it's 0: TikTok picks the panel's width itself
 TikTok's width	عرض TikTok
-# context: Feed tabs row title: a Search tab added after the last bottom tab that opens TikTok's search
-Search in the bottom bar	البحث في الشريط السفلي
-# context: Summary of the row above; Home, Friends, Inbox and Profile are TikTok's names for its bottom tabs, and Search instead of Home is the Feed tabs row just above this one
-Adds a Search tab after your last bottom tab. A tap opens TikTok's search, and Home, Friends, Inbox and Profile stay where they are. Search instead of Home replaces it while that's on.	يضيف تبويب «بحث» بعد آخر تبويب في الشريط السفلي. النقر عليه يفتح بحث TikTok، وتبقى الرئيسية والأصدقاء وصندوق الوارد والملف الشخصي في أماكنها. يحل «البحث بدلاً من الرئيسية» محله ما دام مفعلا.
-# context: Playback page row title, under Loop a story and Hold a photo story: a like count shown under the heart on other people's stories
 Show likes on stories	عرض الإعجابات في القصص
 # context: Summary of the row above; "it" in the last sentence is the count, which goes up by one when you like the story yourself
 Show the like count under the like button on someone else's story, when TikTok sends it. Your own like adds to it.	اعرض عدد الإعجابات تحت زر الإعجاب في قصة شخص آخر، عندما يرسله TikTok. إعجابك يُضاف إليه.
@@ -4384,15 +4343,7 @@ Picture: %1$s, %2$s, then %3$s	صورة: %1$s، %2$s، ثم %3$s
 Show settings by category	عرض الإعدادات حسب الفئة
 # context: switch on the settings home page that turns the category grid back into rows
 Show categories as rows	عرض الفئات كصفوف
-# context: row title in Feed navigation; picks a TikTok page for one more bottom-bar button
-Extra button in the bottom bar	زر إضافي في الشريط السفلي
-# context: note under Extra button in the bottom bar
-One more button after your last bottom tab. A tap opens the TikTok page picked here, and your other tabs stay where they are.	زر إضافي بعد آخر علامة تبويب في الأسفل. النقر عليه يفتح صفحة TikTok المختارة هنا، وتبقى علامات التبويب الأخرى في أماكنها.
-# context: TikTok's own page name (Settings and privacy > Activity center > Watch history); use TikTok's label in this language
 Watch history	سجل المشاهدة
-# context: TikTok's own page name (profile menu > Settings and privacy); use TikTok's label in this language
-Settings and privacy	الإعدادات والخصوصية
-# context: short name under the extra bottom-bar button that opens Watch history; as short as TikTok's tab names
 History	السجل
 # context: toast when the extra bottom-bar button's page fails to open; fits two lines of 28
 TikTok didn't open that page	لم يفتح TikTok تلك الصفحة
@@ -5032,10 +4983,6 @@ Tap a small arrow beside Profile to slide the bottom bar away, on the feed and o
 # context: spoken label of the small arrow beside Profile (#766); a tap slides the bottom tab bar away or back
 Hide the bottom bar	إخفاء الشريط السفلي
 Show the bottom bar	إظهار الشريط السفلي
-# context: Settings > Feed tabs, a switch. Shop is TikTok's own bottom tab with that name, TikTok Shop the service it opens
-Shop in the bottom bar	المتجر في الشريط السفلي
-Shop takes the second spot in the bottom bar, in place of Friends, Discover or Community. What it shows is up to TikTok Shop, so it can be empty in a country that doesn't have it.	يأخذ المتجر الخانة الثانية في الشريط السفلي بدلًا من الأصدقاء أو اكتشف أو المجتمع. ما يعرضه يحدده TikTok Shop، لذا قد يكون فارغًا في بلد لا تتوفر فيه الخدمة.
-# context: Settings > Feed screen, a switch. TikTok's small tag above a caption that names the film, TV show, anime, book or game in the video
 Hide film, show and game tags	إخفاء وسوم الأفلام والمسلسلات والألعاب
 Hide the tags above a video's description that name the film, series, anime, book, podcast or game it's about. Location labels and effect tags have their own switches.	إخفاء الوسوم فوق وصف الفيديو التي تذكر اسم الفيلم أو المسلسل أو الأنمي أو الكتاب أو البودكاست أو اللعبة التي يتحدث عنها. لتسميات الموقع ووسوم المؤثرات مفاتيح خاصة بها.
 # context: search words for the bottom bar's see-through switches, never shown
@@ -5148,7 +5095,6 @@ Videos under the bar	الفيديوهات أسفل الشريط
 All go under	كلها تمتد أسفله
 Only ones that fill the screen	فقط التي تملأ الشاشة
 None go under	لا شيء يمتد أسفله
-Which videos run on under the see-through bar on the main feed. Only ones that fill the screen keeps a shorter video between the status bar and the tabs, the way TikTok shows it on an iPhone. None go under leaves every video where a solid bar has it, and only the bar turns see-through. Needs See-through bottom bar.	أي الفيديوهات تمتد أسفل الشريط الشفاف في الخلاصة الرئيسية. خيار «فقط التي تملأ الشاشة» يُبقي الفيديو الأقصر بين شريط الحالة وعلامات التبويب، كما يعرضه TikTok على iPhone. وخيار «لا شيء يمتد أسفله» يترك كل فيديو حيث يضعه الشريط العادي، ويصبح الشريط وحده شفافًا. يتطلب شريط سفلي شفاف.
 Hide the Promote banner, bubble and button on videos you posted, the Promote prompt TikTok shows right after you post, and Increase views in their share sheet.	إخفاء شريط Promote وفقاعته وزرّه على الفيديوهات التي نشرتها، وتنبيه Promote الذي يعرضه TikTok بعد النشر مباشرة، وزر Promote في قائمة المشاركة الخاصة بها.
 Live Photo stories save as	حفظ قصص الصور الحية بصيغة
 Still only	الصورة الثابتة فقط
@@ -5304,3 +5250,71 @@ Check the base URL and model. Using TikTok.	تحقق من عنوان URL الأ�
 Translator error %1$s. Using TikTok.	خطأ في المترجم %1$s. يُستخدم TikTok.
 Unreadable translation. Using TikTok.	ترجمة غير مقروءة. يُستخدم TikTok.
 Translator didn't answer. Using TikTok.	لم يرد المترجم. يُستخدم TikTok.
+Behavior	السلوك
+Feed tabs you turned off stay in the Home menu, with no name above the feed. Swiping between the feeds reaches them too. Restart TikTok to apply this.	تبقى تبويبات الخلاصة التي أوقفتها في قائمة «الرئيسية» من دون اسم فوق الخلاصة. ويصل إليها التمرير بين الخلاصات أيضًا. أعد تشغيل TikTok لتطبيق هذا.
+# context: what screen readers say for a setting an update added, next to its blue dot; %1$s is the setting's title (#349)
+# context: Choice value for the bottom bar's icons, one of TikTok's newer icon sets
+# context: Inbox settings row title; opens a checklist of notification kinds the red count or dot on TikTok's Inbox tab, and the bubble over it, don't count
+# context: Playback page row title, under Loop a story and Hold a photo story: a like count shown under the heart on other people's stories
+# context: TikTok's own page name (Settings and privacy > Activity center > Watch history); use TikTok's label in this language
+# context: short name under the extra bottom-bar button that opens Watch history; as short as TikTok's tab names
+# context: Settings > Feed screen, a switch. TikTok's small tag above a caption that names the film, TV show, anime, book or game in the video
+# context: Settings, a row that opens an editor for TikTok's bottom bar
+Modify bottom bar	تعديل الشريط السفلي
+# context: Help under Modify bottom bar
+Pick the buttons on TikTok's bottom bar and put them in your order.	اختر أزرار الشريط السفلي في TikTok ورتّبها كما تريد.
+# context: Under Modify bottom bar, %1$s is the names of the buttons on the bar
+On the bar: %1$s	في الشريط: %1$s
+# context: Help at the top of the bottom bar editor
+Hold a button and drag it onto the bar. Drag it back up to take it off.	اضغط مطولاً على زر واسحبه إلى الشريط. اسحبه إلى الأعلى مجددًا لإزالته.
+# context: Heading over the bar in the bottom bar editor
+Your bottom bar	شريطك السفلي
+# context: The bottom bar editor's answer when one tab pushes another off, %1$s is a tab name
+TikTok has one spot for Friends, Discover, Community and Shop. This takes the place of %1$s.	لدى TikTok مكان واحد للأصدقاء واكتشف والمجتمع والمتجر. يحل هذا محل %1$s.
+# context: The bottom bar editor, after Like, Comments, Favorites or Share goes on the bar
+Shows on Home and Friends, where the videos are.	يظهر في الرئيسية والأصدقاء حيث توجد الفيديوهات.
+# context: TikTok's Community tab, in the bottom bar editor
+Community	المجتمع
+# context: In the bottom bar editor, the button that adds the video to Favorites. A verb
+Favorite video	إضافة الفيديو إلى المفضلة
+# context: What a screen reader says a button in the bottom bar editor does
+Add to the bar	إضافة إلى الشريط
+# context: What a screen reader says an action in the bottom bar editor does
+Take off the bar	إزالة من الشريط
+# context: Message after a tap on Favorites in the bottom bar
+Saving isn't available for this video	الحفظ غير متاح لهذا الفيديو
+# context: Message after a tap on Share in the bottom bar
+Sharing isn't available for this video	المشاركة غير متاحة لهذا الفيديو
+# context: Button in the bottom bar editor that turns renaming on. A verb
+Rename	إعادة تسمية
+# context: Title of the dialog that asks for a bottom bar button's name, %1$s is its usual name
+Rename %1$s	إعادة تسمية %1$s
+# context: The bottom bar editor while renaming is on
+Tap a button to change its name.	اضغط على زر لتغيير اسمه.
+# context: The bottom bar editor, after a tap on Create while renaming is on
+TikTok shows no name under this button.	لا يعرض TikTok اسماً تحت هذا الزر.
+# context: The bottom bar editor's answer to taking off the last button that opens Hushfeed's settings
+Keep Profile or Settings on the bar. They lead back to these settings.	أبقِ الملف الشخصي أو الإعدادات في الشريط. منهما تعود إلى هذه الإعدادات.
+Home has to stay on the bar. You can still move it.	يجب أن تبقى الرئيسية في الشريط. يمكنك نقلها إلى موضع آخر.
+On the main feed, a raised bubble of glass sits behind the tab you're on and slides to the next tab you pick.	في الخلاصة الرئيسية، توجد فقاعة زجاجية بارزة خلف التبويب الذي أنت فيه وتنزلق إلى التبويب التالي الذي تختاره.
+On the main feed, slide a finger along the tabs and the lens follows it. Let go and that tab opens. Taps and long presses work as before.	في الخلاصة الرئيسية، مرر إصبعك على التبويبات وستتبعه العدسة. اترك إصبعك وسيفتح هذا التبويب. النقرات والضغط المطول يعملان كما في السابق.
+On the main feed, hold a finger on the tabs and the glass lens slides under it and swells, the tab beneath it grows, and they wobble back when you let go. On Android 13 and up the tabs bend at the lens's edge and split into color, and with Blur the video behind the bar so does the video.	في الخلاصة الرئيسية، أبقِ إصبعك على التبويبات فتنزلق العدسة الزجاجية تحته وتنتفخ، ويكبر التبويب الذي تحتها، ثم تعود متمايلة عندما ترفع إصبعك. على Android 13 وأحدث تنحني التبويبات عند حافة العدسة وتنقسم إلى ألوان، ومع ضبابية الفيديو خلف الشريط يحدث ذلك للفيديو أيضًا.
+On the main feed, a light tick each time the glass lens passes a tab, as it slides after a tap or under your finger.	في الخلاصة الرئيسية، صوت نقرة خفيفة في كل مرة تمر فيها العدسة الزجاجية فوق تبويب، أثناء انزلاقها بعد النقر أو تحت إصبعك.
+Blur the part of the video that sits behind the glass pill on the main feed, so it looks like frosted glass.	يجعل الجزء من الفيديو الذي يقع خلف الكبسولة الزجاجية في الخلاصة الرئيسية ضبابيا، بحيث يبدو كزجاج مصنفر.
+If the feed's video blinks as you swipe, this draws it inside TikTok instead of on a layer of its own. It can use a little more battery.	إذا كان فيديو الخلاصة يومض أثناء التمرير مع تفعيل شريط سفلي شفاف، فهذا يرسمه داخل TikTok بدلًا من طبقة خاصة به. قد يستهلك بطارية أكثر قليلًا.
+Lets Profile, Inbox, Home's Community grid and other pages that stop above the tabs run on under the see-through bar, so they show through it in place of the black or white band. Their last row still scrolls up clear of the tabs.	يجعل الملف الشخصي والبريد الوارد وشبكة المجتمع في الرئيسية والصفحات الأخرى التي تنتهي فوق علامات التبويب تمتد أسفل الشريط الشفاف، فتظهر من خلاله بدلًا من الشريط الأسود أو الأبيض. ويظل آخر صف قابلًا للتمرير إلى ما فوق علامات التبويب.
+The glass pill's edges bend the blurred feed video behind them, like the rim of real glass, and its colors come through a little richer.	حواف الكبسولة الزجاجية تكسر فيديو الخلاصة الضبابي خلفها، مثل حافة زجاج حقيقي، وتظهر ألوانها أغنى قليلًا.
+Light the main feed's glass pill from the top left, so its rim shines on the curve facing the light and stays faint where it turns away, in place of the plain bright line along the top.	أضئ الكبسولة الزجاجية في الخلاصة الرئيسية من أعلى اليسار، فتلمع حافتها عند الانحناء المواجه للضوء وتبقى خافتة حيث تبتعد عنه، بدلًا من الخط الساطع البسيط على طول الحافة العلوية.
+The main feed's glass pill swells a little when you press and hold anywhere on it, lighting up under your finger, and squishes while the feed scrolls, then springs back.	تنتفخ الكبسولة الزجاجية في الخلاصة الرئيسية قليلًا عند الضغط مطولًا في أي مكان عليها وتضيء تحت إصبعك، وتنضغط أثناء تمرير الخلاصة ثم ترتد إلى شكلها.
+Which videos run on under the see-through bar on the main feed. Only ones that fill the screen keeps a shorter video between the status bar and the tabs, the way TikTok shows it on an iPhone. None go under leaves every video where a solid bar has it, and only the bar turns see-through.	أي الفيديوهات تمتد أسفل الشريط الشفاف في الخلاصة الرئيسية. خيار «فقط التي تملأ الشاشة» يُبقي الفيديو الأقصر بين شريط الحالة وعلامات التبويب، كما يعرضه TikTok على iPhone. وخيار «لا شيء يمتد أسفله» يترك كل فيديو حيث يضعه الشريط العادي، ويصبح الشريط وحده شفافًا.
+Bottom bar appearance	مظهر الشريط السفلي
+Pick how TikTok's bottom bar looks and see it change as you go.	اختر شكل شريط TikTok السفلي وشاهده يتغير أثناء الاختيار.
+Bar style	نمط الشريط
+See-through	شفاف
+Floating	عائم
+Glass	زجاج
+Size and names	الحجم والأسماء
+Highlight	التمييز
+Behind the bar	خلف الشريط
+Save your changes?	هل تريد حفظ تغييراتك؟
+Don't save	عدم الحفظ

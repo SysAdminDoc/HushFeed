@@ -25,6 +25,7 @@ import android.view.Window;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 import android.view.WindowManager;
+import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.Nullable;
@@ -44,6 +45,7 @@ import app.morphe.extension.tiktok.navigation.NavigationTabsFilter;
 import app.morphe.extension.tiktok.profile.ProfileTopBar;
 import app.morphe.extension.tiktok.seekbar.SeekbarTime;
 import app.morphe.extension.shared.diagnostics.HookStatus;
+import app.morphe.extension.tiktok.navigation.BottomBarHeight;
 import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.settings.SettingsStatus;
 import app.morphe.extension.tiktok.settings.preference.AnimatedText;
@@ -599,6 +601,7 @@ public final class VideoOverlayHider {
             // (Pages under the bar) left its look until the next layout (#582). One pass now.
             View root = activity.findViewById(android.R.id.content);
             if (root != null) root.post(VideoOverlayHider::refresh);
+            BarLookGuard.noteSoon(activity);
         }
 
         @Override public void onGone(Activity activity) {
@@ -694,6 +697,7 @@ public final class VideoOverlayHider {
             // Swipe for brightness and volume wraps the window once, and gives the brightness
             // back on this pass when its switch goes off or Hushfeed is paused.
             EdgeSwipeLevels.sync(activity);
+            if (!FeedVisibility.isDetailPager(activity)) BarLookGuard.follow(activity);
             // The names above the feed follow their own switch on the strip TikTok's tab filter
             // hides; this pass is the one thing that runs on every layout, so it carries the ask.
             NavigationTabsFilter.refreshTopTabStrips();
@@ -914,7 +918,7 @@ public final class VideoOverlayHider {
                     || openedBar != null || VideoUnderGestureBar.holdsAny() || PageUnderBar.holds()
                     || anyRail || animatedCounts || !HIDDEN_HERE.isEmpty() || !FADED_HERE.isEmpty() || !WIDGETS_LIFTED.isEmpty()
                     || !MUSIC_WRAPPERS_SQUEEZED.isEmpty() || wideMusic || MusicLineWidth.holdsAny()
-                    || !SEEK_BARS_LIFTED.isEmpty()
+                    || !SEEK_BARS_LIFTED.isEmpty() || (!detailPager && barHeightChange(activity.getResources()) != 0)
                     || !LIVE_CAPTIONS_LIFTED.isEmpty() || !CAPTION_LABELS.isEmpty()
                     || fadeLevel != 100 || anchorLevel != 100 || topTabsLevel != 100 || bottomBarLevel != 100
                     || !FADED_TO.isEmpty() || !BAR_ROWS_MOVED.isEmpty()
@@ -2320,7 +2324,7 @@ public final class VideoOverlayHider {
 
     /** The main feed's bottom tabs under {@code root}, null where this build has none. */
     @Nullable
-    private static View bottomBar(Activity activity, View root) {
+    static View bottomBar(Activity activity, View root) {
         int barId = identifier(activity, activity.getPackageName(), BOTTOM_TABS_IDS[0]);
         return barId != 0 ? root.findViewById(barId) : null;
     }
@@ -2376,6 +2380,53 @@ public final class VideoOverlayHider {
         for (int i = 0; i < group.getChildCount(); i++) {
             collectClearFadeTargets(group.getChildAt(i), cellId, layerId, barIds, shown, out);
         }
+    }
+
+    /** The video's button in {@code cell}, shown or not: 0 Like, 1 Comments, 2 Save, 3 Share. */
+    @Nullable
+    public static View videoButton(@Nullable View cell, int button) {
+        int slot = RAIL_COUNT_BUTTON_INDEX[button];
+        return named(cell, RAIL_BUTTON_IDS[slot]);
+    }
+
+    /**
+     * Whether TikTok shows that button as on, or null when it isn't there.
+     * Its picture changes with the tap, while the post's flag waits for the server.
+     */
+    @Nullable
+    public static Boolean videoButtonOn(@Nullable View cell, int button) {
+        return pictureSelected(videoButton(cell, button), 0);
+    }
+
+    @Nullable
+    private static Boolean pictureSelected(@Nullable View view, int depth) {
+        if (view instanceof ImageView) return view.isSelected();
+        if (!(view instanceof ViewGroup) || depth > 6) return null;
+        Boolean on = null;
+        ViewGroup group = (ViewGroup) view;
+        for (int i = 0; i < group.getChildCount(); i++) {
+            Boolean child = pictureSelected(group.getChildAt(i), depth + 1);
+            if (Boolean.TRUE.equals(child)) return true;
+            if (child != null) on = child;
+        }
+        return on;
+    }
+
+    /** The number TikTok wrote under that button, empty where it wrote none. */
+    public static String videoButtonCount(@Nullable View cell, int button) {
+        View count = named(cell, RAIL_COUNT_TEXT_IDS[button]);
+        return count instanceof TextView ? String.valueOf(((TextView) count).getText()).trim() : "";
+    }
+
+    @Nullable
+    private static View named(@Nullable View cell, String[] names) {
+        if (cell == null) return null;
+        for (String name : names) {
+            int id = RESOURCE_IDS.resolve(cell.getResources(), cell.getContext().getPackageName(), name, false);
+            View view = id == 0 ? null : cell.findViewById(id);
+            if (view != null) return view;
+        }
+        return null;
     }
 
     /** The id of the widget layer each cell holds, 0 where this build has none. */
@@ -3412,6 +3463,25 @@ public final class VideoOverlayHider {
         return HIDDEN_HERE.containsKey(view);
     }
 
+    /** How much taller Bottom bar height made the bar, in px. */
+    private static int barHeightChange(android.content.res.Resources resources) {
+        return BottomBarHeight.change(resources.getDisplayMetrics().density);
+    }
+
+    /**
+     * How far up the progress line's {@code row} goes to stand over a bar of a picked height as it
+     * does over TikTok's: its lower edge 36 dp up beside a 47 dp bar. Measured from the bar, like
+     * the caption's lift, since TikTok moves the line part of the way on its own.
+     */
+    private static int lineLift(View row, List<View> bars) {
+        if (row.getHeight() == 0 || barHeightChange(row.getResources()) == 0) return 0;
+        for (View bar : bars) {
+            if (bar.getParent() != row.getParent() || bar.getHeight() == 0) continue;
+            return row.getBottom() - bar.getTop() - Math.round(11 * row.getResources().getDisplayMetrics().density);
+        }
+        return 0;
+    }
+
     /** Applies each logical switch only to its selected version-specific candidate. */
     private static void applySelectedTargets(int[] ids, boolean[] hidden,
             List<List<View>> found, int[] selected, boolean scaling, boolean detailPager, int coverId) {
@@ -3436,8 +3506,8 @@ public final class VideoOverlayHider {
                         // TikTok lays the progress line on the bar's top edge, so a floating pill
                         // standing above the bar would cover it: it goes up by the pill's rise
                         // and a little more, clear of the pill's rim.
-                        offsetOwned(SEEK_BARS_LIFTED, view,
-                                CollapsibleBar.seekOffset(view, pillLiftNow));
+                        offsetOwned(SEEK_BARS_LIFTED, view, CollapsibleBar.seekOffset(view, pillLiftNow
+                                + lineLift(view, selectedViews(found, selected, BOTTOM_TABS_TARGET))));
                         if (wanted) {
                             setFaded(view, 100);
                             setTransparent(view, true);

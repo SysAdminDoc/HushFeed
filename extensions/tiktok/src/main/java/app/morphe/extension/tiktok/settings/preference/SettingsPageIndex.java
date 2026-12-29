@@ -340,6 +340,14 @@ final class SettingsPageIndex {
                 }
                 continue;
             }
+            if (preference instanceof BottomBarEditorPreference) {
+                for (Setting<?> setting : ((BottomBarEditorPreference) preference).settings()) {
+                    if (!rows.containsKey(setting.key)) {
+                        rows.put(setting.key, new SettingRow(preference.getTitle().toString(), page, null));
+                    }
+                }
+                continue;
+            }
             String key = preference.getKey();
             CharSequence title = preference.getTitle();
             if (key == null || title == null || title.length() == 0 || rows.containsKey(key)
@@ -383,6 +391,10 @@ final class SettingsPageIndex {
                     && ((android.preference.ListPreference) preference).getEntries() != null) {
                 for (CharSequence choice : ((android.preference.ListPreference) preference).getEntries())
                     choices.append(choice).append(' ');
+            }
+            // The buttons are only named inside the editor, and the row's summary has those on the bar.
+            if (preference instanceof BottomBarEditorPreference) {
+                for (String label : ((BottomBarEditorPreference) preference).labels()) choices.append(label).append(' ');
             }
             SearchResult result = new SearchResult(
                     section,
@@ -466,10 +478,8 @@ final class SettingsPageIndex {
         aliases.put(Settings.HIDE_SEARCH_SUGGESTIONS.key, "search suggestions");
         aliases.put(Settings.HIDE_INBOX_TAKO.key, "AI chat");
         // Asked for as a new option by someone who had both (#776).
-        aliases.put(Settings.SEE_THROUGH_BOTTOM_BAR.key, TRANSPARENT_BAR_KEYWORDS);
-        aliases.put(Settings.PAGES_UNDER_BOTTOM_BAR.key, TRANSPARENT_BAR_KEYWORDS);
-        // Asked for as transparent bottom tabs that leave the videos where they are (#793).
-        aliases.put(Settings.FEED_VIDEOS_UNDER_BAR.key, TRANSPARENT_BAR_KEYWORDS);
+        aliases.put(BottomBarEditorPreference.KEY, TRANSPARENT_BAR_KEYWORDS
+                + " see-through bottom bar floating bottom bar liquid glass look");
         aliases.put(Settings.DOWNLOAD_ORIGINAL_PHOTOS.key, "save photos");
         // The save button's switch sits with the other buttons on videos, on Feed screen, and
         // people who call it the download button looked for it there in vain (#299).

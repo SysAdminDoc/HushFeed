@@ -463,8 +463,6 @@ Disable	ปิดใช้งาน
 Stop analytics and tracking	หยุดการวิเคราะห์และการติดตาม
 Long-press Home for Hushfeed settings	กดปุ่มหน้าแรกค้างไว้เพื่อเข้าสู่การตั้งค่า Hushfeed
 Press and hold the Home tab to open these settings. A tap on Home works as before.	กดแท็บหน้าแรกค้างไว้เพื่อเปิดการตั้งค่าเหล่านี้ การแตะแท็บหน้าแรกจะยังคงทำงานเหมือนเดิม
-Search instead of Home	ค้นหาแทนหน้าแรก
-The Home tab becomes a search button. Its icon and name say Search, and a tap opens TikTok's search instead of For You. TikTok starts on Inbox, or on Profile when Inbox is hidden, so the feed doesn't play when you open it.	แท็บหน้าแรกจะกลายเป็นปุ่มค้นหา โดยไอคอนและชื่อจะระบุว่าค้นหา และการแตะจะเปิดการค้นหาของ TikTok แทนที่จะเป็นสำหรับคุณ ทั้งนี้ TikTok จะเริ่มต้นที่กล่องขาเข้า หรือที่โปรไฟล์เมื่อกล่องขาเข้าถูกซ่อนไว้ เพื่อไม่ให้ฟีดเล่นโดยอัตโนมัติเมื่อคุณเปิดแอป
 Keep For You on a Home tap	คงแท็บ "สำหรับคุณ" ไว้เมื่อแตะหน้าแรก
 Keep For You on a pull down	คงแท็บ "สำหรับคุณ" ไว้เมื่อดึงลง
 Keep long press from quick sharing	ป้องกันไม่ให้การกดค้างแชร์แบบด่วน
@@ -2149,12 +2147,6 @@ Turn off swipe to reply	ปิดการปัดเพื่อตอบก�
 Swiping a message sideways no longer starts a reply to it. Taps and long presses work as before.	การปัดข้อความไปด้านข้างจะไม่เป็นการเริ่มตอบกลับอีกต่อไป การแตะและการกดค้างจะยังคงทำงานเหมือนเดิม
 Hide the bottom tab names	ซ่อนชื่อแท็บด้านล่าง
 The words under the bottom tab icons go away. The icons stay, and each tab opens what it always did.	ข้อความใต้ไอคอนแท็บด้านล่างจะหายไป ไอคอนจะยังคงอยู่ และแต่ละแท็บจะยังคงเปิดสิ่งเดิมตามปกติ
-Home tab name	ชื่อแท็บหน้าแรก
-Friends tab name	ชื่อแท็บเพื่อน
-Inbox tab name	ชื่อแท็บกล่องขาเข้า
-Profile tab name	ชื่อแท็บโปรไฟล์
-Shop tab name	ชื่อแท็บ Shop
-A name of your own under this tab's icon. Leave it empty to keep TikTok's.	กำหนดชื่อของคุณเองใต้ไอคอนแท็บนี้ ปล่อยว่างไว้เพื่อใช้ชื่อเดิมของ TikTok
 Hide TikTok's wind-down screens	ซ่อนหน้าจอผ่อนคลายก่อนนอนของ TikTok
 Stops the bedtime wind-down, the breathing exercise and the daily limit screen TikTok puts over the feed. Works only on accounts TikTok knows belong to adults. Teen accounts, and ones a parent links with Family Pairing, keep them. With Leave when TikTok says time is up on, the daily limit screen still shows so that switch can work.	หยุดหน้าจอผ่อนคลายก่อนนอน การฝึกหายใจ และหน้าจอจำกัดเวลาประจำวันที่ TikTok แสดงทับฟีด ใช้งานได้เฉพาะกับบัญชีที่ TikTok ทราบว่าเป็นของผู้ใหญ่ บัญชีวัยรุ่นและบัญชีที่ผู้ปกครองเชื่อมโยงด้วย Family Pairing จะยังคงมีสิ่งเหล่านี้ หากเปิด "ออกเมื่อ TikTok แจ้งว่าหมดเวลา" หน้าจอจำกัดเวลาประจำวันจะยังคงแสดงเพื่อให้สวิตช์ดังกล่าวทำงานได้
 Hide Footnotes	ซ่อน Footnotes
@@ -2303,8 +2295,6 @@ Hushfeed	Hushfeed
 Open Hushfeed settings	เปิดการตั้งค่า Hushfeed
 Several photos in one comment	หลายรูปภาพในหนึ่งความคิดเห็น
 Scrolling comments on videos	ความคิดเห็นแบบเลื่อนผ่านบนวิดีโอ
-See-through bottom bar	แถบด้านล่างแบบโปร่งใส
-Let the video reach the bottom of the screen on the main feed and show the tabs over it with no bar behind them.	ให้วิดีโอแสดงเต็มไปจนถึงขอบล่างของหน้าจอบนฟีดหลัก และแสดงแท็บซ้อนอยู่ด้านบนโดยไม่มีแถบพื้นหลังบัง
 LIVE chat auto-translate	แปลแชท LIVE โดยอัตโนมัติ
 
 The Translate comments button in a LIVE room also needs a Japanese SIM. Turn on Override SIM details in Hushfeed settings > Region, set SIM country preset to Japan, NTT DOCOMO (44010), then restart TikTok.	ปุ่มแปลความคิดเห็นในห้อง LIVE จำเป็นต้องใช้ SIM ของญี่ปุ่นด้วย ให้เปิด "แทนที่รายละเอียด SIM" ในการตั้งค่า Hushfeed > ภูมิภาค แล้วตั้งค่า SIM ประเทศล่วงหน้าเป็นญี่ปุ่น, NTT DOCOMO (44010) จากนั้นรีสตาร์ท TikTok
@@ -2388,11 +2378,9 @@ Close TikTok's Get Coins page and its coin package sheets as they open, so no co
 Hide Balance from the menu your profile's top right button opens. Your coins and gifts stay as they are.	ซ่อนยอดคงเหลือจากเมนูที่เปิดด้วยปุ่มมุมขวาบนของโปรไฟล์คุณ เหรียญและของขวัญของคุณจะยังคงอยู่เหมือนเดิม
 See-through status bar	แถบสถานะแบบโปร่งใส
 Let the video reach the top of the screen, with the clock and status icons over it. Works on the main feed and on videos you open from search, a profile or your Liked and Favorites. The tabs at the top stay where they are.	ให้วิดีโอขยายไปจนถึงขอบบนสุดของหน้าจอ โดยมีนาฬิกาและไอคอนสถานะแสดงทับอยู่ด้านบน ใช้ได้ในฟีดหลักและในวิดีโอที่คุณเปิดจากการค้นหา โปรไฟล์ หรือรายการที่ถูกใจและรายการโปรดของคุณ แท็บที่ด้านบนจะยังคงอยู่ที่เดิม
-Floating bottom bar	แถบด้านล่างแบบลอย
-Show the main feed's tabs on a rounded, see-through dark pill that floats over the video. Needs See-through bottom bar.	แสดงแท็บของฟีดหลักบนแถบแคปซูลสีเข้มโปร่งใสขอบมนที่ลอยอยู่เหนือวิดีโอ จำเป็นต้องเปิดใช้แถบด้านล่างแบบโปร่งใส
-Liquid glass look	รูปลักษณ์ Liquid glass
-Draw the main feed's floating pill as glass, lighter and more see-through, with a bright rim along its top edge. Needs Floating bottom bar.	แสดงแถบแคปซูลแบบลอยของฟีดหลักเป็นกระจกที่สว่างและโปร่งใสยิ่งขึ้น พร้อมขอบสว่างตามแนวขอบด้านบน จำเป็นต้องเปิดใช้แถบด้านล่างแบบลอย
 Glass lens on the current tab	เลนส์กระจกบนแท็บปัจจุบัน
+Pill width	ความกว้างของแถบแคปซูล
+How much of the main feed's width the floating pill takes, folded or unfolded. The tabs move closer together on a narrower pill.	แถบแคปซูลแบบลอยกินพื้นที่เท่าใดของความกว้างฟีดหลัก ทั้งตอนพับและกางเครื่อง แท็บจะอยู่ชิดกันมากขึ้นเมื่อแถบแคบลง
 Pill height	ความสูงของแถบแคปซูล
 Compact	กะทัดรัด
 Standard	มาตรฐาน
@@ -2404,23 +2392,17 @@ Glass opacity	ความทึบของกระจก
 Most see-through	โปร่งใสมากที่สุด
 More see-through	โปร่งใสขึ้น
 Frosted	กระจกฝ้า
-On the main feed, a raised bubble of glass sits behind the tab you're on and slides to the next tab you pick. Works on any bottom bar, with or without Liquid glass look.	ในฟีดหลัก ฟองกระจกนูนจะปรากฏอยู่ด้านหลังแท็บที่คุณใช้งานอยู่และเลื่อนไปยังแท็บถัดไปที่คุณเลือก ใช้ได้กับแถบด้านล่างทุกแบบ ไม่ว่าจะเปิดรูปลักษณ์ Liquid glass หรือไม่
 Slide across the tabs	เลื่อนผ่านแท็บต่างๆ
-On the main feed, slide a finger along the tabs and the lens follows it. Let go and that tab opens. Taps and long presses work as before. Needs Glass lens on the current tab.	ในฟีดหลัก ให้เลื่อนนิ้วไปตามแท็บแล้วเลนส์จะเลื่อนตาม เมื่อปล่อยนิ้ว แท็บนั้นจะเปิดขึ้น การแตะและการกดค้างจะยังคงใช้งานได้ตามปกติ จำเป็นต้องเปิดใช้เลนส์กระจกบนแท็บปัจจุบัน
 Liquid glass when held	กระจกเหลวเมื่อกดค้าง
-On the main feed, hold a finger on the tabs and the glass lens slides under it and swells, the tab beneath it grows, and they wobble back when you let go. On Android 13 and up the tabs bend at the lens's edge and split into color, and with Blur the video behind the bar so does the video. Needs Glass lens on the current tab.	ในฟีดหลัก ให้กดนิ้วค้างไว้บนแท็บ แล้วเลนส์กระจกจะเลื่อนมาอยู่ใต้นิ้วและพองขึ้น แท็บที่อยู่ใต้เลนส์จะขยายใหญ่ขึ้น และทั้งหมดจะเด้งกลับเมื่อปล่อยนิ้ว บน Android 13 ขึ้นไป แท็บจะโค้งงอที่ขอบเลนส์และแยกเป็นสี และเมื่อเปิดเบลอวิดีโอด้านหลังแถบ วิดีโอก็จะเป็นเช่นนั้นด้วย จำเป็นต้องเปิดใช้เลนส์กระจกบนแท็บปัจจุบัน
 Haptics on the tabs	การสั่นตอบสนองบนแท็บ
-On the main feed, a light tick each time the glass lens passes a tab, as it slides after a tap or under your finger. Needs Glass lens on the current tab.	ในฟีดหลัก จะมีการสั่นเบาๆ ทุกครั้งที่เลนส์กระจกเลื่อนผ่านแท็บ ไม่ว่าจะเลื่อนหลังจากการแตะหรือเลื่อนตามนิ้วของคุณ จำเป็นต้องเปิดใช้เลนส์กระจกบนแท็บปัจจุบัน
 Haptic style	รูปแบบการสั่นตอบสนอง
 Short pulse	จังหวะสั้น
 Phone's click	จังหวะคลิกของโทรศัพท์
 Soft tick	การสั่นเบาๆ
 Full tick	การสั่นเต็มที่
 The tick on the main feed's tabs. Short pulse is one quick tap of the motor. Phone's click is the click your phone makes elsewhere. Soft tick rings a little longer. Full tick is the phone's strongest tick.	การสั่นเตือนบนแท็บของฟีดหลัก จังหวะสั้นจะเป็นการแตะมอเตอร์แบบรวดเร็วหนึ่งครั้ง จังหวะคลิกของโทรศัพท์จะเป็นการคลิกตามที่โทรศัพท์ของคุณใช้ทั่วไป การสั่นเบาๆ จะสั่นนานขึ้นเล็กน้อย การสั่นเต็มที่จะเป็นการสั่นที่แรงที่สุดของโทรศัพท์
-Blur strength	ระดับความเบลอ
 Soft blur	เบลอเล็กน้อย
 Strong blur	เบลอมาก
-How much the video behind the glass pill on the main feed is blurred.	ระดับความเบลอของวิดีโอที่อยู่ด้านหลังแถบแคปซูลกระจกบนฟีดหลัก
 # context: a switch on the Comments page. Language, Settings and privacy and App language are TikTok's own labels: its language page, the menu that page sits in, and the page's first row
 Bring back TikTok's translation	นำการแปลของ TikTok กลับมา
 Brings back the translation rows on TikTok's Language page, under Settings and privacy, for accounts that only see App language there.	นำแถวการแปลกลับมาในหน้าภาษาของ TikTok ภายใต้การตั้งค่าและความเป็นส่วนตัว สำหรับบัญชีที่เห็นเฉพาะภาษาของแอปในหน้านั้น
@@ -2476,7 +2458,6 @@ Sorts the videos on a sound's page the same way, loading up to %1$s of them whil
 Same as profile grids	เหมือนกับตารางโปรไฟล์
 Sort this grid	จัดเรียงตารางนี้
 Blur the video behind the bar	เบลอวิดีโอด้านหลังแถบ
-Blur the part of the video that sits behind the glass pill on the main feed, so it looks like frosted glass. Needs Liquid glass look and Android 12 and up.	เบลอส่วนของวิดีโอที่อยู่ด้านหลังแถบแคปซูลกระจกบนฟีดหลัก เพื่อให้ดูเหมือนกระจกฝ้า จำเป็นต้องเปิดใช้รูปลักษณ์ Liquid glass และ Android 12 ขึ้นไป
 LIVE recording source	แหล่งที่มาของการบันทึก LIVE
 Stream only	สตรีมเท่านั้น
 Screen	หน้าจอ
@@ -2746,7 +2727,6 @@ In the menu: %1$s	ในเมนู: %1$s
 Nothing in the menu.	ไม่มีอะไรในเมนู
 Your other feed tabs	แท็บฟีดอื่นๆ ของคุณ
 Hidden feed tabs in the Home menu	แท็บฟีดที่ซ่อนไว้ในเมนูหน้าแรก
-Feed tabs you turned off above stay in the Home menu, with no name above the feed. Swiping between the feeds reaches them too. Restart TikTok to apply this.	แท็บฟีดที่คุณปิดไว้ด้านบนจะยังอยู่ในเมนูหน้าแรก โดยไม่มีชื่อเหนือฟีด การปัดระหว่างฟีดก็ไปถึงแท็บเหล่านั้นได้เช่นกัน รีสตาร์ท TikTok เพื่อนำการเปลี่ยนแปลงนี้ไปใช้
 Show read receipts	แสดงสถานะการอ่าน
 Hushfeed settings	การตั้งค่า Hushfeed
 Compact long-press menu everywhere	เมนูกะทัดรัดเมื่อแตะค้างทุกที่
@@ -2850,9 +2830,6 @@ Offer Audio only in LIVE quality	เสนอตัวเลือกเฉพ�
 Audio only	เฉพาะเสียง
 Adds Audio only to a LIVE's Video quality list. The room plays its sound without the picture, which uses much less data, until you pick another quality or leave. Recording from the stream still saves the video.	เพิ่มตัวเลือกเฉพาะเสียงลงในรายการคุณภาพวิดีโอของ LIVE ห้องจะเล่นเฉพาะเสียงโดยไม่มีภาพ ซึ่งช่วยประหยัดอินเทอร์เน็ตได้มาก จนกว่าคุณจะเลือกคุณภาพอื่นหรือออกจากห้อง การบันทึกจากสตรีมจะยังคงบันทึกเป็นวิดีโอ
 Pick a video quality to record the screen	เลือกคุณภาพวิดีโอเพื่อบันทึกหน้าจอ
-Discover in the bottom bar	ค้นพบในแถบด้านล่าง
-Discover takes the place of Friends in the bottom bar, the way TikTok lays it out in some countries. Your region and your feed stay as they are.	ค้นพบจะแทนที่เพื่อนในแถบด้านล่าง ตามรูปแบบที่ TikTok จัดวางไว้ในบางประเทศ ภูมิภาคและฟีดของคุณจะยังคงเหมือนเดิม
-# context: what screen readers say for a setting an update added, next to its blue dot; %1$s is the setting's title (#349)
 %1$s, new	%1$s ใหม่
 Startup message	ข้อความเริ่มต้น
 Show a message of your own each time TikTok opens.	แสดงข้อความของคุณเองทุกครั้งที่เปิด TikTok
@@ -2869,11 +2846,8 @@ Don't show again	ไม่ต้องแสดงอีก
 # context: a switch under See-through bottom bar; it stops the video blinking as it slides under the clear tab bar
 Stop the blink under the bar	หยุดการกะพริบใต้แถบ
 Pages under the bar	หน้าใต้แถบ
-If the feed's video blinks as you swipe with See-through bottom bar on, this draws it inside TikTok instead of on a layer of its own. It can use a little more battery. Needs See-through bottom bar.	หากวิดีโอในฟีดกะพริบขณะที่คุณปัดเมื่อเปิดใช้งาน "แถบด้านล่างแบบโปร่งใส" ตัวเลือกนี้จะเรนเดอร์วิดีโอภายใน TikTok แทนที่จะอยู่บนเลเยอร์แยกต่างหาก อาจใช้แบตเตอรี่เพิ่มขึ้นเล็กน้อย ต้องใช้แถบด้านล่างแบบโปร่งใส
-Lets Profile, Inbox, Home's Community grid and other pages that stop above the tabs run on under the see-through bar, so they show through it in place of the black or white band. Their last row still scrolls up clear of the tabs. Needs See-through bottom bar.	ให้โปรไฟล์ กล่องข้อความ ตารางชุมชนในหน้าหลัก และหน้าอื่นๆ ที่สิ้นสุดเหนือแท็บต่อลงไปใต้แถบโปร่งใส จึงมองเห็นผ่านแถบแทนแถบสีดำหรือสีขาว แถวสุดท้ายยังเลื่อนขึ้นมาเหนือแท็บได้ ต้องใช้แถบด้านล่างแบบโปร่งใส
 # context: a switch under Blur the video behind the bar; the glass tab bar's rim bends the blurred video like a lens edge
 Bend the video at the edges	หักเหภาพวิดีโอที่ขอบ
-The glass pill's edges bend the blurred feed video behind them, like the rim of real glass, and its colors come through a little richer. Needs Blur the video behind the bar and Android 13 and up.	ขอบของแถบแก้วทรงแคปซูลจะหักเหภาพวิดีโอฟีดที่เบลอด้านหลัง เหมือนกับขอบของแก้วจริง และสีสันจะดูสดใสขึ้นเล็กน้อย ต้องเปิดใช้งาน "เบลอวิดีโอด้านหลังแถบ" และต้องเป็น Android 13 ขึ้นไป
 # context: Inbox settings, the switch that hides the On this day memory TikTok puts first in the stories tray. On this day is TikTok's own name for it, kept in English like Footnotes.
 Hide On this day	ซ่อน On this day
 The On this day memory at the front of the stories tray goes, and the stories after it move into its place. Nothing is deleted.	ความทรงจำ On this day ที่อยู่ด้านหน้าแถวสตอรี่จะหายไป และสตอรี่ถัดไปจะเลื่อนเข้ามาแทนที่ โดยไม่มีสิ่งใดถูกลบ
@@ -2954,9 +2928,6 @@ Top	บนสุด
 End	ท้ายสุด
 # context: Row title of the Feed tabs choice that picks which of TikTok's icon sets the bottom bar draws
 Bottom bar icons	ไอคอนแถบด้านล่าง
-# context: Note under that choice
-TikTok tests more than one set of icons for the bottom bar. Pick one here, or leave it to TikTok.	TikTok ทดสอบชุดไอคอนสำหรับแถบด้านล่างมากกว่าหนึ่งชุด เลือกชุดหนึ่งที่นี่ หรือปล่อยให้ TikTok เลือกเอง
-# context: Choice value for the bottom bar's icons, one of TikTok's newer icon sets
 New style 1	รูปแบบใหม่ 1
 # context: Choice value for the bottom bar's icons, TikTok's other newer icon set
 New style 2	รูปแบบใหม่ 2
@@ -3580,11 +3551,6 @@ Stopped because you left the list	หยุดแล้วเพราะคุ�
 Stopped. TikTok asked for a check.	หยุดแล้ว TikTok ขอให้ยืนยัน
 # context: Toast when the list's error page came up while it loaded; what loaded is still saved
 Stopped. TikTok showed an error.	หยุดแล้ว TikTok แสดงข้อผิดพลาด
-# context: Feed tabs row title: TikTok's Community top tab moves to the bottom bar
-Community in the bottom bar	ชุมชนในแถบด้านล่าง
-# context: Summary of the row above; Friends and Discover are TikTok's names for the bottom tabs that usually sit in that second spot
-Community leaves the tabs at the top of the feed and gets a button in the bottom bar, with TikTok's own icon for it. TikTok only lets it sit in the second spot, so it takes the place of Friends or Discover there.	ชุมชนจะออกจากแท็บที่ด้านบนของฟีดและได้ปุ่มในแถบด้านล่าง พร้อมไอคอนของ TikTok เอง TikTok ให้วางไว้ได้เฉพาะตำแหน่งที่สองเท่านั้น จึงจะแทนที่เพื่อนหรือค้นพบในตำแหน่งนั้น
-# context: Inbox settings row title; opens a checklist of notification kinds the red count or dot on TikTok's Inbox tab, and the bubble over it, don't count
 Leave out of the Inbox badge	ไม่นับในป้ายกล่องขาเข้า
 # context: Summary of the row above; the badge is the red count or dot on TikTok's Inbox tab, the bubble the one that pops up over it when TikTok opens
 Pick which notifications the Inbox badge and the bubble over it don't count. They still show in your Inbox. This applies the next time a count comes in.	เลือกการแจ้งเตือนที่ป้ายกล่องขาเข้าและฟองข้อความเหนือป้ายจะไม่นับ การแจ้งเตือนเหล่านั้นยังคงแสดงในกล่องขาเข้า โดยจะมีผลเมื่อมีตัวเลขนับเข้ามาครั้งถัดไป
@@ -3630,10 +3596,8 @@ Hide Not interested	ซ่อนไม่สนใจ
 Removes Not interested from the share sheet, so a stray press can't change your For You feed.	เอาไม่สนใจออกจากเมนูแชร์ เพื่อไม่ให้การแตะโดยไม่ตั้งใจเปลี่ยนฟีด "สำหรับคุณ" ของคุณ
 # context: Settings > Interface, a switch under Liquid glass look that lights the glass pill's rim from the top left
 Light the glass rim	ส่องแสงที่ขอบกระจก
-Light the main feed's glass pill from the top left, so its rim shines on the curve facing the light and stays faint where it turns away, in place of the plain bright line along the top. Needs Liquid glass look and Android 13 and up.	ส่องแสงแถบแคปซูลกระจกของฟีดหลักจากมุมซ้ายบน ขอบจะเป็นประกายตรงส่วนโค้งที่หันเข้าหาแสง และจางลงตรงที่หันออกจากแสง แทนเส้นสว่างธรรมดาตามขอบด้านบน ต้องเปิดใช้งาน "รูปลักษณ์ Liquid glass" และต้องเป็น Android 13 ขึ้นไป
 # context: Settings > Interface, a switch under Liquid glass look that makes the glass pill swell and light up under a held finger and squish while the feed scrolls
 Glass bar motion	การเคลื่อนไหวของแถบกระจก
-The main feed's glass pill swells a little when you press and hold anywhere on it, lighting up under your finger, and squishes while the feed scrolls, then springs back. Needs Liquid glass look and Android 13 and up.	แถบแคปซูลกระจกของฟีดหลักจะขยายขึ้นเล็กน้อยเมื่อคุณกดค้างที่ใดก็ได้บนแถบ และสว่างขึ้นใต้นิ้วของคุณ ขณะเลื่อนฟีดจะแบนลง แล้วเด้งกลับ ต้องเปิดใช้งาน "รูปลักษณ์ Liquid glass" และต้องเป็น Android 13 ขึ้นไป
 # context: Settings > Playback, a switch under the hold speed rows that draws TikTok's pull-down lock prompt as a dark see-through pill like the Floating bottom bar
 See-through lock prompt	ข้อความล็อกแบบโปร่งใส
 Draws the prompt to pull down and lock the hold speed like the floating bottom bar, a dark see-through pill, so the video shows behind it. It still turns white once letting go locks.	วาดข้อความที่บอกให้ดึงลงเพื่อล็อกความเร็วเมื่อกดค้างให้เหมือนแถบด้านล่างแบบลอย เป็นแคปซูลสีเข้มแบบโปร่งใส จึงมองเห็นวิดีโอด้านหลังได้ ข้อความยังคงเปลี่ยนเป็นสีขาวเมื่อการปล่อยนิ้วจะล็อกความเร็ว
@@ -3651,11 +3615,6 @@ Comment panel width	ความกว้างของแผงความค
 How much of the window's width the comments take while they're beside the video. Use 0 for TikTok's width, or %1$d to %2$d percent. Restart TikTok to apply this.	สัดส่วนความกว้างของหน้าต่างที่ความคิดเห็นใช้เมื่ออยู่ข้างวิดีโอ ใช้ 0 สำหรับความกว้างของ TikTok หรือ %1$d ถึง %2$d เปอร์เซ็นต์ รีสตาร์ท TikTok เพื่อนำการเปลี่ยนแปลงนี้ไปใช้
 # context: What Comment panel width shows when it's 0: TikTok picks the panel's width itself
 TikTok's width	ความกว้างของ TikTok
-# context: Feed tabs row title: a Search tab added after the last bottom tab that opens TikTok's search
-Search in the bottom bar	ค้นหาในแถบด้านล่าง
-# context: Summary of the row above; Home, Friends, Inbox and Profile are TikTok's names for its bottom tabs, and Search instead of Home is the Feed tabs row just above this one
-Adds a Search tab after your last bottom tab. A tap opens TikTok's search, and Home, Friends, Inbox and Profile stay where they are. Search instead of Home replaces it while that's on.	เพิ่มแท็บค้นหาต่อจากแท็บด้านล่างแท็บสุดท้ายของคุณ การแตะจะเปิดการค้นหาของ TikTok และหน้าแรก เพื่อน กล่องขาเข้า และโปรไฟล์จะยังอยู่ที่เดิม เมื่อเปิดค้นหาแทนหน้าแรกไว้ แท็บนี้จะถูกแทนที่
-# context: Playback page row title, under Loop a story and Hold a photo story: a like count shown under the heart on other people's stories
 Show likes on stories	แสดงยอดถูกใจในสตอรี่
 # context: Summary of the row above; "it" in the last sentence is the count, which goes up by one when you like the story yourself
 Show the like count under the like button on someone else's story, when TikTok sends it. Your own like adds to it.	แสดงจำนวนการถูกใจใต้ปุ่มถูกใจในสตอรี่ของคนอื่น เมื่อ TikTok ส่งจำนวนนั้นมา การถูกใจของคุณเองจะถูกนับเพิ่มด้วย
@@ -4100,15 +4059,7 @@ Picture: %1$s, %2$s, then %3$s	ภาพ: %1$s, %2$s แล้ว %3$s
 Show settings by category	แสดงการตั้งค่าตามหมวดหมู่
 # context: switch on the settings home page that turns the category grid back into rows
 Show categories as rows	แสดงหมวดหมู่เป็นแถว
-# context: row title in Feed navigation; picks a TikTok page for one more bottom-bar button
-Extra button in the bottom bar	ปุ่มเพิ่มเติมในแถบด้านล่าง
-# context: note under Extra button in the bottom bar
-One more button after your last bottom tab. A tap opens the TikTok page picked here, and your other tabs stay where they are.	ปุ่มเพิ่มอีกหนึ่งปุ่มต่อจากแท็บด้านล่างแท็บสุดท้าย แตะเพื่อเปิดหน้า TikTok ที่เลือกไว้ที่นี่ และแท็บอื่นๆ ยังอยู่ที่เดิม
-# context: TikTok's own page name (Settings and privacy > Activity center > Watch history); use TikTok's label in this language
 Watch history	ประวัติการดู
-# context: TikTok's own page name (profile menu > Settings and privacy); use TikTok's label in this language
-Settings and privacy	การตั้งค่าและความเป็นส่วนตัว
-# context: short name under the extra bottom-bar button that opens Watch history; as short as TikTok's tab names
 History	ประวัติ
 # context: toast when the extra bottom-bar button's page fails to open; fits two lines of 28
 TikTok didn't open that page	TikTok ไม่ได้เปิดหน้านั้น
@@ -4748,10 +4699,6 @@ Tap a small arrow beside Profile to slide the bottom bar away, on the feed and o
 # context: spoken label of the small arrow beside Profile (#766); a tap slides the bottom tab bar away or back
 Hide the bottom bar	ซ่อนแถบด้านล่าง
 Show the bottom bar	แสดงแถบด้านล่าง
-# context: Settings > Feed tabs, a switch. Shop is TikTok's own bottom tab with that name, TikTok Shop the service it opens
-Shop in the bottom bar	Shop ในแถบด้านล่าง
-Shop takes the second spot in the bottom bar, in place of Friends, Discover or Community. What it shows is up to TikTok Shop, so it can be empty in a country that doesn't have it.	Shop จะอยู่ในตำแหน่งที่สองของแถบด้านล่าง แทนที่เพื่อน ค้นพบ หรือชุมชน สิ่งที่แสดงขึ้นอยู่กับ TikTok Shop จึงอาจว่างเปล่าในประเทศที่ไม่มีบริการนี้
-# context: Settings > Feed screen, a switch. TikTok's small tag above a caption that names the film, TV show, anime, book or game in the video
 Hide film, show and game tags	ซ่อนแท็กภาพยนตร์ ซีรีส์ และเกม
 Hide the tags above a video's description that name the film, series, anime, book, podcast or game it's about. Location labels and effect tags have their own switches.	ซ่อนแท็กเหนือคำอธิบายวิดีโอที่บอกชื่อภาพยนตร์ ซีรีส์ อนิเมะ หนังสือ พอดแคสต์ หรือเกมที่วิดีโอพูดถึง ป้ายระบุตำแหน่งที่ตั้งและแท็กเอฟเฟกต์มีสวิตช์ของตัวเอง
 # context: search words for the bottom bar's see-through switches, never shown
@@ -4864,7 +4811,6 @@ Videos under the bar	วิดีโอใต้แถบ
 All go under	ทั้งหมดแสดงใต้แถบ
 Only ones that fill the screen	เฉพาะที่เต็มจอ
 None go under	ไม่มีวิดีโอใดแสดงใต้แถบ
-Which videos run on under the see-through bar on the main feed. Only ones that fill the screen keeps a shorter video between the status bar and the tabs, the way TikTok shows it on an iPhone. None go under leaves every video where a solid bar has it, and only the bar turns see-through. Needs See-through bottom bar.	วิดีโอใดบนฟีดหลักที่แสดงต่อลงไปใต้แถบโปร่งใส "เฉพาะที่เต็มจอ" จะให้วิดีโอที่สั้นกว่าอยู่ระหว่างแถบสถานะกับแท็บ แบบที่ TikTok แสดงบน iPhone ส่วน "ไม่มีวิดีโอใดแสดงใต้แถบ" จะให้ทุกวิดีโออยู่ตำแหน่งเดียวกับตอนที่แถบทึบ และมีเพียงแถบที่โปร่งใส ต้องใช้แถบด้านล่างแบบโปร่งใส
 Hide the Promote banner, bubble and button on videos you posted, the Promote prompt TikTok shows right after you post, and Increase views in their share sheet.	ซ่อนแบนเนอร์ บับเบิล และปุ่ม Promote บนวิดีโอที่คุณโพสต์ ข้อความชวน Promote ที่ TikTok แสดงทันทีหลังจากคุณโพสต์ และปุ่ม Promote ในเมนูแชร์ของวิดีโอเหล่านั้น
 Live Photo stories save as	บันทึกสตอรี่ภาพถ่ายไลฟ์เป็น
 Still only	ภาพนิ่งเท่านั้น
@@ -4956,3 +4902,71 @@ Check the base URL and model. Using TikTok.	ตรวจสอบ URL หลั�
 Translator error %1$s. Using TikTok.	ตัวแปลผิดพลาด %1$s ใช้ TikTok แทน
 Unreadable translation. Using TikTok.	อ่านคำแปลไม่ได้ ใช้ TikTok แทน
 Translator didn't answer. Using TikTok.	ตัวแปลไม่ตอบ ใช้ TikTok แทน
+Behavior	ลักษณะการทำงาน
+Feed tabs you turned off stay in the Home menu, with no name above the feed. Swiping between the feeds reaches them too. Restart TikTok to apply this.	แท็บฟีดที่คุณปิดไว้จะยังอยู่ในเมนูหน้าแรก โดยไม่มีชื่อเหนือฟีด การปัดระหว่างฟีดก็ไปถึงแท็บเหล่านั้นได้เช่นกัน รีสตาร์ท TikTok เพื่อนำการเปลี่ยนแปลงนี้ไปใช้
+# context: what screen readers say for a setting an update added, next to its blue dot; %1$s is the setting's title (#349)
+# context: Choice value for the bottom bar's icons, one of TikTok's newer icon sets
+# context: Inbox settings row title; opens a checklist of notification kinds the red count or dot on TikTok's Inbox tab, and the bubble over it, don't count
+# context: Playback page row title, under Loop a story and Hold a photo story: a like count shown under the heart on other people's stories
+# context: TikTok's own page name (Settings and privacy > Activity center > Watch history); use TikTok's label in this language
+# context: short name under the extra bottom-bar button that opens Watch history; as short as TikTok's tab names
+# context: Settings > Feed screen, a switch. TikTok's small tag above a caption that names the film, TV show, anime, book or game in the video
+# context: Settings, a row that opens an editor for TikTok's bottom bar
+Modify bottom bar	ปรับแถบด้านล่าง
+# context: Help under Modify bottom bar
+Pick the buttons on TikTok's bottom bar and put them in your order.	เลือกปุ่มบนแถบด้านล่างของ TikTok และจัดลำดับตามต้องการ
+# context: Under Modify bottom bar, %1$s is the names of the buttons on the bar
+On the bar: %1$s	บนแถบ: %1$s
+# context: Help at the top of the bottom bar editor
+Hold a button and drag it onto the bar. Drag it back up to take it off.	กดปุ่มค้างไว้แล้วลากไปที่แถบ ลากกลับขึ้นไปเพื่อเอาออก
+# context: Heading over the bar in the bottom bar editor
+Your bottom bar	แถบด้านล่างของคุณ
+# context: The bottom bar editor's answer when one tab pushes another off, %1$s is a tab name
+TikTok has one spot for Friends, Discover, Community and Shop. This takes the place of %1$s.	TikTok มีที่เดียวสำหรับเพื่อน ค้นพบ ชุมชน และ Shop ปุ่มนี้จะแทนที่ %1$s
+# context: The bottom bar editor, after Like, Comments, Favorites or Share goes on the bar
+Shows on Home and Friends, where the videos are.	แสดงในหน้าแรกและเพื่อน ซึ่งเป็นที่ที่มีวิดีโอ
+# context: TikTok's Community tab, in the bottom bar editor
+Community	ชุมชน
+# context: In the bottom bar editor, the button that adds the video to Favorites. A verb
+Favorite video	เพิ่มวิดีโอในรายการโปรด
+# context: What a screen reader says a button in the bottom bar editor does
+Add to the bar	เพิ่มลงในแถบ
+# context: What a screen reader says an action in the bottom bar editor does
+Take off the bar	เอาออกจากแถบ
+# context: Message after a tap on Favorites in the bottom bar
+Saving isn't available for this video	บันทึกวิดีโอนี้ไม่ได้
+# context: Message after a tap on Share in the bottom bar
+Sharing isn't available for this video	แชร์วิดีโอนี้ไม่ได้
+# context: Button in the bottom bar editor that turns renaming on. A verb
+Rename	เปลี่ยนชื่อ
+# context: Title of the dialog that asks for a bottom bar button's name, %1$s is its usual name
+Rename %1$s	เปลี่ยนชื่อ %1$s
+# context: The bottom bar editor while renaming is on
+Tap a button to change its name.	แตะปุ่มเพื่อเปลี่ยนชื่อ
+# context: The bottom bar editor, after a tap on Create while renaming is on
+TikTok shows no name under this button.	TikTok ไม่แสดงชื่อใต้ปุ่มนี้
+# context: The bottom bar editor's answer to taking off the last button that opens Hushfeed's settings
+Keep Profile or Settings on the bar. They lead back to these settings.	ต้องมีโปรไฟล์หรือการตั้งค่า อยู่บนแถบ เพื่อกลับมายังการตั้งค่านี้ได้
+Home has to stay on the bar. You can still move it.	หน้าแรกต้องอยู่บนแถบ แต่ยังย้ายตำแหน่งได้
+On the main feed, a raised bubble of glass sits behind the tab you're on and slides to the next tab you pick.	ในฟีดหลัก ฟองกระจกนูนจะปรากฏอยู่ด้านหลังแท็บที่คุณใช้งานอยู่และเลื่อนไปยังแท็บถัดไปที่คุณเลือก
+On the main feed, slide a finger along the tabs and the lens follows it. Let go and that tab opens. Taps and long presses work as before.	ในฟีดหลัก ให้เลื่อนนิ้วไปตามแท็บแล้วเลนส์จะเลื่อนตาม เมื่อปล่อยนิ้ว แท็บนั้นจะเปิดขึ้น การแตะและการกดค้างจะยังคงใช้งานได้ตามปกติ
+On the main feed, hold a finger on the tabs and the glass lens slides under it and swells, the tab beneath it grows, and they wobble back when you let go. On Android 13 and up the tabs bend at the lens's edge and split into color, and with Blur the video behind the bar so does the video.	ในฟีดหลัก ให้กดนิ้วค้างไว้บนแท็บ แล้วเลนส์กระจกจะเลื่อนมาอยู่ใต้นิ้วและพองขึ้น แท็บที่อยู่ใต้เลนส์จะขยายใหญ่ขึ้น และทั้งหมดจะเด้งกลับเมื่อปล่อยนิ้ว บน Android 13 ขึ้นไป แท็บจะโค้งงอที่ขอบเลนส์และแยกเป็นสี และเมื่อเปิดเบลอวิดีโอด้านหลังแถบ วิดีโอก็จะเป็นเช่นนั้นด้วย
+On the main feed, a light tick each time the glass lens passes a tab, as it slides after a tap or under your finger.	ในฟีดหลัก จะมีการสั่นเบาๆ ทุกครั้งที่เลนส์กระจกเลื่อนผ่านแท็บ ไม่ว่าจะเลื่อนหลังจากการแตะหรือเลื่อนตามนิ้วของคุณ
+Blur the part of the video that sits behind the glass pill on the main feed, so it looks like frosted glass.	เบลอส่วนของวิดีโอที่อยู่ด้านหลังแถบแคปซูลกระจกบนฟีดหลัก เพื่อให้ดูเหมือนกระจกฝ้า
+If the feed's video blinks as you swipe, this draws it inside TikTok instead of on a layer of its own. It can use a little more battery.	หากวิดีโอในฟีดกะพริบขณะที่คุณปัด ตัวเลือกนี้จะเรนเดอร์วิดีโอภายใน TikTok แทนที่จะอยู่บนเลเยอร์แยกต่างหาก อาจใช้แบตเตอรี่เพิ่มขึ้นเล็กน้อย
+Lets Profile, Inbox, Home's Community grid and other pages that stop above the tabs run on under the see-through bar, so they show through it in place of the black or white band. Their last row still scrolls up clear of the tabs.	ให้โปรไฟล์ กล่องข้อความ ตารางชุมชนในหน้าหลัก และหน้าอื่นๆ ที่สิ้นสุดเหนือแท็บต่อลงไปใต้แถบโปร่งใส จึงมองเห็นผ่านแถบแทนแถบสีดำหรือสีขาว แถวสุดท้ายยังเลื่อนขึ้นมาเหนือแท็บได้
+The glass pill's edges bend the blurred feed video behind them, like the rim of real glass, and its colors come through a little richer.	ขอบของแถบแก้วทรงแคปซูลจะหักเหภาพวิดีโอฟีดที่เบลอด้านหลัง เหมือนกับขอบของแก้วจริง และสีสันจะดูสดใสขึ้นเล็กน้อย
+Light the main feed's glass pill from the top left, so its rim shines on the curve facing the light and stays faint where it turns away, in place of the plain bright line along the top.	ส่องแสงแถบแคปซูลกระจกของฟีดหลักจากมุมซ้ายบน ขอบจะเป็นประกายตรงส่วนโค้งที่หันเข้าหาแสง และจางลงตรงที่หันออกจากแสง แทนเส้นสว่างธรรมดาตามขอบด้านบน
+The main feed's glass pill swells a little when you press and hold anywhere on it, lighting up under your finger, and squishes while the feed scrolls, then springs back.	แถบแคปซูลกระจกของฟีดหลักจะขยายขึ้นเล็กน้อยเมื่อคุณกดค้างที่ใดก็ได้บนแถบ และสว่างขึ้นใต้นิ้วของคุณ ขณะเลื่อนฟีดจะแบนลง แล้วเด้งกลับ
+Which videos run on under the see-through bar on the main feed. Only ones that fill the screen keeps a shorter video between the status bar and the tabs, the way TikTok shows it on an iPhone. None go under leaves every video where a solid bar has it, and only the bar turns see-through.	วิดีโอใดบนฟีดหลักที่แสดงต่อลงไปใต้แถบโปร่งใส "เฉพาะที่เต็มจอ" จะให้วิดีโอที่สั้นกว่าอยู่ระหว่างแถบสถานะกับแท็บ แบบที่ TikTok แสดงบน iPhone ส่วน "ไม่มีวิดีโอใดแสดงใต้แถบ" จะให้ทุกวิดีโออยู่ตำแหน่งเดียวกับตอนที่แถบทึบ และมีเพียงแถบที่โปร่งใส
+Bottom bar appearance	หน้าตาแถบด้านล่าง
+Pick how TikTok's bottom bar looks and see it change as you go.	เลือกหน้าตาแถบด้านล่างของ TikTok แล้วดูการเปลี่ยนแปลงได้ทันที
+Bar style	สไตล์แถบ
+See-through	โปร่งใส
+Floating	ลอย
+Glass	กระจก
+Size and names	ขนาดและชื่อ
+Highlight	ไฮไลต์
+Behind the bar	ด้านหลังแถบ
+Save your changes?	บันทึกการเปลี่ยนแปลงไหม?
+Don't save	ไม่บันทึก

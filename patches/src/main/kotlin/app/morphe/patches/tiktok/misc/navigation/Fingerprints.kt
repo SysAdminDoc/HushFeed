@@ -716,6 +716,29 @@ internal object SavedTabsFingerprint : Fingerprint(
     strings = listOf("tab_fcp_backup_config"),
 )
 
+/** TikTok's Community tab in the bottom bar asks [onlyCheck] whether it's on. */
+internal object CommunityBottomTabEnableFingerprint : Fingerprint(
+    definingClass = "Lcom/ss/android/ugc/aweme/explore/entrance/ExploreBottomTabProtocol;",
+    name = "enable",
+    returnType = "Z",
+    parameters = listOf(),
+)
+
+/** The same for the Community tab along the top of the feed. */
+internal object CommunityTopTabEnableFingerprint : Fingerprint(
+    definingClass = "Lcom/ss/android/ugc/aweme/explore/entrance/ExploreXTabProtocol;",
+    name = "enable",
+    returnType = "Z",
+    parameters = listOf(),
+)
+
+/** The one static check a tab's `enable` hands on, or null when it asks more than that. */
+internal fun Method.onlyCheck(): MethodReference? = implementation?.instructions
+    ?.filter { it.opcode == Opcode.INVOKE_STATIC }
+    ?.mapNotNull { it.getReference<MethodReference>() }
+    ?.singleOrNull()
+    ?.takeIf { it.returnType == "Z" && it.parameterTypes.isEmpty() }
+
 private const val MALL_SERVICE = "Lcom/ss/android/ugc/aweme/ecommerce/mall/ECommerceMallService;"
 
 /** Whether TikTok's Shop tab is in the bottom bar (#772): one call to the class that decides. */
@@ -766,6 +789,70 @@ internal fun shopChecks(bottomTab: Method, topTab: Method, classOf: (String) -> 
     val (bottom, account) = behind(bottomTab) ?: return null
     val (top, topAccount) = behind(topTab) ?: return null
     return if (account.name == topAccount.name && bottom.name != top.name) ShopChecks(bottom, top, account) else null
+}
+
+private const val BOTTOM_TAB = "Lcom/bytedance/tiktok/homepage/mainfragment/BottomTabProtocol;"
+
+/** Where TikTok fills its bottom bar: the buttons and the tabs they're for, as a pair of lists. */
+internal object BottomTabsFingerprint : Fingerprint(
+    returnType = "Lkotlin/Pair;",
+    strings = listOf("collectBottomTabs: tag:"),
+    custom = { method, _ ->
+        method.parameterTypes.size == 3 && !AccessFlags.STATIC.isSet(method.accessFlags) && method.bottomTabCalls() != null
+    },
+)
+
+/** How TikTok looks up a bottom tab by its layout key and makes a tab's button, all from [maker]. */
+internal class BottomTabCalls(
+    private val maker: String,
+    private val tabs: MethodReference,
+    private val tab: MethodReference,
+    private val makers: MethodReference,
+    private val buttons: MethodReference,
+    private val button: MethodReference,
+) {
+    fun all() = listOf(tabs, tab, makers, buttons, button)
+
+    /** The bodies of the extension's two stubs. Their parameters are all the registers they need. */
+    fun bodies() = mapOf(
+        "bottomTab" to """
+            check-cast p0, $maker
+            invoke-virtual { p0 }, ${tabs.smali()}
+            move-result-object p0
+            invoke-virtual { p0, p1 }, ${tab.smali()}
+            move-result-object p0
+            return-object p0
+        """,
+        "bottomTabButton" to """
+            check-cast p0, $maker
+            invoke-virtual { p0 }, ${makers.smali()}
+            move-result-object p0
+            invoke-virtual { p0 }, ${buttons.smali()}
+            move-result-object p0
+            check-cast p1, ${button.parameterTypes[0]}
+            check-cast p2, $BOTTOM_TAB
+            invoke-virtual { p0, p1, p2 }, ${button.smali()}
+            move-result-object p0
+            return-object p0
+        """,
+    )
+
+    private fun MethodReference.smali() = "$definingClass->$name(${parameterTypes.joinToString("")})$returnType"
+}
+
+/** [BottomTabsFingerprint]'s own calls, or null when one of them is no longer the only one of its kind. */
+internal fun Method.bottomTabCalls(): BottomTabCalls? {
+    val calls = implementation?.instructions?.filter { it.opcode == Opcode.INVOKE_VIRTUAL }
+        ?.mapNotNull { it.getReference<MethodReference>() }?.distinctBy { it.toString() } ?: return null
+    fun only(returns: String?, vararg takes: String) = calls.singleOrNull {
+        (returns == null || it.returnType == returns) && it.parameterTypes.map(CharSequence::toString) == takes.toList()
+    }
+    val tab = only(BOTTOM_TAB, "Ljava/lang/String;") ?: return null
+    val button = only(null, "Landroid/content/Context;", BOTTOM_TAB) ?: return null
+    val tabs = only(tab.definingClass)?.takeIf { it.definingClass == definingClass } ?: return null
+    val buttons = only(button.definingClass) ?: return null
+    val makers = only(buttons.definingClass)?.takeIf { it.definingClass == definingClass } ?: return null
+    return BottomTabCalls(definingClass, tabs, tab, makers, buttons, button)
 }
 
 internal object FirstTopTabFingerprint : Fingerprint(

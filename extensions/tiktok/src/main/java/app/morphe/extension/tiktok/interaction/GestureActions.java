@@ -21,6 +21,7 @@ import android.view.ViewConfiguration;
 import android.view.ViewGroup;
 import android.view.ViewParent;
 import android.view.Window;
+import androidx.annotation.Nullable;
 import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.ResourceIdCache;
 import app.morphe.extension.shared.Utils;
@@ -29,12 +30,14 @@ import app.morphe.extension.tiktok.blockauthor.CurrentVideoAuthor;
 import app.morphe.extension.tiktok.blockauthor.FeedVisibility;
 import app.morphe.extension.tiktok.blockauthor.Reflect;
 import app.morphe.extension.tiktok.cleardisplay.RememberClearDisplayPatch;
+import app.morphe.extension.tiktok.comment.CommentHeaderButtons;
 import app.morphe.extension.tiktok.download.CoverSaver;
 import app.morphe.extension.tiktok.download.OriginalSoundDownloads;
 import app.morphe.extension.tiktok.download.ExternalDownloader;
 import app.morphe.extension.tiktok.download.FrameSaver;
 import app.morphe.extension.tiktok.download.OriginalPhotos;
 import app.morphe.extension.tiktok.download.ScrollLoader;
+import app.morphe.extension.tiktok.feed.VideoOverlayHider;
 import app.morphe.extension.tiktok.share.ShareUrlSanitizer;
 import app.morphe.extension.tiktok.feedfilter.SoundIdentity;
 import app.morphe.extension.tiktok.notinterested.AlsoFilter;
@@ -129,6 +132,17 @@ public final class GestureActions {
             if (entry.getKey() != owner && entry.getValue().get() == view) entry.getValue().clear();
         }
         HEARTS.put(owner, new WeakReference<>(view));
+    }
+
+    /** Each Save button's assem and its view, for Save in the bottom bar. */
+    private static final Map<Object, WeakReference<View>> SAVES = new WeakHashMap<>();
+
+    /** {@code VideoFavoriteAssem.onViewCreated}, registered the way the heart's is. */
+    public static void registerSaveView(Object owner, View view) {
+        for (Map.Entry<Object, WeakReference<View>> entry : SAVES.entrySet()) {
+            if (entry.getKey() != owner && entry.getValue().get() == view) entry.getValue().clear();
+        }
+        SAVES.put(owner, new WeakReference<>(view));
     }
 
     /** Every heart TikTok still holds, for the hold speed's check of where a press landed (#675). */
@@ -1009,11 +1023,15 @@ public final class GestureActions {
      * only has to be attached, since Clear display hides the rail and its assem still likes.
      */
     static Object heartBeside(View button) {
+        return ownerBeside(button, HEARTS);
+    }
+
+    private static Object ownerBeside(View button, Map<Object, WeakReference<View>> owners) {
         for (ViewParent parent = button.getParent(); parent instanceof View; parent = parent.getParent()) {
             if (holdsCells(parent)) break;
-            for (Map.Entry<Object, WeakReference<View>> entry : HEARTS.entrySet()) {
-                View heart = entry.getValue().get();
-                if (heart != null && heart.isAttachedToWindow() && isInside(heart, (View) parent)) {
+            for (Map.Entry<Object, WeakReference<View>> entry : owners.entrySet()) {
+                View view = entry.getValue().get();
+                if (view != null && view.isAttachedToWindow() && isInside(view, (View) parent)) {
                     return entry.getKey();
                 }
             }
@@ -1291,6 +1309,56 @@ public final class GestureActions {
     /** The heart's ability's one no-argument method, found as the comment press is. */
     static Method likePress(Object owner) {
         return abilityPress(owner, LIKE_ABILITY, LIKE_FAMILY);
+    }
+
+    /** The Hook status family a Save from the bottom bar reports under. */
+    static final String SAVE_FAMILY = "bottom bar save";
+    /** The Save button's ability. Its one void method taking a String is the tap, and null is a plain press. */
+    static final String SAVE_ABILITY = "com.ss.android.ugc.feed.platform.cell.ability.VideoFavoriteAssemAbility";
+
+    /** The feed cell of the post on screen, or null on a LIVE or an ad, or with no feed in front. */
+    @Nullable
+    public static View onScreenCell() {
+        OnScreen screen = onScreen(Reflect.string(CurrentVideoAuthor.getAweme(), "getAid", "aid"));
+        return screen.view == null || !screen.feedInFront ? null : cellOf(screen.view);
+    }
+
+    /** Like in the bottom bar: a tap on the heart of the video on screen, so it takes a like back too. */
+    public static void tapLike() {
+        runAction("like_toggle");
+    }
+
+    /** Comments in the bottom bar. Unfolded, the bar stays in reach beside them, so a second tap closes them. */
+    public static void tapComments() {
+        boolean closed = CommentHeaderButtons.closeComments(Utils.getVisibleActivity());
+        Logger.printInfo(() -> "Bottom bar: Comments " + (closed ? "closed the open ones" : "asked to open"));
+        if (!closed) openOnScreenComments();
+    }
+
+    /** Save in the bottom bar: a tap on the Save button of the video on screen, or a word that it can't. */
+    public static void tapSave() {
+        OnScreen screen = onScreen(Reflect.string(CurrentVideoAuthor.getAweme(), "getAid", "aid"));
+        Object owner = screen.view == null ? null : ownerBeside(screen.view, SAVES);
+        Method tap = owner == null ? null : abilityPress(owner, SAVE_ABILITY, SAVE_FAMILY, String.class);
+        try {
+            if (tap != null) {
+                tap.invoke(owner, (Object) null);
+                return;
+            }
+        } catch (ReflectiveOperationException | RuntimeException exception) {
+            Logger.printException(() -> "Could not press Save from the bottom bar", exception);
+        }
+        Utils.showToastShort(L10n.t("Saving isn't available for this video"));
+    }
+
+    /** Share in the bottom bar. TikTok listens on the button's layout or a view in it, so a click is the press. */
+    public static void tapShare() {
+        View cell = onScreenCell();
+        for (View at = VideoOverlayHider.videoButton(cell, 3); at != null && at != cell;
+                at = at.getParent() instanceof View ? (View) at.getParent() : null) {
+            if (at.hasOnClickListeners() && click(at)) return;
+        }
+        Utils.showToastShort(L10n.t("Sharing isn't available for this video"));
     }
 
     /** The Hook status family the heart's click reports under. */

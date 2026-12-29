@@ -141,7 +141,6 @@ A long press on Share plays the video at the hold speed instead of opening the q
 A long press on a video you opened from search opens the same menu as on For You. It needs Long press on TikTok default.,"Nhấn giữ vào video mở từ kết quả tìm kiếm sẽ hiển thị menu giống như trên mục Dành cho bạn. Yêu cầu bật ""Nhấn giữ trên TikTok ở mặc định""."
 "A long press on a video you opened from someone's profile opens the same menu as on For You, not the small share sheet. It needs Long press on TikTok default.","Nhấn giữ vào video mở từ trang cá nhân của ai đó sẽ hiển thị menu giống như trên mục Dành cho bạn, thay vì bảng chia sẻ nhỏ. Yêu cầu bật Nhấn giữ trên TikTok ở mặc định."
 A message is already on its way,Tin nhắn đang được gửi đi
-A name of your own under this tab's icon. Leave it empty to keep TikTok's.,Tên riêng của bạn hiển thị dưới biểu tượng của thẻ này. Để trống nếu muốn giữ nguyên tên của TikTok.
 A port is a whole number from 1 to 65535,Cổng là số nguyên từ 1 đến 65535
 A press on Share under a video copies its link instead of opening the share sheet. Press Share again right after to open the sheet.,Nhấn vào nút Chia sẻ dưới video sẽ sao chép liên kết thay vì mở bảng chia sẻ. Nhấn lại nút Chia sẻ ngay sau đó để mở bảng chia sẻ.
 "A screen's layout is recorded. Export the diagnostic report to send it, or tap to record another.",Bố cục màn hình đã được ghi lại. Hãy xuất báo cáo chẩn đoán để gửi hoặc chạm để ghi lại bố cục khác.
@@ -311,8 +310,6 @@ Blocked sound ids,ID âm thanh bị chặn
 Blocked sound names,Tên âm thanh bị chặn
 Blocked sounds,Âm thanh bị chặn
 Blocking,Đang chặn
-Blur strength,Độ mạnh mờ đục
-"Blur the part of the video that sits behind the glass pill on the main feed, so it looks like frosted glass. Needs Liquid glass look and Android 12 and up.",Làm mờ phần video nằm phía sau thanh hình viên thuốc bằng kính trên bảng tin chính để tạo hiệu ứng kính mờ. Yêu cầu bật Giao diện kính lỏng (Liquid glass) và thiết bị chạy Android 12 trở lên.
 Blur the video behind the bar,Làm mờ video phía sau thanh điều hướng
 Bold,Đậm
 Bottom left double tap,Chạm đúp góc dưới bên trái
@@ -571,7 +568,6 @@ Downloads,Tải xuống
 Drag up or down along the left or right edge of a video to change what that edge strip is set to below. By default that's the screen brightness on the left and the volume on the right. Swiping anywhere else still scrolls the feed.,Kéo lên hoặc xuống dọc theo cạnh trái hoặc phải của video để thay đổi thiết lập của dải cạnh đó. Mặc định bên trái là độ sáng màn hình và bên phải là âm lượng. Vuốt ở bất kỳ vị trí nào khác vẫn thực hiện cuộn bảng tin.
 Drama and Series,Phim ngắn và Phim bộ
 "Draw a larger handle and a slightly thicker line on the progress bar, so it's easier to see where you are.",Vẽ một tay cầm lớn hơn và một đường thanh tiến trình dày hơn một chút để bạn dễ dàng nhận biết vị trí hiện tại.
-"Draw the main feed's floating pill as glass, lighter and more see-through, with a bright rim along its top edge. Needs Floating bottom bar.","Thiết kế thanh viên thuốc nổi của bảng tin chính theo hiệu ứng kính, nhạt màu và trong suốt hơn với viền sáng dọc theo mép trên. Yêu cầu bật Thanh nổi dưới cùng."
 Each area shows how many of the things Hushfeed looks for were found in this TikTok and how many are missing.,Mỗi khu vực hiển thị số lượng mục mà Hushfeed tìm kiếm có trong TikTok này và số lượng bị thiếu.
 Earlier this session,Đã hoàn thành trong phiên này
 Easier comment likes,Thích bình luận dễ dàng hơn
@@ -678,7 +674,6 @@ First rejection:,Lần từ chối đầu tiên:
 Fit the video to the screen,Hiển thị vừa vặn video trên màn hình
 Fill a tall screen instead,Lấp đầy màn hình cao thay vào đó
 "With the switch above on, the video is cropped to fill a tall screen like a folding phone's front screen. A squarer one, like the big screen opened up, still shows the whole video.","Khi bật công tắc ở trên, video sẽ được cắt để lấp đầy màn hình cao như màn hình ngoài của điện thoại gập. Màn hình vuông hơn, như màn hình lớn khi mở ra, vẫn hiện toàn bộ video."
-Floating bottom bar,Thanh nổi dưới cùng
 Focus,Tiêu điểm
 Fold the search into a button,Thu gọn tìm kiếm thành một nút bấm
 Follow probe,Kiểm tra theo dõi
@@ -710,7 +705,6 @@ Found %1$s in your chats.,Đã tìm thấy %1$s trong các đoạn chat của b�
 Frame saved to %1$s,Đã lưu khung hình vào %1$s
 Friends,Bạn bè
 Discover,Khám phá
-Friends tab name,Tên thẻ Bạn bè
 "Friends won't see a green dot or Active now while you're in TikTok. Needs Ghost mode on. Their status may stop updating for you, and your last status can linger.",Bạn bè sẽ không thấy chấm xanh lá hoặc trạng thái Đang hoạt động khi bạn dùng TikTok. Yêu cầu bật Chế độ ẩn danh (Ghost mode). Trạng thái của họ có thể ngừng cập nhật đối với bạn và trạng thái cuối cùng của bạn có thể vẫn hiển thị.
 Frosted,Kính mờ
 Full changelog,Nhật ký thay đổi đầy đủ
@@ -1022,12 +1016,10 @@ Hold speed on Share,Nhấn giữ nút Chia sẻ để chỉnh tốc độ phát
 Hold the feed after the budget,Tạm giữ bảng tin sau khi hết ngân sách
 "Hold the music disc at the bottom of the right column still, even where TikTok turns it. This overrides Spin the music disc.",Giữ cố định đĩa nhạc ở cuối cột bên phải ngay cả khi TikTok làm nó xoay. Tùy chọn này sẽ ghi đè tính năng Xoay đĩa nhạc.
 Home,Trang chủ
-Home tab name,Tên thẻ Trang chủ
 Hook status,Trạng thái Hook
 How far each edge press moves the video.,Khoảng cách video di chuyển khi nhấn vào mép màn hình.
 How many saves run at the same time. The others wait in line and start as each one ends.,Số lượng tệp được tải xuống cùng một lúc. Các tệp còn lại sẽ xếp hàng chờ và bắt đầu tải khi có tệp hoàn tất.
 How much of a video you watch before it's hidden next time. Zero counts it after a few seconds.,Thời lượng video bạn phải xem trước khi nó bị ẩn vào lần sau. Đặt 0 sẽ tính là đã xem sau vài giây.
-How much the video behind the glass pill on the main feed is blurred.,Mức độ làm mờ phần video nằm phía sau thanh viên thuốc bằng kính trên bảng tin chính.
 How tall the main feed's floating pill is inside the bar. Compact leaves more of the video showing around it. The tabs keep their size and their taps.,Chiều cao của thanh viên thuốc nổi trên bảng tin chính bên trong thanh điều hướng. Tùy chọn Nhỏ gọn sẽ hiển thị nhiều không gian video xung quanh hơn. Các thẻ vẫn giữ nguyên kích thước và vùng chạm.
 "How wide each edge strip is, as a percent of the screen width.","Độ rộng của từng dải mép màn hình, tính theo tỷ lệ phần trăm chiều rộng màn hình."
 Hushfeed,Hushfeed
@@ -1053,7 +1045,6 @@ Importing new history ended Undo for the earlier clear. You can clear the import
 Importing watch history,Đang nhập lịch sử xem
 In a chat,Trong một đoạn chat
 Inbox,Hộp thư đến
-Inbox tab name,Tên thẻ Hộp thư đến
 Include diagnostic events,Bao gồm các sự kiện chẩn đoán
 Included diagnostics,Báo cáo chẩn đoán đính kèm
 Includes all diagnostic events.,Bao gồm tất cả các sự kiện chẩn đoán.
@@ -1154,7 +1145,6 @@ Let other apps play until a video starts,Cho phép ứng dụng khác phát nh�
 "Let screenshots, screen recording and Circle to Search work on TikTok again. Restart TikTok to apply this.","Cho phép chụp ảnh màn hình, ghi màn hình và Khoanh tròn để tìm kiếm hoạt động trở lại trên TikTok. Khởi động lại TikTok để áp dụng."
 Let the Offline videos menu use your own limit instead of TikTok's fixed one. Restart TikTok to apply this.,Cho phép menu Video ngoại tuyến sử dụng giới hạn riêng của bạn thay vì giới hạn cố định của TikTok. Khởi động lại TikTok để áp dụng.
 Let the last video finish,Cho phép video cuối cùng phát xong
-Let the video reach the bottom of the screen on the main feed and show the tabs over it with no bar behind them.,Cho phép video tràn xuống đáy màn hình trên bảng tin chính và hiển thị các thẻ đè lên trên mà không có thanh nền phía sau.
 "Let the video reach the top of the screen, with the clock and status icons over it. Works on the main feed and on videos you open from search, a profile or your Liked and Favorites. The tabs at the top stay where they are.","Cho phép video tràn lên đỉnh màn hình với đồng hồ và biểu tượng trạng thái đè lên. Áp dụng cho bảng tin chính và các video bạn mở từ tìm kiếm, trang cá nhân hoặc mục Đã thích và Yêu thích của bạn. Các thẻ ở đầu màn hình giữ nguyên vị trí."
 Licenses,Giấy phép
 Lift text length limits,Gỡ bỏ giới hạn độ dài văn bản
@@ -1174,7 +1164,6 @@ Limits,Giới hạn
 Link copied,Đã sao chép liên kết
 Links,Liên kết
 Links in comments open,Mở liên kết trong bình luận
-Liquid glass look,Giao diện kính lỏng (Liquid glass)
 Live photo clip,Đoạn clip Live Photo
 Live photo clip saved to %1$s,Đã lưu đoạn clip Live Photo vào %1$s
 Live photo clips: %1$s,Đoạn clip Live Photo: %1$s
@@ -1364,11 +1353,7 @@ Oldest first,Cũ nhất trước
 On mobile data,Khi dùng dữ liệu di động
 On or off,Bật hoặc tắt
 "On the Friends tab, hide posts, reposts and LIVEs from accounts that aren't a mutual follow, suggested accounts included. Your own posts stay.","Trên thẻ Bạn bè, ẩn bài đăng, bài đăng lại và các buổi LIVE từ các tài khoản không theo dõi lẫn nhau (bao gồm cả tài khoản đề xuất). Bài đăng của chính bạn vẫn được giữ lại."
-"On the main feed, a light tick each time the glass lens passes a tab, as it slides after a tap or under your finger. Needs Glass lens on the current tab.","Trên bảng tin chính, máy sẽ rung nhẹ mỗi khi kính lúp trượt qua một thẻ (khi chạm hoặc trượt ngón tay). Yêu cầu bật Kính lúp dạng kính trên thẻ hiện tại."
-"On the main feed, a raised bubble of glass sits behind the tab you're on and slides to the next tab you pick. Works on any bottom bar, with or without Liquid glass look.","Trên bảng tin chính, một bong bóng kính nổi sẽ nằm phía sau thẻ bạn đang chọn và trượt sang thẻ tiếp theo bạn bấm. Hoạt động với mọi thanh dưới cùng, dù có bật Giao diện kính lỏng (Liquid glass) hay không."
-"On the main feed, slide a finger along the tabs and the lens follows it. Let go and that tab opens. Taps and long presses work as before. Needs Glass lens on the current tab.","Trên bảng tin chính, vuốt ngón tay dọc theo các thẻ và kính lúp sẽ trượt theo. Thả tay ra để mở thẻ đó. Thao tác chạm và nhấn giữ vẫn hoạt động như trước. Yêu cầu bật Kính lúp dạng kính trên thẻ hiện tại."
 Liquid glass when held,Kính lỏng khi nhấn giữ
-"On the main feed, hold a finger on the tabs and the glass lens slides under it and swells, the tab beneath it grows, and they wobble back when you let go. On Android 13 and up the tabs bend at the lens's edge and split into color, and with Blur the video behind the bar so does the video. Needs Glass lens on the current tab.","Trên bảng tin chính, giữ ngón tay trên các thẻ và kính lúp sẽ trượt đến dưới ngón tay rồi phồng lên, thẻ bên dưới to ra, rồi tất cả rung nhẹ trở lại khi bạn thả tay. Trên Android 13 trở lên, các thẻ bị bẻ cong ở viền kính và tách thành nhiều màu, và khi bật Làm mờ video phía sau thanh điều hướng thì video cũng vậy. Yêu cầu bật Kính lúp dạng kính trên thẻ hiện tại."
 On. Hushfeed hasn't seen TikTok send any reports since it started.,Bật. Hushfeed chưa thấy TikTok gửi bất kỳ báo cáo nào kể từ khi khởi động.
 "Once today's budget runs out, the hold stays and can't be dismissed. The budget settings are locked until the day starts over. Turn this off any time before the budget runs out.","Một khi ngân sách hôm nay dùng hết, trạng thái tạm giữ sẽ tiếp tục duy trì và không thể bỏ qua. Cài đặt ngân sách sẽ bị khóa cho đến khi bắt đầu ngày mới. Hãy tắt tính năng này bất kỳ lúc nào trước khi hết ngân sách."
 One area was checked and everything it needs is here.,Đã kiểm tra một khu vực và mọi thứ cần thiết đều có ở đây.
@@ -1492,6 +1477,8 @@ Pick what to leave off the small line with the room ID and your connection. The 
 Picked videos,Các video đã chọn
 Picks the older H.264 video format when TikTok also offers a newer one (HEVC or ByteVC2). It helps phones that stutter or run hot. Videos without an H.264 version still play.,Ưu tiên chọn định dạng video H.264 cũ hơn khi TikTok cung cấp định dạng mới hơn (HEVC hoặc ByteVC2). Tùy chọn này giúp giảm giật lag hoặc nóng máy trên một số điện thoại. Các video không có bản H.264 vẫn sẽ phát bình thường.
 Pill corners,Góc bo thanh viên thuốc
+Pill width,Chiều rộng thanh viên thuốc
+"How much of the main feed's width the floating pill takes, folded or unfolded. The tabs move closer together on a narrower pill.","Thanh viên thuốc nổi chiếm bao nhiêu chiều rộng của bảng tin chính, khi gập hoặc mở điện thoại. Thanh càng hẹp thì các tab càng gần nhau."
 Pill height,Chiều cao thanh viên thuốc
 Play,Phát
 Play SDR instead of HDR,Phát định dạng SDR thay vì HDR
@@ -1522,8 +1509,6 @@ Press and hold a comment to find Block this commenter in its menu. Their comment
 Press and hold a profile picture to save the full size original to your photo destination.,Nhấn giữ ảnh đại diện để lưu ảnh gốc kích thước đầy đủ vào thư mục lưu ảnh của bạn.
 "Press and hold a story to save it. Stories have no save button of their own, and holding one is how TikTok pauses it, so this takes that gesture over.","Nhấn giữ một tin (story) để lưu lại. Các tin không có nút lưu riêng và nhấn giữ vốn là thao tác tạm dừng của TikTok, nên tính năng này sẽ ghi đè lên cử chỉ đó."
 Press and hold the Home tab to open these settings. A tap on Home works as before.,Nhấn giữ thẻ Trang chủ để mở các cài đặt này. Thao tác chạm một lần vào Trang chủ vẫn hoạt động như trước.
-Search instead of Home,Tìm kiếm thay cho Trang chủ
-"The Home tab becomes a search button. Its icon and name say Search, and a tap opens TikTok's search instead of For You. TikTok starts on Inbox, or on Profile when Inbox is hidden, so the feed doesn't play when you open it.","Thẻ Trang chủ trở thành nút tìm kiếm. Biểu tượng và tên của nó là Tìm kiếm, và chạm vào sẽ mở trang tìm kiếm của TikTok thay vì Dành cho bạn. TikTok mở ở Hộp thư, hoặc ở Hồ sơ khi Hộp thư bị ẩn, nên bảng tin không phát khi bạn mở ứng dụng."
 "Press and hold the Profile tab to open your Watch history. A tap on Profile works as before. If holding Profile switches accounts for you, this takes that press, and the name at the top of your profile still switches accounts.","Nhấn giữ thẻ Trang cá nhân để mở Lịch sử xem của bạn. Thao tác chạm bình thường vào Trang cá nhân vẫn hoạt động như cũ. Nếu việc nhấn giữ Trang cá nhân dùng để chuyển đổi tài khoản trên thiết bị của bạn, tính năng này sẽ thay thế cử chỉ đó, và bạn vẫn có thể chuyển đổi tài khoản bằng tên ở đầu trang cá nhân."
 Press and hold the left or right third of the screen to jump back or forward. The middle third keeps the Long press action.,Nhấn giữ một phần ba bên trái hoặc bên phải màn hình để tua lại hoặc tua tới. Một phần ba ở giữa vẫn giữ thao tác Nhấn giữ thông thường.
 Preview a translation from a received text message's menu. The original message stays unchanged.,Xem bản dịch xem trước từ menu của tin nhắn văn bản đã nhận. Tin nhắn gốc vẫn giữ nguyên.
@@ -1543,7 +1528,6 @@ Profile banner and new profile layout,Biểu ngữ trang cá nhân và bố cụ
 Profile picture,Ảnh đại diện
 Profile picture saved to %1$s,Đã lưu ảnh đại diện vào %1$s
 Profile share actions,Thao tác chia sẻ trang cá nhân
-Profile tab name,Tên thẻ Trang cá nhân
 Promotional music,Âm nhạc quảng cáo
 Proof,Bằng chứng
 Protect external pages in TikTok's browser,Bảo vệ các trang web bên ngoài trong trình duyệt của TikTok
@@ -1789,7 +1773,6 @@ Search within comments,Tìm kiếm trong bình luận
 Seconds per photo,Số giây cho mỗi bức ảnh
 "Seconds. Zero keeps every length. If everything the feed just sent would be filtered out, the video closest to your limit is kept so the feed isn't empty.","Số giây. Đặt bằng 0 sẽ giữ lại mọi độ dài. Nếu tất cả video bảng tin vừa gửi đều bị lọc mất, video gần nhất với giới hạn của bạn sẽ được giữ lại để bảng tin không bị trống."
 "Seconds. Zero keeps every length. Photo posts and videos without a known length stay. If everything the feed just sent would be filtered out, the video closest to your limit is kept.","Số giây. Đặt bằng 0 sẽ giữ lại mọi độ dài. Các bài đăng ảnh và video không rõ độ dài vẫn sẽ được giữ lại. Nếu tất cả nội dung bảng tin vừa gửi đều bị lọc mất, video gần nhất với giới hạn của bạn sẽ được giữ lại."
-See-through bottom bar,Thanh dưới cùng trong suốt
 See-through status bar,Thanh trạng thái trong suốt
 Seek bar on sound previews,Thanh tìm kiếm trên bản xem trước âm thanh
 Seek bar on video stories,Thanh tua tiến trình trên tin (story) video
@@ -1848,7 +1831,6 @@ Shares range,Phạm vi lượt chia sẻ
 Shop,Cửa hàng (Shop)
 Shop order updates and coupon messages no longer take up rows in the Inbox. Your orders are unchanged.,Cập nhật đơn hàng và tin nhắn phiếu giảm giá không còn chiếm các hàng trong Hộp thư đến. Đơn hàng của bạn vẫn giữ nguyên.
 Shop posts,Bài đăng cửa hàng (Shop)
-Shop tab name,Tên thẻ Cửa hàng
 Short date,Ngày định dạng ngắn
 Short pulse,Xung ngắn
 Shortest first,Ngắn nhất trước
@@ -1906,7 +1888,6 @@ Show the current spoken caption while the other controls are hidden.,Hiển th�
 Show the day each video was posted under its view count on profile grids.,Hiển thị ngày đăng của từng video bên dưới số lượt xem trên lưới trang cá nhân.
 Show the handle instead of the name,Hiển thị handle thay vì tên
 Show the hide button on videos,Hiển thị nút ẩn trên video
-"Show the main feed's tabs on a rounded, see-through dark pill that floats over the video. Needs See-through bottom bar.","Hiển thị các thẻ của bảng tin chính trên một thanh viên thuốc màu tối trong suốt, bo tròn nổi trên video. Yêu cầu bật Thanh dưới cùng trong suốt."
 Show the mute button on videos,Hiển thị nút tắt tiếng trên video
 Show the progress bar,Hiển thị thanh tiến trình
 Show the progress bar thumbnail,Hiển thị hình thu nhỏ trên thanh tiến trình
@@ -2669,7 +2650,6 @@ In the menu: %1$s,Trong menu: %1$s
 Nothing in the menu.,Không có gì trong menu.
 Your other feed tabs,Các thẻ bảng tin khác của bạn
 Hidden feed tabs in the Home menu,Thẻ bảng tin đã ẩn trong menu Trang chủ
-"Feed tabs you turned off above stay in the Home menu, with no name above the feed. Swiping between the feeds reaches them too. Restart TikTok to apply this.","Các thẻ bảng tin bạn đã tắt ở trên vẫn có trong menu Trang chủ, không có tên phía trên bảng tin. Vuốt giữa các bảng tin cũng đến được các thẻ đó. Khởi động lại TikTok để áp dụng."
 Show read receipts,Hiện trạng thái đã đọc
 Hushfeed settings,Cài đặt Hushfeed
 Compact long-press menu everywhere,Menu nhấn giữ gọn ở mọi nơi
@@ -2770,8 +2750,6 @@ Offer Audio only in LIVE quality,Thêm Chỉ âm thanh vào chất lượng LIVE
 Audio only,Chỉ âm thanh
 "Adds Audio only to a LIVE's Video quality list. The room plays its sound without the picture, which uses much less data, until you pick another quality or leave. Recording from the stream still saves the video.","Thêm Chỉ âm thanh vào danh sách chất lượng video của LIVE. Phòng phát âm thanh mà không có hình, tốn ít dữ liệu hơn nhiều, cho đến khi bạn chọn chất lượng khác hoặc rời đi. Ghi từ luồng vẫn lưu video."
 Pick a video quality to record the screen,Chọn chất lượng video để quay màn hình
-Discover in the bottom bar,Khám phá ở thanh dưới cùng
-"Discover takes the place of Friends in the bottom bar, the way TikTok lays it out in some countries. Your region and your feed stay as they are.","Khám phá thay chỗ Bạn bè ở thanh dưới cùng, giống cách TikTok sắp xếp ở một số quốc gia. Khu vực và bảng tin của bạn vẫn giữ nguyên."
 "%1$s, new","%1$s, mới"
 Startup message,Thông báo khi mở
 Show a message of your own each time TikTok opens.,Hiện một thông báo của riêng bạn mỗi lần mở TikTok.
@@ -2785,10 +2763,7 @@ dialog popup greeting,hộp thoại cửa sổ bật lên lời chào
 Don't show again,Không hiện lại
 Stop the blink under the bar,Hết nhấp nháy dưới thanh
 Pages under the bar,Trang dưới thanh
-"If the feed's video blinks as you swipe with See-through bottom bar on, this draws it inside TikTok instead of on a layer of its own. It can use a little more battery. Needs See-through bottom bar.","Nếu video nhấp nháy khi bạn vuốt lúc bật Thanh dưới cùng trong suốt, tùy chọn này vẽ video ngay trong TikTok thay vì trên một lớp riêng. Có thể tốn pin hơn một chút. Yêu cầu bật Thanh dưới cùng trong suốt."
-"Lets Profile, Inbox, Home's Community grid and other pages that stop above the tabs run on under the see-through bar, so they show through it in place of the black or white band. Their last row still scrolls up clear of the tabs. Needs See-through bottom bar.","Cho Hồ sơ, Hộp thư, lưới Cộng đồng ở Trang chủ và các trang khác kết thúc phía trên các thẻ chạy tiếp xuống dưới thanh trong suốt, để chúng hiện qua thanh thay cho dải màu đen hoặc trắng. Hàng cuối vẫn cuộn lên được phía trên các thẻ. Yêu cầu bật Thanh dưới cùng trong suốt."
 Bend the video at the edges,Bẻ cong video ở viền
-"The glass pill's edges bend the blurred feed video behind them, like the rim of real glass, and its colors come through a little richer. Needs Blur the video behind the bar and Android 13 and up.","Viền của thanh hình viên thuốc bằng kính bẻ cong phần video bị làm mờ phía sau, giống mép kính thật, và màu sắc hiện lên đậm hơn một chút. Yêu cầu bật Làm mờ video phía sau thanh điều hướng và thiết bị chạy Android 13 trở lên."
 Hide On this day,Ẩn Ngày này năm xưa (On this day)
 "The On this day memory at the front of the stories tray goes, and the stories after it move into its place. Nothing is deleted.","Kỷ niệm On this day ở đầu khay chứa tin sẽ bị gỡ, các tin phía sau sẽ dồn lên thế chỗ. Không có gì bị xóa."
 Hide profile pictures in comments,Ẩn ảnh đại diện trong bình luận
@@ -2834,7 +2809,6 @@ Drag handle and jump buttons on grids,Tay cầm kéo và nút chuyển nhanh tr�
 Top,Đầu
 End,Cuối
 Bottom bar icons,Biểu tượng thanh dưới
-"TikTok tests more than one set of icons for the bottom bar. Pick one here, or leave it to TikTok.",TikTok đang thử nhiều bộ biểu tượng cho thanh dưới. Chọn một bộ ở đây hoặc để TikTok quyết định.
 New style 1,Kiểu mới 1
 New style 2,Kiểu mới 2
 Bottom bar height,Chiều cao thanh dưới
@@ -3287,8 +3261,6 @@ Stopped. Something opened over the list.,Đã dừng. Có thứ gì đó mở ra
 Stopped because you left the list,Đã dừng vì bạn rời khỏi danh sách
 Stopped. TikTok asked for a check.,Đã dừng. TikTok yêu cầu xác minh.
 Stopped. TikTok showed an error.,Đã dừng. TikTok hiển thị lỗi.
-Community in the bottom bar,Cộng đồng ở thanh dưới cùng
-"Community leaves the tabs at the top of the feed and gets a button in the bottom bar, with TikTok's own icon for it. TikTok only lets it sit in the second spot, so it takes the place of Friends or Discover there.","Cộng đồng rời khỏi các thẻ ở đầu bảng tin và có một nút ở thanh dưới cùng, với biểu tượng riêng của TikTok. TikTok chỉ cho nó nằm ở vị trí thứ hai, nên ở đó nó thay chỗ Bạn bè hoặc Khám phá."
 Leave out of the Inbox badge,Không tính vào huy hiệu Hộp thư đến
 Pick which notifications the Inbox badge and the bubble over it don't count. They still show in your Inbox. This applies the next time a count comes in.,Chọn những thông báo mà huy hiệu Hộp thư đến và bong bóng phía trên không đếm. Chúng vẫn hiển thị trong Hộp thư đến. Thay đổi có hiệu lực ở lần đếm tiếp theo.
 System and other notices,Thông báo hệ thống và thông báo khác
@@ -3313,9 +3285,7 @@ Hide the quick comment bar,Ẩn thanh bình luận nhanh
 Hide Not interested,Ẩn Không quan tâm
 "Removes Not interested from the share sheet, so a stray press can't change your For You feed.",Gỡ Không quan tâm khỏi bảng chia sẻ để một lần chạm nhầm không làm thay đổi bảng tin Dành cho bạn.
 Light the glass rim,Chiếu sáng viền kính
-"Light the main feed's glass pill from the top left, so its rim shines on the curve facing the light and stays faint where it turns away, in place of the plain bright line along the top. Needs Liquid glass look and Android 13 and up.","Chiếu sáng thanh viên thuốc bằng kính của bảng tin chính từ góc trên bên trái, để viền lấp lánh ở đường cong hướng về phía ánh sáng và mờ đi ở chỗ quay đi, thay cho đường sáng đơn giản dọc theo mép trên. Yêu cầu bật Giao diện kính lỏng (Liquid glass) và thiết bị chạy Android 13 trở lên."
 Glass bar motion,Chuyển động thanh kính
-"The main feed's glass pill swells a little when you press and hold anywhere on it, lighting up under your finger, and squishes while the feed scrolls, then springs back. Needs Liquid glass look and Android 13 and up.","Thanh viên thuốc bằng kính của bảng tin chính phồng lên một chút khi bạn nhấn giữ ở bất kỳ đâu trên đó, sáng lên dưới ngón tay bạn, và bị ép dẹt khi bảng tin cuộn, rồi bật lại như cũ. Yêu cầu bật Giao diện kính lỏng (Liquid glass) và thiết bị chạy Android 13 trở lên."
 See-through lock prompt,Lời nhắc khóa trong suốt
 "Draws the prompt to pull down and lock the hold speed like the floating bottom bar, a dark see-through pill, so the video shows behind it. It still turns white once letting go locks.","Vẽ lời nhắc vuốt xuống để khóa tốc độ phát giữ giống thanh nổi dưới cùng, một viên thuốc tối màu trong suốt, để video hiện ra phía sau. Lời nhắc vẫn chuyển sang màu trắng khi thả tay sẽ khóa tốc độ."
 Comment panel side,Phía của bảng bình luận
@@ -3325,8 +3295,6 @@ Left,Trái
 Comment panel width,Chiều rộng bảng bình luận
 "How much of the window's width the comments take while they're beside the video. Use 0 for TikTok's width, or %1$d to %2$d percent. Restart TikTok to apply this.","Bình luận chiếm bao nhiêu phần chiều rộng cửa sổ khi nằm bên cạnh video. Dùng 0 để giữ chiều rộng của TikTok, hoặc từ %1$d đến %2$d phần trăm. Khởi động lại TikTok để áp dụng."
 TikTok's width,Chiều rộng của TikTok
-Search in the bottom bar,Tìm kiếm ở thanh dưới cùng
-"Adds a Search tab after your last bottom tab. A tap opens TikTok's search, and Home, Friends, Inbox and Profile stay where they are. Search instead of Home replaces it while that's on.","Thêm thẻ Tìm kiếm sau thẻ cuối cùng ở thanh dưới. Chạm vào sẽ mở trang tìm kiếm của TikTok, còn Trang chủ, Bạn bè, Hộp thư đến và Trang cá nhân vẫn ở nguyên chỗ cũ. Tìm kiếm thay cho Trang chủ sẽ thay thế thẻ này khi tùy chọn đó đang bật."
 Show likes on stories,Hiện lượt thích trên tin (story)
 "Show the like count under the like button on someone else's story, when TikTok sends it. Your own like adds to it.","Hiện số lượt thích dưới nút thích trên tin của người khác, khi TikTok gửi con số này. Lượt thích của bạn cũng được cộng vào."
 Allow playlists,Cho phép danh sách phát
@@ -3581,10 +3549,7 @@ On,Bật
 "Picture: %1$s, %2$s, then %3$s","Hình: %1$s, %2$s, rồi %3$s"
 Show settings by category,Hiện cài đặt theo danh mục
 Show categories as rows,Hiện danh mục dạng hàng
-Extra button in the bottom bar,Nút thêm ở thanh dưới cùng
-"One more button after your last bottom tab. A tap opens the TikTok page picked here, and your other tabs stay where they are.","Thêm một nút sau thẻ cuối cùng ở thanh dưới. Chạm vào sẽ mở trang TikTok bạn chọn ở đây, các thẻ khác vẫn ở nguyên chỗ cũ."
 Watch history,Lịch sử xem
-Settings and privacy,Cài đặt và quyền riêng tư
 History,Lịch sử
 TikTok didn't open that page,TikTok không mở được trang đó
 Vehicle motion cues,Tín hiệu chuyển động của xe
@@ -4119,8 +4084,6 @@ Collapse the bottom bar,Thu gọn thanh dưới cùng
 "Tap a small arrow beside Profile to slide the bottom bar away, on the feed and on every other tab. What's on the page moves down into the bar's place. The arrow brings the bar back.","Chạm vào mũi tên nhỏ cạnh Trang cá nhân để trượt thanh dưới cùng đi, trên bảng tin và trên mọi thẻ khác. Nội dung trên trang hạ xuống chỗ của thanh. Mũi tên đó đưa thanh trở lại."
 Hide the bottom bar,Ẩn thanh dưới cùng
 Show the bottom bar,Hiện thanh dưới cùng
-Shop in the bottom bar,Cửa hàng (Shop) ở thanh dưới cùng
-"Shop takes the second spot in the bottom bar, in place of Friends, Discover or Community. What it shows is up to TikTok Shop, so it can be empty in a country that doesn't have it.","Cửa hàng (Shop) nằm ở vị trí thứ hai trên thanh dưới cùng, thay chỗ Bạn bè, Khám phá hoặc Cộng đồng. Nội dung do TikTok Shop quyết định, nên có thể trống ở quốc gia chưa có dịch vụ này."
 "Hide film, show and game tags","Ẩn thẻ phim, chương trình và trò chơi"
 "Hide the tags above a video's description that name the film, series, anime, book, podcast or game it's about. Location labels and effect tags have their own switches.","Ẩn các thẻ phía trên phần mô tả video nêu tên bộ phim, loạt phim, anime, sách, podcast hoặc trò chơi mà video nói đến. Nhãn vị trí và thẻ hiệu ứng có công tắc riêng."
 transparent navigation bar transparent bottom bar translucent bar,thanh điều hướng trong suốt thanh dưới trong suốt thanh trong mờ
@@ -4217,7 +4180,6 @@ Videos under the bar,Video dưới thanh
 All go under,Tất cả tràn xuống dưới
 Only ones that fill the screen,Chỉ video đầy màn hình
 None go under,Không video nào tràn xuống dưới
-"Which videos run on under the see-through bar on the main feed. Only ones that fill the screen keeps a shorter video between the status bar and the tabs, the way TikTok shows it on an iPhone. None go under leaves every video where a solid bar has it, and only the bar turns see-through. Needs See-through bottom bar.","Những video nào trên bảng tin chính tràn xuống dưới thanh trong suốt. ""Chỉ video đầy màn hình"" giữ video ngắn hơn nằm giữa thanh trạng thái và các thẻ, giống cách TikTok hiển thị trên iPhone. ""Không video nào tràn xuống dưới"" để mọi video ở đúng chỗ như với thanh thường, và chỉ thanh trở nên trong suốt. Yêu cầu bật Thanh dưới cùng trong suốt."
 "Hide the Promote banner, bubble and button on videos you posted, the Promote prompt TikTok shows right after you post, and Increase views in their share sheet.","Ẩn biểu ngữ, bong bóng và nút Promote trên các video bạn đã đăng, lời mời Promote mà TikTok hiện ngay sau khi bạn đăng, và nút Promote trong bảng chia sẻ của chúng."
 Live Photo stories save as,Lưu tin ảnh động dưới dạng
 Still only,Chỉ ảnh tĩnh
@@ -4302,3 +4264,46 @@ Check the base URL and model. Using TikTok.,Kiểm tra URL gốc và mô hình. 
 Translator error %1$s. Using TikTok.,Lỗi trình dịch %1$s. Dùng TikTok.
 Unreadable translation. Using TikTok.,Bản dịch không đọc được. Dùng TikTok.
 Translator didn't answer. Using TikTok.,Trình dịch không trả lời. Dùng TikTok.
+Behavior,Hành vi
+"Feed tabs you turned off stay in the Home menu, with no name above the feed. Swiping between the feeds reaches them too. Restart TikTok to apply this.","Các thẻ bảng tin bạn đã tắt vẫn có trong menu Trang chủ, không có tên phía trên bảng tin. Vuốt giữa các bảng tin cũng đến được các thẻ đó. Khởi động lại TikTok để áp dụng."
+Modify bottom bar,Sửa thanh dưới cùng
+Pick the buttons on TikTok's bottom bar and put them in your order.,Chọn các nút trên thanh dưới cùng của TikTok và xếp theo thứ tự của bạn.
+On the bar: %1$s,Trên thanh: %1$s
+Hold a button and drag it onto the bar. Drag it back up to take it off.,Giữ một nút rồi kéo vào thanh. Kéo ngược lên để bỏ ra.
+Your bottom bar,Thanh dưới cùng của bạn
+"TikTok has one spot for Friends, Discover, Community and Shop. This takes the place of %1$s.","TikTok chỉ có một chỗ cho Bạn bè, Khám phá, Cộng đồng và Cửa hàng (Shop). Nút này thay chỗ %1$s."
+"Shows on Home and Friends, where the videos are.","Hiện ở Trang chủ và Bạn bè, nơi có video."
+Community,Cộng đồng
+Favorite video,Yêu thích video
+Add to the bar,Thêm vào thanh
+Take off the bar,Bỏ khỏi thanh
+Saving isn't available for this video,Không thể lưu video này
+Sharing isn't available for this video,Không thể chia sẻ video này
+Rename,Đổi tên
+Rename %1$s,Đổi tên %1$s
+Tap a button to change its name.,Chạm vào một nút để đổi tên.
+TikTok shows no name under this button.,TikTok không hiện tên dưới nút này.
+Keep Profile or Settings on the bar. They lead back to these settings.,Hãy giữ Trang cá nhân hoặc Cài đặt trên thanh. Từ đó bạn quay lại được phần cài đặt này.
+Home has to stay on the bar. You can still move it.,Trang chủ phải ở lại trên thanh. Bạn vẫn có thể di chuyển nó.
+"Blur the part of the video that sits behind the glass pill on the main feed, so it looks like frosted glass.",Làm mờ phần video nằm phía sau thanh hình viên thuốc bằng kính trên bảng tin chính để tạo hiệu ứng kính mờ.
+"On the main feed, a light tick each time the glass lens passes a tab, as it slides after a tap or under your finger.","Trên bảng tin chính, máy sẽ rung nhẹ mỗi khi kính lúp trượt qua một thẻ (khi chạm hoặc trượt ngón tay)."
+"On the main feed, a raised bubble of glass sits behind the tab you're on and slides to the next tab you pick.","Trên bảng tin chính, một bong bóng kính nổi sẽ nằm phía sau thẻ bạn đang chọn và trượt sang thẻ tiếp theo bạn bấm."
+"On the main feed, slide a finger along the tabs and the lens follows it. Let go and that tab opens. Taps and long presses work as before.","Trên bảng tin chính, vuốt ngón tay dọc theo các thẻ và kính lúp sẽ trượt theo. Thả tay ra để mở thẻ đó. Thao tác chạm và nhấn giữ vẫn hoạt động như trước."
+"On the main feed, hold a finger on the tabs and the glass lens slides under it and swells, the tab beneath it grows, and they wobble back when you let go. On Android 13 and up the tabs bend at the lens's edge and split into color, and with Blur the video behind the bar so does the video.","Trên bảng tin chính, giữ ngón tay trên các thẻ và kính lúp sẽ trượt đến dưới ngón tay rồi phồng lên, thẻ bên dưới to ra, rồi tất cả rung nhẹ trở lại khi bạn thả tay. Trên Android 13 trở lên, các thẻ bị bẻ cong ở viền kính và tách thành nhiều màu, và khi bật Làm mờ video phía sau thanh điều hướng thì video cũng vậy."
+"If the feed's video blinks as you swipe, this draws it inside TikTok instead of on a layer of its own. It can use a little more battery.","Nếu video nhấp nháy khi bạn vuốt lúc bật Thanh dưới cùng trong suốt, tùy chọn này vẽ video ngay trong TikTok thay vì trên một lớp riêng. Có thể tốn pin hơn một chút."
+"Lets Profile, Inbox, Home's Community grid and other pages that stop above the tabs run on under the see-through bar, so they show through it in place of the black or white band. Their last row still scrolls up clear of the tabs.","Cho Hồ sơ, Hộp thư, lưới Cộng đồng ở Trang chủ và các trang khác kết thúc phía trên các thẻ chạy tiếp xuống dưới thanh trong suốt, để chúng hiện qua thanh thay cho dải màu đen hoặc trắng. Hàng cuối vẫn cuộn lên được phía trên các thẻ."
+"The glass pill's edges bend the blurred feed video behind them, like the rim of real glass, and its colors come through a little richer.","Viền của thanh hình viên thuốc bằng kính bẻ cong phần video bị làm mờ phía sau, giống mép kính thật, và màu sắc hiện lên đậm hơn một chút."
+"Light the main feed's glass pill from the top left, so its rim shines on the curve facing the light and stays faint where it turns away, in place of the plain bright line along the top.","Chiếu sáng thanh viên thuốc bằng kính của bảng tin chính từ góc trên bên trái, để viền lấp lánh ở đường cong hướng về phía ánh sáng và mờ đi ở chỗ quay đi, thay cho đường sáng đơn giản dọc theo mép trên."
+"The main feed's glass pill swells a little when you press and hold anywhere on it, lighting up under your finger, and squishes while the feed scrolls, then springs back.","Thanh viên thuốc bằng kính của bảng tin chính phồng lên một chút khi bạn nhấn giữ ở bất kỳ đâu trên đó, sáng lên dưới ngón tay bạn, và bị ép dẹt khi bảng tin cuộn, rồi bật lại như cũ."
+"Which videos run on under the see-through bar on the main feed. Only ones that fill the screen keeps a shorter video between the status bar and the tabs, the way TikTok shows it on an iPhone. None go under leaves every video where a solid bar has it, and only the bar turns see-through.","Những video nào trên bảng tin chính tràn xuống dưới thanh trong suốt. ""Chỉ video đầy màn hình"" giữ video ngắn hơn nằm giữa thanh trạng thái và các thẻ, giống cách TikTok hiển thị trên iPhone. ""Không video nào tràn xuống dưới"" để mọi video ở đúng chỗ như với thanh thường, và chỉ thanh trở nên trong suốt."
+Bottom bar appearance,Giao diện thanh dưới cùng
+Pick how TikTok's bottom bar looks and see it change as you go.,Chọn giao diện thanh dưới cùng của TikTok và xem thay đổi ngay.
+Bar style,Kiểu thanh
+See-through,Trong suốt
+Floating,Nổi
+Glass,Kính
+Size and names,Kích thước và tên
+Highlight,Điểm nhấn
+Behind the bar,Phía sau thanh
+Save your changes?,Lưu thay đổi?
+Don't save,Không lưu

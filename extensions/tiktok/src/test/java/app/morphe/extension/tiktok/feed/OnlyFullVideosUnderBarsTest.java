@@ -18,6 +18,7 @@ import app.morphe.extension.shared.Utils;
 import app.morphe.extension.shared.settings.PausedProcess;
 import app.morphe.extension.shared.settings.Setting;
 import app.morphe.extension.tiktok.SettingsContextRule;
+import app.morphe.extension.tiktok.navigation.BottomBarHeight;
 import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.settings.SettingsStatus;
 
@@ -235,6 +236,254 @@ public class OnlyFullVideosUnderBarsTest {
         Settings.FEED_VIDEOS_UNDER_BAR.save("all");
         feed.settle();
         assertTrue("all didn't fill again", feed.drawnBottom() >= HEIGHT);
+    }
+
+    /** The settings save a look in one go, over a bar that already has the lens. */
+    @Test
+    public void glassSavedInOneGoIsOnTheBarWithNoVideoUnderIt() throws Exception {
+        Settings.SEE_THROUGH_BOTTOM_BAR.save(false);
+        Settings.GLASS_TAB_LENS.save(true);
+        feed.settle();
+        java.util.Map<Setting<?>, Object> look = new java.util.LinkedHashMap<>();
+        look.put(Settings.SEE_THROUGH_BOTTOM_BAR, true);
+        look.put(Settings.FLOATING_BOTTOM_BAR, true);
+        look.put(Settings.LIQUID_GLASS_BOTTOM_BAR, true);
+        look.put(Settings.GLASS_CORNERS, "rounder");
+        look.put(Settings.GLASS_EDGE_LIGHT, true);
+        look.put(Settings.FEED_VIDEOS_UNDER_BAR, "none");
+        try {
+            Setting.saveAll(look);
+            feed.settle();
+            assertTrue("no glass on the bar: " + feed.bar.getBackground(),
+                    feed.bar.getBackground() instanceof SeeThroughBottomBar.GlassBackground);
+            assertEquals("the video ran on under it", BAR_TOP, feed.space.getBottom());
+        } finally {
+            for (Setting<?> setting : look.keySet()) setting.resetToDefault();
+            Settings.GLASS_TAB_LENS.resetToDefault();
+        }
+    }
+
+    /** TikTok colors its bar as it comes back to a page or its size changes, and lays nothing out for it. */
+    @Test
+    public void thePillStaysWhenTikTokPaintsTheBarWithoutALayout() {
+        for (boolean glass : new boolean[] {false, true}) {
+            for (boolean lens : new boolean[] {false, true}) {
+                Settings.FLOATING_BOTTOM_BAR.save(true);
+                Settings.LIQUID_GLASS_BOTTOM_BAR.save(glass);
+                Settings.GLASS_TAB_LENS.save(lens);
+                try {
+                    feed.settle();
+                    android.graphics.drawable.Drawable pill = feed.bar.getBackground();
+                    assertTrue("no pill: " + pill, pill instanceof SeeThroughBottomBar.FloatingBackground);
+                    for (int color : new int[] {android.graphics.Color.TRANSPARENT, android.graphics.Color.WHITE}) {
+                        feed.bar.setBackgroundColor(color);
+                        feed.bar.getViewTreeObserver().dispatchOnPreDraw();
+                        assertEquals("TikTok's color took the pill", pill, feed.bar.getBackground());
+                    }
+                    Settings.FLOATING_BOTTOM_BAR.save(false);
+                    Settings.SEE_THROUGH_BOTTOM_BAR.save(false);
+                    Settings.GLASS_TAB_LENS.save(false);
+                    feed.settle();
+                    feed.bar.getViewTreeObserver().dispatchOnPreDraw();
+                    assertEquals("TikTok's last color didn't come back", android.graphics.Color.WHITE,
+                            ((android.graphics.drawable.ColorDrawable) feed.bar.getBackground()).getColor());
+                } finally {
+                    Settings.LIQUID_GLASS_BOTTOM_BAR.resetToDefault();
+                    Settings.GLASS_TAB_LENS.resetToDefault();
+                    Settings.SEE_THROUGH_BOTTOM_BAR.save(true);
+                }
+            }
+        }
+    }
+
+    /** The old pill listens to each frame, and TikTok can paint the bar before the first one after a change. */
+    @Test
+    public void anotherLookLeavesNoPillBehind() {
+        for (boolean glass : new boolean[] {false, true}) {
+            Settings.FLOATING_BOTTOM_BAR.save(true);
+            Settings.LIQUID_GLASS_BOTTOM_BAR.save(glass);
+            try {
+                feed.settle();
+                Settings.FLOATING_BOTTOM_BAR.save(false);
+                Settings.LIQUID_GLASS_BOTTOM_BAR.save(false);
+                feed.bar.getViewTreeObserver().dispatchOnPreDraw();
+                assertTrue("the old look waited for a layout: " + feed.bar.getBackground(),
+                        !(feed.bar.getBackground() instanceof SeeThroughBottomBar.FloatingBackground));
+                Settings.FLOATING_BOTTOM_BAR.save(true);
+                Settings.LIQUID_GLASS_BOTTOM_BAR.save(glass);
+                feed.settle();
+                SeeThroughBottomBar.setBackgroundClear(feed.bar, true);
+                feed.bar.setBackgroundColor(android.graphics.Color.WHITE);
+                Settings.FLOATING_BOTTOM_BAR.save(false);
+                Settings.LIQUID_GLASS_BOTTOM_BAR.save(false);
+                feed.bar.getViewTreeObserver().dispatchOnPreDraw();
+                assertTrue("the pill came back over See-through: " + feed.bar.getBackground(),
+                        !(feed.bar.getBackground() instanceof SeeThroughBottomBar.FloatingBackground));
+            } finally {
+                Settings.FLOATING_BOTTOM_BAR.save(false);
+                Settings.LIQUID_GLASS_BOTTOM_BAR.resetToDefault();
+            }
+            feed.settle();
+        }
+    }
+
+    /** A held lens swells past the pill's top, and past the bar's where there's no pill. */
+    @Test
+    public void aSwellingLensHasRoomAboveTheBar() {
+        android.view.ViewGroup frame = (android.view.ViewGroup) feed.bar.getParent();
+        Settings.GLASS_TAB_LENS.save(true);
+        Settings.GLASS_LIQUID_HOLD.save(true);
+        try {
+            feed.settle();
+            assertTrue("the frame cuts a swelling lens", !frame.getClipChildren());
+            frame.setClipChildren(true);
+            frame.getViewTreeObserver().dispatchOnPreDraw();
+            assertTrue("it cuts it again between layouts", !frame.getClipChildren());
+            Settings.GLASS_LIQUID_HOLD.save(false);
+            feed.settle();
+            assertTrue("nothing swells, so nothing needs the room", frame.getClipChildren());
+        } finally {
+            Settings.GLASS_TAB_LENS.resetToDefault();
+            Settings.GLASS_LIQUID_HOLD.resetToDefault();
+        }
+    }
+
+    /** A box that starts clipping again between layouts, by its bounds or its outline, doesn't cut the pill's top. */
+    @Test
+    public void nothingCutsThePillsTopBetweenLayouts() {
+        Settings.FLOATING_BOTTOM_BAR.save(true);
+        feed.settle();
+        android.view.ViewGroup frame = (android.view.ViewGroup) feed.bar.getParent();
+        frame.setClipChildren(true);
+        feed.bar.setClipToOutline(true);
+        frame.getViewTreeObserver().dispatchOnPreDraw();
+        assertTrue("the frame cuts the pill's top", !frame.getClipChildren());
+        assertTrue("the bar's outline cuts the pill's top", !feed.bar.getClipToOutline());
+        Settings.FLOATING_BOTTOM_BAR.save(false);
+        feed.settle();
+        assertTrue("the frame didn't get its clipping back", frame.getClipChildren());
+        assertTrue("the bar didn't get its outline back", feed.bar.getClipToOutline());
+    }
+
+    /** A bar no pass has reached still gets its look before it's drawn. */
+    @Test
+    public void aBarThePassMissedIsDressedBeforeItIsDrawn() {
+        for (boolean glass : new boolean[] {false, true}) {
+            Settings.FLOATING_BOTTOM_BAR.save(true);
+            Settings.LIQUID_GLASS_BOTTOM_BAR.save(glass);
+            try {
+                feed.settle();
+                android.view.ViewGroup frame = (android.view.ViewGroup) feed.bar.getParent();
+                int id = feed.bar.getId();
+                android.view.ViewGroup.LayoutParams place = feed.bar.getLayoutParams();
+                frame.removeView(feed.bar);
+                android.widget.FrameLayout fresh = new android.widget.FrameLayout(feed.bar.getContext());
+                fresh.setId(id);
+                frame.addView(fresh, new android.widget.FrameLayout.LayoutParams(WIDTH, 141, android.view.Gravity.BOTTOM));
+                frame.getViewTreeObserver().dispatchOnPreDraw();
+                assertTrue("glass " + glass + ": " + fresh.getBackground(), glass
+                        ? fresh.getBackground() instanceof SeeThroughBottomBar.GlassBackground
+                        : fresh.getBackground() instanceof SeeThroughBottomBar.FloatingBackground);
+                frame.removeView(fresh);
+                frame.addView(feed.bar, place);
+            } finally {
+                Settings.LIQUID_GLASS_BOTTOM_BAR.resetToDefault();
+            }
+        }
+        Settings.FLOATING_BOTTOM_BAR.save(false);
+        feed.settle();
+        feed.bar.getViewTreeObserver().dispatchOnPreDraw();
+        assertTrue("the pill came back with its switch off",
+                !(feed.bar.getBackground() instanceof SeeThroughBottomBar.FloatingBackground));
+    }
+
+    /** TikTok moves its progress line with the bar only part of the way, or not at all. */
+    @Test
+    public void theProgressLineKeepsItsPlaceOverTheBarAtEveryHeight() {
+        int rowId = 0x7f0a7e11;
+        float density = feed.bar.getResources().getDisplayMetrics().density;
+        android.widget.FrameLayout frame = (android.widget.FrameLayout) feed.bar.getParent();
+        android.view.View row = new android.view.View(feed.bar.getContext());
+        row.setId(rowId);
+        android.widget.FrameLayout.LayoutParams place = new android.widget.FrameLayout.LayoutParams(
+                WIDTH, Math.round(28 * density), android.view.Gravity.BOTTOM);
+        place.bottomMargin = Math.round(36 * density);
+        frame.addView(row, place);
+        VideoOverlayHider.resolveForTests("video_seek_bar", rowId);
+        try {
+            for (int own = 0; own <= 1; own++) for (boolean pill : new boolean[] {true, false}) {
+                Settings.FLOATING_BOTTOM_BAR.save(pill);
+                Settings.SEE_THROUGH_BOTTOM_BAR.save(pill);
+                for (String height : new String[] {"40", "44", "tiktok", "52", "56", "tiktok"}) {
+                    Settings.BOTTOM_BAR_HEIGHT.save(height);
+                    BottomBarHeight.resetForTests();
+                    int dp = BottomBarHeight.heightFor(height);
+                    feed.bar.getLayoutParams().height = Math.round(dp * density);
+                    place.bottomMargin = Math.round((36 + own * Math.max(0, dp - 49)) * density);
+                    row.setLayoutParams(place);
+                    feed.bar.requestLayout();
+                    feed.settle();
+                    float line = row.getTop() + row.getHeight() / 2f + row.getTranslationY();
+                    // 3 dp over the bar's top as TikTok has it, and 8 more to clear a pill's rim.
+                    assertEquals("pill " + pill + " at " + height, feed.bar.getTop() - (pill ? 11 : 3) * density,
+                            line, 1f);
+                }
+            }
+        } finally {
+            VideoOverlayHider.resolveForTests("video_seek_bar", 0);
+            Settings.BOTTOM_BAR_HEIGHT.resetToDefault();
+            BottomBarHeight.resetForTests();
+        }
+    }
+
+    /** TikTok's tabs keep their full width, so on a narrow pill the next tab covers half of each icon. */
+    @Test
+    public void aTapOnANarrowPillOpensTheIconUnderIt() {
+        Settings.FLOATING_BOTTOM_BAR.save(true);
+        Settings.GLASS_BAR_WIDTH.save("50");
+        android.view.ViewGroup bar = (android.view.ViewGroup) feed.bar;
+        bar.removeAllViews();
+        int count = 6, each = WIDTH / count;
+        for (int i = 0; i < count; i++) bar.addView(new android.view.View(bar.getContext()));
+        feed.settle();
+        for (int i = 0; i < count; i++) bar.getChildAt(i).layout(i * each, 0, (i + 1) * each, bar.getHeight());
+        // The pill takes its place, and spreads the tabs, as it draws.
+        bar.draw(new android.graphics.Canvas(android.graphics.Bitmap.createBitmap(
+                bar.getWidth(), bar.getHeight(), android.graphics.Bitmap.Config.ARGB_8888)));
+        GlassTabSlide slide = new GlassTabSlide(bar, null, () -> false);
+        int[] at = new int[2];
+        bar.getLocationOnScreen(at);
+        for (int i = 0; i < count; i++) {
+            android.view.View tab = bar.getChildAt(i);
+            float middle = tab.getLeft() + tab.getTranslationX() + each / 2f;
+            for (float x : new float[] {middle - 20, middle, middle + 20}) {
+                android.view.MotionEvent down = android.view.MotionEvent.obtain(0, 0, android.view.MotionEvent.ACTION_DOWN,
+                        at[0] + x, at[1] + bar.getHeight() / 2f, 0);
+                float to = x + slide.tapShift(down);
+                down.recycle();
+                int hit = -1;
+                for (int k = 0; k < count; k++) {
+                    float left = bar.getChildAt(k).getLeft() + bar.getChildAt(k).getTranslationX();
+                    if (to >= left && to < left + each) hit = k;
+                }
+                assertEquals("a tap at " + x, i, hit);
+            }
+        }
+        Settings.GLASS_BAR_WIDTH.resetToDefault();
+    }
+
+    /** TikTok builds the bar without a background and colors it later. */
+    @Test
+    public void aBarWithNoBackgroundYetGetsThePill() {
+        feed.bar.setBackground(null);
+        Settings.FLOATING_BOTTOM_BAR.save(true);
+        feed.settle();
+        assertTrue("no pill: " + feed.bar.getBackground(),
+                feed.bar.getBackground() instanceof SeeThroughBottomBar.FloatingBackground);
+        Settings.FLOATING_BOTTOM_BAR.save(false);
+        Settings.SEE_THROUGH_BOTTOM_BAR.save(false);
+        feed.settle();
+        assertEquals("something was left on the bar", null, feed.bar.getBackground());
     }
 
     /** Floating bottom bar's pill stands above the bar, and a picture that fits over it does. */

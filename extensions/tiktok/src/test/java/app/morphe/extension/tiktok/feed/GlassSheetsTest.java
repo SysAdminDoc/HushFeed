@@ -163,6 +163,7 @@ public class GlassSheetsTest {
     @Test public void pillCornersSetTheSheetsRadius() {
         assertEquals(24f, GlassSheets.radiusPx("standard", 2f), 0.001f);
         assertEquals(40f, GlassSheets.radiusPx("rounder", 2f), 0.001f);
+        assertEquals(32f, GlassSheets.radiusPx("25", 2f), 0.001f);
         assertEquals(56f, GlassSheets.radiusPx("round", 2f), 0.001f);
     }
 

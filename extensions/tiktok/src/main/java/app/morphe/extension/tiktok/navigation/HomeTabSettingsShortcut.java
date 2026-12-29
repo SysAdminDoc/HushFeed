@@ -66,6 +66,8 @@ public final class HomeTabSettingsShortcut {
             SearchInsteadOfHome.release();
             SearchBottomTab.release();
             ShortcutBottomTab.release();
+            VideoBottomButtons.release();
+            BottomBarArranger.release();
         }
     });
     /** The tab the listener is on, so a rebuilt tab gets it again and an old one is let go. */
@@ -147,9 +149,12 @@ public final class HomeTabSettingsShortcut {
             InboxTabReadReceipts.apply(activity);
             SearchInsteadOfHome.apply(activity);
             SearchBottomTab.apply(activity);
-            // After the Search tab, so the extra button lands last.
+            // Each goes behind the buttons already on the bar, so they run in this order.
             ShortcutBottomTab.apply(activity);
+            VideoBottomButtons.apply(activity);
+            BottomBarArranger.apply(activity);
             View home = FeedVisibility.homeTabView(activity);
+            BottomBarTabs.follow(home);
             View current = attached.get();
             boolean wanted = Settings.HOME_TAB_OPENS_SETTINGS.get() || TabHoldMenu.isOn(TabHoldMenu.Tab.HOME);
             if (current != null && (current != home || !wanted)) {
@@ -205,7 +210,11 @@ public final class HomeTabSettingsShortcut {
         SearchInsteadOfHome.resetForTests();
         SearchBottomTab.resetForTests();
         ShortcutBottomTab.resetForTests();
+        VideoBottomButtons.release();
+        BottomBarArranger.release();
+        BottomBarLayout.resetForTests();
         attached = new WeakReference<>(null);
         refused = new WeakReference<>(null);
+        BottomBarTabs.resetForTests();
     }
 }

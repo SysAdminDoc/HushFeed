@@ -372,43 +372,8 @@ public class FeedScreenCoverageTest {
                 "Videos you open from a profile or search keep their controls.");
         put("invisible_controls_fade_eye", YES, Reach.NO, NONE, "On the main feed");
         put("invisible_controls_keep_caption", YES, Reach.NO, NONE, "on the main feed");
-        // The tab bar belongs to the main feed; an opened video has none (#145).
-        put("see_through_bottom_bar", YES, NONE, NONE);
-        // How the video under that same bar is drawn (#232).
-        put("see_through_video_in_window", YES, NONE, NONE);
         // The band behind the search bar in the feed's cells, opened videos' included (#770).
         put("see_through_search_bar", YES, YES, NONE);
-        // The tab pages under that same bar (#436), Community's grid, profiles and the inbox: none
-        // of the three windows, whose feed it leaves where it is.
-        put("pages_under_bottom_bar", NONE, NONE, NONE);
-        // Which pictures go under that bar and a clear status bar (#582, #793). An opened
-        // video has no tab bar, and its picture still fills under a see-through status bar.
-        put("feed_videos_under_bar", YES, Reach.NO, NONE, "on the main feed");
-        // Only the look of that same bar (#124).
-        put("floating_bottom_bar", YES, NONE, NONE);
-        // And of that pill (#218).
-        put("liquid_glass_bottom_bar", YES, NONE, NONE);
-        // And of the lens inside it (#231).
-        put("glass_tab_lens", YES, NONE, NONE);
-        // And of the blur behind that pill (#231).
-        put("glass_video_blur", YES, NONE, NONE);
-        // And of the bent edge of that blur (#231).
-        put("glass_refraction", YES, NONE, NONE);
-        // And of that pill's lit rim (#573).
-        put("glass_edge_light", YES, NONE, NONE);
-        // And of that pill moving under a finger and with the feed's scroll (#573).
-        put("glass_bar_motion", YES, NONE, NONE);
-        // And of putting that bar away with its arrow (#766).
-        put("collapse_bottom_bar", YES, NONE, NONE);
-        // The line belongs to that bar as well (#777).
-        put("hide_bottom_bar_line", YES, NONE, NONE);
-        // The pill's height and blur strength, and the lens's slide and ticks.
-        put("glass_bar_height", YES, NONE, NONE);
-        put("glass_blur_strength", YES, NONE, NONE);
-        put("glass_tab_slide", YES, NONE, NONE);
-        put("glass_liquid_hold", YES, NONE, NONE);
-        put("glass_haptics", YES, NONE, NONE);
-        put("glass_haptic_style", YES, NONE, NONE);
         // The sheets open from a video in either window (#549). A LIVE room's share sheet is a TUX
         // sheet too, but its own comment and gift panels aren't hooked.
         // Both the bar and the sheets use the corner and opacity choices.

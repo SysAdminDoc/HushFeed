@@ -4,6 +4,7 @@
  */
 package app.morphe.extension.tiktok.navigation;
 
+import android.net.Uri;
 import android.text.TextUtils;
 import android.view.View;
 import android.view.ViewParent;
@@ -15,13 +16,16 @@ import android.widget.TextView;
 import androidx.annotation.Nullable;
 
 import java.lang.ref.WeakReference;
+import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.TreeMap;
 import java.util.WeakHashMap;
 
 import app.morphe.extension.shared.diagnostics.HookStatus;
 import app.morphe.extension.shared.settings.StringSetting;
 import app.morphe.extension.tiktok.settings.L10n;
 import app.morphe.extension.tiktok.settings.Settings;
+import app.morphe.extension.tiktok.settings.SettingsStatus;
 
 /**
  * The names under TikTok's bottom tab icons.
@@ -41,6 +45,17 @@ public final class BottomTabLabels {
     /** The name views already held, so a second report adds no second check. */
     private static final Map<TextView, WeakReference<View>> HELD = new WeakHashMap<>();
 
+    /** The tabs whose names had a setting each before the bottom bar editor. */
+    private static final Map<String, StringSetting> OWN_SETTING = new LinkedHashMap<>();
+
+    static {
+        OWN_SETTING.put(BottomNavigationTabOptions.HOME, Settings.BOTTOM_TAB_NAME_HOME);
+        OWN_SETTING.put(BottomNavigationTabOptions.FRIENDS, Settings.BOTTOM_TAB_NAME_FRIENDS);
+        OWN_SETTING.put(BottomNavigationTabOptions.INBOX, Settings.BOTTOM_TAB_NAME_INBOX);
+        OWN_SETTING.put(BottomNavigationTabOptions.PROFILE, Settings.BOTTOM_TAB_NAME_PROFILE);
+        OWN_SETTING.put(BottomNavigationTabOptions.MALL, Settings.BOTTOM_TAB_NAME_SHOP);
+    }
+
     private BottomTabLabels() { }
 
     /** A bottom tab's icon view was built for the tab with this tag. */
@@ -49,6 +64,14 @@ public final class BottomTabLabels {
         if (icon == null || tag == null) return;
         synchronized (TAGS) {
             TAGS.put(icon, tag);
+        }
+    }
+
+    /** The key of the tab this icon view is for, or null when TikTok never named it. */
+    @Nullable
+    static String keyOf(View icon) {
+        synchronized (TAGS) {
+            return BottomNavigationTabOptions.normalizeRuntimeTag(TAGS.get(icon));
         }
     }
 
@@ -132,30 +155,61 @@ public final class BottomTabLabels {
     /** The name a tab should show, or an empty string to keep TikTok's. */
     static String nameFor(@Nullable String key) {
         // Home turned into a search button reads Search, over a name of the reader's own (#338).
-        if (BottomNavigationTabOptions.HOME.equals(key) && SearchInsteadOfHome.isOn()) return L10n.t("Search");
+        if (BottomNavigationTabOptions.HOME.equals(key) && SearchInsteadOfHome.isOn()) {
+            return nameOr(BottomBarLayout.SEARCH, L10n.t("Search"));
+        }
+        if (key == null) return "";
         StringSetting setting = settingFor(key);
-        if (setting == null) return "";
-        String name = setting.get();
+        String name = setting != null ? setting.get() : names(Settings.BOTTOM_BAR_NAMES.get()).get(key);
         return name == null ? "" : name.trim();
+    }
+
+    /** The reader's own name for one of Hushfeed's buttons, or {@code usual}. */
+    static String nameOr(String key, String usual) {
+        String name = SettingsStatus.bottomTabLabelsEnabled ? nameFor(key) : "";
+        return name.isEmpty() ? usual : name;
+    }
+
+    /** The names in {@link Settings#BOTTOM_BAR_NAMES}, by button. */
+    private static Map<String, String> names(@Nullable String saved) {
+        Map<String, String> names = new LinkedHashMap<>();
+        if (saved == null || saved.isEmpty()) return names;
+        for (String pair : saved.split(",")) {
+            int at = pair.indexOf('=');
+            if (at > 0) names.put(pair.substring(0, at), Uri.decode(pair.substring(at + 1)));
+        }
+        return names;
+    }
+
+    /** Every name of the reader's own, by button, as it's saved. */
+    public static Map<String, String> savedNames() {
+        Map<String, String> names = names(Settings.BOTTOM_BAR_NAMES.savedValue());
+        for (Map.Entry<String, StringSetting> tab : OWN_SETTING.entrySet()) {
+            String name = tab.getValue().savedValue().trim();
+            if (!name.isEmpty()) names.put(tab.getKey(), name);
+        }
+        return names;
+    }
+
+    static Map<StringSetting, String> settingsFor(Map<String, String> names) {
+        Map<StringSetting, String> values = new LinkedHashMap<>();
+        for (Map.Entry<String, StringSetting> tab : OWN_SETTING.entrySet()) {
+            String name = names.get(tab.getKey());
+            values.put(tab.getValue(), name == null ? "" : name);
+        }
+        StringBuilder rest = new StringBuilder();
+        for (Map.Entry<String, String> name : new TreeMap<>(names).entrySet()) {
+            if (OWN_SETTING.containsKey(name.getKey()) || name.getValue().isEmpty()) continue;
+            if (rest.length() > 0) rest.append(',');
+            rest.append(name.getKey()).append('=').append(Uri.encode(name.getValue()));
+        }
+        values.put(Settings.BOTTOM_BAR_NAMES, rest.toString());
+        return values;
     }
 
     @Nullable
     static StringSetting settingFor(@Nullable String key) {
-        if (key == null) return null;
-        switch (key) {
-            case BottomNavigationTabOptions.HOME:
-                return Settings.BOTTOM_TAB_NAME_HOME;
-            case BottomNavigationTabOptions.FRIENDS:
-                return Settings.BOTTOM_TAB_NAME_FRIENDS;
-            case BottomNavigationTabOptions.INBOX:
-                return Settings.BOTTOM_TAB_NAME_INBOX;
-            case BottomNavigationTabOptions.PROFILE:
-                return Settings.BOTTOM_TAB_NAME_PROFILE;
-            case BottomNavigationTabOptions.MALL:
-                return Settings.BOTTOM_TAB_NAME_SHOP;
-            default:
-                return null;
-        }
+        return key == null ? null : OWN_SETTING.get(key);
     }
 
     /** Holds one name view to the switches, checked before each frame while it is on screen. */

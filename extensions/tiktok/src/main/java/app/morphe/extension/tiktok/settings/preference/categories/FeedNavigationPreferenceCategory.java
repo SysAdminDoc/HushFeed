@@ -7,21 +7,12 @@ package app.morphe.extension.tiktok.settings.preference.categories;
 import android.content.Context;
 import android.preference.PreferenceScreen;
 
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.List;
-
-import app.morphe.extension.shared.settings.StringSetting;
-import app.morphe.extension.tiktok.navigation.BottomBarHeight;
-import app.morphe.extension.tiktok.navigation.BottomTabIcons;
-import app.morphe.extension.tiktok.navigation.ShortcutBottomTab;
 import app.morphe.extension.tiktok.navigation.StartPage;
-import app.morphe.extension.tiktok.settings.L10n;
 import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.settings.SettingsStatus;
+import app.morphe.extension.tiktok.settings.preference.BottomBarEditorPreference;
 import app.morphe.extension.tiktok.settings.preference.ChoicePreference;
 import app.morphe.extension.tiktok.settings.preference.InputTextPreference;
-import app.morphe.extension.tiktok.settings.preference.SwitchListPreference;
 import app.morphe.extension.tiktok.settings.preference.TabSelectionPreference;
 import app.morphe.extension.tiktok.settings.preference.TogglePreference;
 
@@ -85,32 +76,9 @@ public class FeedNavigationPreferenceCategory extends ConditionalPreferenceCateg
             addPreference(new TogglePreference(context, "Hide the line under the selected feed tab",
                     "The tab names stay visible.", Settings.HIDE_FEED_TAB_UNDERLINE));
         }
-        addPreference(new TogglePreference(
-                context,
-                "Filter bottom tabs",
-                "Choose which bottom tabs stay visible.",
-                Settings.BOTTOM_NAVIGATION
-        ));
-        addPreference(new TabSelectionPreference(
-                context,
-                Settings.BOTTOM_NAVIGATION_TABS,
-                true
-        ));
-        addPreference(new TogglePreference(
-                context,
-                "Block new bottom tabs",
-                "Hide bottom tabs TikTok adds later unless you allow them.",
-                Settings.BOTTOM_NAVIGATION_BLOCK_NEW_TABS
-        ));
+        addPreference(new BottomBarEditorPreference(context));
         // Left out on a build where the getter the bar's layout comes through wasn't found.
         if (SettingsStatus.discoverTabEnabled) {
-            addPreference(new TogglePreference(
-                    context,
-                    "Discover in the bottom bar",
-                    "Discover takes the place of Friends in the bottom bar, the way TikTok lays it "
-                            + "out in some countries. Your region and your feed stay as they are.",
-                    Settings.DISCOVER_BOTTOM_TAB
-            ));
             addPreference(new TogglePreference(
                     context,
                     "Friends in the top tabs",
@@ -118,22 +86,6 @@ public class FeedNavigationPreferenceCategory extends ConditionalPreferenceCateg
                             + "takes its spot in the bottom bar, the way TikTok lays it out in some countries. "
                             + "Your region and your feed stay as they are.",
                     Settings.FRIENDS_TOP_TAB
-            ));
-            addPreference(new TogglePreference(
-                    context,
-                    "Community in the bottom bar",
-                    "Community leaves the tabs at the top of the feed and gets a button in the bottom bar, "
-                            + "with TikTok's own icon for it. TikTok only lets it sit in the second spot, so it "
-                            + "takes the place of Friends or Discover there.",
-                    Settings.COMMUNITY_BOTTOM_TAB
-            ));
-            addPreference(new TogglePreference(
-                    context,
-                    "Shop in the bottom bar",
-                    "Shop takes the second spot in the bottom bar, in place of Friends, Discover or "
-                            + "Community. What it shows is up to TikTok Shop, so it can be empty in a "
-                            + "country that doesn't have it.",
-                    Settings.SHOP_BOTTOM_TAB
             ));
         }
         addPreference(new ChoicePreference(context, "Open TikTok on", Settings.START_PAGE,
@@ -159,78 +111,6 @@ public class FeedNavigationPreferenceCategory extends ConditionalPreferenceCateg
         ));
         addPreference(new TogglePreference(
                 context,
-                "Long-press Home for Hushfeed settings",
-                "Press and hold the Home tab to open these settings. A tap on Home works as before.",
-                Settings.HOME_TAB_OPENS_SETTINGS
-        ));
-        // The tab's tap and the start tab both ride on the feed tab hooks.
-        if (SettingsStatus.feedNavigationEnabled) {
-            addPreference(new TogglePreference(
-                    context,
-                    "Search instead of Home",
-                    "The Home tab becomes a search button. Its icon and name say Search, and a tap opens "
-                            + "TikTok's search instead of For You. TikTok starts on Inbox, or on Profile when "
-                            + "Inbox is hidden, so the feed doesn't play when you open it.",
-                    Settings.SEARCH_INSTEAD_OF_HOME
-            ));
-            addPreference(new TogglePreference(
-                    context,
-                    "Search in the bottom bar",
-                    "Adds a Search tab after your last bottom tab. A tap opens TikTok's search, and "
-                            + "Home, Friends, Inbox and Profile stay where they are. Search instead of "
-                            + "Home replaces it while that's on.",
-                    Settings.SEARCH_BOTTOM_TAB
-            ));
-            // Only pages TikTok's own menus open by a route it carries, so every pick opens.
-            addPreference(new ChoicePreference(context, "Extra button in the bottom bar", Settings.BOTTOM_SHORTCUT_TAB,
-                    new String[]{"None", "Watch history", "Activity center", "Favorites", "Settings and privacy"},
-                    new String[]{ShortcutBottomTab.OFF, ShortcutBottomTab.WATCH_HISTORY, ShortcutBottomTab.ACTIVITY_CENTER,
-                            ShortcutBottomTab.FAVORITES, ShortcutBottomTab.TIKTOK_SETTINGS})
-                    .withNote("One more button after your last bottom tab. A tap opens the TikTok page picked here, "
-                            + "and your other tabs stay where they are."));
-        }
-        addPreference(new TogglePreference(
-                context,
-                "Long-press Profile for Watch history",
-                "Press and hold the Profile tab to open your Watch history. A tap on Profile works "
-                        + "as before. If holding Profile switches accounts for you, this takes that "
-                        + "press, and the name at the top of your profile still switches accounts.",
-                Settings.PROFILE_TAB_OPENS_WATCH_HISTORY
-        ));
-        addPreference(new TogglePreference(
-                context,
-                "Long-press Profile for Activity center",
-                "Press and hold the Profile tab to open TikTok's Activity center. A tap on Profile "
-                        + "works as before. While Long-press Profile for Watch history is on, that one "
-                        + "takes the press.",
-                Settings.PROFILE_TAB_OPENS_ACTIVITY_CENTER
-        ));
-        // The hold is TikTok's own, put on the tab by the feed tab hooks.
-        if (SettingsStatus.feedNavigationEnabled) {
-            addPreference(new TogglePreference(
-                    context,
-                    "Long-press Profile to switch accounts",
-                    "Press and hold the Profile tab to pick one of your other accounts, where TikTok "
-                            + "left that out. A tap on Profile works as before. While Long-press Profile for "
-                            + "Watch history is on, it takes the press. Restart TikTok to apply this.",
-                    Settings.PROFILE_TAB_SWITCHES_ACCOUNTS
-            ));
-        }
-        // The press rides on the feed tab hooks and flips the read receipt patch's switch, so it
-        // needs both; with only the read receipt patch the page isn't offered at all.
-        if (SettingsStatus.feedNavigationEnabled && SettingsStatus.hideReadReceiptsEnabled) {
-            addPreference(new TogglePreference(
-                    context,
-                    "Long-press Inbox for read receipts",
-                    "Press and hold the Inbox tab to turn Hide read receipts on or off. A message says "
-                            + "which. A tap on Inbox works as before. If holding Inbox does something for "
-                            + "you already, this takes that press.",
-                    Settings.INBOX_TAB_FLIPS_READ_RECEIPTS
-            ));
-        }
-        if (SettingsStatus.feedNavigationEnabled) addHoldMenu(context);
-        addPreference(new TogglePreference(
-                context,
                 "Keep For You on a Home tap",
                 "A tap on Home or on the For You tab while For You is showing no longer reloads it. "
                         + "The video you're on stays.",
@@ -242,46 +122,9 @@ public class FeedNavigationPreferenceCategory extends ConditionalPreferenceCateg
                 "Pulling down at the top of For You no longer reloads it.",
                 Settings.KEEP_FOR_YOU_ON_PULL_DOWN
         ));
-        addPreference(new TogglePreference(
-                context,
-                "Hide the unread badges on the bottom tabs",
-                "Hide the red counts and dots on every bottom tab, Inbox and Profile included, and the "
-                        + "bubble over Inbox that counts new likes, followers, comments and who's LIVE. "
-                        + "The inbox itself still shows what came in.",
-                Settings.HIDE_TAB_BADGES
-        ));
         addPreference(new TogglePreference(context, "Hide the floating Inbox count",
                 "Hide the bubble above Inbox and keep the count on the tab.",
                 Settings.HIDE_INBOX_BUBBLE));
-        // Left out on a build where the getter for TikTok's icon experiment wasn't found.
-        if (SettingsStatus.bottomTabIconsEnabled) {
-            addPreference(new ChoicePreference(context, "Bottom bar icons", Settings.BOTTOM_TAB_ICON_STYLE,
-                    new String[]{"TikTok default", "Original", "New style 1", "New style 2"},
-                    new String[]{BottomTabIcons.TIKTOK, BottomTabIcons.ORIGINAL, BottomTabIcons.NEW_STYLE_1, BottomTabIcons.NEW_STYLE_2})
-                    .withNote("TikTok tests more than one set of icons for the bottom bar. Pick one here, or leave it to TikTok."));
-        }
-        // Left out on a build where the bar's size wasn't found.
-        if (SettingsStatus.bottomBarHeightEnabled) {
-            addPreference(new ChoicePreference(context, "Bottom bar height", Settings.BOTTOM_BAR_HEIGHT,
-                    new String[]{"Shorter", "Short", "TikTok default", "Tall", "Taller"},
-                    new String[]{BottomBarHeight.SHORTER, BottomBarHeight.SHORT, BottomBarHeight.TIKTOK, BottomBarHeight.TALL, BottomBarHeight.TALLER})
-                    .withNote("Videos and the other tabs make room for the bar at its new height. With the tab names hidden, the icons fit the shorter bars best."));
-        }
-        // Left out with their hooks on a build where the tab icons' names weren't found.
-        if (SettingsStatus.bottomTabLabelsEnabled) {
-            addPreference(new TogglePreference(
-                    context,
-                    "Hide the bottom tab names",
-                    "The words under the bottom tab icons go away. The icons stay, and each tab "
-                            + "opens what it always did.",
-                    Settings.HIDE_BOTTOM_TAB_LABELS
-            ));
-            addTabName(context, "Home tab name", Settings.BOTTOM_TAB_NAME_HOME);
-            addTabName(context, "Friends tab name", Settings.BOTTOM_TAB_NAME_FRIENDS);
-            addTabName(context, "Inbox tab name", Settings.BOTTOM_TAB_NAME_INBOX);
-            addTabName(context, "Profile tab name", Settings.BOTTOM_TAB_NAME_PROFILE);
-            addTabName(context, "Shop tab name", Settings.BOTTOM_TAB_NAME_SHOP);
-        }
         addPreference(new TogglePreference(
                 context,
                 "Hide the Tako bubble",
@@ -326,57 +169,6 @@ public class FeedNavigationPreferenceCategory extends ConditionalPreferenceCateg
                 "Block new bottom tabs",
                 "Hide bottom tabs TikTok adds later unless you allow them.",
                 Settings.BOTTOM_NAVIGATION_BLOCK_NEW_TABS
-        ));
-    }
-
-    /** The menu on a held Home, Inbox or Profile tab (#762), and what's in each tab's. */
-    private void addHoldMenu(Context context) {
-        addPreference(new TogglePreference(
-                context,
-                "Menu on a held bottom tab",
-                "Press and hold Home, Inbox or Profile for a small menu above the tab. Pick what's in each "
-                        + "one below. While it's on, it takes the place of the other long presses on those tabs.",
-                Settings.TAB_HOLD_MENU
-        ));
-        addHoldMenuItems(context, "tab_hold_menu_home", "In the Home menu", Arrays.asList(
-                new SwitchListPreference.Item(L10n.t(context, "Search"), Settings.HOLD_HOME_SEARCH),
-                new SwitchListPreference.Item(L10n.t(context, "Following"), Settings.HOLD_HOME_FOLLOWING),
-                new SwitchListPreference.Item(L10n.t(context, "Friends"), Settings.HOLD_HOME_FRIENDS),
-                new SwitchListPreference.Item(L10n.t(context, "Your other feed tabs"), Settings.HOLD_HOME_OTHER_TABS),
-                new SwitchListPreference.Item(L10n.t(context, "Refresh For You"), Settings.HOLD_HOME_REFRESH),
-                new SwitchListPreference.Item(L10n.t(context, "Create"), Settings.HOLD_HOME_CREATE),
-                new SwitchListPreference.Item(L10n.t(context, "Search this image"), Settings.HOLD_HOME_IMAGE_SEARCH),
-                new SwitchListPreference.Item(L10n.t(context, "Hushfeed settings"), Settings.HOLD_HOME_SETTINGS)));
-        addPreference(new TogglePreference(
-                context,
-                "Hidden feed tabs in the Home menu",
-                "Feed tabs you turned off above stay in the Home menu, with no name above the feed. "
-                        + "Swiping between the feeds reaches them too. Restart TikTok to apply this.",
-                Settings.HOLD_HOME_HIDDEN_TABS
-        ));
-        if (SettingsStatus.hideReadReceiptsEnabled) {
-            addHoldMenuItems(context, "tab_hold_menu_inbox", "In the Inbox menu", Collections.singletonList(
-                    new SwitchListPreference.Item(L10n.t(context, "Hide read receipts"), Settings.HOLD_INBOX_READ_RECEIPTS)));
-        }
-        addHoldMenuItems(context, "tab_hold_menu_profile", "In the Profile menu", Arrays.asList(
-                new SwitchListPreference.Item(L10n.t(context, "Hushfeed settings"), Settings.HOLD_PROFILE_SETTINGS),
-                new SwitchListPreference.Item(L10n.t(context, "Watch history"), Settings.HOLD_PROFILE_WATCH_HISTORY),
-                new SwitchListPreference.Item(L10n.t(context, "Activity center"), Settings.HOLD_PROFILE_ACTIVITY_CENTER),
-                new SwitchListPreference.Item(L10n.t(context, "Switch account"), Settings.HOLD_PROFILE_SWITCH_ACCOUNT)));
-    }
-
-    private void addHoldMenuItems(Context context, String key, String title, List<SwitchListPreference.Item> items) {
-        addPreference(new SwitchListPreference(context, key, title,
-                "With nothing picked, holding the tab does what it did before.", items,
-                "In the menu: %1$s", "Nothing in the menu."));
-    }
-
-    private void addTabName(Context context, String title, StringSetting setting) {
-        addPreference(new InputTextPreference(
-                context,
-                title,
-                "A name of your own under this tab's icon. Leave it empty to keep TikTok's.",
-                setting
         ));
     }
 }

@@ -456,8 +456,6 @@ Disable	Desligar
 Stop analytics and tracking	Parar a análise de uso e o rastreamento
 Long-press Home for Hushfeed settings	Toque e segure Início para abrir as configurações do Hushfeed
 Press and hold the Home tab to open these settings. A tap on Home works as before.	Toque e segure a aba Início para abrir estas configurações. Tocar em Início funciona como antes.
-Search instead of Home	Pesquisar no lugar de Início
-The Home tab becomes a search button. Its icon and name say Search, and a tap opens TikTok's search instead of For You. TikTok starts on Inbox, or on Profile when Inbox is hidden, so the feed doesn't play when you open it.	A aba Início vira um botão de pesquisa. O ícone e o nome dizem Pesquisar, e um toque abre a pesquisa do TikTok em vez de Para Você. O TikTok abre na Caixa de entrada, ou no Perfil quando a Caixa de entrada está oculta, para o feed não tocar quando você abre o app.
 Keep For You on a Home tap	Manter Para você ao tocar em Início
 Keep For You on a pull down	Manter Para você ao puxar para baixo
 Keep long press from quick sharing	Não deixar o toque longo compartilhar rápido
@@ -2146,12 +2144,6 @@ Turn off swipe to reply	Desativar deslizar para responder
 Swiping a message sideways no longer starts a reply to it. Taps and long presses work as before.	Deslizar uma mensagem para o lado não inicia mais uma resposta a ela. Toques e toques longos funcionam como antes.
 Hide the bottom tab names	Ocultar os nomes das abas inferiores
 The words under the bottom tab icons go away. The icons stay, and each tab opens what it always did.	As palavras sob os ícones das abas inferiores somem. Os ícones ficam, e cada aba abre o mesmo de sempre.
-Home tab name	Nome da aba Início
-Friends tab name	Nome da aba Amigos
-Inbox tab name	Nome da aba Caixa de entrada
-Profile tab name	Nome da aba Perfil
-Shop tab name	Nome da aba Loja
-A name of your own under this tab's icon. Leave it empty to keep TikTok's.	Um nome seu sob o ícone desta aba. Deixe vazio para manter o do TikTok.
 Hide TikTok's wind-down screens	Ocultar as telas de desaceleração do TikTok
 Stops the bedtime wind-down, the breathing exercise and the daily limit screen TikTok puts over the feed. Works only on accounts TikTok knows belong to adults. Teen accounts, and ones a parent links with Family Pairing, keep them. With Leave when TikTok says time is up on, the daily limit screen still shows so that switch can work.	Impede a pausa para dormir, o exercício de respiração e a tela de limite diário que o TikTok coloca sobre o feed. Só funciona em contas que o TikTok sabe que são de adultos. Contas de adolescentes, e as que um responsável vincula com o Family Pairing, continuam com eles. Com Sair quando o TikTok disser que o tempo acabou ligado, a tela de limite diário ainda aparece para que essa chave possa agir.
 Hide Footnotes	Esconder o Footnotes
@@ -2300,8 +2292,6 @@ Hushfeed	Hushfeed
 Open Hushfeed settings	Abrir as configurações do Hushfeed
 Several photos in one comment	Várias fotos em um comentário
 Scrolling comments on videos	Comentários passando sobre os vídeos
-See-through bottom bar	Barra inferior transparente
-Let the video reach the bottom of the screen on the main feed and show the tabs over it with no bar behind them.	No feed principal, deixe o vídeo chegar até a parte de baixo da tela e mostre as abas por cima, sem barra atrás.
 LIVE chat auto-translate	Tradução automática do chat da LIVE
 
 The Translate comments button in a LIVE room also needs a Japanese SIM. Turn on Override SIM details in Hushfeed settings > Region, set SIM country preset to Japan, NTT DOCOMO (44010), then restart TikTok.	O botão Traduzir comentários numa sala LIVE também precisa de um SIM japonês. Ative Substituir os dados do SIM nas configurações do Hushfeed > Região, defina País predefinido do SIM como Japan, NTT DOCOMO (44010) e reinicie o TikTok.
@@ -2385,11 +2375,9 @@ Close TikTok's Get Coins page and its coin package sheets as they open, so no co
 Hide Balance from the menu your profile's top right button opens. Your coins and gifts stay as they are.	Oculte o Saldo do menu que o botão no canto superior direito do seu perfil abre. Suas moedas e presentes ficam como estão.
 See-through status bar	Barra de status transparente
 Let the video reach the top of the screen, with the clock and status icons over it. Works on the main feed and on videos you open from search, a profile or your Liked and Favorites. The tabs at the top stay where they are.	Deixe o vídeo chegar até o topo da tela, com o relógio e os ícones de status por cima. Funciona no feed principal e nos vídeos que você abre pela busca, por um perfil ou pelas suas Curtidas e Favoritos. As abas do topo continuam onde estão.
-Floating bottom bar	Barra inferior flutuante
-Show the main feed's tabs on a rounded, see-through dark pill that floats over the video. Needs See-through bottom bar.	Mostra as abas do feed principal sobre uma pílula escura, arredondada e transparente que flutua sobre o vídeo. Precisa de Barra inferior transparente.
-Liquid glass look	Visual de vidro líquido
-Draw the main feed's floating pill as glass, lighter and more see-through, with a bright rim along its top edge. Needs Floating bottom bar.	Desenha a pílula flutuante do feed principal como vidro, mais clara e mais transparente, com uma borda brilhante no topo. Precisa de Barra inferior flutuante.
 Glass lens on the current tab	Lente de vidro na aba atual
+Pill width	Largura da pílula
+How much of the main feed's width the floating pill takes, folded or unfolded. The tabs move closer together on a narrower pill.	Quanto da largura do feed principal a pílula flutuante ocupa, com o celular dobrado ou aberto. Em uma pílula mais estreita, as abas ficam mais próximas.
 Pill height	Altura da pílula
 Compact	Compacta
 Standard	Padrão
@@ -2401,23 +2389,17 @@ Glass opacity	Opacidade do vidro
 Most see-through	O mais transparente
 More see-through	Mais transparente
 Frosted	Fosco
-On the main feed, a raised bubble of glass sits behind the tab you're on and slides to the next tab you pick. Works on any bottom bar, with or without Liquid glass look.	No feed principal, uma bolha de vidro em relevo fica atrás da aba em que você está e desliza para a próxima aba que você escolher. Funciona com qualquer barra inferior, com ou sem Visual de vidro líquido.
 Slide across the tabs	Deslizar pelas abas
-On the main feed, slide a finger along the tabs and the lens follows it. Let go and that tab opens. Taps and long presses work as before. Needs Glass lens on the current tab.	No feed principal, deslize um dedo pelas abas e a lente acompanha. Solte e essa aba abre. Toques e toques longos funcionam como antes. Precisa de Lente de vidro na aba atual.
 Liquid glass when held	Vidro líquido ao segurar
-On the main feed, hold a finger on the tabs and the glass lens slides under it and swells, the tab beneath it grows, and they wobble back when you let go. On Android 13 and up the tabs bend at the lens's edge and split into color, and with Blur the video behind the bar so does the video. Needs Glass lens on the current tab.	No feed principal, segure um dedo nas abas e a lente de vidro desliza para baixo dele e incha, a aba embaixo cresce, e elas voltam balançando quando você solta. No Android 13 ou superior as abas se curvam na borda da lente e se separam em cores, e com Desfocar o vídeo atrás da barra o vídeo também. Precisa de Lente de vidro na aba atual.
 Haptics on the tabs	Vibração nas abas
-On the main feed, a light tick each time the glass lens passes a tab, as it slides after a tap or under your finger. Needs Glass lens on the current tab.	No feed principal, um toque leve cada vez que a lente de vidro passa por uma aba, ao deslizar depois de um toque ou sob o seu dedo. Precisa de Lente de vidro na aba atual.
 Haptic style	Estilo da vibração
 Short pulse	Pulso curto
 Phone's click	Clique do celular
 Soft tick	Toque suave
 Full tick	Toque completo
 The tick on the main feed's tabs. Short pulse is one quick tap of the motor. Phone's click is the click your phone makes elsewhere. Soft tick rings a little longer. Full tick is the phone's strongest tick.	O toque nas abas do feed principal. Pulso curto é uma batida rápida do motor. Clique do celular é o clique que o seu celular faz em outros lugares. Toque suave dura um pouco mais. Toque completo é o toque mais forte do celular.
-Blur strength	Intensidade do desfoque
 Soft blur	Desfoque suave
 Strong blur	Desfoque forte
-How much the video behind the glass pill on the main feed is blurred.	O quanto o vídeo atrás da pílula de vidro no feed principal fica desfocado.
 # context: a switch on the Comments page. Language, Settings and privacy and App language are TikTok's own labels: its language page, the menu that page sits in, and the page's first row
 Bring back TikTok's translation	Trazer de volta a tradução do TikTok
 Brings back the translation rows on TikTok's Language page, under Settings and privacy, for accounts that only see App language there.	Traz de volta as linhas de tradução na página Idioma do TikTok, em Configurações e privacidade, para contas que ali só veem Idioma do app.
@@ -2473,7 +2455,6 @@ Sorts the videos on a sound's page the same way, loading up to %1$s of them whil
 Same as profile grids	Igual às grades de perfil
 Sort this grid	Ordenar esta grade
 Blur the video behind the bar	Desfocar o vídeo atrás da barra
-Blur the part of the video that sits behind the glass pill on the main feed, so it looks like frosted glass. Needs Liquid glass look and Android 12 and up.	Desfoca no feed principal a parte do vídeo que fica atrás da pílula de vidro, para parecer vidro fosco. Precisa de Visual de vidro líquido e do Android 12 ou mais recente.
 LIVE recording source	Origem da gravação da LIVE
 Stream only	Só a transmissão
 Screen	Tela
@@ -2743,7 +2724,6 @@ In the menu: %1$s	No menu: %1$s
 Nothing in the menu.	Nada no menu.
 Your other feed tabs	Suas outras abas do feed
 Hidden feed tabs in the Home menu	Abas ocultas do feed no menu de Início
-Feed tabs you turned off above stay in the Home menu, with no name above the feed. Swiping between the feeds reaches them too. Restart TikTok to apply this.	As abas do feed que você desativou acima ficam no menu de Início, sem nome acima do feed. Deslizar entre os feeds também chega a elas. Reinicie o TikTok para aplicar.
 Show read receipts	Mostrar confirmações de leitura
 Hushfeed settings	Configurações do Hushfeed
 Compact long-press menu everywhere	Menu compacto no toque longo em todo lugar
@@ -2847,9 +2827,6 @@ Offer Audio only in LIVE quality	Oferecer Só áudio na qualidade da LIVE
 Audio only	Só áudio
 Adds Audio only to a LIVE's Video quality list. The room plays its sound without the picture, which uses much less data, until you pick another quality or leave. Recording from the stream still saves the video.	Adiciona Só áudio à lista de qualidade de vídeo da LIVE. A sala toca o som sem a imagem, o que usa bem menos dados, até você escolher outra qualidade ou sair. Gravar pela transmissão continua salvando o vídeo.
 Pick a video quality to record the screen	Escolha uma qualidade de vídeo para gravar a tela
-Discover in the bottom bar	Descobrir na barra de baixo
-Discover takes the place of Friends in the bottom bar, the way TikTok lays it out in some countries. Your region and your feed stay as they are.	Descobrir fica no lugar de Amigos na barra de baixo, do jeito que o TikTok organiza em alguns países. Sua região e seu feed continuam como estão.
-# context: what screen readers say for a setting an update added, next to its blue dot; %1$s is the setting's title (#349)
 %1$s, new	%1$s, novo
 Startup message	Mensagem de abertura
 Show a message of your own each time TikTok opens.	Mostra uma mensagem sua toda vez que o TikTok abre.
@@ -2866,11 +2843,8 @@ Don't show again	Não mostrar de novo
 # context: a switch under See-through bottom bar; it stops the video blinking as it slides under the clear tab bar
 Stop the blink under the bar	Parar a piscada sob a barra
 Pages under the bar	Páginas sob a barra
-If the feed's video blinks as you swipe with See-through bottom bar on, this draws it inside TikTok instead of on a layer of its own. It can use a little more battery. Needs See-through bottom bar.	Se o vídeo pisca quando você desliza com Barra inferior transparente ativada, isto o desenha dentro do TikTok em vez de numa camada própria. Pode gastar um pouco mais de bateria. Precisa de Barra inferior transparente.
-Lets Profile, Inbox, Home's Community grid and other pages that stop above the tabs run on under the see-through bar, so they show through it in place of the black or white band. Their last row still scrolls up clear of the tabs. Needs See-through bottom bar.	Deixa o perfil, a caixa de entrada, a grade da Comunidade no Início e outras páginas que terminam acima das abas continuarem por baixo da barra transparente, para que apareçam através dela no lugar da faixa preta ou branca. A última linha ainda rola até ficar acima das abas. Precisa de Barra inferior transparente.
 # context: a switch under Blur the video behind the bar; the glass tab bar's rim bends the blurred video like a lens edge
 Bend the video at the edges	Curvar o vídeo nas bordas
-The glass pill's edges bend the blurred feed video behind them, like the rim of real glass, and its colors come through a little richer. Needs Blur the video behind the bar and Android 13 and up.	As bordas da pílula de vidro curvam o vídeo desfocado atrás delas, como a borda de um vidro de verdade, e as cores ficam um pouco mais vivas. Precisa de Desfocar o vídeo atrás da barra e do Android 13 ou mais recente.
 # context: Inbox settings, the switch that hides the On this day memory TikTok puts first in the stories tray. On this day is TikTok's own name for it, kept in English like Footnotes.
 Hide On this day	Esconder o On this day
 The On this day memory at the front of the stories tray goes, and the stories after it move into its place. Nothing is deleted.	A lembrança On this day no começo da bandeja de stories some e os stories seguintes ocupam o lugar dela. Nada é apagado.
@@ -2951,9 +2925,6 @@ Top	Início
 End	Fim
 # context: Row title of the Feed tabs choice that picks which of TikTok's icon sets the bottom bar draws
 Bottom bar icons	Ícones da barra inferior
-# context: Note under that choice
-TikTok tests more than one set of icons for the bottom bar. Pick one here, or leave it to TikTok.	O TikTok testa mais de um conjunto de ícones para a barra inferior. Escolha um aqui ou deixe o TikTok decidir.
-# context: Choice value for the bottom bar's icons, one of TikTok's newer icon sets
 New style 1	Novo estilo 1
 # context: Choice value for the bottom bar's icons, TikTok's other newer icon set
 New style 2	Novo estilo 2
@@ -3577,11 +3548,6 @@ Stopped because you left the list	Parou porque você saiu da lista
 Stopped. TikTok asked for a check.	Parou. O TikTok pediu uma verificação.
 # context: Toast when the list's error page came up while it loaded; what loaded is still saved
 Stopped. TikTok showed an error.	Parou. O TikTok mostrou um erro.
-# context: Feed tabs row title: TikTok's Community top tab moves to the bottom bar
-Community in the bottom bar	Comunidade na barra de baixo
-# context: Summary of the row above; Friends and Discover are TikTok's names for the bottom tabs that usually sit in that second spot
-Community leaves the tabs at the top of the feed and gets a button in the bottom bar, with TikTok's own icon for it. TikTok only lets it sit in the second spot, so it takes the place of Friends or Discover there.	Comunidade sai das abas do topo do feed e ganha um botão na barra de baixo, com o ícone do próprio TikTok. O TikTok só deixa ele na segunda posição, então ali ele fica no lugar de Amigos ou Descobrir.
-# context: Inbox settings row title; opens a checklist of notification kinds the red count or dot on TikTok's Inbox tab, and the bubble over it, don't count
 Leave out of the Inbox badge	Deixar fora do contador da Caixa de entrada
 # context: Summary of the row above; the badge is the red count or dot on TikTok's Inbox tab, the bubble the one that pops up over it when TikTok opens
 Pick which notifications the Inbox badge and the bubble over it don't count. They still show in your Inbox. This applies the next time a count comes in.	Escolha quais notificações o contador da Caixa de entrada e o balão sobre ela não contam. Elas continuam aparecendo na sua Caixa de entrada. Isso vale a partir da próxima contagem que chegar.
@@ -3627,10 +3593,8 @@ Hide Not interested	Esconder Não tenho interesse
 Removes Not interested from the share sheet, so a stray press can't change your For You feed.	Tira Não tenho interesse da folha de compartilhamento, para que um toque sem querer não mude o seu Para você.
 # context: Settings > Interface, a switch under Liquid glass look that lights the glass pill's rim from the top left
 Light the glass rim	Iluminar a borda do vidro
-Light the main feed's glass pill from the top left, so its rim shines on the curve facing the light and stays faint where it turns away, in place of the plain bright line along the top. Needs Liquid glass look and Android 13 and up.	Ilumina a pílula de vidro do feed principal a partir do canto superior esquerdo, então a borda brilha na curva voltada para a luz e fica suave onde se afasta dela, no lugar da linha brilhante simples no topo. Precisa de Visual de vidro líquido e do Android 13 ou mais recente.
 # context: Settings > Interface, a switch under Liquid glass look that makes the glass pill swell and light up under a held finger and squish while the feed scrolls
 Glass bar motion	Movimento da barra de vidro
-The main feed's glass pill swells a little when you press and hold anywhere on it, lighting up under your finger, and squishes while the feed scrolls, then springs back. Needs Liquid glass look and Android 13 and up.	A pílula de vidro do feed principal cresce um pouco quando você toca e segura em qualquer ponto dela, acende sob o seu dedo e se achata enquanto o feed rola, depois volta ao normal. Precisa de Visual de vidro líquido e do Android 13 ou mais recente.
 # context: Settings > Playback, a switch under the hold speed rows that draws TikTok's pull-down lock prompt as a dark see-through pill like the Floating bottom bar
 See-through lock prompt	Aviso de trava transparente
 Draws the prompt to pull down and lock the hold speed like the floating bottom bar, a dark see-through pill, so the video shows behind it. It still turns white once letting go locks.	Desenha o aviso para puxar para baixo e travar a velocidade de segurar como a barra inferior flutuante, uma pílula escura e transparente, para o vídeo aparecer atrás dele. Ele ainda fica branco quando soltar já trava a velocidade.
@@ -3648,11 +3612,6 @@ Comment panel width	Largura do painel de comentários
 How much of the window's width the comments take while they're beside the video. Use 0 for TikTok's width, or %1$d to %2$d percent. Restart TikTok to apply this.	Quanto da largura da janela os comentários ocupam quando estão ao lado do vídeo. Use 0 para a largura do TikTok, ou de %1$d a %2$d por cento. Reinicie o TikTok para aplicar.
 # context: What Comment panel width shows when it's 0: TikTok picks the panel's width itself
 TikTok's width	Largura do TikTok
-# context: Feed tabs row title: a Search tab added after the last bottom tab that opens TikTok's search
-Search in the bottom bar	Pesquisa na barra de baixo
-# context: Summary of the row above; Home, Friends, Inbox and Profile are TikTok's names for its bottom tabs, and Search instead of Home is the Feed tabs row just above this one
-Adds a Search tab after your last bottom tab. A tap opens TikTok's search, and Home, Friends, Inbox and Profile stay where they are. Search instead of Home replaces it while that's on.	Adiciona uma aba Pesquisa depois da sua última aba de baixo. Um toque abre a pesquisa do TikTok, e Início, Amigos, Caixa de entrada e Perfil ficam onde estão. Pesquisar no lugar de Início substitui ela enquanto estiver ligado.
-# context: Playback page row title, under Loop a story and Hold a photo story: a like count shown under the heart on other people's stories
 Show likes on stories	Mostrar curtidas nos stories
 # context: Summary of the row above; "it" in the last sentence is the count, which goes up by one when you like the story yourself
 Show the like count under the like button on someone else's story, when TikTok sends it. Your own like adds to it.	Mostra o número de curtidas embaixo do botão de curtir no story de outra pessoa, quando o TikTok envia esse número. Sua curtida também entra na conta.
@@ -4097,15 +4056,7 @@ Picture: %1$s, %2$s, then %3$s	Imagem: %1$s, %2$s e depois %3$s
 Show settings by category	Mostrar as configurações por categoria
 # context: switch on the settings home page that turns the category grid back into rows
 Show categories as rows	Mostrar as categorias em linhas
-# context: row title in Feed navigation; picks a TikTok page for one more bottom-bar button
-Extra button in the bottom bar	Botão extra na barra de baixo
-# context: note under Extra button in the bottom bar
-One more button after your last bottom tab. A tap opens the TikTok page picked here, and your other tabs stay where they are.	Mais um botão depois da sua última aba de baixo. Um toque abre a página do TikTok escolhida aqui, e as outras abas ficam onde estão.
-# context: TikTok's own page name (Settings and privacy > Activity center > Watch history); use TikTok's label in this language
 Watch history	Histórico de exibição
-# context: TikTok's own page name (profile menu > Settings and privacy); use TikTok's label in this language
-Settings and privacy	Configurações e privacidade
-# context: short name under the extra bottom-bar button that opens Watch history; as short as TikTok's tab names
 History	Histórico
 # context: toast when the extra bottom-bar button's page fails to open; fits two lines of 28
 TikTok didn't open that page	O TikTok não abriu essa página
@@ -4745,10 +4696,6 @@ Tap a small arrow beside Profile to slide the bottom bar away, on the feed and o
 # context: spoken label of the small arrow beside Profile (#766); a tap slides the bottom tab bar away or back
 Hide the bottom bar	Ocultar a barra inferior
 Show the bottom bar	Mostrar a barra inferior
-# context: Settings > Feed tabs, a switch. Shop is TikTok's own bottom tab with that name, TikTok Shop the service it opens
-Shop in the bottom bar	Loja na barra de baixo
-Shop takes the second spot in the bottom bar, in place of Friends, Discover or Community. What it shows is up to TikTok Shop, so it can be empty in a country that doesn't have it.	A Loja fica na segunda posição da barra de baixo, no lugar de Amigos, Descobrir ou Comunidade. O que ela mostra depende do TikTok Shop, então pode ficar vazia em um país que não tem o serviço.
-# context: Settings > Feed screen, a switch. TikTok's small tag above a caption that names the film, TV show, anime, book or game in the video
 Hide film, show and game tags	Ocultar etiquetas de filmes, séries e jogos
 Hide the tags above a video's description that name the film, series, anime, book, podcast or game it's about. Location labels and effect tags have their own switches.	Oculte as etiquetas acima da descrição de um vídeo que dão o nome do filme, da série, do anime, do livro, do podcast ou do jogo de que ele trata. As etiquetas de localização e de efeitos têm seus próprios botões.
 # context: search words for the bottom bar's see-through switches, never shown
@@ -4861,7 +4808,6 @@ Videos under the bar	Vídeos por baixo da barra
 All go under	Todos passam por baixo
 Only ones that fill the screen	Só os que enchem a tela
 None go under	Nenhum passa por baixo
-Which videos run on under the see-through bar on the main feed. Only ones that fill the screen keeps a shorter video between the status bar and the tabs, the way TikTok shows it on an iPhone. None go under leaves every video where a solid bar has it, and only the bar turns see-through. Needs See-through bottom bar.	Quais vídeos do feed principal passam por baixo da barra transparente. "Só os que enchem a tela" mantém um vídeo mais baixo entre a barra de status e as abas, do jeito que o TikTok mostra no iPhone. "Nenhum passa por baixo" deixa cada vídeo onde uma barra normal deixa, e só a barra fica transparente. Precisa de Barra inferior transparente.
 Hide the Promote banner, bubble and button on videos you posted, the Promote prompt TikTok shows right after you post, and Increase views in their share sheet.	Esconde o banner, o balão e o botão do Promote nos vídeos que você publicou, o aviso do Promote que o TikTok mostra logo depois que você publica e o botão do Promote no menu de compartilhamento deles.
 Live Photo stories save as	Salvar stories de fotos ao vivo como
 Still only	Só a imagem parada
@@ -4953,3 +4899,71 @@ Check the base URL and model. Using TikTok.	Confira a URL base e o modelo. Usand
 Translator error %1$s. Using TikTok.	Erro do tradutor %1$s. Usando o TikTok.
 Unreadable translation. Using TikTok.	Tradução ilegível. Usando o TikTok.
 Translator didn't answer. Using TikTok.	O tradutor não respondeu. Usando o TikTok.
+Behavior	Comportamento
+Feed tabs you turned off stay in the Home menu, with no name above the feed. Swiping between the feeds reaches them too. Restart TikTok to apply this.	As abas do feed que você desativou ficam no menu de Início, sem nome acima do feed. Deslizar entre os feeds também chega a elas. Reinicie o TikTok para aplicar.
+# context: what screen readers say for a setting an update added, next to its blue dot; %1$s is the setting's title (#349)
+# context: Choice value for the bottom bar's icons, one of TikTok's newer icon sets
+# context: Inbox settings row title; opens a checklist of notification kinds the red count or dot on TikTok's Inbox tab, and the bubble over it, don't count
+# context: Playback page row title, under Loop a story and Hold a photo story: a like count shown under the heart on other people's stories
+# context: TikTok's own page name (Settings and privacy > Activity center > Watch history); use TikTok's label in this language
+# context: short name under the extra bottom-bar button that opens Watch history; as short as TikTok's tab names
+# context: Settings > Feed screen, a switch. TikTok's small tag above a caption that names the film, TV show, anime, book or game in the video
+# context: Settings, a row that opens an editor for TikTok's bottom bar
+Modify bottom bar	Modificar a barra de baixo
+# context: Help under Modify bottom bar
+Pick the buttons on TikTok's bottom bar and put them in your order.	Escolha os botões da barra de baixo do TikTok e coloque na sua ordem.
+# context: Under Modify bottom bar, %1$s is the names of the buttons on the bar
+On the bar: %1$s	Na barra: %1$s
+# context: Help at the top of the bottom bar editor
+Hold a button and drag it onto the bar. Drag it back up to take it off.	Segure um botão e arraste até a barra. Arraste de volta para cima para tirar.
+# context: Heading over the bar in the bottom bar editor
+Your bottom bar	Sua barra de baixo
+# context: The bottom bar editor's answer when one tab pushes another off, %1$s is a tab name
+TikTok has one spot for Friends, Discover, Community and Shop. This takes the place of %1$s.	O TikTok tem um só lugar para Amigos, Descobrir, Comunidade e Loja. Este fica no lugar de %1$s.
+# context: The bottom bar editor, after Like, Comments, Favorites or Share goes on the bar
+Shows on Home and Friends, where the videos are.	Aparece em Início e Amigos, onde ficam os vídeos.
+# context: TikTok's Community tab, in the bottom bar editor
+Community	Comunidade
+# context: In the bottom bar editor, the button that adds the video to Favorites. A verb
+Favorite video	Favoritar vídeo
+# context: What a screen reader says a button in the bottom bar editor does
+Add to the bar	Adicionar à barra
+# context: What a screen reader says an action in the bottom bar editor does
+Take off the bar	Tirar da barra
+# context: Message after a tap on Favorites in the bottom bar
+Saving isn't available for this video	Não é possível salvar este vídeo
+# context: Message after a tap on Share in the bottom bar
+Sharing isn't available for this video	Não é possível compartilhar este vídeo
+# context: Button in the bottom bar editor that turns renaming on. A verb
+Rename	Renomear
+# context: Title of the dialog that asks for a bottom bar button's name, %1$s is its usual name
+Rename %1$s	Renomear %1$s
+# context: The bottom bar editor while renaming is on
+Tap a button to change its name.	Toque em um botão para mudar o nome dele.
+# context: The bottom bar editor, after a tap on Create while renaming is on
+TikTok shows no name under this button.	O TikTok não mostra nome embaixo deste botão.
+# context: The bottom bar editor's answer to taking off the last button that opens Hushfeed's settings
+Keep Profile or Settings on the bar. They lead back to these settings.	Deixe Perfil ou Configurações na barra. É por elas que você volta para estas configurações.
+Home has to stay on the bar. You can still move it.	Início precisa ficar na barra. Você ainda pode mudar a posição.
+On the main feed, a raised bubble of glass sits behind the tab you're on and slides to the next tab you pick.	No feed principal, uma bolha de vidro em relevo fica atrás da aba em que você está e desliza para a próxima aba que você escolher.
+On the main feed, slide a finger along the tabs and the lens follows it. Let go and that tab opens. Taps and long presses work as before.	No feed principal, deslize um dedo pelas abas e a lente acompanha. Solte e essa aba abre. Toques e toques longos funcionam como antes.
+On the main feed, hold a finger on the tabs and the glass lens slides under it and swells, the tab beneath it grows, and they wobble back when you let go. On Android 13 and up the tabs bend at the lens's edge and split into color, and with Blur the video behind the bar so does the video.	No feed principal, segure um dedo nas abas e a lente de vidro desliza para baixo dele e incha, a aba embaixo cresce, e elas voltam balançando quando você solta. No Android 13 ou superior as abas se curvam na borda da lente e se separam em cores, e com Desfocar o vídeo atrás da barra o vídeo também.
+On the main feed, a light tick each time the glass lens passes a tab, as it slides after a tap or under your finger.	No feed principal, um toque leve cada vez que a lente de vidro passa por uma aba, ao deslizar depois de um toque ou sob o seu dedo.
+Blur the part of the video that sits behind the glass pill on the main feed, so it looks like frosted glass.	Desfoca no feed principal a parte do vídeo que fica atrás da pílula de vidro, para parecer vidro fosco.
+If the feed's video blinks as you swipe, this draws it inside TikTok instead of on a layer of its own. It can use a little more battery.	Se o vídeo pisca quando você desliza com Barra inferior transparente ativada, isto o desenha dentro do TikTok em vez de numa camada própria. Pode gastar um pouco mais de bateria.
+Lets Profile, Inbox, Home's Community grid and other pages that stop above the tabs run on under the see-through bar, so they show through it in place of the black or white band. Their last row still scrolls up clear of the tabs.	Deixa o perfil, a caixa de entrada, a grade da Comunidade no Início e outras páginas que terminam acima das abas continuarem por baixo da barra transparente, para que apareçam através dela no lugar da faixa preta ou branca. A última linha ainda rola até ficar acima das abas.
+The glass pill's edges bend the blurred feed video behind them, like the rim of real glass, and its colors come through a little richer.	As bordas da pílula de vidro curvam o vídeo desfocado atrás delas, como a borda de um vidro de verdade, e as cores ficam um pouco mais vivas.
+Light the main feed's glass pill from the top left, so its rim shines on the curve facing the light and stays faint where it turns away, in place of the plain bright line along the top.	Ilumina a pílula de vidro do feed principal a partir do canto superior esquerdo, então a borda brilha na curva voltada para a luz e fica suave onde se afasta dela, no lugar da linha brilhante simples no topo.
+The main feed's glass pill swells a little when you press and hold anywhere on it, lighting up under your finger, and squishes while the feed scrolls, then springs back.	A pílula de vidro do feed principal cresce um pouco quando você toca e segura em qualquer ponto dela, acende sob o seu dedo e se achata enquanto o feed rola, depois volta ao normal.
+Which videos run on under the see-through bar on the main feed. Only ones that fill the screen keeps a shorter video between the status bar and the tabs, the way TikTok shows it on an iPhone. None go under leaves every video where a solid bar has it, and only the bar turns see-through.	Quais vídeos do feed principal passam por baixo da barra transparente. "Só os que enchem a tela" mantém um vídeo mais baixo entre a barra de status e as abas, do jeito que o TikTok mostra no iPhone. "Nenhum passa por baixo" deixa cada vídeo onde uma barra normal deixa, e só a barra fica transparente.
+Bottom bar appearance	Aparência da barra inferior
+Pick how TikTok's bottom bar looks and see it change as you go.	Escolha a aparência da barra inferior do TikTok e veja a mudança na hora.
+Bar style	Estilo da barra
+See-through	Transparente
+Floating	Flutuante
+Glass	Vidro
+Size and names	Tamanho e nomes
+Highlight	Destaque
+Behind the bar	Atrás da barra
+Save your changes?	Salvar as alterações?
+Don't save	Não salvar

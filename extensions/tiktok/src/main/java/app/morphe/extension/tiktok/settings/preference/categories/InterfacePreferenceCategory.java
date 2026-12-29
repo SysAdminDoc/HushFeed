@@ -25,6 +25,7 @@ import app.morphe.extension.tiktok.interaction.TapConfirmation;
 import app.morphe.extension.tiktok.settings.L10n;
 import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.settings.SettingsStatus;
+import app.morphe.extension.tiktok.settings.preference.BottomBarEditorPreference;
 import app.morphe.extension.tiktok.settings.preference.ChoicePreference;
 import app.morphe.extension.tiktok.settings.preference.CountHistoryExportPreference;
 import app.morphe.extension.tiktok.settings.preference.InputTextPreference;
@@ -1276,129 +1277,22 @@ public final class InterfacePreferenceCategory extends ConditionalPreferenceCate
                     "While the controls are invisible on the main feed, the creator's name, the caption and the music line stay in sight.",
                     Settings.INVISIBLE_CONTROLS_KEEP_CAPTION
             ));
-            addPreference(new TogglePreference(
-                    context,
-                    "See-through bottom bar",
-                    "Let the video reach the bottom of the screen on the main feed and show the tabs over it with no bar behind them.",
-                    Settings.SEE_THROUGH_BOTTOM_BAR
-            ));
-            addPreference(new TogglePreference(
-                    context,
-                    "Stop the blink under the bar",
-                    "If the feed's video blinks as you swipe with See-through bottom bar on, this draws it inside TikTok instead of on a layer of its own. It can use a little more battery. Needs See-through bottom bar.",
-                    Settings.SEE_THROUGH_VIDEO_IN_WINDOW
-            ));
+            // The Feed tabs page has it beside the buttons, on a build with that page's patch.
+            if (!FeedNavigationPreferenceCategory.isAvailable()) addPreference(new BottomBarEditorPreference(context));
             addPreference(new TogglePreference(
                     context,
                     "See-through search bar",
                     "Take the dark band off the search bar and the other links below videos, so the video shows behind the words. You can still tap them.",
                     Settings.SEE_THROUGH_SEARCH_BAR
             ));
-            // #436: Community and the other pages that stop at the bar, under it.
-            addPreference(new TogglePreference(
-                    context,
-                    "Pages under the bar",
-                    "Lets Profile, Inbox, Home's Community grid and other pages that stop above the tabs run on under the see-through bar, so they show through it in place of the black or white band. Their last row still scrolls up clear of the tabs. Needs See-through bottom bar.",
-                    Settings.PAGES_UNDER_BOTTOM_BAR
-            ));
-            // #582: the iPhone's way, where only a picture that fills the screen runs under the bars.
-            // #793: or none, so only the bar's background goes clear and no video moves.
-            addPreference(new ChoicePreference(context, "Videos under the bar", Settings.FEED_VIDEOS_UNDER_BAR,
-                    new String[]{"All go under", "Only ones that fill the screen", "None go under"},
-                    new String[]{"all", "shorter_stay", "none"})
-                    .withNote("Which videos run on under the see-through bar on the main feed. Only ones that fill the screen keeps a shorter video between the status bar and the tabs, the way TikTok shows it on an iPhone. None go under leaves every video where a solid bar has it, and only the bar turns see-through. Needs See-through bottom bar."));
-            addPreference(new TogglePreference(
-                    context,
-                    "Floating bottom bar",
-                    "Show the main feed's tabs on a rounded, see-through dark pill that floats over the video. Needs See-through bottom bar.",
-                    Settings.FLOATING_BOTTOM_BAR
-            ));
-            addPreference(new ChoicePreference(context, "Pill height", Settings.GLASS_BAR_HEIGHT,
-                    new String[]{"Compact", "Standard"},
-                    new String[]{"compact", "standard"})
-                    .withNote("How tall the main feed's floating pill is inside the bar. Compact leaves more of the video showing around it. The tabs keep their size and their taps."));
             addPreference(new ChoicePreference(context, "Pill corners", Settings.GLASS_CORNERS,
                     new String[]{"Standard", "Rounder", "Fully round"},
-                    new String[]{"standard", "rounder", "round"})
+                    new String[]{"standard", "rounder", "round"}).withCorners()
                     .withNote("Round the corners of glass sheets, the floating bar and its lens. LIVE panels stay as they are."));
-            addPreference(new TogglePreference(
-                    context,
-                    "Collapse the bottom bar",
-                    "Tap a small arrow beside Profile to slide the bottom bar away, on the feed and on every other tab. What's on the page moves down into the bar's place. The arrow brings the bar back.",
-                    Settings.COLLAPSE_BOTTOM_BAR
-            ));
-            addPreference(new TogglePreference(
-                    context,
-                    "Hide the line above the bottom bar",
-                    "Hide the thin light line along the top edge of the bottom bar, on the feed and on every other tab.",
-                    Settings.HIDE_BOTTOM_BAR_LINE
-            ));
-            addPreference(new TogglePreference(
-                    context,
-                    "Liquid glass look",
-                    "Draw the main feed's floating pill as glass, lighter and more see-through, with a bright rim along its top edge. Needs Floating bottom bar.",
-                    Settings.LIQUID_GLASS_BOTTOM_BAR
-            ));
             addPreference(new ChoicePreference(context, "Glass opacity", Settings.GLASS_OPACITY,
                     new String[]{"Most see-through", "More see-through", "Standard", "Frosted"},
                     new String[]{"clear", "light", "standard", "frosted"}).withSlider()
                     .withNote("Choose how much shows through glass sheets and the bottom bar. LIVE panels stay as they are."));
-            addPreference(new TogglePreference(
-                    context,
-                    "Glass lens on the current tab",
-                    "On the main feed, a raised bubble of glass sits behind the tab you're on and slides to the next tab you pick. Works on any bottom bar, with or without Liquid glass look.",
-                    Settings.GLASS_TAB_LENS
-            ));
-            addPreference(new TogglePreference(
-                    context,
-                    "Slide across the tabs",
-                    "On the main feed, slide a finger along the tabs and the lens follows it. Let go and that tab opens. Taps and long presses work as before. Needs Glass lens on the current tab.",
-                    Settings.GLASS_TAB_SLIDE
-            ));
-            addPreference(new TogglePreference(
-                    context,
-                    "Liquid glass when held",
-                    "On the main feed, hold a finger on the tabs and the glass lens slides under it and swells, the tab beneath it grows, and they wobble back when you let go. On Android 13 and up the tabs bend at the lens's edge and split into color, and with Blur the video behind the bar so does the video. Needs Glass lens on the current tab.",
-                    Settings.GLASS_LIQUID_HOLD
-            ));
-            addPreference(new TogglePreference(
-                    context,
-                    "Haptics on the tabs",
-                    "On the main feed, a light tick each time the glass lens passes a tab, as it slides after a tap or under your finger. Needs Glass lens on the current tab.",
-                    Settings.GLASS_HAPTICS
-            ));
-            addPreference(new ChoicePreference(context, "Haptic style", Settings.GLASS_HAPTIC_STYLE,
-                    new String[]{"Short pulse", "Phone's click", "Soft tick", "Full tick"},
-                    new String[]{"short", "system", "soft", "full"})
-                    .withNote("The tick on the main feed's tabs. Short pulse is one quick tap of the motor. Phone's click is the click your phone makes elsewhere. Soft tick rings a little longer. Full tick is the phone's strongest tick."));
-            addPreference(new TogglePreference(
-                    context,
-                    "Blur the video behind the bar",
-                    "Blur the part of the video that sits behind the glass pill on the main feed, so it looks like frosted glass. Needs Liquid glass look and Android 12 and up.",
-                    Settings.GLASS_VIDEO_BLUR
-            ));
-            addPreference(new ChoicePreference(context, "Blur strength", Settings.GLASS_BLUR_STRENGTH,
-                    new String[]{"Soft blur", "Standard", "Strong blur"},
-                    new String[]{"light", "standard", "strong"})
-                    .withNote("How much the video behind the glass pill on the main feed is blurred."));
-            addPreference(new TogglePreference(
-                    context,
-                    "Bend the video at the edges",
-                    "The glass pill's edges bend the blurred feed video behind them, like the rim of real glass, and its colors come through a little richer. Needs Blur the video behind the bar and Android 13 and up.",
-                    Settings.GLASS_REFRACTION
-            ));
-            addPreference(new TogglePreference(
-                    context,
-                    "Light the glass rim",
-                    "Light the main feed's glass pill from the top left, so its rim shines on the curve facing the light and stays faint where it turns away, in place of the plain bright line along the top. Needs Liquid glass look and Android 13 and up.",
-                    Settings.GLASS_EDGE_LIGHT
-            ));
-            addPreference(new TogglePreference(
-                    context,
-                    "Glass bar motion",
-                    "The main feed's glass pill swells a little when you press and hold anywhere on it, lighting up under your finger, and squishes while the feed scrolls, then springs back. Needs Liquid glass look and Android 13 and up.",
-                    Settings.GLASS_BAR_MOTION
-            ));
             addPreference(new TogglePreference(
                     context,
                     "Glass sheets and menus",

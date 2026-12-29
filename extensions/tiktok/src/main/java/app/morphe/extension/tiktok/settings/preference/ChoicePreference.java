@@ -6,6 +6,7 @@
  */
 package app.morphe.extension.tiktok.settings.preference;
 
+import app.morphe.extension.tiktok.feed.SeeThroughBottomBar;
 import app.morphe.extension.tiktok.settings.L10n;
 import android.content.Context;
 import android.content.res.ColorStateList;
@@ -58,6 +59,20 @@ public final class ChoicePreference extends ListPreference {
         this.note = L10n.t(getContext(), note);
         showValue();
         return this;
+    }
+
+    private boolean corners;
+
+    /** Names a value between the choices, which Pill corners' slider in Modify bottom bar can save. */
+    public ChoicePreference withCorners() {
+        corners = true;
+        return this;
+    }
+
+    @Override public CharSequence getEntry() {
+        CharSequence entry = super.getEntry();
+        if (entry != null || !corners || getValue() == null) return entry;
+        return BottomBarLookView.cornersName(getContext(), SeeThroughBottomBar.cornerPercent(getValue()));
     }
 
     private boolean slider;

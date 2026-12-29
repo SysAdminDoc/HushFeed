@@ -44,6 +44,20 @@ class LikePressAnchorsTest {
         }
     }
 
+    /** Save in the bottom bar presses the Save button through its ability's one String method. */
+    @Test
+    fun `the Save button registers its view, and its ability has one tap`() {
+        Fixtures.forEachDeclared { apk ->
+            val build = Build(apk)
+            val save = build.byType.getValue(VIDEO_FAVORITE_ASSEM)
+            assertEquals(1, save.methods.count { SaveViewFingerprint.takes(it, save) })
+            assertTrue("the Save assem no longer implements the ability", FAVORITES_ABILITY in save.interfaces)
+            assertEquals(1, build.byType.getValue(FAVORITES_ABILITY).methods.count {
+                it.returnType == "V" && it.parameterTypes.map(CharSequence::toString) == listOf("Ljava/lang/String;")
+            })
+        }
+    }
+
     @Test
     fun `the heart's ability has one no-argument press, which likes only a post that isn't liked`() {
         Fixtures.forEachDeclared { apk ->

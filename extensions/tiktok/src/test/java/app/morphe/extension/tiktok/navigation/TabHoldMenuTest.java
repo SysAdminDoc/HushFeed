@@ -148,6 +148,7 @@ public class TabHoldMenuTest {
     private View profile;
 
     @Before public void setUp() {
+        Utils.setContext(RuntimeEnvironment.getApplication());
         HomeTabSettingsShortcut.resetForTests();
         ReflectionHelpers.setStaticField(SettingsStatus.class, "feedNavigationEnabled", true);
         ReflectionHelpers.setStaticField(SettingsStatus.class, "hideReadReceiptsEnabled", true);

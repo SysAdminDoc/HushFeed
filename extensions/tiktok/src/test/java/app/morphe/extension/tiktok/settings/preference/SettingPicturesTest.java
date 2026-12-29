@@ -278,10 +278,15 @@ public class SettingPicturesTest {
                 controller = null;
             }
         }
-        Set<String> missing = new TreeSet<>(Sketches.keys());
+        Set<String> pictured = new TreeSet<>(Sketches.keys());
+        // It's in Modify bottom bar, where BottomBarEditorPreferenceTest opens its picture.
+        assertTrue(pictured.remove("tab_hold_menu"));
+        // These are in its Appearance tab, where BottomBarLookPreferenceTest opens their pictures.
+        assertTrue(pictured.removeAll(BottomBarLookPreferenceTest.PICTURED));
+        Set<String> missing = new TreeSet<>(pictured);
         missing.removeAll(found);
         assertEquals("pictures whose row is on no page", new TreeSet<>(), missing);
-        assertEquals("every picture opens from its row's ?", new TreeSet<>(Sketches.keys()), opened);
+        assertEquals("every picture opens from its row's ?", pictured, opened);
         assertTrue("no greyed row with a picture was checked", greyed > 0);
     }
 

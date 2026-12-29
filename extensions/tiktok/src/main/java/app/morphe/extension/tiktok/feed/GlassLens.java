@@ -145,17 +145,20 @@ final class GlassLens {
         try {
             if (shader == null) shader = new RuntimeShader(SHADER);
             if (node == null) node = new RenderNode("hushfeed-glass-lens");
-            shader.setFloatUniform("box", box.left, box.top, box.right, box.bottom);
+            // A swollen lens stands out of the bar, and the node cuts its picture off at its own edges.
+            int over = (int) Math.ceil(Math.max(0f, -box.top));
+            int under = (int) Math.ceil(Math.max(0f, box.bottom - height));
+            shader.setFloatUniform("box", box.left, box.top + over, box.right, box.bottom + over);
             shader.setFloatUniform("radius", Math.max(0f, radius));
             float press = Math.max(0f, Math.min(1f, held));
             shader.setFloatUniform("centre", CENTRE_MAGNIFY + HELD_CENTRE * press);
             shader.setFloatUniform("rim", RIM_BEND + HELD_RIM * press);
             shader.setFloatUniform("spread", HELD_SPREAD * press);
-            node.setPosition(0, 0, width, height);
+            node.setPosition(0, -over, width, height + under);
             node.setRenderEffect(RenderEffect.createRuntimeShaderEffect(shader, "content"));
-            Canvas recording = node.beginRecording(width, height);
+            Canvas recording = node.beginRecording(width, height + over + under);
             try {
-                recording.translate(left, top);
+                recording.translate(left, top + over);
                 recording.drawRenderNode(backdrop);
             } finally {
                 node.endRecording();

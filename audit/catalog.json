@@ -6333,7 +6333,7 @@
     "key": "bottom_navigation",
     "default": false,
     "type": "bool",
-    "row": "Filter bottom tabs",
+    "row": "Modify bottom bar",
     "restart": true
    },
    {
@@ -6358,43 +6358,43 @@
     "key": "bottom_tab_icon_style",
     "default": "tiktok",
     "type": "string",
-    "row": "Bottom bar icons"
+    "row": "Modify bottom bar"
    },
    {
     "key": "bottom_bar_height",
     "default": "tiktok",
     "type": "string",
-    "row": "Bottom bar height"
+    "row": "Modify bottom bar"
    },
    {
     "key": "home_tab_opens_settings",
     "default": true,
     "type": "bool",
-    "row": "Long-press Home for Hushfeed settings"
+    "row": "Modify bottom bar"
    },
    {
     "key": "profile_tab_switches_accounts",
     "default": false,
     "type": "bool",
-    "row": "Long-press Profile to switch accounts"
+    "row": "Modify bottom bar"
    },
    {
     "key": "inbox_tab_flips_read_receipts",
     "default": false,
     "type": "bool",
-    "row": "Long-press Inbox for read receipts"
+    "row": "Modify bottom bar"
    },
    {
     "key": "search_instead_of_home",
     "default": false,
     "type": "bool",
-    "row": "Search instead of Home"
+    "row": "Modify bottom bar"
    },
    {
     "key": "search_bottom_tab",
     "default": false,
     "type": "bool",
-    "row": "Search in the bottom bar"
+    "row": "Modify bottom bar"
    },
    {
     "key": "keep_for_you_on_tab_tap",
@@ -6412,7 +6412,7 @@
     "key": "bottom_tab_name_inbox",
     "default": "",
     "type": "string",
-    "row": "Inbox tab name"
+    "row": "Modify bottom bar"
    }
   ],
   "surface": "feed",
@@ -6588,7 +6588,7 @@
    },
    {
     "id": "filter-bottom-tabs",
-    "what": "With Filter bottom tabs on and Friends left out of its ticks, the Friends tab leaves the bottom bar and the ticked tabs stay; with the switch off it's back.",
+    "what": "With the older bottom tab filter on and Friends left out of its tabs, the Friends tab leaves the bottom bar and the others stay; with the filter off it's back.",
     "steps": [
      {
       "set": {
@@ -10051,7 +10051,7 @@
     "key": "see_through_bottom_bar",
     "default": false,
     "type": "bool",
-    "row": "See-through bottom bar"
+    "row": "Modify bottom bar"
    },
    {
     "key": "hide_quick_share_bar",
@@ -15577,7 +15577,7 @@
     "key": "home_tab_opens_settings",
     "default": true,
     "type": "bool",
-    "row": "Long-press Home for Hushfeed settings"
+    "row": "Modify bottom bar"
    },
    {
     "key": "settings_row_picks",

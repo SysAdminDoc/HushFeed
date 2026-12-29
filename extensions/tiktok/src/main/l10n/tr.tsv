@@ -458,8 +458,6 @@ Disable	Devre dışı bırak
 Stop analytics and tracking	Analitiği ve izlemeyi durdur
 Long-press Home for Hushfeed settings	Hushfeed ayarları için Ana Sayfa'ya basılı tut
 Press and hold the Home tab to open these settings. A tap on Home works as before.	Bu ayarları açmak için Ana Sayfa sekmesine basılı tut. Ana Sayfa'ya dokunmak eskisi gibi çalışır.
-Search instead of Home	Ana Sayfa yerine Arama
-The Home tab becomes a search button. Its icon and name say Search, and a tap opens TikTok's search instead of For You. TikTok starts on Inbox, or on Profile when Inbox is hidden, so the feed doesn't play when you open it.	Ana Sayfa sekmesi bir arama düğmesine dönüşür. Simgesi ve adı Arama olur ve dokunmak Sana Özel yerine TikTok aramasını açar. TikTok Gelen Kutusu'nda, Gelen Kutusu gizliyse Profil'de açılır, böylece açtığında akış oynamaz.
 Keep For You on a Home tap	Ana Sayfa'ya dokununca Senin İçin'i koru
 Keep For You on a pull down	Aşağı çekince Senin İçin'i koru
 Keep long press from quick sharing	Uzun basma hızlı paylaşmasın
@@ -2146,12 +2144,6 @@ Turn off swipe to reply	Yanıtlamak için kaydırmayı kapat
 Swiping a message sideways no longer starts a reply to it. Taps and long presses work as before.	Bir mesajı yana kaydırmak artık ona yanıt başlatmıyor. Dokunmalar ve uzun basmalar eskisi gibi çalışır.
 Hide the bottom tab names	Alt sekme adlarını gizle
 The words under the bottom tab icons go away. The icons stay, and each tab opens what it always did.	Alt sekme simgelerinin altındaki yazılar kaybolur. Simgeler kalır ve her sekme her zamanki yeri açar.
-Home tab name	Ana sayfa sekmesinin adı
-Friends tab name	Arkadaşlar sekmesinin adı
-Inbox tab name	Gelen kutusu sekmesinin adı
-Profile tab name	Profil sekmesinin adı
-Shop tab name	Mağaza sekmesinin adı
-A name of your own under this tab's icon. Leave it empty to keep TikTok's.	Bu sekmenin simgesinin altında kendi adınız. TikTok'un adını korumak için boş bırakın.
 Hide TikTok's wind-down screens	TikTok'un dinlenme ekranlarını gizle
 Stops the bedtime wind-down, the breathing exercise and the daily limit screen TikTok puts over the feed. Works only on accounts TikTok knows belong to adults. Teen accounts, and ones a parent links with Family Pairing, keep them. With Leave when TikTok says time is up on, the daily limit screen still shows so that switch can work.	TikTok'un akışın üstüne koyduğu uyku öncesi sakinleşme, nefes egzersizi ve günlük sınır ekranını durdurur. Yalnızca TikTok'un yetişkin olduğunu bildiği hesaplarda çalışır. Genç hesapları ve bir ebeveynin Family Pairing ile bağladığı hesaplar bunları korur. “TikTok süre doldu deyince uygulamadan çık” açıkken günlük sınır ekranı yine görünür, böylece o anahtar çalışabilir.
 Hide Footnotes	Footnotes'u gizle
@@ -2300,8 +2292,6 @@ Hushfeed	Hushfeed
 Open Hushfeed settings	Hushfeed ayarlarını aç
 Several photos in one comment	Bir yorumda birden fazla fotoğraf
 Scrolling comments on videos	Videoların üzerinde kayan yorumlar
-See-through bottom bar	Şeffaf alt çubuk
-Let the video reach the bottom of the screen on the main feed and show the tabs over it with no bar behind them.	Ana akışta videonun ekranın altına kadar uzanmasını sağlar ve sekmeleri arkalarında çubuk olmadan videonun üzerinde gösterir.
 LIVE chat auto-translate	LIVE sohbetini otomatik çevir
 
 The Translate comments button in a LIVE room also needs a Japanese SIM. Turn on Override SIM details in Hushfeed settings > Region, set SIM country preset to Japan, NTT DOCOMO (44010), then restart TikTok.	Bir LIVE odasındaki Yorumları çevir düğmesi için ayrıca Japon SIM gerekir. Hushfeed ayarları > Bölge içinde SIM bilgilerini geçersiz kıl seçeneğini aç, SIM ülke hazır ayarı olarak Japan, NTT DOCOMO (44010) seç, sonra TikTok'u yeniden başlat.
@@ -2385,11 +2375,9 @@ Close TikTok's Get Coins page and its coin package sheets as they open, so no co
 Hide Balance from the menu your profile's top right button opens. Your coins and gifts stay as they are.	Profilinin sağ üstündeki düğmenin açtığı menüden Bakiye'yi gizle. Jetonların ve hediyelerin olduğu gibi kalır.
 See-through status bar	Şeffaf durum çubuğu
 Let the video reach the top of the screen, with the clock and status icons over it. Works on the main feed and on videos you open from search, a profile or your Liked and Favorites. The tabs at the top stay where they are.	Videonun ekranın üstüne kadar uzanmasını sağlar, saat ve durum simgeleri videonun üzerinde görünür. Ana akışta ve aramadan, bir profilden ya da Beğenilenler ve Favoriler'inden açtığın videolarda çalışır. Üstteki sekmeler yerinde kalır.
-Floating bottom bar	Yüzen alt çubuk
-Show the main feed's tabs on a rounded, see-through dark pill that floats over the video. Needs See-through bottom bar.	Ana akıştaki sekmeleri videonun üzerinde yüzen yuvarlak, şeffaf koyu bir kapsülde gösterir. Şeffaf alt çubuk açık olmalıdır.
-Liquid glass look	Sıvı cam görünümü
-Draw the main feed's floating pill as glass, lighter and more see-through, with a bright rim along its top edge. Needs Floating bottom bar.	Ana akıştaki yüzen kapsülü daha açık ve daha şeffaf bir cam gibi, üst kenarında parlak bir çerçeveyle çizer. Yüzen alt çubuk açık olmalıdır.
 Glass lens on the current tab	Geçerli sekmede cam mercek
+Pill width	Kapsül genişliği
+How much of the main feed's width the floating pill takes, folded or unfolded. The tabs move closer together on a narrower pill.	Yüzen kapsülün, telefon katlıyken veya açıkken ana akış genişliğinin ne kadarını kapladığı. Daha dar bir kapsülde sekmeler birbirine yaklaşır.
 Pill height	Kapsül yüksekliği
 Compact	Kompakt
 Standard	Standart
@@ -2401,23 +2389,17 @@ Glass opacity	Cam opaklığı
 Most see-through	En şeffaf
 More see-through	Daha şeffaf
 Frosted	Buzlu
-On the main feed, a raised bubble of glass sits behind the tab you're on and slides to the next tab you pick. Works on any bottom bar, with or without Liquid glass look.	Ana akışta, bulunduğun sekmenin arkasında kabarık bir cam kabarcığı durur ve seçtiğin sonraki sekmeye kayar. Sıvı cam görünümü açık olsun ya da olmasın, her alt çubukta çalışır.
 Slide across the tabs	Sekmeler boyunca kaydır
-On the main feed, slide a finger along the tabs and the lens follows it. Let go and that tab opens. Taps and long presses work as before. Needs Glass lens on the current tab.	Ana akışta parmağını sekmeler boyunca kaydır, mercek onu takip eder. Bırakınca o sekme açılır. Dokunmalar ve uzun basmalar eskisi gibi çalışır. Geçerli sekmede cam mercek açık olmalıdır.
 Liquid glass when held	Basılı tutunca sıvı cam
-On the main feed, hold a finger on the tabs and the glass lens slides under it and swells, the tab beneath it grows, and they wobble back when you let go. On Android 13 and up the tabs bend at the lens's edge and split into color, and with Blur the video behind the bar so does the video. Needs Glass lens on the current tab.	Ana akışta parmağını sekmelerin üzerinde tut, cam mercek altına kayar ve şişer, altındaki sekme büyür ve bırakınca sallanarak geri dönerler. Android 13 ve üzerinde sekmeler merceğin kenarında bükülür ve renklere ayrılır, Çubuğun arkasındaki videoyu bulanıklaştır açıkken video da. Geçerli sekmede cam mercek açık olmalıdır.
 Haptics on the tabs	Sekmelerde titreşim
-On the main feed, a light tick each time the glass lens passes a tab, as it slides after a tap or under your finger. Needs Glass lens on the current tab.	Ana akışta cam mercek her sekmenin üzerinden geçtiğinde, bir dokunuştan sonra ya da parmağının altında kayarken hafif bir tık. Geçerli sekmede cam mercek açık olmalıdır.
 Haptic style	Titreşim stili
 Short pulse	Kısa darbe
 Phone's click	Telefonun tıklaması
 Soft tick	Yumuşak tık
 Full tick	Tam tık
 The tick on the main feed's tabs. Short pulse is one quick tap of the motor. Phone's click is the click your phone makes elsewhere. Soft tick rings a little longer. Full tick is the phone's strongest tick.	Ana akıştaki sekmelerde çalan tık. Kısa darbe, motorun tek bir hızlı vuruşudur. Telefonun tıklaması, telefonunun başka yerlerde yaptığı tıklamadır. Yumuşak tık biraz daha uzun sürer. Tam tık, telefonun en güçlü tıkıdır.
-Blur strength	Bulanıklık gücü
 Soft blur	Yumuşak bulanıklık
 Strong blur	Güçlü bulanıklık
-How much the video behind the glass pill on the main feed is blurred.	Ana akışta cam kapsülün arkasındaki videonun ne kadar bulanıklaştığı.
 # context: a switch on the Comments page. Language, Settings and privacy and App language are TikTok's own labels: its language page, the menu that page sits in, and the page's first row
 Bring back TikTok's translation	TikTok'un çevirisini geri getir
 Brings back the translation rows on TikTok's Language page, under Settings and privacy, for accounts that only see App language there.	TikTok'un Ayarlar ve gizlilik altındaki Dil sayfasında yalnızca Uygulama dilini gören hesaplar için çeviri satırlarını geri getirir.
@@ -2473,7 +2455,6 @@ Sorts the videos on a sound's page the same way, loading up to %1$s of them whil
 Same as profile grids	Profil ızgaralarıyla aynı
 Sort this grid	Bu ızgarayı sırala
 Blur the video behind the bar	Çubuğun arkasındaki videoyu bulanıklaştır
-Blur the part of the video that sits behind the glass pill on the main feed, so it looks like frosted glass. Needs Liquid glass look and Android 12 and up.	Ana akışta cam hapın arkasında kalan video bölümünü bulanıklaştırır, böylece buzlu cam gibi görünür. Sıvı cam görünümü ve Android 12 veya üstü gerekir.
 LIVE recording source	LIVE kayıt kaynağı
 Stream only	Yalnızca yayın
 Screen	Ekran
@@ -2743,7 +2724,6 @@ In the menu: %1$s	Menüde: %1$s
 Nothing in the menu.	Menüde bir şey yok.
 Your other feed tabs	Diğer akış sekmelerin
 Hidden feed tabs in the Home menu	Gizli akış sekmeleri Ana Sayfa menüsünde
-Feed tabs you turned off above stay in the Home menu, with no name above the feed. Swiping between the feeds reaches them too. Restart TikTok to apply this.	Yukarıda kapattığın akış sekmeleri, akışın üstünde adları olmadan Ana Sayfa menüsünde kalır. Akışlar arasında kaydırarak da onlara ulaşılır. Bunu uygulamak için TikTok'u yeniden başlat.
 Show read receipts	Okundu bilgisini göster
 Hushfeed settings	Hushfeed ayarları
 Compact long-press menu everywhere	Her yerde kompakt uzun basma menüsü
@@ -2847,9 +2827,6 @@ Offer Audio only in LIVE quality	LIVE kalitesinde Yalnızca ses seçeneği sun
 Audio only	Yalnızca ses
 Adds Audio only to a LIVE's Video quality list. The room plays its sound without the picture, which uses much less data, until you pick another quality or leave. Recording from the stream still saves the video.	LIVE'ın Video kalitesi listesine Yalnızca ses ekler. Oda, görüntü olmadan sesi çalar ve bu çok daha az veri kullanır, siz başka bir kalite seçene ya da çıkana kadar. Yayından kayıt yine videoyu kaydeder.
 Pick a video quality to record the screen	Ekranı kaydetmek için bir video kalitesi seç
-Discover in the bottom bar	Alt çubukta Keşfet
-Discover takes the place of Friends in the bottom bar, the way TikTok lays it out in some countries. Your region and your feed stay as they are.	Keşfet, alt çubukta Arkadaşlar'ın yerini alır, TikTok bazı ülkelerde çubuğu böyle dizer. Bölgeniz ve akışınız olduğu gibi kalır.
-# context: what screen readers say for a setting an update added, next to its blue dot; %1$s is the setting's title (#349)
 %1$s, new	%1$s, yeni
 Startup message	Açılış mesajı
 Show a message of your own each time TikTok opens.	TikTok her açıldığında kendi mesajınızı gösterir.
@@ -2866,11 +2843,8 @@ Don't show again	Bir daha gösterme
 # context: a switch under See-through bottom bar; it stops the video blinking as it slides under the clear tab bar
 Stop the blink under the bar	Çubuğun altındaki titremeyi durdur
 Pages under the bar	Çubuğun altındaki sayfalar
-If the feed's video blinks as you swipe with See-through bottom bar on, this draws it inside TikTok instead of on a layer of its own. It can use a little more battery. Needs See-through bottom bar.	Şeffaf alt çubuk açıkken kaydırırken video yanıp sönüyorsa, bu seçenek videoyu ayrı bir katman yerine TikTok'un içinde çizer. Biraz daha fazla pil kullanabilir. Şeffaf alt çubuk açık olmalıdır.
-Lets Profile, Inbox, Home's Community grid and other pages that stop above the tabs run on under the see-through bar, so they show through it in place of the black or white band. Their last row still scrolls up clear of the tabs. Needs See-through bottom bar.	Profilin, gelen kutusunun, ana sayfadaki Topluluk ızgarasının ve sekmelerin üstünde biten diğer sayfaların şeffaf çubuğun altına kadar uzanmasını sağlar, böylece siyah veya beyaz şerit yerine çubuğun arkasından görünürler. Son satır yine de sekmelerin üstüne kaydırılabilir. Şeffaf alt çubuk açık olmalıdır.
 # context: a switch under Blur the video behind the bar; the glass tab bar's rim bends the blurred video like a lens edge
 Bend the video at the edges	Videoyu kenarlarda bük
-The glass pill's edges bend the blurred feed video behind them, like the rim of real glass, and its colors come through a little richer. Needs Blur the video behind the bar and Android 13 and up.	Cam hapın kenarları arkasındaki bulanık videoyu gerçek camın kenarı gibi büker ve renkler biraz daha canlı görünür. Çubuğun arkasındaki videoyu bulanıklaştır ve Android 13 veya üstü gerekir.
 # context: Inbox settings, the switch that hides the On this day memory TikTok puts first in the stories tray. On this day is TikTok's own name for it, kept in English like Footnotes.
 Hide On this day	On this day'i gizle
 The On this day memory at the front of the stories tray goes, and the stories after it move into its place. Nothing is deleted.	Hikaye şeridinin başındaki On this day anısı kalkar ve ondan sonraki hikayeler onun yerine geçer. Hiçbir şey silinmez.
@@ -2951,9 +2925,6 @@ Top	Başa
 End	Sona
 # context: Row title of the Feed tabs choice that picks which of TikTok's icon sets the bottom bar draws
 Bottom bar icons	Alt çubuk simgeleri
-# context: Note under that choice
-TikTok tests more than one set of icons for the bottom bar. Pick one here, or leave it to TikTok.	TikTok alt çubuk için birden fazla simge seti deniyor. Buradan birini seç veya seçimi TikTok'a bırak.
-# context: Choice value for the bottom bar's icons, one of TikTok's newer icon sets
 New style 1	Yeni stil 1
 # context: Choice value for the bottom bar's icons, TikTok's other newer icon set
 New style 2	Yeni stil 2
@@ -3577,11 +3548,6 @@ Stopped because you left the list	Listeden çıktığın için durdu
 Stopped. TikTok asked for a check.	Durdu. TikTok bir doğrulama istedi.
 # context: Toast when the list's error page came up while it loaded; what loaded is still saved
 Stopped. TikTok showed an error.	Durdu. TikTok bir hata gösterdi.
-# context: Feed tabs row title: TikTok's Community top tab moves to the bottom bar
-Community in the bottom bar	Alt çubukta Topluluk
-# context: Summary of the row above; Friends and Discover are TikTok's names for the bottom tabs that usually sit in that second spot
-Community leaves the tabs at the top of the feed and gets a button in the bottom bar, with TikTok's own icon for it. TikTok only lets it sit in the second spot, so it takes the place of Friends or Discover there.	Topluluk, akışın üstündeki sekmelerden çıkar ve alt çubukta TikTok'un kendi simgesiyle bir düğme alır. TikTok onu yalnızca ikinci sıraya koymaya izin verir, bu yüzden orada Arkadaşlar'ın ya da Keşfet'in yerini alır.
-# context: Inbox settings row title; opens a checklist of notification kinds the red count or dot on TikTok's Inbox tab, and the bubble over it, don't count
 Leave out of the Inbox badge	Gelen Kutusu sayacına katma
 # context: Summary of the row above; the badge is the red count or dot on TikTok's Inbox tab, the bubble the one that pops up over it when TikTok opens
 Pick which notifications the Inbox badge and the bubble over it don't count. They still show in your Inbox. This applies the next time a count comes in.	Gelen Kutusu sayacının ve üstündeki baloncuğun saymayacağı bildirimleri seç. Bunlar Gelen Kutusu'nda görünmeye devam eder. Bu, bir sonraki sayım geldiğinde geçerli olur.
@@ -3627,10 +3593,8 @@ Hide Not interested	İlgilenmiyorum düğmesini gizle
 Removes Not interested from the share sheet, so a stray press can't change your For You feed.	İlgilenmiyorum düğmesini paylaşım menüsünden kaldırır, böylece yanlışlıkla yapılan bir dokunuş Senin İçin akışını değiştirmez.
 # context: Settings > Interface, a switch under Liquid glass look that lights the glass pill's rim from the top left
 Light the glass rim	Cam kenarını aydınlat
-Light the main feed's glass pill from the top left, so its rim shines on the curve facing the light and stays faint where it turns away, in place of the plain bright line along the top. Needs Liquid glass look and Android 13 and up.	Ana akıştaki cam hapı sol üstten aydınlatır: kenarı ışığa bakan kıvrımda parlar, ışıktan döndüğü yerde soluk kalır. Üst kenar boyunca uzanan düz parlak çizginin yerini alır. Sıvı cam görünümü ve Android 13 veya üstü gerekir.
 # context: Settings > Interface, a switch under Liquid glass look that makes the glass pill swell and light up under a held finger and squish while the feed scrolls
 Glass bar motion	Cam çubuk hareketi
-The main feed's glass pill swells a little when you press and hold anywhere on it, lighting up under your finger, and squishes while the feed scrolls, then springs back. Needs Liquid glass look and Android 13 and up.	Ana akıştaki cam hap, üzerinde herhangi bir yere basılı tuttuğunuzda biraz büyür ve parmağınızın altında aydınlanır, akış kaydırılırken basıklaşır, sonra eski hâline döner. Sıvı cam görünümü ve Android 13 veya üstü gerekir.
 # context: Settings > Playback, a switch under the hold speed rows that draws TikTok's pull-down lock prompt as a dark see-through pill like the Floating bottom bar
 See-through lock prompt	Şeffaf kilit uyarısı
 Draws the prompt to pull down and lock the hold speed like the floating bottom bar, a dark see-through pill, so the video shows behind it. It still turns white once letting go locks.	Basılı tutma hızını aşağı çekip kilitleme uyarısını yüzen alt çubuk gibi koyu, şeffaf bir hap olarak çizer, böylece video arkasında görünür. Bırakmak kilitleyeceği anda yine beyaza döner.
@@ -3648,11 +3612,6 @@ Comment panel width	Yorum panelinin genişliği
 How much of the window's width the comments take while they're beside the video. Use 0 for TikTok's width, or %1$d to %2$d percent. Restart TikTok to apply this.	Yorumlar videonun yanındayken pencere genişliğinin ne kadarını kaplar. TikTok'un genişliği için 0, ya da yüzde %1$d ile %2$d arasında bir değer kullan. Bunu uygulamak için TikTok'u yeniden başlat.
 # context: What Comment panel width shows when it's 0: TikTok picks the panel's width itself
 TikTok's width	TikTok'un genişliği
-# context: Feed tabs row title: a Search tab added after the last bottom tab that opens TikTok's search
-Search in the bottom bar	Alt çubukta Arama
-# context: Summary of the row above; Home, Friends, Inbox and Profile are TikTok's names for its bottom tabs, and Search instead of Home is the Feed tabs row just above this one
-Adds a Search tab after your last bottom tab. A tap opens TikTok's search, and Home, Friends, Inbox and Profile stay where they are. Search instead of Home replaces it while that's on.	Son alt sekmenden sonra bir Arama sekmesi ekler. Dokunmak TikTok aramasını açar, Ana Sayfa, Arkadaşlar, Gelen Kutusu ve Profil yerinde kalır. Ana Sayfa yerine Arama açıkken bu sekmenin yerini o alır.
-# context: Playback page row title, under Loop a story and Hold a photo story: a like count shown under the heart on other people's stories
 Show likes on stories	Hikayelerde beğenileri göster
 # context: Summary of the row above; "it" in the last sentence is the count, which goes up by one when you like the story yourself
 Show the like count under the like button on someone else's story, when TikTok sends it. Your own like adds to it.	Başka birinin hikayesinde beğeni düğmesinin altında beğeni sayısını gösterir, TikTok bu sayıyı gönderdiğinde. Senin beğenin de sayıya eklenir.
@@ -4097,15 +4056,7 @@ Picture: %1$s, %2$s, then %3$s	Resim: %1$s, %2$s, sonra %3$s
 Show settings by category	Ayarları kategoriye göre göster
 # context: switch on the settings home page that turns the category grid back into rows
 Show categories as rows	Kategorileri satır olarak göster
-# context: row title in Feed navigation; picks a TikTok page for one more bottom-bar button
-Extra button in the bottom bar	Alt çubukta ek düğme
-# context: note under Extra button in the bottom bar
-One more button after your last bottom tab. A tap opens the TikTok page picked here, and your other tabs stay where they are.	Son alt sekmenizden sonra bir düğme daha. Dokunmak burada seçilen TikTok sayfasını açar, diğer sekmeleriniz yerinde kalır.
-# context: TikTok's own page name (Settings and privacy > Activity center > Watch history); use TikTok's label in this language
 Watch history	İzleme geçmişi
-# context: TikTok's own page name (profile menu > Settings and privacy); use TikTok's label in this language
-Settings and privacy	Ayarlar ve gizlilik
-# context: short name under the extra bottom-bar button that opens Watch history; as short as TikTok's tab names
 History	Geçmiş
 # context: toast when the extra bottom-bar button's page fails to open; fits two lines of 28
 TikTok didn't open that page	TikTok o sayfayı açmadı
@@ -4745,10 +4696,6 @@ Tap a small arrow beside Profile to slide the bottom bar away, on the feed and o
 # context: spoken label of the small arrow beside Profile (#766); a tap slides the bottom tab bar away or back
 Hide the bottom bar	Alt çubuğu gizle
 Show the bottom bar	Alt çubuğu göster
-# context: Settings > Feed tabs, a switch. Shop is TikTok's own bottom tab with that name, TikTok Shop the service it opens
-Shop in the bottom bar	Alt çubukta Mağaza
-Shop takes the second spot in the bottom bar, in place of Friends, Discover or Community. What it shows is up to TikTok Shop, so it can be empty in a country that doesn't have it.	Mağaza, alt çubukta Arkadaşlar, Keşfet ya da Topluluk yerine ikinci sırayı alır. Ne göstereceğine TikTok Shop karar verir, bu yüzden hizmetin olmadığı bir ülkede boş olabilir.
-# context: Settings > Feed screen, a switch. TikTok's small tag above a caption that names the film, TV show, anime, book or game in the video
 Hide film, show and game tags	Film, dizi ve oyun etiketlerini gizle
 Hide the tags above a video's description that name the film, series, anime, book, podcast or game it's about. Location labels and effect tags have their own switches.	Bir videonun açıklamasının üstünde, videonun konusu olan filmin, dizinin, animenin, kitabın, podcast'in veya oyunun adını veren etiketleri gizle. Konum ve efekt etiketlerinin kendi anahtarları var.
 # context: search words for the bottom bar's see-through switches, never shown
@@ -4861,7 +4808,6 @@ Videos under the bar	Çubuğun altındaki videolar
 All go under	Hepsi altına uzanır
 Only ones that fill the screen	Yalnızca ekranı dolduranlar
 None go under	Hiçbiri altına uzanmaz
-Which videos run on under the see-through bar on the main feed. Only ones that fill the screen keeps a shorter video between the status bar and the tabs, the way TikTok shows it on an iPhone. None go under leaves every video where a solid bar has it, and only the bar turns see-through. Needs See-through bottom bar.	Ana akışta hangi videoların şeffaf çubuğun altına uzandığı. "Yalnızca ekranı dolduranlar", daha kısa bir videoyu TikTok'un iPhone'da gösterdiği gibi durum çubuğu ile sekmeler arasında tutar. "Hiçbiri altına uzanmaz" her videoyu normal bir çubukta durduğu yerde bırakır ve yalnızca çubuk şeffaf olur. Şeffaf alt çubuk açık olmalıdır.
 Hide the Promote banner, bubble and button on videos you posted, the Promote prompt TikTok shows right after you post, and Increase views in their share sheet.	Paylaştığın videolardaki Promote afişini, baloncuğunu ve düğmesini, TikTok'un paylaşımdan hemen sonra gösterdiği Promote önerisini ve paylaşım menüsündeki Promote düğmesini gizle.
 Live Photo stories save as	Canlı fotoğraf hikayelerini şöyle kaydet
 Still only	Yalnızca sabit görüntü
@@ -4953,3 +4899,71 @@ Check the base URL and model. Using TikTok.	Temel URL ve modeli kontrol et. TikT
 Translator error %1$s. Using TikTok.	Çevirmen hatası %1$s. TikTok kullanılıyor.
 Unreadable translation. Using TikTok.	Çeviri okunamadı. TikTok kullanılıyor.
 Translator didn't answer. Using TikTok.	Çevirmen yanıt vermedi. TikTok kullanılıyor.
+Behavior	Davranış
+Feed tabs you turned off stay in the Home menu, with no name above the feed. Swiping between the feeds reaches them too. Restart TikTok to apply this.	Kapattığın akış sekmeleri, akışın üstünde adları olmadan Ana Sayfa menüsünde kalır. Akışlar arasında kaydırarak da onlara ulaşılır. Bunu uygulamak için TikTok'u yeniden başlat.
+# context: what screen readers say for a setting an update added, next to its blue dot; %1$s is the setting's title (#349)
+# context: Choice value for the bottom bar's icons, one of TikTok's newer icon sets
+# context: Inbox settings row title; opens a checklist of notification kinds the red count or dot on TikTok's Inbox tab, and the bubble over it, don't count
+# context: Playback page row title, under Loop a story and Hold a photo story: a like count shown under the heart on other people's stories
+# context: TikTok's own page name (Settings and privacy > Activity center > Watch history); use TikTok's label in this language
+# context: short name under the extra bottom-bar button that opens Watch history; as short as TikTok's tab names
+# context: Settings > Feed screen, a switch. TikTok's small tag above a caption that names the film, TV show, anime, book or game in the video
+# context: Settings, a row that opens an editor for TikTok's bottom bar
+Modify bottom bar	Alt çubuğu düzenle
+# context: Help under Modify bottom bar
+Pick the buttons on TikTok's bottom bar and put them in your order.	TikTok'un alt çubuğundaki düğmeleri seçin ve istediğiniz sıraya koyun.
+# context: Under Modify bottom bar, %1$s is the names of the buttons on the bar
+On the bar: %1$s	Çubukta: %1$s
+# context: Help at the top of the bottom bar editor
+Hold a button and drag it onto the bar. Drag it back up to take it off.	Bir düğmeyi basılı tutup çubuğa sürükleyin. Kaldırmak için tekrar yukarı sürükleyin.
+# context: Heading over the bar in the bottom bar editor
+Your bottom bar	Alt çubuğunuz
+# context: The bottom bar editor's answer when one tab pushes another off, %1$s is a tab name
+TikTok has one spot for Friends, Discover, Community and Shop. This takes the place of %1$s.	TikTok'ta Arkadaşlar, Keşfet, Topluluk ve Mağaza için tek yer var. Bu, %1$s yerine geçer.
+# context: The bottom bar editor, after Like, Comments, Favorites or Share goes on the bar
+Shows on Home and Friends, where the videos are.	Videoların olduğu Ana Sayfa ve Arkadaşlar'da görünür.
+# context: TikTok's Community tab, in the bottom bar editor
+Community	Topluluk
+# context: In the bottom bar editor, the button that adds the video to Favorites. A verb
+Favorite video	Videoyu favorilere ekle
+# context: What a screen reader says a button in the bottom bar editor does
+Add to the bar	Çubuğa ekle
+# context: What a screen reader says an action in the bottom bar editor does
+Take off the bar	Çubuktan kaldır
+# context: Message after a tap on Favorites in the bottom bar
+Saving isn't available for this video	Bu video kaydedilemiyor
+# context: Message after a tap on Share in the bottom bar
+Sharing isn't available for this video	Bu video paylaşılamıyor
+# context: Button in the bottom bar editor that turns renaming on. A verb
+Rename	Yeniden adlandır
+# context: Title of the dialog that asks for a bottom bar button's name, %1$s is its usual name
+Rename %1$s	Yeniden adlandır: %1$s
+# context: The bottom bar editor while renaming is on
+Tap a button to change its name.	Adını değiştirmek için bir düğmeye dokunun.
+# context: The bottom bar editor, after a tap on Create while renaming is on
+TikTok shows no name under this button.	TikTok bu düğmenin altında ad göstermiyor.
+# context: The bottom bar editor's answer to taking off the last button that opens Hushfeed's settings
+Keep Profile or Settings on the bar. They lead back to these settings.	Profil veya Ayarlar çubukta kalmalı. Bu ayarlara oradan dönülür.
+Home has to stay on the bar. You can still move it.	Ana Sayfa çubukta kalmalı. Yine de yerini değiştirebilirsin.
+On the main feed, a raised bubble of glass sits behind the tab you're on and slides to the next tab you pick.	Ana akışta, bulunduğun sekmenin arkasında kabarık bir cam kabarcığı durur ve seçtiğin sonraki sekmeye kayar.
+On the main feed, slide a finger along the tabs and the lens follows it. Let go and that tab opens. Taps and long presses work as before.	Ana akışta parmağını sekmeler boyunca kaydır, mercek onu takip eder. Bırakınca o sekme açılır. Dokunmalar ve uzun basmalar eskisi gibi çalışır.
+On the main feed, hold a finger on the tabs and the glass lens slides under it and swells, the tab beneath it grows, and they wobble back when you let go. On Android 13 and up the tabs bend at the lens's edge and split into color, and with Blur the video behind the bar so does the video.	Ana akışta parmağını sekmelerin üzerinde tut, cam mercek altına kayar ve şişer, altındaki sekme büyür ve bırakınca sallanarak geri dönerler. Android 13 ve üzerinde sekmeler merceğin kenarında bükülür ve renklere ayrılır, Çubuğun arkasındaki videoyu bulanıklaştır açıkken video da.
+On the main feed, a light tick each time the glass lens passes a tab, as it slides after a tap or under your finger.	Ana akışta cam mercek her sekmenin üzerinden geçtiğinde, bir dokunuştan sonra ya da parmağının altında kayarken hafif bir tık.
+Blur the part of the video that sits behind the glass pill on the main feed, so it looks like frosted glass.	Ana akışta cam hapın arkasında kalan video bölümünü bulanıklaştırır, böylece buzlu cam gibi görünür.
+If the feed's video blinks as you swipe, this draws it inside TikTok instead of on a layer of its own. It can use a little more battery.	Şeffaf alt çubuk açıkken kaydırırken video yanıp sönüyorsa, bu seçenek videoyu ayrı bir katman yerine TikTok'un içinde çizer. Biraz daha fazla pil kullanabilir.
+Lets Profile, Inbox, Home's Community grid and other pages that stop above the tabs run on under the see-through bar, so they show through it in place of the black or white band. Their last row still scrolls up clear of the tabs.	Profilin, gelen kutusunun, ana sayfadaki Topluluk ızgarasının ve sekmelerin üstünde biten diğer sayfaların şeffaf çubuğun altına kadar uzanmasını sağlar, böylece siyah veya beyaz şerit yerine çubuğun arkasından görünürler. Son satır yine de sekmelerin üstüne kaydırılabilir.
+The glass pill's edges bend the blurred feed video behind them, like the rim of real glass, and its colors come through a little richer.	Cam hapın kenarları arkasındaki bulanık videoyu gerçek camın kenarı gibi büker ve renkler biraz daha canlı görünür.
+Light the main feed's glass pill from the top left, so its rim shines on the curve facing the light and stays faint where it turns away, in place of the plain bright line along the top.	Ana akıştaki cam hapı sol üstten aydınlatır: kenarı ışığa bakan kıvrımda parlar, ışıktan döndüğü yerde soluk kalır. Üst kenar boyunca uzanan düz parlak çizginin yerini alır.
+The main feed's glass pill swells a little when you press and hold anywhere on it, lighting up under your finger, and squishes while the feed scrolls, then springs back.	Ana akıştaki cam hap, üzerinde herhangi bir yere basılı tuttuğunuzda biraz büyür ve parmağınızın altında aydınlanır, akış kaydırılırken basıklaşır, sonra eski hâline döner.
+Which videos run on under the see-through bar on the main feed. Only ones that fill the screen keeps a shorter video between the status bar and the tabs, the way TikTok shows it on an iPhone. None go under leaves every video where a solid bar has it, and only the bar turns see-through.	Ana akışta hangi videoların şeffaf çubuğun altına uzandığı. "Yalnızca ekranı dolduranlar", daha kısa bir videoyu TikTok'un iPhone'da gösterdiği gibi durum çubuğu ile sekmeler arasında tutar. "Hiçbiri altına uzanmaz" her videoyu normal bir çubukta durduğu yerde bırakır ve yalnızca çubuk şeffaf olur.
+Bottom bar appearance	Alt çubuğun görünümü
+Pick how TikTok's bottom bar looks and see it change as you go.	TikTok'un alt çubuğunun görünümünü seçin ve değişimi anında görün.
+Bar style	Çubuk stili
+See-through	Saydam
+Floating	Yüzen
+Glass	Cam
+Size and names	Boyut ve adlar
+Highlight	Vurgu
+Behind the bar	Çubuğun arkasında
+Save your changes?	Değişiklikler kaydedilsin mi?
+Don't save	Kaydetme

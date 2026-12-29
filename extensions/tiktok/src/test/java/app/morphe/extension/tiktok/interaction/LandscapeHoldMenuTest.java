@@ -23,7 +23,9 @@ import org.junit.runner.RunWith;
 import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.annotation.Config;
+import org.robolectric.util.ReflectionHelpers;
 
+import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -62,7 +64,12 @@ public class LandscapeHoldMenuTest {
             public Aweme getItem(int at) { return at == 0 ? clip : null; }
         };
         viewer.setContentView(pager);
-        View root = pager.getRootView();
+        layOutLandscape();
+    }
+
+    /** The viewer's window laid out wide, the way it is in landscape. */
+    private void layOutLandscape() {
+        View root = viewer.getWindow().getDecorView();
         root.measure(View.MeasureSpec.makeMeasureSpec(800, View.MeasureSpec.EXACTLY),
                 View.MeasureSpec.makeMeasureSpec(400, View.MeasureSpec.EXACTLY));
         root.layout(0, 0, 800, 400);
@@ -78,8 +85,32 @@ public class LandscapeHoldMenuTest {
         return MotionEvent.obtain(0L, 0L, MotionEvent.ACTION_DOWN, x, 10f, 0);
     }
 
+    /**
+     * #732 on the S22: from a search result and on For You, the landscape viewer is an activity of
+     * its own over the portrait main activity, and a middle hold played 2x with no menu. The press
+     * was placed against the main activity's portrait width, where it read as the right third.
+     */
+    @Test public void aMiddleHoldIsPlacedAgainstTheLandscapeWindowNotThePortraitOneUnderIt() {
+        Settings.FULL_SCREEN_HOLD_MENU.save(true);
+        try (var main = Robolectric.buildActivity(Activity.class).setup()) {
+            layOutLandscape();
+            int landscape = viewer.getWindow().getDecorView().getWidth();
+            Utils.setActivity(main.get());
+            ReflectionHelpers.setStaticField(Utils.class, "resumedRef", new WeakReference<>(viewer));
+            int portrait = main.get().getResources().getDisplayMetrics().widthPixels;
+            assertTrue("the test needs a portrait window narrower than the viewer", portrait < landscape * 2 / 3);
+
+            assertTrue("a middle hold in landscape opens the menu", LandscapeHoldMenu.press(new Object(), at(landscape / 2f)));
+            assertEquals(1, opened.size());
+            assertFalse("the right third keeps 2x", LandscapeHoldMenu.press(new Object(), at(landscape - 1f)));
+            assertEquals(1, opened.size());
+        } finally {
+            ReflectionHelpers.setStaticField(Utils.class, "resumedRef", new WeakReference<Activity>(null));
+        }
+    }
+
     @Test public void aMiddleHoldOpensTheMenuAndTheSidesKeepTikToksDoubleSpeed() {
-        int width = viewer.getResources().getDisplayMetrics().widthPixels;
+        int width = viewer.getWindow().getDecorView().getWidth();
         Object cell = new Object();
         assertFalse("off by default", LandscapeHoldMenu.press(cell, at(width / 2f)));
         assertTrue(opened.isEmpty());

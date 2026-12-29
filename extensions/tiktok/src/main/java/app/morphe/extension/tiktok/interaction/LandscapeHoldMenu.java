@@ -15,6 +15,7 @@ import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 
+import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.Utils;
 import app.morphe.extension.shared.diagnostics.HookStatus;
 import app.morphe.extension.tiktok.blockauthor.Reflect;
@@ -56,13 +57,17 @@ public final class LandscapeHoldMenu {
     public static boolean press(Object cell, MotionEvent event) {
         taken = null;
         try {
-            if (cell == null || !Settings.FULL_SCREEN_HOLD_MENU.get() || GestureStrip.pressed()
-                    || GestureActions.sideOf(event) != GestureActions.SIDE_MIDDLE) return false;
+            if (cell == null || !Settings.FULL_SCREEN_HOLD_MENU.get() || GestureStrip.pressed()) return false;
             Activity viewer = LandscapeControls.viewer(Utils.getVisibleActivity());
-            if (viewer == null) return false;
+            if (viewer == null) return leftToTikTok("no landscape viewer in front");
+            // Placed against the viewer's own landscape window: the main activity under it keeps
+            // its portrait width, and a middle press read as the right third there.
+            if (GestureActions.sideOf(event, viewer) != GestureActions.SIDE_MIDDLE) return leftToTikTok("a side");
             Aweme post = LandscapeControls.currentPost(viewer);
-            if (post == null || post.getAid() == null || post.getAid().isEmpty()) return false;
-            if (!opener.open(viewer, cell, post)) return false;
+            if (post == null || post.getAid() == null || post.getAid().isEmpty()) {
+                return leftToTikTok("no video on the viewer's page");
+            }
+            if (!opener.open(viewer, cell, post)) return leftToTikTok("the menu didn't open");
             taken = new WeakReference<>(cell);
             HookStatus.bound(FAMILY, "landscape hold menu");
             return true;
@@ -70,6 +75,12 @@ public final class LandscapeHoldMenu {
             HookStatus.threw(FAMILY, "landscape hold menu", failure);
             return false;
         }
+    }
+
+    /** A hold the menu leaves to TikTok's 2x, said in the log so a phone check can tell why. */
+    private static boolean leftToTikTok(String why) {
+        Logger.printDebug(() -> "[Morphe LandscapeHoldMenu] hold left to TikTok: " + why);
+        return false;
     }
 
     /**

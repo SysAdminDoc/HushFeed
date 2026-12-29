@@ -311,6 +311,51 @@ public class SettingsRedesignTest {
         }
     }
 
+    /**
+     * ST13 on the S22: after Reset to defaults and then Undo, "Tap to apply changes" stayed up
+     * though nothing differed from what TikTok ran, and flipping the switch away from that made
+     * it go. The button follows "differs from what's running" after the reset, after Undo and
+     * after a later flip.
+     */
+    @Test public void aResetAndItsUndoOweARestartOnlyWhileTheyDifferFromWhatRuns() throws Exception {
+        String key = Settings.AUTO_ADVANCE_HIDE_INDICATOR.key;
+        try (var owner = Robolectric.buildActivity(ThemeActivity.class).setup().visible()) {
+            Activity activity = owner.get();
+            Utils.setContext(activity);
+            // TikTok started with the switch on.
+            Settings.AUTO_ADVANCE_HIDE_INDICATOR.save(true);
+            TikTokPreferenceFragment page = attach(activity, "PLAYBACK");
+            assertTrue(Settings.AUTO_ADVANCE_HIDE_INDICATOR.rebootApp);
+            Preference reset = page.findPreference("action_reset_page");
+            assertNotNull(page.findPreference(key));
+
+            assertTrue(reset.getOnPreferenceClickListener().onPreferenceClick(reset));
+            Shadows.shadowOf(Looper.getMainLooper()).idle();
+            assertFalse(Settings.AUTO_ADVANCE_HIDE_INDICATOR.get());
+            assertTrue("the reset owes no restart",
+                    app.morphe.extension.shared.settings.preference.AbstractPreferenceFragment.restartPending.contains(key));
+            assertNotNull("no button after the reset", page.findPreference("hushfeed_restart_pending"));
+
+            TextView undo = activity.getWindow().getDecorView().findViewWithTag("hushfeed_settings_action_button");
+            assertEquals("Undo", String.valueOf(undo.getText()));
+            assertTrue(undo.performClick());
+            Shadows.shadowOf(Looper.getMainLooper()).idle();
+            assertTrue(Settings.AUTO_ADVANCE_HIDE_INDICATOR.get());
+            assertFalse("Undo left a restart owed with nothing changed",
+                    app.morphe.extension.shared.settings.preference.AbstractPreferenceFragment.restartPending.contains(key));
+            assertNull("the button stayed up after Undo", page.findPreference("hushfeed_restart_pending"));
+
+            // Off now differs from what runs, so the button comes back.
+            ((TwoStatePreference) page.findPreference(key)).setChecked(false);
+            Shadows.shadowOf(Looper.getMainLooper()).idle();
+            assertTrue("a flip away from what runs owes no restart",
+                    app.morphe.extension.shared.settings.preference.AbstractPreferenceFragment.restartPending.contains(key));
+            assertNotNull("no button after the flip", page.findPreference("hushfeed_restart_pending"));
+        } finally {
+            Settings.AUTO_ADVANCE_HIDE_INDICATOR.resetToDefault();
+        }
+    }
+
     @Test public void aPendingRestartIsAGreenTapToApplyButton() throws Exception {
         try (var owner = Robolectric.buildActivity(ThemeActivity.class).setup().visible()) {
             Activity activity = owner.get();

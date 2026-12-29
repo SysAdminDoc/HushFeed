@@ -158,12 +158,22 @@ public abstract class AbstractPreferenceFragment extends PreferenceFragment {
      */
     protected boolean noteRestartPending(Setting<?> setting, Object valueBefore) {
         if (setting == null || !setting.rebootApp) return false;
+        Object saved = setting.savedValue();
         Object running;
         synchronized (runningValues) {
-            if (!runningValues.containsKey(setting.key)) runningValues.put(setting.key, valueBefore);
+            if (!runningValues.containsKey(setting.key)) {
+                // A change made through Setting.save (Reset to defaults, its Undo, a preset) reaches
+                // the store's listener with the Setting already holding the new value, so its
+                // "before" is the new value and says nothing about what runs. Taken as the running
+                // value, it turned the debt around: after Reset then Undo the button stayed up, and
+                // a flip back to what runs took it away. The batch that made the change notes it
+                // again with the value it really had before.
+                if (Objects.equals(valueBefore, saved)) return false;
+                runningValues.put(setting.key, valueBefore);
+            }
             running = runningValues.get(setting.key);
         }
-        boolean pending = !Objects.equals(running, setting.savedValue());
+        boolean pending = !Objects.equals(running, saved);
         if (pending) restartPending.add(setting.key);
         else restartPending.remove(setting.key);
         onRestartPendingChanged();

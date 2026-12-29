@@ -9,6 +9,7 @@ import android.content.Context;
 import android.content.ContextWrapper;
 import android.graphics.Color;
 import android.graphics.Rect;
+import android.os.Bundle;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.FrameLayout;
@@ -17,7 +18,9 @@ import android.widget.TextView;
 import com.ss.android.ugc.aweme.feed.model.Aweme;
 
 import java.lang.ref.WeakReference;
+import java.lang.reflect.Field;
 import java.lang.reflect.Method;
+import java.lang.reflect.Modifier;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -34,6 +37,8 @@ import app.morphe.extension.tiktok.settings.Settings;
 public final class LandscapeControls {
     private static final String FAMILY = "full screen next videos";
     private static final String VIEWER = "com.ss.android.ugc.aweme.feed.landscape.LandscapeFeedActivity";
+    private static final String SHARE_PACKAGE = "com.ss.android.ugc.aweme.share.base.model.BaseSharePackage";
+    private static final String PORTRAIT = "is_portrait";
 
     /** Only the two Full screen button checks. The recommendation filter still requires wide videos. */
     public static boolean offer(boolean stock, Object post) {
@@ -254,7 +259,7 @@ public final class LandscapeControls {
                     }
                 }
             }
-            if (bar.getChildCount() == 0 || !sidePanel(bar)) return;
+            if (bar.getChildCount() == 0 || !threeDotPanel(bar)) return;
             for (int i = 0; i < bar.getChildCount(); i++) {
                 if (bar.getChildAt(i) instanceof ExitButton) return;
             }
@@ -291,13 +296,68 @@ public final class LandscapeControls {
     }
 
     /**
-     * The three-dot menu is TikTok's VERTICAL side panel. The hold sheet uses the same panel view
-     * with a horizontal row that a margin can't move, so a row added there covered its icons, and
-     * that row already holds TikTok's own Clear display (#732).
+     * Whether a panel is the landscape three-dot menu. That's TikTok's share dialog opened by the
+     * landscape cell's share click (48.4.2 LandscapeVideoViewCell "video_share_click", then
+     * ShareService.LJJLJLI), and the click puts is_portrait false in the bundle the dialog's share
+     * package is built from. A hold sheet, list style or share style, is built from a portrait
+     * hold's package, and its rows already hold TikTok's own Clear display, so a row there only
+     * doubled it or covered its icons. The panel's show style can't tell them apart: the list
+     * style hold sheet reads VERTICAL and the three-dot menu's row reads HORIZONTAL (#732).
      */
-    private static boolean sidePanel(View panel) {
-        Object style = Reflect.required(panel, "getShowStyle", FAMILY);
-        return style instanceof Enum<?> shape && "VERTICAL".equals(shape.name());
+    static boolean threeDotPanel(View panel) {
+        Bundle extras = packageExtras(panel);
+        return extras != null && extras.containsKey(PORTRAIT) && !extras.getBoolean(PORTRAIT, true);
+    }
+
+    /**
+     * The extras of the share package a panel was built from. The panel keeps it in its config
+     * (48.4.2 1HAt.LLJLLIL, a 0Qbe holding it in LJIJJ), and only the package class keeps its name,
+     * so the walk goes by type: the panel's own fields, then the fields of each of those.
+     */
+    private static Bundle packageExtras(View panel) {
+        for (Class<?> type = panel.getClass(); type != null && type != FrameLayout.class; type = type.getSuperclass()) {
+            for (Field field : type.getDeclaredFields()) {
+                Object value = hostValue(field, panel);
+                if (value == null) continue;
+                Bundle extras = extrasOf(value);
+                for (Class<?> inner = value.getClass(); extras == null && inner != null && !platform(inner.getName());
+                        inner = inner.getSuperclass()) {
+                    for (Field held : inner.getDeclaredFields()) {
+                        extras = extrasOf(hostValue(held, value));
+                        if (extras != null) break;
+                    }
+                }
+                if (extras != null) return extras;
+            }
+        }
+        return null;
+    }
+
+    /** A field's value when it's one of TikTok's own objects, or null. */
+    private static Object hostValue(Field field, Object owner) {
+        Class<?> type = field.getType();
+        if (Modifier.isStatic(field.getModifiers()) || type.isPrimitive() || type.isArray()
+                || platform(type.getName())) return null;
+        try {
+            field.setAccessible(true);
+            return field.get(owner);
+        } catch (ReflectiveOperationException | RuntimeException unreadable) {
+            return null;
+        }
+    }
+
+    private static boolean platform(String name) {
+        return name.startsWith("java.") || name.startsWith("android.") || name.startsWith("androidx.")
+                || name.startsWith("kotlin.");
+    }
+
+    private static Bundle extrasOf(Object value) {
+        for (Class<?> type = value == null ? null : value.getClass(); type != null; type = type.getSuperclass()) {
+            if (SHARE_PACKAGE.equals(type.getName())) {
+                return Reflect.readField(value, "extras") instanceof Bundle extras ? extras : null;
+            }
+        }
+        return null;
     }
 
     private static String clearLabel() {

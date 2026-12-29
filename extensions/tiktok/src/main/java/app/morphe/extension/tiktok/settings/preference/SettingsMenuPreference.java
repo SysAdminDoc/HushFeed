@@ -72,6 +72,8 @@ public final class SettingsMenuPreference extends PreferenceGroup {
     private boolean opensPage;
     /** Drawn as the head of its own open page: the large tile and the name, centred. */
     private boolean hero;
+    /** Marked as the category whose page is open beside the main page. */
+    private boolean current;
 
     public SettingsMenuPreference(
             Context context,
@@ -151,6 +153,16 @@ public final class SettingsMenuPreference extends PreferenceGroup {
 
     public boolean isHero() {
         return hero;
+    }
+
+    void setCurrent(boolean current) {
+        if (this.current == current) return;
+        this.current = current;
+        notifyChanged();
+    }
+
+    boolean isCurrent() {
+        return current;
     }
 
     public void setExpandable(boolean expandable) {
@@ -312,7 +324,7 @@ public final class SettingsMenuPreference extends PreferenceGroup {
         // The same native view type also draws ordinary links after recycling.
         view.setContentDescription(null);
         if (!folds) {
-            view.setAccessibilityDelegate(null);
+            view.setAccessibilityDelegate(current ? new CurrentRow() : null);
             return;
         }
         view.setAccessibilityDelegate(new View.AccessibilityDelegate() {
@@ -375,6 +387,29 @@ public final class SettingsMenuPreference extends PreferenceGroup {
                 return super.performAccessibilityAction(host, action, arguments);
             }
         });
+    }
+
+    /** Tells a screen reader this row's page is the one open. */
+    private final class CurrentRow extends View.AccessibilityDelegate {
+        @Override
+        public void onInitializeAccessibilityNodeInfo(View host, AccessibilityNodeInfo info) {
+            super.onInitializeAccessibilityNodeInfo(host, info);
+            if (host.getParent() instanceof ListView) {
+                ListView list = (ListView) host.getParent();
+                int position = list.getPositionForView(host);
+                if (position >= 0) list.onInitializeAccessibilityNodeInfoForItem(host, position, info);
+            }
+            info.setSelected(true);
+        }
+
+        @Override
+        public boolean performAccessibilityAction(View host, int action, Bundle arguments) {
+            if (action != AccessibilityNodeInfo.ACTION_CLICK) {
+                return super.performAccessibilityAction(host, action, arguments);
+            }
+            OnPreferenceClickListener listener = getOnPreferenceClickListener();
+            return listener != null && listener.onPreferenceClick(SettingsMenuPreference.this);
+        }
     }
 
     private String expansionState() {

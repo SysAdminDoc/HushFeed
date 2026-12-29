@@ -108,6 +108,7 @@ public final class SettingsStatusPreference extends Preference {
         // The paused card carries a sentence and a longer action, so the action goes underneath.
         boolean stack = context.getResources().getConfiguration().fontScale > 1.3f
                 || context.getResources().getConfiguration().screenWidthDp < 360
+                || parent != null && parent.getWidth() > 0 && parent.getWidth() < SettingsUi.dp(context, 360)
                 || HushfeedPause.isPaused();
         LinearLayout card = new LinearLayout(context);
         card.setTag(ROW_TAG);

@@ -134,7 +134,7 @@ public final class SettingsHeaderPreference extends Preference {
     }
 
     /** A plain title for the bar: a page's name or the search's, 20 sp medium on one line. */
-    private static TextView barText(Context context, String tag) {
+    static TextView barText(Context context, String tag) {
         TextView text = new TextView(context);
         text.setTag(tag);
         text.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, SettingsHeader.NAME_SP);

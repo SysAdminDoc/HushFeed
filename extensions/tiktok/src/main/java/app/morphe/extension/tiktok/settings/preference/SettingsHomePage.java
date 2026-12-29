@@ -207,6 +207,18 @@ final class SettingsHomePage {
                 || item == suspendedMenu || item == supportRow || item == resetRow);
     }
 
+    /** The category a two-pane window opens beside the main page when none was picked. */
+    Section firstSection() {
+        for (Group group : Group.values()) {
+            for (Section section : group.sections) if (sectionMenus.containsKey(section)) return section;
+        }
+        return null;
+    }
+
+    void setBesidePage(boolean besidePage) {
+        if (categoryGrid != null) categoryGrid.setBesidePage(besidePage);
+    }
+
     /** A tab per category, the open page's underlined, each opening its page in place. */
     List<CategoryStrip.Chip> chips(Context context, Section openPage) {
         List<CategoryStrip.Chip> chips = new ArrayList<>();
@@ -593,6 +605,19 @@ final class SettingsHomePage {
             else if (screen.findPreference(SettingsViewTogglePreference.GRID_KEY) == null) screen.addPreference(gridToggle);
             gridToggle.refresh();
         }
+    }
+
+    /** What the main page's side of a two-pane window shows: the open category's rows are across from it. */
+    boolean showsBesidePage(Object item, SettingsListAdapter adapter) {
+        return showsRow(item, null, adapter)
+                && (adapter == null || !sectionMenus.containsValue(adapter.menuOf(item)));
+    }
+
+    /** What the page's side shows: [page]'s own rows, with no search, chips or head over them. */
+    boolean showsOnPagePane(Object item, Section page, SettingsListAdapter adapter) {
+        SettingsMenuPreference menu = page == null ? null : sectionMenus.get(page);
+        return menu != null && item != menu && item != searchEntry && showsRow(item, page, adapter)
+                && item != chipsRow;
     }
 
     boolean showsRow(Object item, Section page, SettingsListAdapter adapter) {

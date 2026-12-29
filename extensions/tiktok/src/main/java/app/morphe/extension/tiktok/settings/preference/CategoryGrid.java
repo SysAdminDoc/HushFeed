@@ -44,6 +44,8 @@ final class CategoryGrid extends Preference {
     }
 
     private final Tiles source;
+    /** Whether the grid has only the main page's side of a two-pane window. */
+    private boolean besidePage;
 
     CategoryGrid(Context context, Tiles source) {
         super(context);
@@ -51,6 +53,12 @@ final class CategoryGrid extends Preference {
         setKey(KEY);
         setPersistent(false);
         setSelectable(false);
+    }
+
+    void setBesidePage(boolean besidePage) {
+        if (this.besidePage == besidePage) return;
+        this.besidePage = besidePage;
+        notifyChanged();
     }
 
     /** Draws the tiles again: a title, a new-row dot or the look changed. */
@@ -76,7 +84,7 @@ final class CategoryGrid extends Preference {
         // Tiles on the cards' 18 dp side line, counting each tile's own 4 dp margin.
         int side = SettingsUi.dp(context, ScreenColors.CARD_SIDE_DP) - gap;
         grid.setPaddingRelative(side, gap, side, gap);
-        int columns = context.getResources().getConfiguration().screenWidthDp >= 600 ? 3 : 2;
+        int columns = context.getResources().getConfiguration().screenWidthDp >= 600 && !besidePage ? 3 : 2;
         for (int start = 0; start < tiles.size(); start += columns) {
             LinearLayout line = new LinearLayout(context);
             line.setOrientation(LinearLayout.HORIZONTAL);
@@ -104,7 +112,7 @@ final class CategoryGrid extends Preference {
         tile.setClickable(true);
         tile.setFocusable(true);
         GradientDrawable surface = new GradientDrawable();
-        surface.setColor(colors.card);
+        surface.setColor(category.isCurrent() ? colors.currentFill() : colors.card);
         surface.setCornerRadius(SettingsUi.dp(context, ScreenColors.CARD_RADIUS_DP));
         surface.setStroke(SettingsUi.dp(context, 1), colors.outline);
         tile.setBackground(new RippleDrawable(ScreenColors.interactionRipple(colors.heading), surface, null));
@@ -145,6 +153,7 @@ final class CategoryGrid extends Preference {
             public void onInitializeAccessibilityNodeInfo(View host, AccessibilityNodeInfo info) {
                 super.onInitializeAccessibilityNodeInfo(host, info);
                 info.setClassName(Button.class.getName());
+                info.setSelected(category.isCurrent());
                 CharSequence said = title.getContentDescription();
                 info.setContentDescription(TextUtils.isEmpty(said) ? category.getTitle() : said);
             }

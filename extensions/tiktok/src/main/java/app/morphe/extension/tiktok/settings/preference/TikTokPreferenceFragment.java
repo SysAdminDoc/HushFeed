@@ -146,6 +146,21 @@ public class TikTokPreferenceFragment extends TikTokPreferenceBinding {
     private ArrayList<String> restoredExpanded;
     private ArrayList<String> searchExpanded;
     private boolean restoringState, restoredSearch;
+    /** Whether the window is wide enough to keep the main page beside the open category's. */
+    private boolean twoPane;
+    /** Whether the reader opened this page, rather than a wide window filling its second pane. */
+    private boolean pagePicked;
+    private SettingsPanes panes;
+    /** The main page's rows while they have a pane of their own. */
+    private SettingsListAdapter mainAdapter;
+    /** The platform's rows, which both panes pick theirs from. */
+    private android.widget.ListAdapter platformRows;
+    private static final String TWO_PANE_STATE = "morphe_two_panes";
+    private static final String MAIN_ROW_STATE = "morphe_main_row", MAIN_TOP_STATE = "morphe_main_top";
+    private static final String PAGE_ROW_STATE = "morphe_page_row", PAGE_TOP_STATE = "morphe_page_top";
+    /** Where both panes stood when this page's view went, and whether there were two. */
+    private SettingsPanes.Place leftMain, leftPage;
+    private boolean leftTwoPane;
 
     @Override public void onCreate(Bundle state) {
         restoringState = state != null;
@@ -327,6 +342,8 @@ public class TikTokPreferenceFragment extends TikTokPreferenceBinding {
         setPreferenceScreen(preferenceScreen);
 
         openPage = null;
+        pagePicked = false;
+        twoPane = wantsTwoPanes(null);
         resetRow = null;
         searchScreen = null;
         searchInput = null;
@@ -348,6 +365,8 @@ public class TikTokPreferenceFragment extends TikTokPreferenceBinding {
             if (row == null && arguments != null) row = arguments.getString(ARG_RETURN_ROW);
             if (row != null) expandOwner(row);
         }
+        if (twoPane && openPage == null) openPage(home.firstSection(), false);
+        home.setBesidePage(twoPane);
         if (restoringState ? restoredSearch
                 : arguments != null && arguments.getBoolean(ARG_SEARCH, false)) {
             createSearchMenu(context, preferenceScreen);
@@ -444,9 +463,146 @@ public class TikTokPreferenceFragment extends TikTokPreferenceBinding {
     }
 
     private void updateSearchLongClicks() {
+        ListView list = pageList();
+        if (list != null) list.setLongClickable(!twoPane && searchScreen != null);
+        if (twoPane && panes != null) panes.main.setLongClickable(searchScreen != null);
+    }
+
+    /** The open page's list, which is the only one on a narrow window. */
+    private ListView pageList() {
         View view = getView();
-        ListView list = view == null ? null : view.findViewById(android.R.id.list);
-        if (list != null) list.setLongClickable(searchScreen != null);
+        return view == null ? null : view.findViewById(android.R.id.list);
+    }
+
+    /** The list the main page and the search are on. */
+    private ListView mainList() {
+        return twoPane && panes != null && getView() != null ? panes.main : pageList();
+    }
+
+    private ListView listWith(String key) {
+        return twoPane && SettingsPanes.position(mainList(), key) >= 0 ? mainList() : pageList();
+    }
+
+    /** The list view shows every page in one list, so it never splits. */
+    private boolean wantsTwoPanes(android.content.res.Configuration changed) {
+        Activity activity = getActivity();
+        return activity != null && !settingsAsList()
+                && app.morphe.extension.tiktok.foldable.FoldableSplitView.widthDp(activity, changed)
+                        >= SettingsPanes.MIN_WIDTH_DP;
+    }
+
+    /** The recovery page's few rows stand on their own, whatever was open when a page failed. */
+    private boolean failedToBuild() {
+        PreferenceScreen screen = getPreferenceScreen();
+        return screen == null || screen.findPreference(INITIALIZATION_ERROR_KEY) != null;
+    }
+
+    @Override public void onConfigurationChanged(android.content.res.Configuration changed) {
+        super.onConfigurationChanged(changed);
+        updatePanes(changed);
+    }
+
+    /** Goes to one pane or two where the settings stand, after a fold, a rotation or a resize. */
+    private void updatePanes(android.content.res.Configuration changed) {
+        if (panes == null || styledAdapter == null || getView() == null || failedToBuild()) return;
+        boolean two = wantsTwoPanes(changed);
+        if (two == twoPane) return;
+        rememberPlaces();
+        View typing = getView().findViewWithTag("settings_search_input");
+        boolean wasTyping = typing != null && typing.hasFocus();
+        switchPanes(two);
+        showPanes();
+        restorePlaces();
+        if (wasTyping) {
+            ListView list = mainList();
+            list.post(() -> {
+                View input = list.findViewWithTag("settings_search_input");
+                if (input != null) input.requestFocus();
+            });
+        }
+    }
+
+    /** Moves the open page and the search from one arrangement to the other, before any view does. */
+    private void switchPanes(boolean two) {
+        Section was = openPage;
+        twoPane = two;
+        home.setBesidePage(two);
+        if (two) {
+            if (was == null && searchExpanded != null) was = lastSection(searchExpanded);
+            boolean picked = was != null;
+            if (openPage != null) headPage(home.sectionMenus.get(openPage));
+            else openPage(picked ? was : home.firstSection(), picked);
+            return;
+        }
+        if (was == null) return;
+        if (searchExpanded != null) {
+            // The search takes the whole window now, and ends on the page it was beside.
+            searchExpanded.remove(was.name());
+            if (pagePicked) searchExpanded.add(was.name());
+            leavePage();
+        } else if (pagePicked) headPage(home.sectionMenus.get(was));
+        else leavePage();
+    }
+
+    private static Section lastSection(List<String> names) {
+        for (int i = names.size() - 1; i >= 0; i--) {
+            for (Section section : Section.values()) if (section.name().equals(names.get(i))) return section;
+        }
+        return null;
+    }
+
+    /** Dresses the lists for the panes there are now, and names the page over its own. */
+    private void showPanes() {
+        if (panes == null || platformRows == null) return;
+        if (twoPane && mainAdapter == null) {
+            mainAdapter = dress(panes.main, item -> item != restartPending
+                    && home.showsBesidePage(item, mainAdapter));
+        } else if (!twoPane && mainAdapter != null) {
+            panes.main.setAdapter(null);
+            mainAdapter.dispose();
+            mainAdapter = null;
+        }
+        updateSearchLongClicks();
+        refreshShownRows();
+        showChips();
+        showTitle();
+    }
+
+    private void rememberPlaces() {
+        leftTwoPane = twoPane;
+        SettingsPanes.Place here = SettingsPanes.place(pageList());
+        boolean pageShows = twoPane || openPage != null;
+        leftPage = pageShows ? here : null;
+        leftMain = twoPane ? SettingsPanes.place(mainList()) : pageShows ? null : here;
+    }
+
+    /** Puts each list back at the row it stood on, after the panes changed around it. */
+    private void restorePlaces() {
+        if (twoPane || openPage == null) SettingsPanes.restore(mainList(), leftMain);
+        if (openPage != null) SettingsPanes.restore(pageList(), leftPage);
+        if (leftMain == null) revealCurrent();
+    }
+
+    /** Brings the open category's row into sight beside its page. */
+    private void revealCurrent() {
+        SettingsMenuPreference menu = openPage == null ? null : home.sectionMenus.get(openPage);
+        if (!twoPane || menu == null || mainAdapter == null) return;
+        SettingsPanes.reveal(panes.main, gridShown() ? CategoryGrid.KEY : menu.getKey());
+    }
+
+    /** The pages open now, without one a wide window opened on its own. */
+    private ArrayList<String> openGroups() {
+        ArrayList<String> open = searchExpanded == null ? home.expandedGroups() : new ArrayList<>(searchExpanded);
+        if (openPage != null && !pagePicked) open.remove(openPage.name());
+        return open;
+    }
+
+    /** A search beside the open page can show one of its switches a second time, so both follow. */
+    @Override protected void updateUIAvailability() {
+        super.updateUIAvailability();
+        if (!twoPane || searchScreen == null) return;
+        updateUIToSettingValues();
+        searchIndexStale = true;
     }
 
     private static java.util.List<String> restartPendingKeys() {
@@ -468,13 +624,28 @@ public class TikTokPreferenceFragment extends TikTokPreferenceBinding {
         page.setOrientation(android.widget.LinearLayout.VERTICAL);
         barSlot = new android.widget.FrameLayout(context);
         page.addView(barSlot, new android.widget.LinearLayout.LayoutParams(-1, -2));
+        if (failedToBuild()) {
+            twoPane = false;
+            openPage = null;
+        }
         // Over the list rather than above it, so the copy coming and going never moves the rows.
         android.widget.FrameLayout stack = new android.widget.FrameLayout(context);
         stack.addView(rows, new android.widget.FrameLayout.LayoutParams(-1, -1));
         chipSlot = new android.widget.FrameLayout(context);
         chipSlot.setTag(PINNED_CHIPS_TAG);
         stack.addView(chipSlot, new android.widget.FrameLayout.LayoutParams(-1, -2, android.view.Gravity.TOP));
-        page.addView(stack, new android.widget.LinearLayout.LayoutParams(-1, 0, 1f));
+        panes = new SettingsPanes(context, stack);
+        page.addView(panes.view, new android.widget.LinearLayout.LayoutParams(-1, 0, 1f));
+        // Android 11 on reads the window itself, so a resize no configuration announced counts too.
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R) {
+            page.addOnLayoutChangeListener((view, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> {
+                if (right - left != oldRight - oldLeft && oldRight != oldLeft) view.post(() -> {
+                    updatePanes(null);
+                    // A switch row picks its layout by the pane's width.
+                    if (twoPane) refreshShownRows();
+                });
+            });
+        }
         restartSlot = new android.widget.FrameLayout(context);
         restartSlot.setTag(RESTART_SLOT_TAG);
         restartSlot.setBackgroundColor(SettingsUi.background());
@@ -506,8 +677,10 @@ public class TikTokPreferenceFragment extends TikTokPreferenceBinding {
     private void showTitle() {
         if (barHeader == null) return;
         SettingsMenuPreference page = openPage == null ? null : home.sectionMenus.get(openPage);
+        // Beside the main page, the page wears its name over its own rows and the bar keeps Hushfeed's.
         barHeader.showTitle(searchScreen != null ? L10n.t(getActivity(), "Search settings") : null,
-                page == null ? null : page.getTitle());
+                page == null || twoPane ? null : page.getTitle());
+        if (panes != null) panes.show(twoPane, page == null ? null : page.getTitle());
     }
 
     /**
@@ -520,7 +693,7 @@ public class TikTokPreferenceFragment extends TikTokPreferenceBinding {
         View view = getView();
         ListView list = view == null ? null : view.findViewById(android.R.id.list);
         boolean pin = false;
-        if (openPage != null && list != null && home.chipsRow != null && list.getAdapter() != null) {
+        if (!twoPane && openPage != null && list != null && home.chipsRow != null && list.getAdapter() != null) {
             int at = -1;
             for (int position = 0; position < list.getAdapter().getCount(); position++) {
                 if (list.getAdapter().getItem(position) == home.chipsRow) {
@@ -566,6 +739,7 @@ public class TikTokPreferenceFragment extends TikTokPreferenceBinding {
             });
             SettingsPageList.styleList(getActivity(), list);
         }
+        if (panes != null) SettingsPageList.styleList(getActivity(), panes.main);
         Activity activity = getActivity();
         if (activity != null) SettingsPageList.styleWindow(activity, view);
     }
@@ -580,8 +754,11 @@ public class TikTokPreferenceFragment extends TikTokPreferenceBinding {
     }
 
     @Override public void onSaveInstanceState(Bundle outState) {
-        outState.putStringArrayList(EXPANDED_STATE,
-                searchExpanded == null ? home.expandedGroups() : new ArrayList<>(searchExpanded));
+        outState.putStringArrayList(EXPANDED_STATE, openGroups());
+        if (getView() != null) rememberPlaces();
+        outState.putBoolean(TWO_PANE_STATE, leftTwoPane);
+        savePlace(outState, leftMain, MAIN_ROW_STATE, MAIN_TOP_STATE);
+        savePlace(outState, leftPage, PAGE_ROW_STATE, PAGE_TOP_STATE);
         outState.putBoolean(SEARCH_ACTIVE_STATE, searchScreen != null);
         super.onSaveInstanceState(outState);
         rememberSearchPosition();
@@ -595,6 +772,36 @@ public class TikTokPreferenceFragment extends TikTokPreferenceBinding {
             String query = searchInput.getQuery();
             if (!query.isEmpty()) outState.putString(SEARCH_QUERY_STATE, query);
         }
+    }
+
+    private static void savePlace(Bundle state, SettingsPanes.Place place, String row, String top) {
+        if (place == null) return;
+        state.putString(row, place.key);
+        state.putInt(top, place.top);
+    }
+
+    private static SettingsPanes.Place savedPlace(Bundle state, String row, String top) {
+        return state.containsKey(top) ? new SettingsPanes.Place(state.getString(row), state.getInt(top)) : null;
+    }
+
+    /** One list's rows over the platform's: what it shows, where its cards break and its taps. */
+    private SettingsListAdapter dress(ListView list, SettingsListAdapter.Shown shown) {
+        SettingsListAdapter adapter = new SettingsListAdapter(platformRows, searchRows);
+        adapter.setCardBreaks(item -> home.startsCard(item, resetRow));
+        adapter.setShown(shown);
+        list.setAdapter(adapter);
+        // The platform reads a tap's row from its own list, which an open page filters, so
+        // each tap goes on with the row's place in that list.
+        list.setOnItemClickListener((parent, row, position, id) -> {
+            PreferenceScreen screen = getPreferenceScreen();
+            if (screen == null) return;
+            // A row used on the page a wide window opened makes it the reader's own.
+            if (parent == pageList()) pagePicked = true;
+            int headers = ((ListView) parent).getHeaderViewsCount();
+            screen.onItemClick(parent, row, adapter.rootPosition(position - headers) + headers, id);
+        });
+        SettingsPageList.enableSearchLongClick(list);
+        return adapter;
     }
 
     @Override public void onActivityCreated(Bundle state) {
@@ -618,39 +825,37 @@ public class TikTokPreferenceFragment extends TikTokPreferenceBinding {
         if (getActivity() != null) NewSettingDots.start(getActivity(), pages::newSettingRows);
         ListView list = getView().findViewById(android.R.id.list);
         if (list != null && list.getAdapter() != null) {
-            styledAdapter = new SettingsListAdapter(list.getAdapter(), searchRows);
-            styledAdapter.setCardBreaks(item -> home.startsCard(item, resetRow));
-            styledAdapter.setShown(this::shownOnPage);
-            list.setAdapter(styledAdapter);
-            // The platform reads a tap's row from its own list, which an open page filters, so
-            // each tap goes on with the row's place in that list.
-            list.setOnItemClickListener((parent, row, position, id) -> {
-                PreferenceScreen screen = getPreferenceScreen();
-                SettingsListAdapter adapter = styledAdapter;
-                if (screen == null || adapter == null) return;
-                int headers = ((ListView) parent).getHeaderViewsCount();
-                screen.onItemClick(parent, row, adapter.rootPosition(position - headers) + headers, id);
-            });
-            SettingsPageList.enableSearchLongClick(list);
-            updateSearchLongClicks();
-            restoreSearchPosition(list);
+            platformRows = list.getAdapter();
+            // A fold while another page was over this one, the Lab's say, reaches it here.
+            if (!failedToBuild() && wantsTwoPanes(null) != twoPane) switchPanes(!twoPane);
+            styledAdapter = dress(list, this::shownOnPage);
+            showPanes();
+            if (state != null) {
+                leftTwoPane = state.getBoolean(TWO_PANE_STATE);
+                leftMain = savedPlace(state, MAIN_ROW_STATE, MAIN_TOP_STATE);
+                leftPage = savedPlace(state, PAGE_ROW_STATE, PAGE_TOP_STATE);
+            }
+            // The lists keep their own scroll, by position, which only holds for the same panes.
+            if ((state != null || arrived) && leftTwoPane != twoPane) restorePlaces();
+            else if (state == null && !arrived && pagePicked) revealCurrent();
+            restoreSearchPosition(mainList());
             String targetKey = getTargetKey();
             String returnRow = getArguments() == null ? null : getArguments().getString(ARG_RETURN_ROW);
             boolean returning = arrived;
             arrived = true;
             if (!returning && targetKey == null && returnRow != null && state == null) {
                 // Only on arrival: a recreated page keeps the scroll the list saved for it.
-                scrollToPreference(list, returnRow, false);
-                list.post(() -> scrollToPreference(list, returnRow, false));
+                scrollToPreference(listWith(returnRow), returnRow, false);
+                list.post(() -> scrollToPreference(listWith(returnRow), returnRow, false));
             }
             if (!returning && targetKey != null && state == null) {
-                scrollToPreference(list, targetKey, false);
+                scrollToPreference(listWith(targetKey), targetKey, false);
                 list.post(() -> {
                     if (!isAdded() || getView() == null) return;
                     if (findPreference(targetKey) == null) {
                         SettingsActionBanner.showNotice(getActivity(), L10n.t(getActivity(),
                                 "This setting isn't available. Search for another setting."));
-                    } else scrollToPreference(list, targetKey);
+                    } else scrollToPreference(listWith(targetKey), targetKey);
                 });
                 // Only on arrival. A recreated page brings back the dialog it had open, with the
                 // boxes as they were, and one closed before the recreation stays closed.
@@ -675,11 +880,18 @@ public class TikTokPreferenceFragment extends TikTokPreferenceBinding {
         // it because the field still has focus; taking it down with the view covers the header's
         // Back and a tapped result alike, since both replace this view.
         rememberSearchPosition();
+        rememberPlaces();
         hideKeyboard();
         if (styledAdapter != null) {
             styledAdapter.dispose();
             styledAdapter = null;
         }
+        if (mainAdapter != null) {
+            mainAdapter.dispose();
+            mainAdapter = null;
+        }
+        platformRows = null;
+        panes = null;
         // A page another one opened over (a section, the Lab) stays on the back stack with no
         // view, and these held its whole old view tree there until it came back. The rows are
         // the screen's and stay; the next onCreateView builds the slots and the bar's title again.
@@ -691,8 +903,7 @@ public class TikTokPreferenceFragment extends TikTokPreferenceBinding {
     }
 
     private void rememberSearchPosition() {
-        View view = getView();
-        ListView list = view == null ? null : view.findViewById(android.R.id.list);
+        ListView list = mainList();
         if (searchInput == null || list == null || list.getChildCount() == 0) return;
         searchPosition = list.getFirstVisiblePosition();
         searchOffset = list.getChildAt(0).getTop() - list.getPaddingTop();
@@ -705,7 +916,7 @@ public class TikTokPreferenceFragment extends TikTokPreferenceBinding {
         if (position < 0 || query == null) return;
         searchPosition = -1;
         list.post(() -> {
-            if (getView() != null && getView().findViewById(android.R.id.list) == list
+            if (getView() != null && mainList() == list
                     && searchInput != null && query.equals(searchInput.getQuery()) && list.getCount() > 0)
                 list.setSelectionFromTop(Math.min(position, list.getCount() - 1), offset);
         });
@@ -748,7 +959,7 @@ public class TikTokPreferenceFragment extends TikTokPreferenceBinding {
     }
 
     String returnMarker() {
-        ArrayList<String> expanded = searchExpanded == null ? home.expandedGroups() : searchExpanded;
+        ArrayList<String> expanded = openGroups();
         String page = pageKey();
         if (!expanded.isEmpty()) page += ":" + android.text.TextUtils.join(",", expanded);
         String row = rowInView();
@@ -757,8 +968,11 @@ public class TikTokPreferenceFragment extends TikTokPreferenceBinding {
 
     /** The first row whole on screen, or null while the page is at its top. */
     private String rowInView() {
-        View view = getView();
-        ListView list = view == null ? null : view.findViewById(android.R.id.list);
+        String row = rowInView(pageList());
+        return row == null && twoPane ? rowInView(mainList()) : row;
+    }
+
+    private static String rowInView(ListView list) {
         if (list == null || list.getAdapter() == null || list.getFirstVisiblePosition() == 0) return null;
         int first = list.getFirstVisiblePosition();
         for (int index = 0; index < list.getChildCount(); index++) {
@@ -826,13 +1040,16 @@ public class TikTokPreferenceFragment extends TikTokPreferenceBinding {
         if (searchScreen != null) return;
         // The results show over every category, and ending the search goes back to the page it
         // started on, as HushGram's does.
+        // Beside the main page it stays open, and the results take the other pane.
         Section from = openPage;
-        closePage();
+        if (!twoPane) closePage();
         // The list view's pages are fixed open, so they fold first like every other page does.
         if (settingsAsList()) home.showAsList(false);
         searchExpanded = home.expandedGroups();
         if (from != null && !searchExpanded.contains(from.name())) searchExpanded.add(from.name());
-        for (SettingsMenuPreference menu : home.sectionMenus.values()) menu.setExpanded(false);
+        for (java.util.Map.Entry<Section, SettingsMenuPreference> menu : home.sectionMenus.entrySet()) {
+            if (menu.getKey() != openPage) menu.getValue().setExpanded(false);
+        }
         if (home.aboutMenu != null) home.aboutMenu.setExpanded(false);
         searchScreen = screen;
         home.hideSearchControls(screen);
@@ -850,6 +1067,11 @@ public class TikTokPreferenceFragment extends TikTokPreferenceBinding {
             return;
         }
         removeSearchRows();
+        // A page open beside the search can change what the results say.
+        if (twoPane && searchIndexStale) {
+            searchIndexStale = false;
+            searchIndex = buildSearchIndex(getActivity(), FeatureGateLabRuntime.isInstalled());
+        }
 
         // Folding happens before the empty check: a query of nothing but accent marks is not
         // empty as typed but folds away to nothing, and every setting contains "".
@@ -1110,7 +1332,9 @@ public class TikTokPreferenceFragment extends TikTokPreferenceBinding {
     }
 
     void refreshShownRows() {
+        finishTurn();
         if (styledAdapter != null) styledAdapter.setShown(this::shownOnPage);
+        if (mainAdapter != null) mainAdapter.refreshShown();
     }
 
     /**
@@ -1119,6 +1343,11 @@ public class TikTokPreferenceFragment extends TikTokPreferenceBinding {
      * every page open already, so there it only makes sure this one's rows are built.
      */
     void openPage(Section section) {
+        openPage(section, true);
+    }
+
+    /** [picked] is false for the page a wide window opens on its own, which a fold closes again. */
+    private void openPage(Section section, boolean picked) {
         if (section == null) return;
         SettingsMenuPreference menu = home.sectionMenus.get(section);
         if (menu == null) return;
@@ -1126,20 +1355,77 @@ public class TikTokPreferenceFragment extends TikTokPreferenceBinding {
             home.expandSection(section);
             return;
         }
-        if (openPage == section) return;
+        if (openPage == section) {
+            pagePicked |= picked;
+            return;
+        }
+        boolean turning = twoPane && openPage != null && mainAdapter != null && getView() != null;
+        if (turning) holdRows(home.sectionMenus.get(openPage), menu);
         if (openPage != null) leavePage();
         home.expandSection(section);
         openPage = section;
-        menu.setHero(true);
-        menu.setSelectable(false);
+        pagePicked = picked;
+        headPage(menu);
         resetRow = SettingsPageReset.create(this, section);
         if (resetRow != null) menu.addPreference(resetRow);
+        if (turning) return;
         refreshShownRows();
         showChips();
         showTitle();
         View view = getView();
         ListView list = view == null ? null : view.findViewById(android.R.id.list);
-        if (list != null) list.setSelection(0);
+        if (list == null) return;
+        list.setSelection(0);
+        if (!twoPane) return;
+        // The new rows reach the list after this, and it would keep the last page's scroll.
+        list.post(() -> { if (openPage == section) list.setSelection(0); });
+        revealCurrent();
+    }
+
+    /** The rows whose mark changes, while a page beside the main page waits for its rows, else null. */
+    private java.util.Set<Preference> turned;
+    private int arrivedLists;
+    private final Runnable finishTurn = this::finishTurn;
+
+    /** Leaves both lists as they are until the platform's list has the next page's rows. */
+    private void holdRows(Preference from, Preference to) {
+        if (turned == null) {
+            turned = new java.util.HashSet<>();
+            arrivedLists = 0;
+        }
+        turned.add(from);
+        turned.add(to);
+        // One change reaches both lists in turn. Finishing on the first would have the second
+        // told again, which loses the page's scroll to the top.
+        Runnable arrived = () -> { if (++arrivedLists == 2) finishTurn(); };
+        styledAdapter.hold(arrived);
+        mainAdapter.hold(arrived);
+        // A page with no rows of its own changes nothing the platform would say.
+        budgetTicks.removeCallbacks(finishTurn);
+        budgetTicks.postDelayed(finishTurn, 100);
+    }
+
+    /** The next page's rows, name and mark, all in one frame. */
+    private void finishTurn() {
+        if (turned == null) return;
+        java.util.Set<Preference> marks = turned;
+        turned = null;
+        budgetTicks.removeCallbacks(finishTurn);
+        if (styledAdapter == null || getView() == null) return;
+        styledAdapter.setShown(this::shownOnPage);
+        if (mainAdapter != null) mainAdapter.settle(panes.main, marks);
+        // The strip shows on neither side, and a fold draws it again.
+        showTitle();
+        pageList().setSelection(0);
+        revealCurrent();
+    }
+
+    /** Puts [menu] at the head of its page, or marks its row while the main page stays beside it. */
+    private void headPage(SettingsMenuPreference menu) {
+        if (menu == null) return;
+        menu.setHero(!twoPane);
+        menu.setCurrent(twoPane);
+        menu.setSelectable(twoPane);
     }
 
     /** Back on an open page: the main page again. False when none is open. */
@@ -1150,6 +1436,8 @@ public class TikTokPreferenceFragment extends TikTokPreferenceBinding {
         refreshShownRows();
         showChips();
         showTitle();
+        // Its row never left the other pane.
+        if (twoPane) return true;
         // The main page comes back at the category the reader came from.
         SettingsMenuPreference menu = home.sectionMenus.get(was);
         View view = getView();
@@ -1166,6 +1454,7 @@ public class TikTokPreferenceFragment extends TikTokPreferenceBinding {
         if (menu != null) {
             if (resetRow != null) menu.removePreference(resetRow);
             menu.setHero(false);
+            menu.setCurrent(false);
             menu.setSelectable(true);
             menu.setExpanded(false);
         }
@@ -1179,7 +1468,8 @@ public class TikTokPreferenceFragment extends TikTokPreferenceBinding {
      */
     private boolean shownOnPage(Object item) {
         if (item == restartPending && restartPending != null) return false;
-        return home.showsRow(item, openPage, styledAdapter);
+        return twoPane ? home.showsOnPagePane(item, openPage, styledAdapter)
+                : home.showsRow(item, openPage, styledAdapter);
     }
 
     /**
@@ -1206,6 +1496,11 @@ public class TikTokPreferenceFragment extends TikTokPreferenceBinding {
         }
         home.refreshViewToggles(list);
         refreshShownRows();
+        if (wantsTwoPanes(null) == twoPane) return;
+        switchPanes(!twoPane);
+        showPanes();
+        ListView main = mainList();
+        if (main != null) main.setSelection(0);
     }
 
     private void restoreExpanded(List<String> groups) {
@@ -1217,7 +1512,7 @@ public class TikTokPreferenceFragment extends TikTokPreferenceBinding {
                 try { section = Section.valueOf(name); }
                 catch (IllegalArgumentException gone) { continue; /* Removed sections stay absent. */ }
                 if (settingsAsList()) home.expandSection(section);
-                else openPage(section);
+                else if (openPage != section) openPage(section);
             }
         }
     }
@@ -1288,8 +1583,7 @@ public class TikTokPreferenceFragment extends TikTokPreferenceBinding {
     void openSearch() {
         if (searchScreen != null) return;
         createSearchMenu(getActivity(), getPreferenceScreen());
-        View view = getView();
-        ListView list = view == null ? null : view.findViewById(android.R.id.list);
+        ListView list = mainList();
         if (list != null) list.post(() -> scrollToPreference(list, "action_search_settings", false));
     }
 
@@ -1329,7 +1623,7 @@ public class TikTokPreferenceFragment extends TikTokPreferenceBinding {
 
     private void openSuspended() {
         closeSearch();
-        closePage();
+        if (!twoPane) closePage();
         Preference card = findPreference(SUSPENDED_KEY);
         if (card instanceof SettingsMenuPreference) ((SettingsMenuPreference) card).setExpanded(true);
         revealInline(SUSPENDED_KEY, null);
@@ -1338,7 +1632,7 @@ public class TikTokPreferenceFragment extends TikTokPreferenceBinding {
     private void openHub(Hub hub, String targetKey) {
         closeSearch();
         // A search started on a category's page ends on that page, which shows none of About's rows.
-        closePage();
+        if (!twoPane) closePage();
         home.expandAbout();
         revealInline(targetKey == null ? home.aboutMenu.getKey() : targetKey, null);
     }
@@ -1349,16 +1643,16 @@ public class TikTokPreferenceFragment extends TikTokPreferenceBinding {
         updateUIToSettingValues();
         refreshRestartPending();
         SettingsMenuPreference menu = home.sectionMenus.get(section);
+        // Its row in the other pane is marked and in sight already.
+        if (targetKey == null && twoPane) return;
         revealInline(targetKey == null && menu != null ? menu.getKey() : targetKey, targetMember);
     }
 
     private void revealInline(String key, String member) {
-        if (key == null) return;
-        View view = getView();
-        ListView list = view == null ? null : view.findViewById(android.R.id.list);
-        if (list == null) return;
-        list.post(() -> {
+        if (key == null || pageList() == null) return;
+        pageList().post(() -> {
             if (!isAdded() || getView() == null) return;
+            ListView list = listWith(key);
             scrollToPreference(list, key);
             scrollUntilLaidOut(list, key);
             Preference row = findPreference(key);
@@ -1375,10 +1669,11 @@ public class TikTokPreferenceFragment extends TikTokPreferenceBinding {
     }
 
     /** Search consumes Back; expanded categories never create a navigation history. */
-    public boolean closeInlineSearch() { return closeSearch() || closePage(); }
+    public boolean closeInlineSearch() { return closeSearch() || !twoPane && closePage(); }
 
+    /** Beside the main page an open category is no step of its own, so Back leaves settings. */
     private void navigateBack() {
-        if (!closeSearch() && !closePage()) closeSettings();
+        if (!closeInlineSearch()) closeSettings();
     }
 
     private void hideKeyboard() {
@@ -1431,6 +1726,7 @@ public class TikTokPreferenceFragment extends TikTokPreferenceBinding {
         // Screen time rows are most likely to be out of date.
         budgetTicks.removeCallbacks(budgetTick);
         budgetTick.run();
+        updatePanes(null);
     }
 
     @Override

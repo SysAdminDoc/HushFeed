@@ -151,6 +151,14 @@ public final class ScreenColors {
                 new int[]{disabled, focused, focused, focused, focused, focused, normal});
     }
 
+    /** A row's outline: [fill] at rest, the heading under the focus, on a greyed row a tap still reaches too. */
+    private ColorStateList rowOutline(@ColorInt int fill) {
+        return new ColorStateList(new int[][]{
+                {android.R.attr.state_selected}, {-android.R.attr.state_enabled}, {android.R.attr.state_focused},
+                {android.R.attr.state_hovered}, {android.R.attr.state_activated}, {android.R.attr.state_checked}, {}},
+                new int[]{heading, fill, heading, heading, heading, heading, fill});
+    }
+
     /** A press in [color] at 20%, and none on a disabled row. */
     static ColorStateList interactionRipple(@ColorInt int color) {
         return new ColorStateList(new int[][]{{-android.R.attr.state_enabled}, {}},
@@ -161,6 +169,16 @@ public final class ScreenColors {
     ColorStateList choiceFill(@ColorInt int normal) {
         return new ColorStateList(new int[][]{{android.R.attr.state_checked}, {}},
                 new int[]{(accent & 0x00FFFFFF) | 0x22000000, normal});
+    }
+
+    /** The open category's fill beside its page: the accent at 20% over the card. */
+    @ColorInt int currentFill() {
+        return Color.rgb(mix(Color.red(accent), Color.red(card)), mix(Color.green(accent), Color.green(card)),
+                mix(Color.blue(accent), Color.blue(card)));
+    }
+
+    private static int mix(int over, int under) {
+        return Math.round(over * 0.2f + under * 0.8f);
     }
 
     /** A switch's track and thumb while greyed: the colour at half strength, as Material draws it. */
@@ -225,11 +243,21 @@ public final class ScreenColors {
         SettingsUi.styleSwitches(row);
         paintChevron(row, preference);
         int lead = paintLead(row, preference, overview);
+        // The open category reads like the strip's open tab: medium, with the accent.
+        if (isCurrent(preference)) {
+            if (title != null) title.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+            ImageView icon = row.findViewById(android.R.id.icon);
+            if (icon != null) icon.setImageTintList(ColorStateList.valueOf(accent));
+        }
         paintSurface(row, preference, overview, first, last);
         // After the surface, which sets the padding the line starts from. It stops as far in from
         // the card's other edge, so it never runs into the card's side.
         row.setForeground(first ? null : new Hairline(divider, row.getPaddingStart() + lead,
                 dp(row, CARD_SIDE_DP + CARD_TEXT_DP), Math.max(1, dp(row, 1) / 2)));
+    }
+
+    private static boolean isCurrent(Preference preference) {
+        return preference instanceof SettingsMenuPreference && ((SettingsMenuPreference) preference).isCurrent();
     }
 
     /**
@@ -354,7 +382,7 @@ public final class ScreenColors {
     }
 
     /** Keyed tag in the app's id space: what a row's surface was last painted as. */
-    private static final int TAG_SURFACE = 0x7f7f4007;
+    static final int TAG_SURFACE = 0x7f7f4007;
 
     /** A card's outer corners. The rows inside one meet square, a hairline between them. */
     public static final int CARD_RADIUS_DP = 12;
@@ -380,13 +408,14 @@ public final class ScreenColors {
         // A list recycles its rows on every frame of a scroll. One that comes back with the same
         // shape in the same theme keeps the card it has.
         Integer look = (light ? 1 : 0) | (overview ? 2 : 0) | (first ? 4 : 0) | (last ? 8 : 0)
-                | (selectable ? 16 : 0);
+                | (selectable ? 16 : 0) | (isCurrent(preference) ? 32 : 0);
         if (!look.equals(row.getTag(TAG_SURFACE)) || row.getBackground() == null) {
             float radius = dp(row, CARD_RADIUS_DP);
             GradientDrawable surface = new GradientDrawable();
-            surface.setColor(card);
-            surface.setStroke(dp(row, 1), selectable ? interactionOutline(card, heading, card)
-                    : ColorStateList.valueOf(card));
+            int fill = isCurrent(preference) ? currentFill() : card;
+            surface.setColor(fill);
+            surface.setStroke(dp(row, 1), selectable ? rowOutline(fill)
+                    : ColorStateList.valueOf(fill));
             float top = first ? radius : 0;
             float bottom = last ? radius : 0;
             surface.setCornerRadii(new float[]{top, top, top, top, bottom, bottom, bottom, bottom});

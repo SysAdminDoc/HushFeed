@@ -65,8 +65,21 @@ final class SettingsListAdapter extends BaseAdapter implements WrapperListAdapte
     private CardBreaks breaks;
     /** The platform position of each row shown, or null while every row is. */
     private int[] positions;
+    /** Set while a page change waits for the platform's new rows: the list keeps what it shows. */
+    private Runnable whenRowsCome;
+    /** The platform's rows, and the ones shown, as the wait began. */
+    private Object[] heldRows, heldShown;
     private final DataSetObserver observer = new DataSetObserver() {
-        @Override public void onChanged() { sectionRowsStale = true; positions = remap(); notifyDataSetChanged(); }
+        @Override public void onChanged() {
+            sectionRowsStale = true;
+            if (whenRowsCome == null) {
+                positions = remap();
+                notifyDataSetChanged();
+            } else if (heldRows != null && !java.util.Arrays.equals(heldRows, platformRows())) {
+                heldRows = null;
+                whenRowsCome.run();
+            }
+        }
         @Override public void onInvalidated() { sectionRowsStale = true; positions = remap(); notifyDataSetInvalidated(); }
     };
 
@@ -86,9 +99,65 @@ final class SettingsListAdapter extends BaseAdapter implements WrapperListAdapte
 
     /** Shows only the rows [rule] keeps, or every row again for null. */
     void setShown(Shown rule) {
+        release();
         shown = rule;
         positions = remap();
         notifyDataSetChanged();
+    }
+
+    /** Asks the rule again, after the page it goes by changed. */
+    void refreshShown() {
+        setShown(shown);
+    }
+
+    /**
+     * Keeps the rows as they are until the platform's change, which it posts, so a new page never
+     * shows a frame with no rows. [arrived] runs once then; setShown or settle ends the wait.
+     */
+    void hold(Runnable arrived) {
+        if (whenRowsCome == null) {
+            heldRows = platformRows();
+            heldShown = shownRows();
+        }
+        whenRowsCome = arrived;
+    }
+
+    private void release() {
+        whenRowsCome = null;
+        heldRows = heldShown = null;
+    }
+
+    /** Ends the wait for a list whose rows a page change leaves alone: only [changed] are redrawn. */
+    void settle(android.widget.ListView list, java.util.Collection<?> changed) {
+        Object[] before = heldShown;
+        release();
+        sectionRowsStale = true;
+        positions = remap();
+        if (!java.util.Arrays.equals(before, shownRows())) {
+            notifyDataSetChanged();
+            return;
+        }
+        int first = list.getFirstVisiblePosition();
+        for (int index = 0; index < list.getChildCount() && first + index < getCount(); index++) {
+            Object item = getItem(first + index);
+            if (!changed.contains(item) && !(item instanceof CategoryGrid)) continue;
+            View row = list.getChildAt(index);
+            if (getView(first + index, row, list) == row) continue;
+            notifyDataSetChanged();
+            return;
+        }
+    }
+
+    private Object[] platformRows() {
+        Object[] rows = new Object[delegate.getCount()];
+        for (int position = 0; position < rows.length; position++) rows[position] = delegate.getItem(position);
+        return rows;
+    }
+
+    private Object[] shownRows() {
+        Object[] rows = new Object[getCount()];
+        for (int position = 0; position < rows.length; position++) rows[position] = getItem(position);
+        return rows;
     }
 
     void setCardBreaks(CardBreaks rule) {

@@ -2175,7 +2175,8 @@ assertEquals(View.LAYOUT_DIRECTION_RTL, configuration.getLayoutDirection());
      * the normal size even a 320 dp list keeps this shape, so only the large size shows the width
      * deciding: the same rows at a 320 dp phone's width move the switch under the text.
      */
-    @Test @Config(qualifiers = "de-rDE-w960dp-h800dp-night-mdpi")
+    // The window is just under the two-pane width, so the one list gets all 960 dp laid out below.
+    @Test @Config(qualifiers = "de-rDE-w599dp-h800dp-night-mdpi")
     public void wideSwitchRowsKeepTheSwitchBesideTheText() throws Exception {
         try (var owner = Robolectric.buildActivity(PageActivity.class).setup().visible()) {
             Activity activity = owner.get();

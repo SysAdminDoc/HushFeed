@@ -37,6 +37,8 @@ final class SettingsPageList {
         list.setFocusableInTouchMode(false);
         list.setBackgroundColor(SettingsUi.background());
         list.setCacheColorHint(SettingsUi.background());
+        // Each row draws its own press and focus on its card. The list's grey went around the card.
+        list.setSelector(new android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT));
         list.setDivider(null);
         list.setDividerHeight(0);
         int side = 0;

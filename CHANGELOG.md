@@ -6,6 +6,7 @@ Every Hushfeed release, newest first.
 
 ### Features
 
+* On an unfolded phone or a tablet, Hushfeed's settings show the categories and the open page side by side, 45% and 55% of the screen, so you can go from Privacy to Downloads with one tap. The open category is marked, each side scrolls on its own, and the row of category names over a page is gone there. It starts at 600 dp wide. A narrower screen, and `Show all settings as a list`, look the way they did.
 * New `Keep Copy link` switch on the Share sheet page, under `Hide sharing apps`. Copy link sits in the Share via row with the apps, so hiding the apps took it too. With this on it stays, by itself or next to Repost if `Keep Repost` is on too (#815).
 * New `Translation service` choice on the Comments page, next to the translate rows. Leave it on TikTok, or pick DeepL, Google Cloud Translation or an OpenAI-compatible server and type your own API key (an OpenAI-compatible one also takes a base URL and a model). Comments you translate, or that Translate comments translates as they come into view, are sent to that service a batch at a time and shown where TikTok's translation goes, with the original still one tap away. Only the text of those comments goes there, the key is saved encrypted on your phone and stays out of backups, presets and the diagnostic report, and plain http works only for this phone or your home network. If the service doesn't answer within about 8 seconds, or there's no key, TikTok's own translation shows and a toast says why once (#852).
 * New `Watch LIVEs signed out` switch on the Playback page, part of `Disable login requirement`. While you're signed out, a LIVE you tap plays on tiktok.com's page inside TikTok instead of TikTok's sign-in screen, with the chat beside it. That works for a LIVE from search, from a LIVE ring on someone's picture and from a link. Chat, likes and Follow on that page still ask you to sign in, and Back takes you back to TikTok. Signed in, LIVEs open as usual. Starts off (#823).
@@ -42,6 +43,7 @@ Every Hushfeed release, newest first.
 
 ### Bug Fixes
 
+* Tapping a row in Hushfeed's settings no longer shows gray around its card. The press and the keyboard focus stay inside the card and its corners, and a grayed-out row shows the focus too.
 * `Hide the TikTok Minis icons in the profile menu` also hides the row of game icons on accounts where TikTok builds the Minis part of the menu as its own section. The TikTok Minis entry stays, and the icons under it used to stay too (#775).
 * `Play SDR instead of HDR`, `Grayscale videos` and `Keep the middle unstretched` reach a video you open from search results now. When TikTok slid a playing result into the opened page, it carried the video on a layer of its own over the screen, which none of the three could touch, so HDR brightness and color came back. That slide is off while one of them is on, and the video opens the usual way.
 * Previewing a video from your gallery works on the camera screen now, not just on the LIVE setup screen. Hushfeed couldn't tell whether the camera's record controls were showing, so it never started the preview there.

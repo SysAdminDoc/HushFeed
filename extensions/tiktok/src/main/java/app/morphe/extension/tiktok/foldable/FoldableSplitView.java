@@ -128,7 +128,7 @@ public final class FoldableSplitView {
      * width, the container check said no, and comments opened over the video. A configuration
      * handed over with a change is the new one, so it still comes first.
      */
-    private static int widthDp(Activity activity, Configuration configuration) {
+    public static int widthDp(Activity activity, Configuration configuration) {
         int width = configuration == null ? 0 : configuration.screenWidthDp;
         if (width <= 0) width = windowWidthDp(activity);
         if (width > 0) return width;

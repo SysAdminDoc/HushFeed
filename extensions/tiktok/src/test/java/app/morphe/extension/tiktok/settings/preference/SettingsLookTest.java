@@ -260,6 +260,39 @@ public class SettingsLookTest {
         }
     }
 
+    /**
+     * Item 7 on the S22: a short title beside its value floated toward the value instead of
+     * starting at the row's text inset ("Video download quality ... Automatic", and "Auto-advance
+     * slide speed" moved over once its new-dot went). It starts at the inset and stops short of
+     * the value, mirrored for a right-to-left reader.
+     */
+    @Test public void aTitleBesideItsValueStartsAtTheRowsTextInsetInEitherDirection() throws Exception {
+        try (var owner = Robolectric.buildActivity(ThemeActivity.class).setup().visible()) {
+            Activity activity = owner.get();
+            Utils.setContext(activity);
+            TikTokPreferenceFragment page = attach(activity, "DOWNLOADS");
+            ListView list = list(page);
+            View row = rendered(list, positionOf(list, "download_video_quality"));
+            TextView title = row.findViewById(android.R.id.title);
+            TextView summary = row.findViewById(android.R.id.summary);
+            View line = (View) title.getParent();
+            assertTrue("the value isn't at the end of the title's line", ScreenColors.atEnd(summary));
+            assertEquals("the title isn't at the text inset", line.getPaddingLeft(), title.getLeft());
+            assertTrue("the title runs into the value", title.getRight() <= summary.getLeft());
+
+            list.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+            idle();
+            row = rendered(list, positionOf(list, "download_video_quality"));
+            title = row.findViewById(android.R.id.title);
+            summary = row.findViewById(android.R.id.summary);
+            line = (View) title.getParent();
+            assertEquals(View.LAYOUT_DIRECTION_RTL, line.getLayoutDirection());
+            assertEquals("mirrored, the title isn't at the text inset",
+                    line.getWidth() - line.getPaddingRight(), title.getRight());
+            assertTrue("mirrored, the title runs into the value", summary.getRight() <= title.getLeft());
+        }
+    }
+
     /** Item 7: a card says "Turn on Ghost mode first." once, and a greyed row's card isn't dimmed. */
     @Test public void aCardSaysWhatToTurnOnFirstOnceAndKeepsItsEdge() throws Exception {
         Settings.GHOST_MODE.save(false);

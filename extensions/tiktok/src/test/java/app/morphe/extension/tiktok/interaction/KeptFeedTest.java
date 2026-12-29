@@ -80,13 +80,13 @@ public class KeptFeedTest {
         public String getRequestId() { return "request of " + id; }
     }
 
-    /** RecommendFeedFragmentPanel's own names for its list and its current video. */
+    /** RecommendFeedFragmentPanel's own names for its list, its current video and its request for more. */
     public static final class Panel {
         final List<Aweme> videos;
         int current;
         final List<String> moves = new ArrayList<>();
-        /** How often TikTok's own check for more ran. */
-        int checks;
+        /** The reasons TikTok's own request for more ran with. */
+        final List<String> asked = new ArrayList<>();
 
         Panel(List<Aweme> videos, int current) {
             this.videos = videos;
@@ -96,7 +96,14 @@ public class KeptFeedTest {
         public List<Aweme> getAwemeList() { return videos; }
         public Aweme getCurrentAweme() { return videos.get(current); }
         public void moveTo(int position, boolean smooth) { moves.add(position + " " + smooth); }
-        public void checkLoadMore() { checks++; }
+        /** FullFeedFragmentPanel's request for more on 48.4.2, the one checkLoadMore ends in. */
+        public void LLZZZIL(String reason) { asked.add(reason); }
+    }
+
+    /** For You takes a list, as the patch hands it over: the request for more by name, then the list. */
+    private static void deliver(Panel panel, List<Aweme> videos) {
+        KeptFeed.loadsMoreWith("LLZZZIL");
+        KeptFeed.arrived(panel, videos, "moveTo");
     }
 
     private final List<String> written = new ArrayList<>();
@@ -224,19 +231,43 @@ public class KeptFeedTest {
         assertEquals(ids(videos(0, 15)), ids(list.items));
         assertEquals("TikTok's own answer, before anything is put back", 0, KeptFeed.armed(0));
 
-        Panel panel = new Panel(new ArrayList<>(list.items), 0);
-        KeptFeed.arrived(panel, list.items, "moveTo");
-        assertEquals(List.of("15 false"), panel.moves);
+        // The pager is on the kept video, while TikTok's own place for its check stays at the top.
+        shown = new Panel(new ArrayList<>(list.items), 15);
+        deliver(shown, list.items);
+        assertEquals(List.of("15 false"), shown.moves);
         assertEquals("the list put back counts as a page from the server", 1, KeptFeed.armed(0));
-        shadowOf(Looper.getMainLooper()).idle();
-        assertEquals("with no page below to swipe to, TikTok checks for more itself", 1, panel.checks);
+        wait(KeptFeed.PROVEN_MS);
+        assertEquals("on its last video, TikTok's own request for more runs", List.of("default_prefetch"), shown.asked);
+    }
 
-        fetched(videos(100, 105));
-        assertEquals("a page from the server marks the feed on TikTok's own", 0, KeptFeed.armed(0));
-        assertEquals(1, KeptFeed.armed(1));
-        KeptFeed.arrived(panel, panel.videos, "moveTo");
-        shadowOf(Looper.getMainLooper()).idle();
-        assertEquals("a delivery that isn't the list put back is TikTok's own", 1, panel.checks);
+    /**
+     * #761 on the S22, pass z: a list put back got one page from the server and none after it.
+     * The page goes in below and leaves the list on screen, so the next one is asked for the same
+     * way as the reader nears the end again, until the feed starts over.
+     */
+    @Test
+    public void aListPutBackGoesOnAskingNearItsEndUntilTheFeedStartsOver() throws Exception {
+        leaveAt(videos(0, 15), 15);
+        FeedItemList list = restart(null);
+        shown = new Panel(new ArrayList<>(list.items), 15);
+        deliver(shown, list.items);
+        wait(KeptFeed.PROVEN_MS);
+        assertEquals(1, shown.asked.size());
+
+        shown.videos.addAll(fetched(videos(100, 105)).items);
+        assertEquals("a page added below leaves the list put back on screen", 1, KeptFeed.armed(0));
+        swipeTo(16);
+        assertEquals("five below, more than TikTok's usual three from the end", 1, shown.asked.size());
+        swipeTo(19);
+        assertEquals("within three of the end it asks again", List.of("default_prefetch", "default_prefetch"), shown.asked);
+
+        FeedItemList fresh = new FeedItemList();
+        fresh.items = videos(200, 205);
+        KeptFeed.asks(1);
+        KeptFeed.withoutRepeats(fresh);
+        assertEquals("a pull to refresh starts the feed over, and the mark is TikTok's own again", 0, KeptFeed.armed(0));
+        swipeTo(21);
+        assertEquals("and so is asking for more", 2, shown.asked.size());
     }
 
     /** What TikTok stashes as For You closes: the videos below the one on screen, in a copy of its last page. */
@@ -271,13 +302,15 @@ public class KeptFeedTest {
 
         main = Robolectric.buildActivity(Activity.class).setup();
         Utils.setActivity(main.get());
-        shown = new Panel(new ArrayList<>(unwatched.items), 0);
-        KeptFeed.arrived(shown, unwatched.items, "moveTo");
+        shown = new Panel(new ArrayList<>(unwatched.items), 20);
+        deliver(shown, unwatched.items);
         assertEquals("v40, without scrolling there", List.of("20 false"), shown.moves);
         // Pass y on the S22: opened there, then stuck four videos on with no page asked for.
         assertEquals("For You may ask the server for more", 1, KeptFeed.armed(0));
-        shadowOf(Looper.getMainLooper()).idle();
-        assertEquals("and checks for more once the pager is on it", 1, shown.checks);
+        wait(KeptFeed.PROVEN_MS);
+        assertEquals("39 below, nowhere near the end", List.of(), shown.asked);
+        swipeTo(57);
+        assertEquals("and TikTok's own request runs near the end", List.of("default_prefetch"), shown.asked);
         KeptFeed.arrived(shown, shown.videos, "moveTo");
         assertEquals("a refresh afterwards is TikTok's own", 1, shown.moves.size());
     }

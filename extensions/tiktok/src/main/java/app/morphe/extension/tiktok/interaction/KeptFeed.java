@@ -65,9 +65,10 @@ import com.ss.android.ugc.aweme.feed.model.FeedItemList;
  * <p>For You asks the server for more only once a page came from the server since its last
  * refresh, and a list read from TikTok's feed cache never counts as one. So a list put back sat
  * there with nothing coming under it, after a cold start and after a quick return alike (#761).
- * Until a page comes, the list put back counts as one, and TikTok's own check for more runs once
- * the pager is on it, since a list that ends at its video has no page below to swipe to. The ask
- * itself is TikTok's, made when TikTok would make it.
+ * Until the feed starts over, the list put back counts as one. TikTok's own check for more goes by
+ * a place of its own that only a scroll moves, not where a list put back opened, so a moment after
+ * each video settles the panel's own request for more runs once the video on screen is within
+ * TikTok's usual three of the end. The request is TikTok's, through its own checks.
  *
  * <p>All of it is written while the reader watches, a moment after each new video, and once more as
  * the app leaves the screen. Swiped out of Recents right after a video, TikTok is often gone before
@@ -144,11 +145,18 @@ public final class KeptFeed {
     private static FeedItemList ready;
     private static String readyId;
 
+    /**
+     * How near the end of For You's list TikTok asks for more: its check for more runs once the
+     * video on screen is within this many of the last, unless a network experiment says otherwise.
+     */
+    static final int NEAR_END = 3;
+    /** The For You panel's own request for more, by name, which takes TikTok's reason for asking. */
+    private static volatile String loader;
     /** The video the first delivery opens at, or null when there's nothing to put back. */
     private static volatile String opening;
     /** Whether For You's activity was closed in this process, and no list has gone in since. */
     private static volatile boolean closed;
-    /** Whether For You shows a list put back, and no page came from the server since. */
+    /** Whether For You shows a list put back, and hasn't started over since. */
     private static volatile boolean putBack;
     /** Whether For You's check for more was reported for the list put back. */
     private static volatile boolean checkTold;
@@ -489,10 +497,7 @@ public final class KeptFeed {
             if (at >= 0 && isOn()) {
                 putBack = true;
                 checkTold = false;
-                // TikTok checks for more as the pager goes to a new page, and a kept list that ends
-                // at its video has no page below to go to. Posted, so the pager is on it by then.
-                WeakReference<Object> asking = new WeakReference<>(forYou);
-                MAIN.post(() -> askForMore(asking.get()));
+                Logger.printDebug(() -> "Kept For You list: put back at video " + (at + 1) + " of " + now.size());
             }
             // Zero is where the pager is already.
             if (at > 0) {
@@ -506,11 +511,29 @@ public final class KeptFeed {
         }
     }
 
-    /** TikTok's own check for more, which asks the server only near the end of the list. */
-    private static void askForMore(Object forYou) {
-        if (forYou == null || !putBack) return;
+    /**
+     * Called on the main thread right before {@link #arrived} with the name of the For You panel's
+     * request for more, the one TikTok's check for more ends in once the list nears its end. It
+     * takes TikTok's reason for asking, and still asks only when TikTok's own checks let it.
+     */
+    public static void loadsMoreWith(String name) {
+        loader = name;
+    }
+
+    /**
+     * Has TikTok ask for more once the video on screen nears the end of a list put back. TikTok's
+     * check for more compares the end with a place of its own that only a scroll moves, so a list
+     * put back at a video further down never reached it after a cold start (#761).
+     */
+    private static void moreNearTheEnd(Object forYou, int at, int size) {
+        String request = loader;
+        if (!putBack || request == null) return;
+        boolean near = at >= size - NEAR_END;
+        Logger.printDebug(() -> "Kept For You list: on video " + (at + 1) + " of " + size
+                + (near ? ", asking TikTok for more" : ""));
+        if (!near) return;
         try {
-            forYou.getClass().getMethod("checkLoadMore").invoke(forYou);
+            forYou.getClass().getMethod(request, String.class).invoke(forYou, "default_prefetch");
         } catch (Throwable problem) {
             HookStatus.threw(FAMILY, "asking for more", problem);
         }
@@ -521,8 +544,8 @@ public final class KeptFeed {
      * TikTok found it isn't loading already. {@code fetched} is TikTok's own mark for a page from
      * the server since the feed's last refresh, which a list read from its feed cache never sets.
      * The list put back goes in as that cache list, so For You never asked for the page after it
-     * (#761). Until a page comes, the list put back counts as one. Answers TikTok's mark, non-zero
-     * for yes.
+     * (#761). Until the feed starts over, the list put back counts as one. Answers TikTok's mark,
+     * non-zero for yes.
      */
     public static int armed(int fetched) {
         if (!putBack) return fetched;
@@ -530,6 +553,8 @@ public final class KeptFeed {
             checkTold = true;
             Logger.printInfo(() -> "Kept For You list: For You checks for more"
                     + (fetched != 0 ? "" : ", and the list put back stands in for a page from the server"));
+        } else {
+            Logger.printDebug(() -> "Kept For You list: For You checks for more, TikTok's own mark " + fetched);
         }
         return 1;
     }
@@ -571,6 +596,7 @@ public final class KeptFeed {
      */
     public static void asks(int pullType) {
         STARTS_OVER.set(pullType == 1 || pullType == 3);
+        if (putBack) Logger.printDebug(() -> "Kept For You list: For You asks the server for a page, pull " + pullType);
     }
 
     /**
@@ -582,8 +608,13 @@ public final class KeptFeed {
      */
     public static void withoutRepeats(FeedItemList page) {
         try {
-            // A page from the server marks For You for more on TikTok's own.
-            if (page != null && page.items != null && !page.items.isEmpty()) putBack = false;
+            if (putBack && page != null && page.items != null && !page.items.isEmpty()) {
+                int size = page.items.size();
+                Logger.printDebug(() -> "Kept For You list: a page of " + size + " came from the server");
+                // A page that starts the feed over takes the list put back away. One added below
+                // leaves it on screen, so it goes on asking near its end (#761).
+                if (Boolean.TRUE.equals(STARTS_OVER.get())) putBack = false;
+            }
             Set<String> shown = shownBefore;
             if (shown.isEmpty() || page == null || page.items == null || !isOn()) return;
             if (Boolean.TRUE.equals(STARTS_OVER.get()) && !stillBelow.isEmpty()) {
@@ -659,13 +690,15 @@ public final class KeptFeed {
             }
             Object list = Reflect.invoke(forYou, "getAwemeList");
             Object current = Reflect.invoke(forYou, "getCurrentAweme");
-            String account = account();
-            if (!(list instanceof List) || current == null || account == null) return;
+            if (!(list instanceof List) || current == null) return;
             List<Object> videos = new ArrayList<>((List<?>) list);
             String id = id(current);
             List<String> now = ids(videos);
             int at = now.indexOf(id);
             if (at < 0) return;
+            if (!leaving) moreNearTheEnd(forYou, at, videos.size());
+            String account = account();
+            if (account == null) return;
             Set<String> seen = new LinkedHashSet<>(reached);
             addLast(seen, now.subList(0, at + 1));
             reached = seen;
@@ -1013,6 +1046,9 @@ public final class KeptFeed {
     /** So a test starts as a new process does. */
     static void restartForTests() {
         startOver();
+        loader = null;
+        // Tests share one thread, and a pull asked for in one isn't the next one's.
+        STARTS_OVER.remove();
         opening = null;
         closed = false;
         putBack = false;

@@ -80,7 +80,8 @@ class KeepForYouListTest {
             val fetch = MutableMethod(stockFetch)
             val stockGate = classes.the(ForYouMayLoadMoreFingerprint, version)
             val gate = MutableMethod(stockGate)
-            prepareKeepForYouList(load, take, delivery, move, stash, pager, fetch, gate)()
+            val checkMore = classes.the(FeedCheckLoadMoreFingerprint, version)
+            prepareKeepForYouList(load, take, delivery, move, stash, pager, fetch, gate, checkMore)()
 
             // #761: For You asks the server for more only while its feed model marks a page from the
             // server, and the mark goes through the extension right where it's read and tested.
@@ -170,9 +171,22 @@ class KeepForYouListTest {
 
             val deliveryCode = delivery.code()
             val handoff = deliveryCode.indexOfFirst { it.opcode == Opcode.INVOKE_SUPER }
-            assertEquals(move.name, deliveryCode[handoff + 1].getReference<StringReference>()?.string)
-            assertEquals("$extension->arrived(Ljava/lang/Object;Ljava/util/List;Ljava/lang/String;)V",
+            // #761: the request the panel's check for more ends in when it finds the list near its
+            // end, so a list put back can have it run where TikTok's own place hasn't moved.
+            val checks = checkMore.code()
+            val reason = checks.indexOfFirst { it.getReference<StringReference>()?.string == "default_prefetch" }
+            val request = checks[reason + 1].getReference<MethodReference>()!!
+            assertEquals("$version: the panel's own request", checkMore.definingClass, request.definingClass)
+            assertEquals(Opcode.INVOKE_VIRTUAL, checks[reason + 1].opcode)
+            assertEquals((checks[reason] as OneRegisterInstruction).registerA, (checks[reason + 1] as FiveRegisterInstruction).registerD)
+            assertEquals(request.name, deliveryCode[handoff + 1].getReference<StringReference>()?.string)
+            assertEquals("$extension->loadsMoreWith(Ljava/lang/String;)V",
                 deliveryCode[handoff + 2].getReference<MethodReference>()?.smali())
+            assertEquals(move.name, deliveryCode[handoff + 3].getReference<StringReference>()?.string)
+            assertEquals("$extension->arrived(Ljava/lang/Object;Ljava/util/List;Ljava/lang/String;)V",
+                deliveryCode[handoff + 4].getReference<MethodReference>()?.smali())
+            assertEquals(stockDelivery.code().map { it.opcode.kind() },
+                (deliveryCode.take(handoff + 1) + deliveryCode.drop(handoff + 5)).map { it.opcode.kind() })
 
             // The extension sees the stash before TikTok keeps it, and TikTok keeps it either way:
             // it's a copy of the feed's last page, so the next page comes from its cursor (#761).
@@ -230,6 +244,7 @@ class KeepForYouListTest {
                         MutableMethod(classes.the(FeedPagerPageSelectedFingerprint, version)),
                         MutableMethod(classes.the(MainFeedResponseFingerprint, version)),
                         MutableMethod(classes.the(ForYouMayLoadMoreFingerprint, version)),
+                        classes.the(FeedCheckLoadMoreFingerprint, version),
                     )()
                 }
                 val preload = {
@@ -245,8 +260,8 @@ class KeepForYouListTest {
                 if (first == "list") { keep(); preload() } else { preload(); keep() }
                 val calls = delivery.code().mapNotNull { it.getReference<MethodReference>() }
                     .filter { it.definingClass.startsWith("Lapp/morphe/") }.map { it.name }
-                assertEquals("$version, $first first", setOf("arrived", "refreshed"), calls.toSet())
-                assertEquals(2, calls.size)
+                assertEquals("$version, $first first", setOf("loadsMoreWith", "arrived", "refreshed"), calls.toSet())
+                assertEquals(3, calls.size)
             }
         }
     }
@@ -262,8 +277,7 @@ class KeepForYouListTest {
             val move = classesOf(apk).the(FeedPanelMoveFingerprint, version)
             assertTrue("$version: the panel doesn't have the move", panel.any { it.type == move.definingClass })
             assertTrue(AccessFlags.PUBLIC.isSet(move.accessFlags))
-            for ((name, type) in listOf("getAwemeList" to "Ljava/util/List;", "getCurrentAweme" to aweme,
-                "checkLoadMore" to "V")) {
+            for ((name, type) in listOf("getAwemeList" to "Ljava/util/List;", "getCurrentAweme" to aweme)) {
                 assertTrue("$version: $name", panel.any { owner ->
                     owner.methods.any {
                         it.name == name && it.parameterTypes.isEmpty() && it.returnType == type &&
@@ -271,6 +285,18 @@ class KeepForYouListTest {
                     }
                 })
             }
+            // The request for more, which the extension looks up by its name on the For You panel.
+            val checks = classesOf(apk).the(FeedCheckLoadMoreFingerprint, version).code()
+            val request = checks[checks.indexOfFirst {
+                it.getReference<StringReference>()?.string == "default_prefetch"
+            } + 1].getReference<MethodReference>()!!
+            assertTrue("$version: ${request.name}(String)", panel.any { owner ->
+                owner.type == request.definingClass && owner.methods.any {
+                    it.name == request.name && it.returnType == "V" && AccessFlags.PUBLIC.isSet(it.accessFlags) &&
+                        !AccessFlags.STATIC.isSet(it.accessFlags) &&
+                        it.parameterTypes.map(CharSequence::toString) == listOf("Ljava/lang/String;")
+                }
+            })
 
             val gson = byType.getValue("Lcom/google/gson/Gson;").methods
                 .filter { AccessFlags.PUBLIC.isSet(it.accessFlags) }

@@ -113,8 +113,13 @@ internal object FeedPanelMoveFingerprint : Fingerprint(
  *
  * [mayLoadMore] is For You's gate for asking the server for more. Its mark for a page from the
  * server goes through the extension where it's read, so the list put back counts as that page
- * until one comes. Taken in as TikTok's cache list it never set the mark, and the feed stopped at
- * its last video after a cold start and after a quick return alike (#761).
+ * until the feed starts over. Taken in as TikTok's cache list it never set the mark, and the feed
+ * stopped at its last video after a cold start and after a quick return alike (#761).
+ *
+ * [checkMore] is the panel's check for more, read only for the request it ends in by default.
+ * It compares the end of the list with a place of the panel's own that only a scroll moves, so
+ * the extension runs that request itself as the reader nears the end of a list put back. The
+ * request still goes through [mayLoadMore] and TikTok's own loading check.
  *
  * Finds and checks everything first, and answers the writes.
  */
@@ -127,6 +132,7 @@ internal fun prepareKeepForYouList(
     pager: MutableMethod,
     fetch: MutableMethod,
     mayLoadMore: MutableMethod,
+    checkMore: Method,
 ): () -> Unit {
     fun missing(what: String): Nothing = throw PatchException("$NAME: could not locate $what.")
     load.requireLocals(NAME, 1)
@@ -184,6 +190,16 @@ internal fun prepareKeepForYouList(
     }
     if (mayLoadMore.isBranchTarget(mark + 1)) missing("a place in For You's check for more nothing jumps onto")
 
+    // The panel's request for more, the call right after TikTok's reason for a plain check.
+    val checks = checkMore.implementation?.instructions?.toList() ?: missing("the panel's check for more")
+    val reason = checks.indices.singleOrNull { checks[it].getReference<StringReference>()?.string == "default_prefetch" }
+        ?: missing("the panel's usual reason for more")
+    val request = checks.getOrNull(reason + 1)?.takeIf { it.opcode == Opcode.INVOKE_VIRTUAL }
+        ?.getReference<MethodReference>()?.takeIf {
+            it.definingClass == checkMore.definingClass && it.returnType == "V" &&
+                it.parameterTypes.map(CharSequence::toString) == listOf("Ljava/lang/String;")
+        }?.name ?: missing("the panel's request for more")
+
     return {
         mayLoadMore.addInstructions(
             mark + 1,
@@ -204,6 +220,8 @@ internal fun prepareKeepForYouList(
         delivery.addInstructions(
             handoff + 1,
             """
+                const-string v0, "$request"
+                invoke-static {v0}, $KEPT_FEED->loadsMoreWith(Ljava/lang/String;)V
                 const-string v0, "${move.name}"
                 invoke-static {p0, p1, v0}, $KEPT_FEED->arrived(Ljava/lang/Object;Ljava/util/List;Ljava/lang/String;)V
             """,

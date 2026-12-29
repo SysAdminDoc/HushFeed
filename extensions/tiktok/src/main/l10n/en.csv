@@ -77,8 +77,8 @@ source,target
 "%1$s is too long for a settings backup. Shorten it, then save the backup again.","%1$s is too long for a settings backup. Shorten it, then save the backup again."
 "%1$s isn't a country code, so no video would ever match it. Use two letters, like GB, IE or US.","%1$s isn't a country code, so no video would ever match it. Use two letters, like GB, IE or US."
 "%1$s isn't a country code. Use two or three letters, like FJ or FJI.","%1$s isn't a country code. Use two or three letters, like FJ or FJI."
-"%1$s isn't a language code, so no video would ever match it. Use two letters, like en, es or de.","%1$s isn't a language code, so no video would ever match it. Use two letters, like en, es or de."
-"%1$s isn't a language code. Use two letters, like en, es or de.","%1$s isn't a language code. Use two letters, like en, es or de."
+"%1$s isn't a language code, so no video would ever match it. Use a code like en, es or fil.","%1$s isn't a language code, so no video would ever match it. Use a code like en, es or fil."
+"%1$s isn't a language code. Use a code like en, es or fil.","%1$s isn't a language code. Use a code like en, es or fil."
 %1$s isn't in this Lab catalog.,%1$s isn't in this Lab catalog.
 %1$s isn't installed or doesn't take links,%1$s isn't installed or doesn't take links
 %1$s left,%1$s left

@@ -1,4 +1,4 @@
-%1$s isn't a language code. Use two letters, like en, es or de.	%1$s ไม่ใช่รหัสภาษา โปรดใช้ตัวอักษรสองตัว เช่น en, es หรือ de
+%1$s isn't a language code. Use a code like en, es or fil.	%1$s ไม่ใช่รหัสภาษา โปรดใช้รหัส เช่น en, es หรือ fil
 Adds Save cover next to Download when you share a video, so you save the cover only when you want it. While this is on, Download saves just the video, even with Save the cover as well on.	เพิ่มตัวเลือกบันทึกหน้าปกไว้ข้างๆ ดาวน์โหลดเมื่อคุณแชร์วิดีโอ เพื่อให้คุณบันทึกหน้าปกเฉพาะเมื่อต้องการ ในขณะที่เปิดตัวเลือกนี้ไว้ ดาวน์โหลดจะบันทึกเฉพาะวิดีโอเท่านั้น แม้ว่าจะเปิด "บันทึกภาพหน้าปกด้วย" ไว้ก็ตาม
 Also hide them on profiles	ซ่อนในโปรไฟล์ด้วย
 Applies to Save the sound as well and to Save the original sound on a long press. Opus makes a smaller file. Opus and MP3 are encoded again from TikTok's copy, unless it's an MP3 already.	ใช้กับบันทึกเสียงด้วยเช่นกัน และบันทึกเสียงต้นฉบับเมื่อกดค้าง Opus จะได้ไฟล์ขนาดเล็กลง Opus และ MP3 จะถูกเข้ารหัสใหม่อีกครั้งจากสำเนาของ TikTok เว้นแต่จะเป็น MP3 อยู่แล้ว
@@ -97,7 +97,7 @@ Turned off %1$d overrides. Check them for TikTok %2$s.	ปิดการเข�
 %1$s is already hidden	%1$s ถูกซ่อนอยู่แล้ว
 %1$s destinations must start with %2$s	ปลายทาง %1$s ต้องขึ้นต้นด้วย %2$s
 %1$s is too long for a settings backup. Shorten it, then save the backup again.	%1$s ยาวเกินไปสำหรับการสำรองข้อมูลการตั้งค่า โปรดทำให้สั้นลง แล้วบันทึกการสำรองข้อมูลอีกครั้ง
-%1$s isn't a language code, so no video would ever match it. Use two letters, like en, es or de.	%1$s ไม่ใช่รหัสภาษา จึงไม่มีวิดีโอใดตรงกับรหัสนี้ โปรดใช้ตัวอักษรสองตัว เช่น en, es หรือ de
+%1$s isn't a language code, so no video would ever match it. Use a code like en, es or fil.	%1$s ไม่ใช่รหัสภาษา จึงไม่มีวิดีโอใดตรงกับรหัสนี้ โปรดใช้รหัส เช่น en, es หรือ fil
 %1$s needs fixing. %2$s.	%1$s จำเป็นต้องได้รับการแก้ไข %2$s
 %1$s is a kind of value the Lab can't override.	%1$s เป็นประเภทของค่าที่ Lab ไม่สามารถเขียนทับได้
 %1$s has type %2$s, but the file says %3$s.	%1$s มีประเภท %2$s แต่ไฟล์ระบุเป็น %3$s

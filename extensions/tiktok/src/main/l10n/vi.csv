@@ -40,8 +40,8 @@ source,target
 %1$s is removed. Restart TikTok to see the change.,%1$s đã bị xóa. Khởi động lại TikTok để xem thay đổi.
 "%1$s is too long for a settings backup. Shorten it, then save the backup again.",%1$s quá dài để làm bản sao lưu cài đặt. Hãy rút ngắn lại rồi lưu lại bản sao lưu.
 "%1$s isn't a country code, so no video would ever match it. Use two letters, like GB, IE or US.","%1$s không phải là mã quốc gia nên không có video nào khớp. Hãy dùng hai chữ ký tự, như GB, IE hoặc US."
-"%1$s isn't a language code, so no video would ever match it. Use two letters, like en, es or de.","%1$s không phải là mã ngôn ngữ nên không có video nào khớp. Hãy dùng hai ký tự, như en, es hoặc de."
-"%1$s isn't a language code. Use two letters, like en, es or de.","%1$s không phải là mã ngôn ngữ. Hãy dùng hai ký tự, như en, es hoặc de."
+"%1$s isn't a language code, so no video would ever match it. Use a code like en, es or fil.","%1$s không phải là mã ngôn ngữ nên không có video nào khớp. Hãy dùng mã như en, es hoặc fil."
+"%1$s isn't a language code. Use a code like en, es or fil.","%1$s không phải là mã ngôn ngữ. Hãy dùng mã như en, es hoặc fil."
 %1$s isn't in this Lab catalog.,%1$s không có trong danh mục Lab này.
 %1$s isn't installed or doesn't take links,%1$s chưa được cài đặt hoặc không hỗ trợ liên kết
 %1$s left,Còn lại %1$s

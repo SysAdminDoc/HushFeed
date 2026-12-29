@@ -47,8 +47,8 @@ Turned off %1$d overrides. Check them for TikTok %2$s.,已关闭 %1$d 个覆盖�
 %1$s is removed. Restart TikTok to see the change.,%1$s 已删除。重新启动 TikTok 以查看更改.
 "%1$s is too long for a settings backup. Shorten it, then save the backup again.",%1$s 对于设置备份来说太长。缩短它，然后再次保存备份.
 "%1$s isn't a country code, so no video would ever match it. Use two letters, like GB, IE or US.",%1$s 不是国家/地区代码，因此没有视频与其匹配。使用两个字母，例如 GB、IE 或 US.
-"%1$s isn't a language code, so no video would ever match it. Use two letters, like en, es or de.",%1$s 不是语言代码，因此没有视频可以匹配它。使用两个字母，例如 en、es 或 de.
-"%1$s isn't a language code. Use two letters, like en, es or de.",%1$s 不是语言代码。使用两个字母，例如 en、es 或 de.
+"%1$s isn't a language code, so no video would ever match it. Use a code like en, es or fil.",%1$s 不是语言代码，因此没有视频可以匹配它。使用语言代码，例如 en、es 或 fil.
+"%1$s isn't a language code. Use a code like en, es or fil.",%1$s 不是语言代码。使用语言代码，例如 en、es 或 fil.
 %1$s isn't in this Lab catalog.,%1$s 不在该实验室目录中.
 %1$s isn't installed or doesn't take links,%1$s 未安装或未获取链接
 %1$s left,%1$s 左

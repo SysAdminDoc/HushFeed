@@ -107,7 +107,7 @@ public final class DoNotAutoTranslate {
      */
     public static String languageProblem(String value) {
         String bad = CaptionLanguageFilter.firstBadEntry(value);
-        return bad == null ? null : L10n.f("%1$s isn't a language code. Use two letters, like en, es or de.", bad);
+        return bad == null ? null : L10n.f("%1$s isn't a language code. Use a code like en, es or fil.", bad);
     }
 
     /** Whether any language is excluded. The row's summary and the tests ask. */

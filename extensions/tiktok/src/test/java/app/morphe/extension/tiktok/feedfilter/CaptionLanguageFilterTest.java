@@ -67,6 +67,29 @@ public class CaptionLanguageFilterTest {
                 new CaptionLanguageFilter().getFiltered(captioned(new Caption("en", true))));
     }
 
+    /**
+     * #815: Android 17's language list has no "tl", so Tagalog was refused on the phone while the
+     * desktop JDK's list passed it here. The codes are carried now, whatever list the phone has.
+     */
+    @Test public void tagalogIsALanguageEvenWhenThePhonesListLeavesItOut() {
+        Set<String> codes = CaptionLanguageFilter.twoLetterLanguages(new String[] {"en"});
+        assertEquals("every ISO 639-1 code plus the six old spellings", 184 + 6, codes.size());
+        for (String code : new String[] {"tl", "en", "es", "de", "he", "iw", "id", "in", "yi", "jv"}) {
+            assertTrue(code, codes.contains(code));
+        }
+        assertFalse("a country isn't a language", codes.contains("ph"));
+        assertTrue("a code only the phone knows is kept",
+                CaptionLanguageFilter.twoLetterLanguages(new String[] {"qq"}).contains("qq"));
+        assertEquals("tl", CaptionLanguageFilter.twoLetterCodes(new String[0]).get("tgl"));
+        assertEquals("he", CaptionLanguageFilter.twoLetterCodes(new String[] {"iw"}).get("heb"));
+
+        assertNull(CaptionLanguageFilter.languageProblem("tl, tgl, fil"));
+        String problem = CaptionLanguageFilter.languageProblem("ph");
+        assertNotNull(problem);
+        assertTrue("the advice names codes it takes", problem.endsWith("Use a code like en, es or fil."));
+        assertNull(CaptionLanguageFilter.languageProblem("en, es, fil"));
+    }
+
     @Test public void aVideoInALanguageOffTheListGoesAndOnTheListStays() {
         Settings.CAPTION_LANGUAGES.save("en, pt");
         CaptionLanguageFilter filter = new CaptionLanguageFilter();

@@ -223,7 +223,7 @@ public final class LandscapeControls {
                     }
                 }
             }
-            if (bar.getChildCount() == 0) return;
+            if (bar.getChildCount() == 0 || !sidePanel(bar)) return;
             for (int i = 0; i < bar.getChildCount(); i++) {
                 if (bar.getChildAt(i) instanceof ExitButton) return;
             }
@@ -256,6 +256,16 @@ public final class LandscapeControls {
         } catch (RuntimeException | LinkageError failure) {
             HookStatus.threw(FAMILY, "landscape menu", failure);
         }
+    }
+
+    /**
+     * The three-dot menu is TikTok's VERTICAL side panel. The hold sheet uses the same panel view
+     * with a horizontal row that a margin can't move, so a row added there covered its icons, and
+     * that row already holds TikTok's own Clear display (#732).
+     */
+    private static boolean sidePanel(View panel) {
+        Object style = Reflect.required(panel, "getShowStyle", FAMILY);
+        return style instanceof Enum<?> shape && "VERTICAL".equals(shape.name());
     }
 
     private static String clearLabel() {

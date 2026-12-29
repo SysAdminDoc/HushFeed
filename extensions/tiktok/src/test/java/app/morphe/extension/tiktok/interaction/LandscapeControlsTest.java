@@ -175,11 +175,44 @@ public class LandscapeControlsTest {
         assertFalse(LandscapeControls.offer(false, null));
     }
 
+    /** TikTok's share panel layout enum (48.4.2 {@code 1H8q}); only its constant names survive. */
+    private enum ShowStyle { HORIZONTAL, HORIZONTAL_WITH_FILLMODE, VERTICAL }
+
+    /** TikTok's share action panel view ({@code 1HAt}): the three-dot side panel says VERTICAL. */
+    private static final class SharePanel extends FrameLayout {
+        final ShowStyle style;
+        SharePanel(android.content.Context context, ShowStyle style) {
+            super(context);
+            this.style = style;
+        }
+        public ShowStyle getShowStyle() { return style; }
+    }
+
+    /** #732: the hold sheet's horizontal row already has TikTok's Clear display; a bar there hid it. */
+    @Test public void theHoldSheetRowIsNeverCoveredByTheClearDisplayBar() {
+        Activity viewer = Robolectric.buildActivity(LandscapeFeedActivity.class).setup().visible().get();
+        Utils.setActivity(viewer);
+        Settings.FULL_SCREEN_BLACK_MENU.save(true);
+        for (ShowStyle style : new ShowStyle[] {ShowStyle.HORIZONTAL, ShowStyle.HORIZONTAL_WITH_FILLMODE}) {
+            FrameLayout sheet = new SharePanel(viewer, style);
+            View actions = new View(viewer);
+            sheet.addView(actions);
+            LandscapeControls.menu(sheet);
+            assertEquals(1, sheet.getChildCount());
+            assertEquals(0, ((FrameLayout.LayoutParams) actions.getLayoutParams()).topMargin);
+            assertEquals(Color.BLACK, ((ColorDrawable) sheet.getBackground()).getColor());
+        }
+        FrameLayout side = new SharePanel(viewer, ShowStyle.VERTICAL);
+        side.addView(new View(viewer));
+        LandscapeControls.menu(side);
+        assertEquals(2, side.getChildCount());
+    }
+
     /** #732: the row stays after leaving Clear display, so the same menu turns it back on. */
     @Test public void landscapeMenuTurnsClearDisplayOffAndBackOnWithoutDuplicatingTheRow() {
         Activity viewer = Robolectric.buildActivity(LandscapeFeedActivity.class).setup().visible().get();
         Utils.setActivity(viewer);
-        FrameLayout panel = new FrameLayout(new ContextThemeWrapper(viewer, android.R.style.Theme_Material));
+        FrameLayout panel = new SharePanel(new ContextThemeWrapper(viewer, android.R.style.Theme_Material), ShowStyle.VERTICAL);
         FrameLayout window = new FrameLayout(viewer);
         FrameLayout sheet = new FrameLayout(viewer);
         sheet.setTag("SKELETON_SHARE_FRAGMENT_ROOT_VIEW");
@@ -271,7 +304,7 @@ public class LandscapeControlsTest {
         View second = new View(viewer);
         pager.addView(first);
         pager.addView(second);
-        FrameLayout panel = new FrameLayout(viewer);
+        FrameLayout panel = new SharePanel(viewer, ShowStyle.VERTICAL);
         panel.setBackgroundColor(Color.BLACK);
         panel.addView(new View(viewer));
         window.addView(panel);

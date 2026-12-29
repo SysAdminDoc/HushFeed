@@ -193,6 +193,41 @@ public class CommentBatchTranslatorTest {
         assertEquals("the batch was never asked for once the bind finished", 1, NativeManager.requests);
     }
 
+    /**
+     * #815 on 48.4.2: with Auto translate comments off, the header's translate button translated
+     * the rows on screen, and every row that loaded or bound after the tap stayed in its language.
+     * Those rows go through the same bind path Auto translate uses while the header has it on.
+     */
+    @Test public void rowsBoundAfterTheHeaderTurnedTranslationOnAskForTheirBatch() {
+        Settings.COMMENT_BATCH_TRANSLATION.save(false);
+        CommentTranslateButton.onAutoTranslateChanged();
+        Settings.COMMENT_TRANSLATE_BUTTON.save(true);
+        try {
+            assertFalse(CommentTranslateButton.toggleOn(false));
+            bindCell(loadedAnchor("aid-header-off", "cid-header-off"));
+            assertEquals("asked while translation is off", 0, NativeManager.requests);
+
+            // The header's tap: TikTok reports the write, stores it and reads the toggle again.
+            CommentTranslateButton.onToggleWritten(Boolean.TRUE, null);
+            assertTrue(CommentTranslateButton.toggleOn(true));
+            Shadows.shadowOf(Looper.getMainLooper()).idle();
+
+            bindCell(loadedAnchor("aid-header-on", "cid-header-on"));
+            assertEquals("a row bound after the tap never asked for its translation", 1, NativeManager.requests);
+
+            // Off from the header: the rows after it stay as written.
+            CommentTranslateButton.onToggleWritten(Boolean.FALSE, null);
+            assertFalse(CommentTranslateButton.toggleOn(false));
+            bindCell(loadedAnchor("aid-header-off-again", "cid-header-off-again"));
+            assertEquals(1, NativeManager.requests);
+        } finally {
+            Settings.COMMENT_TRANSLATE_BUTTON.resetToDefault();
+            Settings.COMMENT_TRANSLATE_BUTTON_TURNED_ON.save(false);
+            Settings.COMMENT_TRANSLATION_TURNED_OFF.save(false);
+            CommentTranslateButton.toggleOn(false);
+        }
+    }
+
     @Test public void concurrentTriggersReserveOnePendingRequest() {
         Anchor anchor = loadedAnchor("aid-pending", "cid-pending");
         bindCell(anchor);

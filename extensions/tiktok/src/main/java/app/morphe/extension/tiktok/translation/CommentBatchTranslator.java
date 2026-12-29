@@ -156,9 +156,15 @@ public final class CommentBatchTranslator {
         return Settings.COMMENT_BATCH_TRANSLATION.get() && !Settings.COMMENT_TRANSLATION_TURNED_OFF.get();
     }
 
+    /**
+     * Called from every comment row's bind. Asks for the loaded comments' translations while Auto
+     * translate comments translates, and while the header's translate button has turned
+     * translation on (#815): the rows bound after that tap came in untranslated, since the
+     * per-comment controller ask alone didn't reach them on 48.4.2.
+     */
     public static void registerCommentCell(View itemView, Object manager) {
         if (itemView == null || manager == null) return;
-        if (disabledForSession || !translatesComments()) return;
+        if (disabledForSession || !translatesAttached()) return;
 
         try {
             AnchorParts parts = resolveAnchorParts(manager);
@@ -465,7 +471,10 @@ public final class CommentBatchTranslator {
         if (translatesAttached()) translateIfDue(controller);
     }
 
-    /** Whether comments the newer path attaches are asked to translate. */
+    /**
+     * Whether comments are asked to translate as they load, bind and attach: Auto translate
+     * comments translates, or the header's translate button has turned translation on (#815).
+     */
     static boolean translatesAttached() {
         return translatesComments() || CommentTranslateButton.headerTranslates();
     }
@@ -603,7 +612,7 @@ public final class CommentBatchTranslator {
     }
 
     public static void onCommentListLoaded(Object commentItemList) {
-        if (!translatesComments()) return;
+        if (!translatesAttached()) return;
         if (commentItemList == null) return;
 
         try {
@@ -797,7 +806,7 @@ public final class CommentBatchTranslator {
 
     private static void translateLoadedBatchIfReady(Object anchor, boolean allowVisibleFallback) {
         if (disabledForSession) return;
-        if (!translatesComments()) return;
+        if (!translatesAttached()) return;
         Batch batch = buildLoadedBatch(anchor, allowVisibleFallback);
         if (batch.comments.isEmpty()) {
             return;
@@ -824,7 +833,7 @@ public final class CommentBatchTranslator {
         }
 
         try {
-            if (!translatesComments()) {
+            if (!translatesAttached()) {
                 removePendingRequest(effectiveRequestKey, pending);
                 return;
             }
@@ -836,7 +845,7 @@ public final class CommentBatchTranslator {
                 );
             }
             method.setAccessible(true);
-            if (!translatesComments()) {
+            if (!translatesAttached()) {
                 removePendingRequest(effectiveRequestKey, pending);
                 return;
             }

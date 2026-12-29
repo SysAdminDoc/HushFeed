@@ -42,8 +42,10 @@ import app.morphe.patches.tiktok.misc.remoteconfig.CombineStoreFingerprint
 import app.morphe.patches.tiktok.misc.remoteconfig.OptimizedChunkStoreFingerprint
 import app.morphe.patches.tiktok.misc.remoteconfig.REMOTE_CONFIG_SWITCH
 import app.morphe.patches.tiktok.misc.remoteconfig.ResponseStoreFingerprint
+import app.morphe.patches.tiktok.misc.remoteconfig.TTSettingStoreFingerprint
 import app.morphe.patches.tiktok.misc.remoteconfig.installRemoteConfigFreeze
 import app.morphe.patches.tiktok.misc.remoteconfig.responseStores
+import app.morphe.patches.tiktok.misc.remoteconfig.ttSettingCacheLoads
 import app.morphe.patches.tiktok.misc.translation.COMMENT_TRANSLATE_BUTTON_SWITCH
 import app.morphe.patches.tiktok.misc.translation.findCommentTranslateButtonTargets
 import app.morphe.patches.tiktok.misc.translation.installCommentTranslateButton
@@ -83,8 +85,9 @@ import org.junit.rules.TemporaryFolder
  * ad, Limit background traffic, Drop the animated image cache, Skip update checks, Stop on-device
  * AI profiling and Enable voice comments. Skip passkey sign-in came later with its switch already
  * in front, the same way, and so did the two gates of the translate button in Translate comments
- * and the two Thoughts gates of Turn on Thoughts in Hide profile shortcuts, and the three server
- * settings stores of Freeze TikTok's experiments. This puts their real hooks on each declared
+ * and the two Thoughts gates of Turn on Thoughts in Hide profile shortcuts, and the server
+ * settings stores of Freeze TikTok's experiments (the TTSetting one loads TikTok's saved copy
+ * before it returns). This puts their real hooks on each declared
  * build and reads every hooked method back.
  *
  * <p>Each one has to ask its switch before anything else runs, leave with the patch's old answer
@@ -105,12 +108,14 @@ class SwitchedReturnFixturesTest {
         val opcodes: List<Opcode>,
         val switch: String,
         val answer: Boolean?,
+        /** A static `()V` the hook calls before it returns with the switch on, or null for a bare return. */
+        val handOff: String?,
     )
 
     private fun signature(method: Method) =
         "${method.name}(${method.parameterTypes.joinToString("")})${method.returnType}"
 
-    private fun before(method: Method, switch: String, answer: Boolean? = null) = Before(
+    private fun before(method: Method, switch: String, answer: Boolean? = null, handOff: Method? = null) = Before(
         method.definingClass,
         signature(method),
         method.returnType,
@@ -118,6 +123,7 @@ class SwitchedReturnFixturesTest {
         method.implementation!!.instructions.map { it.opcode },
         switch,
         answer,
+        handOff?.let { "${it.definingClass}->${signature(it)}" },
     )
 
     /** The splash gates the patch reviews: every public final no-argument boolean on the three classes. */
@@ -162,6 +168,8 @@ class SwitchedReturnFixturesTest {
                         add(before(ChunkStoreFingerprint.method, REMOTE_CONFIG_SWITCH))
                         add(before(OptimizedChunkStoreFingerprint.method, REMOTE_CONFIG_SWITCH))
                         add(before(CombineStoreFingerprint.method, REMOTE_CONFIG_SWITCH))
+                        add(before(TTSettingStoreFingerprint.method, REMOTE_CONFIG_SWITCH,
+                            handOff = ttSettingCacheLoads(TTSettingStoreFingerprint.classDef).single()))
                     }
                     // Four tasks, the reviewed gates (two or three on the splash service), the
                     // buffer gate, push setup, two update tasks, two Pitaya doors, the voice gate,
@@ -228,7 +236,7 @@ class SwitchedReturnFixturesTest {
                 PitayaPluginLookupFingerprint, PitayaRealProviderFingerprint,
                 AnimatedDrawableFactoryFingerprint, PasskeyDeviceSupportFingerprint,
                 ResponseStoreFingerprint, ChunkStoreFingerprint, OptimizedChunkStoreFingerprint,
-                CombineStoreFingerprint,
+                CombineStoreFingerprint, TTSettingStoreFingerprint,
             ).forEach { it.clearMatch() }
             Patcher(PatcherConfig(apk, temporary.newFolder())).use { patcher ->
                 patcher += setOf(probe)
@@ -267,9 +275,10 @@ class SwitchedReturnFixturesTest {
         assertEquals("$where: tests the answer", Opcode.IF_EQZ, test.opcode)
         assertEquals("$where: tests another register", answer, (test as OneRegisterInstruction).registerA)
 
-        val leave = when (hook.returnType) {
-            "V" -> listOf(Opcode.RETURN_VOID)
-            "Z" -> listOf(Opcode.CONST_4, Opcode.RETURN)
+        val leave = when {
+            hook.handOff != null -> listOf(Opcode.INVOKE_STATIC, Opcode.RETURN_VOID)
+            hook.returnType == "V" -> listOf(Opcode.RETURN_VOID)
+            hook.returnType == "Z" -> listOf(Opcode.CONST_4, Opcode.RETURN)
             else -> listOf(Opcode.CONST_4, Opcode.RETURN_OBJECT)
         }
         // Above v15 the constant is written with const/16, the same value either way.
@@ -277,6 +286,11 @@ class SwitchedReturnFixturesTest {
             if (it.opcode == Opcode.CONST_16) Opcode.CONST_4 else it.opcode
         }
         assertEquals("$where: what it does with the switch on", leave, written)
+        hook.handOff?.let { handOff ->
+            val call = body[ask + 3].getReference<MethodReference>()!!
+            assertEquals("$where: what it hands off to with the switch on", handOff,
+                "${call.definingClass}->${call.name}(${call.parameterTypes.joinToString("")})${call.returnType}")
+        }
         if (hook.returnType != "V") {
             val value = (body[ask + 3] as NarrowLiteralInstruction).narrowLiteral
             val expected = if (hook.answer == true) 1 else 0

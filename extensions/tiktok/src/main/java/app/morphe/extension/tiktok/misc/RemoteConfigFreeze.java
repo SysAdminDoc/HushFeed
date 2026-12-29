@@ -25,7 +25,9 @@ import app.morphe.extension.tiktok.settings.SettingsStatus;
  * <p>TikTok asks its servers for its A/B settings at each start and now and then after, and
  * stores what comes back three ways: the whole response at once, a chunk of it, or a chunk
  * through its newer optimized path. A start also sends one combined request (request_combine) for
- * its other settings, whose answer has a store of its own. Every one of them writes the values TikTok reads afterwards,
+ * its other settings, whose answer has a store of its own, and TTSetting's /service/settings/v2/
+ * answer has one too; held, that one loads the copy TikTok saved, as TikTok does when the request
+ * fails. Every one of them writes the values TikTok reads afterwards,
  * so with the switch on each store returns before it writes anything and TikTok keeps the values
  * it already had. Each is a parse of a response that already arrived, so returning early leaves
  * no request waiting and nothing to retry. With the switch off, and while Hushfeed is paused,

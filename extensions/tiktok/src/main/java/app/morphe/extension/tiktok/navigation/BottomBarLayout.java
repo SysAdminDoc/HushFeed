@@ -86,18 +86,27 @@ public final class BottomBarLayout {
         return !PROFILE.equals(key) || Settings.BOTTOM_SHORTCUT_TAB.get().contains(ShortcutBottomTab.TIKTOK_SETTINGS);
     }
 
+    /** The tab's key here, from its key in TikTok's layout. */
+    static String keyOf(String layoutKey) {
+        return DiscoverTab.EXPLORE.equals(layoutKey) ? COMMUNITY : DiscoverTab.MALL.equals(layoutKey) ? SHOP
+                : DiscoverTab.DISCOVER.equals(layoutKey) ? DISCOVER : FRIENDS;
+    }
+
     /** The tabs TikTok made its bar from, before the filter, or its usual ones when it hasn't made one yet. */
     private static List<String> tikToks() {
         List<String> made = NavigationTabsFilter.madeBottomTabs();
-        if (!made.isEmpty()) return made;
+        // A backup from before this editor asks for its tab by the switch alone.
+        boolean restored = split(Settings.BOTTOM_BAR_ORDER.savedValue()).isEmpty() && NavigationTabsFilter.asksForOtherTabs();
+        if (!made.isEmpty() && !restored) return made;
         List<String> tabs = new ArrayList<>();
         tabs.add(HOME);
-        for (String tab : DiscoverTab.spotTabs()) {
-            tabs.add(DiscoverTab.EXPLORE.equals(tab) ? COMMUNITY : DiscoverTab.MALL.equals(tab) ? SHOP
-                    : DiscoverTab.DISCOVER.equals(tab) ? DISCOVER : FRIENDS);
-        }
+        for (String tab : DiscoverTab.spotTabs()) tabs.add(keyOf(tab));
         if (tabs.size() == 1) tabs.add(FRIENDS);
-        tabs.addAll(Arrays.asList(BottomNavigationTabOptions.PUBLISH, BottomNavigationTabOptions.INBOX, PROFILE));
+        List<String> others = new ArrayList<>(made.isEmpty() ? Arrays.asList(BottomNavigationTabOptions.PUBLISH,
+                BottomNavigationTabOptions.INBOX, PROFILE) : made);
+        others.removeAll(SHARED_SPOT);
+        others.remove(HOME);
+        tabs.addAll(others);
         return tabs;
     }
 
@@ -128,7 +137,8 @@ public final class BottomBarLayout {
         // Put on the bar just now, and there after a restart.
         for (String key : order) {
             if (isTikToks(key) && !made.contains(key) && !removed.contains(key)
-                    && !NavigationTabsFilter.madeBottomTabs().isEmpty() && waitsForRestart) keys.add(key);
+                    && !NavigationTabsFilter.madeBottomTabs().isEmpty()
+                    && (waitsForRestart || NavigationTabsFilter.asksForOtherTabs())) keys.add(key);
         }
         if (Settings.SEARCH_BOTTOM_TAB.savedValue() && !keys.contains(SEARCH)) keys.add(SEARCH);
         for (String page : split(Settings.BOTTOM_SHORTCUT_TAB.savedValue())) if (PAGES.contains(page)) keys.add(page);
@@ -146,7 +156,8 @@ public final class BottomBarLayout {
         List<String> made = tikToks();
         keys.add(HOME);
         // Friends can't be asked for, so it's here only where TikTok has shown it.
-        if (seen.contains(FRIENDS) || made.contains(FRIENDS)) keys.add(FRIENDS);
+        if (seen.contains(FRIENDS) || made.contains(FRIENDS)
+                || NavigationTabsFilter.madeBottomTabs().contains(FRIENDS)) keys.add(FRIENDS);
         if (SettingsStatus.discoverTabEnabled) keys.addAll(Arrays.asList(DISCOVER, COMMUNITY, SHOP));
         keys.addAll(Arrays.asList(BottomNavigationTabOptions.PUBLISH, BottomNavigationTabOptions.INBOX, PROFILE));
         keys.addAll(seen);

@@ -206,6 +206,27 @@ public class BottomBarLayoutTest {
         assertTrue("still blocked after a save", BottomBarLayout.blocksNewTabs());
     }
 
+    /** TikTok makes the tab at its next start, and a save before that turned its switch off. */
+    @Test public void aTabFromARestoredBackupSurvivesASaveBeforeTheRestart() throws Exception {
+        List<Object> tabs = new ArrayList<>();
+        for (String key : TIKTOKS) tabs.add(new DiscoverTabTest.BarTab(key, true));
+        for (boolean arranged : new boolean[]{false, true}) {
+            reset();
+            NavigationTabsFilter.filterBottomTabs(tabs);
+            assertEquals(TIKTOKS, BottomBarLayout.onBar());
+            Settings.COMMUNITY_BOTTOM_TAB.save(true);
+            List<String> bar = Arrays.asList("HOME", BottomBarLayout.COMMUNITY, "PUBLISH", "INBOX", "PROFILE");
+            if (arranged) {
+                Settings.BOTTOM_BAR_ORDER.save(String.join(",", bar));
+                Settings.BOTTOM_BAR_REMOVED.save("FRIENDS");
+            }
+            assertEquals(bar, BottomBarLayout.onBar());
+            save(bar.toArray(new String[0]));
+            assertTrue("arranged " + arranged, Settings.COMMUNITY_BOTTOM_TAB.savedValue());
+            assertEquals(bar, BottomBarLayout.onBar());
+        }
+    }
+
     private static List<String> onBarWithNone() {
         made(Collections.emptyList(), Collections.emptyList());
         return BottomBarLayout.onBar();

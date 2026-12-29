@@ -7,6 +7,7 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
+import app.morphe.extension.shared.settings.BooleanSetting;
 import app.morphe.extension.shared.Utils;
 import app.morphe.extension.shared.diagnostics.HookStatus;
 import app.morphe.extension.tiktok.settings.Settings;
@@ -309,6 +310,52 @@ public class DiscoverTabTest {
             DiscoverTab.tabsForTests = null;
             Settings.BOTTOM_BAR_ORDER.resetToDefault();
             ReflectionHelpers.setStaticField(SettingsStatus.class, "severalBottomTabsEnabled", false);
+        }
+    }
+
+    /** Some accounts keep Friends in the spot whatever is asked, which left an old switch with no tab. */
+    @Test public void oneTabAskedForTakesFriendsPlaceOnTheFinishedBar() {
+        ReflectionHelpers.setStaticField(SettingsStatus.class, "severalBottomTabsEnabled", true);
+        try {
+            Map<String, BooleanSetting> asked = new HashMap<>();
+            asked.put("mall", Settings.SHOP_BOTTOM_TAB);
+            asked.put("explore", Settings.COMMUNITY_BOTTOM_TAB);
+            asked.put("discover", Settings.DISCOVER_BOTTOM_TAB);
+            Map<String, String> tags = new HashMap<>();
+            tags.put("mall", "SHOP_MALL");
+            tags.put("explore", "homepage_explore");
+            tags.put("discover", "DISCOVER");
+            for (Map.Entry<String, BooleanSetting> tab : asked.entrySet()) {
+                tearDown();
+                tab.getValue().save(true);
+                String key = BottomBarLayout.keyOf(tab.getKey());
+                DiscoverTab.tabsForTests = name -> new BarTab(tags.get(name), true);
+                assertTags(friendsBar(), "HOME", key, "PROFILE");
+                DiscoverTab.tabsForTests = name -> new BarTab(tags.get(name), false);
+                assertTags(friendsBar(), "HOME", "FRIENDS", "PROFILE");
+            }
+            tearDown();
+            Object own = friendsBar();
+            assertSame("nothing asked for", own, DiscoverTab.addTabs(null, null, own));
+        } finally {
+            DiscoverTab.tabsForTests = null;
+            ReflectionHelpers.setStaticField(SettingsStatus.class, "severalBottomTabsEnabled", false);
+        }
+    }
+
+    private static Pair friendsBar() {
+        List<Object> made = Arrays.asList(new BarTab("HOME", true), new BarTab("FRIENDS", true), new BarTab("PROFILE", true));
+        return new Pair(made, made);
+    }
+
+    private static void assertTags(Pair made, String... expected) {
+        Pair bar = (Pair) DiscoverTab.addTabs(null, null, made);
+        for (Object list : new Object[]{bar.getFirst(), bar.getSecond()}) {
+            List<String> tags = new ArrayList<>();
+            for (Object tab : (List<?>) list) {
+                tags.add(BottomNavigationTabOptions.normalizeRuntimeTag(((BarTab) tab).getTag()));
+            }
+            assertEquals(Arrays.asList(expected), tags);
         }
     }
 

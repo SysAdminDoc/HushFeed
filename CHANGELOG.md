@@ -44,6 +44,7 @@ Every Hushfeed release, newest first.
 ### Bug Fixes
 
 * Community shows in the bottom bar on accounts where TikTok decides it another way and left it out. When TikTok can't make one of Friends, Discover, Community and Shop, the others still go on the bar, and `Export diagnostic report` says what came of each.
+* A single tab picked for the spot next to Home, out of Discover, Community and Shop, takes Friends' place on accounts where TikTok kept Friends there anyway (#849).
 * With the floating pill or glass bar on, `Comments` in the bottom bar no longer takes comments TikTok has slid out of sight for open ones, which made the tap close them instead of opening them.
 * With `Glass lens on the current tab`, tapping a button Hushfeed adds to the bottom bar (Like, Comments, Favorites, Share, Search, Watch history, Activity center or Settings and privacy) leaves the lens on the tab you're on. It used to slide to the button and spring back. Sliding across the tabs stops at the last real tab.
 * The top of the floating and glass bars isn't cut off when TikTok turns a box's clipping back on between layouts, or clips one to its outline.

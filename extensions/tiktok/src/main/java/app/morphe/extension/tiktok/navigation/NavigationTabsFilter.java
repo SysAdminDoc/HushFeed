@@ -291,6 +291,15 @@ public final class NavigationTabsFilter {
     private static volatile List<String> madeBottomTabs = Collections.emptyList();
     private static volatile List<String> keptBottomTabs = Collections.emptyList();
 
+    /** What {@link DiscoverTab#spotTabs} asked for then, or null before a bar was made. */
+    private static volatile List<String> askedAtStart;
+
+    /** Whether another tab is asked for by now, by a restored backup say, which takes a restart. */
+    static boolean asksForOtherTabs() {
+        List<String> asked = askedAtStart;
+        return asked != null && !asked.equals(DiscoverTab.spotTabs());
+    }
+
     static List<String> madeBottomTabs() {
         return madeBottomTabs;
     }
@@ -311,6 +320,7 @@ public final class NavigationTabsFilter {
     public static void bottomTabsForTests(List<String> made, List<String> kept) {
         madeBottomTabs = made;
         keptBottomTabs = kept;
+        askedAtStart = null;
     }
 
     @SuppressWarnings("unused")
@@ -320,6 +330,7 @@ public final class NavigationTabsFilter {
             if (tabs != null) {
                 madeBottomTabs = bottomKeys(tabs);
                 keptBottomTabs = bottomKeys(kept);
+                askedAtStart = new ArrayList<>(DiscoverTab.spotTabs());
             }
         } catch (Throwable error) {
             Logger.printException(() -> "Could not note TikTok's bottom tabs", error);

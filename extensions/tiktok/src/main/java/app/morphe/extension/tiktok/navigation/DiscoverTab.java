@@ -102,16 +102,17 @@ public final class DiscoverTab {
 
     /**
      * TikTok's finished list of bottom tabs, with the ones asked for that lost the second spot to
-     * another. TikTok pairs the buttons with the tabs they're for, and both lists get them.
+     * another. Some accounts fill the spot by rules of TikTok's own and keep Friends there, so a tab
+     * nobody asked for comes off. TikTok pairs the buttons with the tabs, and both lists get them.
      */
     @SuppressWarnings("unused")
     public static Object addTabs(Object maker, Object context, Object made) {
         try {
             List<String> wanted = spotTabs();
-            if (made == null || wanted.size() < 2) return made;
+            if (made == null || wanted.isEmpty()) return made;
             List<Object> buttons = new ArrayList<>((List<?>) Reflect.invoke(made, "getFirst"));
             List<Object> tabs = new ArrayList<>((List<?>) Reflect.invoke(made, "getSecond"));
-            boolean added = false;
+            boolean changed = false;
             StringBuilder report = new StringBuilder("Bottom bar tabs asked for:");
             for (String key : wanted) {
                 String said;
@@ -122,13 +123,14 @@ public final class DiscoverTab {
                     Logger.printException(() -> "Bottom bar: could not add " + key, problem);
                     said = "failed with " + problem;
                 }
-                added |= ADDED.equals(said);
+                changed |= ADDED.equals(said);
                 report.append(' ').append(key).append(' ').append(said).append(',');
             }
+            changed |= takeOffUnasked(wanted, buttons, tabs);
             report.append(" bar now");
             for (Object tab : tabs) report.append(' ').append(tagOf(tab));
             Logger.printInfo(report::toString);
-            return added ? made.getClass().getConstructor(Object.class, Object.class).newInstance(buttons, tabs) : made;
+            return changed ? made.getClass().getConstructor(Object.class, Object.class).newInstance(buttons, tabs) : made;
         } catch (Throwable problem) {
             Logger.printException(() -> "Bottom bar: left TikTok's own tabs, without the extra ones", problem);
             return made;
@@ -149,6 +151,27 @@ public final class DiscoverTab {
         tabs.add(at, tab);
         buttons.add(Math.min(at, buttons.size()), button);
         return ADDED;
+    }
+
+    /** Takes the spot's other tabs off once one that was asked for is there. A saved bar keeps its own. */
+    private static boolean takeOffUnasked(List<String> wanted, List<Object> buttons, List<Object> tabs) {
+        List<String> keep = BottomBarLayout.split(Settings.BOTTOM_BAR_ORDER.get());
+        boolean there = false;
+        for (String key : wanted) {
+            String tag = BottomBarLayout.keyOf(key);
+            keep.add(tag);
+            there |= placeOf(tabs, tag) >= 0;
+        }
+        if (!there || buttons.size() != tabs.size()) return false;
+        boolean changed = false;
+        for (int i = tabs.size() - 1; i >= 0; i--) {
+            String tag = tagOf(tabs.get(i));
+            if (!BottomBarLayout.sharesASpot(tag) || keep.contains(tag)) continue;
+            tabs.remove(i);
+            buttons.remove(i);
+            changed = true;
+        }
+        return changed;
     }
 
     /** TikTok's bottom tab with this layout key, or null. The patch writes the body. */

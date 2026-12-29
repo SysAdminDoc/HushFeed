@@ -64,6 +64,7 @@ Every Hushfeed release, newest first.
 * A count of one reads right now. An export of one comment and one reply says "Exported 1 comment and 1 reply", one streak chat says "Sent to 1/1 chat", and an import of one Feature Gate Lab value says "Imported 1 value". Russian and Arabic take the right word for every count in these messages too, the hourly like, follow and comment warnings included.
 * `Open the comments at full height` no longer fails on a strict patch run (morphe-desktop's `--validate`). TikTok's comment panel has more than one method of the shape it looks for, and a strict run refuses to pick one. Thanks to @toidicakhia (#811).
 * `Block suggested video notifications` no longer leaves TikTok's push messages unanswered. A dropped suggestion now posts a blank, silent notice that's gone again in a second and a half, with no sound, icon or badge. Android lowers the priority of an app whose urgent pushes never show anything, and that could hold back LIVE alerts while the phone is locked (#699).
+* With `Hide the floating Inbox count` on, the count on the Inbox tab shows up again right after TikTok opens. Hiding the bubble also skipped the setup that keeps that count current, so it came late, or only after you opened the Inbox, and could stay missing after Clear display went off (#717).
 
 ### Changes
 

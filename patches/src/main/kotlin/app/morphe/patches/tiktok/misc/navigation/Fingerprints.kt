@@ -135,6 +135,30 @@ internal object InboxNoticeBubbleFingerprint : Fingerprint(
 )
 
 /**
+ * Where the bubble's show can return without costing the Inbox count anything (#717): right after
+ * the calls to its manager's own no-argument methods it starts with. On 48.4.2 the first is the
+ * manager's lazy setup (`LX/0Cg1;->LJIILIIL()V`), run on the first show only, which subscribes it
+ * to the count events and observes the count that the red number on the Inbox tab is drawn from.
+ * Returning before it left that number late, or missing until the Inbox was opened, once the bubble
+ * was hidden. 0 on a build whose show starts with anything else.
+ */
+internal fun Method.bubbleGuardIndex(): Int {
+    val instructions = implementation?.instructions?.toList() ?: return 0
+    val self = implementation!!.registerCount - parameterTypes.size - 1
+    var index = 0
+    while (index < instructions.size) {
+        val instruction = instructions[index]
+        if (instruction.opcode != Opcode.INVOKE_VIRTUAL && instruction.opcode != Opcode.INVOKE_DIRECT) break
+        val call = instruction.getReference<MethodReference>() ?: break
+        if (call.definingClass != definingClass || call.parameterTypes.isNotEmpty() || call.returnType != "V") break
+        val args = instruction as FiveRegisterInstruction
+        if (args.registerCount != 1 || args.registerC != self) break
+        index++
+    }
+    return index
+}
+
+/**
  * The feed's LIVE button asks whether LIVE already has a bottom tab, and hides itself when it does.
  * The question is the one static ()Z the button carries on every build (LIZLLL on 47.0.3, LJIIJ on
  * 46.7.3), and it reads TikTok's own list of bottom tabs, a static CopyOnWriteArrayList the bottom

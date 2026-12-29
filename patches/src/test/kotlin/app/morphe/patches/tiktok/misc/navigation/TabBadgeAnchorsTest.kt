@@ -162,6 +162,41 @@ class TabBadgeAnchorsTest {
         }
     }
 
+    /**
+     * #717: with TikTok's lazy start on, the bubble's manager sets itself up on its first show, in
+     * the one method besides its constructor that logs "skip unread count pop window", which subscribes it to the count events the red number on the
+     * Inbox tab is drawn from. With the bubble hidden the show returns before anything is built,
+     * so that return has to come after the setup, or the tab's count came late or not at all.
+     */
+    @Test
+    fun `each declared build sets the bubble's manager up before a hidden bubble returns`() {
+        Fixtures.forEachDeclared { apk ->
+            val app = load(apk)
+            val show = app.values.flatMap { classDef ->
+                classDef.methods.filter { InboxNoticeBubbleFingerprint.takes(it, classDef) }
+            }.single()
+            val strings = { method: Method ->
+                method.implementation?.instructions?.mapNotNull { it.getReference<StringReference>()?.string }.orEmpty()
+            }
+            // The constructor runs the same setup itself when TikTok's lazy start is off.
+            val setups = app.getValue(show.definingClass).methods
+                .filter { it.name != "<init>" && "skip unread count pop window" in strings(it) }
+            assertEquals("the manager's setups: ${setups.map { it.name }}", 1, setups.size)
+            val setup = setups.single()
+            val calls = show.implementation!!.instructions.toList()
+            val runsSetup = calls.indexOfFirst { instruction ->
+                instruction.getReference<MethodReference>()?.let {
+                    it.definingClass == show.definingClass && it.name == setup.name && it.parameterTypes.isEmpty()
+                } == true
+            }
+            assertTrue("the show doesn't run ${setup.name}", runsSetup >= 0)
+            assertTrue(
+                "the hidden bubble returns at ${show.bubbleGuardIndex()}, before the setup at $runsSetup",
+                runsSetup < show.bubbleGuardIndex(),
+            )
+        }
+    }
+
     private fun load(apk: java.io.File): Map<String, ClassDef> {
         val container = Fixtures.dexContainer(apk, Opcodes.getDefault())
         val classes = HashMap<String, ClassDef>()

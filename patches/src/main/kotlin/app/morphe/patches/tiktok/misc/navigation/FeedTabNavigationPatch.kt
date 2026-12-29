@@ -461,18 +461,20 @@ val feedTabNavigationPatch = bytecodePatch(
         }
 
         // The bubble over Inbox counting new likes, followers and who's LIVE, which TikTok floats
-        // up when it opens (#170). It goes with the badges: its show returns before it starts.
+        // up when it opens (#170). It goes with the badges: its show returns before it starts, but
+        // after the manager's lazy setup, which the Inbox tab's own count needs (#717).
         InboxNoticeBubbleFingerprint.method.apply {
             requireLocals("Feed tab navigation", 1)
+            val start = bubbleGuardIndex()
             addInstructionsWithLabels(
-                0,
+                start,
                 """
                     invoke-static {}, $TAB_BADGES_CLASS_DESCRIPTOR->hideInboxBubble()Z
                     move-result v0
                     if-eqz v0, :bubble
                     return-void
                 """,
-                ExternalLabel("bubble", getInstruction(0)),
+                ExternalLabel("bubble", getInstruction(start)),
             )
         }
 

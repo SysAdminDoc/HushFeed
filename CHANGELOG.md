@@ -53,6 +53,7 @@ Every Hushfeed release, newest first.
 * Video buttons in the row below the video go away with Clear display, and `Fade the controls out` fades them with the rest. The counts under them aren't cut off anymore, larger fonts included, and Share's icon sits level with the others. Thanks to @HazyArc14 (#845).
 * With `Crop and stretch to fill the screen`, `Stretch the video to the screen` or `Keep the middle unstretched` on under a see-through bar, a nearly square video keeps one size. It's grown only into the space TikTok leaves between its blanks, and Hushfeed took those blanks away and gave them back on every pass, so the video jumped between two sizes and every other video seemed to glitch (#821).
 * A count of one reads right now. An export of one comment and one reply says "Exported 1 comment and 1 reply", one streak chat says "Sent to 1/1 chat", and an import of one Feature Gate Lab value says "Imported 1 value". Russian and Arabic take the right word for every count in these messages too, the hourly like, follow and comment warnings included.
+* `Open the comments at full height` no longer fails on a strict patch run (morphe-desktop's `--validate`). TikTok's comment panel has more than one method of the shape it looks for, and a strict run refuses to pick one. Thanks to @toidicakhia (#811).
 
 ### Changes
 
@@ -68,10 +69,6 @@ Every Hushfeed release, newest first.
 * A feed capture now counts how long the main screen's frames take while it runs: how many there were and the share that took longer than 16.7, 33 and 100 ms. It also lists which of Hushfeed's layout and pre-draw listeners sit on that screen, so a stutter can be told apart from a slow phone. It's in the capture file and in a new `Frames` section of the diagnostic report. Nothing listens outside a capture, and Android 6 doesn't give the data.
 * The password for `Send TikTok through a proxy` is saved locked with your phone's keystore now, like the WebDAV sign-in, so TikTok's settings file never holds it as text. One you saved before gets locked the first time TikTok uses it. After a restore onto another phone it reads as empty, so type it again there.
 * `Choose streak friends` marks every chat that has a streak going with 🔥 and its days, and puts those chats first. It reads the streaks TikTok already keeps on your phone, so nothing extra is sent (#804).
-
-### Bug Fixes
-
-* `Open the comments at full height` no longer fails on a strict patch run (morphe-desktop's `--validate`). TikTok's comment panel has more than one method of the shape it looks for, and a strict run refuses to pick one. Thanks to @toidicakhia (#811).
 
 ### Build
 

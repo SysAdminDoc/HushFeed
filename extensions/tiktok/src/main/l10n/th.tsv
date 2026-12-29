@@ -4156,9 +4156,7 @@ Comments today: %1$d	ความคิดเห็นวันนี้: %1$d
 %1$d follows in the last hour. Slow down.	ติดตาม %1$d ครั้งในชั่วโมงที่ผ่านมา ช้าลงหน่อย
 %1$d comments in the last hour. Slow down.	ความคิดเห็น %1$d ครั้งในชั่วโมงที่ผ่านมา ช้าลงหน่อย
 # context: Feed screen page, under 'Pages under the bar' with the other See-through bottom bar switches: a feed video whose shape is shorter than the screen sits between the status bar and the tabs instead of running on under them, the way TikTok lays it out on iPhones (#582)
-Only videos that fill the screen go under the bars	เฉพาะวิดีโอที่เต็มจอเท่านั้นที่แสดงใต้แถบ
 # context: Feed screen page: note under 'Only videos that fill the screen go under the bars' (#582). 'See-through bottom bar' is the switch above it and keeps that switch's translated name
-A video shorter than the screen stays between the status bar and the tabs on the main feed, the way TikTok shows it on an iPhone. A taller one still runs on under them. Needs See-through bottom bar.	บนฟีดหลัก วิดีโอที่สั้นกว่าหน้าจอจะอยู่ระหว่างแถบสถานะกับแท็บ แบบที่ TikTok แสดงบน iPhone ส่วนวิดีโอที่สูงกว่ายังคงแสดงต่อลงไปใต้แถบ ต้องใช้แถบด้านล่างแบบโปร่งใส
 # context: heading on Backup and restore over the preset rows
 Presets	พรีเซ็ต
 Apply a preset	ใช้พรีเซ็ต
@@ -4852,3 +4850,8 @@ Undo message changes	เลิกทำการเปลี่ยนข้อ�
 Every message you changed on this phone shows its own text and side again.	ทุกข้อความที่คุณเปลี่ยนบนโทรศัพท์นี้จะกลับมาแสดงข้อความและฝั่งเดิมของมัน
 Nothing has been changed	ยังไม่ได้เปลี่ยนข้อความใด
 Undone: %1$d. Open the chat again to see it.	เลิกทำแล้ว: %1$d เปิดแชทอีกครั้งเพื่อดู
+Videos under the bar	วิดีโอใต้แถบ
+All go under	ทั้งหมดแสดงใต้แถบ
+Only ones that fill the screen	เฉพาะที่เต็มจอ
+None go under	ไม่มีวิดีโอใดแสดงใต้แถบ
+Which videos run on under the see-through bar on the main feed. Only ones that fill the screen keeps a shorter video between the status bar and the tabs, the way TikTok shows it on an iPhone. None go under leaves every video where a solid bar has it, and only the bar turns see-through. Needs See-through bottom bar.	วิดีโอใดบนฟีดหลักที่แสดงต่อลงไปใต้แถบโปร่งใส "เฉพาะที่เต็มจอ" จะให้วิดีโอที่สั้นกว่าอยู่ระหว่างแถบสถานะกับแท็บ แบบที่ TikTok แสดงบน iPhone ส่วน "ไม่มีวิดีโอใดแสดงใต้แถบ" จะให้ทุกวิดีโออยู่ตำแหน่งเดียวกับตอนที่แถบทึบ และมีเพียงแถบที่โปร่งใส ต้องใช้แถบด้านล่างแบบโปร่งใส

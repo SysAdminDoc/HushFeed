@@ -4366,9 +4366,7 @@ Comments today: %1$d	Комментариев сегодня: %1$d
 %1$d follows in the last hour. Slow down.	%1$d подписок за последний час. Сбавьте темп.
 %1$d comments in the last hour. Slow down.	%1$d комментариев за последний час. Сбавьте темп.
 # context: Feed screen page, under 'Pages under the bar' with the other See-through bottom bar switches: a feed video whose shape is shorter than the screen sits between the status bar and the tabs instead of running on under them, the way TikTok lays it out on iPhones (#582)
-Only videos that fill the screen go under the bars	Под панели заходят только видео на весь экран
 # context: Feed screen page: note under 'Only videos that fill the screen go under the bars' (#582). 'See-through bottom bar' is the switch above it and keeps that switch's translated name
-A video shorter than the screen stays between the status bar and the tabs on the main feed, the way TikTok shows it on an iPhone. A taller one still runs on under them. Needs See-through bottom bar.	В основной ленте видео ниже экрана остаётся между строкой состояния и вкладками, как TikTok показывает его на iPhone. Более высокое по-прежнему заходит под них. Нужна «Прозрачная нижняя панель».
 # context: heading on Backup and restore over the preset rows
 Presets	Предустановки
 Apply a preset	Применить предустановку
@@ -5062,3 +5060,8 @@ Undo message changes	Отменить изменения сообщений
 Every message you changed on this phone shows its own text and side again.	Каждое сообщение, которое вы изменили на этом телефоне, снова показывает свой текст и свою сторону.
 Nothing has been changed	Ничего не изменено
 Undone: %1$d. Open the chat again to see it.	Отменено: %1$d. Откройте чат снова, чтобы увидеть.
+Videos under the bar	Видео под панелью
+All go under	Все заходят под неё
+Only ones that fill the screen	Только на весь экран
+None go under	Ни одно не заходит под неё
+Which videos run on under the see-through bar on the main feed. Only ones that fill the screen keeps a shorter video between the status bar and the tabs, the way TikTok shows it on an iPhone. None go under leaves every video where a solid bar has it, and only the bar turns see-through. Needs See-through bottom bar.	Какие видео в основной ленте заходят под прозрачную панель. «Только на весь экран» оставляет более короткое видео между строкой состояния и вкладками, как TikTok показывает его на iPhone. «Ни одно не заходит под неё» оставляет каждое видео там, где оно при обычной панели, и прозрачной становится только панель. Нужна «Прозрачная нижняя панель».

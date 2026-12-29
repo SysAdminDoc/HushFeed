@@ -1405,7 +1405,7 @@ public class CollapsibleBarTest {
     @Test
     public void withASolidBarTheFullVideosSwitchHoldsNoLiveBack() {
         VideoOverlayHider.resolveForTests("48.4.2:q45", LIVE_CAPTION_ID);
-        Settings.ONLY_FULL_VIDEOS_UNDER_BARS.save(true);
+        Settings.FEED_VIDEOS_UNDER_BAR.save("shorter_stay");
         try {
             open(BAR, 0);
             cell.root.removeView(cell.layer);
@@ -1423,7 +1423,7 @@ public class CollapsibleBarTest {
             assertAway();
             assertEquals(HEIGHT, end(stream), 0f);
         } finally {
-            Settings.ONLY_FULL_VIDEOS_UNDER_BARS.resetToDefault();
+            Settings.FEED_VIDEOS_UNDER_BAR.resetToDefault();
             VideoOverlayHider.resolveForTests("48.4.2:q45", 0);
         }
     }

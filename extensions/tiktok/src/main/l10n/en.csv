@@ -249,7 +249,6 @@ A tap on Home or on the For You tab while For You is showing no longer reloads i
 "A tap still pauses and plays the video, but the big play icon doesn't show over it.","A tap still pauses and plays the video, but the big play icon doesn't show over it."
 "A username named after IG, Snap, YT, X, Twitch, Threads or FB in a bio turns into a pill in that app's color. Tapping it opens that account's public page in the app or your browser. Nothing is looked up before you tap.","A username named after IG, Snap, YT, X, Twitch, Threads or FB in a bio turns into a pill in that app's color. Tapping it opens that account's public page in the app or your browser. Nothing is looked up before you tap."
 "A video heavier than this plays a lighter version. If none fits, it plays its lightest one.","A video heavier than this plays a lighter version. If none fits, it plays its lightest one."
-"A video shorter than the screen stays between the status bar and the tabs on the main feed, the way TikTok shows it on an iPhone. A taller one still runs on under them. Needs See-through bottom bar.","A video shorter than the screen stays between the status bar and the tabs on the main feed, the way TikTok shows it on an iPhone. A taller one still runs on under them. Needs See-through bottom bar."
 A video you paused stays paused when you come back to the app or close a picture from the comments instead of starting again. One you left playing starts as usual. It works on Android 10 and newer.,A video you paused stays paused when you come back to the app or close a picture from the comments instead of starting again. One you left playing starts as usual. It works on Android 10 and newer.
 A web address someone left in a comment can be tapped instead of copied out by hand. Tapping anywhere else in the comment still does what it did.,A web address someone left in a comment can be tapped instead of copied out by hand. Tapping anywhere else in the comment still does what it did.
 "A zone name like Europe/Belgrade, used in place of the country's. Daylight saving follows by itself. Empty means the country's own zone.","A zone name like Europe/Belgrade, used in place of the country's. Daylight saving follows by itself. Empty means the country's own zone."
@@ -364,6 +363,7 @@ All,All
 All accounts share a limit of %1$s videos. A lower limit removes older videos from this account. You can undo right away.,All accounts share a limit of %1$s videos. A lower limit removes older videos from this account. You can undo right away.
 All available languages,All available languages
 All events,All events
+All go under,All go under
 All loaded items are picked or saved. Scroll for more.,All loaded items are picked or saved. Scroll for more.
 All loaded tabs,All loaded tabs
 Allow Add to Story anyway,Allow Add to Story anyway
@@ -2146,6 +2146,7 @@ Nobody follows this account yet,Nobody follows this account yet
 Nobody was signed in to TikTok.,Nobody was signed in to TikTok.
 "Nobody was signed in to TikTok. Sign in, and it tries again at %1$s.","Nobody was signed in to TikTok. Sign in, and it tries again at %1$s."
 None,None
+None go under,None go under
 None of the photos could be saved. Try again.,None of the photos could be saved. Try again.
 None of the picked videos could be saved. Try again.,None of the picked videos could be saved. Try again.
 None of them are in this build,None of them are in this build
@@ -2256,6 +2257,7 @@ Only on the sides of the video,Only on the sides of the video
 Only ones from %1$s to %2$s,Only ones from %1$s to %2$s
 Only ones newer than %1$s,Only ones newer than %1$s
 Only ones older than %1$s,Only ones older than %1$s
+Only ones that fill the screen,Only ones that fill the screen
 Only outside Clear display,Only outside Clear display
 Only show videos with these words,Only show videos with these words
 Only tabs TikTok has loaded on this device are shown here. This doesn't force unavailable tabs to appear.,Only tabs TikTok has loaded on this device are shown here. This doesn't force unavailable tabs to appear.
@@ -2268,7 +2270,6 @@ Only these caption languages,Only these caption languages
 Only videos posted %1$s to %2$s,Only videos posted %1$s to %2$s
 Only videos posted after %1$s,Only videos posted after %1$s
 Only videos posted before %1$s,Only videos posted before %1$s
-Only videos that fill the screen go under the bars,Only videos that fill the screen go under the bars
 Open,Open
 Open Hushfeed settings,Open Hushfeed settings
 Open Inbox first to load System notifications,Open Inbox first to load System notifications
@@ -4023,6 +4024,7 @@ Videos in search results show their cover and play when you open them. The feed 
 Videos noted: %1$s,Videos noted: %1$s
 Videos posted from %1$s,Videos posted from %1$s
 Videos tagged %1$s,Videos tagged %1$s
+Videos under the bar,Videos under the bar
 Videos with the sound %1$s,Videos with the sound %1$s
 Videos you like on this phone show up here,Videos you like on this phone show up here
 Videos you save in TikTok Lite come without the watermark. A change applies to videos Lite loads after it.,Videos you save in TikTok Lite come without the watermark. A change applies to videos Lite loads after it.
@@ -4086,6 +4088,7 @@ Where TikTok shows it,Where TikTok shows it
 Where the comments sit while they're beside the video.,Where the comments sit while they're beside the video.
 Where the date goes on grids,Where the date goes on grids
 Where the time goes,Where the time goes
+"Which videos run on under the see-through bar on the main feed. Only ones that fill the screen keeps a shorter video between the status bar and the tabs, the way TikTok shows it on an iPhone. None go under leaves every video where a solid bar has it, and only the bar turns see-through. Needs See-through bottom bar.","Which videos run on under the see-through bar on the main feed. Only ones that fill the screen keeps a shorter video between the status bar and the tabs, the way TikTok shows it on an iPhone. None go under leaves every video where a solid bar has it, and only the bar turns see-through. Needs See-through bottom bar."
 "While Clear display is on, also hide the progress bar, the close button and the pause and speed buttons at the bottom. You can still drag along the bottom edge to move through the video. To leave Clear display, press and hold the video and tap Restore display, or pinch the screen.","While Clear display is on, also hide the progress bar, the close button and the pause and speed buttons at the bottom. You can still drag along the bottom edge to move through the video. To leave Clear display, press and hold the video and tap Restore display, or pinch the screen."
 "While diagnostic logging is on, a message names the part of Hushfeed that failed. Off keeps failures in the report only.","While diagnostic logging is on, a message names the part of Hushfeed that failed. Off keeps failures in the report only."
 "While the controls are invisible on the main feed, the creator's name, the caption and the music line stay in sight.","While the controls are invisible on the main feed, the creator's name, the caption and the music line stay in sight."

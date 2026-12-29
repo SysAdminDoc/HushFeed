@@ -819,7 +819,11 @@ public final class VideoOverlayHider {
                     && (Settings.COLLAPSE_BOTTOM_BAR.get() || CollapsibleBar.holdsAny())
                     ? bottomBar(activity, activity.findViewById(android.R.id.content)) : null,
                     overlaysOn && Settings.COLLAPSE_BOTTOM_BAR.get()) > 0f;
-            boolean clearBar = seeThroughBar && SeeThroughBottomBar.collapseAllowed();
+            // Videos under the bar (#793): with "none" the strip under every video stays, as it
+            // does over a solid bar, so no video moves, and only the bar's background goes clear.
+            String underBar = seeThroughBar ? Settings.FEED_VIDEOS_UNDER_BAR.get() : "all";
+            boolean videosUnder = seeThroughBar && !"none".equals(underBar);
+            boolean clearBar = videosUnder && SeeThroughBottomBar.collapseAllowed();
             boolean stripForBar = barAway || clearBar;
             // Fill the screen with the video takes that strip on an opened video too. It's the one
             // place the picture still stopped short: the feed's cells already reach the bottom edge,
@@ -1063,7 +1067,7 @@ public final class VideoOverlayHider {
                     // tab host's other pages keep the room TikTok gives them (#408), but for one
                     // that runs on under the bar.
                     VideoUnderGestureBar.FEED.apply(activity, bottomTabs,
-                            seeThroughBar && (FeedVisibility.isOnFeed(activity) || pageUnder));
+                            seeThroughBar && (videosUnder && FeedVisibility.isOnFeed(activity) || pageUnder));
                     VideoUnderGestureBar.OPENED.apply(activity, openedBar, openedBar != null);
                     if (bottomActions || BottomVideoActions.active()) {
                         Map<android.widget.FrameLayout, List<View>> actions = new HashMap<>();
@@ -1092,7 +1096,7 @@ public final class VideoOverlayHider {
                     liftWidgetLayers(strips, liftForStrip, layerId, cellId, infoIds, cardHintId, pillLift, roomLayers,
                             roomAbove, raise, seeThroughStatusBar, bottoms, bottomTabs, captionId);
                     // With the bar away there's nothing for the caption to end up under.
-                    guardBottomSpacer(hidden, found, TRAVERSAL.selected, seeThroughBar && !barAway, cellId);
+                    guardBottomSpacer(hidden, found, TRAVERSAL.selected, videosUnder && !barAway, cellId);
                     gateClearControls(hidden, found, TRAVERSAL.selected, carry || hideProgress, hideLoading);
                     // Looked up while the picture is grown or still carries a scale to put back.
                     int coverId = wanted[PLAYER_VIEW_TARGET] || SeeThroughStatusBar.anyFilled()
@@ -1104,10 +1108,11 @@ public final class VideoOverlayHider {
                     if (floorBar != null && floorBar.getHeight() > 0) {
                         bars.floor = detailPager ? SeeThroughBottomBar.topInWindow(floorBar) : CollapsibleBar.edge(floorBar);
                     }
-                    // Only videos that fill the screen go under the bars (#582): a picture shorter
-                    // than its cell keeps to the rows between a clear status bar and the tabs, or
-                    // the pill over them. Fill the video to the screen wins, as it asks for the fill.
-                    bars.onlyFull = seeThroughBar && Settings.ONLY_FULL_VIDEOS_UNDER_BARS.get() && !VideoFit.fillsScreen();
+                    // Only shorter videos stay (#582), and with none going under as well (#793): a
+                    // picture shorter than its cell keeps to the rows between a clear status bar
+                    // and the tabs, or the pill over them. Fill the video to the screen wins, as it
+                    // asks for the fill.
+                    bars.onlyFull = seeThroughBar && !"all".equals(underBar) && !VideoFit.fillsScreen();
                     if (bars.onlyFull && bottomTabs != null && bottomTabs.isShown()) {
                         bars.cover = CollapsibleBar.edge(bottomTabs) - rise;
                     }
@@ -2423,7 +2428,11 @@ public final class VideoOverlayHider {
         View picture = livePicture(cell, cell.getWidth(), cell.getHeight(), 0);
         if (picture == null) return;
         Rect bounds = GlassVideoBlur.boundsInWindow(picture);
-        if (seeThroughBar && bounds.height() < cell.getHeight() && Settings.ONLY_FULL_VIDEOS_UNDER_BARS.get()
+        // With no video going under the see-through bar (#793) the picture keeps to its cell the
+        // way it does over a solid bar, coming down only as far as the bar is put away.
+        String under = seeThroughBar ? Settings.FEED_VIDEOS_UNDER_BAR.get() : "all";
+        boolean clear = seeThroughBar && !"none".equals(under);
+        if (clear && bounds.height() < cell.getHeight() && "shorter_stay".equals(under)
                 && !VideoFit.fillsScreen()) return;
         int end = GlassVideoBlur.boundsInWindow(cell).bottom;
         int ours = 0;
@@ -2446,7 +2455,7 @@ public final class VideoOverlayHider {
             if (previous != null && at.getTranslationY() == previous) ours -= Math.round(previous);
         }
         if (gap <= 0 || gap > bar.getHeight() * 1.5f || move.findViewById(caption.getId()) != null) return;
-        lifts.put(move, (float) -Math.round(gap * (seeThroughBar ? 1f : CollapsibleBar.share())));
+        lifts.put(move, (float) -Math.round(gap * (clear ? 1f : CollapsibleBar.share())));
     }
 
     @Nullable

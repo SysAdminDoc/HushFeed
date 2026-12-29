@@ -4153,9 +4153,7 @@ Comments today: %1$d	Bu gün şərh: %1$d
 %1$d follows in the last hour. Slow down.	Son saatda %1$d izləmə. Yavaşlayın.
 %1$d comments in the last hour. Slow down.	Son saatda %1$d şərh. Yavaşlayın.
 # context: Feed screen page, under 'Pages under the bar' with the other See-through bottom bar switches: a feed video whose shape is shorter than the screen sits between the status bar and the tabs instead of running on under them, the way TikTok lays it out on iPhones (#582)
-Only videos that fill the screen go under the bars	Yalnız ekranı dolduran videolar panellərin altına keçir
 # context: Feed screen page: note under 'Only videos that fill the screen go under the bars' (#582). 'See-through bottom bar' is the switch above it and keeps that switch's translated name
-A video shorter than the screen stays between the status bar and the tabs on the main feed, the way TikTok shows it on an iPhone. A taller one still runs on under them. Needs See-through bottom bar.	Əsas lentdə ekrandan qısa video status paneli ilə tablar arasında qalır, TikTok-un iPhone-da göstərdiyi kimi. Daha hündür video yenə də onların altına uzanır. Şəffaf alt panel açıq olmalıdır.
 # context: heading on Backup and restore over the preset rows
 Presets	Hazır ayarlar
 Apply a preset	Hazır ayarı tətbiq et
@@ -4849,3 +4847,8 @@ Undo message changes	Mesaj dəyişikliklərini geri al
 Every message you changed on this phone shows its own text and side again.	Bu telefonda dəyişdiyin hər mesaj yenidən öz mətnini və tərəfini göstərir.
 Nothing has been changed	Heç nə dəyişdirilməyib
 Undone: %1$d. Open the chat again to see it.	Geri alındı: %1$d. Görmək üçün söhbəti yenidən aç.
+Videos under the bar	Panelin altındakı videolar
+All go under	Hamısı altına keçir
+Only ones that fill the screen	Yalnız ekranı dolduranlar
+None go under	Heç biri altına keçmir
+Which videos run on under the see-through bar on the main feed. Only ones that fill the screen keeps a shorter video between the status bar and the tabs, the way TikTok shows it on an iPhone. None go under leaves every video where a solid bar has it, and only the bar turns see-through. Needs See-through bottom bar.	Əsas lentdə hansı videoların şəffaf panelin altına uzandığı. «Yalnız ekranı dolduranlar» daha qısa videonu status paneli ilə tablar arasında saxlayır, TikTok-un iPhone-da göstərdiyi kimi. «Heç biri altına keçmir» hər videonu adi panelin qoyduğu yerdə saxlayır və yalnız panel şəffaf olur. Şəffaf alt panel açıq olmalıdır.

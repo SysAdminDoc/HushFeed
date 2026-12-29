@@ -4156,9 +4156,7 @@ Comments today: %1$d	Коментари днес: %1$d
 %1$d follows in the last hour. Slow down.	%1$d следвания за последния час. По-бавно.
 %1$d comments in the last hour. Slow down.	%1$d коментара за последния час. По-бавно.
 # context: Feed screen page, under 'Pages under the bar' with the other See-through bottom bar switches: a feed video whose shape is shorter than the screen sits between the status bar and the tabs instead of running on under them, the way TikTok lays it out on iPhones (#582)
-Only videos that fill the screen go under the bars	Само видеата, които запълват екрана, минават под лентите
 # context: Feed screen page: note under 'Only videos that fill the screen go under the bars' (#582). 'See-through bottom bar' is the switch above it and keeps that switch's translated name
-A video shorter than the screen stays between the status bar and the tabs on the main feed, the way TikTok shows it on an iPhone. A taller one still runs on under them. Needs See-through bottom bar.	В основната лента видео, по-ниско от екрана, остава между лентата на състоянието и разделите, както TikTok го показва на iPhone. По-високото пак продължава под тях. Изисква „Прозрачна долна лента“.
 # context: heading on Backup and restore over the preset rows
 Presets	Готови настройки
 Apply a preset	Приложи готова настройка
@@ -4852,3 +4850,8 @@ Undo message changes	Отмяна на промените в съобщения�
 Every message you changed on this phone shows its own text and side again.	Всяко съобщение, което сте променили на този телефон, отново показва собствения си текст и страна.
 Nothing has been changed	Нищо не е променено
 Undone: %1$d. Open the chat again to see it.	Отменени: %1$d. Отворете чата отново, за да го видите.
+Videos under the bar	Видеа под лентата
+All go under	Всички минават под нея
+Only ones that fill the screen	Само запълващите екрана
+None go under	Нито едно не минава под нея
+Which videos run on under the see-through bar on the main feed. Only ones that fill the screen keeps a shorter video between the status bar and the tabs, the way TikTok shows it on an iPhone. None go under leaves every video where a solid bar has it, and only the bar turns see-through. Needs See-through bottom bar.	Кои видеа в основната лента продължават под прозрачната лента. „Само запълващите екрана“ държи по-ниското видео между лентата на състоянието и разделите, както TikTok го показва на iPhone. „Нито едно не минава под нея“ оставя всяко видео там, където е при обикновена лента, и само лентата става прозрачна. Изисква „Прозрачна долна лента“.

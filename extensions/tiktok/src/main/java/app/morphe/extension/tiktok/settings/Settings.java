@@ -1956,12 +1956,21 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting PAGES_UNDER_BOTTOM_BAR = new BooleanSetting(
             "pages_under_bottom_bar", FALSE, false, Setting.parent(SEE_THROUGH_BOTTOM_BAR));
     /**
-     * With See-through bottom bar, a feed video whose picture is shorter than its cell stays between
-     * the bars instead of being grown under them, the way TikTok lays it out on an iPhone (#582).
-     * SeeThroughStatusBar.fill reads it on each pass. One as tall as the cell fills as before.
+     * With See-through bottom bar, which feed videos go under the clear bar. "all" grows every
+     * picture under it as before. "shorter_stay" keeps a picture shorter than its cell between the
+     * bars, the way TikTok lays it out on an iPhone (#582), and one as tall as the cell fills as
+     * before. "none" keeps the strip under every video, so no video moves, and only the bar's
+     * background goes clear, the feed's and the pages' (#793). VideoOverlayHider reads it on each pass.
+     */
+    public static final StringSetting FEED_VIDEOS_UNDER_BAR = new StringSetting(
+            "feed_videos_under_bar", "all", false, Setting.parent(SEE_THROUGH_BOTTOM_BAR));
+    /**
+     * The Only videos that fill the screen go under the bars switch, which Videos under the bar
+     * replaced (#793). No row reads it now: it stays so a backup from before the choice still
+     * restores, and the static block below and SettingsBackup turn it into "shorter_stay".
      */
     public static final BooleanSetting ONLY_FULL_VIDEOS_UNDER_BARS = new BooleanSetting(
-            "only_full_videos_under_bars", FALSE, false, Setting.parent(SEE_THROUGH_BOTTOM_BAR));
+            "only_full_videos_under_bars", FALSE);
     /**
      * With See-through bottom bar, draws the tabs on a rounded see-through pill inset from the
      * bar's sides and bottom instead of nothing (#124). Only the bar's background changes, so the
@@ -3045,8 +3054,16 @@ public class Settings extends BaseSettings {
             DOWNLOAD_PATHS_MIGRATED.save(TRUE);
         }
         migrateCaptionWeight();
+        migrateOnlyFullVideos();
         migrateAmoledDefault();
         migrateAdSplit(ranBefore);
+    }
+
+    /** An Only videos that fill the screen switch left on becomes Videos under the bar's "shorter_stay", once. */
+    static void migrateOnlyFullVideos() {
+        if (!ONLY_FULL_VIDEOS_UNDER_BARS.savedValue()) return;
+        if ("all".equals(FEED_VIDEOS_UNDER_BAR.savedValue())) FEED_VIDEOS_UNDER_BAR.save("shorter_stay");
+        ONLY_FULL_VIDEOS_UNDER_BARS.save(FALSE);
     }
 
     /**

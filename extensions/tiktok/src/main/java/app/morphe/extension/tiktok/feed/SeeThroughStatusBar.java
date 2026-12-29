@@ -189,7 +189,7 @@ public final class SeeThroughStatusBar {
      * from the point that keeps its still on the grown picture ({@link #coverPivot}).
      *
      * <p>A picture that keeps TikTok's place over a solid bar isn't grown ({@link PicturePlace}):
-     * one too short for it, and with Only videos that fill the screen go under the bars (#582)
+     * one too short for it, and with Videos under the bar on Only shorter stay or None (#582)
      * every one shorter than its cell.
      */
     static void fill(View player, boolean wanted, int coverId) {

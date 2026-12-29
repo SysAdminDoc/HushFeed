@@ -40,7 +40,7 @@ import app.morphe.extension.tiktok.interaction.VideoFit;
  * put away (#766) the padding goes with it, and the picture comes down to the middle of the screen.
  *
  * <p>A picture that fills the screen, or is grown to ({@link SeeThroughStatusBar#fill}), gets the
- * whole cell as before. With Only videos that fill the screen go under the bars (#582) none is
+ * whole cell as before. With Videos under the bar on Only shorter stay or None (#582) none is
  * grown, so a picture shorter than its cell keeps its place too, clear of a floating pill. Nor is
  * one grown for a solid bar being put away: that made a 9:16 video a seventh larger in one frame
  * (#795), so it comes down with the bar like a short one.
@@ -76,7 +76,7 @@ final class PicturePlace {
         boolean fills;
         /** Whether the bar is see-through, so the picture ran on under it before it was ever put away. */
         boolean clear;
-        /** Whether only videos that fill the screen go under the bars (#582). */
+        /** Whether only videos that fill the screen go under the bars (#582), or none (#793). */
         boolean onlyFull;
         /** The top of the bar the video used to stop at, in the window, or infinity without one. */
         float floor = Float.POSITIVE_INFINITY;

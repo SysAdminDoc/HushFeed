@@ -4153,9 +4153,7 @@ Comments today: %1$d	Bugün yorum: %1$d
 %1$d follows in the last hour. Slow down.	Son bir saatte %1$d takip. Biraz yavaşla.
 %1$d comments in the last hour. Slow down.	Son bir saatte %1$d yorum. Biraz yavaşla.
 # context: Feed screen page, under 'Pages under the bar' with the other See-through bottom bar switches: a feed video whose shape is shorter than the screen sits between the status bar and the tabs instead of running on under them, the way TikTok lays it out on iPhones (#582)
-Only videos that fill the screen go under the bars	Yalnızca ekranı dolduran videolar çubukların altına uzanır
 # context: Feed screen page: note under 'Only videos that fill the screen go under the bars' (#582). 'See-through bottom bar' is the switch above it and keeps that switch's translated name
-A video shorter than the screen stays between the status bar and the tabs on the main feed, the way TikTok shows it on an iPhone. A taller one still runs on under them. Needs See-through bottom bar.	Ana akışta ekrandan kısa bir video, TikTok'un iPhone'da gösterdiği gibi durum çubuğu ile sekmeler arasında kalır. Daha uzun olanlar yine çubukların altına uzanır. Şeffaf alt çubuk açık olmalıdır.
 # context: heading on Backup and restore over the preset rows
 Presets	Hazır ayarlar
 Apply a preset	Hazır ayar uygula
@@ -4849,3 +4847,8 @@ Undo message changes	Mesaj değişikliklerini geri al
 Every message you changed on this phone shows its own text and side again.	Bu telefonda değiştirdiğin her mesaj yeniden kendi metnini ve tarafını gösterir.
 Nothing has been changed	Hiçbir şey değiştirilmedi
 Undone: %1$d. Open the chat again to see it.	Geri alındı: %1$d. Görmek için sohbeti yeniden aç.
+Videos under the bar	Çubuğun altındaki videolar
+All go under	Hepsi altına uzanır
+Only ones that fill the screen	Yalnızca ekranı dolduranlar
+None go under	Hiçbiri altına uzanmaz
+Which videos run on under the see-through bar on the main feed. Only ones that fill the screen keeps a shorter video between the status bar and the tabs, the way TikTok shows it on an iPhone. None go under leaves every video where a solid bar has it, and only the bar turns see-through. Needs See-through bottom bar.	Ana akışta hangi videoların şeffaf çubuğun altına uzandığı. "Yalnızca ekranı dolduranlar", daha kısa bir videoyu TikTok'un iPhone'da gösterdiği gibi durum çubuğu ile sekmeler arasında tutar. "Hiçbiri altına uzanmaz" her videoyu normal bir çubukta durduğu yerde bırakır ve yalnızca çubuk şeffaf olur. Şeffaf alt çubuk açık olmalıdır.

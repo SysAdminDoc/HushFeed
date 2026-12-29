@@ -88,6 +88,9 @@ public class SettingsBackupTest {
         // The retired Normal-weight captions switch comes back as Caption boldness's Normal (#206).
         expected.put(Settings.CAPTION_REGULAR_WEIGHT, false);
         expected.put(Settings.CAPTION_FONT_WEIGHT, "400");
+        // And the retired Only videos that fill the screen switch as Videos under the bar's choice (#793).
+        expected.put(Settings.ONLY_FULL_VIDEOS_UNDER_BARS, false);
+        expected.put(Settings.FEED_VIDEOS_UNDER_BAR, "shorter_stay");
         FeatureGateLabStore.saveRule("abmock", "test_gate", "BOOLEAN", "true", true);
         FeatureGateLabStore.setMasterEnabled(true);
         FeatureGateLabStore.acknowledgeWarning();
@@ -248,6 +251,34 @@ public class SettingsBackupTest {
         Settings.HIDE_PROMOTIONAL_MUSIC.resetToDefault();
         Settings.HIDE_PROMOTION_ON_PROFILES.resetToDefault();
         Settings.AD_SPLIT_CARRIED.resetToDefault();
+    }
+
+    /**
+     * #793: Videos under the bar took the place of Only videos that fill the screen go under the
+     * bars. The switch left on, on the phone or in a file from before, comes back as Only ones that
+     * fill the screen, once, and a choice already made stays.
+     */
+    @Test public void onlyFullVideosLeftOnBecomesVideosUnderTheBarsMiddleChoice() throws Exception {
+        Settings.ONLY_FULL_VIDEOS_UNDER_BARS.save(true);
+        Settings.migrateOnlyFullVideos();
+        assertEquals("shorter_stay", Settings.FEED_VIDEOS_UNDER_BAR.get());
+        assertFalse(Settings.ONLY_FULL_VIDEOS_UNDER_BARS.get());
+        Settings.FEED_VIDEOS_UNDER_BAR.save("all");
+        Settings.migrateOnlyFullVideos();
+        assertEquals("a second start changed the choice again", "all", Settings.FEED_VIDEOS_UNDER_BAR.get());
+        Settings.ONLY_FULL_VIDEOS_UNDER_BARS.save(true);
+        Settings.FEED_VIDEOS_UNDER_BAR.save("none");
+        Settings.migrateOnlyFullVideos();
+        assertEquals("none", Settings.FEED_VIDEOS_UNDER_BAR.get());
+
+        Settings.ONLY_FULL_VIDEOS_UNDER_BARS.save(true);
+        String legacy = withoutKeys(SettingsBackup.create(false), Settings.FEED_VIDEOS_UNDER_BAR.key);
+        Settings.ONLY_FULL_VIDEOS_UNDER_BARS.resetToDefault();
+        Settings.FEED_VIDEOS_UNDER_BAR.save("none");
+        assertEquals(0, SettingsBackup.settingsNotInFile(legacy));
+        SettingsBackup.restore(Utils.getContext(), legacy, true);
+        assertEquals("shorter_stay", Settings.FEED_VIDEOS_UNDER_BAR.get());
+        assertFalse(Settings.ONLY_FULL_VIDEOS_UNDER_BARS.get());
     }
 
     /** And on the phone: a switch left on becomes Normal once, and a boldness already chosen stays. */

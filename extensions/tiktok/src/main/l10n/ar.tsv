@@ -4440,9 +4440,7 @@ Comments today: %1$d	التعليقات اليوم: %1$d
 %1$d follows in the last hour. Slow down.	%1$d متابعة في الساعة الأخيرة. تمهّل.
 %1$d comments in the last hour. Slow down.	%1$d تعليق في الساعة الأخيرة. تمهّل.
 # context: Feed screen page, under 'Pages under the bar' with the other See-through bottom bar switches: a feed video whose shape is shorter than the screen sits between the status bar and the tabs instead of running on under them, the way TikTok lays it out on iPhones (#582)
-Only videos that fill the screen go under the bars	فقط الفيديوهات التي تملأ الشاشة تمتد أسفل الأشرطة
 # context: Feed screen page: note under 'Only videos that fill the screen go under the bars' (#582). 'See-through bottom bar' is the switch above it and keeps that switch's translated name
-A video shorter than the screen stays between the status bar and the tabs on the main feed, the way TikTok shows it on an iPhone. A taller one still runs on under them. Needs See-through bottom bar.	في الخلاصة الرئيسية، يبقى الفيديو الأقصر من الشاشة بين شريط الحالة وعلامات التبويب، كما يعرضه TikTok على iPhone. أما الفيديو الأطول فيظل يمتد أسفلهما. يتطلب شريط سفلي شفاف.
 # context: heading on Backup and restore over the preset rows
 Presets	الإعدادات المسبقة
 Apply a preset	تطبيق إعداد مسبق
@@ -5136,3 +5134,8 @@ Undo message changes	التراجع عن تغييرات الرسائل
 Every message you changed on this phone shows its own text and side again.	تعود كل رسالة غيّرتها على هذا الهاتف إلى نصها وجهتها الأصليين.
 Nothing has been changed	لم يتم تغيير أي شيء
 Undone: %1$d. Open the chat again to see it.	تم التراجع: %1$d. افتح المحادثة مرة أخرى لتراه.
+Videos under the bar	الفيديوهات أسفل الشريط
+All go under	كلها تمتد أسفله
+Only ones that fill the screen	فقط التي تملأ الشاشة
+None go under	لا شيء يمتد أسفله
+Which videos run on under the see-through bar on the main feed. Only ones that fill the screen keeps a shorter video between the status bar and the tabs, the way TikTok shows it on an iPhone. None go under leaves every video where a solid bar has it, and only the bar turns see-through. Needs See-through bottom bar.	أي الفيديوهات تمتد أسفل الشريط الشفاف في الخلاصة الرئيسية. خيار «فقط التي تملأ الشاشة» يُبقي الفيديو الأقصر بين شريط الحالة وعلامات التبويب، كما يعرضه TikTok على iPhone. وخيار «لا شيء يمتد أسفله» يترك كل فيديو حيث يضعه الشريط العادي، ويصبح الشريط وحده شفافًا. يتطلب شريط سفلي شفاف.

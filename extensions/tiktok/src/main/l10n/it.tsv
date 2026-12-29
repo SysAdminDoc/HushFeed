@@ -4153,9 +4153,7 @@ Comments today: %1$d	Commenti oggi: %1$d
 %1$d follows in the last hour. Slow down.	%1$d follow nell'ultima ora. Rallenta.
 %1$d comments in the last hour. Slow down.	%1$d commenti nell'ultima ora. Rallenta.
 # context: Feed screen page, under 'Pages under the bar' with the other See-through bottom bar switches: a feed video whose shape is shorter than the screen sits between the status bar and the tabs instead of running on under them, the way TikTok lays it out on iPhones (#582)
-Only videos that fill the screen go under the bars	Solo i video che riempiono lo schermo passano sotto le barre
 # context: Feed screen page: note under 'Only videos that fill the screen go under the bars' (#582). 'See-through bottom bar' is the switch above it and keeps that switch's translated name
-A video shorter than the screen stays between the status bar and the tabs on the main feed, the way TikTok shows it on an iPhone. A taller one still runs on under them. Needs See-through bottom bar.	Nel feed principale, un video più basso dello schermo resta tra la barra di stato e le schede, come lo mostra TikTok su iPhone. Uno più alto continua a passare sotto di esse. Richiede Barra inferiore trasparente.
 # context: heading on Backup and restore over the preset rows
 Presets	Preset
 Apply a preset	Applica un preset
@@ -4849,3 +4847,8 @@ Undo message changes	Annulla le modifiche ai messaggi
 Every message you changed on this phone shows its own text and side again.	Ogni messaggio che hai modificato su questo telefono torna a mostrare il suo testo e il suo lato.
 Nothing has been changed	Non è stato modificato nulla
 Undone: %1$d. Open the chat again to see it.	Annullati: %1$d. Riapri la chat per vederlo.
+Videos under the bar	Video sotto la barra
+All go under	Tutti passano sotto
+Only ones that fill the screen	Solo quelli che riempiono lo schermo
+None go under	Nessuno passa sotto
+Which videos run on under the see-through bar on the main feed. Only ones that fill the screen keeps a shorter video between the status bar and the tabs, the way TikTok shows it on an iPhone. None go under leaves every video where a solid bar has it, and only the bar turns see-through. Needs See-through bottom bar.	Quali video del feed principale passano sotto la barra trasparente. «Solo quelli che riempiono lo schermo» tiene un video più basso tra la barra di stato e le schede, come lo mostra TikTok su iPhone. «Nessuno passa sotto» lascia ogni video dove lo mette una barra normale, e solo la barra diventa trasparente. Richiede Barra inferiore trasparente.

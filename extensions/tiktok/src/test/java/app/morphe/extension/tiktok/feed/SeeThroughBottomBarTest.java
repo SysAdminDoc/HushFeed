@@ -2330,15 +2330,15 @@ public class SeeThroughBottomBarTest {
             VideoOverlayHider.applyTo(activity);
             assertEquals("a hidden LIVE label cannot move a regular video", 0f, stream.getTranslationY(), 0f);
             caption.setVisibility(View.VISIBLE);
-            Settings.ONLY_FULL_VIDEOS_UNDER_BARS.save(true);
+            Settings.FEED_VIDEOS_UNDER_BAR.save("shorter_stay");
             VideoOverlayHider.applyTo(activity);
             assertEquals("the short-video exception wins", 0f, stream.getTranslationY(), 0f);
-            Settings.ONLY_FULL_VIDEOS_UNDER_BARS.save(false);
+            Settings.FEED_VIDEOS_UNDER_BAR.save("all");
             cell.removeView(caption);
             VideoOverlayHider.applyTo(activity);
             assertEquals("ordinary video placement belongs to its player", 0f, stream.getTranslationY(), 0f);
         } finally {
-            Settings.ONLY_FULL_VIDEOS_UNDER_BARS.resetToDefault();
+            Settings.FEED_VIDEOS_UNDER_BAR.resetToDefault();
         }
     }
 

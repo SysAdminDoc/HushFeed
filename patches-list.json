@@ -8899,12 +8899,12 @@
           "values": null
         },
         {
-          "key": "only_full_videos_under_bars",
-          "title": "Default: only full videos under bars",
+          "key": "feed_videos_under_bar",
+          "title": "Default: feed videos under bar",
           "description": null,
           "required": false,
-          "type": "kotlin.Boolean",
-          "default": false,
+          "type": "kotlin.String",
+          "default": "all",
           "values": null
         },
         {

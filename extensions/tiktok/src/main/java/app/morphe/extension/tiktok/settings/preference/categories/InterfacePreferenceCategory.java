@@ -1262,12 +1262,11 @@ public final class InterfacePreferenceCategory extends ConditionalPreferenceCate
                     Settings.PAGES_UNDER_BOTTOM_BAR
             ));
             // #582: the iPhone's way, where only a picture that fills the screen runs under the bars.
-            addPreference(new TogglePreference(
-                    context,
-                    "Only videos that fill the screen go under the bars",
-                    "A video shorter than the screen stays between the status bar and the tabs on the main feed, the way TikTok shows it on an iPhone. A taller one still runs on under them. Needs See-through bottom bar.",
-                    Settings.ONLY_FULL_VIDEOS_UNDER_BARS
-            ));
+            // #793: or none, so only the bar's background goes clear and no video moves.
+            addPreference(new ChoicePreference(context, "Videos under the bar", Settings.FEED_VIDEOS_UNDER_BAR,
+                    new String[]{"All go under", "Only ones that fill the screen", "None go under"},
+                    new String[]{"all", "shorter_stay", "none"})
+                    .withNote("Which videos run on under the see-through bar on the main feed. Only ones that fill the screen keeps a shorter video between the status bar and the tabs, the way TikTok shows it on an iPhone. None go under leaves every video where a solid bar has it, and only the bar turns see-through. Needs See-through bottom bar."));
             addPreference(new TogglePreference(
                     context,
                     "Floating bottom bar",

@@ -3622,8 +3622,6 @@ Comments today: %1$d,Komentar hari ini: %1$d
 %1$d likes in the last hour. Slow down.,%1$d suka dalam satu jam terakhir. Pelan-pelan.
 %1$d follows in the last hour. Slow down.,%1$d ikuti dalam satu jam terakhir. Pelan-pelan.
 %1$d comments in the last hour. Slow down.,%1$d komentar dalam satu jam terakhir. Pelan-pelan.
-Only videos that fill the screen go under the bars,Hanya video yang memenuhi layar yang masuk ke bawah bilah
-"A video shorter than the screen stays between the status bar and the tabs on the main feed, the way TikTok shows it on an iPhone. A taller one still runs on under them. Needs See-through bottom bar.","Di feed utama, video yang lebih pendek dari layar tetap berada di antara bilah status dan tab, seperti yang ditampilkan TikTok di iPhone. Video yang lebih tinggi tetap berlanjut ke bawahnya. Perlu Bilah bawah transparan."
 Presets,Preset
 Apply a preset,Terapkan preset
 "Viewer, Privacy, Creator, Research or one of yours. Only its own settings change, and you see each change first.","Penonton, Privasi, Kreator, Riset, atau milikmu sendiri. Hanya pengaturannya sendiri yang berubah, dan kamu melihat tiap perubahan dulu."
@@ -4210,3 +4208,8 @@ Undo message changes,Urungkan perubahan pesan
 Every message you changed on this phone shows its own text and side again.,Setiap pesan yang kamu ubah di ponsel ini kembali menampilkan teks dan sisinya sendiri.
 Nothing has been changed,Belum ada yang diubah
 Undone: %1$d. Open the chat again to see it.,Diurungkan: %1$d. Buka lagi obrolannya untuk melihatnya.
+Videos under the bar,Video di bawah bilah
+All go under,Semua masuk ke bawah
+Only ones that fill the screen,Hanya yang memenuhi layar
+None go under,Tidak ada yang masuk ke bawah
+"Which videos run on under the see-through bar on the main feed. Only ones that fill the screen keeps a shorter video between the status bar and the tabs, the way TikTok shows it on an iPhone. None go under leaves every video where a solid bar has it, and only the bar turns see-through. Needs See-through bottom bar.","Video mana di feed utama yang berlanjut ke bawah bilah transparan. ""Hanya yang memenuhi layar"" menjaga video yang lebih pendek tetap di antara bilah status dan tab, seperti yang ditampilkan TikTok di iPhone. ""Tidak ada yang masuk ke bawah"" membiarkan setiap video di tempatnya seperti dengan bilah biasa, dan hanya bilahnya yang jadi transparan. Perlu Bilah bawah transparan."

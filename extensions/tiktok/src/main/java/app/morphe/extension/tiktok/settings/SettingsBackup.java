@@ -805,6 +805,7 @@ public final class SettingsBackup {
         }
         absent -= migrateDownloadPath(values, updates);
         absent -= migrateCaptionWeight(values, updates);
+        absent -= migrateOnlyFullVideos(values, updates);
         absent -= migrateAdSplit(values, updates);
         List<DownloadDestination.Kind> keptFolders = holdRuleLists
                 ? keepUsableFolders(values, updates) : Collections.<DownloadDestination.Kind>emptyList();
@@ -935,6 +936,24 @@ public final class SettingsBackup {
             updates.put(Settings.CAPTION_FONT_WEIGHT, "400");
         }
         updates.put(Settings.CAPTION_REGULAR_WEIGHT, false);
+        return filled ? 1 : 0;
+    }
+
+    /**
+     * A file from before Videos under the bar (#793) has the Only videos that fill the screen
+     * switch on and no choice, and restores to "shorter_stay", which is what that switch did.
+     *
+     * @return 1 when the file had no choice and this filled it in, so it isn't also counted as missing.
+     */
+    private static int migrateOnlyFullVideos(JSONObject values, Map<Setting<?>, Object> updates) {
+        if (!values.has(Settings.ONLY_FULL_VIDEOS_UNDER_BARS.key)
+                || !Boolean.TRUE.equals(updates.get(Settings.ONLY_FULL_VIDEOS_UNDER_BARS))
+                || !updates.containsKey(Settings.FEED_VIDEOS_UNDER_BAR)) return 0;
+        boolean filled = !values.has(Settings.FEED_VIDEOS_UNDER_BAR.key);
+        if (filled || "all".equals(updates.get(Settings.FEED_VIDEOS_UNDER_BAR))) {
+            updates.put(Settings.FEED_VIDEOS_UNDER_BAR, "shorter_stay");
+        }
+        updates.put(Settings.ONLY_FULL_VIDEOS_UNDER_BARS, false);
         return filled ? 1 : 0;
     }
 

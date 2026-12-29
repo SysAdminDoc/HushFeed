@@ -80,7 +80,7 @@ public class ShortPictureOverBarTest {
         PausedProcess.set(false);
         for (Setting<?> setting : new Setting<?>[] {Settings.SEE_THROUGH_BOTTOM_BAR,
                 Settings.SEE_THROUGH_STATUS_BAR, Settings.HIDE_STATUS_BAR, Settings.FIT_VIDEO_TO_SCREEN,
-                Settings.FIT_BELOW_TOP_TABS, Settings.ONLY_FULL_VIDEOS_UNDER_BARS, Settings.FLOATING_BOTTOM_BAR}) setting.resetToDefault();
+                Settings.FIT_BELOW_TOP_TABS, Settings.FEED_VIDEOS_UNDER_BAR, Settings.FLOATING_BOTTOM_BAR}) setting.resetToDefault();
         feed.settle();
         boolean back = feed.asTikTokHasIt();
         SettingsStatus.videoFitEnabled = fits;

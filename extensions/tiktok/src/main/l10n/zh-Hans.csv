@@ -3620,8 +3620,6 @@ Comments today: %1$d,今日评论：%1$d
 %1$d likes in the last hour. Slow down.,过去一小时点赞 %1$d 次。慢一点.
 %1$d follows in the last hour. Slow down.,过去一小时关注 %1$d 次。慢一点.
 %1$d comments in the last hour. Slow down.,过去一小时评论 %1$d 次。慢一点.
-Only videos that fill the screen go under the bars,只有填满屏幕的视频才延伸到栏下
-"A video shorter than the screen stays between the status bar and the tabs on the main feed, the way TikTok shows it on an iPhone. A taller one still runs on under them. Needs See-through bottom bar.",在主信息流中，比屏幕短的视频会停在状态栏和选项卡之间，就像 TikTok 在 iPhone 上显示的那样。更高的视频仍会延伸到它们下面。需要透明底栏.
 Presets,预设
 Apply a preset,应用预设
 "Viewer, Privacy, Creator, Research or one of yours. Only its own settings change, and you see each change first.",观众、隐私、创作者、研究，或你自己的预设。只改动它自己的设置，每项改动都会先给你看.
@@ -4208,3 +4206,8 @@ Undo message changes,撤销消息更改
 Every message you changed on this phone shows its own text and side again.,你在本机更改过的每条消息都会重新显示其原文和原本的一侧.
 Nothing has been changed,没有更改任何消息
 Undone: %1$d. Open the chat again to see it.,已撤销：%1$d。请重新打开聊天查看.
+Videos under the bar,栏下的视频
+All go under,全部延伸到栏下
+Only ones that fill the screen,仅填满屏幕的
+None go under,都不延伸到栏下
+"Which videos run on under the see-through bar on the main feed. Only ones that fill the screen keeps a shorter video between the status bar and the tabs, the way TikTok shows it on an iPhone. None go under leaves every video where a solid bar has it, and only the bar turns see-through. Needs See-through bottom bar.",在主信息流中，哪些视频延伸到透明栏下。“仅填满屏幕的”会让较短的视频停在状态栏和选项卡之间，就像 TikTok 在 iPhone 上显示的那样。“都不延伸到栏下”会让每个视频留在普通底栏时的位置，只有底栏变透明。需要透明底栏.

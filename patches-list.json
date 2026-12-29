@@ -12872,6 +12872,78 @@
       ]
     },
     {
+      "name": "Remove chosen permissions",
+      "description": "Takes the permissions you list, like READ_CONTACTS or ACCESS_FINE_LOCATION, out of TikTok, so Android never asks you for them or grants them. Type them in this patch's options, separated by commas. INTERNET and the ones Hushfeed's own patches add can't be taken out. It needs little memory to patch: on its own it fits in 384 MB. TikTok can close when it reaches for one you took away.",
+      "category": "Privacy",
+      "use": false,
+      "dependencies": [
+        "Patch"
+      ],
+      "compatiblePackages": {
+        "com.zhiliaoapp.musically": [
+          "48.4.2"
+        ],
+        "com.zhiliaoapp.musically.go": [
+          "47.8.2"
+        ]
+      },
+      "compatibility": [
+        {
+          "name": "TikTok",
+          "packageName": "com.zhiliaoapp.musically",
+          "description": null,
+          "appIconColor": 16657493,
+          "signatures": [
+            "9041803e91bcb814b4b4399fb5c85a91640b755e5e8ba76813814bf4cf2ab5ba"
+          ],
+          "targets": [
+            {
+              "version": "48.4.2",
+              "experimental": false,
+              "versionCodes": {
+                "ARM64_V8A": 2024804020,
+                "ARMEABI_V7A": 2024804020,
+                "X86": 2024804020,
+                "X86_64": 2024804020
+              }
+            }
+          ]
+        },
+        {
+          "name": "TikTok Lite",
+          "packageName": "com.zhiliaoapp.musically.go",
+          "description": null,
+          "appIconColor": 16657493,
+          "signatures": [
+            "d7811ec4166fea6cc720ba66699dc84b584ac9e6986613a76d4e43d8cbe32b27"
+          ],
+          "targets": [
+            {
+              "version": "47.8.2",
+              "experimental": false,
+              "versionCodes": {
+                "ARM64_V8A": 470802,
+                "ARMEABI_V7A": 470802,
+                "X86": 470802,
+                "X86_64": 470802
+              }
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "key": "permissions",
+          "title": "Permissions",
+          "description": "Permission names separated by commas. A short name like READ_CONTACTS means android.permission.READ_CONTACTS.",
+          "required": true,
+          "type": "kotlin.String",
+          "default": "",
+          "values": null
+        }
+      ]
+    },
+    {
       "name": "Remove content credential and card scanner assets",
       "description": "Removes TikTok's payment card scanner and content credential files, saving about 11 MB of storage. Anything in TikTok that needs them may stop working. Only patching again without it brings them back.",
       "category": "Performance",

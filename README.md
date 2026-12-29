@@ -25,14 +25,14 @@ Hushfeed is a set of [Morphe](https://github.com/MorpheApp/morphe-manager) patch
 
 Most switches start off, so a freshly patched TikTok looks and works the way it ships until you turn something on. What changed in each version is in the [changelog](CHANGELOG.md).
 
-**[Add Hushfeed to Morphe](https://morphe.software/add-source?github=SysAdminDoc%2Fhushfeed)** | [Download the latest bundle](https://github.com/SysAdminDoc/hushfeed/releases/latest) | [Browse all 169 patches](#patches)
+**[Add Hushfeed to Morphe](https://morphe.software/add-source?github=SysAdminDoc%2Fhushfeed)** | [Download the latest bundle](https://github.com/SysAdminDoc/hushfeed/releases/latest) | [Browse all 170 patches](#patches)
 
 > [!IMPORTANT]
 > Hushfeed targets the global TikTok package, `com.zhiliaoapp.musically`, version [48.3.3](https://www.apkmirror.com/apk/tiktok-pte-ltd/tik-tok-including-musical-ly/tiktok-videos-shop-live-48-3-3-release/). Patch that exact build, as the bundle or the APK ([step 1](#install) says which). See [Supported target](#supported-target) for the build details.
 
 Hushfeed v0.90.0 contains 167 patches for TikTok 48.3.3. New in this one: Story circles sorted newest first for everyone you follow, a bottom bar that slides away on every tab, slower swipes, centered tall videos, and a lot of fixes for reports about 0.89.0. It needs Morphe Manager 2.12.0 or newer.
 
-The main branch contains 169 patches, v0.90.0's set plus `Decode videos at low priority`.
+The main branch contains 170 patches, v0.90.0's set plus `Decode videos at low priority` and `Remove chosen permissions`.
 
 ## What it changes
 
@@ -260,6 +260,7 @@ Simple mode in Morphe Manager selects 150 of the 167 patches for TikTok. Each ro
 | `Region spoof` | Makes TikTok's region and time zone match the country you set for SIM spoof. It changes every region check, sign-in included, and its store region switch is experimental, so it isn't picked for you. Starts off. Turn it on in Hushfeed settings > Region. TikTok can see this one. Its `LIVE feed countries` row asks the LIVE feed for rooms from the countries you list, with or without the switches. |
 | `Remember clear display` | Keeps clear display, TikTok's mode that hides the buttons over a video, on as you swipe to the next video (`Keep Clear display across videos` turns that part off). It can also turn on by itself after a delay you pick, which starts off in Hushfeed settings > Feed screen. When clear display ends, the Following stories bubble TikTok hid comes back too. In TikTok Lite, it keeps clear display on as you swipe. |
 | `Remove avatar rings` | Takes the story and LIVE rings off profile pictures, so tapping a picture opens the profile instead of a story or LIVE. It can also open a LIVE creator's Story from their profile picture or their chat in the Inbox. Starts off. Turn it on in Hushfeed settings > Feed screen. |
+| `Remove chosen permissions` | Takes the permissions you list, like READ_CONTACTS or ACCESS_FINE_LOCATION, out of TikTok, so Android never asks you for them or grants them. Type them in this patch's options, separated by commas. INTERNET and the ones Hushfeed's own patches add can't be taken out. It needs little memory to patch: on its own it fits in 384 MB. TikTok can close when it reaches for one you took away. Only patching again without it brings them back. |
 | `Remove content credential and card scanner assets` | Removes TikTok's payment card scanner and content credential files, saving about 11 MB of storage. Anything in TikTok that needs them may stop working. Only patching again without it brings them back. |
 | `Remove creation tools` | Removes two effects engine libraries TikTok doesn't load for the camera, effects, Retouch or the video editor, saving about 45 MB. Those all keep working. If a creation tool ever closes TikTok, repatch without this one. |
 | `Remove LIVE extras` | Removes the script for games inside LIVEs and turns off animated gift effects. It saves very little space. The catch: LIVE games and animated gifts may stop working. Co-hosting, joining a LIVE as a guest, invitations and battle scores aren't touched. |

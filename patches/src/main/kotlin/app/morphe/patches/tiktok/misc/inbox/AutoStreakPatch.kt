@@ -434,6 +434,17 @@ private fun Element.child(tag: String, attributes: Map<String, String>): Element
 }
 
 /**
+ * What an alarm needs to come on time and to survive a reboot, each with the last API level that
+ * asks for it, or null. Exact alarms are asked for by name below Android 13, where it is granted
+ * on install, and in the alarm-clock form from 13 on, which is granted without a prompt.
+ */
+internal val AUTO_STREAK_PERMISSIONS = mapOf(
+    "android.permission.RECEIVE_BOOT_COMPLETED" to null,
+    "android.permission.SCHEDULE_EXACT_ALARM" to "32",
+    "android.permission.USE_EXACT_ALARM" to null,
+)
+
+/**
  * The alarm's receiver, declared switched off so it starts nothing until the streak is turned
  * on, and the permissions an alarm needs to come on time and to survive a reboot.
  */
@@ -444,13 +455,7 @@ private val autoStreakManifestPatch = patch {
             val declared = (0 until xml.getElementsByTagName("uses-permission").length)
                 .map { (xml.getElementsByTagName("uses-permission").item(it) as Element).getAttribute("android:name") }
                 .toSet()
-            // Exact alarms: asked for by name below Android 13, where it is granted on install,
-            // and the alarm-clock form from 13 on, which is granted without a prompt.
-            mapOf(
-                "android.permission.RECEIVE_BOOT_COMPLETED" to null,
-                "android.permission.SCHEDULE_EXACT_ALARM" to "32",
-                "android.permission.USE_EXACT_ALARM" to null,
-            ).forEach { (permission, maxSdk) ->
+            AUTO_STREAK_PERMISSIONS.forEach { (permission, maxSdk) ->
                 if (permission in declared) return@forEach
                 val attributes = mutableMapOf("android:name" to permission)
                 if (maxSdk != null) attributes["android:maxSdkVersion"] = maxSdk

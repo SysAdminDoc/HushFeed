@@ -137,7 +137,7 @@ public class RuntimePatchListTest {
                                 || source.startsWith(RELEASE_THEN_END, call.end())));
             }
         }
-        assertEquals(new TreeSet<>(Arrays.asList("accentColor", "changeAppName", "customLauncherIcon", "trustUserCertificates",
+        assertEquals(new TreeSet<>(Arrays.asList("accentColor", "changeAppName", "customLauncherIcon", "removePermissions", "trustUserCertificates",
                 "voiceToolsDebloat")), applied);
     }
 

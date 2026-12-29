@@ -14638,6 +14638,35 @@
   "notes": "Whether a ring exists to remove depends on whether the creator in the feed has a story or is live right then, which the test account cannot cause, so the runtime effect is review only. The Probe 'finddesc' / 'views' actions have no stable id for the ring (it is a drawable on the avatar). The hook returns 0 from User.getStoryStatus and filters the author-live and User.isLive reads, so it is mostly proved by the injected calls plus the diagnostic registration. 'story-status-answer' reads the hook itself: videoinfo's storyStatus=<stored>/<getter> on a creator with a story (a cyan ring was served on 2026-10-16). If it answers storyStatus=null/..., the stored field was renamed: find User's int field behind getStoryStatus in the dex and update the probe. ring-gone swipes to a creator with a story before each shot (videoinfo storyStatus 1 or more, up to 20 swipes, else inconclusive), since the feed's first video rarely has one (2026-10-16)."
  },
  {
+  "name": "Remove chosen permissions",
+  "category": "Privacy",
+  "default": false,
+  "kind": "static",
+  "source": [
+   "patches/src/main/kotlin/app/morphe/patches/tiktok/privacy/RemovePermissionsPatch.kt"
+  ],
+  "settings": [],
+  "surface": "apk",
+  "checks": [
+   {
+    "id": "manifest-permission-gone",
+    "what": "A build patched with permissions=READ_CONTACTS asks for no READ_CONTACTS, and still asks for INTERNET.",
+    "buildOptions": [
+     "Remove chosen permissions|permissions=READ_CONTACTS"
+    ],
+    "steps": [
+     {
+      "apk": "manifest",
+      "expect": "android\\.permission\\.INTERNET",
+      "expectNot": "android\\.permission\\.READ_CONTACTS"
+     }
+    ],
+    "auto": true
+   }
+  ],
+  "notes": "Needs a build made with the option (scripts/patch-for-device.ps1 -Option 'Remove chosen permissions|permissions=READ_CONTACTS'), into tiktok-<version>-options.json; a plain build doesn't select this patch. The manifest check runs against the patched APK with aapt2, no device. What TikTok does without a permission it asks for is up to TikTok: a dangerous one reads as denied, a normal one it uses can close the app."
+ },
+ {
   "name": "Remove content credential and card scanner assets",
   "category": "Performance",
   "default": false,

@@ -9,6 +9,7 @@ import android.content.Context;
 import android.content.ContextWrapper;
 import android.view.View;
 
+import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.Utils;
 import app.morphe.extension.tiktok.blockauthor.FeedVisibility;
 import app.morphe.extension.tiktok.settings.Settings;
@@ -42,6 +43,8 @@ public final class FinishLastVideo {
     /** The video being finished, or null. Read on every touch the pager sees, so volatile only. */
     private static volatile String finishing;
     private static volatile long startedAt;
+    /** Why the feed's swipe was last held, or null since it last wasn't. */
+    private static volatile String heldFor;
 
     private FinishLastVideo() {
     }
@@ -130,12 +133,30 @@ public final class FinishLastVideo {
         // came up in. Another top tab or the Friends tab is a pager of its own, and one that
         // opens on something that isn't a video keeps its swipe.
         boolean alone = !waiting && !locked && FeedLock.linkVideoAlone();
-        if (!waiting && !locked && !alone) return false;
+        if (!waiting && !locked && !alone) return told(null);
         Activity activity = activityOf(pager.getContext());
-        if (activity == null || !MAIN_ACTIVITY.equals(activity.getClass().getName())) return false;
-        if (alone) return FeedLock.holdsAloneSwipe(pager);
+        if (activity == null || !MAIN_ACTIVITY.equals(activity.getClass().getName())) return told(null);
+        if (alone) return told(FeedLock.holdsAloneSwipe(pager) ? "a shared video plays alone" : null);
         // The feed lock turns the same swipe down, on the recommendation feed only.
-        return waiting ? FeedVisibility.isOnFeed(activity) : FeedLock.holdsSwipe(activity);
+        if (waiting) return told(FeedVisibility.isOnFeed(activity) ? "the last video plays to its end before the hold" : null);
+        return told(FeedLock.holdsSwipe(activity) ? "the feed lock is on" : null);
+    }
+
+    /**
+     * Notes once per reason that the feed's swipe is held, since a held swipe looks like a feed
+     * that ran out (#761). Answers whether it's held.
+     */
+    private static boolean told(String reason) {
+        String last = heldFor;
+        if (reason == null) {
+            if (last != null) heldFor = null;
+            return false;
+        }
+        if (!reason.equals(last)) {
+            heldFor = reason;
+            Logger.printDebug(() -> "The feed's swipe is held: " + reason);
+        }
+        return true;
     }
 
     private static Activity activityOf(Context context) {
@@ -149,5 +170,6 @@ public final class FinishLastVideo {
     static void resetForTests() {
         finishing = null;
         startedAt = 0;
+        heldFor = null;
     }
 }

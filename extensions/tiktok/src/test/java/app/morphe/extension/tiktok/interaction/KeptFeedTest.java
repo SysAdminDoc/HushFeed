@@ -200,88 +200,89 @@ public class KeptFeedTest {
         assertEquals(1, panel.moves.size());
     }
 
-    /** TikTok swiped out of Recents keeps its process, and only asks for a cached list once in it. */
-    @Test
-    public void closingTikTokWithoutEndingItsProcessBringsTheListBack() throws Exception {
-        KeptFeed.replacesColdStart();
-        assertNull("the start before it had nothing kept", KeptFeed.coldStart(null));
-        leaveAt(videos(0, 79), 40);
-        assertFalse("TikTok is only in the background", KeptFeed.opensAgain());
-        main.destroy();
-        assertTrue("TikTok wouldn't ask for the list again", KeptFeed.opensAgain());
-
-        FeedItemList list = (FeedItemList) KeptFeed.coldStart(null);
-        assertEquals(ids(videos(20, 70)), ids(list.items));
-        assertFalse("it would take the list twice", KeptFeed.opensAgain());
-        main = Robolectric.buildActivity(Activity.class).setup();
-        Utils.setActivity(main.get());
-        shown = new Panel(new ArrayList<>(list.items), 20);
-        KeptFeed.arrived(shown, list.items, "moveTo");
-        assertEquals(List.of("20 false"), shown.moves);
-
-        // Closed again on the same video, with the same videos around it.
-        assertFalse(KeptFeed.file().exists());
-        main.pause().stop().destroy();
-        assertTrue(KeptFeed.opensAgain());
-        assertEquals("the write was still going", ids(videos(20, 70)), ids(((FeedItemList) KeptFeed.coldStart(null)).items));
+    /** What TikTok stashes as For You closes: the videos below the one on screen, in a copy of its last page. */
+    private static FeedItemList stash(List<Aweme> videos, int current) {
+        FeedItemList unwatched = new FeedItemList();
+        unwatched.items = new ArrayList<>(videos.subList(current + 1, videos.size()));
+        unwatched.hasMore = 1;
+        unwatched.cursor = 4242;
+        return unwatched;
     }
 
-    /** Swiped out of Recents, TikTok came back with the videos it had stashed and not with the list (#761). */
+    /**
+     * #761 on the S22: TikTok swiped out of Recents kept its process, and the list put back as a
+     * cold start list there stuck on its last video, since TikTok's first page from the server went
+     * in above it. A process that lives on opens with its stash, a page of TikTok's own, so the kept
+     * videos go in front of it there and the next page still comes from the same cursor.
+     */
     @Test
-    public void whatTikTokStashesAsItClosesDoesntTakeTheListsPlace() throws Exception {
-        FeedItemList unwatched = new FeedItemList();
-        leaveAt(videos(0, 79), 40);
-        assertFalse("TikTok is only in the background", KeptFeed.keepsItsOwn(unwatched));
-        main.destroy();
-        assertTrue("the stash would answer the next request", KeptFeed.keepsItsOwn(unwatched));
-        assertFalse("TikTok couldn't empty its stash", KeptFeed.keepsItsOwn(null));
+    public void closingTikTokWithoutEndingItsProcessOpensWhereItWasAndKeepsLoading() throws Exception {
+        List<Aweme> feed = videos(0, 79);
+        leaveAt(feed, 40);
+        FeedItemList unwatched = stash(feed, 40);
+        KeptFeed.stashes(unwatched);
+        assertEquals("TikTok is only in the background", ids(videos(41, 79)), ids(unwatched.items));
 
-        assertEquals(ids(videos(20, 70)), ids(((FeedItemList) KeptFeed.coldStart(null)).items));
-        assertFalse("the list is back already", KeptFeed.keepsItsOwn(unwatched));
+        main.destroy();
+        KeptFeed.stashes(unwatched);
+        assertEquals("20 above the one on screen, it, and all below", ids(videos(20, 79)), ids(unwatched.items));
+        assertEquals("the next page comes from TikTok's own cursor", 4242, unwatched.cursor);
+        assertEquals("and TikTok still asks for it", 1, unwatched.hasMore);
+        KeptFeed.stashes(null);
 
         main = Robolectric.buildActivity(Activity.class).setup();
         Utils.setActivity(main.get());
-        show(videos(0, 79), 41);
-        main.pause().stop().destroy();
-        assertTrue("the write was still going", KeptFeed.keepsItsOwn(unwatched));
+        shown = new Panel(new ArrayList<>(unwatched.items), 0);
+        KeptFeed.arrived(shown, unwatched.items, "moveTo");
+        assertEquals("v40, without scrolling there", List.of("20 false"), shown.moves);
+        KeptFeed.arrived(shown, shown.videos, "moveTo");
+        assertEquals("a refresh afterwards is TikTok's own", 1, shown.moves.size());
     }
 
+    /** #761: the video swiped away on was a For You LIVE preview, which isn't kept. */
     @Test
-    public void withNoListOfItsOwnTikToksStashStays() throws Exception {
-        FeedItemList unwatched = new FeedItemList();
-        leaveAt(videos(0, 9), 4);
+    public void aLiveOnScreenAsTikTokClosesOpensAtTheVideoAfterIt() throws Exception {
+        List<Aweme> feed = videos(0, 9);
+        feed.set(5, new Video("live5", "live"));
+        leaveAt(feed, 5);
         main.destroy();
-        Settings.KEEP_FOR_YOU_LIST.save(false);
-        assertFalse("the option is off", KeptFeed.keepsItsOwn(unwatched));
-        Settings.KEEP_FOR_YOU_LIST.save(true);
-        assertTrue(KeptFeed.keepsItsOwn(unwatched));
-        assertTrue(KeptFeed.file().delete());
-        assertFalse("nothing was kept", KeptFeed.keepsItsOwn(unwatched));
+        FeedItemList unwatched = stash(feed, 5);
+        KeptFeed.stashes(unwatched);
+        assertEquals(List.of("v0", "v1", "v2", "v3", "v4", "v6", "v7", "v8", "v9"), ids(unwatched.items));
+
+        Panel panel = new Panel(new ArrayList<>(unwatched.items), 0);
+        KeptFeed.arrived(panel, unwatched.items, "moveTo");
+        assertEquals("v6", List.of("5 false"), panel.moves);
     }
 
     @Test
-    public void onlyTikTokClosingCountsAsClosing() throws Exception {
-        leaveAt(videos(0, 9), 4);
+    public void onlyTikTokClosingFillsTheStash() throws Exception {
+        List<Aweme> feed = videos(0, 9);
+        leaveAt(feed, 4);
         ActivityController<Activity> profile = Robolectric.buildActivity(Activity.class).setup();
         profile.pause().stop().destroy();
-        assertFalse("another screen closed", KeptFeed.opensAgain());
+        FeedItemList unwatched = stash(feed, 4);
+        KeptFeed.stashes(unwatched);
+        assertEquals("another screen closed", ids(videos(5, 9)), ids(unwatched.items));
 
         main.start().resume();
         main.recreate();
-        assertFalse("the phone was turned", KeptFeed.opensAgain());
+        KeptFeed.stashes(unwatched);
+        assertEquals("the phone was turned", ids(videos(5, 9)), ids(unwatched.items));
     }
 
     @Test
-    public void withTheOptionOffTikTokIsntAskedAgain() throws Exception {
-        leaveAt(videos(0, 9), 4);
-        main.destroy();
+    public void withTheOptionOffTikToksStashStaysItsOwn() throws Exception {
+        List<Aweme> feed = videos(0, 9);
+        leaveAt(feed, 4);
         Settings.KEEP_FOR_YOU_LIST.save(false);
-        assertFalse(KeptFeed.opensAgain());
-        // For You opened without the list, so turning it on now has nothing to bring back.
-        Panel panel = new Panel(videos(20, 29), 0);
-        KeptFeed.arrived(panel, panel.videos, "moveTo");
-        Settings.KEEP_FOR_YOU_LIST.save(true);
-        assertFalse(KeptFeed.opensAgain());
+        main.destroy();
+        FeedItemList unwatched = stash(feed, 4);
+        KeptFeed.stashes(unwatched);
+        assertEquals(ids(videos(5, 9)), ids(unwatched.items));
+
+        Panel panel = new Panel(new ArrayList<>(unwatched.items), 0);
+        KeptFeed.arrived(panel, unwatched.items, "moveTo");
         assertEquals(List.of(), panel.moves);
     }
 

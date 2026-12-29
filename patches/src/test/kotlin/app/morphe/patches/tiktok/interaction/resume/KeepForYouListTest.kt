@@ -22,16 +22,15 @@ import app.morphe.takes
 import app.morphe.util.getReference
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
-import com.android.tools.smali.dexlib2.builder.BuilderOffsetInstruction
 import com.android.tools.smali.dexlib2.iface.ClassDef
 import com.android.tools.smali.dexlib2.iface.Method
 import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.OffsetInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import com.android.tools.smali.dexlib2.iface.reference.StringReference
-import com.android.tools.smali.dexlib2.iface.reference.TypeReference
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -72,15 +71,13 @@ class KeepForYouListTest {
             val take = MutableMethod(stockTake)
             val delivery = MutableMethod(stockDelivery)
             val byType = classes.associateBy { it.type }
-            val stockRequest = classes.the(FeedCacheRequestFingerprint, version)
-            val request = MutableMethod(stockRequest)
             val stockStash = classes.the(UnwatchedFeedStashFingerprint, version)
             val stash = MutableMethod(stockStash)
             val stockPager = classes.the(FeedPagerPageSelectedFingerprint, version)
             val pager = MutableMethod(stockPager)
             val stockFetch = classes.the(MainFeedResponseFingerprint, version)
             val fetch = MutableMethod(stockFetch)
-            prepareKeepForYouList(load, take, delivery, move, request, stash, pager, fetch)()
+            prepareKeepForYouList(load, take, delivery, move, stash, pager, fetch)()
 
             // The pull type is the request's second number, as TikTok's own constructor takes them,
             // and it's read before anything else runs.
@@ -139,45 +136,19 @@ class KeepForYouListTest {
             assertEquals("$extension->arrived(Ljava/lang/Object;Ljava/util/List;Ljava/lang/String;)V",
                 deliveryCode[handoff + 2].getReference<MethodReference>()?.smali())
 
-            // TikTok asks for the cached list again after it was closed, for the plain first
-            // request only: past its tests for a page, a pull, a linked video and a web address.
-            val stockRequestCode = stockRequest.code()
-            val requestCode = request.code()
-            val again = requestCode.indexOfFirst { it.getReference<MethodReference>()?.definingClass == extension }
-            assertEquals("$extension->opensAgain()Z", requestCode[again].getReference<MethodReference>()?.smali())
-            assertEquals(listOf(Opcode.MOVE_RESULT, Opcode.IF_EQZ, Opcode.CONST_4, Opcode.SPUT_BOOLEAN, Opcode.SPUT_BOOLEAN),
-                requestCode.subList(again + 1, again + 6).map { it.opcode })
-            assertEquals("no: TikTok's own instruction", again + 6,
-                (requestCode[again + 2] as BuilderOffsetInstruction).target.location.index)
-            assertEquals(stockRequestCode.map { it.opcode.kind() },
-                (requestCode.take(again) + requestCode.drop(again + 6)).map { it.opcode.kind() })
-            val tests = stockRequestCode.subList(0, again).filter { it.opcode == Opcode.IF_EQZ || it.opcode == Opcode.IF_NEZ }
-            assertEquals("$version: what comes right before it",
-                listOf(Opcode.IF_NEZ, Opcode.IF_NEZ, Opcode.IF_EQZ, Opcode.IF_EQZ), tests.takeLast(4).map { it.opcode })
-            // Both flags are the ones TikTok sets as it makes the task that takes the list.
-            val task = stockRequestCode.withIndex().first { (i, it) ->
-                i >= again && it.opcode == Opcode.NEW_INSTANCE &&
-                    byType[it.getReference<TypeReference>()?.type]?.methods?.any { method ->
-                        method.implementation?.instructions?.any { call ->
-                            call.getReference<MethodReference>()?.smali() == "${stockTake.definingClass}->${stockTake.name}()${stockTake.returnType}"
-                        } == true
-                    } == true
-            }.index
-            val set = stockRequestCode.subList(again, task).filter { it.opcode == Opcode.SPUT_BOOLEAN }
-                .map { it.getReference<FieldReference>()!!.name }.toSet()
-            assertEquals("$version: the flags TikTok sets", set,
-                requestCode.subList(again + 4, again + 6).map { it.getReference<FieldReference>()!!.name }.toSet())
-            assertEquals(2, set.size)
-
-            // The videos nobody saw stay out of TikTok's stash, before the method keeps any of them.
+            // The extension sees the stash before TikTok keeps it, and TikTok keeps it either way:
+            // it's a copy of the feed's last page, so the next page comes from its cursor (#761).
             val stashCode = stash.code()
-            assertEquals("$extension->keepsItsOwn(Ljava/lang/Object;)Z", stashCode[0].getReference<MethodReference>()?.smali())
+            assertEquals("$extension->stashes(Ljava/lang/Object;)V", stashCode[0].getReference<MethodReference>()?.smali())
             assertEquals("$version: the list it was handed", stockStash.implementation!!.registerCount - 1,
                 (stashCode[0] as FiveRegisterInstruction).registerC)
-            assertEquals(listOf(Opcode.MOVE_RESULT, Opcode.IF_EQZ, Opcode.RETURN_VOID), stashCode.subList(1, 4).map { it.opcode })
-            assertEquals("no: TikTok's own first instruction", 4,
-                (stashCode[2] as BuilderOffsetInstruction).target.location.index)
-            assertEquals(stockStash.code().map { it.opcode }, stashCode.drop(4).map { it.opcode })
+            assertEquals(stockStash.code().map { it.opcode }, stashCode.drop(1).map { it.opcode })
+            assertTrue("$version: nothing branches onto the stash's first instruction",
+                stockStash.code().none { it is OffsetInstruction })
+            // What the stash holds is what the next first request answers with.
+            val preload = byType.getValue(stockStash.definingClass).methods.single { it.name == "getData" }
+            assertTrue("$version: the stash is the preloaded page",
+                preload.code().any { it.getReference<StringReference>()?.string == "feed_response_from_nuj_preload" })
             // For You's close is what fills it, and every other caller only empties it.
             val holder = byType.getValue(stockStash.definingClass)
             val writes = classes.flatMap { it.methods }.filter { method ->
@@ -197,7 +168,7 @@ class KeepForYouListTest {
                 closing.map { "${it.definingClass}->${it.name}" })
 
             for ((stock, patched) in listOf(stockLoad to load, stockTake to take, stockDelivery to delivery,
-                stockRequest to request, stockStash to stash)) {
+                stockStash to stash)) {
                 assertEquals("$version: ${stock.name} takes what its registers hold",
                     BridgeTypeFlow.check(stock).map { it.message }, BridgeTypeFlow.check(patched).map { it.message })
             }
@@ -217,7 +188,6 @@ class KeepForYouListTest {
                         MutableMethod(classes.the(ColdStartListTakeFingerprint, version)),
                         delivery,
                         classes.the(FeedPanelMoveFingerprint, version),
-                        MutableMethod(classes.the(FeedCacheRequestFingerprint, version)),
                         MutableMethod(classes.the(UnwatchedFeedStashFingerprint, version)),
                         MutableMethod(classes.the(FeedPagerPageSelectedFingerprint, version)),
                         MutableMethod(classes.the(MainFeedResponseFingerprint, version)),

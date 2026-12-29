@@ -5,7 +5,6 @@
 package app.morphe.patches.tiktok.interaction.resume
 
 import app.morphe.patcher.Fingerprint
-import app.morphe.patcher.StringComparisonType
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.string
@@ -18,7 +17,6 @@ import app.morphe.util.addInstructionsWithLabels
 import app.morphe.util.getReference
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
-import com.android.tools.smali.dexlib2.builder.BuilderOffsetInstruction
 import com.android.tools.smali.dexlib2.iface.Method
 import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
@@ -44,17 +42,6 @@ internal object ColdStartListTakeFingerprint : Fingerprint(
     parameters = emptyList(),
     filters = listOf(string("filterCacheByUid "), string("tryUseCache list size ")),
     custom = { method, _ -> AccessFlags.STATIC.isSet(method.accessFlags) },
-)
-
-/** Sends a For You request, asking for the cached list first when it's the process's first one. */
-internal object FeedCacheRequestFingerprint : Fingerprint(
-    returnType = "V",
-    // Both end in a full-width colon.
-    filters = listOf(
-        string("!isFeedCacheLoaded", StringComparisonType.STARTS_WITH),
-        string(" ,useLocalCacheState", StringComparisonType.STARTS_WITH),
-    ),
-    custom = { method, _ -> method.parameterTypes.size == 1 && !AccessFlags.STATIC.isSet(method.accessFlags) },
 )
 
 /**
@@ -91,13 +78,12 @@ internal object FeedPanelMoveFingerprint : Fingerprint(
  * adds the page from the server below it. [delivery] is where the pager goes to the kept video,
  * after the panel has the list and before the list is drawn.
  *
- * TikTok remembers in two static flags that it asked for the cached list, and a process that
- * outlives the app's screen never asks again. [request] forgets both when the app was closed
- * since, for the plain first request only: past the tests for a page, a pull and a linked video.
- *
- * As For You closes, TikTok stashes the videos nobody saw, and the next first request takes them
- * before it asks for anything. [stash] is where they go in, and stays empty while the extension has
- * a list of its own. TikTok empties it through the same method, with null.
+ * A process that outlives the app's screen never asks for the cached list again. As For You
+ * closes, TikTok stashes the videos nobody saw in a copy of its last page, and the next first
+ * request in that process takes the stash as its page. [stash] is where they go in, and where the
+ * extension puts the kept videos above and the one on screen in front of them, so the feed opens
+ * where it was and loads on from that page's cursor. TikTok empties it through the same method,
+ * with null.
  *
  * [pager] is TikTok's video pager telling its listeners it went to another page. That's where the
  * extension hears the reader moved on, so the place is on the phone before the app is closed (#789).
@@ -113,14 +99,12 @@ internal fun prepareKeepForYouList(
     take: MutableMethod,
     delivery: MutableMethod,
     move: Method,
-    request: MutableMethod,
     stash: MutableMethod,
     pager: MutableMethod,
     fetch: MutableMethod,
 ): () -> Unit {
     fun missing(what: String): Nothing = throw PatchException("$NAME: could not locate $what.")
     load.requireLocals(NAME, 1)
-    stash.requireLocals(NAME, 1)
     if (load.definingClass != take.definingClass) missing("one class that loads and hands over the cached list")
 
     val code = take.implementation?.instructions?.toList() ?: missing("the cached list's hand-over")
@@ -150,29 +134,6 @@ internal fun prepareKeepForYouList(
         missing("a scratch register after the For You handoff")
     }
 
-    val sending = request.implementation?.instructions?.toList() ?: missing("the For You request")
-    val said = sending.indexOfFirst { it.getReference<StringReference>()?.string?.startsWith("!isFeedCacheLoaded") == true }
-    val plain = (said - 1 downTo 2).firstOrNull { i ->
-        sending[i].opcode == Opcode.IF_EQZ && sending[i - 1].opcode == Opcode.MOVE_RESULT &&
-            sending[i - 2].getReference<MethodReference>()?.let {
-                it.definingClass == "Landroid/text/TextUtils;" && it.name == "isEmpty"
-            } == true
-    } ?: missing("the plain first request")
-    fun flag(i: Int) = sending[i].getReference<FieldReference>()
-        ?.takeIf { it.definingClass == request.definingClass && it.type == "Z" }
-    val asked = sending.indices.firstOrNull { it > said && sending[it].opcode == Opcode.SGET_BOOLEAN }
-        ?.let(::flag) ?: missing("whether the cached list was asked for")
-    val locked = sending.indices.firstOrNull { i ->
-        i > said && sending[i].opcode == Opcode.SGET_BOOLEAN && flag(i)?.name.let { it != null && it != asked.name }
-    }?.let(::flag) ?: missing("whether the request already waits for the cached list")
-    val scratch = (sending[plain] as OneRegisterInstruction).registerA
-    if (scratch > 15 || scratch in RegisterLiveness.of(request).liveInto(plain + 1)) {
-        missing("a scratch register before the cached list is asked for")
-    }
-    if (sending.any { (it as? BuilderOffsetInstruction)?.target?.location?.index == plain + 1 }) {
-        missing("the start of the cached list's part")
-    }
-
     // The request's first two numbers are the feed it's for and the pull it answers.
     val asking = fetch.parameterTypes.singleOrNull()?.toString() ?: missing("the feed request")
     val numbers = fetch.implementation?.instructions?.mapNotNull { instruction ->
@@ -192,28 +153,7 @@ internal fun prepareKeepForYouList(
             """,
         )
         pager.addInstructions(0, "invoke-static {}, $KEPT_FEED->pageSelected()V")
-        stash.addInstructionsWithLabels(
-            0,
-            """
-                invoke-static {p1}, $KEPT_FEED->keepsItsOwn(Ljava/lang/Object;)Z
-                move-result v0
-                if-eqz v0, :tiktok_stashes
-                return-void
-            """,
-            ExternalLabel("tiktok_stashes", stash.getInstruction(0)),
-        )
-        request.addInstructionsWithLabels(
-            plain + 1,
-            """
-                invoke-static {}, $KEPT_FEED->opensAgain()Z
-                move-result v$scratch
-                if-eqz v$scratch, :tiktok_asks
-                const/4 v$scratch, 0x0
-                sput-boolean v$scratch, ${asked.definingClass}->${asked.name}:Z
-                sput-boolean v$scratch, ${locked.definingClass}->${locked.name}:Z
-            """,
-            ExternalLabel("tiktok_asks", request.getInstruction(plain + 1)),
-        )
+        stash.addInstructions(0, "invoke-static {p1}, $KEPT_FEED->stashes(Ljava/lang/Object;)V")
         delivery.addInstructions(
             handoff + 1,
             """

@@ -27,6 +27,7 @@ import org.robolectric.RuntimeEnvironment;
 import org.robolectric.Shadows;
 import org.robolectric.android.controller.ActivityController;
 import org.robolectric.annotation.Config;
+import org.robolectric.annotation.GraphicsMode;
 import org.robolectric.util.ReflectionHelpers;
 
 import java.util.Arrays;
@@ -339,6 +340,67 @@ public class BottomBarEditorPreferenceTest {
         assertBar("HOME", "FRIENDS", "PUBLISH", "INBOX", "PROFILE");
         assertTrue(editor.names().isEmpty());
         assertTrue(dialog.isShowing());
+    }
+
+    @Test @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(sdk = 35, qualifiers = "w411dp-h960dp")
+    public void everyButtonShowsInFullOnATallPhone() {
+        assertEveryButtonShows();
+        View options = editor.getChildAt(editor.getChildCount() - 1);
+        assertTrue("the options have " + options.getHeight(), options.getHeight() >= 104);
+        editor.setNames(Collections.singletonMap("PUBLISH", "Abcdefghijklmnopqrstuvwxyzabcd"));
+        assertEveryButtonShows();
+    }
+
+    @Test @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(sdk = 35, qualifiers = "w360dp-h780dp")
+    public void everyButtonShowsInFullOnASmallPhone() {
+        assertEveryButtonShows();
+    }
+
+    @Test @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(sdk = 35, qualifiers = "w750dp-h830dp")
+    public void everyButtonShowsInFullUnfolded() {
+        assertEveryButtonShows();
+    }
+
+    /** There's no room for them all here. The bar stays in view and the rest scrolls above it. */
+    @Test @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(sdk = 35, qualifiers = "w960dp-h411dp-land")
+    public void theBarStaysInViewOnAPhoneOnItsSide() {
+        layOutOnScreen();
+        View strip = (View) tile("INBOX").getParent();
+        assertTrue(strip.getHeight() > 0 && strip.getBottom() <= editor.getHeight());
+        View scroll = editor.getChildAt(0);
+        assertTrue("no whole button in " + scroll.getHeight(), scroll.getHeight() >= tile("search").getHeight());
+        assertTrue("the options are out of reach", scroll.canScrollVertically(1));
+    }
+
+    /** With the usual bar, and with the fewest buttons it can have. */
+    private void assertEveryButtonShows() {
+        for (java.util.List<String> bar : Arrays.asList(editor.bar(), Arrays.asList("HOME", "PROFILE"))) {
+            editor.setBar(bar);
+            layOutOnScreen();
+            View scroll = editor.getChildAt(0);
+            int above = 0;
+            for (String key : BottomBarLayout.all()) {
+                if (bar.contains(key)) continue;
+                above++;
+                View tile = tile(key);
+                assertTrue(key + " ends at " + tile.getBottom() + " of " + scroll.getHeight(),
+                        tile.getHeight() > 0 && tile.getBottom() <= scroll.getHeight());
+            }
+            assertEquals(BottomBarLayout.all().size() - bar.size(), above);
+            View strip = (View) tile("HOME").getParent();
+            assertTrue("the bar is cut off", strip.getBottom() <= editor.getHeight());
+        }
+    }
+
+    /** As large as the window lets it be, less the phone's own bars. */
+    private void layOutOnScreen() {
+        idle();
+        android.util.DisplayMetrics screen = editor.getResources().getDisplayMetrics();
+        View decor = dialog.getWindow().getDecorView();
+        decor.measure(View.MeasureSpec.makeMeasureSpec(SettingsUi.dialogWidth(editor.getContext()), View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(screen.heightPixels - 57, View.MeasureSpec.AT_MOST));
+        decor.layout(0, 0, decor.getMeasuredWidth(), decor.getMeasuredHeight());
+        idle();
     }
 
     @Test public void aRecreatedScreenKeepsTheUnsavedBar() {

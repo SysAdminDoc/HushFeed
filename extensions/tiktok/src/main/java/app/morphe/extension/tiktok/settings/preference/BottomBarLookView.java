@@ -71,8 +71,8 @@ final class BottomBarLookView extends LinearLayout {
         String at(int step);
     }
 
-    /** A phone on its side keeps the room for the choices. */
-    private static final int LOW_WINDOW_DP = 480;
+    /** The video over the bar: enough for a pill and for its lens to swell when held. */
+    private static final int VIDEO_DP = 16;
 
     static final int TIKTOK = 0, SEE_THROUGH = 1, FLOATING = 2, GLASS = 3;
     private static final String[] BAR_STYLES = {"TikTok default", "See-through", "Floating", "Glass"};
@@ -108,8 +108,7 @@ final class BottomBarLookView extends LinearLayout {
         super(context);
         for (Setting<?> setting : settings()) values.put(setting, setting.savedValue());
         setOrientation(VERTICAL);
-        boolean low = context.getResources().getConfiguration().screenHeightDp < LOW_WINDOW_DP;
-        preview = new BottomBarPreview(context, low ? 16 : 64);
+        preview = new BottomBarPreview(context, VIDEO_DP);
         roundOff(preview);
         addView(preview, new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT));
 

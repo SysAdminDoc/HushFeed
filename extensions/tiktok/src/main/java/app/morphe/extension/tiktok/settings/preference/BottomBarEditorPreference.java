@@ -51,6 +51,8 @@ public final class BottomBarEditorPreference extends DialogPreference {
     private static final String DRAFT_LOOK = "look";
     private static final String DRAFT_SHOWS_LOOK = "shows_look";
 
+    static final int SIDE_DP = 22;
+
     /** Whether this build can change which buttons are on the bar. Without that there's only the look. */
     private final boolean arranges = SettingsStatus.feedNavigationEnabled;
     private BottomBarEditorView editor;
@@ -103,7 +105,7 @@ public final class BottomBarEditorPreference extends DialogPreference {
         Context context = getContext();
         LinearLayout root = new LinearLayout(context);
         root.setOrientation(LinearLayout.VERTICAL);
-        int padding = SettingsUi.dp(context, 22);
+        int padding = SettingsUi.dp(context, SIDE_DP);
         root.setPadding(padding, padding, padding, SettingsUi.dp(context, 8));
 
         look = new BottomBarLookView(context);

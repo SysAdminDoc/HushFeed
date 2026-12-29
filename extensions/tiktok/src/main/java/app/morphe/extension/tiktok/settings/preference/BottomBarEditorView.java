@@ -56,9 +56,12 @@ final class BottomBarEditorView extends LinearLayout {
     /** Shorter than Android's long press: the wait is only there to tell a drag from a scroll. */
     private static final int HOLD_MS = 180;
     private static final int SLIDE_MS = 160;
-    private static final int LOW_WINDOW_DP = 640;
-    /** How much of the screen the options can take before they scroll. */
-    private static final float OPTIONS_SHARE = 0.34f;
+    /** What the screen's own bars, the tabs, the help and the dialog's buttons take of its height. */
+    private static final int AROUND_DP = 270;
+    /** The least the options scroll in: two of them. */
+    private static final int OPTIONS_DP = 104;
+    /** Home, and Profile or Settings, always stay on the bar. */
+    private static final int FEWEST_ON_BAR = 2;
     static final int LONGEST_NAME = 30;
     // Android takes an id of an action of the app's own only with its top byte set.
     private static final int ACTION_REMOVE = 0x7f7f5002;
@@ -107,21 +110,14 @@ final class BottomBarEditorView extends LinearLayout {
         setOrientation(VERTICAL);
 
         tray = new Tray(context);
-        trayScroll = new ScrollView(context) {
-            @Override protected void onMeasure(int widthSpec, int heightSpec) {
-                int most = SettingsUi.dialogListHeight(getContext(), 380);
-                if (MeasureSpec.getMode(heightSpec) != MeasureSpec.UNSPECIFIED) {
-                    most = Math.min(most, MeasureSpec.getSize(heightSpec));
-                }
-                super.onMeasure(widthSpec, MeasureSpec.makeMeasureSpec(most, MeasureSpec.AT_MOST));
-            }
-        };
+        trayScroll = new ScrollView(context);
         LinearLayout page = new LinearLayout(context);
         page.setOrientation(VERTICAL);
         page.addView(tray, new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT));
         trayScroll.addView(page, new ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        addView(trayScroll, new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT, 1f));
+        LayoutParams trayParams = new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT);
+        addView(trayScroll, trayParams);
 
         TextView heading = SettingsUi.text(context, L10n.t(context, "Your bottom bar"), SettingsUi.TEXT_LABEL,
                 SettingsUi.heading(), Typeface.BOLD);
@@ -161,31 +157,51 @@ final class BottomBarEditorView extends LinearLayout {
                 L10n.t(context, "Hide bottom tabs TikTok adds later unless you allow them."),
                 Settings.BOTTOM_NAVIGATION_BLOCK_NEW_TABS.key);
         behavior = new BottomBarBehavior(context, options, this::isEnabled);
-        // A phone on its side has no room for them under the bar, so they scroll with the buttons.
-        boolean low = context.getResources().getConfiguration().screenHeightDp < LOW_WINDOW_DP;
-        LayoutParams optionsParams = new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT);
-        if (low) {
-            page.addView(options, optionsParams);
-        } else {
-            // Room for the scrollbar beside the switches.
-            options.setPaddingRelative(0, 0, SettingsUi.dp(context, 10), 0);
-            ScrollView optionsScroll = new ScrollView(context) {
-                @Override protected void onMeasure(int widthSpec, int heightSpec) {
-                    int most = Math.round(getResources().getDisplayMetrics().heightPixels * OPTIONS_SHARE);
-                    if (MeasureSpec.getMode(heightSpec) != MeasureSpec.UNSPECIFIED) {
-                        most = Math.min(most, MeasureSpec.getSize(heightSpec));
-                    }
-                    super.onMeasure(widthSpec, MeasureSpec.makeMeasureSpec(most, MeasureSpec.AT_MOST));
-                }
-            };
-            optionsScroll.setScrollbarFadingEnabled(false);
-            optionsScroll.addView(options, new ViewGroup.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-            addView(optionsScroll, optionsParams);
-        }
 
         fillTray();
         strip.show();
+
+        // Every button shows in full, and the options get what's left. A small screen has no room
+        // for them under the bar, so there they scroll with the buttons.
+        LayoutParams optionsParams = new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT);
+        int width = SettingsUi.dialogWidth(context) - 2 * SettingsUi.dp(context, BottomBarEditorPreference.SIDE_DP);
+        int room = roomAbove(width, top, strip, status);
+        if (room < tray.heightFor(width, all.size() - FEWEST_ON_BAR) + SettingsUi.dp(context, OPTIONS_DP)) {
+            optionsParams.topMargin = SettingsUi.dp(context, 14);
+            if (room < tray.heightFor(width, 1)) {
+                // A phone on its side: only the bar stays under the buttons.
+                removeView(top);
+                removeView(status);
+                heading.setVisibility(INVISIBLE);
+                status.setMinLines(0);
+                page.addView(status, 0, new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT));
+                if (canName) page.addView(top, headingParams);
+                ((LayoutParams) strip.getLayoutParams()).topMargin = SettingsUi.dp(context, 8);
+            }
+            page.addView(options, optionsParams);
+            trayParams.weight = 1f;
+        } else {
+            // Room for the scrollbar beside the switches.
+            options.setPaddingRelative(0, 0, SettingsUi.dp(context, 10), 0);
+            ScrollView optionsScroll = new ScrollView(context);
+            optionsScroll.setScrollbarFadingEnabled(false);
+            optionsScroll.addView(options, new ViewGroup.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+            optionsParams.weight = 1f;
+            addView(optionsScroll, optionsParams);
+        }
+    }
+
+    /** What the screen has left for the buttons and the options, next to {@code others}. */
+    private int roomAbove(int width, View... others) {
+        int left = getResources().getDisplayMetrics().heightPixels - SettingsUi.dp(getContext(), AROUND_DP);
+        for (View other : others) {
+            other.measure(MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY),
+                    MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED));
+            LayoutParams params = (LayoutParams) other.getLayoutParams();
+            left -= other.getMeasuredHeight() + params.topMargin + params.bottomMargin;
+        }
+        return left;
     }
 
     private void takeLook(Map<Setting<?>, Object> next) {
@@ -565,7 +581,7 @@ final class BottomBarEditorView extends LinearLayout {
             setTag(key);
             setOrientation(VERTICAL);
             setGravity(Gravity.CENTER);
-            int side = SettingsUi.dp(context, onBar ? 2 : 6);
+            int side = SettingsUi.dp(context, onBar ? 2 : 1);
             int end = onBar ? 0 : SettingsUi.dp(context, 10);
             setPadding(side, end, side, end);
             if (!onBar) setMinimumHeight(SettingsUi.dp(context, 76));
@@ -599,6 +615,15 @@ final class BottomBarEditorView extends LinearLayout {
             if (renaming) setOnClickListener(view -> askName(key));
             else if (!onBar) setOnClickListener(view -> putOn(key));
             showName();
+        }
+
+        /** A name breaks between its words, never inside one. */
+        int widestWord() {
+            float widest = 0;
+            for (String word : name.getText().toString().split("\\s+")) {
+                widest = Math.max(widest, name.getPaint().measureText(word));
+            }
+            return (int) Math.ceil(widest);
         }
 
         /** Hidden names still show while they're being changed. */
@@ -657,18 +682,35 @@ final class BottomBarEditorView extends LinearLayout {
         }
 
         private int columns(int width) {
-            return Math.max(2, (width + gap) / (SettingsUi.dp(getContext(), 68) + gap));
+            int least = SettingsUi.dp(getContext(), 60);
+            for (int i = 0; i < getChildCount(); i++) least = Math.max(least, ((Tile) getChildAt(i)).widestWord());
+            // A long name of the reader's own doesn't make every button wide.
+            least = Math.min(least, SettingsUi.dp(getContext(), 96));
+            return Math.max(2, (width + gap) / (least + SettingsUi.dp(getContext(), 2) + gap));
         }
 
-        @Override protected void onMeasure(int widthSpec, int heightSpec) {
-            int width = MeasureSpec.getSize(widthSpec);
+        /** How tall {@code count} buttons like the ones here are. */
+        int heightFor(int width, int count) {
             int columns = columns(width);
+            int rows = (count + columns - 1) / columns;
+            return Math.max(0, rows * (tallest(width, columns) + gap) - gap);
+        }
+
+        private int tallest(int width, int columns) {
             int each = MeasureSpec.makeMeasureSpec((width - gap * (columns - 1)) / columns, MeasureSpec.EXACTLY);
             int tallest = 0;
             for (int i = 0; i < getChildCount(); i++) {
                 getChildAt(i).measure(each, MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED));
                 tallest = Math.max(tallest, getChildAt(i).getMeasuredHeight());
             }
+            return tallest;
+        }
+
+        @Override protected void onMeasure(int widthSpec, int heightSpec) {
+            int width = MeasureSpec.getSize(widthSpec);
+            int columns = columns(width);
+            int each = MeasureSpec.makeMeasureSpec((width - gap * (columns - 1)) / columns, MeasureSpec.EXACTLY);
+            int tallest = tallest(width, columns);
             for (int i = 0; i < getChildCount(); i++) {
                 getChildAt(i).measure(each, MeasureSpec.makeMeasureSpec(tallest, MeasureSpec.EXACTLY));
             }
@@ -698,7 +740,8 @@ final class BottomBarEditorView extends LinearLayout {
      * The dragged one's slot is left empty.
      */
     private final class Strip extends ViewGroup {
-        private static final int VIDEO_DP = 20;
+        /** A pill stands 4dp over its bar. The rest is about the room it has below. */
+        private static final int VIDEO_DP = 8;
 
         private final Map<String, Tile> tiles = new HashMap<>();
         private final BottomBarPicture picture = new BottomBarPicture(getResources().getDisplayMetrics().density);

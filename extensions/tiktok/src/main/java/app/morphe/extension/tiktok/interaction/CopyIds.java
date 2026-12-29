@@ -402,7 +402,10 @@ public final class CopyIds {
                         (Tap) button -> LocalOtherProfileEditor.openFromSheet(account, handle, button)));
             }
             CreatorArchive.Button archive = CreatorArchive.button(user);
-            if (archive != null) targets.add(new Target(archive.label(), (Tap) archive::tap));
+            if (archive != null) {
+                targets.add(new Target(archive.label(), (Tap) archive::tap));
+                if (archive.watching()) targets.add(new Target(CreatorArchive.SAVE_NEW, (Tap) archive::save));
+            }
             if (user != null && WholeProfileSave.enabled()) {
                 targets.add(new Target(SAVE_WHOLE_PROFILE, (Tap) button -> WholeProfileSave.start(user, button)));
             }

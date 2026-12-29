@@ -4694,10 +4694,17 @@ Saved to the locked vault	Сохранено в закрытом сейфе
 Copy a video to your gallery	Скопировать видео в галерею
 Encrypt Hushfeed videos here instead of saving to the gallery or WebDAV. LIVE recordings stay in the gallery. Export before uninstalling.	Шифруйте видео Hushfeed здесь вместо сохранения в галерее или на WebDAV. Записи LIVE остаются в галерее. Экспортируйте видео перед удалением приложения.
 Archive new posts	Архивировать новые публикации
-Tap Watch creator in a profile's share sheet to save new public posts that allow downloads. TikTok checks while you use the app. This doesn't follow anyone.	Нажмите «Наблюдать за автором» в меню «Поделиться» профиля, чтобы сохранять новые общедоступные публикации, которые можно скачивать. TikTok проверяет их, пока вы пользуетесь приложением. Подписка на автора не оформляется.
+Adds Watch creator to a profile's share sheet. Save new posts in that sheet saves a watched creator's new public posts that allow downloads. Nothing is checked until you tap it. This doesn't follow anyone.	Добавляет «Наблюдать за автором» в меню «Поделиться» профиля. «Сохранить новые публикации» в том же меню сохраняет новые общедоступные публикации автора, за которым вы наблюдаете, если их можно скачать. Ничего не проверяется, пока вы не нажмёте. Вы ни на кого не подписываетесь.
 Watch creator	Наблюдать за автором
 Stop watching	Прекратить наблюдение
 Stop watching a creator first	Сначала уберите одного автора
+Save new posts	Сохранить новые публикации
+Saving new posts	Сохраняем новые публикации
+No new posts to save	Нет новых публикаций для сохранения
+Done saving new posts	Новые публикации сохранены
+Watched creators	Авторы под наблюдением
+Tap a creator you watch to open their profile.	Нажмите на автора, за которым наблюдаете, чтобы открыть его профиль.
+You aren't watching anyone yet	Вы пока ни за кем не наблюдаете
 Hide the camera button	Скрыть кнопку камеры
 Hide the gallery button	Скрыть кнопку галереи
 Hide the emoji button	Скрыть кнопку эмодзи

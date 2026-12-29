@@ -129,8 +129,11 @@ public class CopyIdsTest {
             app.morphe.extension.tiktok.SignedInUser.idForTests = "910";
             creator.user.isSecret = true;
             assertTrue(labels(CopyIds.targetsOf(creator)).contains("Stop watching"));
+            // Only a watched creator's sheet offers the user-run save.
+            assertTrue(labels(CopyIds.targetsOf(creator)).contains("Save new posts"));
             watch.tap.run(button);
             assertFalse(labels(CopyIds.targetsOf(creator)).contains("Stop watching"));
+            assertFalse(labels(CopyIds.targetsOf(creator)).contains("Save new posts"));
         } finally {
             Settings.WATCH_CREATORS.resetToDefault();
             SettingsStatus.advancedDownloadsEnabled = oldDownloads;

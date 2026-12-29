@@ -3901,10 +3901,17 @@ Saved to the locked vault,Đã lưu vào kho có khóa
 Copy a video to your gallery,Sao chép một video vào thư viện
 Encrypt Hushfeed videos here instead of saving to the gallery or WebDAV. LIVE recordings stay in the gallery. Export before uninstalling.,Mã hóa video Hushfeed tại đây thay vì lưu vào thư viện hoặc WebDAV. Bản ghi LIVE vẫn ở trong thư viện. Hãy xuất video trước khi gỡ cài đặt.
 Archive new posts,Lưu trữ bài đăng mới
-Tap Watch creator in a profile's share sheet to save new public posts that allow downloads. TikTok checks while you use the app. This doesn't follow anyone.,Nhấn Theo dõi bài mới trong bảng chia sẻ hồ sơ để lưu bài đăng công khai mới cho phép tải xuống. TikTok kiểm tra khi bạn dùng ứng dụng. Thao tác này không thêm ai vào danh sách đang theo dõi.
+Adds Watch creator to a profile's share sheet. Save new posts in that sheet saves a watched creator's new public posts that allow downloads. Nothing is checked until you tap it. This doesn't follow anyone.,Thêm Theo dõi bài mới vào bảng chia sẻ hồ sơ. Lưu bài mới trong bảng đó lưu các bài đăng công khai mới cho phép tải xuống của người bạn theo dõi. Không có gì được kiểm tra cho đến khi bạn nhấn. Thao tác này không thêm ai vào danh sách đang theo dõi.
 Watch creator,Theo dõi bài mới
 Stop watching,Dừng theo dõi bài mới
 Stop watching a creator first,Hãy bỏ theo dõi một kênh trước
+Save new posts,Lưu bài mới
+Saving new posts,Đang lưu bài mới
+No new posts to save,Không có bài mới để lưu
+Done saving new posts,Đã lưu xong bài mới
+Watched creators,Nhà sáng tạo đang theo dõi bài mới
+Tap a creator you watch to open their profile.,Nhấn vào một nhà sáng tạo bạn theo dõi để mở hồ sơ.
+You aren't watching anyone yet,Bạn chưa theo dõi bài mới của ai
 Hide the camera button,Ẩn nút máy ảnh
 Hide the gallery button,Ẩn nút thư viện ảnh
 Hide the emoji button,Ẩn nút biểu tượng cảm xúc

@@ -242,7 +242,6 @@ public final class MediaCache {
         if (context == null || !Utils.isMainProcess()
                 || !RECONCILIATION_STARTED.compareAndSet(false, true)) return;
         Utils.runOnMainThread(SavedVideoMark::warm);
-        Utils.runOnMainThread(CreatorArchive::start);
         Context app = applicationOr(context);
         try {
             Utils.submitOnBackgroundThread(() -> {

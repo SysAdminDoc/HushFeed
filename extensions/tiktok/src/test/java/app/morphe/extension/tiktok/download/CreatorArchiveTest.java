@@ -23,7 +23,6 @@ import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
 
-import app.morphe.extension.shared.Utils;
 import app.morphe.extension.tiktok.NativeSqlite;
 import app.morphe.extension.tiktok.SettingsContextRule;
 import app.morphe.extension.tiktok.SignedInUser;
@@ -55,21 +54,32 @@ public class CreatorArchiveTest {
         Settings.WATCH_CREATORS.resetToDefault();
     }
 
-    @Test public void aStoppedMainActivityCannotStartAnArchivePoll() {
-        try (var screen = org.robolectric.Robolectric.buildActivity(android.app.Activity.class)
-                .setup().visible().windowFocusChanged(true)) {
-            Utils.setActivity(screen.get());
-            assertTrue(CreatorArchive.foreground());
-            screen.windowFocusChanged(false);
-            assertSame(screen.get(), Utils.getVisibleActivity());
-            assertFalse(CreatorArchive.foreground());
-        } finally {
-            Utils.setActivity(null);
+    /** Save new posts asks for the one creator tapped, and the watched list is read from this phone. */
+    @Test public void onlyTheTappedCreatorIsAskedForAndTheListNeedsNoRequest() throws Exception {
+        watch();
+        assertTrue(CreatorArchive.change(app, OWNER, "203", "sec2", null, true, START));
+        List<String> asked = new ArrayList<>();
+        CreatorArchive.Pages pages = (uid, secure, cursor) -> {
+            asked.add(uid);
+            return page(0, 0, post("31", START + 1));
+        };
+        assertEquals(1, CreatorArchive.sync(app, OWNER, CREATOR, pages, this::save));
+        assertEquals(0, CreatorArchive.sync(app, OWNER, "204", pages, this::save));
+        assertEquals(List.of(CREATOR), asked);
+
+        try (var db = app.openOrCreateDatabase("hushfeed_creator_archive.db", Context.MODE_PRIVATE, null)) {
+            db.execSQL("INSERT INTO posts(owner,aid,creator,link,created) VALUES(?,?,?,?,?)",
+                    new Object[]{OWNER, "77", "203", "https://www.tiktok.com/@beaver/video/77", START});
         }
+        List<String> names = new ArrayList<>();
+        for (CreatorArchive.Watched creator : CreatorArchive.watched(app, OWNER)) names.add(creator.name());
+        assertEquals(List.of("@beaver", "@otter"), names);
+        assertTrue(CreatorArchive.watched(app, "303").isEmpty());
+        assertEquals(List.of(CREATOR), asked);
     }
 
     private void watch() {
-        assertTrue(CreatorArchive.change(app, OWNER, CREATOR, "sec", true, START));
+        assertTrue(CreatorArchive.change(app, OWNER, CREATOR, "sec", "otter", true, START));
     }
 
     private JSONObject post(String id, long date) throws Exception {
@@ -103,7 +113,7 @@ public class CreatorArchiveTest {
                     ? page(1, 81, post("11", START - 20), post("12", START + 20))
                     : page(0, 0, post("12", START + 20), post("13", START + 10));
         };
-        assertEquals(2, CreatorArchive.sync(app, OWNER, pages, this::save));
+        assertEquals(2, CreatorArchive.sync(app, OWNER, CREATOR, pages, this::save));
         assertTrue(written.containsAll(List.of("12", "13")));
         assertEquals("https://www.tiktok.com/@otter/video/12", CreatorArchive.receipt(app, OWNER, "12"));
         assertNotNull(SavedVideoArchive.find(app, "12"));
@@ -112,15 +122,15 @@ public class CreatorArchiveTest {
         assertNull(SavedVideoArchive.find(app, "12"));
         SignedInUser.idForTests = OWNER;
         assertTrue(new File(app.getCacheDir(), "12.mp4").delete());
-        assertEquals(0, CreatorArchive.sync(app, OWNER, (u, s, c) -> page(0, 0), this::save));
+        assertEquals(0, CreatorArchive.sync(app, OWNER, CREATOR, (u, s, c) -> page(0, 0), this::save));
         assertTrue(new File(app.getCacheDir(), "13.mp4").isFile());
-        assertEquals(0, CreatorArchive.sync(app, OWNER, pages, this::save));
+        assertEquals(0, CreatorArchive.sync(app, OWNER, CREATOR, pages, this::save));
         assertFalse(new File(app.getCacheDir(), "12.mp4").exists());
     }
 
     @Test public void anotherCreatorsFullHistoryCannotHideUnseenContinuationPosts() throws Exception {
         watch();
-        assertEquals(0, CreatorArchive.sync(app, OWNER, (u, s, c) -> page(0, 0), this::save));
+        assertEquals(0, CreatorArchive.sync(app, OWNER, CREATOR, (u, s, c) -> page(0, 0), this::save));
         try (var db = app.openOrCreateDatabase("hushfeed_creator_archive.db", Context.MODE_PRIVATE, null)) {
             db.execSQL("INSERT INTO posts(owner,aid,creator,created) "
                     + "WITH RECURSIVE ids(n) AS (SELECT 1 UNION ALL SELECT n+1 FROM ids WHERE n<?) "
@@ -129,10 +139,10 @@ public class CreatorArchiveTest {
         }
         CreatorArchive.Pages pages = (uid, sec, cursor) -> page(0, 0,
                 post("85", START + 8), post("84", START + 6));
-        assertEquals(2, CreatorArchive.sync(app, OWNER, pages, this::save));
+        assertEquals(2, CreatorArchive.sync(app, OWNER, CREATOR, pages, this::save));
         assertNotNull(CreatorArchive.receipt(app, OWNER, "84"));
         assertTrue(new File(app.getCacheDir(), "85.mp4").delete());
-        assertEquals(0, CreatorArchive.sync(app, OWNER, pages, this::save));
+        assertEquals(0, CreatorArchive.sync(app, OWNER, CREATOR, pages, this::save));
         assertFalse(new File(app.getCacheDir(), "85.mp4").exists());
     }
 
@@ -142,7 +152,7 @@ public class CreatorArchiveTest {
             int page = Integer.parseInt(c);
             return page(page < 6 ? 1 : 0, page + 1, post(String.valueOf(91 + page), START + 20 - page));
         };
-        assertEquals(5, CreatorArchive.sync(app, OWNER, pages, this::save));
+        assertEquals(5, CreatorArchive.sync(app, OWNER, CREATOR, pages, this::save));
         assertTrue(new File(app.getCacheDir(), "91.mp4").delete());
         try (var db = app.openOrCreateDatabase("hushfeed_creator_archive.db", Context.MODE_PRIVATE, null)) {
             db.execSQL("INSERT INTO posts(owner,aid,creator,created) "
@@ -150,10 +160,10 @@ public class CreatorArchiveTest {
                     + "SELECT ?, 'media-' || n, '90577', ? + n FROM ids",
                     new Object[]{SavedVideoArchive.LIMIT - 5, OWNER, START + 20});
         }
-        assertEquals(2, CreatorArchive.sync(app, OWNER, pages, this::save));
+        assertEquals(2, CreatorArchive.sync(app, OWNER, CREATOR, pages, this::save));
         assertNull(CreatorArchive.receipt(app, OWNER, "91"));
         assertNotNull(CreatorArchive.receipt(app, OWNER, "97"));
-        assertEquals(0, CreatorArchive.sync(app, OWNER, pages, this::save));
+        assertEquals(0, CreatorArchive.sync(app, OWNER, CREATOR, pages, this::save));
         assertFalse(new File(app.getCacheDir(), "91.mp4").exists());
     }
 
@@ -172,8 +182,8 @@ public class CreatorArchiveTest {
             db.setVersion(1);
         }
         CreatorArchive.Pages replay = (u, s, c) -> page(0, 0, post("61", START + 1), post("62", START + 2));
-        assertEquals(1, CreatorArchive.sync(app, OWNER, replay, this::save));
-        assertEquals(0, CreatorArchive.sync(app, OWNER, replay, this::save));
+        assertEquals(1, CreatorArchive.sync(app, OWNER, CREATOR, replay, this::save));
+        assertEquals(0, CreatorArchive.sync(app, OWNER, CREATOR, replay, this::save));
         assertNotNull(CreatorArchive.receipt(app, OWNER, "62"));
         assertFalse(new File(app.getCacheDir(), "61.mp4").exists());
     }
@@ -187,7 +197,7 @@ public class CreatorArchiveTest {
                     new Object[]{OWNER, CREATOR, "61", "kept", START + 1});
             db.setVersion(1);
         }
-        assertEquals(1, CreatorArchive.sync(app, OWNER, (u, s, c) ->
+        assertEquals(1, CreatorArchive.sync(app, OWNER, CREATOR, (u, s, c) ->
                 page(0, 0, post("61", START + 1), post("62", START + 2)), this::save));
         assertEquals("kept", CreatorArchive.receipt(app, OWNER, "61"));
     }
@@ -195,7 +205,7 @@ public class CreatorArchiveTest {
     @Test public void anEvictedReceiptCannotRestoreAnOldDeletedFile() throws Exception {
         watch();
         CreatorArchive.Pages old = (uid, sec, cursor) -> page(0, 0, post("81", START + 1));
-        assertEquals(1, CreatorArchive.sync(app, OWNER, old, this::save));
+        assertEquals(1, CreatorArchive.sync(app, OWNER, CREATOR, old, this::save));
         assertTrue(new File(app.getCacheDir(), "81.mp4").delete());
         try (var db = app.openOrCreateDatabase("hushfeed_creator_archive.db", Context.MODE_PRIVATE, null)) {
             db.execSQL("INSERT INTO posts(owner,aid,creator,created) "
@@ -203,10 +213,10 @@ public class CreatorArchiveTest {
                     + "SELECT ?, 'media-' || n, ?, ? + n FROM ids",
                     new Object[]{SavedVideoArchive.LIMIT - 1, OWNER, CREATOR, START + 1});
         }
-        assertEquals(1, CreatorArchive.sync(app, OWNER,
+        assertEquals(1, CreatorArchive.sync(app, OWNER, CREATOR,
                 (uid, sec, cursor) -> page(0, 0, post("82", START + 20_000)), this::save));
         assertNull(CreatorArchive.receipt(app, OWNER, "81"));
-        assertEquals(0, CreatorArchive.sync(app, OWNER, old, this::save));
+        assertEquals(0, CreatorArchive.sync(app, OWNER, CREATOR, old, this::save));
         assertFalse(new File(app.getCacheDir(), "81.mp4").exists());
     }
 
@@ -231,14 +241,14 @@ public class CreatorArchiveTest {
                 post("28", START + 7).put("is_sub_only_video", true),
                 post("29", START + 8).put("is_paid_content", true),
                 post("30", START + 9).put("story_metadata", new JSONObject()), photo);
-        assertEquals(1, CreatorArchive.sync(app, OWNER, (u, s, c) -> body, this::save));
+        assertEquals(1, CreatorArchive.sync(app, OWNER, CREATOR, (u, s, c) -> body, this::save));
         assertEquals(List.of("31"), written);
         assertEquals("https://www.tiktok.com/@otter/photo/31", CreatorArchive.receipt(app, OWNER, "31"));
     }
 
     @Test public void aSwitchOrUnwatchCancelsTheOldSelectionAndNoOtherAccountPollsIt() throws Exception {
         Settings.WATCH_CREATORS.save(false);
-        assertFalse(CreatorArchive.change(app, OWNER, CREATOR, "sec", true, START));
+        assertFalse(CreatorArchive.change(app, OWNER, CREATOR, "sec", "otter", true, START));
         Settings.WATCH_CREATORS.save(true);
         watch();
         AtomicInteger requests = new AtomicInteger();
@@ -247,12 +257,12 @@ public class CreatorArchiveTest {
             SignedInUser.idForTests = "303";
             return page(0, 0, post("41", START + 2));
         };
-        assertEquals(0, CreatorArchive.sync(app, OWNER, switchAccount, this::save));
-        assertEquals(0, CreatorArchive.sync(app, "303", switchAccount, this::save));
-        assertFalse(CreatorArchive.change(app, OWNER, CREATOR, "sec", false, START));
+        assertEquals(0, CreatorArchive.sync(app, OWNER, CREATOR, switchAccount, this::save));
+        assertEquals(0, CreatorArchive.sync(app, "303", CREATOR, switchAccount, this::save));
+        assertFalse(CreatorArchive.change(app, OWNER, CREATOR, "sec", "otter", false, START));
         SignedInUser.idForTests = OWNER;
-        assertTrue(CreatorArchive.change(app, OWNER, CREATOR, "sec", false, START));
-        assertEquals(0, CreatorArchive.sync(app, OWNER, switchAccount, this::save));
+        assertTrue(CreatorArchive.change(app, OWNER, CREATOR, "sec", "otter", false, START));
+        assertEquals(0, CreatorArchive.sync(app, OWNER, CREATOR, switchAccount, this::save));
         assertEquals(1, requests.get());
         assertTrue(written.isEmpty());
     }
@@ -261,7 +271,7 @@ public class CreatorArchiveTest {
         watch();
         AtomicInteger entered = new AtomicInteger();
         MediaBudget.runWithJobDeadline(() -> {
-            int saved = CreatorArchive.sync(app, OWNER, (u, s, c) -> page(0, 0, post("61", START + 1)),
+            int saved = CreatorArchive.sync(app, OWNER, CREATOR, (u, s, c) -> page(0, 0, post("61", START + 1)),
                     (context, row, folder) -> {
                         entered.incrementAndGet();
                         SignedInUser.idForTests = "303";
@@ -279,22 +289,6 @@ public class CreatorArchiveTest {
         assertTrue(written.isEmpty());
     }
 
-    @Test public void reEnablingAfterTheDisabledTickRestartsOneTimerForTheExistingWatch() {
-        watch();
-        Utils.setActivity(null);
-        var main = org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper());
-        CreatorArchive.start();
-        Settings.WATCH_CREATORS.save(false);
-        main.idleFor(java.time.Duration.ofSeconds(11));
-        Settings.WATCH_CREATORS.save(true);
-        main.idle();
-        assertEquals(10_000L, main.getNextScheduledTaskTime().toMillis() - android.os.SystemClock.uptimeMillis());
-        // Without focus it must schedule a foreground check instead of a transfer.
-        main.idleFor(java.time.Duration.ofSeconds(10));
-        assertEquals(60_000L, main.getNextScheduledTaskTime().toMillis() - android.os.SystemClock.uptimeMillis());
-        assertTrue(CreatorArchive.watches(app, OWNER).contains(CREATOR));
-    }
-
     /** Both accounts' watches share the one file TikTok's launch-crash cleanup keeps, and stay apart in it. */
     @Test public void eachAccountSeesOnlyItsOwnWatches() {
         watch();
@@ -305,24 +299,8 @@ public class CreatorArchiveTest {
         assertTrue(app.getSharedPreferences(CreatorArchive.WATCHES_NAME, Context.MODE_PRIVATE)
                 .contains(OWNER + "." + CREATOR));
 
-        assertTrue(CreatorArchive.change(app, OWNER, CREATOR, "sec", false, START));
+        assertTrue(CreatorArchive.change(app, OWNER, CREATOR, "sec", "otter", false, START));
         assertTrue(CreatorArchive.watches(app, OWNER).all().isEmpty());
-    }
-
-    @Test public void anInitiallyOffArchiveRestartsWithoutAnotherWatchTapAndCancelsTheOldWait() {
-        watch();
-        Utils.setActivity(null);
-        Settings.WATCH_CREATORS.save(false);
-        CreatorArchive.start();
-        Settings.WATCH_CREATORS.save(true);
-        var main = org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper());
-        main.idleFor(java.time.Duration.ofSeconds(15));
-        Settings.WATCH_CREATORS.save(false);
-        Settings.WATCH_CREATORS.save(true);
-        main.idle();
-        assertEquals(10_000L, main.getNextScheduledTaskTime().toMillis() - android.os.SystemClock.uptimeMillis());
-        main.idleFor(java.time.Duration.ofSeconds(10));
-        assertEquals(60_000L, main.getNextScheduledTaskTime().toMillis() - android.os.SystemClock.uptimeMillis());
     }
 
     @Test public void failedWritesKeepTheirRetryWindowWhileTheNextPassReachesOlderPages() throws Exception {
@@ -342,33 +320,33 @@ public class CreatorArchiveTest {
             if ("302".equals(row.getString("aweme_id"))) return null;
             return save(context, row, folder);
         };
-        assertEquals(5, CreatorArchive.sync(app, OWNER, pages, failing));
+        assertEquals(5, CreatorArchive.sync(app, OWNER, CREATOR, pages, failing));
         assertEquals(List.of(0, 1, 2, 3, 4), requested);
         assertTrue(new File(app.getCacheDir(), "303.mp4").delete());
         requested.clear();
-        assertEquals(2, CreatorArchive.sync(app, OWNER, pages, failing));
+        assertEquals(2, CreatorArchive.sync(app, OWNER, CREATOR, pages, failing));
         assertEquals(List.of(5, 6), requested);
         requested.clear();
-        assertEquals(0, CreatorArchive.sync(app, OWNER, pages, failing));
+        assertEquals(0, CreatorArchive.sync(app, OWNER, CREATOR, pages, failing));
         assertEquals(List.of(0, 1, 2, 3, 4), requested);
-        assertEquals(0, CreatorArchive.sync(app, OWNER, pages, failing));
-        assertEquals(2, CreatorArchive.sync(app, OWNER, pages, this::save));
+        assertEquals(0, CreatorArchive.sync(app, OWNER, CREATOR, pages, failing));
+        assertEquals(2, CreatorArchive.sync(app, OWNER, CREATOR, pages, this::save));
         assertEquals(List.of("303", "41", "42", "43", "44", "45", "46", "301", "302"), written);
         assertFalse(new File(app.getCacheDir(), "303.mp4").exists());
-        assertEquals(0, CreatorArchive.sync(app, OWNER, pages, this::save));
-        assertEquals(0, CreatorArchive.sync(app, OWNER, pages, this::save));
+        assertEquals(0, CreatorArchive.sync(app, OWNER, CREATOR, pages, this::save));
+        assertEquals(0, CreatorArchive.sync(app, OWNER, CREATOR, pages, this::save));
     }
 
     @Test public void stoppingAWatchOnTheContinuationPageDoesNotResurrectItsCursor() {
         watch();
         CreatorArchive.Pages pages = (u, s, c) -> {
             int index = Integer.parseInt(c);
-            if (index == 5) assertTrue(CreatorArchive.change(app, OWNER, CREATOR, "sec", false, START));
+            if (index == 5) assertTrue(CreatorArchive.change(app, OWNER, CREATOR, "sec", "otter", false, START));
             return page(1, index + 1, post("5" + index, START + 10 - index));
         };
-        assertEquals(0, CreatorArchive.sync(app, OWNER, pages, (context, row, folder) -> null));
-        assertEquals(0, CreatorArchive.sync(app, OWNER, pages, this::save));
-        assertEquals(0, CreatorArchive.sync(app, OWNER, (u, s, c) -> {
+        assertEquals(0, CreatorArchive.sync(app, OWNER, CREATOR, pages, (context, row, folder) -> null));
+        assertEquals(0, CreatorArchive.sync(app, OWNER, CREATOR, pages, this::save));
+        assertEquals(0, CreatorArchive.sync(app, OWNER, CREATOR, (u, s, c) -> {
             throw new AssertionError("stopped watch was added back");
         }, this::save));
         assertTrue(written.isEmpty());
@@ -377,11 +355,11 @@ public class CreatorArchiveTest {
     @Test public void anUnavailablePostDoesNotBlockOthersAndFailedSavesCanRetry() throws Exception {
         watch();
         CreatorArchive.Pages pages = (u, s, c) -> page(0, 0, post("71", START + 1), post("72", START + 2));
-        assertEquals(1, CreatorArchive.sync(app, OWNER, pages, (context, row, folder) -> {
+        assertEquals(1, CreatorArchive.sync(app, OWNER, CREATOR, pages, (context, row, folder) -> {
             if ("71".equals(row.getString("aweme_id"))) throw new java.io.IOException("expired");
             return save(context, row, folder);
         }));
-        assertEquals(1, CreatorArchive.sync(app, OWNER, pages, this::save));
+        assertEquals(1, CreatorArchive.sync(app, OWNER, CREATOR, pages, this::save));
         assertEquals(List.of("72", "71"), written);
     }
 
@@ -389,12 +367,12 @@ public class CreatorArchiveTest {
         watch();
         CreatorArchive.Pages forbidden = (uid, secure, cursor) -> { throw new AssertionError("should not fetch"); };
         Settings.WATCH_CREATORS.save(false);
-        assertEquals(0, CreatorArchive.sync(app, OWNER, forbidden, this::save));
+        assertEquals(0, CreatorArchive.sync(app, OWNER, CREATOR, forbidden, this::save));
         Settings.WATCH_CREATORS.save(true);
         Settings.DOWNLOAD_UNMETERED_ONLY.save(true);
         SaveNetwork.unmeteredForTests = false;
         try {
-            assertEquals(0, CreatorArchive.sync(app, OWNER, forbidden, this::save));
+            assertEquals(0, CreatorArchive.sync(app, OWNER, CREATOR, forbidden, this::save));
         } finally {
             SaveNetwork.unmeteredForTests = null;
             Settings.DOWNLOAD_UNMETERED_ONLY.resetToDefault();
@@ -414,8 +392,8 @@ public class CreatorArchiveTest {
             if (tries.getAndIncrement() == 0) throw new java.io.IOException("offline");
             return page(0, 0, post("53", START + 2));
         };
-        assertEquals(1, CreatorArchive.sync(app, OWNER, pages, this::save));
-        assertEquals(1, CreatorArchive.sync(app, OWNER, pages, this::save));
+        assertEquals(1, CreatorArchive.sync(app, OWNER, CREATOR, pages, this::save));
+        assertEquals(1, CreatorArchive.sync(app, OWNER, CREATOR, pages, this::save));
         assertEquals(List.of("52", "53"), written);
     }
 }

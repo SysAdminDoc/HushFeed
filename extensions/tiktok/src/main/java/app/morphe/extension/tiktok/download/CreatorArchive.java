@@ -9,34 +9,44 @@ import android.content.SharedPreferences;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
+import android.content.Intent;
 import android.net.Uri;
-import android.os.Handler;
-import android.os.Looper;
 import android.view.View;
 import android.widget.TextView;
 
+import androidx.annotation.Nullable;
+
 import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.Utils;
-import app.morphe.extension.shared.settings.Setting;
 import app.morphe.extension.tiktok.SignedInUser;
 import app.morphe.extension.tiktok.blockauthor.Reflect;
 import app.morphe.extension.tiktok.comment.AccountCountry;
+import app.morphe.extension.tiktok.interaction.BioMentions;
 import app.morphe.extension.tiktok.settings.L10n;
 import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.settings.SettingsStatus;
 
 import java.io.File;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
 
-/** Local subscriptions only. TikTok's public profile list supplies each post and its permissions. */
+/**
+ * Local subscriptions only. TikTok's public profile list supplies each post and its permissions,
+ * and it's asked only when the user taps Save new posts for one watched creator: nothing here
+ * runs on a timer or at startup.
+ */
 public final class CreatorArchive {
     /**
      * Every account's watches in one file. TikTok's launch-crash cleanup keeps a file by its exact
@@ -44,16 +54,11 @@ public final class CreatorArchive {
      */
     public static final String WATCHES_NAME = "hushfeed_creator_watches";
     public static final String FOLDERS_NAME = "creator_folders";
+    /** The share sheet's button for a watched creator. */
+    public static final String SAVE_NEW = "Save new posts";
     private static final int MAX_CREATORS = 20, MAX_PAGES = 5;
     static final String KEY = "creator archive";
-    private static final long FIRST_CHECK_MS = 10_000;
-    private static SharedPreferences options;
-    private static Handler timer;
-    private static final Runnable POLL = () -> Utils.runOnMainThreadNowOrLater(CreatorArchive::tick);
-    // SharedPreferences retains listeners weakly. Keep this one even when polling is off.
-    private static final SharedPreferences.OnSharedPreferenceChangeListener CHANGED = (store, key) -> {
-        if (options == store && (key == null || Settings.WATCH_CREATORS.key.equals(key))) schedule(FIRST_CHECK_MS);
-    };
+    private static final Pattern LINK_HANDLE = Pattern.compile("/@([a-zA-Z0-9._]{1,64})/");
     private static final AtomicBoolean QUEUED = new AtomicBoolean();
 
     private CreatorArchive() {}
@@ -109,28 +114,37 @@ public final class CreatorArchive {
 
     /** Bind a tap to the account that opened the sheet, even across an account switch. */
     public static final class Button {
-        private final String owner, uid, secure;
+        private final String owner, uid, secure, handle;
         private boolean watching;
 
-        private Button(String owner, String uid, String secure, boolean watching) {
+        private Button(String owner, String uid, String secure, String handle, boolean watching) {
             this.owner = owner;
             this.uid = uid;
             this.secure = secure;
+            this.handle = handle;
             this.watching = watching;
         }
 
         public String label() { return watching ? L10n.t("Stop watching") : L10n.t("Watch creator"); }
 
+        /** Whether the sheet also offers Save new posts, which only a creator already watched gets. */
+        public boolean watching() { return watching; }
+
         public void tap(View button) {
             Context app = button.getContext().getApplicationContext();
             if (!current(owner)) return;
-            if (!change(app, owner, uid, secure, !watching, System.currentTimeMillis() / 1000L)) {
+            if (!change(app, owner, uid, secure, handle, !watching, System.currentTimeMillis() / 1000L)) {
                 Utils.showToastShort(L10n.t("Stop watching a creator first"));
                 return;
             }
             watching = !watching;
             if (button instanceof TextView) ((TextView) button).setText(label());
-            if (watching) start();
+        }
+
+        /** The user's tap is the only thing that asks TikTok for this creator's posts. */
+        public void save(View button) {
+            Context app = button.getContext().getApplicationContext();
+            if (current(owner) && watches(app, owner).contains(uid)) saveNew(app, owner, uid);
         }
     }
 
@@ -143,10 +157,12 @@ public final class CreatorArchive {
         // A watched profile that became private must still offer Stop watching.
         if (!watched && (!Boolean.FALSE.equals(Reflect.readField(user, "isSecret"))
                 || Boolean.TRUE.equals(Reflect.readField(user, "isPrivateAccount")))) return null;
-        return new Button(owner, uid, Reflect.string(user, "getSecUid", "secUid"), watched);
+        return new Button(owner, uid, Reflect.string(user, "getSecUid", "secUid"),
+                Reflect.string(user, "getUniqueId", "uniqueId"), watched);
     }
 
-    static synchronized boolean change(Context app, String owner, String uid, String secure, boolean watch, long now) {
+    static synchronized boolean change(Context app, String owner, String uid, String secure, String handle,
+                                       boolean watch, long now) {
         if (!current(owner) || uid == null || !uid.matches("[0-9]{1,30}") || uid.equals(owner)) return false;
         Watches saved = watches(app, owner);
         if (!watch) {
@@ -154,10 +170,11 @@ public final class CreatorArchive {
         } else if (!saved.contains(uid)) {
             if (saved.all().size() >= MAX_CREATORS) return false;
             try {
-                // Only the lookup id and the time of the tap, never the profile or its posts.
-                String value = new JSONObject().put("secure", secure == null ? "" : secure)
-                        .put("since", now).put("token", UUID.randomUUID().toString()).toString();
-                saved.put(uid, value);
+                // The lookup id, the handle the list shows and the time of the tap, never the profile or its posts.
+                JSONObject value = new JSONObject().put("secure", secure == null ? "" : secure)
+                        .put("since", now).put("token", UUID.randomUUID().toString());
+                if (handle != null && handle.matches("[a-zA-Z0-9._]{1,64}")) value.put("handle", handle);
+                saved.put(uid, value.toString());
             } catch (org.json.JSONException invalid) {
                 return false;
             }
@@ -165,43 +182,89 @@ public final class CreatorArchive {
         return true;
     }
 
-    /** Called on the main thread at startup, even if the user has paused an existing watch list. */
-    static void start() {
-        if (!SettingsStatus.advancedDownloadsEnabled) return;
-        SharedPreferences store = Setting.preferences.preferences;
-        if (timer == null) timer = new Handler(Looper.getMainLooper());
-        if (options != store) {
-            if (options != null) options.unregisterOnSharedPreferenceChangeListener(CHANGED);
-            options = store;
-            store.registerOnSharedPreferenceChangeListener(CHANGED);
+    /** Main thread, from the share sheet. One save at a time, the way Save whole profile works. */
+    static void saveNew(Context app, String owner, String uid) {
+        if (!QUEUED.compareAndSet(false, true)) {
+            Utils.showToastShort(L10n.t("A profile is already being saved"));
+            return;
         }
-        schedule(FIRST_CHECK_MS);
+        Utils.showToastShort(L10n.t("Saving new posts"));
+        MediaJobScheduler.submit(KEY, KEY, () -> {
+            int saved = sync(app, owner, uid, (id, secure, cursor) -> AccountCountry.publicPosts(id, secure, cursor, 20),
+                    CreatorArchive::write);
+            Utils.runOnMainThread(() -> Utils.showToastShort(saved == 0
+                    ? L10n.t("No new posts to save") : L10n.t("Done saving new posts")));
+        }, () -> QUEUED.set(false));
     }
 
-    /** Replace the one pending check, including a long wait left over from before a switch change. */
-    private static void schedule(long delay) {
-        timer.removeCallbacks(POLL);
-        if (enabled()) timer.postDelayed(POLL, delay);
-    }
+    /** A watched creator as the Downloads page lists them. */
+    public static final class Watched {
+        public final String uid, secure;
+        @Nullable public final String handle;
 
-    static boolean foreground() {
-        android.app.Activity activity = Utils.getVisibleActivity();
-        return activity != null && !activity.isFinishing() && !activity.isDestroyed() && activity.hasWindowFocus();
-    }
-
-    private static void tick() {
-        if (!enabled()) return;
-        String owner = SignedInUser.id();
-        Context app = Utils.getContext();
-        boolean front = owner != null && app != null && foreground();
-        if (front && !watches(app, owner).all().isEmpty() && QUEUED.compareAndSet(false, true)) {
-            MediaJobScheduler.submit(KEY, KEY, () -> {
-                if (!foreground()) return;
-                sync(app, owner, (uid, secure, cursor) -> AccountCountry.publicPosts(uid, secure, cursor, 20),
-                        CreatorArchive::write);
-            }, () -> QUEUED.set(false));
+        Watched(String uid, String secure, @Nullable String handle) {
+            this.uid = uid;
+            this.secure = secure;
+            this.handle = handle;
         }
-        schedule(front ? 30 * 60_000 : 60_000);
+
+        public String name() { return handle == null ? uid : "@" + handle; }
+    }
+
+    /**
+     * This account's watches, read from this phone alone. A watch from before handles were kept
+     * takes its handle from a post saved for it, and otherwise shows its id.
+     */
+    public static List<Watched> watched(Context app, @Nullable String owner) {
+        List<Watched> list = new ArrayList<>();
+        if (owner == null) return list;
+        for (Map.Entry<String, String> entry : watches(app, owner).all().entrySet()) {
+            String secure = "", handle = null;
+            try {
+                JSONObject state = new JSONObject(entry.getValue());
+                secure = state.optString("secure", "");
+                handle = state.optString("handle", "");
+            } catch (org.json.JSONException ignored) {
+                // A damaged entry still shows, so it can be opened and stopped.
+            }
+            if (handle == null || handle.isEmpty()) handle = savedHandle(app, owner, entry.getKey());
+            list.add(new Watched(entry.getKey(), secure, handle));
+        }
+        Collections.sort(list, (a, b) -> a.name().compareToIgnoreCase(b.name()));
+        return list;
+    }
+
+    @Nullable
+    private static String savedHandle(Context app, String owner, String creator) {
+        if (!app.getDatabasePath("hushfeed_creator_archive.db").exists()) return null;
+        try (Receipts cache = new Receipts(app);
+             Cursor row = cache.getReadableDatabase().rawQuery("SELECT link FROM posts WHERE owner=? AND creator=? "
+                     + "AND link IS NOT NULL ORDER BY rowid DESC LIMIT 1", new String[]{owner, creator})) {
+            if (!row.moveToFirst()) return null;
+            Matcher handle = LINK_HANDLE.matcher(row.getString(0));
+            return handle.find() ? handle.group(1) : null;
+        } catch (RuntimeException unavailable) {
+            return null;
+        }
+    }
+
+    /** Opens a watched creator's profile inside TikTok, by handle, or by id when no handle is known. */
+    public static void open(Context context, Watched creator) {
+        String link = BioMentions.profileLink(creator.handle);
+        try {
+            if (link != null) {
+                Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(link)).setPackage(context.getPackageName());
+                if (!(context instanceof android.app.Activity)) intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                context.startActivity(intent);
+            } else {
+                String route = "aweme://user/profile/" + creator.uid;
+                if (!creator.secure.isEmpty()) route += "?sec_user_id=" + Uri.encode(creator.secure);
+                app.morphe.extension.tiktok.navigation.ProfileTabWatchHistory.openRoute(context, route);
+            }
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError failure) {
+            Logger.printException(() -> "Could not open a watched creator's profile", failure);
+            Utils.showToastShort(L10n.t("Couldn't open that profile. Try again."));
+        }
     }
 
     /** A separate folder for each signed-in account without putting the uid in a public path. */
@@ -224,11 +287,13 @@ public final class CreatorArchive {
         return last[0];
     }
 
-    static int sync(Context app, String owner, Pages pages, Writer writer) {
+    /** The one creator the user tapped Save new posts for, from where the last save of theirs stopped. */
+    static int sync(Context app, String owner, String creator, Pages pages, Writer writer) {
         if (!current(owner) || !SaveNetwork.allowed()) return 0;
         Watches subscriptions = watches(app, owner);
-        Map<String, String> snapshot = subscriptions.all();
-        if (snapshot.isEmpty()) return 0;
+        String watching = subscriptions.get(creator);
+        if (watching == null) return 0;
+        Map<String, String> snapshot = Collections.singletonMap(creator, watching);
         int total = 0;
         try (Receipts receipts = new Receipts(app)) {
             SQLiteDatabase db = receipts.getWritableDatabase();

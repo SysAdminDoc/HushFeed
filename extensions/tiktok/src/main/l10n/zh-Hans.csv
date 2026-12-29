@@ -3901,10 +3901,17 @@ Saved to the locked vault,已保存到加密保险箱
 Copy a video to your gallery,复制视频到相册
 Encrypt Hushfeed videos here instead of saving to the gallery or WebDAV. LIVE recordings stay in the gallery. Export before uninstalling.,在此加密 Hushfeed 视频，不保存到相册或 WebDAV. LIVE 录像仍保存在相册中. 卸载前请先导出视频.
 Archive new posts,存档新作品
-Tap Watch creator in a profile's share sheet to save new public posts that allow downloads. TikTok checks while you use the app. This doesn't follow anyone.,在个人资料分享菜单中点按“监看创作者”，即可保存允许下载的新公开作品。TikTok 会在你使用应用时检查更新，不会自动关注任何人.
+Adds Watch creator to a profile's share sheet. Save new posts in that sheet saves a watched creator's new public posts that allow downloads. Nothing is checked until you tap it. This doesn't follow anyone.,在个人资料分享菜单中加入“监看创作者”。在同一菜单中点按“保存新作品”，即可保存你监看的创作者允许下载的新公开作品。在你点按之前不会检查任何内容，也不会关注任何人.
 Watch creator,监看创作者
 Stop watching,停止监看
 Stop watching a creator first,请先移除一位创作者
+Save new posts,保存新作品
+Saving new posts,正在保存新作品
+No new posts to save,没有可保存的新作品
+Done saving new posts,新作品已保存
+Watched creators,监看的创作者
+Tap a creator you watch to open their profile.,点按你监看的创作者即可打开其个人资料.
+You aren't watching anyone yet,你还没有监看任何人
 Hide the camera button,隐藏相机按钮
 Hide the gallery button,隐藏相册按钮
 Hide the emoji button,隐藏表情按钮

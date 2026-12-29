@@ -4481,10 +4481,17 @@ Saved to the locked vault	Guardado en la bóveda bloqueada
 Copy a video to your gallery	Copiar un vídeo a tu galería
 Encrypt Hushfeed videos here instead of saving to the gallery or WebDAV. LIVE recordings stay in the gallery. Export before uninstalling.	Cifra aquí los vídeos de Hushfeed en vez de guardarlos en la galería o en WebDAV. Las grabaciones de LIVE se quedan en la galería. Exporta los vídeos antes de desinstalar.
 Archive new posts	Archivar publicaciones nuevas
-Tap Watch creator in a profile's share sheet to save new public posts that allow downloads. TikTok checks while you use the app. This doesn't follow anyone.	Pulsa «Vigilar creador» al compartir un perfil para guardar las publicaciones públicas nuevas que permiten descargas. TikTok las busca mientras usas la app. Esto no hace que sigas a nadie.
+Adds Watch creator to a profile's share sheet. Save new posts in that sheet saves a watched creator's new public posts that allow downloads. Nothing is checked until you tap it. This doesn't follow anyone.	Añade «Vigilar creador» al menú de compartir de un perfil. «Guardar publicaciones nuevas» en ese menú guarda las publicaciones públicas nuevas de un creador vigilado que permiten descargas. No se busca nada hasta que lo pulses. Esto no hace que sigas a nadie.
 Watch creator	Vigilar creador
 Stop watching	Dejar de vigilar
 Stop watching a creator first	Primero deja de ver a un creador
+Save new posts	Guardar publicaciones nuevas
+Saving new posts	Guardando publicaciones nuevas
+No new posts to save	No hay publicaciones nuevas que guardar
+Done saving new posts	Publicaciones nuevas guardadas
+Watched creators	Creadores vigilados
+Tap a creator you watch to open their profile.	Pulsa un creador vigilado para abrir su perfil.
+You aren't watching anyone yet	Aún no vigilas a nadie
 Hide the camera button	Ocultar el botón de la cámara
 Hide the gallery button	Ocultar el botón de la galería
 Hide the emoji button	Ocultar el botón de emojis

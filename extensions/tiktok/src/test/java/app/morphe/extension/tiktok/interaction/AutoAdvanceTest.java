@@ -395,6 +395,26 @@ public class AutoAdvanceTest {
         assertFalse(AutoAdvance.available(false));
     }
 
+    /**
+     * #732 point 21: TikTok forgets an Auto scroll picked from the hold menu when it closes. The
+     * row's choice lands in Auto-advance, which is what starts it at the next launch, and turning
+     * it off there keeps the row in the menu for the way back on.
+     */
+    @Test public void theHoldMenusAutoScrollChoiceOutlastsARestart() {
+        try {
+            Settings.AUTO_ADVANCE.save(false);
+            AutoAdvance.menuAutoScroll(State.AUTO_SCROLL_STATE_STOP);
+            assertTrue("turned on from the menu, gone after a restart", Settings.AUTO_ADVANCE.get());
+            AutoAdvance.menuAutoScroll(State.AUTO_SCROLL_STATE_START);
+            assertFalse("turned off from the menu, started again at launch", Settings.AUTO_ADVANCE.get());
+            assertTrue("the row went with Auto-advance", AutoAdvance.panelAvailable(false));
+            AutoAdvance.menuAutoScroll(null);
+            assertFalse(Settings.AUTO_ADVANCE.get());
+        } finally {
+            Settings.AUTO_SCROLL_IN_MENU.resetToDefault();
+        }
+    }
+
     /** The panel's Auto scroll action can be hidden on its own; the feed gate is not touched. */
     @Test public void theHideSwitchTakesOnlyThePanelAction() {
         Settings.AUTO_ADVANCE.save(true);

@@ -96,6 +96,28 @@ public final class AutoAdvance {
     }
 
     /**
+     * TikTok's own Auto scroll row in the hold menu, as it's picked, with For You's state just
+     * before the row acts: STOP means it's turning auto scroll on, anything else off. TikTok keeps
+     * that only until it closes, so the row's choice goes to Auto-advance, which starts auto scroll
+     * at every launch. Turned off there, Auto-advance no longer starts it again (#732 point 21).
+     * Show Auto scroll in the hold menu comes on with that off, because Auto-advance may have been
+     * what put the row in the menu, and the way back on would go with it.
+     */
+    public static void menuAutoScroll(Object stateBefore) {
+        try {
+            if (!(stateBefore instanceof Enum<?>)) return;
+            boolean on = named(stateBefore, "AUTO_SCROLL_STATE_STOP");
+            boolean was = Settings.AUTO_ADVANCE.get();
+            if (!on && was && !Settings.AUTO_SCROLL_IN_MENU.get()) Settings.AUTO_SCROLL_IN_MENU.save(true);
+            if (was != on) Settings.AUTO_ADVANCE.save(on);
+            Logger.printDebug(() -> "Auto scroll turned " + (on ? "on" : "off") + " from the hold menu, Auto-advance "
+                    + (was == on ? "was already " : "saved ") + (on ? "on" : "off"));
+        } catch (Throwable error) {
+            Logger.printException(() -> "Could not keep the hold menu's Auto scroll choice", error);
+        }
+    }
+
+    /**
      * TikTok's search_auto_scroll flag, read where search decides whether its results feed gets
      * auto scroll and which state that starts in. The feed runs the same component as For You, so
      * once the flag lets it exist the hooks below start and stop it like any other. With either

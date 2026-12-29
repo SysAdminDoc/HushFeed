@@ -271,6 +271,44 @@ private object Completion : Fingerprint(definingClass = COMPONENT, name = "onPla
 private object Stop : Fingerprint(definingClass = COMPONENT, returnType = "V",
     parameters = listOf("Ljava/lang/String;", "Z"), strings = listOf("turn_off_auto_scroll"))
 
+private const val SHARE_PACKAGE = "Lcom/ss/android/ugc/aweme/share/base/model/BaseSharePackage;"
+
+/**
+ * The hold menu's own Auto scroll row (48.4.2 `1H8T.LJIJI`): it reads For You's auto scroll state,
+ * turns it on when that says STOP and off otherwise. The other `turn_on_auto_scroll` loggers take
+ * a View or no share package.
+ */
+private object MenuAutoScrollClick : Fingerprint(
+    returnType = "V",
+    parameters = listOf(SHARE_PACKAGE, "Landroid/content/Context;"),
+    strings = listOf("turn_on_auto_scroll"),
+)
+
+/**
+ * Hands the state the row compares with STOP to the extension just before that compare, so the
+ * row's choice can outlast TikTok closing (#732). Nothing branches onto the compare itself: the
+ * label is on the STOP load in front of it.
+ */
+internal fun MutableMethod.reportMenuAutoScroll(stateType: String) {
+    val code = implementationOrPatchException("Auto advance").instructions.toList()
+    val compares = code.indices.filter { index ->
+        val load = code[index]
+        load.opcode == Opcode.SGET_OBJECT &&
+            load.getReference<FieldReference>()?.let {
+                it.definingClass == stateType && it.name == "AUTO_SCROLL_STATE_STOP"
+            } == true &&
+            code.getOrNull(index + 1)?.opcode.let { it == Opcode.IF_NE || it == Opcode.IF_EQ }
+    }
+    val index = (compares.singleOrNull() ?: throw PatchException(
+        "Auto advance: expected the hold menu's Auto scroll row to compare one state with STOP, " +
+            "found ${compares.size}.",
+    )) + 1
+    val stop = (code[index - 1] as OneRegisterInstruction).registerA
+    val compare = code[index] as TwoRegisterInstruction
+    val state = if (compare.registerA == stop) compare.registerB else compare.registerA
+    addInstruction(index, "invoke-static/range {v$state .. v$state}, $EXTENSION->menuAutoScroll(Ljava/lang/Object;)V")
+}
+
 /** The source names of the indicator's two show methods, one animated and one not. */
 internal val INDICATOR_SHOWS = listOf("showContentView", "showContainerWithoutAnim")
 
@@ -610,6 +648,10 @@ val autoAdvancePatch = bytecodePatch(
         // is claimed by the extension's resume hooks above, so the limit and holds still apply.
         SearchGate.method.answerSearchFlag()
         SearchStartState.method.answerSearchFlag()
+
+        // TikTok forgets an Auto scroll picked from the hold menu once it closes, so the row's
+        // choice is kept in Auto-advance, which starts it again at launch (#732).
+        MenuAutoScrollClick.method.reportMenuAutoScroll(state.type)
 
         SettingsStatusLoadFingerprint.method.addInstruction(0,
             "invoke-static {}, Lapp/morphe/extension/tiktok/settings/SettingsStatus;->enableAutoAdvance()V")

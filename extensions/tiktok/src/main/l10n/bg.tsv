@@ -4887,6 +4887,8 @@ Right of the video	Вдясно на видеото
 Left of the video	Вляво на видеото
 # context: A choice of Move video buttons: in a row under the caption
 Below the video	Под видеото
+# context: A choice of Move video buttons: off the main feed
+Hidden	Скрити
 # context: Help under Move video buttons
 Where the video buttons sit on the main feed.	Къде стоят бутоните на видеото в основния канал.
 This phone couldn't lock the password away, so it wasn't saved. Try again.	Този телефон не успя да заключи паролата на сигурно място, затова тя не е запазена. Опитайте отново.

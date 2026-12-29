@@ -706,6 +706,20 @@ public class BottomVideoActionsTest {
         assertFalse(VideoButtonSide.holdsAny());
     }
 
+    /** Hidden takes TikTok's whole column away on the main feed, and leaves no row. */
+    @Test
+    public void hiddenTakesTheButtonsOffTheVideo() {
+        settle();
+        Settings.VIDEO_BUTTONS_PLACE.save("hidden");
+        settle();
+        assertFalse("a row stayed", BottomVideoActions.active());
+        assertEquals(View.GONE, now.rail.getVisibility());
+        assertEquals("a button was left behind", now.rail, slotOf(now.like).getParent());
+        Settings.VIDEO_BUTTONS_PLACE.save("right");
+        settle();
+        assertEquals(View.VISIBLE, now.rail.getVisibility());
+    }
+
     private void assertSpread(String when, View... icons) {
         for (int i = 0; i < icons.length; i++) {
             assertEquals(when + ": button " + (i + 1) + " of " + icons.length,

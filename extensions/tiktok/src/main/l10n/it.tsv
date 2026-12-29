@@ -4884,6 +4884,8 @@ Right of the video	A destra del video
 Left of the video	A sinistra del video
 # context: A choice of Move video buttons: in a row under the caption
 Below the video	Sotto il video
+# context: A choice of Move video buttons: off the main feed
+Hidden	Nascosti
 # context: Help under Move video buttons
 Where the video buttons sit on the main feed.	Dove si trovano i pulsanti del video nel feed principale.
 This phone couldn't lock the password away, so it wasn't saved. Try again.	Questo telefono non è riuscito a mettere al sicuro la password, quindi non è stata salvata. Riprova.

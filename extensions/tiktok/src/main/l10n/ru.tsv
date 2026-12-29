@@ -5097,6 +5097,8 @@ Right of the video	Справа на видео
 Left of the video	Слева на видео
 # context: A choice of Move video buttons: in a row under the caption
 Below the video	Под видео
+# context: A choice of Move video buttons: off the main feed
+Hidden	Скрыты
 # context: Help under Move video buttons
 Where the video buttons sit on the main feed.	Где находятся кнопки видео в основной ленте.
 This phone couldn't lock the password away, so it wasn't saved. Try again.	Телефон не смог надёжно спрятать пароль, поэтому он не сохранён. Попробуйте снова.

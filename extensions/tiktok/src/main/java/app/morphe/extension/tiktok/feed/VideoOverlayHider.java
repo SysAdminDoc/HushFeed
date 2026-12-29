@@ -718,7 +718,10 @@ public final class VideoOverlayHider {
             // one over the video goes with it rather than showing twice.
             boolean caption = Settings.HIDE_FEED_CAPTION.get() || Settings.CAPTION_ABOVE_COMMENTS.get();
             boolean music = Settings.HIDE_FEED_MUSIC.get();
-            boolean actionBar = Settings.HIDE_FEED_ACTION_BAR.get();
+            // Hidden is for the main feed, so an opened video keeps its buttons.
+            boolean actionBar = Settings.HIDE_FEED_ACTION_BAR.get()
+                    || !FeedVisibility.isDetailPager(activity) && !HushfeedPause.isPaused()
+                    && VIDEO_BUTTONS_HIDDEN.equals(videoButtons());
             boolean surveys = Settings.HIDE_FEED_SURVEYS.get();
             // Clear display hides the tab strip when it starts and TikTok brings it back on
             // the first swipe. Following the live state keeps it away until the tap that ends
@@ -2294,12 +2297,13 @@ public final class VideoOverlayHider {
 
     /** The places Move video buttons offers, TikTok's own first. */
     public static final String VIDEO_BUTTONS_RIGHT = "right", VIDEO_BUTTONS_LEFT = "left",
-            VIDEO_BUTTONS_BELOW = "below";
+            VIDEO_BUTTONS_BELOW = "below", VIDEO_BUTTONS_HIDDEN = "hidden";
 
     /** Where the video's buttons go. TikTok's own place for a value that's none of these. */
     private static String videoButtons() {
         String place = Settings.VIDEO_BUTTONS_PLACE.get();
-        return VIDEO_BUTTONS_LEFT.equals(place) || VIDEO_BUTTONS_BELOW.equals(place) ? place : VIDEO_BUTTONS_RIGHT;
+        return VIDEO_BUTTONS_LEFT.equals(place) || VIDEO_BUTTONS_BELOW.equals(place)
+                || VIDEO_BUTTONS_HIDDEN.equals(place) ? place : VIDEO_BUTTONS_RIGHT;
     }
 
     /** Raise the caption and buttons in px on {@code activity}'s screen, 0 while it's off (#680). */

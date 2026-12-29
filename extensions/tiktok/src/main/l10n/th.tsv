@@ -4887,6 +4887,8 @@ Right of the video	ด้านขวาของวิดีโอ
 Left of the video	ด้านซ้ายของวิดีโอ
 # context: A choice of Move video buttons: in a row under the caption
 Below the video	ใต้วิดีโอ
+# context: A choice of Move video buttons: off the main feed
+Hidden	ซ่อน
 # context: Help under Move video buttons
 Where the video buttons sit on the main feed.	ตำแหน่งของปุ่มวิดีโอในฟีดหลัก
 This phone couldn't lock the password away, so it wasn't saved. Try again.	โทรศัพท์นี้ล็อกรหัสผ่านเก็บไว้อย่างปลอดภัยไม่ได้ จึงไม่ได้บันทึก โปรดลองอีกครั้ง

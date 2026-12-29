@@ -167,6 +167,32 @@ public class SaveFromPhoneTest {
         assertArrayEquals(movie, Files.readAllBytes(added.get(0).toPath()));
     }
 
+    /**
+     * A copy from the player is saved at once, so it says so once, with the saved notice, and not
+     * "Saving video to" as well (#732). One that turns out not to play is fetched, and says where
+     * it's going before the fetch.
+     */
+    @Test public void aCopyFromThePlayerSaysItOnce() throws Exception {
+        AVMDLDataLoader.HELD.put(TALL_KEY, Mp4Fixture.playable());
+        assertTrue(VideoDownloads.start(post("told-1"), RuntimeEnvironment.getApplication()));
+        settle();
+        assertEquals(List.of(TALL_KEY), AVMDLDataLoader.COPIED);
+        assertTrue(ShadowToast.showedToast("Video saved"));
+        assertEquals("one popup for one save", 1, ShadowToast.shownToastCount());
+
+        ShadowToast.reset();
+        served.put(TALL_URL, Mp4Fixture.playable());
+        AVMDLDataLoader.HELD.put(TALL_KEY, Mp4Fixture.movie(Mp4Fixture.track("vide", "encv", 3)));
+        assertTrue(VideoDownloads.start(post("told-2"), RuntimeEnvironment.getApplication()));
+        settle();
+        assertEquals(List.of(TALL_URL), asked);
+        assertTrue(ShadowToast.showedToast("Video saved"));
+        assertEquals("a fetched save says where it's going, then that it's saved",
+                2, ShadowToast.shownToastCount());
+        assertEquals("Video saved", ShadowToast.getTextOfLatestToast());
+        added();
+    }
+
     @Test public void withNoConnectionTheLargestWholeCopyOnThePhoneIsSaved() throws Exception {
         offline();
         byte[] small = Mp4Fixture.playable();

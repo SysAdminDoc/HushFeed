@@ -392,7 +392,17 @@ final class VideoDownloads {
                 Utils.showToastLong(L10n.t("No full file for this video. Try again later."));
                 return;
             }
-            Utils.showToastShort(L10n.f("Saving video to %1$s", vault ? L10n.t("Locked vault") : path));
+            // A copy of the file TikTok's player already holds whole is saved at once and the saved
+            // notice follows it, so it isn't announced as well (#732). A save that ends up
+            // fetched says where it's going before the fetch starts.
+            String saving = L10n.f("Saving video to %1$s", vault ? L10n.t("Locked vault") : path);
+            boolean[] told = {false};
+            Runnable tell = () -> {
+                if (told[0]) return;
+                told[0] = true;
+                Utils.showToastShort(saving);
+            };
+            if (explicit || keepStamp || dash || PlayerCache.whole(chosenKey) <= 0) tell.run();
             List<File> temporary = new ArrayList<>();
             // The row offers Cancel, which lets the file under way finish and leaves the rest.
             // The video is the save itself: when it fails nothing else is tried; a sound or a
@@ -418,6 +428,7 @@ final class VideoDownloads {
                             // The file TikTok's player already holds whole is copied rather than
                             // fetched again (#647). A split picture has no sound, so it's fetched.
                             boolean onPhone = !explicit && !keepStamp && !dash && PlayerCache.copy(chosenKey, picture[0]) && playableCopy(picture[0]);
+                            if (!onPhone) tell.run();
                             if (!onPhone) try {
                                 try {
                                     RemoteMedia.fetch(videoUrls, picture[0], RemoteMedia.Kind.VIDEO, progress::transfer);

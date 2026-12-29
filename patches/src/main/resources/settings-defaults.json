@@ -738,7 +738,7 @@
       "burn_in_guard_level",
       "hide_share_guide",
       "hide_rail_follow",
-      "bottom_video_actions",
+      "video_buttons_place",
       "hide_rail_like",
       "hide_rail_comments",
       "hide_rail_favourite",
@@ -1884,12 +1884,6 @@
       "key": "bottom_tab_name_shop",
       "type": "string",
       "default": ""
-    },
-    "bottom_video_actions": {
-      "field": "BOTTOM_VIDEO_ACTIONS",
-      "key": "bottom_video_actions",
-      "type": "boolean",
-      "default": false
     },
     "bundle_activity_likes": {
       "field": "BUNDLE_ACTIVITY_LIKES",
@@ -7216,6 +7210,12 @@
       "key": "video_buttons_over_rail",
       "type": "boolean",
       "default": false
+    },
+    "video_buttons_place": {
+      "field": "VIDEO_BUTTONS_PLACE",
+      "key": "video_buttons_place",
+      "type": "string",
+      "default": "right"
     },
     "video_length_on_grid": {
       "field": "VIDEO_LENGTH_ON_GRID",

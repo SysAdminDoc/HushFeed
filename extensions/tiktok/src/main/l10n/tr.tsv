@@ -4415,8 +4415,6 @@ Hide the floating Inbox count	Gelen Kutusu üzerindeki sayacı gizle
 Hide the bubble above Inbox and keep the count on the tab.	Gelen Kutusu üzerindeki balonu gizle, sekmedeki sayı kalsın.
 Show full Activity text	Etkinlik bölümünde metnin tamamını göster
 Read long notifications in Activity without opening them.	Etkinlik bölümündeki uzun bildirimleri açmadan oku.
-Move video buttons to the bottom	Video düğmelerini alta taşı
-Put Like, Comments, Favorites and Share below the caption on the main feed.	Ana akışta Beğen, Yorumlar, Kaydet ve Paylaş düğmelerini açıklamanın altına yerleştir.
 Delay video covers	Video kapaklarını geciktir
 Stop cover images from flashing as you swipe. They still appear if a video takes a while to load.	Kaydırırken kapakların anlık olarak yanıp sönmesini önle. Video geç yüklenirse kapak yine görünür.
 Saved collections	Kaydedilen koleksiyonlar
@@ -4878,3 +4876,13 @@ Moves the buttons on the right of a video sideways, with their counts.	Videonun 
 Where TikTok puts them	TikTok'un koyduğu yer
 %1$s dp to the left	%1$s dp sola
 %1$s dp to the right	%1$s dp sağa
+# context: Settings, a choice of place for Like, Comments, Favorites and Share
+Move video buttons	Video düğmelerini taşı
+# context: A choice of Move video buttons: over the video, along its right edge
+Right of the video	Videonun sağında
+# context: A choice of Move video buttons: over the video, along its left edge
+Left of the video	Videonun solunda
+# context: A choice of Move video buttons: in a row under the caption
+Below the video	Videonun altında
+# context: Help under Move video buttons
+Where the video buttons sit on the main feed.	Video düğmelerinin ana akıştaki yeri.

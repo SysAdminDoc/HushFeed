@@ -490,6 +490,7 @@ Badge picture saved. Turn on Local verified badge to see it.,Badge picture saved
 Bahasa Indonesia,Bahasa Indonesia
 Balance,Balance
 "Before you go LIVE, turn on the small window in TikTok's LIVE settings and let TikTok show over other apps. Your camera LIVE then keeps going in a small window while you use another app. It doesn't work with guests, a co-host or Shop LIVEs.","Before you go LIVE, turn on the small window in TikTok's LIVE settings and let TikTok show over other apps. Your camera LIVE then keeps going in a small window while you use another app. It doesn't work with guests, a co-host or Shop LIVEs."
+Below the video,Below the video
 Bend the video at the edges,Bend the video at the edges
 Beside the bar,Beside the bar
 Best quality for Offline videos,Best quality for Offline videos
@@ -1851,6 +1852,7 @@ Left,Left
 Left %1$s: no date,Left %1$s: no date
 Left TikTok after no touch,Left TikTok after no touch
 Left edge strip,Left edge strip
+Left of the video,Left of the video
 Length and views per like,Length and views per like
 Less than a minute left,Less than a minute left
 Let a LIVE fill the screen up to the top edge. The status bar comes back when you leave the LIVE. Swipe down from the top to peek at it.,Let a LIVE fill the screen up to the top edge. The status bar comes back when you leave the LIVE. Swipe down from the top to peek at it.
@@ -2042,7 +2044,7 @@ Move left,Move left
 Move right,Move right
 "Move to the next video when the current one ends. Pauses, open dialogs and screen-time holds stop it. Restart TikTok to apply this.","Move to the next video when the current one ends. Pauses, open dialogs and screen-time holds stop it. Restart TikTok to apply this."
 Move up,Move up
-Move video buttons to the bottom,Move video buttons to the bottom
+Move video buttons,Move video buttons
 "Moves Animated text's colors along the counts under a video's buttons, and along the view counts on profile grids.","Moves Animated text's colors along the counts under a video's buttons, and along the view counts on profile grids."
 Moves Animated text's colors along the counts under a video's buttons.,Moves Animated text's colors along the counts under a video's buttons.
 Moves Animated text's colors along the text of comments too.,Moves Animated text's colors along the text of comments too.
@@ -2556,7 +2558,6 @@ Pulling down at the top of For You no longer reloads it.,Pulling down at the top
 Purple,Purple
 Put %1$s in %2$s first.,Put %1$s in %2$s first.
 "Put Hushfeed's notices, like a finished save or a block's Undo, just under the status bar instead of above the tab bar. Swipe a notice left or right to close it.","Put Hushfeed's notices, like a finished save or a block's Undo, just under the status bar instead of above the tab bar. Swipe a notice left or right to close it."
-"Put Like, Comments, Favorites and Share below the caption on the main feed.","Put Like, Comments, Favorites and Share below the caption on the main feed."
 Put back the settings saved before the last restore or reset.,Put back the settings saved before the last restore or reset.
 Put every setting back to its default straight away. Your current settings are kept for Undo.,Put every setting back to its default straight away. Your current settings are kept for Undo.
 Put the comment search away,Put the comment search away
@@ -2750,6 +2751,7 @@ Right column,Right column
 Right column colors,Right column colors
 Right column position,Right column position
 Right edge strip,Right edge strip
+Right of the video,Right of the video
 Room ID,Room ID
 Room ID %1$s,Room ID %1$s
 Room ID copied,Room ID copied
@@ -4114,6 +4116,7 @@ Where TikTok shows it,Where TikTok shows it
 Where the comments sit while they're beside the video.,Where the comments sit while they're beside the video.
 Where the date goes on grids,Where the date goes on grids
 Where the time goes,Where the time goes
+Where the video buttons sit on the main feed.,Where the video buttons sit on the main feed.
 "Which videos run on under the see-through bar on the main feed. Only ones that fill the screen keeps a shorter video between the status bar and the tabs, the way TikTok shows it on an iPhone. None go under leaves every video where a solid bar has it, and only the bar turns see-through. Needs See-through bottom bar.","Which videos run on under the see-through bar on the main feed. Only ones that fill the screen keeps a shorter video between the status bar and the tabs, the way TikTok shows it on an iPhone. None go under leaves every video where a solid bar has it, and only the bar turns see-through. Needs See-through bottom bar."
 "While Clear display is on, also hide the progress bar, the close button and the pause and speed buttons at the bottom. You can still drag along the bottom edge to move through the video. To leave Clear display, press and hold the video and tap Restore display, or pinch the screen.","While Clear display is on, also hide the progress bar, the close button and the pause and speed buttons at the bottom. You can still drag along the bottom edge to move through the video. To leave Clear display, press and hold the video and tap Restore display, or pinch the screen."
 "While diagnostic logging is on, a message names the part of Hushfeed that failed. Off keeps failures in the report only.","While diagnostic logging is on, a message names the part of Hushfeed that failed. Off keeps failures in the report only."

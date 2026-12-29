@@ -10,6 +10,7 @@ import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 
 import androidx.annotation.Nullable;
@@ -31,13 +32,17 @@ import java.util.WeakHashMap;
 final class BottomVideoActions extends LinearLayout {
     private static final Map<View, WeakReference<BottomVideoActions>> ROWS = new WeakHashMap<>();
     private static final Map<View, Integer> ACTIONS = new WeakHashMap<>();
-    private static final int HEIGHT_DP = 64;
+    /** The icon's 50dp and the count under it, without the 16dp TikTok keeps below the count. */
+    private static final int ICON_DP = 50, LINE_DP = 18;
     /** Kept between the row and what's under it, so the progress line can still be dragged. */
     private static final int GAP_DP = 14;
     private final List<Slot> slots = new ArrayList<>();
+    private final FrameLayout cell;
     private WeakReference<View> bar = new WeakReference<>(null);
     private int rise;
     private int time;
+    /** Whether Clear display has the row off the screen. */
+    private boolean away;
 
     private static final class Slot {
         final View view;
@@ -55,9 +60,15 @@ final class BottomVideoActions extends LinearLayout {
 
     private BottomVideoActions(FrameLayout cell) {
         super(cell.getContext());
+        this.cell = cell;
         setGravity(Gravity.CENTER);
         setOrientation(HORIZONTAL);
         setClipChildren(false);
+    }
+
+    private static int buttonHeight(View view) {
+        float font = Math.max(1f, view.getResources().getConfiguration().fontScale);
+        return px(view, Math.round(ICON_DP + LINE_DP * font));
     }
 
     /**
@@ -66,19 +77,21 @@ final class BottomVideoActions extends LinearLayout {
      * too: with the heart's slot back at the width of its content, the heart took that much off
      * the others first. TikTok also keeps the icon at one end of its slot, the heart's at the
      * other end than the rest, so Like and Save stood close together with Share far off (#781).
+     *
+     * <p>A slot is measured at its own height, since TikTok's counts have 16dp of padding under
+     * them and clip their text when held to the row's height.
      */
     @Override
     protected void onMeasure(int widthSpec, int heightSpec) {
         int width = MeasureSpec.getSize(widthSpec);
-        int height = MeasureSpec.getSize(heightSpec);
-        setMeasuredDimension(width, height);
+        setMeasuredDimension(width, MeasureSpec.getSize(heightSpec));
         int part = width / Math.max(1, shownSlots());
         for (int i = 0; i < getChildCount(); i++) {
             View slot = getChildAt(i);
             if (slot.getVisibility() == GONE) continue;
             // An empty slot is still measured, or it never passes on that its button came back.
             slot.measure(MeasureSpec.makeMeasureSpec(shows(slot) ? part : 0, MeasureSpec.EXACTLY),
-                    MeasureSpec.makeMeasureSpec(height, MeasureSpec.EXACTLY));
+                    MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED));
         }
     }
 
@@ -87,7 +100,9 @@ final class BottomVideoActions extends LinearLayout {
         int width = right - left;
         int height = bottom - top;
         int shown = shownSlots();
-        int at = 0;
+        List<View> showing = new ArrayList<>();
+        List<int[]> middles = new ArrayList<>();
+        int line = 0;
         for (int i = 0; i < getChildCount(); i++) {
             View slot = getChildAt(i);
             if (slot.getVisibility() == GONE) continue;
@@ -95,11 +110,20 @@ final class BottomVideoActions extends LinearLayout {
                 slot.layout(0, 0, 0, height);
                 continue;
             }
-            int middle = Math.round(width * (2 * at++ + 1) / (2f * shown));
-            if (getLayoutDirection() == LAYOUT_DIRECTION_RTL) middle = width - middle;
             // Where the icon lands in the slot is only known once the slot is laid out.
-            slot.layout(0, 0, slot.getMeasuredWidth(), height);
-            slot.offsetLeftAndRight(middle - iconMiddle(slot));
+            slot.layout(0, 0, slot.getMeasuredWidth(), slot.getMeasuredHeight());
+            int[] middle = iconMiddle(slot);
+            showing.add(slot);
+            middles.add(middle);
+            line = Math.max(line, middle[1]);
+        }
+        for (int i = 0; i < showing.size(); i++) {
+            View slot = showing.get(i);
+            int middle = Math.round(width * (2 * i + 1) / (2f * shown));
+            if (getLayoutDirection() == LAYOUT_DIRECTION_RTL) middle = width - middle;
+            slot.offsetLeftAndRight(middle - middles.get(i)[0]);
+            // Share's icon is smaller, so its middle is higher up than the others'.
+            slot.offsetTopAndBottom(line - middles.get(i)[1]);
         }
         // The page can change height with no pass after it.
         lift();
@@ -121,11 +145,11 @@ final class BottomVideoActions extends LinearLayout {
         return false;
     }
 
-    /** The middle of the icon in {@code slot}, or of what's in there when nothing is icon-sized. */
-    private static int iconMiddle(View slot) {
+    /** The middle of the icon in {@code slot}, across and down, or of what's in there when nothing is icon-sized. */
+    private static int[] iconMiddle(View slot) {
         List<View> icons = new ArrayList<>();
-        VideoOverlayHider.collectIcons(slot, icons);
-        View icon = null;
+        View icon = picture(slot);
+        if (icon == null) VideoOverlayHider.collectIcons(slot, icons);
         for (int i = 0; i < icons.size() && icon == null; i++) {
             if (inView(icons.get(i), slot)) icon = icons.get(i);
         }
@@ -134,10 +158,29 @@ final class BottomVideoActions extends LinearLayout {
                 if (group.getChildAt(i).getVisibility() != GONE) icon = group.getChildAt(i);
             }
         }
-        if (icon == null) return slot.getWidth() / 2;
-        float middle = icon.getWidth() / 2f;
-        for (View at = icon; at != slot; at = (View) at.getParent()) middle += at.getLeft();
-        return Math.round(middle);
+        if (icon == null) return new int[] {slot.getWidth() / 2, 0};
+        float across = icon.getWidth() / 2f, down = icon.getHeight() / 2f;
+        for (View at = icon; at != slot; at = (View) at.getParent()) {
+            across += at.getLeft();
+            down += at.getTop();
+        }
+        return new int[] {Math.round(across), Math.round(down)};
+    }
+
+    /**
+     * The first picture on show in {@code view}, whatever its size: after a change of screen scale
+     * TikTok's 50dp icons can measure more than collectIcons takes for an icon.
+     */
+    @Nullable
+    private static View picture(View view) {
+        if (view.getVisibility() != VISIBLE) return null;
+        if (view instanceof ImageView) return view.getWidth() > 0 && view.getHeight() > 0 ? view : null;
+        if (!(view instanceof ViewGroup group)) return null;
+        for (int i = 0; i < group.getChildCount(); i++) {
+            View found = picture(group.getChildAt(i));
+            if (found != null) return found;
+        }
+        return null;
     }
 
     private static boolean inView(View icon, View slot) {
@@ -155,7 +198,7 @@ final class BottomVideoActions extends LinearLayout {
     static int space(View cell) {
         WeakReference<BottomVideoActions> ref = ROWS.get(cell);
         BottomVideoActions row = ref == null ? null : ref.get();
-        return row == null ? 0 : px(row, HEIGHT_DP) + px(row, GAP_DP);
+        return row == null ? 0 : buttonHeight(row) + px(row, GAP_DP);
     }
 
     private static int px(View view, int dp) {
@@ -205,16 +248,15 @@ final class BottomVideoActions extends LinearLayout {
             FrameLayout cell = entry.getKey();
             if (ROWS.containsKey(cell)) continue;
             BottomVideoActions row = new BottomVideoActions(cell);
-            int height = px(cell, HEIGHT_DP);
             for (View slot : entry.getValue()) {
                 if (!(slot.getParent() instanceof ViewGroup parent) || parent instanceof BottomVideoActions
                         || slot.getRootView() != cell.getRootView()) continue;
                 row.slots.add(new Slot(slot, parent));
                 parent.removeView(slot);
-                row.addView(slot, new LayoutParams(0, height, 1f));
+                row.addView(slot, new LayoutParams(0, buttonHeight(cell), 1f));
             }
             if (row.slots.isEmpty()) continue;
-            cell.addView(row, new FrameLayout.LayoutParams(LayoutParams.MATCH_PARENT, height, Gravity.BOTTOM));
+            cell.addView(row, new FrameLayout.LayoutParams(LayoutParams.MATCH_PARENT, buttonHeight(cell), Gravity.BOTTOM));
             ROWS.put(cell, new WeakReference<>(row));
         }
     }
@@ -234,6 +276,30 @@ final class BottomVideoActions extends LinearLayout {
             row.fit(cell);
             row.lift();
         }
+    }
+
+    /**
+     * Hides the rows while Clear display is on, which only clears TikTok's own column.
+     * Invisible rather than gone, so their return needs no layout.
+     */
+    static void clear(View root, boolean cleared) {
+        for (View view : rows(root)) {
+            BottomVideoActions row = (BottomVideoActions) view;
+            // A row the fade at 0 already took away is the fade's to give back.
+            if (row.away == cleared || cleared && row.getVisibility() != VISIBLE) continue;
+            row.away = cleared;
+            row.setVisibility(cleared ? INVISIBLE : VISIBLE);
+        }
+    }
+
+    /** The rows in {@code root}'s window, which nothing done to TikTok's column reaches. */
+    static List<View> rows(View root) {
+        List<View> rows = new ArrayList<>();
+        for (WeakReference<BottomVideoActions> held : ROWS.values()) {
+            BottomVideoActions row = held.get();
+            if (row != null && row.getRootView() == root.getRootView()) rows.add(row);
+        }
+        return rows;
     }
 
     /**
@@ -259,13 +325,18 @@ final class BottomVideoActions extends LinearLayout {
         layout(left, top, right, bottom);
     }
 
-    /**
-     * Up from the page's lower edge to over whatever covers it there. The time over the progress
-     * line asks for its room from the page's edge, the bar's included, so only the larger of the
-     * two counts, as it does for the caption.
-     */
     private void lift() {
-        if (!(getParent() instanceof View cell)) return;
+        if (getParent() != cell) return;
+        float offset = -over();
+        if (getTranslationY() != offset) setTranslationY(offset);
+    }
+
+    /**
+     * How far up from the page's lower edge the buttons end, over whatever covers it there. The
+     * time over the progress line asks for its room from the page's edge, the bar's included, so
+     * only the larger of the two counts, as it does for the caption.
+     */
+    private float over() {
         int covered = 0;
         View over = bar.get();
         if (over != null && over.getRootView() == getRootView() && keepsPlace(over)
@@ -276,8 +347,7 @@ final class BottomVideoActions extends LinearLayout {
                     Math.round(edge - CollapsibleBar.edge(over))));
         }
         int reach = Math.min(covered, VideoUnderGestureBar.reachOver(cell));
-        float offset = -(px(this, GAP_DP) + rise + reach + Math.max(covered - reach, time));
-        if (getTranslationY() != offset) setTranslationY(offset);
+        return px(this, GAP_DP) + rise + reach + Math.max(covered - reach, time);
     }
 
     /** Whether TikTok's layout still gives {@code bar} its place, on screen or faded out for now. */
@@ -339,6 +409,6 @@ final class BottomVideoActions extends LinearLayout {
             }
             slot.parent.addView(slot.view, Math.min(slot.index, slot.parent.getChildCount()), slot.params);
         }
-        if (getParent() == cell && cell instanceof FrameLayout parent) parent.removeView(this);
+        if (getParent() == cell) ((ViewGroup) cell).removeView(this);
     }
 }

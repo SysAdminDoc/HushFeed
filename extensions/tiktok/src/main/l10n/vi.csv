@@ -3835,8 +3835,6 @@ Hide the floating Inbox count,Ẩn số thông báo nổi trên Hộp thư
 Hide the bubble above Inbox and keep the count on the tab.,Ẩn bong bóng phía trên Hộp thư và giữ số thông báo trên thẻ.
 Show full Activity text,Hiện toàn bộ nội dung trong Hoạt động
 Read long notifications in Activity without opening them.,Đọc thông báo dài trong Hoạt động mà không cần mở từng thông báo.
-Move video buttons to the bottom,Chuyển nút video xuống dưới
-"Put Like, Comments, Favorites and Share below the caption on the main feed.","Đặt Thích, Bình luận, Lưu và Chia sẻ bên dưới chú thích trên bảng tin chính."
 Delay video covers,Hiện ảnh bìa video muộn hơn
 Stop cover images from flashing as you swipe. They still appear if a video takes a while to load.,Ngăn ảnh bìa nhấp nháy khi vuốt. Ảnh bìa vẫn hiện nếu video tải chậm.
 Saved collections,Bộ sưu tập đã lưu
@@ -4237,3 +4235,8 @@ Right column position,Vị trí cột bên phải
 Where TikTok puts them,Vị trí mặc định của TikTok
 %1$s dp to the left,%1$s dp sang trái
 %1$s dp to the right,%1$s dp sang phải
+Move video buttons,Chuyển các nút video
+Right of the video,Bên phải video
+Left of the video,Bên trái video
+Below the video,Bên dưới video
+Where the video buttons sit on the main feed.,Vị trí của các nút video trên bảng tin chính.

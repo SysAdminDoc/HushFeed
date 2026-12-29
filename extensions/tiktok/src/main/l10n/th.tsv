@@ -4418,8 +4418,6 @@ Hide the floating Inbox count	ซ่อนตัวเลขลอยเหน�
 Hide the bubble above Inbox and keep the count on the tab.	ซ่อนฟองแจ้งเตือนเหนือกล่องข้อความ แต่ยังแสดงจำนวนบนแท็บ
 Show full Activity text	แสดงข้อความทั้งหมดในกิจกรรม
 Read long notifications in Activity without opening them.	อ่านการแจ้งเตือนยาว ๆ ในกิจกรรมได้โดยไม่ต้องเปิดดู
-Move video buttons to the bottom	ย้ายปุ่มวิดีโอไปด้านล่าง
-Put Like, Comments, Favorites and Share below the caption on the main feed.	วางปุ่มถูกใจ ความคิดเห็น บันทึก และแชร์ไว้ใต้คำบรรยายในฟีดหลัก
 Delay video covers	หน่วงเวลาการแสดงปกวิดีโอ
 Stop cover images from flashing as you swipe. They still appear if a video takes a while to load.	ป้องกันภาพปกกะพริบขณะปัดหน้าจอ หากวิดีโอโหลดนาน ภาพปกจะยังคงปรากฏ
 Saved collections	คอลเลกชันที่บันทึกไว้
@@ -4881,3 +4879,13 @@ Moves the buttons on the right of a video sideways, with their counts.	เลื
 Where TikTok puts them	ตำแหน่งเดิมของ TikTok
 %1$s dp to the left	ไปทางซ้าย %1$s dp
 %1$s dp to the right	ไปทางขวา %1$s dp
+# context: Settings, a choice of place for Like, Comments, Favorites and Share
+Move video buttons	ย้ายปุ่มวิดีโอ
+# context: A choice of Move video buttons: over the video, along its right edge
+Right of the video	ด้านขวาของวิดีโอ
+# context: A choice of Move video buttons: over the video, along its left edge
+Left of the video	ด้านซ้ายของวิดีโอ
+# context: A choice of Move video buttons: in a row under the caption
+Below the video	ใต้วิดีโอ
+# context: Help under Move video buttons
+Where the video buttons sit on the main feed.	ตำแหน่งของปุ่มวิดีโอในฟีดหลัก

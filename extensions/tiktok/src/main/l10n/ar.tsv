@@ -4702,8 +4702,6 @@ Hide the floating Inbox count	إخفاء عدّاد الوارد العائم
 Hide the bubble above Inbox and keep the count on the tab.	أخفِ الفقاعة فوق الوارد وأبقِ العدّاد على علامة التبويب.
 Show full Activity text	عرض النص الكامل في النشاط
 Read long notifications in Activity without opening them.	اقرأ الإشعارات الطويلة في النشاط دون فتحها.
-Move video buttons to the bottom	نقل أزرار الفيديو إلى الأسفل
-Put Like, Comments, Favorites and Share below the caption on the main feed.	ضع أزرار الإعجاب والتعليقات والحفظ والمشاركة تحت الوصف في الخلاصة الرئيسية.
 Delay video covers	تأخير ظهور أغلفة الفيديو
 Stop cover images from flashing as you swipe. They still appear if a video takes a while to load.	امنع وميض صور الغلاف عند التمرير. ستظهر إذا استغرق تحميل الفيديو بعض الوقت.
 Saved collections	المجموعات المحفوظة
@@ -5165,3 +5163,13 @@ Moves the buttons on the right of a video sideways, with their counts.	يحرّ�
 Where TikTok puts them	حيث يضعها TikTok
 %1$s dp to the left	%1$s dp إلى اليسار
 %1$s dp to the right	%1$s dp إلى اليمين
+# context: Settings, a choice of place for Like, Comments, Favorites and Share
+Move video buttons	نقل أزرار الفيديو
+# context: A choice of Move video buttons: over the video, along its right edge
+Right of the video	يمين الفيديو
+# context: A choice of Move video buttons: over the video, along its left edge
+Left of the video	يسار الفيديو
+# context: A choice of Move video buttons: in a row under the caption
+Below the video	أسفل الفيديو
+# context: Help under Move video buttons
+Where the video buttons sit on the main feed.	مكان أزرار الفيديو في الخلاصة الرئيسية.

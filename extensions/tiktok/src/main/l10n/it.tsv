@@ -4415,8 +4415,6 @@ Hide the floating Inbox count	Nascondi il contatore mobile sopra la posta in arr
 Hide the bubble above Inbox and keep the count on the tab.	Nascondi il fumetto sopra la posta in arrivo e mantieni il contatore sulla scheda.
 Show full Activity text	Mostra il testo completo in Attività
 Read long notifications in Activity without opening them.	Leggi le notifiche lunghe in Attività senza aprirle.
-Move video buttons to the bottom	Sposta i pulsanti del video in basso
-Put Like, Comments, Favorites and Share below the caption on the main feed.	Mostra Mi piace, Commenti, Salva e Condividi sotto la descrizione nel feed principale.
 Delay video covers	Ritarda le copertine dei video
 Stop cover images from flashing as you swipe. They still appear if a video takes a while to load.	Evita che le copertine lampeggino mentre scorri. Se il video tarda a caricarsi, vedrai comunque la copertina.
 Saved collections	Raccolte salvate
@@ -4878,3 +4876,13 @@ Moves the buttons on the right of a video sideways, with their counts.	Sposta di
 Where TikTok puts them	Dove li mette TikTok
 %1$s dp to the left	%1$s dp a sinistra
 %1$s dp to the right	%1$s dp a destra
+# context: Settings, a choice of place for Like, Comments, Favorites and Share
+Move video buttons	Sposta i pulsanti del video
+# context: A choice of Move video buttons: over the video, along its right edge
+Right of the video	A destra del video
+# context: A choice of Move video buttons: over the video, along its left edge
+Left of the video	A sinistra del video
+# context: A choice of Move video buttons: in a row under the caption
+Below the video	Sotto il video
+# context: Help under Move video buttons
+Where the video buttons sit on the main feed.	Dove si trovano i pulsanti del video nel feed principale.

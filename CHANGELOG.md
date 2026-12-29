@@ -26,6 +26,7 @@ Every Hushfeed release, newest first.
 * `Feed button size` has a slider now that steps through every size from 0.75x to 1.25x, and the four named sizes are still on it. Next to it, `Right column position` moves the buttons on the right of a video up to 48 dp to the left, or a little to the right, counts and all (#784).
 * Share can open part way up the screen. Pick 40% to 90% in `Share sheet height` in Hushfeed settings > Share sheet, the way `Comment sheet height` works for comments. `Open Share at full height` still wins while it's on (#784).
 * `Share sheet opacity` and `Share sheet blur` on the Share sheet page let you see the video behind Share and the long-press menu and blur it, like the comment sheet's two sliders. Blur needs Android 12 and up (#784).
+* `Move video buttons` takes the place of the `Move video buttons to the bottom` switch, with three spots to pick from: the right side, where TikTok puts them, the left side or a row below the caption. On the left, TikTok's whole button column moves across and the caption shifts right to make room. If you had the old switch on, your buttons stay below the video. Thanks to @HazyArc14 (#845).
 
 ### Bug Fixes
 
@@ -47,6 +48,7 @@ Every Hushfeed release, newest first.
 * `Keep a streak going` waits for a working connection now. When the alarm came while the phone was offline, TikTok put the message in the chat and sent it whenever the phone got back online, sometimes hours later. It now waits, sends the moment the phone is back online that day and doesn't use up any of the day's tries. `Send it now` while offline says so and sends once you're back online (#626).
 * `Keep a streak going` counts a message as sent when TikTok's older message sender took it. Some accounts still get that sender, and it never says how a send went, so every message read as unconfirmed even though it arrived. Hushfeed didn't try those chats again, and `Send it now` sent nothing to them for the rest of the day (#626).
 * With `Comments beside the video` on, a slideshow's photos swipe while its comments are open beside them. The comments panel took the swipe, so it closed the comments or did nothing. Thanks to @HazyArc14 (#842).
+* Video buttons in the row below the video go away with Clear display, and `Fade the controls out` fades them with the rest. The counts under them aren't cut off anymore, larger fonts included, and Share's icon sits level with the others. Thanks to @HazyArc14 (#845).
 
 ### Changes
 

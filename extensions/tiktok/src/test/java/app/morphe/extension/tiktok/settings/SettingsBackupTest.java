@@ -91,6 +91,8 @@ public class SettingsBackupTest {
         // And the retired Only videos that fill the screen switch as Videos under the bar's choice (#793).
         expected.put(Settings.ONLY_FULL_VIDEOS_UNDER_BARS, false);
         expected.put(Settings.FEED_VIDEOS_UNDER_BAR, "shorter_stay");
+        // So does the retired switch that put the video's buttons at the bottom.
+        expected.put(Settings.BOTTOM_VIDEO_ACTIONS, false);
         FeatureGateLabStore.saveRule("abmock", "test_gate", "BOOLEAN", "true", true);
         FeatureGateLabStore.setMasterEnabled(true);
         FeatureGateLabStore.acknowledgeWarning();
@@ -137,6 +139,17 @@ public class SettingsBackupTest {
         assertEquals(java.util.List.of(app.morphe.extension.tiktok.download.DownloadDestination.Kind.VIDEO,
                         app.morphe.extension.tiktok.download.DownloadDestination.Kind.STICKER),
                 SettingsBackup.foldersKept(legacy));
+    }
+
+    /** Move video buttons took the place of a switch for the bottom; a file with that on restores as Below the video. */
+    @Test public void aBackupWithTheButtonsAtTheBottomRestoresThemBelowTheVideo() throws Exception {
+        Settings.BOTTOM_VIDEO_ACTIONS.save(true);
+        String legacy = withoutKeys(SettingsBackup.create(false), Settings.VIDEO_BUTTONS_PLACE.key);
+        Settings.BOTTOM_VIDEO_ACTIONS.resetToDefault();
+        assertEquals(0, SettingsBackup.settingsNotInFile(legacy));
+        SettingsBackup.restore(Utils.getContext(), legacy, true);
+        assertEquals("below", Settings.VIDEO_BUTTONS_PLACE.get());
+        assertFalse(Settings.BOTTOM_VIDEO_ACTIONS.get());
     }
 
     /**
@@ -296,6 +309,28 @@ public class SettingsBackupTest {
         Settings.migrateCaptionWeight();
         assertEquals("700", Settings.CAPTION_FONT_WEIGHT.get());
         assertFalse(Settings.CAPTION_REGULAR_WEIGHT.get());
+    }
+
+    /** On the phone too: the bottom switch left on becomes Below the video once, and a place already chosen stays. */
+    @Test public void theBottomButtonsSwitchLeftOnBecomesBelowTheVideoOnce() {
+        try {
+            Settings.BOTTOM_VIDEO_ACTIONS.save(true);
+            Settings.migrateVideoButtons();
+            assertEquals("below", Settings.VIDEO_BUTTONS_PLACE.get());
+            assertFalse(Settings.BOTTOM_VIDEO_ACTIONS.get());
+            Settings.VIDEO_BUTTONS_PLACE.save("right");
+            Settings.migrateVideoButtons();
+            assertEquals("a second start moved the buttons again", "right", Settings.VIDEO_BUTTONS_PLACE.get());
+
+            Settings.BOTTOM_VIDEO_ACTIONS.save(true);
+            Settings.VIDEO_BUTTONS_PLACE.save("left");
+            Settings.migrateVideoButtons();
+            assertEquals("left", Settings.VIDEO_BUTTONS_PLACE.get());
+            assertFalse(Settings.BOTTOM_VIDEO_ACTIONS.get());
+        } finally {
+            Settings.BOTTOM_VIDEO_ACTIONS.resetToDefault();
+            Settings.VIDEO_BUTTONS_PLACE.resetToDefault();
+        }
     }
 
     /**

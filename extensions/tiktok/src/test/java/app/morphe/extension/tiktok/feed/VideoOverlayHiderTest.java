@@ -351,8 +351,8 @@ public class VideoOverlayHiderTest {
             }
             activity.setContentView(cell);
             sizeCell(cell);
-            assertFalse(Settings.BOTTOM_VIDEO_ACTIONS.get());
-            Settings.BOTTOM_VIDEO_ACTIONS.save(true);
+            assertEquals("right", Settings.VIDEO_BUTTONS_PLACE.get());
+            Settings.VIDEO_BUTTONS_PLACE.save("below");
             VideoOverlayHider.applyTo(activity);
             sizeCell(cell);
             VideoOverlayHider.applyTo(activity);
@@ -384,7 +384,7 @@ public class VideoOverlayHiderTest {
             Settings.HIDE_RAIL_COMMENTS.save(true);
             VideoOverlayHider.applyTo(activity);
             assertEquals(View.GONE, buttons[2].getVisibility());
-            Settings.BOTTOM_VIDEO_ACTIONS.save(false);
+            Settings.VIDEO_BUTTONS_PLACE.save("right");
             Settings.HIDE_RAIL_COMMENTS.save(false);
             VideoOverlayHider.applyTo(activity);
             sizeCell(cell);
@@ -393,7 +393,7 @@ public class VideoOverlayHiderTest {
             for (int i = 0; i < 5; i++) assertSame(column.getChildAt(i), buttons[i].getParent());
             assertEquals(0f, layer.getTranslationY(), 0f);
         } finally {
-            Settings.BOTTOM_VIDEO_ACTIONS.resetToDefault();
+            Settings.VIDEO_BUTTONS_PLACE.resetToDefault();
             Settings.HIDE_RAIL_COMMENTS.resetToDefault();
             for (String name : ids) VideoOverlayHider.resolveForTests(name, 0);
         }

@@ -156,7 +156,7 @@ public class ChangedSettingsReportTest {
                 "playback_bitrate_limit", "playback_quality", "playback_quality_metered", "profile_grid_sort", "publish_date_grid_spot", "region_code_letters", "seekbar_time_placement", "settings_theme", "share_sheet_height", "sound_grid_sort", "start_page",
                 "feed_button_shift",
                 "bottom_tab_icon_style", "store_identity_installer", "slower_feed_swipes", "subtitle_language", "swipe_left_action", "swipe_left_profile", "swipe_left_when", "swipe_levels_left", "swipe_levels_right",
-                "touch_target_scale", "video_button_size", "whole_profile_quality", "ytdlnis_download_type")), shown);
+                "touch_target_scale", "video_button_size", "video_buttons_place", "whole_profile_quality", "ytdlnis_download_type")), shown);
     }
 
     @Test public void aLongListWraps() {

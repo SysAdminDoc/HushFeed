@@ -157,7 +157,7 @@ public class CollapsibleBarTest {
         Settings.SEE_THROUGH_BOTTOM_BAR.resetToDefault();
         Settings.FLOATING_BOTTOM_BAR.resetToDefault();
         Settings.PAGES_UNDER_BOTTOM_BAR.resetToDefault();
-        Settings.BOTTOM_VIDEO_ACTIONS.resetToDefault();
+        Settings.VIDEO_BUTTONS_PLACE.resetToDefault();
         Settings.FEED_LOCK.resetToDefault();
         SettingsStatus.videoOverlaysEnabled = overlays;
         for (String name : IDS.keySet()) VideoOverlayHider.resolveForTests(name, 0);
@@ -1457,7 +1457,7 @@ public class CollapsibleBarTest {
 
     @Test
     public void aRowOfButtonsGoesToTheBottomClearOfTheArrow() {
-        Settings.BOTTOM_VIDEO_ACTIONS.save(true);
+        Settings.VIDEO_BUTTONS_PLACE.save("below");
         turnOn();
         View row = (View) cell.share.getParent().getParent();
         assertTrue("the buttons never moved", row instanceof BottomVideoActions);

@@ -806,6 +806,7 @@ public final class SettingsBackup {
         absent -= migrateDownloadPath(values, updates);
         absent -= migrateCaptionWeight(values, updates);
         absent -= migrateOnlyFullVideos(values, updates);
+        absent -= migrateVideoButtons(values, updates);
         absent -= migrateAdSplit(values, updates);
         List<DownloadDestination.Kind> keptFolders = holdRuleLists
                 ? keepUsableFolders(values, updates) : Collections.<DownloadDestination.Kind>emptyList();
@@ -955,6 +956,20 @@ public final class SettingsBackup {
         }
         updates.put(Settings.ONLY_FULL_VIDEOS_UNDER_BARS, false);
         return filled ? 1 : 0;
+    }
+
+    /**
+     * Restores the retired bottom switch as Below the video, when it was on.
+     *
+     * @return how many missing settings this filled in, so they aren't also counted as missing.
+     */
+    private static int migrateVideoButtons(JSONObject values, Map<Setting<?>, Object> updates) {
+        if (!values.has(Settings.BOTTOM_VIDEO_ACTIONS.key)
+                || !Boolean.TRUE.equals(updates.get(Settings.BOTTOM_VIDEO_ACTIONS))) return 0;
+        updates.put(Settings.BOTTOM_VIDEO_ACTIONS, false);
+        if (values.has(Settings.VIDEO_BUTTONS_PLACE.key) || !updates.containsKey(Settings.VIDEO_BUTTONS_PLACE)) return 0;
+        updates.put(Settings.VIDEO_BUTTONS_PLACE, "below");
+        return 1;
     }
 
     /**

@@ -137,6 +137,9 @@ public final class TranslatedCommentFilter {
     public static void onTextBatchComplete(Object runner) {
         if (runner == null || !active()) return;
         try {
+            // A batch waiting on the picked translation service (#852) is judged when it runs
+            // again with that service's text, which is the text the reader will see.
+            if (app.morphe.extension.tiktok.translation.ServiceTranslations.holds(runner)) return;
             Object[] batch = app.morphe.extension.tiktok.translation.CommentBatchTranslator.completedBatch(runner);
             if (batch != null) onTranslationsReady((List<?>) batch[0], batch[1]);
         } catch (Throwable ex) {
@@ -179,7 +182,8 @@ public final class TranslatedCommentFilter {
                 if (comment == null) continue;
                 String cid = Reflect.string(comment, "getCid", "cid");
                 Object answer = answers.get(index);
-                String translation = Reflect.string(answer, "getTranslatedContent", "translatedContent");
+                String translation = app.morphe.extension.tiktok.translation.ServiceTranslations.textShownFor(
+                        answer, Reflect.string(answer, "getTranslatedContent", "translatedContent"));
                 if (!KeywordRules.anyMatches(rules(), translation)) continue;
                 Logger.printDebug(() -> "Comment filter hides a comment whose translation matches");
                 View cell = boundCell(cid);

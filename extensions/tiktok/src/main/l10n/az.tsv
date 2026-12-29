@@ -4933,3 +4933,23 @@ Send them once I reply	Cavab verəndən sonra göndər
 A chat stays unread for the other person until you send a message in it. For five minutes after each message you send there, they see when you've read the chat.	Söhbət siz orada mesaj göndərənə qədər qarşı tərəf üçün oxunmamış qalır. Orada göndərdiyiniz hər mesajdan sonra beş dəqiqə ərzində o, söhbəti nə vaxt oxuduğunuzu görür.
 Watch LIVEs signed out	LIVE-ları hesaba girmədən izlə
 While you're signed out, a LIVE you tap plays on tiktok.com's page inside TikTok instead of TikTok's sign-in screen. Signed in, LIVEs open as usual.	Hesabdan çıxmış olduğunuz zaman toxunduğunuz LIVE TikTok-un giriş ekranı əvəzinə TikTok-un içində tiktok.com səhifəsində oynayır. Hesaba girdikdə LIVE-lar həmişəki kimi açılır.
+Translation service	Tərcümə xidməti
+TikTok's own translator is the default. With another service picked, the text of each comment you translate goes to that service with your key, and nothing else does.	Defolt olaraq TikTok-un öz tərcüməçisi işləyir. Başqa xidmət seçiləndə tərcümə etdiyin hər şərhin mətni açarınla həmin xidmətə gedir, başqa heç nə getmir.
+TikTok	TikTok
+DeepL	DeepL
+Google Cloud Translation	Google Cloud Translation
+OpenAI-compatible	OpenAI ilə uyğun
+API key	API açarı
+Your key for the service picked above. It isn't shown, logged or put in a backup.	Yuxarıda seçilən xidmət üçün açarın. Göstərilmir, jurnala yazılmır və ehtiyat nüsxəyə düşmür.
+Base URL	Əsas URL
+Where your OpenAI-compatible service answers, up to /v1. Use https, or plain http only for this phone or your home network.	OpenAI ilə uyğun xidmətinin cavab verdiyi ünvan, /v1 daxil olmaqla. https istifadə et, sadə http yalnız bu telefon və ya ev şəbəkən üçün işləyir.
+Model	Model
+The model name your service expects, like gpt-4o-mini.	Xidmətinin gözlədiyi model adı, məsələn gpt-4o-mini.
+Use an https address. Plain http works only for this phone or your home network.	https ünvanı istifadə et. Sadə http yalnız bu telefon və ya ev şəbəkən üçün işləyir.
+Pick a service other than TikTok in %1$s first.	Əvvəlcə %1$s bölməsində TikTok-dan fərqli xidmət seç.
+Pick %1$s in %2$s first.	Əvvəlcə %2$s bölməsində %1$s seç.
+No API key set. Using TikTok.	API açarı yoxdur. TikTok işlədilir.
+Check the base URL and model. Using TikTok.	Əsas URL və modeli yoxla. TikTok işlədilir.
+Translator error %1$s. Using TikTok.	Tərcüməçi xətası %1$s. TikTok işlədilir.
+Unreadable translation. Using TikTok.	Tərcümə oxunmur. TikTok işlədilir.
+Translator didn't answer. Using TikTok.	Tərcüməçi cavab vermədi. TikTok işlədilir.

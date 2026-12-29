@@ -4936,3 +4936,23 @@ Send them once I reply	ส่งเมื่อฉันตอบกลับ
 A chat stays unread for the other person until you send a message in it. For five minutes after each message you send there, they see when you've read the chat.	แชทจะยังไม่ถูกอ่านสำหรับอีกฝ่ายจนกว่าคุณจะส่งข้อความในแชทนั้น ภายในห้านาทีหลังจากแต่ละข้อความที่คุณส่งที่นั่น อีกฝ่ายจะเห็นว่าคุณอ่านแชทแล้วเมื่อใด
 Watch LIVEs signed out	ดู LIVE โดยไม่ต้องเข้าสู่ระบบ
 While you're signed out, a LIVE you tap plays on tiktok.com's page inside TikTok instead of TikTok's sign-in screen. Signed in, LIVEs open as usual.	ขณะที่คุณยังไม่ได้เข้าสู่ระบบ LIVE ที่คุณแตะจะเล่นบนหน้า tiktok.com ภายใน TikTok แทนหน้าจอเข้าสู่ระบบของ TikTok เมื่อเข้าสู่ระบบแล้ว LIVE จะเปิดตามปกติ
+Translation service	บริการแปล
+TikTok's own translator is the default. With another service picked, the text of each comment you translate goes to that service with your key, and nothing else does.	ค่าเริ่มต้นคือตัวแปลของ TikTok เอง เมื่อเลือกบริการอื่น ข้อความของแต่ละความคิดเห็นที่คุณแปลจะถูกส่งไปยังบริการนั้นพร้อมคีย์ของคุณ และไม่มีอะไรอื่นถูกส่งไป
+TikTok	TikTok
+DeepL	DeepL
+Google Cloud Translation	Google Cloud Translation
+OpenAI-compatible	เข้ากันได้กับ OpenAI
+API key	คีย์ API
+Your key for the service picked above. It isn't shown, logged or put in a backup.	คีย์ของคุณสำหรับบริการที่เลือกไว้ด้านบน ข้อมูลนี้จะไม่แสดง ไม่ถูกบันทึกลงในล็อก และไม่รวมอยู่ในการสำรองข้อมูล
+Base URL	URL หลัก
+Where your OpenAI-compatible service answers, up to /v1. Use https, or plain http only for this phone or your home network.	ที่อยู่ที่บริการที่เข้ากันได้กับ OpenAI ของคุณตอบกลับ จนถึง /v1 ใช้ https หรือใช้ http ธรรมดาได้เฉพาะกับโทรศัพท์เครื่องนี้หรือเครือข่ายในบ้านของคุณ
+Model	โมเดล
+The model name your service expects, like gpt-4o-mini.	ชื่อโมเดลที่บริการของคุณต้องการ เช่น gpt-4o-mini
+Use an https address. Plain http works only for this phone or your home network.	ใช้ที่อยู่ https ใช้ http ธรรมดาได้เฉพาะกับโทรศัพท์เครื่องนี้หรือเครือข่ายในบ้านของคุณ
+Pick a service other than TikTok in %1$s first.	เลือกบริการอื่นที่ไม่ใช่ TikTok ใน %1$s ก่อน
+Pick %1$s in %2$s first.	เลือก %1$s ใน %2$s ก่อน
+No API key set. Using TikTok.	ไม่ได้ตั้งคีย์ API ใช้ TikTok แทน
+Check the base URL and model. Using TikTok.	ตรวจสอบ URL หลักและโมเดล ใช้ TikTok แทน
+Translator error %1$s. Using TikTok.	ตัวแปลผิดพลาด %1$s ใช้ TikTok แทน
+Unreadable translation. Using TikTok.	อ่านคำแปลไม่ได้ ใช้ TikTok แทน
+Translator didn't answer. Using TikTok.	ตัวแปลไม่ตอบ ใช้ TikTok แทน

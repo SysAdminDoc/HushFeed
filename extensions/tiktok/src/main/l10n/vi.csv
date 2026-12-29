@@ -4282,3 +4282,23 @@ Send them once I reply,Gửi khi tôi trả lời
 "A chat stays unread for the other person until you send a message in it. For five minutes after each message you send there, they see when you've read the chat.","Cuộc trò chuyện vẫn chưa đọc với người kia cho đến khi bạn gửi tin nhắn trong đó. Trong năm phút sau mỗi tin nhắn bạn gửi ở đó, họ sẽ thấy khi nào bạn đã đọc cuộc trò chuyện."
 Watch LIVEs signed out,Xem LIVE khi chưa đăng nhập
 "While you're signed out, a LIVE you tap plays on tiktok.com's page inside TikTok instead of TikTok's sign-in screen. Signed in, LIVEs open as usual.","Khi bạn chưa đăng nhập, LIVE bạn chạm vào sẽ phát trên trang tiktok.com ngay trong TikTok thay vì màn hình đăng nhập của TikTok. Khi đã đăng nhập, LIVE vẫn mở như bình thường."
+Translation service,Dịch vụ dịch
+"TikTok's own translator is the default. With another service picked, the text of each comment you translate goes to that service with your key, and nothing else does.","Mặc định là trình dịch của chính TikTok. Khi chọn dịch vụ khác, văn bản của mỗi bình luận bạn dịch được gửi đến dịch vụ đó cùng khóa của bạn, và không gì khác."
+TikTok,TikTok
+DeepL,DeepL
+Google Cloud Translation,Google Cloud Translation
+OpenAI-compatible,Tương thích OpenAI
+API key,Khóa API
+"Your key for the service picked above. It isn't shown, logged or put in a backup.","Khóa của bạn cho dịch vụ đã chọn ở trên. Khóa này không được hiển thị, ghi nhật ký hay đưa vào bản sao lưu."
+Base URL,URL gốc
+"Where your OpenAI-compatible service answers, up to /v1. Use https, or plain http only for this phone or your home network.","Nơi dịch vụ tương thích OpenAI của bạn trả lời, tính đến /v1. Dùng https, hoặc http thường chỉ cho điện thoại này hay mạng gia đình bạn."
+Model,Mô hình
+"The model name your service expects, like gpt-4o-mini.","Tên mô hình mà dịch vụ của bạn cần, ví dụ gpt-4o-mini."
+Use an https address. Plain http works only for this phone or your home network.,Hãy dùng địa chỉ https. Http thường chỉ dùng được cho điện thoại này hay mạng gia đình bạn.
+Pick a service other than TikTok in %1$s first.,Hãy chọn một dịch vụ khác TikTok trong %1$s trước.
+Pick %1$s in %2$s first.,Hãy chọn %1$s trong %2$s trước.
+No API key set. Using TikTok.,Chưa đặt khóa API. Dùng TikTok.
+Check the base URL and model. Using TikTok.,Kiểm tra URL gốc và mô hình. Dùng TikTok.
+Translator error %1$s. Using TikTok.,Lỗi trình dịch %1$s. Dùng TikTok.
+Unreadable translation. Using TikTok.,Bản dịch không đọc được. Dùng TikTok.
+Translator didn't answer. Using TikTok.,Trình dịch không trả lời. Dùng TikTok.

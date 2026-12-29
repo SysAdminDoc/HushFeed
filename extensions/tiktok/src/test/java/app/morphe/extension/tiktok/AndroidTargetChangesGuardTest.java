@@ -253,6 +253,22 @@ public class AndroidTargetChangesGuardTest {
                         + "link it finds is the one TikTok put on the clipboard, and it is opened "
                         + "only when isShort takes its host (vm.tiktok.com, vt.tiktok.com or "
                         + "tiktok.com/t/), over https with the platform's own checks");
+        // Translation service (#852): the comment translation APIs a reader can pick instead of
+        // TikTok's translator. Each is asked only while that service is picked, one POST per
+        // batch of comments TikTok is translating, with the reader's own key and no redirect
+        // followed. DeepL's and Google's certificates are publicly logged, so CT enforcement
+        // passes them. An OpenAI-compatible server's address is typed by the reader, so it isn't
+        // a literal here.
+        REVIEWED_ADDRESSES.put("https://api-free.deepl.com/v2/translate",
+                "fetched: DeepL with a free plan key (one ending in :fx), only with DeepL picked "
+                        + "as the Translation service, one POST of the comments being translated "
+                        + "per batch, no redirect followed (#852)");
+        REVIEWED_ADDRESSES.put("https://api.deepl.com/v2/translate",
+                "fetched: DeepL with a Pro key, the same way (#852)");
+        REVIEWED_ADDRESSES.put("https://translation.googleapis.com/language/translate/v2",
+                "fetched: Google Cloud Translation, only with it picked as the Translation "
+                        + "service, one POST of the comments being translated per batch with the "
+                        + "key in a header, no redirect followed (#852)");
         // The XMP a story's Live Photo is saved with as a Motion Photo (#835) names its
         // vocabularies by these. They're identifiers the galleries compare, written into the file.
         for (String vocabulary : new String[]{"http://ns.adobe.com/xap/1.0/",

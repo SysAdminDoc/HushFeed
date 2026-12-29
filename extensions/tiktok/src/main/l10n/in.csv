@@ -4284,3 +4284,23 @@ Send them once I reply,Kirim setelah saya membalas
 "A chat stays unread for the other person until you send a message in it. For five minutes after each message you send there, they see when you've read the chat.","Chat tetap belum dibaca bagi orang lain sampai kamu mengirim pesan di dalamnya. Selama lima menit setelah setiap pesan yang kamu kirim di sana, mereka melihat kapan kamu membaca chat itu."
 Watch LIVEs signed out,Tonton LIVE tanpa masuk
 "While you're signed out, a LIVE you tap plays on tiktok.com's page inside TikTok instead of TikTok's sign-in screen. Signed in, LIVEs open as usual.","Saat kamu belum masuk, LIVE yang kamu ketuk diputar di halaman tiktok.com di dalam TikTok, bukan di layar masuk TikTok. Saat sudah masuk, LIVE terbuka seperti biasa."
+Translation service,Layanan terjemahan
+"TikTok's own translator is the default. With another service picked, the text of each comment you translate goes to that service with your key, and nothing else does.","Penerjemah TikTok sendiri adalah bawaannya. Jika layanan lain dipilih, teks setiap komentar yang kamu terjemahkan dikirim ke layanan itu bersama kuncimu, dan tidak ada yang lain."
+TikTok,TikTok
+DeepL,DeepL
+Google Cloud Translation,Google Cloud Translation
+OpenAI-compatible,Kompatibel OpenAI
+API key,Kunci API
+"Your key for the service picked above. It isn't shown, logged or put in a backup.","Kuncimu untuk layanan yang dipilih di atas. Tidak ditampilkan, dicatat, atau dimasukkan ke cadangan."
+Base URL,URL dasar
+"Where your OpenAI-compatible service answers, up to /v1. Use https, or plain http only for this phone or your home network.","Tempat layanan kompatibel OpenAI milikmu menjawab, sampai /v1. Gunakan https, atau http biasa hanya untuk ponsel ini atau jaringan rumahmu."
+Model,Model
+"The model name your service expects, like gpt-4o-mini.","Nama model yang diharapkan layananmu, seperti gpt-4o-mini."
+Use an https address. Plain http works only for this phone or your home network.,Gunakan alamat https. Http biasa hanya berfungsi untuk ponsel ini atau jaringan rumahmu.
+Pick a service other than TikTok in %1$s first.,Pilih dulu layanan selain TikTok di %1$s.
+Pick %1$s in %2$s first.,Pilih dulu %1$s di %2$s.
+No API key set. Using TikTok.,Kunci API belum diatur. Memakai TikTok.
+Check the base URL and model. Using TikTok.,Periksa URL dasar dan model. Memakai TikTok.
+Translator error %1$s. Using TikTok.,Galat penerjemah %1$s. Memakai TikTok.
+Unreadable translation. Using TikTok.,Terjemahan tak terbaca. Memakai TikTok.
+Translator didn't answer. Using TikTok.,Penerjemah tidak menjawab. Memakai TikTok.

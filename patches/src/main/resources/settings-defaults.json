@@ -1270,6 +1270,10 @@
       "no_video_auto_translate",
       "translate_into",
       "comment_translate_button",
+      "comment_translation_service",
+      "comment_translation_key",
+      "comment_translation_base_url",
+      "comment_translation_model",
       "show_translation_settings"
     ],
     "Translate one comment": [
@@ -2177,11 +2181,35 @@
       "type": "boolean",
       "default": false
     },
+    "comment_translation_base_url": {
+      "field": "COMMENT_TRANSLATION_BASE_URL",
+      "key": "comment_translation_base_url",
+      "type": "string",
+      "default": ""
+    },
+    "comment_translation_key": {
+      "field": "COMMENT_TRANSLATION_KEY",
+      "key": "comment_translation_key",
+      "type": "string",
+      "default": ""
+    },
     "comment_translation_languages": {
       "field": "COMMENT_TRANSLATION_LANGUAGES",
       "key": "comment_translation_languages",
       "type": "string",
       "default": ""
+    },
+    "comment_translation_model": {
+      "field": "COMMENT_TRANSLATION_MODEL",
+      "key": "comment_translation_model",
+      "type": "string",
+      "default": ""
+    },
+    "comment_translation_service": {
+      "field": "COMMENT_TRANSLATION_SERVICE",
+      "key": "comment_translation_service",
+      "type": "string",
+      "default": "tiktok"
     },
     "comments_full_height": {
       "field": "COMMENTS_FULL_HEIGHT",

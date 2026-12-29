@@ -4933,3 +4933,23 @@ Send them once I reply	Enviar só quando eu responder
 A chat stays unread for the other person until you send a message in it. For five minutes after each message you send there, they see when you've read the chat.	A conversa continua não lida para a outra pessoa até você enviar uma mensagem nela. Por cinco minutos depois de cada mensagem que você envia ali, ela vê quando você leu a conversa.
 Watch LIVEs signed out	Assistir LIVEs sem entrar
 While you're signed out, a LIVE you tap plays on tiktok.com's page inside TikTok instead of TikTok's sign-in screen. Signed in, LIVEs open as usual.	Quando você não está conectado, a LIVE que você toca é reproduzida na página do tiktok.com dentro do TikTok em vez da tela de login do TikTok. Conectado, as LIVEs abrem normalmente.
+Translation service	Serviço de tradução
+TikTok's own translator is the default. With another service picked, the text of each comment you translate goes to that service with your key, and nothing else does.	O tradutor do TikTok é o padrão. Com outro serviço escolhido, o texto de cada comentário que você traduz vai para esse serviço com a sua chave, e nada mais.
+TikTok	TikTok
+DeepL	DeepL
+Google Cloud Translation	Google Cloud Translation
+OpenAI-compatible	Compatível com OpenAI
+API key	Chave de API
+Your key for the service picked above. It isn't shown, logged or put in a backup.	Sua chave para o serviço escolhido acima. Ela não é mostrada, registrada nem colocada em um backup.
+Base URL	URL base
+Where your OpenAI-compatible service answers, up to /v1. Use https, or plain http only for this phone or your home network.	Onde o seu serviço compatível com OpenAI responde, até /v1. Use https, ou http simples só para este celular ou a sua rede de casa.
+Model	Modelo
+The model name your service expects, like gpt-4o-mini.	O nome do modelo que o seu serviço espera, como gpt-4o-mini.
+Use an https address. Plain http works only for this phone or your home network.	Use um endereço https. O http simples só funciona para este celular ou a sua rede de casa.
+Pick a service other than TikTok in %1$s first.	Primeiro escolha em %1$s um serviço que não seja o TikTok.
+Pick %1$s in %2$s first.	Primeiro escolha %1$s em %2$s.
+No API key set. Using TikTok.	Sem chave de API. Usando o TikTok.
+Check the base URL and model. Using TikTok.	Confira a URL base e o modelo. Usando o TikTok.
+Translator error %1$s. Using TikTok.	Erro do tradutor %1$s. Usando o TikTok.
+Unreadable translation. Using TikTok.	Tradução ilegível. Usando o TikTok.
+Translator didn't answer. Using TikTok.	O tradutor não respondeu. Usando o TikTok.

@@ -5284,3 +5284,23 @@ Send them once I reply	أرسلها بعد أن أرد
 A chat stays unread for the other person until you send a message in it. For five minutes after each message you send there, they see when you've read the chat.	تبقى الدردشة غير مقروءة لدى الشخص الآخر حتى ترسل فيها رسالة. ولمدة خمس دقائق بعد كل رسالة ترسلها فيها، يرى متى قرأت الدردشة.
 Watch LIVEs signed out	مشاهدة البث المباشر دون تسجيل الدخول
 While you're signed out, a LIVE you tap plays on tiktok.com's page inside TikTok instead of TikTok's sign-in screen. Signed in, LIVEs open as usual.	عندما تكون غير مسجّل الدخول، يُعرض البث المباشر الذي تنقر عليه في صفحة tiktok.com داخل TikTok بدلًا من شاشة تسجيل الدخول في TikTok. وعند تسجيل الدخول، يُفتح البث المباشر كالمعتاد.
+Translation service	خدمة الترجمة
+TikTok's own translator is the default. With another service picked, the text of each comment you translate goes to that service with your key, and nothing else does.	مترجم TikTok نفسه هو الافتراضي. عند اختيار خدمة أخرى، يذهب نص كل تعليق تترجمه إلى تلك الخدمة مع مفتاحك، ولا شيء غير ذلك.
+TikTok	TikTok
+DeepL	DeepL
+Google Cloud Translation	Google Cloud Translation
+OpenAI-compatible	متوافق مع OpenAI
+API key	مفتاح API
+Your key for the service picked above. It isn't shown, logged or put in a backup.	مفتاحك للخدمة المختارة أعلاه. لا يظهر ولا يسجل ولا يوضع في نسخة احتياطية.
+Base URL	عنوان URL الأساسي
+Where your OpenAI-compatible service answers, up to /v1. Use https, or plain http only for this phone or your home network.	حيث تجيب خدمتك المتوافقة مع OpenAI، حتى /v1. استخدم https، أو http العادي فقط لهذا الهاتف أو شبكة منزلك.
+Model	النموذج
+The model name your service expects, like gpt-4o-mini.	اسم النموذج الذي تتوقعه خدمتك، مثل gpt-4o-mini.
+Use an https address. Plain http works only for this phone or your home network.	استخدم عنوان https. يعمل http العادي فقط لهذا الهاتف أو شبكة منزلك.
+Pick a service other than TikTok in %1$s first.	اختر أولاً في %1$s خدمة غير TikTok.
+Pick %1$s in %2$s first.	اختر أولاً %1$s في %2$s.
+No API key set. Using TikTok.	لا يوجد مفتاح API. يُستخدم TikTok.
+Check the base URL and model. Using TikTok.	تحقق من عنوان URL الأساسي والنموذج. يُستخدم TikTok.
+Translator error %1$s. Using TikTok.	خطأ في المترجم %1$s. يُستخدم TikTok.
+Unreadable translation. Using TikTok.	ترجمة غير مقروءة. يُستخدم TikTok.
+Translator didn't answer. Using TikTok.	لم يرد المترجم. يُستخدم TikTok.

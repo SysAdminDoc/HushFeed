@@ -796,6 +796,9 @@ public final class CommentBatchTranslator {
         // Above the debug gate: this is the only sign that the patch's call site still exists,
         // and a reader reporting a broken build has debug off.
         HookStatus.bound(FAMILY, "native batch start");
+        // The picked translation service gets the same comments now, so its answers are usually
+        // here by the time TikTok's batch finishes (#852).
+        ServiceTranslations.prefetch(comments);
         if (!BaseSettings.DEBUG.get()) return;
 
         Logger.printInfo(() -> "[Morphe CommentBatchTranslator] native.start"

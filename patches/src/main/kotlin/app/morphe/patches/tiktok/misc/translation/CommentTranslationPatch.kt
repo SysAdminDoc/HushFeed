@@ -430,5 +430,23 @@ val commentTranslationPatch = bytecodePatch(
                 """,
             )
         }
+
+        // The reader's own translation service in place of TikTok's translator (#852). After the
+        // completion hook above, so a held batch's completion waits ahead of it. Held to declared
+        // builds by TranslationServiceAnchorsTest and left out with a note on any other.
+        val translationService = try {
+            hookTranslationService()
+            true
+        } catch (problem: Exception) {
+            if (packageMetadata.versionName in declaredVersions()) throw problem
+            println("[Translate comments] Left out Translation service on ${packageMetadata.versionName}: ${problem.message}")
+            false
+        }
+        if (translationService) {
+            SettingsStatusLoadFingerprint.method.addInstruction(
+                0,
+                "invoke-static {}, Lapp/morphe/extension/tiktok/settings/SettingsStatus;->enableTranslationService()V",
+            )
+        }
     }
 }

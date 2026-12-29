@@ -321,10 +321,12 @@ public final class SettingsBackup {
             operation.abort();
             throw error;
         }
-        // The proxy's sign-in never goes into a file, so the defaults above leave it out and it
-        // outlived every reset. Nothing can bring it back either: Undo reads a file too.
+        // The proxy's sign-in and the translation service's key (#852) never go into a file, so
+        // the defaults above leave them out and the proxy's outlived every reset. Nothing can
+        // bring them back either: Undo reads a file too.
         Settings.NETWORK_PROXY_USER.resetToDefault();
         Settings.NETWORK_PROXY_PASSWORD.resetToDefault();
+        Settings.COMMENT_TRANSLATION_KEY.resetToDefault();
     }
 
     /** @param undoCopy the text is the device's own undo copy, put back by {@link #undo}. */

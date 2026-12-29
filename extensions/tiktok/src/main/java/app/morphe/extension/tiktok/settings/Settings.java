@@ -1136,6 +1136,49 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting COMMENT_TRANSLATION_TURNED_OFF =
             new BooleanSetting("comment_translation_turned_off", FALSE, false, false);
     /**
+     * Who writes a comment's translation (#852): TikTok's own translator, or the reader's DeepL,
+     * Google Cloud Translation or OpenAI-compatible account (ServiceTranslations). Read as each
+     * translation lands, so it takes no restart.
+     */
+    public static final StringSetting COMMENT_TRANSLATION_SERVICE =
+            new StringSetting("comment_translation_service", "tiktok");
+    private static final Setting.Availability ANOTHER_TRANSLATION_SERVICE = new Setting.Availability() {
+        @Override
+        public boolean isAvailable() {
+            return !"tiktok".equals(app.morphe.extension.tiktok.translation.TranslationService.named(
+                    COMMENT_TRANSLATION_SERVICE.savedValue()));
+        }
+
+        @Override
+        public java.util.List<Setting<?>> getParentSettings() {
+            return Collections.singletonList(COMMENT_TRANSLATION_SERVICE);
+        }
+    };
+    private static final Setting.Availability OPENAI_COMPATIBLE_SERVICE = new Setting.Availability() {
+        @Override
+        public boolean isAvailable() {
+            return "openai".equals(app.morphe.extension.tiktok.translation.TranslationService.named(
+                    COMMENT_TRANSLATION_SERVICE.savedValue()));
+        }
+
+        @Override
+        public java.util.List<Setting<?>> getParentSettings() {
+            return Collections.singletonList(COMMENT_TRANSLATION_SERVICE);
+        }
+    };
+    /**
+     * The reader's key for that service. Saved sealed with the phone's keystore key, and left out
+     * of backups, presets and the diagnostic report like the proxy password.
+     */
+    public static final StringSetting COMMENT_TRANSLATION_KEY = new StringSetting(
+            "comment_translation_key", "", false, false, null, ANOTHER_TRANSLATION_SERVICE);
+    /** Where an OpenAI-compatible service answers, up to its version (/v1). */
+    public static final StringSetting COMMENT_TRANSLATION_BASE_URL = new StringSetting(
+            "comment_translation_base_url", "", false, OPENAI_COMPATIBLE_SERVICE);
+    /** The model an OpenAI-compatible service is asked to translate with. */
+    public static final StringSetting COMMENT_TRANSLATION_MODEL = new StringSetting(
+            "comment_translation_model", "", false, OPENAI_COMPATIBLE_SERVICE);
+    /**
      * TikTok's translation for accounts it takes it away from (#143): the rows on its own Settings
      * and privacy > Language page, and See translation on videos. Restart-gated: the Language page
      * asks each time it opens, but the videos' answer is read once per process.

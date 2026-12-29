@@ -373,6 +373,13 @@ public class SettingsStatus {
         translateIntoEnabled = true;
     }
 
+    /** Translate comments hooked where TikTok keeps a comment's translation, so another service can write it (#852). */
+    public static boolean translationServiceEnabled = false;
+
+    public static void enableTranslationService() {
+        translationServiceEnabled = true;
+    }
+
     /** Translate comments hooked the gates and toggle behind TikTok's translate button in the comment header. */
     public static boolean commentTranslateButtonEnabled = false;
 

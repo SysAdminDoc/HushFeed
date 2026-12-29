@@ -4936,3 +4936,23 @@ Send them once I reply	Изпращай ги, след като отговоря
 A chat stays unread for the other person until you send a message in it. For five minutes after each message you send there, they see when you've read the chat.	Чатът остава непрочетен за другия човек, докато не изпратите съобщение в него. Пет минути след всяко съобщение, което изпратите там, той вижда кога сте прочели чата.
 Watch LIVEs signed out	Гледане на LIVE без вход
 While you're signed out, a LIVE you tap plays on tiktok.com's page inside TikTok instead of TikTok's sign-in screen. Signed in, LIVEs open as usual.	Докато не си влязъл, LIVE, което докоснеш, се пуска в страницата на tiktok.com вътре в TikTok вместо екрана за вход на TikTok. Когато си влязъл, LIVE се отварят както обикновено.
+Translation service	Услуга за превод
+TikTok's own translator is the default. With another service picked, the text of each comment you translate goes to that service with your key, and nothing else does.	По подразбиране превежда преводачът на TikTok. При избрана друга услуга текстът на всеки коментар, който превеждаш, отива до нея с твоя ключ и нищо друго.
+TikTok	TikTok
+DeepL	DeepL
+Google Cloud Translation	Google Cloud Translation
+OpenAI-compatible	Съвместима с OpenAI
+API key	API ключ
+Your key for the service picked above. It isn't shown, logged or put in a backup.	Твоят ключ за избраната по-горе услуга. Не се показва, не се записва в логове и не влиза в резервно копие.
+Base URL	Базов URL
+Where your OpenAI-compatible service answers, up to /v1. Use https, or plain http only for this phone or your home network.	Къде отговаря твоята съвместима с OpenAI услуга, до /v1. Използвай https, а обикновен http само за този телефон или домашната си мрежа.
+Model	Модел
+The model name your service expects, like gpt-4o-mini.	Името на модела, което услугата ти очаква, например gpt-4o-mini.
+Use an https address. Plain http works only for this phone or your home network.	Използвай https адрес. Обикновен http работи само за този телефон или домашната ти мрежа.
+Pick a service other than TikTok in %1$s first.	Първо избери в %1$s услуга, различна от TikTok.
+Pick %1$s in %2$s first.	Първо избери %1$s в %2$s.
+No API key set. Using TikTok.	Няма API ключ. Ползва се TikTok.
+Check the base URL and model. Using TikTok.	Провери базовия URL и модела. Ползва се TikTok.
+Translator error %1$s. Using TikTok.	Грешка на преводача %1$s. Ползва се TikTok.
+Unreadable translation. Using TikTok.	Нечетим превод. Ползва се TikTok.
+Translator didn't answer. Using TikTok.	Преводачът не отговори. Ползва се TikTok.

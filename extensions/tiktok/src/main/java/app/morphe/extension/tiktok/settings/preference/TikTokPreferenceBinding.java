@@ -337,6 +337,12 @@ abstract class TikTokPreferenceBinding extends AbstractPreferenceFragment {
             if (!on) break;
         }
         if (parentTitle == null) return null;
+        // The translation service's rows wait on a choice, not a switch (#852).
+        if (named == Settings.COMMENT_TRANSLATION_SERVICE) {
+            return setting == Settings.COMMENT_TRANSLATION_KEY
+                    ? L10n.f(context, "Pick a service other than TikTok in %1$s first.", parentTitle)
+                    : L10n.f(context, "Pick %1$s in %2$s first.", L10n.t(context, "OpenAI-compatible"), parentTitle);
+        }
         // The YTDLnis rows wait on a text field holding one app's package, not on a switch, so
         // "Turn on" sent the reader looking for a toggle that isn't there.
         return named == Settings.EXTERNAL_DOWNLOADER_PACKAGE

@@ -17,6 +17,8 @@ import app.morphe.extension.tiktok.settings.preference.InputTextPreference;
 import app.morphe.extension.tiktok.settings.preference.NumberInputPreference;
 import app.morphe.extension.tiktok.settings.preference.SectionHeadingPreference;
 import app.morphe.extension.tiktok.settings.preference.TogglePreference;
+import app.morphe.extension.tiktok.translation.ServiceTranslations;
+import app.morphe.extension.tiktok.translation.TranslationService;
 
 /**
  * Reading comments, hiding some of them, and blocking who wrote them. The page was one card
@@ -38,6 +40,7 @@ public class CommentsPreferenceCategory extends ConditionalPreferenceCategory {
                 || SettingsStatus.videoAutoTranslateEnabled
                 || SettingsStatus.translateIntoEnabled
                 || SettingsStatus.commentTranslateButtonEnabled
+                || SettingsStatus.translationServiceEnabled
                 || SettingsStatus.languagePageTranslationsEnabled
                 || SettingsStatus.feedTranslationsEnabled
                 || SettingsStatus.hideCommentQuickReactionsEnabled
@@ -65,6 +68,7 @@ public class CommentsPreferenceCategory extends ConditionalPreferenceCategory {
                 || SettingsStatus.videoAutoTranslateEnabled
                 || SettingsStatus.translateIntoEnabled
                 || SettingsStatus.commentTranslateButtonEnabled
+                || SettingsStatus.translationServiceEnabled
                 || SettingsStatus.languagePageTranslationsEnabled
                 || SettingsStatus.feedTranslationsEnabled
                 || SettingsStatus.commentSortControlsEnabled
@@ -134,6 +138,9 @@ public class CommentsPreferenceCategory extends ConditionalPreferenceCategory {
                             + "every comment, and another shows the originals again.",
                     Settings.COMMENT_TRANSLATE_BUTTON
             ));
+        }
+        if (SettingsStatus.translationServiceEnabled) {
+            addTranslationServiceRows(context);
         }
         if (SettingsStatus.languagePageTranslationsEnabled || SettingsStatus.feedTranslationsEnabled) {
             addPreference(new TogglePreference(
@@ -662,6 +669,36 @@ public class CommentsPreferenceCategory extends ConditionalPreferenceCategory {
                 .withNote("Letters and numbers you type in a comment change to this style as you write, "
                         + "and everyone sees them that way. @mentions, #hashtags and links stay as typed. "
                         + "Styled letters take twice the room, so a long comment fits less."));
+    }
+
+    /**
+     * Which service translates comments, and what it's asked with (#852). The key row waits,
+     * greyed, until a service other than TikTok's is picked, and the base URL and model rows
+     * until OpenAI-compatible is.
+     */
+    private void addTranslationServiceRows(Context context) {
+        String[] labels = {"TikTok", "DeepL", "Google Cloud Translation", "OpenAI-compatible"};
+        String[] values = {TranslationService.TIKTOK, TranslationService.DEEPL, TranslationService.GOOGLE,
+                TranslationService.OPENAI};
+        addPreference(new ChoicePreference(context, "Translation service", Settings.COMMENT_TRANSLATION_SERVICE,
+                labels, values)
+                .withNote("TikTok's own translator is the default. With another service picked, the text of "
+                        + "each comment you translate goes to that service with your key, and nothing else does."));
+        addPreference(new InputTextPreference(context, "API key",
+                "Your key for the service picked above. It isn't shown, logged or put in a backup.",
+                Settings.COMMENT_TRANSLATION_KEY)
+                .withSecret()
+                .withSealing(ServiceTranslations.keySealing()));
+        addPreference(new InputTextPreference(context, "Base URL",
+                "Where your OpenAI-compatible service answers, up to /v1. Use https, or plain http only "
+                        + "for this phone or your home network.",
+                Settings.COMMENT_TRANSLATION_BASE_URL)
+                .withCheck(TranslationService::baseUrlProblem)
+                .withNameKeyboard());
+        addPreference(new InputTextPreference(context, "Model",
+                "The model name your service expects, like gpt-4o-mini.",
+                Settings.COMMENT_TRANSLATION_MODEL)
+                .withNameKeyboard());
     }
 
     /** What the translation switch brings back, by which of its two hooks this build has. */

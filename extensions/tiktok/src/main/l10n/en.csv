@@ -269,6 +269,7 @@ AI chat,AI chat
 AI theater,AI theater
 AI-generated posts,AI-generated posts
 AMOLED dark mode,AMOLED dark mode
+API key,API key
 About,About
 About %1$d min left,About %1$d min left
 About %1$s of storage at this limit,About %1$s of storage at this limit
@@ -501,6 +502,7 @@ Badge picture saved. Open your profile to see it.,Badge picture saved. Open your
 Badge picture saved. Turn on Local verified badge to see it.,Badge picture saved. Turn on Local verified badge to see it.
 Bahasa Indonesia,Bahasa Indonesia
 Balance,Balance
+Base URL,Base URL
 "Before you go LIVE, turn on the small window in TikTok's LIVE settings and let TikTok show over other apps. Your camera LIVE then keeps going in a small window while you use another app. It doesn't work with guests, a co-host or Shop LIVEs.","Before you go LIVE, turn on the small window in TikTok's LIVE settings and let TikTok show over other apps. Your camera LIVE then keeps going in a small window while you use another app. It doesn't work with guests, a co-host or Shop LIVEs."
 Below the video,Below the video
 Bend the video at the edges,Bend the video at the edges
@@ -621,6 +623,7 @@ Chat is off while you watch unseen.,Chat is off while you watch unseen.
 Check for Hushfeed updates,Check for Hushfeed updates
 Check for already-saved videos,Check for already-saved videos
 Check for updates,Check for updates
+Check the base URL and model. Using TikTok.,Check the base URL and model. Using TikTok.
 Check the brackets and quotes in this JSON,Check the brackets and quotes in this JSON
 "Check who doesn't follow you back, then pick who to unfollow.","Check who doesn't follow you back, then pick who to unfollow."
 Checked: %1$d,Checked: %1$d
@@ -914,6 +917,7 @@ Days to remember a video. Zero removes the age limit. History keeps at most %1$s
 "Days. Zero keeps every age. Posts without a usable timestamp, including future posts, stay visible.","Days. Zero keeps every age. Posts without a usable timestamp, including future posts, stay visible."
 Deactivate or delete account,Deactivate or delete account
 Decode videos at low priority,Decode videos at low priority
+DeepL,DeepL
 Default,Default
 Default playback speed,Default playback speed
 Delay video covers,Delay video covers
@@ -1248,6 +1252,7 @@ Go to Following,Go to Following
 Go to For You,Go to For You
 Go to the screen. Recording in %1$d seconds.,Go to the screen. Recording in %1$d seconds.
 Going slower this time,Going slower this time
+Google Cloud Translation,Google Cloud Translation
 Got it,Got it
 Gradient,Gradient
 Gray,Gray
@@ -2051,6 +2056,7 @@ Minimum video length,Minimum video length
 Minutes a LIVE has been on,Minutes a LIVE has been on
 Missed,Missed
 Missed messages,Missed messages
+Model,Model
 More hashtags per post,More hashtags per post
 More opens the comments,More opens the comments
 More options,More options
@@ -2111,6 +2117,7 @@ Next message: today at %1$s.,Next message: today at %1$s.
 Next message: tomorrow at %1$s.,Next message: tomorrow at %1$s.
 Next video,Next video
 No,No
+No API key set. Using TikTok.,No API key set. Using TikTok.
 No LIVE found to share. Reopen the LIVE.,No LIVE found to share. Reopen the LIVE.
 No LIVE found. Reopen the LIVE.,No LIVE found. Reopen the LIVE.
 No Wi-Fi for 30 minutes. Save again on Wi-Fi.,No Wi-Fi for 30 minutes. Save again on Wi-Fi.
@@ -2343,6 +2350,7 @@ Open the story again and try once more,Open the story again and try once more
 "Open website links from profiles, stories, chats and videos in your system browser instead of TikTok's in-app browser.","Open website links from profiles, stories, chats and videos in your system browser instead of TikTok's in-app browser."
 Open your Inbox first,Open your Inbox first
 "Open your profile once, then return here to choose its shortcuts.","Open your profile once, then return here to choose its shortcuts."
+OpenAI-compatible,OpenAI-compatible
 Opening TikTok or your messages no longer pauses music from another app. TikTok takes the sound while a video plays and gives it back when you leave the video.,Opening TikTok or your messages no longer pauses music from another app. TikTok takes the sound while a video plays and gives it back when you leave the video.
 Opening the Inbox marks Activity and New followers as read. Chats keep their unread counts.,Opening the Inbox marks Activity and New followers as read. Chats keep their unread counts.
 "Opens Android's share sheet with the file as soon as a video is saved, video stories included, so you can send it straight to WhatsApp, Telegram or any other app. Picked videos saved together get the usual notice.","Opens Android's share sheet with the file as soon as a video is saved, video stories included, so you can send it straight to WhatsApp, Telegram or any other app. Picked videos saved together get the usual notice."
@@ -2411,6 +2419,7 @@ Photos,Photos
 Photos and stickers,Photos and stickers
 "Photos and videos you save carry the date the post went up, so your gallery sorts them by that day instead of the day you saved them.","Photos and videos you save carry the date the post went up, so your gallery sorts them by that day instead of the day you saved them."
 "Photos can't be saved to the folder in that file, so your photo folder was kept","Photos can't be saved to the folder in that file, so your photo folder was kept"
+Pick %1$s in %2$s first.,Pick %1$s in %2$s first.
 Pick a .ttf or .otf file of up to %1$s MB.,Pick a .ttf or .otf file of up to %1$s MB.
 Pick a built-in font,Pick a built-in font
 Pick a collection when you add a video to Favorites.,Pick a collection when you add a video to Favorites.
@@ -2420,6 +2429,7 @@ Pick a day,Pick a day
 "Pick a picture to show as your profile photo, only on this phone. It's never uploaded, so everyone else still sees your real one.","Pick a picture to show as your profile photo, only on this phone. It's never uploaded, so everyone else still sees your real one."
 Pick a picture to show in place of the blue check while Local verified badge is on. It's kept on this phone only and nobody else sees it.,Pick a picture to show in place of the blue check while Local verified badge is on. It's kept on this phone only and nobody else sees it.
 Pick a profile picture,Pick a profile picture
+Pick a service other than TikTok in %1$s first.,Pick a service other than TikTok in %1$s first.
 Pick a video quality to record the screen,Pick a video quality to record the screen
 Pick all,Pick all
 "Pick apps to add to the Share via row, before More. Each gets the same link the other apps get.","Pick apps to add to the Share via row, before More. Each gets the same link the other apps get."
@@ -3664,6 +3674,7 @@ The last report is still being saved,The last report is still being saved
 "The line under the caption shows a dot in place of the country, so the date has room. Tap the line to show the country or fold it back, and it stays that way for the next videos.","The line under the caption shows a dot in place of the country, so the date has room. Tap the line to show the country or fold it back, and it stays that way for the next videos."
 "The main feed's glass pill swells a little when you press and hold anywhere on it, lighting up under your finger, and squishes while the feed scrolls, then springs back. Needs Liquid glass look and Android 13 and up.","The main feed's glass pill swells a little when you press and hold anywhere on it, lighting up under your finger, and squishes while the feed scrolls, then springs back. Needs Liquid glass look and Android 13 and up."
 The message didn't go through. It tries again at %1$s.,The message didn't go through. It tries again at %1$s.
+"The model name your service expects, like gpt-4o-mini.","The model name your service expects, like gpt-4o-mini."
 The network proxy from that file is off. Check its address before you turn it on,The network proxy from that file is off. Check its address before you turn it on
 The note after a comment warns you once this many went out in the last hour. The comment still goes through. It needs Count my comments on.,The note after a comment warns you once this many went out in the last hour. The comment still goes through. It needs Count my comments on.
 "The note after a follow warns you once this many went out in the last hour, since quick bursts are what TikTok reacts to. The follow still goes through. It needs Count my likes and follows on.","The note after a follow warns you once this many went out in the last hour, since quick bursts are what TikTok reacts to. The follow still goes through. It needs Count my likes and follows on."
@@ -3768,6 +3779,7 @@ Three at once,Three at once
 Three letters,Three letters
 Thumbs down blocks the commenter,Thumbs down blocks the commenter
 "Tick one preset to fill the SIM details, or several to use a different one each time TikTok starts.","Tick one preset to fill the SIM details, or several to use a different one each time TikTok starts."
+TikTok,TikTok
 TikTok Beta,TikTok Beta
 TikTok Plus,TikTok Plus
 TikTok account facts,TikTok account facts
@@ -3853,6 +3865,7 @@ TikTok's messages didn't start in time. It tries again at %1$s.,TikTok's message
 TikTok's own name,TikTok's own name
 "TikTok's own notes in a chat stop showing, like a new emoji game, how to unlock a Streak or turning on message notifications. Messages people send aren't touched.","TikTok's own notes in a chat stop showing, like a new emoji game, how to unlock a Streak or turning on message notifications. Messages people send aren't touched."
 "TikTok's own sticker sets stop showing in the sticker panel in comments and chats, the ones it adds for you and any from its sticker store. Sets you made stay.","TikTok's own sticker sets stop showing in the sticker panel in comments and chats, the ones it adds for you and any from its sticker store. Sets you made stay."
+"TikTok's own translator is the default. With another service picked, the text of each comment you translate goes to that service with your key, and nothing else does.","TikTok's own translator is the default. With another service picked, the text of each comment you translate goes to that service with your key, and nothing else does."
 TikTok's own value,TikTok's own value
 "TikTok's server picks the qualities a game LIVE can stream in, and some phones get fewer than they can handle. While you set up a LIVE, this tells the LIVE server you have a Galaxy S25 Ultra. Sign-in and everything else still see your real phone. A quality your phone can't keep up with may stutter.","TikTok's server picks the qualities a game LIVE can stream in, and some phones get fewer than they can handle. While you set up a LIVE, this tells the LIVE server you have a Galaxy S25 Ultra. Sign-in and everything else still see your real phone. A quality your phone can't keep up with may stutter."
 TikTok's servers are told the SIM above and still kept their own answer. Your IP address or account history can keep a region in place.,TikTok's servers are told the SIM above and still kept their own answer. Your IP address or account history can keep a region in place.
@@ -3902,6 +3915,9 @@ Translate into,Translate into
 Translated message,Translated message
 Translating…,Translating…
 Translation preview,Translation preview
+Translation service,Translation service
+Translator didn't answer. Using TikTok.,Translator didn't answer. Using TikTok.
+Translator error %1$s. Using TikTok.,Translator error %1$s. Using TikTok.
 Transparent,Transparent
 Try %1$d of %2$d.,Try %1$d of %2$d.
 Try a different word or clear the search.,Try a different word or clear the search.
@@ -3997,6 +4013,7 @@ Unlock,Unlock
 Unlock TikTok,Unlock TikTok
 Unmute,Unmute
 Unpersonalized For You videos,Unpersonalized For You videos
+Unreadable translation. Using TikTok.,Unreadable translation. Using TikTok.
 Unsent messages,Unsent messages
 "Until you choose here, this sheet follows your choices under Hide share actions.","Until you choose here, this sheet follows your choices under Hide share actions."
 Up and down,Up and down
@@ -4021,6 +4038,7 @@ Use TikTok's,Use TikTok's
 "Use TikTok's own hold, pull down and release gesture to keep playing at the hold speed, 2x unless Playback sets another.","Use TikTok's own hold, pull down and release gesture to keep playing at the hold speed, 2x unless Playback sets another."
 Use a default playback speed,Use a default playback speed
 "Use a whole number from 0 to %1$s, or leave the field empty.","Use a whole number from 0 to %1$s, or leave the field empty."
+Use an https address. Plain http works only for this phone or your home network.,Use an https address. Plain http works only for this phone or your home network.
 Use an imported emoji font,Use an imported emoji font
 Use an imported font,Use an imported font
 Use black for the LIVE icon above the feed.,Use black for the LIVE icon above the feed.
@@ -4157,6 +4175,7 @@ Where the comments sit while they're beside the video.,Where the comments sit wh
 Where the date goes on grids,Where the date goes on grids
 Where the time goes,Where the time goes
 Where the video buttons sit on the main feed.,Where the video buttons sit on the main feed.
+"Where your OpenAI-compatible service answers, up to /v1. Use https, or plain http only for this phone or your home network.","Where your OpenAI-compatible service answers, up to /v1. Use https, or plain http only for this phone or your home network."
 "Which videos run on under the see-through bar on the main feed. Only ones that fill the screen keeps a shorter video between the status bar and the tabs, the way TikTok shows it on an iPhone. None go under leaves every video where a solid bar has it, and only the bar turns see-through. Needs See-through bottom bar.","Which videos run on under the see-through bar on the main feed. Only ones that fill the screen keeps a shorter video between the status bar and the tabs, the way TikTok shows it on an iPhone. None go under leaves every video where a solid bar has it, and only the bar turns see-through. Needs See-through bottom bar."
 "While Clear display is on, also hide the progress bar, the close button and the pause and speed buttons at the bottom. You can still drag along the bottom edge to move through the video. To leave Clear display, press and hold the video and tap Restore display, or pinch the screen.","While Clear display is on, also hide the progress bar, the close button and the pause and speed buttons at the bottom. You can still drag along the bottom edge to move through the video. To leave Clear display, press and hold the video and tap Restore display, or pinch the screen."
 "While diagnostic logging is on, a message names the part of Hushfeed that failed. Off keeps failures in the report only.","While diagnostic logging is on, a message names the part of Hushfeed that failed. Off keeps failures in the report only."
@@ -4232,6 +4251,7 @@ Your filters hid everything TikTok just sent. Most were %1$s.,Your filters hid e
 Your handle,Your handle
 "Your handle and TikTok name are on the list already. Add other names people call you, separated by commas.","Your handle and TikTok name are on the list already. Add other names people call you, separated by commas."
 Your icon,Your icon
+"Your key for the service picked above. It isn't shown, logged or put in a backup.","Your key for the service picked above. It isn't shown, logged or put in a backup."
 Your name came up in a LIVE,Your name came up in a LIVE
 "Your network proxy was kept, since a backup can't change it","Your network proxy was kept, since a backup can't change it"
 "Your operator's name, like T-Mobile.","Your operator's name, like T-Mobile."

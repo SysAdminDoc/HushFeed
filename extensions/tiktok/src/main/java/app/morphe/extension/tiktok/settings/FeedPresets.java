@@ -148,7 +148,8 @@ public final class FeedPresets {
 
     /**
      * The settings no preset carries, by key: they change what TikTok's servers receive or act on
-     * their own (spoofs, the proxy, scheduled posts, LIVE auto tap). Settings a backup leaves out
+     * their own (spoofs, the proxy, scheduled posts, LIVE auto tap), or send comments to another
+     * company (the translation service, #852). Settings a backup leaves out
      * are refused too, by {@link #allowed}.
      */
     static Set<String> leftOut() {
@@ -160,6 +161,8 @@ public final class FeedPresets {
                 Settings.DISABLE_QUIC, Settings.NETWORK_PROXY, Settings.NETWORK_PROXY_TYPE, Settings.NETWORK_PROXY_HOST,
                 Settings.NETWORK_PROXY_PORT, Settings.NETWORK_PROXY_USER, Settings.NETWORK_PROXY_PASSWORD,
                 Settings.SCHEDULE_POSTS, Settings.LIVE_AUTO_TAP, Settings.LIVE_AUTO_TAP_RATE,
+                Settings.COMMENT_TRANSLATION_SERVICE, Settings.COMMENT_TRANSLATION_KEY,
+                Settings.COMMENT_TRANSLATION_BASE_URL, Settings.COMMENT_TRANSLATION_MODEL,
         };
         Set<String> keys = new HashSet<>();
         for (Setting<?> setting : settings) keys.add(setting.key);

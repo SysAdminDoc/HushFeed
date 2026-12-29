@@ -4282,3 +4282,23 @@ Send them once I reply,在我回复后再发送
 "A chat stays unread for the other person until you send a message in it. For five minutes after each message you send there, they see when you've read the chat.",在你于聊天中发送消息之前，对方看到的这条聊天会一直是未读。你在其中每发送一条消息后的五分钟内，对方都能看到你何时读过这条聊天.
 Watch LIVEs signed out,未登录也能看直播
 "While you're signed out, a LIVE you tap plays on tiktok.com's page inside TikTok instead of TikTok's sign-in screen. Signed in, LIVEs open as usual.",未登录时，你点按的直播会在 TikTok 内的 tiktok.com 页面播放，而不是显示 TikTok 的登录界面。登录后，直播照常打开.
+Translation service,翻译服务
+"TikTok's own translator is the default. With another service picked, the text of each comment you translate goes to that service with your key, and nothing else does.",默认使用 TikTok 自己的翻译。选择其他服务后，你翻译的每条评论的文字会连同你的密钥发送到该服务，其他内容都不会发送.
+TikTok,TikTok
+DeepL,DeepL
+Google Cloud Translation,Google Cloud Translation
+OpenAI-compatible,兼容 OpenAI
+API key,API 密钥
+"Your key for the service picked above. It isn't shown, logged or put in a backup.",你在上方所选服务的密钥。它不会被显示、记录或放入备份中.
+Base URL,基础 URL
+"Where your OpenAI-compatible service answers, up to /v1. Use https, or plain http only for this phone or your home network.",你的 OpenAI 兼容服务的应答地址，写到 /v1 为止。请使用 https，普通 http 仅限这部手机或你的家庭网络.
+Model,模型
+"The model name your service expects, like gpt-4o-mini.",你的服务所需的模型名称，例如 gpt-4o-mini.
+Use an https address. Plain http works only for this phone or your home network.,请使用 https 地址。普通 http 仅适用于这部手机或你的家庭网络.
+Pick a service other than TikTok in %1$s first.,请先在 %1$s 中选择 TikTok 以外的服务.
+Pick %1$s in %2$s first.,请先在 %2$s 中选择 %1$s.
+No API key set. Using TikTok.,未设置 API 密钥。改用 TikTok.
+Check the base URL and model. Using TikTok.,请检查基础 URL 和模型。改用 TikTok.
+Translator error %1$s. Using TikTok.,翻译服务出错 %1$s。改用 TikTok.
+Unreadable translation. Using TikTok.,译文无法读取。改用 TikTok.
+Translator didn't answer. Using TikTok.,翻译服务未响应。改用 TikTok.

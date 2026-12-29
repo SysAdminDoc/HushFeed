@@ -5194,3 +5194,23 @@ Send them once I reply	Отправлять после моего ответа
 A chat stays unread for the other person until you send a message in it. For five minutes after each message you send there, they see when you've read the chat.	Чат остаётся непрочитанным для собеседника, пока вы не отправите в нём сообщение. В течение пяти минут после каждого вашего сообщения там он видит, когда вы прочитали чат.
 Watch LIVEs signed out	Смотреть LIVE без входа
 While you're signed out, a LIVE you tap plays on tiktok.com's page inside TikTok instead of TikTok's sign-in screen. Signed in, LIVEs open as usual.	Пока вы не вошли в аккаунт, LIVE, на который вы нажали, воспроизводится на странице tiktok.com внутри TikTok вместо экрана входа TikTok. После входа LIVE открываются как обычно.
+Translation service	Сервис перевода
+TikTok's own translator is the default. With another service picked, the text of each comment you translate goes to that service with your key, and nothing else does.	По умолчанию работает переводчик TikTok. Если выбран другой сервис, текст каждого переводимого комментария уходит в этот сервис с вашим ключом, и больше ничего.
+TikTok	TikTok
+DeepL	DeepL
+Google Cloud Translation	Google Cloud Translation
+OpenAI-compatible	Совместимый с OpenAI
+API key	Ключ API
+Your key for the service picked above. It isn't shown, logged or put in a backup.	Ваш ключ для выбранного выше сервиса. Он не показывается, не пишется в журнал и не попадает в резервную копию.
+Base URL	Базовый URL
+Where your OpenAI-compatible service answers, up to /v1. Use https, or plain http only for this phone or your home network.	Где отвечает ваш сервис, совместимый с OpenAI, вплоть до /v1. Используйте https, а простой http только для этого телефона или домашней сети.
+Model	Модель
+The model name your service expects, like gpt-4o-mini.	Название модели, которое ожидает ваш сервис, например gpt-4o-mini.
+Use an https address. Plain http works only for this phone or your home network.	Используйте адрес https. Простой http работает только для этого телефона или домашней сети.
+Pick a service other than TikTok in %1$s first.	Сначала выберите в %1$s сервис, отличный от TikTok.
+Pick %1$s in %2$s first.	Сначала выберите %1$s в %2$s.
+No API key set. Using TikTok.	Нет ключа API. Перевод от TikTok.
+Check the base URL and model. Using TikTok.	Проверьте базовый URL и модель. Перевод от TikTok.
+Translator error %1$s. Using TikTok.	Ошибка переводчика %1$s. Перевод от TikTok.
+Unreadable translation. Using TikTok.	Перевод не читается. Перевод от TikTok.
+Translator didn't answer. Using TikTok.	Переводчик не ответил. Перевод от TikTok.

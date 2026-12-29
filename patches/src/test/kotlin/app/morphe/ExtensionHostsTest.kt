@@ -41,7 +41,8 @@ class ExtensionHostsTest {
             "The README says the extension goes online by itself only through the media transport, " +
                 "Network proxy's check that the proxy answers, the loopback relay that signs in to a " +
                 "proxy with a password, the opt-in check for a newer Hushfeed release, Identify the " +
-                "song with Shazam, and the opt-in WebDAV backup upload. These files open connections",
+                "song with Shazam, the opt-in WebDAV backup upload, and a comment translation " +
+                "service the reader picked. These files open connections",
             OPENERS.toSortedSet(),
             openers,
         )
@@ -116,6 +117,9 @@ class ExtensionHostsTest {
             // The XMP namespaces a Motion Photo's metadata names its fields by (MotionPhoto).
             // They're identifiers inside the saved file, and nothing connects to them.
             "ns.adobe.com", "ns.google.com", "www.w3.org",
+            // Translation service (#852): asked only while the reader has picked DeepL or Google
+            // Cloud Translation for comments, with their own key.
+            "api-free.deepl.com", "api.deepl.com", "translation.googleapis.com",
         )
         /**
          * The media transport (the client, and the connection it pins to a checked address), and
@@ -126,7 +130,9 @@ class ExtensionHostsTest {
          * Identify the song, which sends a sound's fingerprint to amp.shazam.com only on the
          * gesture, and Upload to WebDAV (VideoStore / WebDav), which uploads saved gallery videos
          * to the user's chosen HTTPS folder only when turned on (the README's Privacy section names
-         * all of them). Open shared links privately
+         * all of them), and Translation service's client (#852), which sends the comments being
+         * translated to the service the reader picked, only while one other than TikTok is.
+         * Open shared links privately
          * (#613) opens nothing itself: its one request for a short link's redirect goes through
          * the media transport's location(), with no cookie for a host that isn't TikTok's API.
          */
@@ -139,6 +145,7 @@ class ExtensionHostsTest {
             "extensions/tiktok/src/main/java/app/morphe/extension/tiktok/download/SongRecognition.java",
             "extensions/tiktok/src/main/java/app/morphe/extension/tiktok/download/VideoStore.java",
             "extensions/tiktok/src/main/java/app/morphe/extension/tiktok/download/WebDav.java",
+            "extensions/tiktok/src/main/java/app/morphe/extension/tiktok/translation/TranslationClient.java",
         )
         val URL = Regex("""(?:https?|wss?)://([A-Za-z0-9.-]+)""")
         val NETWORK = Regex(

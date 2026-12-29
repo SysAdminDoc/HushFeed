@@ -583,6 +583,27 @@ final class PageSketches {
         profile(p, on ? 0 : PHOTO_PLUS, PHOTO_PLUS);
     }
 
+    /** Edit profile under TikTok's Change photo sheet: Take photo, Upload photo, View photo, then Use default photo. */
+    static void defaultPhotoRow(Phone p, boolean on) {
+        p.statusBar(p.line);
+        p.titleBar(STATUS + 6);
+        p.circle(WIDTH / 2f, STATUS + 28, 11, p.block);
+        p.text(WIDTH / 2f - 10, STATUS + 45, 20, p.line);
+        for (int field = 0; field < 4; field++) p.text(6, STATUS + 58 + field * 11, 30, p.line);
+        p.dim(0, HEIGHT);
+        int rows = on ? 4 : 3;
+        float top = HEIGHT - NAVIGATION - 8 - rows * 12;
+        p.sheet(top, HEIGHT, 6, p.bar);
+        p.handle(top + 3, p.block);
+        float row = top + 8;
+        for (int at = 0; at < rows; at++, row += 12) {
+            int color = at == 3 ? p.accent : p.line;
+            p.circle(10, row + 5, 2.6f, color);
+            p.text(17, row + 5, at == 3 ? 30 : 22 + at * 4, color);
+        }
+        p.navigationBar();
+    }
+
     static void turnOnThoughts(Phone p, boolean on) {
         profile(p, on ? THOUGHTS : 0, THOUGHTS);
     }

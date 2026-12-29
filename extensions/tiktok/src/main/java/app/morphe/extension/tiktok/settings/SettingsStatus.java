@@ -238,6 +238,9 @@ public class SettingsStatus {
     public static boolean lengthLimitsEnabled = false;
     public static boolean keepFavoritesTabEnabled = false;
     public static boolean followStatusEnabled = false;
+    /** Show follow status's Use default photo row in TikTok's Change photo sheet (#815), which a
+     *  build other than the declared ones can leave out while the rest of the patch applies. */
+    public static boolean defaultPhotoRowEnabled = false;
     public static boolean copyIdsEnabled = false;
     public static boolean hideFeedLiveButtonEnabled = false;
     /** The side menu half of Hide feed LIVE button, which a build other than the declared one
@@ -1055,6 +1058,10 @@ public class SettingsStatus {
 
     public static void enableFollowStatus() {
         followStatusEnabled = true;
+    }
+
+    public static void enableDefaultPhotoRow() {
+        defaultPhotoRowEnabled = true;
     }
 
     public static void enableCopyIds() {

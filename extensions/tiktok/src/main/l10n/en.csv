@@ -302,6 +302,7 @@ Activity log,Activity log
 Activity log cleared,Activity log cleared
 Activity status,Activity status
 Add,Add
+"Add Use default photo to Change photo in Edit profile. It uploads TikTok's plain gray picture as your photo, the same way Upload photo does.","Add Use default photo to Change photo in Edit profile. It uploads TikTok's plain gray picture as your photo, the same way Upload photo does."
 "Add a Block sound button under Save on a sound's page, the one the spinning record on a video opens. It skips every video that uses that sound.","Add a Block sound button under Save on a sound's page, the one the spinning record on a video opens. It skips every video that uses that sound."
 Add a Find song button beside the play icon while a video is paused. It names the song with Shazam.,Add a Find song button beside the play icon while a video is paused. It names the song with Shazam.
 "Add a Translate button beside the play icon while a video is paused, and one on the screen where you crop its picture. The picture opens in Google Translate or Google Lens, so it goes to Google.","Add a Translate button beside the play icon while a video is paused, and one on the screen where you crop its picture. The picture opens in Google Translate or Google Lens, so it goes to Google."
@@ -793,6 +794,7 @@ Couldn't make the video. Try again.,Couldn't make the video. Try again.
 Couldn't open full screen. Try again.,Couldn't open full screen. Try again.
 Couldn't open that profile. Try again.,Couldn't open that profile. Try again.
 Couldn't open that video. Try again.,Couldn't open that video. Try again.
+Couldn't open the default photo. Try again.,Couldn't open the default photo. Try again.
 Couldn't open the file picker to export. Try again.,Couldn't open the file picker to export. Try again.
 Couldn't open the file picker to import. Try again.,Couldn't open the file picker to import. Try again.
 Couldn't open your photos. Try again.,Couldn't open your photos. Try again.
@@ -822,6 +824,7 @@ Couldn't restart TikTok. Close it and open it again.,Couldn't restart TikTok. Cl
 Couldn't restore seen history. Your saved history is unchanged.,Couldn't restore seen history. Your saved history is unchanged.
 Couldn't restore the settings. Try again.,Couldn't restore the settings. Try again.
 Couldn't save the change. Try again.,Couldn't save the change. Try again.
+Couldn't save the default photo. Try again.,Couldn't save the default photo. Try again.
 Couldn't save the feed capture. Try again.,Couldn't save the feed capture. Try again.
 Couldn't save the font in TikTok's storage. Free up some space and try again.,Couldn't save the font in TikTok's storage. Free up some space and try again.
 Couldn't save the live photo's clip. Try again.,Couldn't save the live photo's clip. Try again.
@@ -919,6 +922,7 @@ Deactivate or delete account,Deactivate or delete account
 Decode videos at low priority,Decode videos at low priority
 DeepL,DeepL
 Default,Default
+Default photo in Change photo,Default photo in Change photo
 Default playback speed,Default playback speed
 Delay video covers,Delay video covers
 Delete,Delete
@@ -2813,6 +2817,7 @@ Same as the room,Same as the room
 Sample caption to test,Sample caption to test
 Sample category to test,Sample category to test
 Save,Save
+"Save TikTok's plain gray profile picture to Pictures/Hushfeed. Pick it with Change photo, then Upload photo, to put it back as your photo.","Save TikTok's plain gray profile picture to Pictures/Hushfeed. Pick it with Change photo, then Upload photo, to put it back as your photo."
 Save a profile picture on a long press,Save a profile picture on a long press
 Save a story from its share sheet,Save a story from its share sheet
 Save a story on a long press,Save a story on a long press
@@ -2852,6 +2857,7 @@ Save stickers as you save them,Save stickers as you save them
 Save stopped when Wi-Fi dropped. Retry on Wi-Fi.,Save stopped when Wi-Fi dropped. Retry on Wi-Fi.
 Save subtitles beside videos,Save subtitles beside videos
 Save the cover as well,Save the cover as well
+Save the default photo,Save the default photo
 Save the feed capture,Save the feed capture
 Save the frame on screen as a photo,Save the frame on screen as a photo
 Save the log before leaving this LIVE,Save the log before leaving this LIVE
@@ -2900,6 +2906,7 @@ Saved sticker,Saved sticker
 Saved the photos as a video in %1$s,Saved the photos as a video in %1$s
 Saved the profile to %1$s,Saved the profile to %1$s
 "Saved to %1$s, but without sound","Saved to %1$s, but without sound"
+Saved to Pictures/Hushfeed,Saved to Pictures/Hushfeed
 Saved to the locked vault,Saved to the locked vault
 Saved videos forgotten. The files are still there.,Saved videos forgotten. The files are still there.
 Saved videos put back,Saved videos put back
@@ -4043,6 +4050,7 @@ Use an https address. Plain http works only for this phone or your home network.
 Use an imported emoji font,Use an imported emoji font
 Use an imported font,Use an imported font
 Use black for the LIVE icon above the feed.,Use black for the LIVE icon above the feed.
+Use default photo,Use default photo
 "Use glass for sheets, long-press menus, message alerts and block warnings. Android 12 and up can blur the background. LIVE panels stay as they are.","Use glass for sheets, long-press menus, message alerts and block warnings. Android 12 and up can blur the background. LIVE panels stay as they are."
 Use message instead,Use message instead
 Use non-personalized search,Use non-personalized search

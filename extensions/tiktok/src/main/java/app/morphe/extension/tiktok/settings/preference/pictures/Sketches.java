@@ -180,6 +180,7 @@ public final class Sketches {
         toggle("hide_profile_rewards_shortcut", PageSketches::hideRewardsShortcut);
         toggle("hide_profile_thoughts", PageSketches::hideThoughts);
         toggle("hide_profile_photo_plus", PageSketches::hidePhotoPlus);
+        toggle("default_profile_photo_row", PageSketches::defaultPhotoRow);
         toggle("enable_thoughts", PageSketches::turnOnThoughts);
         toggle("profile_background", PageSketches::profileBackground);
         toggle("hide_ai_cast", PageSketches::hideAiCast);

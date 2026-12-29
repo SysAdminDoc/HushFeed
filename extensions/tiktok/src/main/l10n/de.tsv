@@ -4792,6 +4792,19 @@ Image search is off for this post	Bildsuche ist für diesen Beitrag aus
 Hide the + on my profile photo	Das + auf meinem Profilbild ausblenden
 # context: Help under that switch
 Take the small blue plus button off your picture on your own profile.	Entfernt den kleinen blauen Plus-Button von deinem Bild auf deinem eigenen Profil.
+# context: A row Hushfeed adds to TikTok's Change photo sheet (Edit profile, then tap your photo), beside Take photo and Upload photo (#815). It uploads TikTok's default gray picture as your photo
+Use default photo	Standardfoto verwenden
+# context: Settings, a switch and its help. Change photo, Edit profile and Upload photo are TikTok's own labels, so use TikTok's label in this language. Use default photo is the sheet row above
+Default photo in Change photo	Standardfoto unter Foto ändern
+Add Use default photo to Change photo in Edit profile. It uploads TikTok's plain gray picture as your photo, the same way Upload photo does.	Fügt Standardfoto verwenden zu Foto ändern unter Profil bearbeiten hinzu. Es lädt das schlichte graue Bild von TikTok als dein Foto hoch, genau wie Foto hochladen.
+# context: Settings, a button that saves TikTok's default profile picture to the phone's Pictures/Hushfeed folder, and its help. Keep Pictures/Hushfeed as it is
+Save the default photo	Standardfoto speichern
+Save TikTok's plain gray profile picture to Pictures/Hushfeed. Pick it with Change photo, then Upload photo, to put it back as your photo.	Speichert das schlichte graue Profilbild von TikTok unter Pictures/Hushfeed. Wähle es mit Foto ändern und dann Foto hochladen aus, um es wieder als dein Foto zu nutzen.
+# context: A short message after that button saved the picture. Keep Pictures/Hushfeed as it is
+Saved to Pictures/Hushfeed	In Pictures/Hushfeed gespeichert
+# context: Short messages when the default picture couldn't be saved, or couldn't be handed to TikTok's crop screen
+Couldn't save the default photo. Try again.	Foto nicht gespeichert. Versuch es erneut.
+Couldn't open the default photo. Try again.	Foto nicht geöffnet. Versuch es erneut.
 Keep your LIVE going in a small window	Dein LIVE in einem kleinen Fenster weiterlaufen lassen
 Before you go LIVE, turn on the small window in TikTok's LIVE settings and let TikTok show over other apps. Your camera LIVE then keeps going in a small window while you use another app. It doesn't work with guests, a co-host or Shop LIVEs.	Schalte vor dem LIVE-Start das kleine Fenster in den LIVE-Einstellungen von TikTok ein und erlaube TikTok, über anderen Apps angezeigt zu werden. Dein Kamera-LIVE läuft dann in einem kleinen Fenster weiter, während du eine andere App nutzt. Mit Gästen, einem Co-Host oder Shop-LIVEs funktioniert das nicht.
 Mark with a bin instead	Stattdessen mit einem Papierkorb markieren

@@ -643,6 +643,23 @@ public final class GestureActions {
                 + (taken ? ", taken by Hushfeed" : ", left to TikTok"));
     }
 
+    static final String CLEAN_HOLD_FAMILY = "long press in clean mode";
+    private static final String FOLLOWING_PAGE = "homepage_follow";
+
+    /**
+     * Replaces the native press callback's playlist clean-mode check, which ends the press with
+     * no menu. TikTok also turns that mode on for Following while its row of stories and LIVE
+     * shows, so a hold there did nothing (#732). Following gets its menu; a real playlist keeps
+     * TikTok's answer.
+     */
+    public static boolean holdCleanMode(Object params) {
+        Object clean = Reflect.required(params, "isPlayListCleanMode", CLEAN_HOLD_FAMILY);
+        if (!Boolean.TRUE.equals(clean)) return false;
+        if (!FOLLOWING_PAGE.equals(Reflect.readField(params, "eventType"))) return true;
+        Logger.printDebug(() -> "Long press on Following in TikTok's clean mode, menu opened anyway");
+        return false;
+    }
+
     private static boolean handleLongPress(long delta, int side) {
         if (delta != 0) {
             // Named, so a post that never reported progress cannot move the video before it. Right

@@ -72,6 +72,21 @@ public class GestureActionsTest {
         FeedParams(Clip clip, String from) { aweme = clip; mEventType = from; }
     }
 
+    /** TikTok's BaseFeedPageParams, by its kept member names. */
+    public static final class PageParams {
+        public String eventType;
+        boolean clean;
+        PageParams(String page, boolean clean) { eventType = page; this.clean = clean; }
+        public boolean isPlayListCleanMode() { return clean; }
+    }
+
+    /** #732: Following's stories row turns on playlist clean mode, which ended every hold there. */
+    @Test public void aHoldOnFollowingInCleanModeStillReachesTikToksMenu() {
+        assertFalse(GestureActions.holdCleanMode(new PageParams("homepage_follow", true)));
+        assertTrue(GestureActions.holdCleanMode(new PageParams("playlist", true)));
+        assertFalse(GestureActions.holdCleanMode(new PageParams("homepage_hot", false)));
+    }
+
     /** #731: Not interested names the feed the post's cell was opened from, the main feed with no cell. */
     @Test public void aPostsFeedIsTheOneItsCellWasOpenedFrom() {
         Object owner = new Object();

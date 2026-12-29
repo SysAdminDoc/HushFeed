@@ -56,7 +56,20 @@ class NativeCoordinateLongPressHookTest {
             assertEquals(Opcode.RETURN_VOID, instructions[3].opcode)
             assertEquals(instructions.take(4).sumOf { it.codeUnits },
                 instructions.take(2).sumOf { it.codeUnits } + (instructions[2] as OffsetInstruction).codeOffset)
-            original.forEachIndexed { index, instruction -> assertSame(instruction, instructions[index + 4]) }
+            // #732: the clean-mode question goes to the extension with the same page params, so
+            // Following's stories row no longer ends the press before TikTok posts its menu.
+            val clean = instructions[1 + 4]
+            assertEquals(Opcode.INVOKE_STATIC, clean.opcode)
+            assertEquals(listOf(1, 0), (clean as FiveRegisterInstruction).let { listOf(it.registerCount, it.registerC) })
+            val asked = (clean as ReferenceInstruction).reference as MethodReference
+            assertEquals("Lapp/morphe/extension/tiktok/interaction/GestureActions;", asked.definingClass)
+            assertEquals("holdCleanMode", asked.name)
+            assertEquals(listOf("Ljava/lang/Object;"), asked.parameterTypes.map(CharSequence::toString))
+            assertEquals("Z", asked.returnType)
+            assertEquals(original[1].codeUnits, clean.codeUnits)
+            original.forEachIndexed { index, instruction ->
+                if (index != 1) assertSame(instruction, instructions[index + 4])
+            }
             targets.forEach { (from, to) ->
                 assertEquals(instructions.take(to + 4).sumOf { it.codeUnits },
                     instructions.take(from + 4).sumOf { it.codeUnits } +

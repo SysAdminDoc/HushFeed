@@ -12,6 +12,7 @@ import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.methodCall
 import app.morphe.util.addInstruction
 import app.morphe.util.addInstructionsWithLabels
+import app.morphe.util.replaceInstruction
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patches.tiktok.misc.settings.configurableBytecodePatch as bytecodePatch
@@ -27,7 +28,9 @@ import app.morphe.util.findMutableMethodOf
 import app.morphe.util.getReference
 import app.morphe.util.numberOfParameterRegisters
 import com.android.tools.smali.dexlib2.AccessFlags
+import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.ClassDef
+import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.Method
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 
@@ -108,6 +111,24 @@ internal fun MutableMethod.hookCoordinateLongPress() {
         if-eqz v0, :native_coordinate_action
         return-void
     """, ExternalLabel("native_coordinate_action", getInstruction(0)))
+    // Following's row of stories and LIVE puts its feed in playlist clean mode, and the native
+    // callback returns there before it posts the hold, so a hold on Following did nothing (#732).
+    // The page params go to the extension, which answers the clean-mode question instead.
+    val instructions = implementation!!.instructions.toList()
+    val cleanMode = instructions.indices.filter { index ->
+        val reference = instructions[index].getReference<MethodReference>()
+        reference?.definingClass == FEED_PAGE_PARAMS && reference.name == "isPlayListCleanMode" &&
+            reference.parameterTypes.isEmpty() && reference.returnType == "Z"
+    }
+    val index = cleanMode.singleOrNull() ?: throw PatchException(
+        "Long-press controls: expected one playlist clean-mode check in $definingClass->$name, " +
+            "found ${cleanMode.size}.",
+    )
+    val call = instructions[index]
+    check(call.opcode == Opcode.INVOKE_VIRTUAL && (call as FiveRegisterInstruction).registerCount == 1) {
+        "Long-press controls: the playlist clean-mode check is no longer a plain virtual call."
+    }
+    replaceInstruction(index, "invoke-static { v${call.registerC} }, $EXTENSION->holdCleanMode(Ljava/lang/Object;)Z")
 }
 
 /**

@@ -10,16 +10,11 @@ pluginManagement {
         // Local plugin artifacts are useful while developing the plugin, but they must never
         // silently override the reviewed repositories used for a release build.
         if (allowLocalPlugins) mavenLocal()
+        // The settings plugin comes from the Plugin Portal and the patcher from Maven Central, so no
+        // GitHub Packages token is needed. The plugin still adds that registry to the projects when
+        // gpr.user and gpr.key (or GITHUB_ACTOR and GITHUB_TOKEN) are both set, after Maven Central.
         gradlePluginPortal()
         google()
-        maven {
-            name = "GitHubPackages"
-            url = uri("https://maven.pkg.github.com/MorpheApp/registry")
-            credentials {
-                username = providers.gradleProperty("gpr.user").getOrElse(System.getenv("GITHUB_ACTOR"))
-                password = providers.gradleProperty("gpr.key").getOrElse(System.getenv("GITHUB_TOKEN"))
-            }
-        }
         // baksmali and smali come from a source build, resolved as com.github.MorpheApp.smali
         // rather than from Maven Central. The comment used to name iBotPeaches/smali, which the
         // build stopped using when the patches plugin switched forks at 1.3.2.

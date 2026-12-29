@@ -90,6 +90,7 @@ Every Hushfeed release, newest first.
 ### Build
 
 * The Morphe patcher pin moves to 2.9.2, with its checksums in the dependency verification file. It brings the same smali, ARSCLib and Kotlin as 2.9.1. Every other pin was already the newest stable release.
+* Building no longer needs a GitHub token. The patcher comes from Maven Central as `io.github.morpheapp:morphe-patcher` (the same jar GitHub Packages serves under `app.morphe`), the settings plugin was already on the Plugin Portal, and the release command stops setting `GITHUB_TOKEN`.
 * `scripts/walk-app.ps1` opens Hushfeed's settings search from the bar's search button and knows a page by its name in the bar.
 * `scripts/patch-for-device.ps1` leaves out a patch that needs something typed in (Remove chosen permissions' list) unless `-Option` gives it, instead of failing the whole build, and `scripts/verify-all-patches.ps1` runs such a patch with a sample value so every patch still gets applied.
 * `scripts/PatchedReferenceCheck.java` resolves every method and field reference the patched code added against the patched APK's own classes. `scripts/patch-for-device.ps1` stops before signing on a miss and `scripts/verify-all-patches.ps1` fails on one, so a hook left on another build's member name (the 48.3.3 chat icon getter that crashed DM chats) can't reach a phone. It takes about 40 seconds on TikTok.

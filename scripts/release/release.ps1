@@ -463,8 +463,6 @@ if ($DryRun) {
 if ($problems.Count) { throw "Can't start: $($problems -join '; ')" }
 
 Remove-Item -Path env:MORPHE_SIGNING_KEY -ErrorAction SilentlyContinue # buildAndroid signs with HUSHFEED_BUNDLE_SIGNING_KEY and refuses this one
-$env:GITHUB_ACTOR = gh api user --jq .login
-$env:GITHUB_TOKEN = gh auth token
 
 if (-not (Test-Path -LiteralPath (Join-Path $work '.git'))) {
     New-Item -ItemType Directory -Force -Path (Split-Path -Parent $work) | Out-Null

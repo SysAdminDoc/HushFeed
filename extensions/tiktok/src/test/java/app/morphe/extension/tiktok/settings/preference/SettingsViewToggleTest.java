@@ -235,7 +235,8 @@ public class SettingsViewToggleTest {
         assertTrue("a tap switches in place", ((SettingsViewTogglePreference) toggle).actsOnTap());
 
         View row = render(toggle);
-        assertEquals("the toggle isn't a 48 dp row", dp(48), row.getMinimumHeight());
+        // 48 dp, and the 6 dp of air over the card it opens (HushGram's 2026-12-28 cards).
+        assertEquals("the toggle isn't a 48 dp row", dp(48 + 6), row.getMinimumHeight());
         assertNull("the toggle promises a page with a chevron", chevron(row));
         Drawable background = row.getBackground();
         if (background instanceof RippleDrawable) background = ((RippleDrawable) background).getDrawable(0);
@@ -253,14 +254,14 @@ public class SettingsViewToggleTest {
         assertNull("the grid switch promises a page with a chevron", chevron(render(grid)));
     }
 
-    @Test public void aCategorysTileIsNotCutOffByItsFrame() {
+    @Test public void aCategorysGlyphIsNotCutOffByItsFrame() {
         openHome();
         for (SettingsMenuPreference menu : pages()) {
             View icon = render(menu).findViewById(android.R.id.icon);
             View frame = (View) icon.getParent();
-            assertEquals(menu.getTitle() + "'s tile", dp(CategoryTiles.TILE_DP), icon.getHeight());
-            assertTrue(menu.getTitle() + "'s tile starts above its frame", icon.getTop() >= 0);
-            assertTrue(menu.getTitle() + "'s tile runs out of its frame", icon.getBottom() <= frame.getHeight());
+            assertEquals(menu.getTitle() + "'s glyph", dp(22), icon.getHeight());
+            assertTrue(menu.getTitle() + "'s glyph starts above its frame", icon.getTop() >= 0);
+            assertTrue(menu.getTitle() + "'s glyph runs out of its frame", icon.getBottom() <= frame.getHeight());
         }
     }
 
@@ -367,7 +368,7 @@ public class SettingsViewToggleTest {
         assertTrue("ending the search changed the view", Settings.SETTINGS_AS_LIST.get());
     }
 
-    @Test public void theRestartBarIsAGreenButtonOnTheEighteenDpLine() throws Exception {
+    @Test public void theRestartBarIsAGreenButtonOnTheCardsLine() throws Exception {
         openHome();
         AbstractPreferenceFragment.restartPending.add(Settings.REGION_SPOOF.key);
         Method refresh = TikTokPreferenceFragment.class.getDeclaredMethod("refreshRestartPending");
@@ -391,8 +392,8 @@ public class SettingsViewToggleTest {
         assertNotNull(holder);
         assertTrue("the restart bar was painted over as a page row",
                 holder.getBackground() instanceof ColorDrawable);
-        assertEquals(dp(18), holder.getPaddingStart());
-        assertEquals(dp(18), holder.getPaddingEnd());
+        assertEquals(dp(16), holder.getPaddingStart());
+        assertEquals(dp(16), holder.getPaddingEnd());
 
         TextView bar = holder.findViewWithTag(RestartPendingPreference.ROW_TAG);
         assertNotNull("no restart bar", bar);
@@ -400,8 +401,8 @@ public class SettingsViewToggleTest {
         assertTrue("a screen reader isn't told what's owed",
                 String.valueOf(bar.getContentDescription()).endsWith("Restart TikTok to apply this change"));
         assertTrue("the bar is shorter than 56 dp", bar.getHeight() >= dp(56));
-        assertEquals(dp(18), bar.getLeft());
-        assertEquals(WIDTH - dp(18), bar.getRight());
+        assertEquals(dp(16), bar.getLeft());
+        assertEquals(WIDTH - dp(16), bar.getRight());
         assertEquals(Color.WHITE, bar.getCurrentTextColor());
         assertEquals(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 15,
                 owner.get().getResources().getDisplayMetrics()), bar.getTextSize(), 0.01f);
@@ -423,24 +424,22 @@ public class SettingsViewToggleTest {
         bitmap.recycle();
     }
 
-    @Test public void theSearchSitsOnTheEighteenDpLine() {
+    /** The search waits behind the bar's button (HushGram's 2026-12-28 bar); its field sits on the cards' line. */
+    @Test public void theSearchFoldsIntoTheBarAndItsFieldSitsOnTheCardsLine() {
         openHome();
         View entry = render(keyed("action_search_settings"));
-        assertTrue(entry.getBackground() instanceof InsetDrawable);
-        InsetDrawable inset = (InsetDrawable) entry.getBackground();
-        inset.setBounds(0, 0, entry.getWidth(), entry.getHeight());
-        Rect field = inset.getDrawable().getBounds();
-        assertEquals("the search's start edge is off the line", dp(18), field.left);
-        assertEquals("the search's end edge is off the line", WIDTH - dp(18), field.right);
-        assertEquals("the search's icon isn't on the cards' icon line", dp(30), entry.getPaddingStart());
+        assertEquals("the folded search still takes room on the page", 0, entry.getHeight());
+        assertFalse("the folded search takes a tap", keyed("action_search_settings").isSelectable());
 
-        tap(keyed("action_search_settings"));
+        View button = page.getView().findViewWithTag(SettingsHeaderPreference.SEARCH_BUTTON_TAG);
+        assertTrue(button.performClick());
+        layoutPage();
         View input = render(keyed("action_search_settings"));
         EditText text = input.findViewWithTag("settings_search_input");
         assertNotNull(text);
         View frame = (View) text.getParent();
-        assertEquals("the search field's start edge is off the line", dp(18), frame.getLeft());
-        assertEquals("the search field's end edge is off the line", WIDTH - dp(18), frame.getRight());
+        assertEquals("the search field's start edge is off the line", dp(16), frame.getLeft());
+        assertEquals("the search field's end edge is off the line", WIDTH - dp(16), frame.getRight());
         assertTrue(frame.getLayoutParams() instanceof ViewGroup.MarginLayoutParams);
     }
 
@@ -453,7 +452,7 @@ public class SettingsViewToggleTest {
         openHome();
         View before = page.getView();
         Object header = read(page, "masterHeader");
-        assertNotNull("the bar has no title to begin with", read(header, "titleView"));
+        assertNotNull("the bar has no title to begin with", read(header, "brandView"));
         Activity activity = owner.get();
         activity.getFragmentManager().beginTransaction()
                 .replace(android.R.id.content, new android.app.Fragment())
@@ -465,7 +464,7 @@ public class SettingsViewToggleTest {
         for (String slot : new String[] {"barSlot", "chipSlot", "restartSlot"}) {
             assertNull(slot + " still holds the page's old views", read(page, slot));
         }
-        assertNull("the bar's title still holds the page's old views", read(header, "titleView"));
+        assertNull("the bar's title still holds the page's old views", read(header, "brandView"));
 
         assertTrue(activity.getFragmentManager().popBackStackImmediate());
         layoutPage();
@@ -474,7 +473,7 @@ public class SettingsViewToggleTest {
                 page.getView().findViewWithTag(TikTokPreferenceFragment.RESTART_SLOT_TAG));
         assertNotNull("no pinned chips slot after coming back",
                 page.getView().findViewWithTag(TikTokPreferenceFragment.PINNED_CHIPS_TAG));
-        assertNotNull("the bar came back without its title", read(header, "titleView"));
+        assertNotNull("the bar came back without its title", read(header, "brandView"));
     }
 
     /**

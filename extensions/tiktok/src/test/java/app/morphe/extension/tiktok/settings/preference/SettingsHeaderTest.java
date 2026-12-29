@@ -23,7 +23,6 @@ import android.widget.TextView;
 import app.morphe.extension.shared.Utils;
 import app.morphe.extension.shared.diagnostics.BuildDetailsTest;
 import app.morphe.extension.tiktok.SettingsContextRule;
-import app.morphe.extension.tiktok.settings.L10n;
 import app.morphe.extension.tiktok.settings.SettingsStatus;
 
 import java.lang.reflect.Field;
@@ -44,8 +43,8 @@ import org.robolectric.annotation.Config;
 import org.robolectric.annotation.GraphicsMode;
 
 /**
- * The main page opens on Hushfeed's logo at the start, with its name over the version line beside
- * it, and nothing on it to tap. It's there on the main page only, and a search keeps it.
+ * The main page's bar carries Hushfeed's logo and name by Back, with the search button at its end.
+ * The old header row under the bar is empty now, and a search swaps the brand for its own title.
  */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 34, qualifiers = "w360dp-h640dp-night-mdpi")
@@ -119,137 +118,80 @@ public class SettingsHeaderTest {
         return Math.round(value * view.getResources().getDisplayMetrics().density);
     }
 
-    @Test public void theHeaderLeadsTheMainPageAboveSearchAndTakesNoTap() {
+    @Test public void theHeaderRowLeadsTheMainPageEmptyAndTakesNoTap() {
         TikTokPreferenceFragment home = openHome();
         ListView list = list(home);
         Preference header = home.findPreference(SettingsHeader.KEY);
-        assertTrue("the main page has no header", header instanceof SettingsHeader);
+        assertTrue("the main page has no header row", header instanceof SettingsHeader);
         assertEquals("the header isn't the first row", 0, position(list, SettingsHeader.KEY));
-        int search = position(list, "action_search_settings");
-        assertTrue("search isn't right under the header", search > 0);
-        for (int position = 1; position < search; position++) {
-            assertFalse("a tappable row sits between the header and search", list.getAdapter().isEnabled(position));
-        }
         assertFalse(header.isSelectable());
         assertFalse(header.isPersistent());
         assertFalse(list.getAdapter().isEnabled(0));
-        View column = (View) list.findViewWithTag(SettingsHeader.ICON).getParent();
-        assertFalse(column.isClickable());
-        assertFalse(column.isLongClickable());
-        assertFalse(column.isFocusable());
+        // The logo and the name went up into the bar (HushGram's 2026-12-28 redesign): the row is empty.
+        View row = list.getChildAt(0);
+        assertEquals("the header row still takes room", 0, row.getHeight());
+        assertNull("the version line is still on the page", list.findViewWithTag("hushfeed-header-version"));
+        assertNull("the logo is still in the list", list.findViewWithTag(SettingsHeader.ICON));
     }
 
-    @Test public void darkHeaderMatchesTheSpec() { assertHeaderMatchesTheSpec(ScreenColors.DARK); }
+    @Test public void darkBrandMatchesTheSpec() { assertBrandMatchesTheSpec(ScreenColors.DARK); }
 
     @Test @Config(qualifiers = "w360dp-h640dp-notnight-mdpi")
-    public void lightHeaderMatchesTheSpec() { assertHeaderMatchesTheSpec(ScreenColors.LIGHT); }
+    public void lightBrandMatchesTheSpec() { assertBrandMatchesTheSpec(ScreenColors.LIGHT); }
 
-    private void assertHeaderMatchesTheSpec(ScreenColors colors) {
+    private void assertBrandMatchesTheSpec(ScreenColors colors) {
         TikTokPreferenceFragment home = openHome();
         assertSame(colors, ScreenColors.current());
-        ListView list = list(home);
-        ImageView icon = list.findViewWithTag(SettingsHeader.ICON);
-        assertNotNull("the header isn't on screen at the top", icon);
-        // HushGram's header: the logo at the start of one row, the name over the version beside it.
-        LinearLayout row = (LinearLayout) icon.getParent();
-        assertEquals(LinearLayout.HORIZONTAL, row.getOrientation());
-        assertEquals(Gravity.CENTER_VERTICAL, row.getGravity() & Gravity.VERTICAL_GRAVITY_MASK);
-        assertEquals(32, SettingsHeader.SIDE_DP);
-        assertEquals(dp(row, 32), row.getPaddingStart());
-        assertEquals(dp(row, 12), row.getPaddingTop());
-        assertEquals(dp(row, 32), row.getPaddingEnd());
-        assertEquals(dp(row, 8), row.getPaddingBottom());
-        assertEquals(2, row.getChildCount());
+        View page = home.getView();
+        LinearLayout brand = page.findViewWithTag(SettingsHeader.BRAND);
+        assertNotNull("the bar has no brand", brand);
+        assertEquals(View.VISIBLE, brand.getVisibility());
+        // Back, then the logo and the name on one line, then the search button.
+        LinearLayout toolbar = page.findViewWithTag("hushfeed_toolbar");
+        assertSame(toolbar, brand.getParent());
+        assertEquals(1, toolbar.indexOfChild(brand));
+        assertEquals(LinearLayout.HORIZONTAL, brand.getOrientation());
+        assertEquals(Gravity.CENTER_VERTICAL, brand.getGravity() & Gravity.VERTICAL_GRAVITY_MASK);
+        assertEquals(2, brand.getChildCount());
 
-        assertSame(icon, row.getChildAt(0));
-        assertEquals(dp(icon, 44), icon.getWidth());
-        assertEquals(dp(icon, 44), icon.getHeight());
+        ImageView icon = (ImageView) brand.getChildAt(0);
+        assertSame(icon, page.findViewWithTag(SettingsHeader.ICON));
+        assertEquals(dp(icon, 26), icon.getWidth());
+        assertEquals(dp(icon, 26), icon.getHeight());
+        assertEquals(View.VISIBLE, icon.getVisibility());
         assertEquals(ImageView.ScaleType.FIT_CENTER, icon.getScaleType());
         assertEquals("the icon is decoration", View.IMPORTANT_FOR_ACCESSIBILITY_NO, icon.getImportantForAccessibility());
         assertNotNull(icon.getDrawable());
-        assertEquals("the logo isn't in line with the cards' text", dp(icon, 32), icon.getLeft());
 
-        LinearLayout text = (LinearLayout) row.getChildAt(1);
-        assertEquals(LinearLayout.VERTICAL, text.getOrientation());
-        assertEquals("the name isn't 12 dp past the logo", dp(text, 12), text.getLeft() - icon.getRight());
-        assertEquals("the text doesn't reach the end padding", row.getWidth() - dp(row, 32), text.getRight());
-        assertEquals("the text isn't centred on the logo", icon.getTop() + icon.getHeight() / 2,
-                text.getTop() + text.getHeight() / 2, 1);
-        assertEquals(2, text.getChildCount());
-
-        TextView name = (TextView) text.getChildAt(0);
-        assertSame(name, list.findViewWithTag(SettingsHeader.NAME));
+        TextView name = (TextView) brand.getChildAt(1);
+        assertSame(name, page.findViewWithTag(SettingsHeader.NAME));
+        assertEquals("the name isn't 10 dp past the logo", dp(name, 10), name.getLeft() - icon.getRight());
         assertEquals("Hushfeed", name.getText().toString());
-        assertEquals(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 22,
+        assertEquals(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 20,
                 name.getResources().getDisplayMetrics()), name.getTextSize(), 0.01f);
-        assertEquals(Typeface.create("sans-serif", Typeface.BOLD), name.getTypeface());
+        assertEquals(Typeface.create("sans-serif-medium", Typeface.NORMAL), name.getTypeface());
         assertEquals(View.TEXT_ALIGNMENT_VIEW_START, name.getTextAlignment());
         assertTrue("the name isn't a heading", name.isAccessibilityHeading());
-        assertFalse("the name wears a gradient", ShimmerTitle.wears(name));
-        assertEquals("the name isn't in the title colour", colors.title, name.getCurrentTextColor());
-        assertLettersReadOn(name, colors == ScreenColors.DARK);
-        assertEquals(0, name.getLeft());
+        assertTrue("the name lost TikTok's colours", ShimmerTitle.wears(name));
         assertEquals(1, name.getMaxLines());
         assertEquals(android.text.TextUtils.TruncateAt.END, name.getEllipsize());
         assertNotNull(name.getLayout());
         assertEquals("the name was cut", 1, name.getLineCount());
-
-        TextView version = (TextView) text.getChildAt(1);
-        assertSame(version, list.findViewWithTag(SettingsHeader.VERSION));
-        assertEquals(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 13,
-                version.getResources().getDisplayMetrics()), version.getTextSize(), 0.01f);
-        assertEquals(colors.summary, version.getCurrentTextColor());
-        assertEquals(View.TEXT_ALIGNMENT_VIEW_START, version.getTextAlignment());
-        // A test build has no bundle version, so there's nothing to name and no gap is left for it.
-        assertEquals("", Utils.getPatchesReleaseVersion());
-        assertEquals(View.GONE, version.getVisibility());
-        assertEquals(dp(row, 12) + icon.getHeight() + dp(row, 8), row.getHeight());
+        assertEquals("the name isn't centred on the logo", icon.getTop() + icon.getHeight() / 2,
+                name.getTop() + name.getHeight() / 2, 1);
+        assertSame("the search button doesn't end the bar", page.findViewWithTag(SettingsHeaderPreference.SEARCH_BUTTON_TAG),
+                toolbar.getChildAt(toolbar.getChildCount() - 1));
     }
 
-    /** The name as drawn: light letters on the black page, dark ones on the light page. */
-    private static void assertLettersReadOn(TextView name, boolean dark) {
-        Bitmap drawn = Bitmap.createBitmap(name.getWidth(), name.getHeight(), Bitmap.Config.ARGB_8888);
-        name.draw(new Canvas(drawn));
-        int letters = 0;
-        for (int x = 0; x < drawn.getWidth(); x++) {
-            for (int y = 0; y < drawn.getHeight(); y++) {
-                int pixel = drawn.getPixel(x, y);
-                if (Color.alpha(pixel) < 250) continue;
-                letters++;
-                float luminance = Color.luminance(pixel);
-                assertTrue("a letter in the other theme's colour: " + Integer.toHexString(pixel),
-                        dark ? luminance > 0.25f : luminance < 0.2f);
-            }
-        }
-        assertTrue("the name drew no letters", letters > 0);
-    }
-
-    @Test public void theVersionLineNamesTheBundleAndTikTokEachKeptWhole() {
+    @Test @Config(fontScale = 1.5f)
+    public void theLogoMakesWayForTheNameAtLargeText() {
         TikTokPreferenceFragment home = openHome();
-        Activity activity = home.getActivity();
-        CharSequence line = SettingsHeader.versionLine(activity, "0.80.0", "47.6.3");
-        assertEquals("Version " + L10n.isolate("0.80.0") + " for TikTok " + L10n.isolate("47.6.3"), line.toString());
-        assertEquals(0x2068, L10n.isolate("0.80.0").charAt(0));
-        assertEquals(0x2069, L10n.isolate("0.80.0").charAt(L10n.isolate("0.80.0").length() - 1));
-        for (String unreadable : new String[]{null, "", "Unknown"}) {
-            assertEquals("Version " + L10n.isolate("0.80.0"),
-                    SettingsHeader.versionLine(activity, "0.80.0", unreadable).toString());
-        }
-        assertEquals("", SettingsHeader.versionLine(activity, "", "47.6.3").toString());
-        assertEquals("", SettingsHeader.versionLine(activity, null, "47.6.3").toString());
-    }
-
-    @Test @Config(qualifiers = "de-rDE-w360dp-h640dp-night-mdpi")
-    public void theVersionLineIsTranslated() {
-        TikTokPreferenceFragment home = openHome();
-        Activity activity = home.getActivity();
-        String line = SettingsHeader.versionLine(activity, "0.80.0", "47.6.3").toString();
-        assertNotEquals("Version " + L10n.isolate("0.80.0") + " for TikTok " + L10n.isolate("47.6.3"), line);
-        assertTrue(line, line.contains(L10n.isolate("0.80.0")));
-        assertTrue(line, line.contains(L10n.isolate("47.6.3")));
-        String alone = SettingsHeader.versionLine(activity, "0.80.0", "Unknown").toString();
-        assertTrue(alone, alone.contains(L10n.isolate("0.80.0")));
-        assertFalse(alone, alone.contains("TikTok"));
+        View page = home.getView();
+        assertEquals(View.GONE, page.findViewWithTag(SettingsHeader.ICON).getVisibility());
+        TextView name = page.findViewWithTag(SettingsHeader.NAME);
+        assertEquals(View.VISIBLE, name.getVisibility());
+        assertEquals("the name was cut", 1, name.getLineCount());
+        assertFalse("the name ran out of room", name.getLayout().getEllipsisCount(0) > 0);
     }
 
     @Test public void theLauncherIconShowsOnlyWhenTheBuildGaveTikTokHushfeedsIcon() throws Exception {
@@ -274,10 +216,12 @@ public class SettingsHeaderTest {
         }
     }
 
-    @Test public void theHeaderStaysWhileSearching() throws Exception {
+    @Test public void aSearchTakesTheBarAndEndingItGivesTheBrandBack() throws Exception {
         TikTokPreferenceFragment home = openHome();
-        Preference search = home.findPreference("action_search_settings");
-        assertTrue(search.getOnPreferenceClickListener().onPreferenceClick(search));
+        View page = home.getView();
+        View search = page.findViewWithTag(SettingsHeaderPreference.SEARCH_BUTTON_TAG);
+        assertEquals(View.VISIBLE, search.getVisibility());
+        assertTrue("the bar's search button doesn't open the search", search.performClick());
         idle();
         Field input = TikTokPreferenceFragment.class.getDeclaredField("searchInput");
         input.setAccessible(true);
@@ -288,12 +232,19 @@ public class SettingsHeaderTest {
         idle();
         layout(home);
         ListView list = list(home);
-        assertTrue(home.findPreference(SettingsHeader.KEY) instanceof SettingsHeader);
         assertEquals(0, position(list, SettingsHeader.KEY));
         assertTrue(position(list, "action_search_settings") > 0);
+        TextView title = page.findViewWithTag(SettingsHeaderPreference.SEARCH_TITLE_TAG);
+        assertEquals(View.VISIBLE, title.getVisibility());
+        assertEquals("Search settings", title.getText().toString());
+        assertEquals(View.GONE, page.findViewWithTag(SettingsHeader.BRAND).getVisibility());
+        assertEquals(View.GONE, search.getVisibility());
         assertTrue(home.closeInlineSearch());
         idle();
         assertEquals(0, position(list(home), SettingsHeader.KEY));
+        assertEquals(View.VISIBLE, page.findViewWithTag(SettingsHeader.BRAND).getVisibility());
+        assertEquals(View.GONE, title.getVisibility());
+        assertEquals(View.VISIBLE, search.getVisibility());
     }
 
     /** The colour of the drawable's most opaque pixel, drawn at 64 dp in an enabled view. */

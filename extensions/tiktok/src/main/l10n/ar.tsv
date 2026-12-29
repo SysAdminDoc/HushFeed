@@ -5255,3 +5255,5 @@ Exported %1$s and %2$s	تم تصدير %1$s و%2$s
 %1$d results so far, and more not counted|zero	%1$d نتيجة حتى الآن، والمزيد لم يحتسب
 %1$d results so far, and more not counted|two	%1$d نتيجتان حتى الآن، والمزيد لم يحتسب
 Pick from your message contacts. Chats with a streak come first, then recent ones.	اختر من جهات اتصال الرسائل. تظهر المحادثات التي لديها سلسلة أولًا، ثم أحدث المحادثات.
+# context: the one sentence on the account card at the top of Hushfeed's main settings page
+Nobody has reported a ban from Hushfeed, but TikTok can see the switches with a red !, so leave those off to be safe.	لم يُبلغ أحد عن حظر بسبب Hushfeed، لكن TikTok يرى المفاتيح التي عليها علامة ! حمراء، لذا اتركها متوقفة لتبقى في أمان.

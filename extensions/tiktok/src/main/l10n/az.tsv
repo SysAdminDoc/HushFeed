@@ -4904,3 +4904,5 @@ Exported %1$s and %2$s	%1$s və %2$s ixrac edildi
 %1$d replies	%1$d cavab
 1 result so far, and more not counted	Hələlik 1 nəticə, sayılmayanlar da var
 Pick from your message contacts. Chats with a streak come first, then recent ones.	Mesaj kontaktlarından seç. Seriyası olan söhbətlər əvvəl, sonra son söhbətlər göstərilir.
+# context: the one sentence on the account card at the top of Hushfeed's main settings page
+Nobody has reported a ban from Hushfeed, but TikTok can see the switches with a red !, so leave those off to be safe.	Hələ heç kim Hushfeed-ə görə bloklandığını bildirməyib, amma TikTok qırmızı ! olan açarları görə bilir, ona görə də ehtiyat üçün onları söndürülmüş saxlayın.

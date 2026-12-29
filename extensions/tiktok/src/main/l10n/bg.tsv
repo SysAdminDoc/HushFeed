@@ -4907,3 +4907,5 @@ Exported %1$s and %2$s	Експортирани са %1$s и %2$s
 %1$d replies	%1$d отговора
 1 result so far, and more not counted	1 резултат досега и още непреброени
 Pick from your message contacts. Chats with a streak come first, then recent ones.	Избери от контактите в съобщенията. Първо са чатовете с поредица, след тях последните.
+# context: the one sentence on the account card at the top of Hushfeed's main settings page
+Nobody has reported a ban from Hushfeed, but TikTok can see the switches with a red !, so leave those off to be safe.	Никой не е съобщил за блокиране заради Hushfeed, но TikTok вижда превключвателите с червен !, така че ги остави изключени за всеки случай.

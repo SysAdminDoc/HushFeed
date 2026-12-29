@@ -200,9 +200,14 @@ public class SettingsRedesignTest {
             assertEquals(View.VISIBLE, summary.getVisibility());
             assertTrue("Keep videos out of Watch history doesn't say TikTok sees it: " + summary.getText(),
                     String.valueOf(summary.getText()).contains(RISK_LINE));
+            // HushGram's 2026-12-28 rows: no icon at the start; the red ! leads the line itself.
             ImageView icon = marked.findViewById(android.R.id.icon);
-            assertNotNull("the marked switch has no mark", icon == null ? null : icon.getDrawable());
-            assertEquals(View.VISIBLE, icon.getVisibility());
+            assertTrue("a page row kept a leading icon", icon == null || !icon.isShown());
+            CharSequence line = summary.getText();
+            int bang = String.valueOf(line).lastIndexOf("! " + RISK_LINE);
+            assertTrue("the line doesn't start with the red !: " + line, bang >= 0);
+            assertEquals("the ! isn't drawn as the mark", 1, ((android.text.Spanned) line)
+                    .getSpans(bang, bang + 1, android.text.style.ReplacementSpan.class).length);
 
             View plain = rendered(list, positionOf(list, Settings.HIDE_VPN.key));
             TextView plainSummary = plain.findViewById(android.R.id.summary);
@@ -374,27 +379,38 @@ public class SettingsRedesignTest {
         }
     }
 
-    /** A category's page has the back arrow alone in its bar, however far it scrolls. */
-    @Test public void aPagesBarIsTheBackArrowAlone() throws Exception {
+    /**
+     * A category's page names itself in the bar by Back, in plain text, however far it scrolls,
+     * with search at the bar's end; the main page's bar carries Hushfeed's logo and name instead
+     * (HushGram's 2026-12-28 bar).
+     */
+    @Test public void aPagesBarNamesThePageAndTheMainPagesNamesHushfeed() throws Exception {
         try (var owner = Robolectric.buildActivity(ThemeActivity.class).setup().visible()) {
             Activity activity = owner.get();
             Utils.setContext(activity);
             TikTokPreferenceFragment page = attach(activity, "PLAYBACK");
             ListView list = list(page);
             assertTrue(positionOf(list, Settings.AUTO_ADVANCE.key) >= 0);
-            TextView title = page.getView().findViewWithTag("hushfeed_page_title");
-            assertNotNull(title);
-            assertNotEquals("the page's bar names it " + title.getText(), View.VISIBLE, title.getVisibility());
+            View brand = page.getView().findViewWithTag("hushfeed_bar_brand");
+            assertNotEquals("the page's bar shows Hushfeed's name", View.VISIBLE, brand.getVisibility());
+            TextView name = page.getView().findViewWithTag("hushfeed_bar_page_name");
+            assertEquals(View.VISIBLE, name.getVisibility());
+            assertEquals("Playback", String.valueOf(name.getText()));
+            assertFalse("the page's name wears the gradient", app.morphe.extension.tiktok.settings.preference.ShimmerTitle.wears(name));
             rendered(list, list.getAdapter().getCount() - 1);
-            assertNotEquals("the bar named the page once it scrolled: " + title.getText(),
-                    View.VISIBLE, title.getVisibility());
+            assertEquals("the bar lost the page's name once it scrolled", View.VISIBLE, name.getVisibility());
             ViewGroup toolbar = page.getView().findViewWithTag("hushfeed_toolbar");
             assertTrue("the bar has no back arrow", toolbar.getChildAt(0).isShown());
+            View search = page.getView().findViewWithTag("hushfeed_bar_search");
+            assertTrue("the page's bar has no search", search.isShown());
+            assertSame(search, toolbar.getChildAt(toolbar.getChildCount() - 1));
 
             TikTokPreferenceFragment home = attach(activity, null);
             rendered(list(home), list(home).getAdapter().getCount() - 1);
             assertEquals("the main page's bar lost its name", View.VISIBLE,
                     ((TextView) home.getView().findViewWithTag("hushfeed_page_title")).getVisibility());
+            assertEquals(View.VISIBLE, home.getView().findViewWithTag("hushfeed_bar_brand").getVisibility());
+            assertNotEquals(View.VISIBLE, home.getView().findViewWithTag("hushfeed_bar_page_name").getVisibility());
         }
     }
 

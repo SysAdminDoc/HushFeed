@@ -67,9 +67,11 @@ public final class SettingsUi {
     public static final @ColorInt int DARK_SURFACE = Color.rgb(17, 17, 21);
     public static final @ColorInt int DARK_SURFACE_LIFTED = Color.rgb(27, 27, 33);
     public static final @ColorInt int DARK_BORDER = Color.rgb(53, 53, 62);
-    public static final @ColorInt int DARK_DIVIDER = Color.rgb(41, 41, 48);
+    /** The hairline between two rows of one card, a neutral grey (HushGram's 2026-12-28 redesign). */
+    public static final @ColorInt int DARK_DIVIDER = Color.rgb(42, 42, 45);
     public static final @ColorInt int DARK_TEXT_PRIMARY = Color.rgb(245, 245, 247);
-    public static final @ColorInt int DARK_TEXT_SECONDARY = Color.rgb(168, 168, 179);
+    /** Neutral grey (the 2026-12-28 redesign): 8.1:1 on black, 7.3:1 on a card, 6.7:1 lifted. */
+    public static final @ColorInt int DARK_TEXT_SECONDARY = Color.rgb(161, 161, 166);
     public static final @ColorInt int DARK_TEXT_DISABLED = Color.argb(255, 109, 109, 118);
     public static final @ColorInt int DARK_ERROR = Color.rgb(255, 138, 147);
 
@@ -100,8 +102,8 @@ public final class SettingsUi {
     public static final @ColorInt int DARK_HEADING = Color.rgb(32, 213, 236);
     /** The same cyan darkened for a light page: 7.10:1 on it, 7.72:1 on white, 6.62:1 on its tile. */
     public static final @ColorInt int LIGHT_HEADING = Color.rgb(5, 93, 90);
-    /** A field's placeholder: 6.16:1 on black, 5.52:1 on the surface, quieter than a summary (8.92:1). */
-    public static final @ColorInt int DARK_HINT = Color.rgb(138, 138, 150);
+    /** A field's placeholder: 6.4:1 on black, 5.7:1 on a card, quieter than a summary (8.1:1). */
+    public static final @ColorInt int DARK_HINT = Color.rgb(142, 142, 147);
     /** 4.63:1 on the light page and 5.04:1 on white, quieter than a summary (9.43:1). */
     public static final @ColorInt int LIGHT_HINT = Color.rgb(110, 110, 121);
     /** The tile behind a header icon. */
@@ -111,8 +113,11 @@ public final class SettingsUi {
     public static final @ColorInt int DARK_ON_ACCENT = Color.BLACK;
     /** White on {@link #LIGHT_ACCENT}, 5.39:1. */
     public static final @ColorInt int LIGHT_ON_ACCENT = Color.WHITE;
-    /** Cards and dialogs on the black page are black too, set apart by their outline alone. */
-    public static final @ColorInt int DARK_CARD = Color.BLACK;
+    /**
+     * The cards on the black page: a grey just raised enough to show the groups, with no outline
+     * (HushGram's 2026-12-28 redesign, after "too many outlined boxes"). Dialogs stay black.
+     */
+    public static final @ColorInt int DARK_CARD = Color.rgb(18, 18, 20);
     public static final @ColorInt int DARK_DIALOG = Color.BLACK;
     public static final @ColorInt int LIGHT_CARD = LIGHT_SURFACE;
     public static final @ColorInt int LIGHT_DIALOG = LIGHT_SURFACE;

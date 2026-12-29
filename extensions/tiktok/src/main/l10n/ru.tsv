@@ -5165,3 +5165,5 @@ Exported %1$s and %2$s	Экспортировано: %1$s и %2$s
 %1$d results so far, and more not counted|few	Результатов пока: %1$d, остальные не учтены
 %1$d results so far, and more not counted|many	Результатов пока: %1$d, остальные не учтены
 Pick from your message contacts. Chats with a streak come first, then recent ones.	Выберите получателей из контактов переписки. Сначала идут чаты с серией, потом недавние.
+# context: the one sentence on the account card at the top of Hushfeed's main settings page
+Nobody has reported a ban from Hushfeed, but TikTok can see the switches with a red !, so leave those off to be safe.	Пока никто не сообщал о блокировке из-за Hushfeed, но TikTok видит переключатели с красным !, поэтому для надёжности не включайте их.

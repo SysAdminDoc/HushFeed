@@ -69,10 +69,17 @@ Every Hushfeed release, newest first.
 * A feed capture now counts how long the main screen's frames take while it runs: how many there were and the share that took longer than 16.7, 33 and 100 ms. It also lists which of Hushfeed's layout and pre-draw listeners sit on that screen, so a stutter can be told apart from a slow phone. It's in the capture file and in a new `Frames` section of the diagnostic report. Nothing listens outside a capture, and Android 6 doesn't give the data.
 * The password for `Send TikTok through a proxy` is saved locked with your phone's keystore now, like the WebDAV sign-in, so TikTok's settings file never holds it as text. One you saved before gets locked the first time TikTok uses it. After a restore onto another phone it reads as empty, so type it again there.
 * `Choose streak friends` marks every chat that has a streak going with 🔥 and its days, and puts those chats first. It reads the streaks TikTok already keeps on your phone, so nothing extra is sent (#804).
+* Hushfeed settings has a calmer look. Rows sit on dark grey cards with no outline and a thin line between them, titles and summaries are a size bigger, and each row is a little shorter. The names over each group are plain grey words instead of small capitals. On the main page a row leads with a small grey icon instead of a colored tile, and the grid view keeps its tiles.
+* The bar at the top of Hushfeed settings shows Hushfeed's logo and name on the main page and the page's name on a category page, with a search button at its end. The search box waits behind that button on every page. Back closes a search first and the page after that. The header under the bar with the version line is gone, and About Hushfeed still has the version.
+* A category page's tabs are plain words now, with a short line under the open one, instead of outlined chips with icons. The page's own name and icon under the tabs are gone too, since the bar names the page.
+* The account notice at the top of Hushfeed settings is one sentence now, with `Show them` and `Got it`. `Turn them all off` moved into the list `Show them` opens, and `Undo` still puts them back. About Hushfeed still shows the whole notice with both buttons.
+* Rows on a category page don't start with an icon anymore. A choice with a short value shows it at the end of its title's line. A switch TikTok can see starts its `TikTok can see this.` line with the red !, and the ? that opens a row's description is a plain grey question mark.
+* When several rows in one card wait on the same switch, only the first one says `Turn on Ghost mode first.` (or whichever switch it is), and a greyed-out row dims its words but not its card.
 
 ### Build
 
 * The Morphe patcher pin moves to 2.9.2, with its checksums in the dependency verification file. It brings the same smali, ARSCLib and Kotlin as 2.9.1. Every other pin was already the newest stable release.
+* `scripts/walk-app.ps1` opens Hushfeed's settings search from the bar's search button and knows a page by its name in the bar.
 * **Docs:** Coming from Kveld in the README gives Kveld's current TikTok target (48.3.3 on v2.14.1) and its ten patches that share a name with Hushfeed's, Ghost Mode now among them, and says where Kveld's Watch LIVEs Unseen lives in Hushfeed.
 
 ## 0.90.0 (2026-12-23)

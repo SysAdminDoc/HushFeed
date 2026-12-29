@@ -4904,3 +4904,5 @@ Exported %1$s and %2$s	%1$s e %2$s exportados
 %1$d replies	%1$d respostas
 1 result so far, and more not counted	1 resultado até agora, e mais não contados
 Pick from your message contacts. Chats with a streak come first, then recent ones.	Escolha entre seus contatos de mensagens. As conversas com sequência aparecem primeiro, depois as recentes.
+# context: the one sentence on the account card at the top of Hushfeed's main settings page
+Nobody has reported a ban from Hushfeed, but TikTok can see the switches with a red !, so leave those off to be safe.	Ninguém relatou um banimento por causa do Hushfeed, mas o TikTok consegue ver as chaves com um ! vermelho, então deixe-as desligadas por segurança.

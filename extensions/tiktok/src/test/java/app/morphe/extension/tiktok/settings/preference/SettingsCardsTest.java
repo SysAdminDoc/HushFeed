@@ -29,7 +29,6 @@ import android.preference.SwitchPreference;
 import android.text.Layout;
 import android.util.TypedValue;
 import android.view.View;
-import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.ListAdapter;
 import android.widget.ListView;
@@ -306,18 +305,17 @@ public class SettingsCardsTest {
             assertEquals("the card takes the page's colours", ScreenColors.DARK.card,
                     card.getColor().getDefaultColor());
             Rect bounds = cardBounds(row);
-            assertEquals(key + " isn't on the 18 dp line", dp(ScreenColors.CARD_SIDE_DP), bounds.left);
-            assertEquals(row.getWidth() - dp(ScreenColors.CARD_SIDE_DP), bounds.right);
-            assertEquals("the text starts where the header's logo does",
-                    dp(SettingsHeader.SIDE_DP), row.getPaddingStart());
-            assertEquals(dp(SettingsHeader.SIDE_DP), row.getPaddingEnd());
-            assertEquals(dp(56), row.getMinimumHeight());
-            assertTrue(row.getHeight() >= dp(56));
+            assertEquals(key + " isn't on the 16 dp line", dp(16), bounds.left);
+            assertEquals(row.getWidth() - dp(16), bounds.right);
+            assertEquals("the text isn't 16 dp in from the card", dp(32), row.getPaddingStart());
+            assertEquals(dp(32), row.getPaddingEnd());
+            assertTrue("a row is under 52 dp", row.getMinimumHeight() >= dp(52));
+            assertTrue(row.getHeight() >= dp(52));
             TextView title = row.findViewById(android.R.id.title);
-            assertEquals(sp(16), title.getTextSize(), 0.01f);
+            assertEquals(sp(17), title.getTextSize(), 0.01f);
             TextView summary = row.findViewById(android.R.id.summary);
             if (summary != null && summary.getVisibility() == View.VISIBLE) {
-                assertEquals(sp(12), summary.getTextSize(), 0.01f);
+                assertEquals(sp(14), summary.getTextSize(), 0.01f);
             }
         }
         // Report a problem and Support are cards of their own: rounded all round, air outside.
@@ -326,12 +324,14 @@ public class SettingsCardsTest {
             View row = render(keyed(key));
             for (float radius : card(row).getCornerRadii()) assertEquals(key + "'s corners", corner, radius, 0f);
             Rect bounds = cardBounds(row);
-            assertEquals(dp(4), bounds.top);
-            assertEquals(row.getHeight() - dp(4), bounds.bottom);
-            assertEquals(dp(10), row.getPaddingTop());
-            assertEquals(dp(10), row.getPaddingBottom());
+            assertEquals(dp(6), bounds.top);
+            assertEquals(row.getHeight() - dp(6), bounds.bottom);
+            assertEquals(dp(8 + 6), row.getPaddingTop());
+            assertEquals(dp(8 + 6), row.getPaddingBottom());
+            assertEquals(dp(52 + 12), row.getMinimumHeight());
+            assertNull("a card's first row has a line over it", row.getForeground());
         }
-        // Two categories under one heading share a card and meet square, on one hairline.
+        // Two categories under one heading share a card and meet square, on an inset hairline.
         ListAdapter adapter = adapter();
         int joined = -1;
         for (int position = 1; position < adapter.getCount() && joined < 0; position++) {
@@ -339,10 +339,15 @@ public class SettingsCardsTest {
         }
         assertTrue("no two categories in a row", joined > 0);
         View row = render(joined);
-        assertEquals("rows meet on one hairline", -dp(1), cardBounds(row).top);
+        assertEquals("rows overlap", 0, cardBounds(row).top);
         float[] corners = card(row).getCornerRadii();
         for (int c = 0; c < 4; c++) assertEquals("a row inside a card has top corners", 0f, corners[c], 0f);
-        assertEquals(dp(6), row.getPaddingTop());
+        assertEquals(dp(8), row.getPaddingTop());
+        assertTrue("rows don't meet on a hairline", row.getForeground() instanceof ScreenColors.Hairline);
+        ScreenColors.Hairline line = (ScreenColors.Hairline) row.getForeground();
+        assertEquals(0xFF2A2A2D, line.color);
+        assertEquals("the line doesn't start where the text does", dp(32) + dp(22 + 16), line.start);
+        assertEquals("the line runs into the card's edge", dp(32), line.end);
     }
 
     private static boolean isCategory(Object item) {
@@ -371,25 +376,26 @@ public class SettingsCardsTest {
                     View row = render(run.get(i));
                     String name = section.getTitle() + " > " + ((Preference) adapter().getItem(run.get(i))).getTitle();
                     Rect bounds = cardBounds(row);
-                    assertEquals(name + " isn't on the 18 dp line", dp(18), bounds.left);
-                    assertEquals(name, row.getWidth() - dp(18), bounds.right);
-                    assertEquals(name + "'s top", first ? dp(4) : -dp(1), bounds.top);
-                    assertEquals(name + "'s bottom", row.getHeight() - (last ? dp(4) : 0), bounds.bottom);
+                    assertEquals(name + " isn't on the 16 dp line", dp(16), bounds.left);
+                    assertEquals(name, row.getWidth() - dp(16), bounds.right);
+                    assertEquals(name + "'s top", first ? dp(6) : 0, bounds.top);
+                    assertEquals(name + "'s bottom", row.getHeight() - (last ? dp(6) : 0), bounds.bottom);
                     if (radii) {
                         float[] corners = card(row).getCornerRadii();
                         for (int c = 0; c < 4; c++) assertEquals(name + "'s top corners", first ? corner : 0, corners[c], 0f);
                         for (int c = 4; c < 8; c++) assertEquals(name + "'s bottom corners", last ? corner : 0, corners[c], 0f);
                     }
-                    assertEquals(name, dp(30), row.getPaddingStart());
-                    assertEquals(name, dp(30), row.getPaddingEnd());
-                    assertEquals(name, dp(first ? 14 : 10), row.getPaddingTop());
-                    assertEquals(name, dp(last ? 14 : 10), row.getPaddingBottom());
-                    assertEquals(name, dp(64), row.getMinimumHeight());
+                    assertEquals(name, dp(32), row.getPaddingStart());
+                    assertEquals(name, dp(32), row.getPaddingEnd());
+                    assertEquals(name, dp(first ? 16 : 10), row.getPaddingTop());
+                    assertEquals(name, dp(last ? 16 : 10), row.getPaddingBottom());
+                    assertEquals(name, dp(52 + (first ? 6 : 0) + (last ? 6 : 0)), row.getMinimumHeight());
+                    assertEquals(name + "'s line over it", !first, row.getForeground() instanceof ScreenColors.Hairline);
                     TextView title = row.findViewById(android.R.id.title);
-                    if (title != null) assertEquals(name, sp(16), title.getTextSize(), 0.01f);
+                    if (title != null) assertEquals(name, sp(17), title.getTextSize(), 0.01f);
                     TextView summary = row.findViewById(android.R.id.summary);
                     if (summary != null) {
-                        assertEquals(name, sp(13), summary.getTextSize(), 0.01f);
+                        assertEquals(name, sp(14), summary.getTextSize(), 0.01f);
                         assertEquals(name, 1f, summary.getLineSpacingMultiplier(), 0f);
                     }
                 }
@@ -400,7 +406,7 @@ public class SettingsCardsTest {
         assertTrue("no heading split a card", headings > 0);
     }
 
-    @Test public void aHeadingIsSmallCapitalsInTheHeadingColourOnTheCardsLine() {
+    @Test public void aHeadingIsAQuietGreyLabelJustInFromTheCardsEdge() {
         openHome();
         SettingsMenuPreference playback = (SettingsMenuPreference) keyed("section_playback");
         tap(playback);
@@ -415,15 +421,16 @@ public class SettingsCardsTest {
         assertTrue("Playback has a heading between two of its rows", at > 0);
         View row = render(at);
         TextView title = row.findViewById(android.R.id.title);
-        assertEquals(ScreenColors.DARK.heading, title.getCurrentTextColor());
-        assertEquals(sp(12), title.getTextSize(), 0.01f);
-        assertEquals(0.055f, title.getLetterSpacing(), 0.0001f);
-        assertTrue(title.isAllCaps());
+        // HushGram's 2026-12-28 labels: 15 sp medium in the summary grey, sentence case.
+        assertEquals(ScreenColors.DARK.summary, title.getCurrentTextColor());
+        assertEquals(sp(15), title.getTextSize(), 0.01f);
+        assertEquals(0f, title.getLetterSpacing(), 0.0001f);
+        assertFalse(title.isAllCaps());
         assertTrue(title.isAccessibilityHeading());
-        assertEquals(dp(22), row.getPaddingStart());
-        assertEquals(dp(20), row.getPaddingTop());
-        assertEquals(dp(22), row.getPaddingEnd());
-        assertEquals(dp(8), row.getPaddingBottom());
+        assertEquals(dp(20), row.getPaddingStart());
+        assertEquals(dp(14), row.getPaddingTop());
+        assertEquals(dp(20), row.getPaddingEnd());
+        assertEquals(dp(4), row.getPaddingBottom());
         assertNull("a heading is no card", row.getBackground());
 
         float[] above = card(render(at - 1)).getCornerRadii();
@@ -496,27 +503,27 @@ public class SettingsCardsTest {
         assertTrue("an open section's points up", points[3] < points[1]);
     }
 
-    @Test public void everyRowLeadsWithADecorativeIconInItsCategorysColour() {
+    /**
+     * HushGram's 2026-12-28 rows: a page's rows go by their names alone, with no icon at the start,
+     * and a main page row leads with a 22 dp grey glyph and no tile behind it.
+     */
+    @Test public void pageRowsHaveNoIconAndMainPageRowsAGreyGlyph() {
         openHome();
         int rows = 0;
-        boolean toggleSeen = false;
+        int drawn = 0;
         for (SettingsMenuPreference section : sections()) {
             assertNotNull(section.getTitle() + " has no icon", section.getIcon());
             tap(section);
             for (List<Integer> run : runs(section)) {
                 for (int position : run) {
                     Preference row = (Preference) adapter().getItem(position);
+                    // Search results still show which page a row is from by its icon.
                     assertNotNull(section.getTitle() + " > " + row.getTitle() + " has no icon", row.getIcon());
-                    // A switch TikTok can see wears the red mark in place of its icon (SettingsRedesignTest).
-                    if (!toggleSeen && row instanceof SwitchPreference && !RowMarks.marked(row)) {
+                    if (drawn < 12 && !(row instanceof SettingsMenuPreference)) {
                         ImageView icon = render(position).findViewById(android.R.id.icon);
-                        assertNotNull(icon);
-                        assertEquals(View.VISIBLE, icon.getVisibility());
-                        assertEquals("the icon is decoration", View.IMPORTANT_FOR_ACCESSIBILITY_NO,
-                                icon.getImportantForAccessibility());
-                        assertNull(icon.getContentDescription());
-                        assertIconSlot(icon, section.pageColor());
-                        toggleSeen = true;
+                        assertTrue(section.getTitle() + " > " + row.getTitle() + " leads with an icon",
+                                icon == null || !icon.isShown());
+                        drawn++;
                     }
                     rows++;
                 }
@@ -524,34 +531,22 @@ public class SettingsCardsTest {
             close(section);
         }
         assertTrue("too few rows to mean anything: " + rows, rows > 100);
-        assertTrue("no switch to look at", toggleSeen);
+        assertTrue("too few rows drawn: " + drawn, drawn >= 12);
 
-        // A category's own row leads with its tile: the glyph in white on the category's colour.
         SettingsMenuPreference playback = (SettingsMenuPreference) keyed("section_playback");
-        ImageView tile = render(playback).findViewById(android.R.id.icon);
-        assertEquals(dp(CategoryTiles.TILE_DP), tile.getLayoutParams().width);
-        assertEquals(dp(CategoryTiles.TILE_DP), tile.getLayoutParams().height);
-        assertEquals(Color.WHITE, tile.getImageTintList().getDefaultColor());
-        assertTrue("the tile has no colour", tile.getBackground() instanceof GradientDrawable);
-        assertEquals(playback.pageColor(), ((GradientDrawable) tile.getBackground()).getColor().getDefaultColor());
-        assertEquals(View.IMPORTANT_FOR_ACCESSIBILITY_NO, tile.getImportantForAccessibility());
-    }
-
-    private void assertIconSlot(ImageView icon, int colour) {
-        assertEquals(dp(24), icon.getLayoutParams().width);
-        assertEquals(dp(24), icon.getLayoutParams().height);
-        assertEquals(ImageView.ScaleType.CENTER_INSIDE, icon.getScaleType());
-        assertNull("the line icon has no tile", icon.getBackground());
-        ColorStateList tint = icon.getImageTintList();
-        assertEquals(colour, tint.getDefaultColor());
-        assertEquals("a disabled row's icon dims", 0x61, Color.alpha(disabled(tint)));
-        View frame = (View) icon.getParent();
-        assertEquals(dp(14), frame.getPaddingEnd());
+        ImageView glyph = render(playback).findViewById(android.R.id.icon);
+        assertEquals(View.VISIBLE, glyph.getVisibility());
+        assertEquals(dp(22), glyph.getLayoutParams().width);
+        assertEquals(dp(22), glyph.getLayoutParams().height);
+        assertEquals(ImageView.ScaleType.FIT_CENTER, glyph.getScaleType());
+        assertNull("the glyph sits on a tile", glyph.getBackground());
+        ColorStateList tint = glyph.getImageTintList();
+        assertEquals(ScreenColors.DARK.summary, tint.getDefaultColor());
+        assertEquals("a disabled row's glyph dims", 0x61, Color.alpha(disabled(tint)));
+        assertEquals(View.IMPORTANT_FOR_ACCESSIBILITY_NO, glyph.getImportantForAccessibility());
+        View frame = (View) glyph.getParent();
+        assertEquals(dp(16), frame.getPaddingEnd());
         assertEquals(dp(38), frame.getLayoutParams().width);
-        if (frame.getLayoutParams() instanceof ViewGroup.MarginLayoutParams) {
-            assertEquals("the icon starts on the text's line", 0,
-                    ((ViewGroup.MarginLayoutParams) frame.getLayoutParams()).getMarginStart());
-        }
     }
 
     @Test public void aDisabledRowDimsItsTitleAndKeepsItsSummaryReadable() {
@@ -559,7 +554,7 @@ public class SettingsCardsTest {
         View row = render(keyed("section_playback"));
         TextView title = row.findViewById(android.R.id.title);
         assertEquals(ScreenColors.DARK.title, title.getTextColors().getDefaultColor());
-        assertEquals(0x61, Color.alpha(disabled(title.getTextColors())));
+        assertEquals(0x99, Color.alpha(disabled(title.getTextColors())));
         TextView summary = row.findViewById(android.R.id.summary);
         assertEquals(ScreenColors.DARK.summary, summary.getTextColors().getDefaultColor());
         assertEquals(0xC0, Color.alpha(disabled(summary.getTextColors())));
@@ -583,7 +578,8 @@ public class SettingsCardsTest {
                 ScreenColors.interactionRipple(ScreenColors.DARK.heading).getDefaultColor());
 
         GradientDrawable surface = card(row);
-        assertNear("resting", ScreenColors.DARK.outline, edge(surface, android.R.attr.state_enabled));
+        // HushGram's 2026-12-28 cards: the raised grey alone at rest, no outline of their own.
+        assertNear("resting", ScreenColors.DARK.card, edge(surface, android.R.attr.state_enabled));
         assertNear("focused", ScreenColors.DARK.heading,
                 edge(surface, android.R.attr.state_enabled, android.R.attr.state_focused));
         assertNear("selected", ScreenColors.DARK.heading,
@@ -635,7 +631,7 @@ public class SettingsCardsTest {
             Object item = adapter.getItem(position);
             if (!inSearch.contains(item) || splitsCard(item) || item instanceof SettingsSearchInputPreference) continue;
             View row = render(position);
-            assertEquals(((Preference) item).getTitle() + " isn't on the 18 dp line", dp(18), cardBounds(row).left);
+            assertEquals(((Preference) item).getTitle() + " isn't on the 16 dp line", dp(16), cardBounds(row).left);
             assertNotNull(((Preference) item).getTitle() + " has no icon", ((Preference) item).getIcon());
             drawn++;
         }
@@ -676,7 +672,7 @@ public class SettingsCardsTest {
         openHome();
         View row = render(keyed("section_playback"));
         assertEquals(ScreenColors.LIGHT.card, card(row).getColor().getDefaultColor());
-        assertEquals("the tile's glyph stays white", Color.WHITE,
+        assertEquals("the glyph isn't in the summary grey", ScreenColors.LIGHT.summary,
                 ((ImageView) row.findViewById(android.R.id.icon)).getImageTintList().getDefaultColor());
         assertEquals(ScreenColors.LIGHT.summary, chevronDrawable(row).color);
         assertEquals(ScreenColors.LIGHT.title,

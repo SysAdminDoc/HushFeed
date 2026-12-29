@@ -11,7 +11,6 @@ import android.annotation.SuppressLint;
 import android.app.AlertDialog;
 import android.content.Context;
 import android.graphics.Canvas;
-import android.graphics.Color;
 import android.graphics.ColorFilter;
 import android.graphics.Paint;
 import android.graphics.PixelFormat;
@@ -29,7 +28,6 @@ import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.accessibility.AccessibilityManager;
-import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -109,18 +107,17 @@ final class RowMarks {
 
     /** Paints the marks [preference] earns on its [row], and takes off those it doesn't. */
     static void paint(View row, Preference preference, ScreenColors colors, boolean onPage) {
+        paint(row, preference, colors, onPage, false);
+    }
+
+    /**
+     * As above. [saidAbove]: a greyed row above in the card already says what to turn on first, the
+     * same switch, so this one leaves the line out and keeps only what's left, a choice's value.
+     */
+    static void paint(View row, Preference preference, ScreenColors colors, boolean onPage, boolean saidAbove) {
         Context context = row.getContext();
         boolean marked = marked(preference);
         int red = preference.isEnabled() ? red(colors) : ScreenColors.half(red(colors));
-        if (marked) {
-            ImageView icon = row.findViewById(android.R.id.icon);
-            if (icon != null) {
-                icon.setImageTintList(null);
-                icon.setBackground(null);
-                icon.setImageDrawable(new Bang(red, SettingsUi.dp(context, 24)));
-                icon.setVisibility(View.VISIBLE);
-            }
-        }
         TextView title = row.findViewById(android.R.id.title);
         TextView summary = row.findViewById(android.R.id.summary);
         CharSequence own = summary == null || summary.getVisibility() != View.VISIBLE ? null : summary.getText();
@@ -157,6 +154,10 @@ final class RowMarks {
         if (pictured && sheet == null) sheet = "";
         badge(row, title, sheet != null ? preference.getTitle() : null, sheet, preference.getKey(), colors);
         if (sheet != null && title != null && !title.isEnabled()) keepTappable(row, title);
+        if (saidAbove && waiting != null && sight != null) {
+            String rest = without(sight.toString(), waiting);
+            sight = rest.isEmpty() ? null : rest;
+        }
         if (summary == null) return;
         if (marked) {
             summary.setText(withLine(sight, red, context));
@@ -185,6 +186,22 @@ final class RowMarks {
         return WAITING.get(row);
     }
 
+    /**
+     * What a waiting [line] says, to compare two rows by: the line with its direction marks taken
+     * out (the left-to-right and right-to-left marks, embeddings, overrides and isolates), since one
+     * row's name can come isolated and another's not (HushGram's ScreenColors.reason).
+     */
+    static String reason(CharSequence line) {
+        StringBuilder kept = new StringBuilder(line.length());
+        for (int at = 0; at < line.length(); at++) {
+            char each = line.charAt(at);
+            boolean mark = each == 0x200E || each == 0x200F || (each >= 0x202A && each <= 0x202E)
+                    || (each >= 0x2066 && each <= 0x2069);
+            if (!mark) kept.append(each);
+        }
+        return kept.toString().trim();
+    }
+
     /** [text] without [line] at its end, and the space or line break before it. */
     private static String without(String text, String line) {
         if (!text.endsWith(line)) return text;
@@ -207,14 +224,45 @@ final class RowMarks {
         if (row != null) row.setEnabled(true);
     }
 
-    /** [own] with the red line after it, on a line of its own. */
+    /**
+     * [own] with the red line after it, on a line of its own, led by a small red "!" drawn in the
+     * line (HushGram's MetaSees.withLine, 2026-12-28): a marked row no longer swaps its icon for one.
+     */
     static CharSequence withLine(CharSequence own, int color, Context context) {
         SpannableStringBuilder text = new SpannableStringBuilder();
         if (!TextUtils.isEmpty(own)) text.append(own).append('\n');
         int start = text.length();
-        text.append(line(context));
+        text.append(BANG).append(' ').append(line(context));
         text.setSpan(new ForegroundColorSpan(color), start, text.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        text.setSpan(new BangSpan(color), start, start + BANG.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         return text;
+    }
+
+    /** The character the red "!" is drawn over, so the line still reads right copied or spoken. */
+    static final String BANG = "!";
+
+    /** The red "!" in its ring, as tall as the letters beside it, over {@link #BANG}. */
+    static final class BangSpan extends android.text.style.ReplacementSpan {
+        final int color;
+
+        BangSpan(int color) {
+            this.color = color;
+        }
+
+        @Override
+        public int getSize(Paint paint, CharSequence text, int start, int end, Paint.FontMetricsInt metrics) {
+            return Math.round(paint.getTextSize());
+        }
+
+        @Override
+        public void draw(Canvas canvas, CharSequence text, int start, int end, float x, int top, int y, int bottom,
+                Paint paint) {
+            int size = Math.round(paint.getTextSize());
+            int middle = Math.round(y + (paint.ascent() + paint.descent()) / 2);
+            Bang bang = new Bang(color, size);
+            bang.setBounds(Math.round(x), middle - size / 2, Math.round(x) + size, middle - size / 2 + size);
+            bang.draw(canvas);
+        }
     }
 
     /**
@@ -259,7 +307,7 @@ final class RowMarks {
             });
         }
         int size = Math.max(SettingsUi.dp(title.getContext(), 16), Math.round(title.getTextSize()));
-        Mark mark = new Mark(Mark.blend(colors.heading, colors.card, 0.2f), colors.heading, size);
+        Mark mark = new Mark(colors.hint, size);
         mark.setBounds(0, 0, size, size);
         int gap = SettingsUi.dp(title.getContext(), 6);
         title.setCompoundDrawablesRelative(drawables[0], drawables[1],
@@ -411,26 +459,22 @@ final class RowMarks {
         @Override public int getOpacity() { return PixelFormat.TRANSLUCENT; }
     }
 
-    /** The "?" badge: a soft disc of the heading colour with the mark in it, as tall as the title's letters. */
+    /**
+     * The "?" badge: a plain "?" in the hint grey with no disc behind it (HushGram's DescriptionInfo,
+     * 2026-12-28), so a page of switches doesn't grow a second column of badges beside them. It
+     * reads at 4.5:1 or better on the cards in both looks.
+     */
     static final class Mark extends Drawable {
         static final String GLYPH = "?";
-        private final Paint disc = new Paint(Paint.ANTI_ALIAS_FLAG);
+        final int color;
         private final Paint letter = new Paint(Paint.ANTI_ALIAS_FLAG);
 
-        Mark(int fill, int color, int size) {
-            disc.setStyle(Paint.Style.FILL);
-            disc.setColor(fill);
+        Mark(int color, int size) {
+            this.color = color;
             letter.setColor(color);
             letter.setTextAlign(Paint.Align.CENTER);
-            letter.setTextSize(size * 0.66f);
-            letter.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
-        }
-
-        static int blend(int over, int under, float amount) {
-            int r = Math.round(Color.red(over) * amount + Color.red(under) * (1 - amount));
-            int g = Math.round(Color.green(over) * amount + Color.green(under) * (1 - amount));
-            int b = Math.round(Color.blue(over) * amount + Color.blue(under) * (1 - amount));
-            return Color.rgb(r, g, b);
+            letter.setTextSize(size * 0.95f);
+            letter.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
         }
 
         @Override
@@ -438,13 +482,12 @@ final class RowMarks {
             Rect bounds = getBounds();
             float x = bounds.exactCenterX();
             float y = bounds.exactCenterY();
-            canvas.drawCircle(x, y, Math.min(bounds.width(), bounds.height()) / 2f, disc);
             Paint.FontMetrics metrics = letter.getFontMetrics();
             canvas.drawText(GLYPH, x, y - (metrics.ascent + metrics.descent) / 2, letter);
         }
 
-        @Override public void setAlpha(int alpha) { disc.setAlpha(alpha); letter.setAlpha(alpha); invalidateSelf(); }
-        @Override public void setColorFilter(ColorFilter filter) { disc.setColorFilter(filter); letter.setColorFilter(filter); invalidateSelf(); }
+        @Override public void setAlpha(int alpha) { letter.setAlpha(alpha); invalidateSelf(); }
+        @Override public void setColorFilter(ColorFilter filter) { letter.setColorFilter(filter); invalidateSelf(); }
         @Override public int getOpacity() { return PixelFormat.TRANSLUCENT; }
     }
 

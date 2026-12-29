@@ -82,7 +82,7 @@ public class SettingsHeaderGeometryTest {
             FrameLayout page = new FrameLayout(activity);
             int gutter = SettingsUi.dp(activity, 16);
             page.setPadding(gutter, 0, gutter, 0);
-            View header = SettingsHeaderPreference.master(activity, () -> { })
+            View header = SettingsHeaderPreference.master(activity, () -> { }, () -> { })
                     .getView(null, null);
             page.addView(header, new FrameLayout.LayoutParams(-1, -2));
             activity.setContentView(page);
@@ -138,7 +138,7 @@ public class SettingsHeaderGeometryTest {
             FrameLayout page = new FrameLayout(activity);
             int gutter = SettingsUi.dp(activity, 16);
             page.setPadding(gutter, 0, gutter, 0);
-            View header = SettingsHeaderPreference.master(activity, () -> { })
+            View header = SettingsHeaderPreference.master(activity, () -> { }, () -> { })
                     .getView(null, null);
             page.addView(header, new FrameLayout.LayoutParams(-1, -2));
             setDirection(page, direction);
@@ -151,18 +151,23 @@ public class SettingsHeaderGeometryTest {
             TextView title = header.findViewWithTag("hushfeed_page_title");
             assertEquals("Hushfeed", title.getText().toString());
             assertEquals("the compact title wraps on a standard phone", 1, title.getLineCount());
-            float expectedSp = activity.getResources().getConfiguration().fontScale > 1.3f ? 20f : 22f;
-            assertEquals("the home title lost its display size or large-text cap",
+            // HushGram's bar: the name at 20 sp, its logo out of the way once text passes 1.3x.
+            assertEquals("the home title lost its bar size",
                     android.util.TypedValue.applyDimension(android.util.TypedValue.COMPLEX_UNIT_SP,
-                            expectedSp, activity.getResources().getDisplayMetrics()),
+                            20f, activity.getResources().getDisplayMetrics()),
                     title.getTextSize(), 0.01f);
+            assertEquals("the logo didn't make way for large text",
+                    activity.getResources().getConfiguration().fontScale > 1.3f ? View.GONE : View.VISIBLE,
+                    header.findViewWithTag(SettingsHeader.ICON).getVisibility());
             TextView subtitle = header.findViewWithTag("hushfeed_home_subtitle");
             org.junit.Assert.assertNull("the removed introduction returned", subtitle);
             ViewGroup toolbar = header.findViewWithTag("hushfeed_toolbar");
             View status = header.findViewWithTag("hushfeed_compact_status");
             assertTrue("the bar still carries a status line", status == null || !status.isShown());
             int target = SettingsUi.dp(activity, 48);
-            for (View control : new View[]{toolbar.getChildAt(0)}) {
+            View search = header.findViewWithTag(SettingsHeaderPreference.SEARCH_BUTTON_TAG);
+            assertEquals("search doesn't end the bar", toolbar.getChildCount() - 1, toolbar.indexOfChild(search));
+            for (View control : new View[]{toolbar.getChildAt(0), search}) {
                 Rect visible = new Rect();
                 assertTrue("a header action is hidden", control.getGlobalVisibleRect(visible));
                 assertTrue("a header action lost its full touch target",

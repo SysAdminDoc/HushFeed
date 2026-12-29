@@ -219,10 +219,25 @@ final class SettingsListAdapter extends BaseAdapter implements WrapperListAdapte
         return mine == owner(above) || mine == above;
     }
 
-    /** The colour the row's icon wears: its page's, or 0 for the heading colour. */
-    private int tint(Object item) {
-        Object menu = owner(item);
-        return menu instanceof SettingsMenuPreference ? ((SettingsMenuPreference) menu).pageColor() : 0;
+    /**
+     * Whether a greyed row above [position] in its card already says what to turn on first, the
+     * same switch, so the line shows once, on the first (HushGram's ScreenColors.sameReasonAsAbove):
+     * "Turn on Ghost mode first." under six rows in a row was a wall of it. Rows greyed for another
+     * reason in between don't make it say it again. Only the rows shown count.
+     */
+    private boolean sameReasonAsAbove(int position) {
+        Object item = getItem(position);
+        if (!(item instanceof Preference) || ((Preference) item).isEnabled()) return false;
+        String line = RowMarks.waiting((Preference) item);
+        if (line == null) return false;
+        String reason = RowMarks.reason(line);
+        for (int at = position; at > 0 && joinsAbove(at); at--) {
+            Object above = getItem(at - 1);
+            if (!(above instanceof Preference) || ((Preference) above).isEnabled()) continue;
+            String aboveLine = RowMarks.waiting((Preference) above);
+            if (aboveLine != null && RowMarks.reason(aboveLine).equals(reason)) return true;
+        }
+        return false;
     }
 
     /** The recovery page's message, which is drawn as the page's title rather than as a row. */
@@ -285,9 +300,9 @@ final class SettingsListAdapter extends BaseAdapter implements WrapperListAdapte
         boolean first = !joinsAbove(position);
         boolean last = position + 1 >= getCount() || !joinsAbove(position + 1);
         ScreenColors colors = ScreenColors.current();
-        colors.paintRow(row, preference, !section, first, last, tint(preference));
+        colors.paintRow(row, preference, !section, first, last);
         NewSettingDots.paint(row, preference, SettingsUi.accent());
-        RowMarks.paint(row, preference, colors, section);
+        RowMarks.paint(row, preference, colors, section, !first && sameReasonAsAbove(position));
         if (preference instanceof SwitchPreference) SettingsUi.reflowSwitchRow(row, rowWidth(parent));
         // Both lines start on the icon's side. Hush has no right-to-left translation, so an
         // Arabic or Hebrew phone shows English in a mirrored row, and English left to its own
@@ -311,7 +326,11 @@ final class SettingsListAdapter extends BaseAdapter implements WrapperListAdapte
                     AbstractPreferenceFragment.INITIALIZATION_RETRY_KEY.equals(key));
         }
         TextView summary = row.findViewById(android.R.id.summary);
-        if (summary != null && preference instanceof ListPreference && preference.isEnabled()) {
+        // Last, once the marks have settled what the summary holds: a short value moves to the end
+        // of the title's line, in the summary's grey like the redesign draws it.
+        if (summary != null && ScreenColors.valueAtEnd(row, preference)) {
+            summary.setTextColor(ScreenColors.readableWhenDisabled(colors.summary));
+        } else if (summary != null && preference instanceof ListPreference && preference.isEnabled()) {
             // The chosen value is the accent; a note or a restart line under it reads as any
             // row's description does. The whole summary in the accent printed the description
             // in pink on Video text color.

@@ -9,7 +9,6 @@ import app.morphe.extension.tiktok.settings.Settings;
 import android.content.Context;
 import android.content.res.ColorStateList;
 import android.graphics.Canvas;
-import android.graphics.Color;
 import android.graphics.ColorFilter;
 import android.graphics.Paint;
 import android.graphics.Path;
@@ -186,39 +185,10 @@ public final class SettingsMenuPreference extends PreferenceGroup {
         return menuIcon == Icon.ABOUT;
     }
 
-    /** Use the available list width, including after resizing a split-screen window. */
-    private static final class MenuRow extends LinearLayout {
-        TextView pageTitle;
-
-        MenuRow(Context context) {
-            super(context);
-        }
-
-        @Override protected void onMeasure(int widthSpec, int heightSpec) {
-            if (pageTitle != null) {
-                int tile = SettingsUi.dp(getContext(), CategoryTiles.HERO_TILE_DP);
-                int gap = SettingsUi.dp(getContext(), 12);
-                int width = MeasureSpec.getSize(widthSpec) - getPaddingLeft() - getPaddingRight();
-                boolean stack = MeasureSpec.getMode(widthSpec) != MeasureSpec.UNSPECIFIED
-                        && android.text.Layout.getDesiredWidth(pageTitle.getText(), pageTitle.getPaint())
-                                + tile + gap > width;
-                setOrientation(stack ? VERTICAL : HORIZONTAL);
-                View frame = findViewById(android.R.id.icon_frame);
-                int end = stack ? 0 : gap;
-                if (frame.getPaddingEnd() != end) frame.setPaddingRelative(0, 0, end, 0);
-                LayoutParams room = (LayoutParams) frame.getLayoutParams();
-                room.width = tile + end;
-                room.height = tile;
-                room.bottomMargin = stack ? SettingsUi.dp(getContext(), 4) : 0;
-            }
-            super.onMeasure(widthSpec, heightSpec);
-        }
-    }
-
     @Override
     protected View onCreateView(ViewGroup parent) {
         Context context = getContext();
-        MenuRow row = new MenuRow(context);
+        LinearLayout row = new LinearLayout(context);
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setMinimumHeight(SettingsUi.dp(context, compact ? 52 : 80));
@@ -294,97 +264,41 @@ public final class SettingsMenuPreference extends PreferenceGroup {
         if (summary != null && tileColor != 0) summary.setVisibility(View.GONE);
     }
 
+    /** The room a page's head keeps between its tabs and its first card. */
+    static final int HERO_SPACE_DP = 10;
+
+    /** The parts of a row a page's head hides, and an ordinary row shows again. */
+    private static final int[] ROW_PARTS = {android.R.id.icon_frame, android.R.id.title, android.R.id.summary,
+            android.R.id.widget_frame};
+
     /**
-     * The head of an open page: a 44 dp tile in the category's colour with the glyph 10 dp in, and
-     * the name at 22 sp in bold beside it, or below when it needs the full width. A screen
-     * reader hears it as the page's heading.
+     * The head of an open page: since HushGram's 2026-12-28 redesign only the room between the tabs
+     * and the page's first card (its PageHero). The bar names the page beside Back, so the 44 dp
+     * tile and the name in bold that stood here went, and a screen reader skips the room.
      */
     private void bindHero(View view) {
-        Context context = getContext();
-        ScreenColors colors = ScreenColors.current();
         view.setBackground(null);
-        if (view instanceof LinearLayout) ((LinearLayout) view).setGravity(Gravity.CENTER);
-        int side = SettingsUi.dp(context, ScreenColors.CARD_SIDE_DP);
-        view.setPaddingRelative(side, SettingsUi.dp(context, 6), side, SettingsUi.dp(context, 8));
-        view.setMinimumHeight(SettingsUi.dp(context, 64));
-        int size = SettingsUi.dp(context, CategoryTiles.HERO_TILE_DP);
-        View frame = view.findViewById(android.R.id.icon_frame);
-        if (frame != null) frame.setVisibility(View.VISIBLE);
-        ImageView icon = view.findViewById(android.R.id.icon);
-        if (icon != null) {
-            ViewGroup.LayoutParams params = icon.getLayoutParams();
-            if (params != null) {
-                params.width = size;
-                params.height = size;
-                icon.setLayoutParams(params);
-            }
-            int inset = SettingsUi.dp(context, CategoryTiles.HERO_INSET_DP);
-            icon.setPadding(inset, inset, inset, inset);
-            icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
-            icon.setImageTintList(android.content.res.ColorStateList.valueOf(android.graphics.Color.WHITE));
-            icon.setBackground(CategoryTiles.tile(context,
-                    tileColor != 0 ? tileColor : colors.heading, CategoryTiles.HERO_RADIUS_DP));
-            icon.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        view.setForeground(null);
+        view.setPaddingRelative(0, 0, 0, 0);
+        view.setMinimumHeight(SettingsUi.dp(getContext(), HERO_SPACE_DP));
+        for (int id : ROW_PARTS) {
+            View part = view.findViewById(id);
+            if (part != null) part.setVisibility(View.GONE);
         }
-        TextView title = view.findViewById(android.R.id.title);
-        if (title != null) {
-            title.setTextColor(colors.title);
-            title.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 22);
-            title.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
-            title.setSingleLine(false);
-            title.setEllipsize(null);
-            title.setGravity(Gravity.CENTER);
-            title.setHyphenationFrequency(android.text.Layout.HYPHENATION_FREQUENCY_NONE);
-            if (view instanceof MenuRow) ((MenuRow) view).pageTitle = title;
-            if (Build.VERSION.SDK_INT < 28) SettingsUi.markHeading(title);
-            if (title.getParent() instanceof View) {
-                View labels = (View) title.getParent();
-                ViewGroup.LayoutParams room = labels.getLayoutParams();
-                if (room instanceof LinearLayout.LayoutParams) {
-                    LinearLayout.LayoutParams fit = (LinearLayout.LayoutParams) room;
-                    fit.width = ViewGroup.LayoutParams.WRAP_CONTENT;
-                    fit.weight = 0;
-                    fit.setMarginEnd(0);
-                    labels.setLayoutParams(fit);
-                }
-            }
-        }
-        TextView summary = view.findViewById(android.R.id.summary);
-        if (summary != null) summary.setVisibility(View.GONE);
-        View widget = view.findViewById(android.R.id.widget_frame);
-        if (widget != null) widget.setVisibility(View.GONE);
         view.setAccessibilityDelegate(null);
         view.setContentDescription(null);
-        if (Build.VERSION.SDK_INT >= 28) view.setAccessibilityHeading(true);
+        view.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+        if (Build.VERSION.SDK_INT >= 28) view.setAccessibilityHeading(false);
         if (Build.VERSION.SDK_INT >= 30) view.setStateDescription(null);
     }
 
-    /** A view a page's head was drawn into, given back the shape of an ordinary row. */
+    /**
+     * A view a page's head was drawn into, given back to an ordinary row: Preference shows its
+     * title, summary and icon again as it binds, and the chevron its frame.
+     */
     private void unbindHero(View view) {
         if (view instanceof LinearLayout) ((LinearLayout) view).setGravity(Gravity.CENTER_VERTICAL);
-        TextView title = view.findViewById(android.R.id.title);
-        if (title == null || !(title.getParent() instanceof View)) return;
-        View labels = (View) title.getParent();
-        ViewGroup.LayoutParams room = labels.getLayoutParams();
-        if (room instanceof LinearLayout.LayoutParams && ((LinearLayout.LayoutParams) room).weight == 0) {
-            if (view instanceof MenuRow) {
-                MenuRow row = (MenuRow) view;
-                row.pageTitle = null;
-                row.setOrientation(LinearLayout.HORIZONTAL);
-                View frame = row.findViewById(android.R.id.icon_frame);
-                LinearLayout.LayoutParams tile = (LinearLayout.LayoutParams) frame.getLayoutParams();
-                tile.bottomMargin = 0;
-                tile.height = SettingsUi.dp(getContext(), 24);
-            }
-            title.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
-            title.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 16);
-            if (Build.VERSION.SDK_INT < 28) title.setAccessibilityDelegate(null);
-            LinearLayout.LayoutParams fill = (LinearLayout.LayoutParams) room;
-            fill.width = 0;
-            fill.weight = 1;
-            fill.setMarginEnd(SettingsUi.dp(getContext(), 10));
-            labels.setLayoutParams(fill);
-        }
+        view.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_AUTO);
     }
 
     private void bindExpansionAccessibility(View view) {

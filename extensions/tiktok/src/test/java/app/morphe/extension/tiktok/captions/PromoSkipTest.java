@@ -247,6 +247,17 @@ public class PromoSkipTest {
         assertTrue(PromoSkip.spans(lines, KeywordRules.parse("")).isEmpty());
     }
 
+    @Test public void talkingAboutUsingALinkIsNotAskingTheViewerToUseIt() {
+        SettingsStatus.sponsorReadsEnabled = true;
+        List<CaptionCues.Cue> lines = List.of(
+            new CaptionCues.Cue(0, 3_000, "When I click a link promising a bonus I close the tab"),
+            new CaptionCues.Cue(3_000, 5_000, "The discount ended before I could use the link"),
+            new CaptionCues.Cue(6_000, 8_000, "Tap the link below for a free trial"));
+        List<PromoSkip.Span> found = PromoSkip.spans(lines, KeywordRules.parse(""));
+        assertEquals(1, found.size());
+        assertEquals(6_000, found.get(0).startMs);
+    }
+
     @Test public void paidReviewDisclosuresCountInEitherLanguage() {
         SettingsStatus.sponsorReadsEnabled = true;
         List<CaptionCues.Cue> lines = List.of(

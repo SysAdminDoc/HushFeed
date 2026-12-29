@@ -13,7 +13,10 @@ final class SponsorClassifier {
     private static final Pattern[] SIGNALS = {
         words("(?:^|(?:this|today's) (?:video|episode|post|ad) (?:(?:is|was) )?)sponsored by|"
                 + "(?:episode|video|show) (?:is )?brought to you by|paid partnership|"
-                + "(?:thanks|thank you) to (?:our|my) sponsor|(?:our |the )?sponsor (?:today is|of today's)|"
+                + "(?:thanks|thank you) to (?:our|my) sponsor|"
+                + "for sponsoring (?:this|the|today's) (?:video|episode|show)|"
+                + "(?:our |the )?sponsor (?:today is|of today's)|"
+                + "(?:видео|выпуск|ролик) спонсирует|"
                 + "(?:партнер|спонсор) (?:этого |сегодняшнего )?(?:ролика|видео|выпуска)|"
                 + "(?:ролик|видео|выпуск) (?:создан\\p{L}* |подготовлен\\p{L}* |снят\\p{L}* |выходит )?при поддержке|"
                 + "(?:спасибо|благодарю) (?:нашему )?спонсор[уа]"),
@@ -21,22 +24,28 @@ final class SponsorClassifier {
                 + "промокод\\p{L}*|(?:мой |наш )?код|ссылк\\p{L}*"),
         words("discount(?! code)|free (?:month|trial|gift|access)|(?:months?|weeks?) free|bonus|"
                 + "save (?:\\d{1,2}|ten|twenty|thirty)|(?:percent|\\d{1,2} ?%|half) off|"
-                + "скидк\\p{L}*|бонус\\p{L}*|подар\\p{L}*|(?:недел\\p{L}*|месяц|доставка) бесплатно|бесплатн\\p{L}* (?:период|доступ|месяц)"),
+                + "скидк\\p{L}*|бонус\\p{L}*|подар\\p{L}*|(?:недел\\p{L}*|месяц(?:а|ев)?|доставка) бесплатно|"
+                + "бесплатн\\p{L}* (?:период|доступ|месяц)"),
         words("use|using|tap|enter|entering|apply|click|through|with (?:my|our|code|the)|via|follow|sign up|gets you|"
-                + "по (?:моему|моей|нашей|нашему|ссылке в)|с моим|с промокодом|дает|вводите|введите|переходи\\p{L}*|используй(?:те)?|воспользуйтесь"),
+                + "по (?:моему|моей|нашей|нашему|ссылке в)|с моим|с промокодом|дает|"
+                + "вводите|введите|переходи\\p{L}*|используй(?:те)?|воспользуйтесь"),
         words("my (?:referral |promo |affiliate |discount |coupon )?(?:code|link)|our (?:coupon )?(?:code|link)|"
                 + "(?:мой|моему|моей|моим|нашему|нашей) (?:реферальной )?(?:промокод\\p{L}*|код|ссылке)"),
         words("i (?:may )?(?:get|receive|earn) (?:a |a small )?commission|earn me a commission|"
-                + "paid me to|paid me for|paid for this (?:video|review)|мне заплатил\\p{L}* за|за (?:этот )?обзор мне заплатил\\p{L}*|"
+                + "paid me to|paid me for|paid to (?:show|say|review|try|promote)|paid for this (?:video|review)|"
+                + "заплатил\\p{L}* мне за|мне заплатил\\p{L}* за|за (?:этот )?обзор мне заплатил\\p{L}*|"
                 + "(?:я получ\\p{L}*|мне начисляют) (?:небольш(?:ой|ую) )?(?:процент|комиссию)"),
-        words("not|never|no sponsor|don't|isn't|wasn't|nobody|avoid|scams?|warning|fake|beware|unsafe|suspicious|phishing|"
+        words("not|never|no sponsor|don't|isn't|wasn't|nobody|avoid|scams?|warning|fake|beware|"
+                + "unsafe|suspicious|phishing|"
                 + "red flag|no longer|не|нет|никак\\p{L}*|никогда|отменили|без рекламы|"
                 + "обман\\p{L}*|развод|мошенник\\p{L}*|осторожно|берегитесь|фишинг"),
         words("how to|what is|should you|where do|does the|example|explain\\p{L}*|label|"
-                + "(?:she|they|he|ad|app|it) (?:said|says|promises?|claims?)|i (?:paid|used|bought)|"
+                + "(?:she|they|he|ad|app|it) (?:said|says|promises?|claims?)|"
+                + "i (?:paid|use|used|bought|click|clicked|could|would|tried|applied|entered)|"
                 + "(?:sample|source|example|my own) code|github|calculator|calculate|исходн\\p{L}* код|расчет\\p{L}*|"
                 + "оплатил\\p{L}*|купил\\p{L}*|пишут|говорит|сказал\\p{L}*|обещают|"
-                + "объясняю|почему|кто|как работает|пример\\p{L}*|покажу где|расскажу как|обещали|что значит|как распознать|нашел|рассказать")
+                + "объясняю|почему|кто|как работает|пример\\p{L}*|"
+                + "покажу где|расскажу как|обещали|что значит|как распознать|нашел|рассказать")
     };
 
     // Quantized logistic regression on the synthetic examples in tools/sponsor-reads.

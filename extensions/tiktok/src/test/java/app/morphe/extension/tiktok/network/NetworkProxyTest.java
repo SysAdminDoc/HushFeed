@@ -15,7 +15,10 @@ import android.preference.PreferenceActivity;
 import android.preference.PreferenceGroup;
 import android.preference.PreferenceScreen;
 import android.text.InputType;
+import android.text.method.PasswordTransformationMethod;
 import android.view.View;
+import android.view.accessibility.AccessibilityNodeInfo;
+import android.widget.EditText;
 import android.widget.FrameLayout;
 
 import app.morphe.extension.shared.Utils;
@@ -990,6 +993,32 @@ public class NetworkProxyTest {
                     "The proxy's address, like 192.168.1.20 or proxy.example.com.", Settings.NETWORK_PROXY_HOST);
             host.setText("proxy.example.com");
             assertTrue(host.getSummary().toString().contains("proxy.example.com"));
+        }
+    }
+
+    /**
+     * RA item 5 on the S22: the proxy password showed as typed, in the box and in a screen dump.
+     * The editor's spoken label handed screen readers the typed text over the platform's dots.
+     */
+    @Test public void thePasswordBoxShowsDotsToTheEyeAndToScreenReaders() {
+        try (var controller = Robolectric.buildActivity(TestActivity.class).setup()) {
+            Context activity = controller.get();
+            InputTextPreference row = new InputTextPreference(activity, "Proxy password",
+                    "Optional, used with the user name. It isn't shown, logged or put in a backup.",
+                    Settings.NETWORK_PROXY_PASSWORD).withSecret().withSealing(NetworkProxy.passwordSealing());
+            ReflectionHelpers.callInstanceMethod(row, "onCreateDialogView");
+            EditText box = row.getEditText();
+            box.setText(PASSWORD);
+
+            assertTrue(box.getTransformationMethod() instanceof PasswordTransformationMethod);
+            assertEquals(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD,
+                    box.getInputType() & (InputType.TYPE_MASK_CLASS | InputType.TYPE_MASK_VARIATION));
+            AccessibilityNodeInfo info = AccessibilityNodeInfo.obtain();
+            box.onInitializeAccessibilityNodeInfo(info);
+            assertTrue("a screen reader is told it's a password", info.isPassword());
+            assertFalse("a screen reader heard the password: " + info.getText(),
+                    String.valueOf(info.getText()).contains(PASSWORD));
+            info.recycle();
         }
     }
 

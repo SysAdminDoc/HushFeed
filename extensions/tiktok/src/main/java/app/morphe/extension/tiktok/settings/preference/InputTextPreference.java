@@ -273,11 +273,13 @@ public class InputTextPreference extends EditTextPreference {
 
     /**
      * Hides the value: the row says one is saved without showing it, and the editor shows dots
-     * as it's typed. Raw, for the same reason as {@link #withNameKeyboard()}.
+     * as it's typed. The platform's own password field, one line with the password keyboard: a
+     * secret is short, so the single-line cap that keeps the other rows raw doesn't matter here.
+     * Screen readers get the dots too, see {@link SettingsUi#labelEditor}.
      */
     public InputTextPreference withSecret() {
         secret = true;
-        getEditText().setRawInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        getEditText().setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
         getEditText().setTransformationMethod(PasswordTransformationMethod.getInstance());
         rebuildSummary();
         return this;

@@ -29,6 +29,7 @@ import android.graphics.drawable.RippleDrawable;
 import android.graphics.drawable.StateListDrawable;
 import android.os.Build;
 import android.text.TextUtils;
+import android.text.method.PasswordTransformationMethod;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
@@ -2124,7 +2125,11 @@ public final class SettingsUi {
                 EditText input = (EditText) host;
                 // Keep these explicit. Dynamic fields can be disabled after construction, and
                 // their current value and required keyboard must survive that state change.
-                info.setText(input.getText());
+                // A password keeps the dots the platform hands over: its text went to screen
+                // readers and screen dumps as typed (the proxy password).
+                if (!(input.getTransformationMethod() instanceof PasswordTransformationMethod)) {
+                    info.setText(input.getText());
+                }
                 info.setEditable(true);
                 info.setEnabled(input.isEnabled());
                 info.setInputType(input.getInputType());

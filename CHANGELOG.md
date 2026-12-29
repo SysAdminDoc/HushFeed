@@ -6,6 +6,7 @@ Every Hushfeed release, newest first.
 
 ### Features
 
+* New `Hold for the menu in landscape` switch on the Playback page. Holding the middle of a video in landscape opens the same menu a hold opens in portrait, and holding either side still plays at 2x. Starts off (#732).
 * Feature Gate Lab has a `Keep your LIVE going in a small window` preset. It turns on TikTok's own small window for a LIVE you host, so leaving TikTok for another app doesn't pause your camera. Turn the small window on in TikTok's LIVE settings before you go LIVE, and let TikTok show over other apps. It doesn't cover LIVEs with guests, a co-host or Shop (#778).
 * `Keep unsent messages` can mark a kept message with a small bin instead of the word (unsent), which takes less room in a short message. Turn on `Mark with a bin instead` under it in Hushfeed settings > Inbox (#833).
 * New `Change messages on this phone` switch in Hushfeed settings > Inbox. Hold any message in a chat and `Edit on this phone` changes the text only your phone shows, and on one of your own messages `Show as theirs` puts it on the other person's side. Nothing is sent to TikTok, so the other person still sees what was really sent. `Undo message changes` puts every message back. Starts off (#833).

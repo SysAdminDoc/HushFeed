@@ -823,6 +823,7 @@
       "full_screen_clear",
       "full_screen_collections",
       "full_screen_black_menu",
+      "full_screen_hold_menu",
       "full_screen_in_hold_menu"
     ],
     "Keep the screen's brightness in the camera": [
@@ -3157,6 +3158,12 @@
     "full_screen_hold": {
       "field": "FULL_SCREEN_HOLD",
       "key": "full_screen_hold",
+      "type": "boolean",
+      "default": false
+    },
+    "full_screen_hold_menu": {
+      "field": "FULL_SCREEN_HOLD_MENU",
+      "key": "full_screen_hold_menu",
       "type": "boolean",
       "default": false
     },

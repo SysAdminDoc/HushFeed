@@ -22,6 +22,7 @@ import app.morphe.extension.tiktok.blockauthor.Reflect;
 import app.morphe.extension.tiktok.interaction.BioMentions;
 import app.morphe.extension.tiktok.interaction.GestureActions;
 import app.morphe.extension.tiktok.interaction.LandscapeControls;
+import app.morphe.extension.tiktok.interaction.LandscapeHoldMenu;
 import app.morphe.extension.tiktok.navigation.FeedTabSwitch;
 import app.morphe.extension.tiktok.navigation.NavigationTabOptions;
 import app.morphe.extension.tiktok.settings.L10n;
@@ -117,13 +118,13 @@ final class ShareHoldShortcuts {
         return NavigationTabOptions.HOT.equals(row.target) ? L10n.t("Go to For You") : L10n.t("Go to Following");
     }
 
-    /** The held post, for an ordinary video or photo hold outside the landscape viewer. */
+    /** The held post, for a video or photo hold; in the landscape viewer, only one Hold for the menu opened. */
     private static Aweme post(Activity activity, Object pkg) {
         if (activity == null || activity.isFinishing() || activity.isDestroyed()
                 || pkg == null || !POST.equals(pkg.getClass().getName())
                 || !ShareSurface.isPost(Reflect.string(pkg, "getItemType", "itemType"))
                 || !Boolean.TRUE.equals(ShareModelFilter.longPress(pkg))
-                || LandscapeControls.viewer(activity) != null) return null;
+                || (LandscapeControls.viewer(activity) != null && !LandscapeHoldMenu.heldMenu(pkg))) return null;
         Object post = Reflect.readField(pkg, "aweme");
         if (!(post instanceof Aweme clip) || clip.getAid() == null || clip.getAid().isEmpty()) return null;
         return clip;

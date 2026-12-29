@@ -131,6 +131,10 @@ public final class PlaybackPreferenceCategory extends ConditionalPreferenceCateg
             addPreference(new TogglePreference(context, "Black landscape menu",
                     "Give the three-dot menu a solid black background.",
                     Settings.FULL_SCREEN_BLACK_MENU));
+            addPreference(new TogglePreference(context, "Hold for the menu in landscape",
+                    "Hold the middle of a video to open the same menu a hold opens in portrait. "
+                            + "Holding either side still plays at 2x.",
+                    Settings.FULL_SCREEN_HOLD_MENU));
         }
         // None of these is auto-advance, and under its heading they read as parts of it: each keeps
         // you on the video you're on, paused behind the comments, held or stopped at its end, or

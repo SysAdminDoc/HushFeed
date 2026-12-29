@@ -1208,6 +1208,7 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting FULL_SCREEN_CLEAR = new BooleanSetting("full_screen_clear", FALSE);
     public static final BooleanSetting FULL_SCREEN_COLLECTIONS = new BooleanSetting("full_screen_collections", FALSE);
     public static final BooleanSetting FULL_SCREEN_BLACK_MENU = new BooleanSetting("full_screen_black_menu", FALSE);
+    public static final BooleanSetting FULL_SCREEN_HOLD_MENU = new BooleanSetting("full_screen_hold_menu", FALSE);
     /** Replays a story instead of moving on when it ends; the Story controls patch. */
     public static final BooleanSetting STORY_LOOP = new BooleanSetting("story_loop", FALSE, true);
     /** Keeps a photo story on screen until you tap or swipe; the Story controls patch. */

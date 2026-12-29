@@ -38,6 +38,7 @@ import app.morphe.patches.tiktok.misc.optimizer.installSplashAdSwitch
 import app.morphe.patches.tiktok.misc.optimizer.installUpdateCheckSwitch
 import app.morphe.patches.tiktok.misc.optimizer.limitBackgroundTraffic
 import app.morphe.patches.tiktok.misc.remoteconfig.ChunkStoreFingerprint
+import app.morphe.patches.tiktok.misc.remoteconfig.CombineStoreFingerprint
 import app.morphe.patches.tiktok.misc.remoteconfig.OptimizedChunkStoreFingerprint
 import app.morphe.patches.tiktok.misc.remoteconfig.REMOTE_CONFIG_SWITCH
 import app.morphe.patches.tiktok.misc.remoteconfig.ResponseStoreFingerprint
@@ -160,6 +161,7 @@ class SwitchedReturnFixturesTest {
                         responseStores().forEach { add(before(it, REMOTE_CONFIG_SWITCH)) }
                         add(before(ChunkStoreFingerprint.method, REMOTE_CONFIG_SWITCH))
                         add(before(OptimizedChunkStoreFingerprint.method, REMOTE_CONFIG_SWITCH))
+                        add(before(CombineStoreFingerprint.method, REMOTE_CONFIG_SWITCH))
                     }
                     // Four tasks, the reviewed gates (two or three on the splash service), the
                     // buffer gate, push setup, two update tasks, two Pitaya doors, the voice gate,
@@ -226,6 +228,7 @@ class SwitchedReturnFixturesTest {
                 PitayaPluginLookupFingerprint, PitayaRealProviderFingerprint,
                 AnimatedDrawableFactoryFingerprint, PasskeyDeviceSupportFingerprint,
                 ResponseStoreFingerprint, ChunkStoreFingerprint, OptimizedChunkStoreFingerprint,
+                CombineStoreFingerprint,
             ).forEach { it.clearMatch() }
             Patcher(PatcherConfig(apk, temporary.newFolder())).use { patcher ->
                 patcher += setOf(probe)

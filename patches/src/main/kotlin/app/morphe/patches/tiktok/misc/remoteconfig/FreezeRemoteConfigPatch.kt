@@ -55,6 +55,23 @@ internal object OptimizedChunkStoreFingerprint : Fingerprint(
     strings = listOf("ABTestChunk resp data key size: ", "value_group_hash"),
 )
 
+/**
+ * Where a request_combine response lands (`X.04f7.LJ` on 48.4.2). It marks the local cache, keeps
+ * the response for ColdLaunchRequestCombiner's readers and hands each part (`/aweme/v1/settings/`,
+ * `/service/settings/v3/`, the compliance and LIVE settings and the rest) to the store registered
+ * for its path. Both callers are the cold-launch request's onNext, directly or through the runnable
+ * it posts, so only a response from the network reaches it.
+ */
+internal object CombineStoreFingerprint : Fingerprint(
+    returnType = "V",
+    parameters = listOf(
+        "Landroid/content/Context;",
+        "Lcom/ss/android/ugc/aweme/request_combine/model/SettingCombineModel;",
+    ),
+    isStatic = true,
+    strings = listOf("setting_repo_sp", "key_has_local_cache"),
+)
+
 @Suppress("unused")
 val freezeRemoteConfigPatch = bytecodePatch(
     // A literal, not PATCH: DefaultSelectionPolicyTest reads the declarations as text.
@@ -85,6 +102,7 @@ internal fun installRemoteConfigFreeze() {
     for (store in responseStores()) store.returnVoidWhenOn(PATCH, REMOTE_CONFIG_SWITCH)
     ChunkStoreFingerprint.method.returnVoidWhenOn(PATCH, REMOTE_CONFIG_SWITCH)
     OptimizedChunkStoreFingerprint.method.returnVoidWhenOn(PATCH, REMOTE_CONFIG_SWITCH)
+    CombineStoreFingerprint.method.returnVoidWhenOn(PATCH, REMOTE_CONFIG_SWITCH)
 }
 
 /**

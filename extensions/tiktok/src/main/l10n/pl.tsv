@@ -1021,6 +1021,9 @@ Hide the Share via row.	Ukryj wiersz Udostępnij przez.
 # context: Share sheet page: a switch under Hide sharing apps that keeps TikTok's Repost button in the hidden Share via row (#622)
 Keep Repost	Zostaw Repost
 With Hide sharing apps on, Repost stays in the Share via row and only the apps go.	Gdy „Ukryj aplikacje do udostępniania” jest włączone, Repost zostaje w wierszu Udostępnij przez, a znikają tylko aplikacje.
+# context: Share sheet page: a switch under Hide sharing apps that keeps TikTok's Copy link button in the hidden Share via row (#815). Use TikTok's own label for Copy link in this language
+Keep Copy link	Zostaw Kopiuj link
+With Hide sharing apps on, Copy link stays in the Share via row and only the apps go.	Gdy „Ukryj aplikacje do udostępniania” jest włączone, Kopiuj link zostaje w wierszu Udostępnij przez, a znikają tylko aplikacje.
 Hide the actions row of the share sheet.	Ukryj wiersz akcji w panelu udostępniania.
 Cuts the tracking bits out of links you share.	Wycina elementy śledzące z udostępnianych linków.
 Remove watermark	Usuń znak wodny

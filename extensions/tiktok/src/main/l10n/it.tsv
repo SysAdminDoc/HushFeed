@@ -981,6 +981,9 @@ Hide the Share via row.	Nascondi la riga "Condividi con".
 # context: Share sheet page: a switch under Hide sharing apps that keeps TikTok's Repost button in the hidden Share via row (#622)
 Keep Repost	Mantieni Repost
 With Hide sharing apps on, Repost stays in the Share via row and only the apps go.	Con Nascondi le app di condivisione attivo, Repost resta nella riga "Condividi con" e spariscono solo le app.
+# context: Share sheet page: a switch under Hide sharing apps that keeps TikTok's Copy link button in the hidden Share via row (#815). Use TikTok's own label for Copy link in this language
+Keep Copy link	Mantieni Copia link
+With Hide sharing apps on, Copy link stays in the Share via row and only the apps go.	Con Nascondi le app di condivisione attivo, Copia link resta nella riga "Condividi con" e spariscono solo le app.
 Hide the actions row of the share sheet.	Nascondi la riga delle azioni nel menu di condivisione.
 Cuts the tracking bits out of links you share.	Elimina le parti di tracciamento dai link che condividi.
 Remove watermark	Rimuovi la filigrana

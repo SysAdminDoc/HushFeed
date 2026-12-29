@@ -176,11 +176,12 @@ public final class ShareModelFilter {
     public static List<?> channels(List<?> items) {
         try {
             boolean hideRow = Settings.HIDE_SHARE_CHANNELS.get();
-            if (hideRow && Settings.KEEP_SHARE_REPOST.get() && items != null) {
-                List<?> reposts = reposts(items);
-                List<?> kept = filter(reposts, false);
+            boolean keepRepost = Settings.KEEP_SHARE_REPOST.get();
+            boolean keepCopy = Settings.KEEP_SHARE_COPY_LINK.get();
+            if (hideRow && (keepRepost || keepCopy) && items != null) {
+                List<?> kept = filter(keptInHiddenRow(items, keepRepost, keepCopy), false);
                 Logger.printDebug(() -> "Share sheet model " + current + " channels: " + items.size() + " in "
-                        + keys(items) + ", " + kept.size() + " kept for Repost");
+                        + keys(items) + ", " + kept.size() + " kept for Repost/Copy link");
                 return kept;
             }
             return filter("channels", items, hideRow);
@@ -286,11 +287,14 @@ public final class ShareModelFilter {
      * The Share via row's Repost, in a new list, for a hidden row that keeps it (#622). TikTok names
      * it repost on a video, live_repost on a LIVE and comment_repost on a comment.
      */
-    private static List<?> reposts(List<?> items) {
+    /** The hidden Share via row's Repost (#622) and Copy link (#815) items its Keep switches leave in it. */
+    private static List<?> keptInHiddenRow(List<?> items, boolean keepRepost, boolean keepCopy) {
         List<Object> kept = new ArrayList<>();
         for (Object item : items) {
             String key = Reflect.string(item, "key", "key");
-            if (key != null && REPOST_KEYS.contains(ShareActionCatalog.canonical(key))) kept.add(item);
+            if (key == null) continue;
+            String canonical = ShareActionCatalog.canonical(key);
+            if ((keepRepost && REPOST_KEYS.contains(canonical)) || (keepCopy && "copy".equals(canonical))) kept.add(item);
         }
         return kept;
     }

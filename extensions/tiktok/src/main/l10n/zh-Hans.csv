@@ -831,6 +831,8 @@ Hide the Send to row,隐藏发送至行
 Hide the Share via row.,隐藏共享通过行.
 Keep Repost,保留转发
 "With Hide sharing apps on, Repost stays in the Share via row and only the apps go.",开启隐藏共享应用程序时，转发仍留在共享通过行中，只隐藏应用.
+Keep Copy link,保留复制链接
+"With Hide sharing apps on, Copy link stays in the Share via row and only the apps go.",开启隐藏共享应用程序时，复制链接仍留在共享通过行中，只隐藏应用.
 "Hide the Tako AI bubble above the profile button or in the bottom corner of videos, the Ask bar under videos, the Ask Tako button on the search page, the Ask Tako tab on search results and the Tako bar above comments.",隐藏个人资料按钮上方或视频下角的 Tako AI 气泡、视频下的询问栏、搜索页面上的询问 Tako 按钮、搜索结果上的询问 Tako 选项卡以及评论上方的 Tako 栏.
 Hide the Tako bubble,隐藏 Tako 气泡
 Hide the Tako chat,隐藏 Tako 聊天记录

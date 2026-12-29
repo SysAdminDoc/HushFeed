@@ -981,6 +981,9 @@ Hide the Share via row.	Скрива реда „Споделяне чрез“.
 # context: Share sheet page: a switch under Hide sharing apps that keeps TikTok's Repost button in the hidden Share via row (#622)
 Keep Repost	Запазване на „Повторно публикуване“
 With Hide sharing apps on, Repost stays in the Share via row and only the apps go.	Когато „Скриване на приложенията за споделяне“ е включено, „Повторно публикуване“ остава в реда „Споделяне чрез“ и изчезват само приложенията.
+# context: Share sheet page: a switch under Hide sharing apps that keeps TikTok's Copy link button in the hidden Share via row (#815). Use TikTok's own label for Copy link in this language
+Keep Copy link	Запазване на „Копиране на връзката“
+With Hide sharing apps on, Copy link stays in the Share via row and only the apps go.	Когато „Скриване на приложенията за споделяне“ е включено, „Копиране на връзката“ остава в реда „Споделяне чрез“ и изчезват само приложенията.
 Hide the actions row of the share sheet.	Скрива реда с действия в менюто за споделяне.
 Cuts the tracking bits out of links you share.	Изрязва частите за проследяване от линковете, които споделяш.
 Remove watermark	Премахване на водния знак

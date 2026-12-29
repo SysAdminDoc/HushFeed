@@ -999,6 +999,9 @@ Hide the Share via row.	Şununla paylaş satırını gizle.
 # context: Share sheet page: a switch under Hide sharing apps that keeps TikTok's Repost button in the hidden Share via row (#622)
 Keep Repost	Yeniden gönder kalsın
 With Hide sharing apps on, Repost stays in the Share via row and only the apps go.	Paylaşım uygulamalarını gizle açıkken Yeniden gönder, Şununla paylaş satırında kalır ve yalnızca uygulamalar gider.
+# context: Share sheet page: a switch under Hide sharing apps that keeps TikTok's Copy link button in the hidden Share via row (#815). Use TikTok's own label for Copy link in this language
+Keep Copy link	Bağlantıyı kopyala kalsın
+With Hide sharing apps on, Copy link stays in the Share via row and only the apps go.	Paylaşım uygulamalarını gizle açıkken Bağlantıyı kopyala, Şununla paylaş satırında kalır ve yalnızca uygulamalar gider.
 Hide the actions row of the share sheet.	Paylaşım menüsündeki eylemler satırını gizle.
 Hide the magnifying glass at the top of Inbox. Search on the feed and in comments is unchanged.	Gelen Kutusu'nun üstündeki büyüteci gizle. Akıştaki ve yorumlardaki arama değişmez.
 Hide the suggested-search strip above the bottom tabs and let video details and side controls use its space. The top search button and comments stay unchanged.	Alt sekmelerin üstündeki önerilen arama şeridini gizle ve video ayrıntılarıyla yan kontrollerin bu alanı kullanmasını sağla. Üstteki arama düğmesi ve yorumlar değişmez.

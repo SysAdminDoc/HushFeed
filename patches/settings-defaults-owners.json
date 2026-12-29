@@ -1092,6 +1092,7 @@
     "Share sheet tools": [
       "HIDE_SHARE_CHANNELS",
       "KEEP_SHARE_REPOST",
+      "KEEP_SHARE_COPY_LINK",
       "HIDE_SHARE_ACTIONS",
       "SHARE_ACTION_LAYOUT",
       "LONG_PRESS_ACTION_LAYOUT",

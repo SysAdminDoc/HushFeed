@@ -1061,6 +1061,9 @@ Hide the Share via row.	إخفاء صف «مشاركة عبر».
 # context: Share sheet page: a switch under Hide sharing apps that keeps TikTok's Repost button in the hidden Share via row (#622)
 Keep Repost	إبقاء إعادة النشر
 With Hide sharing apps on, Repost stays in the Share via row and only the apps go.	مع تشغيل إخفاء تطبيقات المشاركة، تبقى إعادة النشر في صف «مشاركة عبر» وتختفي التطبيقات وحدها.
+# context: Share sheet page: a switch under Hide sharing apps that keeps TikTok's Copy link button in the hidden Share via row (#815). Use TikTok's own label for Copy link in this language
+Keep Copy link	إبقاء نسخ الرابط
+With Hide sharing apps on, Copy link stays in the Share via row and only the apps go.	مع تشغيل إخفاء تطبيقات المشاركة، يبقى نسخ الرابط في صف «مشاركة عبر» وتختفي التطبيقات وحدها.
 Hide the actions row of the share sheet.	إخفاء صف الإجراءات في قائمة المشاركة.
 Cuts the tracking bits out of links you share.	يزيل أجزاء التتبع من الروابط التي تشاركها.
 Remove watermark	إزالة العلامة المائية

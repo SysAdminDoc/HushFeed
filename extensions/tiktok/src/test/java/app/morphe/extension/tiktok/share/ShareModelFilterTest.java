@@ -257,6 +257,7 @@ public class ShareModelFilterTest {
         Settings.SHARE_HIDDEN_ITEMS.save("");
         Settings.HIDE_SHARE_CHANNELS.save(false);
         Settings.KEEP_SHARE_REPOST.save(false);
+        Settings.KEEP_SHARE_COPY_LINK.save(false);
         Settings.HIDE_SHARE_ACTIONS.save(false);
         Settings.HIDE_SHARE_NOT_INTERESTED.save(false);
         Settings.HIDE_SHARE_CONTACTS.save(false);
@@ -331,6 +332,25 @@ public class ShareModelFilterTest {
         Settings.SHARE_HIDDEN_ITEMS.save("");
         Settings.KEEP_SHARE_REPOST.save(false);
         assertTrue(ShareModelFilter.channels(input).isEmpty());
+    }
+
+    /** Keep Copy link leaves Copy link in a hidden Share via row, alone or beside a kept Repost (#815). */
+    @Test public void keepCopyLinkLeavesCopyLinkInTheHiddenRow() {
+        Object repost = new Item("repost"), copy = new Item("copy"), copyLink = new Item("copy_link");
+        Object whatsapp = new Item("whatsapp"), sms = new Item("sms");
+        List<?> input = Arrays.asList(whatsapp, repost, copy, sms, copyLink);
+
+        Settings.KEEP_SHARE_COPY_LINK.save(true);
+        assertSame("Keep Copy link alone changes nothing", input, ShareModelFilter.channels(input));
+
+        Settings.HIDE_SHARE_CHANNELS.save(true);
+        assertEquals(List.of(copy, copyLink), ShareModelFilter.channels(input));
+
+        Settings.KEEP_SHARE_REPOST.save(true);
+        assertEquals("both kept in the row's order", List.of(repost, copy, copyLink), ShareModelFilter.channels(input));
+
+        Settings.KEEP_SHARE_COPY_LINK.save(false);
+        assertEquals(List.of(repost), ShareModelFilter.channels(input));
     }
 
     /** Hide Not interested takes TikTok's dislike action out of the row and leaves the rest (#580). */

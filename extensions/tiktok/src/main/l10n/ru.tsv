@@ -1041,6 +1041,9 @@ Hide the Share via row.	Скрывать строку «Поделиться ч�
 # context: Share sheet page: a switch under Hide sharing apps that keeps TikTok's Repost button in the hidden Share via row (#622)
 Keep Repost	Оставлять «Репост»
 With Hide sharing apps on, Repost stays in the Share via row and only the apps go.	Когда включено «Скрывать приложения для «Поделиться»», «Репост» остаётся в строке «Поделиться через», а уходят только приложения.
+# context: Share sheet page: a switch under Hide sharing apps that keeps TikTok's Copy link button in the hidden Share via row (#815). Use TikTok's own label for Copy link in this language
+Keep Copy link	Оставлять «Копировать ссылку»
+With Hide sharing apps on, Copy link stays in the Share via row and only the apps go.	Когда включено «Скрывать приложения для «Поделиться»», «Копировать ссылку» остаётся в строке «Поделиться через», а уходят только приложения.
 Hide the actions row of the share sheet.	Скрывать строку действий в меню «Поделиться».
 Cuts the tracking bits out of links you share.	Убирает из отправляемых ссылок части, которые нужны для слежки.
 Remove watermark	Убирать водяной знак

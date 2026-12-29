@@ -9,6 +9,9 @@
     it has to be uninstalled first; that is what -Replace does, and it wipes TikTok's data on
     that phone.
 
+    Before signing, PatchedReferenceCheck.java resolves every method and field reference the
+    patched code added against the patched APK's classes and stops the build on a miss.
+
     Store and entry passwords can be supplied independently, including an empty store password
     for an exported BKS key. Unset passwords retain the local test-key defaults. Morphe produces
     an unsigned APK, then SDK apksigner signs it without copying or converting the key. Passwords
@@ -195,6 +198,19 @@ $validation = Test-PatchingReport -Report $report -ExpectedNames $names `
     -AllowedDependencyNames $dependencyNames -OutputPath $unsigned `
     -ExpectedPackageName $target.PackageName -ExpectedPackageVersion (Get-DeclaredReportVersion -Report $report -Target $target)
 if (-not $validation.Valid) { throw "Patching did not produce a complete APK: $($validation.Reason)" }
+# Every member a hook or the extension names has to exist in this build. A hook left on another
+# build's member name applies cleanly and crashes TikTok with NoSuchMethodError when it runs.
+$preference = $ErrorActionPreference
+try {
+    $ErrorActionPreference = 'Continue'
+    $referenceOutput = @(& $Java '-Xmx3g' '-cp' $DesktopJar (Join-Path $PSScriptRoot 'PatchedReferenceCheck.java') `
+        $Apk $unsigned 2>&1)
+    $referenceExitCode = $LASTEXITCODE
+} finally {
+    $ErrorActionPreference = $preference
+}
+$referenceOutput | ForEach-Object { Write-Host "[device] $_" }
+if ($referenceExitCode -ne 0) { throw "The patched code names members this build doesn't have (exit $referenceExitCode)." }
 Invoke-ApkSigning -Session $signingSession -InputApk $unsigned -OutputApk $out
 if ($auditBundleHash -ine (Get-FileHash -LiteralPath $bundle -Algorithm SHA256).Hash -or
     $auditInputHash -ine (Get-FileHash -LiteralPath $Apk -Algorithm SHA256).Hash) {

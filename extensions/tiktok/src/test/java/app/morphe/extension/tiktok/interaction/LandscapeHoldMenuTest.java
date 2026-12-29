@@ -11,9 +11,15 @@ import android.os.Bundle;
 import android.view.MotionEvent;
 import android.view.View;
 
+import androidx.fragment.app.Fragment;
+
 import com.ss.android.ugc.aweme.common.widget.VerticalViewPager;
 import com.ss.android.ugc.aweme.feed.landscape.LandscapeFeedActivity;
+import com.ss.android.ugc.aweme.feed.landscape.LandscapeFragmentPanel;
 import com.ss.android.ugc.aweme.feed.model.Aweme;
+
+import kotlin.Unit;
+import kotlin.jvm.functions.Function1;
 
 import org.junit.After;
 import org.junit.Before;
@@ -136,18 +142,102 @@ public class LandscapeHoldMenuTest {
     }
 
     @Test public void thePanelOpensAsAHoldAndTheHoldRowsKnowIt() {
-        Bundle extras = LandscapeHoldMenu.extras("");
+        Bundle extras = LandscapeHoldMenu.panelExtras("");
         assertEquals("homepage_hot", extras.getString("event_type"));
         assertEquals("long_press", extras.getString("panel_source"));
         assertEquals("long_press", extras.getString("enter_method"));
         assertFalse(extras.getBoolean("is_portrait", true));
-        assertEquals("homepage_follow", LandscapeHoldMenu.extras("homepage_follow").getString("event_type"));
+        assertEquals("homepage_follow", LandscapeHoldMenu.panelExtras("homepage_follow").getString("event_type"));
 
         assertTrue(LandscapeHoldMenu.heldMenu(new Package(extras)));
+        assertTrue(LandscapeHoldMenu.heldMenu(new Package(LandscapeHoldMenu.holdExtras(""))));
         Bundle stockHold = new Bundle();
         stockHold.putString("panel_source", "long_press");
         assertFalse(LandscapeHoldMenu.heldMenu(new Package(stockHold)));
         assertFalse(LandscapeHoldMenu.heldMenu(new Package(null)));
         assertFalse(LandscapeHoldMenu.heldMenu(null));
+    }
+
+    /** Stands in for LX/05Bh, the panel type TikTok's hold sheet takes, which the viewer's panel is. */
+    public interface SheetPanel {}
+
+    /** The three ways 48.4.2's ShareService opens a video's sheet, named and shaped as in its dex. */
+    public interface Share {
+        /** The portrait feed hold's sheet. */
+        void LJIIL(Activity activity, Fragment fragment, Aweme post, boolean own, SheetPanel panel, Bundle extras,
+                Function1<Object, Unit> shown);
+
+        /** An own post's sheet, the same shape but for the callback. */
+        Object LJJJJJL(Activity activity, Fragment fragment, Aweme post, SheetPanel panel, Bundle extras);
+
+        /** The landscape three-dot menu's panel. */
+        Object LJJLJLI(Activity activity, Fragment fragment, Aweme post, LandscapeFragmentPanel panel, Bundle extras);
+    }
+
+    /** A ShareService before the hold sheet, with the landscape panel only. */
+    public interface PanelOnly {
+        Object LJJLJLI(Activity activity, Fragment fragment, Aweme post, LandscapeFragmentPanel panel, Bundle extras);
+    }
+
+    private static final class Service implements Share, PanelOnly {
+        final List<String> calls = new ArrayList<>();
+        Bundle holdExtras;
+        Bundle panelExtras;
+        Function1<Object, Unit> shown;
+        boolean own = true;
+
+        @Override public void LJIIL(Activity activity, Fragment fragment, Aweme post, boolean own, SheetPanel panel,
+                Bundle extras, Function1<Object, Unit> shown) {
+            calls.add("hold sheet");
+            this.own = own;
+            this.holdExtras = extras;
+            this.shown = shown;
+        }
+
+        @Override public Object LJJJJJL(Activity activity, Fragment fragment, Aweme post, SheetPanel panel, Bundle extras) {
+            calls.add("own post sheet");
+            return null;
+        }
+
+        @Override public Object LJJLJLI(Activity activity, Fragment fragment, Aweme post, LandscapeFragmentPanel panel,
+                Bundle extras) {
+            calls.add("landscape panel");
+            panelExtras = extras;
+            return null;
+        }
+    }
+
+    /**
+     * #732 on the S22: a middle hold opened TikTok's plain landscape panel, with no Not interested,
+     * no Save video and no Open profile. It asks for the portrait hold's sheet now, with a hold's
+     * extras, and the landscape panel only when TikTok won't show that sheet.
+     */
+    @Test public void aLandscapeHoldOpensTikToksHoldSheetAndThePanelOnlyWhenItWontShow() throws Exception {
+        Service service = new Service();
+        Fragment fragment = new Fragment(viewer);
+        LandscapeFragmentPanel panel = new LandscapeFragmentPanel();
+
+        assertTrue(LandscapeHoldMenu.openSheet(service, Share.class, viewer, fragment, clip, panel, "homepage_follow"));
+        assertEquals(List.of("hold sheet"), service.calls);
+        assertFalse("never as the viewer's own post", service.own);
+        Bundle extras = service.holdExtras;
+        assertEquals("long_press", extras.getString("panel_source"));
+        assertEquals("long_press", extras.getString("enter_method"));
+        assertEquals("homepage_follow", extras.getString("event_type"));
+        assertTrue("what TikTok's portrait hold sets", extras.getBoolean("use_common_share"));
+        assertTrue("Hushfeed's hold rows know it's a landscape hold", extras.getBoolean(LandscapeHoldMenu.MARKER));
+        assertFalse("the sheet builds a portrait hold's rows", extras.containsKey("is_portrait"));
+
+        service.shown.invoke(new Object());
+        assertEquals("a sheet that shows is the menu", List.of("hold sheet"), service.calls);
+        service.shown.invoke(null);
+        assertEquals("a sheet TikTok won't show opens the landscape panel", List.of("hold sheet", "landscape panel"), service.calls);
+        assertFalse(service.panelExtras.getBoolean("is_portrait", true));
+        assertTrue(service.panelExtras.getBoolean(LandscapeHoldMenu.MARKER));
+
+        Service older = new Service();
+        assertTrue(LandscapeHoldMenu.openSheet(older, PanelOnly.class, viewer, fragment, clip, panel, null));
+        assertEquals("no hold sheet, the landscape panel", List.of("landscape panel"), older.calls);
+        assertEquals("homepage_hot", older.panelExtras.getString("event_type"));
     }
 }

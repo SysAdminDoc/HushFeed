@@ -14,6 +14,7 @@ import java.lang.ref.WeakReference;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
+import java.lang.reflect.Proxy;
 
 import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.Utils;
@@ -23,8 +24,8 @@ import app.morphe.extension.tiktok.settings.Settings;
 
 /**
  * Hold for the menu in landscape (#732): a hold in the middle of a landscape video opens TikTok's
- * share panel the way a hold in portrait does, as a long press, so it lists the hold rows and
- * Hushfeed's Open profile and Clear display rows. A hold on either side keeps TikTok's 2x.
+ * hold sheet the way a hold in portrait does, so it lists the hold rows (Not interested, Save
+ * video) and Hushfeed's Open profile row. A hold on either side keeps TikTok's 2x.
  */
 public final class LandscapeHoldMenu {
     private static final String FAMILY = "full screen next videos";
@@ -35,6 +36,10 @@ public final class LandscapeHoldMenu {
     private static final String SHARE_SERVICE = "com.ss.android.ugc.aweme.share.ShareService";
     /** Set on the panel's extras so the hold rows know this landscape panel came from a hold. */
     static final String MARKER = "hushfeed_landscape_hold";
+    /** What TikTok's portrait hold sets on its sheet's extras. */
+    static final String COMMON_SHARE = "use_common_share";
+    /** Kotlin keeps its own names in TikTok, so the sheet callback's type is found by this one. */
+    private static final String FUNCTION = "kotlin.jvm.functions.Function1";
     /** What TikTok's viewer calls itself when nothing on screen says otherwise. */
     private static final String FEED_EVENT = "homepage_hot";
 
@@ -100,22 +105,32 @@ public final class LandscapeHoldMenu {
         return extras instanceof Bundle bundle && bundle.getBoolean(MARKER, false);
     }
 
-    /** The extras TikTok's own feed hold hands its panel, in landscape. */
-    static Bundle extras(String eventType) {
+    /**
+     * The extras TikTok's own feed hold hands its sheet (DialogController.LLJIJIL on 48.4.2). No
+     * is_portrait: the sheet builds the rows a portrait hold gets, Not interested and Save video
+     * included.
+     */
+    static Bundle holdExtras(String eventType) {
         Bundle extras = new Bundle();
         extras.putString("event_type", eventType == null || eventType.isEmpty() ? FEED_EVENT : eventType);
-        extras.putBoolean("is_portrait", false);
         extras.putString("enter_method", "long_press");
         extras.putString("panel_source", "long_press");
+        extras.putBoolean(COMMON_SHARE, true);
         extras.putBoolean(MARKER, true);
         return extras;
     }
 
+    /** The extras for the landscape panel, which lays itself out for the wide window. */
+    static Bundle panelExtras(String eventType) {
+        Bundle extras = holdExtras(eventType);
+        extras.remove(COMMON_SHARE);
+        extras.putBoolean("is_portrait", false);
+        return extras;
+    }
+
     /**
-     * The landscape three-dot menu (LandscapeVideoViewCell.onChanged on "video_share_click") asks
-     * ShareService for the panel with the activity, the viewer's fragment, the post, the
-     * fragment's panel and its extras (LJJLJLI on 48.4.2). This asks the same, found by that shape,
-     * with the extras a hold carries.
+     * Finds the viewer's fragment and panel and TikTok's ShareService, then opens the hold sheet
+     * through {@link #openSheet}.
      */
     static boolean openPanel(Activity viewer, Object cell, Aweme post) throws ReflectiveOperationException {
         Object fragment = fieldValue(cell, value -> FRAGMENT.equals(value.getClass().getName()));
@@ -127,32 +142,99 @@ public final class LandscapeHoldMenu {
         Class<?> manager = Reflect.requiredClass(SERVICE_MANAGER, FAMILY);
         Class<?> share = Reflect.requiredClass(SHARE_SERVICE, FAMILY);
         if (manager == null || share == null) return false;
-        Method open = null;
-        for (Method method : share.getMethods()) {
-            Class<?>[] types = method.getParameterTypes();
-            if (types.length != 5 || !PANEL.equals(types[3].getName()) || types[4] != Bundle.class
-                    || !types[0].isInstance(viewer) || !types[1].isInstance(fragment)
-                    || !types[2].isInstance(post) || !types[3].isInstance(panel)) continue;
-            if (open != null) {
-                open = null;
-                break;
-            }
-            open = method;
-        }
-        if (open == null) {
-            HookStatus.missingMember(FAMILY, "method", SHARE_SERVICE, "landscape share panel");
-            return false;
-        }
         Method get = Reflect.requiredMethod(manager, "get", FAMILY);
         Object services = Reflect.invokeRequired(get, null, FAMILY);
         Method getService = Reflect.requiredMethod(manager, "getService", FAMILY, Class.class);
         Object service = services == null ? null : Reflect.invokeRequired(getService, services, FAMILY, share);
         if (service == null) return false;
         Object eventType = Reflect.invoke(panel, "getEventType");
-        open.setAccessible(true);
-        open.invoke(service, viewer, fragment, post, panel,
-                extras(eventType instanceof String type ? type : null));
+        return openSheet(service, share, viewer, fragment, post, panel, eventType instanceof String type ? type : null);
+    }
+
+    /**
+     * TikTok's portrait hold asks ShareService for its sheet with the activity, the fragment, the
+     * post, whether it's the viewer's own, the panel, the hold's extras and a callback that gets the
+     * sheet, or null when none shows (LJIIL on 48.4.2). The landscape viewer is one of TikTok's
+     * fragment activities and its panel is one that sheet takes, so this asks the same, found by
+     * that shape: the sheet lays out the hold rows and runs through Hushfeed's rows like a portrait
+     * hold (#732). The landscape three-dot menu's panel (LJJLJLI, with the panel's own class) is
+     * what opens when that sheet is missing or won't show, so a hold always gets a menu.
+     */
+    static boolean openSheet(Object service, Class<?> share, Activity viewer, Object fragment, Aweme post,
+            Object panel, String eventType) throws ReflectiveOperationException {
+        Method landscape = only(share, types -> types.length == 5 && takes(types, viewer, fragment, post)
+                && PANEL.equals(types[3].getName()) && types[3].isInstance(panel) && types[4] == Bundle.class);
+        Method hold = only(share, types -> types.length == 7 && takes(types, viewer, fragment, post)
+                && types[3] == boolean.class && types[4].isInstance(panel) && types[5] == Bundle.class
+                && FUNCTION.equals(types[6].getName()));
+        if (hold == null) {
+            HookStatus.missingMember(FAMILY, "method", SHARE_SERVICE, "hold sheet");
+            return openLandscape(landscape, service, viewer, fragment, post, panel, eventType);
+        }
+        Object shown = sheetShown(hold.getParameterTypes()[6], () -> {
+            Logger.printInfo(() -> "[Morphe LandscapeHoldMenu] TikTok's hold sheet didn't show, opening the landscape panel");
+            try {
+                openLandscape(landscape, service, viewer, fragment, post, panel, eventType);
+            } catch (ReflectiveOperationException | RuntimeException | LinkageError failure) {
+                HookStatus.threw(FAMILY, "landscape share panel", failure);
+            }
+        });
+        hold.setAccessible(true);
+        hold.invoke(service, viewer, fragment, post, false, panel, holdExtras(eventType), shown);
         return true;
+    }
+
+    private static boolean openLandscape(Method landscape, Object service, Activity viewer, Object fragment,
+            Aweme post, Object panel, String eventType) throws ReflectiveOperationException {
+        if (landscape == null) {
+            HookStatus.missingMember(FAMILY, "method", SHARE_SERVICE, "landscape share panel");
+            return false;
+        }
+        landscape.setAccessible(true);
+        landscape.invoke(service, viewer, fragment, post, panel, panelExtras(eventType));
+        return true;
+    }
+
+    /**
+     * The sheet callback TikTok's hold hands in, as Kotlin's Function1: it gets the sheet once one
+     * shows, or null when TikTok won't show one (a post it refuses, a closing activity), which
+     * runs {@code refused}.
+     */
+    static Object sheetShown(Class<?> function, Runnable refused) {
+        return Proxy.newProxyInstance(function.getClassLoader(), new Class<?>[] {function}, (proxy, method, arguments) -> {
+            switch (method.getName()) {
+                case "invoke":
+                    if (arguments != null && arguments.length == 1 && arguments[0] == null) refused.run();
+                    return null;
+                case "toString":
+                    return "Hushfeed landscape hold sheet";
+                case "hashCode":
+                    return System.identityHashCode(proxy);
+                case "equals":
+                    return arguments != null && arguments.length == 1 && proxy == arguments[0];
+                default:
+                    throw new IllegalStateException("Unexpected hold sheet callback " + method.getName());
+            }
+        });
+    }
+
+    private interface Shape {
+        boolean test(Class<?>[] types);
+    }
+
+    private static boolean takes(Class<?>[] types, Activity viewer, Object fragment, Aweme post) {
+        return types[0].isInstance(viewer) && types[1].isInstance(fragment) && types[2].isInstance(post);
+    }
+
+    /** The service's one public method with the shape, or null when none or more than one has it. */
+    private static Method only(Class<?> share, Shape shape) {
+        Method found = null;
+        for (Method method : share.getMethods()) {
+            if (!shape.test(method.getParameterTypes())) continue;
+            if (found != null) return null;
+            found = method;
+        }
+        return found;
     }
 
     private interface Match {

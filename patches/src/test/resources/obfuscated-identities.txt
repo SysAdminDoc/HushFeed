@@ -153,7 +153,6 @@ extensions/tiktok/src/main/java/app/morphe/extension/tiktok/profile/ProfileShort
 extensions/tiktok/src/main/java/app/morphe/extension/tiktok/profile/ProfileShortcuts.java|LLJL
 extensions/tiktok/src/main/java/app/morphe/extension/tiktok/profile/ProfileShortcuts.java|LLJLLIL
 extensions/tiktok/src/main/java/app/morphe/extension/tiktok/profile/ProfileShortcuts.java|LLLFF
-extensions/tiktok/src/main/java/app/morphe/extension/tiktok/profile/ProfileShortcuts.java|ri1
 extensions/tiktok/src/main/java/app/morphe/extension/tiktok/profile/ProfileTopBar.java|rsp
 extensions/tiktok/src/main/java/app/morphe/extension/tiktok/profile/ProfileTopBar.java|vbw
 extensions/tiktok/src/main/java/app/morphe/extension/tiktok/repost/RepostDiagnostics.java|LIZ
@@ -171,7 +170,7 @@ extensions/tiktok/src/main/java/app/morphe/extension/tiktok/seekbar/SeekbarAcces
 extensions/tiktok/src/main/java/app/morphe/extension/tiktok/seekbar/SeekbarAccessibility.java|LLLIILIL
 extensions/tiktok/src/main/java/app/morphe/extension/tiktok/seekbar/SeekbarAccessibility.java|X.03jd
 extensions/tiktok/src/main/java/app/morphe/extension/tiktok/seekbar/SeekbarAccessibility.java|X.05VQ
-extensions/tiktok/src/main/java/app/morphe/extension/tiktok/seekbar/SeekbarAccessibility.java|LJLJLJ
+extensions/tiktok/src/main/java/app/morphe/extension/tiktok/seekbar/SeekbarAccessibility.java|LJLJJL
 extensions/tiktok/src/main/java/app/morphe/extension/tiktok/share/ShareSheetTools.java|cmc
 extensions/tiktok/src/main/java/app/morphe/extension/tiktok/share/ShareSheetTools.java|gar
 extensions/tiktok/src/main/java/app/morphe/extension/tiktok/share/ShareSheetTools.java|kyj
@@ -200,7 +199,6 @@ extensions/tiktok/src/main/java/app/morphe/extension/tiktok/translation/NativeDm
 extensions/tiktok/src/main/java/app/morphe/extension/tiktok/translation/NativeDmTranslation.java|LJJLIIIJLJLI
 extensions/tiktok/src/main/java/app/morphe/extension/tiktok/translation/ReceivedDmTranslationPreview.java|LIZ
 extensions/tiktok/src/main/java/app/morphe/extension/tiktok/translation/ReceivedDmTranslationPreview.java|LIZIZ
-extensions/tiktok/src/main/java/app/morphe/extension/tiktok/translation/ReceivedDmTranslationPreview.java|LJIIZILJ
 extensions/tiktok/src/main/java/app/morphe/extension/tiktok/translation/ReceivedDmTranslationPreview.java|LL
 extensions/tiktok/src/main/java/app/morphe/extension/tiktok/translation/ReceivedDmTranslationPreview.java|X.03k5
 extensions/tiktok/src/main/java/app/morphe/extension/tiktok/translation/ReceivedDmTranslationPreview.java|X.08uD
@@ -230,6 +228,7 @@ extensions/tiktok/src/main/java/app/morphe/extension/tiktok/translation/Received
 extensions/tiktok/src/main/java/app/morphe/extension/tiktok/translation/ReceivedDmTranslationPreview.java|LLJLILLLLZIIL
 extensions/tiktok/src/main/java/app/morphe/extension/tiktok/translation/ReceivedDmTranslationPreview.java|LLLILZ
 extensions/tiktok/src/main/java/app/morphe/extension/tiktok/translation/ReceivedDmTranslationPreview.java|LLLLLIL
+extensions/tiktok/src/main/java/app/morphe/extension/tiktok/translation/ReceivedDmTranslationPreview.java|LJIILLIIL
 patches/src/main/kotlin/app/morphe/patches/tiktok/captchapopup/HideCaptchaPopupsPatch.kt|LIZJ
 patches/src/main/kotlin/app/morphe/patches/tiktok/feedfilter/LiteFeedFilter.kt|LIIIIZZ
 patches/src/main/kotlin/app/morphe/patches/tiktok/feedfilter/LiteFeedFilter.kt|LX/

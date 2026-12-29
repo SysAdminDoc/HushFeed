@@ -370,7 +370,7 @@ public final class ReceivedDmTranslationPreview {
         if (!Boolean.TRUE.equals(NativeDmTranslation.type(loader, "X.0Csp").getMethod("LJIIJ", messageType, action)
                 .invoke(null, message, action.getField("TRANSLATE").get(null)))) return null;
         Class<?> service = NativeDmTranslation.type(loader, "X.0HUi");
-        if (!Boolean.TRUE.equals(service.getMethod("LJIIZILJ").invoke(service.getField("LIZIZ").get(null)))) return null;
+        if (!Boolean.TRUE.equals(service.getMethod("LJIILLIIL").invoke(service.getField("LIZIZ").get(null)))) return null;
         Class<?> owner = NativeDmTranslation.type(loader, CONTENT + "TextTranslateAssem");
         Object lazy = NativeDmTranslation.field(owner, "LLJLILLLLZIIL", NativeDmTranslation.type(loader, "X.051w")).get(assem);
         Object holder = NativeDmTranslation.type(loader, "X.051w").getMethod("getValue").invoke(lazy);
@@ -387,7 +387,7 @@ public final class ReceivedDmTranslationPreview {
         Object sender = messageType.getMethod("getSender").invoke(message);
         if (!valid(conversation) || !conversation.equals(messageType.getMethod("getConversationId").invoke(message))
                 || !(sender instanceof Long) || ((Long) sender) <= 0 || !Long.toString((Long) sender).equals(peer)) return null;
-        Object body = owner.getMethod("Au").invoke(assem);
+        Object body = owner.getMethod("Pu").invoke(assem);
         Class<?> bodyType = NativeDmTranslation.type(loader, "X.0OoX");
         if (!bodyType.isInstance(body)) return null;
         Object view = NativeDmTranslation.field(bodyType, "LL", View.class).get(body);

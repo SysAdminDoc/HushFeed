@@ -113,6 +113,9 @@ class ExtensionHostsTest {
             // TikTok's short link hosts. Copy the full link for short links and Open shared links
             // privately (#613) open them through the media transport for their redirect alone.
             "vm.tiktok.com", "vt.tiktok.com",
+            // The XMP namespaces a Motion Photo's metadata names its fields by (MotionPhoto).
+            // They're identifiers inside the saved file, and nothing connects to them.
+            "ns.adobe.com", "ns.google.com", "www.w3.org",
         )
         /**
          * The media transport (the client, and the connection it pins to a checked address), and

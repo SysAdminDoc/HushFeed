@@ -327,6 +327,8 @@ public final class StoryDownloads {
         }
 
         List<List<String>> photoSnapshot = snapshot(photos);
+        List<Boolean> live = livePhotos(aweme);
+        String liveAs = Settings.LIVE_PHOTO_STORY_SAVE.get();
         List<String> videoSnapshot = List.copyOf(video);
         String audioName = null;
         if (AudioDownloads.enabled()) {
@@ -366,7 +368,7 @@ public final class StoryDownloads {
                 if (photoSnapshot.isEmpty()) {
                     saveVideo(app, videoName, path, videoSnapshot, capturedAudioName, stamped, time);
                 } else {
-                    savePhotos(app, photoNames, path, photoSnapshot, clips, progress, time);
+                    savePhotos(app, photoNames, path, photoSnapshot, clips, live, liveAs, progress, time);
                 }
             } catch (PlayableVideo.Refused refusal) {
                 Logger.printInfo(() -> "The story was left out: " + refusal.getMessage());
@@ -450,8 +452,66 @@ public final class StoryDownloads {
         return L10n.t("The sound couldn't be saved. Try again.");
     }
 
+    /** How Live Photo stories save as (#835): the still with its clip inside, the two beside each other, or the still. */
+    static final String LIVE_AS_MOTION_PHOTO = "motion_photo";
+    static final String LIVE_AS_STILL_AND_CLIP = "still_and_clip";
+    static final String LIVE_AS_STILL = "still";
+
+    /**
+     * Which of a story's items are Live Photos, a still with its moment, rather than a video of
+     * its own (#835). Both keep their clip in {@code livePhotoStruct.videoModel}; only a Live
+     * Photo's says so.
+     */
+    static List<Boolean> livePhotos(Object aweme) {
+        Object info = Reflect.property(aweme, "getPhotoModeImageInfo", "photoModeImageInfo");
+        Object raw = Reflect.property(info, "getImageList", "imageList");
+        if (!(raw instanceof List<?>)) return Collections.emptyList();
+        List<Boolean> live = new ArrayList<>();
+        for (Object item : (List<?>) raw) {
+            Object struct = Reflect.property(item, "getLivePhotoStruct", "livePhotoStruct");
+            live.add(Boolean.TRUE.equals(Reflect.property(struct, "isLivePhoto", "isLivePhoto")));
+        }
+        return live;
+    }
+
+    /**
+     * One Live Photo of a story as {@code liveAs} asks, the still at {@code still} and its clip at
+     * {@code clip}. A Motion Photo needs a JPEG: a still kept as TikTok sent it, or a clip that
+     * won't come, saves the two the way they are, the still first.
+     */
+    static MediaFileWriter.Saved saveLivePhoto(Context app, String base, List<String> still, List<String> clip,
+            String liveAs, String path, long time, List<File> temporary) throws IOException {
+        File photo = MediaCache.createTempFile(app, "story-photo-", ".tmp");
+        temporary.add(photo);
+        String extension = PhotoToJpeg.convert(app, photo, RemoteMedia.fetch(still, photo, RemoteMedia.Kind.IMAGE));
+        String mime = "jpg".equals(extension) ? "image/jpeg" : "image/" + extension;
+        if (LIVE_AS_STILL.equals(liveAs)) {
+            return MediaDates.publish(app, photo, base + extension, mime, path, false, time);
+        }
+        if (LIVE_AS_MOTION_PHOTO.equals(liveAs) && "jpg".equals(extension)) {
+            File moving = MediaCache.createTempFile(app, "story-live-", ".mp4");
+            temporary.add(moving);
+            File motion = MediaCache.createTempFile(app, "story-motion-", ".jpg");
+            temporary.add(motion);
+            try {
+                RemoteMedia.fetch(clip, moving, RemoteMedia.Kind.VIDEO);
+                PlayableVideo.check(moving);
+                MotionPhoto.write(photo, moving, motion);
+                HookStatus.bound(HOOK_FAMILY, "live photo: motion photo");
+                return MediaDates.publish(app, motion, base + "jpg", "image/jpeg", path, false, time);
+            } catch (IOException failure) {
+                // The picture still lands, a refused or failed clip included: its moment is what went wrong.
+                Logger.printInfo(() -> "Story Live Photo saved as its still: " + failure.getMessage());
+                return MediaDates.publish(app, photo, base + extension, mime, path, false, time);
+            }
+        }
+        HookStatus.bound(HOOK_FAMILY, "live photo: still and clip");
+        MediaDates.publish(app, photo, base + extension, mime, path, false, time);
+        return BatchSave.saveLiveClip(app, base + "mp4", clip, path, time);
+    }
+
     private static void savePhotos(Context app, List<String> names, String path, List<List<String>> photos,
-            List<List<String>> clips, SaveProgress progress, long time) {
+            List<List<String>> clips, List<Boolean> live, String liveAs, SaveProgress progress, long time) {
         List<File> temporary = new ArrayList<>();
         // The banner's Open lands on the newest photo, which is where the gallery puts the rest.
         MediaFileWriter.Saved[] last = {null};
@@ -465,7 +525,14 @@ public final class StoryDownloads {
                 String base = names.get(index);
                 base = base.substring(0, base.lastIndexOf('.') + 1);
                 if (index < clips.size() && !clips.get(index).isEmpty()) {
-                    last[0] = BatchSave.saveLiveClip(app, base + "mp4", clips.get(index), path, time);
+                    // A Live Photo with a still of its own goes as Live Photo stories save as says;
+                    // a video in the story is its clip.
+                    if (index < live.size() && live.get(index) && !photos.get(index).isEmpty()) {
+                        last[0] = saveLivePhoto(app, base, photos.get(index), clips.get(index), liveAs, path, time,
+                                temporary);
+                    } else {
+                        last[0] = BatchSave.saveLiveClip(app, base + "mp4", clips.get(index), path, time);
+                    }
                     return;
                 }
                 File temp = MediaCache.createTempFile(app, "story-photo-", ".tmp");

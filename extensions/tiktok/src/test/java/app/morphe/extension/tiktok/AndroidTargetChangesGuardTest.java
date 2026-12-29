@@ -242,6 +242,14 @@ public class AndroidTargetChangesGuardTest {
                         + "link it finds is the one TikTok put on the clipboard, and it is opened "
                         + "only when isShort takes its host (vm.tiktok.com, vt.tiktok.com or "
                         + "tiktok.com/t/), over https with the platform's own checks");
+        // The XMP a story's Live Photo is saved with as a Motion Photo (#835) names its
+        // vocabularies by these. They're identifiers the galleries compare, written into the file.
+        for (String vocabulary : new String[]{"http://ns.adobe.com/xap/1.0/",
+                "http://www.w3.org/1999/02/22-rdf-syntax-ns#", "http://ns.google.com/photos/1.0/camera/",
+                "http://ns.google.com/photos/1.0/container/", "http://ns.google.com/photos/1.0/container/item/"}) {
+            REVIEWED_ADDRESSES.put(vocabulary, "not fetched or opened: an XMP namespace name written "
+                    + "into a saved Motion Photo");
+        }
         // Links to other apps in bios (#549): each is the start of an account's public page,
         // finished with a username the bio already shows and handed to Android as a web link on a
         // tap, so that app or the reader's browser opens it. Nothing here fetches any of them.

@@ -331,6 +331,13 @@ public class Settings extends BaseSettings {
     /** A story save asks which of the person's stories to keep, with the one on screen checked (#393). */
     public static final BooleanSetting SAVE_STORY_PICK = new BooleanSetting("save_story_pick", FALSE, false,
             Setting.parentsAny(SAVE_STORY, SAVE_STORY_FROM_SHARE));
+    /**
+     * How a story's Live Photo is saved (#835): "motion_photo" is one JPEG with its clip inside,
+     * which Google Photos and Samsung Gallery play (MotionPhoto), "still_and_clip" the picture with
+     * an MP4 beside it, "still" the picture alone. A video in a photo story is always its MP4.
+     */
+    public static final StringSetting LIVE_PHOTO_STORY_SAVE = new StringSetting("live_photo_story_save",
+            "motion_photo", false, Setting.parentsAny(SAVE_STORY, SAVE_STORY_FROM_SHARE));
     /** A circle on each profile, Liked or Favorites grid cell, to pick posts and save them in one run (#27). */
     public static final BooleanSetting PICK_GRID_VIDEOS = new BooleanSetting("pick_grid_videos", FALSE);
     /** Delete on the picking bar while every picked post is your own, to delete them in one run (#487). */

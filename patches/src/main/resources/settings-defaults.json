@@ -55,6 +55,7 @@
       "save_story",
       "save_story_from_share",
       "save_story_pick",
+      "live_photo_story_save",
       "pick_grid_videos",
       "delete_picked_posts",
       "save_whole_profile",
@@ -5190,6 +5191,12 @@
       "key": "live_name_alerts_listen",
       "type": "boolean",
       "default": false
+    },
+    "live_photo_story_save": {
+      "field": "LIVE_PHOTO_STORY_SAVE",
+      "key": "live_photo_story_save",
+      "type": "string",
+      "default": "motion_photo"
     },
     "live_preview_no_highlight": {
       "field": "LIVE_PREVIEW_NO_HIGHLIGHT",

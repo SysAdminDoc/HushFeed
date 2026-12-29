@@ -4211,3 +4211,8 @@ Only ones that fill the screen,Chỉ video đầy màn hình
 None go under,Không video nào tràn xuống dưới
 "Which videos run on under the see-through bar on the main feed. Only ones that fill the screen keeps a shorter video between the status bar and the tabs, the way TikTok shows it on an iPhone. None go under leaves every video where a solid bar has it, and only the bar turns see-through. Needs See-through bottom bar.","Những video nào trên bảng tin chính tràn xuống dưới thanh trong suốt. ""Chỉ video đầy màn hình"" giữ video ngắn hơn nằm giữa thanh trạng thái và các thẻ, giống cách TikTok hiển thị trên iPhone. ""Không video nào tràn xuống dưới"" để mọi video ở đúng chỗ như với thanh thường, và chỉ thanh trở nên trong suốt. Yêu cầu bật Thanh dưới cùng trong suốt."
 "Hide the Promote banner, bubble and button on videos you posted, the Promote prompt TikTok shows right after you post, and Increase views in their share sheet.","Ẩn biểu ngữ, bong bóng và nút Promote trên các video bạn đã đăng, lời mời Promote mà TikTok hiện ngay sau khi bạn đăng, và nút Promote trong bảng chia sẻ của chúng."
+Live Photo stories save as,Lưu tin ảnh động dưới dạng
+Still only,Chỉ ảnh tĩnh
+Still and clip,Ảnh tĩnh và clip
+Motion Photo,Ảnh chuyển động
+A Motion Photo is one picture that plays its moment in Google Photos and Samsung Gallery. Still and clip saves an MP4 beside the picture.,Ảnh chuyển động là một ảnh phát lại khoảnh khắc của nó trong Google Photos và Thư viện Samsung. Ảnh tĩnh và clip lưu một tệp MP4 bên cạnh ảnh.

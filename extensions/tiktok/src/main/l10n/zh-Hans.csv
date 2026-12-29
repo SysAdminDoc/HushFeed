@@ -4211,3 +4211,8 @@ Only ones that fill the screen,仅填满屏幕的
 None go under,都不延伸到栏下
 "Which videos run on under the see-through bar on the main feed. Only ones that fill the screen keeps a shorter video between the status bar and the tabs, the way TikTok shows it on an iPhone. None go under leaves every video where a solid bar has it, and only the bar turns see-through. Needs See-through bottom bar.",在主信息流中，哪些视频延伸到透明栏下。“仅填满屏幕的”会让较短的视频停在状态栏和选项卡之间，就像 TikTok 在 iPhone 上显示的那样。“都不延伸到栏下”会让每个视频留在普通底栏时的位置，只有底栏变透明。需要透明底栏.
 "Hide the Promote banner, bubble and button on videos you posted, the Promote prompt TikTok shows right after you post, and Increase views in their share sheet.",隐藏你发布的视频上的 Promote 横幅、气泡和按钮、你发布后 TikTok 立即显示的 Promote 提示，以及这些视频分享面板中的 Promote 按钮.
+Live Photo stories save as,实况照片快拍保存为
+Still only,仅静态照片
+Still and clip,静态照片和片段
+Motion Photo,动态照片
+A Motion Photo is one picture that plays its moment in Google Photos and Samsung Gallery. Still and clip saves an MP4 beside the picture.,动态照片是一张在 Google 相册和三星相册中播放其瞬间的照片。“静态照片和片段”会在照片旁边保存一个 MP4.

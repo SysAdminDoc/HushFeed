@@ -706,6 +706,15 @@
           "values": null
         },
         {
+          "key": "live_photo_story_save",
+          "title": "Default: live photo story save",
+          "description": null,
+          "required": false,
+          "type": "kotlin.String",
+          "default": "motion_photo",
+          "values": null
+        },
+        {
           "key": "pick_grid_videos",
           "title": "Default: pick grid videos",
           "description": null,

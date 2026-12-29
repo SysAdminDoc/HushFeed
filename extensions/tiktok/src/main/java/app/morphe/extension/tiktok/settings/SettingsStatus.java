@@ -1437,6 +1437,9 @@ public class SettingsStatus {
     public static void enableNoScreenCaptureDetection() { noScreenCaptureDetectionEnabled = true; }
     public static boolean noLoginRequirementEnabled = false;
     public static void enableNoLoginRequirement() { noLoginRequirementEnabled = true; }
+    /** Watch LIVEs signed out: a LIVE entry's signed-out branch asks the extension first (#823). */
+    public static boolean liveSignedOutEnabled = false;
+    public static void enableLiveSignedOut() { liveSignedOutEnabled = true; }
     public static boolean googleLoginFixEnabled = false;
     public static void enableGoogleLoginFix() { googleLoginFixEnabled = true; }
     public static boolean spotifyLoginFixEnabled = false;

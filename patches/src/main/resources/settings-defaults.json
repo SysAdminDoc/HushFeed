@@ -313,6 +313,9 @@
       "morphe_debug_stacktrace",
       "morphe_debug_toast_on_error"
     ],
+    "Disable login requirement": [
+      "live_signed_out"
+    ],
     "Disable telemetry": [
       "disable_analytics"
     ],
@@ -5270,6 +5273,12 @@
     "live_share_menu": {
       "field": "LIVE_SHARE_MENU",
       "key": "live_share_menu",
+      "type": "boolean",
+      "default": false
+    },
+    "live_signed_out": {
+      "field": "LIVE_SIGNED_OUT",
+      "key": "live_signed_out",
       "type": "boolean",
       "default": false
     },

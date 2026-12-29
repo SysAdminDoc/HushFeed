@@ -49,7 +49,7 @@ public final class PlaybackPreferenceCategory extends ConditionalPreferenceCateg
                 || SettingsStatus.autoAdvanceEnabled || SettingsStatus.videoFitEnabled
                 || SettingsStatus.fullScreenHoldEnabled || SettingsStatus.fullScreenNextVideosEnabled
                 || SettingsStatus.storyControlsEnabled
-                || SettingsStatus.liveControlsEnabled
+                || SettingsStatus.liveControlsEnabled || SettingsStatus.liveSignedOutEnabled
                 || SettingsStatus.feedMuteEnabled || SettingsStatus.keepPulledSoundsEnabled
                 || SettingsStatus.originalAudioEnabled
                 || SettingsStatus.backgroundPlayEnabled || SettingsStatus.pictureInPictureEnabled
@@ -141,6 +141,7 @@ public final class PlaybackPreferenceCategory extends ConditionalPreferenceCateg
         // picked up where you left it.
         if (SettingsStatus.commentToolsEnabled || SettingsStatus.fullScreenHoldEnabled
                 || SettingsStatus.storyControlsEnabled || SettingsStatus.liveControlsEnabled
+                || SettingsStatus.liveSignedOutEnabled
                 || SettingsStatus.stopVideoLoopingEnabled || SettingsStatus.resumeVideoAfterScrollEnabled
                 || SettingsStatus.keepForYouListEnabled) {
             addPreference(new SectionHeadingPreference(context, "Staying on a video"));
@@ -170,6 +171,12 @@ public final class PlaybackPreferenceCategory extends ConditionalPreferenceCateg
                     "Show the like count under the like button on someone else's story, when "
                             + "TikTok sends it. Your own like adds to it.",
                     Settings.STORY_LIKE_COUNT));
+        }
+        if (SettingsStatus.liveSignedOutEnabled) {
+            addPreference(new TogglePreference(context, "Watch LIVEs signed out",
+                    "While you're signed out, a LIVE you tap opens on tiktok.com in your browser "
+                            + "instead of TikTok's sign-in screen. Signed in, LIVEs open as usual.",
+                    Settings.LIVE_SIGNED_OUT));
         }
         if (SettingsStatus.liveControlsEnabled) {
             addPreference(new TogglePreference(context, "Stop LIVE previews opening by themselves",

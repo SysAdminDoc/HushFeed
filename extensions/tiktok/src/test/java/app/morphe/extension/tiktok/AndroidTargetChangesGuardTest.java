@@ -173,7 +173,12 @@ public class AndroidTargetChangesGuardTest {
 
     static {
         REVIEWED_ADDRESSES.put("https://www.tiktok.com/@",
-                "not fetched: built for an ACTION_SEND extra handed to another installed app");
+                "not fetched: built for an ACTION_SEND extra handed to another installed app, and "
+                        + "finished as a host's LIVE page for an ACTION_VIEW intent sent to the "
+                        + "phone's browser by name (Watch LIVEs signed out)");
+        REVIEWED_ADDRESSES.put("https://www.tiktok.com/live",
+                "not fetched: the LIVE feed's page for an ACTION_VIEW intent sent to the phone's "
+                        + "browser, and the address the default browser is looked up with");
         REVIEWED_ADDRESSES.put("https://www.tiktok.com/music/x-",
                 "not fetched: built for the clipboard");
         REVIEWED_ADDRESSES.put("https://music.youtube.com/search?q=",

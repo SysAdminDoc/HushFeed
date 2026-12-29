@@ -313,6 +313,9 @@
       "DEBUG_STACKTRACE",
       "DEBUG_TOAST_ON_ERROR"
     ],
+    "Disable login requirement": [
+      "LIVE_SIGNED_OUT"
+    ],
     "Disable telemetry": [
       "DISABLE_ANALYTICS"
     ],

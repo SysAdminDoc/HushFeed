@@ -3970,7 +3970,7 @@
     },
     {
       "name": "Disable login requirement",
-      "description": "Stops TikTok from forcing you to sign in before you can keep browsing. Works as soon as you patch it in, with no switch.",
+      "description": "Stops TikTok from forcing you to sign in before you can keep browsing. Works as soon as you patch it in, with no switch. Watch LIVEs signed out under Playback opens a LIVE's web page in your browser while you're signed out.",
       "category": "Settings",
       "use": true,
       "dependencies": [
@@ -4004,7 +4004,17 @@
           ]
         }
       ],
-      "options": []
+      "options": [
+        {
+          "key": "live_signed_out",
+          "title": "Default: live signed out",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        }
+      ]
     },
     {
       "name": "Disable screen capture detection",

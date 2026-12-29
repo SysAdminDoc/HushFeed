@@ -1109,6 +1109,7 @@
     "Share sheet tools": [
       "hide_share_channels",
       "keep_share_repost",
+      "keep_share_copy_link",
       "hide_share_actions",
       "share_action_layout",
       "long_press_action_layout",
@@ -5078,6 +5079,12 @@
     "keep_pulled_sounds": {
       "field": "KEEP_PULLED_SOUNDS",
       "key": "keep_pulled_sounds",
+      "type": "boolean",
+      "default": false
+    },
+    "keep_share_copy_link": {
+      "field": "KEEP_SHARE_COPY_LINK",
+      "key": "keep_share_copy_link",
       "type": "boolean",
       "default": false
     },

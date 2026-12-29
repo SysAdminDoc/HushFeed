@@ -899,6 +899,9 @@ public class Settings extends BaseSettings {
     /** With the Share via row hidden, its Repost stays in it (#622). */
     public static final BooleanSetting KEEP_SHARE_REPOST =
             new BooleanSetting("keep_share_repost", FALSE, false, Setting.parent(HIDE_SHARE_CHANNELS));
+    /** With the Share via row hidden, its Copy link stays in it (#815). */
+    public static final BooleanSetting KEEP_SHARE_COPY_LINK =
+            new BooleanSetting("keep_share_copy_link", FALSE, false, Setting.parent(HIDE_SHARE_CHANNELS));
     public static final BooleanSetting HIDE_SHARE_ACTIONS = new BooleanSetting("hide_share_actions", FALSE);
     /** TikTok's Not interested action (key dislike) leaves the share sheet's actions row (#580). */
     public static final BooleanSetting HIDE_SHARE_NOT_INTERESTED = new BooleanSetting("hide_share_not_interested", FALSE);

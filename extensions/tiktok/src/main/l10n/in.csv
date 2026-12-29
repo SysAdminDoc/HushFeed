@@ -959,6 +959,8 @@ Remove sponsored videos and the ad cards TikTok inserts into feeds.,Hapus video 
 Hide the Share via row.,Sembunyikan baris Bagikan lewat.
 Keep Repost,Pertahankan Posting ulang
 "With Hide sharing apps on, Repost stays in the Share via row and only the apps go.","Saat Sembunyikan aplikasi berbagi aktif, Posting ulang tetap ada di baris Bagikan lewat dan hanya aplikasinya yang hilang."
+Keep Copy link,Pertahankan Salin tautan
+"With Hide sharing apps on, Copy link stays in the Share via row and only the apps go.","Saat Sembunyikan aplikasi berbagi aktif, Salin tautan tetap ada di baris Bagikan lewat dan hanya aplikasinya yang hilang."
 Hide the actions row of the share sheet.,Sembunyikan baris aksi di menu bagikan.
 Cuts the tracking bits out of links you share.,Menghapus bagian pelacak dari tautan yang kamu bagikan.
 Remove watermark,Hapus tanda air

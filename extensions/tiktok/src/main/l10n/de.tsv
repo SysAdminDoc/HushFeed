@@ -979,6 +979,9 @@ Hide the Share via row.	Die Zeile „Teilen über“ ausblenden.
 # context: Share sheet page: a switch under Hide sharing apps that keeps TikTok's Repost button in the hidden Share via row (#622)
 Keep Repost	Repost behalten
 With Hide sharing apps on, Repost stays in the Share via row and only the apps go.	Wenn Apps zum Teilen ausblenden an ist, bleibt Repost in der Zeile „Teilen über“ und nur die Apps verschwinden.
+# context: Share sheet page: a switch under Hide sharing apps that keeps TikTok's Copy link button in the hidden Share via row (#815). Use TikTok's own label for Copy link in this language
+Keep Copy link	Link kopieren behalten
+With Hide sharing apps on, Copy link stays in the Share via row and only the apps go.	Wenn Apps zum Teilen ausblenden an ist, bleibt Link kopieren in der Zeile „Teilen über“ und nur die Apps verschwinden.
 Hide the actions row of the share sheet.	Die Aktionszeile des Teilen-Menüs ausblenden.
 Cuts the tracking bits out of links you share.	Entfernt die Tracking-Teile aus Links, die du teilst.
 Remove watermark	Wasserzeichen entfernen

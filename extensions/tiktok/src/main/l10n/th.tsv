@@ -979,6 +979,9 @@ Hide the Share via row.	ซ่อนแถว "แชร์ผ่าน"
 # context: Share sheet page: a switch under Hide sharing apps that keeps TikTok's Repost button in the hidden Share via row (#622)
 Keep Repost	เก็บปุ่มรีโพสต์ไว้
 With Hide sharing apps on, Repost stays in the Share via row and only the apps go.	เมื่อเปิดซ่อนแอปสำหรับแชร์ ปุ่มรีโพสต์จะยังอยู่ในแถว "แชร์ผ่าน" และซ่อนเฉพาะแอป
+# context: Share sheet page: a switch under Hide sharing apps that keeps TikTok's Copy link button in the hidden Share via row (#815). Use TikTok's own label for Copy link in this language
+Keep Copy link	เก็บปุ่มคัดลอกลิงก์ไว้
+With Hide sharing apps on, Copy link stays in the Share via row and only the apps go.	เมื่อเปิดซ่อนแอปสำหรับแชร์ ปุ่มคัดลอกลิงก์จะยังอยู่ในแถว "แชร์ผ่าน" และซ่อนเฉพาะแอป
 Hide the actions row of the share sheet.	ซ่อนแถวการดำเนินการของเมนูแชร์
 Cuts the tracking bits out of links you share.	ตัดพารามิเตอร์ติดตามออกจากลิงก์ที่คุณแชร์
 Remove watermark	ลบลายน้ำ

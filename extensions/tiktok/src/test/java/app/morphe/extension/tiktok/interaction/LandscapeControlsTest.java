@@ -281,8 +281,11 @@ public class LandscapeControlsTest {
 
     private static final class Controls {
         int restores;
+        int kept;
         Mode state;
         public void show() { restores++; }
+        // Drops the pending hide that would take shown controls away three seconds later.
+        public void Bb3(boolean drop) { if (drop) kept++; }
         // The setter and its delayed look-alike, as 48.4.2 names them.
         public void Fb3(Mode mode) { state = mode; }
         public void Eb3(Mode mode, long delay) { throw new AssertionError("not the setter"); }
@@ -324,7 +327,10 @@ public class LandscapeControlsTest {
         assertEquals(0, current.model.restores);
         assertTrue(panel.getChildAt(1).performClick());
         assertEquals(1, current.model.restores);
+        // #732: shown behind the open menu, they stay until a tap instead of TikTok's 3 s timer.
+        assertEquals(1, current.model.kept);
         assertEquals(0, next.model.restores);
+        assertEquals(0, next.model.kept);
         assertFalse(Settings.FULL_SCREEN_CLEAR.get());
         // Back on: only the current video's controls go, straight to TikTok's full clean.
         assertTrue(panel.getChildAt(1).performClick());

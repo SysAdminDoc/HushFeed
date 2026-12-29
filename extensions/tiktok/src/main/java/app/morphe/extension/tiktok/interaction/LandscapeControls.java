@@ -23,6 +23,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
 
+import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.Utils;
 import app.morphe.extension.shared.diagnostics.HookStatus;
 import app.morphe.extension.tiktok.blockauthor.Reflect;
@@ -136,13 +137,19 @@ public final class LandscapeControls {
         CELLS.put(view, new Controls(cell, model, show));
     }
 
-    /** Shows the current video's controls, or with {@code clear} hides them the way Clear display does. */
-    private static boolean restore(Context context, boolean clear) {
+    /**
+     * Shows the current video's controls, or with {@code clear} hides them the way Clear display
+     * does, and says what it did. TikTok's landscape player has no lasting clear mode: it rests
+     * with the controls hidden and a tap, the menu or a comment shows them for three seconds. So
+     * Clear display hides them now, and leaving it shows them until the next tap on the video
+     * instead of letting that timer hide them behind the open menu (#732).
+     */
+    private static String restore(Context context, boolean clear) {
         try {
             Activity activity = viewer(context);
-            if (activity == null) return false;
+            if (activity == null) return "the landscape viewer isn't showing";
             Aweme current = currentPost(activity);
-            if (current == null || current.getAid() == null || current.getAid().isEmpty()) return false;
+            if (current == null || current.getAid() == null || current.getAid().isEmpty()) return "no current video";
             // The viewer loses focus while the menu is open. Match the attached cell by window
             // and post, even when all its controls are currently hidden.
             View root = activity.getWindow().getDecorView();
@@ -156,16 +163,40 @@ public final class LandscapeControls {
                 if (!(post instanceof Aweme clip) || !current.getAid().equals(clip.getAid())) continue;
                 Object model = Reflect.required(cell, controls.model, FAMILY);
                 if (model == null) continue;
-                if (clear) return fullClean(model);
+                if (clear) return fullClean(model) ? "controls hidden" : "TikTok's clean mode setter is missing";
                 Method show = Reflect.requiredMethod(model.getClass(), controls.show, FAMILY);
-                if (show == null) return false;
+                if (show == null) return "TikTok's show controls call is missing";
                 show.invoke(model);
-                return true;
+                return keepShown(model) ? "controls shown until a tap on the video"
+                        : "controls shown for TikTok's three seconds";
             }
+            return "no landscape cell for the current video";
         } catch (ReflectiveOperationException | RuntimeException | LinkageError failure) {
             HookStatus.threw(FAMILY, clear ? "clear landscape controls" : "restore landscape controls", failure);
+            return "failed, see the hook status";
         }
-        return false;
+    }
+
+    /**
+     * Cancels the timer that hides shown controls again, through the view model's one method
+     * taking just a boolean (48.4.2 {@code Bb3}, which drops the pending hide).
+     */
+    private static boolean keepShown(Object model) throws ReflectiveOperationException {
+        Method cancel = null;
+        for (Method method : model.getClass().getDeclaredMethods()) {
+            Class<?>[] takes = method.getParameterTypes();
+            if (method.getReturnType() != void.class || takes.length != 1 || takes[0] != boolean.class
+                    || java.lang.reflect.Modifier.isStatic(method.getModifiers())) continue;
+            if (cancel != null) return false;
+            cancel = method;
+        }
+        if (cancel == null) {
+            HookStatus.missingMember(FAMILY, "method", model.getClass().getName(), "(Z)V");
+            return false;
+        }
+        cancel.setAccessible(true);
+        cancel.invoke(model, true);
+        return true;
     }
 
     /**
@@ -249,7 +280,8 @@ public final class LandscapeControls {
                 if (pagers.size() > 1) return;
                 boolean clear = !Settings.FULL_SCREEN_CLEAR.get();
                 Settings.FULL_SCREEN_CLEAR.save(clear);
-                restore(v.getContext(), clear);
+                String did = restore(v.getContext(), clear);
+                Logger.printDebug(() -> "Landscape Clear display turned " + (clear ? "on" : "off") + ": " + did);
                 toggle.setText(clearLabel());
             });
             bar.addView(toggle, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, height));

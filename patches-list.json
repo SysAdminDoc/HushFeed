@@ -2661,6 +2661,15 @@
           "values": null
         },
         {
+          "key": "comment_plain_mentions",
+          "title": "Default: comment plain mentions",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
           "key": "fold_long_comments",
           "title": "Default: fold long comments",
           "description": null,
@@ -14993,6 +15002,15 @@
         {
           "key": "seekbar_big_handle",
           "title": "Default: seekbar big handle",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "seekbar_smooth",
+          "title": "Default: seekbar smooth",
           "description": null,
           "required": false,
           "type": "kotlin.Boolean",

@@ -136,8 +136,9 @@ public final class GalleryVideoPreview implements View.OnAttachStateChangeListen
         }
         GalleryVideoPreview host = live.get();
         if (host != null && host.activity == activity && host.visible()) return false;
-        // The camera surface can stay visible when TikTok hides the record controls.
-        Object controls = Reflect.invoke(owner, "LJJLIL");
+        // The camera surface can stay visible when TikTok hides the record controls, the panel the
+        // scene finds by its id (48.3.3's LJJLJLI; LJJLIIJ is the whole root, always shown).
+        Object controls = Reflect.invoke(owner, "LJJLL");
         if (!(controls instanceof View scene) || !scene.isShown() || scene.getAlpha() <= 0
                 || scene.getWindowToken() != root.getWindowToken() || !scene.getGlobalVisibleRect(bounds)
                 || Reflect.readField(owner, "LLLLIILL") != root) return false;

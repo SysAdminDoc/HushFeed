@@ -16,9 +16,9 @@ extensions/tiktok/src/main/java/app/morphe/extension/tiktok/blockauthor/FeedVisi
 extensions/tiktok/src/main/java/app/morphe/extension/tiktok/blockauthor/FeedVisibility.java|rvm
 extensions/tiktok/src/main/java/app/morphe/extension/tiktok/blockauthor/FeedVisibility.java|yl4
 extensions/tiktok/src/main/java/app/morphe/extension/tiktok/camera/GalleryVideoPreview.java|LIZJ
-extensions/tiktok/src/main/java/app/morphe/extension/tiktok/camera/GalleryVideoPreview.java|LJJLIL
 extensions/tiktok/src/main/java/app/morphe/extension/tiktok/camera/GalleryVideoPreview.java|LLLLIILL
 extensions/tiktok/src/main/java/app/morphe/extension/tiktok/camera/GalleryVideoPreview.java|LLLLLL
+extensions/tiktok/src/main/java/app/morphe/extension/tiktok/camera/GalleryVideoPreview.java|LJJLL
 extensions/tiktok/src/main/java/app/morphe/extension/tiktok/captions/CaptionStyle.java|g1k
 extensions/tiktok/src/main/java/app/morphe/extension/tiktok/captions/CaptionStyle.java|g1r
 extensions/tiktok/src/main/java/app/morphe/extension/tiktok/cleardisplay/RememberClearDisplayPatch.java|LIZ

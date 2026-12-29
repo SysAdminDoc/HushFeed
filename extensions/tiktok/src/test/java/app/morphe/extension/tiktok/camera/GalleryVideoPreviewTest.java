@@ -70,7 +70,7 @@ public class GalleryVideoPreviewTest {
         FrameLayout view;
         View LLLLIILL;
         State LLLLLL = new State();
-        FrameLayout LJJLIL() { return view; }
+        FrameLayout LJJLL() { return view; }
     }
 
     static final class State {

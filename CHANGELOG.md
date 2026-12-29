@@ -33,6 +33,7 @@ Every Hushfeed release, newest first.
 
 ### Bug Fixes
 
+* Previewing a video from your gallery works on the camera screen now, not just on the LIVE setup screen. Hushfeed couldn't tell whether the camera's record controls were showing, so it never started the preview there.
 * A sound whose title has `: * ? " < > |` in it saves now. `Original sound` and `Save sound` name the file after the sound, kept those characters, and the save failed with "That file name can't be saved" for a title like "What Was I Made For?". They become `_` in the file name, and the same goes for a creator folder or profile save named after a display name.
 * `Hide Promote offers on your videos` hides the Promote bubble that pops up over a video you posted, too. It kept showing even after the post was up (#695).
 * The three-dot menu in landscape keeps its Clear display row after you leave Clear display. It reads `Clear display` then and turns it back on, where before the row went away and only the settings page could bring it back (#732).

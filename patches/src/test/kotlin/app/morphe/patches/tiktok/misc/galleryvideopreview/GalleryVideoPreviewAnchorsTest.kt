@@ -109,6 +109,35 @@ class GalleryVideoPreviewAnchorsTest {
         }
     }
 
+    /**
+     * The extension asks the scene for its record controls and the LIVE page whether it's in
+     * front, both by name. The camera's getter stayed on 48.3.2's LJJLIL through two retargets,
+     * which neither 48.3.3 nor 48.4.2 has, so the preview never started on the camera screen.
+     */
+    @Test
+    fun `the preview's reflected scene and LIVE page getters exist on the declared build`() {
+        val repo = if (File("src/main/kotlin").isDirectory) File("..") else File(".")
+        val source = File(repo, "extensions/tiktok/src/main/java/app/morphe/extension/tiktok/camera/GalleryVideoPreview.java").readText()
+        val controls = Regex("""Object controls = Reflect\.invoke\(owner, "(\w+)"\)""").find(source)?.groupValues?.get(1)
+            ?: throw AssertionError("the preview no longer reads the record controls")
+        val front = Regex("""Boolean\.TRUE\.equals\(Reflect\.invoke\(owner, "(\w+)"\)\)""").find(source)?.groupValues?.get(1)
+            ?: throw AssertionError("the preview no longer asks the LIVE page")
+        Fixtures.forEachDeclared { apk ->
+            val dex = Fixtures.dexContainer(apk)
+            val classes = dex.dexEntryNames.asSequence().flatMap { dex.getEntry(it)!!.dexFile.classes.asSequence() }
+                .associateBy { it.type }
+            // Reflect.method climbs the superclasses and takes the first no-argument method of that name.
+            fun getter(owner: String, name: String) = generateSequence(classes[owner]) { classes[it.superclass ?: ""] }
+                .firstNotNullOfOrNull { type -> type.methods.firstOrNull { it.name == name && it.parameterTypes.isEmpty() } }
+            val panel = getter(SCENE, controls) ?: throw AssertionError("${apk.name}: $SCENE has no $controls()")
+            assertEquals(apk.name, "Landroid/widget/FrameLayout;", panel.returnType)
+            assertTrue("${apk.name}: $controls() is the panel found by its id, not the root",
+                panel.implementation!!.instructions.any { it.getReference<MethodReference>()?.name == "findViewById" })
+            val shown = getter(LIVE, front) ?: throw AssertionError("${apk.name}: $LIVE has no $front()")
+            assertEquals(apk.name, "Z", shown.returnType)
+        }
+    }
+
     private fun MutableMethod.code() = implementation?.instructions?.filter { it.opcode != Opcode.NOP }.orEmpty()
 
     private fun hosts(apk: File): Map<String, List<MutableMethod>> {

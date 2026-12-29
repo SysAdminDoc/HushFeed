@@ -1199,6 +1199,9 @@
     "Skip passkey sign-in": [
       "SKIP_PASSKEY_SIGN_IN"
     ],
+    "Skip sponsor reads": [
+      "SKIP_SPONSOR_READS"
+    ],
     "Skip the splash ad": [
       "SKIP_SPLASH_AD"
     ],

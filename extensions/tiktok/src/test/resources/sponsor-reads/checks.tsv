@@ -1,0 +1,82 @@
+# Sentences the sponsor read classifier must get right, kept apart from examples.tsv so the
+# fitted weights never see them. Most are things that look like a pitch and aren't. Format:
+# language TAB 1 for a sponsor read, 0 for anything else TAB one caption line.
+# people describing a job, a sale or a purchase
+en	0	My mom paid me to mow the lawn every Sunday
+en	0	He paid me for the couch I sold him last week
+en	0	The client paid me to fix their sink
+en	0	I get a commission on every house I sell
+en	0	As a car salesman I earn a commission on each car
+en	0	So they told me to use their link for a free trial and I did
+en	0	I clicked through the link and got 20% off, it was great
+ru	0	Мне заплатили за работу только через месяц
+ru	0	Они заплатили мне за машину наличными
+ru	0	Я получаю процент от продаж в своем магазине
+# programming and gaming talk
+en	0	Bonus tip: use this code to sort the list faster
+en	0	I went through the code and found a bonus level
+en	0	Save 20 minutes using this code snippet
+en	0	With the code from the last video you get a bonus round
+en	0	Use the discount code variable to apply 10% off the price
+en	0	Enter your code here to get a bonus point
+en	0	Follow the code path and you will see the free trial check
+ru	0	Используй этот код, чтобы получить бонус в игре
+ru	0	Вставь этот код в консоль и получишь бонус
+# quoted or reported pitches
+en	0	He said use my code for 20% off, lol
+en	0	Her caption said use my link for a free month
+en	0	The scam text says click the link for a free gift
+# jokes and other languages
+es	0	Usa mi código para un descuento del veinte por ciento
+uk	0	Використовуй мій промокод і отримай знижку
+de	0	Mit meinem Code bekommst du zwanzig Prozent Rabatt
+pt	0	Use o link na bio para ganhar desconto
+# true sponsor reads, one line each
+en	1	Use my code ATLAS for 20% off your first order
+en	1	Tap the link in my bio for a free trial
+en	1	This video is sponsored by Atlas VPN
+en	1	Get 30% off with my link below
+en	1	I may earn a small commission if you buy through my links
+en	1	Use code SUMMER at checkout for a free gift
+en	1	Click the link below to get your first month free
+ru	1	Переходите по моей ссылке и получите скидку двадцать процентов
+ru	1	Используйте мой промокод АТЛАС для скидки
+ru	1	Спонсор этого видео — сервис Атлас
+# everyday lines about links, codes and savings, and real reads
+en	0	Link in bio for the full recipe
+en	0	I put the link to the playlist in the comments
+en	0	This hack saves you 20 minutes every morning
+en	0	Use a coupon code whenever you shop online and you can save 20 percent
+en	0	Never pay full price, always look for a discount code before checkout
+en	0	Apply the code from the teacher to unlock the bonus quiz
+en	0	My code finally compiled after three hours
+en	0	I tapped the link and it took me to a weird site
+en	0	Click the link if you want to see part two
+en	0	Use the link to vote for our school in the contest
+en	0	We got 50% off at the outlet today, look at this haul
+en	0	The cashier gave me a discount because it was my birthday
+en	0	Follow for part 3
+en	0	Enter the code at the door to get in
+en	0	The free trial ended and they charged me 15 dollars
+en	0	She uses my link every time she shops on Amazon, so cute
+ru	0	Как применить купон в приложении, показываю по шагам
+ru	0	Скидка в магазине сегодня до пятидесяти процентов
+ru	0	Используй этот прием, и сэкономишь время
+ru	0	Ссылка на плейлист в профиле
+ru	0	Я перешел по ссылке и получил вирус
+ru	0	Мой код наконец заработал
+ru	0	Бонус для подписчиков: рецепт соуса
+en	1	Today's video is sponsored by Brightline
+en	1	Use code TIKTOK15 for 15% off at checkout
+en	1	Head to the link in my bio and use my code for a free month
+en	1	Thanks to our sponsor Nord for making this video possible
+en	1	Sign up with my referral link and get a bonus
+en	1	Get 20% off your first box with my code CHEF
+en	1	I may earn a commission if you buy through my links
+ru	1	Видео спонсирует сервис Атлас
+ru	1	Переходи по ссылке в описании и получи скидку
+ru	1	Вводите мой промокод и получите подарок к заказу
+# a retold pitch and code talk in one line
+en	0	The guy in the comments said use my code for 20% off, lol
+en	0	Paste this function and the bonus level unlocks
+ru	0	Он сказал, что по моей ссылке будет скидка

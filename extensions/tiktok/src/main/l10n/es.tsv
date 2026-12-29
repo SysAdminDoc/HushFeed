@@ -3312,6 +3312,12 @@ Skips the part of a video where a caption line has a word from Promo words, like
 Promo words	Palabras promocionales
 Separate words or phrases with commas, like casino, promo code. Capital letters don't matter, and "a" & "b" or "a" !& "b" work as they do for Blocked caption words.	Separa palabras o frases con comas, como casino, promo code. Las mayúsculas no importan, y "a" & "b" o "a" !& "b" funcionan igual que en Palabras bloqueadas en las descripciones.
 Skipped a promo line	Se saltó una línea promocional
+# context: Feed filter settings row title, under Promo words: skips the part of a video where its captions read out a sponsor message
+Skip sponsor reads	Saltar menciones de patrocinadores
+# context: Summary of the row above; Promo words is the row just above it, Undo the button on the banner that brings the skipped part back
+Skips the part of a video where its English or Russian captions read out a sponsor message or ask you to use a promo code or link, and shows Undo. It works without Promo words. It can miss a read or skip the wrong part, and a video without captions plays as usual.	Salta la parte de un video en la que sus subtítulos en inglés o ruso leen un mensaje de un patrocinador o te piden usar un código promocional o un enlace, y muestra Deshacer. Funciona sin Palabras promocionales. Puede pasar por alto una mención o saltar la parte equivocada, y un video sin subtítulos se reproduce como siempre.
+# context: Banner text after a sponsor read was skipped, shown with Undo
+Skipped a sponsor read	Se saltó una mención de patrocinador
 Country and date text size	Tamaño del texto del país y la fecha
 Use 0 for the usual size or %1$d to %2$d for the country and date, beside the name or under the caption.	Usa 0 para el tamaño habitual o de %1$d a %2$d para el país y la fecha junto al nombre o debajo de la descripción.
 Post date's size	Tamaño de la fecha de publicación

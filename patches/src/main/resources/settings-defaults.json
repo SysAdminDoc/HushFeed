@@ -1199,6 +1199,9 @@
     "Skip passkey sign-in": [
       "skip_passkey_sign_in"
     ],
+    "Skip sponsor reads": [
+      "skip_sponsor_reads"
+    ],
     "Skip the splash ad": [
       "skip_splash_ad"
     ],
@@ -6883,6 +6886,12 @@
     "skip_splash_ad": {
       "field": "SKIP_SPLASH_AD",
       "key": "skip_splash_ad",
+      "type": "boolean",
+      "default": false
+    },
+    "skip_sponsor_reads": {
+      "field": "SKIP_SPONSOR_READS",
+      "key": "skip_sponsor_reads",
       "type": "boolean",
       "default": false
     },

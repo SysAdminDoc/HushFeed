@@ -23,6 +23,7 @@ import app.morphe.extension.tiktok.feedfilter.KeywordRules;
 import app.morphe.extension.tiktok.interaction.FeedSeek;
 import app.morphe.extension.tiktok.settings.L10n;
 import app.morphe.extension.tiktok.settings.Settings;
+import app.morphe.extension.tiktok.settings.SettingsStatus;
 
 /**
  * Skip promo lines (#493): skips the part of a video where a caption line holds a word from the
@@ -35,10 +36,16 @@ import app.morphe.extension.tiktok.settings.Settings;
  * skip. When a tick lands inside a stretch the player moves to its end. Undo moves back to its
  * start and lets that stretch play. A video with no captions, or none that match, plays as usual,
  * and so does everything while the switch is off, the list is empty or Hushfeed is paused.
+ *
+ * <p>Skip sponsor reads (#853), the optional patch's own switch, adds the lines {@link SponsorReads}
+ * finds, with or without Promo words and with Skip promo lines off. Nothing reads a caption while
+ * neither asks for it.
  */
 @SuppressWarnings("unused")
 public final class PromoSkip {
     private static final String HOOK_FAMILY = "promo skip";
+    /** What a stretch Skip sponsor reads found carries as its rule. */
+    static final String SPONSOR_READ = "sponsor read";
     /** Lines this close together are one stretch. */
     static final long JOIN_GAP_MS = 400;
     /** How long a skip waits for its own seek to land before the same stretch can skip again. */
@@ -52,11 +59,18 @@ public final class PromoSkip {
         final long startMs;
         final long endMs;
         final String rule;
+        /** Found by Skip sponsor reads rather than a Promo word, which its banner says. */
+        final boolean sponsorRead;
 
         Span(long startMs, long endMs, String rule) {
+            this(startMs, endMs, rule, false);
+        }
+
+        Span(long startMs, long endMs, String rule, boolean sponsorRead) {
             this.startMs = startMs;
             this.endMs = endMs;
             this.rule = rule;
+            this.sponsorRead = sponsorRead;
         }
     }
 
@@ -76,8 +90,10 @@ public final class PromoSkip {
 
     private static final class Video {
         final String id;
-        /** The list the stretches were found with. A changed list looks again. */
+        /** The list the stretches were found with, empty while Skip promo lines is off. A changed list looks again. */
         final String words;
+        /** Whether Skip sponsor reads was on. Turning it on or off looks again too. */
+        final boolean sponsorReads;
         volatile List<Span> spans;
         volatile boolean loading;
         int lookups;
@@ -85,13 +101,19 @@ public final class PromoSkip {
         volatile Span lastSkip;
         volatile long lastSkipAt;
 
-        Video(String id, String words) {
+        Video(String id, String words, boolean sponsorReads) {
             this.id = id;
             this.words = words;
+            this.sponsorReads = sponsorReads;
+        }
+
+        /** Whether this video's stretches were found with what's set now. */
+        boolean current(String id, String words, boolean sponsorReads) {
+            return this.id.equals(id) && this.words.equals(words) && this.sponsorReads == sponsorReads;
         }
 
         String key() {
-            return id + '\n' + words;
+            return id + '\n' + sponsorReads + '\n' + words;
         }
     }
 
@@ -116,11 +138,16 @@ public final class PromoSkip {
     public static void onProgress(Object controller, String sourceId, long position, long duration) {
         try {
             if (controller == null || sourceId == null || sourceId.isEmpty() || duration <= 0) return;
-            if (!active()) return;
-            String words = Settings.SKIP_PROMO_WORDS.get();
+            if (!active()) {
+                // A skip still on its way to the main thread is dropped with it.
+                current = null;
+                return;
+            }
+            String words = promoWords();
+            boolean sponsorReads = sponsorReads();
             Video video = current;
-            if (video == null || !video.id.equals(sourceId) || !video.words.equals(words)) {
-                video = new Video(sourceId, words);
+            if (video == null || !video.current(sourceId, words, sponsorReads)) {
+                video = new Video(sourceId, words, sponsorReads);
                 synchronized (SPANS) {
                     video.spans = SPANS.get(video.key());
                 }
@@ -143,10 +170,22 @@ public final class PromoSkip {
         }
     }
 
+    /** Something asks for the captions: Promo words with Skip promo lines on, or Skip sponsor reads. */
     private static boolean active() {
-        if (Utils.getContext() == null || !Settings.SKIP_PROMO_LINES.get()) return false;
+        if (Utils.getContext() == null) return false;
+        return !promoWords().trim().isEmpty() || sponsorReads();
+    }
+
+    /** The Promo words in use: the list while Skip promo lines is on, nothing while it's off. */
+    private static String promoWords() {
+        if (!Settings.SKIP_PROMO_LINES.get()) return "";
         String words = Settings.SKIP_PROMO_WORDS.get();
-        return words != null && !words.trim().isEmpty();
+        return words == null ? "" : words;
+    }
+
+    /** Skip sponsor reads (#853): its switch, only with the patch that adds it. */
+    private static boolean sponsorReads() {
+        return SettingsStatus.sponsorReadsEnabled && Settings.SKIP_SPONSOR_READS.get();
     }
 
     private static void load(Video video) {
@@ -157,7 +196,7 @@ public final class PromoSkip {
             try {
                 List<CaptionCues.Cue> cues = source.cues(video.id);
                 if (cues == null) return;
-                List<Span> found = spans(cues, KeywordRules.parse(video.words));
+                List<Span> found = spans(cues, KeywordRules.parse(video.words), video.sponsorReads);
                 synchronized (SPANS) {
                     SPANS.put(video.key(), found);
                 }
@@ -179,10 +218,11 @@ public final class PromoSkip {
 
     private static void skip(Object controller, Video video, Span span, long duration) {
         Utils.runOnMainThreadNowOrLater(() -> {
-            if (current != video) return;
+            // A switch or the list changed since the tick: that tick's stretches are stale.
+            if (current != video || !active() || !video.current(video.id, promoWords(), sponsorReads())) return;
             if (!seeker.seek(controller, span.endMs, duration)) return;
-            HookStatus.bound(HOOK_FAMILY, "skipped a promo line");
-            banner.show(L10n.t("Skipped a promo line"), () -> {
+            HookStatus.bound(HOOK_FAMILY, span.sponsorRead ? "skipped a sponsor read" : "skipped a promo line");
+            banner.show(L10n.t(span.sponsorRead ? "Skipped a sponsor read" : "Skipped a promo line"), () -> {
                 video.allowed.add(span);
                 if (current == video) seeker.seek(controller, span.startMs, duration);
             });
@@ -200,19 +240,32 @@ public final class PromoSkip {
 
     /** The stretches to skip: matching lines, with lines that nearly touch joined into one. */
     static List<Span> spans(List<CaptionCues.Cue> cues, List<KeywordRules.Rule> rules) {
+        return spans(cues, rules, false);
+    }
+
+    /**
+     * {@link #spans(List, List)} with the lines {@link SponsorReads} finds as well when
+     * {@code sponsorReads} is on. Two found lines join across a speaker's pause, a second at most.
+     */
+    static List<Span> spans(List<CaptionCues.Cue> cues, List<KeywordRules.Rule> rules, boolean sponsorReads) {
         List<Span> found = new ArrayList<>();
-        if (cues == null || rules == null || rules.isEmpty()) return found;
+        if (cues == null || rules == null || rules.isEmpty() && !sponsorReads) return found;
         List<CaptionCues.Cue> sorted = new ArrayList<>(cues);
         Collections.sort(sorted, (a, b) -> Long.compare(a.startMs, b.startMs));
+        boolean[] read = sponsorReads ? SponsorReads.detect(sorted, JOIN_GAP_MS) : null;
         Span open = null;
-        for (CaptionCues.Cue cue : sorted) {
-            KeywordRules.Rule rule = KeywordRules.firstMatch(rules, cue.text.replace('\n', ' '));
-            if (rule == null) continue;
-            if (open != null && cue.startMs <= open.endMs + JOIN_GAP_MS) {
-                open = new Span(open.startMs, Math.max(open.endMs, cue.endMs), open.rule);
+        for (int i = 0; i < sorted.size(); i++) {
+            CaptionCues.Cue cue = sorted.get(i);
+            KeywordRules.Rule rule = rules.isEmpty() ? null : KeywordRules.firstMatch(rules, cue.text.replace('\n', ' '));
+            boolean sponsor = read != null && read[i];
+            if (rule == null && !sponsor) continue;
+            long gap = sponsor && i > 0 && read[i - 1] ? SponsorReads.PAUSE_MS : JOIN_GAP_MS;
+            if (open != null && cue.startMs <= open.endMs + gap) {
+                open = new Span(open.startMs, Math.max(open.endMs, cue.endMs), open.rule, open.sponsorRead);
                 found.set(found.size() - 1, open);
             } else {
-                open = new Span(cue.startMs, cue.endMs, rule.entry());
+                open = rule != null ? new Span(cue.startMs, cue.endMs, rule.entry())
+                        : new Span(cue.startMs, cue.endMs, SPONSOR_READ, true);
                 found.add(open);
             }
         }

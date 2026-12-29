@@ -850,6 +850,8 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting SKIP_PROMO_LINES = new BooleanSetting("skip_promo_lines", FALSE);
     public static final StringSetting SKIP_PROMO_WORDS =
             new FeedRuleStringSetting("skip_promo_words", false);
+    /** Skip sponsor reads (#853): seek past English and Russian sponsor reads the captions spell out. */
+    public static final BooleanSetting SKIP_SPONSOR_READS = new BooleanSetting("skip_sponsor_reads", FALSE);
     public static final StringSetting BLOCKED_CREATORS =
             new FeedRuleStringSetting("blocked_creators", true);
     public static final StringSetting LOCAL_HIDDEN_CREATORS =

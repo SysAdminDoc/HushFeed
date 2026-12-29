@@ -31,6 +31,8 @@ public class SettingsStatus {
     public static void enableCaptionsAvailable() { captionsAvailableEnabled = true; }
     public static boolean promoSkipEnabled;
     public static void enablePromoSkip() { promoSkipEnabled = true; }
+    public static boolean sponsorReadsEnabled;
+    public static void enableSponsorReads() { sponsorReadsEnabled = true; }
     public static boolean screenCaptureEnabled;
     public static void enableScreenCapture() { screenCaptureEnabled = true; }
     // Volatile because FeatureGateLearnMode reads it before taking its monitor, on TikTok's own

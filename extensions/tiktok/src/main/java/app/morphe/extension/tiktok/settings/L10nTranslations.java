@@ -68,7 +68,7 @@ public final class L10nTranslations {
     }
 
     /** The language tags with a table, lower case, in the order they are tried. */
-    static final String[] LANGUAGES = {"ar", "az", "bg", "de", "es", "in", "it", "pt-rbr", "ru", "th", "tr", "vi", "zh-hans"};
+    static final String[] LANGUAGES = {"ar", "az", "bg", "de", "es", "in", "it", "pl", "pt-rbr", "ru", "th", "tr", "vi", "zh-hans"};
 
     /**
      * The table for one language tag, or null when nothing was translated into it.
@@ -92,6 +92,8 @@ public final class L10nTranslations {
                 return L10nTranslationsIn.TABLE;
             case "it":
                 return L10nTranslationsIt.TABLE;
+            case "pl":
+                return L10nTranslationsPl.TABLE;
             case "pt-rbr":
                 return L10nTranslationsPt_rBR.TABLE;
             case "ru":

@@ -445,7 +445,7 @@ public class ReleaseNotesTest {
     @Test
     public void everyTableTranslatesTheSameReleases() throws Exception {
         java.util.Set<String> expected = null;
-        for (String tag : new String[]{"ar", "az", "bg", "de", "es", "in", "it", "pt-rbr", "ru", "th", "tr", "vi",
+        for (String tag : new String[]{"ar", "az", "bg", "de", "es", "in", "it", "pl", "pt-rbr", "ru", "th", "tr", "vi",
                 "zh-hans"}) {
             java.util.Set<String> versions = versions(ReleaseNotesData.translated(tag));
             if (expected == null) expected = versions;

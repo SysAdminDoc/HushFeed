@@ -1,0 +1,669 @@
+## 0.90.0 (2026-12-23)
+
+* Zachowaj jakość, z jaką zaczął się Twój LIVE.
+* Otwórz aparat z menu po przytrzymaniu karty Główna.
+* Odśwież Dla Ciebie z menu po przytrzymaniu karty Główna.
+* Wybierz, jak długo lista Dla Ciebie jest przechowywana: od 6 godzin do 3 dni.
+* Ukryj wyszukiwane hasła w opisach.
+* Ukryj hashtagi w opisach.
+* Ukryj cienką linię nad dolnym paskiem.
+* Ukryj etykietę Pierwszy komentarz.
+* Ukryj Zobacz tłumaczenie pod opisami.
+* Wyśrodkuj wysokie filmy w ich miejscu.
+* Rozmyj film za komentarzami.
+* Zachowuj komentarze LIVE usunięte przez moderatorów.
+* Spraw, by następny film wjeżdżał wolniej po przesunięciu.
+* Wyszukaj obraz z ekranu z menu po przytrzymaniu karty Główna.
+* Ukryj + na własnym zdjęciu profilowym.
+* Ukryj etykietę i banery na filmach wygenerowanych przez AI.
+* Raport diagnostyczny liczy, które opisy przyszły z tłumaczeniem.
+* Przezroczysty pasek wyszukiwania usuwa też inne linki w tym miejscu.
+* Wyłączenie analityki wyłącza też polecenia monitorowania TikToka.
+* Dzienny ranking LIVE i strona fanklubu są w pełni czarne w ciemnym trybie AMOLED.
+* Raport diagnostyczny wymienia etykiety i przyciski, które TikTok chciał pokazać na Twoich filmach.
+* Otwarcie komentarzy znów przesuwa film nad nie.
+* Dopasowany film wraca dokładnie na swoje miejsce po zamknięciu komentarzy.
+* Przezroczysty dolny pasek zużywa mniej baterii przy niektórych filmach.
+* Przyciski przeniesione na dół zostają nad dolnym paskiem na każdym filmie.
+* Notka „udostępniono ponownie” już nie miga, gdy przyciski są na dole.
+* Przyciski przeniesione na dół są rozłożone równo.
+* Kontrola bezpieczeństwa TikToka znów dostaje wybrany przez Ciebie kraj karty SIM.
+* Dolny pasek można schować na każdej karcie.
+* LIVE w Dla Ciebie sięga dołu ekranu, gdy pasek jest schowany.
+* Dla Ciebie wraca do Twojego filmu, gdy usuniesz TikToka z ostatnich aplikacji.
+* Przechowywana lista Dla Ciebie zapisuje się, gdy oglądasz.
+* Duże kółka relacji już nie ucinają nazw pod nimi.
+* Karta utworu już nie otwiera się nad następnym filmem.
+* Etykiety na wstrzymanym filmie są czytelne na białym obrazie.
+* Panel udostępniania pokazuje tyle całych przycisków, ile wybierzesz.
+* Krótkie wiadomości na telefonach Samsung już nie przenoszą ostatniego słowa do nowej linii.
+* Przytrzymanie filmu, by go przyspieszyć, już nie otwiera przy tym menu.
+* Ukrycie zdjęcia profilowego nie rusza jego +.
+* Utwórz nową kolekcję jest ukryte także na Twoim profilu.
+* Ukrycie nazwy twórcy już nie ucina daty posta ze zdjęciami.
+* Przytrzymanie Polub już nie przyspiesza filmu.
+* Jedno przytrzymanie otwiera tylko jedno menu.
+* Szklany pasek wraca na miejsce po przesunięciu na inną kartę.
+* Następny LIVE działa w małym oknie.
+* Etykiety lokalizacji są ukryte także w wynikach wyszukiwania.
+* Ulubione na Twoim profilu też sięgają pod pasek.
+* Wiersze dziennego rankingu LIVE są ciemne od razu, gdy się pojawią.
+* Opis twórcy nad przezroczystymi komentarzami nie ma już pełnych pól.
+* Dopasowane filmy już nie drgają w górę i w dół.
+* Schowanie paska już nie powiększa wysokiego filmu.
+* Wysokie filmy zostają tam, gdzie umieszcza je TikTok, nad pełnym paskiem.
+* Rozmycie za komentarzami obejmuje też posty ze zdjęciami.
+* Usunięcie ostatniego wyszukiwania w ustawieniach usuwa je od razu.
+* Zmiana liczby nieprzeczytanych w czacie już nie zamyka TikToka.
+* Najnowsze relacje najpierw sortuje też Odebrane.
+* Rozmycie filmu za paskiem wymaga mniej więcej połowy dodatkowego rysowania.
+* Dymki Myśli dopasowują się do rozmiaru kółka relacji.
+* Pasek wyszukiwania pod filmami jest ukryty na każdym filmie.
+* Ukryj ankiety ukrywa też pojedynczy przycisk Obserwuj pod filmami.
+* Najnowsze relacje najpierw sortuje wszystkich obserwowanych, niezależnie od liczby.
+* Sprawdź, kiedy wiadomość została wyświetlona, także w samym czacie.
+* Powiadomienia o blokadzie obejmują dużo więcej osób.
+* Rankingi widzów w LIVE pokazują pełne wyniki.
+* Wyniki uczestników bitwy są pokazane w pełni.
+
+## 0.89.0 (2026-12-22)
+
+* Nie pozwól, by przesunięcie w dół blokowało prędkość 2x.
+* Rysuj Polub, Komentarze, Zapisz i Udostępnij jako przyciski z samym obrysem.
+* Przesuń szerokie filmy albo wypełnij ich czarne pasy rozmytym tłem.
+* Odtwarzacz pełnoekranowy pokazuje prawdziwy zasięg telefonu.
+* Zobacz, kiedy Twoje wiadomości zostały naprawdę wyświetlone.
+* Znajdź komentarze jednej osoby pod filmem.
+* Wyróżnij komentarze wybranych osób.
+* Dostań powiadomienie, gdy ktoś Cię zablokuje lub odblokuje.
+* Przytrzymaj dolną kartę, by otworzyć małe menu.
+* Dla Ciebie może wrócić do tego samego filmu, gdy telefon uruchomi TikToka ponownie.
+* Wybieraj osobno reklamy, posty prowizyjne, współprace i muzykę promocyjną, także na profilach.
+* Ukryj pasek szybkiego udostępniania pod filmami.
+* Śledź statystyki swoich filmów lokalnie i eksportuj je do CSV.
+* Zobacz, kto zaczął lub przestał Cię obserwować, i eksportuj to do CSV.
+* Przywróć Udostępnij ponownie w menu komentarzy. TikTok może odrzucać ponowne udostępnienia.
+* Dla Ciebie może zapętlać wszystkie Twoje filmy offline.
+* Ukryj oferty Promuj na własnych filmach.
+* Filtruj posty w kanale według minimalnego wieku konta w dniach.
+* Podglądaj presety ustawień i przenoś je między telefonami.
+* Dostawaj alerty po godzinowych limitach polubień, obserwowań i komentarzy.
+* Trzymaj filmy niższe niż ekran między paskami bez powiększania.
+* Ukryj porady i skróty czatu nad polem wiadomości.
+* Zwiń kraj do kropki obok daty.
+* Śledź postęp porządków i zobacz, dlaczego pominięto elementy.
+* Ustaw wysokość panelu komentarzy od 40% do 90% ekranu.
+* Pozwól tytułom utworów zajmować miejsce obok opisów.
+* Podnieś opisy, tytuły utworów i boczne przyciski w kanale.
+* Filtruj transmisje LIVE według minut od ich rozpoczęcia.
+* Dodaj Autoprzewijanie do menu przytrzymania bez włączania go.
+* Ukryj zachęty do publikowania komentarza w kanale.
+* Wybierz wyjątki trybu ducha. Ukryty status online pozostaje ukryty.
+* Dodaj jeden dodatkowy skrót do dolnego paska.
+* Szukaj filmów w jednej kolekcji Ulubionych.
+* Przeszukuj Ulubione i dodawaj wiele wyników do kolekcji.
+* Usuń wszystkie powiadomienia o aktywności albo wybierz zakres dat.
+* Pokazuj kropki przy krawędziach, które poruszają się razem z autem.
+* Pokazuj opis każdego ustawienia pod jego nazwą.
+* Ukryj wyskakujące okna, zostawiając prośby o logowanie i bezpieczeństwo.
+* Ukrycie porad profilu ukrywa też zachętę do dodania uczelni.
+* Trzymaj dopasowane filmy pod górnymi kartami kanału.
+* Znajdź i wyłącz ustawienia, które TikTok może wykryć. Można to cofnąć.
+* Sprawdź sprzeczne ustawienia regionu, gdy nadpisujesz dane karty SIM.
+* Ukryj zestawy naklejek TikToka i zachowaj własne.
+* Zapisuj zdjęcia i filmy w osobnych folderach dla każdego twórcy.
+* Nadaj zapisanym zdjęciom i filmom ich oryginalne daty publikacji.
+* Znajdź utwór lub przetłumacz obraz, gdy film jest wstrzymany.
+* Ukryj cienką linię ładowania pod filmami.
+* Zdejmij ciemny pas z paska wyszukiwania pod filmami.
+* Chowaj dolny pasek małą strzałką.
+* Przywróć Sklep na dolny pasek.
+* Ukryj tagi filmów, seriali i gier nad opisami.
+* Przycisk Autoprzewijania dopasowuje się do Twoich czarnych przycisków.
+* Kolor tekstu filmu i tło działają też w odtwarzaczu pełnoekranowym.
+* Blokowanie wyskakujących okien może zatrzymać prośbę TikToka o ocenę w gwiazdkach.
+* Przezroczyste paski wypełniają ekran także przy nawigacji gestami.
+* Ukryj pływającą ikonę Autoprzewijania i zostaw ją w menu przytrzymania.
+* Wygaszaj górne karty i dolny pasek osobno.
+* TalkBack może przesuwać odtwarzanie po pasku postępu.
+* Obrazy w Sklepie ładują się przez proxy z hasłem.
+* Adresy lokalne omijają Twoje proxy.
+* Uruchom ponownie po zmianie filtra komentarzy, by odświeżyć wczytane komentarze.
+* Filmy i LIVE pozostają widoczne, gdy kurczą się do małego okna.
+* Dopasuj film do ekranu pomaga, gdy tekst jest ucięty na wysokich telefonach.
+* Zmień nazwy Dla Ciebie i Obserwowani albo ukryj ich podkreślenie.
+* Komentarze zostają otwarte, gdy rozkładasz telefon.
+* Pojedyncze stuknięcie już nie włącza wskazówek ruchu.
+* Dla Ciebie dalej odtwarza bieżący film, gdy nowa partia jest filtrowana.
+* Limit jakości przy danych komórkowych od razu obejmuje bieżące połączenie.
+* Odtwarzanie pomija sprawdzanie konta, gdy historia oglądania jest wyłączona.
+* Ustawienia otwierają się, gdy Wyróżnione relacje to jedyna wybrana łatka.
+* Przenieś Pełny ekran do menu przytrzymanego filmu.
+* Godziny po japońsku i chińsku stawiają AM lub PM przed godziną.
+* Import odrzuca błędne strefy czasowe i zachowuje Twoje ostatnie Cofnij.
+* Nowy obraz odznaki pojawia się od razu, nawet bez wyświetlanej nazwy.
+* Ukryj pasek postępu albo pasek stanu tylko w trybie Wyczyść ekran.
+* Raport powiadomień push liczy alerty LIVE pominięte przez TikToka.
+* Usuwaj powiadomienia o aktywności i systemowe razem.
+* Wyczyść stare wyświetlenia profilu na tym telefonie i przywróć je później.
+* Ukryj swoje zdjęcie profilowe tylko na tym telefonie.
+* Wysokie zdjęcia zachowują krawędzie po trybie Wyczyść ekran.
+* Napisy mogą się włączać, gdy telefon jest wyciszony lub cichy.
+* Ukryj liczbę relacji w Obserwowanych i zostaw kółka.
+* Ustawienia szkła mówią, które panele zmieniają.
+* Przy wyłączonym zapętlaniu jedno stuknięcie odtwarza zakończony film od nowa.
+* Ukrywanie powiadomień o obserwujących działa też z własnymi dźwiękami.
+* Bliscy znajomi są we właściwym miejscu na liście wierszy ustawień.
+* Podejrzyj film z galerii na ekranie aparatu lub przygotowania LIVE.
+* Przywróć brakujący wiersz Wyróżnionych relacji na kontach, które go mogą mieć.
+* Kolory ikon Material You mogą poczekać, aż launcher odświeży ikonę.
+* Planuj nagrania LIVE, które trwają dalej po Twoim wyjściu.
+* Usuwanie obejrzanych filmów offline działa, nawet gdy TikTok pomija porządki przy starcie.
+* Wybór filmów offline używa tego samego szacunku miejsca co Pobrane dla Twojego własnego limitu.
+* Jakość odtwarzania może wybrać 1080p, gdy TikTok podaje rozdzielczość osobno od nazwy strumienia.
+* Dla Ciebie może wczytać kolejną stronę, gdy pierwsza partia nie osiąga Twojej liczby wstępnie wczytanych filmów.
+* Włącz Przybliżanie dwoma palcami w LIVE w Odtwarzaniu, by ukryć czat, gdy przybliżasz pionową transmisję. Unieś palec, by czat wrócił.
+* Użyj Krycia panelu komentarzy w Komentarzach, by widzieć film za listą. Ustaw 100%, by wrócić do zwykłego wyglądu.
+* Przy włączonym Nie uruchamiaj pierwszego filmu inne aplikacje mogą grać muzykę, dopóki nie stukniesz, by uruchomić kanał.
+* Gradient przycisków pozwala przejść od koloru akcentu do drugiego koloru na głównych przyciskach TikToka.
+* Kolory i język pozwalają teraz zmniejszyć odstępy między wierszami albo wybrać ikony Material dla kategorii.
+* Przyciski skoku w siatce zostają widoczne, gdy TalkBack lub klawiatura mają na nich fokus.
+* Przywracanie odświeża zapisane podsumowanie naklejek. Otwarcie Odebranych lub panelu udostępniania już nie wywołuje błędu debugowania.
+* Filmy w odcieniach szarości pojawiają się w Odtwarzaniu i wyszukiwaniu, nawet gdy są zainstalowane osobno.
+* Wyszukiwanie w Aktywności wraca, gdy przełączysz się z powrotem z Nowych obserwujących.
+* Nadal możesz odświeżyć Aktywność, jeśli wyczyszczenie wyszukiwania się nie uda.
+* Wyłączenie Zezwalaj na duety i stitche przywraca oryginalne ustawienia każdego posta.
+* Gesty prędkości nie ruszają ostatniego filmu po przesunięciu do LIVE lub zdjęcia.
+* Przywracanie sprawdza strefę czasową przed zmianą Twoich ustawień.
+* TalkBack zaczyna na wybranej przez Ciebie karcie.
+* Chińskie nazwy kart i trybu Wyczyść ekran zgadzają się z TikTokiem.
+* Goście widzą komunikat, gdy nie da się wczytać więcej odpowiedzi.
+* Zachowaj skróty historii, które TikTok wcześniej pokazywał na Twoim profilu.
+* Importuj tłumaczenia ustawień z Weblate jako XLIFF.
+* Oglądaj filmy z kanału i wyszukiwania w odcieniach szarości. Zużycie baterii może wzrosnąć.
+* Usuwaj opcjonalne znaki wodne przy zapisywaniu nieopublikowanych wersji roboczych zdjęć.
+* Ukryj Streak Pet osobno od zaproszeń do serii.
+* Zaznacz wszystkie wczytane posty playlisty i opcjonalnie pomiń zapisane filmy.
+* Raporty polubień oznaczają filmy, z których Twoje polubienie później znika.
+* Filtruj podglądy LIVE według twórcy. Przed wyjściem zapisz do 2000 widocznych wiadomości bez nazw.
+* Wybierz, które skróty czatu ukryć.
+* Gdy TikTok jest otwarty, archiwizuj nowe publiczne posty od maksymalnie 20 twórców na konto.
+* Twórz kopie nowo zapisanych filmów na WebDAV albo szyfruj je lokalnie.
+* Strony ustawień grupują powiązane opcje.
+* Otwarcie Odebranych może oznaczać alerty o aktywności i obserwujących jako przeczytane bez wpływu na czaty.
+* Przytrzymaj, by zapisać multimedia z czatu, poza znikającymi wiadomościami.
+* Przeszukuj do 10 000 obserwujących i otwieraj listę zablokowanych.
+* Udostępnianie resetuje się po nakładających się przesunięciach w trybie Wyczyść ekran.
+* Tłumacz komentarze z nagłówka lub ekranu zarządzania komentarzami.
+* Myśli mają osobne opcje tworzenia i oglądania postów.
+* Łatka panelu udostępniania działa razem z innymi łatkami.
+* Przytrzymanie Ulubionych nadal działa, gdy TikTok używa przycisków ponownie.
+* Przycisk Zapisz pozostaje ukryty, gdy kanał się odświeża.
+* Ukryj stały przycisk Tako w prawym dolnym rogu.
+* Ukryj Myśli przy nowym układzie zdjęcia profilowego.
+* Lokalne tła profilu obsługują nową opcję kadrowania.
+* Ustawienia jasności aparatu obejmują nowe sterowanie lampą.
+* Ponownie używane wiersze filmów już nie przywracają przycisków w trybie Wyczyść ekran.
+* Obsługiwane urządzenia mogą pamiętać 50 000 lub 100 000 obejrzanych filmów na konto. Domyślnie zostaje 10 000.
+* Wczytuj wstępnie do 20 filmów z kanału. Zero zostawia decyzję TikTokowi.
+* Porządki offline zachowują filmy, które zaczynasz oglądać w trakcie.
+* Wyłącz QUIC w Regionie bez zmiany ustawień proxy.
+* Długie tytuły stron ustawień zawijają się przy dużym tekście.
+* Filmy offline mogą odtwarzać się od nowa po zakończeniu ostatniego.
+* LIVE tylko z dźwiękiem obsługuje obie metody wczytywania. Wyczyść ekran pasuje do nowego układu.
+* Przycisk Autoprzewijania na tabletach słucha Twoich ustawień.
+* Przytrzymaj dowolne zdjęcie profilowe, by otworzyć menu zapisu.
+* Automatyczne tłumaczenie dalej pomija wykluczone przez Ciebie języki.
+* Znów możesz ukryć baner Poznaj fakty.
+* Przy przezroczystych paskach karty nie zasłaniają przycisków ani tytułów. Wysokie podglądy LIVE sięgają pod spód.
+* Odpowiedzi na stuknięcie pokazują liczby w języku Twoich ustawień.
+* Wybór serii czyta numery naklejek na głos. Zachęta w Odebranych mieści się na małych ekranach.
+* Próbuj dekodowania sprzętowego przy starcie, z programowym w zapasie.
+* Przyciski pod opisem zostają dostępne po częściowych aktualizacjach.
+* Okładki wracają, gdy wracasz do filmów, które zacięły się poza ekranem.
+* Usuwanie reklam z kanału obejmuje sponsorowane filmy na listach profili w TikTok Lite.
+* Polubienia zachowane na tym telefonie przetrwają ponowne wczytanie filmu.
+* Podgląd przestawania obserwowania oznacza różnice w liczbach i zatrzymuje zaznaczanie, gdy skanowanie stanie.
+* Gdy oglądasz LIVE niezauważenie, otwórz menu odtwarzacza, zanim pojawi się prowadzący. Czat zostaje wyłączony.
+* Ostatnie czaty są pierwsze przy seriach. Wyślij zapisaną naklejkę albo nic, jeśli jej brakuje.
+* Szklane panele rozmywają więcej teł i mają regulowane krycie.
+* Dostosuj rozmiar i krycie etykiet kraju i daty obok nazw.
+* Paski przy krawędziach już nie przechwytują przesunięć w Wyszukiwaniu i wiadomościach.
+* Dodaj szklane tła do Obserwowanych i Dla Ciebie. Pływający pasek może rozmywać Odebrane i Profil.
+* Przytrzymaj Ulubione, by otworzyć wszystkie kolekcje, albo wybierz, ile się pokazuje.
+* Ukrycie wszystkich sugestii zapobiega pustemu panelowi udostępniania po zapisaniu.
+* Zamień skrót nagrywania na ikonie aplikacji na Zapisane kolekcje.
+* Pokazuj okładki tylko wtedy, gdy odtwarzanie nie ruszyło po 1,2 sekundy.
+* Odtwarzanie znów się wstrzymuje po powrocie z profilu do zdjęcia w komentarzu i odpowiedzi.
+* Przenieś przyciski filmów w kanale pod opis.
+* Zostaw sam licznik na karcie Odebrane. Czytaj pełne powiadomienia.
+* Zmieniaj rozmiar tekstu profilu i ukrywaj liczbę obserwujących lub obserwowanych.
+* Koduj przesyłane filmy w maksymalnie 120 kl./s. TikTok może zmniejszyć liczbę klatek.
+* Otwórz LIVE ponownie, by włączyć automatyczne tłumaczenie czatu w obsługiwanych językach.
+* Tekst i pasek postępu zostają nad pływającymi kartami między filmami.
+* Tytuły zdjęć przesuwają się nad komentarze razem z opisami.
+* Możesz wyjść z trybu Wyczyść ekran, gdy nakładają się filmy poziome.
+* Komentarze zachowują spacje dodane po klasycznych emoji.
+* Rozdziel udostępnione posty, by widzieć, do którego filmu należy każda odpowiedź.
+* Ukryj nazwy lub nazwy użytkowników w kanale, zostawiając opisy i daty.
+* Zrób naklejkę z bieżącego zdjęcia przez Udostępnij.
+* Przewijanie tuż nad paskiem postępu nie otworzy kolekcji ani komentarzy.
+* Oglądaj pionowe filmy na pełnym ekranie albo zaczynaj filmy poziome w trybie Wyczyść ekran.
+* Przytrzymaj buźkę, by mieć 46 klasycznych emoji. Inni mogą widzieć kody.
+* Ponowne udostępnienia używają narożników i odstępów z siatki Twojego profilu.
+* Karty czatu używają lokalnych liczb obserwujących. Powitania pokazują zapisane nazwy.
+* Wybrana przez Ciebie wysokość panelu komentarzy ma pierwszeństwo przed wysokością TikToka.
+* Pokazuj najnowsze relacje najpierw w Obserwowanych.
+* Proś o 20 lub 50 odpowiedzi na stuknięcie. TikTok może zwrócić mniej.
+* Przytrzymaj komentarz, by zablokować jego naklejkę. Cofnij w Komentarzach.
+* Przezroczyste paski zostawiają widoczne krawędzie szerokich filmów w wyższych odtwarzaczach.
+* Zapisz animację kamienia milowego serii do swojej relacji.
+* Najlepsze wyniki wyszukiwania przechodzą kolejne sprawdzenie reklam w trakcie wczytywania kart.
+* Menu prowadzącego może się pojawić, gdy oglądasz niezauważenie z Odebranych.
+* Ustaw dokładne krycie przycisków filmu. Zostaje takie przy przewijaniu.
+* Ukryj przyciski połączeń w czacie, zostawiając Oznaczone gwiazdką.
+* Sprawdź, kto obserwuje Cię nawzajem, a potem wybierz, kogo przestać obserwować.
+* Po ponownym uruchomieniu ukrycie Utwórz relację ukrywa też Dodaj bliskich znajomych.
+* Aktualizacja docelowej wersji TikToka zachowuje starsze notatki kompilacji.
+* Wybierz w Udostępnij pobieranie ze znakiem wodnym lub bez.
+* Twój wybór jakości już nie nadpisuje ustawienia znaku wodnego.
+* Po wysłaniu dodawaj wybory Nie interesuje mnie to do lokalnych filtrów.
+* Stuknij Udostępnij raz, by skopiować link do relacji lub wyróżnienia, a dwa razy, by zobaczyć opcje.
+* Zapisz film zachowuje utwór, nawet gdy pobieranie oryginalnych zdjęć jest włączone.
+* Zdjęcia Live Photo z relacji zapisują się jako MP4. Zwykłe zdjęcia zostają zdjęciami.
+* Przy równej rozdzielczości Najwyższa wybiera wyższą liczbę klatek.
+* Dostosuj osobno akcje i wysokości w Udostępnij i w menu przytrzymania.
+* Ukryj Dołącz do tego hashtagu osobno od przycisków dźwięku.
+* Słuchaj swojej muzyki razem z dźwiękiem filmów TikToka.
+* Menu prędkości pokazuje zapisaną prędkość po przesunięciach i ponownym uruchomieniu.
+* Ikona blokady ma kolor godziny przy krótkich komentarzach.
+* Ukrywaj liczby polubień od razu, a jeśli chcesz, z wyjątkiem własnych komentarzy.
+* Nawet duże liczby polubień mieszczą się w całości pod serduszkiem relacji.
+* Pokazuj dokładne wyniki bitew LIVE osobno na liście wspierających.
+* Sterowanie LIVE znów wykrywa wynik współprowadzącego.
+* Ustaw osobno przesunięcia w lewo i podwójne stuknięcia na filmach z profilu.
+* Przewijanie wstecz już nie otwiera kolekcji. Wyczyść ekran pamięta Ulubione po ponownym uruchomieniu.
+* Ukryj oko dwie sekundy po zniknięciu przycisków. Stuknij tam, by je przywrócić.
+* Pomijaj bitwy LIVE, ale zostaw inne transmisje ze współprowadzącymi.
+* Nieudana warstwa już nie zatrzymuje rozmycia na kolejnych filmach.
+* Przytrzymanie komentarza zawsze może otworzyć pełne menu TikToka.
+* Otwórz prywatny czat z prowadzącym LIVE bez wysyłania czegokolwiek.
+* Wybierz języki tłumaczenia i stukaj, by tłumaczyć pojedyncze komentarze lub odpowiedzi.
+* Ustaw domyślne opcje pobierania i udostępniania przy łataniu. Liczniki czatu zostają lokalne.
+* Nazwy zapisane na telefonie pojawiają się w kartach czatu i powiadomieniach o blokadzie.
+* Nie interesuje mnie to przekazuje TikTokowi właściwego twórcę i kanał.
+* Ponawiaj odrzucone wiadomości serii. Niepotwierdzone wysłania się nie powtórzą.
+* Liczby alertów LIVE przetrwają ponowne uruchomienie. Raporty pomijają treść powiadomień.
+* Ukryj posty z kartą lub linkiem do gry Minis. Inne miniaplikacje zostają widoczne.
+* Raporty rozróżniają przyjęte, nieudane i niepotwierdzone polubienia, także w czacie LIVE.
+* Przytrzymaj czat, by lokalnie zmienić liczbę nieprzeczytanych bez zmiany potwierdzeń odczytu.
+* Łatki sprawdzają, których wartości TikTok potrzebuje, zanim użyją rejestrów ponownie.
+* Błędy brakującego rejestru podają metodę i liczbę jej rejestrów.
+* Skompresowane ustawienia i informacje o wydaniu zmniejszają rozszerzenie.
+* Przyciski TikToka nie pojawiają się na stronach zewnętrznych nawet przy wolnych przejściach.
+* Zobacz, które ustawienia prywatności wyłączyło przywracanie i dokąd trafiają linki i pobrane pliki.
+* Proxy zamyka bezczynne połączenia po pięciu minutach bez przerywania pobierania.
+* Długie nazwy plików zachowują rozszerzenia i numery albumów. Pobrane pliki zostają w folderze.
+* TikTok pozostaje zasłonięty, gdy odblokowanie się nie uda. Obraz w obrazie liczy się do opóźnienia blokady.
+* Lab sprawdza typy reguł i zagnieżdżone płatne funkcje przed zastosowaniem reguł.
+* Usunięto nieużywany ekran zarządzania kontem i jego tłumaczenia.
+* Sprawdzanie rejestrów czyta każdy wpis DEX raz na APK.
+* Wznowienie wydania ponownie uruchamia sprawdzenia, których dotyczą zmiany w kodzie.
+* Przejścia po aplikacji i audyty pomijają te same przyciski.
+* Powtarzane sprawdzenia łatek używają już zdekodowanego APK.
+* Sprawdzenia na urządzeniu celują w tę samą wersję TikToka co łatki.
+* Sterowanie siatką i gesty używają wcześniej znalezionych metod.
+* Lab wyszukuje konstruktory i pola raz na klasę ustawień.
+* Dodanie wpisu diagnostycznego już nie przelicza każdej linii dziennika.
+* Ciemne panele LIVE używają ponownie próbkowanych kolorów i zapamiętanych pól pędzla.
+* Sprawdzenia TikTok Lite wskazują właściwy APK, gdy wersje się różnią.
+* Obsługiwany jest tylko TikTok 48.3.3. Użyj swojego zwykłego klucza podpisu.
+* Potrzebujesz Morphe Manager 2.12.0 lub morphe-desktop 2.8.0 albo nowszych.
+* Wybierz do 5000 wczytanych postów profilu. Relacje i odcinki zostają przy 50.
+* Zapisy zbiorcze zachowują Live Photos jako MP4 i pomijają posty bez filmu.
+* Ukryj filmy, które prowadzą do gier TikTok Minis.
+* Nagrywanie ekranu LIVE trwa dalej w kolejnym pliku po 2 GB bez ponownego pytania.
+* Przy nadpisanej karcie SIM raporty pokazują nieudane wczytania obrazów nawet przy wyłączonym dzienniku.
+* Ukryj Najlepsze, by wyszukiwanie otwierało się na Filmach lub następnej widocznej karcie.
+* Zatrzymaj autoodtwarzanie także na karcie Filmy w wynikach wyszukiwania.
+* Ukrycie podpowiedzi wyszukiwania pokazuje teraz przypomnienie o ponownym uruchomieniu.
+* Diagnostyka obserwowania pokazuje, dlaczego TikTok odrzucił komentarz.
+* Wycisz LIVE z jego menu bez wstrzymywania odtwarzania.
+* Karty prowadzących przy niezauważonym LIVE pokazują do trzech linii bio.
+* Przestawanie obserwowania osób, które Cię nie obserwują, wyjaśnia różnice w liczbach i pozwala spróbować ponownie.
+* Raporty pokazują, czy TikTok przyjął Twój ostatni komentarz w LIVE.
+* Obserwuj prowadzących z miniodtwarzacza lub gdy oglądasz niezauważenie.
+* Znajdź w ustawieniach, jak ukryć Osoby, które możesz znać.
+* Znajduj karty profilu po nazwie w ustawieniach.
+* Szukanie słowa przezroczysty znajduje ustawienia przezroczystego paska.
+* Skróty kategorii zostają widoczne, gdy przewijasz ustawienia.
+* Pokazuj kategorie ustawień w opcjonalnej siatce.
+* Obrazki pomocy porównują niektóre ustawienia obok siebie.
+* Pomoc otwiera się nawet dla wyłączonych ustawień.
+* Zapisuj offline filmy, które są w całości w pamięci podręcznej.
+* LIVE oglądane niezauważenie dalej się ruszają w małym oknie.
+* Przesunięcie w lewo działa na filmach otwartych z profilu.
+* Przesunięcie w lewo otwiera komentarze, gdy rząd relacji jest otwarty.
+* Obejrzane filmy nie trafiają do odtwarzacza pełnoekranowego.
+* Filmy oznaczone Nie interesuje mnie to nie wracają w odtwarzaczu pełnoekranowym.
+* Nie interesuje mnie to przechodzi do następnego filmu na pełnym ekranie.
+* Automatyczne przewijanie płynnie przesuwa do następnego filmu.
+* Strzałka wstecz w Odebranych już nie zasłania ikony dodawania.
+* Banery nowych wiadomości są czytelne przy ciemnych motywach.
+* Niewysłane naklejki zostają, nawet gdy telefon był offline.
+* Dziennik diagnostyczny wykonuje mniej pracy, gdy jest włączony.
+* Rozmycie za dolnym paskiem wykonuje mniej pracy.
+* Pływający pasek mierzy swoje ikony tylko wtedy, gdy się zmienia.
+* Linia czcionek w raporcie liczy żądania, a nie utworzone czcionki.
+* LIVE otwarte niezauważenie z profilu pokazują prowadzącego i przycisk zamknięcia.
+* Wyłączenie telemetrii zatrzymuje też wysyłanie danych o wydajności.
+* Kafelki kategorii w ustawieniach znów są widoczne w całości.
+* Blokada aplikacji wykrywa okna, które otwierają się podczas blokowania.
+* Zadania w tle śledzą zmiany ekranu.
+* Raporty sieci łączą liczby równoczesnych żądań z ich rozmiarami.
+* Równoczesne błędy połączeń uruchamiają jedno sprawdzenie proxy.
+* Pobieranie przez Wi-Fi idzie dalej, gdy do kolejki dochodzą kolejne zapisy.
+* Dziennik filtra kanału liczy każde uruchomienie osobno.
+* Otwarcie sekcji ustawień zwalnia pamięć poprzedniego ekranu.
+* Zamknięte ciemne panele LIVE zwalniają pokój z pamięci.
+* Preset sortowania komentarzy znów działa.
+* Wyjątki trybu ducha znów pokazują znajomych na Androidzie 6.
+* Przy pływającym pasku linki w opisach nie zasłaniają paska postępu.
+* Bezczynne strony ustawień rzadziej się odrysowują.
+* Szacunek miejsca offline uwzględnia wyższą jakość filmów.
+* Filmy offline otwierają się bez czekania na zapisane dane o jakości.
+* Skróty ustawień zostają zaokrąglone przy większym tekście.
+* Kanał przewija się płynniej przy SDR i rozmyciu paska.
+* Na Androidzie 13+ filmy SDR mogą używać osobnej warstwy.
+* Ukryj TikTok Minis nawet na dole menu profilu.
+* Klawiatura przestaje migać podczas wyszukiwania w ustawieniach.
+* Kontrole bezpieczeństwa TikToka używają prawdziwych kodów sieci mimo nadpisanej karty SIM.
+* Wiadomości serii idą dalej po zmianie nazwy użytkownika przez znajomego.
+* Na Androidzie 15+ odpowiedź z powiadomienia usuwa kółko ładowania.
+* Potwierdzenie przestawania obserwowania obejmuje też menu profilu.
+* Potwierdzenie szybkiego ponownego udostępnienia wymaga ponownego przytrzymania Polub w ciągu czterech sekund.
+* Dzienne rankingi LIVE słuchają ustawienia ciemnych paneli.
+* Białe kółko oznacza nagrywanie LIVE w miniodtwarzaczu.
+* Ukrywaj relacje kont, których już nie obserwujesz, także przy przesuwaniu na pełnym ekranie.
+* Liczba widzów w miniodtwarzaczu się aktualizuje, chyba że oglądasz niezauważenie.
+* Ukrycie łapek w dół przy komentarzach zostawia strzałkę udostępniania.
+* Blokowanie przez Nie lubię zamienia strzałkę udostępniania na ikonę blokady.
+* Czarny zastępnik miniodtwarzacza już nie zasłania filmu LIVE.
+* Ukrycie opisów usuwa odstęp pod nazwą twórcy.
+* Tło tekstu filmu sięga za kraj i datę.
+* Długie nazwy krajów skracają się, by data była widoczna.
+* Pływający dolny pasek zachowuje zaokrągloną górę.
+* Siatka Twojego profilu słucha ustawienia Strony pod paskiem.
+* Komentarze zachowują tło, gdy efekt szkła zniknie.
+* Zbiorcze usuwanie komentarzy znów słucha wybranego zakresu dat.
+* Zbiorcze usuwanie czeka, aż wrócisz do TikToka.
+* Przesuń w bok, by odrzucić banery w aplikacji.
+* Czaty z osobami, które Cię zablokowały, pokazują zdjęcia wybrane lokalnie.
+* Rozwinięte komentarze sięgają paska stanu.
+* Komentarze wypełniają wybraną wysokość bez ponownego uruchamiania TikToka.
+* Długie etykiety sortowania komentarzy zostawiają strzałkę w zasięgu.
+* Wyszukiwanie kolekcji już nie zasłania pierwszej kolekcji.
+* Stuknięcia w karty wibrują nawet przy wyłączonych animacjach.
+* Rozmycie za paskiem obejmuje też tekst filmu.
+* Przy sterowaniu przytrzymaniem przytrzymanie Polub już nie przyspiesza odtwarzania.
+* Dzienny limit wstrzymuje tylko kanał.
+* Filtry krajów działają w kanale TikTok Lite.
+* Filtr reklam TikTok Lite usuwa miejsca firm zewnętrznych z Dla Ciebie.
+* Przezroczysty pasek zostaje czysty nad filmami poza Dla Ciebie.
+* Hushfeed nie rusza nieczytelnych plików kontaktów czatu.
+* Czerwone wykrzykniki wracają do komunikatu o koncie.
+* Jeden zielony przycisk ponownego uruchomienia zostaje przypięty pod ustawieniami.
+* Karta stanu jest wyrównana z innymi kartami ustawień.
+* Na różowo pojawiają się tylko wartości koloru tekstu filmu i tła.
+* Przyciski pomocy w ustawieniach mają większy obszar stuknięcia.
+* Długie daty w siatce zmniejszają się, by zmieścić się obok liczby wyświetleń.
+* Błędy listy twórców pojawiają się pod polem wpisywania.
+* Opcje Odebranych znów ukrywają wiersze i ikonę dodawania osób.
+* Puste rzędy relacji zwijają się w Odebranych.
+* Ukrycie paska komentarzy zostawia szablony CapCut nad postępem odtwarzania.
+* Nazwy kategorii zostają widoczne po Stuknij, aby zastosować zmiany.
+* Wyszukiwanie w ustawieniach znajduje Zgłoś problem i Pomoc.
+* Wiadomości pokazują się na ekranie, gdy TikTok gra w małym oknie.
+* Dymek Tako wygasza się razem z innymi przyciskami.
+* Więcej linków otwiera się wprost w przeglądarce.
+* Pole wyszukiwania komentarzy jest puste na następnym filmie.
+* LIVE z gośćmi znów wypełniają ekran po małym oknie.
+* Małe kółka relacji nie zostawiają odstępu nad czatami.
+* Ukryj porady na profilu ukrywa też pomysły na posty.
+* Pusty pas pod profilem bez bio zniknął.
+* Kwadratowe i poziome filmy zostają na miejscu przy przezroczystym pasku.
+* Długie wiadomości już nie są ucinane.
+* Ukryj etykiety lokalizacji działa na nowych tagach miejsc TikToka.
+* Profil i Odebrane widać za przezroczystym dolnym paskiem.
+* Aktualizacje TikToka sprawdzają identyfikatory zasobów w obu wersjach.
+* Liczby łatek w README pochodzą z katalogu łatek.
+* Kompilacje na Linuksie rozpoznają dwie brakujące wcześniej sumy kontrolne zależności.
+* Testy jednostkowe czyszczą swój folder tymczasowy przed każdym uruchomieniem.
+* Kompilacje łatek obsługują pamięć podręczną konfiguracji Gradle.
+* Sprawdzenia rejestrów wyłapały dwa błędy typów i oba są już poprawione.
+* Opcjonalna diagnostyka LIVE zapisuje ukryte wyniki bitew bez tożsamości wspierających.
+* Weryfikacja TikTok Lite uruchamia tylko zgodne łatki.
+* Weryfikacja znów podaje nazwy nieudanych łatek i błędy.
+* Aktualizacje dopasowują widoki nazwane tylko w plikach układu.
+* Testy filmów i siatki wczytują SQLite przed rozpoczęciem pomiaru czasu.
+* Katalog testów na urządzeniu obejmuje pięć brakujących łatek TikToka.
+* Diagnostyka pokazuje decyzje o dopasowaniu filmu i zapisane w pamięci pliki odtwarzania.
+* Sprawdzenia listy Odebranych rozpoznają dziedziczone typy widoków.
+
+## 0.81.0 (2026-11-05)
+
+* Hushfeed obsługuje teraz tylko TikToka 47.7.2.
+* Łatki narzędzi tworzenia i przekaźnika P2P nie zmieniają paczki APKM 47.7.2.
+* Relację ze zdjęć możesz zapisać razem z dźwiękiem jako jeden plik MP4.
+* Możesz włączyć przechodzenie do kolejnych filmów na pełnym ekranie.
+* Możesz trzymać historię oglądania tylko na telefonie i ją przeszukiwać.
+* Przytrzymanie Dla Ciebie może otwierać Twoją historię oglądania.
+* Możesz ustawić inną strefę czasową, a czas letni zmienia się sam.
+* Tryb ducha pozwala osobno ukrywać wyświetlenia relacji, wizyty na profilach i pisanie.
+* Możesz teraz ukryć potwierdzenia odczytu w czatach.
+* Ustawienia i Co nowego są teraz dostępne po wietnamsku.
+* Karty filtrów w Odebranych możesz teraz włączyć na każdym koncie.
+* Możesz ponownie zindeksować wiadomości na telefonie, by znajdować starsze rozmowy.
+* Gdy sterowanie LIVE jest ukryte, znika też przycisk nagrywania, a nagranie trwa dalej.
+* Nagrywanie tego samego LIVE trwa dalej w trybie obrazu w obrazie.
+* W panelu udostępniania profilu możesz teraz skopiować też wyświetlaną nazwę.
+* Przytrzymanie pozwala odtwarzać pojedyncze filmy w tle.
+* Przy ukrywaniu LIVE możesz zostawić wybranych twórców.
+* Przy rozszerzonym pobieraniu możesz dodać na filmach przycisk zapisu, który da się przesuwać.
+* Przy zablokowanej prędkości przesunięcie i puszczenie blokuje nową prędkość.
+* Możesz ukryć komunikaty przy zmianie, blokowaniu lub odblokowaniu prędkości.
+* Możesz ukryć Wszystkie w Obserwowanych i kółko Utwórz w rzędach relacji.
+* W komentarzach możesz osobno ukryć liczby polubień i łapkę w dół.
+* Możesz zmienić kolor tekstu na filmach i dodać pod nim przezroczyste tło.
+* Możesz ukryć notkę o ponownym udostępnieniu nad paskiem postępu.
+* Ustawienia Hushfeed mają teraz kolory TikToka i kwadratowe przełączniki z zaokrąglonymi rogami.
+* Na górze strony ustawień widać teraz ikonę, nazwę i wersję Hushfeed.
+* Kategorie zajmują całą szerokość, a długie nazwy są czytelne także przy dużym tekście.
+* Długie tytuły w oknach ustawień się zawijają, a klawiatura już nie zasłania okna.
+* Ustawienia pamiętają Twój wybór między kategoriami a jedną listą.
+* Po wyczerpaniu dziennego limitu nagłówek zmienia kolor między cyjanem a czerwienią.
+* Przytrzymanie Odebranych może włączać i wyłączać potwierdzenia odczytu.
+* Kompaktowe menu przytrzymania możesz włączyć wszędzie, także w Dla Ciebie.
+* Filtry seriali i kart ukrywają teraz też kartę PineDrama między odcinkami.
+* Ukrycie TikTok Shop ukrywa też wyszukiwanie produktów pod niektórymi filmami.
+* Możesz ukryć wyskakujące okna serii i powiązane wskazówki w czacie.
+* Gdy wyszukiwanie zastępuje Główną, TikTok otwiera Odebrane lub Profil.
+* Na karcie Odkrywaj możesz zostawić sam pasek wyszukiwania.
+* TikTok może startować od razu w Odkrywaj, gdy ta karta jest na dole.
+* Możesz sortować wczytane filmy na stronach dźwięków i przewijać je w tej kolejności.
+* Przy przytrzymaniu prędkość może pokazywać owalny dymek albo okrągły wskaźnik.
+* Przy przytrzymaniu przesunięcie w górę przyspiesza, a w dół zwalnia.
+* W pokojach LIVE możesz zablokować prowadzącego i tym samym wyjść z pokoju.
+* W pokojach LIVE możesz ustawić 2, 4, 6 lub 8 automatycznych stuknięć na sekundę.
+* Możesz słuchać LIVE bez obrazu, gdy dźwięk idzie osobno.
+* Możesz usunąć wszystkie ponowne udostępnienia lub polubienia albo wyczyścić Ulubione.
+* Hushfeed wymaga teraz co najmniej Morphe Manager 2.4.0 lub morphe-desktop 2.0.0.
+* Bez skrótów historii przytrzymanie Profilu znów otwiera wybór konta.
+* Nagrania ekranu LIVE już nie kończą się za wcześnie przy prawie nieruchomym obrazie.
+* Dźwięk w nagraniach ekranu LIVE zostaje zsynchronizowany także pod obciążeniem.
+* Dla Ciebie już nie zamarza po przesunięciu z dźwiękiem poprzedniego filmu w tle.
+* Ustawienie ukrywania serii znów ukrywa ich przyciski i przypomnienia.
+* Wczesne przerwanie zapisu już nie blokuje zapisywania kolejnych plików.
+* Gdy przy kopiowaniu zabraknie pamięci, zapis się nie udaje, ale TikTok się nie zamyka.
+* Proxy z hasłem odrzuca nazwy hostów ze spacjami i bierze adresy IPv6 w nawiasy kwadratowe.
+* Przy błędach odczytu Feature Gate Lab pokazuje następny krok i zapisuje szczegóły techniczne.
+* Przyciski usuwania ostatnich wyszukiwań w ustawieniach łatwiej stuknąć, a czytniki ekranu je rozpoznają.
+* Przy pustym polu wyszukiwania w Odebranych przycisk czyszczenia jest przygaszony.
+* Komunikat wyraźnie potwierdza teraz, że pliki nagrania LIVE zostały usunięte.
+* Przy zapisie dostępne 1080p pojawia się, nawet gdy TikTok podaje najwyżej 720p.
+* Znów możesz pozwolić TikTokowi używać oryginalnych identyfikatorów telefonu.
+* Wpisywane komentarze są czytelne w ciemnych częściach LIVE także bez motywu AMOLED.
+* Na ciemnym pasku komentarzy LIVE przyciski serca i emoji są teraz białe.
+* Następny film startuje sam także przy filmach z profili i list.
+* Posortowane siatki profilu i polubień pojawiają się w ostatecznej kolejności dopiero po wczytaniu.
+* Przy ukrytym rzędzie relacji Odebrane już nie migają przy otwieraniu.
+* Pełne nazwy po @ w bio tworzą teraz jeden link wyszukiwania.
+* Przy @nazwach z dopisaną datą w bio wyszukiwanie obejmuje też datę.
+* Gdy zablokujesz kogoś łapką w dół, jego komentarze znikają od razu.
+* Nawet puste komentarze wstrzymują film otwarty z profilu lub Aktywności.
+* Wiersz znajomych możesz teraz ukryć także w menu przytrzymanego komentarza.
+* Ciemny motyw AMOLED barwi na czarno karty i tło w menu komentarza i filmu.
+* Przy szybkim zapisie filmu potwierdzenie od razu zastępuje komunikat o postępie.
+* Po włączeniu tej opcji muzyka z innych aplikacji gra dalej po wyjściu z filmu.
+* Proxy HTTP i SOCKS5 działają teraz także z nazwą użytkownika i hasłem.
+* Gdy jedna strona nie działa, proxy nie jest od razu uznawane za nieosiągalne.
+* Przetłumaczone ustawienia prędkości i limitu filmów offline nie wymagają drugiego ponownego uruchomienia.
+* Gdy Android odmówi nowego wątku, TikTok ponawia połączenie przez proxy.
+* Okna Hushfeed zamykają się razem z widokiem TikToka pod nimi.
+* Przy dużym tekście przyciski nad kanałem są dostępne po przewinięciu.
+* Twoje ostatnie wyszukiwania w ustawieniach zostają zachowane, gdy Hushfeed jest wstrzymany.
+* Narzędzia komentarzy znów działają przy komentarzach i odpowiedziach w Twoim języku.
+* Instrukcja instalacji w README podaje teraz wersję TikToka obsługiwaną przez Hushfeed.
+* README wyjaśnia instalację z 32-bitową wersją Morphe Manager.
+* Ustawienie wyjaśnia, że TikTok prosi o częstotliwość odświeżania tylko na niektórych urządzeniach.
+* Przy seriach Hushfeed rozpoznaje teraz znajomych po nazwie w Odebranych, także z emoji.
+* Przy przezroczystym dolnym pasku znów widać film za kartami.
+* Przycisk Autoprzewijania ukrywa też podpowiedź u góry filmu.
+* Przy przytrzymaniu wskaźnik prędkości pojawia się też w filmach z wyszukiwania, profili i czatów.
+* Przejście przez całą aplikację trzyma rezerwację urządzenia, aż Android skończy sprawdzać kod, i czeka, aż wstrzymany film się uspokoi, zanim odczyta ekran. LIVE, który nigdy nie stoi w miejscu, pomija przesunięciem. Na emulatorze na czas przejścia wyłącza też animacje, by animowana obwódka awatara nie blokowała odczytu ekranu.
+* Zmienione skrypty wydania już nie sprawiają, że zapisane wyniki sprawdzania łatek wyglądają na nieaktualne.
+* Po ponownym uruchomieniu proces wydania kończy przerwany pierwszy krok.
+* Gdy przetłumaczona lista zmian różni się od oryginału, nowości pokazują się po angielsku.
+* Gdy odcisk przestaje pasować, NearestMethodsReport pokazuje trzy najbardziej podobne metody z różnicami.
+* Przy łataniu Hushfeed szybciej znajduje dziewięć kolejnych metod TikToka.
+* Przy łataniu TikToka 47.6.3 wyszukiwanie metod trwa około sekundy krócej.
+* Przy łataniu TikToka 47.6.3 Hushfeed szybciej znajduje cztery kolejne metody.
+* Sprawdzanie łatek poprawnie rozpoznaje teraz, czy ukrywanie potwierdzeń odczytu jest włączone.
+* Test komentarzy włącza blokowanie łapką w dół bez stukania w nią.
+* Test sekcji ustawień na chwilę wyłącza widok listy i przywraca Twój wybór.
+* Narzędzia komentarzy przerywają łatanie, gdy wiersz używa poprzedniego komentarza.
+* Cztery sprawdzenia lepiej czekają na treść lub pewniej obsługują interfejs.
+* Test automatycznego przewijania używa zwykłych filmów od 3 do 40 sekund.
+* Test filtra słów kluczowych czeka na film z ponad 100 komentarzami.
+* Sprawdzanie testuje kolor akcentu, ikonę i nazwę aplikacji na odpowiednio załatanych wersjach.
+* TikTok 47.6.3 przeszedł 366 sprawdzeń na Galaxy S22, a 15 zostało otwartych.
+* Lista zmian i informacje o wydaniu nie powtarzają już przedrostka TikTok.
+
+## 0.80.0 (2026-11-01)
+
+* PineDrama przeniosła się do własnego zestawu łatek, HushPine. Hushfeed łata od teraz tylko TikToka.
+* TikTok 47.6.3 to teraz jedyna obsługiwana wersja. Pobierz ją z APKMirror i zachowaj ten sam klucz podpisu, by logowanie i ustawienia zostały.
+* Ukrywanie przycisków w trybie Wyczyść ekran ma nowy przełącznik, który zostawia pasek postępu, więc dalej go widzisz i możesz przeciągać (#237).
+* Podwójne stuknięcie może teraz polubić film i cofnąć polubienie. Podwójne stuknięcie w już polubiony film cofa polubienie (#248).
+* Przesuń w lewo lub w prawo, gdy przytrzymujesz film, by przełączać prędkości wybrane w menu prędkości. Domyślnie wyłączone (#248).
+* Siatki polubionych filmów mają własne sortowanie, a przycisk sortowania w takiej siatce zmienia tylko tę kolejność (#180).
+* Każdy tytuł Hushfeed pokazuje teraz cyjan i czerwień TikToka w powoli przesuwającym się gradiencie.
+* Preset Spokojny kanał zniknął. Wszystkie jego filtry są nadal w Filtrze kanału, a to, co włączył, zostaje włączone.
+* Podwójne stuknięcie i przytrzymanie mogą otwierać stronę wyszukiwania TikToka, nawet gdy przycisk wyszukiwania w kanale jest ukryty (#251).
+* Nowy przełącznik zwija pole wyszukiwania komentarzy do przycisku lupy w lewym górnym rogu (#254).
+* Nowy przełącznik usuwa wiersz Hushfeed z Ustawień i prywatności TikToka. Wtedy ustawienia otwierasz, przytrzymując Dla Ciebie (#264).
+* @nazwa użytkownika w czyimś bio jest teraz linkiem. Stuknij ją, a otworzy się profil (#247).
+* Dolny pasek głównego kanału może być pływającą szklaną kapsułą z soczewką, która przesuwa się po kartach, i nowymi ustawieniami rozmycia, krycia, wysokości i rogów (#259).
+* Łatki z ustawieniami mają opcje Morphe dla wartości startowych, więc kompilacja może mieć Twoje przełączniki już włączone. Dzięki @XEGARE (#256).
+* Nowy przełącznik ukrywa rząd kółek LIVE i relacji u góry Obserwowanych bez zostawiania pustego pasa (#262).
+* Nowy przełącznik zatrzymuje okno Udostępnij, które TikTok otwiera kilka sekund po zapisaniu filmu.
+* Gdy zapisujesz oryginalne zdjęcia z posta, w pliku zapisują się też opis, twórca, link i data publikacji.
+* Wyszukiwanie w ustawieniach zna potoczne nazwy, jak Autoplay, PiP i AI, i znajduje wiersz wyboru po każdej z jego opcji.
+* Blokowanie kanału o stałych porach samo blokuje kanał w wybranych godzinach, a okno blokady pokazuje, kiedy znów się otworzy.
+* Zapisuj tylko przez Wi-Fi nie pozwala zapisywać przez sieć komórkową. Zapis czeka na Wi-Fi do 30 minut, a w Pobranych możesz go anulować.
+* Nowy przełącznik wyłącza okno zapisu multimediów Hushfeed dla naklejek w czacie (#274).
+* Pozwól innym aplikacjom grać, aż film ruszy, utrzymuje muzykę z innej aplikacji, gdy otwierasz TikToka lub wiadomości, dopóki nie zacznie się film (#283).
+* Zachowuj cofnięte wiadomości zostawia w czacie wiadomość, którą ktoś przed Tobą cofnął, jeśli chcesz z oznaczeniem. Dzięki @maayan080 (#291).
+* Nowy przełącznik ukrywa wiersz Service+ pod podglądami LIVE, a wiersz już nie zostaje po poprzednim LIVE (#94).
+* Z Najnowsze najpierw w Obserwowanych wczytuje się 30 postów naraz, więc rzadziej pojawiają się nowsze posty, gdy jesteś już dalej na liście (#226).
+* W pokoju LIVE przytrzymanie bio, nazwy lub nazwy użytkownika na karcie profilu kopiuje tekst, a znak kopiowania kopiuje nazwę użytkownika (#268).
+* Ukrycie TikTok Shop usuwa też przyciski Sklepu pod opisami (#271).
+* Własna ikona aplikacji może dać powiadomieniom TikToka ostre H Hushfeed na pasku stanu (#114).
+* Format dźwięku ma teraz do wyboru MP3, więc zapisane dźwięki da się odtworzyć wszędzie, na każdej wersji Androida (#273).
+* Nowy przełącznik przy otwartych filmach ukrywa też strzałkę wstecz obok ukrytego paska wyszukiwania (#251).
+* Z przyciskiem blokowania autora LIVE w Dla Ciebie też dostają przycisk blokowania (#138).
+* Nowa łatka Utwórz naklejkę robi ze zdjęcia lub klatki filmu w oknie udostępniania zapisaną naklejkę (#156, #88).
+* Nowa łatka Zachowaj ostatnie naklejki utrzymuje rząd Ostatnio używane po ponownym uruchomieniu lub zmianie konta (#156).
+* Ukryj ankiety ukrywa też przyciski Nie interesuje mnie to i Interesuje mnie, które TikTok czasem kładzie na film (#293).
+* Własna ikona aplikacji ma styl Material You dopasowany do tapety, a nowa opcja kładzie za ikoną dowolny kolor, jak #1E88E5 (#280).
+* Wyjdź z aplikacji, gdy nic nie jest dotykane, wstrzymuje film i wysyła TikToka w tło, gdy ekranu nie dotykano przez ustawioną liczbę minut (#266).
+* Pokazuj, kiedy konto zostało utworzone, wyświetla na cudzych profilach datę dołączenia pod @nazwą użytkownika.
+* Nowości w Hushfeed są teraz dostępne także w chińskim uproszczonym.
+* Feature Gate Lab ma teraz przycisk ponownego uruchomienia, a TikTok potem znów otwiera Lab.
+* Hushfeed opiera się teraz na Morphe Patcher 2.1.0, więc potrzebuje Morphe Manager 2.3.0 lub nowszego albo morphe-desktop 1.20.0 na komputerze.
+* Paczka łatek ma podpis paczki Morphe, więc Manager może sprawdzić, czy późniejsze pobranie naprawdę pochodzi od Hushfeed.
+* Wynik wyszukiwania daleko na stronie ustawień otwiera się teraz od razu na swoim wierszu.
+* Przy włączonym przezroczystym dolnym pasku wiersz Przesuń w górę, by pominąć na kartach proponowanych kont znów jest nad kartami (#261).
+* Pływająca kapsuła kart jest trochę wyższa, więc ikona Głównej i jej nazwa mieszczą się w podświetleniu, a linia postępu już na nich nie leży (#259).
+* Przy włączonym automatycznym trybie Wyczyść ekran pasek wyszukiwania już nie miga, gdy otwierasz drugi film z Ulubionych, Polubionych lub profilu (#84).
+* Przy włączonym ciemnym trybie AMOLED karta w Centrum aktywności też jest czarna (#263).
+* Ukrywanie ostrzeżeń o niesprawdzonych treściach usuwa też pasek ostrzeżenia przy filmach wysłanych Ci w wiadomościach (#258).
+* Przytrzymanie cudzego bio teraz je kopiuje (#247).
+* Komentarze na pełną wysokość kończą się teraz pod paskiem stanu i otwierają się na pełną wysokość także przy pierwszym filmie po uruchomieniu TikToka (#261).
+* Kategorie ustawień otwierają się i zamykają tuż pod swoimi wierszami, a otwarta kategoria zostaje otwarta po obrocie lub ponownym uruchomieniu.
+* Duże karty na stronie głównej ustawień to teraz zwarta lista, a szybkich ustawień już nie ma.
+* Flagi i kody krajów zostają obok nazw pisanych od prawej do lewej (#258).
+* Przy włączonym przezroczystym dolnym pasku nazwa i wiersz Stuknij, by oglądać, w podglądach LIVE i minidram zostają nad kartami (#250).
+* Przycisk sortowania w siatce jest większy i łatwiej w niego trafić.
+* Przycisk sortowania w siatce znika, gdy jego siatki nie widać, i wraca razem z nią.
+* Gdy nowego sortowania nie da się zapisać, siatka zachowuje dotychczasową kolejność.
+* Gdy wybierzesz oryginalną kolejność, menu sortowania siatki zostaje dostępne (#180).
+* Komentarze obok filmu mierzą teraz jego szerokość za każdym razem tak samo (#253).
+* W Odebranych ponownie użyty obraz czatu przy włączonym priorytecie relacji już przy pierwszym stuknięciu otwiera relację bieżącego twórcy (#233).
+* Film zostaje wstrzymany, gdy link w komentarzach otwiera inną stronę (#257).
+* Raporty powiadomień w diagnostyce liczą powiadomienia bez zapisywania ich treści (#126, #222, #86).
+* TikTok zostaje na liście, którą Android pokazuje przy nagrywaniu jednej aplikacji.
+* Przytrzymaj przełącznik w wyszukiwaniu ustawień, by pokazać i wyróżnić jego wiersz na głównej liście (#248).
+* Sprawdzenia przy starcie zapisują, który odtwarzacz narysował pierwszą klatkę (#150).
+* Eksport odzyskanego nagrania idzie szybciej przy dużych plikach.
+* Przy odzyskiwaniu Spróbuj ponownie zachowuje pierwotny powód zatrzymania nagrania, a okna odzyskiwania mają wygląd Hushfeed.
+* Nagrania ekranu sprawdzają pamięć w trakcie i zachowują pliki odzyskiwania, aż zapisana kopia zostanie sprawdzona.
+* Pierwsze klatki nagrania ekranu zachowują własne znaczniki czasu, gdy dźwięk dopiero startuje.
+* Nagrania ekranu zachowują pierwsze klatki filmu, gdy dźwięk właśnie startuje.
+* Nagrywanie ekranu zwalnia dźwięk, gdy ten nie może wystartować, a komunikat o zapisie mówi, kiedy nagranie jest bez dźwięku.
+* Nagrywanie ekranu prosi Androida, by nagrywał tylko dźwięk załatanej aplikacji.
+* Porządki z Service+ sprawdzają ten sam pierwszy wpis podglądu LIVE, który pokazuje TikTok (#94).
+* Pauza komentarzy rozpoznaje, że pierwsza klatka już leci, jeszcze przed pierwszym komunikatem postępu TikToka (#151).
+* Ukrycie przycisku Autoprzewijania TikToka ukrywa też okrągły przycisk Autoprzewijania w prawym górnym rogu filmu (#234).
+* Przy przezroczystym pasku stanu i przezroczystym dolnym pasku obraz między filmami rośnie razem z filmem, więc paski TikToka już nie migają (#232).
+* Usuwanie reklam z kanału blokuje też reklamy, które mikroseriale wczytują we własnym odtwarzaczu (#286).
+* W ciemnym trybie AMOLED Twój tekst w polu komentarza w pokoju LIVE jest jasny, a nie ciemny na czarnym (#267).
+* Podtrzymywanie serii obejmuje też nazwy z emoji lub spacjami i czaty grupowe (#289).
+* Otwieranie po kolei linków TikToka z Telegrama już nie piętrzy kanałów, a Wstecz wraca do czatu (#276).
+* Automatyczne tłumaczenie komentarzy znów działa na kontach z nowszą listą komentarzy TikToka (#282).
+* Ukrywanie filmów LIVE wyłapuje też LIVE, które TikTok wsuwa na już widoczną stronę Dla Ciebie (#277).
+* Gdy wyłączysz ikonę tłumaczenia nad komentarzami, zostaje wyłączona na każdym filmie, aż ją znów włączysz (#282).
+* Otwórz relację, gdy ktoś jest na LIVE, działa teraz także na zdjęciu profilowym (#233).
+* Film ustawiony na Automatycznie przy zapisie pobiera wyższą kopię, jak 1080p HEVC, gdy własny plik TikToka ma tylko 720p (#240).
+* Relacja ustawiona na Automatycznie przy zapisie pobiera najostrzejszą kopię zamiast mniejszej kopii 720p. Dzięki @jutochoppa (#287, #155).
+* Nagrywanie ekranu LIVE już nie nagrywa przycisku nagrywania, a powiadomienie ma przycisk zatrzymania (#265).
+* Logowanie bez klucza dostępu mówi, co zrobić, gdy dwuetapowa weryfikacja TikToka prosi tylko o klucz dostępu (#102).
+* Usuń narzędzia tworzenia działa teraz także na dzielonej paczce z APKMirror, bo paczka TikToka 47.6.3 znów zawiera pliki edytora. Karta Utwórz wtedy już nie działa, więc pomiń tę łatkę, jeśli robisz filmy (#285).
+* Gdy TikTok odrzuci polubienie, Hushfeed za pierwszym razem w sesji pokazuje powód (#269).
+* Polubione lub zapisane filmy zostają w Twoich polubieniach i Ulubionych, nawet z oznaczeniem reklamy (#269).
+* Chiński komunikat o odrzuconym obserwowaniu używa teraz właściwego słowa.
+* Pływająca kapsuła kart rozmywa też podglądy LIVE za sobą (#259).
+* Około 140 komunikatów jest teraz krótszych i mieści się w dwóch liniach, które daje im Android 12 i nowszy.
+* Komunikaty w Feature Gate Lab też mieszczą się teraz w dwóch liniach, a import bez nowości i tak pokazuje wyniki.
+* Ustawienia w chińskim uproszczonym czytają się spójniej i wszędzie używają tego samego słowa dla tej samej rzeczy.
+* Wyszukiwanie komentarzy już nie przywraca przetłumaczonych komentarzy ukrytych przez filtr słów kluczowych.
+* Gdy wybierzesz folder pobierania, który nie działa, okno folderu otwiera się znowu z powodem pod spodem.
+* Każdy podgląd LIVE i każdy podpis dramy, który przesuwa przezroczysty dolny pasek, jest sprawdzany na obsługiwanej wersji TikToka.
+* Sprawdzenie automatycznego przewijania śledzi sam odtwarzacz zamiast podpisów przy każdym filmie.
+* Przejście przez całą aplikację sprawdza zainstalowaną wersję i jej opcje łatek.
+* Sprawdzenia łatek badają zainstalowaną aplikację i to, które łatki były wybrane.
+* Sprawdzenie łatki czeka na pełny raport diagnostyczny, zanim zgłosi brak przełącznika.
+* Sprawdzenie łatki przestaje się liczyć dla wersji, gdy zmieni się kod, na którym je wykonano.
+* Paczka łatek zawiera Gson 2.15.0.
+* Strona licencji i plik NOTICE wymieniają De-Vanced, a linki w przypisaniach prowadzą do kopii, które naprawdę wykorzystano.
+* Wydania nie zawierają już pliku z dowodami. Paczka jest odtwarzalna bajt w bajt, więc możesz sam zbudować tag i porównać sumę kontrolną.

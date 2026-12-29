@@ -514,11 +514,11 @@ public class SettingsL10nTest {
                             + "' where the key ends with '" + terminator(key) + "' in: " + key);
                 }
 
-                // German and Bulgarian open low and close high. Everything else here uses the
-                // English pair.
-                boolean lowOpen = "de".equals(language) || "bg".equals(language);
+                // German and Bulgarian open low and close high, Polish opens low and closes with
+                // the English closing mark. Everything else here uses the English pair.
+                boolean lowOpen = "de".equals(language) || "bg".equals(language) || "pl".equals(language);
                 char open = lowOpen ? '\u201e' : '\u201c';
-                char close = lowOpen ? '\u201c' : '\u201d';
+                char close = lowOpen && !"pl".equals(language) ? '\u201c' : '\u201d';
                 long opened = value.chars().filter(c -> c == open).count();
                 long closed = value.chars().filter(c -> c == close).count();
                 if (opened != closed) {

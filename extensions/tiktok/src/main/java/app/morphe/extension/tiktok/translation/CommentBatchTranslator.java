@@ -519,13 +519,50 @@ public final class CommentBatchTranslator {
             Object comment = members.comment.get(controller);
             if (comment == null || isTranslated(comment)) return;
             Object override = members.override.invoke(controller);
-            if (!(override instanceof Enum) || !NOT_OVERRIDDEN.equals(((Enum<?>) override).name())) return;
-            if (isBlank(invokeStringQuiet(comment, "getCommentLanguage")) || shouldSkipTranslation(comment)) return;
+            if (!(override instanceof Enum) || !NOT_OVERRIDDEN.equals(((Enum<?>) override).name())) {
+                // OVERRIDE_TO_TRANSLATED on a comment that isn't translated: it was asked before
+                // and TikTok's translation never landed. OVERRIDE_TO_ORIGINAL: See original.
+                noteLeftAlone(comment, "it already carries an override (" + override + ")");
+                return;
+            }
+            if (isBlank(invokeStringQuiet(comment, "getCommentLanguage"))) {
+                noteLeftAlone(comment, "TikTok gave it no language");
+                return;
+            }
+            if (shouldSkipTranslation(comment)) {
+                noteLeftAlone(comment, "its language is the one comments translate to or one not to translate");
+                return;
+            }
 
             members.translate.invoke(controller);
         } catch (Throwable ex) {
             Logger.printDebug(() -> "[Morphe CommentBatchTranslator] controller translate failed", asException(ex));
         }
+    }
+
+    /** Each comment and reason a row left alone already said, oldest first, so a row scrolling back in says it once. */
+    private static final LinkedHashSet<String> LEFT_ALONE = new LinkedHashSet<>();
+    private static final int LEFT_ALONE_KEPT = 200;
+
+    /**
+     * With Debug logging on, says once per comment why its row wasn't asked to translate (#815:
+     * one Spanish row stayed as written among translated ones, and nothing in the log said why).
+     */
+    private static void noteLeftAlone(Object comment, String why) {
+        if (!BaseSettings.DEBUG.get()) return;
+        String cid = invokeStringQuiet(comment, "getCid");
+        if (isBlank(cid)) return;
+        synchronized (LEFT_ALONE) {
+            if (!LEFT_ALONE.add(cid + " " + why)) return;
+            if (LEFT_ALONE.size() > LEFT_ALONE_KEPT) {
+                Iterator<String> oldest = LEFT_ALONE.iterator();
+                oldest.next();
+                oldest.remove();
+            }
+        }
+        String language = invokeStringQuiet(comment, "getCommentLanguage");
+        Logger.printInfo(() -> "[Morphe CommentBatchTranslator] row left alone: " + why
+                + ", language=" + value(language));
     }
 
     /** The override TikTok keeps for a comment nobody flipped, by its enum constant's name. */
@@ -687,11 +724,16 @@ public final class CommentBatchTranslator {
             if (BaseSettings.DEBUG.get()) {
                 String loadedAid = aid;
                 String firstCid = comments.isEmpty() ? null : invokeStringQuiet(comments.get(0), "getCid");
+                // rowAnchor=none: no row has bound with a manager this path can read, as on
+                // 48.4.2's newer comment rows, so no "requested" line follows and each row asks
+                // its own controller instead (#815).
+                boolean anchored = lastManager.get() != null;
                 Logger.printInfo(() -> "[Morphe CommentBatchTranslator] loaded.batch"
                         + " rawSize=" + items.size()
                         + " eligibleSize=" + comments.size()
                         + " aid=" + value(loadedAid)
-                        + " firstCid=" + value(firstCid));
+                        + " firstCid=" + value(firstCid)
+                        + " rowAnchor=" + (anchored ? "yes" : "none"));
             }
 
             translateLoadedBatchIfReady(lastManager.get(), false);

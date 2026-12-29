@@ -8,6 +8,8 @@ import static org.robolectric.Shadows.shadowOf;
 import android.os.Looper;
 
 import app.morphe.extension.shared.Utils;
+import app.morphe.extension.shared.settings.BaseSettings;
+import app.morphe.extension.shared.settings.preference.LogBufferManager;
 import app.morphe.extension.tiktok.settings.Settings;
 
 import org.junit.After;
@@ -112,6 +114,38 @@ public class AttachedCommentTranslationTest {
 
         assertEquals(0, same.translates);
         assertEquals(0, unknown.translates);
+    }
+
+    /**
+     * #815 on the S22: one Spanish row stayed as written among translated ones, and the log never
+     * said why. With Debug logging on, a row left alone says why once, however often it scrolls in.
+     */
+    @Test public void aRowLeftAloneSaysWhyOnceInTheDebugLog() {
+        BaseSettings.DEBUG.save(true);
+        LogBufferManager.clearLogBuffer();
+        try {
+            Controller unknown = new Controller(new Comment("", false));
+            CommentBatchTranslator.onTranslationControllerAttached(unknown);
+            CommentBatchTranslator.onTranslationControllerAttached(unknown);
+            Controller asked = new Controller(new Comment("es", false));
+            asked.override = Override.OVERRIDE_TO_TRANSLATED;
+            CommentBatchTranslator.onTranslationControllerAttached(asked);
+
+            String log = LogBufferManager.buildExportText();
+            assertEquals(0, unknown.translates);
+            assertEquals(1, count(log, "row left alone: TikTok gave it no language"));
+            assertEquals("asked before, its translation never landed", 1,
+                    count(log, "row left alone: it already carries an override (OVERRIDE_TO_TRANSLATED), language=es"));
+        } finally {
+            BaseSettings.DEBUG.resetToDefault();
+            LogBufferManager.clearLogBuffer();
+        }
+    }
+
+    private static int count(String text, String part) {
+        int found = 0;
+        for (int at = text.indexOf(part); at >= 0; at = text.indexOf(part, at + 1)) found++;
+        return found;
     }
 
     @Test public void nothingHappensWithTheSwitchOff() {

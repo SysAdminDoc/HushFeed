@@ -30,6 +30,7 @@ import app.morphe.util.getReference
 import app.morphe.util.implementationOrPatchException
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
+import com.android.tools.smali.dexlib2.builder.BuilderInstruction
 import com.android.tools.smali.dexlib2.iface.ClassDef
 import com.android.tools.smali.dexlib2.iface.Method
 import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
@@ -274,9 +275,9 @@ private object Stop : Fingerprint(definingClass = COMPONENT, returnType = "V",
 private const val SHARE_PACKAGE = "Lcom/ss/android/ugc/aweme/share/base/model/BaseSharePackage;"
 
 /**
- * The hold menu's own Auto scroll row (48.4.2 `1H8T.LJIJI`): it reads For You's auto scroll state,
- * turns it on when that says STOP and off otherwise. The other `turn_on_auto_scroll` loggers take
- * a View or no share package.
+ * The share-style hold menu's Auto scroll row (48.4.2 `1H8T.LJIJI`): it reads For You's auto
+ * scroll state, turns it on when that says STOP and off otherwise. The other
+ * `turn_on_auto_scroll` loggers take a View or no share package.
  */
 private object MenuAutoScrollClick : Fingerprint(
     returnType = "V",
@@ -285,25 +286,46 @@ private object MenuAutoScrollClick : Fingerprint(
 )
 
 /**
+ * The Auto scroll row of TikTok's list-style hold menu, the one with a switch (48.4.2
+ * `1H8S.LIZIZ`, what the switch and the row both run): the same STOP compare as the share-style
+ * row. The S22 gets this menu on For You, and its switch never reached `1H8T` (#732 point 21).
+ * The tablet button's click (`0QFh.onClick`) says "feed_btn", not "long_press".
+ */
+private object HoldListAutoScrollClick : Fingerprint(
+    returnType = "V",
+    parameters = listOf("Landroid/view/View;"),
+    strings = listOf("long_press", "turn_on_auto_scroll"),
+)
+
+/**
  * Hands the state the row compares with STOP to the extension just before that compare, so the
- * row's choice can outlast TikTok closing (#732). Nothing branches onto the compare itself: the
- * label is on the STOP load in front of it.
+ * row's choice can outlast TikTok closing (#732). The STOP load sits right before the compare,
+ * or with the hold's enter method loaded in between (the list-style row). Nothing branches onto
+ * the compare itself: the label is on the STOP load in front of it.
  */
 internal fun MutableMethod.reportMenuAutoScroll(stateType: String) {
     val code = implementationOrPatchException("Auto advance").instructions.toList()
-    val compares = code.indices.filter { index ->
-        val load = code[index]
-        load.opcode == Opcode.SGET_OBJECT &&
-            load.getReference<FieldReference>()?.let {
+    val compares = code.indices.mapNotNull { index ->
+        if (code[index].opcode != Opcode.IF_NE && code[index].opcode != Opcode.IF_EQ) return@mapNotNull null
+        val compare = code[index] as TwoRegisterInstruction
+        val compared = setOf(compare.registerA, compare.registerB)
+        var load = index - 1
+        while (load >= 0 && code[load].opcode == Opcode.CONST_STRING &&
+            (code[load] as OneRegisterInstruction).registerA !in compared) load--
+        val stop = code.getOrNull(load) ?: return@mapNotNull null
+        val isStop = stop.opcode == Opcode.SGET_OBJECT &&
+            stop.getReference<FieldReference>()?.let {
                 it.definingClass == stateType && it.name == "AUTO_SCROLL_STATE_STOP"
-            } == true &&
-            code.getOrNull(index + 1)?.opcode.let { it == Opcode.IF_NE || it == Opcode.IF_EQ }
+            } == true && (stop as OneRegisterInstruction).registerA in compared
+        if (isStop) index to (stop as OneRegisterInstruction).registerA else null
     }
-    val index = (compares.singleOrNull() ?: throw PatchException(
+    val (index, stop) = compares.singleOrNull() ?: throw PatchException(
         "Auto advance: expected the hold menu's Auto scroll row to compare one state with STOP, " +
             "found ${compares.size}.",
-    )) + 1
-    val stop = (code[index - 1] as OneRegisterInstruction).registerA
+    )
+    if ((code[index] as? BuilderInstruction)?.location?.labels?.isNotEmpty() == true) {
+        throw PatchException("Auto advance: the hold menu's Auto scroll compare is a branch target.")
+    }
     val compare = code[index] as TwoRegisterInstruction
     val state = if (compare.registerA == stop) compare.registerB else compare.registerA
     addInstruction(index, "invoke-static/range {v$state .. v$state}, $EXTENSION->menuAutoScroll(Ljava/lang/Object;)V")
@@ -652,6 +674,7 @@ val autoAdvancePatch = bytecodePatch(
         // TikTok forgets an Auto scroll picked from the hold menu once it closes, so the row's
         // choice is kept in Auto-advance, which starts it again at launch (#732).
         MenuAutoScrollClick.method.reportMenuAutoScroll(state.type)
+        HoldListAutoScrollClick.method.reportMenuAutoScroll(state.type)
 
         SettingsStatusLoadFingerprint.method.addInstruction(0,
             "invoke-static {}, Lapp/morphe/extension/tiktok/settings/SettingsStatus;->enableAutoAdvance()V")

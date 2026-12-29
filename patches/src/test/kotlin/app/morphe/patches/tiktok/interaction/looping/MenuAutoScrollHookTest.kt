@@ -16,54 +16,74 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 /**
- * #732 point 21: the hold menu's Auto scroll row hands For You's state to the extension right
- * before it compares that state with STOP, on every declared build.
+ * #732 point 21: both hold menus' Auto scroll rows hand For You's state to the extension right
+ * before they compare that state with STOP, on every declared build. The share-style row
+ * (`1H8T.LJIJI` on 48.4.2) and the list-style row with a switch (`1H8S.LIZIZ`), which is the one
+ * the S22's For You hold shows and which the first hook never reached.
  */
 class MenuAutoScrollHookTest {
     @Test
-    fun `the row's state goes to the extension just before its STOP compare`() {
-        Fixtures.forEachDeclared { apk ->
-            val version = Fixtures.versionOf(apk)
-            val container = Fixtures.dexContainer(apk, Opcodes.getDefault())
-            val rows = container.dexEntryNames.flatMap { container.getEntry(it)!!.dexFile.classes }
-                .flatMap { it.methods }
-                .filter { it.isMenuRowClick() }
-            assertEquals("$version: hold menu Auto scroll rows", 1, rows.size)
-            val method = MutableMethod(rows.single())
-            val before = method.implementation!!.instructions.toList()
-            // The state enum's name moves with the build; the row's own STOP load names it.
-            val state = before.firstNotNullOf { instruction ->
-                ((instruction as? ReferenceInstruction)?.reference as? FieldReference)
-                    ?.takeIf { it.name == "AUTO_SCROLL_STATE_STOP" }?.definingClass
-            }
-            method.reportMenuAutoScroll(state)
-            val after = method.implementation!!.instructions.toList()
-            assertEquals("$version: one call added", before.size + 1, after.size)
+    fun `the share-style row's state goes to the extension just before its STOP compare`() {
+        Fixtures.forEachDeclared { apk -> checkHook(apk, "share-style row") { it.isShareRowClick() } }
+    }
 
-            val call = after.indexOfFirst {
-                ((it as? ReferenceInstruction)?.reference as? MethodReference)?.name == "menuAutoScroll"
-            }
-            val target = (after[call] as ReferenceInstruction).reference as MethodReference
-            assertEquals("Lapp/morphe/extension/tiktok/interaction/AutoAdvance;", target.definingClass)
-            assertEquals(listOf("Ljava/lang/Object;"), target.parameterTypes.map(CharSequence::toString))
-            val stop = after[call - 1]
-            assertEquals(Opcode.SGET_OBJECT, stop.opcode)
-            assertEquals("AUTO_SCROLL_STATE_STOP", ((stop as ReferenceInstruction).reference as FieldReference).name)
-            val compare = after[call + 1] as TwoRegisterInstruction
-            val handed = (after[call] as RegisterRangeInstruction).startRegister
-            val stopRegister = (stop as OneRegisterInstruction).registerA
-            assertEquals("$version: the state, not STOP, is handed over",
-                listOf(compare.registerA, compare.registerB).single { it != stopRegister }, handed)
+    @Test
+    fun `the list-style row's switch hands its state over too`() {
+        Fixtures.forEachDeclared { apk -> checkHook(apk, "list-style row") { it.isListRowClick() } }
+    }
+
+    private fun checkHook(apk: java.io.File, what: String, row: (Method) -> Boolean) {
+        val version = Fixtures.versionOf(apk)
+        val container = Fixtures.dexContainer(apk, Opcodes.getDefault())
+        val rows = container.dexEntryNames.flatMap { container.getEntry(it)!!.dexFile.classes }
+            .flatMap { it.methods }
+            .filter(row)
+        assertEquals("$version: hold menu Auto scroll $what methods", 1, rows.size)
+        val method = MutableMethod(rows.single())
+        val before = method.implementation!!.instructions.toList()
+        // The state enum's name moves with the build; the row's own STOP load names it.
+        val state = before.firstNotNullOf { instruction ->
+            ((instruction as? ReferenceInstruction)?.reference as? FieldReference)
+                ?.takeIf { it.name == "AUTO_SCROLL_STATE_STOP" }?.definingClass
         }
+        method.reportMenuAutoScroll(state)
+        val after = method.implementation!!.instructions.toList()
+        assertEquals("$version: one call added to the $what", before.size + 1, after.size)
+
+        val call = after.indexOfFirst {
+            ((it as? ReferenceInstruction)?.reference as? MethodReference)?.name == "menuAutoScroll"
+        }
+        val target = (after[call] as ReferenceInstruction).reference as MethodReference
+        assertEquals("Lapp/morphe/extension/tiktok/interaction/AutoAdvance;", target.definingClass)
+        assertEquals(listOf("Ljava/lang/Object;"), target.parameterTypes.map(CharSequence::toString))
+        val compare = after[call + 1]
+        assertEquals("$version: the $what's compare follows the call",
+            true, compare.opcode == Opcode.IF_NE || compare.opcode == Opcode.IF_EQ)
+        compare as TwoRegisterInstruction
+        // The list-style row loads its enter method between the STOP load and the compare.
+        var load = call - 1
+        while (after[load].opcode == Opcode.CONST_STRING) load--
+        val stop = after[load]
+        assertEquals(Opcode.SGET_OBJECT, stop.opcode)
+        assertEquals("AUTO_SCROLL_STATE_STOP", ((stop as ReferenceInstruction).reference as FieldReference).name)
+        val handed = (after[call] as RegisterRangeInstruction).startRegister
+        val stopRegister = (stop as OneRegisterInstruction).registerA
+        assertEquals("$version: the state, not STOP, is handed over from the $what",
+            listOf(compare.registerA, compare.registerB).single { it != stopRegister }, handed)
     }
 
     private companion object {
-        fun Method.isMenuRowClick() = returnType == "V" &&
+        fun Method.strings() = implementation?.instructions?.mapNotNull {
+            ((it as? ReferenceInstruction)?.reference as? StringReference)?.string
+        } ?: emptyList()
+
+        fun Method.isShareRowClick() = returnType == "V" &&
             parameterTypes.map(CharSequence::toString) == listOf(
                 "Lcom/ss/android/ugc/aweme/share/base/model/BaseSharePackage;", "Landroid/content/Context;",
-            ) &&
-            implementation?.instructions?.any {
-                ((it as? ReferenceInstruction)?.reference as? StringReference)?.string == "turn_on_auto_scroll"
-            } == true
+            ) && "turn_on_auto_scroll" in strings()
+
+        fun Method.isListRowClick() = returnType == "V" &&
+            parameterTypes.map(CharSequence::toString) == listOf("Landroid/view/View;") &&
+            strings().let { "turn_on_auto_scroll" in it && "long_press" in it }
     }
 }

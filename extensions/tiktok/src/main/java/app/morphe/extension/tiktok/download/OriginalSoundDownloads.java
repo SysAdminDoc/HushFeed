@@ -110,7 +110,9 @@ public final class OriginalSoundDownloads {
      */
     static String fileName(Object aweme, String extension) {
         Object music = Reflect.property(aweme, "getMusic", "music");
-        String title = music == null ? null : Reflect.string(music, "getTitle", "title");
+        // TikTok's Music keeps its title as musicName (getMusicName on 48.4.2); it has no getTitle,
+        // so a read of that alone found nothing and every sound took the post's name.
+        String title = music == null ? null : SoundIdentity.nameOf(music);
         if (title == null || title.isEmpty()) {
             return DownloadFilenameFormatter.formatSelectedAudioName(aweme, extension);
         }

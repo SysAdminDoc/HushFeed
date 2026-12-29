@@ -67,7 +67,7 @@ public class OriginalSoundAlreadySavedTest {
         Music(String mid) { this.mid = mid; }
 
         public String getMid() { return mid; }
-        public String getTitle() { return "Sound " + mid; }
+        public String getMusicName() { return "Sound " + mid; }
         public Object getPlayUrl() { return new PlayUrl(); }
     }
 

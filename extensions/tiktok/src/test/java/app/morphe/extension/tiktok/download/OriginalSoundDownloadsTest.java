@@ -26,19 +26,23 @@ public class OriginalSoundDownloadsTest {
         Utils.setContext(RuntimeEnvironment.getApplication());
     }
 
-    /** A sound entry with its own play list, which is the ordinary case. */
+    /**
+     * A sound entry with its own play list, which is the ordinary case. Its title getter is
+     * TikTok's own name for it (getMusicName on 48.4.2, MusicTitleFixtureTest), not getTitle,
+     * which TikTok's Music doesn't have.
+     */
     @SuppressWarnings("unused")
     public static final class Music {
         private final Object playUrl;
-        private final String title;
+        private final String musicName;
 
-        Music(Object playUrl, String title) {
+        Music(Object playUrl, String musicName) {
             this.playUrl = playUrl;
-            this.title = title;
+            this.musicName = musicName;
         }
 
         public Object getPlayUrl() { return playUrl; }
-        public String getTitle() { return title; }
+        public String getMusicName() { return musicName; }
     }
 
     @SuppressWarnings("unused")

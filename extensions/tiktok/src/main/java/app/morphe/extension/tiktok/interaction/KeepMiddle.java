@@ -40,6 +40,7 @@ final class KeepMiddle {
     /**
      * Search's own key for its player's view, read once and kept: an odd answer puts search
      * videos on a SurfaceView, an even one on a TextureView. Search never asks the feed's key.
+     * 48.4.2's search player always makes a TextureView and asks neither.
      */
     static final String SEARCH_SURFACE_VIEW_GATE = "search_player_surface_view";
 

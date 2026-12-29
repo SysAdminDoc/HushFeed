@@ -121,11 +121,12 @@ class DmTranslationAccountHooksTest {
             classes.getValue("LX/1FOB;").methods.single { it.name == "then" } to true,
             classes.getValue("LX/1Ex3;").methods.single { it.name == "run" } to false,
             // 47.9.3's LY/ARunnableS98S0100000_33_I1 run$34 (AccountAfterSwitchAccountHook), a class of its own
-            // on 48.2.3 (LX/1JZI;) and back in a lambda group since 48.3.2 (LY/ARunnableS96S0100000_35_I1; run$14).
-            classes.getValue("LY/ARunnableS86S0100000_30_I1;").methods.single { it.name == "run\$11" } to true,
+            // on 48.2.3 (LX/1JZI;), in a lambda group on 48.3.2 (LY/ARunnableS96S0100000_35_I1; run$14) and
+            // 48.3.3 (LY/ARunnableS86S0100000_30_I1; run$11), and a class of its own again on 48.4.2.
+            classes.getValue("LX/0SAZ;").methods.single { it.name == "run" } to true,
             // 48.2.1's LY/ARunnableS65S0200000_36_I1; LIZ$13, 48.2.3's LY/ARunnableS67S0200000_36_I1; LIZ$14,
-            // 48.3.2's LY/ARunnableS75S0200000_35_I1; LIZ$9.
-            classes.getValue("LY/ARunnableS69S0200000_30_I1;").methods.single { it.name == "LIZ\$14" } to true,
+            // 48.3.2's LY/ARunnableS75S0200000_35_I1; LIZ$9, 48.3.3's LY/ARunnableS69S0200000_30_I1; LIZ$14.
+            classes.getValue("LY/ARunnableS50S0200000_13_I1;").methods.single { it.name == "LIZ\$1" } to true,
         )
         for ((method, success) in callers) {
             val code = method.implementation!!.instructions.toList()

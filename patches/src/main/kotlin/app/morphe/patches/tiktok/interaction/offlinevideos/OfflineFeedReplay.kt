@@ -38,7 +38,8 @@ internal val OFFLINE_UNWATCHED_QUERY = listOf("I", "J", "J", "Ljava/lang/String;
 internal object OfflineSelfKeepCountFingerprint : Fingerprint(
     returnType = "Ljava/lang/Object;",
     filters = listOf(string("offline_cache_self_keep_count")),
-    // 48.4.2 shares the invoke dispatcher. Its static branches each take that lambda.
+    // 48.3.3 shared the invoke dispatcher, and its static branches each take that lambda. 48.4.2's
+    // count has a lazy class of its own again.
     custom = { method, owner ->
         (method.name == "invoke" && method.parameterTypes.isEmpty()) ||
             (method.name.startsWith("invoke\$") && method.parameterTypes.singleOrNull()?.toString() == owner.type)

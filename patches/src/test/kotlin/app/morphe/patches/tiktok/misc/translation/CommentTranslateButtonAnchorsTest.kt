@@ -245,11 +245,17 @@ class CommentTranslateButtonAnchorsTest {
             }
             val targets = findCommentTranslateButtonTargets(byType::get) { visit -> byType.values.forEach(visit) }
             val writes = findHeaderToggleWrites(targets.stateWrite) { visit -> byType.values.forEach(visit) }
+            // 48.4.2's comment header buttons are their own listeners holding the page; a listener
+            // merged into a shared group casts the object it holds back to its header instead.
             val byHeader = writes.groupBy { write ->
-                write.method.implementation!!.instructions
-                    .filter { it.opcode == Opcode.CHECK_CAST }
-                    .mapNotNull { it.getReference<TypeReference>()?.type }
-                    .first { it == COMMENT_HEADER_PAGE || it == MANAGEMENT_HEADER }
+                if (byType.getValue(write.method.definingClass).fields.any { it.type == COMMENT_HEADER_PAGE }) {
+                    COMMENT_HEADER_PAGE
+                } else {
+                    write.method.implementation!!.instructions
+                        .filter { it.opcode == Opcode.CHECK_CAST }
+                        .mapNotNull { it.getReference<TypeReference>()?.type }
+                        .first { it == COMMENT_HEADER_PAGE || it == MANAGEMENT_HEADER }
+                }
             }
             assertEquals(setOf(COMMENT_HEADER_PAGE, MANAGEMENT_HEADER), byHeader.keys)
             for ((header, buttons) in byHeader) {

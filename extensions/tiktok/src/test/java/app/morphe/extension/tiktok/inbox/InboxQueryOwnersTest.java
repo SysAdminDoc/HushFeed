@@ -225,7 +225,7 @@ public class InboxQueryOwnersTest {
         public Object LLJJJJJIL = new Object();
         NativeFragment(View root, NativeList list) { this.root = root; this.list = list; }
         public View getView() { return root; }
-        public NativeList nT() { return list; }
+        public NativeList aT() { return list; }
     }
     public static final class NativeStub {
         Object state;

@@ -85,16 +85,16 @@ public class VisualSearchTest {
         String from;
 
         @Override public boolean isFeatureAvailable() { return ready; }
-        @Override public void LJIIZILJ(Activity activity, Bitmap picture, Post aweme, String enterFrom) {
+        @Override public void LJIILL(Activity activity, Bitmap picture, Post aweme, String enterFrom) {
             if (broken != null) throw broken;
             pictures.add(picture);
             post = aweme;
             from = enterFrom;
         }
-        @Override public void LJJIIZI(long at, Bitmap picture, String key) { throw new AssertionError(); }
+        @Override public void LJJIIZ(long at, Bitmap picture, String key) { throw new AssertionError(); }
         @Override public void LJJJLL(Activity activity, Bitmap picture, Post aweme, String enterFrom, String source,
                                      boolean recycle, String token) { throw new AssertionError(); }
-        @Override public String LJIJI(String first, String second) { throw new AssertionError(); }
+        @Override public String LJIIZILJ(String first, String second) { throw new AssertionError(); }
     }
 
     /** Two ways in of the same shape, on a build that moved things. */
@@ -220,7 +220,7 @@ public class VisualSearchTest {
 
     @Test public void theWayInIsKnownByItsShape() {
         Post post = new Post(true, null);
-        assertEquals("LJIIZILJ", VisualSearch.opener(ISearchVisualSearchService.class, activity, post).getName());
+        assertEquals("LJIILL", VisualSearch.opener(ISearchVisualSearchService.class, activity, post).getName());
         assertNull("two alike say nothing", VisualSearch.opener(Twice.class, activity, post));
         assertNull(VisualSearch.opener(ISearchVisualSearchService.class, activity, "another model"));
     }

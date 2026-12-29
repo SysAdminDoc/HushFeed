@@ -76,7 +76,10 @@ public final class SdrPlayback {
 
     /** TikTok's App AB key for the feed player's view: 1 a SurfaceView, 0 a TextureView. */
     static final String SURFACE_VIEW_GATE = "player_enable_surface_surfaceview";
-    /** Search's own key for its player's view: an odd answer is a SurfaceView, an even one a TextureView. */
+    /**
+     * Search's own key for its player's view: an odd answer is a SurfaceView, an even one a
+     * TextureView. 48.4.2's search player always makes a TextureView and never asks it.
+     */
     static final String SEARCH_SURFACE_VIEW_GATE = "search_player_surface_view";
     /** Android 13, the first whose window renderer tone maps an HDR texture to SDR by itself. */
     static final int WINDOW_TONE_MAPS_FROM = 33;

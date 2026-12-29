@@ -225,7 +225,7 @@ class ShareAnyCommentAnchorsTest {
     /**
      * #667: Send to is a row of the full long-press menu, built only past the chat check. With the
      * share gate at exactly 3 the hold fills a small popover and returns before that menu (48.4.2
-     * `CommentActionMenuVM.Wb3`), so Hold a comment to share answers 2 for 3.
+     * `CommentActionMenuVM.Kb3`), so Hold a comment to share answers 2 for 3.
      */
     @Test
     fun `Send to is in the full long-press menu, and the share gate at 3 leaves for the popover before it`() {
@@ -264,13 +264,25 @@ class ShareAnyCommentAnchorsTest {
             }
             assertTrue("$version: the hold asks for 3", asked >= 0)
             assertEquals("$version: and leaves when it isn't", Opcode.IF_EQZ, code[asked + 2].opcode)
-            val menuFrom = offsets.indexOf(offsets[asked + 2] + (code[asked + 2] as OffsetInstruction).codeOffset)
-            val popover = code.subList(asked + 3, menuFrom)
+            // The popover's own path when nothing it needs is missing: each check falls through and
+            // each jump is taken, up to the return. 48.4.2 lays the popover's showing out after
+            // other branches, so the path jumps rather than running straight down.
+            val popover = mutableListOf<com.android.tools.smali.dexlib2.iface.instruction.Instruction>()
+            var at = asked + 3
+            while (popover.size < code.size && code[at].opcode != Opcode.RETURN_VOID) {
+                val instruction = code[at]
+                popover += instruction
+                at = if (instruction.opcode == Opcode.GOTO || instruction.opcode == Opcode.GOTO_16 || instruction.opcode == Opcode.GOTO_32) {
+                    offsets.indexOf(offsets[at] + (instruction as OffsetInstruction).codeOffset)
+                } else {
+                    at + 1
+                }
+            }
+            assertEquals("$version: and that's the end of the hold", Opcode.RETURN_VOID, code[at].opcode)
             assertTrue(
                 "$version: at 3 the popover is filled",
                 popover.any { it.getReference<FieldReference>()?.definingClass == COMMENT_POPOVER },
             )
-            assertEquals("$version: and that's the end of the hold", Opcode.RETURN_VOID, popover.last().opcode)
             assertTrue(
                 "$version: the full menu isn't opened there",
                 popover.none { it.getReference<TypeReference>()?.type == COMMENT_MENU },

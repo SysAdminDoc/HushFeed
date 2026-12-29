@@ -84,7 +84,8 @@ class ReviewedProfilesMatchFixturesTest {
     fun `creation tools empty the effect plugins and leave the face model and effect editor whole`() {
         // Emptied, the face model left face effects and Beauty unable to find a face, and an empty
         // effect creator library closed TikTok on All effects (#285). The universal APK carries the
-        // effect plugins. 48.3.3's split bundle does too, for arm64-v8a (48.3.2's carried none).
+        // effect plugins. 48.4.2's split bundle carries none (48.3.3's had the arm64-v8a pair, 48.3.2's
+        // none either), so on it the strip has nothing to empty and leaves the rest whole.
         val apks = fixtures()
         assertTrue("no 48.4.2 universal APK and split bundle to compare", apks.map { it.extension }.toSet() == setOf("apk", "apkm"))
         for (apk in apks) {
@@ -103,7 +104,9 @@ class ReviewedProfilesMatchFixturesTest {
             )
 
             val libraries = studioNativeFiles.map(root::resolve).filter(File::exists)
-            assertTrue("${apk.name}: nothing was emptied", result.files > 0 && !result.alreadyStripped)
+            if (apk.extension == "apk") {
+                assertTrue("${apk.name}: nothing was emptied", result.files > 0 && !result.alreadyStripped)
+            }
             assertEquals("${apk.name}: the face model or effect editor changed", whole, digestsUnder(root, "").filterKeys(kept))
             assertEquals(apk.name, result.files, libraries.size)
             libraries.forEach { assertEquals("${apk.name}: ${it.name}", 0L, it.length()) }

@@ -147,9 +147,12 @@ class ProfileAddBioAnchorsTest {
             val idea = native.postIdea(PATCH)
 
             // The grid whose adapter it goes to is a profile's, and nothing else in the build puts
-            // an idea in that adapter, so the row has no other way in.
+            // an idea in that adapter, so the row has no other way in. 48.4.2's callback holds the
+            // grid in a field of its own type rather than casting to it.
+            val grid = "Lcom/ss/android/ugc/profile/business/profile/tab/AwemeListFragmentImpl;"
             assertTrue("$version: the grid", before.any {
-                it.getReference<TypeReference>()?.type == "Lcom/ss/android/ugc/profile/business/profile/tab/AwemeListFragmentImpl;"
+                it.getReference<TypeReference>()?.type == grid ||
+                    it.getReference<FieldReference>()?.let { read -> read.type == grid || read.definingClass == grid } == true
             })
             val kept = before.single { it.opcode == Opcode.IPUT_OBJECT && it.getReference<FieldReference>()?.type == POST_IDEA_MODEL }
             val field = kept.getReference<FieldReference>()!!

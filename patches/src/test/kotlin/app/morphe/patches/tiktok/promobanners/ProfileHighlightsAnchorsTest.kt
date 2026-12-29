@@ -46,7 +46,8 @@ class ProfileHighlightsAnchorsTest {
             assertTrue(host.methods.any { m ->
                 val code = m.implementation?.instructions?.toList().orEmpty()
                 code.any { it.getReference<FieldReference>()?.name == "LLLFF" } &&
-                    code.any { it.getReference<MethodReference>()?.name == "ri1" } &&
+                    // ProfileShortcuts reads the profile through this getter (48.3.3's ri1).
+                    code.any { it.getReference<MethodReference>()?.name == "Vh1" } &&
                     code.any { it.getReference<MethodReference>()?.name == "getUid" }
             })
             assertTrue(base.methods.any { m ->
@@ -56,12 +57,12 @@ class ProfileHighlightsAnchorsTest {
                         body[i].getReference<FieldReference>()?.name == self &&
                         body[i - 2].getReference<MethodReference>()?.definingClass ==
                         "Lcom/ss/android/ugc/aweme/profile/ui/ability/ProfileBaseAbility;" &&
-                        body[i - 2].getReference<MethodReference>()?.name == "C0"
+                        body[i - 2].getReference<MethodReference>()?.name == "F0"
                 }
             })
             assertTrue(base.methods.any { m ->
                 m.implementation?.instructions?.any { it.opcode == Opcode.IGET_OBJECT &&
-                    it.getReference<FieldReference>()?.name == registry } == true && m.name == "Nt"
+                    it.getReference<FieldReference>()?.name == registry } == true && m.name == "fu"
             })
             fun keys(type: String) = found.getValue(type).methods.flatMap { m ->
                 m.implementation?.instructions?.mapNotNull { it.getReference<StringReference>()?.string }.orEmpty()

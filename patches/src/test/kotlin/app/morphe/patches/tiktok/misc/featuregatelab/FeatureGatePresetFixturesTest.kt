@@ -23,7 +23,7 @@ import org.junit.Test
 class FeatureGatePresetFixturesTest {
     private val app by lazy {
         val container = Fixtures.dexContainer(Fixtures.apkOf("48.4.2"), Opcodes.getDefault())
-        val owners = setOf("Lzmj/e;", "LX/0JZ4;", "LX/0JZ2;", "LX/0Hq8;", "LX/0KTA;")
+        val owners = setOf("Ljsj/e;", "LX/0JZ4;", "LX/0JZ2;", "LX/0Hq8;", "LX/0KTA;")
         container.dexEntryNames.flatMap { entry ->
             container.getEntry(entry)!!.dexFile.classes.filter { it.type in owners }
         }.associateBy { it.type }.also { assertEquals(owners, it.keys) }
@@ -31,8 +31,8 @@ class FeatureGatePresetFixturesTest {
 
     @Test
     fun `the hashtag switch and maximum use separate typed reads`() {
-        val switch = method("Lzmj/e;", "LIZLLL")
-        val maximum = method("Lzmj/e;", "LIZ")
+        val switch = method("Ljsj/e;", "LIZLLL")
+        val maximum = method("Ljsj/e;", "LIZ")
         assertEquals(listOf("studio_publish_limit_hashtag_switch"), switch.strings())
         assertEquals(listOf("studio_publish_hashtag_max_limit"), maximum.strings())
         val booleanRead = switch.calls().single { it.returnType == "Z" }

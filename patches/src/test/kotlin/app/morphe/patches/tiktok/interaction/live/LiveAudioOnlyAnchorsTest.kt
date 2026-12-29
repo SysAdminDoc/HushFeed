@@ -116,7 +116,7 @@ class LiveAudioOnlyAnchorsTest {
             assertEquals(VIDEO_LIVE_MANAGER, flag.definingClass)
             assertEquals("I", flag.type)
             assertEquals("${apk.name}: switch returns whether it succeeded", "Z", gates.single().returnType)
-            if ("48.4.2" in apk.name) assertEquals("${apk.name}: the flag", "i", flag.name)
+            if ("48.4.2" in apk.name) assertEquals("${apk.name}: the flag", "e", flag.name)
 
             // It's the server's EnableOnlyAudioInAoRes: the player's settings parse stores it there.
             val manager = classes[VIDEO_LIVE_MANAGER] ?: throw AssertionError("${apk.name}: $VIDEO_LIVE_MANAGER is gone")

@@ -28,7 +28,11 @@ import org.junit.Test
  * asked through a hooked getter.
  */
 class AppAbTwinFixturesTest {
-    /** The gates the patches force through the typed getters, and the Lab presets' keys. */
+    /**
+     * The gates the patches force through the typed getters, and the Lab presets' keys. 48.4.2's
+     * search player always makes a TextureView and reads no key, so search_player_surface_view,
+     * which the extension still answers for older builds, isn't read on the declared build.
+     */
     private val forcedGates = setOf(
         "basic_vv_batch_size",
         "studio_publish_hashtag_max_limit",
@@ -36,7 +40,6 @@ class AppAbTwinFixturesTest {
         "favorite_reverse",
         "new_user_favorite_full_reversal_exp",
         "player_enable_surface_surfaceview",
-        "search_player_surface_view",
         "comment_share_expose_revamp",
         "long_press_to_share_comment",
         "comment_panel_full_page",

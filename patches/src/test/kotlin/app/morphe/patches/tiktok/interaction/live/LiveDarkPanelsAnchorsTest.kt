@@ -476,13 +476,13 @@ class LiveDarkPanelsAnchorsTest {
             val bind = found.single()
             val calls = badgeTileCalls(bind)!!
             if ("48.4.2" in apk.name) {
-                // 48.3.2 inlined the tile into the user bind, and 48.3.3 gives it a bind of its own that
-                // takes the badge. The three branches paint the same lazy View. Another background
-                // belongs to a different View.
+                // 48.3.2 inlined the tile into the user bind, 48.3.3 gave it a bind of its own that took
+                // the badge (LJIJI), and 48.4.2 inlines it into the user bind again. The three branches
+                // paint the same lazy View. Another background belongs to a different View.
                 assertEquals("${apk.name}: the badge module", "LX/16KV;", bind.definingClass)
-                assertEquals("${apk.name}: the badge bind", "LJIJI", bind.name)
-                assertEquals("${apk.name}: the badge bind takes the badge", listOf(LIVE_BADGE), bind.parameterTypes.map { it.toString() })
-                assertEquals("${apk.name}: the badge bind returns nothing", "V", bind.returnType)
+                assertEquals("${apk.name}: the badge bind", "LJJIIZI", bind.name)
+                assertEquals("${apk.name}: the badge bind takes the user", listOf(LIVE_USER), bind.parameterTypes.map { it.toString() })
+                assertEquals("${apk.name}: the user bind answers whether it showed", "Z", bind.returnType)
                 assertEquals("${apk.name}: one background call per path", 3, calls.size)
             }
 
@@ -497,13 +497,14 @@ class LiveDarkPanelsAnchorsTest {
                     val ref = (original[it] as? ReferenceInstruction)?.reference as? MethodReference
                     ref?.definingClass == "Landroid/view/View;" && ref.name == "setBackground"
                 }
+                // The tile is v10 and the other view v7 in the user bind (v11 and v6 in 48.3.3's own bind).
                 assertEquals("${apk.name}: only the tile", backgrounds.filter {
-                    (original[it] as FiveRegisterInstruction).registerC == 11
+                    (original[it] as FiveRegisterInstruction).registerC == 10
                 }, calls)
                 val other = backgrounds.single { it !in calls }
                 val before = original[other] as FiveRegisterInstruction
                 val after = code[other] as FiveRegisterInstruction
-                assertEquals("${apk.name}: the other view", 6, before.registerC)
+                assertEquals("${apk.name}: the other view", 7, before.registerC)
                 assertEquals(before.registerCount, after.registerCount)
                 assertEquals(listOf(before.registerC, before.registerD), listOf(after.registerC, after.registerD))
                 assertEquals((before as ReferenceInstruction).reference, (after as ReferenceInstruction).reference)

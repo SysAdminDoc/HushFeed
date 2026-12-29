@@ -326,10 +326,10 @@ public class VideoMusicLineTest {
         VideoOverlayHider.resolveForTests("desc", CAPTION);
         VideoOverlayHider.resolveForTests("videomusiccoverblock", COVER);
         VideoOverlayHider.resolveForTests("o7a", OLD_TITLE);
-        VideoOverlayHider.resolveForTests("pq2", NEW_TITLE);
+        VideoOverlayHider.resolveForTests("q7k", NEW_TITLE);
         for (String candidate : BUILDS) {
-            String title = candidate + ":pq2";
-            String disc = candidate + ":r7t";
+            String title = candidate + ":q7k";
+            String disc = candidate + ":rn7";
             // The cache's test override is literal. Another build resolves to zero in the app.
             VideoOverlayHider.resolveForTests(title, BuildNames.entryName(title) == null ? 0 : titleId(candidate));
             VideoOverlayHider.resolveForTests(disc, BuildNames.entryName(disc) == null ? 0 : discId(candidate));

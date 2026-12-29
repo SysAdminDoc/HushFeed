@@ -87,7 +87,7 @@ internal object OldBrightnessBoostStartFingerprint : Fingerprint(
  */
 
 /**
- * The fill light's automatic full brightness on the record screen (`LX/0IGX;->LLLLLLZ()V`), made
+ * The fill light's automatic full brightness on the record screen, made
  * by FrontFlashAdjustmentCoordinator. It runs only while the fill light config allows it.
  */
 internal object FillLightFullBrightnessFingerprint : Fingerprint(
@@ -118,7 +118,7 @@ internal object FrontFlashSceneFingerprint : Fingerprint(
 )
 
 /**
- * The screen flash behind a camera's flash button (`LX/1Wx4;->gp(Z)V`), which then fades its
+ * The screen flash behind a camera's flash button, which then fades its
  * white overlay in with an alpha animator.
  */
 internal object ScreenFlashOnFingerprint : Fingerprint(

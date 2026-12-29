@@ -318,9 +318,9 @@ public final class RegionCheckPreference extends Preference {
         Context context = getContext();
         ScreenColors colors = ScreenColors.current();
         int side = SettingsUi.dp(context, ScreenColors.CARD_SIDE_DP);
+        // A card like the groups under it: the raised grey, no outline of its own.
         GradientDrawable surface = new GradientDrawable();
         surface.setColor(colors.card);
-        surface.setStroke(SettingsUi.dp(context, 1), colors.outline);
         surface.setCornerRadius(SettingsUi.dp(context, ScreenColors.CARD_RADIUS_DP));
         view.setBackground(new InsetDrawable(surface, side, SettingsUi.dp(context, 4), side, SettingsUi.dp(context, 8)));
         int inside = SettingsUi.dp(context, SettingsHeader.SIDE_DP);

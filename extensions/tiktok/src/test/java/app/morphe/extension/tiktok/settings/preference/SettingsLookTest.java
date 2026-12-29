@@ -318,6 +318,95 @@ public class SettingsLookTest {
         }
     }
 
+    /** The status card has no outline of its own, and Diagnostics is a plain text button like Got it. */
+    @Test public void theStatusCardHasNoOutlineAndDiagnosticsIsPlainText() throws Exception {
+        try (var owner = Robolectric.buildActivity(ThemeActivity.class).setup().visible()) {
+            Activity activity = owner.get();
+            Utils.setContext(activity);
+            assertTrue("the check can't see an outline",
+                    boxAtRest(SettingsUi.borderedSurface(activity, SettingsUi.RADIUS_SETTINGS_CARD, true)));
+            try {
+                for (boolean dark : new boolean[]{false, true}) {
+                    Utils.setIsDarkModeEnabled(dark);
+                    String theme = dark ? "dark" : "light";
+                    View holder = new SettingsStatusPreference(activity, () -> {}).getView(null, null);
+                    Drawable card = holder.findViewWithTag(SettingsStatusPreference.ROW_TAG).getBackground();
+                    assertTrue(theme + ": no card behind the status: " + card, card instanceof GradientDrawable);
+                    assertFalse(theme + ": the status card has an outline", stroked((GradientDrawable) card));
+                    TextView diagnostics = holder.findViewWithTag(SettingsStatusPreference.ACTION_TAG);
+                    assertEquals("Diagnostics", String.valueOf(diagnostics.getText()));
+                    assertFalse(theme + ": Diagnostics sits in a box or pill", boxAtRest(diagnostics.getBackground()));
+                    assertEquals(theme + ": Diagnostics isn't Got it's size",
+                            sp(activity, 15), diagnostics.getTextSize(), 0.01f);
+                    assertFalse(theme + ": Diagnostics is heavier than Got it",
+                            (diagnostics.getTypeface().getStyle() & Typeface.BOLD) != 0);
+                }
+            } finally {
+                org.robolectric.util.ReflectionHelpers.setStaticField(Utils.class, "isDarkModeEnabled", null);
+            }
+        }
+    }
+
+    /** The ? help sheet keeps its corners and colour with no outline, and Close is a plain text button. */
+    @Test public void theHelpSheetHasNoOutlineAndItsCloseIsPlainText() throws Exception {
+        try (var owner = Robolectric.buildActivity(ThemeActivity.class).setup().visible()) {
+            Activity activity = owner.get();
+            Utils.setContext(activity);
+            android.app.AlertDialog sheet = RowMarks.show(activity, "Hide ads",
+                    "Removes the ads TikTok mixes into the feed.");
+            idle();
+            Drawable panel = sheet.getWindow().getDecorView().getBackground();
+            if (panel instanceof InsetDrawable) panel = ((InsetDrawable) panel).getDrawable();
+            assertTrue("the sheet lost its panel: " + panel, panel instanceof GradientDrawable);
+            GradientDrawable shape = (GradientDrawable) panel;
+            assertFalse("the sheet has an outline", stroked(shape));
+            assertEquals("the sheet lost its corners", dp(activity, SettingsUi.RADIUS_SETTINGS_CARD),
+                    shape.getCornerRadius(), 0.01f);
+            assertEquals("the sheet lost its colour", SettingsUi.liftedSurface(), shape.getColor().getDefaultColor());
+            android.widget.Button close = sheet.getButton(android.content.DialogInterface.BUTTON_POSITIVE);
+            assertEquals("Close", String.valueOf(close.getText()));
+            assertFalse("Close sits in a box or pill", boxAtRest(close.getBackground()));
+            assertTrue("Close lost the accent's bold", (close.getTypeface().getStyle() & Typeface.BOLD) != 0);
+            sheet.dismiss();
+        }
+    }
+
+    /**
+     * The other settings surfaces the redesign took the outline off: the Region check card, the
+     * search field at rest (its focus edge stays) and the Undo bar's action.
+     */
+    @Test public void theRegionCardSearchFieldAndUndoActionDrawNoOutlineAtRest() throws Exception {
+        try (var owner = Robolectric.buildActivity(ThemeActivity.class).setup().visible()) {
+            Activity activity = owner.get();
+            Utils.setContext(activity);
+            Drawable region = new RegionCheckPreference(activity).getView(null, null).getBackground();
+            assertTrue("no card behind Region check: " + region, region instanceof InsetDrawable);
+            Drawable regionCard = ((InsetDrawable) region).getDrawable();
+            assertTrue(regionCard instanceof GradientDrawable);
+            assertFalse("the Region check card has an outline", stroked((GradientDrawable) regionCard));
+
+            View search = new SettingsSearchInputPreference(activity, query -> {}).getView(null, null);
+            Drawable field = ((View) search.findViewWithTag("settings_search_input").getParent()).getBackground();
+            assertTrue(field instanceof android.graphics.drawable.StateListDrawable);
+            field.setState(new int[0]);
+            assertTrue(field.getCurrent() instanceof GradientDrawable);
+            assertFalse("the search field has an outline at rest", stroked((GradientDrawable) field.getCurrent()));
+            assertEquals(ScreenColors.DARK.card, ((GradientDrawable) field.getCurrent()).getColor().getDefaultColor());
+            field.setState(new int[]{android.R.attr.state_focused});
+            assertTrue("the search field lost its focus edge", stroked((GradientDrawable) field.getCurrent()));
+
+            try {
+                SettingsActionBanner.showUndo(activity, "Playback reset", () -> {});
+                idle();
+                View undo = activity.findViewById(android.R.id.content).findViewWithTag(SettingsActionBanner.ACTION_TAG);
+                assertNotNull("no Undo on the bar", undo);
+                assertFalse("Undo sits in a box or pill", boxAtRest(undo.getBackground()));
+            } finally {
+                SettingsActionBanner.dismissForTests();
+            }
+        }
+    }
+
     private static String summaryOf(View row) {
         TextView summary = row.findViewById(android.R.id.summary);
         return summary == null || !summary.isShown() ? "" : String.valueOf(summary.getText());
@@ -343,6 +432,39 @@ public class SettingsLookTest {
             }
         }
         return false;
+    }
+
+    /**
+     * Whether [background] paints anything at rest outside a ripple's mask: an outline, or a fill
+     * that isn't clear. A press ripple, or a focus wash that's clear until focus, doesn't count.
+     */
+    private static boolean boxAtRest(Drawable background) throws Exception {
+        if (background instanceof android.graphics.drawable.LayerDrawable) {
+            android.graphics.drawable.LayerDrawable layers = (android.graphics.drawable.LayerDrawable) background;
+            for (int i = 0; i < layers.getNumberOfLayers(); i++) {
+                if (layers.getId(i) == android.R.id.mask) continue;
+                if (boxAtRest(layers.getDrawable(i))) return true;
+            }
+            return false;
+        }
+        if (background instanceof GradientDrawable) {
+            GradientDrawable shape = (GradientDrawable) background;
+            if (stroked(shape)) return true;
+            android.content.res.ColorStateList fill = shape.getColor();
+            return fill != null && android.graphics.Color.alpha(fill.getColorForState(new int[0], fill.getDefaultColor())) != 0;
+        }
+        if (background instanceof android.graphics.drawable.ColorDrawable) {
+            return android.graphics.Color.alpha(((android.graphics.drawable.ColorDrawable) background).getColor()) != 0;
+        }
+        return background != null;
+    }
+
+    /** Whether [shape] carries an outline: its state's stroke width, which stays -1 with none. */
+    private static boolean stroked(GradientDrawable shape) throws Exception {
+        Object state = shape.getConstantState();
+        Field width = state.getClass().getDeclaredField("mStrokeWidth");
+        width.setAccessible(true);
+        return width.getInt(state) > 0;
     }
 
     private static ImageView findImage(View view) {

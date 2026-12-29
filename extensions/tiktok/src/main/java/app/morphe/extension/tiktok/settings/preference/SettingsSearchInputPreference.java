@@ -65,13 +65,16 @@ public final class SettingsSearchInputPreference extends Preference {
         row.setPaddingRelative(SettingsUi.dp(context, 12), SettingsUi.dp(context, 8),
                 SettingsUi.dp(context, 8), SettingsUi.dp(context, 8));
         row.setAddStatesFromChildren(true);
-        GradientDrawable focused = SettingsUi.borderedSurface(
-                context, SettingsUi.RADIUS_SETTINGS_FIELD, false);
-        focused.setStroke(SettingsUi.dp(context, 1), SettingsUi.accent());
+        // Filled like the cards, with no edge at rest, and the accent's 2 dp edge while it has
+        // focus (HushGram's search field).
         StateListDrawable background = new StateListDrawable();
-        background.addState(new int[]{android.R.attr.state_focused}, focused);
-        background.addState(new int[]{}, SettingsUi.borderedSurface(
-                context, SettingsUi.RADIUS_SETTINGS_FIELD, false));
+        for (boolean focused : new boolean[]{true, false}) {
+            GradientDrawable field = new GradientDrawable();
+            field.setColor(ScreenColors.current().card);
+            field.setCornerRadius(SettingsUi.dp(context, SettingsUi.RADIUS_SETTINGS_FIELD));
+            if (focused) field.setStroke(SettingsUi.dp(context, 2), SettingsUi.accent());
+            background.addState(focused ? new int[]{android.R.attr.state_focused} : new int[]{}, field);
+        }
         row.setBackground(background);
 
         ImageView search = new ImageView(context);

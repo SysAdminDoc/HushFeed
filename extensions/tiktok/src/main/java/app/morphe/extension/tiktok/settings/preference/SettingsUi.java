@@ -312,10 +312,9 @@ public final class SettingsUi {
     public static final @ColorInt int LIGHT_OK = 0xFF1D7A37;
     /**
      * The home status card while Hushfeed is running, in the dark theme: the surface warmed
-     * toward the accent, with a border between the two. The light theme keeps the plain card.
+     * toward the accent. The light theme keeps the plain card.
      */
     public static final @ColorInt int DARK_STATUS_SURFACE = 0xFF1D1119;
-    public static final @ColorInt int DARK_STATUS_BORDER = 0xFF573244;
 
     public static @ColorInt int attentionColor() {
         return isDarkMode() ? DARK_ATTENTION : LIGHT_ATTENTION;
@@ -1336,16 +1335,14 @@ public final class SettingsUi {
     }
 
     /**
-     * A dialog's panel: the lifted surface inside a hairline, on the settings cards' radius. It
-     * stays a step up from the black page, so the panel's fields, buttons and choice cards,
-     * which are drawn in the page's own colour, read as controls set into it.
+     * A dialog's panel: the lifted surface on the settings cards' radius, with no outline. It
+     * stays a step up from the black page, so the panel's fields and choice cards, which are
+     * drawn in the page's own colour, read as controls set into it.
      */
     public static GradientDrawable dialogPanel(Context context) {
-        ScreenColors colors = ScreenColors.current();
         GradientDrawable panel = new GradientDrawable();
         panel.setColor(liftedSurface());
         panel.setCornerRadius(dp(context, RADIUS_SETTINGS_CARD));
-        panel.setStroke(Math.max(1, dp(context, 1)), colors.outline);
         return panel;
     }
 
@@ -1650,25 +1647,23 @@ public final class SettingsUi {
     }
 
     /**
-     * A dialog's button, drawn as one: a rounded surface inside a 2dp outline, the accent's for
-     * the action to take and the hairline's for the rest, with a heading outline on focus.
+     * A dialog's button as a plain text button, like the account notice's Got it: its words in
+     * medium, with no outline, fill or pill behind them, and a rounded ripple and focus wash
+     * only while pressed or focused.
      *
-     * <p>The action to take keeps the accent in its text rather than as a fill, so it ranks
-     * above Cancel by colour and weight both, and every label on it reads at 4.5:1 or better
-     * on either theme's dialog. The visible shape sits 4dp in from the sides and 6dp from the
-     * top and bottom, so two buttons side by side don't touch and the 48dp touch area stays
-     * the button's whole box.
+     * <p>The action to take wears the accent in bold and the rest the secondary text colour, so
+     * it ranks above Cancel by colour and weight both, and every label reads at 4.5:1 or better
+     * on either theme's dialog. The 48dp touch area stays the button's whole box.
      */
     public static void styleActionButton(Button button, boolean primary) {
         if (button == null) {
             return;
         }
         Context context = button.getContext();
-        ScreenColors colors = ScreenColors.current();
         button.setTextColor(enabledTextColors(primary ? accent() : textSecondary()));
         button.setAllCaps(false);
         button.setTypeface(Typeface.create("sans-serif-medium", primary ? Typeface.BOLD : Typeface.NORMAL));
-        button.setTextSize(TEXT_TITLE);
+        button.setTextSize(TEXT_BODY);
         button.setSingleLine(false);
         button.setMaxLines(Integer.MAX_VALUE);
         button.setEllipsize(null);
@@ -1678,17 +1673,9 @@ public final class SettingsUi {
         button.setMinimumHeight(dp(context, 48));
         button.setMinWidth(dp(context, 64));
         button.setMinimumWidth(dp(context, 64));
-        GradientDrawable surface = new GradientDrawable();
-        surface.setColor(ScreenColors.dimmedWhenDisabled(primary ? colors.dialog : colors.card));
-        surface.setCornerRadius(dp(context, RADIUS_SETTINGS_FIELD));
-        surface.setStroke(Math.max(2, dp(context, FOCUS_RING_DP)),
-                colors.interactionOutline(primary ? colors.accent : colors.outline));
         button.setBackgroundTintList(null);
-        RippleDrawable background = (RippleDrawable) new RippleDrawable(
-                ScreenColors.interactionRipple(colors.heading), surface, null).mutate();
-        background.setLayerInsetRelative(0, dp(context, 4), dp(context, 6), dp(context, 4), dp(context, 6));
-        button.setBackground(background);
-        button.setPaddingRelative(dp(context, 16), dp(context, 12), dp(context, 16), dp(context, 12));
+        button.setBackground(pressAndFocus(context, RADIUS_SETTINGS_FIELD, new ColorDrawable(Color.TRANSPARENT)));
+        button.setPaddingRelative(dp(context, 12), dp(context, 12), dp(context, 12), dp(context, 12));
     }
 
     /** Move controls show a direction and speak the translated action together with the row. */

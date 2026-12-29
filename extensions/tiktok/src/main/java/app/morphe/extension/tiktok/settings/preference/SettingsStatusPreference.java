@@ -119,11 +119,11 @@ public final class SettingsStatusPreference extends Preference {
                 SettingsUi.dp(context, 12),
                 SettingsUi.dp(context, 12),
                 SettingsUi.dp(context, 12));
-        GradientDrawable cardBackground = SettingsUi.borderedSurface(
+        // A card like the ones under it, with no outline of its own.
+        GradientDrawable cardBackground = SettingsUi.roundedSurface(
                 context, SettingsUi.RADIUS_SETTINGS_CARD, true);
         if (!HushfeedPause.isPaused() && SettingsUi.isDarkMode()) {
             cardBackground.setColor(SettingsUi.DARK_STATUS_SURFACE);
-            cardBackground.setStroke(SettingsUi.dp(context, 1), SettingsUi.DARK_STATUS_BORDER);
         }
         card.setBackground(cardBackground);
 
@@ -180,20 +180,18 @@ public final class SettingsStatusPreference extends Preference {
         if (cardAction != null) {
             String label = L10n.t(context, offerTurnBackOn ? "Turn Hushfeed back on" : "Diagnostics");
             TextView action = SettingsUi.text(
-                    context, label, SettingsUi.TEXT_BODY_SMALL, SettingsUi.accent(),
-                    android.graphics.Typeface.BOLD);
+                    context, label, SettingsUi.TEXT_BODY, SettingsUi.accent(),
+                    android.graphics.Typeface.NORMAL);
             action.setTag(offerTurnBackOn ? TURN_BACK_ON_TAG : ACTION_TAG);
             action.setContentDescription(label);
-            action.setPadding(SettingsUi.dp(context, 10), 0, SettingsUi.dp(context, 10), 0);
+            action.setPadding(SettingsUi.dp(context, 12), 0, SettingsUi.dp(context, 12), 0);
             SettingsUi.styleTextAction(action, true);
-            GradientDrawable actionBackground = SettingsUi.borderedSurface(
-                    context, SettingsUi.RADIUS_SETTINGS_FIELD, false);
-            if (!HushfeedPause.isPaused() && SettingsUi.isDarkMode()) {
-                actionBackground.setColor(SettingsUi.DARK_STATUS_SURFACE);
-                actionBackground.setStroke(SettingsUi.dp(context, 1), SettingsUi.accent());
-            }
-            action.setBackground(SettingsUi.pressAndFocusOver(
-                    context, SettingsUi.RADIUS_SETTINGS_FIELD, actionBackground));
+            // The account notice's Got it: the accent words in medium, nothing drawn around them
+            // until a press or focus.
+            action.setTypeface(android.graphics.Typeface.create(
+                    "sans-serif-medium", android.graphics.Typeface.NORMAL));
+            action.setBackground(SettingsUi.pressAndFocusOver(context, SettingsUi.RADIUS_SETTINGS_FIELD,
+                    new android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT)));
             action.setOnClickListener(view -> cardAction.run());
             LinearLayout.LayoutParams actionParams = new LinearLayout.LayoutParams(
                     stack ? -1 : -2,

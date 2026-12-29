@@ -250,8 +250,9 @@ public final class SettingsActionBanner {
         button.setPadding(SettingsUi.dp(activity, 12), 0,
                 SettingsUi.dp(activity, 12), 0);
         SettingsUi.styleTextAction(button, true);
+        // Plain words, like the Undo on HushGram's bar: nothing drawn round them until a press or focus.
         button.setBackground(SettingsUi.pressAndFocusOver(activity, SettingsUi.RADIUS_SETTINGS_FIELD,
-                SettingsUi.borderedSurface(activity, SettingsUi.RADIUS_SETTINGS_FIELD, false)));
+                new android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT)));
 
         final boolean[] used = {false};
         button.setOnClickListener(view -> {

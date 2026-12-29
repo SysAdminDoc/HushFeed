@@ -23,6 +23,7 @@ import app.morphe.extension.tiktok.feedfilter.KeywordRules;
 import app.morphe.extension.tiktok.interaction.FeedSeek;
 import app.morphe.extension.tiktok.settings.L10n;
 import app.morphe.extension.tiktok.settings.Settings;
+import app.morphe.extension.tiktok.settings.SettingsStatus;
 
 /**
  * Skip promo lines (#493): skips the part of a video where a caption line holds a word from the
@@ -34,7 +35,8 @@ import app.morphe.extension.tiktok.settings.Settings;
  * rule. Lines that touch or nearly touch are one stretch, so a plug read over three lines is one
  * skip. When a tick lands inside a stretch the player moves to its end. Undo moves back to its
  * start and lets that stretch play. A video with no captions, or none that match, plays as usual,
- * and so does everything while the switch is off, the list is empty or Hushfeed is paused.
+ * and so does everything while the switch is off or Hushfeed is paused. The optional Skip
+ * sponsor reads patch can find a pitch across caption lines even with an empty word list.
  */
 @SuppressWarnings("unused")
 public final class PromoSkip {
@@ -116,7 +118,10 @@ public final class PromoSkip {
     public static void onProgress(Object controller, String sourceId, long position, long duration) {
         try {
             if (controller == null || sourceId == null || sourceId.isEmpty() || duration <= 0) return;
-            if (!active()) return;
+            if (!active()) {
+                current = null;
+                return;
+            }
             String words = Settings.SKIP_PROMO_WORDS.get();
             Video video = current;
             if (video == null || !video.id.equals(sourceId) || !video.words.equals(words)) {
@@ -146,7 +151,7 @@ public final class PromoSkip {
     private static boolean active() {
         if (Utils.getContext() == null || !Settings.SKIP_PROMO_LINES.get()) return false;
         String words = Settings.SKIP_PROMO_WORDS.get();
-        return words != null && !words.trim().isEmpty();
+        return words != null && (SettingsStatus.sponsorReadsEnabled || !words.trim().isEmpty());
     }
 
     private static void load(Video video) {
@@ -179,7 +184,7 @@ public final class PromoSkip {
 
     private static void skip(Object controller, Video video, Span span, long duration) {
         Utils.runOnMainThreadNowOrLater(() -> {
-            if (current != video) return;
+            if (current != video || !active() || !video.words.equals(Settings.SKIP_PROMO_WORDS.get())) return;
             if (!seeker.seek(controller, span.endMs, duration)) return;
             HookStatus.bound(HOOK_FAMILY, "skipped a promo line");
             banner.show(L10n.t("Skipped a promo line"), () -> {
@@ -201,18 +206,22 @@ public final class PromoSkip {
     /** The stretches to skip: matching lines, with lines that nearly touch joined into one. */
     static List<Span> spans(List<CaptionCues.Cue> cues, List<KeywordRules.Rule> rules) {
         List<Span> found = new ArrayList<>();
-        if (cues == null || rules == null || rules.isEmpty()) return found;
+        if (cues == null || rules == null || (rules.isEmpty() && !SettingsStatus.sponsorReadsEnabled)) return found;
         List<CaptionCues.Cue> sorted = new ArrayList<>(cues);
         Collections.sort(sorted, (a, b) -> Long.compare(a.startMs, b.startMs));
+        boolean[] detected = SettingsStatus.sponsorReadsEnabled ? SponsorReads.detect(sorted, JOIN_GAP_MS) : null;
         Span open = null;
-        for (CaptionCues.Cue cue : sorted) {
+        for (int i = 0; i < sorted.size(); i++) {
+            CaptionCues.Cue cue = sorted.get(i);
             KeywordRules.Rule rule = KeywordRules.firstMatch(rules, cue.text.replace('\n', ' '));
-            if (rule == null) continue;
-            if (open != null && cue.startMs <= open.endMs + JOIN_GAP_MS) {
+            if (rule == null && (detected == null || !detected[i])) continue;
+            long gap = detected != null && i > 0 && detected[i - 1] && detected[i]
+                    ? SponsorReads.PAUSE_MS : JOIN_GAP_MS;
+            if (open != null && cue.startMs <= open.endMs + gap) {
                 open = new Span(open.startMs, Math.max(open.endMs, cue.endMs), open.rule);
                 found.set(found.size() - 1, open);
             } else {
-                open = new Span(cue.startMs, cue.endMs, rule.entry());
+                open = new Span(cue.startMs, cue.endMs, rule == null ? "sponsor read" : rule.entry());
                 found.add(open);
             }
         }

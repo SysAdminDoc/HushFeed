@@ -15270,6 +15270,45 @@
       ]
     },
     {
+      "name": "Skip sponsor reads",
+      "description": "Adds English and Russian sponsor and discount phrases to Skip promo lines. Turn it on under Hushfeed settings > Feed filter > Skip promo lines. Your own Promo words still work and the list can be empty. Videos without captions play normally.",
+      "category": "Playback",
+      "use": false,
+      "dependencies": [
+        "Feed filter",
+        "Subtitle tools"
+      ],
+      "compatiblePackages": {
+        "com.zhiliaoapp.musically": [
+          "48.4.2"
+        ]
+      },
+      "compatibility": [
+        {
+          "name": "TikTok",
+          "packageName": "com.zhiliaoapp.musically",
+          "description": null,
+          "appIconColor": 16657493,
+          "signatures": [
+            "9041803e91bcb814b4b4399fb5c85a91640b755e5e8ba76813814bf4cf2ab5ba"
+          ],
+          "targets": [
+            {
+              "version": "48.4.2",
+              "experimental": false,
+              "versionCodes": {
+                "ARM64_V8A": 2024804020,
+                "ARMEABI_V7A": 2024804020,
+                "X86": 2024804020,
+                "X86_64": 2024804020
+              }
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Skip the splash ad",
       "description": "Lets you stop the full-screen ad TikTok can show while it starts up. Starts off. Turn it on in Hushfeed settings > App.",
       "category": "Performance",

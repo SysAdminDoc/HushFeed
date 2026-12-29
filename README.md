@@ -25,14 +25,14 @@ Hushfeed is a set of [Morphe](https://github.com/MorpheApp/morphe-manager) patch
 
 Most switches start off, so a freshly patched TikTok looks and works the way it ships until you turn something on. What changed in each version is in the [changelog](CHANGELOG.md).
 
-**[Add Hushfeed to Morphe](https://morphe.software/add-source?github=SysAdminDoc%2Fhushfeed)** | [Download the latest bundle](https://github.com/SysAdminDoc/hushfeed/releases/latest) | [Browse all 170 patches](#patches)
+**[Add Hushfeed to Morphe](https://morphe.software/add-source?github=SysAdminDoc%2Fhushfeed)** | [Download the latest bundle](https://github.com/SysAdminDoc/hushfeed/releases/latest) | [Browse all 171 patches](#patches)
 
 > [!IMPORTANT]
 > Hushfeed targets the global TikTok package, `com.zhiliaoapp.musically`, version [48.3.3](https://www.apkmirror.com/apk/tiktok-pte-ltd/tik-tok-including-musical-ly/tiktok-videos-shop-live-48-3-3-release/). Patch that exact build, as the bundle or the APK ([step 1](#install) says which). See [Supported target](#supported-target) for the build details.
 
 Hushfeed v0.90.0 contains 167 patches for TikTok 48.3.3. New in this one: Story circles sorted newest first for everyone you follow, a bottom bar that slides away on every tab, slower swipes, centered tall videos, and a lot of fixes for reports about 0.89.0. It needs Morphe Manager 2.12.0 or newer.
 
-The main branch contains 170 patches, v0.90.0's set plus `Decode videos at low priority` and `Remove chosen permissions`.
+The main branch contains 171 patches, v0.90.0's set plus `Decode videos at low priority`, `Remove chosen permissions` and `Skip sponsor reads`.
 
 ## What it changes
 
@@ -286,6 +286,7 @@ Simple mode in Morphe Manager selects 150 of the 167 patches for TikTok. Each ro
 | `Skip content warnings` | Plays videos without the warning screen you'd have to tap through first, and can hide the Check sources and Check your sources banners. Starts off. Turn it on in Hushfeed settings > Feed screen. |
 | `Skip first-launch setup` | Skips TikTok's setup screens on a fresh install, like the interest picker and the swipe tutorial. Sign-in and age screens still show. Its switch is on once picked, since setup runs before you can reach settings. Turn it off in Hushfeed settings > App. |
 | `Skip passkey sign-in` | Lets you sign in another way, like your password or a code by email or text, when TikTok wants a passkey. Password managers won't hand a passkey to a patched app, so that step can't finish here. With the switch on, TikTok treats your phone as one without passkeys. Starts on. Turn it off in Hushfeed settings > App. |
+| `Skip sponsor reads` | Adds English and Russian sponsor and discount phrases to Skip promo lines. Turn it on under Hushfeed settings > Feed filter > Skip promo lines. Your own Promo words still work and the list can be empty. Videos without captions play normally. |
 | `Skip the splash ad` | Lets you stop the full-screen ad TikTok can show while it starts up. Starts off. Turn it on in Hushfeed settings > App. |
 | `Skip update checks` | Lets you stop two background tasks TikTok uses to check for updates, one of them when your phone starts. Some in-app update prompts may stop. Play Store updates still work. Starts off. Turn it on in Hushfeed settings > App. |
 | `Smaller text sizes` | Adds three stops below the smallest size on TikTok's own Text size slider, so text and everything around it can be smaller than TikTok allows. Starts off. Turn it on in Hushfeed settings > App, then pick a stop in Settings and privacy > Accessibility > Text size and restart TikTok. |

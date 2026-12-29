@@ -14,6 +14,7 @@ import app.morphe.extension.tiktok.SettingsContextRule;
 import app.morphe.extension.tiktok.download.CaptionCues;
 import app.morphe.extension.tiktok.feedfilter.KeywordRules;
 import app.morphe.extension.tiktok.settings.Settings;
+import app.morphe.extension.tiktok.settings.SettingsStatus;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -47,9 +48,12 @@ public class PromoSkipTest {
     private final List<String> banners = new ArrayList<>();
     private Runnable undo;
     private int fetches;
+    private boolean previousSponsorReads;
 
     @Before public void setUp() {
         PromoSkip.resetForTests();
+        previousSponsorReads = SettingsStatus.sponsorReadsEnabled;
+        SettingsStatus.sponsorReadsEnabled = false;
         PromoSkip.source = id -> {
             fetches++;
             return captions.getOrDefault(id, new ArrayList<>());
@@ -78,6 +82,7 @@ public class PromoSkipTest {
         PausedProcess.set(false);
         Settings.SKIP_PROMO_LINES.resetToDefault();
         Settings.SKIP_PROMO_WORDS.resetToDefault();
+        SettingsStatus.sponsorReadsEnabled = previousSponsorReads;
     }
 
     private static void tick(String id, long position) throws Exception {
@@ -142,6 +147,109 @@ public class PromoSkipTest {
         tick("v1", 11_000);
         assertTrue(seeks.isEmpty());
         assertEquals("nothing was fetched either", 0, fetches);
+    }
+
+    @Test public void aSponsorReadCanSpanCaptionsButStopsBeforeTheTutorial() throws Exception {
+        Settings.SKIP_PROMO_WORDS.save("");
+        captions.put("ad", List.of(
+            new CaptionCues.Cue(0, 1_000, "First, open settings"),
+            new CaptionCues.Cue(1_000, 2_500, "This video is sponsored by Atlas"),
+            new CaptionCues.Cue(2_500, 4_000, "It works on five devices"),
+            new CaptionCues.Cue(4_000, 5_000, "Use my promo"),
+            new CaptionCues.Cue(5_100, 6_200, "code ATLAS for 20% off"),
+            new CaptionCues.Cue(6_200, 8_000, "Back to the tutorial")));
+        tick("ad", 100);
+        assertEquals("patch not selected", 0, fetches);
+        SettingsStatus.sponsorReadsEnabled = true;
+        tick("ad", 100);
+        tick("ad", 1_200);
+        assertEquals(List.of(6_200L), seeks);
+        undo.run();
+        tick("ad", 3_900);
+        assertEquals(List.of(6_200L, 1_000L), seeks);
+    }
+
+    @Test public void russianOffersAndManualRulesAreIndependent() {
+        SettingsStatus.sponsorReadsEnabled = true;
+        List<CaptionCues.Cue> lines = List.of(
+            new CaptionCues.Cue(5_000, 7_000, "СКИДКА двадцать процентов"),
+            new CaptionCues.Cue(1_000, 2_000, "Заставка"),
+            new CaptionCues.Cue(3_000, 4_900, "По моей ссылке"));
+        List<PromoSkip.Span> found = PromoSkip.spans(lines, KeywordRules.parse("заставка"));
+        assertEquals(2, found.size());
+        assertEquals("заставка", found.get(0).rule);
+        assertEquals(3_000, found.get(1).startMs);
+        assertEquals(7_000, found.get(1).endMs);
+    }
+
+    @Test public void warningsNegationAndDistantOffersStayVisible() {
+        SettingsStatus.sponsorReadsEnabled = true;
+        List<CaptionCues.Cue> lines = List.of(
+            new CaptionCues.Cue(0, 1_000, "This video is not"),
+            new CaptionCues.Cue(1_000, 2_000, "sponsored by anyone"),
+            new CaptionCues.Cue(2_000, 3_000, "Осторожно, по моей ссылке обещали скидку"),
+            new CaptionCues.Cue(3_000, 4_000, "I tried the discount code"),
+            new CaptionCues.Cue(5_000, 6_000, "Use my code"),
+            new CaptionCues.Cue(7_000, 8_000, "20% off"),
+            new CaptionCues.Cue(9_000, 10_000, "Use my link for a free trial? It's a scam"));
+        assertTrue(PromoSkip.spans(lines, KeywordRules.parse("")).isEmpty());
+    }
+
+    @Test public void quotingAPitchBeforeCallingItAScamDoesNotSkipIt() {
+        SettingsStatus.sponsorReadsEnabled = true;
+        List<CaptionCues.Cue> lines = List.of(
+            new CaptionCues.Cue(0, 2_500, "They promise a discount if you use their link."),
+            new CaptionCues.Cue(3_300, 5_000, "Be careful, that is a scam."));
+        assertTrue(PromoSkip.spans(lines, KeywordRules.parse("")).isEmpty());
+        assertEquals(1, PromoSkip.spans(lines, KeywordRules.parse("discount")).size());
+    }
+
+    @Test public void speechPausesCanJoinConfirmedPartsWithoutChangingWordRules() {
+        List<CaptionCues.Cue> lines = List.of(
+            new CaptionCues.Cue(1_000, 3_000, "Спонсор этого выпуска — Атлас"),
+            new CaptionCues.Cue(3_900, 6_000, "Атлас доставляет свежие продукты"),
+            new CaptionCues.Cue(6_800, 9_000, "По моей ссылке вы получите скидку"));
+        assertEquals(2, PromoSkip.spans(lines, KeywordRules.parse("Атлас")).size());
+        SettingsStatus.sponsorReadsEnabled = true;
+        List<PromoSkip.Span> found = PromoSkip.spans(lines, KeywordRules.parse(""));
+        assertEquals(1, found.size());
+        assertEquals(1_000, found.get(0).startMs);
+        assertEquals(9_000, found.get(0).endMs);
+    }
+
+    @Test public void aSponsorMentionOrAUserInterfaceHintAloneIsNotAPitch() {
+        SettingsStatus.sponsorReadsEnabled = true;
+        List<CaptionCues.Cue> lines = List.of(
+            new CaptionCues.Cue(0, 2_000, "The festival was sponsored by the city"),
+            new CaptionCues.Cue(2_000, 4_000, "How to use the discount code field"),
+            new CaptionCues.Cue(4_000, 5_000, "Промокод уже истек"));
+        assertTrue(PromoSkip.spans(lines, KeywordRules.parse("")).isEmpty());
+    }
+
+    @Test public void aLongUnrelatedPassageBetweenTwoPitchesIsKept() {
+        SettingsStatus.sponsorReadsEnabled = true;
+        List<CaptionCues.Cue> lines = List.of(
+            new CaptionCues.Cue(0, 2_000, "Sponsored by Atlas"),
+            new CaptionCues.Cue(2_000, 7_000, "Here's how to change the setting"),
+            new CaptionCues.Cue(7_000, 9_000, "Use our link for a free trial"));
+        List<PromoSkip.Span> found = PromoSkip.spans(lines, KeywordRules.parse(""));
+        assertEquals(2, found.size());
+        assertNull(PromoSkip.spanAt(found, 4_000));
+    }
+
+    @Test public void pauseAndMissingCaptionsStillWinWithSponsorReads() throws Exception {
+        SettingsStatus.sponsorReadsEnabled = true;
+        Settings.SKIP_PROMO_WORDS.save("");
+        captions.put("ru", List.of(new CaptionCues.Cue(100, 2_000, "Спонсор этого выпуска — Атлас")));
+        PausedProcess.set(true);
+        tick("ru", 200);
+        assertEquals(0, fetches);
+        PausedProcess.set(false);
+        tick("none", 200);
+        tick("none", 300);
+        tick("ru", 200);
+        tick("ru", 300);
+        assertEquals(List.of(2_000L), seeks);
     }
 
     @Test public void aChangedListLooksAgain() throws Exception {

@@ -49,6 +49,7 @@ Every Hushfeed release, newest first.
 * `Keep a streak going` counts a message as sent when TikTok's older message sender took it. Some accounts still get that sender, and it never says how a send went, so every message read as unconfirmed even though it arrived. Hushfeed didn't try those chats again, and `Send it now` sent nothing to them for the rest of the day (#626).
 * With `Comments beside the video` on, a slideshow's photos swipe while its comments are open beside them. The comments panel took the swipe, so it closed the comments or did nothing. Thanks to @HazyArc14 (#842).
 * Video buttons in the row below the video go away with Clear display, and `Fade the controls out` fades them with the rest. The counts under them aren't cut off anymore, larger fonts included, and Share's icon sits level with the others. Thanks to @HazyArc14 (#845).
+* With `Crop and stretch to fill the screen`, `Stretch the video to the screen` or `Keep the middle unstretched` on under a see-through bar, a nearly square video keeps one size. It's grown only into the space TikTok leaves between its blanks, and Hushfeed took those blanks away and gave them back on every pass, so the video jumped between two sizes and every other video seemed to glitch (#821).
 
 ### Changes
 

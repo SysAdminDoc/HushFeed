@@ -778,10 +778,32 @@ public final class VideoFit {
         watch.gave();
     }
 
-    /** Whether a switch here gave {@code view} a size of its own, worked out from the space around it. */
-    public static boolean resized(View view) {
+    /**
+     * Whether the switch on grows {@code view}'s video, at TikTok's own size, in a space of
+     * {@code width} by {@code height}. Stretch, blend and Keep the middle take a video only where
+     * its shape is close enough to the space's, so one grown in the space it has now may be left
+     * alone in a larger one (#821).
+     */
+    public static boolean growsInto(View view, int width, int height) {
+        if (!SettingsStatus.videoFitEnabled || view == null || width <= 0 || height <= 0) return false;
+        Mode mode = modeFor(view);
+        if (mode == Mode.LEAVE_ALONE) return false;
         Watch watch = WATCHES.get(view);
-        return watch != null && (watch.width != watch.videoWidth || watch.height != watch.videoHeight);
+        int videoWidth = watch != null ? watch.videoWidth : view.getWidth();
+        int videoHeight = watch != null ? watch.videoHeight : view.getHeight();
+        if (videoWidth <= 0 || videoHeight <= 0) return false;
+        int room = watch != null && watch.feed ? height - topReserve(view, mode, height) : height;
+        return room > 0 && wants(mode, videoWidth, videoHeight, width, room);
+    }
+
+    /**
+     * How tall TikTok made {@code view}'s video, where a switch here gave it a size of its own
+     * worked out from the space around it; {@code drawn} where none did.
+     */
+    public static int ownHeight(View view, int drawn) {
+        Watch watch = WATCHES.get(view);
+        return watch != null && (watch.width != watch.videoWidth || watch.height != watch.videoHeight)
+                ? watch.videoHeight : drawn;
     }
 
     private static void unwatch(View view) {

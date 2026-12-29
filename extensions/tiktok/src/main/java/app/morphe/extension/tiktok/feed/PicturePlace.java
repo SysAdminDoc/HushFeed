@@ -221,8 +221,13 @@ final class PicturePlace {
             // blank taken and given back on every pass, and shook by half of it (#794).
             if (picture.getWidth() + FILLS_SLACK_PX < space.getWidth()) return false;
         } else if (VideoFit.fillsScreen()) {
-            // Sized to the space it has, and to the larger one in a moment.
-            if (VideoFit.resized(picture) || tall + FILLS_SLACK_PX >= space.getHeight()) return false;
+            // Grown to the larger space once that's there. Stretch, blend and Keep the middle take
+            // a video only into a space near its own shape, so one grown between its blanks may be
+            // left alone in the whole cell: judged by the space it has now, its blanks were taken
+            // and given back on every pass, and it changed size each time (#821).
+            if (VideoFit.growsInto(picture, space.getWidth(), most)) return false;
+            tall = VideoFit.ownHeight(picture, tall);
+            if (tall + FILLS_SLACK_PX >= space.getHeight()) return false;
         } else if (bars.fills && !bars.onlyFull
                 && SeeThroughStatusBar.coverScale(most, picture, picture == player) > 1f) {
             return false;
@@ -289,6 +294,9 @@ final class PicturePlace {
         if (bars.onlyFull) under = Math.max(under, end - bars.cover - below);
         View picture = pictureIn(player);
         int tall = tall(picture, player);
+        // The rows go by TikTok's own size for it: one grown into the space they leave would take
+        // them away bit by bit (#821).
+        if (tall > 0 && VideoFit.fillsScreen()) tall = VideoFit.ownHeight(picture, tall);
         if (tall > 0) {
             int spare = column.getHeight() - over - below - tall;
             float moved = moved(picture, player);

@@ -3679,7 +3679,6 @@ Switches TikTok can see are off,TikTok 能看到的开关已关闭
 None of them are on,它们都没有开启
 None of them are in this build,此版本中没有这些开关
 Hide Promote offers on your videos,隐藏你的视频上的 Promote 推广
-"Hide the Promote banner and button on videos you posted, the Promote prompt TikTok shows right after you post, and Increase views in their share sheet.",隐藏你发布的视频上的 Promote 横幅和按钮、你发布后 TikTok 立即显示的 Promote 提示，以及这些视频分享面板中的 Promote 按钮.
 Keep offline videos coming in For You,在“推荐”页循环播放离线视频
 "For You plays your saved offline videos when it can't load new ones, but only the ones you haven't watched, and it holds some of those back. This hands it every one, and once you've watched them all, it starts over.",无法加载新视频时，“推荐”页只会播放部分你还没看过的离线视频。开启后，所有已保存的离线视频都会参与播放，看完后再从头开始.
 Repost from a comment's menu,从评论菜单转发
@@ -4211,3 +4210,4 @@ All go under,全部延伸到栏下
 Only ones that fill the screen,仅填满屏幕的
 None go under,都不延伸到栏下
 "Which videos run on under the see-through bar on the main feed. Only ones that fill the screen keeps a shorter video between the status bar and the tabs, the way TikTok shows it on an iPhone. None go under leaves every video where a solid bar has it, and only the bar turns see-through. Needs See-through bottom bar.",在主信息流中，哪些视频延伸到透明栏下。“仅填满屏幕的”会让较短的视频停在状态栏和选项卡之间，就像 TikTok 在 iPhone 上显示的那样。“都不延伸到栏下”会让每个视频留在普通底栏时的位置，只有底栏变透明。需要透明底栏.
+"Hide the Promote banner, bubble and button on videos you posted, the Promote prompt TikTok shows right after you post, and Increase views in their share sheet.",隐藏你发布的视频上的 Promote 横幅、气泡和按钮、你发布后 TikTok 立即显示的 Promote 提示，以及这些视频分享面板中的 Promote 按钮.

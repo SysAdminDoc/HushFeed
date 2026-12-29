@@ -949,7 +949,7 @@ public final class InterfacePreferenceCategory extends ConditionalPreferenceCate
                 addPreference(new TogglePreference(
                         context,
                         "Hide Promote offers on your videos",
-                        "Hide the Promote banner and button on videos you posted, the Promote prompt TikTok shows right after you post, and Increase views in their share sheet.",
+                        "Hide the Promote banner, bubble and button on videos you posted, the Promote prompt TikTok shows right after you post, and Increase views in their share sheet.",
                         Settings.HIDE_PROMOTE_OFFERS
                 ));
                 addPreference(new TogglePreference(

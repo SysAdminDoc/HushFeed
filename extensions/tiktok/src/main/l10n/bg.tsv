@@ -4247,7 +4247,6 @@ None of them are on	Нито един не е включен
 None of them are in this build	Нито един от тях не е в тази версия
 # context: Feed screen row (#695). Promote is TikTok's paid boost for your own videos; keep the name Promote as TikTok shows it
 Hide Promote offers on your videos	Скриване на офертите за Promote в твоите видеоклипове
-Hide the Promote banner and button on videos you posted, the Promote prompt TikTok shows right after you post, and Increase views in their share sheet.	Скрива банера и бутона Promote във видеоклиповете, които си публикувал, подканата за Promote, която TikTok показва веднага след публикуване, и бутона Promote в менюто им за споделяне.
 # context: Downloads page row (#627). For You is TikTok's main feed tab; use the name the other offline rows in this table use for it
 Keep offline videos coming in For You	Офлайн видеата да продължат да идват в „За вас“
 For You plays your saved offline videos when it can't load new ones, but only the ones you haven't watched, and it holds some of those back. This hands it every one, and once you've watched them all, it starts over.	„За вас“ пуска запазените ти офлайн видеа, когато не може да зареди нови, но само тези, които не си гледал, и задържа част от тях. Това му дава всички, а щом ги изгледаш всичките, започва отначало.
@@ -4855,3 +4854,4 @@ All go under	Всички минават под нея
 Only ones that fill the screen	Само запълващите екрана
 None go under	Нито едно не минава под нея
 Which videos run on under the see-through bar on the main feed. Only ones that fill the screen keeps a shorter video between the status bar and the tabs, the way TikTok shows it on an iPhone. None go under leaves every video where a solid bar has it, and only the bar turns see-through. Needs See-through bottom bar.	Кои видеа в основната лента продължават под прозрачната лента. „Само запълващите екрана“ държи по-ниското видео между лентата на състоянието и разделите, както TikTok го показва на iPhone. „Нито едно не минава под нея“ оставя всяко видео там, където е при обикновена лента, и само лентата става прозрачна. Изисква „Прозрачна долна лента“.
+Hide the Promote banner, bubble and button on videos you posted, the Promote prompt TikTok shows right after you post, and Increase views in their share sheet.	Скрива банера, балончето и бутона Promote във видеоклиповете, които си публикувал, подканата за Promote, която TikTok показва веднага след публикуване, и бутона Promote в менюто им за споделяне.

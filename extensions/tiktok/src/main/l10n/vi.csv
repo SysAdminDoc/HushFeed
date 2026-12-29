@@ -3679,7 +3679,6 @@ Switches TikTok can see are off,Đã tắt các công tắc TikTok có thể th�
 None of them are on,Không có công tắc nào đang bật
 None of them are in this build,Bản này không có công tắc nào như vậy
 Hide Promote offers on your videos,Ẩn ưu đãi Promote trên video của bạn
-"Hide the Promote banner and button on videos you posted, the Promote prompt TikTok shows right after you post, and Increase views in their share sheet.","Ẩn biểu ngữ và nút Promote trên các video bạn đã đăng, lời mời Promote mà TikTok hiện ngay sau khi bạn đăng, và nút Promote trong bảng chia sẻ của chúng."
 Keep offline videos coming in For You,Tiếp tục hiện video ngoại tuyến trong Dành cho bạn
 "For You plays your saved offline videos when it can't load new ones, but only the ones you haven't watched, and it holds some of those back. This hands it every one, and once you've watched them all, it starts over.","Dành cho bạn phát các video ngoại tuyến bạn đã lưu khi không tải được video mới, nhưng chỉ những video bạn chưa xem, và giữ lại một số. Tùy chọn này đưa ra tất cả, và khi bạn đã xem hết, nó bắt đầu lại từ đầu."
 Repost from a comment's menu,Đăng lại từ menu của bình luận
@@ -4211,3 +4210,4 @@ All go under,Tất cả tràn xuống dưới
 Only ones that fill the screen,Chỉ video đầy màn hình
 None go under,Không video nào tràn xuống dưới
 "Which videos run on under the see-through bar on the main feed. Only ones that fill the screen keeps a shorter video between the status bar and the tabs, the way TikTok shows it on an iPhone. None go under leaves every video where a solid bar has it, and only the bar turns see-through. Needs See-through bottom bar.","Những video nào trên bảng tin chính tràn xuống dưới thanh trong suốt. ""Chỉ video đầy màn hình"" giữ video ngắn hơn nằm giữa thanh trạng thái và các thẻ, giống cách TikTok hiển thị trên iPhone. ""Không video nào tràn xuống dưới"" để mọi video ở đúng chỗ như với thanh thường, và chỉ thanh trở nên trong suốt. Yêu cầu bật Thanh dưới cùng trong suốt."
+"Hide the Promote banner, bubble and button on videos you posted, the Promote prompt TikTok shows right after you post, and Increase views in their share sheet.","Ẩn biểu ngữ, bong bóng và nút Promote trên các video bạn đã đăng, lời mời Promote mà TikTok hiện ngay sau khi bạn đăng, và nút Promote trong bảng chia sẻ của chúng."

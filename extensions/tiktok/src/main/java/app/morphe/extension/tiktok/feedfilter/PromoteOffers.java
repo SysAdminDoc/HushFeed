@@ -18,7 +18,8 @@ import com.ss.android.ugc.aweme.feed.model.banner.BannerCommonStruct;
  * {@code Aweme.getBanners()}, keyed {@code bottom_banner_promote_video_entrance}, so the banner
  * filter takes it out of the list. TikTok's promote service also answers three questions, one per
  * offer, and each is asked here first: a yes from these hooks makes the service answer no, the
- * answer TikTok gives for a video that isn't eligible. The share sheet of a video you posted has
+ * answer TikTok gives for a video that isn't eligible. The Promote bubble over a video you posted
+ * is shown by the cell itself, and {@link #hideBubble} is asked before it. The share sheet of a video you posted has
  * Promote too, as Increase views, and the share sheet filter asks {@link #hideShareAction} before
  * it leaves that in.
  */
@@ -51,6 +52,14 @@ public final class PromoteOffers {
     /** Asked before the service shows its Promote push after you post. */
     public static boolean hidePostPush() {
         return answer("promote push after posting");
+    }
+
+    /**
+     * Asked as a video you posted plays its first frame, before TikTok shows its Promote bubble
+     * over the video, the tip it logs as Promote_bubble_show. Only Promote bubbles come here.
+     */
+    public static boolean hideBubble() {
+        return answer("promote bubble");
     }
 
     /**

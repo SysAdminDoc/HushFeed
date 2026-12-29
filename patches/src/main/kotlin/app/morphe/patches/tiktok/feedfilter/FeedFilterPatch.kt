@@ -956,6 +956,9 @@ val feedFilterPatch = bytecodePatch(
             val check = if (declaredBuild) fingerprint.method else fingerprint.methodOrNull
             check?.answerNoToPromote(hook)
         }
+        // And the Promote bubble over a video you posted, which no check of the service decides.
+        (if (declaredBuild) PromoteBubbleFingerprint.method else PromoteBubbleFingerprint.methodOrNull)
+            ?.skipPromoteBubble()
 
         TakoAiFeedButtonBindFingerprint.method.apply {
             // After the base class has laid the view out, which is what index 2 meant on 46.2.3

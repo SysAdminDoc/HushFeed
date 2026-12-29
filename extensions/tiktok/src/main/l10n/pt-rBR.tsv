@@ -4244,7 +4244,6 @@ None of them are on	Nenhuma está ligada
 None of them are in this build	Nenhuma delas está nesta build
 # context: Feed screen row (#695). Promote is TikTok's paid boost for your own videos; keep the name Promote as TikTok shows it
 Hide Promote offers on your videos	Esconder ofertas do Promote nos seus vídeos
-Hide the Promote banner and button on videos you posted, the Promote prompt TikTok shows right after you post, and Increase views in their share sheet.	Esconde o banner e o botão do Promote nos vídeos que você publicou, o aviso do Promote que o TikTok mostra logo depois que você publica e o botão do Promote no menu de compartilhamento deles.
 # context: Downloads page row (#627). For You is TikTok's main feed tab; use the name the other offline rows in this table use for it
 Keep offline videos coming in For You	Continuar mostrando vídeos offline no Para você
 For You plays your saved offline videos when it can't load new ones, but only the ones you haven't watched, and it holds some of those back. This hands it every one, and once you've watched them all, it starts over.	O Para você mostra seus vídeos salvos offline quando não consegue carregar vídeos novos, mas só os que você ainda não assistiu, e guarda alguns de reserva. Isto entrega todos eles, e quando você assistir a todos, recomeça do início.
@@ -4852,3 +4851,4 @@ All go under	Todos passam por baixo
 Only ones that fill the screen	Só os que enchem a tela
 None go under	Nenhum passa por baixo
 Which videos run on under the see-through bar on the main feed. Only ones that fill the screen keeps a shorter video between the status bar and the tabs, the way TikTok shows it on an iPhone. None go under leaves every video where a solid bar has it, and only the bar turns see-through. Needs See-through bottom bar.	Quais vídeos do feed principal passam por baixo da barra transparente. "Só os que enchem a tela" mantém um vídeo mais baixo entre a barra de status e as abas, do jeito que o TikTok mostra no iPhone. "Nenhum passa por baixo" deixa cada vídeo onde uma barra normal deixa, e só a barra fica transparente. Precisa de Barra inferior transparente.
+Hide the Promote banner, bubble and button on videos you posted, the Promote prompt TikTok shows right after you post, and Increase views in their share sheet.	Esconde o banner, o balão e o botão do Promote nos vídeos que você publicou, o aviso do Promote que o TikTok mostra logo depois que você publica e o botão do Promote no menu de compartilhamento deles.

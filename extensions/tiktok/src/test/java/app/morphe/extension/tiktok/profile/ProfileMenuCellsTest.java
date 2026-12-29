@@ -146,6 +146,26 @@ public class ProfileMenuCellsTest {
         assertFalse("turned back off, the card is back", ProfileMenuCells.hideMinisCard());
     }
 
+    /**
+     * #775: the Minis section some accounts get draws its icon row from its own data. On, the data
+     * is null, the answer TikTok gets for an account sent no icons; off or paused, it's TikTok's.
+     */
+    @Test public void theMinisSectionsIconDataFollowsTheSwitch() {
+        Object data = new Object();
+        assertSame("off, TikTok's data", data, ProfileMenuCells.minisSection(data));
+        Settings.HIDE_PROFILE_MENU_MINIS_ICONS.save(true);
+        assertNull("on, no icons", ProfileMenuCells.minisSection(data));
+        assertNull("no data stays no data", ProfileMenuCells.minisSection(null));
+        String report = String.join(" ", HookStatus.report());
+        assertTrue(report, report.contains("profile menu minis icons"));
+
+        PausedProcess.set(true);
+        assertSame("paused, TikTok's data", data, ProfileMenuCells.minisSection(data));
+        PausedProcess.set(false);
+        Settings.HIDE_PROFILE_MENU_MINIS_ICONS.save(false);
+        assertSame("turned back off, the icons are back", data, ProfileMenuCells.minisSection(data));
+    }
+
     @Test public void theMinisIconsRowSitsBesideBalanceAndNamesTheEntryItKeeps() {
         try (var controller = Robolectric.buildActivity(TestActivity.class).setup()) {
             var activity = controller.get();

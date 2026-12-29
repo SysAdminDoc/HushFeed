@@ -201,6 +201,19 @@ public final class ProfileMenuCells {
         return hide;
     }
 
+    /**
+     * The data of the Minis section some accounts get in the menu instead of the card cell (#775):
+     * a section whose title is the TikTok Minis entry and whose body is a row of game icons TikTok
+     * draws from this data. Null with the switch on, the answer TikTok gets for an account that's
+     * sent no icons, so the section keeps its TikTok Minis title and draws no row.
+     */
+    public static Object minisSection(Object data) {
+        if (data == null) return null;
+        boolean hide = Settings.HIDE_PROFILE_MENU_MINIS_ICONS.get();
+        HookStatus.bound("profile menu minis icons", hide ? "section icons left out" : "section icons drawn");
+        return hide ? null : data;
+    }
+
     /** Whether a switch hides the cell with this id. */
     private static boolean hidden(String cell) {
         boolean hide = false;

@@ -205,6 +205,61 @@ internal object ProfileMinisCardViewFingerprint : Fingerprint(
     parameters = listOf("Lcom/ss/android/ugc/profile/platform/base/data/ProfileComponentUIConfig;"),
 )
 
+/** The Minis section of your profile's SideBar menu, drawn by Lynx. The class keeps its real name. */
+internal const val PROFILE_MINIS_SECTION =
+    "Lcom/ss/android/ugc/aweme/sidebar/components/section/ProfileSideBarMinisLynxSectionComponent;"
+
+/** What that section draws its icon row from, read out of the server's section data. Real name too. */
+internal const val PROFILE_MINIS_SECTION_DATA =
+    "Lcom/ss/android/ugc/aweme/sidebar/components/section/ProfileSideBarMinisCustomData;"
+
+private const val PROFILE_SIDEBAR_SECTION_CONFIG = "Lcom/ss/android/ugc/aweme/sidebar/model/SideBarSectionComponentConfig;"
+
+/**
+ * The Minis section binding its server data (#775), a section some accounts get in place of the
+ * card cell: its title is the TikTok Minis entry, and it reads the section's `custom_data` into
+ * [PROFILE_MINIS_SECTION_DATA] and adds a Lynx view of the game icons under the title. With no
+ * data it adds nothing, which is how an account that's sent no icons sees it. Neither the cell
+ * question nor the card's view (#697) is asked on this route.
+ */
+internal object ProfileMinisSectionBindFingerprint : Fingerprint(
+    definingClass = PROFILE_MINIS_SECTION,
+    returnType = "V",
+    parameters = listOf("Landroid/view/View;", PROFILE_SIDEBAR_SECTION_CONFIG),
+    custom = { method, classDef -> classDef.type == PROFILE_MINIS_SECTION && minisSectionDataReads(method).size == 1 },
+)
+
+/** Where [method] reads the section's data: a static call answering [PROFILE_MINIS_SECTION_DATA]. */
+internal fun minisSectionDataReads(method: Method): List<Int> =
+    method.implementation?.instructions?.withIndex()?.filter { (_, instruction) ->
+        (instruction.opcode == Opcode.INVOKE_STATIC || instruction.opcode == Opcode.INVOKE_STATIC_RANGE) &&
+            instruction.getReference<MethodReference>()?.returnType == PROFILE_MINIS_SECTION_DATA
+    }?.map { it.index }.orEmpty()
+
+/**
+ * Hands the section's data to the extension right after TikTok reads it, and goes on with what
+ * comes back: the same data, or null with Hide the TikTok Minis icons on, so the section takes
+ * the path it takes for an account with no icons and keeps only its title.
+ */
+internal fun MutableMethod.leaveOutMinisSectionIcons(patch: String) {
+    val reads = minisSectionDataReads(this)
+    if (reads.size != 1) throw PatchException("$patch: $definingClass->$name reads the Minis section's data ${reads.size} times")
+    val result = implementation!!.instructions.elementAtOrNull(reads.single() + 1)
+    if (result?.opcode != Opcode.MOVE_RESULT_OBJECT) {
+        throw PatchException("$patch: $definingClass->$name doesn't keep the Minis section's data")
+    }
+    val data = (result as OneRegisterInstruction).registerA
+    val call = if (data < 16) "invoke-static { v$data }" else "invoke-static/range { v$data .. v$data }"
+    addInstructions(
+        reads.single() + 2,
+        """
+            $call, $PROFILE_MENU_CELLS->minisSection(Ljava/lang/Object;)Ljava/lang/Object;
+            move-result-object v$data
+            check-cast v$data, $PROFILE_MINIS_SECTION_DATA
+        """,
+    )
+}
+
 /** With Hide the TikTok Minis icons on, the card's view is null, the answer for a cell with no card. */
 internal fun MutableMethod.leaveOutMinisCard(patch: String) = guardAtEntry(
     patch,

@@ -170,6 +170,15 @@ val hideProfileShortcutsPatch = bytecodePatch(
             println("[$PATCH_NAME] Left out the Minis icon card's view on ${packageMetadata.versionName}: ${problem.message}")
             null
         }
+        // The Minis section some accounts get instead of the card cell (#775), its icon row drawn
+        // from the section's own data. Held by ProfileMenuCellsAnchorsTest.
+        val minisSection = try {
+            ProfileMinisSectionBindFingerprint.method
+        } catch (problem: Exception) {
+            if (packageMetadata.versionName in declaredVersions()) throw problem
+            println("[$PATCH_NAME] Left out the Minis section's icons on ${packageMetadata.versionName}: ${problem.message}")
+            null
+        }
         // Hide coin purchases (#565): the Get Coins web page Balance links to and the pay SDK's
         // recharge page or sheet close as they open. Held by CoinPurchasePagesAnchorsTest.
         val coinPages = try {
@@ -245,7 +254,8 @@ val hideProfileShortcutsPatch = bytecodePatch(
         }
         platformLists?.filterProfilePlatformComponents()
         minisCard?.leaveOutMinisCard(PATCH_NAME)
-        if (menuCells != null || platformLists != null || minisCard != null) {
+        minisSection?.leaveOutMinisSectionIcons(PATCH_NAME)
+        if (menuCells != null || platformLists != null || minisCard != null || minisSection != null) {
             SettingsStatusLoadFingerprint.method.addInstruction(
                 0,
                 "invoke-static {}, Lapp/morphe/extension/tiktok/settings/SettingsStatus;->enableProfileMenuCells()V",

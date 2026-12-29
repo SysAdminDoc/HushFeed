@@ -14,12 +14,15 @@ import com.android.tools.smali.dexlib2.Opcodes
 import com.android.tools.smali.dexlib2.builder.BuilderOffsetInstruction
 import com.android.tools.smali.dexlib2.iface.ClassDef
 import com.android.tools.smali.dexlib2.iface.Method
+import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.NarrowLiteralInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.OffsetInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.RegisterRangeInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import com.android.tools.smali.dexlib2.iface.reference.StringReference
+import com.android.tools.smali.dexlib2.iface.reference.TypeReference
 import com.android.tools.smali.dexlib2.immutable.ImmutableMethod
 import com.android.tools.smali.dexlib2.immutable.ImmutableMethodImplementation
 import com.android.tools.smali.dexlib2.immutable.ImmutableMethodParameter
@@ -356,6 +359,69 @@ class ProfileMenuCellsAnchorsTest {
             assertEquals("$version: and it is the one returned", 0, (after[4] as OneRegisterInstruction).registerA)
             assertEquals("$version: a no skips to TikTok's own code", GUARD_SIZE - 1, (after[2] as BuilderOffsetInstruction).target.location.index)
             assertEquals(before.map { it.opcode }, after.drop(GUARD_SIZE).map { it.opcode })
+        }
+    }
+
+    /**
+     * #775: some accounts get the Minis section in place of the card cell. Its title is the TikTok
+     * Minis entry, and TikTok adds a Lynx view of the game icons under it from the section's data.
+     * The data goes through the extension right after TikTok reads it, so a null answer takes the
+     * path TikTok's own null check sends an account with no icons down, and nothing jumps past it.
+     */
+    @Test
+    fun `the Minis section's icon data goes through the extension before TikTok uses it`() {
+        Fixtures.forEachDeclared { apk ->
+            val version = Fixtures.versionOf(apk)
+            val taken = mutableListOf<Method>()
+            var dataClass = false
+            val container = Fixtures.dexContainer(apk, Opcodes.getDefault())
+            for (entry in container.dexEntryNames) {
+                for (classDef in container.getEntry(entry)!!.dexFile.classes) {
+                    if (classDef.type == PROFILE_MINIS_SECTION_DATA) dataClass = true
+                    for (method in classDef.methods) {
+                        if (ProfileMinisSectionBindFingerprint.takes(method, classDef)) taken += method
+                    }
+                }
+            }
+            assertTrue("$version: no $PROFILE_MINIS_SECTION_DATA for the hook's cast", dataClass)
+            assertEquals("$version: section binds ${taken.map { "${it.definingClass}->${it.name}" }}", 1, taken.size)
+            val native = taken.single()
+            assertEquals(PROFILE_MINIS_SECTION, native.definingClass)
+            val before = native.implementation!!.instructions.toList()
+            val read = minisSectionDataReads(native).single()
+            val data = (before[read + 1] as OneRegisterInstruction).registerA
+            // TikTok's own way out for a section with no icons: the first branch after the read
+            // tests the data for null.
+            val branch = before.drop(read + 2).first { it is OffsetInstruction }
+            assertEquals("$version: the first branch after the read", Opcode.IF_EQZ, branch.opcode)
+            assertEquals("$version: and it tests the data", data, (branch as OneRegisterInstruction).registerA)
+            assertTrue("$version: the section no longer adds the icon view itself", before.drop(read).any {
+                it.getReference<MethodReference>()?.let { m -> m.definingClass == "Landroid/view/ViewGroup;" && m.name == "addView" } == true
+            })
+
+            val patched = MutableMethod(native)
+            val landings = patched.implementation!!.instructions
+                .filterIsInstance<BuilderOffsetInstruction>().map { it.target.location.index }
+            assertFalse("$version: a branch lands where the hook goes and would skip it", (read + 2) in landings)
+            patched.leaveOutMinisSectionIcons(PATCH)
+            val after = patched.implementation!!.instructions.toList()
+            val call = after[read + 2].getReference<MethodReference>()!!
+            assertEquals(Opcode.INVOKE_STATIC, after[read + 2].opcode)
+            assertEquals("Lapp/morphe/extension/tiktok/profile/ProfileMenuCells;", call.definingClass)
+            assertEquals("minisSection", call.name)
+            assertEquals(listOf("Ljava/lang/Object;"), call.parameterTypes.map { it.toString() })
+            assertEquals("Ljava/lang/Object;", call.returnType)
+            assertEquals("$version: the extension gets the data", data, (after[read + 2] as FiveRegisterInstruction).registerC)
+            assertEquals(Opcode.MOVE_RESULT_OBJECT, after[read + 3].opcode)
+            assertEquals("$version: and its answer replaces it", data, (after[read + 3] as OneRegisterInstruction).registerA)
+            assertEquals(Opcode.CHECK_CAST, after[read + 4].opcode)
+            assertEquals(data, (after[read + 4] as OneRegisterInstruction).registerA)
+            assertEquals(PROFILE_MINIS_SECTION_DATA, after[read + 4].getReference<TypeReference>()!!.type)
+            fun kind(opcode: Opcode) = if (opcode == Opcode.GOTO_16 || opcode == Opcode.GOTO_32) Opcode.GOTO else opcode
+            assertEquals(
+                before.filter { it.opcode != Opcode.NOP }.map { kind(it.opcode) },
+                (after.take(read + 2) + after.drop(read + 5)).filter { it.opcode != Opcode.NOP }.map { kind(it.opcode) },
+            )
         }
     }
 

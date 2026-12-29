@@ -9,6 +9,8 @@ import android.content.Context;
 import android.content.ContextWrapper;
 import android.graphics.Color;
 import android.graphics.Rect;
+import android.graphics.drawable.Drawable;
+import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.view.View;
@@ -249,6 +251,7 @@ public final class LandscapeControls {
     public static void menu(View panel) {
         try {
             if (!(panel instanceof FrameLayout bar) || viewer(bar.getContext()) == null) return;
+            boolean threeDot = threeDotPanel(bar);
             if (Settings.FULL_SCREEN_BLACK_MENU.get()) {
                 bar.setBackgroundColor(Color.BLACK);
                 // TikTok tags the share fragment itself. Its dialog also covers the playing video.
@@ -258,8 +261,9 @@ public final class LandscapeControls {
                         break;
                     }
                 }
+                if (threeDot) blackDialog(bar);
             }
-            if (bar.getChildCount() == 0 || !threeDotPanel(bar)) return;
+            if (bar.getChildCount() == 0 || !threeDot) return;
             for (int i = 0; i < bar.getChildCount(); i++) {
                 if (bar.getChildAt(i) instanceof ExitButton) return;
             }
@@ -292,6 +296,32 @@ public final class LandscapeControls {
             bar.addView(toggle, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, height));
         } catch (RuntimeException | LinkageError failure) {
             HookStatus.threw(FAMILY, "landscape menu", failure);
+        }
+    }
+
+    /**
+     * The three-dot menu is TikTok's share dialog laid out for landscape (48.4.2 layout dlm, or dlo
+     * and dln when other checks pick them), and it has no skeleton tag. Its panel and the list
+     * inside it each fill with TikTok's see-through gray (drawable avx, attribute ss), so painting
+     * the row alone left the video showing through the rest (#732). Every layer from the row up to
+     * the dialog's content goes black, a rounded shape keeping its corners on its own copy. The
+     * window under the content spans the video too, so it stays as it is, and nothing is painted
+     * unless the row sits in a window of its own.
+     */
+    private static void blackDialog(FrameLayout bar) {
+        Activity activity = viewer(bar.getContext());
+        if (activity == null || bar.getRootView() == activity.getWindow().getDecorView()) return;
+        List<View> layers = new ArrayList<>();
+        for (View view = bar; ; ) {
+            if (!(view.getParent() instanceof View parent)) return;
+            if (parent.getId() == android.R.id.content) break;
+            layers.add(parent);
+            view = parent;
+        }
+        for (View layer : layers) {
+            Drawable fill = layer.getBackground();
+            if (fill instanceof GradientDrawable) ((GradientDrawable) fill.mutate()).setColor(Color.BLACK);
+            else if (fill != null) layer.setBackgroundColor(Color.BLACK);
         }
     }
 

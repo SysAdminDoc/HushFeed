@@ -7,11 +7,15 @@ package app.morphe.extension.tiktok.interaction;
 import static org.junit.Assert.*;
 
 import android.app.Activity;
+import android.app.Dialog;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
+import android.graphics.drawable.Drawable;
+import android.graphics.drawable.GradientDrawable;
 import android.view.ContextThemeWrapper;
 import android.view.View;
 import android.widget.FrameLayout;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import com.ss.android.ugc.aweme.common.widget.VerticalViewPager;
@@ -228,6 +232,75 @@ public class LandscapeControlsTest {
             LandscapeControls.menu(menu);
             assertEquals(style + " three-dot menu", 2, menu.getChildCount());
             assertEquals("Clear display", ((TextView) menu.getChildAt(1)).getText().toString());
+        }
+    }
+
+    /** TikTok's see-through gray (48.4.2 attribute ss) as the landscape share dialog's shape (avx). */
+    private static final int GRAY = 0xB3161823;
+
+    private static GradientDrawable gray() {
+        GradientDrawable shape = new GradientDrawable();
+        shape.setCornerRadii(new float[] {24, 24, 0, 0, 0, 0, 24, 24});
+        shape.setColor(GRAY);
+        return shape;
+    }
+
+    /**
+     * #732 point 1: the three-dot menu is TikTok's share dialog, with no skeleton tag, so Black
+     * landscape menu only reached the action row and the gray panel stayed see-through. Built like
+     * 48.4.2 layout dlm: a root, the panel and the list in it each filled with the same gray shape,
+     * the frames around the row. On, both gray layers go black with their corners, the white title
+     * stays white and the row keeps its Clear display row. The dialog's window, which spans the
+     * video, and the gray shape other sheets share are left alone. Off, or for a portrait package
+     * (a hold sheet), the gray stays.
+     */
+    @Test public void blackMenuReachesTheWholeThreeDotPanel() {
+        Activity viewer = Robolectric.buildActivity(LandscapeFeedActivity.class).setup().visible().get();
+        Utils.setActivity(viewer);
+        for (boolean on : new boolean[] {true, false}) {
+            for (Boolean portrait : new Boolean[] {false, null, true}) {
+                Settings.FULL_SCREEN_BLACK_MENU.save(on);
+                GradientDrawable shared = gray();
+                Dialog dialog = new Dialog(viewer);
+                android.content.Context context = dialog.getContext();
+                FrameLayout root = new FrameLayout(context);
+                FrameLayout panel = new FrameLayout(context);
+                panel.setBackground(shared.getConstantState().newDrawable());
+                TextView title = new TextView(context);
+                title.setTextColor(Color.WHITE);
+                LinearLayout list = new LinearLayout(context);
+                list.setBackground(shared.getConstantState().newDrawable());
+                FrameLayout rows = new FrameLayout(context);
+                SharePanel bar = new SharePanel(context, ShowStyle.HORIZONTAL);
+                if (portrait != null) bar.LLJLLIL.LJIJJ.extras.putBoolean("is_portrait", portrait);
+                bar.addView(new View(context));
+                rows.addView(bar);
+                list.addView(rows);
+                panel.addView(title);
+                panel.addView(list);
+                root.addView(panel);
+                dialog.setContentView(root);
+                dialog.show();
+                View decor = dialog.getWindow().getDecorView();
+                Drawable window = decor.getBackground();
+                LandscapeControls.menu(bar);
+                String what = (on ? "on" : "off") + ", is_portrait " + portrait;
+                boolean threeDot = Boolean.FALSE.equals(portrait);
+                int fill = on && threeDot ? Color.BLACK : GRAY;
+                for (View layer : new View[] {panel, list}) {
+                    GradientDrawable shape = (GradientDrawable) layer.getBackground();
+                    assertEquals(what, fill, shape.getColor().getDefaultColor());
+                    assertEquals(what, 24f, shape.getCornerRadii()[0], 0f);
+                }
+                assertEquals(what, GRAY, shared.getColor().getDefaultColor());
+                assertNull(what, root.getBackground());
+                assertNull(what, rows.getBackground());
+                assertNull(what, decor.findViewById(android.R.id.content).getBackground());
+                assertSame(what, window, decor.getBackground());
+                assertEquals(what, Color.WHITE, title.getCurrentTextColor());
+                assertEquals(what, threeDot ? 2 : 1, bar.getChildCount());
+                dialog.dismiss();
+            }
         }
     }
 

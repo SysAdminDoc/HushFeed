@@ -151,6 +151,21 @@ public final class ScreenColors {
                 new int[]{disabled, focused, focused, focused, focused, focused, normal});
     }
 
+    /**
+     * A row card's edge: [fill] at rest, the heading under a keyboard's focus. The list marks the
+     * focused row selected, and a greyed row a tap still reaches takes that focus too, so selected
+     * comes before disabled here (#857); the list's own grey used to show it around the card. The
+     * category open beside the list is activated and keeps an accent edge, so the focus still
+     * shows when it reaches that row.
+     */
+    private ColorStateList rowOutline(@ColorInt int fill) {
+        return new ColorStateList(new int[][]{
+                {android.R.attr.state_selected}, {-android.R.attr.state_enabled},
+                {android.R.attr.state_focused}, {android.R.attr.state_hovered},
+                {android.R.attr.state_activated}, {android.R.attr.state_checked}, {}},
+                new int[]{heading, fill, heading, heading, accent, heading, fill});
+    }
+
     /** A press in [color] at 20%, and none on a disabled row. */
     static ColorStateList interactionRipple(@ColorInt int color) {
         return new ColorStateList(new int[][]{{-android.R.attr.state_enabled}, {}},
@@ -378,7 +393,7 @@ public final class ScreenColors {
     }
 
     /** Keyed tag in the app's id space: what a row's surface was last painted as. */
-    private static final int TAG_SURFACE = 0x7f7f4007;
+    static final int TAG_SURFACE = 0x7f7f4007;
 
     /** A card's outer corners. The rows inside one meet square, a hairline between them. */
     public static final int CARD_RADIUS_DP = 12;
@@ -409,9 +424,9 @@ public final class ScreenColors {
         if (!look.equals(row.getTag(TAG_SURFACE)) || row.getBackground() == null) {
             float radius = dp(row, CARD_RADIUS_DP);
             GradientDrawable surface = new GradientDrawable();
-            surface.setColor(current ? currentCard() : card);
-            surface.setStroke(dp(row, 1), selectable ? interactionOutline(card, heading, card)
-                    : ColorStateList.valueOf(card));
+            int fill = current ? currentCard() : card;
+            surface.setColor(fill);
+            surface.setStroke(dp(row, 1), selectable ? rowOutline(fill) : ColorStateList.valueOf(fill));
             float top = first ? radius : 0;
             float bottom = last ? radius : 0;
             surface.setCornerRadii(new float[]{top, top, top, top, bottom, bottom, bottom, bottom});

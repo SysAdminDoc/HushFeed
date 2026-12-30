@@ -106,8 +106,11 @@ public final class SettingsStatusPreference extends Preference {
     protected View onCreateView(ViewGroup parent) {
         Context context = getContext();
         // The paused card carries a sentence and a longer action, so the action goes underneath.
+        // So does a card in a list narrower than a phone, like the categories' pane beside an
+        // open page on a wide screen (#857), whatever the screen's own width is.
         boolean stack = context.getResources().getConfiguration().fontScale > 1.3f
                 || context.getResources().getConfiguration().screenWidthDp < 360
+                || parent != null && parent.getWidth() > 0 && parent.getWidth() < SettingsUi.dp(context, 360)
                 || HushfeedPause.isPaused();
         LinearLayout card = new LinearLayout(context);
         card.setTag(ROW_TAG);

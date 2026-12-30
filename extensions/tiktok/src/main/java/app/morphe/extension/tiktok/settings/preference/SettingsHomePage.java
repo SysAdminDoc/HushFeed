@@ -275,11 +275,12 @@ final class SettingsHomePage {
 
     /**
      * The list beside the open page on a wide screen (#856): the main page as it shows with no
-     * page open, less the open page's own rows, which the pane beside it shows.
+     * page open, less every category's own rows, which the pane beside it shows. Every category's,
+     * not only the open one's: the platform hands the rows over a message after a page changes,
+     * and the page left behind still had its rows in the list until then (#857).
      */
-    boolean showsInList(Object item, Section page, SettingsListAdapter adapter) {
-        SettingsMenuPreference menu = page == null ? null : sectionMenus.get(page);
-        if (menu != null && adapter != null && adapter.menuOf(item) == menu) return false;
+    boolean showsInList(Object item, SettingsListAdapter adapter) {
+        if (adapter != null && sectionMenus.containsValue(adapter.menuOf(item))) return false;
         return showsRow(item, null, adapter);
     }
 

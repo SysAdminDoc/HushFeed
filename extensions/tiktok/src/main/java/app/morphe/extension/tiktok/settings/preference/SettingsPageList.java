@@ -37,6 +37,9 @@ final class SettingsPageList {
         list.setFocusableInTouchMode(false);
         list.setBackgroundColor(SettingsUi.background());
         list.setCacheColorHint(SettingsUi.background());
+        // Each row draws its own press and focus inside its card. The list's grey selector filled
+        // the row's whole width, so a tap showed grey around the card (#857).
+        list.setSelector(new android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT));
         list.setDivider(null);
         list.setDividerHeight(0);
         int side = 0;
@@ -94,6 +97,82 @@ final class SettingsPageList {
         set.setDuration(220);
         set.setInterpolator(new android.view.animation.DecelerateInterpolator());
         return set;
+    }
+
+    /** The keyed row at the top of a list and how far it sits under the top, or no key at the very top. */
+    static final class Place {
+        final String key;
+        final int top;
+
+        Place(String key, int top) {
+            this.key = key;
+            this.top = top;
+        }
+    }
+
+    /** [key]'s row's place in [list], or -1 when the list doesn't show it. */
+    static int position(ListView list, String key) {
+        android.widget.ListAdapter rows = list == null ? null : list.getAdapter();
+        if (rows == null || key == null) return -1;
+        for (int position = 0; position < rows.getCount(); position++) {
+            Object item = rows.getItem(position);
+            if (item instanceof Preference && key.equals(((Preference) item).getKey())) return position;
+        }
+        return -1;
+    }
+
+    /** Where [list] stands: its first keyed row on screen, by key, so another set of rows can find it. */
+    static Place place(ListView list) {
+        if (list == null || list.getAdapter() == null || list.getChildCount() == 0) return new Place(null, 0);
+        int first = list.getFirstVisiblePosition();
+        if (first == 0 && list.getChildAt(0).getTop() >= list.getPaddingTop()) return new Place(null, 0);
+        for (int index = 0; index < list.getChildCount(); index++) {
+            Object item = first + index < list.getAdapter().getCount() ? list.getAdapter().getItem(first + index) : null;
+            String key = item instanceof Preference ? ((Preference) item).getKey() : null;
+            if (key != null && !key.isEmpty()) return new Place(key, list.getChildAt(index).getTop() - list.getPaddingTop());
+        }
+        return new Place(null, 0);
+    }
+
+    /** Puts [list] back at [place] once the rows it shows now have reached it, or at its top. */
+    static void restore(ListView list, Place place) {
+        if (list == null || place == null) return;
+        // The main thread's queue, not the list's: a list whose screen is still being built isn't
+        // in a window yet, and a post of its own would wait for one.
+        onMainThread(() -> {
+            if (list.getAdapter() == null) return;
+            if (position(list, place.key) < 0) list.setSelection(0);
+            else scrollToPreference(list, place.key, place.top, false);
+        });
+    }
+
+    /** Scrolls [list] to [key]'s row only when it's out of sight, once the list has been laid out. */
+    static void reveal(ListView list, String key) {
+        onMainThread(() -> {
+            if (list.getAdapter() == null) return;
+            if (list.getChildCount() > 0 && !list.isLayoutRequested()) {
+                revealNow(list, key);
+                return;
+            }
+            list.addOnLayoutChangeListener(new View.OnLayoutChangeListener() {
+                @Override public void onLayoutChange(View view, int left, int top, int right, int bottom,
+                                                     int oldLeft, int oldTop, int oldRight, int oldBottom) {
+                    if (list.getChildCount() == 0) return;
+                    list.removeOnLayoutChangeListener(this);
+                    onMainThread(() -> revealNow(list, key));
+                }
+            });
+        });
+    }
+
+    private static void revealNow(ListView list, String key) {
+        int at = position(list, key);
+        if (at < 0 || at >= list.getFirstVisiblePosition() && at <= list.getLastVisiblePosition()) return;
+        scrollToPreference(list, key, false);
+    }
+
+    private static void onMainThread(Runnable work) {
+        new android.os.Handler(android.os.Looper.getMainLooper()).post(work);
     }
 
     static void scrollToPreference(ListView list, String key) {

@@ -446,7 +446,7 @@ Where things live:
 
 - `patches/`: the Kotlin patches and their fingerprints.
 - `extensions/tiktok/`: the Java code that runs inside TikTok, with its Robolectric tests. The settings translations are in `src/main/l10n/`.
-- `scripts/`: patching and checking scripts. `release/release.ps1` runs a release from one command and picks up from the step that stopped.
+- `scripts/`: patching and checking scripts, including the apply check and the whole-app walk every release runs.
 - `tools/`: release text and What's new generation, plus the test-only verification probe a device check drives.
 - `audit/`: the patch audit. `catalog.json` says how to prove each patch works on a phone, `run-audit.ps1` runs those checks, and `results/` keeps what each TikTok version showed. The steps for a new version are in the [development map](concepts/patch-development.md#patch-audit).
 - `patches-list.json` is the generated patch catalog. `patches-bundle.json` is the Morphe source index for the published bundle and only changes at release time. Its description includes that release's grouped change list so Morphe Manager can show it right away.

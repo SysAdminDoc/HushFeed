@@ -268,7 +268,7 @@ Run `audit/run-audit.ps1 -ValidateResults -Results <results file> -OutDir <evide
 
 The verification probe sends diagnostic reports in encoded frames with byte counts and a SHA-256 digest. Missing or damaged frames leave the check inconclusive. Rebuild the probe before rerunning these report checks. A missing current video is also inconclusive when the check declares that video as a prerequisite; a probe exception or an observed expectation failure still fails.
 
-A whole-app walk writes a `walk-receipt.json` with the bundle's hash, the installed APK and the result, one per declared app. `scripts/release/release.ps1` won't publish until each app's walk comes back PASS.
+A whole-app walk writes a `walk-receipt.json` with the bundle's hash, the installed APK and the result, one per declared app. A release won't publish until each app's walk comes back PASS.
 
 Unreleased startup checks can read 32 bounded first-frame callback records from `SessionPlaybackHold`. They keep weak controller/model/manager references and `elapsedRealtime` timestamps, with direct source-key validation around the existing native reads. The records stay in memory and produce no logs. Pair them only with the same source's stable keyed prepare timestamp. This measures receipt of the extension callback. Displayed-frame timing requires a separate observation.
 

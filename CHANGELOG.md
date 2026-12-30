@@ -8,6 +8,10 @@ Every Hushfeed release, newest first.
 
 * A strong `Share sheet blur` no longer leaves a faint row of blocks under bright text, like the For You header on a dark video. The blur over the screen copy is wider now, so small bright details fade out smoothly (#784).
 
+### Build
+
+* The repo's own release script is gone. Releases run from the maintainer's release command, which cut 0.91.0, and the docs that named the old script now describe the steps instead.
+
 ## 0.91.0 (2026-12-30)
 
 ### Features

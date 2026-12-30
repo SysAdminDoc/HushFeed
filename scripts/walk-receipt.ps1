@@ -3,7 +3,7 @@
     The receipt a whole-app walk leaves.
 
 .DESCRIPTION
-    Dot-sourced by walk-app.ps1. release/release.ps1 reads the receipt's result, screens and
+    Dot-sourced by walk-app.ps1. The release reads the receipt's result, screens and
     installed package, and won't publish until the walk has come back PASS from an APK patched with
     the bundle being released.
 #>

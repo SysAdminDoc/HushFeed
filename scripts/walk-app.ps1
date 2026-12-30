@@ -1,7 +1,7 @@
 <#
 .SYNOPSIS
     Walks the whole patched TikTok on a release phone or an emulator and writes the
-    walk-receipt.json release.ps1 reads.
+    walk-receipt.json the release reads.
 
 .DESCRIPTION
     Patches -Package's app from the bundle being released with patch-for-device.ps1 and installs

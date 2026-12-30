@@ -26,7 +26,7 @@ For patch changes, please include what APK version you tested against and what b
 Diagnostic tools can copy or save a redacted report. Attach that report instead of raw logcat
 when possible, and remove any private messages or account details from screenshots.
 
-A release is one command: `scripts/release/release.ps1 -Version <x.y.z> -Summary <file>`. It works in its own worktree and runs these steps in order: cut, test, bundle, apply, walk, publish, index. If a step fails, fix the cause and run it again with `-From <step>`. After the cut, only a fix for a failed test or a broken walk goes into the release.
+The maintainer cuts a release with one command. It works in its own worktree and runs these steps in order: cut, bundle, test, apply, walk, publish, index, and then it refreshes the standby copies. If a step fails, the fix is committed in that worktree and the same command picks up where it stopped. After the cut, only a fix for a failed test or a broken walk goes into the release.
 
 The steps run what actually proves the bundle: the runtime and patch tests once, lint, the bundle build, every patch applied to each APK the catalog declares, a whole-app walk of each declared app patched from that exact bundle, and the Android runtime's own verifier over the patched TikTok. Nothing goes public until those pass. The release assets go up before `patches-bundle.json` moves, so its `download_url` always points at a file that exists.
 

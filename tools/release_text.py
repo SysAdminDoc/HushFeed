@@ -6,7 +6,7 @@
   py -3.13 tools/release_text.py index --version 0.70.0 --created 2026-10-09T17:03:42
         --readme-summary FILE --bundle-summary FILE --device-line TEXT [--apk 48.4.2=PATH] [--fixture-dirs DIR;DIR]
 
-scripts/release/release.ps1 runs them in order; they can also run alone. Text that doesn't line up
+The release runs them in order, and each can also run alone. Text that doesn't line up
 gets fixed where it can be and a warning where it can't, since wording never holds a release back.
 The indexed bundle description ends with the cut release's ### groups so Morphe Manager can show the
 current release's full change list.

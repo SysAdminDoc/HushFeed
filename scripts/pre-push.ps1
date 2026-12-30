@@ -6,7 +6,7 @@
     Runs from .git/hooks/pre-push (scripts/install-hooks.ps1 writes it). Reads git's ref lines on
     stdin and refuses a push whose new commits name an AI tool as author, committer or co-author,
     or whose added lines carry a device serial or a home folder path. Builds and tests belong to
-    the work and to scripts/release/release.ps1, not to a push. Set HUSHFEED_SKIP_PRE_PUSH=1 to
+    the work and to the release, not to a push. Set HUSHFEED_SKIP_PRE_PUSH=1 to
     push anyway.
 #>
 param(

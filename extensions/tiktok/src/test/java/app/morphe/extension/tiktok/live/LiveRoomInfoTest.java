@@ -155,6 +155,27 @@ public class LiveRoomInfoTest {
         assertTrue(before + " then " + after, after.startsWith("LIVE for 1:1"));
     }
 
+    @Test public void aRoomOutOfSightStopsTickingUntilItComesBack() {
+        Settings.LIVE_ROOM_INFO.save(false);
+        Settings.LIVE_RUNNING_TIME.save(true);
+        front.room.createTime = System.currentTimeMillis() / 1000 - 10;
+        openRoom();
+        assertNotNull(lineStarting("LIVE for "));
+
+        room.pause().stop();
+        Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(3300));
+        assertNull("a tick behind the home screen built the line again", lineStarting("LIVE for "));
+
+        front.room.createTime -= 60;
+        room.restart().resume();
+        idle();
+        assertNotNull("coming back shows the line again", lineStarting("LIVE for "));
+        front.room.createTime -= 60;
+        Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(1100));
+        String text = lineStarting("LIVE for ").getText().toString();
+        assertTrue("the tick runs again once it's back: " + text, text.startsWith("LIVE for 2:1"));
+    }
+
     @Test public void aRoomWithNoStartTimeYetShowsNoRunningTime() {
         // A room from the LIVE feed has no start time until TikTok's enter answer fills it in.
         Settings.LIVE_ROOM_INFO.save(false);

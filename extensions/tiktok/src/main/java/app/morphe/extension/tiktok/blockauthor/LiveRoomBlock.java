@@ -66,6 +66,12 @@ public final class LiveRoomBlock {
     private static WeakReference<View> buttonReference = new WeakReference<>(null);
     private static WeakReference<Application> followed = new WeakReference<>(null);
     private static boolean ticking;
+    /**
+     * Whether the room's activity is out of sight. The tick stops then instead of running once a
+     * second behind the home screen; the activity's resume refreshes and starts it again. A
+     * picture-in-picture window is paused, not stopped, so it keeps its tick (#554).
+     */
+    private static boolean hostStopped;
     private static boolean requestInFlight;
     /** A host blocked from a room that just closed, waiting for the next screen to offer Unblock. */
     private static VideoAuthor pendingUndo;
@@ -93,6 +99,7 @@ public final class LiveRoomBlock {
             Activity activity = (Activity) activityObject;
             PAGES.put(fragment, Boolean.TRUE);
             host = new WeakReference<>(activity);
+            hostStopped = false;
             registerCallbacks(activity);
             refresh(activity);
             scheduleTick();
@@ -127,8 +134,12 @@ public final class LiveRoomBlock {
             }
 
             @Override public void onActivityCreated(Activity created, Bundle state) { }
-            @Override public void onActivityStarted(Activity started) { }
-            @Override public void onActivityStopped(Activity stopped) { }
+            @Override public void onActivityStarted(Activity started) {
+                if (started == host.get()) hostStopped = false;
+            }
+            @Override public void onActivityStopped(Activity stopped) {
+                if (stopped == host.get()) hostStopped = true;
+            }
             @Override public void onActivitySaveInstanceState(Activity saved, Bundle state) { }
         });
     }
@@ -148,6 +159,7 @@ public final class LiveRoomBlock {
                 removeButton();
                 return;
             }
+            if (hostStopped) return;
             refresh(activity);
             scheduleTick();
         } catch (Throwable failure) {
@@ -345,6 +357,7 @@ public final class LiveRoomBlock {
     static void resetForTests() {
         HANDLER.removeCallbacksAndMessages(null);
         ticking = false;
+        hostStopped = false;
         PAGES.clear();
         removeButton();
         host = new WeakReference<>(null);

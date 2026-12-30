@@ -90,6 +90,12 @@ public final class LiveRoomInfo {
     /** Whether the line on screen is drawn as the dot, or null before it's drawn either way. */
     private static Boolean drawnCollapsed;
     private static boolean ticking;
+    /**
+     * Whether the room's activity is out of sight. The tick stops then instead of running once a
+     * second behind the home screen; the activity's resume refreshes and starts it again. A
+     * picture-in-picture window is paused, not stopped, so it keeps its tick (#554).
+     */
+    private static boolean hostStopped;
     private static boolean statsFailed;
     /** The last room whose player had none of the line's numbers, noted in the log once. */
     private static String roomWithoutNumbers;
@@ -122,6 +128,7 @@ public final class LiveRoomInfo {
             Activity activity = (Activity) activityObject;
             PAGES.put(fragment, Boolean.TRUE);
             host = new WeakReference<>(activity);
+            hostStopped = false;
             registerCallbacks(activity);
             refresh(activity);
             scheduleTick();
@@ -154,8 +161,12 @@ public final class LiveRoomInfo {
             }
 
             @Override public void onActivityCreated(Activity created, Bundle state) { }
-            @Override public void onActivityStarted(Activity started) { }
-            @Override public void onActivityStopped(Activity stopped) { }
+            @Override public void onActivityStarted(Activity started) {
+                if (started == host.get()) hostStopped = false;
+            }
+            @Override public void onActivityStopped(Activity stopped) {
+                if (stopped == host.get()) hostStopped = true;
+            }
             @Override public void onActivitySaveInstanceState(Activity saved, Bundle state) { }
         });
     }
@@ -174,6 +185,7 @@ public final class LiveRoomInfo {
                 removeLabel();
                 return;
             }
+            if (hostStopped) return;
             refresh(activity);
             scheduleTick();
         } catch (Throwable failure) {
@@ -431,6 +443,7 @@ public final class LiveRoomInfo {
     static void resetForTests() {
         HANDLER.removeCallbacksAndMessages(null);
         ticking = false;
+        hostStopped = false;
         statsFailed = false;
         roomWithoutNumbers = null;
         PAGES.clear();

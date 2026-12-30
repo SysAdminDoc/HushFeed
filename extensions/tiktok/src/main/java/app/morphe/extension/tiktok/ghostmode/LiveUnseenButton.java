@@ -75,6 +75,12 @@ public final class LiveUnseenButton {
     /** The last window whose touches the double tap reads (D#359); an older one only passes them on. */
     private static WeakReference<Window> watchedWindow = new WeakReference<>(null);
     private static boolean ticking;
+    /**
+     * Whether the room's activity is out of sight. The tick stops then instead of running once a
+     * second behind the home screen; the activity's resume refreshes and starts it again. A
+     * picture-in-picture window is paused, not stopped, so it keeps its tick (#554).
+     */
+    private static boolean hostStopped;
     private static boolean revealing;
     /** Whether the button on screen draws the open eye, so a tick redraws it only on a change. */
     private static Boolean drawnRevealed;
@@ -119,6 +125,7 @@ public final class LiveUnseenButton {
             Activity activity = (Activity) activityObject;
             PAGES.put(fragment, Boolean.TRUE);
             host = new WeakReference<>(activity);
+            hostStopped = false;
             registerCallbacks(activity);
             refresh(activity);
             scheduleTick();
@@ -156,8 +163,12 @@ public final class LiveUnseenButton {
             }
 
             @Override public void onActivityCreated(Activity created, Bundle state) { }
-            @Override public void onActivityStarted(Activity started) { }
-            @Override public void onActivityStopped(Activity stopped) { }
+            @Override public void onActivityStarted(Activity started) {
+                if (started == host.get()) hostStopped = false;
+            }
+            @Override public void onActivityStopped(Activity stopped) {
+                if (stopped == host.get()) hostStopped = true;
+            }
             @Override public void onActivitySaveInstanceState(Activity saved, Bundle state) { }
         });
     }
@@ -178,6 +189,7 @@ public final class LiveUnseenButton {
                 LiveUnseenRoomBar.remove();
                 return;
             }
+            if (hostStopped) return;
             refresh(activity);
             scheduleTick();
         } catch (Throwable failure) {
@@ -586,6 +598,7 @@ public final class LiveUnseenButton {
     static void resetForTests() {
         HANDLER.removeCallbacksAndMessages(null);
         ticking = false;
+        hostStopped = false;
         PAGES.clear();
         shownPage = new WeakReference<>(null);
         removeButton();

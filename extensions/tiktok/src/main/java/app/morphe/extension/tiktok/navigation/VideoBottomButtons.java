@@ -13,6 +13,7 @@ import android.widget.LinearLayout;
 
 import androidx.annotation.Nullable;
 
+import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -177,6 +178,23 @@ public final class VideoBottomButtons {
         if (parent instanceof ViewGroup) ((ViewGroup) parent).removeView(cell);
     }
 
+    /**
+     * The video on screen and its cell, read once for every button that reads within the same few
+     * milliseconds. Each read walks the window for the feed's pager twice, and every button read
+     * four times a second, so three buttons made 24 walks a second. Main thread.
+     */
+    private static final long SHARED_READ_MS = 40;
+    private static long sharedAt = Long.MIN_VALUE;
+    private static WeakReference<Object> sharedPost = new WeakReference<>(null);
+    private static WeakReference<View> sharedCell = new WeakReference<>(null);
+
+    private static void onScreenNow(long now) {
+        if (sharedAt != Long.MIN_VALUE && now >= sharedAt && now - sharedAt < SHARED_READ_MS) return;
+        sharedPost = new WeakReference<>(GestureActions.onScreenAweme());
+        sharedCell = new WeakReference<>(GestureActions.onScreenCell());
+        sharedAt = now;
+    }
+
     /** One button. It's drawn like the tab beside it, with the video's number and state on it. */
     static final class VideoCell extends SearchBottomTab.Cell {
         private final Button button;
@@ -235,8 +253,9 @@ public final class VideoBottomButtons {
         void read() {
             readAt = SystemClock.uptimeMillis();
             try {
-                Object post = GestureActions.onScreenAweme();
-                View cell = GestureActions.onScreenCell();
+                onScreenNow(readAt);
+                Object post = sharedPost.get();
+                View cell = sharedCell.get();
                 String count = Settings.HIDE_RAIL_COUNTS.get() ? ""
                         : VideoOverlayHider.videoButtonCount(cell, button.ordinal());
                 String label = L10n.t(button.label);

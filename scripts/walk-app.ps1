@@ -477,8 +477,18 @@ function Restore-WalkTabs([string]$From, [int]$Height) {
 function Select-WalkRow($Nodes, [string]$Label, [string]$Id, [int]$Height) {
     # The band starts under the toolbar, which ends at 0.095 of the height on the S22, where the
     # first row's title (Search settings) sits at 0.117: a 0.12 cutoff never saw it.
-    return @(Find-UiNode -Nodes $Nodes -Label $Label -Id $Id |
-            Where-Object { $_.Top -gt $Height * 0.10 -and $_.Bottom -lt $Height * 0.95 }) | Select-Object -First 1
+    $found = @(Find-UiNode -Nodes $Nodes -Label $Label -Id $Id |
+            Where-Object { $_.Top -gt $Height * 0.10 -and $_.Bottom -lt $Height * 0.95 })
+    # A section heading can carry its first row's name and the same "title" id (the Privacy
+    # heading over the Privacy row since the 12-28 settings redesign), and tapping it opens
+    # nothing. A row has its icon or its chevron frame level with its title; a heading has neither.
+    $marks = @($Nodes | Where-Object { $_.Id -ceq 'icon' -or $_.Id -ceq 'widget_frame' })
+    $rows = @($found | Where-Object {
+            $candidate = $_
+            @($marks | Where-Object { $_.Y -ge $candidate.Top -and $_.Y -le $candidate.Bottom }).Count -gt 0
+        })
+    if ($rows.Count -gt 0) { return $rows[0] }
+    return $found | Select-Object -First 1
 }
 
 function Find-WalkRow([string]$Label, [int]$Width, [int]$Height, [string]$Name, [string]$Id) {

@@ -314,76 +314,66 @@ Simple mode in Morphe Manager selects 152 of the 171 patches for TikTok. Each ro
 
 ### Logging in fails
 
-- Turn off Private DNS, AdGuard or any other ad blocker while you log in. They can block the addresses TikTok checks a login against.
-- After several failed tries TikTok stops taking new ones for a while. Wait an hour, then try again.
-- Facebook login can't work on a patched build, because Facebook checks the app's signing key and yours isn't TikTok's. Log in with your email or phone number and a code, or with Google.
-- If a login stalls with Hide CAPTCHA popups on, turn it off and restart TikTok. None of the Feature Gate Lab presets touch a CAPTCHA.
+- Turn off Private DNS, AdGuard or any other ad blocker while you log in.
+- After several failed tries TikTok stops taking new ones for a while. Wait an hour.
+- Facebook login can't work on a patched build, because Facebook checks the signing key. Use your email or phone number with a code, or Google.
+- If a login stalls with Hide CAPTCHA popups on, turn it off and restart TikTok.
 
 ### Patching stalls partway
 
-The manager has probably run short of memory. If it says the patcher ran out of memory with a 1024 MB or 1536 MB heap, patch the bundle (`.apkm`) from [step 1](#install) instead of the APK. It needs less memory, and on a 3 GB device it finished where the APK failed. In Manager 2.0, also check that **Use embedded VM** is on under **Settings > Patcher**, close other apps and start again. If it stops while Manager is in the background, allow it under **Battery optimization** on that same page. On an older Manager, set **Settings > Process runtime** to 1,024 MB instead, or 512 MB if it still stalls. If you picked `AMOLED dark theme`, turn off its `Switch in Hushfeed settings` option and patch again. That switch changes TikTok's code across the whole app. It saves memory. On a 32-bit Manager, every Hushfeed patch fits on the bundle and on the APK, though the APK gets close to the limit. Change app name, Custom launcher icon and Hide Play Store update offer decode resources too. You can leave them out if memory stays tight, except for Hide Play Store update offer when the installed copy already used it.
+That's usually Manager running out of memory. Patch the bundle (`.apkm`) from [step 1](#install) instead of the APK, since it needs less. In Manager 2.0, turn on **Use embedded VM** under **Settings > Patcher**, allow Manager under **Battery optimization** on that page and close other apps. On an older Manager, set **Settings > Process runtime** to 1,024 MB, or 512 MB if it still stalls. Still stuck? Turn off the `Switch in Hushfeed settings` option of `AMOLED dark theme`, and leave out Change app name, Custom launcher icon and Hide Play Store update offer (keep that last one if your installed copy already has it).
 
 ### Choosing patches
 
-Start with the recommended patches in Simple mode. Optional removal patches come with the feature losses listed in their descriptions. The release checks apply all compatible patches together. They don't cover every sign-in method or runtime combination.
+Start with the recommended patches in Simple mode. Optional removal patches say what you lose in their descriptions.
 
-Pause can't put removed files back. To restore them, patch the original file from [step 1](#install) with those removal patches left out. Use the same signing key and the same package name as the installed copy, including the Clone app package name if you used it. Install over your existing copy without uninstalling it. If that copy used Hide Play Store update offer, keep it selected so the version code doesn't drop.
+Pause can't put removed files back. Repatch the original file from [step 1](#install) with those removal patches left out, using the same signing key and package name (Clone app's too), and install it over your copy without uninstalling. Keep Hide Play Store update offer selected if that copy used it.
 
 ### TikTok stays in English after removing language packs
 
-Remove unused language packs keeps every TikTok language until you list some in its **Languages to keep** option. `all` or a blank option keeps them all, and a list such as `en,tr` keeps just those. English always stays as the fallback. If you first picked this patch with a bundle older than v0.67.0, the option may still say `en`, so check it. Hushfeed's own settings translations are separate from TikTok's language packs.
+Remove unused language packs keeps every language until you list some in its **Languages to keep** option. `all` or a blank option keeps them all, a list such as `en,tr` keeps just those, and English always stays. A bundle older than v0.67.0 may have left the option at `en`, so check it.
 
-Pause and a settings import can't bring back a language removed at patch time. Repatch a clean official APK with that language kept, using the same package name (Clone app included) and the same signing key, and install it over the existing app so your account stays. If you used Hide Play Store update offer, keep it selected so the version code doesn't drop.
+A removed language only comes back by repatching, the same way as in [Choosing patches](#choosing-patches).
 
 ### A second TikTok beside the store app
 
-Select Morphe's Clone app patch, with its Update permissions and Update providers options left on, and keep Hushfeed's Run beside the store app selected (Simple mode includes it). Clone app alone gives the copy a new package name that TikTok's servers won't issue a device ID to, so logging in fails. Change app name helps tell the two icons apart. Keep Fix Google login selected too. If Google sign-in still fails in the copy, log in with your email or phone number and a code.
+Select Morphe's Clone app, with its Update permissions and Update providers options left on, together with Hushfeed's Run beside the store app (Simple mode includes it). Clone app alone gets no device ID from TikTok, so logging in fails. Keep Fix Google login too, and if Google still fails in the copy, use your email or phone number with a code.
 
 ### Is it Hushfeed? Pause it and see
 
-**Hushfeed settings > Pause and diagnostics > Pause Hushfeed** turns off the runtime features from the next start. Your settings stay as they were, and turning Pause off brings them back after a restart. A diagnostic export made while paused says so at the top. If a problem stays while paused, compare with an official TikTok build before you blame any patch.
+**Hushfeed settings > Pause and diagnostics > Pause Hushfeed** turns off the runtime features from the next start and keeps your settings for when you turn it back on. If the problem stays while paused, compare with an official TikTok build. With Wait a day to loosen the budget on, Pause is refused until the day starts over, and App lock stays on either way.
 
-Pausing turns off the screen-time budget as well, so with Wait a day to loosen the budget on, Pause is refused until the day starts over. App lock stays on, so pausing can't be used to get past it.
-
-A few patches change TikTok with no switch in front of them, and Pause can't reach those:
-
-- Settings itself, which is how you get back to the switch.
-- Accent color, Hide Play Store update offer, Change app name and Custom launcher icon.
-- Disable screen capture detection, Disable login requirement, Fix Google login and Fix Spotify login.
-- Block P2P video relay and the five patches that take files out of the app: Remove content credential and card scanner assets, Remove unused language packs, Remove creation tools, Remove LIVE extras and Remove voice tools.
-- In Downloads, the folder and file name you picked still apply, as do the fallback to a clean video address and the save button on stickers.
+Pause can't reach the patches that have no switch. Those are Settings itself, Accent color, Change app name, Custom launcher icon, Hide Play Store update offer, the login and screen capture fixes, Block P2P video relay, the five patches that take files out of the app, and a few Downloads details such as the folder and file name you picked.
 
 ### TikTok closes right after it opens
 
-If TikTok crashes within a minute of starting three times in a row, Hushfeed pauses itself on the next start, says so in a toast on TikTok's first screen, and the top of Hushfeed settings offers **Turn Hushfeed back on**. TikTok may clear most of what it has saved after those crashes, so you might see its interest picker again, but your Hushfeed settings survive.
+After three crashes in a row within a minute of starting, Hushfeed pauses itself, says so in a toast and puts **Turn Hushfeed back on** at the top of its settings. TikTok may show its interest picker again, but your Hushfeed settings survive.
 
-If you can't reach the settings at all, create an empty file named `hushfeed-safe-mode` in `Android/data/com.zhiliaoapp.musically/files/`. From a computer with adb that's `adb shell touch /sdcard/Android/data/com.zhiliaoapp.musically/files/hushfeed-safe-mode`. Hushfeed stays paused while the file is there, a toast says so each time TikTok starts, and Turn Hushfeed back on deletes it.
+Can't reach the settings at all? Create an empty file named `hushfeed-safe-mode` in `Android/data/com.zhiliaoapp.musically/files/` (from a computer, `adb shell touch /sdcard/Android/data/com.zhiliaoapp.musically/files/hushfeed-safe-mode`). Hushfeed stays paused while it's there, and Turn Hushfeed back on deletes it.
 
 ### A save didn't finish
 
-If TikTok closes while saves are still going, the next time you open it the download recovery banner names the ones that didn't finish, or that Hushfeed can't confirm, and how many of their files are missing. Files that already reached your gallery count as saved and are left alone. Nothing picks a save up again by itself, so save it again if you still want it. The note Hushfeed keeps for this stays inside TikTok's own storage and holds no links or tokens. On Android 9 and older, a file that's still being written is noted by its own path, which is the name it's saved under and can include the creator and the video ID, until it's confirmed. Each save's entry goes when the save ends or once the banner has named it.
+If TikTok closes mid-save, a banner the next time you open it names the saves that didn't finish and how many files are missing. Nothing resumes by itself, so save it again. Files already in your gallery are left alone. The note behind the banner stays in TikTok's storage and holds no links or tokens (on Android 9 and older it holds the file's path until the save is confirmed).
 
-LIVE recordings keep recovery files inside the app until Hushfeed verifies the saved copy. After an interruption, Hushfeed tries to save the complete part. If it can't, Retry opens the retained recording's actions. You can retry saving it, export its files or delete them. Older files with an unknown save history and damaged recovery records offer export or deletion. Finish that recovery before starting another recording. Clearing the app's data or uninstalling it removes these files.
+An interrupted LIVE recording stays inside the app until Hushfeed has saved it. If that fails, Retry lets you save it again, export its files or delete them. Finish that before you start another recording. Clearing TikTok's data or uninstalling removes these files.
 
-On Android 14 and newer, a LIVE recording with the `Screen` source asks Android for the entire screen, so the choice between one app and the whole screen doesn't come up. Android still asks you to allow each new recording.
+On Android 14 and newer, the `Screen` source records the whole screen, and Android asks you to allow each recording.
 
 ### A photo post saved as a video still has TikTok's watermark
 
-**Download as video** can make a clean MP4 from a photo post and its soundtrack. Turn on **Remove watermark** or **Save photo posts as a video** in **Hushfeed settings > Downloads**. TikTok handles posts with live photos and tracks it doesn't make available to Hushfeed.
-
-For a post with no soundtrack, **Download original photos** saves the photos separately unless **Save photo posts as a video** is on. Choose **Download image** to save a single photo.
+Turn on **Remove watermark** or **Save photo posts as a video** in **Hushfeed settings > Downloads**, and **Download as video** makes a clean MP4. Posts with live photos, or with a track TikTok doesn't share with Hushfeed, still go through TikTok's own saver. For a post with no soundtrack, **Download original photos** saves the photos one by one (unless **Save photo posts as a video** is on), and **Download image** saves just one.
 
 ### A LIVE bid or a payment fails
 
-A bid from a patched TikTok can fail with "Bidding is temporarily unavailable", and other payments may be refused the same way. TikTok's security library reads the app's signing certificate while it signs those requests, and a patched TikTok carries your manager's. Bid and buy from the official app.
+A patched TikTok carries your manager's signing certificate, and TikTok's security library checks it when it signs bids and payments. They can fail with "Bidding is temporarily unavailable". Bid and buy from the official app.
 
 ### Profile and Inbox are pure black, but I didn't pick AMOLED dark theme
 
-That's TikTok's own dark mode. It paints Profile and Inbox black and leaves the comment, share and search sheets dark gray. AMOLED dark theme is what turns those sheets black as well, and with a color picked in its options, Profile and Inbox take that color too. If you patched it in and want the grays back, turn off AMOLED dark mode in Hushfeed settings > App and restart TikTok. That switch is only there when the patch's `Switch in Hushfeed settings` option was left on.
+That's TikTok's own dark mode. AMOLED dark theme also turns the comment, share and search sheets black, and a color picked in its options tints Profile and Inbox. To get the grays back, turn off AMOLED dark mode in **Hushfeed settings > App** and restart TikTok. That switch is only there if the patch's `Switch in Hushfeed settings` option was left on.
 
 ### Coming from Kveld
 
-Kveld's patches now live on Codeberg. Its latest stable release (v2.14.1, checked December 28, 2026) targets TikTok 48.3.3. When that isn't the version Hushfeed supports, patch Hushfeed's version and leave Kveld's TikTok patches off. If you pick both bundles in Manager anyway, turn off these ten Kveld patches, because each does the same job as the Hushfeed patch of the same name: Always Show Publish Date, Block P2P Video Relay, Ghost Mode, In-App Browser Privacy Guard, Remember Clear Display, Remove Voice Tools, Show Author Region, Show Exact Counts, Stop Video Looping and Use System Font. Also leave off Allow Screenshots, Camera & Microphone Indicator, Login Compatibility Fix, Remember Playback Speed, Resume Video After Scroll and SIM Region Selector. They have other names but change the same spots in TikTok as Hushfeed patches do. Kveld's Watch LIVEs Unseen is a switch inside Hushfeed's Ghost Mode, and Hushfeed's `Feed filter` covers what Kveld's Feed Ad Blocker does. The optimizer patches Hushfeed adapted from Kveld are under [Credits](#credits).
+Kveld's latest stable release (v2.14.1 on Codeberg, checked December 28, 2026) targets TikTok 48.3.3. If that isn't Hushfeed's version, patch Hushfeed's and leave Kveld's TikTok patches off. If you pick both bundles anyway, turn off these sixteen Kveld patches, since each one changes the same spots in TikTok as a Hushfeed patch. They're Always Show Publish Date, Block P2P Video Relay, Ghost Mode, In-App Browser Privacy Guard, Remember Clear Display, Remove Voice Tools, Show Author Region, Show Exact Counts, Stop Video Looping, Use System Font, Allow Screenshots, Camera & Microphone Indicator, Login Compatibility Fix, Remember Playback Speed, Resume Video After Scroll and SIM Region Selector. Kveld's Watch LIVEs Unseen is a switch inside Hushfeed's Ghost Mode, and `Feed filter` covers its Feed Ad Blocker.
 
 ## Going back
 

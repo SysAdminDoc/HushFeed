@@ -30,6 +30,7 @@ Every Hushfeed release, newest first.
 ### Build
 
 * The repo's own release script is gone. Releases run from the maintainer's release command, which cut 0.91.0, and the docs that named the old script now describe the steps instead.
+* **Docs:** The README's patch table is down to what each patch does, whether it starts on or off, and where its switch is (Morphe Manager still shows the full description). Help is a third shorter, with the same headings and steps.
 
 ## 0.91.0 (2026-12-30)
 

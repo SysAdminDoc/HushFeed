@@ -577,11 +577,10 @@ public final class GlassSheets {
 
     // The look's numbers.
 
-    /** The radius Pill corners gives a sheet: 12dp, 20dp, or 28dp for "round". */
+    /** The radius Pill corners gives a sheet: 12dp for "standard" up to 28dp for "round". */
     static float radiusPx(String corners, float density) {
-        if ("standard".equals(corners)) return 12f * density;
         if ("rounder".equals(corners)) return 20f * density;
-        return 28f * density;
+        return (12f + 16f * SeeThroughBottomBar.cornerPercent(corners) / 100f) * density;
     }
 
     /**

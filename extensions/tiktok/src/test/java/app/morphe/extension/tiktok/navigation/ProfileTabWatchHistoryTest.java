@@ -49,6 +49,7 @@ public class ProfileTabWatchHistoryTest {
     private final AtomicInteger taps = new AtomicInteger();
 
     @Before public void setUp() {
+        Utils.setContext(RuntimeEnvironment.getApplication());
         HomeTabSettingsShortcut.resetForTests();
         ReflectionHelpers.setStaticField(SettingsStatus.class, "feedNavigationEnabled", true);
         owner = Robolectric.buildActivity(Activity.class).setup().visible();

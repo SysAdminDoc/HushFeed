@@ -4,6 +4,7 @@
  */
 package app.morphe.extension.tiktok.comment;
 
+import android.app.Activity;
 import android.os.Build;
 import android.text.Layout;
 import android.text.TextUtils;
@@ -21,6 +22,7 @@ import app.morphe.extension.shared.ResourceIdCache;
 import app.morphe.extension.shared.Utils;
 import app.morphe.extension.shared.settings.BooleanSetting;
 import app.morphe.extension.shared.settings.Setting;
+import app.morphe.extension.tiktok.blockauthor.FeedVisibility;
 import app.morphe.extension.tiktok.settings.Settings;
 import java.lang.ref.WeakReference;
 import java.util.ArrayList;
@@ -108,6 +110,16 @@ public final class CommentHeaderButtons {
         } catch (Exception error) {
             Logger.printException(() -> "Could not bind the comment header buttons", error);
         }
+    }
+
+    /** Closes the comments if they're open, through TikTok's own X, hidden or not, or with Back. */
+    public static boolean closeComments(Activity activity) {
+        View sheet = activity == null ? null : FeedVisibility.openCommentSheet(activity);
+        if (sheet == null) return false;
+        int id = RESOURCE_IDS.resolve(activity.getResources(), activity.getPackageName(), CLOSE_BUTTON_ID, false);
+        View close = id == 0 ? null : findIn(sheet, id);
+        if (close == null || !close.callOnClick()) activity.onBackPressed();
+        return true;
     }
 
     static void resolveForTests(String name, int id) {

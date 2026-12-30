@@ -1039,11 +1039,21 @@ public class Settings extends BaseSettings {
      */
     public static final BooleanSetting SEARCH_BOTTOM_TAB = new BooleanSetting("search_bottom_tab", FALSE);
     /**
-     * One more bottom button, after TikTok's last tab and after Search in the bottom bar, that
-     * opens a TikTok page the reader picks (#659): Watch history, Activity center, Favorites or
-     * Settings and privacy. "off" adds none.
+     * More bottom buttons, each opening a TikTok page (#659): a comma list of Watch history,
+     * Activity center, Favorites and Settings and privacy. "off" adds none.
      */
     public static final StringSetting BOTTOM_SHORTCUT_TAB = new StringSetting("bottom_shortcut_tab", "off");
+    /** The video's own buttons as buttons in the bottom bar, while a feed is in front. */
+    public static final BooleanSetting BOTTOM_BAR_LIKE = new BooleanSetting("bottom_bar_like", FALSE);
+    public static final BooleanSetting BOTTOM_BAR_COMMENTS = new BooleanSetting("bottom_bar_comments", FALSE);
+    public static final BooleanSetting BOTTOM_BAR_SAVE = new BooleanSetting("bottom_bar_save", FALSE);
+    public static final BooleanSetting BOTTOM_BAR_SHARE = new BooleanSetting("bottom_bar_share", FALSE);
+    /** The bottom bar's buttons from left to right (BottomBarLayout). Empty keeps TikTok's order. */
+    public static final StringSetting BOTTOM_BAR_ORDER = new StringSetting("bottom_bar_order", "");
+    /** TikTok's tabs taken off the bottom bar. Home never is, and Profile only while Settings is on it. */
+    public static final StringSetting BOTTOM_BAR_REMOVED = new StringSetting("bottom_bar_removed", "");
+    /** The reader's names for the buttons without a name setting above, as key=name pairs (BottomTabLabels). */
+    public static final StringSetting BOTTOM_BAR_NAMES = new StringSetting("bottom_bar_names", "");
     /**
      * A long press on the Profile tab opens TikTok's Watch history (#199). Off by default: on some
      * accounts that press is TikTok's account switcher, which this takes over while it's on.
@@ -2166,15 +2176,22 @@ public class Settings extends BaseSettings {
             "glass_opacity", "standard", false, Setting.parentsAny(LIQUID_GLASS_BOTTOM_BAR, GLASS_SHEETS));
     /**
      * With Floating bottom bar, how tall the pill is: "standard" fills the bar but for a hairline
-     * under it and stands 4dp above its top, "compact" is 2dp slimmer on each side. The bar keeps
+     * under it and stands 4dp above its top. "compact", "short" and "shorter" are 2, 3.5 and 5dp
+     * slimmer at the top and at the bottom, but never under 40dp in all. The bar keeps
      * its size, so the tabs keep their taps. Read on each draw.
      */
     public static final StringSetting GLASS_BAR_HEIGHT = new StringSetting(
             "glass_bar_height", "standard", false, Setting.parent(FLOATING_BOTTOM_BAR));
     /**
+     * With Floating bottom bar, how wide the pill is: 50 to 100 percent of the bar, which is as
+     * wide as the feed, or "standard" for 16 to 21dp in from each side. Read on each draw.
+     */
+    public static final StringSetting GLASS_BAR_WIDTH = new StringSetting(
+            "glass_bar_width", "standard", false, Setting.parent(FLOATING_BOTTOM_BAR));
+    /**
      * With Floating bottom bar, the corners of the pill and the lens: "standard" (12dp and 8dp),
-     * "rounder" (20dp and 14dp) or "round" (half circle ends). Glass sheets and menus round at
-     * 12dp, 20dp and 28dp. Read on each draw.
+     * "round" (half circle ends) or how far between the two, 1 to 99. An older pick can also be
+     * "rounder" (20dp and 14dp). Glass sheets and menus go from 12dp to 28dp. Read on each draw.
      */
     public static final StringSetting GLASS_CORNERS = new StringSetting(
             "glass_corners", "round", false, Setting.parentsAny(FLOATING_BOTTOM_BAR, GLASS_SHEETS));

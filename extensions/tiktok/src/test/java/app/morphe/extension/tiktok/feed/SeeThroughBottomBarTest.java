@@ -304,7 +304,7 @@ public class SeeThroughBottomBarTest {
      * HushGram's side margins in from the padding (#567), 4dp above the top and a hairline under.
      */
     private static Rect standardPill(float density, int left, int right) {
-        int side = SeeThroughBottomBar.sidePx(1080 - left - right, density);
+        int side = SeeThroughBottomBar.sidePx(1080 - left - right, density, "standard");
         return new Rect(left + side, -Math.round(4 * density), 1080 - right - side, 150 - Math.round(density));
     }
 
@@ -604,7 +604,7 @@ public class SeeThroughBottomBarTest {
 
             lens.draw(canvas);
             Rect pill = new Rect();
-            SeeThroughBottomBar.pillBounds(new Rect(1000, 0, 1560, 150), density, false, pill);
+            SeeThroughBottomBar.pillBounds(new Rect(1000, 0, 1560, 150), density, "standard", "standard", pill);
             assertEquals("the pill isn't over TikTok's group of tabs", pill, lens.pillRect);
             assertTabsInsidePadding(bar);
             float inner = SeeThroughBottomBar.TAB_INNER_DP * density;
@@ -621,7 +621,7 @@ public class SeeThroughBottomBarTest {
             bar.setPadding(0, 0, 0, 0);
             layOutBar(bar, 2560);
             lens.draw(canvas);
-            SeeThroughBottomBar.pillBounds(new Rect(0, 0, 2560, 150), density, false, pill);
+            SeeThroughBottomBar.pillBounds(new Rect(0, 0, 2560, 150), density, "standard", "standard", pill);
             assertEquals("with no side padding the pill isn't a phone's", pill, lens.pillRect);
             assertLensAt("the lens left Profile", lensAt(bar, 4), lens.lensBounds());
         } finally {
@@ -741,10 +741,10 @@ public class SeeThroughBottomBarTest {
         float density = 2f;
         Rect room = new Rect(), home = new Rect(), profile = new Rect();
         SeeThroughBottomBar.pillBounds(SeeThroughBottomBar.tabRoom(new Rect(0, 0, 1040, 120), 0, 0, room),
-                density, false, home);
+                density, "standard", "standard", home);
         home.offset(960, 0);
         SeeThroughBottomBar.pillBounds(SeeThroughBottomBar.tabRoom(new Rect(0, 0, 2960, 120), 960, 960, room),
-                density, false, profile);
+                density, "standard", "standard", profile);
         assertEquals(new Rect(1002, -8, 1958, 118), profile);
         assertEquals("the pill moved between Home and Profile", home, profile);
     }
@@ -1032,24 +1032,24 @@ public class SeeThroughBottomBarTest {
     @Test
     public void thePillKeepsHushGramsProportions() {
         // A 1080 px phone at 2.8125: 5% of the width.
-        assertEquals(54, SeeThroughBottomBar.sidePx(1080, 2.8125f));
+        assertEquals(54, SeeThroughBottomBar.sidePx(1080, 2.8125f, "standard"));
         // The S22, 1080 px at 3: 5% of the width, under the 21dp cap.
-        assertEquals(54, SeeThroughBottomBar.sidePx(1080, 3f));
+        assertEquals(54, SeeThroughBottomBar.sidePx(1080, 3f, "standard"));
         // A narrow screen: at least 16dp.
-        assertEquals(32, SeeThroughBottomBar.sidePx(400, 2f));
+        assertEquals(32, SeeThroughBottomBar.sidePx(400, 2f, "standard"));
         // A tablet in landscape, 2960 px at 2.0 (#567): the pill spans the bar the way TikTok
         // spreads its tabs there, with a phone's gap a side. 5% would leave 148 px (74dp) empty.
-        assertEquals(42, SeeThroughBottomBar.sidePx(2960, 2f));
+        assertEquals(42, SeeThroughBottomBar.sidePx(2960, 2f, "standard"));
         Rect wide = new Rect();
-        SeeThroughBottomBar.pillBounds(new Rect(0, 0, 2960, 120), 2f, false, wide);
+        SeeThroughBottomBar.pillBounds(new Rect(0, 0, 2960, 120), 2f, "standard", "standard", wide);
         assertEquals(2960 - 2 * 42, wide.width());
 
         Rect out = new Rect();
-        SeeThroughBottomBar.pillBounds(new Rect(0, 0, 1080, 150), 2.8125f, false, out);
+        SeeThroughBottomBar.pillBounds(new Rect(0, 0, 1080, 150), 2.8125f, "standard", "standard", out);
         assertEquals("the pill stands 4dp above the bar", new Rect(54, -11, 1026, 147), out);
-        SeeThroughBottomBar.pillBounds(new Rect(0, 0, 1080, 150), 2.8125f, true, out);
+        SeeThroughBottomBar.pillBounds(new Rect(0, 0, 1080, 150), 2.8125f, "compact", "standard", out);
         assertEquals("a compact pill is 2dp slimmer each side", new Rect(54, -5, 1026, 141), out);
-        SeeThroughBottomBar.pillBounds(new Rect(0, 0, 1080, 80), 2f, true, out);
+        SeeThroughBottomBar.pillBounds(new Rect(0, 0, 1080, 80), 2f, "compact", "standard", out);
         assertEquals("a compact pill stays 40dp tall", 80, out.height());
     }
 
@@ -1062,19 +1062,69 @@ public class SeeThroughBottomBarTest {
     public void theHomeTabClearsTheLensOnTheS22sBar() {
         float density = 3f;
         int roof = 20, foot = 117, barHeight = 138;
-        for (boolean compact : new boolean[] {false, true}) {
+        for (String which : new String[] {"standard", "compact"}) {
             Rect pill = new Rect();
-            SeeThroughBottomBar.pillBounds(new Rect(0, 0, 1080, barHeight), density, compact, pill);
+            SeeThroughBottomBar.pillBounds(new Rect(0, 0, 1080, barHeight), density, which, "standard", pill);
             android.graphics.RectF lens = new android.graphics.RectF();
             assertTrue(SeeThroughBottomBar.lensSpan(new android.graphics.RectF(0, 0, 216, barHeight), pill, 5,
                     density, lens));
             float shift = Math.round(pill.exactCenterY() - barHeight / 2f);
-            String which = compact ? "compact" : "standard";
             assertTrue(which + ": the roof touches the lens, " + (roof + shift - lens.top),
                     roof + shift - lens.top >= 3 * density);
             assertTrue(which + ": the name touches the lens, " + (lens.bottom - foot - shift),
                     lens.bottom - foot - shift >= 3 * density);
         }
+    }
+
+    /** Each step takes more off, and the tabs still fit in the slimmest. */
+    @Test
+    public void pillHeightHasFourSteps() {
+        int last = 0;
+        for (String which : new String[] {"shorter", "short", "compact", "standard"}) {
+            Rect pill = new Rect();
+            SeeThroughBottomBar.pillBounds(new Rect(0, 0, 1080, 141), 3f, which, "standard", pill);
+            assertTrue(which + " is no taller than the one before", pill.height() > last);
+            assertTrue(which + " is too short", pill.height() >= SeeThroughBottomBar.MIN_PILL_DP * 3 - 1);
+            last = pill.height();
+        }
+    }
+
+    /** On a bar with no pill the end tabs touch the screen's edges, which pushed the lens off Home's icon. */
+    @Test
+    public void theLensSitsOnTheMiddleOfEveryTab() {
+        float density = 2.625f;
+        for (int width : new int[] {1080, 1968}) {
+            for (int tabs = 3; tabs <= 7; tabs++) {
+                int each = width / tabs;
+                float first = 0f;
+                for (int i = 0; i < tabs; i++) {
+                    android.graphics.RectF tab = new android.graphics.RectF(i * each, 0, (i + 1) * each, 150);
+                    android.graphics.RectF lens = new android.graphics.RectF();
+                    assertTrue(SeeThroughBottomBar.lensSpan(tab, new Rect(0, 0, width, 150), tabs, density, lens));
+                    String which = "tab " + i + " of " + tabs + " on " + width;
+                    assertEquals(which, tab.centerX(), lens.centerX(), 0.01f);
+                    if (i == 0) first = lens.width();
+                    assertEquals(which + " has its own size", first, lens.width(), tabs * 2f);
+                    assertTrue(which, lens.left >= SeeThroughBottomBar.LENS_INSET_DP * density - 0.01f);
+                }
+            }
+        }
+    }
+
+    /** Pill width is a share of the bar, so it follows a fold, and standard keeps its fixed sides. */
+    @Test
+    public void pillWidthIsAShareOfTheBar() {
+        Rect pill = new Rect();
+        for (int width : new int[] {1080, 1968}) {
+            SeeThroughBottomBar.pillBounds(new Rect(0, 0, width, 150), 2.625f, "standard", "50", pill);
+            assertEquals(width / 2f, pill.width(), 1f);
+            assertEquals(width / 2f, pill.exactCenterX(), 1f);
+            SeeThroughBottomBar.pillBounds(new Rect(0, 0, width, 150), 2.625f, "standard", "100", pill);
+            assertEquals(width, pill.width());
+        }
+        assertEquals("a damaged value", 0, SeeThroughBottomBar.widthPercent("7x"));
+        assertEquals(50, SeeThroughBottomBar.widthPercent("12"));
+        assertEquals(90, SeeThroughBottomBar.standardWidthPercent(1080, 2.625f));
     }
 
     /** The feed's layers go up by the pill's rise in step with the room their cell reached. */
@@ -1094,6 +1144,11 @@ public class SeeThroughBottomBarTest {
         assertEquals(40f, SeeThroughBottomBar.cornerPx("rounder", false, 100f, 2f), 0f);
         assertEquals(28f, SeeThroughBottomBar.cornerPx("rounder", true, 100f, 2f), 0f);
         assertEquals(50f, SeeThroughBottomBar.cornerPx("round", false, 100f, 2f), 0f);
+        assertEquals("halfway from 12dp to round", 37f, SeeThroughBottomBar.cornerPx("50", false, 100f, 2f), 0f);
+        assertEquals("a damaged value", 50f, SeeThroughBottomBar.cornerPx("5x", false, 100f, 2f), 0f);
+        for (int percent = 0; percent <= 100; percent++) {
+            assertEquals(percent, SeeThroughBottomBar.cornerPercent(SeeThroughBottomBar.cornersAt(percent)));
+        }
         assertEquals("never past half the height", 10f, SeeThroughBottomBar.cornerPx("rounder", false, 20f, 2f), 0f);
         assertEquals(0.5f, SeeThroughBottomBar.opacityScale("clear"), 0f);
         assertEquals(0.75f, SeeThroughBottomBar.opacityScale("light"), 0f);

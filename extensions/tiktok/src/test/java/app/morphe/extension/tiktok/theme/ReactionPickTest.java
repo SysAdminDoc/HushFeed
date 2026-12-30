@@ -223,6 +223,24 @@ public class ReactionPickTest {
         assertNull("a build the patch never wrote facts into", ReactionPick.plan());
     }
 
+    /** The bottom bar's Like and Save buttons take the colors TikTok's own are drawn in. */
+    @Test public void theBottomBarGetsTheColorTikToksButtonsHave() {
+        ReactionPick.setFactsForTests("");
+        assertEquals("without the patch, TikTok's own", RED, ReactionPick.likedColor());
+        assertEquals(YELLOW, ReactionPick.savedColor());
+
+        ReactionPick.setFactsForTests(FACTS.replace("save=#FACE15", "save=#2D7FF9"));
+        assertEquals(RED, ReactionPick.likedColor());
+        assertEquals("the color the bookmark was patched in", BLUE, ReactionPick.savedColor());
+
+        ReactionPick.setFactsForTests(FACTS);
+        Settings.LIKE_PICK.save("blue");
+        assertEquals("the picked color", BLUE, ReactionPick.likedColor());
+        assertEquals(YELLOW, ReactionPick.savedColor());
+        Settings.LIKE_PICK.save("patched");
+        assertEquals("a new pick waits for the next start", BLUE, ReactionPick.likedColor());
+    }
+
     @Test public void thePickIsReadOncePerProcess() {
         ReactionPick.setFactsForTests(FACTS);
         Settings.LIKE_PICK.save("blue");

@@ -34,6 +34,7 @@ import app.morphe.util.classesCalling
 import app.morphe.util.classesCallingMethods
 import app.morphe.util.findMutableMethodOf
 import app.morphe.util.getReference
+import app.morphe.util.returnEarly
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
@@ -249,6 +250,30 @@ internal fun MutableMethod.offerDiscoverTab() {
         }
 }
 
+/** Every bar TikTok fills passes the extension, which adds the tabs that lost the second spot. */
+internal fun MutableMethod.offerMoreBottomTabs() {
+    val implementation = implementation
+        ?: throw PatchException("Feed tab navigation: the bottom bar's list has no implementation.")
+    implementation.instructions.withIndex()
+        .filter { (_, instruction) -> instruction.opcode == Opcode.RETURN_OBJECT }
+        .map { (index, instruction) -> index to (instruction as OneRegisterInstruction).registerA }
+        .asReversed()
+        .forEach { (index, register) ->
+            val call = callThroughLocals(
+                "Feed tab navigation",
+                "invoke-static",
+                "$DISCOVER_TAB_CLASS_DESCRIPTOR->addTabs(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;",
+                objectIn("p0"),
+                objectIn("p1"),
+                objectIn("v$register"),
+            )
+            addInstructionsAtControlFlowLabel(
+                index,
+                "$call\nmove-result-object v$register\ncheck-cast v$register, Lkotlin/Pair;",
+            )
+        }
+}
+
 /** Every `return` of a boolean or int method passes through [target], which hands back the answer. */
 internal fun MutableMethod.answerThrough(target: String) {
     val implementation = implementation
@@ -344,6 +369,13 @@ val feedTabNavigationPatch = bytecodePatch(
             if (packageMetadata.versionName in declaredVersions()) throw problem
             println("[Feed tab navigation] Left out the bottom bar height on ${packageMetadata.versionName}: ${problem.message}")
             null
+        }
+        // The settings' pictures of the original icons. BottomTabPicturesAnchorTest holds them.
+        val tabPictures = tabPictures({ classDefByOrNull(it) }) { target ->
+            classesCallingMethods(listOf(target)).mapNotNull { classDefByOrNull(it) }
+        }
+        if (tabPictures.isEmpty() && packageMetadata.versionName in declaredVersions()) {
+            throw PatchException("Feed tab navigation: the bottom tabs no longer load their icons the same way.")
         }
         // Exit with one Back (#489) answers TikTok's press-twice-to-quit check. Same rule as
         // above: BackAgainAnchorsTest holds it on a declared build.
@@ -498,6 +530,8 @@ val feedTabNavigationPatch = bytecodePatch(
         }
         iconVersion?.let { getter ->
             getter.offerBottomTabIcons()
+            mutableClassDefBy(BOTTOM_TAB_PICTURES_EXTENSION).methods.single { it.name == "loadedByTikTok" }
+                .returnEarly(tabPictures.joinToString(";"))
             SettingsStatusLoadFingerprint.method.addInstruction(
                 0,
                 "invoke-static {}, Lapp/morphe/extension/tiktok/settings/SettingsStatus;->enableBottomTabIcons()V",
@@ -544,10 +578,46 @@ val feedTabNavigationPatch = bytecodePatch(
                     it.name == check.name && it.returnType == "Z" && it.parameterTypes.isEmpty()
                 }.answerThrough("$DISCOVER_TAB_CLASS_DESCRIPTOR->$answer")
             }
+            // Community's two tabs ask the same way, each through one check a dozen other places ask too.
+            listOf(
+                CommunityBottomTabEnableFingerprint to "communityInBottomBar(Z)Z",
+                CommunityTopTabEnableFingerprint to "communityOnTop(Z)Z",
+            ).forEach { (fingerprint, answer) ->
+                val check = fingerprint.methodOrNull?.onlyCheck()
+                if (declared && check == null) {
+                    throw PatchException("Feed tab navigation: a Community tab no longer asks one check.")
+                }
+                check?.let {
+                    mutableClassDefBy(it.definingClass).methods.single { method ->
+                        method.name == it.name && method.returnType == "Z" && method.parameterTypes.isEmpty()
+                    }.answerThrough("$DISCOVER_TAB_CLASS_DESCRIPTOR->$answer")
+                }
+            }
             SettingsStatusLoadFingerprint.method.addInstruction(
                 0,
                 "invoke-static {}, Lapp/morphe/extension/tiktok/settings/SettingsStatus;->enableDiscoverTab()V",
             )
+            // The bar shows one tab of a spot, so the others asked for go on it once it's filled.
+            val bottomTabs = if (declared) BottomTabsFingerprint.method else BottomTabsFingerprint.methodOrNull
+            bottomTabs?.let { method ->
+                // On a build nobody declared, a bar filled some other way leaves the extra tabs off.
+                val calls = method.bottomTabCalls()
+                if (calls == null && declared) {
+                    throw PatchException("Feed tab navigation: the bottom bar no longer fills itself the same way.")
+                }
+                calls?.let { found ->
+                    val extension = mutableClassDefBy(DISCOVER_TAB_CLASS_DESCRIPTOR)
+                    val bodies = found.bodies()
+                    extension.methods.single { it.name == "bottomTab" }.addInstructions(0, bodies.getValue("bottomTab"))
+                    extension.methods.single { it.name == "bottomTabButton" }
+                        .addInstructions(0, bodies.getValue("bottomTabButton"))
+                    method.offerMoreBottomTabs()
+                    SettingsStatusLoadFingerprint.method.addInstruction(
+                        0,
+                        "invoke-static {}, Lapp/morphe/extension/tiktok/settings/SettingsStatus;->enableSeveralBottomTabs()V",
+                    )
+                }
+            }
         }
 
         // A Home tap or a For You tab tap asks the For You fragment's refresh with its trigger. A

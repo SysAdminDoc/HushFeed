@@ -92,6 +92,8 @@ final class GlassTabSlide {
     private final int[] place = new int[2];
     private int state = IDLE;
     private float downX, downY;
+    /** The last place the finger was over a tab, in the bar's pixels. */
+    private float lensX;
     /** The bar's left edge on the screen as the finger went down. The bar can't move while a finger slides. */
     private float barLeft;
     /** Whether the tab under the finger as it went down has a long press of its own. */
@@ -158,6 +160,8 @@ final class GlassTabSlide {
         final Window.Callback inner;
         /** The bar's slide now: a rebuilt bar takes over the window's watcher. Main thread only. */
         GlassTabSlide slide;
+        /** How far the gesture under way moves sideways on its way to TikTok ({@link #tapShift}). */
+        private float shift;
 
         Watcher(Window.Callback inner, GlassTabSlide slide) {
             this.inner = inner;
@@ -167,15 +171,26 @@ final class GlassTabSlide {
         @Override public Object invoke(Object proxy, Method method, Object[] args) throws Throwable {
             if (args != null && args.length == 1 && args[0] instanceof MotionEvent
                     && "dispatchTouchEvent".equals(method.getName())) {
+                MotionEvent event = (MotionEvent) args[0];
                 boolean kept;
                 try {
-                    kept = slide.onTouch((MotionEvent) args[0], inner);
+                    if (event.getActionMasked() == MotionEvent.ACTION_DOWN) shift = slide.tapShift(event);
+                    kept = slide.onTouch(event, inner);
                 } catch (RuntimeException failure) {
                     Logger.printException(() -> "Could not slide across the tabs", failure);
                     slide.giveUp();
                     kept = false;
                 }
                 if (kept) return Boolean.TRUE;
+                if (shift != 0f) {
+                    MotionEvent moved = MotionEvent.obtain(event);
+                    moved.offsetLocation(shift, 0f);
+                    try {
+                        return inner.dispatchTouchEvent(moved);
+                    } finally {
+                        moved.recycle();
+                    }
+                }
             }
             try {
                 return method.invoke(inner, args);
@@ -203,6 +218,9 @@ final class GlassTabSlide {
             float y = event.getRawY() - place[1];
             if (!host.onPill(x, y)) return false;
             View tab = tabAt(x);
+            // A button takes its tap whole: the lens stays, and a drift doesn't cancel it.
+            if (tab instanceof TapOnlyCell) return false;
+            lensX = x;
             tabHolds = tab != null && tab.isLongClickable();
             barLeft = place[0];
             downX = event.getRawX();
@@ -237,7 +255,7 @@ final class GlassTabSlide {
                     // Held without Slide across the tabs: the lens goes along the bar with the
                     // finger until it lifts, and TikTok still gets every touch.
                     state = HOLDING;
-                    host.hold(true, event.getRawX() - barLeft);
+                    host.hold(true, lensAt(event.getRawX() - barLeft));
                     return false;
                 }
                 if (tabHolds && event.getEventTime() - event.getDownTime() >= ViewConfiguration.getLongPressTimeout()) {
@@ -255,7 +273,7 @@ final class GlassTabSlide {
                     return true;
                 }
                 if (action == MotionEvent.ACTION_MOVE) {
-                    host.follow(event.getRawX() - barLeft);
+                    host.follow(lensAt(event.getRawX() - barLeft));
                 } else if (ends) {
                     state = IDLE;
                     if (action == MotionEvent.ACTION_UP) open(event.getRawX() - barLeft);
@@ -271,7 +289,7 @@ final class GlassTabSlide {
                     state = ends ? IDLE : REFUSED;
                     letGo();
                 } else if (action == MotionEvent.ACTION_MOVE) {
-                    host.hold(true, event.getRawX() - barLeft);
+                    host.hold(true, lensAt(event.getRawX() - barLeft));
                 }
                 return false;
             case REFUSED:
@@ -283,6 +301,33 @@ final class GlassTabSlide {
             default:
                 return false;
         }
+    }
+
+    /**
+     * How far sideways a touch going down has to move to land on the tab whose icon is nearest.
+     * TikTok's tabs keep their full width, so on a narrow pill each covers half of the one before.
+     */
+    float tapShift(MotionEvent event) {
+        bar.getLocationOnScreen(place);
+        float x = event.getRawX() - place[0];
+        if (!barStill() || !SeeThroughBottomBar.onSizedPill(bar, x, event.getRawY() - place[1])) return 0f;
+        View tab = tabAt(x);
+        if (tab == null) return 0f;
+        for (int off = 0; off <= tab.getWidth(); off++) {
+            if (topAt(x + off) == tab) return off;
+            if (topAt(x - off) == tab) return -off;
+        }
+        return 0f;
+    }
+
+    /** The shown tab TikTok's bar would give a touch at {@code x}: the last one that reaches it. */
+    private View topAt(float x) {
+        for (int i = bar.getChildCount() - 1; i >= 0; i--) {
+            View tab = bar.getChildAt(i);
+            float left = tab.getLeft() + tab.getTranslationX();
+            if (tab.getVisibility() == View.VISIBLE && x >= left && x < left + tab.getWidth()) return tab;
+        }
+        return null;
     }
 
     /** Ends whatever was under way after a failure, so the rest of the gesture is TikTok's. */
@@ -320,13 +365,19 @@ final class GlassTabSlide {
         } finally {
             cancel.recycle();
         }
-        host.follow(event.getRawX() - barLeft);
+        host.follow(lensAt(event.getRawX() - barLeft));
+    }
+
+    /** Where the lens goes for a finger at {@code x}: over a button that's no tab it stays where it last was. */
+    private float lensAt(float x) {
+        if (!(tabAt(x) instanceof TapOnlyCell)) lensX = x;
+        return lensX;
     }
 
     /** Clicks the tab at {@code x}, in the bar's pixels, unless it's already open. */
     private void open(float x) {
         View tab = tabAt(x);
-        if (tab == null || tab.isSelected()) return;
+        if (tab == null || tab.isSelected() || tab instanceof TapOnlyCell) return;
         tab.performClick();
     }
 

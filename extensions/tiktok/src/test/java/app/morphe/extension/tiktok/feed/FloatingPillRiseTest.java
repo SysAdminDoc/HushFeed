@@ -292,7 +292,7 @@ public class FloatingPillRiseTest {
                     int w = Math.round(widthDp * d), h = Math.round(barDp * d);
                     String at = widthDp + "dp wide, " + barDp + "dp tall at " + d;
                     Rect bar = new Rect(0, 0, w, h);
-                    SeeThroughBottomBar.pillBounds(bar, d, false, pill);
+                    SeeThroughBottomBar.pillBounds(bar, d, "standard", "standard", pill);
                     assertEquals(at, -Math.round(SeeThroughBottomBar.PILL_RISE_DP * d), pill.top);
                     assertEquals(at, h - Math.round(SeeThroughBottomBar.PILL_GAP_DP * d), pill.bottom);
                     int side = pill.left;
@@ -300,7 +300,7 @@ public class FloatingPillRiseTest {
                             && side <= Math.round(SeeThroughBottomBar.PILL_MAX_SIDE_DP * d));
                     assertEquals(at, w - side, pill.right);
 
-                    SeeThroughBottomBar.pillBounds(bar, d, true, pill);
+                    SeeThroughBottomBar.pillBounds(bar, d, "compact", "standard", pill);
                     int shortest = Math.round(SeeThroughBottomBar.MIN_PILL_DP * d);
                     int full = h + Math.round(SeeThroughBottomBar.PILL_RISE_DP * d)
                             - Math.round(SeeThroughBottomBar.PILL_GAP_DP * d);
@@ -327,7 +327,7 @@ public class FloatingPillRiseTest {
         assertEquals(rise(), SeeThroughBottomBar.riseOver(bar));
         Settings.GLASS_BAR_HEIGHT.save("compact");
         Rect pill = new Rect();
-        SeeThroughBottomBar.pillBounds(new Rect(0, 0, W, BAR), density, true, pill);
+        SeeThroughBottomBar.pillBounds(new Rect(0, 0, W, BAR), density, "compact", "standard", pill);
         assertEquals(-pill.top, SeeThroughBottomBar.riseOver(bar));
     }
 }

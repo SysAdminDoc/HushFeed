@@ -148,7 +148,6 @@ A long press on Share plays the video at the hold speed instead of opening the q
 A long press on a video you opened from search opens the same menu as on For You. It needs Long press on TikTok default.,长按从搜索结果打开的视频，就能看到和“推荐”页一样的菜单。需将“长按”设为“TikTok 默认值”.
 "A long press on a video you opened from someone's profile opens the same menu as on For You, not the small share sheet. It needs Long press on TikTok default.",长按从个人主页打开的视频，就能看到和“推荐”页一样的菜单，不再弹出小分享面板。需将“长按”设为“TikTok 默认值”.
 A message is already on its way,一条消息已经在路上
-A name of your own under this tab's icon. Leave it empty to keep TikTok's.,此选项卡图标下有你自己的名称。将其留空以保留 TikTok.
 A port is a whole number from 1 to 65535,端口是 1 到 65535 之间的整数
 A press on Share under a video copies its link instead of opening the share sheet. Press Share again right after to open the sheet.,按视频下的“共享”会复制其链接，而不是打开共享表。之后再次按“共享”即可打开工作表.
 "A screen's layout is recorded. Export the diagnostic report to send it, or tap to record another.",屏幕的布局被记录。导出诊断报告以发送它，或点击以记录另一个报告.
@@ -644,7 +643,6 @@ First rejection:,第一次拒绝:
 Fit the video to the screen,让视频适合屏幕
 Fill a tall screen instead,改为铺满较高的屏幕
 "With the switch above on, the video is cropped to fill a tall screen like a folding phone's front screen. A squarer one, like the big screen opened up, still shows the whole video.","开启上面的开关后，视频会被裁剪以铺满折叠手机外屏这类较高的屏幕。接近方形的屏幕，比如展开后的大屏幕，仍会显示完整视频."
-Floating bottom bar,浮动底栏
 Focus,焦点
 Follow probe,跟随探头
 Followers,追随者
@@ -672,7 +670,6 @@ Found %1$s in your chats.,在你的聊天中发现%1$s.
 Frame saved to %1$s,帧保存到 %1$s
 Friends,朋友
 Discover,发现
-Friends tab name,好友选项卡名称
 "Friends won't see a green dot or Active now while you're in TikTok. Needs Ghost mode on. Their status may stop updating for you, and your last status can linger.",当你处于 TikTok 时，朋友现在不会看到绿点或“活动”。需要开启幽灵模式。他们的状态可能会停止为你更新，并且你的最后状态可能会持续存在.
 Full changelog,完整变更日志
 Full comment sort options,完整评论排序选项
@@ -932,7 +929,6 @@ Hold speed on Share,保持共享速度
 Hold the feed after the budget,在预算之后保留信息流
 "Hold the music disc at the bottom of the right column still, even where TikTok turns it. This overrides Spin the music disc.",保持右栏底部的音乐光盘不动，即使 TikTok 转动它。这会覆盖旋转音乐光盘.
 Home,首页
-Home tab name,主页选项卡名称
 Hook status,挂钩状态
 How far each edge press moves the video.,每次边缘按压会使视频移动多远.
 How much of a video you watch before it's hidden next time. Zero counts it after a few seconds.,下次视频被隐藏之前你观看了多少视频。几秒钟后零开始计数.
@@ -961,7 +957,6 @@ Importing new history ended Undo for the earlier clear. You can clear the import
 Importing watch history,导入观看历史记录
 In a chat,在聊天中
 Inbox,收件箱
-Inbox tab name,收件箱选项卡名称
 Include diagnostic events,包括诊断事件
 Included diagnostics,包含诊断
 Includes all diagnostic events.,包括所有诊断事件.
@@ -1043,7 +1038,6 @@ Let a LIVE fill the screen up to the top edge. The status bar comes back when yo
 "Let screenshots, screen recording and Circle to Search work on TikTok again. Restart TikTok to apply this.",让屏幕截图、屏幕录制和圈搜索再次在 TikTok 上运行。重新启动 TikTok 以应用此操作.
 Let the Offline videos menu use your own limit instead of TikTok's fixed one. Restart TikTok to apply this.,让离线视频菜单使用你自己的限制，而不是 TikTok 的固定限制。重新启动 TikTok 以应用此操作.
 Let the last video finish,让最后一个视频结束吧
-Let the video reach the bottom of the screen on the main feed and show the tabs over it with no bar behind them.,让视频到达主信息流的屏幕底部，并在其上方显示选项卡，且后面没有任何栏.
 "Let the video reach the top of the screen, with the clock and status icons over it. Works on the main feed and on videos you open from search, a profile or your Liked and Favorites. The tabs at the top stay where they are.",让视频延伸到屏幕顶部，并在其上方显示时钟和状态图标。适用于主信息流，以及你从搜索、个人主页或你的“喜欢”和“收藏”中打开的视频。顶部的选项卡保持在原来的位置.
 Licenses,许可证
 Lift text length limits,解除文本长度限制
@@ -1378,8 +1372,6 @@ Press and hold a comment to find Block this commenter in its menu. Their comment
 Press and hold a profile picture to save the full size original to your photo destination.,按住个人资料图片可将全尺寸原件保存到你的照片目的地.
 "Press and hold a story to save it. Stories have no save button of their own, and holding one is how TikTok pauses it, so this takes that gesture over.",按住一个故事即可保存它。故事没有自己的保存按钮，按住一个按钮就是 TikTok 暂停它的方式，所以这会接管该手势.
 Press and hold the Home tab to open these settings. A tap on Home works as before.,按住“主页”选项卡可打开这些设置。点击“主页”即可像以前一样工作.
-Search instead of Home,用搜索替换主页
-"The Home tab becomes a search button. Its icon and name say Search, and a tap opens TikTok's search instead of For You. TikTok starts on Inbox, or on Profile when Inbox is hidden, so the feed doesn't play when you open it.",“主页”选项卡变成搜索按钮。它的图标和名称显示为“搜索”，点击会打开 TikTok 的搜索，而不是“推荐”页。TikTok 启动时打开收件箱，收件箱被隐藏时打开个人资料，因此打开时不会播放推荐内容.
 Press and hold the left or right third of the screen to jump back or forward. The middle third keeps the Long press action.,按住屏幕的左侧或右侧三分之一可向后或向前跳。中间三分之一保持长按动作.
 Preview a translation from a received text message's menu. The original message stays unchanged.,从收到的短信菜单中预览翻译。原始消息保持不变.
 Preview a translation of your draft before sending it.,在发送之前预览草稿的翻译.
@@ -1398,7 +1390,6 @@ Profile banner and new profile layout,个人资料横幅和新的个人资料布
 Profile picture,个人资料图片
 Profile picture saved to %1$s,个人资料图片已保存至 %1$s
 Profile share actions,个人资料分享操作
-Profile tab name,配置文件选项卡名称
 Promotional music,宣传音乐
 Proof,证明
 Protect external pages in TikTok's browser,保护 TikTok 浏览器中的外部页面
@@ -1618,7 +1609,6 @@ Search within comments,在评论中搜索
 Seconds per photo,每张照片秒数
 "Seconds. Zero keeps every length. If everything the feed just sent would be filtered out, the video closest to your limit is kept so the feed isn't empty.",秒。零保留每个长度。如果刚刚发送的所有内容都将被过滤掉，则最接近限制的视频将被保留，因此信息流不会为空.
 "Seconds. Zero keeps every length. Photo posts and videos without a known length stay. If everything the feed just sent would be filtered out, the video closest to your limit is kept.",秒。零保留每个长度。没有已知停留时间的照片帖子和视频。如果刚刚发送的所有内容都会被过滤掉，则最接近你的限制的视频将被保留.
-See-through bottom bar,透明底栏
 See-through status bar,透视状态栏
 Seek bar on video stories,在视频故事中搜索栏
 Seek by,寻找依据
@@ -1675,7 +1665,6 @@ Shares range,股票范围
 Shop,商店
 Shop order updates and coupon messages no longer take up rows in the Inbox. Your orders are unchanged.,商店订单更新和优惠券消息不再占用收件箱中的行。你的订单没有变化.
 Shop posts,商店帖子
-Shop tab name,商店选项卡名称
 Short date,短日期
 Show,显示
 Show @username beside a video instead of the display name the creator chose.,在视频旁边显示@用户名，而不是创建者选择的显示名称.
@@ -1733,10 +1722,9 @@ Show video length on profile grids,在个人资料网格上显示视频时长
 Show how long each video runs under its view count on profile grids. Photo posts and videos TikTok sent no length for show none.,在个人资料网格上的观看次数下显示每个视频的时长。图片作品和 TikTok 未提供时长的视频不显示.
 Show the handle instead of the name,显示句柄而不是名称
 Show the hide button on videos,在视频上显示隐藏按钮
-"Show the main feed's tabs on a rounded, see-through dark pill that floats over the video. Needs See-through bottom bar.",在漂浮在视频上方的圆形透明黑色药丸上显示主信息流的选项卡。需要透明底栏.
-Liquid glass look,液态玻璃外观
-"Draw the main feed's floating pill as glass, lighter and more see-through, with a bright rim along its top edge. Needs Floating bottom bar.",将主信息流的浮动药丸绘制成玻璃效果，更浅、更透明，顶部边缘带有明亮的轮廓。需要浮动底栏.
 Glass lens on the current tab,当前选项卡上的玻璃透镜
+Pill width,药丸宽度
+"How much of the main feed's width the floating pill takes, folded or unfolded. The tabs move closer together on a narrower pill.",悬浮药丸占主信息流宽度的多少，折叠或展开时都适用。药丸越窄，标签之间越近.
 Pill height,药丸高度
 Compact,紧凑
 Standard,标准
@@ -1748,23 +1736,17 @@ Glass opacity,玻璃不透明度
 Most see-through,最透明
 More see-through,更透明
 Frosted,磨砂
-"On the main feed, a raised bubble of glass sits behind the tab you're on and slides to the next tab you pick. Works on any bottom bar, with or without Liquid glass look.",在主信息流上，一个凸起的玻璃气泡位于你所在的选项卡后面，并滑到你选择的下一个选项卡。适用于任何底部栏，无论是否开启液态玻璃外观.
 Slide across the tabs,在选项卡上滑动
-"On the main feed, slide a finger along the tabs and the lens follows it. Let go and that tab opens. Taps and long presses work as before. Needs Glass lens on the current tab.",在主信息流上，手指沿选项卡滑动，透镜会跟着手指移动。松开手指就会打开那个选项卡。点按和长按照常使用。需要当前选项卡上的玻璃透镜.
 Liquid glass when held,按住时呈现液态玻璃
-"On the main feed, hold a finger on the tabs and the glass lens slides under it and swells, the tab beneath it grows, and they wobble back when you let go. On Android 13 and up the tabs bend at the lens's edge and split into color, and with Blur the video behind the bar so does the video. Needs Glass lens on the current tab.",在主信息流上，手指按住选项卡，玻璃透镜会滑到手指下并鼓起，下面的选项卡会变大，松开后它们晃动着恢复原状。在 Android 13 及以上版本，选项卡会在透镜边缘弯曲并分出彩色光，开启模糊栏后面的视频时，视频也会这样。需要当前选项卡上的玻璃透镜.
 Haptics on the tabs,选项卡触感反馈
-"On the main feed, a light tick each time the glass lens passes a tab, as it slides after a tap or under your finger. Needs Glass lens on the current tab.",在主信息流上，玻璃透镜每经过一个选项卡就轻震一下，无论是点按后滑动还是在手指下滑动。需要当前选项卡上的玻璃透镜.
 Haptic style,触感样式
 Short pulse,短脉冲
 Phone's click,手机自带点击
 Soft tick,轻柔震动
 Full tick,完整震动
 The tick on the main feed's tabs. Short pulse is one quick tap of the motor. Phone's click is the click your phone makes elsewhere. Soft tick rings a little longer. Full tick is the phone's strongest tick.,主信息流选项卡上的震动。短脉冲是马达的一次快速轻击。手机自带点击是手机在其他地方使用的点击感。轻柔震动的余震稍长一些。完整震动是手机最强的震动.
-Blur strength,模糊强度
 Soft blur,轻度模糊
 Strong blur,强烈模糊
-How much the video behind the glass pill on the main feed is blurred.,主信息流上玻璃药丸后面的视频被模糊的程度.
 Show the mute button on videos,在视频上显示静音按钮
 Show the progress bar,显示进度条
 Show the progress bar thumbnail,显示进度条缩略图
@@ -2421,7 +2403,6 @@ Sort loaded videos on sound pages,对声音页中已加载的视频排序
 Same as profile grids,与个人资料网格相同
 Sort this grid,排序此网格
 Blur the video behind the bar,模糊栏后面的视频
-"Blur the part of the video that sits behind the glass pill on the main feed, so it looks like frosted glass. Needs Liquid glass look and Android 12 and up.",在主信息流上，模糊玻璃条后面的那部分视频，让它看起来像磨砂玻璃。需要液态玻璃外观和 Android 12 及以上版本.
 LIVE recording source,LIVE 录制来源
 Stream only,仅直播流
 Screen,屏幕
@@ -2679,7 +2660,6 @@ In the menu: %1$s,菜单中：%1$s
 Nothing in the menu.,菜单中没有任何内容.
 Your other feed tabs,其他信息流标签页
 Hidden feed tabs in the Home menu,在“首页”菜单中显示隐藏的信息流标签页
-"Feed tabs you turned off above stay in the Home menu, with no name above the feed. Swiping between the feeds reaches them too. Restart TikTok to apply this.",你在上方关闭的信息流标签页会保留在“首页”菜单中，但信息流上方不显示其名称。在信息流之间滑动也能到达这些标签页。重新启动 TikTok 以应用此更改.
 Show read receipts,显示已读回执
 Hushfeed settings,Hushfeed 设置
 Compact long-press menu everywhere,处处使用紧凑的长按菜单
@@ -2780,8 +2760,6 @@ Offer Audio only in LIVE quality,在 LIVE 画质中提供仅音频
 Audio only,仅音频
 "Adds Audio only to a LIVE's Video quality list. The room plays its sound without the picture, which uses much less data, until you pick another quality or leave. Recording from the stream still saves the video.",在 LIVE 的视频画质列表中加入仅音频。直播间只播放声音、不显示画面，流量少得多，直到你选择其他画质或离开。从直播流录制仍会保存视频.
 Pick a video quality to record the screen,请选择视频画质再录屏
-Discover in the bottom bar,底部栏显示“发现”
-"Discover takes the place of Friends in the bottom bar, the way TikTok lays it out in some countries. Your region and your feed stay as they are.",在底部栏中用“发现”替换“好友”，与 TikTok 在部分国家的布局相同。你的地区和推荐内容保持不变.
 "%1$s, new","%1$s，新"
 Startup message,启动消息
 Show a message of your own each time TikTok opens.,每次打开 TikTok 时显示你自己的消息.
@@ -2795,10 +2773,7 @@ dialog popup greeting,对话框 弹窗 问候
 Don't show again,不再显示
 Stop the blink under the bar,消除底栏下的闪烁
 Pages under the bar,页面延伸到底栏下
-"If the feed's video blinks as you swipe with See-through bottom bar on, this draws it inside TikTok instead of on a layer of its own. It can use a little more battery. Needs See-through bottom bar.",如果开启透明底栏后滑动时视频闪烁，此项会把视频直接绘制在 TikTok 内，而不是单独的图层上。可能会稍微多耗一点电。需要透明底栏.
-"Lets Profile, Inbox, Home's Community grid and other pages that stop above the tabs run on under the see-through bar, so they show through it in place of the black or white band. Their last row still scrolls up clear of the tabs. Needs See-through bottom bar.",让个人主页、收件箱、首页的社区网格和其他停在标签上方的页面延伸到透明底栏下面，透过底栏显示出来，而不是黑色或白色的色带。最后一行仍可滚动到标签上方。需要透明底栏.
 Bend the video at the edges,在边缘折射视频
-"The glass pill's edges bend the blurred feed video behind them, like the rim of real glass, and its colors come through a little richer. Needs Blur the video behind the bar and Android 13 and up.",玻璃条的边缘会像真玻璃的边沿一样折射后面模糊的视频，颜色也会更鲜艳一些。需要模糊栏后面的视频和 Android 13 及以上版本.
 Hide On this day,隐藏那年今日 (On this day)
 "The On this day memory at the front of the stories tray goes, and the stories after it move into its place. Nothing is deleted.",故事托盘最前面的那年今日 (On this day) 回忆会消失，后面的故事会补上它的位置。不会删除任何内容.
 Hide profile pictures in comments,隐藏评论中的头像
@@ -2844,7 +2819,6 @@ Drag handle and jump buttons on grids,网格上的拖动手柄和跳转按钮
 Top,顶部
 End,末尾
 Bottom bar icons,底部栏图标
-"TikTok tests more than one set of icons for the bottom bar. Pick one here, or leave it to TikTok.",TikTok 正在为底部栏测试多套图标。可在此选择一套，或交给 TikTok 决定.
 New style 1,新样式 1
 New style 2,新样式 2
 Bottom bar height,底部栏高度
@@ -3297,8 +3271,6 @@ Stopped. Something opened over the list.,已停止。有内容在列表上方打
 Stopped because you left the list,已停止，因为你离开了列表
 Stopped. TikTok asked for a check.,已停止。TikTok 要求进行验证.
 Stopped. TikTok showed an error.,已停止。TikTok 显示了错误.
-Community in the bottom bar,底部栏显示“社区”
-"Community leaves the tabs at the top of the feed and gets a button in the bottom bar, with TikTok's own icon for it. TikTok only lets it sit in the second spot, so it takes the place of Friends or Discover there.",“社区”会离开信息流顶部的标签，在底部栏获得一个按钮，使用 TikTok 自己的图标。TikTok 只允许它放在第二个位置，所以它会在那里占据“朋友”或“发现”的位置.
 Leave out of the Inbox badge,不计入收件箱角标
 Pick which notifications the Inbox badge and the bubble over it don't count. They still show in your Inbox. This applies the next time a count comes in.,选择收件箱角标和上方气泡不计入的通知。它们仍会显示在收件箱中。下次收到计数时生效.
 System and other notices,系统及其他通知
@@ -3323,9 +3295,7 @@ Hide the quick comment bar,隐藏快捷评论栏
 Hide Not interested,隐藏“不感兴趣”
 "Removes Not interested from the share sheet, so a stray press can't change your For You feed.",从分享面板中移除“不感兴趣”，避免误触影响“推荐”页的内容.
 Light the glass rim,点亮玻璃边缘
-"Light the main feed's glass pill from the top left, so its rim shines on the curve facing the light and stays faint where it turns away, in place of the plain bright line along the top. Needs Liquid glass look and Android 13 and up.",从左上方照亮主信息流的玻璃药丸，让边缘在朝向光线的弧角处闪亮，在背光处保持暗淡，取代顶部那条普通的亮线。需要液态玻璃外观和 Android 13 及以上版本.
 Glass bar motion,玻璃栏动效
-"The main feed's glass pill swells a little when you press and hold anywhere on it, lighting up under your finger, and squishes while the feed scrolls, then springs back. Needs Liquid glass look and Android 13 and up.",在主信息流的玻璃药丸上任意位置按住时，它会微微鼓起，并在手指下方亮起；信息流滚动时它会被压扁，随后弹回原状。需要液态玻璃外观和 Android 13 及以上版本.
 See-through lock prompt,透明锁定提示
 "Draws the prompt to pull down and lock the hold speed like the floating bottom bar, a dark see-through pill, so the video shows behind it. It still turns white once letting go locks.",把下拉锁定保持速度的提示画成浮动底栏那样的深色透明药丸，让视频从后面透出来。松手即可锁定时，它仍会变成白色.
 Comment panel side,评论面板位置
@@ -3335,8 +3305,6 @@ Left,左侧
 Comment panel width,评论面板宽度
 "How much of the window's width the comments take while they're beside the video. Use 0 for TikTok's width, or %1$d to %2$d percent. Restart TikTok to apply this.",评论在视频旁边时占窗口宽度的比例。使用 0 保留 TikTok 的宽度，或使用 %1$d 到 %2$d 的百分比。重新启动 TikTok 以应用此操作.
 TikTok's width,TikTok 的宽度
-Search in the bottom bar,底部栏显示“搜索”
-"Adds a Search tab after your last bottom tab. A tap opens TikTok's search, and Home, Friends, Inbox and Profile stay where they are. Search instead of Home replaces it while that's on.",在最后一个底部标签之后添加一个“搜索”标签。点击会打开 TikTok 的搜索，“首页”“朋友”“收件箱”和“个人主页”保持原位。开启“用搜索替换主页”时，它会取代这个标签.
 Show likes on stories,在故事中显示点赞数
 "Show the like count under the like button on someone else's story, when TikTok sends it. Your own like adds to it.",在别人的故事中，于点赞按钮下方显示点赞数（TikTok 发送该数字时）。你自己的点赞也会计入.
 Allow playlists,允许播放列表
@@ -3591,10 +3559,7 @@ On,开启
 "Picture: %1$s, %2$s, then %3$s",图片：%1$s，%2$s，然后 %3$s
 Show settings by category,按类别显示设置
 Show categories as rows,按行显示类别
-Extra button in the bottom bar,底部栏的额外按钮
-"One more button after your last bottom tab. A tap opens the TikTok page picked here, and your other tabs stay where they are.",在最后一个底部标签后再加一个按钮。点按会打开这里选择的 TikTok 页面，其他标签的位置不变.
 Watch history,观看历史
-Settings and privacy,设置和隐私
 History,历史
 TikTok didn't open that page,TikTok 没有打开那个页面
 Vehicle motion cues,车辆运动提示
@@ -4129,8 +4094,6 @@ Collapse the bottom bar,收起底栏
 "Tap a small arrow beside Profile to slide the bottom bar away, on the feed and on every other tab. What's on the page moves down into the bar's place. The arrow brings the bar back.",点按“个人主页”旁边的小箭头，即可在信息流和其他所有选项卡中滑走底栏。页面内容会下移到底栏的位置。再点箭头底栏就会回来.
 Hide the bottom bar,隐藏底栏
 Show the bottom bar,显示底栏
-Shop in the bottom bar,底部栏显示“商店”
-"Shop takes the second spot in the bottom bar, in place of Friends, Discover or Community. What it shows is up to TikTok Shop, so it can be empty in a country that doesn't have it.",“商店”会占据底部栏的第二个位置，取代“朋友”“发现”或“社区”。显示的内容由 TikTok Shop 决定，所以在没有该服务的国家可能是空的.
 "Hide film, show and game tags",隐藏影视和游戏标签
 "Hide the tags above a video's description that name the film, series, anime, book, podcast or game it's about. Location labels and effect tags have their own switches.",隐藏视频描述上方写明相关电影、剧集、动漫、书籍、播客或游戏名称的标签。位置标签和效果标签有各自的开关.
 transparent navigation bar transparent bottom bar translucent bar,透明导航栏 透明底栏 半透明底栏
@@ -4235,7 +4198,6 @@ Videos under the bar,栏下的视频
 All go under,全部延伸到栏下
 Only ones that fill the screen,仅填满屏幕的
 None go under,都不延伸到栏下
-"Which videos run on under the see-through bar on the main feed. Only ones that fill the screen keeps a shorter video between the status bar and the tabs, the way TikTok shows it on an iPhone. None go under leaves every video where a solid bar has it, and only the bar turns see-through. Needs See-through bottom bar.",在主信息流中，哪些视频延伸到透明栏下。“仅填满屏幕的”会让较短的视频停在状态栏和选项卡之间，就像 TikTok 在 iPhone 上显示的那样。“都不延伸到栏下”会让每个视频留在普通底栏时的位置，只有底栏变透明。需要透明底栏.
 "Hide the Promote banner, bubble and button on videos you posted, the Promote prompt TikTok shows right after you post, and Increase views in their share sheet.",隐藏你发布的视频上的 Promote 横幅、气泡和按钮、你发布后 TikTok 立即显示的 Promote 提示，以及这些视频分享面板中的 Promote 按钮.
 Live Photo stories save as,实况照片快拍保存为
 Still only,仅静态照片
@@ -4320,3 +4282,44 @@ Check the base URL and model. Using TikTok.,请检查基础 URL 和模型。改�
 Translator error %1$s. Using TikTok.,翻译服务出错 %1$s。改用 TikTok.
 Unreadable translation. Using TikTok.,译文无法读取。改用 TikTok.
 Translator didn't answer. Using TikTok.,翻译服务未响应。改用 TikTok.
+Behavior,行为
+"Feed tabs you turned off stay in the Home menu, with no name above the feed. Swiping between the feeds reaches them too. Restart TikTok to apply this.",你关闭的信息流标签页会保留在“首页”菜单中，但信息流上方不显示其名称。在信息流之间滑动也能到达这些标签页。重新启动 TikTok 以应用此更改.
+Modify bottom bar,修改底部栏
+Pick the buttons on TikTok's bottom bar and put them in your order.,选择 TikTok 底部栏上的按钮，并按您的顺序排列.
+On the bar: %1$s,底部栏上：%1$s
+Hold a button and drag it onto the bar. Drag it back up to take it off.,按住按钮并拖到底部栏。往上拖回即可移除.
+Your bottom bar,您的底部栏
+"TikTok has one spot for Friends, Discover, Community and Shop. This takes the place of %1$s.",TikTok 只有一个位置可放朋友、发现、社区和商店。此按钮会取代%1$s.
+"Shows on Home and Friends, where the videos are.",在有视频的首页和朋友中显示.
+Community,社区
+Favorite video,收藏视频
+Add to the bar,添加到底部栏
+Take off the bar,从底部栏移除
+Saving isn't available for this video,无法保存此视频
+Sharing isn't available for this video,无法分享此视频
+Rename,重命名
+Rename %1$s,重命名“%1$s”
+Tap a button to change its name.,点按按钮即可更改名称.
+TikTok shows no name under this button.,TikTok 不在此按钮下显示名称.
+Keep Profile or Settings on the bar. They lead back to these settings.,请在底部栏保留个人主页或设置，以便返回这些设置.
+Home has to stay on the bar. You can still move it.,首页必须留在底部栏，但仍可移动.
+"On the main feed, a raised bubble of glass sits behind the tab you're on and slides to the next tab you pick.",在主信息流上，一个凸起的玻璃气泡位于你所在的选项卡后面，并滑到你选择的下一个选项卡.
+"On the main feed, slide a finger along the tabs and the lens follows it. Let go and that tab opens. Taps and long presses work as before.",在主信息流上，手指沿选项卡滑动，透镜会跟着手指移动。松开手指就会打开那个选项卡。点按和长按照常使用.
+"On the main feed, hold a finger on the tabs and the glass lens slides under it and swells, the tab beneath it grows, and they wobble back when you let go. On Android 13 and up the tabs bend at the lens's edge and split into color, and with Blur the video behind the bar so does the video.",在主信息流上，手指按住选项卡，玻璃透镜会滑到手指下并鼓起，下面的选项卡会变大，松开后它们晃动着恢复原状。在 Android 13 及以上版本，选项卡会在透镜边缘弯曲并分出彩色光，开启模糊栏后面的视频时，视频也会这样.
+"On the main feed, a light tick each time the glass lens passes a tab, as it slides after a tap or under your finger.",在主信息流上，玻璃透镜每经过一个选项卡就轻震一下，无论是点按后滑动还是在手指下滑动.
+"Blur the part of the video that sits behind the glass pill on the main feed, so it looks like frosted glass.",在主信息流上，模糊玻璃条后面的那部分视频，让它看起来像磨砂玻璃.
+"If the feed's video blinks as you swipe, this draws it inside TikTok instead of on a layer of its own. It can use a little more battery.",如果开启透明底栏后滑动时视频闪烁，此项会把视频直接绘制在 TikTok 内，而不是单独的图层上。可能会稍微多耗一点电.
+"Lets Profile, Inbox, Home's Community grid and other pages that stop above the tabs run on under the see-through bar, so they show through it in place of the black or white band. Their last row still scrolls up clear of the tabs.",让个人主页、收件箱、首页的社区网格和其他停在标签上方的页面延伸到透明底栏下面，透过底栏显示出来，而不是黑色或白色的色带。最后一行仍可滚动到标签上方.
+"The glass pill's edges bend the blurred feed video behind them, like the rim of real glass, and its colors come through a little richer.",玻璃条的边缘会像真玻璃的边沿一样折射后面模糊的视频，颜色也会更鲜艳一些.
+"Light the main feed's glass pill from the top left, so its rim shines on the curve facing the light and stays faint where it turns away, in place of the plain bright line along the top.",从左上方照亮主信息流的玻璃药丸，让边缘在朝向光线的弧角处闪亮，在背光处保持暗淡，取代顶部那条普通的亮线.
+"The main feed's glass pill swells a little when you press and hold anywhere on it, lighting up under your finger, and squishes while the feed scrolls, then springs back.",在主信息流的玻璃药丸上任意位置按住时，它会微微鼓起，并在手指下方亮起；信息流滚动时它会被压扁，随后弹回原状.
+"Which videos run on under the see-through bar on the main feed. Only ones that fill the screen keeps a shorter video between the status bar and the tabs, the way TikTok shows it on an iPhone. None go under leaves every video where a solid bar has it, and only the bar turns see-through.",在主信息流中，哪些视频延伸到透明栏下。“仅填满屏幕的”会让较短的视频停在状态栏和选项卡之间，就像 TikTok 在 iPhone 上显示的那样。“都不延伸到栏下”会让每个视频留在普通底栏时的位置，只有底栏变透明.
+Bottom bar appearance,底部栏外观
+Pick how TikTok's bottom bar looks and see it change as you go.,选择 TikTok 底部栏的外观，并即时查看变化.
+Bar style,底部栏样式
+See-through,透明
+Floating,悬浮
+Glass,玻璃
+Size and names,大小和名称
+Highlight,高亮
+Behind the bar,底部栏后面

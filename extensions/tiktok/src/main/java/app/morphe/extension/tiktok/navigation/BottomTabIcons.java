@@ -19,6 +19,8 @@ public final class BottomTabIcons {
     public static final String NEW_STYLE_2 = "new_2";
     /** TikTok's own answer stands. */
     static final int KEEP = -1;
+    /** The set this start of TikTok draws, or null before it asked. */
+    private static volatile String drawn;
 
     private BottomTabIcons() {
     }
@@ -31,11 +33,24 @@ public final class BottomTabIcons {
         return KEEP;
     }
 
+    /** Whether the bar on screen has {@code style}'s icons, {@link #TIKTOK} being whichever it gave out. */
+    static boolean isDrawn(String style) {
+        String now = drawn;
+        return style.equals(now == null ? Settings.BOTTOM_TAB_ICON_STYLE.savedValue() : now);
+    }
+
+    static void resetForTests() {
+        drawn = null;
+    }
+
     /** What the experiment should read, or -1 for whatever TikTok would have read. */
     @SuppressWarnings("unused")
     public static int version() {
         try {
-            return versionFor(Settings.BOTTOM_TAB_ICON_STYLE.get());
+            String style = Settings.BOTTOM_TAB_ICON_STYLE.get();
+            int version = versionFor(style);
+            if (drawn == null) drawn = version == KEEP ? TIKTOK : style;
+            return version;
         } catch (Throwable problem) {
             Logger.printException(() -> "Bottom bar icons: left them to TikTok", problem);
             return KEEP;

@@ -64,6 +64,25 @@ class CommunityTabAnchorTest {
         }
     }
 
+    /** Off this layout the tabs ask an older experiment, so the patch answers the check each one hands on to. */
+    @Test
+    fun `each declared build asks one check for each Community tab`() {
+        Fixtures.forEachDeclared { apk ->
+            val version = Fixtures.versionOf(apk)
+            val classes = load(apk)
+            val checks = listOf(BOTTOM_PROTOCOL, TOP_PROTOCOL).map { type ->
+                val check = enable(classes.getValue(type)).onlyCheck()
+                assertNotNull("$version: $type asks more than one check", check)
+                val method = classes[check!!.definingClass]?.methods?.singleOrNull {
+                    it.name == check.name && it.returnType == "Z" && it.parameterTypes.isEmpty()
+                }
+                assertNotNull("$version: $type asks a check that isn't there", method)
+                key(method!!)
+            }
+            assertEquals("$version: both tabs ask the same check", 2, checks.distinct().size)
+        }
+    }
+
     private fun enable(protocol: ClassDef): Method =
         protocol.methods.single { it.name == "enable" && it.parameterTypes.isEmpty() && it.returnType == "Z" }
 

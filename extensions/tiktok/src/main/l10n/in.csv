@@ -441,8 +441,6 @@ Disable,Matikan
 Stop analytics and tracking,Hentikan analitik dan pelacakan
 Long-press Home for Hushfeed settings,Tekan lama Beranda untuk pengaturan Hushfeed
 Press and hold the Home tab to open these settings. A tap on Home works as before.,Tekan lama tab Beranda untuk membuka pengaturan ini. Mengetuk Beranda tetap berfungsi seperti biasa.
-Search instead of Home,Cari sebagai pengganti Beranda
-"The Home tab becomes a search button. Its icon and name say Search, and a tap opens TikTok's search instead of For You. TikTok starts on Inbox, or on Profile when Inbox is hidden, so the feed doesn't play when you open it.","Tab Beranda berubah menjadi tombol pencarian. Ikon dan namanya menjadi Cari, dan ketukan membuka pencarian TikTok, bukan For You. TikTok dibuka di Kotak Masuk, atau di Profil jika Kotak Masuk disembunyikan, sehingga feed tidak diputar saat Anda membukanya."
 Keep For You on a Home tap,Pertahankan Untuk Kamu saat mengetuk Beranda
 Keep For You on a pull down,Pertahankan Untuk Kamu saat tarik ke bawah
 Keep long press from quick sharing,Jangan biarkan tekan lama membagikan cepat
@@ -2105,12 +2103,6 @@ Turn off swipe to reply,Matikan geser untuk membalas
 Swiping a message sideways no longer starts a reply to it. Taps and long presses work as before.,Menggeser pesan ke samping tidak lagi memulai balasan. Ketukan dan tekan lama tetap berfungsi seperti biasa.
 Hide the bottom tab names,Sembunyikan nama tab bawah
 "The words under the bottom tab icons go away. The icons stay, and each tab opens what it always did.","Tulisan di bawah ikon tab bawah hilang. Ikonnya tetap ada, dan setiap tab membuka hal yang sama seperti biasa."
-Home tab name,Nama tab Beranda
-Friends tab name,Nama tab Teman
-Inbox tab name,Nama tab Kotak masuk
-Profile tab name,Nama tab Profil
-Shop tab name,Nama tab Toko
-A name of your own under this tab's icon. Leave it empty to keep TikTok's.,Nama pilihan Anda sendiri di bawah ikon tab ini. Biarkan kosong untuk memakai nama dari TikTok.
 Hide TikTok's wind-down screens,Sembunyikan layar penenang TikTok
 "Stops the bedtime wind-down, the breathing exercise and the daily limit screen TikTok puts over the feed. Works only on accounts TikTok knows belong to adults. Teen accounts, and ones a parent links with Family Pairing, keep them. With Leave when TikTok says time is up on, the daily limit screen still shows so that switch can work.","Menghentikan jeda sebelum tidur, latihan napas, dan layar batas harian yang ditaruh TikTok di atas feed. Hanya berfungsi di akun yang TikTok tahu milik orang dewasa. Akun remaja, dan akun yang dihubungkan orang tua lewat Family Pairing, tetap memilikinya. Saat “Keluar saat TikTok bilang waktunya habis” menyala, layar batas harian tetap muncul agar sakelar itu bisa bekerja."
 Hide Footnotes,Sembunyikan Footnotes
@@ -2250,8 +2242,6 @@ No app on this phone opens web links,Tidak ada aplikasi di ponsel ini yang membu
 "Open Hushfeed settings","Buka pengaturan Hushfeed"
 "Several photos in one comment","Beberapa foto dalam satu komentar"
 "Scrolling comments on videos","Komentar berjalan di atas video"
-"See-through bottom bar","Bilah bawah transparan"
-"Let the video reach the bottom of the screen on the main feed and show the tabs over it with no bar behind them.","Biarkan video di feed utama menjangkau bagian bawah layar dan tampilkan tab di atasnya tanpa bilah di belakangnya."
 "LIVE chat auto-translate","Terjemahan otomatis chat LIVE"
 "The Translate comments button in a LIVE room also needs a Japanese SIM. Turn on Override SIM details in Hushfeed settings > Region, set SIM country preset to Japan, NTT DOCOMO (44010), then restart TikTok.","Tombol Terjemahkan komentar di ruang LIVE juga memerlukan SIM Jepang. Aktifkan Timpa detail SIM di pengaturan Hushfeed > Wilayah, atur Praset negara SIM ke Japan, NTT DOCOMO (44010), lalu mulai ulang TikTok."
 Wide videos TikTok allows it on get an Add one-liner button under the video and a one-liner bar in full screen. Other videos stay the same.,Video lebar yang diizinkan TikTok mendapat tombol untuk menambah komentar satu baris di bawah video dan bilah untuk komentar itu dalam layar penuh. Video lain tetap sama.
@@ -2334,11 +2324,9 @@ Hide coin purchases closed this page,“Sembunyikan pembelian koin” menutup ha
 Hide Balance from the menu your profile's top right button opens. Your coins and gifts stay as they are.,Sembunyikan Saldo dari menu yang dibuka tombol kanan atas di profilmu. Koin dan hadiahmu tetap seperti semula.
 See-through status bar,Bilah status transparan
 "Let the video reach the top of the screen, with the clock and status icons over it. Works on the main feed and on videos you open from search, a profile or your Liked and Favorites. The tabs at the top stay where they are.","Biarkan video menjangkau bagian atas layar, dengan jam dan ikon status di atasnya. Berlaku di feed utama dan pada video yang kamu buka dari pencarian, profil, atau Disukai dan Favorit milikmu. Tab di bagian atas tetap di tempatnya."
-Floating bottom bar,Bilah bawah mengambang
-"Show the main feed's tabs on a rounded, see-through dark pill that floats over the video. Needs See-through bottom bar.","Tampilkan tab feed utama di atas kapsul gelap yang membulat dan transparan, yang mengambang di atas video. Perlu Bilah bawah transparan."
-Liquid glass look,Tampilan kaca cair
-"Draw the main feed's floating pill as glass, lighter and more see-through, with a bright rim along its top edge. Needs Floating bottom bar.","Gambar kapsul mengambang di feed utama sebagai kaca, lebih terang dan lebih transparan, dengan tepi terang di sisi atasnya. Perlu Bilah bawah mengambang."
 Glass lens on the current tab,Lensa kaca di tab saat ini
+Pill width,Lebar kapsul
+"How much of the main feed's width the floating pill takes, folded or unfolded. The tabs move closer together on a narrower pill.","Seberapa besar lebar feed utama yang dipakai kapsul mengambang, saat ponsel dilipat atau dibuka. Tab makin berdekatan pada kapsul yang lebih sempit."
 Pill height,Tinggi kapsul
 Compact,Ringkas
 Standard,Standar
@@ -2350,23 +2338,17 @@ Glass opacity,Kepekatan kaca
 Most see-through,Paling tembus pandang
 More see-through,Lebih tembus pandang
 Frosted,Buram
-"On the main feed, a raised bubble of glass sits behind the tab you're on and slides to the next tab you pick. Works on any bottom bar, with or without Liquid glass look.","Di feed utama, gelembung kaca yang menonjol ada di belakang tab yang sedang kamu buka dan bergeser ke tab berikutnya yang kamu pilih. Berfungsi di bilah bawah mana pun, dengan atau tanpa Tampilan kaca cair."
 Slide across the tabs,Geser di sepanjang tab
-"On the main feed, slide a finger along the tabs and the lens follows it. Let go and that tab opens. Taps and long presses work as before. Needs Glass lens on the current tab.","Di feed utama, geser jari di sepanjang tab dan lensanya ikut. Lepas jari dan tab itu terbuka. Ketuk dan tekan lama tetap seperti biasa. Perlu Lensa kaca di tab saat ini."
 Liquid glass when held,Kaca cair saat ditahan
-"On the main feed, hold a finger on the tabs and the glass lens slides under it and swells, the tab beneath it grows, and they wobble back when you let go. On Android 13 and up the tabs bend at the lens's edge and split into color, and with Blur the video behind the bar so does the video. Needs Glass lens on the current tab.","Di feed utama, tahan jari di tab dan lensa kacanya bergeser ke bawah jari lalu membesar, tab di bawahnya ikut membesar, lalu semuanya bergoyang kembali saat dilepas. Di Android 13 ke atas, tab melengkung di tepi lensa dan terpecah jadi warna, dan dengan Buramkan video di belakang bilah videonya juga. Perlu Lensa kaca di tab saat ini."
 Haptics on the tabs,Getaran di tab
-"On the main feed, a light tick each time the glass lens passes a tab, as it slides after a tap or under your finger. Needs Glass lens on the current tab.","Di feed utama, getaran ringan setiap kali lensa kaca melewati sebuah tab, saat bergeser setelah ketukan atau di bawah jarimu. Perlu Lensa kaca di tab saat ini."
 Haptic style,Gaya getaran
 Short pulse,Denyut singkat
 Phone's click,Klik bawaan HP
 Soft tick,Ketukan lembut
 Full tick,Ketukan penuh
 The tick on the main feed's tabs. Short pulse is one quick tap of the motor. Phone's click is the click your phone makes elsewhere. Soft tick rings a little longer. Full tick is the phone's strongest tick.,Getaran di tab feed utama. Denyut singkat adalah satu ketukan cepat dari motor. Klik bawaan HP adalah klik yang biasa dibuat HP kamu di tempat lain. Ketukan lembut bergetar sedikit lebih lama. Ketukan penuh adalah ketukan terkuat HP kamu.
-Blur strength,Kekuatan blur
 Soft blur,Blur lembut
 Strong blur,Blur kuat
-How much the video behind the glass pill on the main feed is blurred.,Seberapa kuat video di belakang kapsul kaca di feed utama diburamkan.
 Bring back TikTok's translation,Kembalikan terjemahan TikTok
 "Brings back the translation rows on TikTok's Language page, under Settings and privacy, for accounts that only see App language there.","Mengembalikan baris terjemahan di halaman Bahasa TikTok, di Pengaturan dan privasi, untuk akun yang di sana hanya melihat Bahasa aplikasi."
 For accounts TikTok took translation away from. Brings back See translation under video descriptions and in captions. Restart TikTok to see the change.,Untuk akun yang terjemahannya dihapus TikTok. Mengembalikan Lihat terjemahan di bawah deskripsi video dan di teks video. Mulai ulang TikTok untuk melihat perubahannya.
@@ -2423,7 +2405,6 @@ Sort loaded videos on sound pages,Urutkan video yang dimuat di halaman suara
 Same as profile grids,Sama seperti kisi profil
 Sort this grid,Urutkan kisi ini
 Blur the video behind the bar,Buramkan video di belakang bilah
-"Blur the part of the video that sits behind the glass pill on the main feed, so it looks like frosted glass. Needs Liquid glass look and Android 12 and up.","Buramkan bagian video di feed utama yang ada di belakang pil kaca, sehingga terlihat seperti kaca buram. Perlu Tampilan kaca cair dan Android 12 ke atas."
 LIVE recording source,Sumber rekaman LIVE
 Stream only,Hanya siaran
 Screen,Layar
@@ -2681,7 +2662,6 @@ In the menu: %1$s,Di menu: %1$s
 Nothing in the menu.,Tidak ada apa pun di menu.
 Your other feed tabs,Tab feed Anda yang lain
 Hidden feed tabs in the Home menu,Tab feed tersembunyi di menu Beranda
-"Feed tabs you turned off above stay in the Home menu, with no name above the feed. Swiping between the feeds reaches them too. Restart TikTok to apply this.","Tab feed yang Anda matikan di atas tetap ada di menu Beranda, tanpa nama di atas feed. Menggeser antar feed juga sampai ke tab itu. Mulai ulang TikTok agar berlaku."
 Show read receipts,Tampilkan tanda sudah dibaca
 Hushfeed settings,Pengaturan Hushfeed
 Compact long-press menu everywhere,Menu tekan lama ringkas di mana saja
@@ -2782,8 +2762,6 @@ Offer Audio only in LIVE quality,Tawarkan Hanya audio di kualitas LIVE
 Audio only,Hanya audio
 "Adds Audio only to a LIVE's Video quality list. The room plays its sound without the picture, which uses much less data, until you pick another quality or leave. Recording from the stream still saves the video.","Menambahkan Hanya audio ke daftar kualitas video LIVE. Ruang memutar suaranya tanpa gambar, yang jauh lebih hemat data, sampai kamu memilih kualitas lain atau keluar. Merekam dari siaran tetap menyimpan videonya."
 Pick a video quality to record the screen,Pilih kualitas video untuk merekam layar
-Discover in the bottom bar,Temukan di bilah bawah
-"Discover takes the place of Friends in the bottom bar, the way TikTok lays it out in some countries. Your region and your feed stay as they are.","Temukan menggantikan Teman di bilah bawah, seperti tata letak TikTok di beberapa negara. Wilayah dan feed kamu tetap seperti semula."
 "%1$s, new","%1$s, baru"
 Startup message,Pesan pembuka
 Show a message of your own each time TikTok opens.,Tampilkan pesanmu sendiri setiap kali TikTok dibuka.
@@ -2797,10 +2775,7 @@ dialog popup greeting,dialog popup sapaan
 Don't show again,Jangan tampilkan lagi
 Stop the blink under the bar,Hentikan kedipan di bawah bilah
 Pages under the bar,Halaman di bawah bilah
-"If the feed's video blinks as you swipe with See-through bottom bar on, this draws it inside TikTok instead of on a layer of its own. It can use a little more battery. Needs See-through bottom bar.","Jika video berkedip saat Anda menggeser dengan Bilah bawah transparan aktif, ini menggambar video di dalam TikTok, bukan di lapisan tersendiri. Bisa memakai sedikit lebih banyak baterai. Perlu Bilah bawah transparan."
-"Lets Profile, Inbox, Home's Community grid and other pages that stop above the tabs run on under the see-through bar, so they show through it in place of the black or white band. Their last row still scrolls up clear of the tabs. Needs See-through bottom bar.","Membiarkan Profil, Kotak Masuk, kisi Komunitas di Beranda, dan halaman lain yang berhenti di atas tab berlanjut ke bawah bilah transparan, sehingga terlihat melaluinya alih-alih pita hitam atau putih. Baris terakhirnya tetap bisa digulir sampai di atas tab. Perlu Bilah bawah transparan."
 Bend the video at the edges,Lengkungkan video di tepinya
-"The glass pill's edges bend the blurred feed video behind them, like the rim of real glass, and its colors come through a little richer. Needs Blur the video behind the bar and Android 13 and up.","Tepi pil kaca melengkungkan video buram di belakangnya, seperti tepi kaca sungguhan, dan warnanya tampil sedikit lebih kaya. Perlu Buramkan video di belakang bilah dan Android 13 ke atas."
 Hide On this day,Sembunyikan On this day
 "The On this day memory at the front of the stories tray goes, and the stories after it move into its place. Nothing is deleted.","Kenangan On this day di awal deret Story hilang, dan Story setelahnya mengisi tempatnya. Tidak ada yang dihapus."
 Hide profile pictures in comments,Sembunyikan foto profil di komentar
@@ -2846,7 +2821,6 @@ Drag handle and jump buttons on grids,Pegangan seret dan tombol lompat di kisi
 Top,Atas
 End,Akhir
 Bottom bar icons,Ikon bilah bawah
-"TikTok tests more than one set of icons for the bottom bar. Pick one here, or leave it to TikTok.","TikTok menguji beberapa set ikon untuk bilah bawah. Pilih salah satu di sini, atau biarkan TikTok yang memilih."
 New style 1,Gaya baru 1
 New style 2,Gaya baru 2
 Bottom bar height,Tinggi bilah bawah
@@ -3299,8 +3273,6 @@ Stopped. Something opened over the list.,Berhenti. Ada yang terbuka di atas daft
 Stopped because you left the list,Berhenti karena kamu keluar dari daftar
 Stopped. TikTok asked for a check.,Berhenti. TikTok meminta verifikasi.
 Stopped. TikTok showed an error.,Berhenti. TikTok menampilkan galat.
-Community in the bottom bar,Komunitas di bilah bawah
-"Community leaves the tabs at the top of the feed and gets a button in the bottom bar, with TikTok's own icon for it. TikTok only lets it sit in the second spot, so it takes the place of Friends or Discover there.","Komunitas keluar dari tab di bagian atas feed dan mendapat tombol di bilah bawah, dengan ikon TikTok sendiri. TikTok hanya mengizinkannya di posisi kedua, jadi di sana Komunitas mengambil tempat Teman atau Temukan."
 Leave out of the Inbox badge,Jangan hitung di lencana Kotak Masuk
 Pick which notifications the Inbox badge and the bubble over it don't count. They still show in your Inbox. This applies the next time a count comes in.,Pilih notifikasi yang tidak dihitung oleh lencana Kotak Masuk dan gelembung di atasnya. Notifikasi itu tetap muncul di Kotak Masuk. Ini berlaku saat hitungan berikutnya masuk.
 System and other notices,Notifikasi sistem dan lainnya
@@ -3325,9 +3297,7 @@ Hide the quick comment bar,Sembunyikan bilah komentar cepat
 Hide Not interested,Sembunyikan Tidak tertarik
 "Removes Not interested from the share sheet, so a stray press can't change your For You feed.","Menghapus Tidak tertarik dari menu bagikan, agar ketukan tidak sengaja tidak mengubah feed Untuk Kamu."
 Light the glass rim,Terangi tepi kaca
-"Light the main feed's glass pill from the top left, so its rim shines on the curve facing the light and stays faint where it turns away, in place of the plain bright line along the top. Needs Liquid glass look and Android 13 and up.","Terangi pil kaca di feed utama dari kiri atas, sehingga tepinya berkilau di lengkungan yang menghadap cahaya dan tetap redup di bagian yang membelakanginya, menggantikan garis terang biasa di sisi atas. Perlu Tampilan kaca cair dan Android 13 ke atas."
 Glass bar motion,Gerakan bilah kaca
-"The main feed's glass pill swells a little when you press and hold anywhere on it, lighting up under your finger, and squishes while the feed scrolls, then springs back. Needs Liquid glass look and Android 13 and up.","Pil kaca di feed utama sedikit membesar saat kamu menekan lama di mana saja di atasnya, menyala di bawah jarimu, dan memipih saat feed digulir, lalu kembali seperti semula. Perlu Tampilan kaca cair dan Android 13 ke atas."
 See-through lock prompt,Petunjuk kunci tembus pandang
 "Draws the prompt to pull down and lock the hold speed like the floating bottom bar, a dark see-through pill, so the video shows behind it. It still turns white once letting go locks.","Menggambar petunjuk tarik ke bawah untuk mengunci kecepatan tahan seperti bilah bawah mengambang, pil gelap tembus pandang, sehingga video terlihat di belakangnya. Petunjuk tetap berubah putih saat melepas akan mengunci."
 Comment panel side,Sisi panel komentar
@@ -3337,8 +3307,6 @@ Left,Kiri
 Comment panel width,Lebar panel komentar
 "How much of the window's width the comments take while they're beside the video. Use 0 for TikTok's width, or %1$d to %2$d percent. Restart TikTok to apply this.","Seberapa banyak lebar jendela yang dipakai komentar saat berada di samping video. Gunakan 0 untuk lebar dari TikTok, atau %1$d sampai %2$d persen. Mulai ulang TikTok agar berlaku."
 TikTok's width,Lebar dari TikTok
-Search in the bottom bar,Pencarian di bilah bawah
-"Adds a Search tab after your last bottom tab. A tap opens TikTok's search, and Home, Friends, Inbox and Profile stay where they are. Search instead of Home replaces it while that's on.","Menambahkan tab Pencarian setelah tab bawah terakhir Anda. Ketukan membuka pencarian TikTok, dan Beranda, Teman, Kotak Masuk, serta Profil tetap di tempatnya. Cari sebagai pengganti Beranda menggantikannya selama itu aktif."
 Show likes on stories,Tampilkan suka di story
 "Show the like count under the like button on someone else's story, when TikTok sends it. Your own like adds to it.","Menampilkan jumlah suka di bawah tombol suka pada story orang lain, saat TikTok mengirimkan jumlahnya. Suka dari Anda juga ikut dihitung."
 Allow playlists,Izinkan playlist
@@ -3593,10 +3561,7 @@ On,Hidup
 "Picture: %1$s, %2$s, then %3$s","Gambar: %1$s, %2$s, lalu %3$s"
 Show settings by category,Tampilkan pengaturan per kategori
 Show categories as rows,Tampilkan kategori sebagai baris
-Extra button in the bottom bar,Tombol tambahan di bilah bawah
-"One more button after your last bottom tab. A tap opens the TikTok page picked here, and your other tabs stay where they are.","Satu tombol lagi setelah tab bawah terakhir Anda. Ketuk untuk membuka halaman TikTok yang dipilih di sini, dan tab lainnya tetap di tempatnya."
 Watch history,Riwayat tontonan
-Settings and privacy,Pengaturan dan privasi
 History,Riwayat
 TikTok didn't open that page,TikTok tidak membuka halaman itu
 Vehicle motion cues,Isyarat gerakan kendaraan
@@ -4131,8 +4096,6 @@ Collapse the bottom bar,Ciutkan bilah bawah
 "Tap a small arrow beside Profile to slide the bottom bar away, on the feed and on every other tab. What's on the page moves down into the bar's place. The arrow brings the bar back.","Ketuk panah kecil di samping Profil untuk menggeser bilah bawah hingga hilang, di feed dan di setiap tab lain. Isi halaman turun ke tempat bilah. Panah itu mengembalikan bilah."
 Hide the bottom bar,Sembunyikan bilah bawah
 Show the bottom bar,Tampilkan bilah bawah
-Shop in the bottom bar,Toko di bilah bawah
-"Shop takes the second spot in the bottom bar, in place of Friends, Discover or Community. What it shows is up to TikTok Shop, so it can be empty in a country that doesn't have it.","Toko menempati posisi kedua di bilah bawah, menggantikan Teman, Temukan, atau Komunitas. Isinya ditentukan TikTok Shop, jadi bisa kosong di negara yang tidak memilikinya."
 "Hide film, show and game tags","Sembunyikan tag film, serial, dan game"
 "Hide the tags above a video's description that name the film, series, anime, book, podcast or game it's about. Location labels and effect tags have their own switches.","Sembunyikan tag di atas deskripsi video yang menyebut film, serial, anime, buku, podcast, atau game yang dibahasnya. Label lokasi dan tag efek punya tombolnya sendiri."
 transparent navigation bar transparent bottom bar translucent bar,bilah navigasi transparan bilah bawah transparan bilah tembus pandang
@@ -4237,7 +4200,6 @@ Videos under the bar,Video di bawah bilah
 All go under,Semua masuk ke bawah
 Only ones that fill the screen,Hanya yang memenuhi layar
 None go under,Tidak ada yang masuk ke bawah
-"Which videos run on under the see-through bar on the main feed. Only ones that fill the screen keeps a shorter video between the status bar and the tabs, the way TikTok shows it on an iPhone. None go under leaves every video where a solid bar has it, and only the bar turns see-through. Needs See-through bottom bar.","Video mana di feed utama yang berlanjut ke bawah bilah transparan. ""Hanya yang memenuhi layar"" menjaga video yang lebih pendek tetap di antara bilah status dan tab, seperti yang ditampilkan TikTok di iPhone. ""Tidak ada yang masuk ke bawah"" membiarkan setiap video di tempatnya seperti dengan bilah biasa, dan hanya bilahnya yang jadi transparan. Perlu Bilah bawah transparan."
 "Hide the Promote banner, bubble and button on videos you posted, the Promote prompt TikTok shows right after you post, and Increase views in their share sheet.","Sembunyikan banner, gelembung, dan tombol Promote di video yang kamu posting, ajakan Promote yang ditampilkan TikTok tepat setelah kamu memposting, serta tombol Promote di menu bagikannya."
 Live Photo stories save as,Simpan story foto live sebagai
 Still only,Hanya gambar diam
@@ -4322,3 +4284,44 @@ Check the base URL and model. Using TikTok.,Periksa URL dasar dan model. Memakai
 Translator error %1$s. Using TikTok.,Galat penerjemah %1$s. Memakai TikTok.
 Unreadable translation. Using TikTok.,Terjemahan tak terbaca. Memakai TikTok.
 Translator didn't answer. Using TikTok.,Penerjemah tidak menjawab. Memakai TikTok.
+Behavior,Perilaku
+"Feed tabs you turned off stay in the Home menu, with no name above the feed. Swiping between the feeds reaches them too. Restart TikTok to apply this.","Tab feed yang Anda matikan tetap ada di menu Beranda, tanpa nama di atas feed. Menggeser antar feed juga sampai ke tab itu. Mulai ulang TikTok agar berlaku."
+Modify bottom bar,Ubah bilah bawah
+Pick the buttons on TikTok's bottom bar and put them in your order.,Pilih tombol di bilah bawah TikTok dan susun sesuai urutanmu.
+On the bar: %1$s,Di bilah: %1$s
+Hold a button and drag it onto the bar. Drag it back up to take it off.,Tahan tombol lalu seret ke bilah. Seret kembali ke atas untuk melepasnya.
+Your bottom bar,Bilah bawahmu
+"TikTok has one spot for Friends, Discover, Community and Shop. This takes the place of %1$s.","TikTok punya satu tempat untuk Teman, Temukan, Komunitas, dan Toko. Ini menggantikan %1$s."
+"Shows on Home and Friends, where the videos are.","Muncul di Beranda dan Teman, tempat video berada."
+Community,Komunitas
+Favorite video,Favoritkan video
+Add to the bar,Tambahkan ke bilah
+Take off the bar,Lepas dari bilah
+Saving isn't available for this video,Video ini tidak bisa disimpan
+Sharing isn't available for this video,Video ini tidak bisa dibagikan
+Rename,Ganti nama
+Rename %1$s,Ganti nama %1$s
+Tap a button to change its name.,Ketuk tombol untuk mengganti namanya.
+TikTok shows no name under this button.,TikTok tidak menampilkan nama di bawah tombol ini.
+Keep Profile or Settings on the bar. They lead back to these settings.,Biarkan Profil atau Setelan di bilah. Dari situ kamu bisa kembali ke setelan ini.
+Home has to stay on the bar. You can still move it.,Beranda harus tetap di bilah. Kamu masih bisa memindahkannya.
+"On the main feed, a raised bubble of glass sits behind the tab you're on and slides to the next tab you pick.","Di feed utama, gelembung kaca yang menonjol ada di belakang tab yang sedang kamu buka dan bergeser ke tab berikutnya yang kamu pilih."
+"On the main feed, slide a finger along the tabs and the lens follows it. Let go and that tab opens. Taps and long presses work as before.","Di feed utama, geser jari di sepanjang tab dan lensanya ikut. Lepas jari dan tab itu terbuka. Ketuk dan tekan lama tetap seperti biasa."
+"On the main feed, hold a finger on the tabs and the glass lens slides under it and swells, the tab beneath it grows, and they wobble back when you let go. On Android 13 and up the tabs bend at the lens's edge and split into color, and with Blur the video behind the bar so does the video.","Di feed utama, tahan jari di tab dan lensa kacanya bergeser ke bawah jari lalu membesar, tab di bawahnya ikut membesar, lalu semuanya bergoyang kembali saat dilepas. Di Android 13 ke atas, tab melengkung di tepi lensa dan terpecah jadi warna, dan dengan Buramkan video di belakang bilah videonya juga."
+"On the main feed, a light tick each time the glass lens passes a tab, as it slides after a tap or under your finger.","Di feed utama, getaran ringan setiap kali lensa kaca melewati sebuah tab, saat bergeser setelah ketukan atau di bawah jarimu."
+"Blur the part of the video that sits behind the glass pill on the main feed, so it looks like frosted glass.","Buramkan bagian video di feed utama yang ada di belakang pil kaca, sehingga terlihat seperti kaca buram."
+"If the feed's video blinks as you swipe, this draws it inside TikTok instead of on a layer of its own. It can use a little more battery.","Jika video berkedip saat Anda menggeser dengan Bilah bawah transparan aktif, ini menggambar video di dalam TikTok, bukan di lapisan tersendiri. Bisa memakai sedikit lebih banyak baterai."
+"Lets Profile, Inbox, Home's Community grid and other pages that stop above the tabs run on under the see-through bar, so they show through it in place of the black or white band. Their last row still scrolls up clear of the tabs.","Membiarkan Profil, Kotak Masuk, kisi Komunitas di Beranda, dan halaman lain yang berhenti di atas tab berlanjut ke bawah bilah transparan, sehingga terlihat melaluinya alih-alih pita hitam atau putih. Baris terakhirnya tetap bisa digulir sampai di atas tab."
+"The glass pill's edges bend the blurred feed video behind them, like the rim of real glass, and its colors come through a little richer.","Tepi pil kaca melengkungkan video buram di belakangnya, seperti tepi kaca sungguhan, dan warnanya tampil sedikit lebih kaya."
+"Light the main feed's glass pill from the top left, so its rim shines on the curve facing the light and stays faint where it turns away, in place of the plain bright line along the top.","Terangi pil kaca di feed utama dari kiri atas, sehingga tepinya berkilau di lengkungan yang menghadap cahaya dan tetap redup di bagian yang membelakanginya, menggantikan garis terang biasa di sisi atas."
+"The main feed's glass pill swells a little when you press and hold anywhere on it, lighting up under your finger, and squishes while the feed scrolls, then springs back.","Pil kaca di feed utama sedikit membesar saat kamu menekan lama di mana saja di atasnya, menyala di bawah jarimu, dan memipih saat feed digulir, lalu kembali seperti semula."
+"Which videos run on under the see-through bar on the main feed. Only ones that fill the screen keeps a shorter video between the status bar and the tabs, the way TikTok shows it on an iPhone. None go under leaves every video where a solid bar has it, and only the bar turns see-through.","Video mana di feed utama yang berlanjut ke bawah bilah transparan. ""Hanya yang memenuhi layar"" menjaga video yang lebih pendek tetap di antara bilah status dan tab, seperti yang ditampilkan TikTok di iPhone. ""Tidak ada yang masuk ke bawah"" membiarkan setiap video di tempatnya seperti dengan bilah biasa, dan hanya bilahnya yang jadi transparan."
+Bottom bar appearance,Tampilan bilah bawah
+Pick how TikTok's bottom bar looks and see it change as you go.,Pilih tampilan bilah bawah TikTok dan lihat perubahannya langsung.
+Bar style,Gaya bilah
+See-through,Tembus pandang
+Floating,Mengambang
+Glass,Kaca
+Size and names,Ukuran dan nama
+Highlight,Sorotan
+Behind the bar,Di balik bilah

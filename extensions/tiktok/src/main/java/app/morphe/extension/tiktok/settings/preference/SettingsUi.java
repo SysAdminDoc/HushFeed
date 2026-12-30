@@ -1541,13 +1541,14 @@ public final class SettingsUi {
     }
 
     private static void constrainDialogWindow(Dialog dialog, Window window) {
-        int screenWidth = dialog.getContext().getResources().getDisplayMetrics().widthPixels;
-        int horizontalMargins = dp(dialog.getContext(), 32);
-        int maxWidth = dp(dialog.getContext(), 560);
+        window.setLayout(dialogWidth(dialog.getContext()), WindowManager.LayoutParams.WRAP_CONTENT);
+    }
+
+    static int dialogWidth(Context context) {
+        int screenWidth = context.getResources().getDisplayMetrics().widthPixels;
         // No 280dp floor: on a phone narrower than 312dp, or at a large display size, it pushed
         // the panel's edges off the screen.
-        int width = Math.min(maxWidth, screenWidth - horizontalMargins);
-        window.setLayout(width, WindowManager.LayoutParams.WRAP_CONTENT);
+        return Math.min(dp(context, 560), screenWidth - dp(context, 32));
     }
 
     private static void makeDialogPanelsTransparent(View root, Context context) {

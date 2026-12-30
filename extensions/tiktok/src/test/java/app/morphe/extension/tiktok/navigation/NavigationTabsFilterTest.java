@@ -7,6 +7,7 @@ import static org.junit.Assert.assertTrue;
 
 import app.morphe.extension.shared.Utils;
 import app.morphe.extension.tiktok.settings.Settings;
+import app.morphe.extension.tiktok.settings.SettingsStatus;
 
 import java.util.Arrays;
 import java.util.List;
@@ -126,6 +127,15 @@ public class NavigationTabsFilterTest {
         Settings.BOTTOM_NAVIGATION.save(false);
         assertSame("the top filter off leaves Lite's list as it was", top, NavigationTabsFilter.filterLiteTopTabs(top, "L"));
         assertSame("the bottom filter off leaves Lite's list as it was", bottom, NavigationTabsFilter.filterLiteBottomTabs(bottom, "L"));
+        Settings.BOTTOM_BAR_REMOVED.save("EXPLORE");
+        SettingsStatus.liteFeedTabsEnabled = true;
+        try {
+            assertSame("a backup from TikTok's editor takes nothing off Lite's bar", bottom,
+                    NavigationTabsFilter.filterLiteBottomTabs(bottom, "L"));
+        } finally {
+            SettingsStatus.liteFeedTabsEnabled = false;
+            Settings.BOTTOM_BAR_REMOVED.resetToDefault();
+        }
     }
 
     @Test public void theCornerLiveButtonComesBackOnlyWhenTheFilterTookTikToksLiveTab() {

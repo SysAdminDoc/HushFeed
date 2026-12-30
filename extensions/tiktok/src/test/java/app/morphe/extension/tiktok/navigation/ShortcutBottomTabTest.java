@@ -1,6 +1,5 @@
 package app.morphe.extension.tiktok.navigation;
 
-import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNotSame;
@@ -21,7 +20,6 @@ import app.morphe.extension.shared.settings.PausedProcess;
 import app.morphe.extension.tiktok.blockauthor.FeedVisibility;
 import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.settings.SettingsStatus;
-import app.morphe.extension.tiktok.settings.preference.categories.FeedNavigationPreferenceCategory;
 
 import org.junit.After;
 import org.junit.Before;
@@ -44,11 +42,6 @@ import org.robolectric.util.ReflectionHelpers;
 public class ShortcutBottomTabTest {
     private static final int HOME_ID = 0x7f0a4b89;
 
-    /** A settings page to build Feed tabs' rows on. */
-    @SuppressWarnings("deprecation")
-    public static class Host extends android.preference.PreferenceFragment {
-    }
-
     private ActivityController<Activity> owner;
     private Activity activity;
     private LinearLayout bar;
@@ -57,6 +50,7 @@ public class ShortcutBottomTabTest {
     private SearchInsteadOfHomeTest.FakeTab profile;
 
     @Before public void setUp() {
+        Utils.setContext(RuntimeEnvironment.getApplication());
         HomeTabSettingsShortcut.resetForTests();
         ReflectionHelpers.setStaticField(SettingsStatus.class, "feedNavigationEnabled", true);
         owner = Robolectric.buildActivity(Activity.class).setup().visible();
@@ -142,26 +136,16 @@ public class ShortcutBottomTabTest {
         }
     }
 
-    @SuppressWarnings("deprecation")
-    @Test public void itsChoiceSitsUnderSearchInTheBottomBar() {
-        android.preference.PreferenceFragment host = new Host();
-        activity.getFragmentManager().beginTransaction().add(host, "host").commitNow();
-        android.preference.PreferenceScreen screen = host.getPreferenceManager().createPreferenceScreen(activity);
-        FeedNavigationPreferenceCategory page = new FeedNavigationPreferenceCategory(activity, screen);
-        int search = -1;
-        int button = -1;
-        for (int i = 0; i < page.getPreferenceCount(); i++) {
-            String key = page.getPreference(i).getKey();
-            if (Settings.SEARCH_BOTTOM_TAB.key.equals(key)) search = i;
-            if (Settings.BOTTOM_SHORTCUT_TAB.key.equals(key)) button = i;
-        }
-        assertTrue("Feed tabs has no row for the extra button", button >= 0);
-        assertEquals("the row isn't right under Search in the bottom bar", search + 1, button);
-        android.preference.ListPreference row = (android.preference.ListPreference) page.getPreference(button);
-        assertArrayEquals(new CharSequence[]{ShortcutBottomTab.OFF, ShortcutBottomTab.WATCH_HISTORY,
-                ShortcutBottomTab.ACTIVITY_CENTER, ShortcutBottomTab.FAVORITES, ShortcutBottomTab.TIKTOK_SETTINGS},
-                row.getEntryValues());
-        assertEquals("None", String.valueOf(row.getEntries()[0]));
+    @Test public void everyPageCanBeOnTheBarAtOnce() {
+        Settings.BOTTOM_SHORTCUT_TAB.save(ShortcutBottomTab.FAVORITES + "," + ShortcutBottomTab.WATCH_HISTORY);
+        installAndResume();
+        assertEquals(5, bar.getChildCount());
+        assertEquals("Favorites", String.valueOf(bar.getChildAt(3).getContentDescription()));
+        assertEquals("History", String.valueOf(bar.getChildAt(4).getContentDescription()));
+        View favorites = bar.getChildAt(3);
+        layoutPass();
+        assertSame("the buttons were made again with nothing changed", favorites, bar.getChildAt(3));
+        assertEquals(5, bar.getChildCount());
     }
 
     @Test public void favoritesAndSettingsOpenThroughTikToksOwnRouter() {

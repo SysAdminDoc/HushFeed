@@ -21,6 +21,7 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
+import org.robolectric.RuntimeEnvironment;
 import org.robolectric.android.controller.ActivityController;
 import org.robolectric.annotation.Config;
 import org.robolectric.util.ReflectionHelpers;
@@ -42,6 +43,7 @@ public class InboxTabReadReceiptsTest {
     private final List<String> toasts = new ArrayList<>();
 
     @Before public void setUp() {
+        Utils.setContext(RuntimeEnvironment.getApplication());
         HomeTabSettingsShortcut.resetForTests();
         ReflectionHelpers.setStaticField(SettingsStatus.class, "feedNavigationEnabled", true);
         ReflectionHelpers.setStaticField(SettingsStatus.class, "hideReadReceiptsEnabled", true);

@@ -320,6 +320,11 @@ final class RowMarks {
         });
     }
 
+    /** Puts the "?" badge after a switch's title in a dialog, as a settings page does. */
+    static void help(View row, TextView title, CharSequence description, String key) {
+        badge(row, title, title.getText(), description, key, ScreenColors.current());
+    }
+
     /** The badge's tap target, in dp each way: Android's 48 dp minimum. */
     static final int TARGET_DP = 48;
 

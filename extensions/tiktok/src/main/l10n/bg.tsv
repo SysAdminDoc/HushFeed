@@ -463,8 +463,6 @@ Disable	Изключи
 Stop analytics and tracking	Спиране на анализите и проследяването
 Long-press Home for Hushfeed settings	Дълго натискане на „Начало“ за настройките на Hushfeed
 Press and hold the Home tab to open these settings. A tap on Home works as before.	Натисни и задръж раздела „Начало“, за да отвориш тези настройки. Докосването на „Начало“ работи както преди.
-Search instead of Home	Търсене вместо „Начало“
-The Home tab becomes a search button. Its icon and name say Search, and a tap opens TikTok's search instead of For You. TikTok starts on Inbox, or on Profile when Inbox is hidden, so the feed doesn't play when you open it.	Разделът „Начало“ става бутон за търсене. Иконата и името му показват „Търсене“, а докосването отваря търсенето на TikTok вместо „За вас“. TikTok се отваря на „Входящи“ или на „Профил“, когато „Входящи“ е скрит, така че лентата не тръгва, когато го отвориш.
 Keep For You on a Home tap	Оставане на „За вас“ при докосване на „Начало“
 Keep For You on a pull down	Оставане на „За вас“ при плъзгане надолу
 Keep long press from quick sharing	Без бързо споделяне при дълго натискане
@@ -2168,12 +2166,6 @@ Turn off swipe to reply	Изключване на отговора с плъзг
 Swiping a message sideways no longer starts a reply to it. Taps and long presses work as before.	Плъзгането на съобщение настрани вече не започва отговор към него. Докосванията и дългите натискания работят както преди.
 Hide the bottom tab names	Скриване на имената на долните раздели
 The words under the bottom tab icons go away. The icons stay, and each tab opens what it always did.	Надписите под иконите на долните раздели изчезват. Иконите остават и всеки раздел отваря същото като преди.
-Home tab name	Име на раздела „Начало“
-Friends tab name	Име на раздела „Приятели“
-Inbox tab name	Име на раздела „Входящи“
-Profile tab name	Име на раздела „Профил“
-Shop tab name	Име на раздела Shop
-A name of your own under this tab's icon. Leave it empty to keep TikTok's.	Твое име под иконата на този раздел. Остави го празно, за да запазиш името от TikTok.
 Hide TikTok's wind-down screens	Скриване на екраните на TikTok за отпускане преди сън
 Stops the bedtime wind-down, the breathing exercise and the daily limit screen TikTok puts over the feed. Works only on accounts TikTok knows belong to adults. Teen accounts, and ones a parent links with Family Pairing, keep them. With Leave when TikTok says time is up on, the daily limit screen still shows so that switch can work.	Спира екрана за отпускане преди сън, дихателното упражнение и екрана за дневния лимит, които TikTok слага върху лентата. Работи само при акаунти, за които TikTok знае, че са на пълнолетни. Тийнейджърските акаунти и тези, които родител е свързал чрез „Семейно сдвояване“, ги запазват. Когато е включено „Излизане, когато TikTok каже, че времето е изтекло“, екранът за дневния лимит пак се показва, за да може този превключвател да работи.
 Hide Footnotes	Скриване на „Бележки под линия“
@@ -2322,8 +2314,6 @@ Hushfeed	Hushfeed
 Open Hushfeed settings	Отвори настройките на Hushfeed
 Several photos in one comment	Няколко снимки в един коментар
 Scrolling comments on videos	Превъртащи се коментари върху видеата
-See-through bottom bar	Прозрачна долна лента
-Let the video reach the bottom of the screen on the main feed and show the tabs over it with no bar behind them.	Позволява на видеото да стига до долния край на екрана в основната лента и показва разделите върху него без лента зад тях.
 LIVE chat auto-translate	Автоматичен превод на LIVE чата
 
 The Translate comments button in a LIVE room also needs a Japanese SIM. Turn on Override SIM details in Hushfeed settings > Region, set SIM country preset to Japan, NTT DOCOMO (44010), then restart TikTok.	Бутонът „Превод на коментарите“ в LIVE стая изисква и японска SIM. Включи „Замяна на данните за SIM“ в настройките на Hushfeed > Регион, задай „Готова настройка за държава на SIM“ на Япония, NTT DOCOMO (44010) и после рестартирай TikTok.
@@ -2407,11 +2397,9 @@ Close TikTok's Get Coins page and its coin package sheets as they open, so no co
 Hide Balance from the menu your profile's top right button opens. Your coins and gifts stay as they are.	Скрива „Баланс“ от менюто, което отваря бутонът горе вдясно в профила ти. Монетите и подаръците ти остават както са.
 See-through status bar	Прозрачна лента на състоянието
 Let the video reach the top of the screen, with the clock and status icons over it. Works on the main feed and on videos you open from search, a profile or your Liked and Favorites. The tabs at the top stay where they are.	Позволява на видеото да стига до горния край на екрана, с часовника и иконите за състояние върху него. Работи в основната лента и във видеата, които отваряш от търсенето, от профил или от „Харесани“ и „Любими“. Разделите горе остават на мястото си.
-Floating bottom bar	Плаваща долна лента
-Show the main feed's tabs on a rounded, see-through dark pill that floats over the video. Needs See-through bottom bar.	Показва разделите на основната лента върху заоблена, прозрачна тъмна капсула, която се носи над видеото. Изисква „Прозрачна долна лента“.
-Liquid glass look	Вид „течно стъкло“
-Draw the main feed's floating pill as glass, lighter and more see-through, with a bright rim along its top edge. Needs Floating bottom bar.	Рисува плаващата капсула на основната лента като стъкло, по-светла и по-прозрачна, с ярък ръб по горния край. Изисква „Плаваща долна лента“.
 Glass lens on the current tab	Стъклена леща върху текущия раздел
+Pill width	Ширина на капсулата
+How much of the main feed's width the floating pill takes, folded or unfolded. The tabs move closer together on a narrower pill.	Каква част от ширината на основната лента заема плаващата капсула, при сгънат или разгънат телефон. При по-тясна капсула разделите са по-близо един до друг.
 Pill height	Височина на капсулата
 Compact	Компактна
 Standard	Стандартна
@@ -2423,23 +2411,17 @@ Glass opacity	Плътност на стъклото
 Most see-through	Най-прозрачна
 More see-through	По-прозрачна
 Frosted	Матирана
-On the main feed, a raised bubble of glass sits behind the tab you're on and slides to the next tab you pick. Works on any bottom bar, with or without Liquid glass look.	В основната лента изпъкнало стъклено балонче стои зад раздела, в който си, и се плъзга към следващия раздел, който избереш. Работи с всяка долна лента, независимо дали е включен „Вид „течно стъкло““.
 Slide across the tabs	Плъзгане по разделите
-On the main feed, slide a finger along the tabs and the lens follows it. Let go and that tab opens. Taps and long presses work as before. Needs Glass lens on the current tab.	В основната лента плъзни пръст по разделите и лещата го следва. Пусни и този раздел се отваря. Докосванията и дългите натискания работят както преди. Изисква „Стъклена леща върху текущия раздел“.
 Liquid glass when held	Течно стъкло при задържане
-On the main feed, hold a finger on the tabs and the glass lens slides under it and swells, the tab beneath it grows, and they wobble back when you let go. On Android 13 and up the tabs bend at the lens's edge and split into color, and with Blur the video behind the bar so does the video. Needs Glass lens on the current tab.	В основната лента задръж пръст върху разделите и стъклената леща се плъзга под него и се издува, разделът под нея се уголемява, а когато пуснеш, се връщат с поклащане. На Android 13 и по-нов разделите се извиват по ръба на лещата и се разлагат на цветове, а при включено „Размазване на видеото зад лентата“ същото става и с видеото. Изисква „Стъклена леща върху текущия раздел“.
 Haptics on the tabs	Вибрация при разделите
-On the main feed, a light tick each time the glass lens passes a tab, as it slides after a tap or under your finger. Needs Glass lens on the current tab.	В основната лента прави лека вибрация всеки път, когато стъклената леща мине през раздел, докато се плъзга след докосване или под пръста ти. Изисква „Стъклена леща върху текущия раздел“.
 Haptic style	Вид на вибрацията
 Short pulse	Кратък импулс
 Phone's click	Щракването на телефона
 Soft tick	Меко щракване
 Full tick	Пълно щракване
 The tick on the main feed's tabs. Short pulse is one quick tap of the motor. Phone's click is the click your phone makes elsewhere. Soft tick rings a little longer. Full tick is the phone's strongest tick.	Вибрацията при разделите на основната лента. „Кратък импулс“ е едно бързо потупване на мотора. „Щракването на телефона“ е щракването, което телефонът ти прави другаде. „Меко щракване“ трае малко по-дълго. „Пълно щракване“ е най-силното щракване на телефона.
-Blur strength	Сила на размазването
 Soft blur	Леко размазване
 Strong blur	Силно размазване
-How much the video behind the glass pill on the main feed is blurred.	Колко се размазва видеото зад стъклената капсула в основната лента.
 # context: a switch on the Comments page. Language, Settings and privacy and App language are TikTok's own labels: its language page, the menu that page sits in, and the page's first row
 Bring back TikTok's translation	Връщане на превода на TikTok
 Brings back the translation rows on TikTok's Language page, under Settings and privacy, for accounts that only see App language there.	Връща редовете за превод на страницата „Език“ на TikTok в „Настройки и поверителност“ при акаунти, които виждат там само „Език на приложението“.
@@ -2495,7 +2477,6 @@ Sorts the videos on a sound's page the same way, loading up to %1$s of them whil
 Same as profile grids	Като в мрежите на профилите
 Sort this grid	Сортирай тази мрежа
 Blur the video behind the bar	Размазване на видеото зад лентата
-Blur the part of the video that sits behind the glass pill on the main feed, so it looks like frosted glass. Needs Liquid glass look and Android 12 and up.	Размазва частта от видеото зад стъклената капсула в основната лента, така че да прилича на матово стъкло. Изисква „Вид „течно стъкло““ и Android 12 или по-нов.
 LIVE recording source	Източник на LIVE записа
 Stream only	Само потока
 Screen	Екран
@@ -2765,7 +2746,6 @@ In the menu: %1$s	В менюто: %1$s
 Nothing in the menu.	Нищо в менюто.
 Your other feed tabs	Другите ти раздели в лентата
 Hidden feed tabs in the Home menu	Скритите раздели на лентата в менюто на „Начало“
-Feed tabs you turned off above stay in the Home menu, with no name above the feed. Swiping between the feeds reaches them too. Restart TikTok to apply this.	Разделите на лентата, които изключи по-горе, остават в менюто на „Начало“, без име над лентата. До тях се стига и с плъзгане между лентите. Рестартирай TikTok, за да се приложи това.
 Show read receipts	Показване на потвържденията за прочитане
 Hushfeed settings	Настройки на Hushfeed
 Compact long-press menu everywhere	Компактно меню при дълго натискане навсякъде
@@ -2869,9 +2849,6 @@ Offer Audio only in LIVE quality	Предлагане на „Само ауди�
 Audio only	Само аудио
 Adds Audio only to a LIVE's Video quality list. The room plays its sound without the picture, which uses much less data, until you pick another quality or leave. Recording from the stream still saves the video.	Добавя „Само аудио“ към списъка „Качество на видеото“ в LIVE. Стаята пуска само звука си без картина, което хаби много по-малко данни, докато не избереш друго качество или не излезеш. Записът от потока пак запазва видеото.
 Pick a video quality to record the screen	Избери качество на видеото, за да запишеш екрана
-Discover in the bottom bar	„Откриване“ в долната лента
-Discover takes the place of Friends in the bottom bar, the way TikTok lays it out in some countries. Your region and your feed stay as they are.	„Откриване“ заема мястото на „Приятели“ в долната лента, както TikTok го подрежда в някои държави. Регионът и лентата ти остават същите.
-# context: what screen readers say for a setting an update added, next to its blue dot; %1$s is the setting's title (#349)
 %1$s, new	%1$s, ново
 Startup message	Съобщение при стартиране
 Show a message of your own each time TikTok opens.	Показва твое собствено съобщение всеки път, когато TikTok се отвори.
@@ -2888,11 +2865,8 @@ Don't show again	Не показвай повече
 # context: a switch under See-through bottom bar; it stops the video blinking as it slides under the clear tab bar
 Stop the blink under the bar	Спиране на премигването под лентата
 Pages under the bar	Страници под лентата
-If the feed's video blinks as you swipe with See-through bottom bar on, this draws it inside TikTok instead of on a layer of its own. It can use a little more battery. Needs See-through bottom bar.	Ако видеото в лентата премигва, когато плъзгаш с включена „Прозрачна долна лента“, това го изобразява вътре в TikTok вместо на отделен слой. Може да харчи малко повече батерия. Изисква „Прозрачна долна лента“.
-Lets Profile, Inbox, Home's Community grid and other pages that stop above the tabs run on under the see-through bar, so they show through it in place of the black or white band. Their last row still scrolls up clear of the tabs. Needs See-through bottom bar.	Позволява профилът, входящите, мрежата „Общност“ в Начало и другите страници, които свършват над разделите, да продължат под прозрачната лента, така че да прозират през нея вместо черната или бялата ивица. Последният ред пак може да се превърти над разделите. Изисква „Прозрачна долна лента“.
 # context: a switch under Blur the video behind the bar; the glass tab bar's rim bends the blurred video like a lens edge
 Bend the video at the edges	Пречупване на видеото по краищата
-The glass pill's edges bend the blurred feed video behind them, like the rim of real glass, and its colors come through a little richer. Needs Blur the video behind the bar and Android 13 and up.	Краищата на стъклената капсула пречупват размазаното видео зад тях като ръб на истинско стъкло, а цветовете му изглеждат малко по-наситени. Изисква „Размазване на видеото зад лентата“ и Android 13 или по-нов.
 # context: Inbox settings, the switch that hides the On this day memory TikTok puts first in the stories tray. On this day is TikTok's own name for it, kept in English like Footnotes.
 Hide On this day	Скриване на „On this day“
 The On this day memory at the front of the stories tray goes, and the stories after it move into its place. Nothing is deleted.	Споменът „On this day“ в началото на реда с истории изчезва, а историите след него заемат мястото му. Нищо не се изтрива.
@@ -2973,9 +2947,6 @@ Top	Най-горе
 End	Край
 # context: Row title of the Feed tabs choice that picks which of TikTok's icon sets the bottom bar draws
 Bottom bar icons	Икони на долната лента
-# context: Note under that choice
-TikTok tests more than one set of icons for the bottom bar. Pick one here, or leave it to TikTok.	TikTok тества няколко комплекта икони за долната лента. Избери един тук или остави избора на TikTok.
-# context: Choice value for the bottom bar's icons, one of TikTok's newer icon sets
 New style 1	Нов стил 1
 # context: Choice value for the bottom bar's icons, TikTok's other newer icon set
 New style 2	Нов стил 2
@@ -3599,11 +3570,6 @@ Stopped because you left the list	Спряно, защото напуснахт�
 Stopped. TikTok asked for a check.	Спряно. TikTok поиска проверка.
 # context: Toast when the list's error page came up while it loaded; what loaded is still saved
 Stopped. TikTok showed an error.	Спряно. TikTok показа грешка.
-# context: Feed tabs row title: TikTok's Community top tab moves to the bottom bar
-Community in the bottom bar	„Общност“ в долната лента
-# context: Summary of the row above; Friends and Discover are TikTok's names for the bottom tabs that usually sit in that second spot
-Community leaves the tabs at the top of the feed and gets a button in the bottom bar, with TikTok's own icon for it. TikTok only lets it sit in the second spot, so it takes the place of Friends or Discover there.	„Общност“ напуска разделите горе в лентата и получава бутон в долната лента със собствената икона на TikTok за него. TikTok го позволява само на второто място, затова там той заема мястото на „Приятели“ или „Откриване“.
-# context: Inbox settings row title; opens a checklist of notification kinds the red count or dot on TikTok's Inbox tab, and the bubble over it, don't count
 Leave out of the Inbox badge	Изключване от значката на „Входящи“
 # context: Summary of the row above; the badge is the red count or dot on TikTok's Inbox tab, the bubble the one that pops up over it when TikTok opens
 Pick which notifications the Inbox badge and the bubble over it don't count. They still show in your Inbox. This applies the next time a count comes in.	Изберете кои известия да не се броят в значката на „Входящи“ и в балончето над нея. Те пак се показват във „Входящи“. Важи от следващото обновяване на броя.
@@ -3649,10 +3615,8 @@ Hide Not interested	Скриване на „Не се интересувам“
 Removes Not interested from the share sheet, so a stray press can't change your For You feed.	Премахва „Не се интересувам“ от менюто за споделяне, за да не промени случайно докосване емисията ти „За вас“.
 # context: Settings > Interface, a switch under Liquid glass look that lights the glass pill's rim from the top left
 Light the glass rim	Осветяване на ръба на стъклото
-Light the main feed's glass pill from the top left, so its rim shines on the curve facing the light and stays faint where it turns away, in place of the plain bright line along the top. Needs Liquid glass look and Android 13 and up.	Осветява стъклената капсула на основната лента отгоре вляво, така че ръбът ѝ блести на извивката към светлината и остава блед там, където се обръща от нея, вместо обикновената ярка линия по горния край. Изисква „Вид „течно стъкло““ и Android 13 или по-нов.
 # context: Settings > Interface, a switch under Liquid glass look that makes the glass pill swell and light up under a held finger and squish while the feed scrolls
 Glass bar motion	Движение на стъклената лента
-The main feed's glass pill swells a little when you press and hold anywhere on it, lighting up under your finger, and squishes while the feed scrolls, then springs back. Needs Liquid glass look and Android 13 and up.	Стъклената капсула на основната лента леко се издува, когато натиснете и задържите където и да е върху нея, и светва под пръста ви, а докато лентата се превърта, се сплесква и после се връща. Изисква „Вид „течно стъкло““ и Android 13 или по-нов.
 # context: Settings > Playback, a switch under the hold speed rows that draws TikTok's pull-down lock prompt as a dark see-through pill like the Floating bottom bar
 See-through lock prompt	Прозрачна подкана за заключване
 Draws the prompt to pull down and lock the hold speed like the floating bottom bar, a dark see-through pill, so the video shows behind it. It still turns white once letting go locks.	Рисува подканата да плъзнете надолу и да заключите скоростта при задържане като плаващата долна лента, тъмна прозрачна капсула, така че видеото се вижда зад нея. Пак става бяла, щом пускането заключва.
@@ -3670,11 +3634,6 @@ Comment panel width	Ширина на панела с коментари
 How much of the window's width the comments take while they're beside the video. Use 0 for TikTok's width, or %1$d to %2$d percent. Restart TikTok to apply this.	Каква част от ширината на прозореца заемат коментарите, докато са до видеото. Използвай 0 за ширината на TikTok или от %1$d до %2$d процента. Рестартирай TikTok, за да се приложи това.
 # context: What Comment panel width shows when it's 0: TikTok picks the panel's width itself
 TikTok's width	Ширината на TikTok
-# context: Feed tabs row title: a Search tab added after the last bottom tab that opens TikTok's search
-Search in the bottom bar	„Търсене“ в долната лента
-# context: Summary of the row above; Home, Friends, Inbox and Profile are TikTok's names for its bottom tabs, and Search instead of Home is the Feed tabs row just above this one
-Adds a Search tab after your last bottom tab. A tap opens TikTok's search, and Home, Friends, Inbox and Profile stay where they are. Search instead of Home replaces it while that's on.	Добавя раздел „Търсене“ след последния ти долен раздел. Докосването отваря търсенето на TikTok, а „Начало“, „Приятели“, „Входящи“ и „Профил“ остават на местата си. Опцията Търсене вместо „Начало“ го заменя, докато е включена.
-# context: Playback page row title, under Loop a story and Hold a photo story: a like count shown under the heart on other people's stories
 Show likes on stories	Показване на харесванията в историите
 # context: Summary of the row above; "it" in the last sentence is the count, which goes up by one when you like the story yourself
 Show the like count under the like button on someone else's story, when TikTok sends it. Your own like adds to it.	Показва броя харесвания под бутона за харесване в чужда история, когато TikTok го изпрати. Твоето харесване също се добавя към него.
@@ -4119,15 +4078,7 @@ Picture: %1$s, %2$s, then %3$s	Картина: %1$s, %2$s, после %3$s
 Show settings by category	Показвай настройките по категории
 # context: switch on the settings home page that turns the category grid back into rows
 Show categories as rows	Показвай категориите като редове
-# context: row title in Feed navigation; picks a TikTok page for one more bottom-bar button
-Extra button in the bottom bar	Допълнителен бутон в долната лента
-# context: note under Extra button in the bottom bar
-One more button after your last bottom tab. A tap opens the TikTok page picked here, and your other tabs stay where they are.	Още един бутон след последния ви долен раздел. Докосването отваря избраната тук страница на TikTok, а другите раздели остават на местата си.
-# context: TikTok's own page name (Settings and privacy > Activity center > Watch history); use TikTok's label in this language
 Watch history	История на гледане
-# context: TikTok's own page name (profile menu > Settings and privacy); use TikTok's label in this language
-Settings and privacy	Настройки и поверителност
-# context: short name under the extra bottom-bar button that opens Watch history; as short as TikTok's tab names
 History	История
 # context: toast when the extra bottom-bar button's page fails to open; fits two lines of 28
 TikTok didn't open that page	TikTok не отвори тази страница
@@ -4767,10 +4718,6 @@ Tap a small arrow beside Profile to slide the bottom bar away, on the feed and o
 # context: spoken label of the small arrow beside Profile (#766); a tap slides the bottom tab bar away or back
 Hide the bottom bar	Скриване на долната лента
 Show the bottom bar	Показване на долната лента
-# context: Settings > Feed tabs, a switch. Shop is TikTok's own bottom tab with that name, TikTok Shop the service it opens
-Shop in the bottom bar	Shop в долната лента
-Shop takes the second spot in the bottom bar, in place of Friends, Discover or Community. What it shows is up to TikTok Shop, so it can be empty in a country that doesn't have it.	Shop заема второто място в долната лента вместо „Приятели“, „Откриване“ или „Общност“. Какво показва, решава TikTok Shop, затова може да е празен в държава, в която услугата я няма.
-# context: Settings > Feed screen, a switch. TikTok's small tag above a caption that names the film, TV show, anime, book or game in the video
 Hide film, show and game tags	Скриване на етикетите за филми, сериали и игри
 Hide the tags above a video's description that name the film, series, anime, book, podcast or game it's about. Location labels and effect tags have their own switches.	Скрива етикетите над описанието на видеото, които назовават филма, сериала, анимето, книгата, подкаста или играта, за които е то. Етикетите за местоположение и за ефекти имат собствени превключватели.
 # context: search words for the bottom bar's see-through switches, never shown
@@ -4896,7 +4843,6 @@ Videos under the bar	Видеа под лентата
 All go under	Всички минават под нея
 Only ones that fill the screen	Само запълващите екрана
 None go under	Нито едно не минава под нея
-Which videos run on under the see-through bar on the main feed. Only ones that fill the screen keeps a shorter video between the status bar and the tabs, the way TikTok shows it on an iPhone. None go under leaves every video where a solid bar has it, and only the bar turns see-through. Needs See-through bottom bar.	Кои видеа в основната лента продължават под прозрачната лента. „Само запълващите екрана“ държи по-ниското видео между лентата на състоянието и разделите, както TikTok го показва на iPhone. „Нито едно не минава под нея“ оставя всяко видео там, където е при обикновена лента, и само лентата става прозрачна. Изисква „Прозрачна долна лента“.
 Hide the Promote banner, bubble and button on videos you posted, the Promote prompt TikTok shows right after you post, and Increase views in their share sheet.	Скрива банера, балончето и бутона Promote във видеоклиповете, които си публикувал, подканата за Promote, която TikTok показва веднага след публикуване, и бутона Promote в менюто им за споделяне.
 Live Photo stories save as	Историите с живи снимки се запазват като
 Still only	Само неподвижната снимка
@@ -4988,3 +4934,69 @@ Check the base URL and model. Using TikTok.	Провери базовия URL и
 Translator error %1$s. Using TikTok.	Грешка на преводача %1$s. Ползва се TikTok.
 Unreadable translation. Using TikTok.	Нечетим превод. Ползва се TikTok.
 Translator didn't answer. Using TikTok.	Преводачът не отговори. Ползва се TikTok.
+Behavior	Поведение
+Feed tabs you turned off stay in the Home menu, with no name above the feed. Swiping between the feeds reaches them too. Restart TikTok to apply this.	Разделите на лентата, които изключи, остават в менюто на „Начало“, без име над лентата. До тях се стига и с плъзгане между лентите. Рестартирай TikTok, за да се приложи това.
+# context: what screen readers say for a setting an update added, next to its blue dot; %1$s is the setting's title (#349)
+# context: Choice value for the bottom bar's icons, one of TikTok's newer icon sets
+# context: Inbox settings row title; opens a checklist of notification kinds the red count or dot on TikTok's Inbox tab, and the bubble over it, don't count
+# context: Playback page row title, under Loop a story and Hold a photo story: a like count shown under the heart on other people's stories
+# context: TikTok's own page name (Settings and privacy > Activity center > Watch history); use TikTok's label in this language
+# context: short name under the extra bottom-bar button that opens Watch history; as short as TikTok's tab names
+# context: Settings > Feed screen, a switch. TikTok's small tag above a caption that names the film, TV show, anime, book or game in the video
+# context: Settings, a row that opens an editor for TikTok's bottom bar
+Modify bottom bar	Промяна на долната лента
+# context: Help under Modify bottom bar
+Pick the buttons on TikTok's bottom bar and put them in your order.	Изберете бутоните в долната лента на TikTok и ги подредете както искате.
+# context: Under Modify bottom bar, %1$s is the names of the buttons on the bar
+On the bar: %1$s	В лентата: %1$s
+# context: Help at the top of the bottom bar editor
+Hold a button and drag it onto the bar. Drag it back up to take it off.	Задръжте бутон и го плъзнете в лентата. Плъзнете го обратно нагоре, за да го махнете.
+# context: Heading over the bar in the bottom bar editor
+Your bottom bar	Вашата долна лента
+# context: The bottom bar editor's answer when one tab pushes another off, %1$s is a tab name
+TikTok has one spot for Friends, Discover, Community and Shop. This takes the place of %1$s.	TikTok има едно място за „Приятели“, „Откриване“, „Общност“ и Shop. Този бутон заема мястото на %1$s.
+# context: The bottom bar editor, after Like, Comments, Favorites or Share goes on the bar
+Shows on Home and Friends, where the videos are.	Показва се в „Начало“ и „Приятели“, където са видеата.
+# context: TikTok's Community tab, in the bottom bar editor
+Community	Общност
+# context: In the bottom bar editor, the button that adds the video to Favorites. A verb
+Favorite video	Видео в „Любими“
+# context: What a screen reader says a button in the bottom bar editor does
+Add to the bar	Добавяне в лентата
+# context: What a screen reader says an action in the bottom bar editor does
+Take off the bar	Махане от лентата
+# context: Message after a tap on Favorites in the bottom bar
+Saving isn't available for this video	Това видео не може да се запази
+# context: Message after a tap on Share in the bottom bar
+Sharing isn't available for this video	Това видео не може да се сподели
+# context: Button in the bottom bar editor that turns renaming on. A verb
+Rename	Преименуване
+# context: Title of the dialog that asks for a bottom bar button's name, %1$s is its usual name
+Rename %1$s	Преименуване на %1$s
+# context: The bottom bar editor while renaming is on
+Tap a button to change its name.	Докоснете бутон, за да смените името му.
+# context: The bottom bar editor, after a tap on Create while renaming is on
+TikTok shows no name under this button.	TikTok не показва име под този бутон.
+# context: The bottom bar editor's answer to taking off the last button that opens Hushfeed's settings
+Keep Profile or Settings on the bar. They lead back to these settings.	Оставете „Профил“ или „Настройки“ в лентата. Те водят обратно към тези настройки.
+Home has to stay on the bar. You can still move it.	„Начало“ трябва да остане в лентата. Все пак можете да го преместите.
+On the main feed, a raised bubble of glass sits behind the tab you're on and slides to the next tab you pick.	В основната лента изпъкнало стъклено балонче стои зад раздела, в който си, и се плъзга към следващия раздел, който избереш.
+On the main feed, slide a finger along the tabs and the lens follows it. Let go and that tab opens. Taps and long presses work as before.	В основната лента плъзни пръст по разделите и лещата го следва. Пусни и този раздел се отваря. Докосванията и дългите натискания работят както преди.
+On the main feed, hold a finger on the tabs and the glass lens slides under it and swells, the tab beneath it grows, and they wobble back when you let go. On Android 13 and up the tabs bend at the lens's edge and split into color, and with Blur the video behind the bar so does the video.	В основната лента задръж пръст върху разделите и стъклената леща се плъзга под него и се издува, разделът под нея се уголемява, а когато пуснеш, се връщат с поклащане. На Android 13 и по-нов разделите се извиват по ръба на лещата и се разлагат на цветове, а при включено „Размазване на видеото зад лентата“ същото става и с видеото.
+On the main feed, a light tick each time the glass lens passes a tab, as it slides after a tap or under your finger.	В основната лента прави лека вибрация всеки път, когато стъклената леща мине през раздел, докато се плъзга след докосване или под пръста ти.
+Blur the part of the video that sits behind the glass pill on the main feed, so it looks like frosted glass.	Размазва частта от видеото зад стъклената капсула в основната лента, така че да прилича на матово стъкло.
+If the feed's video blinks as you swipe, this draws it inside TikTok instead of on a layer of its own. It can use a little more battery.	Ако видеото в лентата премигва, когато плъзгаш с включена „Прозрачна долна лента“, това го изобразява вътре в TikTok вместо на отделен слой. Може да харчи малко повече батерия.
+Lets Profile, Inbox, Home's Community grid and other pages that stop above the tabs run on under the see-through bar, so they show through it in place of the black or white band. Their last row still scrolls up clear of the tabs.	Позволява профилът, входящите, мрежата „Общност“ в Начало и другите страници, които свършват над разделите, да продължат под прозрачната лента, така че да прозират през нея вместо черната или бялата ивица. Последният ред пак може да се превърти над разделите.
+The glass pill's edges bend the blurred feed video behind them, like the rim of real glass, and its colors come through a little richer.	Краищата на стъклената капсула пречупват размазаното видео зад тях като ръб на истинско стъкло, а цветовете му изглеждат малко по-наситени.
+Light the main feed's glass pill from the top left, so its rim shines on the curve facing the light and stays faint where it turns away, in place of the plain bright line along the top.	Осветява стъклената капсула на основната лента отгоре вляво, така че ръбът ѝ блести на извивката към светлината и остава блед там, където се обръща от нея, вместо обикновената ярка линия по горния край.
+The main feed's glass pill swells a little when you press and hold anywhere on it, lighting up under your finger, and squishes while the feed scrolls, then springs back.	Стъклената капсула на основната лента леко се издува, когато натиснете и задържите където и да е върху нея, и светва под пръста ви, а докато лентата се превърта, се сплесква и после се връща.
+Which videos run on under the see-through bar on the main feed. Only ones that fill the screen keeps a shorter video between the status bar and the tabs, the way TikTok shows it on an iPhone. None go under leaves every video where a solid bar has it, and only the bar turns see-through.	Кои видеа в основната лента продължават под прозрачната лента. „Само запълващите екрана“ държи по-ниското видео между лентата на състоянието и разделите, както TikTok го показва на iPhone. „Нито едно не минава под нея“ оставя всяко видео там, където е при обикновена лента, и само лентата става прозрачна.
+Bottom bar appearance	Облик на долната лента
+Pick how TikTok's bottom bar looks and see it change as you go.	Избери как изглежда долната лента на TikTok и виж промяната веднага.
+Bar style	Стил на лентата
+See-through	Прозрачна
+Floating	Плаваща
+Glass	Стъкло
+Size and names	Размер и имена
+Highlight	Открояване
+Behind the bar	Зад лентата

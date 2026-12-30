@@ -147,7 +147,7 @@ public class ChangedSettingsReportTest {
                 "download_sound_format", "download_sticker_format", "download_video_codec",
                 "download_video_quality", "feed_navigation_tabs", "story_circle_size", "story_ring_color", "story_tray_shows", "feed_button_color", "feed_text_backdrop", "feed_text_color", "feed_videos_under_bar",
                 "foldable_split_view_panel_side", "follow_list_export_format",
-                "glass_bar_height", "glass_blur_strength",
+                "glass_bar_height", "glass_bar_width", "glass_blur_strength",
                 "glass_corners", "glass_haptic_style", "glass_opacity", "hold_save_with", "hold_speed", "hold_speed_hud_style", "hushfeed_language", "keep_for_you_list_hours",
                 "hold_speed_slide_axis",
                 "live_auto_tap_rate", "live_button_size", "live_card_background", "live_card_text", "live_chat_translation", "live_min_max_followers",

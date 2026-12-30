@@ -7,14 +7,17 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
+import app.morphe.extension.shared.settings.BooleanSetting;
 import app.morphe.extension.shared.Utils;
 import app.morphe.extension.shared.diagnostics.HookStatus;
 import app.morphe.extension.tiktok.settings.Settings;
+import app.morphe.extension.tiktok.settings.SettingsStatus;
 
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.LinkedHashMap;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -233,6 +236,163 @@ public class DiscoverTabTest {
         assertEquals(1, config.bottomTab.get("1").size());
         assertEquals("mall", config.bottomTab.get("1").get(0).bottomTabKey);
         assertEquals(Arrays.asList("explore", "following", "hot"), keys(config));
+    }
+
+    /** A tab TikTok fails to make is left out alone. */
+    @Test public void oneTabThatFailsLeavesTheOthersOnTheBar() {
+        ReflectionHelpers.setStaticField(SettingsStatus.class, "severalBottomTabsEnabled", true);
+        try {
+            shopOnly();
+            Settings.COMMUNITY_BOTTOM_TAB.save(true);
+            Settings.DISCOVER_BOTTOM_TAB.save(true);
+            Settings.BOTTOM_BAR_ORDER.save("HOME,PROFILE");
+            DiscoverTab.tabsForTests = key -> {
+                if (key.equals("explore")) throw new IllegalStateException("no page");
+                return new BarTab(key.equals("mall") ? BottomBarLayout.SHOP : BottomBarLayout.DISCOVER, true);
+            };
+            List<Object> made = Arrays.asList(new BarTab("HOME", true), new BarTab("PROFILE", true));
+            Pair bar = (Pair) DiscoverTab.addTabs(null, null, new Pair(made, made));
+            for (Object list : new Object[]{bar.getFirst(), bar.getSecond()}) {
+                List<String> tags = new ArrayList<>();
+                for (Object tab : (List<?>) list) tags.add(((BarTab) tab).getTag());
+                assertEquals(Arrays.asList("HOME", BottomBarLayout.SHOP, BottomBarLayout.DISCOVER, "PROFILE"), tags);
+            }
+        } finally {
+            DiscoverTab.tabsForTests = null;
+            Settings.BOTTOM_BAR_ORDER.resetToDefault();
+            ReflectionHelpers.setStaticField(SettingsStatus.class, "severalBottomTabsEnabled", false);
+        }
+    }
+
+    /** An account off this layout has Community's bottom tab off, so it was left out beside Discover and Shop. */
+    @Test public void communityIsOnWhereverItWasAskedFor() {
+        assertFalse(DiscoverTab.communityInBottomBar(false));
+        assertTrue(DiscoverTab.communityOnTop(true));
+        Settings.COMMUNITY_BOTTOM_TAB.save(true);
+        assertTrue(DiscoverTab.communityInBottomBar(false));
+        assertFalse(DiscoverTab.communityOnTop(true));
+    }
+
+    /** TikTok shows the first of a spot, and the others go on its finished bar behind it. */
+    @Test public void severalTabsOfTheSpotGoOnTheBarTogether() {
+        ReflectionHelpers.setStaticField(SettingsStatus.class, "severalBottomTabsEnabled", true);
+        try {
+            shopOnly();
+            Settings.COMMUNITY_BOTTOM_TAB.save(true);
+            Settings.DISCOVER_BOTTOM_TAB.save(true);
+            Settings.BOTTOM_BAR_ORDER.save("HOME,FRIENDS,PROFILE");
+            TabConfig config = usLayoutUnder("explore", "mall", "hot");
+            DiscoverTab.apply(DiscoverTab.GATE_KEY, config);
+            List<String> spot = new ArrayList<>();
+            for (BottomTab tab : config.bottomTab.get("1")) spot.add(tab.bottomTabKey);
+            assertEquals(Arrays.asList("friends", "mall", "explore", "discover"), spot);
+            assertEquals(Arrays.asList("hot"), keys(config));
+            assertTrue(DiscoverTab.friendsInBottomBar(true));
+
+            Map<String, BarTab> tabs = new HashMap<>();
+            tabs.put("friends", new BarTab("FRIENDS", true));
+            tabs.put("mall", new BarTab(BottomBarLayout.SHOP, true));
+            tabs.put("explore", new BarTab(BottomBarLayout.COMMUNITY, false));
+            tabs.put("discover", new BarTab(BottomBarLayout.DISCOVER, true));
+            DiscoverTab.tabsForTests = tabs::get;
+            List<Object> made = Arrays.asList(new BarTab("HOME", true), new BarTab("FRIENDS", true), new BarTab("PROFILE", true));
+            Pair bar = (Pair) DiscoverTab.addTabs(null, null, new Pair(made, made));
+            for (Object list : new Object[]{bar.getFirst(), bar.getSecond()}) {
+                List<String> tags = new ArrayList<>();
+                for (Object tab : (List<?>) list) tags.add(((BarTab) tab).getTag());
+                assertEquals("Community is off for this account",
+                        Arrays.asList("HOME", "FRIENDS", BottomBarLayout.SHOP, BottomBarLayout.DISCOVER, "PROFILE"), tags);
+            }
+            assertSame(bar, DiscoverTab.addTabs(null, null, bar));
+            assertNull(DiscoverTab.addTabs(null, null, null));
+            assertEquals("not a pair", DiscoverTab.addTabs(null, null, "not a pair"));
+        } finally {
+            DiscoverTab.tabsForTests = null;
+            Settings.BOTTOM_BAR_ORDER.resetToDefault();
+            ReflectionHelpers.setStaticField(SettingsStatus.class, "severalBottomTabsEnabled", false);
+        }
+    }
+
+    /** Some accounts keep Friends in the spot whatever is asked, which left an old switch with no tab. */
+    @Test public void oneTabAskedForTakesFriendsPlaceOnTheFinishedBar() {
+        ReflectionHelpers.setStaticField(SettingsStatus.class, "severalBottomTabsEnabled", true);
+        try {
+            Map<String, BooleanSetting> asked = new HashMap<>();
+            asked.put("mall", Settings.SHOP_BOTTOM_TAB);
+            asked.put("explore", Settings.COMMUNITY_BOTTOM_TAB);
+            asked.put("discover", Settings.DISCOVER_BOTTOM_TAB);
+            Map<String, String> tags = new HashMap<>();
+            tags.put("mall", "SHOP_MALL");
+            tags.put("explore", "homepage_explore");
+            tags.put("discover", "DISCOVER");
+            for (Map.Entry<String, BooleanSetting> tab : asked.entrySet()) {
+                tearDown();
+                tab.getValue().save(true);
+                String key = BottomBarLayout.keyOf(tab.getKey());
+                DiscoverTab.tabsForTests = name -> new BarTab(tags.get(name), true);
+                assertTags(friendsBar(), "HOME", key, "PROFILE");
+                DiscoverTab.tabsForTests = name -> new BarTab(tags.get(name), false);
+                assertTags(friendsBar(), "HOME", "FRIENDS", "PROFILE");
+            }
+            tearDown();
+            Object own = friendsBar();
+            assertSame("nothing asked for", own, DiscoverTab.addTabs(null, null, own));
+        } finally {
+            DiscoverTab.tabsForTests = null;
+            ReflectionHelpers.setStaticField(SettingsStatus.class, "severalBottomTabsEnabled", false);
+        }
+    }
+
+    private static Pair friendsBar() {
+        List<Object> made = Arrays.asList(new BarTab("HOME", true), new BarTab("FRIENDS", true), new BarTab("PROFILE", true));
+        return new Pair(made, made);
+    }
+
+    private static void assertTags(Pair made, String... expected) {
+        Pair bar = (Pair) DiscoverTab.addTabs(null, null, made);
+        for (Object list : new Object[]{bar.getFirst(), bar.getSecond()}) {
+            List<String> tags = new ArrayList<>();
+            for (Object tab : (List<?>) list) {
+                tags.add(BottomNavigationTabOptions.normalizeRuntimeTag(((BarTab) tab).getTag()));
+            }
+            assertEquals(Arrays.asList(expected), tags);
+        }
+    }
+
+    public static final class BarTab {
+        private final String tag;
+        private final boolean on;
+
+        BarTab(String tag, boolean on) {
+            this.tag = tag;
+            this.on = on;
+        }
+
+        public String getTag() {
+            return tag;
+        }
+
+        public boolean enable() {
+            return on;
+        }
+    }
+
+    public static final class Pair {
+        private final Object first;
+        private final Object second;
+
+        public Pair(Object first, Object second) {
+            this.first = first;
+            this.second = second;
+        }
+
+        public Object getFirst() {
+            return first;
+        }
+
+        public Object getSecond() {
+            return second;
+        }
     }
 
     /** The layout only offers the tab. TikTok asks an older experiment and the account too, and those said no. */

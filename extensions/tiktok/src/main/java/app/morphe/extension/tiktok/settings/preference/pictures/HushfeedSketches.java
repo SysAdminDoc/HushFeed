@@ -103,12 +103,6 @@ final class HushfeedSketches {
         p.circle(center, middle, 1.1f, p.accent);
     }
 
-    static void discoverInBottomBar(Phone p, boolean on) {
-        float middle = emptySecondSpot(p, FeedSketches.USUAL);
-        if (on) discoverTab(p, middle);
-        else friendsTab(p, middle);
-    }
-
     /** Friends goes from the bar to the row along the top, and Discover takes its spot. */
     static void friendsInTopTabs(Phone p, boolean on) {
         float middle = emptySecondSpot(p, FeedSketches.USUAL);
@@ -118,33 +112,6 @@ final class HushfeedSketches {
         }
         discoverTab(p, middle);
         p.text(8, STATUS + 6, 10, p.accent);
-    }
-
-    /** Community goes the other way: from the row along the top to the bar, a grid with a magnifier. */
-    static void communityInBottomBar(Phone p, boolean on) {
-        float middle = emptySecondSpot(p, FeedSketches.USUAL);
-        if (!on) {
-            p.circle(Phone.tabX(1, TAB_COUNT), middle, 1.8f, p.line);
-            p.text(8, STATUS + 6, 10, p.accent);
-            return;
-        }
-        float center = Phone.tabX(1, TAB_COUNT);
-        p.rect(center - 3.2f, middle - 3.2f, center - 0.4f, middle - 0.4f, 0.6f, p.accent);
-        p.rect(center + 0.4f, middle - 3.2f, center + 3.2f, middle - 0.4f, 0.6f, p.accent);
-        p.rect(center - 3.2f, middle + 0.4f, center - 0.4f, middle + 3.2f, 0.6f, p.accent);
-        p.magnifier(center + 1.7f, middle + 1.7f, 0.6f, p.accent);
-    }
-
-    /** A shopping bag where Friends was. */
-    static void shopInBottomBar(Phone p, boolean on) {
-        float middle = emptySecondSpot(p, FeedSketches.USUAL);
-        if (!on) {
-            friendsTab(p, middle);
-            return;
-        }
-        float center = Phone.tabX(1, TAB_COUNT);
-        p.ring(center, middle - 1.3f, 2, 0.8f, p.accent);
-        p.rect(center - 3, middle - 1.3f, center + 3, middle + 3.3f, 0.9f, p.accent);
     }
 
     static void hideTabBadges(Phone p, boolean on) {

@@ -5,6 +5,7 @@
 package app.morphe.extension.tiktok.navigation;
 
 import android.graphics.Matrix;
+import android.graphics.RectF;
 import android.os.Build;
 import android.view.Gravity;
 import android.view.View;
@@ -72,7 +73,7 @@ public final class BottomBarHeight {
     }
 
     /** The height a choice stands for, or TikTok's for anything that isn't one of the choices. */
-    static int heightFor(String choice) {
+    public static int heightFor(String choice) {
         if (SHORTER.equals(choice) || SHORT.equals(choice) || TALL.equals(choice) || TALLER.equals(choice)) {
             return Integer.parseInt(choice);
         }
@@ -95,7 +96,12 @@ public final class BottomBarHeight {
         return dp;
     }
 
-    static void resetForTests() {
+    /** How much taller the picked bar is than TikTok's, in pixels, less than nothing for a shorter one. */
+    public static int change(float density) {
+        return Math.round((heightDp() - TIKTOK_DP) * density);
+    }
+
+    public static void resetForTests() {
         pickedDp = 0;
         tikTokBarPixels = 0;
         tikTokNavDp = -1;
@@ -347,6 +353,26 @@ public final class BottomBarHeight {
         } catch (Throwable problem) {
             return 0f;
         }
+    }
+
+    /**
+     * Puts where {@code view} is drawn in {@code tab} in {@code spot}, with this class's shift and scale.
+     * False when it isn't in that tab.
+     */
+    static boolean drawnIn(View view, View tab, RectF spot) {
+        spot.set(0f, 0f, view.getWidth(), view.getHeight());
+        View at = view;
+        for (int step = 0; step < 8; step++) {
+            if (at == tab) return true;
+            synchronized (drawn) {
+                Matrix matrix = drawn.get(at);
+                if (matrix != null) matrix.mapRect(spot);
+            }
+            spot.offset(at.getLeft(), at.getTop());
+            if (!(at.getParent() instanceof View)) return false;
+            at = (View) at.getParent();
+        }
+        return false;
     }
 
     /** Puts a drawing on a view on top of its own scale and the like. Tests swap it for a recorder. */

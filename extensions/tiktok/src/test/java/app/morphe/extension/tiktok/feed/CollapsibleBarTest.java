@@ -1482,7 +1482,7 @@ public class CollapsibleBarTest {
         int rise = SeeThroughBottomBar.riseOver(bar);
         assertTrue("no pill", rise > 0);
         int pillEnd = bar.getWidth() - bar.getPaddingEnd() - SeeThroughBottomBar.sidePx(
-                bar.getWidth() - bar.getPaddingEnd(), activity.getResources().getDisplayMetrics().density);
+                bar.getWidth() - bar.getPaddingEnd(), activity.getResources().getDisplayMetrics().density, "standard");
         assertTrue("the arrow lies over the pill", pillEnd <= left(arrow()));
         assertTrue(seekRow.getTranslationY() < 0f);
         String before = page();

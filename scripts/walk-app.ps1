@@ -809,6 +809,28 @@ try {
             $stopLabel = if ($title -in @('Pause and diagnostics', 'Backup and restore')) { $null } else { $resetLabel }
             if (-not (Invoke-WalkScrollToEnd $title $W $H $stopLabel $null)) { $faults.Add("$title did not reach its final controls"); Invoke-WalkBack $title; continue }
             Save-WalkShot "$title page"
+            # Modify bottom bar opens over Feed tabs as a dialog with two tabs of its own: shoot
+            # both, then Back leaves it unsaved, as Cancel does.
+            if ($title -eq 'Feed tabs') {
+                $editorLabel = Get-WalkTitleLabel 'Modify bottom bar' $translations
+                $editorRow = Find-WalkRow $editorLabel $W $H 'Modify bottom bar row' 'title'
+                if (-not $editorRow) {
+                    $faults.Add('Feed tabs has no Modify bottom bar row')
+                } else {
+                    Invoke-WalkTap $editorRow 'open Modify bottom bar' 2500 $editorLabel
+                    Save-WalkShot 'Modify bottom bar'
+                    $lookLabel = Get-WalkTitleLabel 'Appearance' $translations
+                    $editorNodes = Get-WalkScreen 'Modify bottom bar tabs'
+                    $lookTab = @(Find-UiNode -Nodes $editorNodes -Label $lookLabel | Where-Object { $_.Text }) | Select-Object -First 1
+                    if (-not $lookTab) {
+                        $faults.Add('Modify bottom bar has no Appearance tab')
+                    } else {
+                        Invoke-WalkTap $lookTab 'open Appearance' 2000 $lookLabel
+                        Save-WalkShot 'Modify bottom bar appearance'
+                    }
+                    Invoke-WalkBack 'Modify bottom bar'
+                }
+            }
             Invoke-WalkBack $title
             $backHome = Get-WalkScreen "home after $title"
             if ((& $onPage $backHome) -or -not @(Find-UiNode -Nodes $backHome -Label $pageLabel -Id 'title')) { $faults.Add("Back from $title didn't return to the Hushfeed home"); break }

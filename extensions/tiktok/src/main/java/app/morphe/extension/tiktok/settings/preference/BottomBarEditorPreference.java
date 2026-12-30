@@ -193,7 +193,8 @@ public final class BottomBarEditorPreference extends DialogPreference {
                 BottomTabLabels.savedNames(), SettingsStatus.bottomTabLabelsEnabled);
         editor.setBlocksNew(BottomBarLayout.blocksNewTabs());
         Map<BooleanSetting, Boolean> picks = editor.picks();
-        picks.replaceAll((setting, on) -> setting.savedValue());
+        // Map.replaceAll is API 24; the floor is 23.
+        for (Map.Entry<BooleanSetting, Boolean> pick : picks.entrySet()) pick.setValue(pick.getKey().savedValue());
         editor.setPicks(picks);
         page.addView(editor, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
@@ -285,7 +286,9 @@ public final class BottomBarEditorPreference extends DialogPreference {
         Bundle picked = draft.getBundle(DRAFT_PICKS);
         if (picked != null) {
             Map<BooleanSetting, Boolean> picks = editor.picks();
-            picks.replaceAll((setting, on) -> picked.getBoolean(setting.key, on));
+            for (Map.Entry<BooleanSetting, Boolean> pick : picks.entrySet()) {
+                pick.setValue(picked.getBoolean(pick.getKey().key, pick.getValue()));
+            }
             editor.setPicks(picks);
         }
         Bundle named = draft.getBundle(DRAFT_NAMES);
@@ -307,7 +310,7 @@ public final class BottomBarEditorPreference extends DialogPreference {
         editor.setBar(BottomBarLayout.tikToksOwn());
         editor.setBlocksNew(false);
         Map<BooleanSetting, Boolean> picks = editor.picks();
-        picks.replaceAll((setting, on) -> setting.defaultValue);
+        for (Map.Entry<BooleanSetting, Boolean> pick : picks.entrySet()) pick.setValue(pick.getKey().defaultValue);
         editor.setPicks(picks);
         editor.setNames(Collections.emptyMap());
     }

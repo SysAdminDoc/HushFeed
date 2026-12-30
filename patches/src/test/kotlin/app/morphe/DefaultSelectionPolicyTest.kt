@@ -36,6 +36,7 @@ class DefaultSelectionPolicyTest {
         "Remove unused language packs" to "takes files out of the APK while patching",
         "Remove voice tools" to "takes files out of the APK while patching",
         "Skip first-launch setup" to "only helps with its switch on, since setup runs before settings can be reached",
+        "Skip sponsor reads" to "skips parts of videos by itself from what the captions say, so it's for people who choose it",
         "Trust user certificates" to "lets any user-installed certificate read TikTok's traffic, with no switch",
     )
 

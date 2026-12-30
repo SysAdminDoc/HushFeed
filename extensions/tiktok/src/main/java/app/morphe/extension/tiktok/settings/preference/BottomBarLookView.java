@@ -32,6 +32,7 @@ import java.text.NumberFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -341,12 +342,16 @@ final class BottomBarLookView extends LinearLayout {
 
     Map<Setting<?>, Object> changes() {
         Map<Setting<?>, Object> changes = values();
-        changes.entrySet().removeIf(entry -> entry.getValue().equals(entry.getKey().savedValue()));
+        // Collection.removeIf and Map.replaceAll are API 24; the floor is 23.
+        for (Iterator<Map.Entry<Setting<?>, Object>> it = changes.entrySet().iterator(); it.hasNext(); ) {
+            Map.Entry<Setting<?>, Object> entry = it.next();
+            if (entry.getValue().equals(entry.getKey().savedValue())) it.remove();
+        }
         return changes;
     }
 
     void reset() {
-        values.replaceAll((setting, value) -> setting.defaultValue);
+        for (Map.Entry<Setting<?>, Object> entry : values.entrySet()) entry.setValue(entry.getKey().defaultValue);
         refresh();
     }
 

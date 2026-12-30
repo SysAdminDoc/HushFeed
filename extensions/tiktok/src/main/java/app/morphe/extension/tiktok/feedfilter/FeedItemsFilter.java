@@ -443,7 +443,7 @@ public final class FeedItemsFilter {
     static boolean tiktokFeedItemListPresent = classPresent("com.ss.android.ugc.aweme.feed.model.FeedItemList");
     static boolean tiktokFollowFeedListPresent = classPresent("com.ss.android.ugc.aweme.follow.presenter.FollowFeedList");
 
-    private static boolean classPresent(String name) {
+    static boolean classPresent(String name) {
         try {
             Class.forName(name, false, FeedItemsFilter.class.getClassLoader());
             return true;

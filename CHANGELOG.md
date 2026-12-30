@@ -96,6 +96,7 @@ Every Hushfeed release, newest first.
 * With `Keep captions available` on, turning on TikTok's `Always translate posts` no longer makes captions vanish. A video TikTok can't translate read as translated anyway, so TikTok hid its captions as a foreign language, and on an account that gets no translations every caption disappeared. Those videos now keep their own captions. The same went for a video TikTok offers to translate live. It hid the captions while it waited, and with a language like Basa Jawa the translation never came. Now the video's own captions show until a translated line does (#786).
 * The password box for `Send TikTok through a proxy` is a real password field now. It shows dots as you type, and TalkBack and other screen readers say it's a password instead of reading out what you typed.
 * Saving a video TikTok has already played whole shows one message now, the saved banner. It's copied from the phone at once, and a "Saving video to" message used to pop up right before the banner, so one save showed two. A save that has to download the video still says where it's going first (#732).
+* In TikTok Lite, `Keep offline videos out of the feed` stays off even when settings imported from TikTok had it on. Lite has none of the offline markers it reads, and with it on, Lite's Feed filter stopped on the first video it checked.
 
 ### Changes
 

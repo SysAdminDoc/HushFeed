@@ -872,6 +872,15 @@ public class DeepFeedFilterBoundaryTest {
         page.items = new ArrayList<>(Arrays.asList(fresh, offline, cached));
         FeedItemsFilter.filter(page);
         assertEquals(Arrays.asList(fresh, cached), page.items);
+
+        // TikTok Lite has no cache source class, so the switch imported from TikTok stays inert there.
+        try {
+            OfflineVideoFilter.cacheSourceReadable = false;
+            assertFalse(new OfflineVideoFilter().getEnabled());
+        } finally {
+            OfflineVideoFilter.cacheSourceReadable = true;
+        }
+        assertTrue(new OfflineVideoFilter().getEnabled());
     }
 
     /**

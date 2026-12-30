@@ -14,9 +14,17 @@ import com.ss.android.ugc.aweme.feed.model.AwemeBizExtKt;
  * The whole offline fallback list goes too, in {@link FeedItemsFilter#filterOfflineFeedList}.
  */
 public class OfflineVideoFilter implements IFilter {
+    /**
+     * TikTok Lite has no AwemeBizExtKt, and its Feed filter runs this list too, so the switch
+     * brought over from TikTok in imported settings would end Lite's feed read with
+     * NoClassDefFoundError. Not final, so a test can stand in for Lite.
+     */
+    static boolean cacheSourceReadable =
+            FeedItemsFilter.classPresent("com.ss.android.ugc.aweme.feed.model.AwemeBizExtKt");
+
     @Override
     public boolean getEnabled() {
-        return Settings.HIDE_OFFLINE_VIDEOS.get();
+        return cacheSourceReadable && Settings.HIDE_OFFLINE_VIDEOS.get();
     }
 
     @Override

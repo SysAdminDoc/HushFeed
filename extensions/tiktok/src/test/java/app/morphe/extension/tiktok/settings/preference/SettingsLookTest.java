@@ -318,6 +318,27 @@ public class SettingsLookTest {
         }
     }
 
+    /** A page opened from another page's chip greys the rows waiting on a switch, as from home. */
+    @Test public void aPageOpenedFromAChipGreysRowsWaitingOnASwitch() throws Exception {
+        Settings.GHOST_MODE.save(false);
+        try (var owner = Robolectric.buildActivity(ThemeActivity.class).setup().visible()) {
+            Activity activity = owner.get();
+            Utils.setContext(activity);
+            TikTokPreferenceFragment page = attach(activity, "REGION");
+            assertNull("Privacy was built before its chip was tapped",
+                    page.findPreference(Settings.GHOST_HIDE_PROFILE_VISITS.key));
+            View chip = page.getView().findViewWithTag(SettingsHomePage.sectionKey(TikTokPreferenceFragment.Section.PRIVACY));
+            assertNotNull("no Privacy chip on the Region page", chip);
+            assertTrue(chip.performClick());
+            idle();
+            Preference waiting = page.findPreference(Settings.GHOST_HIDE_PROFILE_VISITS.key);
+            assertNotNull("the chip didn't open Privacy", waiting);
+            assertFalse("a row waiting on Ghost mode is live", waiting.isEnabled());
+            assertTrue("the first waiting row doesn't say what to turn on",
+                    String.valueOf(page.findPreference(Settings.GHOST_MODE_EXCLUSIONS.key).getSummary()).contains("first."));
+        }
+    }
+
     /** The status card has no outline of its own, and Diagnostics is a plain text button like Got it. */
     @Test public void theStatusCardHasNoOutlineAndDiagnosticsIsPlainText() throws Exception {
         try (var owner = Robolectric.buildActivity(ThemeActivity.class).setup().visible()) {

@@ -1508,7 +1508,7 @@ public class TikTokPreferenceFragment extends TikTokPreferenceBinding {
         SettingsMenuPreference menu = home.sectionMenus.get(section);
         if (menu == null) return;
         if (settingsAsList()) {
-            home.expandSection(section);
+            syncBuiltRows(home.expandSection(section));
             return;
         }
         if (openPage == section) {
@@ -1521,7 +1521,7 @@ public class TikTokPreferenceFragment extends TikTokPreferenceBinding {
                 && listPaneAdapter != null && listPane != null && getView() != null;
         if (turning) holdRows(home.sectionMenus.get(openPage), menu);
         if (openPage != null) leavePage();
-        home.expandSection(section);
+        syncBuiltRows(home.expandSection(section));
         openPage = section;
         pagePicked = picked;
         if (picked) lastPage = section;
@@ -1541,6 +1541,16 @@ public class TikTokPreferenceFragment extends TikTokPreferenceBinding {
             if (openPage == section && pageList() == list) list.setSelection(0);
         });
         revealCurrent();
+    }
+
+    /**
+     * Rows a page builds the first time it opens start at their defaults, live and with no "Turn
+     * on ... first." line. A home row's tap synced them after opening, but a chip and the page a
+     * wide screen opens by itself didn't, so a row whose switch is off stayed live (S22, 12-30).
+     * Syncing here covers every way in.
+     */
+    private void syncBuiltRows(boolean built) {
+        if (built && getPreferenceScreen() != null) updateUIToSettingValues();
     }
 
     /** Leaves both lists as they are until the platform's list has the next page's rows (#857). */

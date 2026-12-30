@@ -544,10 +544,12 @@ final class SettingsHomePage {
         return row;
     }
 
-    void expandSection(Section section) {
+    /** Opens [section]'s rows under its row, building them the first time. True when it built them now. */
+    boolean expandSection(Section section) {
         SettingsMenuPreference menu = sectionMenus.get(section);
-        if (menu == null) return;
-        if (builtSections.add(section)) {
+        if (menu == null) return false;
+        boolean built = builtSections.add(section);
+        if (built) {
             PreferenceScreen scratch = fragment.getPreferenceManager().createPreferenceScreen(fragment.getActivity());
             PreferenceCategory category = section == Section.DIAGNOSTICS && !DebugPreferenceCategory.isAvailable()
                     ? null : createCategory(fragment.getActivity(), scratch, section);
@@ -567,6 +569,7 @@ final class SettingsHomePage {
         // Each time it opens: a row a section adds while it's closed gets its icon too.
         markRows(menu, SettingsIcons.forMenu(section.icon));
         menu.setExpanded(true);
+        return built;
     }
 
     void expandAbout() {

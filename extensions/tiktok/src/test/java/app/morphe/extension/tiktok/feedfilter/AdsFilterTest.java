@@ -9,6 +9,7 @@ import static org.junit.Assert.*;
 import app.morphe.extension.shared.Utils;
 import app.morphe.extension.shared.diagnostics.FeedFilterCounters;
 import app.morphe.extension.shared.diagnostics.HookStatus;
+import app.morphe.extension.tiktok.settings.Settings;
 import com.ss.android.ugc.aweme.feed.model.Aweme;
 import com.ss.android.ugc.aweme.feed.model.AwemeRawAd;
 import java.util.ArrayList;
@@ -155,6 +156,24 @@ public class AdsFilterTest {
         video.contentModel = new Content(new Business(new Alliance(1, "Creator earns commission")));
 
         assertNotEquals(before, AdsFilter.evidenceFingerprint(video));
+    }
+
+    @Test public void theFingerprintReadsCommissionEvidenceOnlyWhileItsRuleIsOn() {
+        try {
+            Settings.HIDE_CREATOR_COMMISSION.save(false);
+            Video video = video(null);
+            int before = AdsFilter.evidenceFingerprint(video);
+            video.contentModel = new Content(new Business(new Alliance(1, "Creator earns commission")));
+            video.anchorsExtras = "{\"panel_top_disclosure_label\":{\"display_text\":\"Commission\"}}";
+            assertEquals("evidence of a rule that's off", before, AdsFilter.evidenceFingerprint(video));
+            AdsFilter.evidenceFingerprint(new VideoWithoutAnchors());
+            assertTrue("not read, so nothing is reported missing", HookStatus.missing("feed ad disclosures").isEmpty());
+
+            Settings.HIDE_CREATOR_COMMISSION.save(true);
+            assertNotEquals(before, AdsFilter.evidenceFingerprint(video));
+        } finally {
+            Settings.HIDE_CREATOR_COMMISSION.resetToDefault();
+        }
     }
 
     @Test public void aBrokenLocationContractFailsOpen() {

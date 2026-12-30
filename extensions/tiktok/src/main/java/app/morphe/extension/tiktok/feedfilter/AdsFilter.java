@@ -187,10 +187,16 @@ public class AdsFilter implements IFilter {
             // A host getter that fails must not stop a feed delivery. The serialized disclosure
             // and branded-content checks below can still invalidate the duplicate-list cache.
         }
-        String extras = anchorsExtras(item);
-        result = 31 * result + (extras == null ? 0 : extras.hashCode());
-        result = 31 * result + (hasLocalAllianceDisclosure(item) ? 1 : 0);
-        result = 31 * result + (ContentMarkerFilters.hasPaidPartnershipMarker(item) ? 1 : 0);
+        // Each rule's own evidence only while that rule is on: with it off the evidence can't
+        // change what the list keeps, and turning it on changes the filter mask anyway.
+        if (Settings.HIDE_CREATOR_COMMISSION.get()) {
+            String extras = anchorsExtras(item);
+            result = 31 * result + (extras == null ? 0 : extras.hashCode());
+            result = 31 * result + (hasLocalAllianceDisclosure(item) ? 1 : 0);
+        }
+        if (Settings.HIDE_PAID_PARTNERSHIP.get()) {
+            result = 31 * result + (ContentMarkerFilters.hasPaidPartnershipMarker(item) ? 1 : 0);
+        }
         // The rest of getFiltered's evidence. Lite's ad SDK and a commerce pass can fill these on
         // an Aweme already delivered; left out, the same list read again within the duplicate
         // window kept an item that had just become an ad.

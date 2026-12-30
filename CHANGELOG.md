@@ -22,6 +22,7 @@ Every Hushfeed release, newest first.
 * The share sheet tools stopped searching every window for a share sheet on each layout of the feed. They now wait for a sheet to say it's opening, which takes a recurring chunk of work off scrolling and playback (#859).
 * The LIVE room's eye, info line and block button stop their once-a-second check while TikTok is in the background, and pick it back up when you return. Picture-in-picture keeps it.
 * The ads filter builds its list fingerprint only when the list could be a repeat, instead of walking every item's ad evidence on each delivery (#859).
+* That fingerprint also skips the commission and paid partnership labels while `Hide creator commission posts` or `Hide paid partnerships` is off. Paid partnerships is off by default, so most feeds stop reading that label on every list.
 * The progress bar's `Full width` no longer keeps old video rows in memory after TikTok recycles them.
 * Video buttons added to the bottom bar now share one look at the video on screen, where each button used to search the window twice, four times a second (#859).
 * A feed capture's frame report now has a 120 Hz line (frames over 8.3 ms), the screen's refresh rate, and how long each Hushfeed feature's layout work took. Layout listeners are named after their feature, where all of them used to show up under one shared name (#859).

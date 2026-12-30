@@ -130,6 +130,7 @@ public final class FoldableSplitView {
      */
     private static int widthDp(Activity activity, Configuration configuration) {
         int width = configuration == null ? 0 : configuration.screenWidthDp;
+        if (activity == null) return Math.max(0, width);
         if (width <= 0) width = windowWidthDp(activity);
         if (width > 0) return width;
         try {
@@ -138,6 +139,15 @@ public final class FoldableSplitView {
             Logger.printException(() -> "Could not determine the comment panel width", error);
             return 0;
         }
+    }
+
+    /**
+     * The width the settings screen lays its panes out by (#856), read the way the split reads it:
+     * a configuration handed over with a change, else the window's bounds, else the activity's
+     * configuration, which TikTok can leave at the width its process started with.
+     */
+    public static int currentWidthDp(Activity activity, Configuration supplied) {
+        return widthDp(activity, supplied);
     }
 
     /**

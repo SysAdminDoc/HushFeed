@@ -28,9 +28,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The categories as tiles in two columns (three on a screen 600 dp wide or more), in place of
+ * The categories as tiles in two columns (three in a list 600 dp wide or more), in place of
  * the rows on cards, when Show categories as a grid is picked. One row of the list holds the
  * whole grid. A tile shows the category's colored tile and its name, and a tap opens its page.
+ * Beside an open page on a wide screen (#856) the open category's tile wears the accent's outline.
  */
 @SuppressWarnings("deprecation")
 final class CategoryGrid extends Preference {
@@ -43,11 +44,18 @@ final class CategoryGrid extends Preference {
         List<SettingsMenuPreference> tiles();
     }
 
-    private final Tiles source;
+    /** How wide, in dp, the list the grid sits in is: the screen's, or its pane's beside a page (#856). */
+    interface Width {
+        int dp();
+    }
 
-    CategoryGrid(Context context, Tiles source) {
+    private final Tiles source;
+    private final Width width;
+
+    CategoryGrid(Context context, Tiles source, Width width) {
         super(context);
         this.source = source;
+        this.width = width;
         setKey(KEY);
         setPersistent(false);
         setSelectable(false);
@@ -76,7 +84,9 @@ final class CategoryGrid extends Preference {
         // Tiles on the cards' 18 dp side line, counting each tile's own 4 dp margin.
         int side = SettingsUi.dp(context, ScreenColors.CARD_SIDE_DP) - gap;
         grid.setPaddingRelative(side, gap, side, gap);
-        int columns = context.getResources().getConfiguration().screenWidthDp >= 600 ? 3 : 2;
+        int listWidth = width == null ? 0 : width.dp();
+        if (listWidth <= 0) listWidth = context.getResources().getConfiguration().screenWidthDp;
+        int columns = listWidth >= 600 ? 3 : 2;
         for (int start = 0; start < tiles.size(); start += columns) {
             LinearLayout line = new LinearLayout(context);
             line.setOrientation(LinearLayout.HORIZONTAL);
@@ -103,10 +113,12 @@ final class CategoryGrid extends Preference {
         tile.setMinimumHeight(SettingsUi.dp(context, 88));
         tile.setClickable(true);
         tile.setFocusable(true);
+        boolean current = category.isCurrent();
         GradientDrawable surface = new GradientDrawable();
-        surface.setColor(colors.card);
+        surface.setColor(current ? colors.currentCard() : colors.card);
         surface.setCornerRadius(SettingsUi.dp(context, ScreenColors.CARD_RADIUS_DP));
-        surface.setStroke(SettingsUi.dp(context, 1), colors.outline);
+        surface.setStroke(SettingsUi.dp(context, current ? 2 : 1), current ? colors.accent : colors.outline);
+        tile.setActivated(current);
         tile.setBackground(new RippleDrawable(ScreenColors.interactionRipple(colors.heading), surface, null));
 
         ImageView glyph = new ImageView(context);
@@ -147,6 +159,7 @@ final class CategoryGrid extends Preference {
                 info.setClassName(Button.class.getName());
                 CharSequence said = title.getContentDescription();
                 info.setContentDescription(TextUtils.isEmpty(said) ? category.getTitle() : said);
+                if (current) info.setSelected(true);
             }
         });
         return tile;

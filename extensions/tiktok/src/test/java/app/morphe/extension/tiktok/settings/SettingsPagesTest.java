@@ -2173,7 +2173,8 @@ assertEquals(View.LAYOUT_DIRECTION_RTL, configuration.getLayoutDirection());
     /**
      * A wide list keeps the switch beside the whole text block, at twice the text size too. At
      * the normal size even a 320 dp list keeps this shape, so only the large size shows the width
-     * deciding: the same rows at a 320 dp phone's width move the switch under the text.
+     * deciding: the same rows at a 320 dp phone's width move the switch under the text. At this
+     * width the page shows beside the categories (#856), so its list is the page's 55%.
      */
     @Test @Config(qualifiers = "de-rDE-w960dp-h800dp-night-mdpi")
     public void wideSwitchRowsKeepTheSwitchBesideTheText() throws Exception {
@@ -2576,7 +2577,11 @@ assertEquals(View.LAYOUT_DIRECTION_RTL, configuration.getLayoutDirection());
         String key = "section_" + section.toLowerCase(java.util.Locale.ROOT);
         if (fragment.findPreference(key) instanceof SettingsMenuPreference) {
             assertTrue(menuGroup(fragment, key).isExpanded());
-            scrollToMenu(fragment, key);
+            // On a wide screen the page's row is in the categories' list beside it (#856).
+            View categories = fragment.getView().findViewWithTag("hushfeed_settings_list_pane");
+            if (categories == null || ((View) categories.getParent()).getVisibility() != View.VISIBLE) {
+                scrollToMenu(fragment, key);
+            }
         }
         return fragment;
     }

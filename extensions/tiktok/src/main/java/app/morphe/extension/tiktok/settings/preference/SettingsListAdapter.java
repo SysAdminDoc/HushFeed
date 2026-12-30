@@ -273,6 +273,10 @@ final class SettingsListAdapter extends BaseAdapter implements WrapperListAdapte
             // platform binds a kind it knows.
             row = ((Preference) getItem(position)).getView(convertView, parent);
         } else row = delegate.getView(rootPosition(position), convertView, parent);
+        // The category open beside the list (#856) wears the activated outline; a row reused
+        // from it gives the outline back. The list only touches it in a choice mode, which it has none of.
+        Object shownItem = getItem(position);
+        row.setActivated(shownItem instanceof Preference && ScreenColors.isCurrent((Preference) shownItem));
         if (isErrorMessage(getItem(position))) {
             SettingsUi.styleErrorHeading(row);
             return row;

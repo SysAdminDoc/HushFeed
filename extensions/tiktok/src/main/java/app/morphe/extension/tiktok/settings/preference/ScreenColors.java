@@ -163,6 +163,26 @@ public final class ScreenColors {
                 new int[]{(accent & 0x00FFFFFF) | 0x22000000, normal});
     }
 
+    /**
+     * Whether [preference] is the category open in the pane beside the list on a wide screen
+     * (#856), whose row the list marks.
+     */
+    static boolean isCurrent(Preference preference) {
+        return preference instanceof SettingsMenuPreference && ((SettingsMenuPreference) preference).isCurrent();
+    }
+
+    /**
+     * The card under the category open beside the list: the card with the accent mixed in at 16%,
+     * opaque, so the page's background never shows through it and the title keeps its contrast.
+     */
+    @ColorInt int currentCard() {
+        float share = 0.16f;
+        return Color.rgb(
+                Math.round(Color.red(card) + (Color.red(accent) - Color.red(card)) * share),
+                Math.round(Color.green(card) + (Color.green(accent) - Color.green(card)) * share),
+                Math.round(Color.blue(card) + (Color.blue(accent) - Color.blue(card)) * share));
+    }
+
     /** A switch's track and thumb while greyed: the colour at half strength, as Material draws it. */
     public static @ColorInt int half(@ColorInt int color) {
         return (color & 0x00FFFFFF) | 0x80000000;
@@ -222,6 +242,10 @@ public final class ScreenColors {
             summary.setHyphenationFrequency(android.text.Layout.HYPHENATION_FREQUENCY_NONE);
             summary.setPaddingRelative(0, dp(row, 2), 0, 0);
         }
+        // The category open in the pane beside the list (#856) names itself in medium.
+        if (title != null && isCurrent(preference)) {
+            title.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        }
         SettingsUi.styleSwitches(row);
         paintChevron(row, preference);
         int lead = paintLead(row, preference, overview);
@@ -254,7 +278,7 @@ public final class ScreenColors {
             }
             icon.setPadding(0, 0, 0, 0);
             icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
-            icon.setImageTintList(dimmedWhenDisabled(summary));
+            icon.setImageTintList(dimmedWhenDisabled(isCurrent(preference) ? accent : summary));
             icon.setBackground(null);
             icon.setVisibility(View.VISIBLE);
             if (frame != null) frame.setVisibility(View.VISIBLE);
@@ -377,14 +401,15 @@ public final class ScreenColors {
      */
     void paintSurface(View row, Preference preference, boolean overview, boolean first, boolean last) {
         boolean selectable = preference.isSelectable();
+        boolean current = isCurrent(preference);
         // A list recycles its rows on every frame of a scroll. One that comes back with the same
         // shape in the same theme keeps the card it has.
         Integer look = (light ? 1 : 0) | (overview ? 2 : 0) | (first ? 4 : 0) | (last ? 8 : 0)
-                | (selectable ? 16 : 0);
+                | (selectable ? 16 : 0) | (current ? 32 : 0);
         if (!look.equals(row.getTag(TAG_SURFACE)) || row.getBackground() == null) {
             float radius = dp(row, CARD_RADIUS_DP);
             GradientDrawable surface = new GradientDrawable();
-            surface.setColor(card);
+            surface.setColor(current ? currentCard() : card);
             surface.setStroke(dp(row, 1), selectable ? interactionOutline(card, heading, card)
                     : ColorStateList.valueOf(card));
             float top = first ? radius : 0;

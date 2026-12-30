@@ -715,6 +715,14 @@ Friends tab name,Tên thẻ Bạn bè
 Frosted,Kính mờ
 Full changelog,Nhật ký thay đổi đầy đủ
 Full comment sort options,Tùy chọn sắp xếp bình luận đầy đủ
+Hide sorting by newest,Ẩn sắp xếp theo mới nhất
+"Takes Newest out of the comment sort menu. Top always stays. If the comments are sorted by Newest, they go back to Top the next time you open the menu.","Bỏ ""Mới nhất"" khỏi menu sắp xếp bình luận. ""Hàng đầu"" luôn được giữ lại. Nếu bình luận đang sắp xếp theo ""Mới nhất"", chúng sẽ trở về ""Hàng đầu"" vào lần tới bạn mở menu."
+Hide sorting by media,Ẩn sắp xếp theo phương tiện
+"Takes With media out of the comment sort menu. Top always stays. If the comments are sorted that way, they go back to Top the next time you open the menu.","Bỏ ""Có phương tiện"" khỏi menu sắp xếp bình luận. ""Hàng đầu"" luôn được giữ lại. Nếu bình luận đang sắp xếp theo cách đó, chúng sẽ trở về ""Hàng đầu"" vào lần tới bạn mở menu."
+Hide sorting by creator,Ẩn sắp xếp theo nhà sáng tạo
+"Takes From creator out of the comment sort menu. Top always stays. If the comments are sorted that way, they go back to Top the next time you open the menu.","Bỏ ""Từ nhà sáng tạo"" khỏi menu sắp xếp bình luận. ""Hàng đầu"" luôn được giữ lại. Nếu bình luận đang sắp xếp theo cách đó, chúng sẽ trở về ""Hàng đầu"" vào lần tới bạn mở menu."
+Order Top by likes,"Sắp xếp ""Hàng đầu"" theo lượt thích"
+"While the comments are sorted by Top, each batch that loads goes from most to fewest likes. Comments already on screen don't move, a pinned comment stays where TikTok put it, and nothing extra is loaded.","Khi bình luận đang sắp xếp theo ""Hàng đầu"", mỗi đợt được tải sẽ đi từ nhiều lượt thích nhất đến ít nhất. Bình luận đã hiện trên màn hình không bị di chuyển, bình luận được ghim vẫn ở chỗ TikTok đặt, và không tải thêm gì cả."
 Full license,Giấy phép đầy đủ
 Full link copied,Đã sao chép liên kết đầy đủ
 Full long-press menu in search results,Menu nhấn giữ đầy đủ trong kết quả tìm kiếm

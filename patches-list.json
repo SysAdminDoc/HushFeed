@@ -2394,7 +2394,7 @@
     },
     {
       "name": "Comment sort controls",
-      "description": "Shows TikTok's full comment sort menu on every video, with hot, newest, media and creator options, even when your account only got a cut-down version. Starts off. Turn it on in Hushfeed settings > Comments.",
+      "description": "Shows TikTok's full comment sort menu on every video, with hot, newest, media and creator options, even when your account only got a cut-down version. It can also leave out the options you don't use and put each new batch of hot comments in order of likes. Starts off. Turn it on in Hushfeed settings > Comments.",
       "category": "Comments",
       "use": true,
       "dependencies": [

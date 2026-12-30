@@ -572,6 +572,22 @@ Forget what has been counted today and end any hold. The budgets themselves are 
 Friends	Arkadaşlar
 Discover	Keşfet
 Full comment sort options	Tüm yorum sıralama seçenekleri
+# context: Switch title on the Comments page. Newest is the option in TikTok's comment sort menu that lists the newest comments first
+Hide sorting by newest	En yeniye göre sıralamayı gizle
+# context: Note under that switch. Top and Newest are names of options in TikTok's comment sort menu; Top is its default
+Takes Newest out of the comment sort menu. Top always stays. If the comments are sorted by Newest, they go back to Top the next time you open the menu.	"En yeni" seçeneğini yorum sıralama menüsünden kaldırır. "Popüler" her zaman kalır. Yorumlar "En yeni" seçeneğine göre sıralanmışsa menüyü bir sonraki açışında "Popüler" seçeneğine döner.
+# context: Switch title on the Comments page. With media is the option in TikTok's comment sort menu for comments with a photo or video
+Hide sorting by media	Medyaya göre sıralamayı gizle
+# context: Note under that switch. With media and Top are names of options in TikTok's comment sort menu
+Takes With media out of the comment sort menu. Top always stays. If the comments are sorted that way, they go back to Top the next time you open the menu.	"Medyalı" seçeneğini yorum sıralama menüsünden kaldırır. "Popüler" her zaman kalır. Yorumlar bu şekilde sıralanmışsa menüyü bir sonraki açışında "Popüler" seçeneğine döner.
+# context: Switch title on the Comments page. From creator is the option in TikTok's comment sort menu for the creator's own comments
+Hide sorting by creator	İçerik üreticisine göre sıralamayı gizle
+# context: Note under that switch. From creator and Top are names of options in TikTok's comment sort menu
+Takes From creator out of the comment sort menu. Top always stays. If the comments are sorted that way, they go back to Top the next time you open the menu.	"İçerik üreticisinden" seçeneğini yorum sıralama menüsünden kaldırır. "Popüler" her zaman kalır. Yorumlar bu şekilde sıralanmışsa menüyü bir sonraki açışında "Popüler" seçeneğine döner.
+# context: Switch title on the Comments page. Top is the default option in TikTok's comment sort menu
+Order Top by likes	"Popüler" seçeneğini beğenilere göre sırala
+# context: Note under that switch. A batch is the next set of comments TikTok loads as you scroll
+While the comments are sorted by Top, each batch that loads goes from most to fewest likes. Comments already on screen don't move, a pinned comment stays where TikTok put it, and nothing extra is loaded.	Yorumlar "Popüler" seçeneğine göre sıralıyken yüklenen her parti en çok beğenilenden en aza doğru dizilir. Ekranda zaten olan yorumlar yer değiştirmez, sabitlenmiş yorum TikTok'un koyduğu yerde kalır ve fazladan hiçbir şey yüklenmez.
 Full license	Lisansın tamamı
 Full report saved to %1$s	Tam rapor şuraya kaydedildi: %1$s
 GIF	GIF

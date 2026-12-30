@@ -570,6 +570,22 @@ Forget what has been counted today and end any hold. The budgets themselves are 
 Friends	Amici
 Discover	Scopri
 Full comment sort options	Opzioni complete di ordinamento dei commenti
+# context: Switch title on the Comments page. Newest is the option in TikTok's comment sort menu that lists the newest comments first
+Hide sorting by newest	Nascondi l'ordinamento per più recenti
+# context: Note under that switch. Top and Newest are names of options in TikTok's comment sort menu; Top is its default
+Takes Newest out of the comment sort menu. Top always stays. If the comments are sorted by Newest, they go back to Top the next time you open the menu.	Toglie «Più recenti» dal menu di ordinamento dei commenti. «Popolari» resta sempre. Se i commenti sono ordinati per «Più recenti», tornano a «Popolari» la prossima volta che apri il menu.
+# context: Switch title on the Comments page. With media is the option in TikTok's comment sort menu for comments with a photo or video
+Hide sorting by media	Nascondi l'ordinamento per contenuti multimediali
+# context: Note under that switch. With media and Top are names of options in TikTok's comment sort menu
+Takes With media out of the comment sort menu. Top always stays. If the comments are sorted that way, they go back to Top the next time you open the menu.	Toglie «Con contenuti multimediali» dal menu di ordinamento dei commenti. «Popolari» resta sempre. Se i commenti sono ordinati così, tornano a «Popolari» la prossima volta che apri il menu.
+# context: Switch title on the Comments page. From creator is the option in TikTok's comment sort menu for the creator's own comments
+Hide sorting by creator	Nascondi l'ordinamento per creator
+# context: Note under that switch. From creator and Top are names of options in TikTok's comment sort menu
+Takes From creator out of the comment sort menu. Top always stays. If the comments are sorted that way, they go back to Top the next time you open the menu.	Toglie «Dal creator» dal menu di ordinamento dei commenti. «Popolari» resta sempre. Se i commenti sono ordinati così, tornano a «Popolari» la prossima volta che apri il menu.
+# context: Switch title on the Comments page. Top is the default option in TikTok's comment sort menu
+Order Top by likes	Ordina «Popolari» per Mi piace
+# context: Note under that switch. A batch is the next set of comments TikTok loads as you scroll
+While the comments are sorted by Top, each batch that loads goes from most to fewest likes. Comments already on screen don't move, a pinned comment stays where TikTok put it, and nothing extra is loaded.	Mentre i commenti sono ordinati per «Popolari», ogni blocco che si carica va da quelli con più Mi piace a quelli con meno. I commenti già sullo schermo non si spostano, un commento fissato resta dove l'ha messo TikTok e non viene caricato nulla in più.
 Full license	Licenza completa
 Full report saved to %1$s	Rapporto completo salvato in %1$s
 GIF	GIF

@@ -181,7 +181,11 @@
       "CAMERA_MIC_INDICATOR"
     ],
     "Comment sort controls": [
-      "COMMENT_SORT_CONTROLS"
+      "COMMENT_SORT_CONTROLS",
+      "COMMENT_SORT_HIDE_NEWEST",
+      "COMMENT_SORT_HIDE_MEDIA",
+      "COMMENT_SORT_HIDE_CREATOR",
+      "COMMENT_SORT_BY_LIKES"
     ],
     "Comment tools": [
       "PAUSE_ON_COMMENTS",

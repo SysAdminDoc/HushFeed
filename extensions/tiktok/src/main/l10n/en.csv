@@ -1413,6 +1413,9 @@ Hide search words in captions,Hide search words in captions
 Hide share actions,Hide share actions
 Hide sharing apps,Hide sharing apps
 Hide shopping LIVEs,Hide shopping LIVEs
+Hide sorting by creator,Hide sorting by creator
+Hide sorting by media,Hide sorting by media
+Hide sorting by newest,Hide sorting by newest
 Hide sound page buttons,Hide sound page buttons
 Hide spam comments,Hide spam comments
 Hide speed messages,Hide speed messages
@@ -2373,6 +2376,7 @@ Operator name,Operator name
 Opus didn't work. Saving TikTok's own file.,Opus didn't work. Saving TikTok's own file.
 "Opus needs Android 10 or later, so it saves sounds as TikTok sent them. MP3 works on any phone.","Opus needs Android 10 or later, so it saves sounds as TikTok sent them. MP3 works on any phone."
 Orange,Orange
+Order Top by likes,Order Top by likes
 Orders,Orders
 Original,Original
 Original language,Original language
@@ -3518,8 +3522,11 @@ Take the rings off the big picture at the top of a profile. Needs Remove story r
 Take the rings off the creator's picture in the feed's right column. Needs Remove story rings or Remove the LIVE ring.,Take the rings off the creator's picture in the feed's right column. Needs Remove story rings or Remove the LIVE ring.
 Take the small blue plus button off your picture on your own profile.,Take the small blue plus button off your picture on your own profile.
 "Take the story ring off profile pictures on the feed, in comments and on profiles. Tapping a picture opens the profile instead of the story.","Take the story ring off profile pictures on the feed, in comments and on profiles. Tapping a picture opens the profile instead of the story."
+"Takes From creator out of the comment sort menu. Top always stays. If the comments are sorted that way, they go back to Top the next time you open the menu.","Takes From creator out of the comment sort menu. Top always stays. If the comments are sorted that way, they go back to Top the next time you open the menu."
+"Takes Newest out of the comment sort menu. Top always stays. If the comments are sorted by Newest, they go back to Top the next time you open the menu.","Takes Newest out of the comment sort menu. Top always stays. If the comments are sorted by Newest, they go back to Top the next time you open the menu."
 Takes TikTok's AI Cast button off the camera's side toolbar. Open the camera again to see the change.,Takes TikTok's AI Cast button off the camera's side toolbar. Open the camera again to see the change.
 Takes TikTok's own Auto scroll action out of the video panel and the Auto scroll label off the top of videos. Tablets and unfolded foldables also lose the Auto scroll switch beside videos. Works with Auto-advance off too.,Takes TikTok's own Auto scroll action out of the video panel and the Auto scroll label off the top of videos. Tablets and unfolded foldables also lose the Auto scroll switch beside videos. Works with Auto-advance off too.
+"Takes With media out of the comment sort menu. Top always stays. If the comments are sorted that way, they go back to Top the next time you open the menu.","Takes With media out of the comment sort menu. Top always stays. If the comments are sorted that way, they go back to Top the next time you open the menu."
 "Takes creator commission posts, paid partnerships and promotional music off profile pages too, each under its own switch above. Your own posts and the ones you liked or saved stay.","Takes creator commission posts, paid partnerships and promotional music off profile pages too, each under its own switch above. Your own posts and the ones you liked or saved stay."
 "Takes out the Comment bar with one-tap emoji that TikTok puts under some videos, like your friends' posts. The comment button on the right still opens comments.","Takes out the Comment bar with one-tap emoji that TikTok puts under some videos, like your friends' posts. The comment button on the right still opens comments."
 Takes out the Share with bar with your friends' pictures that TikTok puts under some videos. The share button on the right still works.,Takes out the Share with bar with your friends' pictures that TikTok puts under some videos. The share button on the right still works.
@@ -4188,6 +4195,7 @@ Where the video buttons sit on the main feed.,Where the video buttons sit on the
 "Which videos run on under the see-through bar on the main feed. Only ones that fill the screen keeps a shorter video between the status bar and the tabs, the way TikTok shows it on an iPhone. None go under leaves every video where a solid bar has it, and only the bar turns see-through. Needs See-through bottom bar.","Which videos run on under the see-through bar on the main feed. Only ones that fill the screen keeps a shorter video between the status bar and the tabs, the way TikTok shows it on an iPhone. None go under leaves every video where a solid bar has it, and only the bar turns see-through. Needs See-through bottom bar."
 "While Clear display is on, also hide the progress bar, the close button and the pause and speed buttons at the bottom. You can still drag along the bottom edge to move through the video. To leave Clear display, press and hold the video and tap Restore display, or pinch the screen.","While Clear display is on, also hide the progress bar, the close button and the pause and speed buttons at the bottom. You can still drag along the bottom edge to move through the video. To leave Clear display, press and hold the video and tap Restore display, or pinch the screen."
 "While diagnostic logging is on, a message names the part of Hushfeed that failed. Off keeps failures in the report only.","While diagnostic logging is on, a message names the part of Hushfeed that failed. Off keeps failures in the report only."
+"While the comments are sorted by Top, each batch that loads goes from most to fewest likes. Comments already on screen don't move, a pinned comment stays where TikTok put it, and nothing extra is loaded.","While the comments are sorted by Top, each batch that loads goes from most to fewest likes. Comments already on screen don't move, a pinned comment stays where TikTok put it, and nothing extra is loaded."
 "While the controls are invisible on the main feed, the creator's name, the caption and the music line stay in sight.","While the controls are invisible on the main feed, the creator's name, the caption and the music line stay in sight."
 "While you hold a video, slide left or right to step through the speed menu's speeds, and a bubble shows the one you're on. Your next hold starts there. Letting go goes back to normal. A pull-down lock keeps the speed you slid to. On a locked video, letting go locks the new speed.","While you hold a video, slide left or right to step through the speed menu's speeds, and a bubble shows the one you're on. Your next hold starts there. Letting go goes back to normal. A pull-down lock keeps the speed you slid to. On a locked video, letting go locks the new speed."
 "While you're signed out, a LIVE you tap plays on tiktok.com's page inside TikTok instead of TikTok's sign-in screen. Signed in, LIVEs open as usual.","While you're signed out, a LIVE you tap plays on tiktok.com's page inside TikTok instead of TikTok's sign-in screen. Signed in, LIVEs open as usual."

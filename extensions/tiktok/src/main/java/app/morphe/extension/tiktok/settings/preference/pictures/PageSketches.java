@@ -64,6 +64,8 @@ final class PageSketches {
     static final int BLURRED = 1 << 15;
     /** An @name at the start of every other comment. */
     static final int MENTION = 1 << 16;
+    /** The full sort menu with one of its options left out. */
+    static final int ONE_FEWER = 1 << 17;
 
     /** The comment sheet over a video, with [shown] parts and [changed] ones in the accent. */
     static void comments(Phone p, int shown, int changed) {
@@ -129,11 +131,14 @@ final class PageSketches {
             p.circle(WIDTH / 2f, top + 52, 8, color(p, changed, EGG, p.line));
         }
         if ((shown & (SORT | SHORT_SORT)) != 0) {
-            int rows = (shown & SORT) != 0 ? 4 : 2;
+            int rows = (shown & SORT) == 0 ? 2 : (shown & ONE_FEWER) != 0 ? 3 : 4;
             p.rect(40, top + 12, 80, top + 14 + rows * 9, 3, p.screen);
             p.outline(40, top + 12, 80, top + 14 + rows * 9, 3, 0.6f, p.line);
             for (int at = 0; at < rows; at++) {
-                p.text(45, top + 17.5f + at * 9, 22, at >= 2 ? color(p, changed, SORT, p.line) : p.line);
+                int tone = at >= 2 ? color(p, changed, SORT, p.line) : p.line;
+                // The row that goes: in the accent while it's still there.
+                if (at == rows - 1 && (shown & ONE_FEWER) == 0) tone = color(p, changed, ONE_FEWER, tone);
+                p.text(45, top + 17.5f + at * 9, 22, tone);
             }
         }
         // The comment box, and the keyboard under it while typing.
@@ -176,6 +181,10 @@ final class PageSketches {
 
     static void commentSortOptions(Phone p, boolean on) {
         comments(p, on ? SORT : SHORT_SORT, SORT);
+    }
+
+    static void commentSortOneFewer(Phone p, boolean on) {
+        comments(p, on ? SORT | ONE_FEWER : SORT, ONE_FEWER);
     }
 
     static void commentSheetBlur(Phone p, boolean on) {

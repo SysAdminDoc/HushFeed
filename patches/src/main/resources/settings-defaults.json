@@ -181,7 +181,11 @@
       "camera_mic_indicator"
     ],
     "Comment sort controls": [
-      "comment_sort_controls"
+      "comment_sort_controls",
+      "comment_sort_hide_newest",
+      "comment_sort_hide_media",
+      "comment_sort_hide_creator",
+      "comment_sort_by_likes"
     ],
     "Comment tools": [
       "pause_on_comments",
@@ -2171,9 +2175,33 @@
       "minimum": 40,
       "maximum": 100
     },
+    "comment_sort_by_likes": {
+      "field": "COMMENT_SORT_BY_LIKES",
+      "key": "comment_sort_by_likes",
+      "type": "boolean",
+      "default": false
+    },
     "comment_sort_controls": {
       "field": "COMMENT_SORT_CONTROLS",
       "key": "comment_sort_controls",
+      "type": "boolean",
+      "default": false
+    },
+    "comment_sort_hide_creator": {
+      "field": "COMMENT_SORT_HIDE_CREATOR",
+      "key": "comment_sort_hide_creator",
+      "type": "boolean",
+      "default": false
+    },
+    "comment_sort_hide_media": {
+      "field": "COMMENT_SORT_HIDE_MEDIA",
+      "key": "comment_sort_hide_media",
+      "type": "boolean",
+      "default": false
+    },
+    "comment_sort_hide_newest": {
+      "field": "COMMENT_SORT_HIDE_NEWEST",
+      "key": "comment_sort_hide_newest",
       "type": "boolean",
       "default": false
     },

@@ -676,6 +676,14 @@ Friends tab name,好友选项卡名称
 "Friends won't see a green dot or Active now while you're in TikTok. Needs Ghost mode on. Their status may stop updating for you, and your last status can linger.",当你处于 TikTok 时，朋友现在不会看到绿点或“活动”。需要开启幽灵模式。他们的状态可能会停止为你更新，并且你的最后状态可能会持续存在.
 Full changelog,完整变更日志
 Full comment sort options,完整评论排序选项
+Hide sorting by newest,隐藏按最新排序
+"Takes Newest out of the comment sort menu. Top always stays. If the comments are sorted by Newest, they go back to Top the next time you open the menu.",从评论排序菜单中移除“最新”。“热门”始终保留。如果评论正按“最新”排序，下次打开菜单时会恢复为“热门”.
+Hide sorting by media,隐藏按媒体排序
+"Takes With media out of the comment sort menu. Top always stays. If the comments are sorted that way, they go back to Top the next time you open the menu.",从评论排序菜单中移除“含媒体”。“热门”始终保留。如果评论正按此方式排序，下次打开菜单时会恢复为“热门”.
+Hide sorting by creator,隐藏按创作者排序
+"Takes From creator out of the comment sort menu. Top always stays. If the comments are sorted that way, they go back to Top the next time you open the menu.",从评论排序菜单中移除“来自创作者”。“热门”始终保留。如果评论正按此方式排序，下次打开菜单时会恢复为“热门”.
+Order Top by likes,按点赞数排列“热门”
+"While the comments are sorted by Top, each batch that loads goes from most to fewest likes. Comments already on screen don't move, a pinned comment stays where TikTok put it, and nothing extra is loaded.",评论按“热门”排序时，每批加载的评论会按点赞数从多到少排列。已经显示在屏幕上的评论不会移动，置顶评论会留在 TikTok 放置的位置，也不会额外加载任何内容.
 Full license,全牌照
 Full link copied,完整链接已复制
 Full long-press menu in search results,搜索结果中的完整长按菜单

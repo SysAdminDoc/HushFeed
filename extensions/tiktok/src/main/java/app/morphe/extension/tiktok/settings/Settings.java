@@ -2908,6 +2908,16 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting HIDE_TIKTOK_STICKER_SETS =
             new BooleanSetting("hide_tiktok_sticker_sets", FALSE);
     public static final BooleanSetting COMMENT_SORT_CONTROLS = new BooleanSetting("comment_sort_controls", FALSE);
+    /** The comment sort menu's options left out; Top never is (#858). */
+    public static final BooleanSetting COMMENT_SORT_HIDE_NEWEST = new BooleanSetting("comment_sort_hide_newest",
+            FALSE, false, Setting.parent(COMMENT_SORT_CONTROLS));
+    public static final BooleanSetting COMMENT_SORT_HIDE_MEDIA = new BooleanSetting("comment_sort_hide_media",
+            FALSE, false, Setting.parent(COMMENT_SORT_CONTROLS));
+    public static final BooleanSetting COMMENT_SORT_HIDE_CREATOR = new BooleanSetting("comment_sort_hide_creator",
+            FALSE, false, Setting.parent(COMMENT_SORT_CONTROLS));
+    /** Each page of Top comments put in order of likes as it loads, most first (#858). */
+    public static final BooleanSetting COMMENT_SORT_BY_LIKES = new BooleanSetting("comment_sort_by_likes",
+            FALSE, false, Setting.parent(COMMENT_SORT_CONTROLS));
     public static final BooleanSetting COMMENTS_FULL_HEIGHT = new BooleanSetting("comments_full_height", FALSE);
     /**
      * How tall the comment sheet opens while Open the comments at full height is off: "off" for

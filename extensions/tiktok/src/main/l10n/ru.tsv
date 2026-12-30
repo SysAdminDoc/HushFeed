@@ -627,6 +627,22 @@ Forget what has been counted today and end any hold. The budgets themselves are 
 Friends	Друзья
 Discover	Интересное
 Full comment sort options	Полный набор вариантов сортировки комментариев
+# context: Switch title on the Comments page. Newest is the option in TikTok's comment sort menu that lists the newest comments first
+Hide sorting by newest	Скрыть сортировку по новым
+# context: Note under that switch. Top and Newest are names of options in TikTok's comment sort menu; Top is its default
+Takes Newest out of the comment sort menu. Top always stays. If the comments are sorted by Newest, they go back to Top the next time you open the menu.	Убирает «Новые» из меню сортировки комментариев. Вариант «Популярные» остаётся всегда. Если комментарии отсортированы по варианту «Новые», при следующем открытии меню они вернутся к варианту «Популярные».
+# context: Switch title on the Comments page. With media is the option in TikTok's comment sort menu for comments with a photo or video
+Hide sorting by media	Скрыть сортировку по медиа
+# context: Note under that switch. With media and Top are names of options in TikTok's comment sort menu
+Takes With media out of the comment sort menu. Top always stays. If the comments are sorted that way, they go back to Top the next time you open the menu.	Убирает «С медиа» из меню сортировки комментариев. Вариант «Популярные» остаётся всегда. Если комментарии отсортированы так, при следующем открытии меню они вернутся к варианту «Популярные».
+# context: Switch title on the Comments page. From creator is the option in TikTok's comment sort menu for the creator's own comments
+Hide sorting by creator	Скрыть сортировку по автору
+# context: Note under that switch. From creator and Top are names of options in TikTok's comment sort menu
+Takes From creator out of the comment sort menu. Top always stays. If the comments are sorted that way, they go back to Top the next time you open the menu.	Убирает «От автора» из меню сортировки комментариев. Вариант «Популярные» остаётся всегда. Если комментарии отсортированы так, при следующем открытии меню они вернутся к варианту «Популярные».
+# context: Switch title on the Comments page. Top is the default option in TikTok's comment sort menu
+Order Top by likes	Упорядочивать «Популярные» по лайкам
+# context: Note under that switch. A batch is the next set of comments TikTok loads as you scroll
+While the comments are sorted by Top, each batch that loads goes from most to fewest likes. Comments already on screen don't move, a pinned comment stays where TikTok put it, and nothing extra is loaded.	Пока комментарии отсортированы по варианту «Популярные», каждая загруженная порция идёт от большего числа лайков к меньшему. Комментарии, которые уже на экране, не сдвигаются, закреплённый комментарий остаётся там, где его поставил TikTok, и ничего лишнего не загружается.
 Full license	Полная лицензия
 Full report saved to %1$s	Полный отчёт сохранён в %1$s
 GIF	GIF

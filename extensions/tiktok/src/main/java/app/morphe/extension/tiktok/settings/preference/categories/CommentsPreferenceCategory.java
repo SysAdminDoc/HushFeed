@@ -159,6 +159,36 @@ public class CommentsPreferenceCategory extends ConditionalPreferenceCategory {
                             + "Restart TikTok to see the change.",
                     Settings.COMMENT_SORT_CONTROLS
             ));
+            // The menu's own options, read each time it opens, so these need no restart (#858).
+            addPreference(new TogglePreference(
+                    context,
+                    "Hide sorting by newest",
+                    "Takes Newest out of the comment sort menu. Top always stays. If the comments "
+                            + "are sorted by Newest, they go back to Top the next time you open the menu.",
+                    Settings.COMMENT_SORT_HIDE_NEWEST
+            ));
+            addPreference(new TogglePreference(
+                    context,
+                    "Hide sorting by media",
+                    "Takes With media out of the comment sort menu. Top always stays. If the comments "
+                            + "are sorted that way, they go back to Top the next time you open the menu.",
+                    Settings.COMMENT_SORT_HIDE_MEDIA
+            ));
+            addPreference(new TogglePreference(
+                    context,
+                    "Hide sorting by creator",
+                    "Takes From creator out of the comment sort menu. Top always stays. If the comments "
+                            + "are sorted that way, they go back to Top the next time you open the menu.",
+                    Settings.COMMENT_SORT_HIDE_CREATOR
+            ));
+            addPreference(new TogglePreference(
+                    context,
+                    "Order Top by likes",
+                    "While the comments are sorted by Top, each batch that loads goes from most to "
+                            + "fewest likes. Comments already on screen don't move, a pinned comment "
+                            + "stays where TikTok put it, and nothing extra is loaded.",
+                    Settings.COMMENT_SORT_BY_LIKES
+            ));
         }
         if (GlassSheets.canAdjustComments()) {
             addPreference(new NumberInputPreference(

@@ -141,6 +141,9 @@ public final class Sketches {
         // Comments.
         toggle("comment_translate_button", PageSketches::commentTranslateButton);
         toggle("comment_sort_controls", PageSketches::commentSortOptions);
+        toggle("comment_sort_hide_newest", PageSketches::commentSortOneFewer);
+        toggle("comment_sort_hide_media", PageSketches::commentSortOneFewer);
+        toggle("comment_sort_hide_creator", PageSketches::commentSortOneFewer);
         toggle("comment_sheet_blur", PageSketches::commentSheetBlur);
         toggle("comments_full_height", PageSketches::commentsFullHeight);
         toggle("show_commenter_handle", PageSketches::commenterHandles);

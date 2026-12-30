@@ -574,6 +574,22 @@ Forget what has been counted today and end any hold. The budgets themselves are 
 Friends	Приятели
 Discover	Откриване
 Full comment sort options	Всички опции за подреждане на коментарите
+# context: Switch title on the Comments page. Newest is the option in TikTok's comment sort menu that lists the newest comments first
+Hide sorting by newest	Скриване на сортирането по най-нови
+# context: Note under that switch. Top and Newest are names of options in TikTok's comment sort menu; Top is its default
+Takes Newest out of the comment sort menu. Top always stays. If the comments are sorted by Newest, they go back to Top the next time you open the menu.	Премахва „Най-нови“ от менюто за сортиране на коментарите. „Популярни“ винаги остава. Ако коментарите са сортирани по „Най-нови“, те се връщат към „Популярни“ следващия път, когато отвориш менюто.
+# context: Switch title on the Comments page. With media is the option in TikTok's comment sort menu for comments with a photo or video
+Hide sorting by media	Скриване на сортирането по медия
+# context: Note under that switch. With media and Top are names of options in TikTok's comment sort menu
+Takes With media out of the comment sort menu. Top always stays. If the comments are sorted that way, they go back to Top the next time you open the menu.	Премахва „С медия“ от менюто за сортиране на коментарите. „Популярни“ винаги остава. Ако коментарите са сортирани така, те се връщат към „Популярни“ следващия път, когато отвориш менюто.
+# context: Switch title on the Comments page. From creator is the option in TikTok's comment sort menu for the creator's own comments
+Hide sorting by creator	Скриване на сортирането по създател
+# context: Note under that switch. From creator and Top are names of options in TikTok's comment sort menu
+Takes From creator out of the comment sort menu. Top always stays. If the comments are sorted that way, they go back to Top the next time you open the menu.	Премахва „От създателя“ от менюто за сортиране на коментарите. „Популярни“ винаги остава. Ако коментарите са сортирани така, те се връщат към „Популярни“ следващия път, когато отвориш менюто.
+# context: Switch title on the Comments page. Top is the default option in TikTok's comment sort menu
+Order Top by likes	Подреждане на „Популярни“ по харесвания
+# context: Note under that switch. A batch is the next set of comments TikTok loads as you scroll
+While the comments are sorted by Top, each batch that loads goes from most to fewest likes. Comments already on screen don't move, a pinned comment stays where TikTok put it, and nothing extra is loaded.	Докато коментарите са сортирани по „Популярни“, всяка заредена порция върви от най-много към най-малко харесвания. Коментарите, които вече са на екрана, не се местят, закаченият коментар остава там, където го е сложил TikTok, и не се зарежда нищо допълнително.
 Full license	Пълен лиценз
 Full report saved to %1$s	Пълният отчет е запазен в %1$s
 GIF	GIF

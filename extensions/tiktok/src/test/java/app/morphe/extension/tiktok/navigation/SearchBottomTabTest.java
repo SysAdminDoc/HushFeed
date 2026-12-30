@@ -8,11 +8,13 @@ import static org.junit.Assert.assertTrue;
 
 import android.app.Activity;
 import android.content.Intent;
+import android.graphics.Typeface;
 import android.net.Uri;
 import android.os.Looper;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.FrameLayout;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 
 import app.morphe.extension.shared.Utils;
@@ -31,6 +33,7 @@ import org.robolectric.RuntimeEnvironment;
 import org.robolectric.Shadows;
 import org.robolectric.android.controller.ActivityController;
 import org.robolectric.annotation.Config;
+import org.robolectric.annotation.GraphicsMode;
 import org.robolectric.util.ReflectionHelpers;
 
 import java.util.concurrent.atomic.AtomicInteger;
@@ -197,6 +200,92 @@ public class SearchBottomTabTest {
         profile.title.setVisibility(View.GONE);
         preDraw();
         assertEquals(View.GONE, search.name.getVisibility());
+    }
+
+    /**
+     * TikTok's Create is the same kind of tab view with no name view. With Friends taken off it's
+     * the first tab that isn't selected, and the Search tab copied nothing from it: a dark grey
+     * name at the text view's own size, down at the cell's foot (#855). It takes the look and the
+     * baseline of a tab with a name, Floating pill's shorter bar included.
+     */
+    @Test @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    public void theNameMatchesANamedTabWhenCreateComesFirst() {
+        bar.removeAllViews();
+        home = tab("Home");
+        home.setId(HOME_ID);
+        CreateTab create = new CreateTab(activity);
+        bar.addView(create, new LinearLayout.LayoutParams(0, -1, 1f));
+        inbox = tab("Inbox");
+        profile = tab("Profile");
+        home.setSelected(true);
+        for (SearchInsteadOfHomeTest.FakeTab tab : new SearchInsteadOfHomeTest.FakeTab[]{home, inbox, profile}) {
+            tab.title.setTextColor(0xFFFFFFFF);
+            tab.title.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, 30f);
+            tab.title.setTypeface(Typeface.DEFAULT_BOLD);
+            tab.title.setLetterSpacing(0.02f);
+            tab.title.setIncludeFontPadding(false);
+            // TikTok's names sit a little above the bar's foot.
+            ((FrameLayout.LayoutParams) tab.title.getLayoutParams()).bottomMargin = 18;
+        }
+        installAndResume();
+        SearchBottomTab.Cell search = (SearchBottomTab.Cell) bar.getChildAt(bar.getChildCount() - 1);
+        assertSame(SearchBottomTab.cellForTests(), search);
+
+        frames();
+        assertEquals("the name took Create's empty look", 0xFFFFFFFF, search.name.getCurrentTextColor());
+        assertEquals(inbox.title.getTextSize(), search.name.getTextSize(), 0.01f);
+        assertSame(inbox.title.getTypeface(), search.name.getTypeface());
+        assertEquals(inbox.title.getLetterSpacing(), search.name.getLetterSpacing(), 0f);
+        assertEquals("the name isn't on the other names' line", baselineIn(inbox.title),
+                baselineIn(search.name));
+        assertEquals("the magnifier isn't the names' colour", 0xFFFFFFFF, search.glyph.getColor());
+
+        // The Floating pill's bar is shorter, and TikTok's names sit higher in it.
+        bar.getLayoutParams().height = 118;
+        bar.requestLayout();
+        frames();
+        assertEquals(118, inbox.getHeight());
+        assertEquals("the name dropped below the pill's names", baselineIn(inbox.title),
+                baselineIn(search.name));
+        assertTrue("the name spills past the bar", search.name.getBottom() <= search.getHeight());
+    }
+
+    /** A few frames: each lays the window out, then runs the checks made before it draws. */
+    private void frames() {
+        for (int frame = 0; frame < 4; frame++) {
+            Shadows.shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(17));
+            View root = activity.getWindow().getDecorView();
+            root.measure(View.MeasureSpec.makeMeasureSpec(root.getWidth(), View.MeasureSpec.EXACTLY),
+                    View.MeasureSpec.makeMeasureSpec(root.getHeight(), View.MeasureSpec.EXACTLY));
+            root.layout(root.getLeft(), root.getTop(), root.getRight(), root.getBottom());
+            preDraw();
+        }
+        idle();
+    }
+
+    /** Where [text]'s baseline is in its tab, which sits at the bar's top like every tab. */
+    private static int baselineIn(android.widget.TextView text) {
+        assertTrue("the name was never laid out", text.getHeight() > 0);
+        return text.getTop() + text.getBaseline();
+    }
+
+    /** TikTok's Create on 48.4.2: the tab view's own class, an icon and no name view. */
+    public static final class CreateTab extends FrameLayout {
+        final ImageView icon;
+
+        public CreateTab(android.content.Context context) {
+            super(context);
+            icon = new ImageView(context);
+            addView(icon, new LayoutParams(0, 0, Gravity.CENTER));
+        }
+
+        public ImageView getTabIcon() {
+            return icon;
+        }
+
+        public android.widget.TextView getTabTitleView() {
+            return null;
+        }
     }
 
     private View assertTabsThenSearch() {

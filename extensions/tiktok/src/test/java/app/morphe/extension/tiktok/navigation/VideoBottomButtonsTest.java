@@ -418,7 +418,9 @@ public class VideoBottomButtonsTest {
             SearchBottomTab.Cell cell = (SearchBottomTab.Cell) bar.getChildAt(i);
             assertEquals("button " + i, inbox.icon.getHeight() * scale, cell.icon.getHeight(), 1f);
             assertEquals("button " + i, inbox.title.getTextSize() * scale, cell.name.getTextSize(), 0.1f);
-            assertEquals("button " + i, 138 - inbox.title.getHeight() * scale, cell.name.getTop(), 1f);
+            // The name's baseline sits on TikTok's, drawn smaller at the bar's foot.
+            assertEquals("button " + i, 138 - (inbox.title.getHeight() - inbox.title.getBaseline()) * scale,
+                    cell.name.getTop() + cell.name.getBaseline(), 1f);
         }
     }
 

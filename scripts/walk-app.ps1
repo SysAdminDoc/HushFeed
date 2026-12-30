@@ -846,9 +846,10 @@ try {
             if ((& $onPage $backHome) -or -not @(Find-UiNode -Nodes $backHome -Label $pageLabel -Id 'title')) { $faults.Add("Back from $title didn't return to the Hushfeed home"); break }
             Complete-WalkScreen "settings: $title"
         }
-        # Search opens from the bar's button at the top of the home page.
+        # Search opens from the bar's button at the top of the home page. The redesigned bar's
+        # button reaches 0.114 of the height on a 1080x2400 emulator, so it's found by its top.
         $homeNodes = Get-WalkScreen 'home for search'
-        $row = @($homeNodes | Where-Object { $_.Desc -match $searchLabel -and $_.Bottom -lt $H * 0.11 -and $_.Right -gt $_.Left }) | Select-Object -First 1
+        $row = @($homeNodes | Where-Object { $_.Desc -match $searchLabel -and $_.Top -lt $H * 0.11 -and $_.Right -gt $_.Left }) | Select-Object -First 1
         if (-not $row) { $faults.Add('no search button in the Hushfeed bar') }
         if ($row) {
             Invoke-WalkTap $row 'Search settings' 2500 $searchLabel

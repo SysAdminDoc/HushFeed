@@ -30,13 +30,13 @@ Most switches start off, so a freshly patched TikTok looks and works the way it 
 > [!IMPORTANT]
 > Hushfeed targets the global TikTok package, `com.zhiliaoapp.musically`, version [48.4.2](https://www.apkmirror.com/apk/tiktok-pte-ltd/tik-tok-including-musical-ly/tik-tok-including-musical-ly-48-4-2-release/). Patch that exact build, as the bundle or the APK ([step 1](#install) says which). See [Supported target](#supported-target) for the build details.
 
-Hushfeed v0.91.0 contains 170 patches for TikTok 48.4.2. New in this one: TikTok 48.4.2, a bottom bar you build by dragging buttons onto it, your own translation service for comments, calmer settings with two panes on wide screens, and a lot of fixes for reports about 0.90.0. It needs Morphe Manager 2.13.0 or newer.
+Hushfeed v0.91.0 contains 171 patches for TikTok 48.4.2. New in this one: TikTok 48.4.2, a bottom bar you build by dragging buttons onto it, your own translation service for comments, calmer settings with two panes on wide screens, and a lot of fixes for reports about 0.90.0. It needs Morphe Manager 2.13.0 or newer.
 
 The main branch contains 171 patches, the same set as v0.91.0.
 
 ## What it changes
 
-- **Feed:** Hide ads, Shop, LIVEs, stories, photo posts and any creator or video that matches your own rules. Your own posts are never hidden. TikTok can open on Following, Friends, Inbox or Profile instead of For You.
+- **Feed:** Hide ads, Shop, LIVEs, stories, photo posts and any creator or video that matches your own rules. Your own posts stay unless you turn on `Hide your own videos in For You`, which takes them out of For You only. TikTok can open on Following, Friends, Inbox or Profile instead of For You.
 - **Touch controls:** Ask for a second tap before Follow, Like or a quick repost goes through. Remap or turn off long press and double tap, and keep For You where it is when you tap Home.
 - **Playback:** Choose the speed and quality, stop loops, pick up where you left off or move on by itself. A video can keep playing after you leave the app.
 - **Downloads:** Save videos without the watermark, full-size photos, the sound on its own and SRT subtitles, into folders and file names you choose. Saving works even when the creator turned downloads off.
@@ -128,7 +128,7 @@ Since v0.87.0 the settings use the look every Hush package shares, in dark and l
 
 ## Patches
 
-Simple mode in Morphe Manager selects 151 of the 170 patches for TikTok. Each row says what the patch does, whether its switch starts on or off, and where to find it. The other 19 stay out of the default selection, and you pick them in Expert mode:
+Simple mode in Morphe Manager selects 152 of the 171 patches for TikTok. Each row says what the patch does, whether its switch starts on or off, and where to find it. The other 19 stay out of the default selection, and you pick them in Expert mode:
 
 - Change app name, Custom launcher icon, Hide Play Store update offer and Look like the store app change the app's name, icon, signature or version code.
 - Accent color, Block P2P video relay, Remove content credential and card scanner assets, Remove creation tools, Remove LIVE extras, Remove unused language packs and Remove voice tools change TikTok's files while patching. Only a fresh patch takes that back.

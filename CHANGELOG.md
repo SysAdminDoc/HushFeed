@@ -9,6 +9,18 @@ Every Hushfeed release, newest first.
 * A strong `Share sheet blur` no longer leaves a faint row of blocks under bright text, like the For You header on a dark video. The blur over the screen copy is wider now, so small bright details fade out smoothly (#784).
 * A settings page opened from the chips at the top of another page now greys out the rows that wait on a switch, with the "Turn on ... first." line, the same as when it's opened from the settings home.
 * Feature Gate Lab follows `Settings theme` now. With Dark picked and TikTok in light mode it drew light, and the settings you went back to stayed light with an unreadable status bar until you reopened them.
+* With `Button size` on Normal, the like and save buttons' own bounce plays untouched again. Every layout used to write the normal size and a bottom pivot back onto those icons, which could cut the bounce short and make the right column jump (#784).
+* `Animated text` on comments and counts, `Promo words`, `Share sheet height` and the two `Visible actions` rows grey out with a "Turn on ... first." or "Turn off ... first." line while the switch they depend on leaves them doing nothing.
+* The ads filter's quick "same list again" check now notices when TikTok marks an item it already sent as a pseudo ad, a third-party ad slot or a Lemon8 card, so that item gets removed on the second read instead of slipping through.
+
+### Performance Improvements
+
+* The share sheet tools stopped searching every window for a share sheet on each layout of the feed. They now wait for a sheet to say it's opening, which takes a recurring chunk of work off scrolling and playback (#859).
+* The LIVE room's eye, info line and block button stop their once-a-second check while TikTok is in the background, and pick it back up when you return. Picture-in-picture keeps it.
+* The ads filter builds its list fingerprint only when the list could be a repeat, instead of walking every item's ad evidence on each delivery (#859).
+* The progress bar's `Full width` no longer keeps old video rows in memory after TikTok recycles them.
+* Video buttons added to the bottom bar now share one look at the video on screen, where each button used to search the window twice, four times a second (#859).
+* A feed capture's frame report now has a 120 Hz line (frames over 8.3 ms), the screen's refresh rate, and how long each Hushfeed feature's layout work took. Layout listeners are named after their feature, where all of them used to show up under one shared name (#859).
 
 ### Build
 

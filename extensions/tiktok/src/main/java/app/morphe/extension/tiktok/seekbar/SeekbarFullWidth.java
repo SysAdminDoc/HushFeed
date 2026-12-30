@@ -11,6 +11,7 @@ import android.widget.LinearLayout;
 
 import androidx.annotation.Nullable;
 
+import java.lang.ref.WeakReference;
 import java.util.Map;
 import java.util.WeakHashMap;
 
@@ -38,12 +39,16 @@ final class SeekbarFullWidth {
         return Settings.SEEKBAR_FULL_WIDTH.get();
     }
 
-    /** The values a row and its frame had, so off puts the row back exactly. */
+    /**
+     * The values a row and its frame had, so off puts the row back exactly. Views are held weakly:
+     * the frame's parent is the row, so a strong frame here would keep the map's weak key alive and
+     * every row TikTok ever recycled would stay in memory.
+     */
     private static final class Saved {
         final int rowPaddingLeft, rowPaddingRight;
         final boolean hasMargins, relativeMargins;
         final int marginLeft, marginRight, marginStart, marginEnd;
-        @Nullable final View frame;
+        private final WeakReference<View> frame;
         final int framePaddingLeft, framePaddingRight;
         @Nullable final SideMargins frameMargins;
         @Nullable final SideMargins seekBarMargins;
@@ -59,23 +64,28 @@ final class SeekbarFullWidth {
             marginRight = margins != null ? margins.rightMargin : 0;
             marginStart = margins != null ? margins.getMarginStart() : 0;
             marginEnd = margins != null ? margins.getMarginEnd() : 0;
-            this.frame = frame;
+            this.frame = new WeakReference<>(frame);
             framePaddingLeft = frame != null ? frame.getPaddingLeft() : 0;
             framePaddingRight = frame != null ? frame.getPaddingRight() : 0;
             frameMargins = SideMargins.of(frame);
             View seekBar = seekBarIn(frame);
             seekBarMargins = seekBar == frame ? null : SideMargins.of(seekBar);
         }
+
+        @Nullable
+        View frame() {
+            return frame.get();
+        }
     }
 
-    /** A view's horizontal margins as they were, to zero and to give back. */
+    /** A view's horizontal margins as they were, to zero and to give back. The view is held weakly. */
     private static final class SideMargins {
-        final View view;
+        private final WeakReference<View> view;
         final boolean relative;
         final int left, right, start, end;
 
         private SideMargins(View view, ViewGroup.MarginLayoutParams margins) {
-            this.view = view;
+            this.view = new WeakReference<>(view);
             relative = margins.isMarginRelative();
             left = margins.leftMargin;
             right = margins.rightMargin;
@@ -90,7 +100,8 @@ final class SeekbarFullWidth {
         }
 
         void zero() {
-            if (!(view.getLayoutParams() instanceof ViewGroup.MarginLayoutParams)) return;
+            View view = this.view.get();
+            if (view == null || !(view.getLayoutParams() instanceof ViewGroup.MarginLayoutParams)) return;
             ViewGroup.MarginLayoutParams margins = (ViewGroup.MarginLayoutParams) view.getLayoutParams();
             boolean isRelative = margins.isMarginRelative();
             if (margins.leftMargin == 0 && margins.rightMargin == 0
@@ -105,7 +116,8 @@ final class SeekbarFullWidth {
         }
 
         void restore() {
-            if (!(view.getLayoutParams() instanceof ViewGroup.MarginLayoutParams)) return;
+            View view = this.view.get();
+            if (view == null || !(view.getLayoutParams() instanceof ViewGroup.MarginLayoutParams)) return;
             ViewGroup.MarginLayoutParams margins = (ViewGroup.MarginLayoutParams) view.getLayoutParams();
             margins.leftMargin = left;
             margins.rightMargin = right;
@@ -188,7 +200,7 @@ final class SeekbarFullWidth {
                 row.setLayoutParams(margins);
             }
         }
-        View frame = saved.frame;
+        View frame = saved.frame();
         if (frame != null && (frame.getPaddingLeft() != 0 || frame.getPaddingRight() != 0)) {
             frame.setPadding(0, frame.getPaddingTop(), 0, frame.getPaddingBottom());
         }
@@ -211,7 +223,7 @@ final class SeekbarFullWidth {
             }
             row.setLayoutParams(margins);
         }
-        View frame = saved.frame;
+        View frame = saved.frame();
         if (frame != null && (frame.getPaddingLeft() != saved.framePaddingLeft
                 || frame.getPaddingRight() != saved.framePaddingRight)) {
             frame.setPadding(saved.framePaddingLeft, frame.getPaddingTop(),

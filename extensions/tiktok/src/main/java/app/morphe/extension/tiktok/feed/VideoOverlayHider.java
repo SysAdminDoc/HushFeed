@@ -642,6 +642,7 @@ public final class VideoOverlayHider {
             }
             boolean installed = LAYOUT_HOOK.install(root, VideoOverlayHider::refresh);
             activityReference = new WeakReference<>(activity);
+            watchRailSettings();
             LiveStatusBar.follow(activity);
             EdgeSwipeLevels.sync(activity);
             follow(activity.getApplication());
@@ -650,6 +651,34 @@ public final class VideoOverlayHider {
             }
         } catch (Throwable ex) {
             Logger.printException(() -> "Could not install the video overlay hider", ex);
+        }
+    }
+
+    /** The settings store {@link #RAIL_SETTINGS} listens to, so it's put on once. */
+    @Nullable private static android.content.SharedPreferences railSettingsWatched;
+
+    /**
+     * Feed button size and Right column position changed while the feed shows (#784): one pass
+     * now. Nothing lays out for a changed setting, so the video on screen kept the old size and
+     * place until the next one bound. Held here, since SharedPreferences keeps listeners weakly.
+     */
+    private static final android.content.SharedPreferences.OnSharedPreferenceChangeListener RAIL_SETTINGS =
+            (preferences, key) -> {
+                if (key != null && !key.equals(Settings.TOUCH_TARGET_SCALE.key)
+                        && !key.equals(Settings.FEED_BUTTON_SHIFT.key)) return;
+                Utils.runOnMainThread(VideoOverlayHider::refresh);
+            };
+
+    private static void watchRailSettings() {
+        try {
+            android.content.SharedPreferences store =
+                    app.morphe.extension.shared.settings.Setting.preferences.preferences;
+            if (store == railSettingsWatched) return;
+            if (railSettingsWatched != null) railSettingsWatched.unregisterOnSharedPreferenceChangeListener(RAIL_SETTINGS);
+            store.registerOnSharedPreferenceChangeListener(RAIL_SETTINGS);
+            railSettingsWatched = store;
+        } catch (RuntimeException failure) {
+            Logger.printException(() -> "Could not watch the right column's settings", failure);
         }
     }
 

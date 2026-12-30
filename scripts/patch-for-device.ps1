@@ -200,11 +200,14 @@ $validation = Test-PatchingReport -Report $report -ExpectedNames $names `
 if (-not $validation.Valid) { throw "Patching did not produce a complete APK: $($validation.Reason)" }
 # Every member a hook or the extension names has to exist in this build. A hook left on another
 # build's member name applies cleanly and crashes TikTok with NoSuchMethodError when it runs.
+# Lite carries the whole TikTok extension, so there only what Lite's hooks reach counts.
+$referenceArgs = @($Apk, $unsigned)
+if ($Lite) { $referenceArgs = @('--reachable-only') + $referenceArgs }
 $preference = $ErrorActionPreference
 try {
     $ErrorActionPreference = 'Continue'
     $referenceOutput = @(& $Java '-Xmx3g' '-cp' $DesktopJar (Join-Path $PSScriptRoot 'PatchedReferenceCheck.java') `
-        $Apk $unsigned 2>&1)
+        @referenceArgs 2>&1)
     $referenceExitCode = $LASTEXITCODE
 } finally {
     $ErrorActionPreference = $preference

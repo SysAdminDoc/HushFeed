@@ -1,4 +1,5 @@
 import com.android.tools.smali.dexlib2.DexFileFactory;
+import com.android.tools.smali.dexlib2.Opcode;
 import com.android.tools.smali.dexlib2.Opcodes;
 import com.android.tools.smali.dexlib2.iface.ClassDef;
 import com.android.tools.smali.dexlib2.iface.DexFile;
@@ -11,10 +12,12 @@ import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction;
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference;
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference;
 import com.android.tools.smali.dexlib2.iface.reference.Reference;
+import com.android.tools.smali.dexlib2.iface.reference.TypeReference;
 
 import java.io.File;
 import java.io.PrintStream;
 import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -23,7 +26,7 @@ import java.util.Set;
 import java.util.TreeSet;
 
 /**
- * PatchedReferenceCheck <stock.apk> <patched.apk> [report.txt]
+ * PatchedReferenceCheck [--reachable-only] <stock.apk> <patched.apk> [report.txt]
  *
  * Every method and field reference a patched build's code has that the same stock method didn't (the hooks the
  * patches emit and the extension's own classes) has to resolve against the patched APK's classes: the owner, or a
@@ -32,6 +35,14 @@ import java.util.TreeSet;
  * every fingerprint and only fails when ART runs it, with NoSuchMethodError. A chain that reaches a framework class
  * is left to the boot classpath, as is any framework-owned reference. Exits 1 and prints one line per unresolved
  * reference, with the method that holds it.
+ *
+ * --reachable-only checks the extension's methods only where this build's hooks can reach them, for TikTok Lite:
+ * it carries the whole TikTok extension, whose TikTok-only classes name TikTok classes Lite doesn't have and never
+ * run there. From every stock class's code (the hooks), a call reaches the extension method it resolves to, any
+ * use of an extension class runs its static initializer, and a new-instance reaches every instance method of the
+ * class (overrides, and what the framework calls back); an extension Activity, Service, receiver, provider or
+ * Application is reached whole. A class only loaded by name through reflection isn't followed. A reached
+ * reference to a class Lite lacks still passes behind a LinkageError catch or a presence check by name.
  */
 public class PatchedReferenceCheck {
     private static final String[] FRAMEWORK = {"Landroid/", "Ljava/", "Ljavax/", "Ldalvik/", "Lorg/json/", "Lorg/w3c/",
@@ -40,15 +51,24 @@ public class PatchedReferenceCheck {
             "notifyAll", "wait", "clone", "finalize");
 
     public static void main(String[] args) throws Exception {
-        if (args.length < 2) {
-            System.err.println("usage: PatchedReferenceCheck <stock.apk> <patched.apk> [report.txt]");
+        List<String> files = new ArrayList<>();
+        boolean reachableOnly = false;
+        for (String a : args) {
+            if (a.equals("--reachable-only")) reachableOnly = true;
+            else files.add(a);
+        }
+        if (files.size() < 2) {
+            System.err.println("usage: PatchedReferenceCheck [--reachable-only] <stock.apk> <patched.apk> [report.txt]");
             System.exit(2);
         }
-        Map<String, ClassDef> stock = load(args[0]);
-        Map<String, ClassDef> patched = load(args[1]);
+        Map<String, ClassDef> stock = load(files.get(0));
+        Map<String, ClassDef> patched = load(files.get(1));
+        Set<String> reachable = reachableOnly ? new Reach(stock, patched).run() : null;
         Set<String> problems = new TreeSet<>();
         int changedMethods = 0;
         int checked = 0;
+        int unreached = 0;
+        guardedCount = 0;
         for (ClassDef c : patched.values()) {
             ClassDef before = stock.get(c.getType());
             Map<String, Method> beforeMethods = new HashMap<>();
@@ -56,6 +76,10 @@ public class PatchedReferenceCheck {
             for (Method m : c.getMethods()) {
                 MethodImplementation impl = m.getImplementation();
                 if (impl == null) continue;
+                if (reachable != null && before == null && !reachable.contains(c.getType() + "->" + key(m))) {
+                    unreached++;
+                    continue;
+                }
                 Set<String> had = new HashSet<>();
                 Method old = beforeMethods.get(key(m));
                 if (old != null && old.getImplementation() != null) {
@@ -65,7 +89,10 @@ public class PatchedReferenceCheck {
                     }
                 }
                 boolean changed = false;
+                int address = 0;
                 for (Instruction i : impl.getInstructions()) {
+                    int at = address;
+                    address += i.getCodeUnits();
                     Reference r = ref(i);
                     if (r == null || had.contains(r.toString())) continue;
                     changed = true;
@@ -73,15 +100,22 @@ public class PatchedReferenceCheck {
                     String problem = r instanceof MethodReference
                             ? unresolvedMethod(patched, (MethodReference) r)
                             : unresolvedField(patched, (FieldReference) r);
+                    if (problem != null && reachable != null && before == null && problem.startsWith("MISSING CLASS")
+                            && guarded(patched, c, impl, at, ownerOf(r))) {
+                        guardedCount++;
+                        continue;
+                    }
                     if (problem != null) problems.add(problem + "    in " + c.getType() + "->" + key(m));
                 }
                 if (changed) changedMethods++;
             }
         }
         String summary = "methods with new references: " + changedMethods + ", new references checked: " + checked
-                + ", unresolved: " + problems.size();
-        if (args.length > 2) {
-            try (PrintStream out = new PrintStream(args[2], "UTF-8")) {
+                + ", unresolved: " + problems.size()
+                + (reachable == null ? "" : ", extension methods this build's hooks can't reach, left out: " + unreached
+                        + ", missing classes behind a presence check or a LinkageError catch: " + guardedCount);
+        if (files.size() > 2) {
+            try (PrintStream out = new PrintStream(files.get(2), "UTF-8")) {
                 out.println("# " + summary);
                 for (String p : problems) out.println(p);
             }
@@ -89,6 +123,162 @@ public class PatchedReferenceCheck {
         System.out.println(summary);
         for (String p : problems) System.out.println(p);
         System.exit(problems.isEmpty() ? 0 : 1);
+    }
+
+    private static int guardedCount;
+    private static final Set<String> CAUGHT = Set.of("Ljava/lang/Throwable;", "Ljava/lang/Error;",
+            "Ljava/lang/LinkageError;", "Ljava/lang/NoClassDefFoundError;");
+    private static final Map<String, Set<String>> STRINGS = new HashMap<>();
+
+    private static String ownerOf(Reference r) {
+        return r instanceof MethodReference ? ((MethodReference) r).getDefiningClass()
+                : ((FieldReference) r).getDefiningClass();
+    }
+
+    /**
+     * With --reachable-only, a reference to a class this build lacks is guarded when it sits inside a try whose
+     * handler catches LinkageError or wider (NoClassDefFoundError lands there), or when its class, or the class it
+     * is nested in, names the missing class as a string, the way a Class.forName presence check does before the
+     * code that uses it.
+     */
+    private static boolean guarded(Map<String, ClassDef> classes, ClassDef c, MethodImplementation impl, int at,
+                                   String missing) {
+        for (com.android.tools.smali.dexlib2.iface.TryBlock<?> t : impl.getTryBlocks()) {
+            if (at < t.getStartCodeAddress() || at >= t.getStartCodeAddress() + t.getCodeUnitCount()) continue;
+            for (com.android.tools.smali.dexlib2.iface.ExceptionHandler h : t.getExceptionHandlers()) {
+                if (h.getExceptionType() == null || CAUGHT.contains(h.getExceptionType())) return true;
+            }
+        }
+        String dotted = missing.substring(1, missing.length() - 1).replace('/', '.');
+        String type = c.getType();
+        int nest = type.indexOf('$');
+        String outer = nest < 0 ? type : type.substring(0, nest) + ";";
+        return strings(classes, type).contains(dotted) || strings(classes, outer).contains(dotted);
+    }
+
+    private static Set<String> strings(Map<String, ClassDef> classes, String type) {
+        return STRINGS.computeIfAbsent(type, t -> {
+            Set<String> found = new HashSet<>();
+            ClassDef c = classes.get(t);
+            if (c == null) return found;
+            for (Method m : c.getMethods()) {
+                if (m.getImplementation() == null) continue;
+                for (Instruction i : m.getImplementation().getInstructions()) {
+                    if (!(i instanceof ReferenceInstruction)) continue;
+                    Reference r = ((ReferenceInstruction) i).getReference();
+                    if (r instanceof com.android.tools.smali.dexlib2.iface.reference.StringReference) {
+                        found.add(((com.android.tools.smali.dexlib2.iface.reference.StringReference) r).getString());
+                    }
+                }
+            }
+            return found;
+        });
+    }
+
+    /** The extension methods the hooks can reach, as "Ltype;->name(params)return". */
+    private static final class Reach {
+        private static final Set<String> ENTRY_POINTS = Set.of("Landroid/app/Activity;", "Landroid/app/Service;",
+                "Landroid/content/BroadcastReceiver;", "Landroid/content/ContentProvider;", "Landroid/app/Application;");
+        private final Map<String, ClassDef> stock;
+        private final Map<String, ClassDef> patched;
+        private final Map<String, ClassDef> added = new HashMap<>();
+        private final Set<String> reached = new HashSet<>();
+        private final Set<String> touched = new HashSet<>();
+        private final Set<String> built = new HashSet<>();
+        private final ArrayDeque<Method> queue = new ArrayDeque<>();
+
+        Reach(Map<String, ClassDef> stock, Map<String, ClassDef> patched) {
+            this.stock = stock;
+            this.patched = patched;
+            for (ClassDef c : patched.values()) if (!stock.containsKey(c.getType())) added.put(c.getType(), c);
+        }
+
+        Set<String> run() {
+            for (ClassDef c : patched.values()) {
+                if (stock.containsKey(c.getType())) {
+                    // Stock code never names an extension class, so only the hooks lead anywhere from here.
+                    for (Method m : c.getMethods()) scan(m);
+                } else if (entryPoint(c)) {
+                    build(c.getType());
+                }
+            }
+            while (!queue.isEmpty()) scan(queue.removeFirst());
+            return reached;
+        }
+
+        private void scan(Method m) {
+            MethodImplementation impl = m.getImplementation();
+            if (impl == null) return;
+            for (Instruction i : impl.getInstructions()) {
+                if (!(i instanceof ReferenceInstruction)) continue;
+                Reference r = ((ReferenceInstruction) i).getReference();
+                if (r instanceof MethodReference) call((MethodReference) r);
+                else if (r instanceof FieldReference) touch(((FieldReference) r).getDefiningClass());
+                else if (r instanceof TypeReference) {
+                    String type = ((TypeReference) r).getType().replaceFirst("^\\[+", "");
+                    if (i.getOpcode() == Opcode.NEW_INSTANCE) build(type);
+                    else touch(type);
+                }
+            }
+        }
+
+        private void call(MethodReference r) {
+            String owner = r.getDefiningClass().replaceFirst("^\\[+", "");
+            if (!added.containsKey(owner)) return;
+            touch(owner);
+            StringBuilder sig = new StringBuilder(r.getName()).append('(');
+            for (CharSequence p : r.getParameterTypes()) sig.append(p);
+            String want = sig.append(')').append(r.getReturnType()).toString();
+            // The declaration the call resolves to, in the owner or above it. An override below the
+            // owner can only run on an instance, and build() reaches every instance method of a
+            // class once something creates one.
+            for (String t = owner; t != null && added.containsKey(t); t = added.get(t).getSuperclass()) {
+                if (enqueue(added.get(t), want)) break;
+            }
+        }
+
+        private boolean enqueue(ClassDef c, String want) {
+            for (Method m : c.getMethods()) {
+                if (!key(m).equals(want)) continue;
+                if (reached.add(c.getType() + "->" + want) && m.getImplementation() != null) queue.add(m);
+                return true;
+            }
+            return false;
+        }
+
+        /** A use of the class: its static initializer runs, and its parents' before it. */
+        private void touch(String type) {
+            ClassDef c = added.get(type);
+            if (c == null || !touched.add(type)) return;
+            enqueue(c, "<clinit>()V");
+            if (c.getSuperclass() != null) touch(c.getSuperclass());
+            for (String i : c.getInterfaces()) touch(i);
+        }
+
+        /** A new instance: any of its instance methods may be called back, by the framework too. */
+        private void build(String type) {
+            ClassDef c = added.get(type);
+            if (c == null || !built.add(type)) return;
+            touch(type);
+            for (Method m : c.getMethods()) {
+                if ((m.getAccessFlags() & 0x8) == 0) enqueue(c, key(m));
+            }
+            if (c.getSuperclass() != null) build(c.getSuperclass());
+        }
+
+        private boolean entryPoint(ClassDef c) {
+            Set<String> seen = new HashSet<>();
+            for (String t = c.getSuperclass(); t != null && seen.add(t); ) {
+                if (ENTRY_POINTS.contains(t)) return true;
+                ClassDef d = patched.get(t);
+                if (d == null) {
+                    // Another framework parent (PreferenceActivity, JobService): judged by its name.
+                    return framework(t) && t.matches(".*(Activity|Service|Receiver|Provider|Application);");
+                }
+                t = d.getSuperclass();
+            }
+            return false;
+        }
     }
 
     private static Map<String, ClassDef> load(String apk) throws Exception {

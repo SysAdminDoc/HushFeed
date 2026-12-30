@@ -195,13 +195,16 @@ try {
         Write-Host "[verify] resource report: $resourceReport"
         # Every member a hook or the extension names has to exist in this build; a hook left on
         # another build's name applies cleanly and throws NoSuchMethodError when TikTok runs it.
+        # Lite carries the whole TikTok extension, so there only what Lite's hooks reach counts.
         $referenceExitCode = 1
         if ($resourceExitCode -eq 0) {
+            $referenceArgs = @($Apk, $out)
+            if ($Lite) { $referenceArgs = @('--reachable-only') + $referenceArgs }
             $global:LASTEXITCODE = 0
             $ErrorActionPreference = 'Continue'
             try {
                 $referenceOutput = @(& $Java '-Xmx3g' '-cp' $DesktopJar (Join-Path $PSScriptRoot 'PatchedReferenceCheck.java') `
-                    $Apk $out 2>&1)
+                    @referenceArgs 2>&1)
                 $referenceExitCode = $LASTEXITCODE
             } finally {
                 $ErrorActionPreference = $preference

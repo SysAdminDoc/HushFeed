@@ -88,6 +88,11 @@ public class CommentSheetBlurTest {
             bounds = new Rect(0, 0, root.getWidth(), root.getHeight());
         }
 
+        /** A video at {@code bounds} in the window, which the test can move by changing them. */
+        Video(Rect bounds) {
+            this.bounds = bounds;
+        }
+
         @Override public Rect bounds() {
             return bounds;
         }
@@ -269,6 +274,32 @@ public class CommentSheetBlurTest {
         assertSame(fill, comments.sheet.getBackground());
         assertEquals(255, comments.list.getBackground().getAlpha());
         assertEquals(300f, GlassSheets.commentShown(300f), 0f);
+    }
+
+    @Test public void aSheetWiderThanTheVideoDrawsItOnlyWhereItIs() {
+        // Comments beside or under a picture narrower than them on a wide screen (#854) showed the
+        // video stretched over the whole panel, and a crop of it where the video doesn't reach.
+        Comments comments = new Comments(activity(), new ColorDrawable(Color.WHITE));
+        int[] at = new int[2];
+        comments.sheet.getLocationInWindow(at);
+        int width = comments.sheet.getWidth();
+        Rect picture = new Rect(at[0] + width / 4, 0, at[0] + width * 3 / 4, at[1] + 300);
+        GlassVideoBlur.finder = view -> new Video(picture);
+        Settings.COMMENT_SHEET_BLUR.save(40);
+        settle(comments.root);
+        GlassSheets.Face face = comments.face();
+        assertNotNull(face);
+        comments.draw();
+        frames(200);
+        assertTrue(face.blur.hasFrame());
+        assertEquals("the copy covers the picture's own part of the sheet",
+                new Rect(width / 4, 0, width * 3 / 4, 300), face.blur.videoInPill());
+
+        // The picture ends above the sheet: nothing of it is drawn there.
+        picture.set(at[0], 0, at[0] + width, at[1] - 10);
+        frames(1200);
+        assertFalse("no copy of a video that isn't under the sheet", face.blur.hasFrame());
+        assertTrue(face.blur.videoInPill().isEmpty());
     }
 
     @Test public void withTheGlassOffTheSheetKeepsTikToksShapeAndHasNoRim() {

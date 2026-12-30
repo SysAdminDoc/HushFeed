@@ -49,6 +49,7 @@ Every Hushfeed release, newest first.
 
 ### Bug Fixes
 
+* A see-through comment sheet that's wider than the video, like the panel beside it on a tablet or a Chromebook, shows the video only where the video really is. With `Comment sheet blur` or `Glass sheets and menus` on, a stretched copy of the video filled the rest of the panel. Thanks to @andzhang05 (#854).
 * Community shows in the bottom bar on accounts where TikTok decides it another way and left it out. When TikTok can't make one of Friends, Discover, Community and Shop, the others still go on the bar, and `Export diagnostic report` says what came of each. Thanks to @HazyArc14 (#855).
 * A single tab picked for the spot next to Home, out of Discover, Community and Shop, takes Friends' place on accounts where TikTok kept Friends there anyway. Thanks to @HazyArc14 (#849, #855).
 * With `Glass lens on the current tab`, tapping a button Hushfeed adds to the bottom bar (Search, Watch history, Activity center, Settings and privacy and the new video buttons) leaves the lens on the tab you're on. It used to slide to the button and spring back. Sliding across the tabs stops at the last real tab. Thanks to @HazyArc14 (#855).

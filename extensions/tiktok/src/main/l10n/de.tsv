@@ -4994,6 +4994,8 @@ Which videos run on under the see-through bar on the main feed. Only ones that f
 Bottom bar appearance	Aussehen der unteren Leiste
 Pick how TikTok's bottom bar looks and see it change as you go.	Wähle, wie TikToks untere Leiste aussieht, und sieh die Änderung sofort.
 Bar style	Stil der Leiste
+# context: help under the "?" by Bar style in Modify bottom bar > Appearance; names the four style tiles
+TikTok default is TikTok's own solid bar. See-through lets the video run on under the tabs. Floating puts them on a dark pill over the video, and Glass turns that pill into frosted glass.	TikTok-Standard ist TikToks eigene feste Leiste. Durchsichtig lässt das Video unter den Tabs weiterlaufen. Schwebend setzt sie auf eine dunkle Pille über dem Video, und Glas macht aus dieser Pille Milchglas.
 See-through	Durchsichtig
 Floating	Schwebend
 Glass	Glas

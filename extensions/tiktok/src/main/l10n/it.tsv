@@ -4991,6 +4991,8 @@ Which videos run on under the see-through bar on the main feed. Only ones that f
 Bottom bar appearance	Aspetto della barra inferiore
 Pick how TikTok's bottom bar looks and see it change as you go.	Scegli l'aspetto della barra inferiore di TikTok e guarda subito come cambia.
 Bar style	Stile della barra
+# context: help under the "?" by Bar style in Modify bottom bar > Appearance; names the four style tiles
+TikTok default is TikTok's own solid bar. See-through lets the video run on under the tabs. Floating puts them on a dark pill over the video, and Glass turns that pill into frosted glass.	Predefinito di TikTok è la barra piena di TikTok. Trasparente lascia scorrere il video sotto le schede. Fluttuante le mette su una pillola scura sopra il video, e Vetro trasforma quella pillola in vetro smerigliato.
 See-through	Trasparente
 Floating	Fluttuante
 Glass	Vetro

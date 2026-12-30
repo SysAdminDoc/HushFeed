@@ -4991,6 +4991,8 @@ Which videos run on under the see-through bar on the main feed. Only ones that f
 Bottom bar appearance	Alt çubuğun görünümü
 Pick how TikTok's bottom bar looks and see it change as you go.	TikTok'un alt çubuğunun görünümünü seçin ve değişimi anında görün.
 Bar style	Çubuk stili
+# context: help under the "?" by Bar style in Modify bottom bar > Appearance; names the four style tiles
+TikTok default is TikTok's own solid bar. See-through lets the video run on under the tabs. Floating puts them on a dark pill over the video, and Glass turns that pill into frosted glass.	TikTok varsayılanı, TikTok'un kendi düz çubuğudur. Saydam, videonun sekmelerin altında devam etmesini sağlar. Yüzen, sekmeleri videonun üstünde koyu bir kapsüle koyar, Cam ise o kapsülü buzlu cama çevirir.
 See-through	Saydam
 Floating	Yüzen
 Glass	Cam

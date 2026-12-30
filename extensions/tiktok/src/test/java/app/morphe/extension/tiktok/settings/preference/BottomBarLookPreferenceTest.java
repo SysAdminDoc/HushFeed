@@ -569,16 +569,26 @@ public class BottomBarLookPreferenceTest {
 
     /** The rows' pictures moved here with them. {@link SettingPicturesTest} leaves these out. */
     static final List<String> PICTURED = Collections.unmodifiableList(Arrays.asList("hide_tab_badges", "bottom_bar_height",
-            "hide_bottom_tab_labels", "collapse_bottom_bar", "hide_bottom_bar_line", "feed_videos_under_bar"));
+            "hide_bottom_tab_labels", "collapse_bottom_bar", "hide_bottom_bar_line", "feed_videos_under_bar",
+            "see_through_bottom_bar", "glass_bar_height", "glass_bar_width"));
 
     @Test public void theRowsKeepTheirHelpAndPictures() {
         for (String key : PICTURED) {
-            look.setStyle("feed_videos_under_bar".equals(key) ? BottomBarLookView.SEE_THROUGH : BottomBarLookView.TIKTOK);
+            look.setStyle(key.startsWith("glass_") ? BottomBarLookView.FLOATING
+                    : "feed_videos_under_bar".equals(key) ? BottomBarLookView.SEE_THROUGH : BottomBarLookView.TIKTOK);
             layOut();
             View control = look.findViewWithTag(key);
-            ViewGroup line = control instanceof SeekBar ? (ViewGroup) ((ViewGroup) control.getParent()).getChildAt(0)
-                    : control instanceof Switch ? (ViewGroup) control.getParent() : (ViewGroup) control;
-            TextView title = (TextView) ((ViewGroup) line.getChildAt(0)).getChildAt(0);
+            TextView title;
+            if (control instanceof SeekBar || control instanceof Switch) {
+                ViewGroup line = control instanceof SeekBar
+                        ? (ViewGroup) ((ViewGroup) control.getParent()).getChildAt(0) : (ViewGroup) control.getParent();
+                title = (TextView) ((ViewGroup) line.getChildAt(0)).getChildAt(0);
+            } else if (control instanceof TextView) {
+                // A heading over tiles, Bar style, wears the "?" itself.
+                title = (TextView) control;
+            } else {
+                title = (TextView) ((ViewGroup) ((ViewGroup) control).getChildAt(0)).getChildAt(0);
+            }
             long now = SystemClock.uptimeMillis();
             for (int action : new int[]{MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP}) {
                 MotionEvent tap = MotionEvent.obtain(now, now, action, title.getWidth() - 4, title.getHeight() / 2f, 0);
@@ -596,6 +606,34 @@ public class BottomBarLookPreferenceTest {
     @Test public void theSearchFindsWhatIsOnTheScreen() {
         assertTrue(row.labels().containsAll(Arrays.asList("Bar style", "Glass", "Pill height", "Bottom bar icons",
                 "Bottom bar height", "Hide the bottom tab names", "Pages under the bar", "Haptic style")));
+    }
+
+    /** A search result for a moved setting opens the editor on its tab, wherever it was left. */
+    @Test public void aSearchResultOpensTheEditorAtItsRow() {
+        java.util.Map<String, BottomBarEditorPreference.Place> places = row.places();
+        assertEquals("Bottom bar height", places.get(Settings.BOTTOM_BAR_HEIGHT.key).title);
+        assertEquals("Glass lens on the current tab", places.get(Settings.GLASS_TAB_LENS.key).title);
+        assertEquals("Menu on a held bottom tab", places.get(Settings.TAB_HOLD_MENU.key).title);
+        assertEquals("Block new bottom tabs", places.get(Settings.BOTTOM_NAVIGATION_BLOCK_NEW_TABS.key).title);
+        assertFalse("Feed screen keeps its Pill corners row", places.containsKey(Settings.GLASS_CORNERS.key));
+
+        tab("Modify bottom bar").performClick();
+        row.openAt(Settings.GLASS_TAB_LENS.key);
+        layOut();
+        assertTrue("on Appearance", look.isShown());
+        row.openAt(Settings.TAB_HOLD_MENU.key);
+        layOut();
+        assertTrue("on Modify", row.editorForTests().isShown());
+        assertFalse(look.isShown());
+
+        screen.dismiss();
+        idle();
+        row.openAt(Settings.BOTTOM_BAR_HEIGHT.key);
+        look = row.lookForTests();
+        screen = (AlertDialog) row.getDialog();
+        layOut();
+        assertTrue("it opened again", screen.isShowing());
+        assertTrue(look.findViewWithTag(Settings.BOTTOM_BAR_HEIGHT.key).isShown());
     }
 
     private void assertShown(Setting<?>... settings) {

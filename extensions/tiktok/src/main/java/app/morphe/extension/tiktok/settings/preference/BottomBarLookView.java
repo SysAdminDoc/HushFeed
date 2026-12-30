@@ -100,6 +100,8 @@ final class BottomBarLookView extends LinearLayout {
     private final Map<Setting<?>, Object> values = new LinkedHashMap<>();
     private final List<Row> rows = new ArrayList<>();
     private final List<String> labels = new ArrayList<>();
+    /** Each row's setting key and its title, in page order, for settings search. */
+    private final Map<String, BottomBarEditorPreference.Place> places = new LinkedHashMap<>();
     private final LinearLayout choices;
     private final BottomBarPreview preview;
     private boolean refreshing;
@@ -157,12 +159,14 @@ final class BottomBarLookView extends LinearLayout {
     private void fill() {
         Context context = getContext();
         if (has(Settings.SEE_THROUGH_BOTTOM_BAR)) {
-            heading(L10n.t(context, "Bar style"), () -> true);
+            TextView style = heading(L10n.t(context, "Bar style"), () -> true);
+            explain(style, L10n.t(context, "TikTok default is TikTok's own solid bar. See-through lets the video run on under the tabs. Floating puts them on a dark pill over the video, and Glass turns that pill into frosted glass."),
+                    Settings.SEE_THROUGH_BOTTOM_BAR.key);
             List<View> tiles = new ArrayList<>();
             for (int i = 0; i < BAR_STYLES.length; i++) {
-                int style = i;
-                tiles.add(new Tile(context, L10n.t(context, BAR_STYLES[i]), new StylePicture(context, style), 44,
-                        () -> style() == style, () -> setStyle(style)));
+                int at = i;
+                tiles.add(new Tile(context, L10n.t(context, BAR_STYLES[i]), new StylePicture(context, at), 44,
+                        () -> style() == at, () -> setStyle(at)));
             }
             tiles(tiles);
             slider(L10n.t(context, "Pill height"),
@@ -222,7 +226,12 @@ final class BottomBarLookView extends LinearLayout {
                     () -> style() == TIKTOK);
         }
         if (has(Settings.BOTTOM_TAB_ICON_STYLE)) {
-            heading(L10n.t(context, "Bottom bar icons"), () -> true);
+            TextView icons = heading(L10n.t(context, "Bottom bar icons"), () -> true);
+            icons.setTag(Settings.BOTTOM_TAB_ICON_STYLE.key);
+            StringBuilder sets = new StringBuilder();
+            for (String set : ICON_NAMES) sets.append(L10n.t(context, set)).append(' ');
+            places.put(Settings.BOTTOM_TAB_ICON_STYLE.key,
+                    new BottomBarEditorPreference.Place(icons.getText().toString(), sets.toString().trim()));
             List<View> tiles = new ArrayList<>();
             for (int i = 0; i < ICONS.length; i++) {
                 String set = ICONS[i];
@@ -345,6 +354,11 @@ final class BottomBarLookView extends LinearLayout {
         return labels;
     }
 
+    /** Each row's setting key and title in page order, for settings search to open the editor at. */
+    Map<String, BottomBarEditorPreference.Place> places() {
+        return new LinkedHashMap<>(places);
+    }
+
     /** Puts the buttons {@code keys} names on the bar at the top, under the reader's {@code names}. */
     void showBar(List<String> keys, Map<String, String> names) {
         preview.setTabs(BottomBarTabs.of(getContext(), keys, names));
@@ -365,7 +379,7 @@ final class BottomBarLookView extends LinearLayout {
         preview.show(values);
     }
 
-    private void heading(String words, Check shown) {
+    private TextView heading(String words, Check shown) {
         Context context = getContext();
         TextView heading = SettingsUi.text(context, words, SettingsUi.TEXT_LABEL, SettingsUi.heading(), Typeface.BOLD);
         SettingsUi.markHeading(heading);
@@ -374,6 +388,24 @@ final class BottomBarLookView extends LinearLayout {
         choices.addView(heading, params);
         labels.add(words);
         rows.add(new Row(heading, shown, () -> { }));
+        return heading;
+    }
+
+    /** Gives a heading over tiles its help and sketches after a "?", or the words under it. */
+    private void explain(TextView heading, String says, String key) {
+        heading.setTag(key);
+        places.put(key, new BottomBarEditorPreference.Place(heading.getText().toString(), says));
+        if (RowMarks.wanted(getContext())) {
+            // As wide as its words, so the "?" sits right after them as it does on the other rows.
+            heading.getLayoutParams().width = LayoutParams.WRAP_CONTENT;
+            heading.setMinHeight(SettingsUi.dp(getContext(), 48));
+            heading.setGravity(Gravity.CENTER_VERTICAL);
+            RowMarks.help(null, heading, says, key);
+            return;
+        }
+        TextView words = SettingsUi.text(getContext(), says, SettingsUi.TEXT_CAPTION, SettingsUi.textSecondary(), Typeface.NORMAL);
+        choices.addView(words, new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT));
+        rows.add(new Row(words, () -> true, () -> { }));
     }
 
     private void tiles(List<View> tiles) {
@@ -408,6 +440,7 @@ final class BottomBarLookView extends LinearLayout {
             if (!refreshing) pick(setting, checked);
         });
         labels.add(title);
+        places.put(setting.key, new BottomBarEditorPreference.Place(title, says));
         rows.add(new Row(row, shown, () -> control.setChecked(on(setting))));
     }
 
@@ -449,6 +482,7 @@ final class BottomBarLookView extends LinearLayout {
         row.addView(bar, new LayoutParams(LayoutParams.MATCH_PARENT, SettingsUi.dp(context, 48)));
         choices.addView(row, new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT));
         labels.add(title);
+        places.put(key, new BottomBarEditorPreference.Place(title, says));
         rows.add(new Row(row, shown, () -> {
             int at = now.now();
             bar.setProgress(at);
@@ -498,6 +532,7 @@ final class BottomBarLookView extends LinearLayout {
             SettingsUi.styleStandardAlertDialog(dialog);
         });
         labels.add(title);
+        places.put(setting.key, new BottomBarEditorPreference.Place(title, says));
         rows.add(new Row(row, shown, () -> {
             name.setText(shownNames[now.now()]);
             row.setContentDescription(L10n.f(context, "%1$s, %2$s", title, name.getText()));

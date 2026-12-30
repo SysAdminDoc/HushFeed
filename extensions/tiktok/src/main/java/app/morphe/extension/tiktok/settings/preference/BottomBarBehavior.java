@@ -156,6 +156,23 @@ final class BottomBarBehavior {
         return settings;
     }
 
+    /** Each row here by the key it's tagged with, under its name: a menu is one row for all its boxes. */
+    static Map<String, BottomBarEditorPreference.Place> places(Context context) {
+        Map<String, BottomBarEditorPreference.Place> places = new LinkedHashMap<>();
+        for (Choice choice : choices(context)) {
+            places.put(choice.setting.key, new BottomBarEditorPreference.Place(choice.title, choice.says));
+        }
+        Choice hidden = hiddenTabs(context);
+        places.put(hidden.setting.key, new BottomBarEditorPreference.Place(hidden.title, hidden.says));
+        // A menu's boxes are named only in its list, so "watch history" finds the Profile menu.
+        for (Menu menu : menus(context)) {
+            StringBuilder boxes = new StringBuilder();
+            for (SwitchListPreference.Item item : menu.items) boxes.append(item.label).append(' ');
+            places.put(menu.key, new BottomBarEditorPreference.Place(menu.title, boxes.toString().trim()));
+        }
+        return places;
+    }
+
     private void buildChoice(LinearLayout into, Choice choice) {
         switches.put(choice.setting, BottomBarEditorView.switchRow(context, into, usable, choice.title, choice.says,
                 choice.setting.key));

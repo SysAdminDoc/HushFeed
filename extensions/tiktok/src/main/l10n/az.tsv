@@ -4991,6 +4991,8 @@ Which videos run on under the see-through bar on the main feed. Only ones that f
 Bottom bar appearance	Alt panelin görünüşü
 Pick how TikTok's bottom bar looks and see it change as you go.	TikTok-un alt panelinin necə görünəcəyini seçin və dəyişikliyi dərhal görün.
 Bar style	Panel üslubu
+# context: help under the "?" by Bar style in Modify bottom bar > Appearance; names the four style tiles
+TikTok default is TikTok's own solid bar. See-through lets the video run on under the tabs. Floating puts them on a dark pill over the video, and Glass turns that pill into frosted glass.	TikTok defoltu TikTok-un öz bərk panelidir. Şəffaf videonun tabların altında davam etməsinə imkan verir. Üzən onları videonun üstündə tünd kapsula qoyur, Şüşə isə həmin kapsulu buzlu şüşəyə çevirir.
 See-through	Şəffaf
 Floating	Üzən
 Glass	Şüşə

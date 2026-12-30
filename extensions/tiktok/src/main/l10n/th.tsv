@@ -4994,6 +4994,8 @@ Which videos run on under the see-through bar on the main feed. Only ones that f
 Bottom bar appearance	หน้าตาแถบด้านล่าง
 Pick how TikTok's bottom bar looks and see it change as you go.	เลือกหน้าตาแถบด้านล่างของ TikTok แล้วดูการเปลี่ยนแปลงได้ทันที
 Bar style	สไตล์แถบ
+# context: help under the "?" by Bar style in Modify bottom bar > Appearance; names the four style tiles
+TikTok default is TikTok's own solid bar. See-through lets the video run on under the tabs. Floating puts them on a dark pill over the video, and Glass turns that pill into frosted glass.	ค่าเริ่มต้นของ TikTok คือแถบทึบของ TikTok เอง โปร่งใสให้วิดีโอเล่นต่อลงไปใต้แท็บ ลอยวางแท็บไว้บนแคปซูลสีเข้มเหนือวิดีโอ และกระจกเปลี่ยนแคปซูลนั้นให้เป็นกระจกฝ้า
 See-through	โปร่งใส
 Floating	ลอย
 Glass	กระจก

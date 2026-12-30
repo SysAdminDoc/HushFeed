@@ -112,6 +112,15 @@ public final class Sketches {
         choice("bottom_bar_height", HushfeedSketches::bottomBarHeight,
                 () -> L10n.t("Shorter"), () -> L10n.t("Taller"));
         toggle("hide_bottom_tab_labels", HushfeedSketches::hideBottomTabLabels);
+        // Modify bottom bar > Appearance: the bar's style and the floating pill's size and corners.
+        choice("see_through_bottom_bar", HushfeedSketches::barStyle,
+                () -> L10n.t("TikTok default"), () -> L10n.t("Glass"));
+        choice("glass_bar_height", HushfeedSketches::pillHeight,
+                () -> L10n.t("Standard"), () -> L10n.t("Shorter"));
+        choice("glass_bar_width", HushfeedSketches::pillWidth,
+                () -> L10n.t("Standard"), () -> java.text.NumberFormat.getPercentInstance().format(0.5));
+        choice("glass_corners", HushfeedSketches::pillCorners,
+                () -> L10n.t("Standard"), () -> L10n.t("Fully round"));
         toggle("collapse_bottom_bar", HushfeedSketches::collapseBottomBar);
         toggle("hide_bottom_bar_line", FeedSketches::hideBottomBarLine);
         choice("feed_videos_under_bar", FeedSketches::videosUnderBar,

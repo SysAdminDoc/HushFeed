@@ -5127,6 +5127,8 @@ Which videos run on under the see-through bar on the main feed. Only ones that f
 Bottom bar appearance	Wygląd dolnego paska
 Pick how TikTok's bottom bar looks and see it change as you go.	Wybierz wygląd dolnego paska TikToka i od razu zobacz zmianę.
 Bar style	Styl paska
+# context: help under the "?" by Bar style in Modify bottom bar > Appearance; names the four style tiles
+TikTok default is TikTok's own solid bar. See-through lets the video run on under the tabs. Floating puts them on a dark pill over the video, and Glass turns that pill into frosted glass.	Domyślne TikToka to własny, pełny pasek TikToka. Przezroczysty pozwala, by film biegł dalej pod kartami. Pływający umieszcza je na ciemnej pigułce nad filmem, a Szkło zmienia tę pigułkę w matowe szkło.
 See-through	Przezroczysty
 Floating	Pływający
 Glass	Szkło

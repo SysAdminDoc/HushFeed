@@ -4994,6 +4994,8 @@ Which videos run on under the see-through bar on the main feed. Only ones that f
 Bottom bar appearance	Облик на долната лента
 Pick how TikTok's bottom bar looks and see it change as you go.	Избери как изглежда долната лента на TikTok и виж промяната веднага.
 Bar style	Стил на лентата
+# context: help under the "?" by Bar style in Modify bottom bar > Appearance; names the four style tiles
+TikTok default is TikTok's own solid bar. See-through lets the video run on under the tabs. Floating puts them on a dark pill over the video, and Glass turns that pill into frosted glass.	По подразбиране на TikTok е собствената плътна лента на TikTok. Прозрачна оставя видеото да продължи под разделите. Плаваща ги слага върху тъмна капсула над видеото, а Стъкло прави тази капсула от матово стъкло.
 See-through	Прозрачна
 Floating	Плаваща
 Glass	Стъкло

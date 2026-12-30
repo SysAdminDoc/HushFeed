@@ -58,6 +58,63 @@ final class HushfeedSketches {
         tabs(p, taller ? TAB_BAR + 6 : TAB_BAR - 4, false, p.line, p.soft);
     }
 
+    /** The floating pill's ends at standard width, and how far it stands above the bar and in from its foot. */
+    private static final float PILL_SIDE = 4, PILL_RISE = 1.5f, PILL_FOOT = 0.5f;
+
+    /**
+     * The feed with the video running on under a floating pill from [left] to [right] and [top] to
+     * [bottom], rounded by [round], in [surface] with its five tabs and, for glass, a lit rim.
+     */
+    private static void pill(Phone p, float left, float top, float right, float bottom, float round,
+            int surface, boolean rim) {
+        FeedSketches.feed(p, FeedSketches.USUAL, 0);
+        p.video(TABS, HEIGHT - NAVIGATION);
+        p.rect(left, top, right, bottom, round, surface);
+        if (rim) p.outline(left, top, right, bottom, round, 0.6f, p.accent);
+        float middle = (top + bottom) / 2f;
+        float step = (right - left) / TAB_COUNT;
+        for (int slot = 0; slot < TAB_COUNT; slot++) {
+            float center = left + step * (slot + 0.5f);
+            if (slot == TAB_COUNT / 2) {
+                p.rect(center - 3.5f, middle - 2.4f, center + 3.5f, middle + 2.4f, 1.4f, p.line);
+                p.plus(center, middle, 2.6f, surface);
+            } else {
+                p.circle(center, middle, 1.6f, p.line);
+            }
+        }
+    }
+
+    /** Bar style: TikTok's solid bar, then the glass pill floating over the video. */
+    static void barStyle(Phone p, boolean glass) {
+        if (!glass) {
+            FeedSketches.feed(p, FeedSketches.USUAL, 0);
+            tabs(p, TAB_BAR, false, p.line, p.bar);
+            return;
+        }
+        float top = TABS - PILL_RISE, bottom = HEIGHT - NAVIGATION - PILL_FOOT;
+        pill(p, PILL_SIDE, top, WIDTH - PILL_SIDE, bottom, (bottom - top) / 2f, p.soft, true);
+    }
+
+    /** Pill height: the standard pill, then the shortest, slimmer at its top and at its bottom. */
+    static void pillHeight(Phone p, boolean shorter) {
+        float inset = shorter ? 2.5f : 0;
+        float top = TABS - PILL_RISE + inset, bottom = HEIGHT - NAVIGATION - PILL_FOOT - inset;
+        pill(p, PILL_SIDE, top, WIDTH - PILL_SIDE, bottom, (bottom - top) / 2f, p.soft, false);
+    }
+
+    /** Pill width: the pill across the feed, then half as wide, its tabs closer together. */
+    static void pillWidth(Phone p, boolean half) {
+        float side = half ? WIDTH / 4f : PILL_SIDE;
+        float top = TABS - PILL_RISE, bottom = HEIGHT - NAVIGATION - PILL_FOOT;
+        pill(p, side, top, WIDTH - side, bottom, (bottom - top) / 2f, p.soft, false);
+    }
+
+    /** Pill corners: the standard corners, then ends rounded all the way. */
+    static void pillCorners(Phone p, boolean round) {
+        float top = TABS - PILL_RISE, bottom = HEIGHT - NAVIGATION - PILL_FOOT;
+        pill(p, PILL_SIDE, top, WIDTH - PILL_SIDE, bottom, round ? (bottom - top) / 2f : 2.5f, p.soft, false);
+    }
+
     /** The tabs, then the arrow alone in the corner with the buttons and caption in their place. */
     static void collapseBottomBar(Phone p, boolean on) {
         float floor = on ? HEIGHT - NAVIGATION : TABS;

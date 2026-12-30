@@ -6,6 +6,7 @@ package app.morphe.extension.tiktok.settings.preference;
 
 import android.app.AlertDialog;
 import android.content.Context;
+import android.graphics.Rect;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
@@ -98,6 +99,47 @@ public final class BottomBarEditorPreference extends DialogPreference {
         labels.addAll(BottomBarBehavior.settings(getContext()).values());
         if (SettingsStatus.bottomTabLabelsEnabled) labels.add(L10n.t(getContext(), "Rename"));
         return labels;
+    }
+
+    /**
+     * Each row in the editor by the key its control is tagged with, under its own name, so search
+     * lists it by that name and {@link #openAt} opens it. Pill corners and Glass opacity keep their
+     * own rows on Feed screen, which search finds there.
+     */
+    public Map<String, Place> places() {
+        Map<String, Place> places = new LinkedHashMap<>(new BottomBarLookView(getContext()).places());
+        places.remove(Settings.GLASS_CORNERS.key);
+        places.remove(Settings.GLASS_OPACITY.key);
+        if (!arranges) return places;
+        places.put(Settings.BOTTOM_NAVIGATION_BLOCK_NEW_TABS.key, new Place(
+                L10n.t(getContext(), "Block new bottom tabs"),
+                L10n.t(getContext(), "Hide bottom tabs TikTok adds later unless you allow them.")));
+        places.putAll(BottomBarBehavior.places(getContext()));
+        return places;
+    }
+
+    /** A row inside the editor: its name, and its help, which search reads as it did on the old pages. */
+    public static final class Place {
+        public final String title;
+        public final String says;
+
+        Place(String title, String says) {
+            this.title = title;
+            this.says = says;
+        }
+    }
+
+    /** Opens the editor on the tab that holds {@code key}'s row, scrolled to it, for a search result. */
+    public void openAt(String key) {
+        if (getDialog() == null || !getDialog().isShowing()) showDialog(null);
+        if (look == null) return;
+        boolean onLook = !arranges || look.findViewWithTag(key) != null;
+        showLook(onLook);
+        View page = onLook ? look : arranging;
+        View row = page == null ? null : page.findViewWithTag(key);
+        if (row == null) return;
+        // Once the dialog is laid out: the scroll view above the row brings it into sight.
+        row.post(() -> row.requestRectangleOnScreen(new Rect(0, 0, row.getWidth(), row.getHeight()), true));
     }
 
     @Override protected View onCreateDialogView() {

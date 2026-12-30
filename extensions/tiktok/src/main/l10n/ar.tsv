@@ -5342,6 +5342,8 @@ Which videos run on under the see-through bar on the main feed. Only ones that f
 Bottom bar appearance	مظهر الشريط السفلي
 Pick how TikTok's bottom bar looks and see it change as you go.	اختر شكل شريط TikTok السفلي وشاهده يتغير أثناء الاختيار.
 Bar style	نمط الشريط
+# context: help under the "?" by Bar style in Modify bottom bar > Appearance; names the four style tiles
+TikTok default is TikTok's own solid bar. See-through lets the video run on under the tabs. Floating puts them on a dark pill over the video, and Glass turns that pill into frosted glass.	افتراضي TikTok هو شريط TikTok الصلب المعتاد. شفاف يترك الفيديو يمتد تحت علامات التبويب. عائم يضعها على كبسولة داكنة فوق الفيديو، وزجاج يجعل تلك الكبسولة زجاجًا مصنفرًا.
 See-through	شفاف
 Floating	عائم
 Glass	زجاج

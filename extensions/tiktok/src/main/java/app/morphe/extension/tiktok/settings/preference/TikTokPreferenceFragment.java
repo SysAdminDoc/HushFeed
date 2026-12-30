@@ -885,6 +885,10 @@ public class TikTokPreferenceFragment extends TikTokPreferenceBinding {
                     list.post(() -> {
                         if (isAdded()) ((ProfileTabChecklistPreference) row).showRowsAt(member);
                     });
+                } else if (state == null && member != null && row instanceof BottomBarEditorPreference) {
+                    list.post(() -> {
+                        if (isAdded()) ((BottomBarEditorPreference) row).openAt(member);
+                    });
                 }
             }
         }
@@ -1649,6 +1653,9 @@ public class TikTokPreferenceFragment extends TikTokPreferenceBinding {
                 ((SwitchListPreference) row).showChoicesAt(member);
             else if (member != null && row instanceof ProfileTabChecklistPreference)
                 ((ProfileTabChecklistPreference) row).showRowsAt(member);
+            // A setting inside Modify bottom bar opens the editor on its tab, scrolled to its row.
+            else if (member != null && row instanceof BottomBarEditorPreference)
+                ((BottomBarEditorPreference) row).openAt(member);
         });
     }
 

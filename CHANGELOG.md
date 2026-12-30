@@ -4,6 +4,10 @@ Every Hushfeed release, newest first.
 
 ## Unreleased
 
+### Features
+
+* `My profile photo on this phone` takes an animated GIF or WebP now, and it moves on your phone (Android 9 and up, with animations turned on). Like a still one it's never uploaded, so everyone else still sees your real photo (Discussion #816).
+
 ### Bug Fixes
 
 * A strong `Share sheet blur` no longer leaves a faint row of blocks under bright text, like the For You header on a dark video. The blur over the screen copy is wider now, so small bright details fade out smoothly (#784).

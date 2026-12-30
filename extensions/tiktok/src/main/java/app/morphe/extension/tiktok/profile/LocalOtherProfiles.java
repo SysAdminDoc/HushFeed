@@ -4,19 +4,25 @@
  */
 package app.morphe.extension.tiktok.profile;
 
+import android.animation.ValueAnimator;
 import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.BitmapShader;
 import android.graphics.Canvas;
 import android.graphics.ColorFilter;
+import android.graphics.ImageDecoder;
 import android.graphics.Matrix;
 import android.graphics.Paint;
+import android.graphics.Path;
 import android.graphics.PixelFormat;
 import android.graphics.Rect;
 import android.graphics.RectF;
 import android.graphics.Shader;
+import android.graphics.drawable.Animatable;
+import android.graphics.drawable.AnimatedImageDrawable;
 import android.graphics.drawable.Drawable;
+import android.os.Build;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewParent;
@@ -24,6 +30,7 @@ import android.widget.ImageView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.annotation.RequiresApi;
 
 import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.Utils;
@@ -41,9 +48,11 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
@@ -74,6 +83,8 @@ public final class LocalOtherProfiles {
     /** Pixels a side the profile picture is kept at, and the cover's longest side. */
     static final int AVATAR_SIDE = 320, COVER_SIDE = 1440;
     private static final int CACHED_PICTURES = 8;
+    /** The largest animated GIF or WebP kept to move as your own profile photo (D#816). */
+    static final int MOTION_MAX_BYTES = 10 * 1024 * 1024;
 
     public enum Picture {
         AVATAR("avatar.png"), COVER("cover.jpg");
@@ -406,10 +417,13 @@ public final class LocalOtherProfiles {
     public static final class Prepared {
         final Bitmap picture;
         final Picture kind;
+        /** The picked file itself when it's an animated GIF or WebP profile picture, else null. */
+        @Nullable final byte[] motion;
 
-        Prepared(Bitmap picture, Picture kind) {
+        Prepared(Bitmap picture, Picture kind, @Nullable byte[] motion) {
             this.picture = picture;
             this.kind = kind;
+            this.motion = motion;
         }
     }
 
@@ -441,13 +455,65 @@ public final class LocalOtherProfiles {
             result = scale >= 1f ? decoded : Bitmap.createScaledBitmap(decoded,
                     Math.max(1, Math.round(width * scale)), Math.max(1, Math.round(height * scale)), true);
         }
-        return new Prepared(result, kind);
+        byte[] motion = kind == Picture.AVATAR && bytes.length <= MOTION_MAX_BYTES && moves(bytes) ? bytes : null;
+        return new Prepared(result, kind, motion);
+    }
+
+    /** Whether these bytes are a GIF with more than one frame or a WebP marked as animated. */
+    static boolean moves(byte[] bytes) {
+        if (bytes.length >= 21 && ascii(bytes, 0, "RIFF") && ascii(bytes, 8, "WEBP") && ascii(bytes, 12, "VP8X")) {
+            return (bytes[20] & 0x02) != 0;
+        }
+        return (ascii(bytes, 0, "GIF87a") || ascii(bytes, 0, "GIF89a")) && gifFrames(bytes, 2) >= 2;
+    }
+
+    private static boolean ascii(byte[] bytes, int at, String text) {
+        if (bytes.length < at + text.length()) return false;
+        for (int index = 0; index < text.length(); index++) {
+            if (bytes[at + index] != (byte) text.charAt(index)) return false;
+        }
+        return true;
+    }
+
+    /** The GIF's frame count, stopping at {@code enough}. A damaged file counts what it got through. */
+    static int gifFrames(byte[] bytes, int enough) {
+        if (bytes.length < 13) return 0;
+        int at = 13;
+        if ((bytes[10] & 0x80) != 0) at += 3 << ((bytes[10] & 0x07) + 1);
+        int frames = 0;
+        while (at < bytes.length && frames < enough) {
+            int block = bytes[at] & 0xff;
+            if (block == 0x3b) break;
+            if (block == 0x21) {
+                at = skipSubBlocks(bytes, at + 2);
+            } else if (block == 0x2c) {
+                if (at + 10 > bytes.length) break;
+                int packed = bytes[at + 9] & 0xff;
+                at += 10;
+                if ((packed & 0x80) != 0) at += 3 << ((packed & 0x07) + 1);
+                at = skipSubBlocks(bytes, at + 1);
+                if (at > bytes.length) break;
+                frames++;
+            } else {
+                break;
+            }
+        }
+        return frames;
+    }
+
+    private static int skipSubBlocks(byte[] bytes, int at) {
+        while (at < bytes.length) {
+            int size = bytes[at] & 0xff;
+            at += 1 + size;
+            if (size == 0) return at;
+        }
+        return bytes.length + 1;
     }
 
     /** Keeps the prepared picture for this profile in place of an older one, and shows it. */
     public static void keep(Context context, String uid, Prepared prepared) throws IOException {
         if (!LocalProfileCounts.validUid(uid)) throw new IOException("No profile to keep a picture for");
-        write(file(context, uid, prepared.kind), prepared);
+        write(file(context, uid, prepared.kind), prepared, false);
         if (prepared.kind == Picture.COVER) coversKept = Boolean.TRUE;
         refresh(uid);
     }
@@ -483,7 +549,7 @@ public final class LocalOtherProfiles {
         if (!LocalProfileCounts.validUid(uid) || prepared.kind != Picture.AVATAR) {
             throw new IOException("No profile to keep a picture for");
         }
-        write(myFile(context, uid), prepared);
+        write(myFile(context, uid), prepared, true);
         refresh(uid);
     }
 
@@ -496,13 +562,39 @@ public final class LocalOtherProfiles {
             PICTURES.remove(kept.getPath());
         }
         boolean removed = kept.isFile() && kept.delete();
+        File motion = motionFile(kept);
+        if (motion.isFile() && !motion.delete()) motion.deleteOnExit();
         refresh(uid);
         return removed;
     }
 
-    private static void write(File target, Prepared prepared) throws IOException {
+    /** Where the animated file of a kept profile picture sits, next to its still (D#816). */
+    static File motionFile(File kept) {
+        return new File(kept.getPath() + ".anim");
+    }
+
+    private static void write(File target, Prepared prepared, boolean withMotion) throws IOException {
         File folder = target.getParentFile();
         if (folder == null || !folder.mkdirs() && !folder.isDirectory()) throw new IOException("No folder for pictures");
+        // The animated file goes first, so a still that changed always has its own beside it.
+        byte[] motion = withMotion ? prepared.motion : null;
+        File motionTarget = motionFile(target);
+        if (motion != null) {
+            File motionTemp = new File(motionTarget.getPath() + ".tmp");
+            try (FileOutputStream out = new FileOutputStream(motionTemp)) {
+                out.write(motion);
+                out.getFD().sync();
+            } catch (IOException failure) {
+                if (!motionTemp.delete()) motionTemp.deleteOnExit();
+                throw failure;
+            }
+            if (!motionTemp.renameTo(motionTarget)) {
+                if (!motionTemp.delete()) motionTemp.deleteOnExit();
+                throw new IOException("Could not keep the picture");
+            }
+        } else if (motionTarget.exists() && !motionTarget.delete()) {
+            throw new IOException("Could not replace the picture");
+        }
         File temp = new File(target.getPath() + ".tmp");
         try (FileOutputStream out = new FileOutputStream(temp)) {
             boolean written = prepared.kind == Picture.AVATAR
@@ -519,7 +611,7 @@ public final class LocalOtherProfiles {
             throw new IOException("Could not keep the picture");
         }
         synchronized (PICTURES) {
-            PICTURES.put(target.getPath(), new Kept(prepared.picture, target.lastModified(), target.length()));
+            PICTURES.put(target.getPath(), new Kept(prepared.picture, motion, target.lastModified(), target.length()));
             trimPictures();
         }
     }
@@ -554,38 +646,55 @@ public final class LocalOtherProfiles {
 
     private static final class Kept {
         final Bitmap bitmap;
+        /** The animated file beside the still, for your own profile photo only. */
+        @Nullable final byte[] motion;
         final long modified, length;
 
-        Kept(Bitmap bitmap, long modified, long length) {
+        Kept(Bitmap bitmap, @Nullable byte[] motion, long modified, long length) {
             this.bitmap = bitmap;
+            this.motion = motion;
             this.modified = modified;
             this.length = length;
         }
     }
 
     /** The kept picture already in memory, or null when it has to be read first. */
-    @Nullable private static Bitmap inMemory(File kept) {
+    @Nullable private static Kept inMemory(File kept) {
         synchronized (PICTURES) {
             Kept found = PICTURES.get(kept.getPath());
             if (found == null) return null;
-            if (found.modified == kept.lastModified() && found.length == kept.length()) return found.bitmap;
+            if (found.modified == kept.lastModified() && found.length == kept.length()) return found;
             PICTURES.remove(kept.getPath());
             return null;
         }
     }
 
-    @Nullable private static Bitmap read(File kept) {
+    @Nullable private static Kept read(File kept) {
         if (!kept.isFile()) return null;
         try {
             Bitmap bitmap = BitmapFactory.decodeFile(kept.getPath());
             if (bitmap == null) return null;
+            Kept found = new Kept(bitmap, readMotion(kept), kept.lastModified(), kept.length());
             synchronized (PICTURES) {
-                PICTURES.put(kept.getPath(), new Kept(bitmap, kept.lastModified(), kept.length()));
+                PICTURES.put(kept.getPath(), found);
                 trimPictures();
             }
-            return bitmap;
+            return found;
         } catch (RuntimeException | OutOfMemoryError failure) {
             Logger.printException(() -> "Local edits on other profiles: could not read a picture", failure);
+            return null;
+        }
+    }
+
+    /** The animated file beside a kept still, or null when there's none or it can't be read. */
+    @Nullable private static byte[] readMotion(File kept) {
+        File motion = motionFile(kept);
+        if (!motion.isFile()) return null;
+        try (FileInputStream in = new FileInputStream(motion)) {
+            byte[] bytes = CustomBadge.readAtMost(in, MOTION_MAX_BYTES);
+            return bytes != null && moves(bytes) ? bytes : null;
+        } catch (IOException failure) {
+            Logger.printDebug(() -> "Local edits on other profiles: no animated picture: " + failure);
             return null;
         }
     }
@@ -961,7 +1070,7 @@ public final class LocalOtherProfiles {
         if (kind != Picture.AVATAR || !LocalProfileAppearance.ownProfile(uid, Settings.HIDE_MY_PROFILE_PHOTO)) {
             return false;
         }
-        wear(target, Placeholder.AVATAR, kind);
+        wear(target, Placeholder.AVATAR, null, kind);
         return true;
     }
 
@@ -983,18 +1092,18 @@ public final class LocalOtherProfiles {
             if (!hideMyPhoto(target, uid, kind)) clear(target);
             return;
         }
-        Bitmap ready = inMemory(kept);
+        Kept ready = inMemory(kept);
         if (ready != null) {
-            wear(target, ready, kind);
+            wear(target, ready.bitmap, ready.motion, kind);
             return;
         }
         boolean queued = Utils.runOnBackgroundThread(() -> {
-            Bitmap read = read(kept);
+            Kept read = read(kept);
             // The main thread's own queue: a view's post waits for an attach that a bind ahead of
             // the screen may never get.
             Utils.runOnMainThread(() -> {
                 if (!stillShowing(target, uid, kind)) return;
-                if (read != null && kept.equals(keptFor(context, uid, kind))) wear(target, read, kind);
+                if (read != null && kept.equals(keptFor(context, uid, kind))) wear(target, read.bitmap, read.motion, kind);
                 else if (!hideMyPhoto(target, uid, kind)) clear(target);
             });
         });
@@ -1027,7 +1136,7 @@ public final class LocalOtherProfiles {
         }
     }
 
-    private static void wear(View target, Bitmap bitmap, Picture kind) {
+    private static void wear(View target, Bitmap bitmap, @Nullable byte[] motion, Picture kind) {
         Drawable current = target.getForeground();
         if (current instanceof Overlay && ((Overlay) current).owner != null) {
             // Put there for the avatar view around it. This one is bound on its own now.
@@ -1042,7 +1151,7 @@ public final class LocalOtherProfiles {
                 ORIGINAL.put(target, current);
             }
         }
-        target.setForeground(new Overlay(bitmap, kind == Picture.AVATAR));
+        target.setForeground(new Overlay(bitmap, kind == Picture.AVATAR ? motion : null, kind == Picture.AVATAR));
         HookStatus.bound(FAMILY, kind == Picture.AVATAR ? "avatar shown" : "cover shown");
     }
 
@@ -1155,10 +1264,13 @@ public final class LocalOtherProfiles {
      * The picture filling its bounds, cropped from the centre, round for a profile picture. Worn
      * by a whole avatar view, a profile picture goes on the avatar showing in it instead, so what
      * TikTok draws above that avatar (your own profile's "+") stays on top (#783). Until it's
-     * there, and wherever it can't go, it's drawn from here over the avatar's place.
+     * there, and wherever it can't go, it's drawn from here over the avatar's place. An animated
+     * GIF or WebP picked as your own photo moves on Android 9 and up while animations are on
+     * (D#816); the still shows until it's decoded, and wherever it can't move.
      */
     static final class Overlay extends Drawable {
         final Bitmap bitmap;
+        @Nullable final byte[] motion;
         final boolean round;
         private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
         private final BitmapShader shader;
@@ -1172,13 +1284,33 @@ public final class LocalOtherProfiles {
         @Nullable private Overlay onAvatar;
         @Nullable private Drawable before;
         private boolean moving;
+        /** The decoded animation, once it's ready, and whether it was asked for. */
+        @Nullable private Drawable animation;
+        private boolean animationAsked;
+        private final Path circle = new Path();
+        private final RectF oval = new RectF();
+        /** Held here, since a drawable keeps its callback only weakly. */
+        private final Callback relay = new Callback() {
+            @Override public void invalidateDrawable(@NonNull Drawable who) {
+                invalidateSelf();
+            }
 
-        Overlay(Bitmap bitmap, boolean round) {
-            this(bitmap, round, null);
+            @Override public void scheduleDrawable(@NonNull Drawable who, @NonNull Runnable what, long when) {
+                scheduleSelf(what, when);
+            }
+
+            @Override public void unscheduleDrawable(@NonNull Drawable who, @NonNull Runnable what) {
+                unscheduleSelf(what);
+            }
+        };
+
+        Overlay(Bitmap bitmap, @Nullable byte[] motion, boolean round) {
+            this(bitmap, motion, round, null);
         }
 
-        private Overlay(Bitmap bitmap, boolean round, @Nullable Overlay owner) {
+        private Overlay(Bitmap bitmap, @Nullable byte[] motion, boolean round, @Nullable Overlay owner) {
             this.bitmap = bitmap;
+            this.motion = motion;
             this.round = round;
             this.owner = owner;
             shader = new BitmapShader(bitmap, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP);
@@ -1203,7 +1335,7 @@ public final class LocalOtherProfiles {
             if (shown == null || shown.getForeground() instanceof Overlay) return;
             avatar = shown;
             before = shown.getForeground();
-            onAvatar = new Overlay(bitmap, round, this);
+            onAvatar = new Overlay(bitmap, motion, round, this);
             shown.setForeground(onAvatar);
             invalidateSelf();
         }
@@ -1245,6 +1377,9 @@ public final class LocalOtherProfiles {
         @Override public void draw(@NonNull Canvas canvas) {
             Rect bounds = area();
             if (bounds == null || bounds.isEmpty() || bitmap.getWidth() <= 0 || bitmap.getHeight() <= 0) return;
+            Drawable moving = animation;
+            if (moving != null && drawMoving(canvas, bounds, moving)) return;
+            if (motion != null && !animationAsked) askForAnimation();
             float scale = Math.max((float) bounds.width() / bitmap.getWidth(), (float) bounds.height() / bitmap.getHeight());
             matrix.setScale(scale, scale);
             matrix.postTranslate(bounds.left + (bounds.width() - bitmap.getWidth() * scale) / 2f,
@@ -1258,18 +1393,111 @@ public final class LocalOtherProfiles {
             }
         }
 
+        /** Draws the animation cropped from the centre, round for a profile picture. False when it has no size. */
+        private boolean drawMoving(Canvas canvas, Rect bounds, Drawable moving) {
+            int width = moving.getIntrinsicWidth(), height = moving.getIntrinsicHeight();
+            if (width <= 0 || height <= 0) return false;
+            float scale = Math.max((float) bounds.width() / width, (float) bounds.height() / height);
+            int drawnWidth = Math.round(width * scale), drawnHeight = Math.round(height * scale);
+            int left = bounds.left + (bounds.width() - drawnWidth) / 2, top = bounds.top + (bounds.height() - drawnHeight) / 2;
+            moving.setBounds(left, top, left + drawnWidth, top + drawnHeight);
+            int saved = canvas.save();
+            if (round) {
+                float radius = Math.min(bounds.width(), bounds.height()) / 2f;
+                oval.set(bounds.exactCenterX() - radius, bounds.exactCenterY() - radius,
+                        bounds.exactCenterX() + radius, bounds.exactCenterY() + radius);
+                circle.reset();
+                circle.addOval(oval, Path.Direction.CW);
+                canvas.clipPath(circle);
+            } else {
+                canvas.clipRect(bounds);
+            }
+            moving.draw(canvas);
+            canvas.restoreToCount(saved);
+            return true;
+        }
+
+        /** Decodes the animation on a worker; the still stays until it's ready. */
+        private void askForAnimation() {
+            animationAsked = true;
+            if (Build.VERSION.SDK_INT < 28 || !ValueAnimator.areAnimatorsEnabled()) return;
+            byte[] bytes = motion;
+            if (bytes == null) return;
+            Utils.runOnBackgroundThread(() -> {
+                Drawable decoded = Build.VERSION.SDK_INT >= 28 ? Motion.decode(bytes) : null;
+                if (decoded == null) return;
+                Utils.runOnMainThread(() -> animateWith(decoded));
+            });
+        }
+
+        /** Shows {@code decoded} in place of the still from now on, moving while this is visible. */
+        void animateWith(Drawable decoded) {
+            animation = decoded;
+            decoded.setAlpha(paint.getAlpha());
+            decoded.setColorFilter(paint.getColorFilter());
+            decoded.setCallback(relay);
+            if (isVisible() && decoded instanceof Animatable) ((Animatable) decoded).start();
+            invalidateSelf();
+        }
+
+        /** The decoded animation, for tests. */
+        @Nullable Drawable animation() {
+            return animation;
+        }
+
+        @Override public boolean setVisible(boolean visible, boolean restart) {
+            boolean changed = super.setVisible(visible, restart);
+            Drawable moving = animation;
+            if (moving instanceof Animatable) {
+                if (visible) ((Animatable) moving).start();
+                else ((Animatable) moving).stop();
+            }
+            return changed;
+        }
+
         @Override public void setAlpha(int alpha) {
             paint.setAlpha(alpha);
+            Drawable moving = animation;
+            if (moving != null) moving.setAlpha(alpha);
             invalidateSelf();
         }
 
         @Override public void setColorFilter(@Nullable ColorFilter filter) {
             paint.setColorFilter(filter);
+            Drawable moving = animation;
+            if (moving != null) moving.setColorFilter(filter);
             invalidateSelf();
         }
 
         @Override public int getOpacity() {
             return PixelFormat.TRANSLUCENT;
+        }
+    }
+
+    /** Decodes an animated profile picture (D#816), Android 9 and up. */
+    @RequiresApi(28)
+    static final class Motion {
+        private Motion() {}
+
+        /** The animation, shrunk to about the kept picture's size and looping, or null when it doesn't decode as one. */
+        @Nullable static Drawable decode(byte[] bytes) {
+            try {
+                Drawable decoded = ImageDecoder.decodeDrawable(ImageDecoder.createSource(ByteBuffer.wrap(bytes)),
+                        (decoder, info, source) -> {
+                            int width = info.getSize().getWidth(), height = info.getSize().getHeight();
+                            int side = Math.min(width, height);
+                            if (side > AVATAR_SIDE) {
+                                float scale = (float) AVATAR_SIDE / side;
+                                decoder.setTargetSize(Math.max(1, Math.round(width * scale)), Math.max(1, Math.round(height * scale)));
+                            }
+                        });
+                if (!(decoded instanceof AnimatedImageDrawable)) return null;
+                ((AnimatedImageDrawable) decoded).setRepeatCount(AnimatedImageDrawable.REPEAT_INFINITE);
+                return decoded;
+            } catch (IOException | RuntimeException | OutOfMemoryError failure) {
+                Logger.printDebug(() -> "Local edits on other profiles: the animated picture didn't decode: " + failure);
+                return null;
+            }
         }
     }
 }

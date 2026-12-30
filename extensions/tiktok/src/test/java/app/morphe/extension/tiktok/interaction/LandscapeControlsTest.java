@@ -15,6 +15,7 @@ import android.graphics.PorterDuffColorFilter;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
+import android.os.Handler;
 import android.os.Looper;
 import android.view.ContextThemeWrapper;
 import android.view.View;
@@ -30,6 +31,10 @@ import com.ss.android.ugc.aweme.feed.landscape.LandscapeFeedActivity;
 import com.ss.android.ugc.aweme.feed.model.Aweme;
 import com.ss.android.ugc.aweme.feed.model.VideoItemParams;
 import com.ss.android.ugc.aweme.share.base.model.BaseSharePackage;
+
+import java.time.Duration;
+import java.util.LinkedHashSet;
+import java.util.Set;
 
 import org.junit.After;
 import org.junit.Rule;
@@ -640,6 +645,117 @@ public class LandscapeControlsTest {
         assertEquals(1, current.model.restores);
         assertEquals(1, current.model.kept);
         assertEquals(0, next.model.restores);
+    }
+
+    /** TikTok's clean state for the cell's own controls (48.4.2 17Jf): only the names are kept. */
+    private enum CleanState { IS_CLEAN, IS_LANDSCAPE_CLEAN, IS_NOT_CLEAN }
+
+    /**
+     * 48.4.2's LandscapeVideoViewCell, which runs the controls itself when TikTok's experiment
+     * leaves out the clean-mode assem (the S22): the controls in a set (LLZL), its clean flags
+     * (LLLLL, LLLLLIL), the handler holding the three second hide (LLLLZLLLI), and the reset that
+     * binding and selecting run (LLLFF), which the patch starts with the hook.
+     */
+    private static final class LandscapeCell {
+        final Set<View> LLZL = new LinkedHashSet<>();
+        boolean LLLLL;
+        boolean LLLLLIL;
+        final Handler LLLLZLLLI = new Handler(Looper.getMainLooper());
+        int hides;
+
+        public void LLLIIIIL(CleanState state) {
+            LLLLL = state == CleanState.IS_CLEAN;
+            LLLLLIL = state == CleanState.IS_LANDSCAPE_CLEAN;
+        }
+
+        public void LLLFF() {
+            LandscapeControls.controlsReset(this);
+            for (View view : LLZL) {
+                view.setVisibility(View.VISIBLE);
+                view.setAlpha(0.99f);
+            }
+            LLLIIIIL(CleanState.IS_NOT_CLEAN);
+        }
+
+        /** Selecting a video resets the controls, then starts the three second hide (LLLFZ). */
+        void select() {
+            LLLFF();
+            LLLLZLLLI.postDelayed(() -> hides++, 3000);
+        }
+    }
+
+    /** The landscape pager's adapter (48.4.2 07ls): its one static lookup reads a page's cell from its tag. */
+    private static final class LandscapeAdapter {
+        final Clip clip = new Clip() { @Override public String getAid() { return "77"; } };
+        public Aweme getItem(int at) { return at == 0 ? clip : null; }
+        public static LandscapeCell LJJLIIIIJ(View page) { return (LandscapeCell) page.getTag(); }
+    }
+
+    /**
+     * #732 point 2, third report: on the S22 TikTok's landscape experiment leaves out the
+     * clean-mode assem, so nothing ever registered and Clear display found "no landscape cell for
+     * the current video". The page's own cell runs the controls there. Clear display hides them,
+     * every later bind and select hides them again, and Exit shows them until a tap.
+     */
+    @Test public void clearDisplayHidesTheCellsOwnControlsWhenThereIsNoCleanModeAssem() {
+        Activity viewer = Robolectric.buildActivity(LandscapeFeedActivity.class).setup().visible().get();
+        Utils.setActivity(viewer);
+        FrameLayout window = new FrameLayout(viewer);
+        VerticalViewPager pager = new VerticalViewPager(viewer);
+        pager.current = 0;
+        pager.adapter = new LandscapeAdapter();
+        window.addView(pager);
+        FrameLayout page = new FrameLayout(viewer);
+        LandscapeCell cell = new LandscapeCell();
+        page.setTag(cell);
+        View top = new View(viewer);
+        View bottom = new View(viewer);
+        page.addView(top);
+        page.addView(bottom);
+        cell.LLZL.add(top);
+        cell.LLZL.add(bottom);
+        pager.addView(page);
+        SharePanel panel = threeDotMenu(viewer);
+        panel.addView(new View(viewer));
+        LinearLayout list = list(panel);
+        window.addView(list);
+        show(viewer, window);
+        cell.select();
+        LandscapeControls.menu(panel);
+        idle();
+        View row = list.getChildAt(1);
+        assertTrue(row.performClick());
+        assertTrue(Settings.FULL_SCREEN_CLEAR.get());
+        for (View control : cell.LLZL) {
+            assertEquals(View.INVISIBLE, control.getVisibility());
+            assertEquals(0f, control.getAlpha(), 0f);
+        }
+        assertTrue("a tap shows them again and the pending hide does nothing", cell.LLLLL);
+
+        // The next video: its select shows the controls, and they go once that pass is done.
+        LandscapeCell next = new LandscapeCell();
+        View nextControls = new View(viewer);
+        next.LLZL.add(nextControls);
+        next.select();
+        assertEquals(View.VISIBLE, nextControls.getVisibility());
+        idle();
+        assertEquals(View.INVISIBLE, nextControls.getVisibility());
+        assertEquals(0f, nextControls.getAlpha(), 0f);
+        assertTrue(next.LLLLL);
+
+        // Exit: shown until a tap, so the three second hide still pending from the select is dropped.
+        assertTrue(row.performClick());
+        assertFalse(Settings.FULL_SCREEN_CLEAR.get());
+        for (View control : cell.LLZL) {
+            assertEquals(View.VISIBLE, control.getVisibility());
+            assertEquals(0.99f, control.getAlpha(), 0f);
+        }
+        assertFalse(cell.LLLLL);
+        Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(4));
+        assertEquals(0, cell.hides);
+        next.select();
+        idle();
+        assertEquals(View.VISIBLE, nextControls.getVisibility());
     }
 
     @Test public void ordinarySharePanelStaysStockEvenOnAWideScreen() {

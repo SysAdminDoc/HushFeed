@@ -14,6 +14,7 @@ import android.graphics.Rect;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
+import android.os.Handler;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
@@ -32,6 +33,7 @@ import java.util.ArrayList;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.WeakHashMap;
 
 import app.morphe.extension.shared.Logger;
@@ -191,7 +193,13 @@ public final class LandscapeControls {
                         : show(model, controls.show);
             }
             if (did != null) return did;
-            return "no landscape cell for the current video (" + here + " landscape cells, none showing it)";
+            // That assem only exists when TikTok's landscape experiment turns it on, and on the S22
+            // it was off, so nothing ever registered (#732). The page's cell runs the controls then.
+            Object cell = currentCell(activity);
+            String own = cell == null ? null : clear ? hide(cell) : showControls(cell);
+            if (own != null) return own;
+            return "no landscape cell for the current video (" + here + " clean-mode cells, none showing it; "
+                    + (cell == null ? "no cell for the current page" : "no controls in " + cell.getClass().getName()) + ")";
         } catch (ReflectiveOperationException | RuntimeException | LinkageError failure) {
             HookStatus.threw(FAMILY, clear ? "clear landscape controls" : "restore landscape controls", failure);
             return "failed, see the hook status";
@@ -261,6 +269,159 @@ public final class LandscapeControls {
         set.setAccessible(true);
         set.invoke(model, Enum.valueOf((Class) set.getParameterTypes()[0], "FULL_CLEAN"));
         return true;
+    }
+
+    /** The alpha TikTok's landscape cell gives shown controls. */
+    private static final float SHOWN = 0.99f;
+
+    /**
+     * Called first thing in the landscape cell's controls reset (48.4.2 LandscapeVideoViewCell
+     * LLLFF), which binding, selecting and leaving a video all run and which shows the controls
+     * again. With Clear display on they go again once that pass is done, so the next video comes
+     * up clean (#732).
+     */
+    public static void controlsReset(Object cell) {
+        if (cell == null || !Settings.FULL_SCREEN_CLEAR.get()) return;
+        Utils.runOnMainThread(() -> {
+            if (!Settings.FULL_SCREEN_CLEAR.get()) return;
+            try {
+                String did = hide(cell);
+                if (did != null) Logger.printDebug(() -> "Landscape Clear display kept: " + did);
+            } catch (ReflectiveOperationException | RuntimeException | LinkageError failure) {
+                HookStatus.threw(FAMILY, "keep landscape controls clear", failure);
+            }
+        });
+    }
+
+    /**
+     * The cell of the page filling the landscape pager. TikTok's pager adapter (48.4.2 07ls) reads
+     * a page's cell through its one static method that takes just the page view (LJJLIIIIJ, which
+     * reads the page's tag), so it's found by that shape.
+     */
+    private static Object currentCell(Activity activity) throws ReflectiveOperationException {
+        List<View> pagers = new ArrayList<>();
+        FullScreenNextVideos.findPagers(activity.findViewById(android.R.id.content), pagers);
+        if (pagers.size() != 1 || !(pagers.get(0) instanceof ViewGroup pager)) return null;
+        View page = null;
+        for (int i = 0; i < pager.getChildCount(); i++) {
+            View child = pager.getChildAt(i);
+            if (!currentPage(child)) continue;
+            if (page != null) return null;
+            page = child;
+        }
+        Object adapter = page == null ? null : Reflect.invoke(pager, "getAdapter");
+        for (Class<?> type = adapter == null ? null : adapter.getClass(); type != null && !platform(type.getName());
+                type = type.getSuperclass()) {
+            for (Method method : type.getDeclaredMethods()) {
+                Class<?>[] takes = method.getParameterTypes();
+                Class<?> gives = method.getReturnType();
+                if (!Modifier.isStatic(method.getModifiers()) || takes.length != 1 || takes[0] != View.class
+                        || gives.isPrimitive() || gives.isArray() || platform(gives.getName())) continue;
+                method.setAccessible(true);
+                Object cell = method.invoke(null, page);
+                if (cell != null && controlViews(cell) != null) return cell;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * The views in the cell's sets of views (48.4.2 LLZL, the controls its play mode hides), or
+     * null when it keeps none. Field names don't survive the obfuscator, so it goes by type.
+     */
+    private static List<View> controlViews(Object cell) throws IllegalAccessException {
+        List<View> views = null;
+        for (Field field : cell.getClass().getDeclaredFields()) {
+            if (field.getType() != Set.class || Modifier.isStatic(field.getModifiers())) continue;
+            if (views == null) views = new ArrayList<>();
+            field.setAccessible(true);
+            if (!(field.get(cell) instanceof Set<?> set)) continue;
+            for (Object item : set.toArray()) {
+                if (item instanceof View view && !views.contains(view)) views.add(view);
+            }
+        }
+        return views;
+    }
+
+    /**
+     * Hides the cell's own controls the way its play mode does (48.4.2 dc(true)): the views go
+     * see-through and invisible and the cell reads as clean, so a tap on the video shows them
+     * again and its pending three second hide does nothing. Null when it has no controls.
+     */
+    private static String hide(Object cell) throws ReflectiveOperationException {
+        List<View> views = controlViews(cell);
+        if (views == null || views.isEmpty()) return null;
+        for (View view : views) {
+            view.animate().cancel();
+            view.setAlpha(0f);
+            view.setVisibility(View.INVISIBLE);
+        }
+        String state = cleanState(cell, "IS_CLEAN") ? "" : " (TikTok's clean state setter is missing)";
+        return "hid " + views.size() + " landscape controls in " + cell.getClass().getName() + state;
+    }
+
+    /**
+     * Shows the cell's own controls and drops its pending hide, so they stay until a tap on the
+     * video, which hides them as TikTok does. Null when it has no controls.
+     */
+    private static String showControls(Object cell) throws ReflectiveOperationException {
+        List<View> views = controlViews(cell);
+        if (views == null || views.isEmpty()) return null;
+        for (View view : views) {
+            view.animate().cancel();
+            view.setVisibility(View.VISIBLE);
+            view.setAlpha(SHOWN);
+        }
+        String state = cleanState(cell, "IS_NOT_CLEAN") ? "" : " (TikTok's clean state setter is missing)";
+        return "showed " + views.size() + " landscape controls in " + cell.getClass().getName()
+                + (dropTimers(cell) > 0 ? " until a tap on the video" : " for TikTok's three seconds") + state;
+    }
+
+    /**
+     * Sets the cell's clean state through its one method taking just that enum (48.4.2 LLLIIIIL
+     * with 17Jf). Only the enum's constant names are kept by the obfuscator.
+     */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static boolean cleanState(Object cell, String name) throws ReflectiveOperationException {
+        Method set = null;
+        for (Method method : cell.getClass().getDeclaredMethods()) {
+            Class<?>[] takes = method.getParameterTypes();
+            if (method.getReturnType() != void.class || takes.length != 1 || !takes[0].isEnum()
+                    || Modifier.isStatic(method.getModifiers())) continue;
+            boolean clean = false;
+            boolean shown = false;
+            for (Object constant : takes[0].getEnumConstants()) {
+                clean |= "IS_CLEAN".equals(((Enum<?>) constant).name());
+                shown |= "IS_NOT_CLEAN".equals(((Enum<?>) constant).name());
+            }
+            if (!clean || !shown) continue;
+            if (set != null) return false;
+            set = method;
+        }
+        if (set == null) {
+            HookStatus.missingMember(FAMILY, "method", cell.getClass().getName(), "(clean state)V");
+            return false;
+        }
+        set.setAccessible(true);
+        set.invoke(cell, Enum.valueOf((Class) set.getParameterTypes()[0], name));
+        return true;
+    }
+
+    /**
+     * Drops what the cell's own handlers have pending (48.4.2 LLLLZLLLI holds the three second
+     * hide, LLLZZ a cover that's only pending before the first frame), so shown controls stay.
+     */
+    private static int dropTimers(Object cell) throws IllegalAccessException {
+        int dropped = 0;
+        for (Field field : cell.getClass().getDeclaredFields()) {
+            if (!Handler.class.isAssignableFrom(field.getType()) || Modifier.isStatic(field.getModifiers())) continue;
+            field.setAccessible(true);
+            if (field.get(cell) instanceof Handler handler) {
+                handler.removeCallbacksAndMessages(null);
+                dropped++;
+            }
+        }
+        return dropped;
     }
 
     public static Activity viewer(Context context) {

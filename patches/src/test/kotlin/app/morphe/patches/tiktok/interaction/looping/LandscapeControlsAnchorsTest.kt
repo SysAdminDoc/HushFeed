@@ -2,6 +2,7 @@ package app.morphe.patches.tiktok.interaction.looping
 
 import app.morphe.Fixtures
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
+import app.morphe.patches.tiktok.interaction.gesture.LANDSCAPE_CELL
 import app.morphe.patches.tiktok.interaction.sharesheet.bindActionOrientation
 import app.morphe.patches.tiktok.interaction.sharesheet.notifyPanelBound
 import app.morphe.patches.tiktok.interaction.sharesheet.resolveSharePanel
@@ -9,6 +10,7 @@ import app.morphe.util.getReference
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.RegisterRangeInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import com.android.tools.smali.dexlib2.iface.reference.StringReference
@@ -114,10 +116,33 @@ class LandscapeControlsAnchorsTest {
                             assertEquals("Z", code[i + 1].getReference<MethodReference>()!!.returnType)
                         }
                         "menu" -> assertEquals("onAttachedToWindow", patched.name)
+                        "controlsReset" -> {
+                            // #732: without the clean-mode assem (the S22) the cell's own reset
+                            // shows the controls on every bind and select, so the hook runs first
+                            // and gets the cell itself.
+                            assertEquals(0, i)
+                            assertEquals(LANDSCAPE_CELL, patched.definingClass)
+                            assertEquals("V", patched.returnType)
+                            assertTrue(patched.parameterTypes.isEmpty())
+                            assertEquals(Opcode.INVOKE_STATIC_RANGE, instruction.opcode)
+                            val range = instruction as RegisterRangeInstruction
+                            assertEquals(1, range.registerCount)
+                            assertEquals(patched.implementation!!.registerCount - 1, range.startRegister)
+                            val cell = all.single { it.type == LANDSCAPE_CELL }
+                            val callers = cell.methods.filter { caller ->
+                                caller.implementation?.instructions?.any {
+                                    val call = it.getReference<MethodReference>()
+                                    call?.definingClass == LANDSCAPE_CELL && call.name == patched.name &&
+                                        call.parameterTypes.isEmpty()
+                                } == true
+                            }
+                            assertTrue(callers.size >= 2)
+                        }
                     }
                 }
             }
-            assertEquals(listOf("controls", "entrance", "menu", "menu", "offer", "offer", "saved", "showTitle"), names.sorted())
+            assertEquals(listOf("controls", "controlsReset", "entrance", "menu", "menu", "offer", "offer", "saved", "showTitle"),
+                names.sorted())
         }
     }
 }

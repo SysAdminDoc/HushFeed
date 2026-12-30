@@ -401,6 +401,16 @@ public class AnimatedTextTest {
             assertEquals(animated + 2, onCounts.getOrder());
             assertFalse(onComments.isChecked());
             assertFalse(onCounts.isChecked());
+            // With Animated text Off the two rows do nothing, so they wait on it.
+            assertFalse(onComments.isEnabled());
+            assertEquals("Moves Animated text's colors along the text of comments too. Turn on Animated text first.",
+                    String.valueOf(onComments.getSummary()));
+
+            Settings.ANIMATED_TEXT.save(AnimatedText.RAINBOW);
+            home = show();
+            onComments = (TogglePreference) home.findPreference(Settings.ANIMATED_TEXT_COMMENTS.key);
+            onCounts = (TogglePreference) home.findPreference(Settings.ANIMATED_TEXT_COUNTS.key);
+            assertTrue("a picked look lets the rows act", onComments.isEnabled());
             assertEquals("Moves Animated text's colors along the text of comments too.",
                     String.valueOf(onComments.getSummary()));
             assertEquals("Moves Animated text's colors along the counts under a video's buttons, "

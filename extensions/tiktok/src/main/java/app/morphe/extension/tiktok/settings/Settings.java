@@ -27,6 +27,22 @@ import app.morphe.extension.tiktok.navigation.NavigationTabOptions;
 import java.util.Collections;
 
 public class Settings extends BaseSettings {
+    /**
+     * Animated text's comment and count rows act only while a look is picked (AnimatedText.offered),
+     * so both wait on Animated text being anything but Off.
+     */
+    private static Setting.Availability animatedTextPicked() {
+        return new Setting.Availability() {
+            @Override public boolean isAvailable() {
+                return !"off".equals(ANIMATED_TEXT.savedValue());
+            }
+
+            @Override public java.util.List<Setting<?>> getParentSettings() {
+                return java.util.Collections.singletonList(ANIMATED_TEXT);
+            }
+        };
+    }
+
     /** Backstop for direct writes and both settings-import formats. */
     private static final class FeedRuleStringSetting extends StringSetting {
         private final boolean creatorList;
@@ -193,9 +209,11 @@ public class Settings extends BaseSettings {
     /** Moving colors on the row titles here and your own profile name: off, gradient or rainbow (#549). */
     public static final StringSetting ANIMATED_TEXT = new StringSetting("animated_text", "off");
     /** Animated text's colors on the text of comments too (#606). */
-    public static final BooleanSetting ANIMATED_TEXT_COMMENTS = new BooleanSetting("animated_text_comments", FALSE);
+    public static final BooleanSetting ANIMATED_TEXT_COMMENTS =
+            new BooleanSetting("animated_text_comments", FALSE, animatedTextPicked());
     /** Animated text's colors on the counts under a video's buttons and on profile grids' view counts (#606). */
-    public static final BooleanSetting ANIMATED_TEXT_COUNTS = new BooleanSetting("animated_text_counts", FALSE);
+    public static final BooleanSetting ANIMATED_TEXT_COUNTS =
+            new BooleanSetting("animated_text_counts", FALSE, animatedTextPicked());
     /** The language of Hushfeed's settings and messages: TikTok's, or one picked under Hushfeed language (#431). */
     public static final StringSetting HUSHFEED_LANGUAGE = new StringSetting(L10n.PICK_KEY, "tiktok");
     static {
@@ -849,7 +867,7 @@ public class Settings extends BaseSettings {
     /** Skip promo lines (#493): seek past caption lines holding a word from the list below. */
     public static final BooleanSetting SKIP_PROMO_LINES = new BooleanSetting("skip_promo_lines", FALSE);
     public static final StringSetting SKIP_PROMO_WORDS =
-            new FeedRuleStringSetting("skip_promo_words", false);
+            new FeedRuleStringSetting("skip_promo_words", false, Setting.parent(SKIP_PROMO_LINES));
     /** Skip sponsor reads (#853): seek past English and Russian sponsor reads the captions spell out. */
     public static final BooleanSetting SKIP_SPONSOR_READS = new BooleanSetting("skip_sponsor_reads", FALSE);
     public static final StringSetting BLOCKED_CREATORS =
@@ -916,12 +934,14 @@ public class Settings extends BaseSettings {
      * How tall Share opens while Open Share at full height is off: "off" for TikTok's own height,
      * or the share of the room under the status bar in percent, "40" to "90" (#784).
      */
-    public static final StringSetting SHARE_SHEET_HEIGHT = new StringSetting("share_sheet_height", "off");
+    public static final StringSetting SHARE_SHEET_HEIGHT =
+            new StringSetting("share_sheet_height", "off", Setting.parentNot(SHARE_FULL_HEIGHT));
     public static final BooleanSetting LONG_PRESS_FULL_HEIGHT = new BooleanSetting("long_press_full_height", FALSE);
-    public static final IntegerSetting SHARE_VISIBLE_ACTIONS =
-            new IntegerSetting("share_visible_actions", 0).withRange(0, 12);
-    public static final IntegerSetting LONG_PRESS_VISIBLE_ACTIONS =
-            new IntegerSetting("long_press_visible_actions", 0).withRange(0, 12);
+    // Full height wins over both (ShareModelFilter.visibleActions), so the rows wait on it being off.
+    public static final IntegerSetting SHARE_VISIBLE_ACTIONS = new IntegerSetting(
+            "share_visible_actions", 0, Setting.parentNot(SHARE_FULL_HEIGHT)).withRange(0, 12);
+    public static final IntegerSetting LONG_PRESS_VISIBLE_ACTIONS = new IntegerSetting(
+            "long_press_visible_actions", 0, Setting.parentNot(LONG_PRESS_FULL_HEIGHT)).withRange(0, 12);
     public static final BooleanSetting REMOVE_ADS = new BooleanSetting("remove_ads", TRUE, true);
     public static final BooleanSetting HIDE_LIVE = new BooleanSetting("hide_live", FALSE, true);
     public static final BooleanSetting HIDE_SHOP = new BooleanSetting("hide_shop", FALSE, true);

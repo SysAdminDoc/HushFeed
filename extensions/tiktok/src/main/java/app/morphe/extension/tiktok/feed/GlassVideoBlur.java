@@ -109,6 +109,16 @@ final class GlassVideoBlur {
     }
 
     /**
+     * A light blur, in px, over the stretched strip of a copy of the whole screen: as wide as the
+     * stretch. Stretched eight or sixteen times, the straight runs between the strip's pixels
+     * showed as a faint grid of squares over a plain sky or wall behind Share (#784). 0 for every
+     * other blur, which keeps its stretched strip without a layer of its own (#797).
+     */
+    static float softenPx(int by, boolean screenCopy) {
+        return screenCopy && by >= 4 ? by : 0f;
+    }
+
+    /**
      * The blur's size in dp for Blur strength: half of {@link #BLUR_DP} for "light" and five
      * thirds of it for "strong", the steps of HushGram's glass tab bar.
      */
@@ -486,7 +496,7 @@ final class GlassVideoBlur {
         float blur = screenDp > 0f ? screenDp : forBar ? blurDp(Settings.GLASS_BLUR_STRENGTH.get())
                 : commentSheet() ? GlassSheets.commentBlurDp() : BLUR_DP;
         painter.draw(canvas, frame, pill, radius, blur * density, forBar && GlassRefraction.wanted(), density,
-                behind, toPill, exact() ? videoInPill : null);
+                behind, toPill, exact() ? videoInPill : null, screenDp > 0f);
         drawn = painter.node;
     }
 
@@ -506,7 +516,7 @@ final class GlassVideoBlur {
             if (on() && canvas.isHardwareAccelerated()) {
                 if (painter == null) painter = new Painter();
                 painter.draw(canvas, null, pill, radius, GlassSheets.commentBlurDp() * density, false, density,
-                        photos, toPill, null);
+                        photos, toPill, null, false);
                 drawn = painter.node;
             } else {
                 canvas.translate(pill.left, pill.top);
@@ -1228,7 +1238,10 @@ final class GlassVideoBlur {
      */
     @android.annotation.TargetApi(31)
     private static final class Painter {
-        /** The strip at the pill's own size: {@link #small} stretched, with no layer of its own. */
+        /**
+         * The strip at the pill's own size: {@link #small} stretched, with no layer of its own
+         * except for a copy of the whole screen, which gets {@link #softenPx}'s blur.
+         */
         private final RenderNode node = new RenderNode("glass-video-blur");
         /**
          * The small strip, blurred and, when that's on, bent at the rim. Android draws all of it
@@ -1241,6 +1254,7 @@ final class GlassVideoBlur {
         private final RectF box = new RectF();
         private final GlassRefraction refraction = new GlassRefraction();
         private float effect = -1f;
+        private float softened;
         private boolean bent;
         private int bentWidth, bentHeight;
         private float bentRadius;
@@ -1248,10 +1262,11 @@ final class GlassVideoBlur {
         /**
          * {@code behind}, when not null, are the views over the video under the pill, blurred with
          * it (#573). {@code videoAt}, when not null, is the part of the pill the sample covers, from
-         * its corner; without it the sample covers the whole pill.
+         * its corner; without it the sample covers the whole pill. {@code screenCopy} is true for a
+         * copy of the whole screen.
          */
         void draw(Canvas canvas, Bitmap sample, Rect pill, float radius, float blur, boolean bend, float density,
-                List<View> behind, Matrix windowToPill, Rect videoAt) {
+                List<View> behind, Matrix windowToPill, Rect videoAt, boolean screenCopy) {
             int width = pill.width(), height = pill.height();
             int by = shrink(blur);
             // Rounded up, so the stretched strip never ends short of the pill, which clips the rest.
@@ -1285,6 +1300,12 @@ final class GlassVideoBlur {
                 recording.drawRenderNode(small);
             } finally {
                 node.endRecording();
+            }
+            float soften = softenPx(by, screenCopy);
+            if (soften != softened) {
+                node.setRenderEffect(soften > 0f
+                        ? RenderEffect.createBlurEffect(soften, soften, Shader.TileMode.CLAMP) : null);
+                softened = soften;
             }
             box.set(pill);
             clip.rewind();

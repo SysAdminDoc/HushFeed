@@ -53,9 +53,14 @@ public class AdsFilter implements IFilter {
      * the places it can't fill, so taking one out leaves nothing missing.
      */
     static boolean isThirdPartyAdSlot(Aweme item) {
-        boolean slot = Boolean.TRUE.equals(Reflect.property(item, "is3rdAd", "is3rdAd"));
+        boolean slot = thirdPartyAdSlot(item);
         if (slot) FeedFilterCounters.sawKind(AD_SIGNALS_SOURCE, "third-party ad slot");
         return slot;
+    }
+
+    /** The same test with nothing counted, for the list fingerprint. */
+    private static boolean thirdPartyAdSlot(Aweme item) {
+        return Boolean.TRUE.equals(Reflect.property(item, "is3rdAd", "is3rdAd"));
     }
 
     /** The CardInsertInfo card type of the Lemon8 install promo card TikTok slots into For You. */
@@ -83,14 +88,19 @@ public class AdsFilter implements IFilter {
      * template whose card type is one TikTok's own Lemon8 Lynx filter names.
      */
     static boolean isLemon8PromoCard(Aweme item) {
+        boolean lemon = lemon8PromoCard(item);
+        if (lemon) FeedFilterCounters.sawKind(AD_SIGNALS_SOURCE, "lemon8 promo card");
+        return lemon;
+    }
+
+    /** The same test with nothing counted, for the list fingerprint. */
+    private static boolean lemon8PromoCard(Aweme item) {
         Object insert = Reflect.property(item, "getCardInsertInfo", "cardInsertInfo");
         if (insert == null) return false;
         Object type = Reflect.property(insert, "getCardType", "cardType");
         if (!(type instanceof Number)) return false;
         int cardType = ((Number) type).intValue();
-        boolean lemon = cardType == LEMON8_CARD_TYPE || isLemon8LynxCard(item, insert, cardType);
-        if (lemon) FeedFilterCounters.sawKind(AD_SIGNALS_SOURCE, "lemon8 promo card");
-        return lemon;
+        return cardType == LEMON8_CARD_TYPE || isLemon8LynxCard(item, insert, cardType);
     }
 
     private static boolean isLemon8LynxCard(Aweme item, Object insert, int cardType) {
@@ -106,12 +116,17 @@ public class AdsFilter implements IFilter {
      * is that same test. The struct itself rides along on most of the feed.
      */
     static boolean isPseudoAd(Aweme item) {
-        Object commerce = Reflect.property(item, "getCommerceVideoAuthInfo", "commerceVideoAuthInfo");
-        if (commerce == null) return false;
-        boolean pseudo = Boolean.TRUE.equals(Reflect.property(commerce, "isPseudoAd", "isPseudoAd"))
-                && Reflect.property(commerce, "getPseudoAdData", "pseudoAdData") != null;
+        boolean pseudo = pseudoAd(item);
         if (pseudo) FeedFilterCounters.sawKind(AD_SIGNALS_SOURCE, "pseudo ad");
         return pseudo;
+    }
+
+    /** The same test with nothing counted, for the list fingerprint. */
+    private static boolean pseudoAd(Aweme item) {
+        Object commerce = Reflect.property(item, "getCommerceVideoAuthInfo", "commerceVideoAuthInfo");
+        if (commerce == null) return false;
+        return Boolean.TRUE.equals(Reflect.property(commerce, "isPseudoAd", "isPseudoAd"))
+                && Reflect.property(commerce, "getPseudoAdData", "pseudoAdData") != null;
     }
 
     /**
@@ -176,6 +191,12 @@ public class AdsFilter implements IFilter {
         result = 31 * result + (extras == null ? 0 : extras.hashCode());
         result = 31 * result + (hasLocalAllianceDisclosure(item) ? 1 : 0);
         result = 31 * result + (ContentMarkerFilters.hasPaidPartnershipMarker(item) ? 1 : 0);
+        // The rest of getFiltered's evidence. Lite's ad SDK and a commerce pass can fill these on
+        // an Aweme already delivered; left out, the same list read again within the duplicate
+        // window kept an item that had just become an ad.
+        result = 31 * result + (thirdPartyAdSlot(item) ? 1 : 0);
+        result = 31 * result + (pseudoAd(item) ? 1 : 0);
+        result = 31 * result + (lemon8PromoCard(item) ? 1 : 0);
         return result;
     }
 

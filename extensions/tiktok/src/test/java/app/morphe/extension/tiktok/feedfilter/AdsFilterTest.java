@@ -290,6 +290,33 @@ public class AdsFilterTest {
         }
     }
 
+    /**
+     * The duplicate-list check compares this fingerprint, so evidence getFiltered reads that can
+     * arrive on an Aweme already delivered has to change it, and reading it must count nothing.
+     */
+    @Test public void theListFingerprintSeesLateAdEvidenceWithoutCountingIt() {
+        try {
+            FeedItemsFilter.tiktokFeedItemListPresent = false;
+            Video video = video(null);
+            video.commerceVideoAuthInfo = new Commerce();
+            int ordinary = AdsFilter.evidenceFingerprint(video);
+            Commerce filled = new Commerce();
+            filled.pseudoAd = true;
+            filled.pseudoAdData = new AwemeRawAd();
+            video.commerceVideoAuthInfo = filled;
+            assertNotEquals("a pseudo ad filled in later", ordinary, AdsFilter.evidenceFingerprint(video));
+
+            LiteAdSlot slot = new LiteAdSlot();
+            slot.is3rdAd = false;
+            int plain = AdsFilter.evidenceFingerprint(slot);
+            slot.is3rdAd = true;
+            assertNotEquals("a third-party ad slot", plain, AdsFilter.evidenceFingerprint(slot));
+            assertTrue("the fingerprint counted an ad signal", FeedFilterCounters.report().isEmpty());
+        } finally {
+            FeedItemsFilter.tiktokFeedItemListPresent = true;
+        }
+    }
+
     @Test public void missingAnchorGetterFailsOpenAndNamesTheContract() {
         VideoWithoutAnchors video = new VideoWithoutAnchors();
 

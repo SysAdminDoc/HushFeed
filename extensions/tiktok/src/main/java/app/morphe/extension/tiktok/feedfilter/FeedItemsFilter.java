@@ -1738,7 +1738,6 @@ public final class FeedItemsFilter {
         boolean countDistribution = forYou && activeContentFilters.contains(UNPERSONALIZED_FILTER);
 
         String filterMask = getFilterMask(activeContentFilters, activeRangeFilters);
-        ListFingerprint beforeFingerprint = ListFingerprint.from(list, extractor);
         boolean probeEnabled = verbose;
         int callId = probeEnabled ? filterCallProbeCount.incrementAndGet() : 0;
         long startNs = probeEnabled ? System.nanoTime() : 0;
@@ -1757,7 +1756,8 @@ public final class FeedItemsFilter {
 
         if (allowRecentSkip && shouldSkipRecentlyProcessedList(
             listId,
-            beforeFingerprint,
+            list,
+            extractor,
             filterMask,
             callId,
             source,
@@ -2408,9 +2408,15 @@ public final class FeedItemsFilter {
         return itemLogCount.getAndIncrement() < MAX_ITEM_LOGS;
     }
 
+    /**
+     * Whether this exact list was filtered a moment ago with the same rules and hasn't changed.
+     * The list's fingerprint walks every item with its ad evidence, so it is built only once the
+     * cheap checks (a known list, the same rules, the same size, not expired) say it could match.
+     */
     private static boolean shouldSkipRecentlyProcessedList(
         int listId,
-        ListFingerprint fingerprint,
+        List list,
+        AwemeExtractor extractor,
         String filterMask,
         int callId,
         String source,
@@ -2420,6 +2426,7 @@ public final class FeedItemsFilter {
         long now = System.currentTimeMillis();
         String missReason = null;
         int skipCount = 0;
+        ListFingerprint fingerprint = null;
 
         synchronized (processedListCache) {
             state = processedListCache.get(listId);
@@ -2427,15 +2434,22 @@ public final class FeedItemsFilter {
                 missReason = "newList";
             } else if (!state.filterMask.equals(filterMask)) {
                 missReason = "filterMask";
-            } else if (state.fingerprint.size != fingerprint.size) {
+            } else if (state.fingerprint.size != list.size()) {
                 missReason = "size";
-            } else if (!state.fingerprint.matches(fingerprint)) {
-                missReason = "sample";
             } else if (now - state.processedAtMs > PROCESSED_LIST_CACHE_TTL_MS) {
                 missReason = "expired";
-            } else {
-                state.skipCount++;
-                skipCount = state.skipCount;
+            }
+        }
+        if (missReason == null) {
+            // Outside the lock: the walk reads every item through reflection.
+            fingerprint = ListFingerprint.from(list, extractor);
+            synchronized (processedListCache) {
+                if (processedListCache.get(listId) != state || !state.fingerprint.matches(fingerprint)) {
+                    missReason = "sample";
+                } else {
+                    state.skipCount++;
+                    skipCount = state.skipCount;
+                }
             }
         }
 
@@ -2452,15 +2466,16 @@ public final class FeedItemsFilter {
 
         if (probeEnabled && shouldLogCacheSkip(skipCount)) {
             int skipCountFinal = skipCount;
+            ListFingerprint matched = fingerprint;
             Logger.printInfo(() -> "[Morphe TikTok FeedFilterProbe]"
                 + " call=" + callId
                 + " source=" + source
                 + " list=" + listId
                 + " cacheHit=true"
                 + " skipCount=" + skipCountFinal
-                + " size=" + fingerprint.size
+                + " size=" + matched.size
                 + " filters=\"" + filterMask + "\""
-                + " sample=\"" + fingerprint.toSampleString() + "\"");
+                + " sample=\"" + matched.toSampleString() + "\"");
         }
 
         return true;

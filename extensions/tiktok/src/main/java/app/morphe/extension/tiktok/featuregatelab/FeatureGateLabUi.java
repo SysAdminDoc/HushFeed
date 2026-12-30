@@ -9,7 +9,6 @@ import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Context;
 import android.content.res.ColorStateList;
-import android.content.res.Configuration;
 import android.graphics.Typeface;
 import android.view.Gravity;
 import android.view.KeyEvent;
@@ -29,7 +28,6 @@ import java.lang.reflect.Constructor;
 import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
 
-import app.morphe.extension.shared.Utils;
 import app.morphe.extension.tiktok.settings.preference.SettingsUi;
 import app.morphe.extension.tiktok.settings.preference.ShimmerTitle;
 
@@ -37,10 +35,12 @@ final class FeatureGateLabUi {
     private FeatureGateLabUi() {
     }
 
+    /**
+     * The Lab follows Settings theme like the pages it opens from. Reading TikTok's mode alone
+     * drew it light under a Dark choice, and the settings it went back to stayed light (S22, 12-30).
+     */
     static void syncTheme(Context context) {
-        int nightMode = context.getResources().getConfiguration().uiMode
-                & Configuration.UI_MODE_NIGHT_MASK;
-        Utils.setIsDarkModeEnabled(nightMode == Configuration.UI_MODE_NIGHT_YES);
+        SettingsUi.syncDarkMode(context);
     }
 
     static TextView text(Context context, String text, float size, int color, int style) {

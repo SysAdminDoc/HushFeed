@@ -627,9 +627,15 @@ public class VideoOverlayHiderTest {
             for (View glyph : glyphs) {
                 assertEquals(1f, glyph.getScaleX(), 0f);
             }
+            assertFalse("Normal gives the glyph Android's own centre pivot back", glyphs[1].isPivotSet());
             glyphs[1].setScaleX(1.3f);
             content.getViewTreeObserver().dispatchOnPreDraw();
             assertEquals("Normal must not keep rewriting TikTok's own scale", 1.3f, glyphs[1].getScaleX(), 0f);
+            // A layout landing mid-bounce (#784): neither the scale nor TikTok's pivot is touched.
+            glyphs[3].setPivotX(7f);
+            VideoOverlayHider.applyTo(activity);
+            assertEquals("a layout at Normal must not cut TikTok's bounce short", 1.3f, glyphs[1].getScaleX(), 0f);
+            assertEquals("a layout at Normal must not move TikTok's pivot", 7f, glyphs[3].getPivotX(), 0f);
 
             // Right column position (#784) moves the whole column sideways, counts and all, no
             // further than the row offers, and puts it back where TikTok had it.

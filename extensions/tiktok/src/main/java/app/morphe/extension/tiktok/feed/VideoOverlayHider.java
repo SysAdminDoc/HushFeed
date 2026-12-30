@@ -336,6 +336,12 @@ public final class VideoOverlayHider {
     private static final Map<View, int[]> MUSIC_WRAPPERS_SQUEEZED = new WeakHashMap<>();
     /** Whether the last pass left the rail buttons scaled, so the next one can put them back. */
     private static boolean scaledLastPass;
+    /**
+     * Rail icons this pass grew or shrank, so Normal puts back only those, once. TikTok bounces the
+     * like and save glyphs itself; a 1 and a bottom pivot written on every layout cut that bounce
+     * short and moved its anchor, which read as the buttons jumping (#784). Main thread.
+     */
+    private static final Map<View, Boolean> OWN_SCALE = new WeakHashMap<>();
     /** The index of the music row in {@link #RAIL_BUTTON_IDS}; it spans the width and is not scaled. */
     private static final int RAIL_MUSIC_INDEX = 4;
     /**
@@ -1220,8 +1226,9 @@ public final class VideoOverlayHider {
                     // neighbours; an icon grown from its bottom edge stays inside its slot at
                     // the one size the column has room for. The parents between the icon and
                     // the column stop clipping, or the growth is cut off at the slot's edge and
-                    // never seen. Written every pass, 1 included, so returning the row to
-                    // Normal puts the icons back. The music row spans the width and is left alone.
+                    // never seen. At Normal only the icons a size was written to get 1 back,
+                    // once, so TikTok's own bounce runs untouched. The music row spans the
+                    // width and is left alone.
                     List<View> scaled = TRAVERSAL.scaled;
                     scaled.clear();
                     for (int i = 0; i < RAIL_BUTTON_IDS.length; i++) {
@@ -1241,9 +1248,18 @@ public final class VideoOverlayHider {
                     }
                     int actionBarId = selectedId(
                             ids, TRAVERSAL.selected[ACTION_BAR_TARGET]);
-                    for (View icon : scaled) {
-                        if (touchScale != 1f) unclipUpTo(icon, actionBarId);
-                        scaleView(icon, touchScale);
+                    if (touchScale != 1f) {
+                        for (View icon : scaled) {
+                            unclipUpTo(icon, actionBarId);
+                            scaleView(icon, touchScale);
+                            OWN_SCALE.put(icon, Boolean.TRUE);
+                        }
+                    } else if (!OWN_SCALE.isEmpty()) {
+                        // Every icon a size went on, recycled ones off screen included.
+                        for (View icon : new ArrayList<>(OWN_SCALE.keySet())) {
+                            if (icon != null) unscaleView(icon);
+                        }
+                        OWN_SCALE.clear();
                     }
                     if (touchScale != 1f) {
                         final int count = scaled.size();
@@ -1332,6 +1348,18 @@ public final class VideoOverlayHider {
         }
         if (view.getScaleX() != scale) view.setScaleX(scale);
         if (view.getScaleY() != scale) view.setScaleY(scale);
+    }
+
+    /** An icon Hushfeed sized, back at TikTok's size with Android's own centre pivot. */
+    private static void unscaleView(View view) {
+        if (view.getScaleX() != 1f) view.setScaleX(1f);
+        if (view.getScaleY() != 1f) view.setScaleY(1f);
+        if (Build.VERSION.SDK_INT >= 28) {
+            view.resetPivot();
+        } else if (view.getWidth() > 0) {
+            view.setPivotX(view.getWidth() / 2f);
+            view.setPivotY(view.getHeight() / 2f);
+        }
     }
 
     /**

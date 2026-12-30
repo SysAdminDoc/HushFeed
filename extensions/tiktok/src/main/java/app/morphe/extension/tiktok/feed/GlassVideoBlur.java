@@ -109,13 +109,16 @@ final class GlassVideoBlur {
     }
 
     /**
-     * A light blur, in px, over the stretched strip of a copy of the whole screen: as wide as the
-     * stretch. Stretched eight or sixteen times, the straight runs between the strip's pixels
-     * showed as a faint grid of squares over a plain sky or wall behind Share (#784). 0 for every
+     * A light blur, in px, over the stretched strip of a copy of the whole screen. Stretched eight
+     * or sixteen times, the straight runs between the strip's pixels showed as a faint grid of
+     * squares over a plain sky or wall behind Share (#784). A radius as wide as the stretch cleared
+     * smooth areas but left a row of blobs under small bright detail such as the For You header,
+     * so the radius is 1.75 stretches: RenderEffect's sigma is about 0.58 of the radius, which
+     * makes it about one stretch, enough to round off each stretched pixel's tent. 0 for every
      * other blur, which keeps its stretched strip without a layer of its own (#797).
      */
     static float softenPx(int by, boolean screenCopy) {
-        return screenCopy && by >= 4 ? by : 0f;
+        return screenCopy && by >= 4 ? by * 1.75f : 0f;
     }
 
     /**

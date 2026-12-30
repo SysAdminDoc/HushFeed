@@ -1018,14 +1018,15 @@ public class GlassVideoBlurTest {
 
     /**
      * Share sheet blur 100 on a screen copy: its strip is stretched sixteen times, so it gets a
-     * blur as wide as that over it (#784's grid of squares over a plain wall). The bar's strip
-     * keeps no layer of its own (#797).
+     * blur of 1.75 stretches over it (#784's grid of squares over a plain wall, then the blobs
+     * left under the bright header text). The bar's strip keeps no layer of its own (#797).
      */
     @Test
-    public void aScreenCopyIsSoftenedAsWideAsItsStretch() {
+    public void aScreenCopyIsSoftenedWiderThanItsStretch() {
         int by = GlassVideoBlur.shrink(GlassSheets.windowBlurPx(100, 2.8125f));
         assertEquals(16, by);
-        assertEquals(16f, GlassVideoBlur.softenPx(by, true), 0f);
+        assertEquals(28f, GlassVideoBlur.softenPx(by, true), 0f);
+        assertEquals(14f, GlassVideoBlur.softenPx(8, true), 0f);
         assertEquals("the glass bar keeps its strip without a layer", 0f,
                 GlassVideoBlur.softenPx(GlassVideoBlur.shrink(GlassVideoBlur.BLUR_DP * 2.8125f), false), 0f);
         assertEquals("a strip stretched twice shows no grid", 0f, GlassVideoBlur.softenPx(2, true), 0f);

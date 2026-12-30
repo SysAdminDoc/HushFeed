@@ -11,6 +11,8 @@ import android.view.ViewTreeObserver;
 
 import java.lang.ref.WeakReference;
 
+import app.morphe.extension.shared.diagnostics.FramePacing;
+
 /**
  * Owns one global-layout listener and detaches it when its host root is replaced.
  *
@@ -45,7 +47,7 @@ public final class GlobalLayoutHook {
 
         detach();
         ViewTreeObserver nextObserver = nextRoot.getViewTreeObserver();
-        ViewTreeObserver.OnGlobalLayoutListener nextListener = callback::run;
+        ViewTreeObserver.OnGlobalLayoutListener nextListener = new Listener(callback);
         nextObserver.addOnGlobalLayoutListener(nextListener);
         root = new WeakReference<>(nextRoot);
         observer = new WeakReference<>(nextObserver);
@@ -64,6 +66,40 @@ public final class GlobalLayoutHook {
         root = new WeakReference<>(null);
         observer = new WeakReference<>(null);
         listener = null;
+    }
+
+    /**
+     * The listener on the tree. It carries the class that made the callback, so the frame report
+     * names the feature rather than this hook, and times the callback while a feed capture runs.
+     * Outside a capture it is one volatile read and the call.
+     */
+    public static final class Listener implements ViewTreeObserver.OnGlobalLayoutListener {
+        private final Runnable callback;
+        private final String owner;
+
+        Listener(Runnable callback) {
+            this.callback = callback;
+            owner = callback.getClass().getName();
+        }
+
+        /** The class name of the callback, a lambda's own class included. */
+        public String owner() {
+            return owner;
+        }
+
+        @Override
+        public void onGlobalLayout() {
+            if (!FramePacing.timing()) {
+                callback.run();
+                return;
+            }
+            long started = System.nanoTime();
+            try {
+                callback.run();
+            } finally {
+                FramePacing.timed(owner, System.nanoTime() - started);
+            }
+        }
     }
 
     private static void remove(ViewTreeObserver from, ViewTreeObserver.OnGlobalLayoutListener listener) {

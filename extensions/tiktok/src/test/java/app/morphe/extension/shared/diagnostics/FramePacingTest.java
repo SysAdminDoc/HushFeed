@@ -10,6 +10,7 @@ import static org.junit.Assert.assertTrue;
 
 import android.app.Activity;
 import android.view.ViewTreeObserver;
+import android.widget.FrameLayout;
 
 import org.junit.After;
 import org.junit.Rule;
@@ -24,6 +25,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
+import app.morphe.extension.shared.GlobalLayoutHook;
 import app.morphe.extension.tiktok.SettingsContextRule;
 
 /** The frame counts a feed capture takes of the main screen, and that nothing listens outside one. */
@@ -56,6 +58,7 @@ public class FramePacingTest {
 
         assertEquals(Arrays.asList(
                 "frames: 5 in 3 s",
+                "frames_over_8.3ms: 5 (100.0%)",
                 "frames_over_16.7ms: 3 (60.0%)",
                 "frames_over_33ms: 2 (40.0%)",
                 "frames_over_100ms: 1 (20.0%)",
@@ -102,6 +105,37 @@ public class FramePacingTest {
             assertFalse(FramePacing.isListening());
             assertEquals(Collections.singletonList("frames: not available below Android 7 (API 24)"),
                     FramePacing.current());
+        }
+    }
+
+    @Test public void sharedLayoutHooksAreNamedAndTimedPerFeatureOnlyDuringACapture() {
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup().visible()) {
+            Activity activity = controller.get();
+            FrameLayout root = new FrameLayout(activity);
+            activity.setContentView(root);
+            int[] calls = new int[1];
+            GlobalLayoutHook hook = new GlobalLayoutHook();
+            hook.install(root, () -> calls[0]++);
+            ViewTreeObserver observer = activity.getWindow().getDecorView().getViewTreeObserver();
+
+            observer.dispatchOnGlobalLayout();
+            assertEquals(1, calls[0]);
+            assertFalse("nothing is timed outside a capture", FramePacing.timing());
+
+            FramePacing.start(activity);
+            assertTrue(FramePacing.timing());
+            observer.dispatchOnGlobalLayout();
+            observer.dispatchOnGlobalLayout();
+            List<String> lines = FramePacing.stop();
+            assertFalse("timing ends with the capture", FramePacing.timing());
+            assertEquals(3, calls[0]);
+
+            String all = String.join("\n", lines);
+            assertTrue(all, lines.contains("hushfeed_layout_listeners: shared.diagnostics.FramePacingTest"));
+            assertTrue(all, all.contains("hushfeed_layout_time: shared.diagnostics.FramePacingTest 2 calls "));
+            assertTrue(all, all.contains("frames_over_8.3ms: "));
+            assertFalse("the hook is named after its feature", all.contains("GlobalLayoutHook"));
+            hook.detach();
         }
     }
 

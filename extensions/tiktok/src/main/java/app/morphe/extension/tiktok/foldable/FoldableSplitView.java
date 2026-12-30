@@ -142,12 +142,38 @@ public final class FoldableSplitView {
     }
 
     /**
-     * The width the settings screen lays its panes out by (#856), read the way the split reads it:
-     * a configuration handed over with a change, else the window's bounds, else the activity's
-     * configuration, which TikTok can leave at the width its process started with.
+     * The width the settings screen lays its panes out by (#856), read the way the split reads it
+     * (a configuration handed over with a change, else the window's bounds, else the activity's
+     * configuration) and given in the dp the screen's views are drawn in. TikTok keeps a density
+     * of its own on its activities, and keeps it across a live display size change until it's
+     * restarted, so a window 640 dp wide by the system's count can be 384 dp wide in the views'
+     * own: the panes split there and squeezed every row to a sliver.
      */
     public static int currentWidthDp(Activity activity, Configuration supplied) {
+        if (activity == null) return widthDp(null, supplied);
+        try {
+            float own = activity.getResources().getDisplayMetrics().density;
+            float pixels = widthPixels(activity, supplied);
+            if (own > 0 && pixels > 0) return Math.round(pixels / own);
+        } catch (RuntimeException error) {
+            Logger.printException(() -> "Could not read the settings window's width", error);
+        }
         return widthDp(activity, supplied);
+    }
+
+    /** The width {@link #widthDp} reads, in pixels, or 0 when none can be read. */
+    private static float widthPixels(Activity activity, Configuration supplied) {
+        if (supplied != null && supplied.screenWidthDp > 0) return supplied.screenWidthDp * density(supplied, activity);
+        int window = windowWidthPixels(activity);
+        if (window > 0) return window;
+        Configuration own = activity.getResources().getConfiguration();
+        return own.screenWidthDp > 0 ? own.screenWidthDp * density(own, activity) : 0;
+    }
+
+    /** The density a configuration counts its dp in, or the activity's when it names none. */
+    private static float density(Configuration configuration, Activity activity) {
+        return configuration.densityDpi > 0 ? configuration.densityDpi / 160f
+                : activity.getResources().getDisplayMetrics().density;
     }
 
     /**
@@ -158,6 +184,21 @@ public final class FoldableSplitView {
     private static int windowWidthDp(Activity activity) {
         if (Build.VERSION.SDK_INT < 30) return 0;
         try {
+            int width = windowWidthPixels(activity);
+            float density = Build.VERSION.SDK_INT >= 34
+                    ? activity.getWindowManager().getCurrentWindowMetrics().getDensity()
+                    : activity.getResources().getDisplayMetrics().density;
+            return density > 0 && width > 0 ? Math.round(width / density) : 0;
+        } catch (RuntimeException error) {
+            Logger.printException(() -> "Could not read the window width", error);
+            return 0;
+        }
+    }
+
+    /** {@link #windowWidthDp}'s width in pixels, or 0. */
+    private static int windowWidthPixels(Activity activity) {
+        if (Build.VERSION.SDK_INT < 30) return 0;
+        try {
             WindowMetrics metrics = activity.getWindowManager().getCurrentWindowMetrics();
             int width = metrics.getBounds().width();
             if (Build.VERSION.SDK_INT < 35 || activity.getApplicationInfo().targetSdkVersion < 35) {
@@ -165,9 +206,7 @@ public final class FoldableSplitView {
                         WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
                 width -= bars.left + bars.right;
             }
-            float density = Build.VERSION.SDK_INT >= 34 ? metrics.getDensity()
-                    : activity.getResources().getDisplayMetrics().density;
-            return density > 0 && width > 0 ? Math.round(width / density) : 0;
+            return Math.max(0, width);
         } catch (RuntimeException error) {
             Logger.printException(() -> "Could not read the window width", error);
             return 0;

@@ -573,6 +573,38 @@ public final class SettingsUi {
         }
     }
 
+    /**
+     * Keeps [text] from breaking a word across two lines in a row [rowWidth] pixels wide. It wraps
+     * between words as before, and goes to one line ending in an ellipsis only when a word alone
+     * is wider than its line: the categories beside a page (#856) read "Priva cy" and "Fee d fil
+     * ter". A row reused for another name starts over. Nothing happens for a zero width.
+     */
+    public static void keepWordsWhole(View row, TextView text, int rowWidth) {
+        if (row == null || text == null || rowWidth <= 0) return;
+        text.setMaxLines(Integer.MAX_VALUE);
+        text.setEllipsize(null);
+        row.measure(View.MeasureSpec.makeMeasureSpec(rowWidth, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+        if (!breaksAWord(text)) return;
+        text.setMaxLines(1);
+        text.setEllipsize(TextUtils.TruncateAt.END);
+    }
+
+    /** Whether [text]'s laid out lines end inside a word anywhere. */
+    static boolean breaksAWord(TextView text) {
+        android.text.Layout layout = text.getLayout();
+        CharSequence shown = text.getText();
+        if (layout == null || shown == null) return false;
+        for (int line = 0; line < layout.getLineCount() - 1; line++) {
+            int end = layout.getLineEnd(line);
+            if (end > 0 && end < shown.length() && Character.isLetterOrDigit(shown.charAt(end - 1))
+                    && Character.isLetterOrDigit(shown.charAt(end))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     private static Switch findSwitch(View view) {
         if (view instanceof Switch) return (Switch) view;
         if (view instanceof ViewGroup) {

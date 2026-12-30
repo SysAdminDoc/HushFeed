@@ -39,6 +39,7 @@ import org.robolectric.RobolectricTestRunner;
 import org.robolectric.Shadows;
 import org.robolectric.android.controller.ActivityController;
 import org.robolectric.annotation.Config;
+import org.robolectric.annotation.GraphicsMode;
 import org.robolectric.annotation.LooperMode;
 
 /**
@@ -253,6 +254,130 @@ public class SettingsTwoPanesTest {
         assertFalse(items(listPane().getAdapter()).contains(result));
         assertTrue("ending the search closed the page", downloads.isCurrent());
         assertFalse("Back after the search stayed in settings", page.closeInlineSearch());
+    }
+
+    /**
+     * TikTok keeps a density of its own on its activities, and keeps it across a live display size
+     * change: the S22 at `wm density 270` is 640 dp wide by the system's count and 384 dp in the
+     * views' own. The panes split there and squeezed every row (#856). The width is read in the
+     * views' dp, so that window keeps one column, from the start and after a change.
+     */
+    @Test @Config(qualifiers = "w640dp-h900dp-night-xhdpi")
+    public void aWindowWideOnlyByTheSystemsDensityKeepsOneColumn() {
+        int pixels = 640 * 2;
+        owner = Robolectric.buildActivity(Page.class).setup().visible();
+        Activity activity = owner.get();
+        Utils.setContext(activity);
+        android.util.DisplayMetrics own = activity.getResources().getDisplayMetrics();
+        float density = own.density;
+        try {
+            own.density = 2f * 640 / 384;
+            page = new TikTokPreferenceFragment();
+            activity.getFragmentManager().beginTransaction().replace(android.R.id.content, page).commit();
+            settle(pixels);
+            assertFalse("a window 384 dp wide in its views split in two", page.twoPanes());
+
+            Configuration changed = new Configuration(activity.getResources().getConfiguration());
+            changed.screenWidthDp = 640;
+            activity.onConfigurationChanged(changed);
+            settle(pixels);
+            assertFalse("a change at the same width split it", page.twoPanes());
+
+            changed = new Configuration(changed);
+            changed.screenWidthDp = 1280;
+            activity.onConfigurationChanged(changed);
+            settle(pixels * 2);
+            assertTrue("768 dp in the views' own didn't split", page.twoPanes());
+        } finally {
+            own.density = density;
+        }
+    }
+
+    /**
+     * At the narrowest window that splits, at a phone's density and a large text size, no title
+     * on either side breaks inside a word: a value row's title keeps its longest word or the
+     * value goes under it, the categories' names stay whole, and the search box keeps a usable
+     * width (#856).
+     */
+    @Test @Config(qualifiers = "w600dp-h1000dp-night-xxhdpi", fontScale = 1.3f)
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    public void theNarrowestPanesKeepEveryTitleWhole() throws Exception {
+        int width = 600 * 3, height = 1000 * 3;
+        open(width);
+        assertTrue(page.twoPanes());
+        settle(width, height);
+        assertTitlesWhole(listPane(), width, height);
+
+        select(category("section_downloads"), width);
+        settle(width, height);
+        for (String key : new String[]{"download_video_quality", "download_video_codec", "download_saves_at_once"}) {
+            assertValueRowReadable(pageList(), key, width, height);
+        }
+
+        page.openSearch();
+        settle(width, height);
+        View field = listPane().findViewWithTag("settings_search_input");
+        assertNotNull("the search box isn't in the list", field);
+        int least = SettingsUi.dp(field.getContext(), 120);
+        assertTrue("the search box is " + field.getWidth() + " px wide", field.getWidth() >= least);
+    }
+
+    /** At 640 dp a value row keeps its title readable, and a name longer than its line keeps to one. */
+    @Test @Config(qualifiers = "w640dp-h1000dp-night-xxhdpi")
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    public void aLongCategoryNameStaysOnOneLineAndValueRowsStayReadable() throws Exception {
+        int width = 640 * 3, height = 1000 * 3;
+        open(width);
+        SettingsMenuPreference privacy = category("section_privacy");
+        privacy.setTitle("Datenschutzeinstellungen");
+        settle(width, height);
+        TextView name = shownRow(listPane(), "section_privacy", width, height).findViewById(android.R.id.title);
+        assertEquals("the long name took " + name.getLineCount() + " lines", 1, name.getLineCount());
+        assertFalse(SettingsUi.breaksAWord(name));
+        assertTitlesWhole(listPane(), width, height);
+
+        select(category("section_downloads"), width);
+        settle(width, height);
+        for (String key : new String[]{"download_video_quality", "download_video_codec", "download_saves_at_once"}) {
+            assertValueRowReadable(pageList(), key, width, height);
+        }
+    }
+
+    /** Every category's name in [list] keeps its words whole. */
+    private void assertTitlesWhole(ListView list, int width, int height) {
+        int seen = 0;
+        for (Object item : items(list.getAdapter())) {
+            if (!(item instanceof SettingsMenuPreference) || !((SettingsMenuPreference) item).opensPage()) continue;
+            TextView title = shownRow(list, ((Preference) item).getKey(), width, height).findViewById(android.R.id.title);
+            assertFalse("\"" + title.getText() + "\" breaks inside a word", SettingsUi.breaksAWord(title));
+            seen++;
+        }
+        assertTrue("no category was checked", seen > 3);
+    }
+
+    /** [key]'s title is whole beside its value, or the value went under it. */
+    private void assertValueRowReadable(ListView list, String key, int width, int height) {
+        View row = shownRow(list, key, width, height);
+        TextView title = row.findViewById(android.R.id.title);
+        TextView summary = row.findViewById(android.R.id.summary);
+        assertFalse("\"" + title.getText() + "\" breaks inside a word", SettingsUi.breaksAWord(title));
+        if (ScreenColors.atEnd(summary)) {
+            assertTrue("\"" + title.getText() + "\" is " + title.getWidth() + " px beside \"" + summary.getText() + "\"",
+                    title.getWidth() >= ScreenColors.titleMinimum(title) || title.getLineCount() == 1);
+        } else {
+            assertTrue("the value went under nothing", summary.getTop() >= title.getBottom());
+        }
+    }
+
+    /** [key]'s row in [list], scrolled into sight and laid out at [width] by [height] pixels. */
+    private View shownRow(ListView list, String key, int width, int height) {
+        int at = position(list, key);
+        assertTrue("no row for " + key, at >= 0);
+        list.setSelection(at);
+        settle(width, height);
+        View row = list.getChildAt(at - list.getFirstVisiblePosition());
+        assertNotNull(key + " is out of sight", row);
+        return row;
     }
 
     /**
@@ -560,13 +685,17 @@ public class SettingsTwoPanesTest {
     }
 
     private void settle(int width) {
+        settle(width, HEIGHT);
+    }
+
+    private void settle(int width, int height) {
         owner.get().getFragmentManager().executePendingTransactions();
         for (int frame = 0; frame < 4; frame++) {
             Shadows.shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(16));
             View root = page.getView();
             root.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
-                    View.MeasureSpec.makeMeasureSpec(HEIGHT, View.MeasureSpec.EXACTLY));
-            root.layout(0, 0, width, HEIGHT);
+                    View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY));
+            root.layout(0, 0, width, height);
         }
         Shadows.shadowOf(Looper.getMainLooper()).idle();
     }

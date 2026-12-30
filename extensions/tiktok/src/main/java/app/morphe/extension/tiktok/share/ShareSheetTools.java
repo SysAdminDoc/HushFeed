@@ -92,6 +92,8 @@ public final class ShareSheetTools {
             if (count == 0) ACTION_COUNTS.remove(bar);
             else ACTION_COUNTS.put(bar, count);
             ShareSheetHeight.bound(pkg, bar);
+            // A bar bound is a sheet on its way, which the main window's layouts no longer search for.
+            requestApply();
         } catch (RuntimeException | LinkageError error) {
             ACTION_COUNTS.remove(bar);
             Logger.printException(() -> "Could not size the action row", error);
@@ -234,7 +236,7 @@ public final class ShareSheetTools {
                 return;
             }
             if (activityReference.get() != activity) detachPanel();
-            boolean installed = LAYOUT_HOOK.install(root, ShareSheetTools::apply);
+            boolean installed = LAYOUT_HOOK.install(root, ShareSheetTools::applyFromActivity);
             activityReference = new WeakReference<>(activity);
             if (installed) {
                 Logger.printDebug(() -> "Share sheet tools installed");
@@ -244,6 +246,37 @@ public final class ShareSheetTools {
             Logger.printException(() -> "Could not install the share sheet tools", ex);
         }
     }
+
+    /**
+     * The main window's layouts, which run on every scroll and every video. They used to search
+     * every window for the sheet's four rows on each one, sheet or no sheet (#859). A sheet says
+     * it's coming (panelBound, which the patch always places, contactBound and actionBar), and
+     * one in its own window is then followed by that window's layouts. So these search only
+     * while a sheet is up: its panel row is attached, or a row the last search found still is,
+     * which covers a sheet drawn inside the main window itself.
+     */
+    private static void applyFromActivity() {
+        if (sheetMayBeUp()) {
+            apply();
+            return;
+        }
+        Activity activity = activityReference.get();
+        if (activity == null || activity.isFinishing()) {
+            LAYOUT_HOOK.detach();
+            detachPanel();
+        }
+    }
+
+    static boolean sheetMayBeUp() {
+        return attached(panelRowReference.get()) || attached(rowSeen.get());
+    }
+
+    private static boolean attached(View view) {
+        return view != null && view.isAttachedToWindow();
+    }
+
+    /** A row of the sheet the last full search found, so the main window keeps searching while it shows. */
+    private static WeakReference<View> rowSeen = new WeakReference<>(null);
 
     private static void apply() {
         try {
@@ -269,7 +302,9 @@ public final class ShareSheetTools {
             View contacts = find(activity, roots, found, CONTACTS_LIST_IDS);
             View channels = find(activity, roots, found, CHANNELS_LIST_IDS);
             View actions = find(activity, roots, found, ACTIONS_LIST_IDS);
-            watchSheetRoot(activity, actions != null ? actions : channels != null ? channels : contacts);
+            View anyRow = actions != null ? actions : channels != null ? channels : contacts;
+            rowSeen = new WeakReference<>(anyRow);
+            watchSheetRoot(activity, anyRow);
             View contactsSection = find(activity, roots, found, CONTACTS_SECTION_IDS);
             ViewGroup panel = panelDrawRoot.get();
             if (panel != null) {
@@ -393,6 +428,7 @@ public final class ShareSheetTools {
         View previous = panelRowReference.get();
         if (previous != null) previous.removeOnAttachStateChangeListener(PANEL_ATTACH_LISTENER);
         panelRowReference = new WeakReference<>(null);
+        rowSeen = new WeakReference<>(null);
         detachSheetHooks();
     }
 

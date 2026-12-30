@@ -277,6 +277,45 @@ public class ShareSheetToolsTest {
         }
     }
 
+    @Test public void theMainWindowsLayoutsSearchOnlyWhileASheetIsUp() {
+        try (var controller = Robolectric.buildActivity(TestActivity.class).setup()) {
+            Activity activity = controller.get();
+            FrameLayout root = new FrameLayout(activity);
+            activity.setContentView(root);
+            ShareSheetTools.install(activity);
+            idle();
+            Settings.SHARE_HIDDEN_ITEMS.save("alice");
+            ViewTreeObserver main = activity.getWindow().getDecorView().getViewTreeObserver();
+
+            // A Send to row drawn in the main window with nothing saying a sheet is coming (#859).
+            FrameLayout contacts = new FrameLayout(activity);
+            contacts.setId(0x7f000301);
+            FrameLayout alice = new FrameLayout(activity);
+            alice.setContentDescription("Alice");
+            alice.setLayoutParams(new FrameLayout.LayoutParams(120, 48));
+            contacts.addView(alice);
+            root.addView(contacts);
+            for (int i = 0; i < 100; i++) main.dispatchOnGlobalLayout();
+            assertFalse(ShareSheetTools.sheetMayBeUp());
+            assertEquals("layouts with no sheet announced don't search the windows", View.VISIBLE, alice.getVisibility());
+
+            ShareSheetTools.contactBound();
+            idle();
+            assertEquals(View.GONE, alice.getVisibility());
+            assertTrue("a sheet in the main window keeps the search on while it shows", ShareSheetTools.sheetMayBeUp());
+
+            FrameLayout late = new FrameLayout(activity);
+            late.setContentDescription("alice");
+            late.setLayoutParams(new FrameLayout.LayoutParams(120, 48));
+            contacts.addView(late);
+            main.dispatchOnGlobalLayout();
+            assertEquals("a cell bound while it shows is still hidden", View.GONE, late.getVisibility());
+
+            root.removeView(contacts);
+            assertFalse("the search stops once the sheet is gone", ShareSheetTools.sheetMayBeUp());
+        }
+    }
+
     /** The native action delegate publishes the bound child title, not a View description. */
     @Test public void nativeActionTitlesHideWithNullOrBlankRootDescriptions() {
         try (var controller = Robolectric.buildActivity(TestActivity.class).setup()) {

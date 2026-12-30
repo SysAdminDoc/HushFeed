@@ -62,7 +62,9 @@ import java.util.WeakHashMap;
  * Android 12 and up what's behind is blurred: a sheet's or a dialog's own window blurs the screen
  * under it, the comment sheet blurs the video behind it the way the bar does, and the side menu
  * blurs the profile page under it. A phone that can't blur across windows gets the app's own
- * screen under the sheet or dialog blurred instead, only while that window shows. A window over a
+ * screen under the sheet or dialog blurred instead, only while that window shows: for Share and
+ * the long-press menu a blurred copy of the screen with the video read in, since a blur of the
+ * activity's views never reaches the video's own surface (#784). A window over a
  * blurred screen dims it only a little, since its full dim on top of the blur read as the screen
  * going dark (#809). Where nothing can blur, the tint is more solid, and nearly solid for a window
  * with nothing blurred behind it.
@@ -143,7 +145,9 @@ public final class GlassSheets {
     @Nullable private static SharedPreferences switchWatched;
     /** Held here, since SharedPreferences keeps its listeners weakly. */
     private static final SharedPreferences.OnSharedPreferenceChangeListener SWITCH = (preferences, key) -> {
-        if (key == null || key.equals(Settings.GLASS_SHEETS.key)) syncBehinds(null);
+        if (key == null || key.equals(Settings.GLASS_SHEETS.key) || key.equals(Settings.SHARE_SHEET_BLUR.key)) {
+            syncBehinds(null);
+        }
     };
 
     /** What sits behind a sheet or dialog in its own window. */
@@ -213,6 +217,8 @@ public final class GlassSheets {
         for (Behind behind : new ArrayList<>(BEHINDS.values())) {
             behind.wanted = false;
             behind.on = false;
+            if (behind.cover != null) behind.cover.remove();
+            behind.cover = null;
         }
         BEHINDS.clear();
         BLURRED_UNDER.clear();
@@ -697,6 +703,8 @@ public final class GlassSheets {
         @Nullable Behind behind;
         /** Set by the side menu while the page under it is blurred. */
         boolean pageBlurred;
+        /** Which blur Share's window got, as last written to the log, null since it last showed. */
+        @Nullable String blurPath;
         boolean listening;
         boolean failed;
         boolean notedNoSurface;
@@ -743,6 +751,7 @@ public final class GlassSheets {
                 observer.removeOnPreDrawListener(this);
             }
             listening = false;
+            blurPath = null;
             if (videoBlur) {
                 restore(this);
                 CommentCaptionToggle.sync();
@@ -1060,18 +1069,35 @@ public final class GlassSheets {
             sheet.windowBlurPx = want ? radius : 0;
             if (want) HookStatus.bound(FAMILY, sheet.kind + " blurred");
         }
+        // Share and the long-press menu sit over the video, which plays in a surface of its own that
+        // a blur of the activity's views never reaches, so where the phone can't blur across
+        // windows they get a blurred copy of the screen, the video read in (#784).
+        boolean share = shareSheet(sheet, root);
         if (backing == Backing.BLUR_UNDER) {
             if (sheet.behind == null) sheet.behind = behindOf(root, sheet.kind);
-            sheet.behind.want(window, under, radius);
+            sheet.behind.want(window, under, radius, share);
         } else if (sheet.behind != null) {
             sheet.behind.drop();
         }
+        if (share) noteSharePath(sheet, backing);
         boolean nothingBehind = backing == Backing.SOLID_TINT && !sheet.pageBlurred;
         if (sheet.face.nothingBehind != nothingBehind) {
             sheet.face.nothingBehind = nothingBehind;
             sheet.glass.invalidateSelf();
         }
         backdropBlurred(sheet, want || backing == Backing.BLUR_UNDER || sheet.pageBlurred);
+    }
+
+    /** Says once each time Share shows which blur its window got, so a report tells the phone's blur from the copy (#784). */
+    private static void noteSharePath(Sheet sheet, Backing backing) {
+        String path = backing == Backing.WINDOW_BLUR ? "the phone's blur behind the window"
+                : backing == Backing.BLUR_UNDER ? "a blurred copy of the screen under it, since this phone can't blur across windows"
+                : Build.VERSION.SDK_INT < Build.VERSION_CODES.S ? "no blur, which needs Android 12"
+                : "no blur, with nothing under it to blur";
+        if (path.equals(sheet.blurPath)) return;
+        sheet.blurPath = path;
+        int blur = sheet.face == null ? 0 : sheet.face.commentBlur;
+        Logger.printInfo(() -> "Glass sheets: Share sheet blur " + blur + " uses " + path);
     }
 
     private static void backdropBlurred(Sheet sheet, boolean blurred) {
@@ -1214,6 +1240,13 @@ public final class GlassSheets {
         float radius;
         boolean wanted;
         boolean on;
+        /**
+         * Share's and the long-press menu's: a blurred copy of the screen, the video read in, drawn
+         * over the activity, in place of a blur of its views that leaves the video sharp (#784).
+         */
+        boolean copy;
+        /** That copy while it's on the screen. */
+        @Nullable private ScreenCopy cover;
         @Nullable private WeakReference<View> focusWatched;
 
         Behind(View decor, String kind) {
@@ -1226,7 +1259,16 @@ public final class GlassSheets {
          * context: the content's own is the decor's context, not the activity, from Android 7 on.
          */
         void want(Window window, View under, float radius) {
+            want(window, under, radius, false);
+        }
+
+        /** As above, with a blurred copy of the screen when {@code copy}, for Share (#784). */
+        void want(Window window, View under, float radius, boolean copy) {
             this.window = new WeakReference<>(window);
+            if (copy != this.copy) {
+                off();
+                this.copy = copy;
+            }
             want(activityOf(window.getContext()), under, radius);
         }
 
@@ -1240,6 +1282,7 @@ public final class GlassSheets {
             activity = new WeakReference<>(owner);
             if (owner != null) watchLifecycle(owner);
             this.radius = radius;
+            if (cover != null) cover.blurPx(radius);
             wanted = true;
             sync(false);
         }
@@ -1254,27 +1297,45 @@ public final class GlassSheets {
             View window = decor.get();
             View under = content.get();
             Activity owner = activity.get();
+            // Share sheet blur works with the glass off, the way Comment sheet blur does.
+            boolean asked = Settings.GLASS_SHEETS.get() || copy && shareBlur() > 0;
             boolean want = wanted && !detaching && window != null && under != null && owner != null
                     && window.isAttachedToWindow() && window.getVisibility() == View.VISIBLE
                     && under.isAttachedToWindow() && !owner.isFinishing() && !PAUSED.containsKey(owner)
-                    && Settings.GLASS_SHEETS.get();
+                    && asked;
             if (want == on) return;
             if (want) {
-                blurUnder(under, radius);
+                if (copy) {
+                    cover = ScreenCopy.over(owner, radius);
+                    if (cover == null) return;
+                } else {
+                    blurUnder(under, radius);
+                }
                 dimOverBlur(this.window.get(), true);
                 on = true;
                 watchFocus(under);
-                HookStatus.bound(FAMILY, kind + " blurred behind");
+                HookStatus.bound(FAMILY, kind + (copy ? " screen copy under it" : " blurred behind"));
             } else {
                 off();
             }
+        }
+
+        /** The copy of the screen on the screen now, for the tests. */
+        @Nullable
+        ScreenCopy cover() {
+            return cover;
         }
 
         private void off() {
             if (!on) return;
             on = false;
             View under = content.get();
-            if (under != null) unblurUnder(under);
+            if (cover != null) {
+                cover.remove();
+                cover = null;
+            } else if (under != null) {
+                unblurUnder(under);
+            }
             dimOverBlur(this.window.get(), false);
             View watched = focusWatched == null ? null : focusWatched.get();
             if (watched != null && watched.getViewTreeObserver().isAlive()) {
@@ -1826,6 +1887,90 @@ public final class GlassSheets {
         public void setAlpha(int alpha) {
             super.setAlpha(alpha);
             if (face != null) face.fade(alpha);
+        }
+    }
+
+    /**
+     * Share sheet blur's copy of the screen under a sheet in its own window, for a phone that can't
+     * blur across windows (#784). A blur of the activity's views left the feed's video as sharp as
+     * at 0, since it plays in a surface of its own under the window. So a view over the whole
+     * activity, the last in its decor, draws TikTok's views and the video read back from its
+     * surface, blurred, the way the comment sheet draws the video behind it. Touches go through
+     * it, and it comes off with the sheet.
+     */
+    static final class ScreenCopy extends View {
+        final GlassVideoBlur blur;
+
+        private ScreenCopy(Context context, float density, float dp) {
+            super(context);
+            CopyDrawable drawable = new CopyDrawable(this);
+            blur = new GlassVideoBlur(density, drawable, Settings.GLASS_SHEETS, false).screenCopy(dp);
+            setBackground(drawable);
+            setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+            setOutlineProvider(null);
+            setFocusable(false);
+            setClickable(false);
+        }
+
+        /** Puts a copy blurred by {@code radius} px over {@code activity}'s screen, or null with no decor to put it in. */
+        @Nullable
+        static ScreenCopy over(Activity activity, float radius) {
+            Window window = activity.getWindow();
+            View decor = window == null ? null : window.peekDecorView();
+            if (!(decor instanceof ViewGroup)) return null;
+            float density = density(decor);
+            ScreenCopy copy = new ScreenCopy(activity, density, radius / density);
+            ((ViewGroup) decor).addView(copy, new ViewGroup.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+            return copy;
+        }
+
+        /** A new size for the blur, in px. */
+        void blurPx(float radius) {
+            float density = density(this);
+            if (blur.screenBlurDp() == Math.max(0.5f, radius / density)) return;
+            blur.screenCopy(radius / density);
+            invalidate();
+        }
+
+        /** Takes the copy off the screen and lets go of the video. */
+        void remove() {
+            blur.release();
+            ViewParent parent = getParent();
+            if (parent instanceof ViewGroup) ((ViewGroup) parent).removeView(this);
+        }
+    }
+
+    /** What a {@link ScreenCopy} draws: the blurred screen, over all of it. */
+    private static final class CopyDrawable extends Drawable {
+        private final WeakReference<ScreenCopy> owner;
+
+        CopyDrawable(ScreenCopy owner) {
+            this.owner = new WeakReference<>(owner);
+        }
+
+        @Override
+        public void draw(Canvas canvas) {
+            ScreenCopy view = owner.get();
+            if (view == null) return;
+            try {
+                view.blur.drawBehind(canvas, view, getBounds(), 0f);
+            } catch (RuntimeException failure) {
+                HookStatus.threw(FAMILY, "share screen copy", failure);
+            }
+        }
+
+        @Override
+        public void setAlpha(int alpha) {
+        }
+
+        @Override
+        public void setColorFilter(@Nullable android.graphics.ColorFilter filter) {
+        }
+
+        @Override
+        public int getOpacity() {
+            return PixelFormat.TRANSLUCENT;
         }
     }
 

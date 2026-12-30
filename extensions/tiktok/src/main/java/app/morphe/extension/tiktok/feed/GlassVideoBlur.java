@@ -201,18 +201,38 @@ final class GlassVideoBlur {
     private final boolean forBar;
     private boolean banner;
 
+    /** Share sheet blur's copy of the screen (#784): its size in dp, 0 for every other blur. */
+    private float screenDp;
+
     GlassVideoBlur withBackdropViews() {
         banner = true;
         return this;
+    }
+
+    /**
+     * Makes this the copy of the screen under a sheet in its own window, for a phone that can't
+     * blur across windows (#784): TikTok's views and the video under them, blurred by {@code dp}
+     * over the whole view it draws in. It runs while its window has no focus, since the sheet over
+     * it has that, and only as long as its owner keeps it on the screen.
+     */
+    GlassVideoBlur screenCopy(float dp) {
+        banner = true;
+        screenDp = Math.max(0.5f, dp);
+        return this;
+    }
+
+    /** The copy of the screen's blur in dp, for the tests; 0 for any other blur. */
+    float screenBlurDp() {
+        return screenDp;
     }
 
     private boolean commentSheet() {
         return !banner && toggle == Settings.GLASS_SHEETS;
     }
 
-    /** True for a blur that draws the video only where it is under the pill, never stretched over the rest (#854). */
+    /** True for a blur that draws the video only where it is under the pill, never stretched over the rest. */
     private boolean exact() {
-        return commentSheet();
+        return commentSheet() || screenDp > 0f;
     }
 
     /** Where the video read last sits in the pill, from its corner, for a blur that draws it only there. */
@@ -273,7 +293,7 @@ final class GlassVideoBlur {
      * comment sheet's also runs for Comment sheet blur alone (#792).
      */
     boolean on() {
-        return supported() && (toggle.get() || commentSheet() && GlassSheets.commentBlur() > 0);
+        return supported() && (screenDp > 0f || toggle.get() || commentSheet() && GlassSheets.commentBlur() > 0);
     }
 
     /** True where this build can draw the blur: RenderEffect starts with Android 12. */
@@ -463,7 +483,7 @@ final class GlassVideoBlur {
                 ? viewsBehind(view, pillWindow) : null;
         if (frame == null && (behind == null || behind.isEmpty())) return;
         if (painter == null) painter = new Painter();
-        float blur = forBar ? blurDp(Settings.GLASS_BLUR_STRENGTH.get())
+        float blur = screenDp > 0f ? screenDp : forBar ? blurDp(Settings.GLASS_BLUR_STRENGTH.get())
                 : commentSheet() ? GlassSheets.commentBlurDp() : BLUR_DP;
         painter.draw(canvas, frame, pill, radius, blur * density, forBar && GlassRefraction.wanted(), density,
                 behind, toPill, exact() ? videoInPill : null);
@@ -751,7 +771,7 @@ final class GlassVideoBlur {
     }
 
     private boolean goOn(View view) {
-        return view != null && on() && view.isShown() && view.hasWindowFocus()
+        return view != null && on() && view.isShown() && (screenDp > 0f || view.hasWindowFocus())
                 && view.getBackground() != null && view.getBackground() == ownerDrawable.get();
     }
 

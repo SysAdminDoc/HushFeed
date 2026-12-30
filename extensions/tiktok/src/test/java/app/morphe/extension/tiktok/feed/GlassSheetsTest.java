@@ -719,6 +719,67 @@ public class GlassSheetsTest {
         assertEquals(4, backdrop.calls.size());
     }
 
+    /** The blurred copy of the screen Share got over {@code activity}, or null for none. */
+    private static GlassSheets.ScreenCopy screenCopy(Activity activity) {
+        ViewGroup decor = (ViewGroup) activity.getWindow().getDecorView();
+        for (int i = 0; i < decor.getChildCount(); i++) {
+            if (decor.getChildAt(i) instanceof GlassSheets.ScreenCopy) return (GlassSheets.ScreenCopy) decor.getChildAt(i);
+        }
+        return null;
+    }
+
+    @Test public void withNoCrossWindowBlurShareSheetBlurCopiesTheScreenUnderShareWithTheGlassOff() {
+        // The S22 can't blur across windows, and Share sheet blur 60 and 100 left the video behind
+        // Share as sharp as at 0 (#784): the blur under the sheet waited for the glass switch, and
+        // a blur of the activity's views never reaches the video's own surface anyway.
+        SettingsStatus.videoOverlaysEnabled = true;
+        backdrop.available = false;
+        Activity activity = taggedActivity().get();
+        FrameLayout surface = new FrameLayout(activity);
+        GradientDrawable theirs = new GradientDrawable();
+        theirs.setColor(Color.rgb(18, 18, 18));
+        surface.setBackground(theirs);
+        View rows = new View(activity);
+        surface.addView(rows, new FrameLayout.LayoutParams(100, 50));
+        Dialog share = sheetDialog(activity, surface);
+        View decor = share.getWindow().getDecorView();
+        try {
+            assertFalse(Settings.GLASS_SHEETS.get());
+            Settings.SHARE_SHEET_OPACITY.save(60);
+            GlassSheets.tuxSheetShown(share);
+            GlassSheets.shareSheetLaidOut(rows);
+            settle(decor);
+            assertEquals("see-through at 60", 153, surface.getBackground().getAlpha());
+            assertNull("Share sheet blur 0 puts nothing under Share", screenCopy(activity));
+
+            Settings.SHARE_SHEET_BLUR.save(60);
+            decor.requestLayout();
+            settle(decor);
+            GlassSheets.ScreenCopy copy = screenCopy(activity);
+            assertNotNull("blur 60 puts a blurred copy of the screen under Share: " + backdrop.calls, copy);
+            assertEquals("the copy is the last thing in the activity's window", copy,
+                    ((ViewGroup) activity.getWindow().getDecorView()).getChildAt(
+                            ((ViewGroup) activity.getWindow().getDecorView()).getChildCount() - 1));
+            assertEquals("Share sheet blur's own size, 3 dp plus 60% of the way to 40", 25f, copy.blur.screenBlurDp(), 0.01f);
+            assertTrue("it runs with the glass off and the window unfocused", copy.blur.on());
+            assertFalse("no blur of the views alone: " + backdrop.calls, backdrop.calls.contains("view content on"));
+            assertTrue(bound().toString(), bound().contains("tux sheet screen copy under it"));
+
+            Settings.SHARE_SHEET_BLUR.save(100);
+            decor.requestLayout();
+            settle(decor);
+            assertSame("one copy, its blur grown", copy, screenCopy(activity));
+            assertEquals(40f, copy.blur.screenBlurDp(), 0.01f);
+
+            share.dismiss();
+            idle();
+            assertNull("the copy goes with Share", screenCopy(activity));
+        } finally {
+            Settings.SHARE_SHEET_OPACITY.resetToDefault();
+            Settings.SHARE_SHEET_BLUR.resetToDefault();
+        }
+    }
+
     @Test public void theBlurUnderASheetComesOffWhenItHidesThePagePausesOrTheSwitchGoesOff() {
         Settings.GLASS_SHEETS.save(true);
         backdrop.available = false;

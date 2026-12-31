@@ -108,6 +108,9 @@ public final class CaptionsAvailable {
      * does. {@code ownLine} is what the layer hands TikTok's question: true when the line on
      * screen is the video's own track (or the live stream's line, sub id -1), null before any
      * line, false when a translated line is showing, and only that last one is TikTok's call.
+     * TikTok's can-the-captions-show question asks the same thing with no line (null), and its
+     * yes there made the layer's base state, the caption strategy and the rest read the video
+     * as having no captions, so it goes through here too.
      */
     public static int foreignOriginal(Object ownLine, int translated) {
         if (translated == 0 || Boolean.FALSE.equals(ownLine)) return translated;

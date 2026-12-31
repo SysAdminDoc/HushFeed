@@ -125,6 +125,25 @@ class CaptionsAvailableAnchorsTest {
             assertEquals("$version: TikTok's code around the hook", before.map { kind(it.opcode) },
                 (after.take(answer + 1) + after.drop(answer + 3)).map { kind(it.opcode) })
             assertEquals(emptyList<BridgeTypeFlow.Problem>(), BridgeTypeFlow.check(patched))
+
+            // The can-the-captions-show question asks the same question with a null Boolean (#786).
+            val shows = captionsShowQuestion(classes.getValue(question.definingClass).methods.toList(), question)
+            val showsBefore = shows.implementation!!.instructions.toList()
+            val showsAnswer = shows.translatedAnswer()
+            val nullBoolean = (showsBefore[showsAnswer - 1] as FiveRegisterInstruction).registerD
+            assertTrue("$version: ${shows.name} asks with a null Boolean", showsBefore.take(showsAnswer - 1).any {
+                it.opcode == Opcode.CONST_4 && (it as OneRegisterInstruction).registerA == nullBoolean &&
+                    (it as NarrowLiteralInstruction).narrowLiteral == 0
+            })
+            val showsPatched = MutableMethod(shows)
+            showsPatched.keepForeignOriginal(PATCH)
+            val showsAfter = showsPatched.implementation!!.instructions.toList()
+            assertEquals("$version: two instructions added", showsBefore.size + 2, showsAfter.size)
+            val showsCall = showsAfter[showsAnswer + 1]
+            assertEquals("foreignOriginal", showsCall.getReference<MethodReference>()!!.name)
+            assertEquals("$version: its Boolean goes in", nullBoolean, (showsCall as FiveRegisterInstruction).registerC)
+            assertEquals("$version: and its answer", (showsBefore[showsAnswer] as OneRegisterInstruction).registerA, showsCall.registerD)
+            assertEquals(emptyList<BridgeTypeFlow.Problem>(), BridgeTypeFlow.check(showsPatched))
         }
     }
 

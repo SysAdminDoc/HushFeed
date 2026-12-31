@@ -17,6 +17,7 @@ Every Hushfeed release, newest first.
 * With `Collapse the bottom bar` on, the right column comes down with the bar as it slides away. It used to reach its spot above the arrow in the slide's first few frames and wait there, which looked like the buttons jumping, and on the way back it stayed put until the bar was nearly up (#784).
 * `Animated text` on comments and counts, `Promo words`, `Share sheet height` and the two `Visible actions` rows grey out with a "Turn on ... first." or "Turn off ... first." line while the switch they depend on leaves them doing nothing.
 * The ads filter's quick "same list again" check now notices when TikTok marks an item it already sent as a pseudo ad, a third-party ad slot or a Lemon8 card, so that item gets removed on the second read instead of slipping through.
+* With TikTok's `Always translate posts` on, `Keep captions available` also covers the check TikTok makes to decide whether a video has captions at all. On 0.91.0 that check still treated a video with no translation into your language as captionless, so its own captions could vanish anyway (#786).
 
 ### Performance Improvements
 

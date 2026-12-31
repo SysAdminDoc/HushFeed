@@ -318,6 +318,28 @@ public class SettingsLookTest {
         }
     }
 
+    /** A live row between two rows waiting on the same switch makes the lower one say it too. */
+    @Test public void aRowPastALiveOneSaysWhatToTurnOffAgain() throws Exception {
+        Settings.SHARE_FULL_HEIGHT.save(true);
+        try (var owner = Robolectric.buildActivity(ThemeActivity.class).setup().visible()) {
+            Activity activity = owner.get();
+            Utils.setContext(activity);
+            TikTokPreferenceFragment page = attach(activity, "SHARE");
+            ListView list = list(page);
+            int height = positionOf(list, Settings.SHARE_SHEET_HEIGHT.key);
+            int actions = positionOf(list, Settings.SHARE_VISIBLE_ACTIONS.key);
+            int opacity = positionOf(list, Settings.SHARE_SHEET_OPACITY.key);
+            assertTrue("no live row between the two", height < opacity && opacity < actions);
+            assertTrue(page.findPreference(Settings.SHARE_SHEET_OPACITY.key).isEnabled());
+            assertFalse(page.findPreference(Settings.SHARE_VISIBLE_ACTIONS.key).isEnabled());
+            assertTrue("Share sheet height doesn't say it", summaryOf(rendered(list, height)).contains("first."));
+            View row = rendered(list, actions);
+            assertTrue("past the live sliders the row doesn't say it: " + summaryOf(row), summaryOf(row).contains("first."));
+        } finally {
+            Settings.SHARE_FULL_HEIGHT.resetToDefault();
+        }
+    }
+
     /** A page opened from another page's chip greys the rows waiting on a switch, as from home. */
     @Test public void aPageOpenedFromAChipGreysRowsWaitingOnASwitch() throws Exception {
         Settings.GHOST_MODE.save(false);

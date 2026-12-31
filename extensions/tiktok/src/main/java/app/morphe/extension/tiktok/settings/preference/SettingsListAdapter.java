@@ -298,7 +298,9 @@ final class SettingsListAdapter extends BaseAdapter implements WrapperListAdapte
      * Whether a greyed row above [position] in its card already says what to turn on first, the
      * same switch, so the line shows once, on the first (HushGram's ScreenColors.sameReasonAsAbove):
      * "Turn on Ghost mode first." under six rows in a row was a wall of it. Rows greyed for another
-     * reason in between don't make it say it again. Only the rows shown count.
+     * reason in between don't make it say it again, but a live row does: past one the line would
+     * sit away from the grey row (Share actions in view under the opacity and blur sliders). Only
+     * the rows shown count.
      */
     private boolean sameReasonAsAbove(int position) {
         Object item = getItem(position);
@@ -308,7 +310,8 @@ final class SettingsListAdapter extends BaseAdapter implements WrapperListAdapte
         String reason = RowMarks.reason(line);
         for (int at = position; at > 0 && joinsAbove(at); at--) {
             Object above = getItem(at - 1);
-            if (!(above instanceof Preference) || ((Preference) above).isEnabled()) continue;
+            if (!(above instanceof Preference)) continue;
+            if (((Preference) above).isEnabled()) return false;
             String aboveLine = RowMarks.waiting((Preference) above);
             if (aboveLine != null && RowMarks.reason(aboveLine).equals(reason)) return true;
         }

@@ -47,7 +47,7 @@ import java.util.TreeSet;
  */
 public class PatchedReferenceCheck {
     private static final String[] FRAMEWORK = {"Landroid/", "Ljava/", "Ljavax/", "Ldalvik/", "Lorg/json/", "Lorg/w3c/",
-            "Lorg/xml/", "Lorg/apache/http/", "Lsun/", "Llibcore/", "Lcom/android/internal/", "Lorg/ccil/"};
+            "Lorg/xml/", "Lorg/xmlpull/", "Lorg/apache/http/", "Lsun/", "Llibcore/", "Lcom/android/internal/", "Lorg/ccil/"};
     private static final Set<String> OBJECT_METHODS = Set.of("equals", "hashCode", "toString", "getClass", "notify",
             "notifyAll", "wait", "clone", "finalize");
 

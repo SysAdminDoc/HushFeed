@@ -28,6 +28,7 @@ Every Hushfeed release, newest first.
 * `Heart for the likes count` puts a heart with the likes count on a profile instead of the word Likes. It's in Hushfeed settings > App and off to start (#732).
 * `Hide age-restricted LIVEs` in Hushfeed settings > Feed filter skips a LIVE TikTok marks as only for adults. A LIVE TikTok says nothing about stays, and it's off to start (#57).
 * `Hide the PineDrama button` in Hushfeed settings > Feed filter puts TikTok's own Add to Favorites back in a mini drama's episode list, where a button that opens the PineDrama app took its place. It's off to start (#463).
+* `Hold Like to repost` in Hushfeed settings > Feed screen opens TikTok's own repost panel when you press and hold Like. TikTok only gives that to some accounts, and it's off to start (#675).
 
 ### Bug Fixes
 

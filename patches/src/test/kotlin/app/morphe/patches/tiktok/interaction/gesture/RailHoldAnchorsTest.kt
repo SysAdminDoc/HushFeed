@@ -1,5 +1,6 @@
 package app.morphe.patches.tiktok.interaction.gesture
 
+import app.morphe.BridgeTypeFlow
 import app.morphe.Fixtures
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
@@ -344,6 +345,35 @@ class RailHoldAnchorsTest {
             assertEquals("${apk.name}: TikTok's hit test changed", stock,
                 code.filterIndexed { index, _ -> index != answerAt + 1 && index != answerAt + 2 }
                     .map { kind(it.opcode) }.filter { it != Opcode.NOP })
+        }
+    }
+
+    /**
+     * #675: the test a held Like asks is the one TikTok reads tt_upvote_long_press_experiment's
+     * enableLongPress for, and with the hook in, its answer goes through the extension first.
+     */
+    @Test
+    fun `Like's hold question reads the held repost test, and the switch can answer it`() {
+        for (apk in Fixtures.apks()) {
+            val build = Build(apk)
+            val gate = likeHoldGate(likeHitTest { build.byType[it] }) { build.byType[it] }
+            val code = gate.implementation!!.instructions.toList()
+            val answerAt = gate.heldRepostTestAnswer()
+            // The kept Boolean's holder is the class that reads the test's own config object.
+            val kept = code.take(answerAt).last { it.opcode == Opcode.SGET_OBJECT }.getReference<FieldReference>()!!
+            val config = "Lcom/ss/android/ugc/aweme/upvote/experiment/UpvoteLongPressConfig;"
+            assertTrue("${apk.name}: ${kept.definingClass} no longer keeps the held Like test",
+                build.byType.getValue(kept.definingClass).methods.any { it.returnType == config })
+            assertTrue("${apk.name}: enableLongPress is gone",
+                build.byType.getValue(config).fields.any { it.name == "enableLongPress" && it.type == "Z" })
+
+            val patched = MutableMethod(gate).apply { offerHeldRepost() }
+            assertEquals(emptyList<BridgeTypeFlow.Problem>(), BridgeTypeFlow.check(patched))
+            val after = patched.implementation!!.instructions.toList()
+            assertEquals("$RAIL_HOLD_EXTENSION->offersHeldRepost(Z)Z",
+                after[answerAt + 1].getReference<MethodReference>().toString())
+            assertEquals("a no still leaves at once", Opcode.IF_NEZ, after[answerAt + 3].opcode)
+            assertEquals(code.size + 2, after.size)
         }
     }
 

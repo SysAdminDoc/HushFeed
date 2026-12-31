@@ -475,6 +475,8 @@ public class Settings extends BaseSettings {
     /** A long press on Favorites plays at the hold speed instead of offering a new collection. */
     public static final BooleanSetting RAIL_HOLD_FAVORITES =
             new BooleanSetting("rail_hold_favorites", FALSE, RAIL_HOLD_POSSIBLE);
+    /** TikTok's own repost panel on a held Like, for accounts its test leaves out (#675). */
+    public static final BooleanSetting LIKE_HOLD_REPOST = new BooleanSetting("like_hold_repost", FALSE);
     /** A long press on a video from someone's profile opens For You's full menu (#120). */
     public static final BooleanSetting LONG_PRESS_FULL_MENU_ON_PROFILES =
             new BooleanSetting("long_press_full_menu_on_profiles", FALSE, new Setting.Availability() {

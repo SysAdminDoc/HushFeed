@@ -930,6 +930,7 @@
       "rail_hold_comment",
       "rail_hold_share",
       "rail_hold_favorites",
+      "like_hold_repost",
       "hold_save_to_download",
       "hold_save_with",
       "long_press_full_menu_on_profiles",
@@ -5206,6 +5207,12 @@
       "key": "like_follow_wait",
       "type": "string",
       "default": "0"
+    },
+    "like_hold_repost": {
+      "field": "LIKE_HOLD_REPOST",
+      "key": "like_hold_repost",
+      "type": "boolean",
+      "default": false
     },
     "like_pick": {
       "field": "LIKE_PICK",

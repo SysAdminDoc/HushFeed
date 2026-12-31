@@ -54,6 +54,7 @@ public class RailHoldTest {
         Settings.RAIL_HOLD_COMMENT.resetToDefault();
         Settings.RAIL_HOLD_SHARE.resetToDefault();
         Settings.RAIL_HOLD_FAVORITES.resetToDefault();
+        Settings.LIKE_HOLD_REPOST.resetToDefault();
         Settings.HOLD_SAVE_TO_DOWNLOAD.resetToDefault();
         Settings.LONG_PRESS_ACTION.resetToDefault();
         Settings.EDGE_SEEK.resetToDefault();
@@ -154,6 +155,20 @@ public class RailHoldTest {
             assertTrue(RailHold.likeChecksPress(1));
         } finally {
             resume.invoke(null);
+        }
+    }
+
+    /** #675: the repost panel on a held Like comes with the switch on accounts TikTok leaves out. */
+    @Test public void theSwitchGivesAHeldLikeTikToksRepostPanel() {
+        assertFalse("off by default", RailHold.offersHeldRepost(false));
+        assertTrue("an account TikTok gave it to keeps it", RailHold.offersHeldRepost(true));
+        Settings.LIKE_HOLD_REPOST.save(true);
+        assertTrue(RailHold.offersHeldRepost(false));
+        app.morphe.extension.shared.settings.PausedProcess.set(true);
+        try {
+            assertFalse("a paused Hushfeed changed TikTok's answer", RailHold.offersHeldRepost(false));
+        } finally {
+            app.morphe.extension.shared.settings.PausedProcess.set(false);
         }
     }
 

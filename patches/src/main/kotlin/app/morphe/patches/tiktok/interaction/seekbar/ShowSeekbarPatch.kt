@@ -100,7 +100,7 @@ val showSeekbarPatch = bytecodePatch(
         "long a video is and skip around. On by default. Turn it off in Hushfeed settings > " +
         "Playback, where you can also show the time beside the bar or give it a bigger handle. " +
         "Seek bars for video stories and sound previews are there too. TikTok Lite gets its thin " +
-        "bar along the bottom of every video.",
+        "bar along the bottom of every video, and the time over it.",
     default = true,
 ) {
     category("Playback")
@@ -110,13 +110,18 @@ val showSeekbarPatch = bytecodePatch(
 
     execute {
         // TikTok Lite has none of TikTok's bar code, only its video cell's thin bar (#860). The
-        // switch row is the one TikTok has; the extras' rows need their own flags, which Lite never sets.
+        // switch and time rows are TikTok's; the other extras' rows need flags Lite never sets.
         if (isTikTokLite(packageMetadata.packageName)) {
             installLiteSeekbar()
             SettingsStatusLoadFingerprint.method.addInstruction(
                 0,
                 "invoke-static {}, " +
                     "Lapp/morphe/extension/tiktok/settings/SettingsStatus;->enableShowSeekbar()V",
+            )
+            SettingsStatusLoadFingerprint.method.addInstruction(
+                0,
+                "invoke-static {}, " +
+                    "Lapp/morphe/extension/tiktok/settings/SettingsStatus;->enableLiteSeekbarTime()V",
             )
             return@execute
         }

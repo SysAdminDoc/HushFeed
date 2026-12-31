@@ -1164,6 +1164,13 @@ public class SettingsStatus {
         liteFeedTextSizeEnabled = true;
     }
 
+    /** The time over TikTok Lite's thin progress bar (#860): its switch, and none of the other bar extras. */
+    public static boolean liteSeekbarTimeEnabled = false;
+
+    public static void enableLiteSeekbarTime() {
+        liteSeekbarTimeEnabled = true;
+    }
+
     /** Hide caption extras found where TikTok finishes a caption on this build and hooked it. */
     public static boolean hideCaptionExtrasEnabled = false;
 

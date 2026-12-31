@@ -85,6 +85,33 @@ class LiteThinBarTest {
     }
 
     @Test
+    fun `the progress callback hands the shows' bar to the time right after moving it`() {
+        val found = classes.values.flatMap { owner ->
+            owner.methods.filter { LiteThinBarProgressFingerprint.takes(it, owner) }.map { owner to it }
+        }
+        assertEquals(found.map { "${it.first.type}->${it.second.name}" }.toString(), 1, found.size)
+        val owner = shows.map { it.first.type }.distinct().single()
+        val bar = code(shows.first().second).mapNotNull { it.field() }
+            .filter { it.definingClass == owner && isProgressBar(it.type) }.map { it.toString() }.distinct().single()
+        val method = mutable(found.single())
+        val stock = code(method)
+        assertTrue("the callback doesn't move $bar", stock.any { it.field()?.toString() == bar })
+        val site = planLiteThinBarTime(method)
+        val before = BridgeTypeFlow.check(method).map { it.message }
+        method.hookLiteThinBarTime(site)
+        val code = code(method)
+        val at = code.indexOfFirst { it.call()?.let { call -> call.definingClass == LITE_SEEKBAR_TIME && call.name == "onProgress" } == true }
+        assertEquals("setProgress", code[at - 1].call()!!.name)
+        assertEquals(listOf("Landroid/widget/ProgressBar;"), code[at].call()!!.parameterTypes.map(CharSequence::toString))
+        val call = code[at] as FiveRegisterInstruction
+        assertEquals(1, call.registerCount)
+        assertEquals(site.register, call.registerC)
+        assertEquals(site.register, (code[at - 1] as FiveRegisterInstruction).registerC)
+        assertEquals(stock.map { kind(it) }, code.filterIndexed { i, _ -> i != at }.map { kind(it) })
+        assertEquals(before, BridgeTypeFlow.check(method).map { it.message })
+    }
+
+    @Test
     fun `each show hands the show type to the extension before comparing it with 1`() {
         shows.forEach { found ->
             val method = mutable(found)

@@ -3504,6 +3504,23 @@ assertEquals(View.LAYOUT_DIRECTION_RTL, configuration.getLayoutDirection());
         }
     }
 
+    @Test public void liteSeekbarHasTheSwitchAndTheTimeOnly() throws Exception {
+        for (Field field : statuses.keySet()) field.setBoolean(null, false);
+        SettingsStatus.showSeekbarEnabled = true;
+        SettingsStatus.liteSeekbarTimeEnabled = true;
+        try (var owner = Robolectric.buildActivity(PageActivity.class).setup().visible()) {
+            Activity activity = owner.get();
+            Utils.setContext(activity);
+            TikTokPreferenceFragment page = attachSection(activity, "PLAYBACK");
+            assertNotNull(page.findPreference(Settings.SHOW_SEEKBAR.key));
+            assertNotNull(page.findPreference(Settings.SEEKBAR_TIME.key));
+            for (String tikTokOnly : new String[]{Settings.SEEKBAR_TIME_PLACEMENT.key,
+                    Settings.SEEKBAR_FULL_WIDTH.key, Settings.SEEKBAR_BIG_HANDLE.key}) {
+                assertNull(tikTokOnly + " is TikTok's only", page.findPreference(tikTokOnly));
+            }
+        }
+    }
+
     /** A greyed number row puts the note on its own line; it ran into "Current: Off" before. */
     @Test public void aGreyedNumberRowPutsTheNoteOnALineOfItsOwn() throws Exception {
         boolean autoAdvance = SettingsStatus.autoAdvanceEnabled;

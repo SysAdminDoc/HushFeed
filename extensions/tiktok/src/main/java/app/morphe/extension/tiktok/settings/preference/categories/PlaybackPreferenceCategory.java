@@ -445,7 +445,9 @@ public final class PlaybackPreferenceCategory extends ConditionalPreferenceCateg
                     Settings.SHOW_SEEKBAR
             ));
         }
-        if (SettingsStatus.showSeekbarEnabled && SettingsStatus.seekbarExtrasEnabled) {
+        // TikTok Lite draws the time over its thin bar (#860) and has none of the other extras.
+        if (SettingsStatus.showSeekbarEnabled
+                && (SettingsStatus.seekbarExtrasEnabled || SettingsStatus.liteSeekbarTimeEnabled)) {
             addPreference(new TogglePreference(
                     context,
                     "Show the time beside the progress bar",
@@ -453,6 +455,8 @@ public final class PlaybackPreferenceCategory extends ConditionalPreferenceCateg
                             + "while it's on screen.",
                     Settings.SEEKBAR_TIME
             ));
+        }
+        if (SettingsStatus.showSeekbarEnabled && SettingsStatus.seekbarExtrasEnabled) {
             addPreference(new ChoicePreference(context, "Where the time goes",
                     Settings.SEEKBAR_TIME_PLACEMENT,
                     new String[]{"Beside the bar", "Above the bar"},

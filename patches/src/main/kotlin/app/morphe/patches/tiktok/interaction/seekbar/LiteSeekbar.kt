@@ -9,12 +9,15 @@ import app.morphe.patcher.fieldAccess
 import app.morphe.patcher.methodCall
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
+import app.morphe.util.addInstruction
 import app.morphe.util.addInstructions
 import app.morphe.util.getReference
 import com.android.tools.smali.dexlib2.Opcode
+import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.Instruction
 import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
+import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 
 internal const val LITE_SEEKBAR = "Lapp/morphe/extension/tiktok/seekbar/LiteSeekbar;"
 private const val LITE_SEEKBAR_WHAT = "Show the progress bar on TikTok Lite"
@@ -71,11 +74,64 @@ internal fun MutableMethod.hookLiteThinBar(site: LiteThinBarSite) = addInstructi
     """,
 )
 
-/** Both of Lite's thin bar shows, each planned before either is hooked. */
+internal const val LITE_SEEKBAR_TIME = "Lapp/morphe/extension/tiktok/seekbar/LiteSeekbarTime;"
+private const val PROGRESS_BAR = "Landroid/widget/ProgressBar;"
+
+/**
+ * TikTok Lite's video cell's progress callback (`LX/FEV;->onPlayProgressChange` on 47.8.2, #860).
+ * While the thin bar is visible it sizes the bar to the player's length and moves it to where the
+ * player is.
+ */
+internal object LiteThinBarProgressFingerprint : Fingerprint(
+    name = "onPlayProgressChange",
+    returnType = "V",
+    parameters = listOf("Ljava/lang/String;", "J", "J"),
+    filters = listOf(
+        methodCall(definingClass = PROGRESS_BAR, name = "getProgress"),
+        methodCall(definingClass = "Landroid/view/View;", name = "getVisibility"),
+        methodCall(definingClass = PROGRESS_BAR, name = "setMax"),
+        methodCall(definingClass = PROGRESS_BAR, name = "setProgress"),
+    ),
+)
+
+/**
+ * Where the progress callback has just moved the thin bar: the call at [index], the bar in [bar].
+ * Throws when it moves a bar more or less than once, when something jumps straight past the call,
+ * or when the bar sits out of a plain call's reach.
+ */
+internal fun planLiteThinBarTime(method: MutableMethod): LiteThinBarSite {
+    val code = method.implementation!!.instructions.toList()
+    val moves = code.withIndex().filter { (_, instruction) ->
+        instruction.opcode == Opcode.INVOKE_VIRTUAL && instruction.getReference<MethodReference>()?.let {
+            it.definingClass == PROGRESS_BAR && it.name == "setProgress"
+        } == true
+    }
+    val move = moves.singleOrNull()
+        ?: throw PatchException("$LITE_SEEKBAR_WHAT: expected the progress callback to move the thin bar once, found ${moves.size}.")
+    if (move.index + 1 >= code.size || method.implementation!!.instructions[move.index + 1].location.labels.isNotEmpty()) {
+        throw PatchException("$LITE_SEEKBAR_WHAT: something jumps past where the thin bar moves.")
+    }
+    val bar = (move.value as FiveRegisterInstruction).registerC
+    if (bar > 15) throw PatchException("$LITE_SEEKBAR_WHAT: the thin bar is out of reach.")
+    return LiteThinBarSite(move.index, bar)
+}
+
+/** Hands the bar to the time right after Lite moves it. */
+internal fun MutableMethod.hookLiteThinBarTime(site: LiteThinBarSite) = addInstruction(
+    site.index + 1,
+    "invoke-static { v${site.register} }, $LITE_SEEKBAR_TIME->onProgress($PROGRESS_BAR)V",
+)
+
+/** Both of Lite's thin bar shows and its progress callback, each planned before any is hooked. */
 internal fun installLiteSeekbar() {
     val shows = LiteThinBarFingerprint.matchAllOrNull().orEmpty().map { it.method }
     if (shows.size != 2 || shows.map { it.definingClass }.distinct().size != 1) {
         throw PatchException("$LITE_SEEKBAR_WHAT: expected the video cell's two thin bar shows, found ${shows.size}.")
     }
-    shows.map { it to planLiteThinBar(it) }.forEach { (show, site) -> show.hookLiteThinBar(site) }
+    val progress = LiteThinBarProgressFingerprint.matchAllOrNull().orEmpty().map { it.method }.singleOrNull()
+        ?: throw PatchException("$LITE_SEEKBAR_WHAT: expected one progress callback for the thin bar.")
+    val sites = shows.map { it to planLiteThinBar(it) }
+    val timeSite = planLiteThinBarTime(progress)
+    sites.forEach { (show, site) -> show.hookLiteThinBar(site) }
+    progress.hookLiteThinBarTime(timeSite)
 }

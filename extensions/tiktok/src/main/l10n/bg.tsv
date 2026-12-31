@@ -4394,7 +4394,7 @@ Show the country under the @username. If TikTok only gives a posting location, y
 Hide the floating Inbox count	Скрий плаващия брояч над Входящи
 Hide the bubble above Inbox and keep the count on the tab.	Скрий балончето над Входящи и запази брояча в раздела.
 Show full Activity text	Показвай целия текст в Активност
-Read long notifications in Activity without opening them.	Прочети дългите известия в Активност, без да ги отваряш.
+Read long notifications in Activity without opening them. The notification rows in the Inbox list get a second line.	Прочети дългите известия в Активност, без да ги отваряш. Редовете с известия в списъка на Входящи получават втори ред текст.
 Delay video covers	Отложи показването на кориците на видеата
 Stop cover images from flashing as you swipe. They still appear if a video takes a while to load.	Спри примигването на кориците при плъзгане. Те пак ще се показват, ако видеото се зарежда бавно.
 Saved collections	Запазени колекции

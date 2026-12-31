@@ -557,7 +557,8 @@ public final class InboxPreferenceCategory extends ConditionalPreferenceCategory
         }
         if (SettingsStatus.fullActivityTextEnabled) {
             addPreference(new TogglePreference(context, "Show full Activity text",
-                    "Read long notifications in Activity without opening them.",
+                    "Read long notifications in Activity without opening them. The notification "
+                            + "rows in the Inbox list get a second line.",
                     Settings.FULL_ACTIVITY_TEXT));
         }
         if (SettingsStatus.bundleActivityLikesEnabled) {

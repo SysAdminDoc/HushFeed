@@ -4540,7 +4540,7 @@ Show the country under the @username. If TikTok only gives a posting location, y
 Hide the floating Inbox count	Ukryj pływający licznik Odebranych
 Hide the bubble above Inbox and keep the count on the tab.	Ukryj dymek nad Odebranymi i zostaw licznik na karcie.
 Show full Activity text	Pokazuj pełny tekst w Aktywności
-Read long notifications in Activity without opening them.	Czytaj długie powiadomienia w Aktywności bez ich otwierania.
+Read long notifications in Activity without opening them. The notification rows in the Inbox list get a second line.	Czytaj długie powiadomienia w Aktywności bez ich otwierania. Wiersze powiadomień na liście Skrzynki odbiorczej dostają drugą linię tekstu.
 Delay video covers	Opóźniaj okładki filmów
 Stop cover images from flashing as you swipe. They still appear if a video takes a while to load.	Okładki nie migają podczas przesuwania. Nadal się pojawiają, jeśli film długo się wczytuje.
 Saved collections	Zapisane kolekcje

@@ -95,6 +95,28 @@ public class FeatureSwitchesTest {
         assertEquals(6, InboxControls.activityLineLimit(6));
     }
 
+    @Test public void anInboxRowsPreviewWrapsToTwoLinesAndGoesBackToOne() {
+        TextView preview = new TextView(RuntimeEnvironment.getApplication());
+        preview.setSingleLine(true);
+        preview.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        InboxControls.prepareRowPreview(preview);
+        assertEquals(1, preview.getMaxLines());
+
+        Settings.FULL_ACTIVITY_TEXT.save(true);
+        InboxControls.prepareRowPreview(preview);
+        InboxControls.prepareRowPreview(preview);
+        assertEquals(2, preview.getMaxLines());
+        // On one line the text scrolls sideways instead of wrapping.
+        assertNull(preview.getTransformationMethod());
+        assertEquals(android.text.TextUtils.TruncateAt.END, preview.getEllipsize());
+
+        PausedProcess.set(true);
+        InboxControls.prepareRowPreview(preview);
+        assertEquals(1, preview.getMaxLines());
+        assertNotNull(preview.getTransformationMethod());
+        assertEquals(android.text.TextUtils.TruncateAt.END, preview.getEllipsize());
+    }
+
     @Test public void nativeInboxControlsFollowTheirSwitches() {
         Settings.HIDE_INBOX_SUGGESTED_ACCOUNTS.save(false);
         Settings.EXPAND_ACTIVITY_LIST.save(false);

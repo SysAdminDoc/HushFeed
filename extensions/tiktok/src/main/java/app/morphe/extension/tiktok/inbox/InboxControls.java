@@ -79,6 +79,29 @@ public final class InboxControls {
         }
     }
 
+    /** The two lines a notification row in the Inbox list gets while Show full Activity text is on. */
+    static final int ROW_PREVIEW_LINES = 2;
+
+    /** Inbox rows wrapped here. TikTok's own layout has them on a single line. */
+    private static final WeakHashMap<TextView, Boolean> wrappedRows = new WeakHashMap<>();
+
+    /** Called with the preview of a notification row right before TikTok sets its text (#717). */
+    public static void prepareRowPreview(TextView view) {
+        if (view == null) return;
+        android.text.TextUtils.TruncateAt cut = view.getEllipsize();
+        if (Settings.FULL_ACTIVITY_TEXT.get()) {
+            if (view.getMaxLines() != 1) return;
+            wrappedRows.put(view, Boolean.TRUE);
+            view.setSingleLine(false);
+            view.setMaxLines(ROW_PREVIEW_LINES);
+        } else {
+            if (wrappedRows.remove(view) == null) return;
+            view.setSingleLine(true);
+        }
+        view.setEllipsize(cut);
+        HookStatus.bound("inbox row preview", view.getMaxLines() + " line(s)");
+    }
+
     public static boolean shouldCollapseActivityList(boolean original) {
         return original && !Settings.EXPAND_ACTIVITY_LIST.get();
     }

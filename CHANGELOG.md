@@ -37,6 +37,7 @@ Every Hushfeed release, newest first.
 * `Clear display for stories` hides the progress bars, the name, the Close button and the bottom row over stories, video and photo ones alike, and stays on from one story to the next. Tapping still moves on and Back leaves. `Hide the reply box on stories` takes away only the message box. Both start off in Hushfeed settings > Playback (#836, #732).
 * `Mark with a bin instead` puts a small red bin under an unsent message now, where it used to add a bin emoji to the message's own text. Photos and stickers get one too, and it sits beside the time when `Show message times` is on (#833).
 * `Message every chat with a streak` under `Keep a streak going` adds every friend you have a streak with, so you don't have to pick them one by one or fix a name after someone changes their username. It checks who they are once a day, right before the first message, and each chat still gets one message a day. It's off by default in Hushfeed settings > Inbox. A long list also goes out in full now: a run that's still sending when its time is up carries on 15 minutes later, where each stop used to wait longer than the last (#626).
+* `Show full Activity text` reaches the Inbox list too. The Activity, New followers and System notifications rows get a second line, so "Maria and others liked your comment" isn't cut off (#717).
 
 ### Bug Fixes
 

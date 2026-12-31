@@ -1,5 +1,8 @@
 package app.morphe.patches.tiktok.misc.inbox
 
+import app.morphe.Fixtures
+import app.morphe.classesOf
+import app.morphe.takes
 import app.morphe.util.addInstructions
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import com.android.tools.smali.dexlib2.AccessFlags
@@ -43,6 +46,47 @@ class ExpandActivityListTest {
         assertEquals(listOf(21, 14, 10), code.filter { it.opcode == Opcode.MOVE_RESULT }.map {
             (it as OneRegisterInstruction).registerA
         })
+    }
+
+    /** The Inbox list's rows (#717): both kinds of row still set their preview where the switch waits. */
+    @Test
+    fun `each kind of notification row hands its preview over before the text is set`() {
+        Fixtures.forEachDeclared { apk ->
+            val version = Fixtures.versionOf(apk)
+            val classes = classesOf(apk)
+            for ((fingerprint, routes) in listOf(NoticeRowBindFingerprint to 2, ActivityRowBindFingerprint to 1)) {
+                val binds = classes.flatMap { owner -> owner.methods.filter { fingerprint.takes(it, owner) } }
+                assertEquals("$version: row binds ${binds.map { it.definingClass + it.name }}", 1, binds.size)
+                val code = binds.single().implementation!!.instructions.toList()
+                assertEquals("$version: texts set by ${binds.single().definingClass}", routes, code.previewTexts().size)
+            }
+        }
+    }
+
+    @Test
+    fun `the title set before the preview is left alone`() {
+        val row = MutableMethod(
+            ImmutableMethod(
+                "Lcom/example/Row;", "bind", emptyList(), "V", AccessFlags.PUBLIC.value,
+                null, null, ImmutableMethodImplementation(8, emptyList(), null, null),
+            ),
+        )
+        val setText = "Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V"
+        row.addInstructions(
+            """
+                iget-object v0, p0, Lcom/ss/android/ugc/aweme/inbox/widget/multi/ActivityPod;->newNoticeContent:Ljava/lang/String;
+                invoke-virtual {v1, v2}, $setText
+                invoke-virtual {v3, v0}, $setText
+                invoke-virtual {v4, v2}, $setText
+                return-void
+            """,
+        )
+        assertEquals(1, row.wrapRowPreviews())
+        val code = row.implementation!!.instructions.toList()
+        val handed = code.single { it.opcode == Opcode.INVOKE_STATIC_RANGE }
+        assertEquals(3, (handed as RegisterRangeInstruction).startRegister)
+        assertEquals("prepareRowPreview", ((handed as ReferenceInstruction).reference as MethodReference).name)
+        assertEquals(2, code.indexOf(handed))
     }
 
     @Test

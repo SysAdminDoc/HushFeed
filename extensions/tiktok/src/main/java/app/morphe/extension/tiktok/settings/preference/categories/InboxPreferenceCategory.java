@@ -303,7 +303,7 @@ public final class InboxPreferenceCategory extends ConditionalPreferenceCategory
             addPreference(new TogglePreference(
                     context,
                     "Hide Thoughts in the Inbox",
-                    "The Thoughts circles in the stories tray go, note bubbles and all. Hide Thoughts on profiles covers the bubble above a profile picture.",
+                    "The Thoughts circles in the stories tray go, note bubbles and all. The note bubbles in the chat list go too, once you restart TikTok. Hide Thoughts on profiles covers the bubble above a profile picture.",
                     Settings.HIDE_INBOX_THOUGHTS
             ));
         }
@@ -457,6 +457,23 @@ public final class InboxPreferenceCategory extends ConditionalPreferenceCategory
                         "Puts the time each message was sent under it in a chat. TikTok's own "
                                 + "timestamps stay where they are.",
                         Settings.SHOW_MESSAGE_TIMES
+                ));
+            }
+            if (SettingsStatus.chatRowsEnabled) {
+                addPreference(new TogglePreference(
+                        context,
+                        "Hide the time lines between messages",
+                        "Takes out the dates and times TikTok writes in the middle of a chat. Open "
+                                + "the chat again to see it. Show message times still puts a time "
+                                + "under each message.",
+                        Settings.HIDE_CHAT_TIME_LINES
+                ));
+                addPreference(new TogglePreference(
+                        context,
+                        "Hide the forward button beside messages",
+                        "Hides the small arrow next to photos, videos and other messages. Hold "
+                                + "a message to forward it.",
+                        Settings.HIDE_CHAT_FORWARD_BUTTON
                 ));
             }
             if (SettingsStatus.keepChatPlaceEnabled) {

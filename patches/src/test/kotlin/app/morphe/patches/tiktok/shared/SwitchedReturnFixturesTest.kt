@@ -12,6 +12,9 @@ import app.morphe.patcher.patch.patch
 import app.morphe.Fixtures
 import app.morphe.patcher.Patcher
 import app.morphe.patcher.PatcherConfig
+import app.morphe.patches.tiktok.misc.inbox.CHAT_LIST_THOUGHTS_SWITCH
+import app.morphe.patches.tiktok.misc.inbox.hideChatListThoughts
+import app.morphe.patches.tiktok.misc.inbox.resolveChatListThoughtsGate
 import app.morphe.patches.tiktok.misc.login.passkey.PASSKEY_SIGN_IN_SWITCH
 import app.morphe.patches.tiktok.misc.login.passkey.PasskeyDeviceSupportFingerprint
 import app.morphe.patches.tiktok.misc.login.passkey.installPasskeySignInSwitch
@@ -72,6 +75,7 @@ import com.android.tools.smali.dexlib2.iface.instruction.NarrowLiteralInstructio
 import com.android.tools.smali.dexlib2.iface.instruction.OffsetInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.RegisterRangeInstruction
+import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -146,6 +150,7 @@ class SwitchedReturnFixturesTest {
                 execute {
                     val translateButton = findCommentTranslateButtonTargets(::classDefByOrNull, ::classDefForEach)
                     val thoughts = resolveThoughtsGates()
+                    val chatThoughts = resolveChatListThoughtsGate()
                     val hooks = buildList {
                         listOf(
                             SplashPreloadTaskFingerprint, SplashPreloadEntryFingerprint,
@@ -164,6 +169,7 @@ class SwitchedReturnFixturesTest {
                         add(before(translateButton.styleAnswer, COMMENT_TRANSLATE_BUTTON_SWITCH, true))
                         add(before(thoughts.publish, THOUGHTS_SWITCH, true))
                         add(before(thoughts.consumption, THOUGHTS_SWITCH, true))
+                        add(before(chatThoughts, CHAT_LIST_THOUGHTS_SWITCH, false))
                         responseStores().forEach { add(before(it, REMOTE_CONFIG_SWITCH)) }
                         add(before(ChunkStoreFingerprint.method, REMOTE_CONFIG_SWITCH))
                         add(before(OptimizedChunkStoreFingerprint.method, REMOTE_CONFIG_SWITCH))
@@ -189,6 +195,20 @@ class SwitchedReturnFixturesTest {
                     }
                     assertTrue("$version: the Thoughts gates share a class",
                         thoughts.publish.definingClass != thoughts.consumption.definingClass)
+                    // Hide Thoughts in the Inbox (#758): the chat list's own gate is a third class,
+                    // and the list asks it before it sets up the bubbles' fetch.
+                    assertTrue("$version: the chat list's Thoughts gate is one of the others", chatThoughts.definingClass !in
+                        setOf(thoughts.publish.definingClass, thoughts.consumption.definingClass))
+                    val chatList = classDefBy("Lcom/ss/android/ugc/aweme/im/chatlist/impl/ui/MessageInboxWidget;")
+                        .methods.single { it.name == "onParentViewCreated" }.implementation!!.instructions.toList()
+                    val fetch = chatList.indexOfFirst {
+                        it.getReference<FieldReference>()?.definingClass?.endsWith("/InboxThoughtBubbleFetchController;") == true
+                    }
+                    assertTrue("$version: the chat list sets up its Thoughts without asking the gate",
+                        fetch > 0 && chatList.take(fetch).any {
+                            val asked = it.getReference<MethodReference>()
+                            asked?.definingClass == chatThoughts.definingClass && asked.name == chatThoughts.name
+                        })
                     expected = hooks.size
 
                     // The animated image cache passes the preparer count through rather than
@@ -213,6 +233,7 @@ class SwitchedReturnFixturesTest {
                     installPasskeySignInSwitch()
                     installCommentTranslateButton()
                     thoughts.installThoughtsSwitch()
+                    chatThoughts.hideChatListThoughts()
                     installRemoteConfigFreeze()
 
                     for (hook in hooks) {

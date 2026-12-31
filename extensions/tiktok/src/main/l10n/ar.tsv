@@ -4219,7 +4219,7 @@ The ring around a story you haven't watched yet. Rings around stories you've see
 # context: Inbox page: switch that hides the Thoughts circles (accounts' note bubbles) in the stories tray at the top of the Inbox (#449). Thoughts is TikTok's feature name; follow the existing 'Hide Thoughts on profiles' entry
 Hide Thoughts in the Inbox	إخفاء Thoughts في صندوق الوارد
 # context: Inbox page: note under 'Hide Thoughts in the Inbox' (#449). 'Hide Thoughts on profiles' is another Hushfeed switch's title; use its translation
-The Thoughts circles in the stories tray go, note bubbles and all. Hide Thoughts on profiles covers the bubble above a profile picture.	تختفي دوائر Thoughts في شريط القصص مع فقاعات ملاحظاتها. أما الفقاعة فوق صورة الملف الشخصي فيخفيها خيار «إخفاء Thoughts في الملفات الشخصية».
+The Thoughts circles in the stories tray go, note bubbles and all. The note bubbles in the chat list go too, once you restart TikTok. Hide Thoughts on profiles covers the bubble above a profile picture.	تختفي دوائر Thoughts في شريط القصص مع فقاعات ملاحظاتها. وتختفي أيضًا فقاعات الملاحظات في قائمة المحادثات بعد إعادة تشغيل TikTok. أما الفقاعة فوق صورة الملف الشخصي فيخفيها خيار «إخفاء Thoughts في الملفات الشخصية».
 Count my likes and follows	عدّ إعجاباتي ومتابعاتي
 After each like or follow you send, a short note says how many you've sent in the last 24 hours. Unlikes and unfollows don't count. The count stays on this phone.	بعد كل إعجاب أو متابعة ترسلها، تظهر ملاحظة قصيرة بعدد ما أرسلته خلال آخر 24 ساعة. إلغاء الإعجاب وإلغاء المتابعة لا يُحتسبان. يبقى العدد على هذا الهاتف.
 Daily like limit	حد الإعجابات اليومي
@@ -5416,3 +5416,7 @@ Message every chat with a streak	مراسلة كل محادثة فيها سلس�
 Adds every friend you have a streak with, so you don't have to pick them. It checks who that is once a day, right before the first message goes out.	يضيف كل صديق لديك معه سلسلة، فلا تحتاج إلى اختيارهم. يتحقق من هؤلاء مرة واحدة يوميًا، قبل إرسال أول رسالة مباشرة.
 Chats with a streak at the last look: %1$d.	المحادثات التي فيها سلسلة عند آخر تحقق: %1$d.
 No chat has a streak right now. It looks again at %1$s.	لا توجد محادثة فيها سلسلة الآن. سيتم التحقق مجددًا عند %1$s.
+Hide the time lines between messages	إخفاء أسطر الوقت بين الرسائل
+Takes out the dates and times TikTok writes in the middle of a chat. Open the chat again to see it. Show message times still puts a time under each message.	يزيل التواريخ والأوقات التي يكتبها TikTok وسط المحادثة. افتح المحادثة مجددًا لترى التغيير. ويظل خيار إظهار أوقات الرسائل يضع الوقت تحت كل رسالة.
+Hide the forward button beside messages	إخفاء زر إعادة التوجيه بجانب الرسائل
+Hides the small arrow next to photos, videos and other messages. Hold a message to forward it.	يزيل السهم الصغير بجانب الصور ومقاطع الفيديو والرسائل الأخرى. اضغط مطولًا على الرسالة لإعادة توجيهها.

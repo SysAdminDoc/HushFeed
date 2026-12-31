@@ -39,6 +39,14 @@ public final class ChatTips {
             // The same nudge for Streak notifications.
             "com.ss.android.ugc.aweme.im.sdk.chat.feature.push.StreaksPushRemindFakeInlineProtocol",
             "com.ss.android.ugc.aweme.im.service.impl.closefriend.CloseFriendDmNudgeInlineProtocol",
+            // "Find ... more easily", the nudge to give someone a nickname (#758).
+            "com.ss.android.ugc.aweme.im.service.impl.alias.AliasDmNudgeInlineProtocol",
+            // "Press and hold chat background to live react"
+            "com.ss.android.ugc.aweme.im.sdk.chat.feature.inlinenotice.LiveReactOnboardingInlineProtocol",
+            // "You both shared lots! Check out the ones you haven't viewed"
+            "com.ss.android.ugc.aweme.internalshare.impl.chatroomeasteregg.EasterEggForShareFakeInlineProtocol",
+            // "Manage who can send you messages and story replies."
+            "com.ss.android.ugc.aweme.im.sdk.chat.feature.story.inline.StoryReactionsSendUnlimitedRemindInlineMsgProtocol",
             "com.ss.android.ugc.aweme.im.messagelist.GuideSetPublicActivityStatusProtocol",
             "com.ss.android.ugc.aweme.im.messagelist.RemindUserToTurnOnActiveStatusProtocol",
             "com.ss.android.ugc.aweme.im.pinned.onboarding.PinnedMessagesOnboardingInlineProtocol",

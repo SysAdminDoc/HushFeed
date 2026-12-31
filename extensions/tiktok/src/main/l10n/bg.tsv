@@ -3935,7 +3935,7 @@ The ring around a story you haven't watched yet. Rings around stories you've see
 # context: Inbox page: switch that hides the Thoughts circles (accounts' note bubbles) in the stories tray at the top of the Inbox (#449). Thoughts is TikTok's feature name; follow the existing 'Hide Thoughts on profiles' entry
 Hide Thoughts in the Inbox	Скриване на „Мисли“ във Входящи
 # context: Inbox page: note under 'Hide Thoughts in the Inbox' (#449). 'Hide Thoughts on profiles' is another Hushfeed switch's title; use its translation
-The Thoughts circles in the stories tray go, note bubbles and all. Hide Thoughts on profiles covers the bubble above a profile picture.	Кръговете „Мисли“ в реда с истории изчезват заедно с балончетата си. Балончето над профилна снимка се скрива от „Скриване на „Мисли“ в профилите“.
+The Thoughts circles in the stories tray go, note bubbles and all. The note bubbles in the chat list go too, once you restart TikTok. Hide Thoughts on profiles covers the bubble above a profile picture.	Кръговете „Мисли“ в реда с истории изчезват заедно с балончетата си. Балончетата в списъка с чатове също изчезват след рестартиране на TikTok. Балончето над профилна снимка се скрива от „Скриване на „Мисли“ в профилите“.
 Count my likes and follows	Брой моите харесвания и следвания
 After each like or follow you send, a short note says how many you've sent in the last 24 hours. Unlikes and unfollows don't count. The count stays on this phone.	След всяко харесване или следване, което изпратиш, кратка бележка казва колко си изпратил през последните 24 часа. Премахнатите харесвания и следвания не се броят. Броят остава на този телефон.
 Daily like limit	Дневен лимит за харесвания
@@ -5068,3 +5068,7 @@ Message every chat with a streak	Съобщение до всеки чат с п
 Adds every friend you have a streak with, so you don't have to pick them. It checks who that is once a day, right before the first message goes out.	Добавя всеки приятел, с когото имаш поредица, така че не е нужно да ги избираш. Проверява кои са веднъж на ден, точно преди първото съобщение.
 Chats with a streak at the last look: %1$d.	Чатове с поредица при последната проверка: %1$d.
 No chat has a streak right now. It looks again at %1$s.	В момента няма чат с поредица. Ще провери отново в %1$s.
+Hide the time lines between messages	Скриване на редовете с час между съобщенията
+Takes out the dates and times TikTok writes in the middle of a chat. Open the chat again to see it. Show message times still puts a time under each message.	Премахва датите и часовете, които TikTok пише по средата на чата. Отвори чата отново, за да видиш промяната. „Показване на часа на съобщенията“ пак слага час под всяко съобщение.
+Hide the forward button beside messages	Скриване на бутона за препращане до съобщенията
+Hides the small arrow next to photos, videos and other messages. Hold a message to forward it.	Премахва малката стрелка до снимки, видеа и други съобщения. Задръж съобщение, за да го препратиш.

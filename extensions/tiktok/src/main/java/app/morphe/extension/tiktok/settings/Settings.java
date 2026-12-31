@@ -2520,6 +2520,11 @@ public class Settings extends BaseSettings {
     /** The time under each message in a chat, read at each row bind. See MessageTimes. */
     public static final BooleanSetting SHOW_MESSAGE_TIMES =
             new BooleanSetting("show_message_times", FALSE);
+    /** The date and time lines between a chat's messages, and the forward button beside them (#758). See ChatRows. */
+    public static final BooleanSetting HIDE_CHAT_TIME_LINES =
+            new BooleanSetting("hide_chat_time_lines", FALSE);
+    public static final BooleanSetting HIDE_CHAT_FORWARD_BUTTON =
+            new BooleanSetting("hide_chat_forward_button", FALSE);
     /**
      * #754: the time a message was read in the Inbox's Seen line, which TikTok counts from when it was
      * sent. While it's on, when each read was learned is kept on this phone. See SeenTimes.

@@ -602,6 +602,13 @@ public class InboxTrayCellsTest {
         assertRestored(thought);
     }
 
+    /** #758: the note bubbles over pictures in the chat list go with the tray's circles. */
+    @Test public void theChatListsThoughtsFollowTheSameSwitch() {
+        assertFalse(InboxFilter.hidesChatListThoughts());
+        Settings.HIDE_INBOX_THOUGHTS.save(true);
+        assertTrue(InboxFilter.hidesChatListThoughts());
+    }
+
     @Test public void aThoughtsCellWithNoViewIsLeftAndCounted() {
         Settings.HIDE_INBOX_THOUGHTS.save(true);
         InboxFilter.onThoughtCellBound(new Object());

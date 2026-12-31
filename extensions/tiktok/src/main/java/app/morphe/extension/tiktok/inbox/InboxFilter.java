@@ -509,6 +509,15 @@ public final class InboxFilter {
         }
     }
 
+    /**
+     * Asked by the chat list's own check for Thoughts, the note bubbles over people's pictures
+     * (#758). True answers no for TikTok, which then never asks its server for them. The list
+     * settles most of it once as it's built, so a change shows after a restart.
+     */
+    public static boolean hidesChatListThoughts() {
+        return Utils.getContext() != null && Settings.HIDE_INBOX_THOUGHTS.get();
+    }
+
     /** Called at the top of TikTok's bind of a Thoughts circle in the Inbox's stories tray. */
     public static void onThoughtCellBound(Object cell) {
         try {

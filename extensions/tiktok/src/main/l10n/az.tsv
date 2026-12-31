@@ -3932,7 +3932,7 @@ The ring around a story you haven't watched yet. Rings around stories you've see
 # context: Inbox page: switch that hides the Thoughts circles (accounts' note bubbles) in the stories tray at the top of the Inbox (#449). Thoughts is TikTok's feature name; follow the existing 'Hide Thoughts on profiles' entry
 Hide Thoughts in the Inbox	Gələnlərdə Thoughts-u gizlədin
 # context: Inbox page: note under 'Hide Thoughts in the Inbox' (#449). 'Hide Thoughts on profiles' is another Hushfeed switch's title; use its translation
-The Thoughts circles in the stories tray go, note bubbles and all. Hide Thoughts on profiles covers the bubble above a profile picture.	Hekayə panelindəki Thoughts dairələri qeyd baloncukları ilə birlikdə yox olur. Profil şəklinin üstündəki baloncuğu «Profillərdə Thoughts-u gizlədin» gizlədir.
+The Thoughts circles in the stories tray go, note bubbles and all. The note bubbles in the chat list go too, once you restart TikTok. Hide Thoughts on profiles covers the bubble above a profile picture.	Hekayə panelindəki Thoughts dairələri qeyd baloncukları ilə birlikdə yox olur. Söhbət siyahısındakı qeyd baloncukları da TikTok yenidən başladıqdan sonra yox olur. Profil şəklinin üstündəki baloncuğu «Profillərdə Thoughts-u gizlədin» gizlədir.
 Count my likes and follows	Bəyənmə və izləmələrimi say
 After each like or follow you send, a short note says how many you've sent in the last 24 hours. Unlikes and unfollows don't count. The count stays on this phone.	Göndərdiyiniz hər bəyənmə və ya izləmədən sonra qısa bir qeyd son 24 saatda neçəsini göndərdiyinizi deyir. Bəyənmənin və izləmənin geri götürülməsi sayılmır. Say bu telefonda qalır.
 Daily like limit	Gündəlik bəyənmə limiti
@@ -5065,3 +5065,7 @@ Message every chat with a streak	Seriyası olan hər söhbətə yaz
 Adds every friend you have a streak with, so you don't have to pick them. It checks who that is once a day, right before the first message goes out.	Seriyan olan hər dostu əlavə edir, onları özün seçməli olmursan. Bunların kim olduğunu gündə bir dəfə, ilk mesajdan dərhal əvvəl yoxlayır.
 Chats with a streak at the last look: %1$d.	Son yoxlamada seriyası olan söhbətlər: %1$d.
 No chat has a streak right now. It looks again at %1$s.	Hazırda heç bir söhbətdə seriya yoxdur. %1$s vaxtında yenə baxacaq.
+Hide the time lines between messages	Mesajlar arasındakı vaxt sətirlərini gizlət
+Takes out the dates and times TikTok writes in the middle of a chat. Open the chat again to see it. Show message times still puts a time under each message.	TikTok-un söhbətin ortasında yazdığı tarix və saatları götürür. Dəyişikliyi görmək üçün söhbəti yenidən aç. Mesaj vaxtlarını göstər ayarı hər mesajın altında vaxtı yenə göstərir.
+Hide the forward button beside messages	Mesajların yanındakı yönləndirmə düyməsini gizlət
+Hides the small arrow next to photos, videos and other messages. Hold a message to forward it.	Şəkillərin, videoların və digər mesajların yanındakı kiçik oxu götürür. Yönləndirmək üçün mesaja basıb saxla.

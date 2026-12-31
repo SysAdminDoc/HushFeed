@@ -3935,7 +3935,7 @@ The ring around a story you haven't watched yet. Rings around stories you've see
 # context: Inbox page: switch that hides the Thoughts circles (accounts' note bubbles) in the stories tray at the top of the Inbox (#449). Thoughts is TikTok's feature name; follow the existing 'Hide Thoughts on profiles' entry
 Hide Thoughts in the Inbox	Thoughts im Posteingang ausblenden
 # context: Inbox page: note under 'Hide Thoughts in the Inbox' (#449). 'Hide Thoughts on profiles' is another Hushfeed switch's title; use its translation
-The Thoughts circles in the stories tray go, note bubbles and all. Hide Thoughts on profiles covers the bubble above a profile picture.	Die Thoughts-Kreise in der Story-Leiste verschwinden samt ihren Notiz-Blasen. Die Blase über einem Profilbild blendet „Thoughts auf Profilen ausblenden“ aus.
+The Thoughts circles in the stories tray go, note bubbles and all. The note bubbles in the chat list go too, once you restart TikTok. Hide Thoughts on profiles covers the bubble above a profile picture.	Die Thoughts-Kreise in der Story-Leiste verschwinden samt ihren Notiz-Blasen. Auch die Notiz-Blasen in der Chatliste verschwinden, sobald du TikTok neu startest. Die Blase über einem Profilbild blendet „Thoughts auf Profilen ausblenden“ aus.
 Count my likes and follows	Meine Likes und Follows zählen
 After each like or follow you send, a short note says how many you've sent in the last 24 hours. Unlikes and unfollows don't count. The count stays on this phone.	Nach jedem Like oder Folgen, das du sendest, zeigt ein kurzer Hinweis, wie viele es in den letzten 24 Stunden waren. Entfernte Likes und Entfolgen zählen nicht. Die Zählung bleibt auf diesem Handy.
 Daily like limit	Tägliches Like-Limit
@@ -5068,3 +5068,7 @@ Message every chat with a streak	Jedem Chat mit einer Serie schreiben
 Adds every friend you have a streak with, so you don't have to pick them. It checks who that is once a day, right before the first message goes out.	Nimmt alle Freunde dazu, mit denen du eine Serie hast, damit du sie nicht auswählen musst. Wer das ist, wird einmal am Tag geprüft, kurz bevor die erste Nachricht rausgeht.
 Chats with a streak at the last look: %1$d.	Chats mit einer Serie bei der letzten Prüfung: %1$d.
 No chat has a streak right now. It looks again at %1$s.	Gerade hat kein Chat eine Serie. Um %1$s wird wieder nachgesehen.
+Hide the time lines between messages	Zeitzeilen zwischen Nachrichten ausblenden
+Takes out the dates and times TikTok writes in the middle of a chat. Open the chat again to see it. Show message times still puts a time under each message.	Entfernt die Daten und Uhrzeiten, die TikTok mitten in einen Chat schreibt. Öffne den Chat erneut, um es zu sehen. „Nachrichtenzeiten anzeigen“ setzt weiterhin eine Uhrzeit unter jede Nachricht.
+Hide the forward button beside messages	Weiterleiten-Taste neben Nachrichten ausblenden
+Hides the small arrow next to photos, videos and other messages. Hold a message to forward it.	Entfernt den kleinen Pfeil neben Fotos, Videos und anderen Nachrichten. Halte eine Nachricht gedrückt, um sie weiterzuleiten.

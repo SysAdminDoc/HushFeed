@@ -654,6 +654,8 @@
       "pin_more_chats",
       "unread_count_edits",
       "show_message_times",
+      "hide_chat_time_lines",
+      "hide_chat_forward_button",
       "show_seen_times",
       "say_when_blocked",
       "keep_chat_place"
@@ -3664,6 +3666,12 @@
       "type": "boolean",
       "default": false
     },
+    "hide_chat_forward_button": {
+      "field": "HIDE_CHAT_FORWARD_BUTTON",
+      "key": "hide_chat_forward_button",
+      "type": "boolean",
+      "default": false
+    },
     "hide_chat_gallery": {
       "field": "HIDE_CHAT_GALLERY",
       "key": "hide_chat_gallery",
@@ -3679,6 +3687,12 @@
     "hide_chat_sticker_banner": {
       "field": "HIDE_CHAT_STICKER_BANNER",
       "key": "hide_chat_sticker_banner",
+      "type": "boolean",
+      "default": false
+    },
+    "hide_chat_time_lines": {
+      "field": "HIDE_CHAT_TIME_LINES",
+      "key": "hide_chat_time_lines",
       "type": "boolean",
       "default": false
     },

@@ -3457,7 +3457,7 @@ The circles in the trays at the top of the Inbox and the Following feed. The nam
 Story ring color,Warna cincin Story
 The ring around a story you haven't watched yet. Rings around stories you've seen stay gray.,Cincin di sekitar Story yang belum kamu tonton. Cincin di sekitar Story yang sudah kamu lihat tetap abu-abu.
 Hide Thoughts in the Inbox,Sembunyikan Thoughts di Kotak Masuk
-"The Thoughts circles in the stories tray go, note bubbles and all. Hide Thoughts on profiles covers the bubble above a profile picture.","Lingkaran Thoughts di deret Story hilang beserta gelembung catatannya. Gelembung di atas foto profil disembunyikan oleh ""Sembunyikan Thoughts di profil""."
+"The Thoughts circles in the stories tray go, note bubbles and all. The note bubbles in the chat list go too, once you restart TikTok. Hide Thoughts on profiles covers the bubble above a profile picture.","Lingkaran Thoughts di deret Story hilang beserta gelembung catatannya. Gelembung catatan di daftar chat juga hilang setelah TikTok dimulai ulang. Gelembung di atas foto profil disembunyikan oleh ""Sembunyikan Thoughts di profil""."
 Count my likes and follows,Hitung suka dan ikuti saya
 "After each like or follow you send, a short note says how many you've sent in the last 24 hours. Unlikes and unfollows don't count. The count stays on this phone.","Setelah setiap suka atau ikuti yang kamu kirim, catatan singkat menunjukkan berapa banyak yang sudah kamu kirim dalam 24 jam terakhir. Batal suka dan berhenti mengikuti tidak dihitung. Hitungannya tetap di ponsel ini."
 Daily like limit,Batas suka harian
@@ -4383,3 +4383,7 @@ Message every chat with a streak,Kirim pesan ke setiap chat dengan rentetan
 "Adds every friend you have a streak with, so you don't have to pick them. It checks who that is once a day, right before the first message goes out.","Menambahkan setiap teman yang punya rentetan denganmu, jadi kamu tidak perlu memilihnya. Daftarnya diperiksa sekali sehari, tepat sebelum pesan pertama dikirim."
 Chats with a streak at the last look: %1$d.,Chat dengan rentetan pada pemeriksaan terakhir: %1$d.
 No chat has a streak right now. It looks again at %1$s.,Belum ada chat dengan rentetan saat ini. Akan diperiksa lagi pukul %1$s.
+Hide the time lines between messages,Sembunyikan baris waktu di antara pesan
+Takes out the dates and times TikTok writes in the middle of a chat. Open the chat again to see it. Show message times still puts a time under each message.,Menghapus tanggal dan jam yang ditulis TikTok di tengah chat. Buka lagi chatnya untuk melihat hasilnya. Tampilkan waktu pesan tetap menaruh waktu di bawah setiap pesan.
+Hide the forward button beside messages,Sembunyikan tombol teruskan di samping pesan
+"Hides the small arrow next to photos, videos and other messages. Hold a message to forward it.","Menghilangkan panah kecil di samping foto, video, dan pesan lain. Tahan pesan untuk meneruskannya."

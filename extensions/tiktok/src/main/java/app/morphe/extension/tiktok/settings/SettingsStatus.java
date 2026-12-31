@@ -193,6 +193,7 @@ public class SettingsStatus {
     public static boolean pinMoreChatsEnabled = false;
     public static boolean unreadCountsEnabled = false;
     public static boolean messageTimesEnabled = false;
+    public static boolean chatRowsEnabled = false;
     public static boolean seenTimesEnabled = false;
     public static boolean keepChatPlaceEnabled = false;
     public static boolean activityLogEnabled = false;
@@ -953,6 +954,11 @@ public class SettingsStatus {
     /** Both chat message row slots were found and hooked, for Show message times. */
     public static void enableMessageTimes() {
         messageTimesEnabled = true;
+    }
+
+    /** A chat's time line and the buttons beside its messages were found and hooked (#758). */
+    public static void enableChatRows() {
+        chatRowsEnabled = true;
     }
 
     /** The Inbox's Seen line and both ways TikTok learns of a read were found and hooked (#754). */

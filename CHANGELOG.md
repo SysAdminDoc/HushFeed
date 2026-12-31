@@ -38,6 +38,7 @@ Every Hushfeed release, newest first.
 * `Mark with a bin instead` puts a small red bin under an unsent message now, where it used to add a bin emoji to the message's own text. Photos and stickers get one too, and it sits beside the time when `Show message times` is on (#833).
 * `Message every chat with a streak` under `Keep a streak going` adds every friend you have a streak with, so you don't have to pick them one by one or fix a name after someone changes their username. It checks who they are once a day, right before the first message, and each chat still gets one message a day. It's off by default in Hushfeed settings > Inbox. A long list also goes out in full now: a run that's still sending when its time is up carries on 15 minutes later, where each stop used to wait longer than the last (#626).
 * `Show full Activity text` reaches the Inbox list too. The Activity, New followers and System notifications rows get a second line, so "Maria and others liked your comment" isn't cut off (#717).
+* Two new switches in Hushfeed settings > Inbox for an open chat. `Hide the time lines between messages` takes out the dates and times TikTok writes in the middle of a chat, and `Hide the forward button beside messages` takes away the small arrow next to photos and videos. You can still forward by holding a message. Both start off (#758).
 
 ### Bug Fixes
 
@@ -68,6 +69,7 @@ Every Hushfeed release, newest first.
 * A creator's poll in the comments goes see-through with the rest of the comments. Its answers stayed solid black boxes before (#784).
 * With your own `Double tap` action picked, a double tap on the black around a photo runs it too, not only one on the picture (#784).
 * TikTok Lite no longer shows a "Playing" notification when you leave it with the video paused or from the Inbox or a profile. `Keep playing in the background` checks that something was playing first (#860).
+* `Hide Thoughts in the Inbox` takes the note bubbles off the pictures in the chat list too, once TikTok restarts. It only covered the circles in the stories tray. `Hide chat tips` holds back four more of TikTok's own notes: giving someone a nickname, holding the chat background to live react, the posts you both shared and who can message you (#758).
 * The count from `Show likes on stories` keeps the size of the counts beside feed videos. It used to shrink to fit the small space under the heart (#732).
 
 ### Performance Improvements

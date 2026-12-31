@@ -147,6 +147,17 @@ public class ChatDeclutterTest {
                 "com.ss.android.ugc.aweme.im.streak.impl.inline.StreakInteractionMsgProtocol"));
         assertTrue(ChatTips.TIP_PROTOCOLS.contains(
                 "com.ss.android.ugc.aweme.im.sdk.chat.feature.push.DMPushInlineMsgProtocol"));
+        // The ones that stayed with the switch on (#758).
+        for (String left : new String[]{
+                "com.ss.android.ugc.aweme.im.service.impl.alias.AliasDmNudgeInlineProtocol",
+                "com.ss.android.ugc.aweme.im.sdk.chat.feature.inlinenotice.LiveReactOnboardingInlineProtocol",
+                "com.ss.android.ugc.aweme.internalshare.impl.chatroomeasteregg.EasterEggForShareFakeInlineProtocol",
+                "com.ss.android.ugc.aweme.im.sdk.chat.feature.story.inline.StoryReactionsSendUnlimitedRemindInlineMsgProtocol"}) {
+            assertTrue(left, ChatTips.TIP_PROTOCOLS.contains(left));
+        }
+        // What your activity status shows other people is a fact about your account, not a tip.
+        assertFalse(ChatTips.TIP_PROTOCOLS.contains(
+                "com.ss.android.ugc.aweme.im.messagelist.ExplainPublicActivityStatusProtocol"));
         // A Streak that's about to end is news, not a tip.
         assertFalse(ChatTips.TIP_PROTOCOLS.contains(
                 "com.ss.android.ugc.aweme.im.streak.impl.inline.StreakRemindMsgProtocol"));

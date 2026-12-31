@@ -3455,7 +3455,7 @@ The circles in the trays at the top of the Inbox and the Following feed. The nam
 Story ring color,Màu vòng tin
 The ring around a story you haven't watched yet. Rings around stories you've seen stay gray.,Vòng quanh tin bạn chưa xem. Vòng quanh tin bạn đã xem vẫn giữ màu xám.
 Hide Thoughts in the Inbox,Ẩn mục Suy nghĩ trong Hộp thư đến
-"The Thoughts circles in the stories tray go, note bubbles and all. Hide Thoughts on profiles covers the bubble above a profile picture.","Các vòng tròn Suy nghĩ trong khay chứa tin sẽ bị gỡ, cùng bong bóng ghi chú. Bong bóng phía trên ảnh đại diện do ""Ẩn mục Suy nghĩ trên trang cá nhân"" ẩn."
+"The Thoughts circles in the stories tray go, note bubbles and all. The note bubbles in the chat list go too, once you restart TikTok. Hide Thoughts on profiles covers the bubble above a profile picture.","Các vòng tròn Suy nghĩ trong khay chứa tin sẽ bị gỡ, cùng bong bóng ghi chú. Bong bóng ghi chú trong danh sách trò chuyện cũng biến mất sau khi bạn khởi động lại TikTok. Bong bóng phía trên ảnh đại diện do ""Ẩn mục Suy nghĩ trên trang cá nhân"" ẩn."
 Count my likes and follows,Đếm lượt thích và theo dõi của tôi
 "After each like or follow you send, a short note says how many you've sent in the last 24 hours. Unlikes and unfollows don't count. The count stays on this phone.","Sau mỗi lượt thích hoặc theo dõi bạn gửi, một ghi chú ngắn cho biết bạn đã gửi bao nhiêu trong 24 giờ qua. Bỏ thích và bỏ theo dõi không được tính. Số đếm chỉ lưu trên điện thoại này."
 Daily like limit,Giới hạn lượt thích mỗi ngày
@@ -4381,3 +4381,7 @@ Message every chat with a streak,Nhắn tới mọi cuộc trò chuyện có str
 "Adds every friend you have a streak with, so you don't have to pick them. It checks who that is once a day, right before the first message goes out.","Thêm mọi người bạn đang có streak với bạn, nên bạn không cần chọn từng người. Danh sách được kiểm tra mỗi ngày một lần, ngay trước khi tin nhắn đầu tiên được gửi."
 Chats with a streak at the last look: %1$d.,Số cuộc trò chuyện có streak ở lần kiểm tra gần nhất: %1$d.
 No chat has a streak right now. It looks again at %1$s.,Hiện chưa có cuộc trò chuyện nào có streak. Sẽ kiểm tra lại lúc %1$s.
+Hide the time lines between messages,Ẩn dòng thời gian giữa các tin nhắn
+Takes out the dates and times TikTok writes in the middle of a chat. Open the chat again to see it. Show message times still puts a time under each message.,Bỏ ngày giờ mà TikTok viết ở giữa cuộc trò chuyện. Mở lại cuộc trò chuyện để thấy thay đổi. Hiện giờ gửi tin nhắn vẫn đặt giờ dưới mỗi tin nhắn.
+Hide the forward button beside messages,Ẩn nút chuyển tiếp bên cạnh tin nhắn
+"Hides the small arrow next to photos, videos and other messages. Hold a message to forward it.","Bỏ mũi tên nhỏ bên cạnh ảnh, video và các tin nhắn khác. Nhấn giữ tin nhắn để chuyển tiếp."

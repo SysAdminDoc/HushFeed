@@ -289,9 +289,13 @@ public final class FeedItemsFilter {
         }
     }
 
-    /** The video the landscape player was opened on, for one of its own pages, or null. */
+    /**
+     * The video the landscape player was opened on, for one of its own pages, or null. Every
+     * read runs this, Lite's too, so it asks about TikTok's list class first: on Lite a bare
+     * instanceof threw, and every Lite batch went through unfiltered (#862).
+     */
     private static String openedAid(Object owner) {
-        if (!(owner instanceof FeedItemList)) return null;
+        if (!isTikTokFeedItemList(owner)) return null;
         synchronized (MAIN_FEED_LISTS) {
             String aid = MAIN_FEED_LISTS.get(owner);
             return aid == null || aid.isEmpty() ? null : aid;
@@ -1910,7 +1914,7 @@ public final class FeedItemsFilter {
         // tab either, on its response or its reads: that list grows under the video playing, so
         // one put back would go again the moment a video that passes arrives, from under the player.
         if (rangeKept.isEmpty() && qualityFallback != null && phase == FilterPhase.RESPONSE
-            && !(owner instanceof FollowFeedList)) {
+            && !isTikTokFollowFeedList(owner)) {
             if (capture != null) {
                 capture.putBack(extractor.extract(qualityFallback), "QualityFilter", "closest-to-quality-rule");
             }

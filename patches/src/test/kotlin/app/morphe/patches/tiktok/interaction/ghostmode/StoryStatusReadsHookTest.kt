@@ -7,6 +7,7 @@ package app.morphe.patches.tiktok.interaction.ghostmode
 import app.morphe.Fixtures
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
+import app.morphe.takes
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.Opcodes
@@ -57,6 +58,34 @@ class StoryStatusReadsHookTest {
             // The person is the first parameter, whether or not a this register sits before it.
             val person = ring.implementation!!.registerCount - ring.parameterTypes.size
             assertEquals(listOf(person, 2), (call as RegisterRangeInstruction).let { listOf(it.startRegister, it.registerCount) })
+            assertEquals(stock.map { it.opcode }, code.drop(1).map { it.opcode })
+        }
+    }
+
+    @Test
+    fun `each declared build moves the story start past watched ones before TikTok reads it`() {
+        Fixtures.forEachDeclared { apk ->
+            val container = Fixtures.dexContainer(apk, Opcodes.getDefault())
+            val starts = container.dexEntryNames
+                .flatMap { container.getEntry(it)!!.dexFile.classes }
+                .flatMap { owner -> owner.methods.filter { StoryStartIndexFingerprint.takes(it, owner) } }
+                .distinctBy { it.toString() }
+            assertEquals("${apk.name}: story start methods", 1, starts.size)
+
+            val start = starts.single()
+            val stock = start.implementation!!.instructions.toList()
+            val method = MutableMethod(start)
+            method.startPastWatchedStories()
+            val code = method.implementation!!.instructions.toList()
+
+            val call = code.first() as RegisterRangeInstruction
+            assertEquals(Opcode.INVOKE_STATIC_RANGE, code.first().opcode)
+            assertEquals(
+                "$STORY_READS_EXTENSION->startPastWatched(Ljava/lang/Object;)V",
+                (call as ReferenceInstruction).reference.toString(),
+            )
+            val stories = start.implementation!!.registerCount - 1
+            assertEquals(listOf(stories, 1), listOf(call.startRegister, call.registerCount))
             assertEquals(stock.map { it.opcode }, code.drop(1).map { it.opcode })
         }
     }

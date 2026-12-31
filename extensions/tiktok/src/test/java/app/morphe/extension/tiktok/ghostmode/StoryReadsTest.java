@@ -63,6 +63,21 @@ public class StoryReadsTest {
         assertEquals(StoryReads.ALL_WATCHED, user.storyStatus);
     }
 
+    @Test public void reopenedStoriesStartPastTheOnesGhostModeKeptWatched() {
+        assertTrue(GhostMode.shouldBlockStoryStats(story("7001")));
+        restart();
+
+        UserStory three = new UserStory(story("7001"), story("7002"), story("7003"));
+        StoryReads.startPastWatched(three);
+        assertEquals(1, three.firstUnViewedStoryIdx);
+
+        assertTrue(GhostMode.shouldBlockStoryStats(story("7002")));
+        assertTrue(GhostMode.shouldBlockStoryStats(story("7003")));
+        UserStory allWatched = new UserStory(story("7001"), story("7002"), story("7003"));
+        StoryReads.startPastWatched(allWatched);
+        assertEquals("with every story watched TikTok starts where it picks", 0, allWatched.firstUnViewedStoryIdx);
+    }
+
     @Test public void aNewStoryBesideAWatchedOneKeepsTheRingLit() {
         GhostMode.shouldBlockStoryStats(story("7001"));
         User user = user(lite(7001, false), lite(7002, false));
@@ -179,5 +194,23 @@ public class StoryReadsTest {
 
     public static final class FilterInfo {
         public List<Long> filterStoryIds;
+    }
+
+    /** A person's whole story list, as the server sends it with the first one unwatched. */
+    public static final class UserStory {
+        final List<Aweme> stories;
+        int firstUnViewedStoryIdx;
+
+        UserStory(Aweme... stories) { this.stories = new ArrayList<>(Arrays.asList(stories)); }
+
+        public boolean getShouldStartFromUnViewedStoryIdx() { return true; }
+
+        public List<Aweme> getStories() { return stories; }
+
+        public long getTotalCount() { return stories.size(); }
+
+        public int getFirstUnViewedStoryIdx() { return firstUnViewedStoryIdx; }
+
+        public void setFirstUnViewedStoryIdx(int index) { firstUnViewedStoryIdx = index; }
     }
 }

@@ -244,6 +244,37 @@ internal fun MutableMethod.keepWatchedStoriesWatched() {
     )
 }
 
+internal const val USER_STORY = "Lcom/ss/android/ugc/aweme/feed/model/story/UserStory;"
+
+/**
+ * Where TikTok picks the story a person's stories open on (#866): the server's first unwatched
+ * one, while the person's stories carry the flag to start there, and the one last shown
+ * otherwise. R8 names it (48.4.2 LX/0IxN;->LIZJ); its one parameter and those two reads find it.
+ */
+internal object StoryStartIndexFingerprint : Fingerprint(
+    returnType = "I",
+    parameters = listOf(USER_STORY),
+    filters = listOf(
+        methodCall(definingClass = USER_STORY, name = "getShouldStartFromUnViewedStoryIdx"),
+        methodCall(definingClass = USER_STORY, name = "getFirstUnViewedStoryIdx"),
+    ),
+)
+
+/**
+ * Hands the person's stories to [STORY_READS_EXTENSION] at the top of the method, so the start
+ * TikTok reads is already past the stories Ghost mode kept unreported.
+ */
+internal fun MutableMethod.startPastWatchedStories() {
+    if (parameterTypes.map { it.toString() } != listOf(USER_STORY)) {
+        throw PatchException("Ghost mode: the story start no longer takes only the person's stories.")
+    }
+    val stories = if (AccessFlags.STATIC.isSet(accessFlags)) 0 else 1
+    addInstruction(
+        0,
+        "invoke-static/range {p$stories .. p$stories}, $STORY_READS_EXTENSION->startPastWatched(Ljava/lang/Object;)V",
+    )
+}
+
 internal const val CALL_SERVER_INTERCEPTOR = "Lcom/bytedance/retrofit2/CallServerInterceptor;"
 /** TikTok's lancet around every request its network layer sends, the static form with the interceptor first. */
 internal const val NETWORK_EXECUTE_CALL =
@@ -1008,6 +1039,9 @@ val ghostModePatch = bytecodePatch(
         // A story whose report is held back above comes back unwatched from the server once
         // TikTok's own record of the play is gone. Its ring is worked out as watched (#427).
         StoryStatusComputeFingerprint.method.keepWatchedStoriesWatched()
+        // The server still counts those stories unwatched, so reopening a person's stories
+        // started on the first one every time (#866).
+        StoryStartIndexFingerprint.method.startPastWatchedStories()
         // Record each opened profile's uid, secUid and handle before reportView runs.
         profileConversion?.rememberProfileForGhostMode()
 

@@ -22,6 +22,7 @@ Every Hushfeed release, newest first.
 
 ### Bug Fixes
 
+* With Ghost mode's `Hide story views` on, someone's stories open on the next one you haven't watched, like they do without Ghost mode. TikTok never hears about the stories Ghost mode keeps quiet, so it used to start you on the first story every time (#866).
 * `Hide picture comments` reaches the replies that "View replies" opens now. Those came in on their own page that the comment filters never looked at, so picture and sticker replies still showed under a comment. Your own stay. `Filter comments by keyword`, `Hide voice comments` and `Hide spam comments` cover those replies now too (#858).
 * `Hide already seen videos` now counts a clip that's exactly one second long. TikTok loops it just before the one-second mark, so it never got marked as seen, and it came back every time. Clips of a second or less now count once half of them has played. The idea comes from icysymmetra's TikTok patches.
 * A strong `Share sheet blur` no longer leaves a faint row of blocks under bright text, like the For You header on a dark video. The blur over the screen copy is wider now, so small bright details fade out smoothly (#784).

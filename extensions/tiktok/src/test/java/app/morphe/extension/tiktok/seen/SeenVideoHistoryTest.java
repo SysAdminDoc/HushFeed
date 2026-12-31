@@ -99,6 +99,16 @@ public class SeenVideoHistoryTest {
         Settings.SEEN_VIDEO_MARK_PERCENT.resetToDefault();
     }
 
+    /** A clip of exactly a second loops at about 990 ms, so it never reported the second either. */
+    @Test public void aOneSecondClipIsSeenAtHalfItsLength() {
+        assertFalse(SeenVideoHistory.hasReachedSeenThreshold(499, 1_000));
+        assertTrue(SeenVideoHistory.hasReachedSeenThreshold(990, 1_000));
+        Settings.SEEN_VIDEO_MARK_PERCENT.save(50);
+        assertTrue(SeenVideoHistory.hasReachedSeenThreshold(990, 1_000));
+        assertFalse(SeenVideoHistory.hasReachedSeenThreshold(499, 1_000));
+        Settings.SEEN_VIDEO_MARK_PERCENT.resetToDefault();
+    }
+
     @Test public void aShareIsHeldInsideTheClipAndUnknownLengthsKeepTwoSeconds() {
         Settings.SEEN_VIDEO_MARK_PERCENT.save(90);
         // 90% of three seconds is 2.7 s, past the last second, where a report may never land.

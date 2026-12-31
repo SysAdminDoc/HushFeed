@@ -1344,9 +1344,10 @@ public final class SeenVideoHistory {
             return safePosition >= UNKNOWN_DURATION_MARK_MS;
         }
 
-        // A clip shorter than the second itself never reaches it: its position stops at its
-        // length and loops, so the floor is half the clip for those.
-        long floor = durationMs < MIN_MARK_MS ? durationMs / 2L : MIN_MARK_MS;
+        // A clip of a second or less never reaches the second: its position stops just short of
+        // its length and loops, so the floor is half the clip for those (icysymmetra's
+        // tiktok-patches-for-morphe PR #255 found the exactly-one-second case).
+        long floor = durationMs <= MIN_MARK_MS ? durationMs / 2L : MIN_MARK_MS;
         int chosen = markPercent();
         if (chosen == 0) {
             long percentThreshold = durationMs * MARK_PERCENT / 100L;

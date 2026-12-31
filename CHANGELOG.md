@@ -19,8 +19,9 @@ Every Hushfeed release, newest first.
 * `Resume videos after scrolling` works in TikTok Lite now. Scroll back to a video you left halfway and it picks up where you were, in this session. A video you watched to the end starts over. It's on by default, and the switch is in Hushfeed settings > Playback (#860).
 * Find song's YouTube Music button opens Morphe's YouTube Music when Google's app isn't installed. With both installed, Google's still opens (#865).
 * `My profile photo on this phone` takes an animated GIF or WebP now, and it moves on your phone (Android 9 and up, with animations turned on). Like a still one it's never uploaded, so everyone else still sees your real photo (Discussion #816).
+* Searching Hushfeed settings for "audio delay", "out of sync" or "lip sync" now finds `Allow hardware decoding at startup`.
 * New `Switch off TikTok's report services` patch, which isn't picked for you. It turns off TikTok's network traffic report service, and in TikTok Lite it adds the six flags that keep Google's Firebase Analytics from collecting, the ones TikTok already ships in its main app. It's set while patching, so Pause can't undo it. Patch again without it to get them back.
-* Searching Hushfeed settings for "audio delay", "out of sync" or "lip sync" finds `Allow hardware decoding at startup`, the switch to try when a video's sound runs ahead of or behind the picture.
+* When `Allow hardware decoding at startup` has nothing to change, the diagnostic report says so now. TikTok only starts videos in software after a restart when its server asks for that, and on many accounts it never does.
 
 ### Bug Fixes
 

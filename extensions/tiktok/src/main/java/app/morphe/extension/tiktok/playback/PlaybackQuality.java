@@ -112,10 +112,35 @@ public final class PlaybackQuality {
      * to software the way every later play's does, since only the startup window changes.
      */
     public static int startupSoftwareLimit(int play, int limit) {
-        if (play < 1 || play >= limit || !SettingsStatus.playbackQualityEnabled
-                || !Settings.HARDWARE_DECODE.get() || !hasHardwareHevc()) return limit;
+        if (!SettingsStatus.playbackQualityEnabled || !Settings.HARDWARE_DECODE.get()) return limit;
+        describeStartupCount(limit);
+        if (play < 1 || play >= limit || !hasHardwareHevc()) return limit;
         HookStatus.bound(FAMILY, "startup software limit skipped");
         return 0;
+    }
+
+    private static final int NO_COUNT_YET = Integer.MIN_VALUE;
+    /** TikTok's startup software count as this process first saw it, for the log and the report. */
+    private static volatile int startupCount = NO_COUNT_YET;
+
+    /**
+     * The count is cold_start_force_soft_decode_num_tt, which TikTok compares with a play index
+     * that starts at 1, and whose built-in value is 0 (48.4.2 `LX/03id;-><clinit>`). Unless the
+     * server sends more than 1, no play starts in software and the switch has nothing to skip,
+     * which a capture would otherwise read as the hook missing (S22, 2026-12-31).
+     */
+    private static void describeStartupCount(int limit) {
+        if (startupCount != NO_COUNT_YET) return;
+        startupCount = limit;
+        Logger.printInfo(() -> startupLine(limit));
+    }
+
+    static String startupLine(int count) {
+        return count <= 1
+                ? "Allow hardware decoding at startup: TikTok's startup count is " + count
+                        + ", so no play starts in software and there's nothing to skip"
+                : "Allow hardware decoding at startup: TikTok starts the first " + (count - 1)
+                        + " plays in software";
     }
 
     /** Whether this phone has a hardware HEVC decoder, asked once per process; null until then. */
@@ -625,6 +650,8 @@ public final class PlaybackQuality {
         @Override public List<String> lines() {
             List<String> lines = new ArrayList<>();
             if (!SettingsStatus.playbackQualityEnabled) return lines;
+            int count = startupCount;
+            if (count != NO_COUNT_YET && Settings.HARDWARE_DECODE.get()) lines.add(startupLine(count));
             long cap = bitrateCap();
             synchronized (SEEN) {
                 if (cap == 0 && cut + noneUnder + single + unrated == 0) return lines;
@@ -662,6 +689,7 @@ public final class PlaybackQuality {
         parsedForTests = 0;
         meteredState = null;
         hardwareHevc = null;
+        startupCount = NO_COUNT_YET;
     }
 
     /**

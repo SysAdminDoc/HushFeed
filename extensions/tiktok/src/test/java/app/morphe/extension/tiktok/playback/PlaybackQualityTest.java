@@ -398,6 +398,22 @@ public class PlaybackQualityTest {
         assertEquals(4, PlaybackQuality.startupSoftwareLimit(1, 4));
     }
 
+    /**
+     * TikTok's built-in startup count is 0, so on most accounts nothing starts in software and
+     * the switch has nothing to skip. The report says so, where a capture showed only silence.
+     */
+    @Test public void aStartupCountWithNothingToSkipIsReportedOnce() {
+        addDecoder("c2.qti.hevc.decoder", MediaFormat.MIMETYPE_VIDEO_HEVC, true);
+        SettingsStatus.playbackQualityEnabled = true;
+        Settings.HARDWARE_DECODE.save(true);
+        assertEquals(0, PlaybackQuality.startupSoftwareLimit(1, 0));
+        assertEquals(0, PlaybackQuality.startupSoftwareLimit(2, 3));
+        assertEquals("the first count this process saw, once",
+                List.of("Allow hardware decoding at startup: TikTok's startup count is 0, so no play "
+                        + "starts in software and there's nothing to skip"),
+                PlaybackQuality.Report.INSTANCE.lines());
+    }
+
     @Test public void aPhoneWithoutAHardwareHevcDecoderKeepsTikToksSoftwareStart() {
         SettingsStatus.playbackQualityEnabled = true;
         Settings.HARDWARE_DECODE.save(true);

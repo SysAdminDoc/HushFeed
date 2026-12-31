@@ -111,6 +111,11 @@ public final class LiteFeedOverlays {
         }
     }
 
+    /** The music disc at the foot of [cell]'s right column, or null; Block sound's long press goes on it. */
+    public static View musicDisc(View cell) {
+        return find(cell, MUSIC_DISC_ID, cell.getContext().getPackageName() + ".df_edit_filter");
+    }
+
     /** The view under [root] with the id [name] has in [packageName] on this build, or null. */
     private static View find(View root, String name, String packageName) {
         int id = IDS.resolve(root.getResources(), packageName, name, false);

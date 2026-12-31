@@ -124,7 +124,8 @@ val feedFilterPatch = bytecodePatch(
     description = "Hides ads in the feed, and lets you hide other things you don't want to " +
         "see, like LIVEs, Shop posts, AI videos or videos with words, creators or sounds you " +
         "pick. Hiding ads and creator commission posts is on by default. Everything else starts " +
-        "off in Hushfeed settings > Feed filter.",
+        "off in Hushfeed settings > Feed filter. On TikTok Lite, long press the music disc " +
+        "beside a video to block its sound.",
     default = true,
 ) {
     category("Feed")
@@ -139,6 +140,8 @@ val feedFilterPatch = bytecodePatch(
     execute {
         if (isTikTokLite(packageMetadata.packageName)) {
             filterLiteFeed()
+            // Lite has no sound page or sound button; its music disc takes Block sound (#860).
+            installLiteBlockSound()
             return@execute
         }
 

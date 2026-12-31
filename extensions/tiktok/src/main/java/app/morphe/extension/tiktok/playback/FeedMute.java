@@ -162,12 +162,19 @@ public final class FeedMute {
     private FeedMute() {
     }
 
+    /** Whether this process has made its feed yet, so Start every launch muted acts once per launch. */
+    private static volatile boolean launchSeen;
+
     /** From the feed activity's onCreate, with the other activity hooks. */
     public static void install(Activity activity) {
         if (activity == null) return;
         feedActivity = activity.getClass();
         feedInFront = true;
         LogBufferManager.registerReportSection(Report.INSTANCE);
+        if (!launchSeen) {
+            launchSeen = true;
+            muteForLaunch();
+        }
         Application application = activity.getApplication();
         if (application == null || followed.get() == application) return;
         followed = new WeakReference<>(application);
@@ -216,6 +223,19 @@ public final class FeedMute {
                 noteScreenClosed(destroyed);
             }
         });
+    }
+
+    /**
+     * Start every launch muted: the feed's first video of a launch plays muted whatever the mute
+     * button was left at. A later feed screen in the same launch (a rotation, a second copy)
+     * keeps the choice made since. Paused, both switches read off and nothing changes.
+     */
+    private static void muteForLaunch() {
+        if (!SettingsStatus.feedMuteEnabled || !Settings.FEED_MUTED_AT_LAUNCH.get()
+                || Settings.FEED_MUTED.get()) return;
+        if (!Settings.FEED_MUTED.save(true)) {
+            Logger.printInfo(() -> "Start every launch muted couldn't save the mute");
+        }
     }
 
     private static void noteScreenClosed(Activity closed) {
@@ -769,6 +789,7 @@ public final class FeedMute {
             // The saved choice, like the line above: Pause reads every switch as off, which would
             // report a button the reader never turned off.
             lines.add("Mute button on the feed: " + (Settings.FEED_MUTE_BUTTON.savedValue() ? "shown" : "turned off"));
+            if (Settings.FEED_MUTED_AT_LAUNCH.savedValue()) lines.add("Start every launch muted: on");
             if (Settings.MIX_AUDIO.savedValue()) lines.add("Keep music playing alongside TikTok: on");
             lines.add("Other apps play until a video starts: " + (Settings.FOCUS_WAITS_FOR_VIDEO.savedValue() ? "on" : "off"));
             // One player plays many videos, so this counts players, not videos.
@@ -831,6 +852,7 @@ public final class FeedMute {
 
     /** Clears everything this remembers. Tests only. */
     static void resetForTests() {
+        launchSeen = false;
         synchronized (PLAYS) {
             PLAYS.clear();
         }

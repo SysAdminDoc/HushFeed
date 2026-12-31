@@ -4350,3 +4350,5 @@ Restart to use this account's settings,Mulai ulang untuk memakai pengaturan akun
 Restart to use the shared settings,Mulai ulang untuk memakai pengaturan bersama
 "Sorts the videos a profile grid has loaded, with pinned videos first. Videos that load as you scroll are sorted in with the rest.","Mengurutkan video yang sudah dimuat di kisi profil, dan video yang disematkan tetap di depan. Video yang dimuat saat Anda menggulir ikut diurutkan bersama yang lain."
 "audio delay, audio drift, out of sync, lip sync","suara tertunda, suara bergeser, tidak sinkron, sinkron bibir"
+Start every launch muted,Selalu mulai tanpa suara
+"Each time TikTok starts, the feed starts muted, even if you turned the sound on last time.","Setiap kali TikTok dibuka, feed dimulai tanpa suara, meskipun terakhir kali Anda menyalakan suara."

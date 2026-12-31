@@ -1925,6 +1925,8 @@ public class Settings extends BaseSettings {
      */
     public static final BooleanSetting FEED_MUTED = new BooleanSetting("feed_muted", FALSE, false, false);
     public static final BooleanSetting FEED_MUTE_BUTTON = new BooleanSetting("feed_mute_button", FALSE);
+    /** Turns Mute feed videos back on as each launch makes its feed, whatever the button was left at. */
+    public static final BooleanSetting FEED_MUTED_AT_LAUNCH = new BooleanSetting("feed_muted_at_launch", FALSE);
     /** A save button on the video itself, so a save doesn't start with a long press or the share sheet (#299). */
     public static final BooleanSetting DOWNLOAD_BUTTON = new BooleanSetting("download_button", FALSE);
     /** How big Hushfeed's buttons on videos are, in dp (#433). */

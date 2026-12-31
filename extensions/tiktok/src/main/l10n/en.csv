@@ -1020,6 +1020,7 @@ Each area shows how many of the things Hushfeed looks for were found in this Tik
 "Each line on the Account facts sheet sits in a rounded bar of its own, its name small over its value, so long values are easier to read. Tap a bar to copy its value.","Each line on the Account facts sheet sits in a rounded bar of its own, its name small over its value, so long values are easier to read. Tap a bar to copy its value."
 "Each time Hushfeed reads your whole followers or following list, it notes who's new and who's gone, with the date. Export followers and following, Unfollow accounts that don't follow you back and Update now under Follow history all read them. It stays on this phone.","Each time Hushfeed reads your whole followers or following list, it notes who's new and who's gone, with the date. Export followers and following, Unfollow accounts that don't follow you back and Update now under Follow history all read them. It stays on this phone."
 "Each time TikTok starts, deletes the offline videos you've already watched, so the next download fills their places with new ones. A video counts as watched once it's been on screen.","Each time TikTok starts, deletes the offline videos you've already watched, so the next download fills their places with new ones. A video counts as watched once it's been on screen."
+"Each time TikTok starts, the feed starts muted, even if you turned the sound on last time.","Each time TikTok starts, the feed starts muted, even if you turned the sound on last time."
 "Each try that didn't go through, newest first, with the chat and why.","Each try that didn't go through, newest first, with the chat and why."
 Earlier this session,Earlier this session
 Easier comment likes,Easier comment likes
@@ -3393,6 +3394,7 @@ Standard,Standard
 Start LIVEs at,Start LIVEs at
 Start chat log,Start chat log
 Start each new video at your default. A manual choice lasts until the video changes.,Start each new video at your default. A manual choice lasts until the video changes.
+Start every launch muted,Start every launch muted
 Start failed,Start failed
 Start feature gate recording,Start feature gate recording
 Start in,Start in

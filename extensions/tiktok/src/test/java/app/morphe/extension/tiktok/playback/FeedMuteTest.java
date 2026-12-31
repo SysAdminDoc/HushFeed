@@ -566,6 +566,23 @@ public class FeedMuteTest {
         assertTrue(Settings.FEED_MUTED.get());
     }
 
+    @Test public void startEveryLaunchMutedMutesTheFirstFeedOfALaunchOnly() {
+        Settings.FEED_MUTED_AT_LAUNCH.save(true);
+        try {
+            FeedMute.resetForTests();
+            Settings.FEED_MUTED.save(false);
+            FeedMute.install(feed.get());
+            assertTrue("the launch's first feed kept the sound the button left on", Settings.FEED_MUTED.get());
+
+            // Sound turned back on in this launch stays on for a second feed screen.
+            Settings.FEED_MUTED.save(false);
+            FeedMute.install(feed.get());
+            assertFalse("a second feed screen in the same launch muted again", Settings.FEED_MUTED.get());
+        } finally {
+            Settings.FEED_MUTED_AT_LAUNCH.resetToDefault();
+        }
+    }
+
     @Test public void withoutThePatchNothingIsTouched() {
         SettingsStatus.feedMuteEnabled = false;
         Settings.FEED_MUTED.save(true);

@@ -5032,3 +5032,5 @@ Restart to use the shared settings	Ortak ayarları kullanmak için yeniden başl
 # context: Note under Sort loaded videos on profile grids in TikTok Lite, whose grid has no automatic loading or grid button
 Sorts the videos a profile grid has loaded, with pinned videos first. Videos that load as you scroll are sorted in with the rest.	Bir profil ızgarasının yüklediği videoları sıralar, sabitlenen videolar başta kalır. Kaydırdıkça yüklenen videolar da diğerleriyle birlikte sıralanır.
 audio delay, audio drift, out of sync, lip sync	ses gecikmesi, ses kayması, senkron değil, dudak senkronu
+Start every launch muted	Her açılışta sessiz başlat
+Each time TikTok starts, the feed starts muted, even if you turned the sound on last time.	TikTok her açıldığında akış sessiz başlar, son seferinde sesi açmış olsanız bile.

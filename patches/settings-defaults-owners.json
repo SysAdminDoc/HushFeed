@@ -448,6 +448,7 @@
     "Feed tab navigation": [
       "FEED_NAVIGATION",
       "FEED_NAVIGATION_TABS",
+      "FEED_TAB_ORDER",
       "FEED_NAVIGATION_BLOCK_NEW_TABS",
       "BOTTOM_NAVIGATION",
       "BOTTOM_NAVIGATION_TABS",
@@ -940,6 +941,7 @@
     ],
     "Mute feed videos": [
       "FEED_MUTED",
+      "FEED_MUTED_AT_LAUNCH",
       "FEED_MUTE_BUTTON",
       "FEED_MUTE_BUTTON_POSITION",
       "FOCUS_WAITS_FOR_VIDEO",

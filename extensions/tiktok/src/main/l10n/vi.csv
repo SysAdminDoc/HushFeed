@@ -4348,3 +4348,5 @@ Restart to use this account's settings,Khởi động lại để dùng cài đ�
 Restart to use the shared settings,Khởi động lại để dùng cài đặt chung
 "Sorts the videos a profile grid has loaded, with pinned videos first. Videos that load as you scroll are sorted in with the rest.","Sắp xếp các video mà lưới trang cá nhân đã tải, với các video được ghim ở đầu. Video tải thêm khi bạn cuộn cũng được sắp xếp cùng những video khác."
 "audio delay, audio drift, out of sync, lip sync","âm thanh bị trễ, lệch tiếng, không đồng bộ, khớp khẩu hình"
+Start every launch muted,Luôn bắt đầu ở chế độ tắt tiếng
+"Each time TikTok starts, the feed starts muted, even if you turned the sound on last time.","Mỗi lần TikTok khởi động, bảng tin bắt đầu ở chế độ tắt tiếng, kể cả khi lần trước bạn đã bật âm thanh."

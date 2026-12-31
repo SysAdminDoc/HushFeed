@@ -448,6 +448,7 @@
     "Feed tab navigation": [
       "feed_navigation",
       "feed_navigation_tabs",
+      "feed_tab_order",
       "feed_navigation_block_new_tabs",
       "bottom_navigation",
       "bottom_navigation_tabs",
@@ -940,6 +941,7 @@
     ],
     "Mute feed videos": [
       "feed_muted",
+      "feed_muted_at_launch",
       "feed_mute_button",
       "feed_mute_button_position",
       "focus_waits_for_video",
@@ -3027,6 +3029,12 @@
       "type": "boolean",
       "default": false
     },
+    "feed_muted_at_launch": {
+      "field": "FEED_MUTED_AT_LAUNCH",
+      "key": "feed_muted_at_launch",
+      "type": "boolean",
+      "default": false
+    },
     "feed_navigation": {
       "field": "FEED_NAVIGATION",
       "key": "feed_navigation",
@@ -3058,6 +3066,12 @@
       "key": "feed_tab_in_hold_menu",
       "type": "boolean",
       "default": false
+    },
+    "feed_tab_order": {
+      "field": "FEED_TAB_ORDER",
+      "key": "feed_tab_order",
+      "type": "string",
+      "default": ""
     },
     "feed_text_backdrop": {
       "field": "FEED_TEXT_BACKDROP",

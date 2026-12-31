@@ -5383,3 +5383,5 @@ Restart to use the shared settings	أعد التشغيل لاستخدام الإ
 # context: Note under Sort loaded videos on profile grids in TikTok Lite, whose grid has no automatic loading or grid button
 Sorts the videos a profile grid has loaded, with pinned videos first. Videos that load as you scroll are sorted in with the rest.	يرتب الفيديوهات التي حمّلتها شبكة الملف الشخصي، مع الفيديوهات المثبتة أولا. الفيديوهات التي تُحمَّل أثناء التمرير تُرتَّب مع البقية.
 audio delay, audio drift, out of sync, lip sync	تأخر الصوت، انحراف الصوت، عدم التزامن، مزامنة الشفاه
+Start every launch muted	ابدأ كل تشغيل بدون صوت
+Each time TikTok starts, the feed starts muted, even if you turned the sound on last time.	في كل مرة يبدأ فيها TikTok، تبدأ الخلاصة بدون صوت، حتى لو شغّلت الصوت في المرة السابقة.

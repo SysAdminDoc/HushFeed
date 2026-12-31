@@ -7,10 +7,12 @@ package app.morphe.extension.tiktok.interaction;
 import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.net.Uri;
 
 import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.Utils;
+import app.morphe.extension.shared.settings.Setting;
 import app.morphe.extension.tiktok.blockauthor.Reflect;
 import app.morphe.extension.tiktok.feedfilter.SoundIdentity;
 import app.morphe.extension.tiktok.settings.L10n;
@@ -78,6 +80,25 @@ public final class YouTubeMusicSearch {
         }
         Utils.showToastShort(L10n.t("YouTube Music isn't installed"));
         return false;
+    }
+
+    /**
+     * The name TikTok's "Add to music app" check should look for. It asks for Google's YouTube
+     * Music by name and leaves YouTube Music out when that's missing, so with only Morphe's on the
+     * phone this answers Morphe's name (#865). Any other package keeps the name TikTok asked for.
+     */
+    public static String installedName(PackageManager packages, String asked) {
+        if (!PACKAGE.equals(asked) || packages == null || Setting.isPaused()) return asked;
+        return !installed(packages, PACKAGE) && installed(packages, MORPHE_PACKAGE) ? MORPHE_PACKAGE : asked;
+    }
+
+    private static boolean installed(PackageManager packages, String name) {
+        try {
+            packages.getApplicationInfo(name, 0);
+            return true;
+        } catch (PackageManager.NameNotFoundException | RuntimeException missing) {
+            return false;
+        }
     }
 
     /**

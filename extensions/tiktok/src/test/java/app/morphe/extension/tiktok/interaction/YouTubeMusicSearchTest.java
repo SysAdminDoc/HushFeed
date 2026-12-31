@@ -121,6 +121,26 @@ public class YouTubeMusicSearchTest {
         }
     }
 
+    /** #865: TikTok's own "Add to music app" looks for Google's app by name and nothing else. */
+    @Test
+    public void tikToksMusicAppCheckFindsMorphesYouTubeMusicWhenGooglesIsMissing() {
+        try (var controller = Robolectric.buildActivity(Activity.class).setup()) {
+            Activity activity = controller.get();
+            var packages = activity.getPackageManager();
+            String google = YouTubeMusicSearch.PACKAGE;
+            assertEquals("neither is installed", google, YouTubeMusicSearch.installedName(packages, google));
+
+            installYouTubeMusic(activity, YouTubeMusicSearch.MORPHE_PACKAGE);
+            assertEquals(YouTubeMusicSearch.MORPHE_PACKAGE, YouTubeMusicSearch.installedName(packages, google));
+            for (String other : new String[]{"com.spotify.music", activity.getPackageName(), "", null}) {
+                assertEquals(other, YouTubeMusicSearch.installedName(packages, other));
+            }
+
+            installYouTubeMusic(activity);
+            assertEquals("Google's still wins", google, YouTubeMusicSearch.installedName(packages, google));
+        }
+    }
+
     @Test
     public void withoutYouTubeMusicTheReaderIsToldAndNothingOpens() {
         try (var controller = Robolectric.buildActivity(Activity.class).setup()) {

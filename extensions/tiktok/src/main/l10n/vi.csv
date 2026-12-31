@@ -4385,3 +4385,8 @@ Hide the time lines between messages,Ẩn dòng thời gian giữa các tin nh�
 Takes out the dates and times TikTok writes in the middle of a chat. Open the chat again to see it. Show message times still puts a time under each message.,Bỏ ngày giờ mà TikTok viết ở giữa cuộc trò chuyện. Mở lại cuộc trò chuyện để thấy thay đổi. Hiện giờ gửi tin nhắn vẫn đặt giờ dưới mỗi tin nhắn.
 Hide the forward button beside messages,Ẩn nút chuyển tiếp bên cạnh tin nhắn
 "Hides the small arrow next to photos, videos and other messages. Hold a message to forward it.","Bỏ mũi tên nhỏ bên cạnh ảnh, video và các tin nhắn khác. Nhấn giữ tin nhắn để chuyển tiếp."
+Visit profile,Ghé hồ sơ
+Visit profile in the story ring menu,Ghé hồ sơ trong menu vòng tròn tin
+"Hold a story circle at the top of the Inbox and the menu with Mute starts with Visit profile, which opens that account's profile.","Nhấn giữ một vòng tròn tin ở đầu Hộp thư, menu tắt tiếng sẽ bắt đầu bằng Ghé hồ sơ để mở hồ sơ của tài khoản đó."
+Glass title bar and message box,Thanh tiêu đề và ô nhập tin nhắn dạng kính
+"Your messages and the wallpaper show through the bar at the top of a chat and the box you type in, blurred on Android 12 and up. Glass opacity on the Feed screen page sets how much. Open the chat again to see it.","Tin nhắn và hình nền hiện qua thanh ở đầu cuộc trò chuyện và ô bạn gõ, được làm mờ trên Android 12 trở lên. Độ đục của kính ở trang Màn hình bảng tin đặt mức nhìn thấy. Mở lại cuộc trò chuyện để thấy thay đổi."

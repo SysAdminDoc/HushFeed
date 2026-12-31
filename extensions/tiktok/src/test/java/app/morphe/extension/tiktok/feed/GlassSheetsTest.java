@@ -631,6 +631,45 @@ public class GlassSheetsTest {
         assertEquals(backdrop.calls.toString(), "behind 0", backdrop.calls.get(backdrop.calls.size() - 1));
     }
 
+    /** TUX's dialog card from 48.4.2 on: once painted, it drops any other background it's given. */
+    private static final class LockedCard extends FrameLayout {
+        boolean locked;
+        int dropped;
+
+        LockedCard(Activity activity) {
+            super(activity);
+        }
+
+        @Override public void setBackground(Drawable background) {
+            if (locked && !GlassSheets.dressing()) dropped++;
+            else super.setBackground(background);
+        }
+    }
+
+    /** The menu behind a held story ring blurred the Inbox but kept its solid card (#866). */
+    @Test public void aDialogCardWithItsLookLockedTakesTheGlassAndNothingElse() {
+        Settings.GLASS_SHEETS.save(true);
+        Activity activity = Robolectric.buildActivity(Activity.class).setup().get();
+        LockedCard card = new LockedCard(activity);
+        GradientDrawable theirs = new GradientDrawable();
+        theirs.setColor(Color.rgb(250, 250, 250));
+        card.setBackground(theirs);
+        card.locked = true;
+        Dialog dialog = sheetDialog(activity, card);
+
+        GlassSheets.tuxSheetShown(dialog);
+        settle(dialog.getWindow().getDecorView());
+        assertTrue("" + card.getBackground(), card.getBackground() instanceof GlassSheets.GlassGradient);
+        assertFalse("the lock is back on", GlassSheets.dressing());
+        card.setBackground(new ColorDrawable(Color.GREEN));
+        assertEquals("everyone else is still turned away", 1, card.dropped);
+
+        Settings.GLASS_SHEETS.save(false);
+        dialog.getWindow().getDecorView().requestLayout();
+        settle(dialog.getWindow().getDecorView());
+        assertSame(theirs, card.getBackground());
+    }
+
     @Test public void shareSheetOpacityAndBlurReachOnlyTheSheetShareLaidItsRowsIn() {
         SettingsStatus.videoOverlaysEnabled = true;
         Activity activity = Robolectric.buildActivity(Activity.class).setup().get();

@@ -4385,3 +4385,8 @@ Hide the time lines between messages,隐藏消息之间的时间行
 Takes out the dates and times TikTok writes in the middle of a chat. Open the chat again to see it. Show message times still puts a time under each message.,去掉 TikTok 写在聊天中间的日期和时间。重新打开聊天即可看到效果。显示消息时间仍会在每条消息下方显示时间.
 Hide the forward button beside messages,隐藏消息旁的转发按钮
 "Hides the small arrow next to photos, videos and other messages. Hold a message to forward it.",去掉照片、视频和其他消息旁边的小箭头。长按消息即可转发.
+Visit profile,访问主页
+Visit profile in the story ring menu,在故事圆圈菜单中访问主页
+"Hold a story circle at the top of the Inbox and the menu with Mute starts with Visit profile, which opens that account's profile.",长按收件箱顶部的故事圆圈，静音菜单的第一项就是访问主页，点按即可打开该账号的主页.
+Glass title bar and message box,玻璃标题栏和输入框
+"Your messages and the wallpaper show through the bar at the top of a chat and the box you type in, blurred on Android 12 and up. Glass opacity on the Feed screen page sets how much. Open the chat again to see it.",消息和壁纸会透过聊天顶部的栏和输入框显示出来，在 Android 12 及更高版本上会模糊。信息流界面页面中的玻璃不透明度决定透出多少。重新打开聊天即可看到效果.

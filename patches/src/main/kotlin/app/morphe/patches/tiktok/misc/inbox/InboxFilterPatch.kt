@@ -302,6 +302,22 @@ val inboxFilterPatch = bytecodePatch(
             println("[$PATCH_NAME] Left out the time line and forward button switches on ${packageMetadata.versionName}: ${problem.message}")
             null
         }
+        // Glass behind a chat's title bar and message box (#866), held by ChatGlassBarsTest.
+        val chatGlass = try {
+            chatGlassHooks()
+        } catch (problem: Exception) {
+            if (packageMetadata.versionName in declaredVersions()) throw problem
+            println("[$PATCH_NAME] Left out the glass title bar and message box on ${packageMetadata.versionName}: ${problem.message}")
+            null
+        }
+        // Visit profile in a held story ring's menu (#866), held by StoryRingMenuTest.
+        val ringMenu = try {
+            StoryRingMenuFingerprint.method to StoryRingMenuFingerprint.classDef
+        } catch (problem: Exception) {
+            if (packageMetadata.versionName in declaredVersions()) throw problem
+            println("[$PATCH_NAME] Left out Visit profile in the story ring menu on ${packageMetadata.versionName}: ${problem.message}")
+            null
+        }
         // Show when messages were seen (#754), held the same way by SeenTimesAnchorsTest.
         val seenTimes = try {
             seenTimeHooks(PATCH_NAME)
@@ -510,6 +526,21 @@ val inboxFilterPatch = bytecodePatch(
             SettingsStatusLoadFingerprint.method.addInstruction(
                 0,
                 "invoke-static {}, Lapp/morphe/extension/tiktok/settings/SettingsStatus;->enableStoryRingColor()V",
+            )
+        }
+
+        if (ringMenu != null) {
+            ringMenu.first.addVisitProfileRow(ringMenu.second)
+            SettingsStatusLoadFingerprint.method.addInstruction(
+                0,
+                "invoke-static {}, Lapp/morphe/extension/tiktok/settings/SettingsStatus;->enableStoryRingMenu()V",
+            )
+        }
+        if (chatGlass != null) {
+            chatGlass.install()
+            SettingsStatusLoadFingerprint.method.addInstruction(
+                0,
+                "invoke-static {}, Lapp/morphe/extension/tiktok/settings/SettingsStatus;->enableChatGlass()V",
             )
         }
 

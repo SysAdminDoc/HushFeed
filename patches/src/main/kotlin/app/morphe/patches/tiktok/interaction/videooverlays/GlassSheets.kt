@@ -11,10 +11,12 @@ import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.patches.tiktok.misc.navigation.branchTargets
 import app.morphe.patches.tiktok.misc.commenttools.VIDEO_SHRINK_ABILITY
 import app.morphe.patches.tiktok.misc.inbox.IN_APP_ALERT_LAYOUT
+import app.morphe.patches.tiktok.shared.returnBooleanWhenOn
 import app.morphe.util.addInstructions
 import app.morphe.util.addInstructionsAtControlFlowLabel
 import app.morphe.util.addInstruction
 import app.morphe.util.getReference
+import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.Method
 import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
@@ -23,6 +25,8 @@ import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 
+/** The rounded card of a TUX dialog. */
+internal const val TUX_CARD = "Lcom/bytedance/tux/widget/RadiusLayout;"
 /** Every TUX sheet's base: the share sheet, a video's long-press menu and the rest. */
 internal const val TUX_BASE_SHEET = "Lcom/bytedance/tux/sheet/BaseSheet;"
 /** The comment sheet's base fragment, which the feed's and an opened video's both extend. */
@@ -220,6 +224,22 @@ internal fun MutableMethod.hookAlertDialog(): Int {
     return 1
 }
 
+/**
+ * The card's answer to "drop this change?", asked with the change's name. TikTok 48.4.2 locks the
+ * look of its newest dialogs once they're painted, and dropped the glass with everything else.
+ */
+internal fun isCardLock(method: Method) = method.returnType == "Z" &&
+    method.parameterTypes.map { it.toString() } == listOf("Ljava/lang/String;") && !method.isStatic() &&
+    method.implementation?.instructions?.firstOrNull()?.let {
+        it.opcode == Opcode.IGET_BOOLEAN && it.getReference<FieldReference>()?.definingClass == method.definingClass
+    } == true
+
+private fun Method.isStatic() = AccessFlags.STATIC.isSet(accessFlags)
+
+/** Lets a background Hushfeed is putting on the card through its lock, and nothing else. */
+internal fun MutableMethod.letGlassOnCard() =
+    returnBooleanWhenOn("Glass sheets and menus", "$GLASS_SHEETS_EXTENSION->dressing()Z", false)
+
 /** The separate banner, TUX warning, photo holder and two long-press implementations are
  * independent. Builds without one keep the existing comment and share sheet hooks. */
 internal fun hookAdditionalGlass(inlineMenu: MutableMethod?, lookup: (String) -> MutableClass?) {
@@ -245,6 +265,8 @@ internal fun hookAdditionalGlass(inlineMenu: MutableMethod?, lookup: (String) ->
             lookup(type)?.takeIf { "Landroid/content/DialogInterface;" in it.interfaces }
                 ?.methods?.forEach { it.hookAlertDialog() }
         }
+
+    lookup(TUX_CARD)?.methods?.singleOrNull(::isCardLock)?.letGlassOnCard()
 
     val holder = lookup(PHOTOS) ?: return
     val page = holder.fields.singleOrNull { it.type == VIEW } ?: return

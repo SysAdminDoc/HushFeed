@@ -4,6 +4,7 @@
  */
 package app.morphe.patches.tiktok.interaction.videooverlays
 
+import app.morphe.BridgeTypeFlow
 import app.morphe.Fixtures
 import app.morphe.takes
 import app.morphe.patcher.util.proxy.mutableTypes.MutableClass
@@ -144,6 +145,28 @@ class GlassSheetsAnchorsTest {
         assertEquals(1, alert.hookAlertDialog())
         assertCall("warning", alert.implementation!!.instructions[3], "tuxSheetShown",
             listOf("Landroid/app/Dialog;"), 0, 1)
+    }
+
+    /** The dialogs' card drops every change once painted, so the glass needs its lock to let it by (#866). */
+    @Test
+    fun theDialogCardsLockLetsGlassThroughAndAnswersEveryoneElse() {
+        Fixtures.forEachDeclared { apk ->
+            val version = Fixtures.versionOf(apk)
+            val card = app.morphe.classesOf(apk).single { it.type == TUX_CARD }
+            val locks = card.methods.filter(::isCardLock)
+            assertEquals("$version: locks on the card", 1, locks.size)
+            val background = card.methods.single { it.name == "setBackground" }.implementation!!.instructions
+            assertTrue("$version: the background asks it", background.any {
+                it.getReference<MethodReference>()?.let { call -> call.name == locks.single().name && call.returnType == "Z" } == true
+            })
+            val patched = MutableMethod(locks.single())
+            patched.letGlassOnCard()
+            assertEquals(version, BridgeTypeFlow.check(locks.single()), BridgeTypeFlow.check(patched))
+            val code = patched.implementation!!.instructions.toList()
+            assertEquals(version, "dressing", code.first().getReference<MethodReference>()?.name)
+            assertEquals(version, locks.single().implementation!!.instructions.map { it.opcode },
+                code.takeLast(locks.single().implementation!!.instructions.count()).map { it.opcode })
+        }
     }
 
     private fun sample(body: String): MutableMethod = MutableMethod(

@@ -62,6 +62,7 @@ public final class InboxPreferenceCategory extends ConditionalPreferenceCategory
                 || SettingsStatus.storyTrayLayoutEnabled
                 || SettingsStatus.followingStoryOrderEnabled
                 || SettingsStatus.storyRingColorEnabled
+                || SettingsStatus.storyRingMenuEnabled
                 || SettingsStatus.chatDeclutterEnabled
                 || SettingsStatus.expandActivityListEnabled
                 || SettingsStatus.bundleActivityLikesEnabled
@@ -339,6 +340,14 @@ public final class InboxPreferenceCategory extends ConditionalPreferenceCategory
                     new String[]{"stock", "tiktok", "blue", "green", "purple", "orange", "teal"})
                     .withNote("The ring around a story you haven't watched yet. Rings around stories you've seen stay gray."));
         }
+        if (SettingsStatus.storyRingMenuEnabled) {
+            addPreference(new TogglePreference(
+                    context,
+                    "Visit profile in the story ring menu",
+                    "Hold a story circle at the top of the Inbox and the menu with Mute starts with Visit profile, which opens that account's profile.",
+                    Settings.STORY_RING_VISIT_PROFILE
+            ));
+        }
         if (SettingsStatus.inboxFilterEnabled || SettingsStatus.hideSuggestedAccountsEnabled) {
         addPreference(new TogglePreference(
                 context,
@@ -474,6 +483,17 @@ public final class InboxPreferenceCategory extends ConditionalPreferenceCategory
                         "Hides the small arrow next to photos, videos and other messages. Hold "
                                 + "a message to forward it.",
                         Settings.HIDE_CHAT_FORWARD_BUTTON
+                ));
+            }
+            if (SettingsStatus.chatGlassEnabled) {
+                addPreference(new TogglePreference(
+                        context,
+                        "Glass title bar and message box",
+                        "Your messages and the wallpaper show through the bar at the top of a chat "
+                                + "and the box you type in, blurred on Android 12 and up. Glass "
+                                + "opacity on the Feed screen page sets how much. Open the chat "
+                                + "again to see it.",
+                        Settings.GLASS_CHAT_BARS
                 ));
             }
             if (SettingsStatus.keepChatPlaceEnabled) {

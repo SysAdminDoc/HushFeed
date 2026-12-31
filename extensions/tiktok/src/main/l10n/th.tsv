@@ -5072,3 +5072,8 @@ Hide the time lines between messages	ซ่อนบรรทัดเวลา�
 Takes out the dates and times TikTok writes in the middle of a chat. Open the chat again to see it. Show message times still puts a time under each message.	เอาวันที่และเวลาที่ TikTok เขียนไว้กลางแชทออก เปิดแชทอีกครั้งเพื่อดูผล ส่วนแสดงเวลาของข้อความยังใส่เวลาไว้ใต้แต่ละข้อความเหมือนเดิม
 Hide the forward button beside messages	ซ่อนปุ่มส่งต่อข้างข้อความ
 Hides the small arrow next to photos, videos and other messages. Hold a message to forward it.	เอาลูกศรเล็ก ๆ ข้างรูปภาพ วิดีโอ และข้อความอื่นออก กดข้อความค้างไว้เพื่อส่งต่อ
+Visit profile	ไปที่โปรไฟล์
+Visit profile in the story ring menu	ไปที่โปรไฟล์ในเมนูวงกลมสตอรี่
+Hold a story circle at the top of the Inbox and the menu with Mute starts with Visit profile, which opens that account's profile.	กดวงกลมสตอรี่ด้านบนของกล่องข้อความค้างไว้ เมนูปิดเสียงจะเริ่มด้วยไปที่โปรไฟล์ ซึ่งเปิดโปรไฟล์ของบัญชีนั้น
+Glass title bar and message box	แถบชื่อและช่องพิมพ์ข้อความแบบกระจก
+Your messages and the wallpaper show through the bar at the top of a chat and the box you type in, blurred on Android 12 and up. Glass opacity on the Feed screen page sets how much. Open the chat again to see it.	ข้อความและวอลเปเปอร์จะมองทะลุแถบด้านบนของแชทและช่องพิมพ์ได้ และเบลอบน Android 12 ขึ้นไป ความทึบของกระจกในหน้าหน้าจอฟีดกำหนดว่าเห็นมากแค่ไหน เปิดแชทอีกครั้งเพื่อดูผล

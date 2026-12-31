@@ -1,0 +1,82 @@
+/*
+ * Copyright 2026 Hushfeed contributors
+ * https://github.com/SysAdminDoc/hushfeed
+ */
+package app.morphe.patches.tiktok.misc.inbox
+
+import app.morphe.patcher.Fingerprint
+import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
+import app.morphe.patcher.patch.PatchException
+import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
+import app.morphe.patcher.util.smali.ExternalLabel
+import app.morphe.util.addInstructionsWithLabels
+import app.morphe.util.getReference
+import com.android.tools.smali.dexlib2.Opcode
+import com.android.tools.smali.dexlib2.iface.ClassDef
+import com.android.tools.smali.dexlib2.iface.Method
+import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.reference.FieldReference
+import com.android.tools.smali.dexlib2.iface.reference.MethodReference
+import com.android.tools.smali.dexlib2.iface.reference.TypeReference
+
+/*
+ * The menu a held story ring opens in the stories tray (#866). It's a TUX dialog whose rows one
+ * lambda adds, all of them mutes, so a row to the profile goes in ahead of them.
+ */
+
+internal const val STORY_RING_HOLD = "Lcom/ss/android/ugc/aweme/skylight/SkylightCellLongClickAbilityImpl;"
+private const val STORY_RING_MENU_EXTENSION = "Lapp/morphe/extension/tiktok/inbox/StoryRingMenu;"
+private const val USER = "Lcom/ss/android/ugc/aweme/profile/model/User;"
+private const val CONTEXT = "Landroid/content/Context;"
+private const val FUNCTION = "Lkotlin/jvm/functions/Function1;"
+private const val CHARS = "Ljava/lang/CharSequence;"
+private const val OBJECT = "Ljava/lang/Object;"
+
+/** What the row needs from TikTok's lambda: the call that adds a row, the account and the screen. */
+internal class StoryRingRows(val add: MethodReference, val user: FieldReference, val context: FieldReference)
+
+internal fun storyRingRows(method: Method, owner: ClassDef): StoryRingRows? {
+    if (method.name != "invoke" || method.returnType != OBJECT || method.parameterTypes.singleOrNull()?.toString() != OBJECT) return null
+    if (owner.fields.none { it.type == STORY_RING_HOLD }) return null
+    val user = owner.fields.singleOrNull { it.type == USER } ?: return null
+    val context = owner.fields.singleOrNull { it.type == CONTEXT } ?: return null
+    val code = method.implementation?.instructions?.toList() ?: return null
+    // The list of rows comes in as the one argument, cast before anything else.
+    val first = code.firstOrNull()?.takeIf { it.opcode == Opcode.CHECK_CAST } ?: return null
+    val argument = method.implementation!!.registerCount - 1
+    if ((first as OneRegisterInstruction).registerA != argument || argument > 15 || argument < 4) return null
+    val rows = first.getReference<TypeReference>()?.type
+    val add = code.mapNotNull { it.getReference<MethodReference>() }.filter {
+        it.definingClass == rows && it.returnType == "V" &&
+            it.parameterTypes.map(CharSequence::toString) == listOf("I", CHARS, FUNCTION)
+    }.distinctBy { it.toString() }.singleOrNull() ?: return null
+    return StoryRingRows(add, user, context)
+}
+
+internal object StoryRingMenuFingerprint : Fingerprint(
+    name = "invoke",
+    returnType = OBJECT,
+    parameters = listOf(OBJECT),
+    custom = { method, owner -> storyRingRows(method, owner) != null },
+)
+
+/** Adds the row before TikTok's own, the way it adds one: 2 is the style of a plain row. */
+internal fun MutableMethod.addVisitProfileRow(owner: ClassDef) {
+    val rows = storyRingRows(this, owner) ?: throw PatchException("the menu of a held story ring no longer adds its rows the way it did")
+    addInstructionsWithLabels(
+        1,
+        """
+            iget-object v0, p0, ${rows.context}
+            iget-object v1, p0, ${rows.user}
+            invoke-static { v0, v1 }, $STORY_RING_MENU_EXTENSION->profileRow($CONTEXT$OBJECT)$CHARS
+            move-result-object v2
+            if-eqz v2, :mutes
+            invoke-static { v0, v1 }, $STORY_RING_MENU_EXTENSION->profileAction($CONTEXT$OBJECT)$OBJECT
+            move-result-object v0
+            check-cast v0, $FUNCTION
+            const/4 v1, 0x2
+            invoke-virtual { p1, v1, v2, v0 }, ${rows.add}
+        """,
+        ExternalLabel("mutes", getInstruction(1)),
+    )
+}

@@ -5069,3 +5069,8 @@ Hide the time lines between messages	Mesajlar arasındaki saat satırlarını gi
 Takes out the dates and times TikTok writes in the middle of a chat. Open the chat again to see it. Show message times still puts a time under each message.	TikTok'un sohbetin ortasına yazdığı tarih ve saatleri kaldırır. Görmek için sohbeti yeniden aç. Mesaj saatlerini göster ayarı her mesajın altına saati koymaya devam eder.
 Hide the forward button beside messages	Mesajların yanındaki iletme düğmesini gizle
 Hides the small arrow next to photos, videos and other messages. Hold a message to forward it.	Fotoğrafların, videoların ve diğer mesajların yanındaki küçük oku kaldırır. İletmek için mesaja basılı tut.
+Visit profile	Profile git
+Visit profile in the story ring menu	Hikaye dairesi menüsünde profile git
+Hold a story circle at the top of the Inbox and the menu with Mute starts with Visit profile, which opens that account's profile.	Gelen Kutusu'nun üstündeki bir hikaye dairesine basılı tut. Sessize alma menüsü, o hesabın profilini açan Profile git ile başlar.
+Glass title bar and message box	Cam başlık çubuğu ve mesaj kutusu
+Your messages and the wallpaper show through the bar at the top of a chat and the box you type in, blurred on Android 12 and up. Glass opacity on the Feed screen page sets how much. Open the chat again to see it.	Mesajların ve duvar kağıdı, sohbetin üstündeki çubuktan ve yazdığın kutudan görünür, Android 12 ve sonraki sürümlerde bulanık olur. Ne kadar görüneceğini Akış ekranı sayfasındaki Cam opaklığı belirler. Görmek için sohbeti yeniden aç.

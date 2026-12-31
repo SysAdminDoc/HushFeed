@@ -194,6 +194,7 @@ public class SettingsStatus {
     public static boolean unreadCountsEnabled = false;
     public static boolean messageTimesEnabled = false;
     public static boolean chatRowsEnabled = false;
+    public static boolean chatGlassEnabled = false;
     public static boolean seenTimesEnabled = false;
     public static boolean keepChatPlaceEnabled = false;
     public static boolean activityLogEnabled = false;
@@ -961,6 +962,11 @@ public class SettingsStatus {
         chatRowsEnabled = true;
     }
 
+    /** Both of a chat's bars and the views TikTok lays under them were found and hooked (#866). */
+    public static void enableChatGlass() {
+        chatGlassEnabled = true;
+    }
+
     /** The Inbox's Seen line and both ways TikTok learns of a read were found and hooked (#754). */
     public static void enableSeenTimes() {
         seenTimesEnabled = true;
@@ -1322,6 +1328,13 @@ public class SettingsStatus {
 
     public static void enableStoryTrayLayout() {
         storyTrayLayoutEnabled = true;
+    }
+
+    /** Hide inbox items found the menu a held story ring opens and hooked its rows (#866). */
+    public static boolean storyRingMenuEnabled = false;
+
+    public static void enableStoryRingMenu() {
+        storyRingMenuEnabled = true;
     }
 
     public static boolean followingStoryOrderEnabled = false;

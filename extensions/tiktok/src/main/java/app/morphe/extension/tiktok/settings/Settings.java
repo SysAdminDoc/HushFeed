@@ -2162,6 +2162,11 @@ public class Settings extends BaseSettings {
      * with what's behind blurred on Android 12 and up (GlassSheets). Read as each sheet lays out.
      */
     public static final BooleanSetting GLASS_SHEETS = new BooleanSetting("glass_sheets", FALSE);
+    /**
+     * Lets a chat's messages scroll under its title bar and message box, which draw as glass (#866,
+     * ChatGlass). TikTok lays a chat out for it as it opens; the glass itself is read on each frame.
+     */
+    public static final BooleanSetting GLASS_CHAT_BARS = new BooleanSetting("glass_chat_bars", FALSE);
 
     /** At 100 the comment sheet keeps TikTok's background or the glass chosen for all sheets. */
     public static final IntegerSetting COMMENT_SHEET_OPACITY =
@@ -2227,7 +2232,8 @@ public class Settings extends BaseSettings {
      * menus follow it too. Read on each draw.
      */
     public static final StringSetting GLASS_OPACITY = new StringSetting(
-            "glass_opacity", "standard", false, Setting.parentsAny(LIQUID_GLASS_BOTTOM_BAR, GLASS_SHEETS));
+            "glass_opacity", "standard", false,
+            Setting.parentsAny(LIQUID_GLASS_BOTTOM_BAR, GLASS_SHEETS, GLASS_CHAT_BARS));
     /**
      * With Floating bottom bar, how tall the pill is: "standard" fills the bar but for a hairline
      * under it and stands 4dp above its top. "compact", "short" and "shorter" are 2, 3.5 and 5dp
@@ -2419,6 +2425,9 @@ public class Settings extends BaseSettings {
     /** The upload and close friends prompts after the last full-screen story (#449). */
     public static final BooleanSetting HIDE_STORY_UPLOAD_CARD =
             new BooleanSetting("hide_story_upload_card", FALSE);
+    /** A row to the account's profile in the menu a held story ring opens (#866). See StoryRingMenu. */
+    public static final BooleanSetting STORY_RING_VISIT_PROFILE =
+            new BooleanSetting("story_ring_visit_profile", FALSE);
     /** What the Inbox and Following stories trays show: stories and LIVEs, stories only or LIVEs only (#449). */
     public static final StringSetting STORY_TRAY_SHOWS = new StringSetting("story_tray_shows", "all");
     /** Sort the story circles above Following by each account's latest story (#738). */

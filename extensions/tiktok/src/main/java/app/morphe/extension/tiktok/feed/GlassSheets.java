@@ -188,6 +188,28 @@ public final class GlassSheets {
         pageMenuHooked = true;
     }
 
+    /** True while Hushfeed writes a sheet's background, which a card with its look locked lets through. */
+    private static boolean dressing;
+
+    /**
+     * Asked by TUX's RadiusLayout before it drops a background. TikTok 48.4.2 locks the look of its
+     * newest dialogs' card once it's painted ("Do not restyle the dialog's views"), so the menu
+     * behind a held story ring and the block warning kept their solid card over a blurred screen
+     * (#866).
+     */
+    public static boolean dressing() {
+        return dressing;
+    }
+
+    private static void putBackground(View surface, Drawable background) {
+        dressing = true;
+        try {
+            surface.setBackground(background);
+        } finally {
+            dressing = false;
+        }
+    }
+
     /** Runs after the markers above: a hook this build didn't take shows as missing once the switch is on. */
     public static void checkHooks() {
         hooksChecked = true;
@@ -843,7 +865,7 @@ public final class GlassSheets {
                 sheet.glass = state.newDrawable(surface.getResources()).mutate();
                 sheet.surface = new WeakReference<>(surface);
                 sheet.dressings++;
-                surface.setBackground(sheet.glass);
+                putBackground(surface, sheet.glass);
             }
         }
         if (!faced) {
@@ -913,7 +935,7 @@ public final class GlassSheets {
         };
         sheet.surface = new WeakReference<>(surface);
         sheet.dressings++;
-        surface.setBackground(glass);
+        putBackground(surface, glass);
         HookStatus.bound(FAMILY, sheet.kind + (plain ? " see-through" : " glass"));
     }
 
@@ -967,7 +989,7 @@ public final class GlassSheets {
                 sheet.glass.setAlpha(nativeAlpha(sheet));
             } else {
                 if (sheet.face != null && sheet.face.plain) sheet.face.handBack(sheet.original);
-                surface.setBackground(sheet.original);
+                putBackground(surface, sheet.original);
             }
         }
         forget(sheet);
@@ -1549,7 +1571,7 @@ public final class GlassSheets {
         return false;
     }
 
-    private static float density(View view) {
+    static float density(View view) {
         return view.getResources().getDisplayMetrics().density;
     }
 

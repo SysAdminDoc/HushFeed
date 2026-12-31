@@ -1261,7 +1261,7 @@ final class GlassVideoBlur {
      * times smaller than the pill ({@link #shrink}) that is stretched back over it.
      */
     @android.annotation.TargetApi(31)
-    private static final class Painter {
+    static final class Painter {
         /**
          * The strip at the pill's own size: {@link #small} stretched, with no layer of its own
          * except for a copy of the whole screen, which gets {@link #softenPx}'s blur.

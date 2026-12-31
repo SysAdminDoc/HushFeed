@@ -4387,3 +4387,8 @@ Hide the time lines between messages,Sembunyikan baris waktu di antara pesan
 Takes out the dates and times TikTok writes in the middle of a chat. Open the chat again to see it. Show message times still puts a time under each message.,Menghapus tanggal dan jam yang ditulis TikTok di tengah chat. Buka lagi chatnya untuk melihat hasilnya. Tampilkan waktu pesan tetap menaruh waktu di bawah setiap pesan.
 Hide the forward button beside messages,Sembunyikan tombol teruskan di samping pesan
 "Hides the small arrow next to photos, videos and other messages. Hold a message to forward it.","Menghilangkan panah kecil di samping foto, video, dan pesan lain. Tahan pesan untuk meneruskannya."
+Visit profile,Kunjungi profil
+Visit profile in the story ring menu,Kunjungi profil di menu lingkaran Story
+"Hold a story circle at the top of the Inbox and the menu with Mute starts with Visit profile, which opens that account's profile.","Tahan lingkaran Story di bagian atas Kotak Masuk, dan menu bisukan diawali dengan Kunjungi profil yang membuka profil akun itu."
+Glass title bar and message box,Bilah judul dan kotak pesan kaca
+"Your messages and the wallpaper show through the bar at the top of a chat and the box you type in, blurred on Android 12 and up. Glass opacity on the Feed screen page sets how much. Open the chat again to see it.","Pesan dan wallpaper terlihat menembus bilah di atas chat dan kotak tempat Anda mengetik, buram di Android 12 ke atas. Kepekatan kaca di halaman Layar feed mengatur seberapa jelas. Buka lagi chatnya untuk melihat hasilnya."

@@ -656,6 +656,8 @@
       "show_message_times",
       "hide_chat_time_lines",
       "hide_chat_forward_button",
+      "glass_chat_bars",
+      "story_ring_visit_profile",
       "show_seen_times",
       "say_when_blocked",
       "keep_chat_place"
@@ -3445,6 +3447,12 @@
       "key": "glass_blur_strength",
       "type": "string",
       "default": "standard"
+    },
+    "glass_chat_bars": {
+      "field": "GLASS_CHAT_BARS",
+      "key": "glass_chat_bars",
+      "type": "boolean",
+      "default": false
     },
     "glass_corners": {
       "field": "GLASS_CORNERS",
@@ -7327,6 +7335,12 @@
       "key": "story_ring_color",
       "type": "string",
       "default": "stock"
+    },
+    "story_ring_visit_profile": {
+      "field": "STORY_RING_VISIT_PROFILE",
+      "key": "story_ring_visit_profile",
+      "type": "boolean",
+      "default": false
     },
     "story_seekbar": {
       "field": "STORY_SEEKBAR",

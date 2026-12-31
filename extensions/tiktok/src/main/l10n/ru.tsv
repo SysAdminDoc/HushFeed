@@ -5330,3 +5330,8 @@ Hide the time lines between messages	Скрывать строки со врем
 Takes out the dates and times TikTok writes in the middle of a chat. Open the chat again to see it. Show message times still puts a time under each message.	Убирает даты и время, которые TikTok пишет посреди чата. Откройте чат заново, чтобы увидеть изменение. «Показывать время сообщений» по-прежнему ставит время под каждым сообщением.
 Hide the forward button beside messages	Скрывать кнопку пересылки рядом с сообщениями
 Hides the small arrow next to photos, videos and other messages. Hold a message to forward it.	Убирает маленькую стрелку рядом с фото, видео и другими сообщениями. Чтобы переслать сообщение, удерживайте его.
+Visit profile	Перейти в профиль
+Visit profile in the story ring menu	Переход в профиль в меню кружка истории
+Hold a story circle at the top of the Inbox and the menu with Mute starts with Visit profile, which opens that account's profile.	Удерживайте кружок истории вверху «Входящих»: меню отключения уведомлений начнётся с пункта «Перейти в профиль», который открывает профиль этого аккаунта.
+Glass title bar and message box	Стеклянные заголовок чата и поле ввода
+Your messages and the wallpaper show through the bar at the top of a chat and the box you type in, blurred on Android 12 and up. Glass opacity on the Feed screen page sets how much. Open the chat again to see it.	Сообщения и обои просвечивают через панель вверху чата и поле ввода, а начиная с Android 12 ещё и размываются. Насколько сильно, задаёт «Прозрачность стекла» на странице «Экран ленты». Откройте чат заново, чтобы увидеть изменение.

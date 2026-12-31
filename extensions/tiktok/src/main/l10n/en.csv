@@ -1264,6 +1264,7 @@ Glass feed tabs,Glass feed tabs
 Glass lens on the current tab,Glass lens on the current tab
 Glass opacity,Glass opacity
 Glass sheets and menus,Glass sheets and menus
+Glass title bar and message box,Glass title bar and message box
 Go to Following,Go to Following
 Go to For You,Go to For You
 Go to the screen. Recording in %1$d seconds.,Go to the screen. Recording in %1$d seconds.
@@ -1648,6 +1649,7 @@ Hold a comment to share,Hold a comment to share
 Hold a gate to choose several,Hold a gate to choose several
 Hold a photo story,Hold a photo story
 "Hold a photo, video or voice message to save it. Disappearing messages stay private.","Hold a photo, video or voice message to save it. Disappearing messages stay private."
+"Hold a story circle at the top of the Inbox and the menu with Mute starts with Visit profile, which opens that account's profile.","Hold a story circle at the top of the Inbox and the menu with Mute starts with Visit profile, which opens that account's profile."
 Hold again to repost,Hold again to repost
 Hold for the menu in landscape,Hold for the menu in landscape
 Hold saves with,Hold saves with
@@ -4196,6 +4198,8 @@ Views an hour since posting: %1$s,Views an hour since posting: %1$s
 Views in the last day: %1$s,Views in the last day: %1$s
 Views range,Views range
 "Views: %1$s, likes: %2$s","Views: %1$s, likes: %2$s"
+Visit profile,Visit profile
+Visit profile in the story ring menu,Visit profile in the story ring menu
 Visual search,Visual search
 Visual search on paused videos,Visual search on paused videos
 Volume,Volume
@@ -4334,6 +4338,7 @@ Your handle,Your handle
 "Your handle and TikTok name are on the list already. Add other names people call you, separated by commas.","Your handle and TikTok name are on the list already. Add other names people call you, separated by commas."
 Your icon,Your icon
 "Your key for the service picked above. It isn't shown, logged or put in a backup.","Your key for the service picked above. It isn't shown, logged or put in a backup."
+"Your messages and the wallpaper show through the bar at the top of a chat and the box you type in, blurred on Android 12 and up. Glass opacity on the Feed screen page sets how much. Open the chat again to see it.","Your messages and the wallpaper show through the bar at the top of a chat and the box you type in, blurred on Android 12 and up. Glass opacity on the Feed screen page sets how much. Open the chat again to see it."
 Your name came up in a LIVE,Your name came up in a LIVE
 "Your network proxy was kept, since a backup can't change it","Your network proxy was kept, since a backup can't change it"
 "Your operator's name, like T-Mobile.","Your operator's name, like T-Mobile."

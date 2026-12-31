@@ -44,14 +44,15 @@ public class LiteFeedOverlaysTest {
         return new BooleanSetting[]{
                 Settings.HIDE_RAIL_FOLLOW, Settings.HIDE_RAIL_LIKE, Settings.HIDE_RAIL_COMMENTS,
                 Settings.HIDE_RAIL_FAVOURITE, Settings.HIDE_RAIL_SHARE, Settings.HIDE_RAIL_MUSIC,
-                Settings.HIDE_RAIL_COUNTS, Settings.HIDE_FEED_CAPTION, Settings.HIDE_BOTTOM_SEARCH_BAR
+                Settings.HIDE_RAIL_COUNTS, Settings.HIDE_FEED_CAPTION, Settings.HIDE_BOTTOM_SEARCH_BAR,
+                Settings.HIDE_DETAIL_COMMENT_BAR, Settings.LITE_FAVORITES_FOR_SAVE
         };
     }
 
     private BooleanSetting[] switches;
     private Context context;
     private FrameLayout cell;
-    private View avatar, like, comment, favorite, share, disc, caption, search;
+    private View avatar, like, comment, favorite, save, share, disc, caption, search;
     private TextView likeCount, commentCount;
 
     @Before
@@ -66,6 +67,7 @@ public class LiteFeedOverlaysTest {
         LiteFeedOverlays.resolveForTests(main, LiteFeedOverlays.LIKE_ID, 0x7f0900fc);
         LiteFeedOverlays.resolveForTests(main, LiteFeedOverlays.COMMENT_ID, 0x7f0900d7);
         LiteFeedOverlays.resolveForTests(module, LiteFeedOverlays.FAVORITE_ID, 0x790a0241);
+        LiteFeedOverlays.resolveForTests(module, LiteFeedOverlays.SAVE_ID, 0x790a0242);
         LiteFeedOverlays.resolveForTests(module, LiteFeedOverlays.SHARE_ID, 0x790a0444);
         LiteFeedOverlays.resolveForTests(module, LiteFeedOverlays.MUSIC_DISC_ID, 0x790a07cc);
         LiteFeedOverlays.resolveForTests(module, LiteFeedOverlays.COUNT_ID, 0x790a0284);
@@ -84,6 +86,7 @@ public class LiteFeedOverlaysTest {
         commentCount = new TextView(context);
         comment = button(rail, 0x7f0900d7, commentCount);
         favorite = button(rail, 0x790a0241, new TextView(context));
+        save = button(rail, 0x790a0242, new TextView(context));
         share = button(rail, 0x790a0444, new TextView(context));
         disc = button(rail, 0x790a07cc, null);
         caption = new TextView(context);
@@ -137,6 +140,51 @@ public class LiteFeedOverlaysTest {
             LiteFeedOverlays.apply(cell);
             assertShown(switches[i].key + " off again", buttons[i], true);
         }
+    }
+
+    /** Lite puts one of the two in the column, by account, and one switch takes either (#860). */
+    @Test
+    public void saveGoesWithTheFavoritesSwitch() {
+        favorite.setVisibility(View.GONE);
+        Settings.HIDE_RAIL_FAVOURITE.save(true);
+        LiteFeedOverlays.apply(cell);
+        assertShown("the Save button", save, false);
+        Settings.HIDE_RAIL_FAVOURITE.save(false);
+        LiteFeedOverlays.apply(cell);
+        assertShown("the Save button", save, true);
+        assertShown("Favorites, which Lite hadn't shown", favorite, false);
+    }
+
+    @Test
+    public void favoritesTakeSavesPlaceOnlyWithTheSwitchOn() {
+        for (int mode = 0; mode <= 5; mode++) assertEquals(mode, LiteFeedOverlays.saveMode(mode));
+        Settings.LITE_FAVORITES_FOR_SAVE.save(true);
+        int[] answered = {0, 1, 3, 3, 3, 5};
+        for (int mode = 0; mode <= 5; mode++) {
+            assertEquals("mode " + mode, answered[mode], LiteFeedOverlays.saveMode(mode));
+        }
+    }
+
+    @Test
+    public void theCommentBarGoesAgainEachTimeLiteShowsItAndComesBackWithTheSwitchOff() {
+        LinearLayout bar = new LinearLayout(context);
+        LiteFeedOverlays.commentBar(bar);
+        assertShown("the bar with the switch off", bar, true);
+        Settings.HIDE_DETAIL_COMMENT_BAR.save(true);
+        LiteFeedOverlays.commentBar(bar);
+        assertShown("the bar as Lite makes it", bar, false);
+
+        // The video allows comments, so Lite shows the bar and lays it out.
+        bar.setVisibility(View.VISIBLE);
+        bar.measure(View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(150, View.MeasureSpec.EXACTLY));
+        bar.layout(0, 0, 1080, 150);
+        assertShown("the bar after Lite showed it", bar, false);
+
+        Settings.HIDE_DETAIL_COMMENT_BAR.save(false);
+        bar.layout(0, 0, 1080, 160);
+        assertShown("the bar with the switch off again", bar, true);
+        LiteFeedOverlays.commentBar(null);
     }
 
     @Test

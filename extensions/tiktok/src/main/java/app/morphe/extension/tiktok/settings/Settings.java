@@ -2308,6 +2308,10 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting HIDE_RAIL_LIKE = new BooleanSetting("hide_rail_like", FALSE);
     public static final BooleanSetting HIDE_RAIL_COMMENTS = new BooleanSetting("hide_rail_comments", FALSE);
     public static final BooleanSetting HIDE_RAIL_FAVOURITE = new BooleanSetting("hide_rail_favourite", FALSE);
+    /** TikTok Lite: Favorites in the right column where Lite's server put Save (#860, LiteFeedOverlays). */
+    public static final BooleanSetting LITE_FAVORITES_FOR_SAVE = new BooleanSetting("lite_favorites_for_save", FALSE, true);
+    /** TikTok Lite: the Explore tab in the bottom bar opens search instead (#860, LiteSearchTab). */
+    public static final BooleanSetting LITE_SEARCH_TAB = new BooleanSetting("lite_search_tab", FALSE, true);
     public static final BooleanSetting HIDE_RAIL_MUSIC = new BooleanSetting("hide_rail_music", FALSE);
     public static final BooleanSetting HIDE_RAIL_SHARE = new BooleanSetting("hide_rail_share", FALSE);
     public static final BooleanSetting HIDE_RAIL_COUNTS = new BooleanSetting("hide_rail_counts", FALSE);

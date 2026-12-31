@@ -316,7 +316,8 @@ val feedTabNavigationPatch = bytecodePatch(
     description = "Lets you hide feed and bottom tabs you don't use, put Discover, Community or Shop in the " +
         "bottom bar and Friends in the top tabs, rename the bottom tabs, pick the bottom bar's icons and height, " +
         "choose the tab TikTok opens on, stop For You reloading when you tap Home and hold " +
-        "Profile to open your Watch history. In TikTok Lite, it can hide feed and bottom tabs. Starts off, " +
+        "Profile to open your Watch history. In TikTok Lite, it can hide feed and bottom tabs and put " +
+        "Search in place of Explore. Starts off, " +
         "except holding Home to open Hushfeed settings. Find it in Hushfeed settings > Feed tabs.",
     default = true,
 ) {
@@ -328,9 +329,11 @@ val feedTabNavigationPatch = bytecodePatch(
     execute {
         // TikTok Lite (#629) has its own two tab lists and none of the hooks below: both lists go
         // through the same filter and switches as TikTok's, with For You, Home and Me kept.
+        // Its Explore tab can open search instead (#860).
         if (isTikTokLite(packageMetadata.packageName)) {
             LiteTopTabsFingerprint.method.filterLiteTopTabs()
             LiteBottomTabsFingerprint.method.filterLiteBottomTabs()
+            hookLiteSearchTab()
             SettingsStatusLoadFingerprint.method.addInstruction(
                 0,
                 "invoke-static {}, Lapp/morphe/extension/tiktok/settings/SettingsStatus;->enableLiteFeedTabs()V",

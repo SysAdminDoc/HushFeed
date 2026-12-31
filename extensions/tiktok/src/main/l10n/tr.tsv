@@ -679,7 +679,7 @@ Hide the Full screen button	Tam ekran düğmesini gizle
 Hide the Full screen button over videos. Playback and automatic rotation keep working as before.	Videoların üzerindeki Tam ekran düğmesini gizle. Oynatma ve otomatik döndürme eskisi gibi çalışmaya devam eder.
 Hide the Inbox search button	Gelen Kutusu arama düğmesini gizle
 Hide the LIVE button	CANLI düğmesini gizle
-Hide the LIVE button in the top left corner of the feed.	Akışın sol üst köşesindeki CANLI düğmesini gizle.
+Hide the LIVE button at the top of the feed.	Akışın üstündeki CANLI düğmesini gizle.
 Hide the side menu button	Yan menü düğmesini gizle
 Hide the button at the top left of the feed that opens TikTok's side menu, with Your orders, TikTok Minis and more.	Akışın sol üst köşesinde TikTok'un yan menüsünü açan düğmeyi gizle. Menüde Siparişlerin, TikTok Minis ve daha fazlası var.
 The Message requests row leaves the Inbox. Requests keep arriving and wait there until you turn this off.	Mesaj istekleri satırı Gelen Kutusu'ndan kalkar. İstekler gelmeye devam eder ve sen bunu kapatana kadar orada bekler.
@@ -5074,3 +5074,9 @@ Visit profile in the story ring menu	Hikaye dairesi menüsünde profile git
 Hold a story circle at the top of the Inbox and the menu with Mute starts with Visit profile, which opens that account's profile.	Gelen Kutusu'nun üstündeki bir hikaye dairesine basılı tut. Sessize alma menüsü, o hesabın profilini açan Profile git ile başlar.
 Glass title bar and message box	Cam başlık çubuğu ve mesaj kutusu
 Your messages and the wallpaper show through the bar at the top of a chat and the box you type in, blurred on Android 12 and up. Glass opacity on the Feed screen page sets how much. Open the chat again to see it.	Mesajların ve duvar kağıdı, sohbetin üstündeki çubuktan ve yazdığın kutudan görünür, Android 12 ve sonraki sürümlerde bulanık olur. Ne kadar görüneceğini Akış ekranı sayfasındaki Cam opaklığı belirler. Görmek için sohbeti yeniden aç.
+Favorites or Save	Favoriler veya Kaydet
+Favorites in place of Save	Kaydet yerine Favoriler
+TikTok Lite gives some accounts a Save button in the right column, for watching offline, where others have Favorites. With this on you get Favorites there, and Save moves to the share menu. Restart TikTok to see the change.	TikTok Lite bazı hesaplara sağ sütunda çevrimdışı izlemek için Kaydet düğmesi verir, diğerlerinde orada Favoriler olur. Bu açıkken orada Favoriler olur, Kaydet ise paylaşma menüsüne geçer. Değişikliği görmek için TikTok'u yeniden başlat.
+Hide the Add comment bar under videos you open from a profile, its reposts or a chat. The video keeps its size, so the strip under it stays empty. The comment button on the right still opens comments.	Bir profilden, onun yeniden paylaşımlarından veya bir sohbetten açtığın videoların altındaki yorum yazma çubuğunu gizle. Video boyutunu korur, bu yüzden altındaki şerit boş kalır. Sağdaki yorum düğmesi yorumları açmaya devam eder.
+Search in place of Explore	Keşfet yerine Arama
+The Explore tab in the bottom bar turns into Search, and a tap opens the same page as the magnifier at the top.	Alt çubuktaki Keşfet sekmesi Arama olur ve dokunduğunda üstteki büyüteçle aynı sayfa açılır.

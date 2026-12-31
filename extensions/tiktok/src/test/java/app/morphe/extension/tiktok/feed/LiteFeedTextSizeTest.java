@@ -82,6 +82,26 @@ public class LiteFeedTextSizeTest {
         }
     }
 
+    /** Lite lays a photo post's caption out with a paint of its own, off the main thread. */
+    @Test public void aPhotoCaptionsPaintAndItsLineHeightTakeTheSize() {
+        try (var owner = Robolectric.buildActivity(Activity.class).setup()) {
+            Activity activity = owner.get();
+            android.text.TextPaint paint = new android.text.TextPaint();
+            paint.setTextSize(px(activity, 15));
+            assertEquals(20, LiteFeedTextSize.photoCaption(paint, 20));
+            assertEquals(px(activity, 15), paint.getTextSize(), 0.001f);
+
+            Settings.FEED_DESCRIPTION_TEXT_SIZE.save(30);
+            LiteFeedTextSize.photoFont(paint);
+            assertEquals(px(activity, 30), paint.getTextSize(), 0.001f);
+            // Lite gives the paint its font again before it lays the text out.
+            paint.setTextSize(px(activity, 15));
+            assertEquals(40, LiteFeedTextSize.photoCaption(paint, 20));
+            assertEquals(px(activity, 30), paint.getTextSize(), 0.001f);
+            assertEquals(20, LiteFeedTextSize.photoCaption(null, 20));
+        }
+    }
+
     @Test public void aSizeLiteWritesOverOursIsTheOneGivenBack() {
         try (var owner = Robolectric.buildActivity(Activity.class).setup()) {
             Activity activity = owner.get();

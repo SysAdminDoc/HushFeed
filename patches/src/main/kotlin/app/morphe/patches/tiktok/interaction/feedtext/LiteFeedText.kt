@@ -8,13 +8,18 @@ import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.fieldAccess
 import app.morphe.patcher.methodCall
 import app.morphe.patcher.patch.PatchException
+import app.morphe.patcher.patch.classDefByOrNull
+import app.morphe.patcher.patch.mutableClassDefBy
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.patches.tiktok.interaction.publishdate.liteAuthorRow
 import app.morphe.util.addInstructions
 import app.morphe.util.addInstructionsAtControlFlowLabel
+import app.morphe.util.findMutableMethodOf
 import app.morphe.util.getReference
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
+import com.android.tools.smali.dexlib2.iface.ClassDef
+import com.android.tools.smali.dexlib2.iface.Method
 import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.Instruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
@@ -25,6 +30,8 @@ import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 internal const val LITE_FEED_TEXT = "Lapp/morphe/extension/tiktok/feed/LiteFeedTextSize;"
 private const val LITE_TEXT_WHAT = "Feed text sizes on TikTok Lite"
 private const val TEXT_VIEW = "Landroid/widget/TextView;"
+private const val TEXT_PAINT = "Landroid/text/TextPaint;"
+private const val TEXT_LAYOUT = "Landroid/text/Layout;"
 
 /**
  * TikTok Lite's caption bind on its feed cell's description (`LX/G4I;->LJJZ(Aweme)V` on 47.8.2,
@@ -184,12 +191,111 @@ internal fun liteCaptionBind(): MutableMethod {
         ?: throw PatchException("$LITE_TEXT_WHAT: expected one caption bind in TikTok Lite, found ${found.size}.")
 }
 
-/** Resolves both of Lite's views before writing either hook. */
+/**
+ * TikTok Lite's photo post caption (`LX/DDs;->LCCII` on 47.8.2, #860): it measures the More label
+ * beside the folded text, then lays the whole text and the folded one out with a builder of
+ * Lite's, and answers the pair. The view only draws the finished lines, so there's no text view
+ * to size. Lite's video cell takes this route too once its server turns on new_video_desc_view.
+ */
+internal object LitePhotoCaptionFingerprint : Fingerprint(
+    returnType = "Lkotlin/Pair;",
+    parameters = listOf("L", "Lcom/bytedance/tux/input/TuxTextView;", "F"),
+    filters = listOf(
+        methodCall(name = "measureText", parameters = listOf("Ljava/lang/String;"), returnType = "F"),
+        methodCall(parameters = listOf(), returnType = TEXT_LAYOUT),
+    ),
+)
+
+/** A call that gives a text paint one of Lite's fonts, its size included: the paint is in [paint]. */
+internal class LitePaintFont(val index: Int, val paint: Int)
+
+/** Each place [method] gives one of Lite's own text paints a font by number. */
+internal fun litePaintFonts(method: Method, isTextPaint: (String) -> Boolean): List<LitePaintFont> =
+    method.implementation!!.instructions.toList().withIndex().mapNotNull { (index, instruction) ->
+        if (instruction.opcode != Opcode.INVOKE_VIRTUAL) return@mapNotNull null
+        val call = instruction.getReference<MethodReference>() ?: return@mapNotNull null
+        if (call.returnType != "V" || call.parameterTypes.map(CharSequence::toString) != listOf("I") ||
+            !isTextPaint(call.definingClass)
+        ) return@mapNotNull null
+        LitePaintFont(index, (instruction as FiveRegisterInstruction).registerC)
+    }
+
+/** The builder class Lite's photo caption lays its text out with. */
+internal fun litePhotoTextBuilder(fold: Method): String {
+    val builders = fold.implementation!!.instructions.mapNotNull { it.getReference<MethodReference>() }
+        .filter { it.returnType == TEXT_LAYOUT && it.parameterTypes.isEmpty() }
+        .map { it.definingClass }.distinct()
+    return builders.singleOrNull()
+        ?: throw PatchException("$LITE_TEXT_WHAT: expected one text builder in Lite's photo caption, found $builders.")
+}
+
+/** The builder's one method that gives its paint the font and builds the lines. */
+internal fun litePhotoTextBuild(builder: ClassDef, isTextPaint: (String) -> Boolean): Method {
+    val builds = builder.methods.filter {
+        it.returnType == TEXT_LAYOUT && it.parameterTypes.isEmpty() && it.implementation != null &&
+            litePaintFonts(it, isTextPaint).isNotEmpty()
+    }
+    return builds.singleOrNull()
+        ?: throw PatchException("$LITE_TEXT_WHAT: expected one method to lay out Lite's photo caption, found ${builds.size}.")
+}
+
+/** The builder reads the height for its lines right after it sets the font: the read's index and register. */
+internal fun litePhotoLineHeight(build: Method, font: LitePaintFont): Pair<Int, Int> {
+    val code = build.implementation!!.instructions.toList()
+    val index = (font.index + 1..font.index + 3).firstOrNull {
+        code.getOrNull(it)?.opcode == Opcode.IGET && code[it].getReference<FieldReference>()?.type == "I"
+    } ?: throw PatchException("$LITE_TEXT_WHAT: Lite's photo caption no longer reads its line height after its font.")
+    val height = (code[index] as TwoRegisterInstruction).registerA
+    if (height > 15 || font.paint > 15 || height == font.paint) {
+        throw PatchException("$LITE_TEXT_WHAT: Lite's photo caption line height is out of reach.")
+    }
+    return index to height
+}
+
+/** Sizes the paint after each font the caption gives it, last first, so Lite's own measuring fits. */
+internal fun MutableMethod.hookLitePhotoFonts(fonts: List<LitePaintFont>) {
+    fonts.sortedByDescending { it.index }.forEach { font ->
+        addInstructions(
+            font.index + 1,
+            "invoke-static/range { v${font.paint} .. v${font.paint} }, $LITE_FEED_TEXT->photoFont(${TEXT_PAINT})V",
+        )
+    }
+}
+
+/** Sizes the paint the lines are built with, and grows their height with it. */
+internal fun MutableMethod.hookLitePhotoBuild(font: LitePaintFont) {
+    val (index, height) = litePhotoLineHeight(this, font)
+    addInstructions(
+        index + 1,
+        """
+            invoke-static { v${font.paint}, v$height }, $LITE_FEED_TEXT->photoCaption(${TEXT_PAINT}I)I
+            move-result v$height
+        """,
+    )
+}
+
+/** Lite's photo caption gives its paint a font twice: for the whole text and for the folded one. */
+internal const val LITE_PHOTO_FONTS = 2
+
+/** Resolves every one of Lite's views before writing any hook. */
 internal fun installLiteFeedText() {
     val caption = liteCaptionBind()
     val row = liteAuthorRow()
     val captionSites = planLiteCaptionSize(caption)
     val authorSite = planLiteAuthorSize(row)
+    val isTextPaint = { type: String -> classDefByOrNull(type)?.superclass == TEXT_PAINT }
+    val fold = LitePhotoCaptionFingerprint.method
+    val fonts = litePaintFonts(fold, isTextPaint)
+    if (fonts.size != LITE_PHOTO_FONTS) {
+        throw PatchException("$LITE_TEXT_WHAT: expected $LITE_PHOTO_FONTS fonts in Lite's photo caption, found ${fonts.size}.")
+    }
+    val builder = mutableClassDefBy(litePhotoTextBuilder(fold))
+    val build = builder.findMutableMethodOf(litePhotoTextBuild(builder, isTextPaint))
+    val buildFont = litePaintFonts(build, isTextPaint).single()
+    litePhotoLineHeight(build, buildFont)
+
     caption.hookLiteCaptionSize(captionSites)
     row.hookLiteAuthorSize(authorSite)
+    fold.hookLitePhotoFonts(fonts)
+    build.hookLitePhotoBuild(buildFont)
 }

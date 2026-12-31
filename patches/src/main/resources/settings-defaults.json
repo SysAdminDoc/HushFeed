@@ -457,6 +457,7 @@
       "bottom_navigation",
       "bottom_navigation_tabs",
       "bottom_navigation_block_new_tabs",
+      "lite_search_tab",
       "discover_bottom_tab",
       "friends_top_tab",
       "community_bottom_tab",
@@ -773,6 +774,7 @@
       "hide_rail_like",
       "hide_rail_comments",
       "hide_rail_favourite",
+      "lite_favorites_for_save",
       "hide_rail_music",
       "hide_rail_share",
       "hide_rail_counts",
@@ -5295,6 +5297,18 @@
     "lite_dark_mode": {
       "field": "LITE_DARK_MODE",
       "key": "lite_dark_mode",
+      "type": "boolean",
+      "default": false
+    },
+    "lite_favorites_for_save": {
+      "field": "LITE_FAVORITES_FOR_SAVE",
+      "key": "lite_favorites_for_save",
+      "type": "boolean",
+      "default": false
+    },
+    "lite_search_tab": {
+      "field": "LITE_SEARCH_TAB",
+      "key": "lite_search_tab",
       "type": "boolean",
       "default": false
     },

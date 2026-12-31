@@ -925,7 +925,7 @@ Help Center,Trung tâm trợ giúp
 Hide the Inbox search button,Ẩn nút tìm kiếm trong Hộp thư đến
 Hide the LIVE bubble,Ẩn bong bóng LIVE
 Hide the LIVE button,Ẩn nút LIVE
-Hide the LIVE button in the top left corner of the feed.,Ẩn nút LIVE ở góc trên bên trái của bảng tin.
+Hide the LIVE button at the top of the feed.,Ẩn nút LIVE ở đầu bảng tin.
 Hide the LIVE row on Following,Ẩn hàng LIVE trên mục Đang theo dõi
 Hide the Products block and product cards in search results.,Ẩn khối Sản phẩm và thẻ sản phẩm trong kết quả tìm kiếm.
 Hide the Report button on videos,Ẩn nút Báo cáo trên video
@@ -4390,3 +4390,9 @@ Visit profile in the story ring menu,Ghé hồ sơ trong menu vòng tròn tin
 "Hold a story circle at the top of the Inbox and the menu with Mute starts with Visit profile, which opens that account's profile.","Nhấn giữ một vòng tròn tin ở đầu Hộp thư, menu tắt tiếng sẽ bắt đầu bằng Ghé hồ sơ để mở hồ sơ của tài khoản đó."
 Glass title bar and message box,Thanh tiêu đề và ô nhập tin nhắn dạng kính
 "Your messages and the wallpaper show through the bar at the top of a chat and the box you type in, blurred on Android 12 and up. Glass opacity on the Feed screen page sets how much. Open the chat again to see it.","Tin nhắn và hình nền hiện qua thanh ở đầu cuộc trò chuyện và ô bạn gõ, được làm mờ trên Android 12 trở lên. Độ đục của kính ở trang Màn hình bảng tin đặt mức nhìn thấy. Mở lại cuộc trò chuyện để thấy thay đổi."
+Favorites or Save,Yêu thích hoặc Lưu
+Favorites in place of Save,Yêu thích thay cho Lưu
+"TikTok Lite gives some accounts a Save button in the right column, for watching offline, where others have Favorites. With this on you get Favorites there, and Save moves to the share menu. Restart TikTok to see the change.","TikTok Lite cho một số tài khoản nút Lưu ở cột bên phải để xem ngoại tuyến, còn tài khoản khác có Yêu thích ở đó. Khi bật, bạn có Yêu thích ở đó và Lưu chuyển sang menu chia sẻ. Khởi động lại TikTok để thấy thay đổi."
+"Hide the Add comment bar under videos you open from a profile, its reposts or a chat. The video keeps its size, so the strip under it stays empty. The comment button on the right still opens comments.","Ẩn thanh Thêm bình luận dưới các video mở từ trang cá nhân, bài đăng lại của họ hoặc cuộc trò chuyện. Video giữ nguyên kích thước nên dải bên dưới vẫn trống. Nút bình luận ở bên phải vẫn mở phần bình luận bình thường."
+Search in place of Explore,Tìm kiếm thay cho Khám phá
+"The Explore tab in the bottom bar turns into Search, and a tap opens the same page as the magnifier at the top.","Thẻ Khám phá ở thanh dưới trở thành Tìm kiếm, và một lần chạm sẽ mở cùng trang với biểu tượng kính lúp ở trên cùng."

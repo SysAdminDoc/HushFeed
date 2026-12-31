@@ -17,6 +17,7 @@ import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.Instruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.RegisterRangeInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
@@ -121,6 +122,52 @@ class LiteFeedTextTest {
         }
         assertEquals(stock.map { kind(it) }, kept.map { kind(code[it]) })
         assertEquals(before, BridgeTypeFlow.check(method).map { it.message })
+    }
+
+    @Test
+    fun `a photo caption's paint is sized after every font it's given, and its line height with it`() {
+        val isTextPaint = { type: String -> classes[type]?.superclass == "Landroid/text/TextPaint;" }
+        val fold = mutable(only(LitePhotoCaptionFingerprint))
+        val fonts = litePaintFonts(fold, isTextPaint)
+        assertEquals(LITE_PHOTO_FONTS, fonts.size)
+        val builder = classes.getValue(litePhotoTextBuilder(fold))
+        val build = mutable(builder to litePhotoTextBuild(builder, isTextPaint))
+        val font = litePaintFonts(build, isTextPaint).single()
+        val (_, height) = litePhotoLineHeight(build, font)
+        // That height is the one the builder's line height span is made with.
+        val span = code(build).first { instruction ->
+            instruction.opcode == Opcode.INVOKE_DIRECT && instruction.call()?.let { call ->
+                call.name == "<init>" && classes[call.definingClass]?.interfaces.orEmpty()
+                    .any { it.startsWith("Landroid/text/style/LineHeightSpan") }
+            } == true
+        }
+        assertEquals(height, span.registers()[1])
+
+        val foldBefore = BridgeTypeFlow.check(fold).map { it.message }
+        val foldStock = code(fold)
+        fold.hookLitePhotoFonts(fonts)
+        val folded = code(fold)
+        assertEquals(foldStock.map { kind(it) }, folded.filterNot { it.callsExtension("photoFont") }.map { kind(it) })
+        folded.indices.filter { folded[it].callsExtension("photoFont") }.let { hooks ->
+            assertEquals(LITE_PHOTO_FONTS, hooks.size)
+            hooks.forEach {
+                assertTrue(isTextPaint(folded[it - 1].call()!!.definingClass))
+                assertEquals(folded[it - 1].registers()[0], (folded[it] as RegisterRangeInstruction).startRegister)
+            }
+        }
+        assertEquals(foldBefore, BridgeTypeFlow.check(fold).map { it.message })
+
+        val buildBefore = BridgeTypeFlow.check(build).map { it.message }
+        val buildStock = code(build)
+        build.hookLitePhotoBuild(font)
+        val built = code(build)
+        val hook = built.indexOfFirst { it.callsExtension("photoCaption") }
+        assertEquals(listOf(font.paint, height), built[hook].registers())
+        assertEquals(Opcode.MOVE_RESULT, built[hook + 1].opcode)
+        assertEquals(height, (built[hook + 1] as OneRegisterInstruction).registerA)
+        assertEquals(buildStock.map { kind(it) },
+            built.filterIndexed { index, _ -> index != hook && index != hook + 1 }.map { kind(it) })
+        assertEquals(buildBefore, BridgeTypeFlow.check(build).map { it.message })
     }
 
     @Test

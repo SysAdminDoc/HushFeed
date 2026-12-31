@@ -670,7 +670,7 @@ Hide the "Search this image" prompt shown over videos. The feed search button an
 The Activity row of likes and comments on your posts leaves the Inbox. Notifications about them still arrive.	Редът „Активност“ с харесванията и коментарите по твоите публикации изчезва от „Входящи“. Известията за тях продължават да идват.
 The Archive row leaves the Inbox. Archived chats are kept.	Редът „Архив“ изчезва от „Входящи“. Архивираните чатове се запазват.
 Hide the LIVE button	Скриване на бутона LIVE
-Hide the LIVE button in the top left corner of the feed.	Скрива бутона LIVE в горния ляв ъгъл на лентата.
+Hide the LIVE button at the top of the feed.	Скрива бутона LIVE в горната част на лентата.
 Hide the side menu button	Скриване на бутона за страничното меню
 Hide the button at the top left of the feed that opens TikTok's side menu, with Your orders, TikTok Minis and more.	Скрива бутона горе вляво в лентата, който отваря страничното меню на TikTok с „Твоите поръчки“, TikTok Minis и още.
 Hide LIVE videos from the feed.	Скрива LIVE видеата от лентата.
@@ -5077,3 +5077,9 @@ Visit profile in the story ring menu	Към профила в менюто на 
 Hold a story circle at the top of the Inbox and the menu with Mute starts with Visit profile, which opens that account's profile.	Задръж кръг с история най-горе във Входящи и менюто за заглушаване ще започва с „Към профила“, което отваря профила на този акаунт.
 Glass title bar and message box	Стъклена заглавна лента и поле за съобщения
 Your messages and the wallpaper show through the bar at the top of a chat and the box you type in, blurred on Android 12 and up. Glass opacity on the Feed screen page sets how much. Open the chat again to see it.	Съобщенията и тапетът се виждат през лентата най-горе в чата и през полето, в което пишеш, замъглени от Android 12 нататък. „Плътност на стъклото“ на страницата „Екран на лентата“ определя колко. Отвори чата отново, за да видиш промяната.
+Favorites or Save	Любими или Запазване
+Favorites in place of Save	Любими вместо Запазване
+TikTok Lite gives some accounts a Save button in the right column, for watching offline, where others have Favorites. With this on you get Favorites there, and Save moves to the share menu. Restart TikTok to see the change.	TikTok Lite дава на някои акаунти бутон Запазване в дясната колона, за гледане офлайн, а други имат там Любими. С тази настройка там са Любими, а Запазване отива в менюто за споделяне. Рестартирай TikTok, за да видиш промяната.
+Hide the Add comment bar under videos you open from a profile, its reposts or a chat. The video keeps its size, so the strip under it stays empty. The comment button on the right still opens comments.	Скрива лентата „Добави коментар“ под видеата, които отваряш от профил, от репостовете му или от чат. Видеото запазва размера си, затова ивицата под него остава празна. Бутонът за коментари вдясно пак отваря коментарите.
+Search in place of Explore	Търсене вместо Разглеждане
+The Explore tab in the bottom bar turns into Search, and a tap opens the same page as the magnifier at the top.	Разделът Разглеждане в долната лента става Търсене, а докосване отваря същата страница като лупата горе.

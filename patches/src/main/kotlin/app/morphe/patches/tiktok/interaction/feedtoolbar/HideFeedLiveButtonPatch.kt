@@ -15,6 +15,7 @@ import app.morphe.patches.tiktok.misc.settings.configurableBytecodePatch as byte
 import app.morphe.patches.shared.compat.AppCompatibilities
 import app.morphe.patches.tiktok.misc.extension.sharedExtensionPatch
 import app.morphe.patches.tiktok.misc.settings.SettingsStatusLoadFingerprint
+import app.morphe.patches.tiktok.misc.settings.isTikTokLite
 import app.morphe.patches.tiktok.misc.settings.settingsPatch
 import app.morphe.patches.tiktok.misc.theme.declaredVersions
 import com.android.tools.smali.dexlib2.iface.Method
@@ -64,13 +65,13 @@ val hideFeedLiveButtonPatch = bytecodePatch(
     name = "Hide feed LIVE button",
     description = "Removes the LIVE button and the side menu button from the top left of the " +
         "feed, for a cleaner screen, and can stop a right swipe on For You from opening the side " +
-        "menu. Each has its own switch, and all start off. Turn them on in Hushfeed settings > " +
-        "Feed screen.",
+        "menu. Each has its own switch, and all start off. In TikTok Lite, it hides the LIVE " +
+        "button. Turn them on in Hushfeed settings > Feed screen.",
     default = true,
 ) {
     category("Feed")
     dependsOn(settingsPatch, sharedExtensionPatch)
-    compatibleWith(*AppCompatibilities.tiktok())
+    compatibleWith(*AppCompatibilities.tiktokAndLite())
 
     execute {
         SettingsStatusLoadFingerprint.method.addInstruction(
@@ -78,6 +79,11 @@ val hideFeedLiveButtonPatch = bytecodePatch(
             "invoke-static {}, " +
                 "Lapp/morphe/extension/tiktok/settings/SettingsStatus;->enableHideFeedLiveButton()V",
         )
+        // TikTok Lite (#860) has a top bar of its own, with no side menu button beside LIVE.
+        if (isTikTokLite(packageMetadata.packageName)) {
+            hookLiteLiveButton()
+            return@execute
+        }
         LiveIconEnabledFingerprint.method.overrideToolbarButtonEnabled(
             "hideFeedLiveButtonEnabled",
         )

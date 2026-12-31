@@ -9,10 +9,12 @@ import app.morphe.Fixtures
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.util.proxy.mutableTypes.MutableClass
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
+import app.morphe.patches.tiktok.shared.LazyAbGateSearch
 import app.morphe.takes
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.ClassDef
 import com.android.tools.smali.dexlib2.iface.Method
+import com.android.tools.smali.dexlib2.iface.instruction.NarrowLiteralInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.RegisterRangeInstruction
@@ -86,6 +88,60 @@ class LiteFeedOverlaysTest {
             assertEquals("nothing else moves", stock, code.map { it.opcode }.toMutableList().apply { removeAt(site.index + 1) })
             assertEquals("the hook adds no type problem", before, BridgeTypeFlow.check(method).map { it.message })
         }
+    }
+
+    @Test
+    fun `the comment bar is handed over as soon as it's made, on every page that has one`() {
+        val found = classes.values.flatMap { owner ->
+            owner.methods.filter { LiteCommentBarFingerprint.takes(it, owner) }.map { owner to it }
+        }
+        assertEquals("comment bars: ${found.map { it.first.type }}", 1, found.size)
+        val (owner, constructor) = found.single()
+        // The bar has this one constructor with a body, so no page can make one past the hook.
+        assertEquals(1, owner.methods.count { it.name == "<init>" })
+        val method = mutable(owner, constructor)
+        val before = BridgeTypeFlow.check(method).map { it.message }
+        val stock = code(method).map { it.opcode }
+        val index = liteCommentBarBuilt(method)
+        method.hookLiteCommentBar()
+        val code = code(method)
+        assertEquals("<init>", ((code[index - 1] as ReferenceInstruction).reference as MethodReference).name)
+        val call = code[index]
+        val ref = (call as ReferenceInstruction).reference as MethodReference
+        assertEquals("Lapp/morphe/extension/tiktok/feed/LiteFeedOverlays;", ref.definingClass)
+        assertEquals("commentBar", ref.name)
+        assertEquals(method.implementation!!.registerCount - 3, (call as RegisterRangeInstruction).startRegister)
+        assertEquals(stock, code.map { it.opcode }.toMutableList().apply { removeAt(index) })
+        assertEquals(before, BridgeTypeFlow.check(method).map { it.message })
+    }
+
+    @Test
+    fun `one number decides where Save and Favorites go, and it's asked for through the extension`() {
+        val (owner, reader) = LazyAbGateSearch(classes::get).find("Save's place", LITE_SAVE_KEY, ::isLiteSaveMode) { visit ->
+            classes.values.forEach(visit)
+        }
+        // Favorites shows on 1 and 3, and Save on 4: the numbers saveMode answers with.
+        fun asks(vararg numbers: Int) = owner.methods.filter { method ->
+            method.returnType == "Z" && method.implementation!!.instructions
+                .filterIsInstance<NarrowLiteralInstruction>().map { it.narrowLiteral }.containsAll(numbers.toList()) &&
+                method.implementation!!.instructions.any {
+                    ((it as? ReferenceInstruction)?.reference as? MethodReference)?.name == reader.name
+                }
+        }
+        assertTrue("nothing on ${owner.type} asks for 1 and 3", asks(1, 3).isNotEmpty())
+        assertTrue("nothing on ${owner.type} asks for 2, 3 and 4", asks(2, 3, 4).isNotEmpty())
+
+        val method = mutable(owner, reader)
+        val before = BridgeTypeFlow.check(method).map { it.message }
+        method.hookLiteSaveMode()
+        val code = code(method)
+        val result = code.last { it.opcode == Opcode.RETURN } as OneRegisterInstruction
+        val at = code.indexOf(result)
+        assertEquals(Opcode.MOVE_RESULT, code[at - 1].opcode)
+        assertEquals(result.registerA, (code[at - 1] as OneRegisterInstruction).registerA)
+        assertEquals("saveMode", ((code[at - 2] as ReferenceInstruction).reference as MethodReference).name)
+        assertEquals(result.registerA, (code[at - 2] as RegisterRangeInstruction).startRegister)
+        assertEquals(before, BridgeTypeFlow.check(method).map { it.message })
     }
 
     @Test

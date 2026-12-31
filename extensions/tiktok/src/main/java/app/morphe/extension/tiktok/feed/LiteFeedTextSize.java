@@ -4,6 +4,7 @@
  */
 package app.morphe.extension.tiktok.feed;
 
+import android.text.TextPaint;
 import android.util.TypedValue;
 import android.widget.TextView;
 
@@ -12,6 +13,7 @@ import java.util.Map;
 import java.util.WeakHashMap;
 
 import app.morphe.extension.shared.Logger;
+import app.morphe.extension.shared.Utils;
 import app.morphe.extension.tiktok.settings.Settings;
 
 /**
@@ -27,6 +29,10 @@ import app.morphe.extension.tiktok.settings.Settings;
  * <p>Each view keeps the size Lite gave it, and a size of 0 gives that back, so a recycled cell
  * goes back to Lite's size when the setting does. A size Lite writes over ours is the new one to
  * give back.
+ *
+ * <p>A photo post's caption isn't a text view. Lite lays its text out off the main thread with a
+ * paint of its own and hands the view the finished lines, so that paint is sized instead, each
+ * time Lite gives it a font.
  */
 public final class LiteFeedTextSize {
     private static final class Sized {
@@ -56,6 +62,31 @@ public final class LiteFeedTextSize {
         } catch (Throwable ex) {
             Logger.printException(() -> "Could not size a TikTok Lite caption", ex);
             return linkPx;
+        }
+    }
+
+    /** Lite gave a photo caption's paint its font: size it before Lite measures any text with it. */
+    public static void photoFont(TextPaint paint) {
+        photoCaption(paint, 0);
+    }
+
+    /**
+     * Lite gave a photo caption's paint its font and is about to lay the text out. Sizes the
+     * paint and answers the height for its lines, grown or shrunk with the text. Lite sets the
+     * font again before each layout, so the paint always comes in at Lite's own size.
+     */
+    public static int photoCaption(TextPaint paint, int lineHeightPx) {
+        try {
+            int size = FeedTextSize.clampSize(Settings.FEED_DESCRIPTION_TEXT_SIZE.get());
+            if (size == 0 || paint == null || !(paint.getTextSize() > 0)) return lineHeightPx;
+            float wanted = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, size,
+                    Utils.getContext().getResources().getDisplayMetrics());
+            float scale = wanted / paint.getTextSize();
+            paint.setTextSize(wanted);
+            return Math.round(lineHeightPx * scale);
+        } catch (Throwable ex) {
+            Logger.printException(() -> "Could not size a TikTok Lite photo caption", ex);
+            return lineHeightPx;
         }
     }
 

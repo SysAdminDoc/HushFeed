@@ -706,7 +706,7 @@ Hide the "Search this image" prompt shown over videos. The feed search button an
 The Activity row of likes and comments on your posts leaves the Inbox. Notifications about them still arrive.	Wiersz Aktywność z polubieniami i komentarzami do twoich postów znika z Odebranych. Powiadomienia o nich nadal przychodzą.
 The Archive row leaves the Inbox. Archived chats are kept.	Wiersz Archiwum znika z Odebranych. Zarchiwizowane czaty zostają.
 Hide the LIVE button	Ukryj przycisk LIVE
-Hide the LIVE button in the top left corner of the feed.	Ukryj przycisk LIVE w lewym górnym rogu kanału.
+Hide the LIVE button at the top of the feed.	Ukryj przycisk LIVE u góry kanału.
 Hide the side menu button	Ukryj przycisk menu bocznego
 Hide the button at the top left of the feed that opens TikTok's side menu, with Your orders, TikTok Minis and more.	Ukryj przycisk w lewym górnym rogu kanału, który otwiera boczne menu TikToka z Twoimi zamówieniami, TikTok Minis i innymi.
 Hide LIVE videos from the feed.	Ukryj filmy LIVE w kanale.
@@ -5231,3 +5231,9 @@ Visit profile in the story ring menu	Odwiedź profil w menu kółka relacji
 Hold a story circle at the top of the Inbox and the menu with Mute starts with Visit profile, which opens that account's profile.	Przytrzymaj kółko relacji u góry Odebranych, a menu wyciszania zacznie się od „Odwiedź profil”, które otwiera profil tego konta.
 Glass title bar and message box	Szklany pasek tytułu i pole wiadomości
 Your messages and the wallpaper show through the bar at the top of a chat and the box you type in, blurred on Android 12 and up. Glass opacity on the Feed screen page sets how much. Open the chat again to see it.	Wiadomości i tapeta prześwitują przez pasek u góry czatu i pole, w którym piszesz, rozmyte na Androidzie 12 i nowszym. „Krycie szkła” na stronie „Ekran kanału” ustawia, jak mocno. Otwórz czat ponownie, aby zobaczyć zmianę.
+Favorites or Save	Ulubione lub Zapisz
+Favorites in place of Save	Ulubione zamiast Zapisz
+TikTok Lite gives some accounts a Save button in the right column, for watching offline, where others have Favorites. With this on you get Favorites there, and Save moves to the share menu. Restart TikTok to see the change.	TikTok Lite daje niektórym kontom przycisk Zapisz w prawej kolumnie, do oglądania offline, a inne mają tam Ulubione. Po włączeniu masz tam Ulubione, a Zapisz trafia do menu udostępniania. Uruchom TikToka ponownie, aby zobaczyć zmianę.
+Hide the Add comment bar under videos you open from a profile, its reposts or a chat. The video keeps its size, so the strip under it stays empty. The comment button on the right still opens comments.	Ukryj pasek Dodaj komentarz pod filmami otwieranymi z profilu, jego repostów lub czatu. Film zachowuje swój rozmiar, więc pasek miejsca pod nim zostaje pusty. Przycisk komentarzy po prawej nadal otwiera komentarze.
+Search in place of Explore	Szukaj zamiast Eksploruj
+The Explore tab in the bottom bar turns into Search, and a tap opens the same page as the magnifier at the top.	Karta Eksploruj na dolnym pasku zmienia się w Szukaj, a dotknięcie otwiera tę samą stronę co lupa u góry.

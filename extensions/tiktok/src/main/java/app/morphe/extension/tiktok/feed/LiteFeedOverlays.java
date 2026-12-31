@@ -35,6 +35,8 @@ public final class LiteFeedOverlays {
     static final String LIKE_ID = "47.8.2:i79";
     static final String COMMENT_ID = "47.8.2:i69";
     static final String FAVORITE_ID = "47.8.2:egy";
+    /** Save, which Lite's server gives some accounts in the Favorites button's place (#860). */
+    static final String SAVE_ID = "47.8.2:ed2";
     static final String SHARE_ID = "47.8.2:euv";
     static final String MUSIC_DISC_ID = "47.8.2:fia";
     /** The count under a button, found inside that button. */
@@ -46,10 +48,11 @@ public final class LiteFeedOverlays {
 
     private static final BooleanSetting[] RAIL_SWITCHES = {
             Settings.HIDE_RAIL_FOLLOW, Settings.HIDE_RAIL_LIKE, Settings.HIDE_RAIL_COMMENTS,
-            Settings.HIDE_RAIL_FAVOURITE, Settings.HIDE_RAIL_SHARE, Settings.HIDE_RAIL_MUSIC
+            Settings.HIDE_RAIL_FAVOURITE, Settings.HIDE_RAIL_FAVOURITE, Settings.HIDE_RAIL_SHARE,
+            Settings.HIDE_RAIL_MUSIC
     };
     /** The buttons with a count under them, in the order of {@link #RAIL_SWITCHES}. */
-    private static final boolean[] RAIL_COUNTED = {false, true, true, true, true, false};
+    private static final boolean[] RAIL_COUNTED = {false, true, true, true, true, true, false};
 
     private static final ResourceIdCache IDS = new ResourceIdCache();
     /** Views hidden here, with the visibility each had, so a switch turned off restores exactly that. */
@@ -57,6 +60,8 @@ public final class LiteFeedOverlays {
 
     private static final View.OnLayoutChangeListener ON_LAYOUT =
             (view, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> apply(view);
+    private static final View.OnLayoutChangeListener ON_COMMENT_BAR_LAYOUT =
+            (view, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> applyCommentBar(view);
 
     private LiteFeedOverlays() {
     }
@@ -71,6 +76,46 @@ public final class LiteFeedOverlays {
             apply(cell);
         } catch (Throwable ex) {
             Logger.printException(() -> "Could not watch a TikTok Lite feed cell", ex);
+        }
+    }
+
+    /**
+     * Called as Lite makes the Add comment bar at the foot of an opened video (#860): one opened
+     * from a profile, from its reposts or from a chat. Lite shows the bar once the video allows
+     * comments, so each layout of the bar takes it away again.
+     */
+    public static void commentBar(View bar) {
+        if (bar == null) return;
+        try {
+            HookStatus.bound(FAMILY, "comment bar");
+            bar.removeOnLayoutChangeListener(ON_COMMENT_BAR_LAYOUT);
+            bar.addOnLayoutChangeListener(ON_COMMENT_BAR_LAYOUT);
+            applyCommentBar(bar);
+        } catch (Throwable ex) {
+            Logger.printException(() -> "Could not watch TikTok Lite's comment bar", ex);
+        }
+    }
+
+    private static void applyCommentBar(View bar) {
+        try {
+            setHidden(bar, Settings.HIDE_DETAIL_COMMENT_BAR.get());
+        } catch (Throwable ex) {
+            Logger.printException(() -> "Could not hide TikTok Lite's comment bar", ex);
+        }
+    }
+
+    /**
+     * Lite's own answer to where Save and Favorites go (#860), which its server picks per account:
+     * 1 puts Favorites in the right column, 2 puts Save in the share sheet and neither in the
+     * column, 3 does both, and 4 puts Save in the column in the place of Favorites. With the switch
+     * on, 2 and 4 answer 3, so the column has Favorites and Save stays in the share sheet.
+     */
+    public static int saveMode(int mode) {
+        try {
+            return (mode == 2 || mode == 4) && Settings.LITE_FAVORITES_FOR_SAVE.get() ? 3 : mode;
+        } catch (Throwable ex) {
+            Logger.printException(() -> "Could not pick TikTok Lite's Favorites button", ex);
+            return mode;
         }
     }
 
@@ -91,6 +136,7 @@ public final class LiteFeedOverlays {
                     find(cell, LIKE_ID, cell.getContext().getPackageName()),
                     find(cell, COMMENT_ID, cell.getContext().getPackageName()),
                     find(cell, FAVORITE_ID, cell.getContext().getPackageName() + ".df_edit_filter"),
+                    find(cell, SAVE_ID, cell.getContext().getPackageName() + ".df_edit_filter"),
                     find(cell, SHARE_ID, cell.getContext().getPackageName() + ".df_edit_filter"),
                     find(cell, MUSIC_DISC_ID, cell.getContext().getPackageName() + ".df_edit_filter"),
             };

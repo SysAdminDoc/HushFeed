@@ -1057,6 +1057,15 @@
           "values": null
         },
         {
+          "key": "hide_publish_date",
+          "title": "Default: hide publish date",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
           "key": "publish_date_exact_time",
           "title": "Default: publish date exact time",
           "description": null,
@@ -2880,6 +2889,15 @@
         {
           "key": "caption_above_comments",
           "title": "Default: caption above comments",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "caption_row_labels",
+          "title": "Default: caption row labels",
           "description": null,
           "required": false,
           "type": "kotlin.Boolean",
@@ -5447,6 +5465,15 @@
           "values": null
         },
         {
+          "key": "hide_pinedrama_button",
+          "title": "Default: hide pinedrama button",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
           "key": "hide_playlist_bar",
           "title": "Default: hide playlist bar",
           "description": null,
@@ -5503,6 +5530,15 @@
         {
           "key": "live_feed_filter",
           "title": "Default: live feed filter",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "live_hide_age_restricted",
+          "title": "Default: live hide age restricted",
           "description": null,
           "required": false,
           "type": "kotlin.Boolean",
@@ -5612,7 +5648,7 @@
     },
     {
       "name": "Feed tab navigation",
-      "description": "Lets you hide feed and bottom tabs you don't use, put Discover, Community or Shop in the bottom bar and Friends in the top tabs, rename the bottom tabs, pick the bottom bar's icons and height, choose the tab TikTok opens on, stop For You reloading when you tap Home and hold Profile to open your Watch history. In TikTok Lite, it can hide feed and bottom tabs. Starts off, except holding Home to open Hushfeed settings. Find it in Hushfeed settings > Feed tabs.",
+      "description": "Lets you hide feed and bottom tabs you don't use, put Discover, Community or Shop in the bottom bar and Friends in the top tabs, rename the bottom tabs, pick the bottom bar's icons and height, choose the tab TikTok opens on, stop For You reloading when you tap Home and hold Profile to open your Watch history. In TikTok Lite, it can hide feed and bottom tabs and put Search in place of Explore. Starts off, except holding Home to open Hushfeed settings. Find it in Hushfeed settings > Feed tabs.",
       "category": "Settings",
       "use": true,
       "dependencies": [
@@ -5691,6 +5727,15 @@
           "values": null
         },
         {
+          "key": "feed_tab_order",
+          "title": "Default: feed tab order",
+          "description": null,
+          "required": false,
+          "type": "kotlin.String",
+          "default": "",
+          "values": null
+        },
+        {
           "key": "feed_navigation_block_new_tabs",
           "title": "Default: feed navigation block new tabs",
           "description": null,
@@ -5720,6 +5765,15 @@
         {
           "key": "bottom_navigation_block_new_tabs",
           "title": "Default: bottom navigation block new tabs",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "lite_search_tab",
+          "title": "Default: lite search tab",
           "description": null,
           "required": false,
           "type": "kotlin.Boolean",
@@ -6247,6 +6301,7 @@
       "category": "Interface",
       "use": true,
       "dependencies": [
+        "BytecodePatch",
         "Patch",
         "Settings"
       ],
@@ -6481,6 +6536,15 @@
         {
           "key": "wide_video_backdrop",
           "title": "Default: wide video backdrop",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "keep_video_zoom",
+          "title": "Default: keep video zoom",
           "description": null,
           "required": false,
           "type": "kotlin.Boolean",
@@ -7417,7 +7481,7 @@
     },
     {
       "name": "Hide feed LIVE button",
-      "description": "Removes the LIVE button and the side menu button from the top left of the feed, for a cleaner screen, and can stop a right swipe on For You from opening the side menu. Each has its own switch, and all start off. Turn them on in Hushfeed settings > Feed screen.",
+      "description": "Removes the LIVE button and the side menu button from the top left of the feed, for a cleaner screen, and can stop a right swipe on For You from opening the side menu. Each has its own switch, and all start off. In TikTok Lite, it hides the LIVE button. Turn them on in Hushfeed settings > Feed screen.",
       "category": "Feed",
       "use": true,
       "dependencies": [
@@ -7427,6 +7491,9 @@
       "compatiblePackages": {
         "com.zhiliaoapp.musically": [
           "48.4.2"
+        ],
+        "com.zhiliaoapp.musically.go": [
+          "47.8.2"
         ]
       },
       "compatibility": [
@@ -7447,6 +7514,27 @@
                 "ARMEABI_V7A": 2024804020,
                 "X86": 2024804020,
                 "X86_64": 2024804020
+              }
+            }
+          ]
+        },
+        {
+          "name": "TikTok Lite",
+          "packageName": "com.zhiliaoapp.musically.go",
+          "description": null,
+          "appIconColor": 16657493,
+          "signatures": [
+            "d7811ec4166fea6cc720ba66699dc84b584ac9e6986613a76d4e43d8cbe32b27"
+          ],
+          "targets": [
+            {
+              "version": "47.8.2",
+              "experimental": false,
+              "versionCodes": {
+                "ARM64_V8A": 470802,
+                "ARMEABI_V7A": 470802,
+                "X86": 470802,
+                "X86_64": 470802
               }
             }
           ]
@@ -8150,6 +8238,42 @@
           "values": null
         },
         {
+          "key": "hide_chat_time_lines",
+          "title": "Default: hide chat time lines",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "hide_chat_forward_button",
+          "title": "Default: hide chat forward button",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "glass_chat_bars",
+          "title": "Default: glass chat bars",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "story_ring_visit_profile",
+          "title": "Default: story ring visit profile",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
           "key": "show_seen_times",
           "title": "Default: show seen times",
           "description": null,
@@ -8757,7 +8881,7 @@
     },
     {
       "name": "Hide video overlays",
-      "description": "Lets you hide clutter over videos, like the caption, the music line, buttons on the right, surveys and location labels, so you see more of the video. It can also make the music disc spin again or keep it still. Each has its own switch. In TikTok Lite, it can hide the buttons on the right, their counts, the caption and the search suggestion under a video. Starts off. Turn it on in Hushfeed settings > Feed screen.",
+      "description": "Lets you hide clutter over videos, like the caption, the music line, buttons on the right, surveys and location labels, so you see more of the video. It can also make the music disc spin again or keep it still. Each has its own switch. In TikTok Lite, it can hide the buttons on the right, their counts, the caption, the search suggestion under a video and the comment bar on opened videos, and put Favorites where Save is. Starts off. Turn it on in Hushfeed settings > Feed screen.",
       "category": "Feed",
       "use": true,
       "dependencies": [
@@ -9403,6 +9527,15 @@
           "values": null
         },
         {
+          "key": "video_buttons_on_opened",
+          "title": "Default: video buttons on opened",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
           "key": "video_buttons_place",
           "title": "Default: video buttons place",
           "description": null,
@@ -9432,6 +9565,15 @@
         {
           "key": "hide_rail_favourite",
           "title": "Default: hide rail favourite",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "lite_favorites_for_save",
+          "title": "Default: lite favorites for save",
           "description": null,
           "required": false,
           "type": "kotlin.Boolean",
@@ -9904,6 +10046,15 @@
           "required": false,
           "type": "kotlin.String",
           "default": "",
+          "values": null
+        },
+        {
+          "key": "auto_streak_everyone",
+          "title": "Default: auto streak everyone",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
           "values": null
         },
         {
@@ -11424,6 +11575,15 @@
           "values": null
         },
         {
+          "key": "like_hold_repost",
+          "title": "Default: like hold repost",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
           "key": "hold_save_to_download",
           "title": "Default: hold save to download",
           "description": null,
@@ -11588,6 +11748,15 @@
         {
           "key": "feed_muted",
           "title": "Default: feed muted",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "feed_muted_at_launch",
+          "title": "Default: feed muted at launch",
           "description": null,
           "required": false,
           "type": "kotlin.Boolean",
@@ -12153,6 +12322,15 @@
         {
           "key": "paused_find_song",
           "title": "Default: paused find song",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "paused_search_words",
+          "title": "Default: paused search words",
           "description": null,
           "required": false,
           "type": "kotlin.Boolean",
@@ -13947,6 +14125,7 @@
       "category": "Settings",
       "use": true,
       "dependencies": [
+        "BytecodePatch",
         "Patch"
       ],
       "compatiblePackages": {
@@ -14374,6 +14553,15 @@
         {
           "key": "share_full_height",
           "title": "Default: share full height",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "share_compact",
+          "title": "Default: share compact",
           "description": null,
           "required": false,
           "type": "kotlin.Boolean",
@@ -14944,6 +15132,7 @@
       "category": "Interaction",
       "use": true,
       "dependencies": [
+        "BytecodePatch",
         "Patch",
         "Settings"
       ],
@@ -15051,6 +15240,15 @@
         {
           "key": "show_profile_changes",
           "title": "Default: show profile changes",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "profile_likes_heart",
+          "title": "Default: profile likes heart",
           "description": null,
           "required": false,
           "type": "kotlin.Boolean",
@@ -16124,6 +16322,24 @@
         {
           "key": "story_like_count",
           "title": "Default: story like count",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "story_clear_display",
+          "title": "Default: story clear display",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "story_hide_reply",
+          "title": "Default: story hide reply",
           "description": null,
           "required": false,
           "type": "kotlin.Boolean",

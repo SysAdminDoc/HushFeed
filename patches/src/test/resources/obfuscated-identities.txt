@@ -38,6 +38,7 @@ extensions/tiktok/src/main/java/app/morphe/extension/tiktok/download/AnimatedWeb
 extensions/tiktok/src/main/java/app/morphe/extension/tiktok/download/AnimatedWebpMp4Converter.java|LIZ
 extensions/tiktok/src/main/java/app/morphe/extension/tiktok/download/AnimatedWebpMp4Converter.java|LIZIZ
 extensions/tiktok/src/main/java/app/morphe/extension/tiktok/featurecontrols/CaptchaGate.java|LJIIJ
+extensions/tiktok/src/main/java/app/morphe/extension/tiktok/feed/LiteFeedOverlays.java|ed2
 extensions/tiktok/src/main/java/app/morphe/extension/tiktok/feed/LiteFeedOverlays.java|egy
 extensions/tiktok/src/main/java/app/morphe/extension/tiktok/feed/LiteFeedOverlays.java|eir
 extensions/tiktok/src/main/java/app/morphe/extension/tiktok/feed/LiteFeedOverlays.java|euv

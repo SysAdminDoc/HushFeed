@@ -725,7 +725,7 @@ Hide the "Search this image" prompt shown over videos. The feed search button an
 The Activity row of likes and comments on your posts leaves the Inbox. Notifications about them still arrive.	Строка «Активность» с лайками и комментариями к вашим публикациям исчезает из Входящих. Уведомления о них по-прежнему приходят.
 The Archive row leaves the Inbox. Archived chats are kept.	Строка «Архив» исчезает из Входящих. Архивные чаты сохраняются.
 Hide the LIVE button	Скрывать кнопку LIVE
-Hide the LIVE button in the top left corner of the feed.	Скрывать кнопку LIVE в левом верхнем углу ленты.
+Hide the LIVE button at the top of the feed.	Скрывать кнопку LIVE вверху ленты.
 Hide the side menu button	Скрывать кнопку бокового меню
 Hide the button at the top left of the feed that opens TikTok's side menu, with Your orders, TikTok Minis and more.	Скрывать кнопку в левом верхнем углу ленты, которая открывает боковое меню TikTok с разделами «Ваши заказы», TikTok Minis и другими.
 Hide LIVE videos from the feed.	Скрывать видео LIVE из ленты.
@@ -5335,3 +5335,9 @@ Visit profile in the story ring menu	Переход в профиль в мен�
 Hold a story circle at the top of the Inbox and the menu with Mute starts with Visit profile, which opens that account's profile.	Удерживайте кружок истории вверху «Входящих»: меню отключения уведомлений начнётся с пункта «Перейти в профиль», который открывает профиль этого аккаунта.
 Glass title bar and message box	Стеклянные заголовок чата и поле ввода
 Your messages and the wallpaper show through the bar at the top of a chat and the box you type in, blurred on Android 12 and up. Glass opacity on the Feed screen page sets how much. Open the chat again to see it.	Сообщения и обои просвечивают через панель вверху чата и поле ввода, а начиная с Android 12 ещё и размываются. Насколько сильно, задаёт «Прозрачность стекла» на странице «Экран ленты». Откройте чат заново, чтобы увидеть изменение.
+Favorites or Save	Избранное или «Сохранить»
+Favorites in place of Save	Избранное вместо «Сохранить»
+TikTok Lite gives some accounts a Save button in the right column, for watching offline, where others have Favorites. With this on you get Favorites there, and Save moves to the share menu. Restart TikTok to see the change.	TikTok Lite даёт некоторым аккаунтам в правом столбце кнопку «Сохранить» для просмотра офлайн, а у других там «Избранное». С этой настройкой там будет «Избранное», а «Сохранить» переместится в меню «Поделиться». Перезапустите TikTok, чтобы увидеть изменение.
+Hide the Add comment bar under videos you open from a profile, its reposts or a chat. The video keeps its size, so the strip under it stays empty. The comment button on the right still opens comments.	Скрывать строку для ввода комментария под видео, открытыми из профиля, из его репостов или из чата. Видео сохраняет размер, поэтому полоса под ним остаётся пустой. Кнопка комментариев справа по-прежнему открывает комментарии.
+Search in place of Explore	Поиск вместо «Просмотра контента»
+The Explore tab in the bottom bar turns into Search, and a tap opens the same page as the magnifier at the top.	Вкладка «Просмотр контента» на нижней панели становится поиском, и касание открывает ту же страницу, что и лупа вверху.

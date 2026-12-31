@@ -746,7 +746,7 @@ Hide the "Search this image" prompt shown over videos. The feed search button an
 The Activity row of likes and comments on your posts leaves the Inbox. Notifications about them still arrive.	يغادر صف النشاط الخاص بالإعجابات والتعليقات على منشوراتك صندوق الوارد. وما زالت الإشعارات المتعلقة بها تصل.
 The Archive row leaves the Inbox. Archived chats are kept.	يختفي صف الأرشيف من صندوق الوارد. تبقى الدردشات المؤرشفة.
 Hide the LIVE button	إخفاء زر LIVE
-Hide the LIVE button in the top left corner of the feed.	إخفاء زر LIVE في الزاوية العلوية اليسرى من الخلاصة.
+Hide the LIVE button at the top of the feed.	إخفاء زر LIVE أعلى الخلاصة.
 Hide the side menu button	إخفاء زر القائمة الجانبية
 Hide the button at the top left of the feed that opens TikTok's side menu, with Your orders, TikTok Minis and more.	إخفاء الزر أعلى يسار الخلاصة الذي يفتح القائمة الجانبية في TikTok، مع «طلباتك» و«TikTok Minis» والمزيد.
 Hide LIVE videos from the feed.	إخفاء فيديوهات LIVE من الخلاصة.
@@ -5425,3 +5425,9 @@ Visit profile in the story ring menu	زيارة الملف الشخصي في ق�
 Hold a story circle at the top of the Inbox and the menu with Mute starts with Visit profile, which opens that account's profile.	اضغط مطولًا على دائرة قصة أعلى البريد الوارد لتبدأ قائمة الكتم بخيار زيارة الملف الشخصي الذي يفتح الملف الشخصي لذلك الحساب.
 Glass title bar and message box	شريط عنوان ومربع رسائل زجاجيان
 Your messages and the wallpaper show through the bar at the top of a chat and the box you type in, blurred on Android 12 and up. Glass opacity on the Feed screen page sets how much. Open the chat again to see it.	تظهر رسائلك والخلفية من وراء الشريط أعلى المحادثة ومربع الكتابة، مموّهة على Android 12 والإصدارات الأحدث. يحدد خيار شفافية الزجاج في صفحة شاشة الخلاصة مقدار ما يظهر. افتح المحادثة مجددًا لترى التغيير.
+Favorites or Save	المفضلة أو الحفظ
+Favorites in place of Save	المفضلة بدلًا من الحفظ
+TikTok Lite gives some accounts a Save button in the right column, for watching offline, where others have Favorites. With this on you get Favorites there, and Save moves to the share menu. Restart TikTok to see the change.	يعطي TikTok Lite بعض الحسابات زر حفظ في العمود الأيمن للمشاهدة دون اتصال، بينما لدى حسابات أخرى المفضلة. عند التشغيل تظهر المفضلة هناك وينتقل الحفظ إلى قائمة المشاركة. أعد تشغيل TikTok لرؤية التغيير.
+Hide the Add comment bar under videos you open from a profile, its reposts or a chat. The video keeps its size, so the strip under it stays empty. The comment button on the right still opens comments.	أخفِ شريط إضافة التعليق أسفل الفيديوهات التي تفتحها من ملف شخصي أو إعادات نشره أو من دردشة. يحتفظ الفيديو بحجمه، لذلك يبقى الشريط أسفله فارغًا. زر التعليقات على اليمين ما زال يفتح التعليقات.
+Search in place of Explore	البحث بدلًا من استكشاف
+The Explore tab in the bottom bar turns into Search, and a tap opens the same page as the magnifier at the top.	يتحول تبويب استكشاف في الشريط السفلي إلى البحث، والنقر عليه يفتح الصفحة نفسها التي تفتحها العدسة المكبرة في الأعلى.

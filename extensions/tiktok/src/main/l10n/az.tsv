@@ -679,7 +679,7 @@ Hide the Full screen button	Tam ekran düyməsini gizlədin
 Hide the Full screen button over videos. Playback and automatic rotation keep working as before.	Videoların üstündəki Tam ekran düyməsini gizlədin. Oxutma və avtomatik fırlanma əvvəlki kimi işləyir.
 Hide the Inbox search button	Gələnlər axtarış düyməsini gizlədin
 Hide the LIVE button	LIVE düyməsini gizlədin
-Hide the LIVE button in the top left corner of the feed.	Lentin yuxarı sol küncündəki LIVE düyməsini gizlədin.
+Hide the LIVE button at the top of the feed.	Lentin yuxarısındakı LIVE düyməsini gizlədin.
 Hide the side menu button	Yan menyu düyməsini gizlədin
 Hide the button at the top left of the feed that opens TikTok's side menu, with Your orders, TikTok Minis and more.	Lentin yuxarı sol küncündə TikTok-un yan menyusunu açan düyməni gizlədin. Menyuda Your orders, TikTok Minis və başqaları var.
 The Message requests row leaves the Inbox. Requests keep arriving and wait there until you turn this off.	Mesaj sorğuları sətri Gələnlərdən çıxır. Sorğular gəlməyə davam edir və bunu söndürənə qədər orada gözləyir.
@@ -5074,3 +5074,9 @@ Visit profile in the story ring menu	Hekayə dairəsinin menyusunda profilə ke�
 Hold a story circle at the top of the Inbox and the menu with Mute starts with Visit profile, which opens that account's profile.	Gələnlər qutusunun yuxarısındakı hekayə dairəsini basılı saxla, səssizə alma menyusu həmin hesabın profilini açan Profilə keç ilə başlasın.
 Glass title bar and message box	Şüşə başlıq paneli və mesaj xanası
 Your messages and the wallpaper show through the bar at the top of a chat and the box you type in, blurred on Android 12 and up. Glass opacity on the Feed screen page sets how much. Open the chat again to see it.	Mesajların və divar kağızı söhbətin yuxarısındakı paneldən və yazdığın xanadan görünür, Android 12 və daha yeni versiyalarda bulanıq olur. Nə qədər göründüyünü Lent ekranı səhifəsindəki Şüşənin qeyri-şəffaflığı təyin edir. Dəyişikliyi görmək üçün söhbəti yenidən aç.
+Favorites or Save	Sevimlilər və ya Saxla
+Favorites in place of Save	Saxla yerinə Sevimlilər
+TikTok Lite gives some accounts a Save button in the right column, for watching offline, where others have Favorites. With this on you get Favorites there, and Save moves to the share menu. Restart TikTok to see the change.	TikTok Lite bəzi hesablara sağ sütunda oflayn baxış üçün Saxla düyməsi verir, başqalarında isə orada Sevimlilər olur. Bu açıq olanda orada Sevimlilər görünür, Saxla isə paylaşma menyusuna keçir. Dəyişikliyi görmək üçün TikTok-u yenidən başladın.
+Hide the Add comment bar under videos you open from a profile, its reposts or a chat. The video keeps its size, so the strip under it stays empty. The comment button on the right still opens comments.	Profildən, onun təkrar paylaşımlarından və ya söhbətdən açdığınız videoların altındakı şərh yazma panelini gizlədin. Video ölçüsünü saxlayır, ona görə altındakı zolaq boş qalır. Sağdakı şərh düyməsi yenə də şərhləri açır.
+Search in place of Explore	Araşdırın yerinə Axtarış
+The Explore tab in the bottom bar turns into Search, and a tap opens the same page as the magnifier at the top.	Alt paneldəki Araşdırın nişanı Axtarışa çevrilir və toxunuş yuxarıdakı böyüdücü şüşə ilə eyni səhifəni açır.

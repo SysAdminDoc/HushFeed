@@ -668,7 +668,7 @@ Hide the "Search this image" prompt shown over videos. The feed search button an
 The Activity row of likes and comments on your posts leaves the Inbox. Notifications about them still arrive.	La riga Attività con i Mi piace e i commenti ai tuoi post scompare dalla Posta in arrivo. Le notifiche a riguardo continuano ad arrivare.
 The Archive row leaves the Inbox. Archived chats are kept.	La riga Archivio scompare dalla Posta in arrivo. Le chat archiviate vengono conservate.
 Hide the LIVE button	Nascondi il pulsante LIVE
-Hide the LIVE button in the top left corner of the feed.	Nascondi il pulsante LIVE nell'angolo in alto a sinistra del feed.
+Hide the LIVE button at the top of the feed.	Nascondi il pulsante LIVE in cima al feed.
 Hide the side menu button	Nascondi il pulsante del menu laterale
 Hide the button at the top left of the feed that opens TikTok's side menu, with Your orders, TikTok Minis and more.	Nascondi il pulsante in alto a sinistra del feed che apre il menu laterale di TikTok, con I tuoi ordini, TikTok Minis e altro.
 Hide LIVE videos from the feed.	Nascondi i video LIVE dal feed.
@@ -5074,3 +5074,9 @@ Visit profile in the story ring menu	Visita il profilo nel menu del cerchio dell
 Hold a story circle at the top of the Inbox and the menu with Mute starts with Visit profile, which opens that account's profile.	Tieni premuto il cerchio di una storia in cima a Posta e il menu per silenziare inizia con Visita il profilo, che apre il profilo di quell'account.
 Glass title bar and message box	Barra del titolo e casella dei messaggi di vetro
 Your messages and the wallpaper show through the bar at the top of a chat and the box you type in, blurred on Android 12 and up. Glass opacity on the Feed screen page sets how much. Open the chat again to see it.	I messaggi e lo sfondo si vedono attraverso la barra in cima alla chat e la casella in cui scrivi, sfocati da Android 12 in poi. Opacità del vetro nella pagina Schermata del feed regola quanto. Riapri la chat per vedere il cambiamento.
+Favorites or Save	Preferiti o Salva
+Favorites in place of Save	Preferiti al posto di Salva
+TikTok Lite gives some accounts a Save button in the right column, for watching offline, where others have Favorites. With this on you get Favorites there, and Save moves to the share menu. Restart TikTok to see the change.	TikTok Lite dà ad alcuni account un pulsante Salva nella colonna destra, per guardare offline, dove altri hanno Preferiti. Con questa opzione lì trovi Preferiti, e Salva passa nel menu di condivisione. Riavvia TikTok per vedere la modifica.
+Hide the Add comment bar under videos you open from a profile, its reposts or a chat. The video keeps its size, so the strip under it stays empty. The comment button on the right still opens comments.	Nascondi la barra per scrivere un commento sotto i video che apri da un profilo, dai suoi repost o da una chat. Il video mantiene le sue dimensioni, quindi la striscia sotto resta vuota. Il pulsante dei commenti a destra continua ad aprire i commenti.
+Search in place of Explore	Cerca al posto di Scopri
+The Explore tab in the bottom bar turns into Search, and a tap opens the same page as the magnifier at the top.	La scheda Scopri nella barra in basso diventa Cerca, e un tocco apre la stessa pagina della lente in alto.

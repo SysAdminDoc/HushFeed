@@ -173,6 +173,7 @@ feed/LiteFeedOverlays.java|AVATAR_ID|47.8.2:ew_|df_edit_filter|class-string:righ
 feed/LiteFeedOverlays.java|LIKE_ID|47.8.2:i79|app|class-string:mini_login_local_like|-
 feed/LiteFeedOverlays.java|COMMENT_ID|47.8.2:i69|app|class-string:right_container_comment|on:View
 feed/LiteFeedOverlays.java|FAVORITE_ID|47.8.2:egy|df_edit_filter|class-string:right_container_favorite|on:View
+feed/LiteFeedOverlays.java|SAVE_ID|47.8.2:ed2|df_edit_filter|class-string:right_container_cache|on:View
 feed/LiteFeedOverlays.java|SHARE_ID|47.8.2:euv|df_edit_filter|class-string:right_container_share|on:View
 feed/LiteFeedOverlays.java|MUSIC_DISC_ID|47.8.2:fia|df_edit_filter|class-string:right_container_music_cover|on:View
 feed/LiteFeedOverlays.java|COUNT_ID|47.8.2:eir|df_edit_filter|class-string:right_container_comment|on:TuxTextView

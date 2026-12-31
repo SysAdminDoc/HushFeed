@@ -829,7 +829,7 @@ Hide the Full screen button over videos. Playback and automatic rotation keep wo
 Hide the Inbox search button,隐藏收件箱搜索按钮
 Hide the LIVE bubble,隐藏 LIVE 气泡
 Hide the LIVE button,隐藏 LIVE 按钮
-Hide the LIVE button in the top left corner of the feed.,隐藏信息流左上角的 LIVE 按钮.
+Hide the LIVE button at the top of the feed.,隐藏信息流顶部的 LIVE 按钮.
 Hide the Products block and product cards in search results.,隐藏搜索结果中的产品块和产品卡.
 Hide the Report button on videos,隐藏视频上的举报按钮
 Hide the Send to row,隐藏发送至行
@@ -4390,3 +4390,9 @@ Visit profile in the story ring menu,在故事圆圈菜单中访问主页
 "Hold a story circle at the top of the Inbox and the menu with Mute starts with Visit profile, which opens that account's profile.",长按收件箱顶部的故事圆圈，静音菜单的第一项就是访问主页，点按即可打开该账号的主页.
 Glass title bar and message box,玻璃标题栏和输入框
 "Your messages and the wallpaper show through the bar at the top of a chat and the box you type in, blurred on Android 12 and up. Glass opacity on the Feed screen page sets how much. Open the chat again to see it.",消息和壁纸会透过聊天顶部的栏和输入框显示出来，在 Android 12 及更高版本上会模糊。信息流界面页面中的玻璃不透明度决定透出多少。重新打开聊天即可看到效果.
+Favorites or Save,收藏或保存
+Favorites in place of Save,用收藏代替保存
+"TikTok Lite gives some accounts a Save button in the right column, for watching offline, where others have Favorites. With this on you get Favorites there, and Save moves to the share menu. Restart TikTok to see the change.",TikTok Lite 给部分账号在右侧栏放了用于离线观看的保存按钮，其他账号那里是收藏。开启后那里显示收藏，保存移到分享菜单。重启 TikTok 后生效.
+"Hide the Add comment bar under videos you open from a profile, its reposts or a chat. The video keeps its size, so the strip under it stays empty. The comment button on the right still opens comments.",隐藏从个人资料、其转发或聊天中打开的视频下方的添加评论栏。视频大小不变，因此下方的区域会留空。右侧的评论按钮仍然可以打开评论.
+Search in place of Explore,用搜索代替探索
+"The Explore tab in the bottom bar turns into Search, and a tap opens the same page as the magnifier at the top.",底部栏的探索标签会变成搜索，点按后打开的页面与顶部放大镜相同.

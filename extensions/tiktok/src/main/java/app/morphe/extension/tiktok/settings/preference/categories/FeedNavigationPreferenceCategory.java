@@ -37,7 +37,7 @@ public class FeedNavigationPreferenceCategory extends ConditionalPreferenceCateg
 
     @Override
     public void addPreferences(Context context) {
-        // TikTok Lite (#629) gets the two tab filters and nothing else from this page: its tab
+        // TikTok Lite (#629) gets the two tab filters and its own Search tab (#860): its tab
         // lists are the only hooks it has here, and it never hides a lone For You's name.
         if (SettingsStatus.liteFeedTabsEnabled && !SettingsStatus.feedNavigationEnabled) {
             addLiteTabFilters(context);
@@ -169,6 +169,13 @@ public class FeedNavigationPreferenceCategory extends ConditionalPreferenceCateg
                 "Block new bottom tabs",
                 "Hide bottom tabs TikTok adds later unless you allow them.",
                 Settings.BOTTOM_NAVIGATION_BLOCK_NEW_TABS
+        ));
+        addPreference(new TogglePreference(
+                context,
+                "Search in place of Explore",
+                "The Explore tab in the bottom bar turns into Search, and a tap opens the same page as the "
+                        + "magnifier at the top.",
+                Settings.LITE_SEARCH_TAB
         ));
     }
 }

@@ -30,6 +30,7 @@ import app.morphe.patches.tiktok.misc.settings.settingsPatch
 import app.morphe.patches.tiktok.misc.theme.declaredVersions
 import app.morphe.patches.tiktok.shared.guardAtEntry
 import app.morphe.patches.tiktok.shared.requireLocals
+import app.morphe.patches.tiktok.shared.resolveLazyAbGate
 
 private const val EXTENSION_CLASS_DESCRIPTOR =
     "Lapp/morphe/extension/tiktok/feed/VideoOverlayHider;"
@@ -67,8 +68,9 @@ val hideVideoOverlaysPatch = bytecodePatch(
     description = "Lets you hide clutter over videos, like the caption, the music line, " +
         "buttons on the right, surveys and location labels, so you see more of the video. It can " +
         "also make the music disc spin again or keep it still. Each has its own switch. In TikTok " +
-        "Lite, it can hide the buttons on the right, their counts, the caption and the search " +
-        "suggestion under a video. Starts off. Turn it on in Hushfeed settings > Feed screen.",
+        "Lite, it can hide the buttons on the right, their counts, the caption, the search " +
+        "suggestion under a video and the comment bar on opened videos, and put Favorites where " +
+        "Save is. Starts off. Turn it on in Hushfeed settings > Feed screen.",
 ) {
     category("Feed")
     dependsOn(settingsPatch, sharedExtensionPatch, playerLayerPatch)
@@ -82,6 +84,8 @@ val hideVideoOverlaysPatch = bytecodePatch(
         if (isTikTokLite(packageMetadata.packageName)) {
             liteFeedCells(LiteFeedCellFingerprint.matchAllOrNull().orEmpty().map { it.method })
                 .forEach { it.hookLiteFeedCell() }
+            LiteCommentBarFingerprint.method.hookLiteCommentBar()
+            resolveLazyAbGate("Hide video overlays on TikTok Lite", LITE_SAVE_KEY, ::isLiteSaveMode).hookLiteSaveMode()
             SettingsStatusLoadFingerprint.method.addInstruction(
                 0,
                 "invoke-static {}, Lapp/morphe/extension/tiktok/settings/SettingsStatus;->enableLiteFeedOverlays()V",

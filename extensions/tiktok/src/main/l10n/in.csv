@@ -641,7 +641,7 @@ Hide tabs TikTok adds later unless you allow them.,"Sembunyikan tab yang TikTok 
 The Activity row of likes and comments on your posts leaves the Inbox. Notifications about them still arrive.,Baris Aktivitas berisi suka dan komentar di postinganmu hilang dari Kotak Masuk. Notifikasinya tetap masuk.
 The Archive row leaves the Inbox. Archived chats are kept.,Baris Arsip hilang dari Kotak Masuk. Obrolan yang diarsipkan tetap tersimpan.
 Hide the LIVE button,Sembunyikan tombol LIVE
-Hide the LIVE button in the top left corner of the feed.,Sembunyikan tombol LIVE di pojok kiri atas feed.
+Hide the LIVE button at the top of the feed.,Sembunyikan tombol LIVE di bagian atas feed.
 Hide the side menu button,Sembunyikan tombol menu samping
 "Hide the button at the top left of the feed that opens TikTok's side menu, with Your orders, TikTok Minis and more.","Sembunyikan tombol di pojok kiri atas feed yang membuka menu samping TikTok, berisi Pesananmu, TikTok Minis, dan lainnya."
 Hide LIVE videos from the feed.,Sembunyikan video LIVE dari feed.
@@ -4392,3 +4392,9 @@ Visit profile in the story ring menu,Kunjungi profil di menu lingkaran Story
 "Hold a story circle at the top of the Inbox and the menu with Mute starts with Visit profile, which opens that account's profile.","Tahan lingkaran Story di bagian atas Kotak Masuk, dan menu bisukan diawali dengan Kunjungi profil yang membuka profil akun itu."
 Glass title bar and message box,Bilah judul dan kotak pesan kaca
 "Your messages and the wallpaper show through the bar at the top of a chat and the box you type in, blurred on Android 12 and up. Glass opacity on the Feed screen page sets how much. Open the chat again to see it.","Pesan dan wallpaper terlihat menembus bilah di atas chat dan kotak tempat Anda mengetik, buram di Android 12 ke atas. Kepekatan kaca di halaman Layar feed mengatur seberapa jelas. Buka lagi chatnya untuk melihat hasilnya."
+Favorites or Save,Favorit atau Simpan
+Favorites in place of Save,Favorit sebagai ganti Simpan
+"TikTok Lite gives some accounts a Save button in the right column, for watching offline, where others have Favorites. With this on you get Favorites there, and Save moves to the share menu. Restart TikTok to see the change.","TikTok Lite memberi sebagian akun tombol Simpan di kolom kanan untuk menonton offline, sedangkan akun lain punya Favorit di sana. Jika aktif, Favorit muncul di situ dan Simpan pindah ke menu bagikan. Mulai ulang TikTok untuk melihat perubahannya."
+"Hide the Add comment bar under videos you open from a profile, its reposts or a chat. The video keeps its size, so the strip under it stays empty. The comment button on the right still opens comments.","Sembunyikan bilah untuk menulis komentar di bawah video yang kamu buka dari profil, repost-nya, atau obrolan. Ukuran video tetap sama, jadi strip di bawahnya tetap kosong. Tombol komentar di kanan tetap membuka komentar."
+Search in place of Explore,Pencarian sebagai ganti Jelajahi
+"The Explore tab in the bottom bar turns into Search, and a tap opens the same page as the magnifier at the top.","Tab Jelajahi di bilah bawah berubah menjadi Pencarian, dan ketukan membuka halaman yang sama dengan kaca pembesar di atas."

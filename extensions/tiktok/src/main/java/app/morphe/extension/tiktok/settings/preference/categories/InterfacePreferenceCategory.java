@@ -122,7 +122,10 @@ public final class InterfacePreferenceCategory extends ConditionalPreferenceCate
         hides.add(new SwitchListPreference.Item(L10n.t(context, "Avatar and follow button"), Settings.HIDE_RAIL_FOLLOW));
         hides.add(new SwitchListPreference.Item(L10n.t(context, "Like"), Settings.HIDE_RAIL_LIKE));
         hides.add(new SwitchListPreference.Item(L10n.t(context, "Comments"), Settings.HIDE_RAIL_COMMENTS));
-        hides.add(new SwitchListPreference.Item(L10n.t(context, "Favorites"), Settings.HIDE_RAIL_FAVOURITE));
+        // TikTok Lite puts Save there for some accounts, and one switch takes either (#860).
+        hides.add(new SwitchListPreference.Item(L10n.t(context,
+                SettingsStatus.liteFeedOverlaysEnabled && !SettingsStatus.videoOverlaysEnabled
+                        ? "Favorites or Save" : "Favorites"), Settings.HIDE_RAIL_FAVOURITE));
         hides.add(new SwitchListPreference.Item(L10n.t(context, "Share"), Settings.HIDE_RAIL_SHARE));
         hides.add(new SwitchListPreference.Item(L10n.t(context, "Music disc"), Settings.HIDE_RAIL_MUSIC));
         hides.add(new SwitchListPreference.Item(L10n.t(context, "Counts under the buttons"), Settings.HIDE_RAIL_COUNTS));
@@ -147,6 +150,14 @@ public final class InterfacePreferenceCategory extends ConditionalPreferenceCate
         // other rows.
         if (SettingsStatus.liteFeedOverlaysEnabled && !SettingsStatus.videoOverlaysEnabled) {
             addRightColumnHides(context);
+        }
+        if (SettingsStatus.liteFeedOverlaysEnabled) {
+            addPreference(new TogglePreference(
+                    context,
+                    "Favorites in place of Save",
+                    "TikTok Lite gives some accounts a Save button in the right column, for watching offline, where others have Favorites. With this on you get Favorites there, and Save moves to the share menu. Restart TikTok to see the change.",
+                    Settings.LITE_FAVORITES_FOR_SAVE
+            ));
         }
         if (SettingsStatus.videoOverlaysEnabled) {
             addRightColumnHides(context);
@@ -804,7 +815,7 @@ public final class InterfacePreferenceCategory extends ConditionalPreferenceCate
             addPreference(new TogglePreference(
                     context,
                     "Hide the LIVE button",
-                    "Hide the LIVE button in the top left corner of the feed.",
+                    "Hide the LIVE button at the top of the feed.",
                     Settings.HIDE_LIVE_ENTRANCE
             ));
         }
@@ -997,6 +1008,15 @@ public final class InterfacePreferenceCategory extends ConditionalPreferenceCate
                     context,
                     "Hide the comment bar on opened videos",
                     "Take the Add comment bar off videos you open from a profile, a hashtag, a sound or search, so the video fills the screen down to the bottom. The comment button on the right still opens comments.",
+                    Settings.HIDE_DETAIL_COMMENT_BAR
+            ));
+        }
+        // TikTok Lite's bar sits in a strip of its own under the video, which stays (#860).
+        if (SettingsStatus.liteFeedOverlaysEnabled && !SettingsStatus.videoOverlaysEnabled) {
+            addPreference(new TogglePreference(
+                    context,
+                    "Hide the comment bar on opened videos",
+                    "Hide the Add comment bar under videos you open from a profile, its reposts or a chat. The video keeps its size, so the strip under it stays empty. The comment button on the right still opens comments.",
                     Settings.HIDE_DETAIL_COMMENT_BAR
             ));
         }

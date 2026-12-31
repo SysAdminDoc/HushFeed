@@ -1110,6 +1110,8 @@ Fast,Fast
 Favorite video,Favorite video
 Favorites,Favorites
 Favorites (%1$s),Favorites (%1$s)
+Favorites in place of Save,Favorites in place of Save
+Favorites or Save,Favorites or Save
 Favorites range,Favorites range
 Favorites removed: %1$d,Favorites removed: %1$d
 Feature Gate Lab,Feature Gate Lab
@@ -1453,6 +1455,7 @@ Hide the AI Cast button,Hide the AI Cast button
 Hide the AI label,Hide the AI label
 "Hide the Add bio and Add college prompts, the post ideas above your videos, the pop-up by the bottom bar that asks for a photo, name or bio, and the tip bubbles TikTok points at things on your own profile. You can still add a bio or college from Edit profile.","Hide the Add bio and Add college prompts, the post ideas above your videos, the pop-up by the bottom bar that asks for a photo, name or bio, and the tip bubbles TikTok points at things on your own profile. You can still add a bio or college from Edit profile."
 "Hide the Add comment bar at the bottom of the comments, so the list fills the sheet.","Hide the Add comment bar at the bottom of the comments, so the list fills the sheet."
+"Hide the Add comment bar under videos you open from a profile, its reposts or a chat. The video keeps its size, so the strip under it stays empty. The comment button on the right still opens comments.","Hide the Add comment bar under videos you open from a profile, its reposts or a chat. The video keeps its size, so the strip under it stays empty. The comment button on the right still opens comments."
 Hide the Add friends button at the top of your profile. The menu button stays where it is.,Hide the Add friends button at the top of your profile. The menu button stays where it is.
 Hide the All button at the end of the story row on the Following feed. The row and its stories stay.,Hide the All button at the end of the story row on the Following feed. The row and its stories stay.
 Hide the All button on Following,Hide the All button on Following
@@ -1476,7 +1479,7 @@ Hide the Hushfeed row,Hide the Hushfeed row
 Hide the Inbox search button,Hide the Inbox search button
 Hide the LIVE bubble,Hide the LIVE bubble
 Hide the LIVE button,Hide the LIVE button
-Hide the LIVE button in the top left corner of the feed.,Hide the LIVE button in the top left corner of the feed.
+Hide the LIVE button at the top of the feed.,Hide the LIVE button at the top of the feed.
 Hide the LIVE row on Following,Hide the LIVE row on Following
 Hide the People you may know card and the other cards TikTok slots between videos.,Hide the People you may know card and the other cards TikTok slots between videos.
 Hide the PineDrama button,Hide the PineDrama button
@@ -3034,6 +3037,7 @@ Search excluded accounts,Search excluded accounts
 "Search for something once, then return here to choose its tabs.","Search for something once, then return here to choose its tabs."
 Search hidden creators,Search hidden creators
 Search in Add to collection,Search in Add to collection
+Search in place of Explore,Search in place of Explore
 Search is unavailable on this screen,Search is unavailable on this screen
 Search loaded activity,Search loaded activity
 Search settings,Search settings
@@ -3685,6 +3689,7 @@ The Archive row leaves the Inbox. Archived chats are kept.,The Archive row leave
 The Bulletin board rows TikTok adds to the Inbox leave the list. Chats and the other rows stay where they are.,The Bulletin board rows TikTok adds to the Inbox leave the list. Chats and the other rows stay where they are.
 The Contacts row with its Find button leaves the Inbox. Your phone's contacts permission isn't changed.,The Contacts row with its Find button leaves the Inbox. Your phone's contacts permission isn't changed.
 "The Copy name, Copy username, Copy user ID and Copy video ID buttons on a share sheet open a small sheet with the value and a Copy button instead of copying right away. Account facts opens at the bottom with a Copy button on every line.","The Copy name, Copy username, Copy user ID and Copy video ID buttons on a share sheet open a small sheet with the value and a Copy button instead of copying right away. Account facts opens at the bottom with a Copy button on every line."
+"The Explore tab in the bottom bar turns into Search, and a tap opens the same page as the magnifier at the top.","The Explore tab in the bottom bar turns into Search, and a tap opens the same page as the magnifier at the top."
 The Following and For You names above the feed go away. Swiping between the feeds and the search button stay as they are.,The Following and For You names above the feed go away. Swiping between the feeds and the search button stay as they are.
 The LIVE changed. Open the recorder again.,The LIVE changed. Open the recorder again.
 The LIVE stayed at %1$s,The LIVE stayed at %1$s
@@ -3858,6 +3863,7 @@ Thumbs down blocks the commenter,Thumbs down blocks the commenter
 "Tick one preset to fill the SIM details, or several to use a different one each time TikTok starts.","Tick one preset to fill the SIM details, or several to use a different one each time TikTok starts."
 TikTok,TikTok
 TikTok Beta,TikTok Beta
+"TikTok Lite gives some accounts a Save button in the right column, for watching offline, where others have Favorites. With this on you get Favorites there, and Save moves to the share menu. Restart TikTok to see the change.","TikTok Lite gives some accounts a Save button in the right column, for watching offline, where others have Favorites. With this on you get Favorites there, and Save moves to the share menu. Restart TikTok to see the change."
 TikTok Plus,TikTok Plus
 TikTok account facts,TikTok account facts
 TikTok can crop the sides even on a tall phone. Turn this on to see the whole video. It also fits photo slideshows on squarer screens.,TikTok can crop the sides even on a tall phone. Turn this on to see the whole video. It also fits photo slideshows on squarer screens.

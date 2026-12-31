@@ -50,6 +50,7 @@ Every Hushfeed release, newest first.
 * In Chinese, `Block location`, `Block motion sensors` and `Block from a comment's menu` now say what they do. They had been machine-translated as a city block, a chunk and blocking the menu itself.
 * TikTok's own `Add to music app` finds Morphe's YouTube Music when Google's app isn't installed. TikTok only ever asked for Google's, so YouTube Music stayed off its list. With both installed nothing changes (#865).
 * `Keep a notification log` now keeps what TikTok tells you about, where it used to see only the notifications that reached Android's list. The alerts that slide in while TikTok is open, pushes that never show because notifications are off, and the rows of your Activity list are in it too, each once. When TikTok takes a notification back, its entry says when (#814).
+* With `Keep For You on a pull down` on, pulling down at the top of For You does nothing at all now. The feed already stayed where it was, but the spinner still came down and Home still turned into its refresh arrow for a moment (#761).
 * The dark or colored background behind a landscape video's description ends where the text ends. It used to run on to the edge when the longest line was short (#732).
 * The signal icon in the landscape player shows on 5G and with no signal too. TikTok leaves it out on 5G, and at zero bars it was too faint to see (#732).
 * A profile name, count or button text set much bigger than normal isn't cut off at the top and bottom anymore, and a long one shrinks a little to fit its space (#732).

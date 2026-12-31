@@ -333,6 +333,25 @@ internal fun Method.pullPanelReads(): PullPanelReads? {
     return PullPanelReads(panel, context, fragment)
 }
 
+internal const val FEED_PULL_LAYOUT = "Lcom/ss/android/ugc/aweme/feed/widget/FeedSwipeRefreshLayout;"
+
+/**
+ * Whether a pull may start on a feed page: the pull layout's own check, that its pager shows the first
+ * video. Both of its touch methods ask it before they hand the finger to the pull, so a page told no
+ * never moves its spinner. The class keeps its name; the check is its one method that answers yes or
+ * no without a touch.
+ */
+internal object FeedPullStartFingerprint : Fingerprint(
+    definingClass = FEED_PULL_LAYOUT,
+    returnType = "Z",
+    parameters = listOf(),
+    custom = { method, _ ->
+        method.implementation?.instructions?.any {
+            it.getReference<MethodReference>()?.name == "getCurrentItem"
+        } == true
+    },
+)
+
 internal const val MAIN_ACTIVITY = "Lcom/ss/android/ugc/aweme/main/MainActivity;"
 
 /**

@@ -98,6 +98,32 @@ class ForYouRefreshAnchorsTest {
     }
 
     /**
+     * #761: a pull the listener keeps had already brought the spinner down. The pull layout asks one
+     * check from both of its touch methods first, and it is the class For You's own page inflates.
+     */
+    @Test
+    fun `the pull layout asks one check before it starts a pull, and the patch can answer it`() {
+        for (apk in Fixtures.apks()) {
+            val build = Build(apk)
+            val layout = build.byType.getValue(FEED_PULL_LAYOUT)
+            val check = layout.methods.single { FeedPullStartFingerprint.takes(it, layout) }
+            for (touch in listOf("onInterceptTouchEvent", "onTouchEvent")) {
+                val method = layout.methods.single { it.name == touch }
+                val first = method.implementation!!.instructions.first { it is ReferenceInstruction } as ReferenceInstruction
+                assertEquals("${apk.name}: $touch starts elsewhere", check.name, (first.reference as MethodReference).name)
+            }
+            assertTrue("${apk.name}: p0 is past v15", check.implementation!!.registerCount <= 16)
+            assertTrue("${apk.name}: no return to answer", check.implementation!!.instructions.any { it.opcode == Opcode.RETURN })
+            val made = build.byType.getValue("Lcom/by/andInflater/common_feed_fragment_feed_base;").methods.any { method ->
+                method.implementation?.instructions?.any {
+                    it.opcode == Opcode.NEW_INSTANCE && (it as ReferenceInstruction).reference.toString() == FEED_PULL_LAYOUT
+                } == true
+            }
+            assertTrue("${apk.name}: the feed page has another pull layout", made)
+        }
+    }
+
+    /**
      * The panel's context holds more than the fragment. A listener that reads another of its object
      * fields first must still hand the hook the Fragment field, or the pull check would get a view.
      */
@@ -233,6 +259,8 @@ class ForYouRefreshAnchorsTest {
             source.contains("invoke-static {v1}, \$FEED_REFRESH_CLASS_DESCRIPTOR->keepPull(Ljava/lang/Object;)Z"))
         assertTrue("a kept pull does not stop the panel's spinner", source.contains("invoke-virtual {v0, v1}, \$REFRESH_PANEL->setRefreshing(Z)V"))
         assertTrue("a pull the switch lets through does not go on to TikTok's listener", source.contains("if-eqz v1, :pull"))
+        assertTrue("the pull layout's check is not answered", source.contains("FeedPullStartFingerprint.method.apply") &&
+            source.contains("\$FEED_REFRESH_CLASS_DESCRIPTOR->pullMayStart(ZLandroid/view/View;)Z"))
         assertTrue("a tap the switch lets through does not go on to TikTok's refresh", source.contains("if-nez v0, :refresh"))
         assertTrue("TikTok's own reloads are not told apart from a tap",
             source.contains("ForYouRefreshWrapperFingerprint.method") && source.contains("\$FEED_REFRESH_CLASS_DESCRIPTOR->refreshFromWrapper()V"))

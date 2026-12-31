@@ -5,6 +5,7 @@
 package app.morphe.extension.tiktok.navigation;
 
 import android.app.Activity;
+import android.view.View;
 
 import java.lang.ref.WeakReference;
 
@@ -22,11 +23,12 @@ import app.morphe.extension.tiktok.settings.Settings;
  * <p>A tap reaches the For You fragment's refresh from the home pager with TikTok's trigger
  * (CLICK_BOTTOM or CLICK_TOP). TikTok's own reloads, like the one after you block the creator on
  * screen, come through the fragment's wrapper with the same trigger, and the patch marks those, so
- * they go on. A pull is answered earlier, at the refresh panel's pull listener: past the fragment's
- * refresh, that listener tells the feed and the fragment's other refresh listeners, and those load
- * the feed on their own. Either way a kept refresh ends the way TikTok ends one that arrives while
- * the feed is still loading, which the patch writes: the spinner stops and TikTok's refresh-end
- * event goes out, which turns the Home icon back from its refresh arrow.
+ * they go on. A pull is answered earlier, by the pull layout before anything moves, and behind that at
+ * the refresh panel's pull listener: past the fragment's refresh, that listener tells the feed and
+ * the fragment's other refresh listeners, and those load the feed on their own. A refresh kept after it
+ * was asked for ends the way TikTok ends one that arrives while the feed is still loading, which the
+ * patch writes: the spinner stops and TikTok's refresh-end event goes out, which turns the Home icon
+ * back from its refresh arrow.
  *
  * <p>With both kept, Refresh For You in a held Home tab's menu is the way to a fresh feed (#790). It
  * goes through that same wrapper, so nothing here stops it.
@@ -39,6 +41,8 @@ public final class FeedRefresh {
     private static boolean throughWrapper;
     /** The For You page TikTok made last. The main thread's own. */
     private static WeakReference<Object> forYou = new WeakReference<>(null);
+    /** That page's pull layout, once a touch found it there. */
+    private static WeakReference<View> forYouLayout = new WeakReference<>(null);
 
     private FeedRefresh() {
     }
@@ -80,6 +84,7 @@ public final class FeedRefresh {
     /** Said by the patch as TikTok puts the For You page's view up. */
     public static void forYouIs(Object fragment) {
         forYou = new WeakReference<>(fragment);
+        forYouLayout = new WeakReference<>(null);
     }
 
     /**
@@ -119,6 +124,7 @@ public final class FeedRefresh {
     static void resetForTests() {
         throughWrapper = false;
         forYou = new WeakReference<>(null);
+        forYouLayout = new WeakReference<>(null);
         refreshForTests = null;
     }
 
@@ -128,6 +134,34 @@ public final class FeedRefresh {
         if (!Settings.KEEP_FOR_YOU_ON_PULL_DOWN.get() || !isForYou(fragment)) return false;
         HookStatus.bound(FAMILY, "pull down kept");
         return true;
+    }
+
+    /**
+     * Whether a finger moving down may start to pull {@code layout}, asked by the feed's pull layout on
+     * every touch. TikTok's {@code may} stands everywhere but on the For You page with the pull switch
+     * on. There the pull never begins, so no spinner comes down and Home doesn't turn to its refresh
+     * arrow for a refresh that isn't coming (#761). {@link #keepPull} stays behind it.
+     */
+    public static boolean pullMayStart(boolean may, View layout) {
+        HookStatus.bound(FAMILY, "pull start");
+        if (!may || !Settings.KEEP_FOR_YOU_ON_PULL_DOWN.get() || !isOnForYou(layout)) return may;
+        HookStatus.bound(FAMILY, "pull start kept");
+        return false;
+    }
+
+    /** Whether {@code layout} is inside the For You page TikTok made last. */
+    private static boolean isOnForYou(View layout) {
+        if (layout == null) return false;
+        if (forYouLayout.get() == layout) return true;
+        Object page = forYou.get();
+        Object view = page == null ? null : Reflect.invoke(page, "getView");
+        if (!(view instanceof View)) return false;
+        for (Object at = layout; at instanceof View; at = ((View) at).getParent()) {
+            if (at != view) continue;
+            forYouLayout = new WeakReference<>(layout);
+            return true;
+        }
+        return false;
     }
 
     private static boolean isForYou(Object fragment) {

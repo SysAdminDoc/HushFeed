@@ -714,6 +714,23 @@ val feedTabNavigationPatch = bytecodePatch(
             )
         }
 
+        // Ahead of that the pull layout asks whether a pull may start at all. Answered no on For You,
+        // the spinner never comes down and Home never turns to its refresh arrow (#761).
+        FeedPullStartFingerprint.method.apply {
+            val returns = implementation!!.instructions.withIndex().filter { it.value.opcode == Opcode.RETURN }.map { it.index }
+            if (returns.isEmpty()) throw PatchException("Feed tab navigation: the pull layout no longer answers whether a pull may start.")
+            returns.asReversed().forEach { index ->
+                val answer = getInstruction<OneRegisterInstruction>(index).registerA
+                addInstructionsAtControlFlowLabel(
+                    index,
+                    """
+                        invoke-static {v$answer, p0}, $FEED_REFRESH_CLASS_DESCRIPTOR->pullMayStart(ZLandroid/view/View;)Z
+                        move-result v$answer
+                    """,
+                )
+            }
+        }
+
         // The tab a cold start opens on. TikTok's main activity works it out as it is created and
         // every path meets at one comparison with "HOME"; the start page answers there, so the
         // steps TikTok takes for a start on that tab (the splash theme put back, the handlers it

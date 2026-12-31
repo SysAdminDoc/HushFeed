@@ -4,6 +4,10 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
+import android.app.Activity;
+import android.view.View;
+import android.widget.FrameLayout;
+
 import app.morphe.extension.shared.diagnostics.HookStatus;
 import app.morphe.extension.tiktok.SettingsContextRule;
 import app.morphe.extension.tiktok.settings.Settings;
@@ -13,6 +17,7 @@ import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
 import org.junit.runner.RunWith;
+import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.annotation.Config;
 
@@ -74,6 +79,44 @@ public class FeedRefreshTest {
         Settings.KEEP_FOR_YOU_ON_PULL_DOWN.save(true);
         assertFalse("Following", FeedRefresh.keepPull(new FeedFollowFragment()));
         assertFalse("no fragment", FeedRefresh.keepPull(null));
+    }
+
+    /** For You's page as the pull layout meets it: a fragment that hands out its view. */
+    public static final class ForYouPage extends FeedRecommendFragment {
+        private final View view;
+
+        ForYouPage(View view) {
+            this.view = view;
+        }
+
+        public View getView() {
+            return view;
+        }
+    }
+
+    /** #761: the pull was kept after it let go, so the spinner and Home still moved for nothing. */
+    @Test public void aPullOnForYouNeverStartsAndOtherFeedsKeepTheirs() {
+        Activity activity = Robolectric.buildActivity(Activity.class).setup().get();
+        FrameLayout forYou = new FrameLayout(activity);
+        FrameLayout between = new FrameLayout(activity);
+        FrameLayout pull = new FrameLayout(activity);
+        forYou.addView(between);
+        between.addView(pull);
+        FrameLayout following = new FrameLayout(activity);
+        FeedRefresh.forYouIs(new ForYouPage(forYou));
+
+        assertTrue("switch off", FeedRefresh.pullMayStart(true, pull));
+        Settings.KEEP_FOR_YOU_ON_PULL_DOWN.save(true);
+        assertFalse(FeedRefresh.pullMayStart(true, pull));
+        assertFalse("and on the next touch", FeedRefresh.pullMayStart(true, pull));
+        assertTrue("another feed", FeedRefresh.pullMayStart(true, following));
+        assertTrue("no layout", FeedRefresh.pullMayStart(true, null));
+        assertFalse("past the first video", FeedRefresh.pullMayStart(false, following));
+
+        FeedRefresh.forYouIs(new ForYouPage(new FrameLayout(activity)));
+        assertTrue("the page TikTok let go of", FeedRefresh.pullMayStart(true, pull));
+        FeedRefresh.forYouIs(null);
+        assertTrue("no page yet", FeedRefresh.pullMayStart(true, pull));
     }
 
     /**

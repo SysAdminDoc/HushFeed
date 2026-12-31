@@ -48,6 +48,24 @@ public class GlassVideoBlurTest {
     private static final int WIDTH = 1080;
     private static final int HEIGHT = 150;
 
+    @Test public void aSquarePictureCarriesItsEdgeRowOnToTheRestOfTheSheet() {
+        // A square video centred on a 1080 by 2400 phone, 660 to 1740, under a sheet from 800
+        // (#866): the picture covers the sheet's first 940 px, and its last row fills the rest.
+        Rect sheet = new Rect(0, 800, 1080, 2400);
+        Rect at = new Rect();
+        GlassVideoBlur.exactSource(sheet, new Rect(0, 0, 1080, 2400), 1080, 1080, at);
+        assertEquals(new Rect(0, 0, 1080, 940), at);
+        Rect row = new Rect();
+        android.graphics.RectF into = new android.graphics.RectF();
+        assertFalse("nothing above to fill", GlassVideoBlur.edgeFill(at, 1080, 1600, 8, true, 135, 118, row, into));
+        assertTrue(GlassVideoBlur.edgeFill(at, 1080, 1600, 8, false, 135, 118, row, into));
+        assertEquals(new Rect(0, 117, 135, 118), row);
+        assertEquals(new android.graphics.RectF(0f, 117.5f, 135f, 200f), into);
+
+        // A panel the picture covers only the first 196 px of, on a wide screen, gets none (#854).
+        assertFalse(GlassVideoBlur.edgeFill(new Rect(0, 0, 196, 900), 1180, 1623, 8, false, 25, 113, row, into));
+    }
+
     @Test public void commentsReadOnlyThePictureUnderTheSheetAndDrawItOnlyThere() {
         // A 2880 by 1623 screen with the comments beside a 9:16 picture 913 wide (#854): the panel
         // showed a copy of the video stretched over all of it, where the video doesn't reach.

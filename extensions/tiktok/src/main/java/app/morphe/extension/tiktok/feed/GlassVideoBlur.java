@@ -657,6 +657,27 @@ final class GlassVideoBlur {
         if (video != null) canvas.drawBitmap(video, null, box, under);
     }
 
+    /**
+     * A comment sheet over a picture that ends short of the sheet, a square or landscape video
+     * in the tall feed (#866): the sample's top or bottom row, as {@code row}, carried on to that
+     * edge of the pill, as {@code into} at the strip's {@code by} times smaller size, so the blur
+     * fills the sheet instead of stopping where the picture does. Only where the picture spans
+     * the pill's width, so a panel beside the video on a wide screen still gets none of it
+     * (#854). False when that edge leaves no gap.
+     */
+    static boolean edgeFill(Rect videoAt, int width, int height, int by, boolean top, int sampleWidth,
+            int sampleHeight, Rect row, RectF into) {
+        if (videoAt.isEmpty() || sampleWidth <= 0 || sampleHeight <= 0
+                || videoAt.left > by || videoAt.right < width - by) {
+            return false;
+        }
+        if (top ? videoAt.top <= 0 : videoAt.bottom >= height) return false;
+        row.set(0, top ? 0 : sampleHeight - 1, sampleWidth, top ? 1 : sampleHeight);
+        into.set(videoAt.left / (float) by, top ? 0f : videoAt.bottom / (float) by,
+                videoAt.right / (float) by, top ? videoAt.top / (float) by : height / (float) by);
+        return true;
+    }
+
     /** The paint that lays the video below what is drawn already. */
     static Paint underPaint() {
         Paint paint = new Paint(Paint.FILTER_BITMAP_FLAG);
@@ -1255,6 +1276,8 @@ final class GlassVideoBlur {
         private final Paint paint = underPaint();
         private final Path clip = new Path();
         private final RectF box = new RectF();
+        /** The sample's edge row {@link #edgeFill} carries on to the pill's edge. */
+        private final Rect row = new Rect();
         private final GlassRefraction refraction = new GlassRefraction();
         private float effect = -1f;
         private float softened;
@@ -1281,6 +1304,14 @@ final class GlassVideoBlur {
                 else box.set(videoAt.left / (float) by, videoAt.top / (float) by,
                         videoAt.right / (float) by, videoAt.bottom / (float) by);
                 drawStrip(recording, sample, box, paint, behind, windowToPill, by);
+                if (videoAt != null && !screenCopy && sample != null) {
+                    for (int edge = 0; edge < 2; edge++) {
+                        if (edgeFill(videoAt, width, height, by, edge == 0, sample.getWidth(),
+                                sample.getHeight(), row, box)) {
+                            recording.drawBitmap(sample, row, box, paint);
+                        }
+                    }
+                }
             } finally {
                 small.endRecording();
             }

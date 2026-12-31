@@ -85,8 +85,9 @@ public final class LocalProfileCounts {
             visibility(cell, collapse, View.GONE);
             visibility(word, hideTab && !collapse, View.GONE);
             visibility(count, !collapse && (hideTab || hideNumber), hideTab ? View.GONE : View.INVISIBLE);
-            FollowStatus.sizeDetail(count);
-            if (word != null) FollowStatus.sizeDetail(word);
+            if (metric == Metric.LIKES) LikesHeart.dress(word);
+            FollowStatus.sizeStat(count);
+            FollowStatus.sizeStat(word);
         } catch (Throwable error) {
             Logger.printException(() -> "Could not style a profile count", error);
         }

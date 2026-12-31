@@ -24,6 +24,7 @@ Every Hushfeed release, newest first.
 * When `Allow hardware decoding at startup` has nothing to change, the diagnostic report says so now. TikTok only starts videos in software after a restart when its server asks for that, and on many accounts it never does.
 * `Feed tabs to keep` has up and down arrows beside each feed tab now, so you can put Following or Explore ahead of For You along the top of the feed. Save, then restart TikTok when Hushfeed asks (#867).
 * `Start every launch muted` in Hushfeed settings > Playback starts the feed muted each time TikTok opens, even if you turned the sound on last time. Turn the sound on and it stays on until you close TikTok. It's off by default.
+* `Heart for the likes count` puts a heart with the likes count on a profile instead of the word Likes. It's in Hushfeed settings > App and off to start (#732).
 
 ### Bug Fixes
 
@@ -47,6 +48,7 @@ Every Hushfeed release, newest first.
 * `Keep a notification log` now keeps what TikTok tells you about, where it used to see only the notifications that reached Android's list. The alerts that slide in while TikTok is open, pushes that never show because notifications are off, and the rows of your Activity list are in it too, each once. When TikTok takes a notification back, its entry says when (#814).
 * The dark or colored background behind a landscape video's description ends where the text ends. It used to run on to the edge when the longest line was short (#732).
 * The signal icon in the landscape player shows on 5G and with no signal too. TikTok leaves it out on 5G, and at zero bars it was too faint to see (#732).
+* A profile name, count or button text set much bigger than normal isn't cut off at the top and bottom anymore, and a long one shrinks a little to fit its space (#732).
 
 ### Performance Improvements
 

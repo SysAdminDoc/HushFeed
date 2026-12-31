@@ -35,6 +35,7 @@ import org.robolectric.RuntimeEnvironment;
 import org.robolectric.Shadows;
 import org.robolectric.android.controller.ActivityController;
 import org.robolectric.annotation.Config;
+import org.robolectric.annotation.GraphicsMode;
 
 import app.morphe.extension.shared.Utils;
 import app.morphe.extension.tiktok.SignedInUser;
@@ -198,6 +199,82 @@ public class FollowStatusTest {
             Settings.HIDE_FOLLOWING_COUNT.save(false);
             Settings.HIDE_FOLLOWERS_TAB.save(false);
             Settings.HIDE_FOLLOWING_TAB.save(false);
+        }
+    }
+
+    /** "12 likes" as 12 and a heart (#732). The word stays under it for a screen reader. */
+    @Test public void theLikesCountTakesAHeartForItsWordAndGivesTheWordBack() {
+        LinearLayout likes = column();
+        TextView number = text(likes, "12"), word = text(likes, "Likes");
+        Settings.PROFILE_LIKES_HEART.save(true);
+        try {
+            LocalProfileCounts.styleCount(number, "relation_info_like");
+            LocalProfileCounts.styleCount(number, "relation_info_like");
+            assertEquals(1, hearts(word));
+            assertEquals("Likes", word.getText().toString());
+            assertEquals("12", number.getText().toString());
+
+            LinearLayout followers = column();
+            TextView others = text(followers, "7"), name = text(followers, "Followers");
+            LocalProfileCounts.styleCount(others, "relation_info_follower");
+            assertEquals("only the likes", 0, hearts(name));
+
+            Settings.PROFILE_LIKES_HEART.save(false);
+            LocalProfileCounts.styleCount(number, "relation_info_like");
+            assertEquals(0, hearts(word));
+            assertEquals("Likes", word.getText().toString());
+        } finally {
+            Settings.PROFILE_LIKES_HEART.resetToDefault();
+        }
+    }
+
+    private static int hearts(TextView word) {
+        return word.getText() instanceof Spanned
+                ? ((Spanned) word.getText()).getSpans(0, word.length(), LikesHeart.Heart.class).length : 0;
+    }
+
+    /** A count's box stays about as wide as Followers at TikTok's size, and a bigger word lost its end (#732). */
+    @Test @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    public void aBiggerStatIsNeverWiderThanItsBox() {
+        LinearLayout followers = column();
+        TextView number = text(followers, "42"), word = text(followers, "Followers");
+        for (TextView each : new TextView[] {number, word}) {
+            each.setTextSize(TypedValue.COMPLEX_UNIT_PX, 13);
+            each.setLayoutParams(new LinearLayout.LayoutParams(-1, -2));
+        }
+        Settings.PROFILE_DETAILS_TEXT_SIZE.save(30);
+        try {
+            LocalProfileCounts.styleCount(number, "relation_info_follower");
+            box(followers);
+            assertEquals("a short count has the room", 30, number.getTextSize(), 0);
+            assertTrue("as big as fits: " + word.getTextSize(), word.getTextSize() > 13 && word.getTextSize() < 30);
+            assertTrue(android.text.Layout.getDesiredWidth(word.getText(), word.getPaint()) <= 92);
+
+            // A long count bound into the same box, then a short one again.
+            number.setText("123.4M");
+            LocalProfileCounts.styleCount(number, "relation_info_follower");
+            box(followers);
+            assertTrue(android.text.Layout.getDesiredWidth(number.getText(), number.getPaint()) <= 92);
+            number.setText("9");
+            LocalProfileCounts.styleCount(number, "relation_info_follower");
+            box(followers);
+            assertEquals(30, number.getTextSize(), 0);
+
+            Settings.PROFILE_DETAILS_TEXT_SIZE.save(0);
+            LocalProfileCounts.styleCount(number, "relation_info_follower");
+            box(followers);
+            assertEquals("TikTok's own size", 13, number.getTextSize(), 0);
+            assertEquals(13, word.getTextSize(), 0);
+        } finally {
+            Settings.PROFILE_DETAILS_TEXT_SIZE.resetToDefault();
+        }
+    }
+
+    private static void box(LinearLayout stat) {
+        for (int pass = 0; pass < 3; pass++) {
+            stat.measure(View.MeasureSpec.makeMeasureSpec(92, View.MeasureSpec.EXACTLY),
+                    View.MeasureSpec.makeMeasureSpec(400, View.MeasureSpec.AT_MOST));
+            stat.layout(0, 0, stat.getMeasuredWidth(), stat.getMeasuredHeight());
         }
     }
 

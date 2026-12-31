@@ -1178,6 +1178,7 @@
       "hide_followers_tab",
       "hide_following_tab",
       "show_profile_changes",
+      "profile_likes_heart",
       "yellow_private_lists",
       "local_profile_counts",
       "local_other_profiles",
@@ -6114,6 +6115,12 @@
     "profile_in_hold_menu": {
       "field": "PROFILE_IN_HOLD_MENU",
       "key": "profile_in_hold_menu",
+      "type": "boolean",
+      "default": false
+    },
+    "profile_likes_heart": {
+      "field": "PROFILE_LIKES_HEART",
+      "key": "profile_likes_heart",
       "type": "boolean",
       "default": false
     },

@@ -7,6 +7,7 @@ package app.morphe.extension.tiktok.profile;
 import android.content.Context;
 import android.graphics.Color;
 import android.graphics.Typeface;
+import android.text.Layout;
 import android.text.SpannableString;
 import android.text.Spanned;
 import android.text.TextUtils;
@@ -39,6 +40,7 @@ import app.morphe.extension.tiktok.SignedInUser;
 import app.morphe.extension.tiktok.blockauthor.Reflect;
 import app.morphe.extension.tiktok.comment.AccountCountry;
 import app.morphe.extension.tiktok.feed.FeedTextSize;
+import app.morphe.extension.tiktok.feed.TextLineHeight;
 import app.morphe.extension.tiktok.publishdate.AlwaysShowPublishDatePatch;
 import app.morphe.extension.tiktok.settings.L10n;
 import app.morphe.extension.tiktok.settings.Settings;
@@ -119,7 +121,37 @@ public final class FollowStatus {
             DETAIL_SIZES.put(text, new float[] {original, wanted});
         }
         if (current != wanted) text.setTextSize(TypedValue.COMPLEX_UNIT_PX, wanted);
+        TextLineHeight.scale(text, wanted / original);
     }
+
+    /**
+     * A count and the word under it each get one line in a box TikTok keeps about as wide as
+     * "Followers" at its own size, and the end of a bigger word went to a second line nobody sees
+     * (#732). So past the picked size's room, the text takes the biggest size that fits.
+     */
+    static void sizeStat(@Nullable TextView text) {
+        if (text == null) return;
+        sizeDetail(text);
+        text.removeOnLayoutChangeListener(FIT);
+        if (DETAIL_SIZES.containsKey(text)) text.addOnLayoutChangeListener(FIT);
+    }
+
+    /** Runs inside the layout pass, so the text is never drawn at the size that didn't fit. */
+    private static final View.OnLayoutChangeListener FIT = (view, l, t, r, b, oldL, oldT, oldR, oldB) -> {
+        TextView text = (TextView) view;
+        float[] state = DETAIL_SIZES.get(text);
+        float wanted = detailPx(text), current = text.getTextSize();
+        int room = r - l - text.getCompoundPaddingLeft() - text.getCompoundPaddingRight();
+        // A size TikTok wrote since ours is its own business.
+        if (state == null || wanted == 0 || state[1] != current || room <= 0 || text.length() == 0) return;
+        float wide = Layout.getDesiredWidth(text.getText(), text.getPaint());
+        if (wide <= 0) return;
+        float fits = Math.min(wanted, Math.max(Math.min(wanted, state[0]), (float) Math.floor(current * room / wide)));
+        if (Math.abs(fits - current) < 1) return;
+        state[1] = fits;
+        text.setTextSize(TypedValue.COMPLEX_UNIT_PX, fits);
+        TextLineHeight.scale(text, fits / state[0]);
+    };
 
     private FollowStatus() {
     }

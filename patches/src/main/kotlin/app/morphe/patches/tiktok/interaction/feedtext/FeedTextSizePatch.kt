@@ -165,7 +165,7 @@ val feedTextSizePatch = bytecodePatch(
 ) {
     category("Interface")
     compatibleWith(*AppCompatibilities.tiktokAndLite())
-    dependsOn(settingsPatch, sharedExtensionPatch)
+    dependsOn(settingsPatch, sharedExtensionPatch, textLineHeightPatch)
     execute {
         // TikTok Lite (#860) has its own caption and author row, and only the two sizes.
         if (isTikTokLite(packageMetadata.packageName)) {

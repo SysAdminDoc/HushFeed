@@ -523,6 +523,9 @@ public class ExtensionPreferenceCategory extends ConditionalPreferenceCategory {
                     "On a profile that keeps its followers or following list private, that count "
                             + "shows in yellow, so you can tell it's private before you tap it. Yours too.",
                     Settings.YELLOW_PRIVATE_LISTS));
+            addPreference(new TogglePreference(context, "Heart for the likes count",
+                    "On a profile, a heart goes with the likes count instead of the word Likes.",
+                    Settings.PROFILE_LIKES_HEART));
             addPreference(new TogglePreference(context, "Local profile counts",
                     "Show chosen counts on your own profile on this phone. Other people see the real counts.",
                     Settings.LOCAL_PROFILE_COUNTS));

@@ -263,6 +263,7 @@ public final class FeedTextSize {
         float wanted = pixels(text, size);
         if (Float.compare(current, wanted) != 0) text.setTextSize(TypedValue.COMPLEX_UNIT_PX, wanted);
         state.writtenPx = wanted;
+        TextLineHeight.scale(text, wanted / state.nativePx);
     }
 
     private static void applyStyle(TextView text, AuthorSize state) {
@@ -375,6 +376,7 @@ public final class FeedTextSize {
             state.nativePx = current;
         }
         state.writtenPx = Float.NaN;
+        TextLineHeight.scale(text, 1f);
     }
 
     /**

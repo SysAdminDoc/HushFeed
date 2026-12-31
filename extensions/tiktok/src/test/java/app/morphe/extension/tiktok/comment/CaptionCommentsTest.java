@@ -20,6 +20,8 @@ import com.ss.android.ugc.aweme.feed.assem.desc.VideoDescVM;
 import com.ss.android.ugc.aweme.feed.model.Aweme;
 import com.ss.android.ugc.aweme.feed.model.PhotoModeImageInfo;
 import com.ss.android.ugc.aweme.feed.model.PhotoModeTextInfo;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.TimeUnit;
 import org.junit.After;
 import org.junit.Before;
@@ -96,6 +98,8 @@ public class CaptionCommentsTest {
     }
 
     private FrameLayout root;
+    /** GestureActions holds a button's owner weakly, as TikTok holds it itself: nothing else does here. */
+    private final List<CommentAssem> buttons = new ArrayList<>();
 
     @Before public void setUp() {
         Activity activity = Robolectric.buildActivity(Activity.class).setup().visible().get();
@@ -119,6 +123,7 @@ public class CaptionCommentsTest {
     /** The comment button of {@code video} on screen, as Double-tap controls registers it. */
     private CommentAssem button(Video video) {
         CommentAssem assem = new CommentAssem();
+        buttons.add(assem);
         View view = new View(root.getContext());
         root.addView(view, new FrameLayout.LayoutParams(40, 40));
         GestureActions.registerCommentView(assem, view);

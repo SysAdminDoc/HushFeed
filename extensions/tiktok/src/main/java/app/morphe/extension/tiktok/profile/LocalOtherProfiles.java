@@ -1419,8 +1419,11 @@ public final class LocalOtherProfiles {
 
         /** Decodes the animation on a worker; the still stays until it's ready. */
         private void askForAnimation() {
+            // With the phone's animations off the still stays, and a later draw asks again, so
+            // turning them back on starts it without the profile being built again.
+            if (Build.VERSION.SDK_INT >= 28 && !ValueAnimator.areAnimatorsEnabled()) return;
             animationAsked = true;
-            if (Build.VERSION.SDK_INT < 28 || !ValueAnimator.areAnimatorsEnabled()) return;
+            if (Build.VERSION.SDK_INT < 28) return;
             byte[] bytes = motion;
             if (bytes == null) return;
             Utils.runOnBackgroundThread(() -> {

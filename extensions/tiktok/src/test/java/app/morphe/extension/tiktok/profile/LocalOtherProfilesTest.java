@@ -1034,6 +1034,17 @@ public class LocalOtherProfilesTest {
 
             LocalOtherProfiles.Overlay overlay = new LocalOtherProfiles.Overlay(
                     Bitmap.createBitmap(4, 4, Bitmap.Config.ARGB_8888), moving, true);
+            // Drawn first with the phone's animations off it stays still, and moves on a later
+            // draw once they're back on, without being built again.
+            animatorScale(0f);
+            try {
+                draw(overlay, 40, 40);
+                Utils.awaitBackgroundTasksForTests();
+                idle();
+                assertNull("it moved with animations off", overlay.animation());
+            } finally {
+                animatorScale(1f);
+            }
             draw(overlay, 40, 40);
             Utils.awaitBackgroundTasksForTests();
             idle();
@@ -1236,6 +1247,12 @@ public class LocalOtherProfilesTest {
         Bitmap bitmap = Bitmap.createBitmap(120, 100, Bitmap.Config.ARGB_8888);
         view.draw(new Canvas(bitmap));
         return bitmap;
+    }
+
+    /** The phone's animator duration scale, as Developer options set it; 0 turns animations off. */
+    private static void animatorScale(float scale) {
+        org.robolectric.util.ReflectionHelpers.callStaticMethod(android.animation.ValueAnimator.class, "setDurationScale",
+                org.robolectric.util.ReflectionHelpers.ClassParameter.from(float.class, scale));
     }
 
     private static Bitmap draw(Drawable drawable, int width, int height) {

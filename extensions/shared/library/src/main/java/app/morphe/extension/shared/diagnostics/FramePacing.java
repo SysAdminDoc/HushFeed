@@ -108,7 +108,7 @@ public final class FramePacing implements LogBufferManager.ReportSection {
         return String.format(Locale.US, "%.1f", ns / 1_000_000.0);
     }
 
-    /** Time in Hushfeed's timed layout callbacks, per feature. Written on the main thread, read on any. */
+    /** Time in Hushfeed's timed layout and pre-draw callbacks, per feature. Written on the main thread, read on any. */
     static final class Times {
         /** Per callback class: calls, total ns, longest ns, calls past {@link #SLOW_CALLBACK}. */
         private final Map<String, long[]> byClass = new HashMap<>();
@@ -176,10 +176,47 @@ public final class FramePacing implements LogBufferManager.ReportSection {
         return timing != null;
     }
 
-    /** One layout callback's time, from {@link app.morphe.extension.shared.GlobalLayoutHook}. */
+    /**
+     * One timed callback's time: a layout callback from
+     * {@link app.morphe.extension.shared.GlobalLayoutHook}, or a {@link TimedPreDraw}.
+     */
     public static void timed(String owner, long ns) {
         Times times = timing;
         if (times != null && owner != null) times.add(owner, ns);
+    }
+
+    /**
+     * A pre-draw listener of Hushfeed's own, timed while a capture runs. It runs before every
+     * frame rather than on a layout pass, so its time is reported apart, as its feature's name
+     * with ".preDraw" after it (#859).
+     */
+    public static final class TimedPreDraw implements ViewTreeObserver.OnPreDrawListener {
+        private final ViewTreeObserver.OnPreDrawListener listener;
+        private final String owner;
+        private final String timedAs;
+
+        public TimedPreDraw(ViewTreeObserver.OnPreDrawListener listener) {
+            this.listener = listener;
+            owner = listener.getClass().getName();
+            String name = shortName(owner);
+            timedAs = (name == null ? owner : name) + ".preDraw";
+        }
+
+        /** The class that made the listener, which the listener list names. */
+        public String owner() {
+            return owner;
+        }
+
+        @Override
+        public boolean onPreDraw() {
+            if (!timing()) return listener.onPreDraw();
+            long started = System.nanoTime();
+            try {
+                return listener.onPreDraw();
+            } finally {
+                timed(timedAs, System.nanoTime() - started);
+            }
+        }
     }
 
     /** One capture's listening. */
@@ -348,9 +385,12 @@ public final class FramePacing implements LogBufferManager.ReportSection {
         Map<String, Integer> counts = new TreeMap<>();
         for (Object listener : listeners) {
             if (listener == null) continue;
-            // A shared layout hook is named after the feature that installed it, not the hook.
+            // A shared layout hook or a timed pre-draw listener is named after the feature that
+            // made it, not the wrapper.
             String name = shortName(listener instanceof GlobalLayoutHook.Listener
-                    ? ((GlobalLayoutHook.Listener) listener).owner() : listener.getClass().getName());
+                    ? ((GlobalLayoutHook.Listener) listener).owner()
+                    : listener instanceof TimedPreDraw
+                    ? ((TimedPreDraw) listener).owner() : listener.getClass().getName());
             if (name == null) continue;
             Integer count = counts.get(name);
             counts.put(name, count == null ? 1 : count + 1);

@@ -139,6 +139,29 @@ public class FramePacingTest {
         }
     }
 
+    @Test public void aTimedPreDrawListenerIsReportedApartFromLayoutUnderItsFeature() {
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup().visible()) {
+            Activity activity = controller.get();
+            int[] calls = new int[1];
+            ViewTreeObserver.OnPreDrawListener timed = new FramePacing.TimedPreDraw(() -> {
+                calls[0]++;
+                return false;
+            });
+            assertFalse("the listener's answer is kept", timed.onPreDraw());
+
+            FramePacing.start(activity);
+            timed.onPreDraw();
+            timed.onPreDraw();
+            List<String> lines = FramePacing.stop();
+            assertEquals(3, calls[0]);
+
+            String all = String.join("\n", lines);
+            assertTrue(all, all.contains("shared.diagnostics.FramePacingTest.preDraw 2 calls "));
+            assertEquals(Arrays.asList("shared.diagnostics.FramePacingTest"),
+                    FramePacing.ownNames(Arrays.asList(timed)));
+        }
+    }
+
     @Test public void onlyHushfeedsOwnListenersAreNamed() {
         Runnable lambda = () -> { };
         assertEquals(Arrays.asList("shared.diagnostics.FramePacingTest x3"), FramePacing.ownNames(

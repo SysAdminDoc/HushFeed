@@ -44,6 +44,7 @@ import app.morphe.extension.tiktok.navigation.FrontWindow;
 import app.morphe.extension.tiktok.navigation.NavigationTabsFilter;
 import app.morphe.extension.tiktok.profile.ProfileTopBar;
 import app.morphe.extension.tiktok.seekbar.SeekbarTime;
+import app.morphe.extension.shared.diagnostics.FramePacing;
 import app.morphe.extension.shared.diagnostics.HookStatus;
 import app.morphe.extension.tiktok.navigation.BottomBarHeight;
 import app.morphe.extension.tiktok.settings.Settings;
@@ -373,14 +374,15 @@ public final class VideoOverlayHider {
     private static final List<WeakReference<View>> SCALED = new ArrayList<>();
     private static float scaleWanted = 1f;
     private static WeakReference<View> rescaleRoot = new WeakReference<>(null);
-    private static final ViewTreeObserver.OnPreDrawListener RESCALE = () -> {
+    /** Timed in a feed capture's frame report: it runs before every frame while any of these is on (#859). */
+    private static final ViewTreeObserver.OnPreDrawListener RESCALE = new FramePacing.TimedPreDraw(() -> {
         reapplyScale();
         FeedButtonColors.refresh(null);
         reapplyFade();
         refill();
         reapplyLifts();
         return settleCaptions();
-    };
+    });
     /** The row under each rail button holding its count, without the button itself. */
     private static final String[] LIKE_COUNT_ROW_IDS = {"48.4.2:ikb"};
     private static final String[] COMMENT_COUNT_ROW_IDS = {"48.4.2:gx6"};

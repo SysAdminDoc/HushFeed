@@ -4332,3 +4332,9 @@ Exporting: %1$s (%2$s),Đang xuất: %1$s (%2$s)
 Saved to %1$s,Đã lưu vào %1$s
 %1$s couldn't be read. Try again in a moment.,Không đọc được danh sách %1$s. Hãy thử lại sau giây lát.
 Only the first %1$s rows are in the file.,Tệp chỉ có %1$s dòng đầu tiên.
+Import creators to hide,Nhập nhà sáng tạo cần ẩn
+"Adds the accounts in a file to Creators hidden on this phone: a following or blocked list Hushfeed saved, a text file with one @username or profile link per line, or your TikTok data export in JSON format, whose block list is read. Nothing is sent to TikTok.","Thêm các tài khoản trong một tệp vào Các nhà sáng tạo bị ẩn trên điện thoại này: danh sách đang theo dõi hoặc bị chặn mà Hushfeed đã lưu, tệp văn bản có một @username hoặc liên kết hồ sơ trên mỗi dòng, hoặc bản xuất dữ liệu TikTok của bạn ở định dạng JSON, từ đó danh sách chặn được đọc. Không có gì được gửi tới TikTok."
+No accounts found in that file. Choose another one.,Không tìm thấy tài khoản nào trong tệp đó. Hãy chọn tệp khác.
+Creators added: %1$d. Already hidden: %2$d.,Đã thêm nhà sáng tạo: %1$d. Đã ẩn từ trước: %2$d.
+"The list is full, so %1$d weren't added.",Danh sách đã đầy nên %1$d mục chưa được thêm.
+Reading the file,Đang đọc tệp

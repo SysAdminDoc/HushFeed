@@ -5358,3 +5358,9 @@ Exporting: %1$s (%2$s)	جارٍ التصدير: %1$s (%2$s)
 Saved to %1$s	حُفظ في %1$s
 %1$s couldn't be read. Try again in a moment.	تعذّرت قراءة %1$s. حاول مرة أخرى بعد لحظة.
 Only the first %1$s rows are in the file.	الملف يضم أول %1$s صف فقط.
+Import creators to hide	استيراد صانعي محتوى لإخفائهم
+Adds the accounts in a file to Creators hidden on this phone: a following or blocked list Hushfeed saved, a text file with one @username or profile link per line, or your TikTok data export in JSON format, whose block list is read. Nothing is sent to TikTok.	يضيف الحسابات الموجودة في ملف إلى صانعو المحتوى المخفيون على هذا الهاتف: قائمة متابَعين أو حسابات محظورة حفظها Hushfeed، أو ملف نصي فيه @username أو رابط ملف شخصي في كل سطر، أو تصدير بيانات TikTok بصيغة JSON وتُقرأ منه قائمة الحظر. لا يُرسل أي شيء إلى TikTok.
+No accounts found in that file. Choose another one.	لم يُعثر على حسابات في هذا الملف. اختر ملفًا آخر.
+Creators added: %1$d. Already hidden: %2$d.	صانعو المحتوى المضافون: %1$d. المخفيون من قبل: %2$d.
+The list is full, so %1$d weren't added.	القائمة ممتلئة، لذا لم يُضف %1$d.
+Reading the file	جارٍ قراءة الملف

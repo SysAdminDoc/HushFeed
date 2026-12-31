@@ -5268,3 +5268,9 @@ Exporting: %1$s (%2$s)	Экспорт: %1$s (%2$s)
 Saved to %1$s	Сохранено в %1$s
 %1$s couldn't be read. Try again in a moment.	Не удалось прочитать список «%1$s». Попробуйте ещё раз чуть позже.
 Only the first %1$s rows are in the file.	В файле только первые %1$s строк.
+Import creators to hide	Импорт авторов для скрытия
+Adds the accounts in a file to Creators hidden on this phone: a following or blocked list Hushfeed saved, a text file with one @username or profile link per line, or your TikTok data export in JSON format, whose block list is read. Nothing is sent to TikTok.	Добавляет аккаунты из файла в список «Авторы, скрытые на этом телефоне»: список подписок или заблокированных, сохранённый Hushfeed, текстовый файл с одним @username или ссылкой на профиль в строке либо экспорт данных TikTok в формате JSON, из которого читается список блокировки. В TikTok ничего не отправляется.
+No accounts found in that file. Choose another one.	В этом файле не найдено аккаунтов. Выберите другой.
+Creators added: %1$d. Already hidden: %2$d.	Добавлено авторов: %1$d. Уже скрыто: %2$d.
+The list is full, so %1$d weren't added.	Список заполнен, поэтому не добавлено: %1$d.
+Reading the file	Читаем файл

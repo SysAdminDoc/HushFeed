@@ -4332,3 +4332,9 @@ Exporting: %1$s (%2$s),正在导出：%1$s (%2$s)
 Saved to %1$s,已保存到 %1$s
 %1$s couldn't be read. Try again in a moment.,无法读取%1$s列表。请稍后再试.
 Only the first %1$s rows are in the file.,文件中只有前 %1$s 行.
+Import creators to hide,导入要隐藏的创作者
+"Adds the accounts in a file to Creators hidden on this phone: a following or blocked list Hushfeed saved, a text file with one @username or profile link per line, or your TikTok data export in JSON format, whose block list is read. Nothing is sent to TikTok.",把文件中的账号添加到“此手机上隐藏的创作者”：Hushfeed 保存的关注或已屏蔽列表、每行一个 @username 或主页链接的文本文件，或 JSON 格式的 TikTok 数据导出（会读取其中的屏蔽列表）。不会向 TikTok 发送任何内容.
+No accounts found in that file. Choose another one.,该文件中没有找到账号。请选择另一个文件.
+Creators added: %1$d. Already hidden: %2$d.,已添加创作者：%1$d。已隐藏：%2$d.
+"The list is full, so %1$d weren't added.",列表已满，所以有 %1$d 个没有添加.
+Reading the file,正在读取文件

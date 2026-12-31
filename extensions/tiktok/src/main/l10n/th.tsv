@@ -5010,3 +5010,9 @@ Exporting: %1$s (%2$s)	กำลังส่งออก: %1$s (%2$s)
 Saved to %1$s	บันทึกไว้ใน %1$s
 %1$s couldn't be read. Try again in a moment.	อ่านรายการ %1$s ไม่ได้ ลองอีกครั้งในอีกสักครู่
 Only the first %1$s rows are in the file.	ในไฟล์มีเพียง %1$s แถวแรก
+Import creators to hide	นำเข้าครีเอเตอร์ที่จะซ่อน
+Adds the accounts in a file to Creators hidden on this phone: a following or blocked list Hushfeed saved, a text file with one @username or profile link per line, or your TikTok data export in JSON format, whose block list is read. Nothing is sent to TikTok.	เพิ่มบัญชีในไฟล์ลงใน ครีเอเตอร์ที่ซ่อนอยู่ในโทรศัพท์เครื่องนี้ ได้แก่ รายการที่กำลังติดตามหรือรายการบล็อกที่ Hushfeed บันทึกไว้ ไฟล์ข้อความที่มี @username หรือลิงก์โปรไฟล์บรรทัดละหนึ่งรายการ หรือไฟล์ส่งออกข้อมูล TikTok ในรูปแบบ JSON ซึ่งจะอ่านรายการบล็อกจากไฟล์นั้น ไม่มีการส่งอะไรไปยัง TikTok
+No accounts found in that file. Choose another one.	ไม่พบบัญชีในไฟล์นั้น เลือกไฟล์อื่น
+Creators added: %1$d. Already hidden: %2$d.	เพิ่มครีเอเตอร์แล้ว: %1$d ซ่อนอยู่แล้ว: %2$d
+The list is full, so %1$d weren't added.	รายการเต็มแล้ว จึงไม่ได้เพิ่ม %1$d รายการ
+Reading the file	กำลังอ่านไฟล์

@@ -24,6 +24,7 @@ import app.morphe.extension.tiktok.settings.preference.LocalWatchHistoryPreferen
 import app.morphe.extension.tiktok.settings.preference.SeenCapacityPreference;
 import app.morphe.extension.tiktok.settings.preference.SeenHistoryFilePreference;
 import app.morphe.extension.tiktok.settings.preference.NumberInputPreference;
+import app.morphe.extension.tiktok.settings.preference.CreatorImportPreference;
 import app.morphe.extension.tiktok.settings.preference.CreatorListPreference;
 import app.morphe.extension.tiktok.settings.preference.SearchTabChecklistPreference;
 import app.morphe.extension.tiktok.settings.preference.SectionHeadingPreference;
@@ -272,6 +273,8 @@ public class FeedFilterPreferenceCategory extends ConditionalPreferenceCategory 
             addPreference(new CreatorListPreference(context, "Creators hidden on this phone",
                     "Creators you hid from a video. Search the list and remove one at a time.",
                     Settings.LOCAL_HIDDEN_CREATORS));
+            // Fills the list above from a file, locally: nothing is sent to TikTok (#863).
+            addPreference(new CreatorImportPreference(context));
             addPreference(new InputTextPreference(context, "Creator exceptions",
                     "Separate handles or user IDs with commas. Their videos stay when a filter "
                             + "on post type, labels, age, length or counts would hide them. "

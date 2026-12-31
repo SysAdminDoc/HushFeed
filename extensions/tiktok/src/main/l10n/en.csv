@@ -359,6 +359,7 @@ Adds a search field at the top of the Add to collection sheet. It shows the coll
 "Adds an Export button to anyone's Followers and Following lists. It scrolls the list at a person's pace to load more accounts, then saves each one's username, name, user ID and follow status in Download/Hushfeed. A private list stays private, and anything that opens over the list, like a CAPTCHA, stops it.","Adds an Export button to anyone's Followers and Following lists. It scrolls the list at a person's pace to load more accounts, then saves each one's username, name, user ID and follow status in Download/Hushfeed. A private list stays private, and anything that opens over the list, like a CAPTCHA, stops it."
 "Adds space between the videos on profile grids, on top of TikTok's own thin line. Use 0 for TikTok's spacing.","Adds space between the videos on profile grids, on top of TikTok's own thin line. Use 0 for TikTok's spacing."
 "Adds the Main, Requests, Unread and Starred tabs above your chats, the ones TikTok gives creator accounts.","Adds the Main, Requests, Unread and Starred tabs above your chats, the ones TikTok gives creator accounts."
+"Adds the accounts in a file to Creators hidden on this phone: a following or blocked list Hushfeed saved, a text file with one @username or profile link per line, or your TikTok data export in JSON format, whose block list is read. Nothing is sent to TikTok.","Adds the accounts in a file to Creators hidden on this phone: a following or blocked list Hushfeed saved, a text file with one @username or profile link per line, or your TikTok data export in JSON format, whose block list is read. Nothing is sent to TikTok."
 "Adds three stops below the smallest size on TikTok's own Text size slider, in Settings and privacy > Accessibility. Pick one there, then restart TikTok.","Adds three stops below the smallest size on TikTok's own Text size slider, in Settings and privacy > Accessibility. Pick one there, then restart TikTok."
 Ads,Ads
 Advanced,Advanced
@@ -882,6 +883,7 @@ Create a streak card,Create a streak card
 Creator,Creator
 Creator commission posts,Creator commission posts
 Creator exceptions,Creator exceptions
+Creators added: %1$d. Already hidden: %2$d.,Creators added: %1$d. Already hidden: %2$d.
 Creators and sounds,Creators and sounds
 Creators hidden on this phone,Creators hidden on this phone
 Creators you hid from a video. Search the list and remove one at a time.,Creators you hid from a video. Search the list and remove one at a time.
@@ -1700,6 +1702,7 @@ Image search is off for this post,Image search is off for this post
 Import a font file,Import a font file
 Import a preset,Import a preset
 Import an emoji font file,Import an emoji font file
+Import creators to hide,Import creators to hide
 Import finished,Import finished
 Import loaded values,Import loaded values
 Import settings,Import settings
@@ -2134,6 +2137,7 @@ No LIVE found. Reopen the LIVE.,No LIVE found. Reopen the LIVE.
 No Wi-Fi for 30 minutes. Save again on Wi-Fi.,No Wi-Fi for 30 minutes. Save again on Wi-Fi.
 No accounts are excluded yet. Add a handle or user ID above.,No accounts are excluded yet. Add a handle or user ID above.
 No accounts are showing in this list,No accounts are showing in this list
+No accounts found in that file. Choose another one.,No accounts found in that file. Choose another one.
 No app here reads pictures. Install the Google app.,No app here reads pictures. Install the Google app.
 No app on this phone opens that file,No app on this phone opens that file
 No app on this phone opens web links,No app on this phone opens web links
@@ -2639,6 +2643,7 @@ Read receipts shown,Read receipts shown
 Read the warning from the top of these settings again,Read the warning from the top of these settings again
 Reading,Reading
 Reading the data export,Reading the data export
+Reading the file,Reading the file
 Reading the font file,Reading the font file
 Reading the picture,Reading the picture
 Reading the seen-history file,Reading the seen-history file
@@ -3696,6 +3701,7 @@ The last one is still waiting for Wi-Fi,The last one is still waiting for Wi-Fi
 The last one is still waiting to start,The last one is still waiting to start
 The last report is still being saved,The last report is still being saved
 "The line under the caption shows a dot in place of the country, so the date has room. Tap the line to show the country or fold it back, and it stays that way for the next videos.","The line under the caption shows a dot in place of the country, so the date has room. Tap the line to show the country or fold it back, and it stays that way for the next videos."
+"The list is full, so %1$d weren't added.","The list is full, so %1$d weren't added."
 "The main feed's glass pill swells a little when you press and hold anywhere on it, lighting up under your finger, and squishes while the feed scrolls, then springs back.","The main feed's glass pill swells a little when you press and hold anywhere on it, lighting up under your finger, and squishes while the feed scrolls, then springs back."
 The message didn't go through. It tries again at %1$s.,The message didn't go through. It tries again at %1$s.
 "The model name your service expects, like gpt-4o-mini.","The model name your service expects, like gpt-4o-mini."

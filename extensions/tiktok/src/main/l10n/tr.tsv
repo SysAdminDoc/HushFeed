@@ -5007,3 +5007,9 @@ Exporting: %1$s (%2$s)	Dışa aktarılıyor: %1$s (%2$s)
 Saved to %1$s	%1$s konumuna kaydedildi
 %1$s couldn't be read. Try again in a moment.	%1$s listesi okunamadı. Birazdan tekrar dene.
 Only the first %1$s rows are in the file.	Dosyada yalnızca ilk %1$s satır var.
+Import creators to hide	Gizlenecek içerik üreticilerini içe aktar
+Adds the accounts in a file to Creators hidden on this phone: a following or blocked list Hushfeed saved, a text file with one @username or profile link per line, or your TikTok data export in JSON format, whose block list is read. Nothing is sent to TikTok.	Bir dosyadaki hesapları Bu telefonda gizlenen içerik üreticileri listesine ekler: Hushfeed'in kaydettiği bir takip edilenler veya engellenenler listesi, her satırda bir @username ya da profil bağlantısı olan bir metin dosyası veya JSON biçimindeki TikTok veri dışa aktarımın (içindeki engellenenler listesi okunur). TikTok'a hiçbir şey gönderilmez.
+No accounts found in that file. Choose another one.	Bu dosyada hesap bulunamadı. Başka bir dosya seç.
+Creators added: %1$d. Already hidden: %2$d.	Eklenen içerik üreticileri: %1$d. Zaten gizli: %2$d.
+The list is full, so %1$d weren't added.	Liste dolu, bu yüzden %1$d eklenmedi.
+Reading the file	Dosya okunuyor

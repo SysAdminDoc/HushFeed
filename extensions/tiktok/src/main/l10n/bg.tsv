@@ -5010,3 +5010,9 @@ Exporting: %1$s (%2$s)	Експортиране: %1$s (%2$s)
 Saved to %1$s	Запазено в %1$s
 %1$s couldn't be read. Try again in a moment.	Списъкът „%1$s“ не можа да се прочете. Опитай пак след малко.
 Only the first %1$s rows are in the file.	Във файла са само първите %1$s реда.
+Import creators to hide	Импортиране на създатели за скриване
+Adds the accounts in a file to Creators hidden on this phone: a following or blocked list Hushfeed saved, a text file with one @username or profile link per line, or your TikTok data export in JSON format, whose block list is read. Nothing is sent to TikTok.	Добавя профилите от файл към „Създатели, скрити на този телефон“: списък със следвани или блокирани, запазен от Hushfeed, текстов файл с по един @username или линк към профил на ред, или експорта на данните ти от TikTok във формат JSON, от който се чете списъкът с блокирани. Нищо не се изпраща към TikTok.
+No accounts found in that file. Choose another one.	Във файла няма открити профили. Избери друг.
+Creators added: %1$d. Already hidden: %2$d.	Добавени създатели: %1$d. Вече скрити: %2$d.
+The list is full, so %1$d weren't added.	Списъкът е пълен, затова %1$d не бяха добавени.
+Reading the file	Чете се файлът

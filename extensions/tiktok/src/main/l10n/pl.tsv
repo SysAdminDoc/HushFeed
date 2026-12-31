@@ -5164,3 +5164,9 @@ Exporting: %1$s (%2$s)	Eksportowanie: %1$s (%2$s)
 Saved to %1$s	Zapisano w %1$s
 %1$s couldn't be read. Try again in a moment.	Nie odczytano listy „%1$s”. Spróbuj za chwilę.
 Only the first %1$s rows are in the file.	W pliku jest tylko pierwszych %1$s wierszy.
+Import creators to hide	Importuj twórców do ukrycia
+Adds the accounts in a file to Creators hidden on this phone: a following or blocked list Hushfeed saved, a text file with one @username or profile link per line, or your TikTok data export in JSON format, whose block list is read. Nothing is sent to TikTok.	Dodaje konta z pliku do listy Twórcy ukryci na tym telefonie: listę obserwowanych lub zablokowanych zapisaną przez Hushfeed, plik tekstowy z jednym @username lub linkiem do profilu w wierszu albo eksport danych TikToka w formacie JSON, z którego odczytywana jest lista zablokowanych. Nic nie jest wysyłane do TikToka.
+No accounts found in that file. Choose another one.	W tym pliku nie znaleziono kont. Wybierz inny.
+Creators added: %1$d. Already hidden: %2$d.	Dodani twórcy: %1$d. Już ukryci: %2$d.
+The list is full, so %1$d weren't added.	Lista jest pełna, więc nie dodano %1$d.
+Reading the file	Odczyt pliku

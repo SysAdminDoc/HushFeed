@@ -291,6 +291,16 @@ public class TikTokPreferenceFragment extends TikTokPreferenceBinding {
         }
     }
 
+    /** Import creators to hide, whose picker answers the page that asked. */
+    public static void openCreatorImportPicker() {
+        if (activeFragment != null && activeFragment.isAdded()) {
+            CreatorImportPreference.pickFile(activeFragment);
+        } else {
+            SettingsActionBanner.showNotice(Utils.getContext(), L10n.t(
+                    "Reopen Hushfeed settings, then choose the file"));
+        }
+    }
+
     /**
      * Owes a restart for a file the next start reads rather than a setting, the way turning
      * Hushfeed back on owes one for its marker file, and says so on the page open now.
@@ -1938,6 +1948,7 @@ public class TikTokPreferenceFragment extends TikTokPreferenceBinding {
         if (FeedPresetsPreference.onResult(this, requestCode, resultCode, data)) return;
         if (ImportedFontPreference.onResult(this, requestCode, resultCode, data)) return;
         if (LikesExportPreference.onResult(this, requestCode, resultCode, data)) return;
+        if (CreatorImportPreference.onResult(this, requestCode, resultCode, data)) return;
         if (CustomBadgePreference.onResult(this, requestCode, resultCode, data)) return;
         if (requestCode != REQUEST_DOWNLOAD_PATH_FOLDER) {
             return;

@@ -15,6 +15,7 @@ import app.morphe.patches.tiktok.misc.settings.configurableBytecodePatch as byte
 import app.morphe.patches.shared.compat.AppCompatibilities
 import app.morphe.patcher.patch.classDefByOrNull
 import app.morphe.patcher.patch.mutableClassDefBy
+import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.patches.tiktok.interaction.downloads.CollectionGridHolderBindFingerprint
 import app.morphe.patches.tiktok.interaction.engagement.ProfileGridHolderBindFingerprint
 import app.morphe.patches.tiktok.interaction.engagement.profileGridCountPatch
@@ -106,6 +107,7 @@ val alwaysShowPublishDatePatch = bytecodePatch(
                     const/4 v${site.scratchRegister}, 0x0
                 """,
             )
+            hidePostTime(site)
             showPostTimeForMainFeeds()
         }
         // Use this date format everywhere (#536): a search result card's date and a chat's date
@@ -192,6 +194,15 @@ private fun Instruction.writes(register: Int): Boolean {
  * video the time was read from, and [scratchRegister] the empty check's result, false there.
  * [formatters] counts the date formatters whose text can reach it.
  */
+/** Lets the extension answer the row's own "no date" check, right before it branches on it. */
+internal fun MutableMethod.hidePostTime(site: PostTimeSite) = addInstructions(
+    site.insertAt - 1,
+    """
+        invoke-static { v${site.scratchRegister} }, $EXTENSION_CLASS_DESCRIPTOR->noPostTime(Z)Z
+        move-result v${site.scratchRegister}
+    """,
+)
+
 internal data class PostTimeSite(
     val insertAt: Int,
     val textRegister: Int,
@@ -358,7 +369,7 @@ internal fun Method.postTimeSite(): PostTimeSite {
     return PostTimeSite(insertAt, textRegister, scratchRegister, paramsRegister, formatters.size)
 }
 
-private fun app.morphe.patcher.util.proxy.mutableTypes.MutableMethod.showPostTimeForMainFeeds() {
+private fun MutableMethod.showPostTimeForMainFeeds() {
     val instructions = implementation!!.instructions
     val regionStart = instructions.indexOfFirst { instruction ->
         val reference = (instruction as? ReferenceInstruction)?.reference

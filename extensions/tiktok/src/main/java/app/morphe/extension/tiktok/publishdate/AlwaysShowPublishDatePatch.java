@@ -59,6 +59,14 @@ public final class AlwaysShowPublishDatePatch {
     }
 
     /**
+     * Whether the creator's row has no post time to add: TikTok's own answer, or yes while Hide the
+     * publish date is on. The row then goes on the way it does for a video without a date.
+     */
+    public static boolean noPostTime(boolean empty) {
+        return empty || Settings.HIDE_PUBLISH_DATE.get();
+    }
+
+    /**
      * Called where the creator's row has its post time text ready ("2d ago", "10-7"). Returns
      * that text, or the full date and time to the second with the time zone while the switch is on
      * (a story's header gets {@link #storyTime}), with Mark saved videos' check before it for a

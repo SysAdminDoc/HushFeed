@@ -84,6 +84,7 @@
     ],
     "Always show publish date": [
       "always_show_publish_date",
+      "hide_publish_date",
       "publish_date_exact_time",
       "publish_date_time_zone",
       "publish_date_short_date",
@@ -4422,6 +4423,12 @@
     "hide_promotional_music": {
       "field": "HIDE_PROMOTIONAL_MUSIC",
       "key": "hide_promotional_music",
+      "type": "boolean",
+      "default": false
+    },
+    "hide_publish_date": {
+      "field": "HIDE_PUBLISH_DATE",
+      "key": "hide_publish_date",
       "type": "boolean",
       "default": false
     },

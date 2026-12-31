@@ -81,6 +81,7 @@
     ],
     "Always show publish date": [
       "ALWAYS_SHOW_PUBLISH_DATE",
+      "HIDE_PUBLISH_DATE",
       "PUBLISH_DATE_EXACT_TIME",
       "PUBLISH_DATE_TIME_ZONE",
       "PUBLISH_DATE_SHORT_DATE",

@@ -1,5 +1,7 @@
 package app.morphe.patches.tiktok.interaction.publishdate
 
+import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
+import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import app.morphe.Fixtures
 import app.morphe.takes
 import app.morphe.util.getReference
@@ -55,6 +57,15 @@ class PublishDateAnchorsTest {
                     site.textRegister in instructions[index].namedRegisters()
             }
             assertNotNull("$version: nothing puts the post time text on the row after the hook", next)
+
+            // Hide the publish date (#784) answers the check itself, so the row goes on without one.
+            val hidden = MutableMethod(method).apply { hidePostTime(site) }
+            val after = hidden.implementation!!.instructions.toList()
+            assertEquals("$version: the check isn't asked right before it's read", Opcode.IF_NEZ, after[site.insertAt + 1].opcode)
+            assertEquals("noPostTime", after[site.insertAt - 1].getReference<MethodReference>()?.name)
+            assertEquals("$version: a yes no longer skips the date",
+                listOf(site.scratchRegister, site.scratchRegister),
+                listOf(site.insertAt, site.insertAt + 1).map { (after[it] as OneRegisterInstruction).registerA })
         }
     }
 

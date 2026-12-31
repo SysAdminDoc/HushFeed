@@ -151,6 +151,7 @@ public class AlwaysShowPublishDatePatchTest {
         SettingsStatus.alwaysShowPublishDateEnabled = publishDateEnabled;
         SettingsStatus.engagementRateEnabled = engagementEnabled;
         Settings.ALWAYS_SHOW_PUBLISH_DATE.save(false);
+        Settings.HIDE_PUBLISH_DATE.resetToDefault();
         Settings.PUBLISH_DATE_EXACT_TIME.resetToDefault();
         Settings.PUBLISH_DATE_TIME_ZONE.resetToDefault();
         Settings.PUBLISH_DATE_SHORT_DATE.resetToDefault();
@@ -191,6 +192,16 @@ public class AlwaysShowPublishDatePatchTest {
     public void theNativeAnswerPassesThroughWhenTheSettingIsOff() {
         assertTrue(AlwaysShowPublishDatePatch.showPostTimeForMainFeeds(true));
         assertFalse(AlwaysShowPublishDatePatch.showPostTimeForMainFeeds(false));
+    }
+
+    @Test
+    public void hidingTheDateAnswersThatThereIsNoneAndWinsOverShowingIt() {
+        assertEquals(Boolean.FALSE, Settings.HIDE_PUBLISH_DATE.defaultValue);
+        assertFalse(AlwaysShowPublishDatePatch.noPostTime(false));
+        assertTrue(AlwaysShowPublishDatePatch.noPostTime(true));
+        Settings.ALWAYS_SHOW_PUBLISH_DATE.save(true);
+        Settings.HIDE_PUBLISH_DATE.save(true);
+        assertTrue(AlwaysShowPublishDatePatch.noPostTime(false));
     }
 
     @Test

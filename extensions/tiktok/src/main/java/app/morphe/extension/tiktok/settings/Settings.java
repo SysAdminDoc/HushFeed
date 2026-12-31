@@ -1633,6 +1633,8 @@ public class Settings extends BaseSettings {
             new StringSetting("keep_for_you_list_hours", "48", false, Setting.parent(KEEP_FOR_YOU_LIST));
     public static final BooleanSetting OPEN_EXTERNAL_LINKS = new BooleanSetting("open_external_links", TRUE);
     public static final BooleanSetting ALWAYS_SHOW_PUBLISH_DATE = new BooleanSetting("always_show_publish_date", TRUE, true);
+    /** No date by the creator's name anywhere, the ones TikTok adds on opened videos included (#784). */
+    public static final BooleanSetting HIDE_PUBLISH_DATE = new BooleanSetting("hide_publish_date", FALSE);
     public static final BooleanSetting PUBLISH_DATE_EXACT_TIME = new BooleanSetting("publish_date_exact_time", FALSE);
     /** The time zone after the exact time (Discussion #147). On keeps the row as it always read. */
     public static final BooleanSetting PUBLISH_DATE_TIME_ZONE = new BooleanSetting(

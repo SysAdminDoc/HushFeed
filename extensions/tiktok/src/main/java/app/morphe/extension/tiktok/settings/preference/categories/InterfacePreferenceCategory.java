@@ -447,6 +447,15 @@ public final class InterfacePreferenceCategory extends ConditionalPreferenceCate
                     "Always show the publish date in video author information. Restart TikTok to apply this.",
                     Settings.ALWAYS_SHOW_PUBLISH_DATE
             ));
+            // Lite writes its date in a row of its own, which has no place to leave it out.
+            if (SettingsStatus.publishDateGridsEnabled) {
+                addPreference(new TogglePreference(
+                        context,
+                        "Hide the publish date",
+                        "No date by the creator's name anywhere, also on videos opened from a profile or search. Wins over Always show publish date.",
+                        Settings.HIDE_PUBLISH_DATE
+                ));
+            }
             addPreference(new TogglePreference(
                     context,
                     "Show the time to the second",

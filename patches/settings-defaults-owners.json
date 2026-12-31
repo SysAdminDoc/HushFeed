@@ -1262,7 +1262,9 @@
     "Story controls": [
       "STORY_LOOP",
       "STORY_PHOTO_HOLD",
-      "STORY_LIKE_COUNT"
+      "STORY_LIKE_COUNT",
+      "STORY_CLEAR_DISPLAY",
+      "STORY_HIDE_REPLY"
     ],
     "Subtitle tools": [
       "DOWNLOAD_SUBTITLES",

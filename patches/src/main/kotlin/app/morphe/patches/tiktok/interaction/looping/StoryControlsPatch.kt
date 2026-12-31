@@ -26,6 +26,7 @@ import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.ClassDef
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 
 private const val EXTENSION = "Lapp/morphe/extension/tiktok/interaction/StoryControls;"
@@ -68,6 +69,47 @@ internal object StoryLikeBindFingerprint : Fingerprint(
             !AccessFlags.SYNTHETIC.isSet(method.accessFlags)
     },
 )
+
+private const val STORY_CLEAR_DISPLAY =
+    "Lapp/morphe/extension/tiktok/interaction/StoryClearDisplay;"
+
+private const val STORY_CELL = "Lcom/ss/android/ugc/aweme/story/feed/immersive/component"
+
+/**
+ * The parts a story cell lays over the story, each a component whose onViewCreated is handed its
+ * own part of the cell: the top area with the progress bars, the name and Close, the middle, the
+ * row above the reply box and the bottom bar. One cell holds a person's video and photo stories.
+ */
+internal val STORY_OVERLAYS = listOf(
+    "$STORY_CELL/toparea/StoryImmersiveTopAreaComponent;",
+    "$STORY_CELL/StoryImmersiveLeftAreaComponent;",
+    "$STORY_CELL/StoryImmersiveBottomAreaComponent;",
+    "$STORY_CELL/StoryBottomBarContainerComponent;",
+)
+
+/** The shades behind the top and the bottom: its onViewCreated finds both and keeps them in fields. */
+internal const val STORY_SHADES = "$STORY_CELL/StoryImmersiveGradualComponent;"
+
+/** The message box in the bottom bar, a slot component handed the box it made. */
+internal const val STORY_REPLY_BOX =
+    "Lcom/ss/android/ugc/aweme/story/feed/immersive/dm/StoryQuickDMBottomBarAssem;"
+
+/** A component's onViewCreated(View), its own and not one it inherits. */
+internal fun ClassDef.viewCreated() = methods.singleOrNull {
+    it.name == "onViewCreated" && it.returnType == "V" &&
+        it.parameterTypes.map(CharSequence::toString) == listOf("Landroid/view/View;") &&
+        !AccessFlags.STATIC.isSet(it.accessFlags) && it.implementation != null
+}
+
+/** Where a method keeps a view it found in one of its class's own View fields. */
+internal fun ClassDef.viewsKept(
+    instructions: Iterable<com.android.tools.smali.dexlib2.iface.instruction.Instruction>,
+): List<Int> = instructions.mapIndexedNotNull { index, instruction ->
+    val field = (instruction as? ReferenceInstruction)?.reference as? FieldReference
+    if (instruction.opcode == Opcode.IPUT_OBJECT && field?.definingClass == type &&
+        field.type == "Landroid/view/View;"
+    ) index else null
+}
 
 private object StoryPlayModeEnumFingerprint : Fingerprint(
     filters = listOf(
@@ -164,7 +206,37 @@ val storyControlsPatch = bytecodePatch(
             "invoke-static/range { p0 .. p1 }, " +
                 "Lapp/morphe/extension/tiktok/interaction/StoryLikeCount;->onBound(Ljava/lang/Object;Ljava/lang/Object;)V",
         )
+
+        // Clear display for stories (#836) and Hide the reply box on stories (#732).
+        STORY_OVERLAYS.forEach { type ->
+            storyComponent(type).addInstruction(
+                0,
+                "invoke-static/range { p1 .. p1 }, $STORY_CLEAR_DISPLAY->onOverlay(Landroid/view/View;)V",
+            )
+        }
+        storyComponent(STORY_REPLY_BOX).addInstruction(
+            0,
+            "invoke-static/range { p1 .. p1 }, $STORY_CLEAR_DISPLAY->onReplyBox(Landroid/view/View;)V",
+        )
+        val shades = storyComponent(STORY_SHADES)
+        val kept = classDefByOrNull(STORY_SHADES)!!.viewsKept(shades.implementation!!.instructions)
+        if (kept.isEmpty()) throw PatchException("Story controls: $STORY_SHADES keeps no shade.")
+        kept.asReversed().forEach { index ->
+            val register = shades.getInstruction<TwoRegisterInstruction>(index).registerA
+            shades.addInstruction(
+                index + 1,
+                "invoke-static/range { v$register .. v$register }, $STORY_CLEAR_DISPLAY->onOverlay(Landroid/view/View;)V",
+            )
+        }
     }
+}
+
+/** A story component's onViewCreated, open for a hook. */
+private fun storyComponent(type: String): MutableMethod {
+    val component = classDefByOrNull(type) ?: throw PatchException("Story controls: no $type.")
+    val created = component.viewCreated()
+        ?: throw PatchException("Story controls: $type has no onViewCreated(View) of its own.")
+    return mutableClassDefBy(component).findMutableMethodOf(created)
 }
 
 private fun findPlayModeEnum(): String {

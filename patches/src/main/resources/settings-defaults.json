@@ -1262,7 +1262,9 @@
     "Story controls": [
       "story_loop",
       "story_photo_hold",
-      "story_like_count"
+      "story_like_count",
+      "story_clear_display",
+      "story_hide_reply"
     ],
     "Subtitle tools": [
       "download_subtitles",
@@ -7262,6 +7264,18 @@
       "key": "story_circle_size",
       "type": "string",
       "default": "tiktok"
+    },
+    "story_clear_display": {
+      "field": "STORY_CLEAR_DISPLAY",
+      "key": "story_clear_display",
+      "type": "boolean",
+      "default": false
+    },
+    "story_hide_reply": {
+      "field": "STORY_HIDE_REPLY",
+      "key": "story_hide_reply",
+      "type": "boolean",
+      "default": false
     },
     "story_highlights": {
       "field": "STORY_HIGHLIGHTS",

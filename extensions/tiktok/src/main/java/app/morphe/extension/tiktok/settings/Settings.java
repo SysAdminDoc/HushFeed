@@ -1322,6 +1322,12 @@ public class Settings extends BaseSettings {
      */
     public static final BooleanSetting STORY_LIKE_COUNT = new BooleanSetting("story_like_count", FALSE);
     /**
+     * Hides everything TikTok lays over a story, and the message box under it alone; the Story
+     * controls patch. Both are read before each frame, so no restart.
+     */
+    public static final BooleanSetting STORY_CLEAR_DISPLAY = new BooleanSetting("story_clear_display", FALSE);
+    public static final BooleanSetting STORY_HIDE_REPLY = new BooleanSetting("story_hide_reply", FALSE);
+    /**
      * Keeps a LIVE preview in the feed from counting down into the room; the LIVE controls patch.
      * Read each time a preview would start its countdown, so no restart.
      */

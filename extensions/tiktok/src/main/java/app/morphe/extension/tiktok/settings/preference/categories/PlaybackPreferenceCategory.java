@@ -171,6 +171,13 @@ public final class PlaybackPreferenceCategory extends ConditionalPreferenceCateg
                     "Show the like count under the like button on someone else's story, when "
                             + "TikTok sends it. Your own like adds to it.",
                     Settings.STORY_LIKE_COUNT));
+            addPreference(new TogglePreference(context, "Clear display for stories",
+                    "Watch stories without the progress bars, name, Close button and bottom row, "
+                            + "one after another. Tapping still moves on, and Back leaves the story.",
+                    Settings.STORY_CLEAR_DISPLAY));
+            addPreference(new TogglePreference(context, "Hide the reply box on stories",
+                    "Hide the message box under a story. The like and share buttons beside it stay.",
+                    Settings.STORY_HIDE_REPLY));
         }
         if (SettingsStatus.liveSignedOutEnabled) {
             addPreference(new TogglePreference(context, "Watch LIVEs signed out",

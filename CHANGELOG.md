@@ -34,6 +34,7 @@ Every Hushfeed release, newest first.
 * `Hide age-restricted LIVEs` in Hushfeed settings > Feed filter skips a LIVE TikTok marks as only for adults. A LIVE TikTok says nothing about stays, and it's off to start (#57).
 * `Hide the PineDrama button` in Hushfeed settings > Feed filter puts TikTok's own Add to Favorites back in a mini drama's episode list, where a button that opens the PineDrama app took its place. It's off to start (#463).
 * `Hold Like to repost` in Hushfeed settings > Feed screen opens TikTok's own repost panel when you press and hold Like. TikTok only gives that to some accounts, and it's off to start (#675).
+* `Clear display for stories` hides the progress bars, the name, the Close button and the bottom row over stories, video and photo ones alike, and stays on from one story to the next. Tapping still moves on and Back leaves. `Hide the reply box on stories` takes away only the message box. Both start off in Hushfeed settings > Playback (#836, #732).
 * `Mark with a bin instead` puts a small red bin under an unsent message now, where it used to add a bin emoji to the message's own text. Photos and stickers get one too, and it sits beside the time when `Show message times` is on (#833).
 
 ### Bug Fixes

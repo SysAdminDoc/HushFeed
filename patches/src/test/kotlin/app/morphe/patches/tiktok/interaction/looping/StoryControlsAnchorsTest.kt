@@ -46,6 +46,34 @@ class StoryControlsAnchorsTest {
     }
 
     /**
+     * Clear display for stories (#836) and Hide the reply box on stories (#732): each part of the
+     * story cell is still a component with an onViewCreated of its own, TikTok still makes them for
+     * the immersive story cell, and the shades are still kept in two fields.
+     */
+    @Test
+    fun `each part laid over a story hands its view to a component of its own`() {
+        val parts = STORY_OVERLAYS + STORY_REPLY_BOX + STORY_SHADES
+        Fixtures.forEachDeclared { apk ->
+            val version = Fixtures.versionOf(apk)
+            val classes = classesOf(apk)
+            val byType = classes.associateBy { it.type }
+            parts.forEach { type ->
+                val part = byType[type]
+                assertNotNull("$version: no $type", part)
+                val created = part!!.viewCreated()
+                assertNotNull("$version: $type has no onViewCreated(View)", created)
+                assertTrue("$version: $type is abstract", !AccessFlags.ABSTRACT.isSet(part.accessFlags))
+            }
+            val shades = byType[STORY_SHADES]!!
+            assertEquals(
+                "$version: shades $STORY_SHADES keeps",
+                2,
+                shades.viewsKept(shades.viewCreated()!!.implementation!!.instructions).size,
+            )
+        }
+    }
+
+    /**
      * Show likes on stories (#586): the story like button has the one bind the hook goes in
      * front of, an instance method taking the item, and its view is reachable through the
      * real-named getContentView(). A like of your own reaches the count because the like

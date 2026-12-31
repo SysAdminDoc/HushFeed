@@ -25,6 +25,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.WeakHashMap;
 
+import app.morphe.extension.shared.Logger;
 import app.morphe.extension.tiktok.download.PlayerLayers;
 import app.morphe.extension.tiktok.interaction.VideoFit;
 
@@ -81,6 +82,29 @@ public final class SeeThroughStatusBar {
      */
     private static final Map<View, float[]> WROTE = new WeakHashMap<>();
     private static final int WROTE_KEPT = 4;
+    /** Pictures and covers on their way over the comments or back, with what they come back to (#777). */
+    private static final Map<View, Slide> SLIDING = new WeakHashMap<>();
+
+    /** One grown view while the comments are open: the size it rests at, and what this last wrote on it. */
+    private static final class Slide {
+        final float rests;
+        final float pivot;
+        /** How far growing from {@link #pivot} instead of its center moves the view down. */
+        final float lower;
+        float scale = Float.NaN;
+        float shift = Float.NaN;
+
+        Slide(View view, float rests) {
+            this.rests = rests;
+            pivot = PIVOTED.contains(view) ? view.getPivotY() : Float.NaN;
+            lower = Float.isNaN(pivot) ? 0f : (rests - 1f) * (view.getHeight() / 2f - pivot);
+        }
+
+        /** Whether what's on {@code view} is what this wrote, so TikTok hasn't taken a step since. */
+        boolean wrote(View view) {
+            return view.getScaleY() == scale && view.getTranslationY() == shift;
+        }
+    }
     /** How many scales {@link #grow} has written, so the pre-draw pass can tell whether it changed any. */
     private static int scaleWrites;
     private SeeThroughStatusBar() {
@@ -224,6 +248,47 @@ public final class SeeThroughStatusBar {
         if (cover != null) grow(cover, scale, coverPivot(cover, space, scale, middle));
     }
 
+    /**
+     * One step of the comments opening or closing, right after TikTok put the video there (#777):
+     * {@code shown} of the sheet's {@code whole} height is up. TikTok takes the picture from the size
+     * it laid it out in to the room above the sheet and back, so a picture this grew dropped to that
+     * smaller size as the comments opened, and after they closed it stood between two bands until
+     * the fill put it right again. The part of the growth the sheet hasn't covered yet goes on top of
+     * each step, so the picture leaves from its grown size and comes back to it.
+     */
+    public static void commentsMoved(float shown, float whole) {
+        try {
+            if (FILLED.isEmpty() && SLIDING.isEmpty()) return;
+            float closed = whole > 0f ? 1f - Math.min(1f, Math.max(0f, shown / whole)) : 1f;
+            for (Map.Entry<View, Float> grown : new ArrayList<>(FILLED.entrySet())) {
+                View view = grown.getKey();
+                // Another cell's picture stays at the size this gave it.
+                if (view == null || view.getScaleY() == grown.getValue()) continue;
+                SLIDING.put(view, new Slide(view, grown.getValue()));
+                FILLED.remove(view);
+                pivot(view, Float.NaN);
+            }
+            for (Map.Entry<View, Slide> sliding : new ArrayList<>(SLIDING.entrySet())) {
+                View view = sliding.getKey();
+                Slide slide = sliding.getValue();
+                if (view == null || slide.wrote(view)) continue;
+                if (closed == 1f) {
+                    SLIDING.remove(view);
+                    grow(view, slide.rests, slide.pivot);
+                    continue;
+                }
+                float scale = view.getScaleY() + (slide.rests - 1f) * closed;
+                view.setScaleX(scale);
+                view.setScaleY(scale);
+                view.setTranslationY(view.getTranslationY() + slide.lower * closed);
+                slide.scale = view.getScaleY();
+                slide.shift = view.getTranslationY();
+            }
+        } catch (Throwable failure) {
+            Logger.printException(() -> "Could not follow the video over the comments", failure);
+        }
+    }
+
     /** Whether {@code view} is one a video plays in. */
     static boolean isSurface(View view) {
         return view instanceof SurfaceView || view instanceof TextureView;
@@ -306,6 +371,12 @@ public final class SeeThroughStatusBar {
      * this wrote before is TikTok giving back what it read ({@link #WROTE}).
      */
     private static float grow(View view, float scale, float pivotY) {
+        Slide slide = SLIDING.get(view);
+        if (slide != null) {
+            // Over the comments it's TikTok's to place, with the growth this adds to each step.
+            if (slide.wrote(view)) return 1f;
+            SLIDING.remove(view);
+        }
         Float ours = FILLED.get(view);
         float current = view.getScaleY();
         boolean reset = ours != null && current == 1f && view.getScaleX() == 1f;
@@ -449,7 +520,7 @@ public final class SeeThroughStatusBar {
 
     /** Whether a surface still carries a scale this wrote, so the pass runs to put it back. */
     static boolean anyFilled() {
-        return !FILLED.isEmpty();
+        return !FILLED.isEmpty() || !SLIDING.isEmpty();
     }
 
     /**

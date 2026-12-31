@@ -560,6 +560,84 @@ public class SeeThroughStatusBarTest {
         }
     }
 
+    /** TikTok's step of the comments, from the size it laid the video out in to the room above the sheet. */
+    private static void step(View picture, float open) {
+        picture.setScaleX(1f - 0.6f * open);
+        picture.setScaleY(1f - 0.6f * open);
+        picture.setTranslationY(-70.5f - 529.5f * open);
+    }
+
+    private static float drawnTop(View picture) {
+        return picture.getTop() + picture.getTranslationY() + pivotY(picture) * (1f - picture.getScaleY());
+    }
+
+    private static float drawnBottom(View picture) {
+        return drawnTop(picture) + picture.getHeight() * picture.getScaleY();
+    }
+
+    /**
+     * #777: TikTok's steps start and end at the size it laid the video out in, so a grown picture
+     * dropped to it as the comments opened, and stood between two bands after they closed until it
+     * jumped back to its grown size.
+     */
+    @Test
+    public void theCommentsTakeThePictureFromItsGrownSizeAndBringItBackToIt() {
+        try (var controller = Robolectric.buildActivity(Activity.class).setup().visible()) {
+            Activity activity = controller.get();
+            Utils.setContext(activity);
+            feedCell(activity, View.INVISIBLE);
+            FrameLayout cell = activity.findViewById(CELL_ID);
+            FrameLayout player = new FrameLayout(activity);
+            player.setId(PLAYER_ID);
+            SurfaceView surface = new SurfaceView(activity);
+            player.addView(surface, new FrameLayout.LayoutParams(1080, 1920, Gravity.CENTER));
+            cell.addView(player, new FrameLayout.LayoutParams(1080, 2199));
+            layOut(player, 1080, 2199);
+            surface.setTranslationY(-70.5f);
+            Settings.SEE_THROUGH_STATUS_BAR.save(true);
+            VideoOverlayHider.applyTo(activity);
+            float rests = surface.getScaleY(), top = drawnTop(surface), bottom = drawnBottom(surface);
+            assertTrue("never grown", rests > 1f);
+
+            // Open and closed again, frame by frame, with a layout pass or the check before a frame in between.
+            float sheet = 1500f;
+            float lastTop = top, lastBottom = bottom;
+            for (int frame = 1; frame <= 200; frame++) {
+                float open = frame <= 100 ? frame / 100f : (200 - frame) / 100f;
+                step(surface, open);
+                SeeThroughStatusBar.commentsMoved(open * sheet, sheet);
+                if (frame % 7 == 0) VideoOverlayHider.applyTo(activity);
+                SeeThroughStatusBar.refill();
+                // Another cell of the pager is told the same step.
+                SeeThroughStatusBar.commentsMoved(open * sheet, sheet);
+                assertEquals("frame " + frame + ": its top jumped", lastTop, drawnTop(surface), 20f);
+                assertEquals("frame " + frame + ": its bottom jumped", lastBottom, drawnBottom(surface), 30f);
+                assertEquals(surface.getScaleY(), surface.getScaleX(), 0f);
+                lastTop = drawnTop(surface);
+                lastBottom = drawnBottom(surface);
+                if (frame == 100) {
+                    assertEquals("over the comments it's TikTok's size", 0.4f, surface.getScaleY(), 0.0001f);
+                    assertEquals("and TikTok's place", -600f, surface.getTranslationY(), 0.01f);
+                }
+            }
+            assertEquals("not back at its grown size with the last step", rests, surface.getScaleY(), 0f);
+            assertEquals(top, drawnTop(surface), 0.01f);
+            assertEquals(bottom, drawnBottom(surface), 0.01f);
+
+            // A picture nobody grew takes TikTok's steps as they are.
+            Settings.SEE_THROUGH_STATUS_BAR.save(false);
+            VideoOverlayHider.applyTo(activity);
+            assertEquals("off didn't put the picture back", 1f, surface.getScaleY(), 0f);
+            assertFalse(SeeThroughStatusBar.anyFilled());
+            step(surface, 0.5f);
+            SeeThroughStatusBar.commentsMoved(0.5f * sheet, sheet);
+            assertEquals(0.7f, surface.getScaleY(), 0f);
+            step(surface, 0f);
+            SeeThroughStatusBar.commentsMoved(0f, sheet);
+            assertEquals(1f, surface.getScaleY(), 0f);
+        }
+    }
+
     /**
      * S22 on Android 16 with gesture navigation (48.3.2, 1080x2316): TikTok lays a 9:16 surface out
      * at top=107, bottom=2027 (off-center inside the 2316 px full-height player) and shifts it up

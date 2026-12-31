@@ -317,6 +317,14 @@ val hideVideoOverlaysPatch = bytecodePatch(
             println("[$PATCH_NAME] Left out the box in the comments' caption on ${packageMetadata.versionName}: ${problem.message}")
             null
         }
+        // The video going up over its comments and back (#777), the same way: required where
+        // CommentsSlideAnchorsTest holds it, left out with a note anywhere else.
+        val commentsSlide = CommentsSlideFingerprint.methodOrNull
+        if (commentsSlide == null) {
+            val problem = "$PATCH_NAME: the comments no longer put the video above them in one place."
+            if (packageMetadata.versionName in declaredVersions()) throw PatchException(problem)
+            println("[$PATCH_NAME] $problem")
+        }
         // A missing new control must not leave an otherwise failed patch partly applied.
         controls()
         badgeList()
@@ -326,6 +334,7 @@ val hideVideoOverlaysPatch = bytecodePatch(
         val resize = commentShrink?.takeIf { glassSheets.any { hook -> hook.marker == "commentSheetHooked" } }
         resize?.hookCommentSheetShrink()
         captionToggle?.hookCaptionToggle(PATCH_NAME)
+        commentsSlide?.tellCommentsMoved()
         hookAdditionalGlass(InlineMessageMenuFingerprint.methodOrNull) { mutableClassDefByOrNull(it) }
         status.addInstruction(0, "invoke-static {}, $GLASS_SHEETS_EXTENSION->checkHooks()V")
         if (resize != null) status.addInstruction(0, "invoke-static {}, $GLASS_SHEETS_EXTENSION->commentResizeHooked()V")

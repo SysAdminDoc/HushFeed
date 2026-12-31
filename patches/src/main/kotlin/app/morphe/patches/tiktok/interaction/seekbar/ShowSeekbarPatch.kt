@@ -20,6 +20,7 @@ import app.morphe.patches.tiktok.misc.absettings.hookAppAbFloatBoundary
 import app.morphe.patches.tiktok.misc.absettings.hookAppAbIntBoundary
 import app.morphe.patches.tiktok.misc.extension.sharedExtensionPatch
 import app.morphe.patches.tiktok.misc.settings.SettingsStatusLoadFingerprint
+import app.morphe.patches.tiktok.misc.settings.isTikTokLite
 import app.morphe.patches.tiktok.misc.settings.settingsPatch
 import app.morphe.patches.tiktok.misc.theme.declaredVersions
 import app.morphe.patches.tiktok.shared.requireLocals
@@ -98,15 +99,29 @@ val showSeekbarPatch = bytecodePatch(
     description = "Shows the progress bar on videos where TikTok hides it, so you can see how " +
         "long a video is and skip around. On by default. Turn it off in Hushfeed settings > " +
         "Playback, where you can also show the time beside the bar or give it a bigger handle. " +
-        "Seek bars for video stories and sound previews are there too.",
+        "Seek bars for video stories and sound previews are there too. TikTok Lite gets its thin " +
+        "bar along the bottom of every video.",
     default = true,
 ) {
     category("Playback")
     dependsOn(settingsPatch, sharedExtensionPatch)
 
-    compatibleWith(*AppCompatibilities.tiktok())
+    compatibleWith(*AppCompatibilities.tiktokAndLite())
 
     execute {
+        // TikTok Lite has none of TikTok's bar code, only its video cell's thin bar (#860). The
+        // switch row is the one TikTok has; the extras' rows need their own flags, which Lite never sets.
+        if (isTikTokLite(packageMetadata.packageName)) {
+            installLiteSeekbar()
+            SettingsStatusLoadFingerprint.method.addInstruction(
+                0,
+                "invoke-static {}, " +
+                    "Lapp/morphe/extension/tiktok/settings/SettingsStatus;->enableShowSeekbar()V",
+            )
+            return@execute
+        }
+
+
         // Checked before the first write: the predicate's injection writes v0 and then falls
         // into TikTok's own first instruction, so v0 has to be a local rather than p0.
         ShouldShowProgressBarFingerprint.method.requireLocals("Show the progress bar", 1)

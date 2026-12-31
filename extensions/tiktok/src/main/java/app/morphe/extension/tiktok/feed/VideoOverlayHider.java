@@ -2139,6 +2139,11 @@ public final class VideoOverlayHider {
     private static final String CARD_SWIPE_HINT_ID = "tv_swipe_up";
     /** Widget layers lifted over the see-through bar, with the offset written. */
     private static final Map<View, Float> WIDGETS_LIFTED = new WeakHashMap<>();
+    /**
+     * This pass's layers that still come down while the bottom bar slides away (#766), with how
+     * far: {@link #liftOverArrow} keeps the buttons in step with the bar by it (#784).
+     */
+    private static final Map<View, Float> LAYERS_STILL_TO_COME = new WeakHashMap<>();
 
     private static void keepTopActions(ViewGroup group, float lift, boolean inset, int depth,
                                        Map<View, Float> lifts) {
@@ -2199,6 +2204,7 @@ public final class VideoOverlayHider {
                                          int room, int raise, boolean seeThroughStatusBar,
                                          List<View> bottoms, @Nullable View bar, int captionId) {
         Map<View, Float> lifts = new HashMap<>();
+        LAYERS_STILL_TO_COME.clear();
         // How far layers that TikTok holds up over the bar itself come down once it's away.
         Map<View, Float> drops = new HashMap<>();
         // The pill's share of each layer's lift, kept apart so the time's room is weighed against
@@ -2216,9 +2222,11 @@ public final class VideoOverlayHider {
                     if (!(layer.getParent() instanceof View)) continue;
                     if (full <= 0f) {
                         if (pillLift > 0) pillShares.put(layer, (float) pillLift);
-                        float drop = CollapsibleBar.drop(layer, bottoms.isEmpty() ? 0f
-                                : roomUnder(layer, bottoms, bar, cellId));
+                        float under = bottoms.isEmpty() ? 0f : roomUnder(layer, bottoms, bar, cellId);
+                        float drop = CollapsibleBar.drop(layer, under);
                         if (drop > 0f) drops.put(layer, drop);
+                        float still = CollapsibleBar.stillToDrop(layer, under);
+                        if (still > 0f) LAYERS_STILL_TO_COME.put(layer, still);
                         continue;
                     }
                     float gained = roomReached(strip, (View) layer.getParent());
@@ -2227,6 +2235,8 @@ public final class VideoOverlayHider {
                         continue;
                     }
                     lifts.put(layer, CollapsibleBar.lift(layer, gained));
+                    float still = CollapsibleBar.stillToLift(layer, gained);
+                    if (still > 0f) LAYERS_STILL_TO_COME.put(layer, still);
                     pillShares.put(layer, withRise(gained, full, pillLift) - gained);
                 }
             }
@@ -2236,7 +2246,11 @@ public final class VideoOverlayHider {
                 int buttons = BottomVideoActions.active() ? BottomVideoActions.space(cellOf(layer, cellId)) : 0;
                 if (buttons == 0 && room == 0 && raise == 0) continue;
                 Float gained = lifts.get(layer);
-                lifts.put(layer, Math.max(gained == null ? 0f : gained, room) + raise + buttons);
+                float now = gained == null ? 0f : gained;
+                lifts.put(layer, Math.max(now, room) + raise + buttons);
+                // A room kept under the layer is a floor the slide doesn't take it past.
+                Float still = LAYERS_STILL_TO_COME.get(layer);
+                if (still != null) LAYERS_STILL_TO_COME.put(layer, Math.max(now, room) - Math.max(now - still, room));
             }
         }
         for (Map.Entry<View, Float> share : pillShares.entrySet()) {
@@ -3213,13 +3227,41 @@ public final class VideoOverlayHider {
                 lowest = Math.max(lowest, unliftedDiscTop(disc) - (carried ? columnOffset : 0f)
                         + disc.getHeight() - cellTop);
             }
-            float lift = Math.round(Math.max(0f, lowest - floor));
+            // While the bar slides the layer is still on its way down. Kept clear of the arrow
+            // only where it lands, the buttons would reach their place in the first few frames of
+            // the slide and wait there (#784: the buttons jumped as the bar went), so they take
+            // their lift by the bar's share and come down with it, both ways.
+            Float still = stillToCome(column != null ? column : firstIn(discs, cell, cellId), cell);
+            float lift = Math.round(still == null ? Math.max(0f, lowest - floor)
+                    : Math.max(0f, lowest + still - floor) * CollapsibleBar.share());
             if (lift <= 0f) continue;
             if (column != null) lifts.put(column, lift);
             for (View disc : discs) {
                 if (cellOf(disc, cellId) == cell && (column == null || !holds(column, disc))) lifts.put(disc, lift);
             }
         }
+    }
+
+    /**
+     * How far the layer holding {@code view} in {@code cell} still comes down this slide, or null
+     * where no layer of it moves with the bar.
+     */
+    @Nullable
+    private static Float stillToCome(@Nullable View view, View cell) {
+        if (LAYERS_STILL_TO_COME.isEmpty()) return null;
+        for (View at = view; at != null && at != cell; at = at.getParent() instanceof View ? (View) at.getParent() : null) {
+            Float still = LAYERS_STILL_TO_COME.get(at);
+            if (still != null) return still;
+        }
+        return null;
+    }
+
+    @Nullable
+    private static View firstIn(List<View> views, View cell, int cellId) {
+        for (View view : views) {
+            if (cellOf(view, cellId) == cell) return view;
+        }
+        return null;
     }
 
     /** Whether {@code view} reaches into the arrow's width at the end of its cell. */

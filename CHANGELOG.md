@@ -14,6 +14,7 @@ Every Hushfeed release, newest first.
 * A settings page opened from the chips at the top of another page now greys out the rows that wait on a switch, with the "Turn on ... first." line, the same as when it's opened from the settings home.
 * Feature Gate Lab follows `Settings theme` now. With Dark picked and TikTok in light mode it drew light, and the settings you went back to stayed light with an unreadable status bar until you reopened them.
 * With `Button size` on Normal, the like and save buttons' own bounce plays untouched again. Every layout used to write the normal size and a bottom pivot back onto those icons, which could cut the bounce short and make the right column jump (#784).
+* With `Collapse the bottom bar` on, the right column comes down with the bar as it slides away. It used to reach its spot above the arrow in the slide's first few frames and wait there, which looked like the buttons jumping, and on the way back it stayed put until the bar was nearly up (#784).
 * `Animated text` on comments and counts, `Promo words`, `Share sheet height` and the two `Visible actions` rows grey out with a "Turn on ... first." or "Turn off ... first." line while the switch they depend on leaves them doing nothing.
 * The ads filter's quick "same list again" check now notices when TikTok marks an item it already sent as a pseudo ad, a third-party ad slot or a Lemon8 card, so that item gets removed on the second read instead of slipping through.
 

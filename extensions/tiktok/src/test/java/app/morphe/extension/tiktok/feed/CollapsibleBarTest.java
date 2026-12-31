@@ -569,6 +569,45 @@ public class CollapsibleBarTest {
         assertAway();
     }
 
+    /** #784: the buttons come down with the bar as it slides away, not all at once on the first frame. */
+    @Test
+    public void theButtonsComeDownWithTheBarRatherThanAheadOfIt() {
+        // The disc at the cell's foot, as on the S22, where the column only had 24 px to go
+        // before the arrow and got there in the slide's first frames.
+        ((FrameLayout.LayoutParams) cell.disc.getLayoutParams()).bottomMargin = 0;
+        cell.disc.requestLayout();
+        idle();
+        turnOn();
+        float up = top(cell.share);
+        float discUp = top(cell.disc);
+        ShadowChoreographer.setPaused(true);
+        press(arrow());
+        StringBuilder path = new StringBuilder();
+        float early = Float.NaN;
+        float earlyDisc = Float.NaN;
+        for (int at = 5; at <= 400; at += 5) {
+            frames(5);
+            float now = top(cell.share) - up;
+            if (at <= 60) path.append(at).append("ms bar ").append(bar.getTranslationY()).append(" share ").append(now).append("; ");
+            if (at == 40) {
+                early = now;
+                earlyDisc = top(cell.disc) - discUp;
+            }
+        }
+        ShadowChoreographer.setPaused(false);
+        settle();
+        assertAway();
+        float last = top(cell.share) - up;
+        float lastDisc = top(cell.disc) - discUp;
+        assertTrue("the buttons didn't come down at all: " + last, last > 0f);
+        assertTrue("the disc is under the arrow", end(cell.disc) <= top(arrow()));
+        // 40 ms into a 200 ms slide that slows as it goes, the bar has made about a third of its way.
+        assertTrue("the buttons landed ahead of the bar (" + early + " of " + last + " after 40 ms): " + path,
+                early > 0f && early < last * 0.55f);
+        assertTrue("the disc landed ahead of the bar (" + earlyDisc + " of " + lastDisc + ")",
+                earlyDisc > 0f && earlyDisc < lastDisc * 0.55f);
+    }
+
     @Test
     public void aSecondTapHalfWayTurnsTheSlideAround() {
         turnOn();

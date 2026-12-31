@@ -235,6 +235,19 @@ public final class CollapsibleBar {
     }
 
     /**
+     * How much further a layer lifted by {@link #lift} or dropped by {@link #drop} still comes
+     * down this slide, in px: 0 with the bar up or all the way away. What's left under it then is
+     * where it ends up, which is what the buttons over the arrow are kept clear of on the way.
+     */
+    static float stillToLift(View layer, float gained) {
+        return share <= 0f ? 0f : lift(layer, gained) - Math.round(Math.min(gained, clear(layer)));
+    }
+
+    static float stillToDrop(View layer, float room) {
+        return share <= 0f ? 0f : Math.round(Math.max(0f, room - clear(layer))) - drop(layer, room);
+    }
+
+    /**
      * The offset of the progress line's {@code row}: {@code lift} px up for the pill while the bar
      * is up, and with its line just above the lower edge once it's away.
      */

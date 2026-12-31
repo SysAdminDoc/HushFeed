@@ -6,6 +6,7 @@ package app.morphe.extension.tiktok.live;
 
 import app.morphe.extension.shared.Logger;
 import app.morphe.extension.tiktok.blockauthor.Reflect;
+import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.theme.AmoledTheme;
 import app.morphe.extension.tiktok.theme.AmoledThemeWrapper;
 
@@ -275,6 +276,9 @@ public final class LivePanelTheme {
             }
             Context context = inflater.getContext();
             if (!LiveControls.darkLivePanels(context)) {
+                if (Settings.DARK_LIVE_PANELS.get() && isPanel(panel.getClass())) {
+                    noteLight(panel, "its screen isn't in dark mode");
+                }
                 return inflater;
             }
             Object stock = stockPanel(panel);
@@ -291,6 +295,12 @@ public final class LivePanelTheme {
             }
             int overlay = themeOverlay(panel, context);
             if (overlay == 0) {
+                // The room under it is dark all the same, so a panel with fixed white fills had
+                // white sheets under light text. Its fills and their ink still go dark.
+                noteLight(panel, "it has no dark overlay");
+                if (fillPanel(panel.getClass())) {
+                    settle(panel);
+                }
                 return inflater;
             }
             settle(panel);
@@ -302,6 +312,20 @@ public final class LivePanelTheme {
         } catch (Throwable failure) {
             Logger.printException(() -> "Could not darken a LIVE panel", failure);
             return inflater;
+        }
+    }
+
+    /** The panels that kept TikTok's inflater with the switch on, with the reason, each noted once. */
+    private static final Set<String> NOTED = Collections.synchronizedSet(new HashSet<>());
+
+    /**
+     * Notes once per panel class why it kept TikTok's look, for a report that says one panel
+     * opens white the first time and dark after that (#159). The class name is TikTok's own.
+     */
+    private static void noteLight(Object panel, String reason) {
+        String name = panel.getClass().getName();
+        if (NOTED.add(name + reason)) {
+            Logger.printInfo(() -> "A LIVE panel kept TikTok's look: " + name + ", " + reason);
         }
     }
 

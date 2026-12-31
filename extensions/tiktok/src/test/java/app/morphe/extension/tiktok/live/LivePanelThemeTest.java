@@ -2496,6 +2496,31 @@ public class LivePanelThemeTest {
         assertSame("light mode", day, LivePanelTheme.darkLivePanel(daily, day));
     }
 
+    @Test public void theDailyRankingGoesDarkEvenWhenTikTokHasNoOverlayForIt() {
+        FrameLayout root = new FrameLayout(dark);
+        android.widget.LinearLayout sheet = new android.widget.LinearLayout(dark);
+        GradientDrawable white = new GradientDrawable();
+        white.setColor(Color.WHITE);
+        sheet.setBackground(white);
+        TextView rank = text(dark, 0xFF161823);
+        sheet.addView(rank);
+        root.addView(sheet, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        RankListDialog daily = new RankListDialog();
+        daily.context = dark;
+        daily.view = root;
+        layOut(root);
+        LayoutInflater tiktok = LayoutInflater.from(dark);
+        assertSame("the switch starts off", tiktok, LivePanelTheme.darkLivePanel(daily, tiktok));
+        assertEquals(Color.WHITE, white.getColor().getDefaultColor());
+
+        Settings.DARK_LIVE_PANELS.save(true);
+        assertSame("nothing to inflate it through", tiktok, LivePanelTheme.darkLivePanel(daily, tiktok));
+        assertEquals("its white sheet goes black all the same", LivePanelTheme.SHEET_FILL,
+                white.getColor().getDefaultColor());
+        assertEquals("and the dark text on it light", Color.WHITE, rank.getCurrentTextColor());
+    }
+
     /**
      * Stands in for Material's shape drawable, an app bar's own background, which TikTok's build
      * renames along with its fill methods: a fill paint drawn under its tint.

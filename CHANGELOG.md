@@ -50,6 +50,7 @@ Every Hushfeed release, newest first.
 * The dark or colored background behind a landscape video's description ends where the text ends. It used to run on to the edge when the longest line was short (#732).
 * The signal icon in the landscape player shows on 5G and with no signal too. TikTok leaves it out on 5G, and at zero bars it was too faint to see (#732).
 * A profile name, count or button text set much bigger than normal isn't cut off at the top and bottom anymore, and a long one shrinks a little to fit its space (#732).
+* `Dark LIVE panels` also darkens a panel when TikTok has no dark look ready for it. That could leave dark text on a dark LIVE ranking, or a white one. When a panel stays light, the diagnostic report now says why (#159).
 
 ### Performance Improvements
 

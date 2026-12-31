@@ -15,32 +15,49 @@ import org.w3c.dom.Element
 internal const val MORPHE_MANAGER_PACKAGE = "app.morphe.manager"
 
 /**
- * Lets the patched TikTok see Morphe Manager (#377). TikTok targets Android 11 or later, so the
- * system hides every app its manifest doesn't name in a queries element: the update card's Update
- * button gets no launch intent for an installed Manager and falls back to the release page.
- * TikTok's manifest already has several queries elements; this adds one more,
- * before the application, unless a build already names Manager.
+ * Google's YouTube Music and Morphe's, the two Find song opens (YouTubeMusicSearch.PACKAGE and
+ * MORPHE_PACKAGE in the extension, #865).
  */
-internal fun declareManagerQuery(xml: Document) {
+internal val YOUTUBE_MUSIC_PACKAGES = listOf(
+    "com.google.android.apps.youtube.music",
+    "app.morphe.android.apps.youtube.music",
+)
+
+/** Every package the patched TikTok has to be able to see. */
+internal val QUERIED_PACKAGES = listOf(MORPHE_MANAGER_PACKAGE) + YOUTUBE_MUSIC_PACKAGES
+
+/**
+ * Lets the patched TikTok see Morphe Manager (#377) and YouTube Music, Google's or Morphe's
+ * (#865). TikTok targets Android 11 or later, so the system hides every app its manifest doesn't
+ * name in a queries element: the update card's Update button gets no launch intent for an
+ * installed Manager and falls back to the release page, and Find song can't reach a YouTube
+ * Music the system hides. TikTok's manifest already has several queries elements; this adds one
+ * more, before the application, holding whichever of these packages none of them names yet.
+ */
+internal fun declarePackageQueries(xml: Document) {
     val packages = xml.getElementsByTagName("package")
     val named = (0 until packages.length)
         .map { packages.item(it) as Element }
         .filter { (it.parentNode as? Element)?.tagName == "queries" }
-        .any { it.getAttribute("android:name") == MORPHE_MANAGER_PACKAGE }
-    if (named) return
+        .map { it.getAttribute("android:name") }
+        .toSet()
+    val missing = QUERIED_PACKAGES.filter { it !in named }
+    if (missing.isEmpty()) return
     val manifest = xml.documentElement
     val application = xml.getElementsByTagName("application").item(0)
         ?: throw PatchException("Settings: the manifest has no application")
     val queries = xml.createElement("queries")
-    val manager = xml.createElement("package")
-    manager.setAttribute("android:name", MORPHE_MANAGER_PACKAGE)
-    queries.appendChild(manager)
+    missing.forEach { name ->
+        val element = xml.createElement("package")
+        element.setAttribute("android:name", name)
+        queries.appendChild(element)
+    }
     manifest.insertBefore(queries, application)
 }
 
 internal val managerQueryPatch = patch {
     execute {
-        document("AndroidManifest.xml").use { xml -> declareManagerQuery(xml) }
+        document("AndroidManifest.xml").use { xml -> declarePackageQueries(xml) }
         releaseResourceTable()
     }
 }

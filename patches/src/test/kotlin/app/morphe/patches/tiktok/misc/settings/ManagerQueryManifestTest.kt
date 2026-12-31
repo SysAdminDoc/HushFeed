@@ -73,23 +73,40 @@ class ManagerQueryManifestTest {
             .map { it.tagName }
 
     @Test
-    fun `Manager is named in its own queries element before the application`() {
+    fun `Manager and both YouTube Musics are named in one queries element before the application`() {
         val xml = manifest("com.zhiliao.musically.livewallpaper")
-        declareManagerQuery(xml)
-        assertEquals(listOf("com.zhiliao.musically.livewallpaper", "app.morphe.manager"), xml.queried())
+        declarePackageQueries(xml)
+        assertEquals(
+            listOf(
+                "com.zhiliao.musically.livewallpaper", "app.morphe.manager",
+                "com.google.android.apps.youtube.music", "app.morphe.android.apps.youtube.music",
+            ),
+            xml.queried(),
+        )
         assertEquals(listOf("queries", "uses-permission", "queries", "application"), xml.rootTags())
     }
 
+    /** #865: TikTok's own manifest may already name Google's YouTube Music; only the rest are added. */
     @Test
-    fun `a manifest that already names Manager is left alone`() {
-        val xml = manifest("app.morphe.manager")
-        declareManagerQuery(xml)
-        declareManagerQuery(xml)
-        assertEquals(listOf("app.morphe.manager"), xml.queried())
+    fun `packages a manifest already names are not added twice`() {
+        val xml = manifest("app.morphe.manager", "com.google.android.apps.youtube.music")
+        declarePackageQueries(xml)
+        declarePackageQueries(xml)
+        assertEquals(
+            listOf(
+                "app.morphe.manager", "com.google.android.apps.youtube.music",
+                "app.morphe.android.apps.youtube.music",
+            ),
+            xml.queried(),
+        )
     }
 
     @Test
-    fun `the package is the one the update card opens`() {
+    fun `the packages are the ones the update card and Find song open`() {
         assertEquals("app.morphe.manager", MORPHE_MANAGER_PACKAGE)
+        assertEquals(
+            listOf("com.google.android.apps.youtube.music", "app.morphe.android.apps.youtube.music"),
+            YOUTUBE_MUSIC_PACKAGES,
+        )
     }
 }

@@ -17,6 +17,7 @@ Every Hushfeed release, newest first.
 * `Playback quality` works in TikTok Lite now. Pick Highest, a size like 720p or a lighter one for mobile data, set a bitrate limit, or let the phone's video decoder run from the first video, all in Hushfeed settings > Playback (#860).
 * `Sort loaded videos on profile grids` works in TikTok Lite now. Pick Newest first, Most viewed first or another order in Hushfeed settings > Feed screen and the videos a profile has loaded line up that way, more of them as you scroll. Your drafts and story tiles stay where Lite put them (#860).
 * `Resume videos after scrolling` works in TikTok Lite now. Scroll back to a video you left halfway and it picks up where you were, in this session. A video you watched to the end starts over. It's on by default, and the switch is in Hushfeed settings > Playback (#860).
+* Find song's YouTube Music button opens Morphe's YouTube Music when Google's app isn't installed. With both installed, Google's still opens (#865).
 * `My profile photo on this phone` takes an animated GIF or WebP now, and it moves on your phone (Android 9 and up, with animations turned on). Like a still one it's never uploaded, so everyone else still sees your real photo (Discussion #816).
 
 ### Bug Fixes

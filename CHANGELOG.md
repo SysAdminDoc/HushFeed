@@ -6,6 +6,7 @@ Every Hushfeed release, newest first.
 
 ### Features
 
+* `Playback quality` works in TikTok Lite now. Pick Highest, a size like 720p or a lighter one for mobile data, set a bitrate limit, or let the phone's video decoder run from the first video, all in Hushfeed settings > Playback (#860).
 * `My profile photo on this phone` takes an animated GIF or WebP now, and it moves on your phone (Android 9 and up, with animations turned on). Like a still one it's never uploaded, so everyone else still sees your real photo (Discussion #816).
 
 ### Bug Fixes

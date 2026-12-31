@@ -17,6 +17,7 @@ import app.morphe.extension.shared.GlobalLayoutHook;
 import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.ResourceIdCache;
 import app.morphe.extension.shared.Utils;
+import app.morphe.extension.shared.diagnostics.FramePacing;
 import app.morphe.extension.shared.diagnostics.HookStatus;
 import app.morphe.extension.tiktok.feed.GlassSheets;
 import app.morphe.extension.tiktok.settings.preference.SettingsUi;
@@ -196,7 +197,9 @@ public final class ShareSheetTools {
     private static WeakReference<ViewGroup> panelDrawRoot = new WeakReference<>(null);
     private static ViewTreeObserver panelDrawObserver;
     private static PanelRows panelRows;
-    private static final ViewTreeObserver.OnPreDrawListener PANEL_DRAW_LISTENER = ShareSheetTools::beforePanelDraw;
+    /** Timed in a feed capture's frame report: it runs before every frame while the sheet is open (#859). */
+    private static final ViewTreeObserver.OnPreDrawListener PANEL_DRAW_LISTENER =
+            new FramePacing.TimedPreDraw(ShareSheetTools::beforePanelDraw);
     private static final View.OnAttachStateChangeListener PANEL_ATTACH_LISTENER =
             new View.OnAttachStateChangeListener() {
                 @Override public void onViewAttachedToWindow(View row) {

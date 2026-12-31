@@ -20,10 +20,12 @@ import android.os.Looper;
 import android.view.Surface;
 import android.view.SurfaceControl;
 import android.view.SurfaceView;
+import android.view.TextureView;
 import android.view.View;
 import android.view.ViewGroup;
 
 import app.morphe.extension.shared.Utils;
+import app.morphe.extension.shared.settings.BooleanSetting;
 import app.morphe.extension.shared.settings.PausedProcess;
 import app.morphe.extension.shared.settings.Setting;
 import app.morphe.extension.tiktok.SettingsContextRule;
@@ -32,6 +34,8 @@ import app.morphe.extension.tiktok.interaction.VideoFit;
 import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.settings.SettingsStatus;
 
+import java.util.ArrayList;
+import java.util.List;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Rule;
@@ -468,6 +472,83 @@ public class ShortPictureOverBarTest {
             Settings.BLEND_VIDEO_TO_SCREEN.resetToDefault();
             bind(WIDTH, tall);
         }
+    }
+
+    private static void forgetKeepMiddle() throws Exception {
+        java.lang.reflect.Method reset = Class.forName("app.morphe.extension.tiktok.interaction.KeepMiddle")
+                .getDeclaredMethod("resetForTests");
+        reset.setAccessible(true);
+        reset.invoke(null);
+    }
+
+    /**
+     * A 3:4 video on a 720 by 1608 phone with both see-through bars, Only shorter ones stay, a 44 dp
+     * bar and Keep the middle unstretched: its space went 1608, 1254, 1168 and back, 37,436 times in
+     * one run (#808), and the video changed size with it. Every way to cover the screen is checked
+     * against every choice for the videos under the bar, and shapes on both sides of what each takes.
+     */
+    @Test
+    @Config(sdk = 33, qualifiers = "w360dp-h804dp-xhdpi")
+    public void aVideoGrownOnASmallPhoneKeepsOneSizeWhateverGrowsIt() throws Exception {
+        int width = 720, blank = 177;
+        feed.settle();
+        feed = new FeedCellTree(feed.activity, width, 1608, 88);
+        SettingsStatus.videoFitEnabled = true;
+        BooleanSetting[] ways = {Settings.KEEP_MIDDLE_VIDEO_TO_SCREEN, Settings.BLEND_VIDEO_TO_SCREEN,
+                Settings.STRETCH_VIDEO_TO_SCREEN, Settings.FILL_VIDEO_TO_SCREEN};
+        Settings.SEE_THROUGH_STATUS_BAR.save(true);
+        Settings.SEE_THROUGH_BOTTOM_BAR.save(true);
+        List<String> moved = new ArrayList<>();
+        try {
+            for (BooleanSetting way : ways) {
+                way.save(true);
+                for (boolean window : new boolean[] {true, false}) {
+                    forgetKeepMiddle();
+                    // Keep the middle's shader needs the picture in the window, as TikTok plays it from a restart on.
+                    if (window) VideoFit.videoSurfaceGate("player_enable_surface_surfaceview", 1);
+                    for (String under : new String[] {"shorter_stay", "all", "none"}) {
+                        Settings.FEED_VIDEOS_UNDER_BAR.save(under);
+                        for (int tall : new int[] {960, 800, 900, 1024, 1080, 1152, 1200, 1254, 1280, 1400}) {
+                            feed.play(window ? new TextureView(feed.activity) : new SurfaceView(feed.activity),
+                                    width, tall, blank, blank);
+                            bind(width, tall);
+                            settleFitted();
+                            String first = sizes();
+                            for (int pass = 0; pass < 4; pass++) {
+                                settleFitted();
+                                if (first.equals(sizes())) continue;
+                                moved.add(way.key + (window ? "" : " on its own layer") + ", " + under + ", "
+                                        + tall + ": " + first + " became " + sizes());
+                                break;
+                            }
+                        }
+                    }
+                }
+                way.resetToDefault();
+            }
+            assertEquals("videos that changed size with nothing changed around them", "", String.join("\n", moved));
+
+            // The case the report was about grows its video, in a space that leaves the bar its rows.
+            Settings.KEEP_MIDDLE_VIDEO_TO_SCREEN.save(true);
+            Settings.FEED_VIDEOS_UNDER_BAR.save("shorter_stay");
+            forgetKeepMiddle();
+            VideoFit.videoSurfaceGate("player_enable_surface_surfaceview", 1);
+            feed.play(new TextureView(feed.activity), width, 960, blank, blank);
+            bind(width, 960);
+            settleFitted();
+            assertTrue("not grown: " + sizes(), feed.surface.getHeight() > 960);
+            assertEquals("its blank", View.INVISIBLE, feed.top.getVisibility());
+        } finally {
+            for (BooleanSetting way : ways) way.resetToDefault();
+            forgetKeepMiddle();
+            bind(width, 960);
+        }
+    }
+
+    /** How big the space and the video in it are, and whether its blanks are there. */
+    private String sizes() {
+        return "space " + feed.space.getHeight() + " video " + feed.surface.getWidth() + "x" + feed.surface.getHeight()
+                + " blanks " + (feed.top.getVisibility() == View.GONE ? "gone" : "there");
     }
 
     /** TikTok binding the video: the size it works out, through the fit, written into the video's view. */

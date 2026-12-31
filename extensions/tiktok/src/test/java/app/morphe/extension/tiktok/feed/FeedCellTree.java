@@ -50,7 +50,11 @@ final class FeedCellTree {
     final View bar;
     private final View stickersTop;
     private final View stickersBottom;
-    SurfaceView surface;
+    /** The view the video plays in. */
+    View surface;
+    /** The screen this one is laid out for. */
+    private final int width;
+    private final int height;
 
     static void resolve() {
         for (int i = 0; i < NAMES.length; i++) VideoOverlayHider.resolveForTests(NAMES[i], IDS[i]);
@@ -61,7 +65,13 @@ final class FeedCellTree {
     }
 
     FeedCellTree(Activity activity) {
+        this(activity, WIDTH, HEIGHT, BAR);
+    }
+
+    FeedCellTree(Activity activity, int width, int height, int barHeight) {
         this.activity = activity;
+        this.width = width;
+        this.height = height;
         root = new FrameLayout(activity);
         pager = column(activity, PAGER_ID);
         cell = new FrameLayout(activity);
@@ -87,16 +97,16 @@ final class FeedCellTree {
         over.addView(sticker);
         stickersBottom = blank(stickers, View.NO_ID);
         cell.addView(stickers, fill());
-        pager.addView(cell, new LinearLayout.LayoutParams(WIDTH, 0, 1f));
+        pager.addView(cell, new LinearLayout.LayoutParams(width, 0, 1f));
         strip = new View(activity);
         strip.setId(STRIP_ID);
-        pager.addView(strip, new LinearLayout.LayoutParams(WIDTH, BAR));
-        root.addView(pager, new FrameLayout.LayoutParams(WIDTH, HEIGHT));
+        pager.addView(strip, new LinearLayout.LayoutParams(width, barHeight));
+        root.addView(pager, new FrameLayout.LayoutParams(width, height));
         bar = new FrameLayout(activity);
         bar.setId(BAR_ID);
         bar.setBackgroundColor(android.graphics.Color.BLACK);
-        root.addView(bar, new FrameLayout.LayoutParams(WIDTH, BAR, Gravity.BOTTOM));
-        activity.setContentView(root, new ViewGroup.LayoutParams(WIDTH, HEIGHT));
+        root.addView(bar, new FrameLayout.LayoutParams(width, barHeight, Gravity.BOTTOM));
+        activity.setContentView(root, new ViewGroup.LayoutParams(width, height));
     }
 
     private static LinearLayout column(Activity activity, int id) {
@@ -148,7 +158,7 @@ final class FeedCellTree {
     }
 
     /** TikTok sizes the video's view, the still and the stickers' frame to the picture, and centers each in its space. */
-    void play(SurfaceView video, int width, int height, int above, int below) {
+    void play(View video, int width, int height, int above, int below) {
         if (surface != null) player.removeView(surface);
         surface = video;
         player.addView(surface, new FrameLayout.LayoutParams(width, height, Gravity.CENTER));
@@ -173,9 +183,9 @@ final class FeedCellTree {
     }
 
     void layOut() {
-        root.measure(View.MeasureSpec.makeMeasureSpec(WIDTH, View.MeasureSpec.EXACTLY),
-                View.MeasureSpec.makeMeasureSpec(HEIGHT, View.MeasureSpec.EXACTLY));
-        root.layout(0, 0, WIDTH, HEIGHT);
+        root.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY));
+        root.layout(0, 0, width, height);
     }
 
     /** The pass runs on each layout in the app; here by hand, until what it asked for is laid out. */

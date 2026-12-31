@@ -4999,3 +4999,11 @@ Glass	Cam
 Size and names	Boyut ve adlar
 Highlight	Vurgu
 Behind the bar	Çubuğun arkasında
+Export your account lists	Hesap listelerini dışa aktar
+Saves your reposts, likes, Favorites, comments, following and blocked accounts as CSV files in Download/Hushfeed, one per list. Nothing is removed.	Yeniden gönderilerini, beğenilerini, Favorilerini, yorumlarını, takip ettiklerini ve engellediğin hesapları Download/Hushfeed içinde CSV dosyaları olarak kaydeder, her liste için bir dosya. Hiçbir şey kaldırılmaz.
+Pick the lists to export	Dışa aktarılacak listeleri seç
+Export (%1$d)	Dışa aktar (%1$d)
+Exporting: %1$s (%2$s)	Dışa aktarılıyor: %1$s (%2$s)
+Saved to %1$s	%1$s konumuna kaydedildi
+%1$s couldn't be read. Try again in a moment.	%1$s listesi okunamadı. Birazdan tekrar dene.
+Only the first %1$s rows are in the file.	Dosyada yalnızca ilk %1$s satır var.

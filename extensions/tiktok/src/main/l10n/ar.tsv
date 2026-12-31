@@ -5350,3 +5350,11 @@ Glass	زجاج
 Size and names	الحجم والأسماء
 Highlight	التمييز
 Behind the bar	خلف الشريط
+Export your account lists	تصدير قوائم حسابك
+Saves your reposts, likes, Favorites, comments, following and blocked accounts as CSV files in Download/Hushfeed, one per list. Nothing is removed.	يحفظ إعادات النشر والإعجابات والمفضلة والتعليقات والمتابَعين والحسابات المحظورة كملفات CSV داخل Download/Hushfeed، ملف لكل قائمة. لا يُحذف أي شيء.
+Pick the lists to export	اختر القوائم المراد تصديرها
+Export (%1$d)	تصدير (%1$d)
+Exporting: %1$s (%2$s)	جارٍ التصدير: %1$s (%2$s)
+Saved to %1$s	حُفظ في %1$s
+%1$s couldn't be read. Try again in a moment.	تعذّرت قراءة %1$s. حاول مرة أخرى بعد لحظة.
+Only the first %1$s rows are in the file.	الملف يضم أول %1$s صف فقط.

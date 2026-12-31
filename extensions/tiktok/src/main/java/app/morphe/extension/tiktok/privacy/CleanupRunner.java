@@ -71,6 +71,8 @@ public final class CleanupRunner {
          * video's caption or an account's handle. Only for the ids the list gave one.
          */
         final Map<String, String> labels;
+        /** Each video's creator handle by id, for an export of the list (#863). Only for the ids the list gave one. */
+        final Map<String, String> authors;
         final long next;
         final boolean more;
 
@@ -83,9 +85,15 @@ public final class CleanupRunner {
         }
 
         public Page(List<String> ids, Map<String, Long> times, Map<String, String> labels, long next, boolean more) {
+            this(ids, times, labels, null, next, more);
+        }
+
+        public Page(List<String> ids, Map<String, Long> times, Map<String, String> labels, Map<String, String> authors,
+                long next, boolean more) {
             this.ids = ids == null ? Collections.<String>emptyList() : ids;
             this.times = times == null ? Collections.<String, Long>emptyMap() : times;
             this.labels = labels == null ? Collections.<String, String>emptyMap() : labels;
+            this.authors = authors == null ? Collections.<String, String>emptyMap() : authors;
             this.next = next;
             this.more = more;
         }

@@ -4999,3 +4999,11 @@ Glass	Cristal
 Size and names	Tamaño y nombres
 Highlight	Resaltado
 Behind the bar	Detrás de la barra
+Export your account lists	Exportar las listas de tu cuenta
+Saves your reposts, likes, Favorites, comments, following and blocked accounts as CSV files in Download/Hushfeed, one per list. Nothing is removed.	Guarda tus republicaciones, me gusta, Favoritos, comentarios, seguidos y cuentas bloqueadas como archivos CSV en Download/Hushfeed, uno por lista. No se quita nada.
+Pick the lists to export	Elige las listas que quieres exportar
+Export (%1$d)	Exportar (%1$d)
+Exporting: %1$s (%2$s)	Exportando: %1$s (%2$s)
+Saved to %1$s	Guardado en %1$s
+%1$s couldn't be read. Try again in a moment.	No se pudo leer la lista «%1$s». Inténtalo de nuevo en un momento.
+Only the first %1$s rows are in the file.	Solo las primeras %1$s filas están en el archivo.

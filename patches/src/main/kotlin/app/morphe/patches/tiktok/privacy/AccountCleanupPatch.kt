@@ -56,8 +56,9 @@ val accountCleanupPatch = bytecodePatch(
     description = "Adds Remove all reposts, Remove all likes, Clear Favorites, Remove all comments, " +
         "Remove selected comments, Remove all notifications, Unfollow accounts that don't follow you " +
         "back and Unfollow everyone except the ones you keep to Hushfeed settings > Privacy. Each one takes items off your account one at a time " +
-        "through TikTok's own requests, with a pause between them, and stops on the first error. A " +
-        "switch there also lets one tap remove a video from your own Liked videos, Favorites or Reposts.",
+        "through TikTok's own requests, with a pause between them, and stops on the first error. " +
+        "Export your account lists saves the same lists, plus your blocked accounts, as CSV files " +
+        "and removes nothing. A switch there also lets one tap remove a video from your own Liked videos, Favorites or Reposts.",
 ) {
     category("Privacy")
     dependsOn(settingsPatch, sharedExtensionPatch)

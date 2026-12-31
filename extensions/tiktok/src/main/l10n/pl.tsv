@@ -5156,3 +5156,11 @@ Behavior	Działanie
 TikTok shows no name under this button.	TikTok nie pokazuje nazwy pod tym przyciskiem.
 Home has to stay on the bar. You can still move it.	Główna musi zostać na pasku. Nadal możesz ją przesuwać.
 Feed tabs you turned off stay in the Home menu, with no name above the feed. Swiping between the feeds reaches them too. Restart TikTok to apply this.	Wyłączone karty kanału zostają w menu Głównej, bez nazwy nad kanałem. Można też do nich dojść, przesuwając między kanałami. Uruchom ponownie TikToka, aby to zastosować.
+Export your account lists	Eksportuj listy swojego konta
+Saves your reposts, likes, Favorites, comments, following and blocked accounts as CSV files in Download/Hushfeed, one per list. Nothing is removed.	Zapisuje twoje reposty, polubienia, Ulubione, komentarze, obserwowanych i zablokowane konta jako pliki CSV w Download/Hushfeed, po jednym na listę. Nic nie jest usuwane.
+Pick the lists to export	Wybierz listy do eksportu
+Export (%1$d)	Eksportuj (%1$d)
+Exporting: %1$s (%2$s)	Eksportowanie: %1$s (%2$s)
+Saved to %1$s	Zapisano w %1$s
+%1$s couldn't be read. Try again in a moment.	Nie odczytano listy „%1$s”. Spróbuj za chwilę.
+Only the first %1$s rows are in the file.	W pliku jest tylko pierwszych %1$s wierszy.

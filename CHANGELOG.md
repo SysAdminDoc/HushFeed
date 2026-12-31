@@ -6,6 +6,7 @@ Every Hushfeed release, newest first.
 
 ### Features
 
+* `Export your account lists` in Hushfeed settings > Privacy saves a copy of your reposts, likes, Favorites, comments, following and blocked accounts before you clear anything. Pick the lists you want and each one lands in Download/Hushfeed as its own CSV file, with links, usernames, dates and captions where TikTok gives them. It reads at a person's pace, shows a running count with Stop, and never removes a thing (#863).
 * `Hide stories tray` works in TikTok Lite's Inbox now. Turn it on in Hushfeed settings > Inbox and the row of story circles folds away (#860).
 * `Playback quality` works in TikTok Lite now. Pick Highest, a size like 720p or a lighter one for mobile data, set a bitrate limit, or let the phone's video decoder run from the first video, all in Hushfeed settings > Playback (#860).
 * `My profile photo on this phone` takes an animated GIF or WebP now, and it moves on your phone (Android 9 and up, with animations turned on). Like a still one it's never uploaded, so everyone else still sees your real photo (Discussion #816).

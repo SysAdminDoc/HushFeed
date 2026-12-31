@@ -5002,3 +5002,11 @@ Glass	Стъкло
 Size and names	Размер и имена
 Highlight	Открояване
 Behind the bar	Зад лентата
+Export your account lists	Експортиране на списъците на профила ти
+Saves your reposts, likes, Favorites, comments, following and blocked accounts as CSV files in Download/Hushfeed, one per list. Nothing is removed.	Запазва повторните ти публикации, харесвания, Любими, коментари, следвани и блокирани акаунти като CSV файлове в Download/Hushfeed, по един за всеки списък. Нищо не се премахва.
+Pick the lists to export	Избери списъците за експортиране
+Export (%1$d)	Експортиране (%1$d)
+Exporting: %1$s (%2$s)	Експортиране: %1$s (%2$s)
+Saved to %1$s	Запазено в %1$s
+%1$s couldn't be read. Try again in a moment.	Списъкът „%1$s“ не можа да се прочете. Опитай пак след малко.
+Only the first %1$s rows are in the file.	Във файла са само първите %1$s реда.

@@ -297,7 +297,7 @@ Unblock sound,取消阻止声音
 Blocked,被阻止
 Blocked %1$s,已屏蔽 %1$s
 Blocked %1$s. Unblock,已阻止 %1$s。解锁
-Blocked accounts,账号被冻结
+Blocked accounts,已屏蔽的账号
 Blocked and hidden creators,被屏蔽和隐藏的创作者
 Blocked caption words,屏蔽的标题文字
 Only show videos with these words,只显示含有这些词的视频
@@ -4324,3 +4324,11 @@ Glass,玻璃
 Size and names,大小和名称
 Highlight,高亮
 Behind the bar,底部栏后面
+Export your account lists,导出你的账号列表
+"Saves your reposts, likes, Favorites, comments, following and blocked accounts as CSV files in Download/Hushfeed, one per list. Nothing is removed.",把你的转发、点赞、收藏、评论、关注和已屏蔽的账号保存为 Download/Hushfeed 中的 CSV 文件，每个列表一个文件。不会删除任何内容.
+Pick the lists to export,选择要导出的列表
+Export (%1$d),导出 (%1$d)
+Exporting: %1$s (%2$s),正在导出：%1$s (%2$s)
+Saved to %1$s,已保存到 %1$s
+%1$s couldn't be read. Try again in a moment.,无法读取%1$s列表。请稍后再试.
+Only the first %1$s rows are in the file.,文件中只有前 %1$s 行.

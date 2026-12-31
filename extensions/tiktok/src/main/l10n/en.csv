@@ -53,6 +53,7 @@ source,target
 %1$s aren't on TikTok anymore,%1$s aren't on TikTok anymore
 %1$s blocked you,%1$s blocked you
 %1$s by %2$s,%1$s by %2$s
+%1$s couldn't be read. Try again in a moment.,%1$s couldn't be read. Try again in a moment.
 %1$s day,%1$s day
 %1$s days,%1$s days
 %1$s deleted,%1$s deleted
@@ -1066,6 +1067,7 @@ Exit with one Back,Exit with one Back
 Expand activity list,Expand activity list
 Expanded,Expanded
 Explore or Community,Explore or Community
+Export (%1$d),Export (%1$d)
 Export CSV,Export CSV
 Export JSON,Export JSON
 Export a preset,Export a preset
@@ -1078,9 +1080,11 @@ Export loaded values,Export loaded values
 Export may be incomplete. The recordings are kept.,Export may be incomplete. The recordings are kept.
 Export recording files,Export recording files
 Export settings,Export settings
+Export your account lists,Export your account lists
 Exported %1$d loaded values,Exported %1$d loaded values
 Exported %1$s and %2$s,Exported %1$s and %2$s
 Exported 1 loaded value,Exported 1 loaded value
+Exporting: %1$s (%2$s),Exporting: %1$s (%2$s)
 Extra bold,Extra bold
 Fade out the eye,Fade out the eye
 Fade the bottom bar,Fade the bottom bar
@@ -2317,6 +2321,7 @@ Only tabs TikTok has loaded on this device are shown here. This doesn't force un
 Only the first %1$d accounts you follow were checked.,Only the first %1$d accounts you follow were checked.
 Only the first %1$s are in the file.,Only the first %1$s are in the file.
 Only the first %1$s characters of the sample were checked.,Only the first %1$s characters of the sample were checked.
+Only the first %1$s rows are in the file.,Only the first %1$s rows are in the file.
 Only these caption languages,Only these caption languages
 "Only this phone shows the new text. Nothing is sent to TikTok, and the other person still sees what was sent.","Only this phone shows the new text. Nothing is sent to TikTok, and the other person still sees what was sent."
 "Only this stream will be saved, even if you leave. Use the notification to stop it.","Only this stream will be saved, even if you leave. Use the notification to stop it."
@@ -2457,6 +2462,7 @@ Pick the buttons to take off the column. The rest stay where they are.,Pick the 
 "Pick the export TikTok sends from Settings and privacy > Account > Download your data, in JSON format. The videos it lists as liked or favorited are saved like picked videos, up to %1$s at a time.","Pick the export TikTok sends from Settings and privacy > Account > Download your data, in JSON format. The videos it lists as liked or favorited are saved like picked videos, up to %1$s at a time."
 Pick the first day,Pick the first day
 Pick the last day,Pick the last day
+Pick the lists to export,Pick the lists to export
 "Pick the phone the effects server is told about, or type any model. An effect turned down for one phone may open for another. Empty means the Galaxy S24 Ultra.","Pick the phone the effects server is told about, or type any model. An effect turned down for one phone may open for another. Empty means the Galaxy S24 Ultra."
 "Pick the popups to stop. The list holds the ones TikTok has tried to show on this phone, so a popup appears here after its first showing. CAPTCHA, verification, sign-in, age, ban and legal consent screens are never listed or blocked.","Pick the popups to stop. The list holds the ones TikTok has tried to show on this phone, so a popup appears here after its first showing. CAPTCHA, verification, sign-in, age, ban and legal consent screens are never listed or blocked."
 Pick the rows to take off the card a tap on a name opens in a LIVE room. The rest stay where they are.,Pick the rows to take off the card a tap on a name opens in a LIVE room. The rest stay where they are.
@@ -2912,6 +2918,7 @@ Saved part of the LIVE,Saved part of the LIVE
 Saved sticker,Saved sticker
 Saved the photos as a video in %1$s,Saved the photos as a video in %1$s
 Saved the profile to %1$s,Saved the profile to %1$s
+Saved to %1$s,Saved to %1$s
 "Saved to %1$s, but without sound","Saved to %1$s, but without sound"
 Saved to Pictures/Hushfeed,Saved to Pictures/Hushfeed
 Saved to the locked vault,Saved to the locked vault
@@ -2937,6 +2944,7 @@ Saves right now,Saves right now
 Saves the details file in JSON format instead of plain text. Useful if another tool will read it.,Saves the details file in JSON format instead of plain text. Useful if another tool will read it.
 "Saves wait for Wi-Fi or another network that isn't metered, for up to 30 minutes, and stop if you leave it. Saving a frame still works anywhere.","Saves wait for Wi-Fi or another network that isn't metered, for up to 30 minutes, and stop if you leave it. Saving a frame still works anywhere."
 Saves your Hushfeed settings and Feature Gate Lab rules to a file.,Saves your Hushfeed settings and Feature Gate Lab rules to a file.
+"Saves your reposts, likes, Favorites, comments, following and blocked accounts as CSV files in Download/Hushfeed, one per list. Nothing is removed.","Saves your reposts, likes, Favorites, comments, following and blocked accounts as CSV files in Download/Hushfeed, one per list. Nothing is removed."
 Saving,Saving
 Saving %1$s of %2$s,Saving %1$s of %2$s
 Saving %1$s of %2$s: %3$s,Saving %1$s of %2$s: %3$s

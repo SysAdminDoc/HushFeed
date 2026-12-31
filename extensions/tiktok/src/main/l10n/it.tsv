@@ -4999,3 +4999,11 @@ Glass	Vetro
 Size and names	Dimensioni e nomi
 Highlight	Evidenziazione
 Behind the bar	Dietro la barra
+Export your account lists	Esporta gli elenchi del tuo account
+Saves your reposts, likes, Favorites, comments, following and blocked accounts as CSV files in Download/Hushfeed, one per list. Nothing is removed.	Salva i tuoi repost, Mi piace, Preferiti, commenti, seguiti e account bloccati come file CSV in Download/Hushfeed, uno per elenco. Non viene rimosso niente.
+Pick the lists to export	Scegli gli elenchi da esportare
+Export (%1$d)	Esporta (%1$d)
+Exporting: %1$s (%2$s)	Esportazione: %1$s (%2$s)
+Saved to %1$s	Salvato in %1$s
+%1$s couldn't be read. Try again in a moment.	Non è stato possibile leggere l'elenco «%1$s». Riprova tra un momento.
+Only the first %1$s rows are in the file.	Nel file ci sono solo le prime %1$s righe.

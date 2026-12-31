@@ -4324,3 +4324,11 @@ Glass,Kính
 Size and names,Kích thước và tên
 Highlight,Điểm nhấn
 Behind the bar,Phía sau thanh
+Export your account lists,Xuất các danh sách trong tài khoản của bạn
+"Saves your reposts, likes, Favorites, comments, following and blocked accounts as CSV files in Download/Hushfeed, one per list. Nothing is removed.","Lưu các bài đăng lại, lượt thích, mục Yêu thích, bình luận, tài khoản đang theo dõi và tài khoản bị chặn thành tệp CSV trong Download/Hushfeed, mỗi danh sách một tệp. Không có gì bị xóa."
+Pick the lists to export,Chọn các danh sách cần xuất
+Export (%1$d),Xuất (%1$d)
+Exporting: %1$s (%2$s),Đang xuất: %1$s (%2$s)
+Saved to %1$s,Đã lưu vào %1$s
+%1$s couldn't be read. Try again in a moment.,Không đọc được danh sách %1$s. Hãy thử lại sau giây lát.
+Only the first %1$s rows are in the file.,Tệp chỉ có %1$s dòng đầu tiên.

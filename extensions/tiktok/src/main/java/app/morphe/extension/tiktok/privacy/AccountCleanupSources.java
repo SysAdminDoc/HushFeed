@@ -435,7 +435,7 @@ public final class AccountCleanupSources {
                         services.reposts(), REPOST_LIST, "getRepostVideoListMerged", query));
                 TikTokCalls.checkStatus(body);
                 List<?> videos = TikTokCalls.listIn(body, "repostList");
-                return new Page(ids(videos), repostTimes(body, uid), captions(videos),
+                return new Page(ids(videos), repostTimes(body, uid), captions(videos), authors(videos),
                         offset + PAGE, TikTokCalls.flagIn(body, "hasMore"));
             }
 
@@ -471,7 +471,7 @@ public final class AccountCleanupSources {
                         services.likedList(), LIKED_LIST, null, query));
                 TikTokCalls.checkStatus(body);
                 List<?> items = TikTokCalls.listIn(body, "items");
-                return new Page(ids(items), videoTimes(items), captions(items),
+                return new Page(ids(items), videoTimes(items), captions(items), authors(items),
                         TikTokCalls.longIn(body, "maxCursor", cursor), TikTokCalls.flagIn(body, "hasMore"));
             }
 
@@ -503,7 +503,7 @@ public final class AccountCleanupSources {
                         services.favorites(), FAVORITES_LIST, null, query));
                 TikTokCalls.checkStatus(body);
                 List<?> items = TikTokCalls.listIn(body, "items");
-                return new Page(ids(items), videoTimes(items), captions(items),
+                return new Page(ids(items), videoTimes(items), captions(items), authors(items),
                         TikTokCalls.longIn(body, "maxCursor", cursor), TikTokCalls.flagIn(body, "hasMore"));
             }
 
@@ -1092,6 +1092,21 @@ public final class AccountCleanupSources {
             if (caption != null) captions.put(id, caption);
         }
         return captions;
+    }
+
+    /** Each video's creator handle by id, for an export of the list (#863). Videos with none are left out. */
+    static Map<String, String> authors(List<?> items) {
+        Map<String, String> authors = new HashMap<>();
+        if (items == null) return authors;
+        for (Object item : items) {
+            String id = TikTokCalls.idOf(item);
+            if (id == null) continue;
+            Object video = Reflect.property(item, "getAweme", "aweme");
+            Object author = Reflect.property(video != null ? video : item, "getAuthor", "author");
+            String handle = Reflect.string(author, "getUniqueId", "uniqueId");
+            if (handle != null) authors.put(id, handle);
+        }
+        return authors;
     }
 
     /**

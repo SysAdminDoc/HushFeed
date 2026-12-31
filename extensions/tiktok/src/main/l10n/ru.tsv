@@ -5260,3 +5260,11 @@ Glass	Стекло
 Size and names	Размер и названия
 Highlight	Выделение
 Behind the bar	За панелью
+Export your account lists	Экспорт списков аккаунта
+Saves your reposts, likes, Favorites, comments, following and blocked accounts as CSV files in Download/Hushfeed, one per list. Nothing is removed.	Сохраняет ваши репосты, лайки, Избранное, комментарии, подписки и заблокированные аккаунты в файлы CSV в папке Download/Hushfeed, по одному на список. Ничего не удаляется.
+Pick the lists to export	Выберите списки для экспорта
+Export (%1$d)	Экспорт (%1$d)
+Exporting: %1$s (%2$s)	Экспорт: %1$s (%2$s)
+Saved to %1$s	Сохранено в %1$s
+%1$s couldn't be read. Try again in a moment.	Не удалось прочитать список «%1$s». Попробуйте ещё раз чуть позже.
+Only the first %1$s rows are in the file.	В файле только первые %1$s строк.

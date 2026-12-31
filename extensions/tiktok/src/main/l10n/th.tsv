@@ -5002,3 +5002,11 @@ Glass	กระจก
 Size and names	ขนาดและชื่อ
 Highlight	ไฮไลต์
 Behind the bar	ด้านหลังแถบ
+Export your account lists	ส่งออกรายการในบัญชีของคุณ
+Saves your reposts, likes, Favorites, comments, following and blocked accounts as CSV files in Download/Hushfeed, one per list. Nothing is removed.	บันทึกรีโพสต์ การถูกใจ รายการโปรด ความคิดเห็น บัญชีที่คุณติดตาม และบัญชีที่ถูกบล็อกเป็นไฟล์ CSV ใน Download/Hushfeed หนึ่งไฟล์ต่อรายการ ไม่มีอะไรถูกลบ
+Pick the lists to export	เลือกรายการที่จะส่งออก
+Export (%1$d)	ส่งออก (%1$d)
+Exporting: %1$s (%2$s)	กำลังส่งออก: %1$s (%2$s)
+Saved to %1$s	บันทึกไว้ใน %1$s
+%1$s couldn't be read. Try again in a moment.	อ่านรายการ %1$s ไม่ได้ ลองอีกครั้งในอีกสักครู่
+Only the first %1$s rows are in the file.	ในไฟล์มีเพียง %1$s แถวแรก

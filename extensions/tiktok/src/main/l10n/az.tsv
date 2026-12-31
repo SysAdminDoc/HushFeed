@@ -4999,3 +4999,11 @@ Glass	Şüşə
 Size and names	Ölçü və adlar
 Highlight	Vurğu
 Behind the bar	Panelin arxasında
+Export your account lists	Hesab siyahılarınızı ixrac edin
+Saves your reposts, likes, Favorites, comments, following and blocked accounts as CSV files in Download/Hushfeed, one per list. Nothing is removed.	Repostlarınızı, bəyənmələrinizi, Sevimlilər siyahısını, şərhlərinizi, izlədiklərinizi və bloklanmış hesabları Download/Hushfeed qovluğunda CSV faylları kimi saxlayır, hər siyahı üçün bir fayl. Heç nə silinmir.
+Pick the lists to export	İxrac ediləcək siyahıları seçin
+Export (%1$d)	İxrac et (%1$d)
+Exporting: %1$s (%2$s)	İxrac edilir: %1$s (%2$s)
+Saved to %1$s	%1$s qovluğunda saxlanıldı
+%1$s couldn't be read. Try again in a moment.	%1$s siyahısını oxumaq olmadı. Bir azdan yenidən cəhd edin.
+Only the first %1$s rows are in the file.	Faylda yalnız ilk %1$s sətir var.

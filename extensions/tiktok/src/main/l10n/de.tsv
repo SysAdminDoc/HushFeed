@@ -5002,3 +5002,11 @@ Glass	Glas
 Size and names	Größe und Namen
 Highlight	Hervorhebung
 Behind the bar	Hinter der Leiste
+Export your account lists	Kontolisten exportieren
+Saves your reposts, likes, Favorites, comments, following and blocked accounts as CSV files in Download/Hushfeed, one per list. Nothing is removed.	Speichert deine Reposts, Likes, Favoriten, Kommentare, gefolgten und blockierten Konten als CSV-Dateien in Download/Hushfeed, eine pro Liste. Nichts wird entfernt.
+Pick the lists to export	Wähle die Listen zum Exportieren
+Export (%1$d)	Exportieren (%1$d)
+Exporting: %1$s (%2$s)	Wird exportiert: %1$s (%2$s)
+Saved to %1$s	Gespeichert in %1$s
+%1$s couldn't be read. Try again in a moment.	Die Liste „%1$s“ konnte nicht gelesen werden. Versuch es gleich noch mal.
+Only the first %1$s rows are in the file.	Nur die ersten %1$s Zeilen sind in der Datei.

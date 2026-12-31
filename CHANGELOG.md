@@ -44,6 +44,7 @@ Every Hushfeed release, newest first.
 * In TikTok Lite the feed filter works again. Since 0.89.0 a check meant only for TikTok's landscape player broke on every Lite feed read, so the view and like ranges, `Remove feed ads`, `Hide LIVE videos` and the rest of the Lite feed rules quietly let everything through (#862).
 * In Chinese, `Block location`, `Block motion sensors` and `Block from a comment's menu` now say what they do. They had been machine-translated as a city block, a chunk and blocking the menu itself.
 * TikTok's own `Add to music app` finds Morphe's YouTube Music when Google's app isn't installed. TikTok only ever asked for Google's, so YouTube Music stayed off its list. With both installed nothing changes (#865).
+* `Keep a notification log` now keeps what TikTok tells you about, where it used to see only the notifications that reached Android's list. The alerts that slide in while TikTok is open, pushes that never show because notifications are off, and the rows of your Activity list are in it too, each once. When TikTok takes a notification back, its entry says when (#814).
 
 ### Performance Improvements
 

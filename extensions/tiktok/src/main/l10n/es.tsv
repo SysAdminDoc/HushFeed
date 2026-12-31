@@ -4775,7 +4775,7 @@ Remove my photo on this phone	Quitar mi foto en este teléfono
 Your real profile photo shows again on this phone.	Tu foto de perfil real vuelve a verse en este teléfono.
 Your real photo is back	Tu foto real ha vuelto
 Keep a notification log	Guardar un registro de notificaciones
-Keeps the time, title and text of each notification TikTok shows, on this phone only. A like or follow request that's taken back stays in the log after TikTok removes its notification. Uploads, LIVEs and other ongoing ones are left out.	Guarda la hora, el título y el texto de cada notificación que muestra TikTok, solo en este teléfono. Un me gusta o una solicitud de seguimiento que se retira sigue en el registro después de que TikTok quite su notificación. Las subidas, los LIVE y otras notificaciones en curso no se guardan.
+Keeps what TikTok tells you about on this phone only, with its time: notifications, the alerts that slide in while TikTok is open, and what your Activity list shows. A like or follow request that's taken back stays in the log, unless it was taken back before this phone heard of it.	Guarda solo en este teléfono lo que TikTok te cuenta, con su hora: las notificaciones, los avisos que aparecen mientras TikTok está abierto y lo que muestra tu lista de Actividad. Un me gusta o una solicitud de seguimiento que se retira sigue en el registro, salvo que se retirara antes de llegar a este teléfono.
 Show the notification log	Mostrar el registro de notificaciones
 Lists the notifications kept, newest first.	Muestra las notificaciones guardadas, las más recientes primero.
 The notification log is empty	El registro de notificaciones está vacío
@@ -5034,3 +5034,4 @@ Sorts the videos a profile grid has loaded, with pinned videos first. Videos tha
 audio delay, audio drift, out of sync, lip sync	retraso del audio, desfase del audio, desincronizado, sincronización labial
 Start every launch muted	Empezar siempre en silencio
 Each time TikTok starts, the feed starts muted, even if you turned the sound on last time.	Cada vez que TikTok se inicia, el feed empieza en silencio, aunque la última vez hayas activado el sonido.
+Taken back at %1$s	Retirado el %1$s

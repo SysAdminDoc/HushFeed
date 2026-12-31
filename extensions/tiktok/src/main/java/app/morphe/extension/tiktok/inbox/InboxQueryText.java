@@ -18,7 +18,7 @@ import java.util.regex.Pattern;
 
 /** The reviewed notification text schema, without actions, URLs, identifiers or service calls. */
 final class InboxQueryText {
-    private static final int MAX_TEXT = 16_384, MAX_PARTS = 128;
+    private static final int MAX_TEXT = 16_384, MAX_PARTS = 128, MAX_NAMES = 5;
     private static final Pattern LINK = Pattern.compile("\\[\\[text_link_([0-9])]]");
     private static final String NOTICE = "com.ss.android.ugc.aweme.notice.repo.list.bean.MusNotice";
     private static final Object NO_NOTICE = new Object();
@@ -62,25 +62,7 @@ final class InboxQueryText {
         Object template = template(notice);
         if (template == null) return "";
         StringBuilder text = new StringBuilder();
-        Object content = Reflect.readField(template, "content");
-        if (!(content instanceof String) || ((String) content).isEmpty()) content = Reflect.readField(template, "event");
-        Object links = Reflect.readField(template, "contentTextLinkConfigs");
-        String body = content instanceof String ? (String) content : "";
-        if (body.length() > MAX_TEXT) throw new IllegalStateException("Native notification text exceeds the query bound");
-        Matcher placeholders = LINK.matcher(body);
-        StringBuffer expanded = new StringBuffer();
-        while (placeholders.find()) {
-            int index = Integer.parseInt(placeholders.group(1)) - 1;
-            Object link = links instanceof List && index >= 0 && index < ((List<?>) links).size()
-                    && index < MAX_PARTS ? ((List<?>) links).get(index) : null;
-            Object replacement = Reflect.readField(link, "text");
-            if (replacement instanceof String && ((String) replacement).length() > MAX_TEXT - expanded.length()) {
-                throw new IllegalStateException("Native notification link text exceeds the query bound");
-            }
-            placeholders.appendReplacement(expanded, Matcher.quoteReplacement(replacement instanceof String ? (String) replacement : ""));
-        }
-        placeholders.appendTail(expanded);
-        add(text, expanded.toString());
+        add(text, body(template));
         add(text, Reflect.readField(template, "quoteContent"));
         Object title = Reflect.readField(template, "titleTemplate");
         add(text, Reflect.readField(title, "title"));
@@ -105,6 +87,58 @@ final class InboxQueryText {
             }
         }
         return text.toString().toLowerCase(Locale.ROOT);
+    }
+
+    /** What a notification row says, with its links' words filled in, or an empty string. */
+    static String words(Object notice) {
+        Object template = template(notice);
+        return template == null ? "" : body(template);
+    }
+
+    /** Who a notification row names: its own title, or the first people on it and how many more. */
+    static String people(Object notice) {
+        Object title = Reflect.readField(template(notice), "titleTemplate");
+        Object own = Reflect.readField(title, "title");
+        if (own instanceof String && !((String) own).trim().isEmpty()) return ((String) own).trim();
+        Object users = Reflect.readField(title, "fromUsers");
+        if (!(users instanceof List)) return "";
+        StringBuilder names = new StringBuilder();
+        int named = 0;
+        for (Object user : (List<?>) users) {
+            Object nickname = Reflect.invoke(user, "getNickname");
+            Object handle = Reflect.invoke(user, "getUniqueId");
+            boolean hasHandle = handle instanceof String && !((String) handle).isEmpty();
+            boolean hasNickname = nickname instanceof String && !((String) nickname).isEmpty();
+            if (!hasHandle && !hasNickname) continue;
+            if (names.length() > 0) names.append(", ");
+            names.append(!hasHandle ? nickname : hasNickname ? nickname + " (@" + handle + ")" : "@" + handle);
+            if (++named == MAX_NAMES) break;
+        }
+        Object count = Reflect.readField(title, "mergeCount");
+        if (named > 0 && count instanceof Integer && (Integer) count > named) names.append(" +").append((Integer) count - named);
+        return names.toString();
+    }
+
+    private static String body(Object template) {
+        Object content = Reflect.readField(template, "content");
+        if (!(content instanceof String) || ((String) content).isEmpty()) content = Reflect.readField(template, "event");
+        Object links = Reflect.readField(template, "contentTextLinkConfigs");
+        String body = content instanceof String ? (String) content : "";
+        if (body.length() > MAX_TEXT) throw new IllegalStateException("Native notification text exceeds the query bound");
+        Matcher placeholders = LINK.matcher(body);
+        StringBuffer expanded = new StringBuffer();
+        while (placeholders.find()) {
+            int index = Integer.parseInt(placeholders.group(1)) - 1;
+            Object link = links instanceof List && index >= 0 && index < ((List<?>) links).size()
+                    && index < MAX_PARTS ? ((List<?>) links).get(index) : null;
+            Object replacement = Reflect.readField(link, "text");
+            if (replacement instanceof String && ((String) replacement).length() > MAX_TEXT - expanded.length()) {
+                throw new IllegalStateException("Native notification link text exceeds the query bound");
+            }
+            placeholders.appendReplacement(expanded, Matcher.quoteReplacement(replacement instanceof String ? (String) replacement : ""));
+        }
+        placeholders.appendTail(expanded);
+        return expanded.toString();
     }
 
     private static void struct(StringBuilder text, Object value) {

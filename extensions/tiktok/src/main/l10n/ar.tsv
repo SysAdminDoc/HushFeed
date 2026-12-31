@@ -5062,7 +5062,7 @@ Remove my photo on this phone	إزالة صورتي على هذا الهاتف
 Your real profile photo shows again on this phone.	تظهر صورة ملفك الشخصي الحقيقية مجددًا على هذا الهاتف.
 Your real photo is back	عادت صورتك الحقيقية
 Keep a notification log	الاحتفاظ بسجل الإشعارات
-Keeps the time, title and text of each notification TikTok shows, on this phone only. A like or follow request that's taken back stays in the log after TikTok removes its notification. Uploads, LIVEs and other ongoing ones are left out.	يحتفظ بوقت كل إشعار يعرضه TikTok وعنوانه ونصه، على هذا الهاتف فقط. يبقى الإعجاب أو طلب المتابعة الذي تم التراجع عنه في السجل بعد أن يزيل TikTok إشعاره. لا تُحفظ عمليات الرفع والبث المباشر LIVE والإشعارات الجارية الأخرى.
+Keeps what TikTok tells you about on this phone only, with its time: notifications, the alerts that slide in while TikTok is open, and what your Activity list shows. A like or follow request that's taken back stays in the log, unless it was taken back before this phone heard of it.	يحتفظ بما يخبرك به TikTok مع وقته، على هذا الهاتف فقط: الإشعارات، والتنبيهات التي تظهر أثناء فتح TikTok، وما تعرضه قائمة النشاط. يبقى الإعجاب أو طلب المتابعة الذي تم التراجع عنه في السجل، إلا إذا تم التراجع عنه قبل أن يصل إلى هذا الهاتف.
 Show the notification log	عرض سجل الإشعارات
 Lists the notifications kept, newest first.	يعرض الإشعارات المحفوظة، الأحدث أولًا.
 The notification log is empty	سجل الإشعارات فارغ
@@ -5385,3 +5385,4 @@ Sorts the videos a profile grid has loaded, with pinned videos first. Videos tha
 audio delay, audio drift, out of sync, lip sync	تأخر الصوت، انحراف الصوت، عدم التزامن، مزامنة الشفاه
 Start every launch muted	ابدأ كل تشغيل بدون صوت
 Each time TikTok starts, the feed starts muted, even if you turned the sound on last time.	في كل مرة يبدأ فيها TikTok، تبدأ الخلاصة بدون صوت، حتى لو شغّلت الصوت في المرة السابقة.
+Taken back at %1$s	تم التراجع عنه في %1$s

@@ -4135,7 +4135,7 @@ Remove my photo on this phone,Xóa ảnh của tôi trên điện thoại này
 Your real profile photo shows again on this phone.,Ảnh hồ sơ thật của bạn hiện lại trên điện thoại này.
 Your real photo is back,Ảnh thật của bạn đã trở lại
 Keep a notification log,Lưu nhật ký thông báo
-"Keeps the time, title and text of each notification TikTok shows, on this phone only. A like or follow request that's taken back stays in the log after TikTok removes its notification. Uploads, LIVEs and other ongoing ones are left out.","Lưu thời gian, tiêu đề và nội dung của mỗi thông báo TikTok hiển thị, chỉ trên điện thoại này. Lượt thích hoặc yêu cầu theo dõi bị rút lại vẫn còn trong nhật ký sau khi TikTok xóa thông báo. Không lưu tải lên, LIVE và các thông báo đang diễn ra khác."
+"Keeps what TikTok tells you about on this phone only, with its time: notifications, the alerts that slide in while TikTok is open, and what your Activity list shows. A like or follow request that's taken back stays in the log, unless it was taken back before this phone heard of it.","Chỉ lưu trên điện thoại này những gì TikTok báo cho bạn, kèm thời gian: thông báo, cảnh báo trượt vào khi TikTok đang mở và những gì danh sách Hoạt động hiển thị. Lượt thích hoặc yêu cầu theo dõi bị rút lại vẫn còn trong nhật ký, trừ khi bị rút lại trước khi điện thoại này nhận được."
 Show the notification log,Xem nhật ký thông báo
 "Lists the notifications kept, newest first.","Liệt kê các thông báo đã lưu, mới nhất trước."
 The notification log is empty,Nhật ký thông báo trống
@@ -4350,3 +4350,4 @@ Restart to use the shared settings,Khởi động lại để dùng cài đặt 
 "audio delay, audio drift, out of sync, lip sync","âm thanh bị trễ, lệch tiếng, không đồng bộ, khớp khẩu hình"
 Start every launch muted,Luôn bắt đầu ở chế độ tắt tiếng
 "Each time TikTok starts, the feed starts muted, even if you turned the sound on last time.","Mỗi lần TikTok khởi động, bảng tin bắt đầu ở chế độ tắt tiếng, kể cả khi lần trước bạn đã bật âm thanh."
+Taken back at %1$s,Đã rút lại lúc %1$s

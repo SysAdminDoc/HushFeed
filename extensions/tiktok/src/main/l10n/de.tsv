@@ -4778,7 +4778,7 @@ Remove my photo on this phone	Mein Bild auf diesem Handy entfernen
 Your real profile photo shows again on this phone.	Dein echtes Profilbild erscheint wieder auf diesem Handy.
 Your real photo is back	Dein echtes Bild ist zurück
 Keep a notification log	Benachrichtigungsprotokoll führen
-Keeps the time, title and text of each notification TikTok shows, on this phone only. A like or follow request that's taken back stays in the log after TikTok removes its notification. Uploads, LIVEs and other ongoing ones are left out.	Speichert Zeit, Titel und Text jeder Benachrichtigung, die TikTok zeigt, nur auf diesem Handy. Ein zurückgenommenes Like oder eine zurückgezogene Folgeanfrage bleibt im Protokoll, auch nachdem TikTok die Benachrichtigung entfernt. Uploads, LIVEs und andere laufende Benachrichtigungen werden nicht gespeichert.
+Keeps what TikTok tells you about on this phone only, with its time: notifications, the alerts that slide in while TikTok is open, and what your Activity list shows. A like or follow request that's taken back stays in the log, unless it was taken back before this phone heard of it.	Speichert nur auf diesem Handy, was TikTok dir meldet, mit Uhrzeit: Benachrichtigungen, die Hinweise, die bei geöffnetem TikTok hereinrutschen, und was deine Aktivitätenliste zeigt. Ein zurückgenommenes Like oder eine zurückgezogene Folgeanfrage bleibt im Protokoll, außer es wurde zurückgenommen, bevor dieses Handy davon erfuhr.
 Show the notification log	Benachrichtigungsprotokoll anzeigen
 Lists the notifications kept, newest first.	Zeigt die gespeicherten Benachrichtigungen, die neuesten zuerst.
 The notification log is empty	Das Benachrichtigungsprotokoll ist leer
@@ -5037,3 +5037,4 @@ Sorts the videos a profile grid has loaded, with pinned videos first. Videos tha
 audio delay, audio drift, out of sync, lip sync	Tonverzögerung, Tonversatz, nicht synchron, Lippensynchronität
 Start every launch muted	Bei jedem Start stumm beginnen
 Each time TikTok starts, the feed starts muted, even if you turned the sound on last time.	Bei jedem Start von TikTok beginnt der Feed stumm, auch wenn du den Ton zuletzt eingeschaltet hast.
+Taken back at %1$s	Zurückgenommen am %1$s

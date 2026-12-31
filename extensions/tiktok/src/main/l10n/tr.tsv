@@ -4775,7 +4775,7 @@ Remove my photo on this phone	Bu telefondaki fotoğrafımı kaldır
 Your real profile photo shows again on this phone.	Gerçek profil fotoğrafın bu telefonda yeniden görünür.
 Your real photo is back	Gerçek fotoğrafın geri geldi
 Keep a notification log	Bildirim kaydı tut
-Keeps the time, title and text of each notification TikTok shows, on this phone only. A like or follow request that's taken back stays in the log after TikTok removes its notification. Uploads, LIVEs and other ongoing ones are left out.	TikTok'un gösterdiği her bildirimin saatini, başlığını ve metnini yalnızca bu telefonda saklar. Geri alınan bir beğeni veya takip isteği, TikTok bildirimini kaldırdıktan sonra da kayıtta kalır. Yüklemeler, LIVE'lar ve süren diğer bildirimler saklanmaz.
+Keeps what TikTok tells you about on this phone only, with its time: notifications, the alerts that slide in while TikTok is open, and what your Activity list shows. A like or follow request that's taken back stays in the log, unless it was taken back before this phone heard of it.	TikTok'un sana bildirdiklerini saatiyle birlikte yalnızca bu telefonda saklar: bildirimler, TikTok açıkken kayarak gelen uyarılar ve Etkinlik listende görünenler. Geri alınan bir beğeni veya takip isteği, bu telefona ulaşmadan geri alınmadıysa kayıtta kalır.
 Show the notification log	Bildirim kaydını göster
 Lists the notifications kept, newest first.	Saklanan bildirimleri en yenisi önce olacak şekilde listeler.
 The notification log is empty	Bildirim kaydı boş
@@ -5034,3 +5034,4 @@ Sorts the videos a profile grid has loaded, with pinned videos first. Videos tha
 audio delay, audio drift, out of sync, lip sync	ses gecikmesi, ses kayması, senkron değil, dudak senkronu
 Start every launch muted	Her açılışta sessiz başlat
 Each time TikTok starts, the feed starts muted, even if you turned the sound on last time.	TikTok her açıldığında akış sessiz başlar, son seferinde sesi açmış olsanız bile.
+Taken back at %1$s	Geri alındı: %1$s

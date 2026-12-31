@@ -4988,7 +4988,7 @@ Remove my photo on this phone	Убрать моё фото на этом тел�
 Your real profile photo shows again on this phone.	На этом телефоне снова видно ваше настоящее фото профиля.
 Your real photo is back	Настоящее фото вернулось
 Keep a notification log	Вести журнал уведомлений
-Keeps the time, title and text of each notification TikTok shows, on this phone only. A like or follow request that's taken back stays in the log after TikTok removes its notification. Uploads, LIVEs and other ongoing ones are left out.	Сохраняет время, заголовок и текст каждого уведомления TikTok, только на этом телефоне. Отменённый лайк или запрос на подписку остаётся в журнале, даже когда TikTok убирает уведомление. Загрузки, LIVE и другие текущие уведомления не сохраняются.
+Keeps what TikTok tells you about on this phone only, with its time: notifications, the alerts that slide in while TikTok is open, and what your Activity list shows. A like or follow request that's taken back stays in the log, unless it was taken back before this phone heard of it.	Сохраняет только на этом телефоне то, о чём сообщает TikTok, вместе со временем: уведомления, оповещения, которые появляются при открытом TikTok, и содержимое списка «Активность». Отменённый лайк или запрос на подписку остаётся в журнале, если его не отменили до того, как о нём узнал этот телефон.
 Show the notification log	Показать журнал уведомлений
 Lists the notifications kept, newest first.	Показывает сохранённые уведомления, сначала новые.
 The notification log is empty	Журнал уведомлений пуст
@@ -5295,3 +5295,4 @@ Sorts the videos a profile grid has loaded, with pinned videos first. Videos tha
 audio delay, audio drift, out of sync, lip sync	задержка звука, рассинхрон звука, не синхронно, синхронизация губ
 Start every launch muted	Запускать всегда без звука
 Each time TikTok starts, the feed starts muted, even if you turned the sound on last time.	При каждом запуске TikTok лента начинается без звука, даже если в прошлый раз вы включили звук.
+Taken back at %1$s	Отменено %1$s

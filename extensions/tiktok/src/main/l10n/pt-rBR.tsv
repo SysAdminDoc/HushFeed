@@ -4775,7 +4775,7 @@ Remove my photo on this phone	Remover minha foto neste celular
 Your real profile photo shows again on this phone.	Sua foto de perfil real volta a aparecer neste celular.
 Your real photo is back	Sua foto real voltou
 Keep a notification log	Manter um registro de notificações
-Keeps the time, title and text of each notification TikTok shows, on this phone only. A like or follow request that's taken back stays in the log after TikTok removes its notification. Uploads, LIVEs and other ongoing ones are left out.	Guarda o horário, o título e o texto de cada notificação que o TikTok mostra, só neste celular. Uma curtida ou solicitação para seguir que foi desfeita continua no registro depois que o TikTok remove a notificação. Envios, LIVEs e outras notificações em andamento ficam de fora.
+Keeps what TikTok tells you about on this phone only, with its time: notifications, the alerts that slide in while TikTok is open, and what your Activity list shows. A like or follow request that's taken back stays in the log, unless it was taken back before this phone heard of it.	Guarda só neste celular o que o TikTok avisa, com o horário: notificações, os alertas que aparecem com o TikTok aberto e o que a lista de Atividade mostra. Uma curtida ou solicitação para seguir que foi desfeita continua no registro, a menos que tenha sido desfeita antes de chegar a este celular.
 Show the notification log	Mostrar o registro de notificações
 Lists the notifications kept, newest first.	Lista as notificações guardadas, as mais novas primeiro.
 The notification log is empty	O registro de notificações está vazio
@@ -5034,3 +5034,4 @@ Sorts the videos a profile grid has loaded, with pinned videos first. Videos tha
 audio delay, audio drift, out of sync, lip sync	atraso no áudio, áudio dessincronizado, fora de sincronia, sincronia labial
 Start every launch muted	Sempre começar sem som
 Each time TikTok starts, the feed starts muted, even if you turned the sound on last time.	Toda vez que o TikTok abre, o feed começa sem som, mesmo que você tenha ligado o som da última vez.
+Taken back at %1$s	Desfeito em %1$s

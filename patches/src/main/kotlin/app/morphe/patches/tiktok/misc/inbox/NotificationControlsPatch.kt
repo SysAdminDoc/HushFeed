@@ -215,6 +215,18 @@ val notificationControlsPatch = bytecodePatch(
             println("[Notification controls] Left out the themed alert card on ${packageMetadata.versionName}: ${problem.message}")
         }
 
+        // Keep a notification log (#814), held by NotificationLogAnchorsTest.
+        try {
+            keepNotificationLog(
+                PushReceivedFingerprint.method,
+                InAppAlertReceivedFingerprint.method,
+                NotificationPageHandlerFingerprint.method,
+            )
+        } catch (problem: Exception) {
+            if (packageMetadata.versionName in declaredVersions()) throw problem
+            println("[Notification controls] The log only sees posted notifications on ${packageMetadata.versionName}: ${problem.message}")
+        }
+
         // Turn off push notifications. TikTok's push setup is one startup task, so a guard at its
         // entry keeps the push service from starting for a launch with the switch on, and the
         // first launch after it goes off sets push up as usual. Limit background traffic's Skip

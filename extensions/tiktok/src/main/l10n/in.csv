@@ -4137,7 +4137,7 @@ Remove my photo on this phone,Hapus foto saya di ponsel ini
 Your real profile photo shows again on this phone.,Foto profil aslimu tampil lagi di ponsel ini.
 Your real photo is back,Foto aslimu kembali
 Keep a notification log,Simpan log notifikasi
-"Keeps the time, title and text of each notification TikTok shows, on this phone only. A like or follow request that's taken back stays in the log after TikTok removes its notification. Uploads, LIVEs and other ongoing ones are left out.","Menyimpan waktu, judul, dan teks setiap notifikasi yang ditampilkan TikTok, hanya di ponsel ini. Suka atau permintaan mengikuti yang ditarik tetap ada di log setelah TikTok menghapus notifikasinya. Unggahan, LIVE, dan notifikasi berjalan lainnya tidak disimpan."
+"Keeps what TikTok tells you about on this phone only, with its time: notifications, the alerts that slide in while TikTok is open, and what your Activity list shows. A like or follow request that's taken back stays in the log, unless it was taken back before this phone heard of it.","Menyimpan hal yang diberitahukan TikTok beserta waktunya, hanya di ponsel ini: notifikasi, peringatan yang muncul saat TikTok terbuka, dan isi daftar Aktivitas. Suka atau permintaan mengikuti yang ditarik tetap ada di log, kecuali ditarik sebelum ponsel ini mengetahuinya."
 Show the notification log,Tampilkan log notifikasi
 "Lists the notifications kept, newest first.","Menampilkan notifikasi yang disimpan, terbaru lebih dulu."
 The notification log is empty,Log notifikasi kosong
@@ -4352,3 +4352,4 @@ Restart to use the shared settings,Mulai ulang untuk memakai pengaturan bersama
 "audio delay, audio drift, out of sync, lip sync","suara tertunda, suara bergeser, tidak sinkron, sinkron bibir"
 Start every launch muted,Selalu mulai tanpa suara
 "Each time TikTok starts, the feed starts muted, even if you turned the sound on last time.","Setiap kali TikTok dibuka, feed dimulai tanpa suara, meskipun terakhir kali Anda menyalakan suara."
+Taken back at %1$s,Ditarik pada %1$s

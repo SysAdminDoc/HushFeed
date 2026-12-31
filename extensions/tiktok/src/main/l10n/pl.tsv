@@ -4925,7 +4925,7 @@ Remove my photo on this phone	Usuń moje zdjęcie na tym telefonie
 Your real profile photo shows again on this phone.	Na tym telefonie znów widać twoje prawdziwe zdjęcie profilowe.
 Your real photo is back	Wróciło twoje prawdziwe zdjęcie
 Keep a notification log	Prowadź dziennik powiadomień
-Keeps the time, title and text of each notification TikTok shows, on this phone only. A like or follow request that's taken back stays in the log after TikTok removes its notification. Uploads, LIVEs and other ongoing ones are left out.	Zapisuje tylko na tym telefonie godzinę, tytuł i treść każdego powiadomienia TikToka. Polubienie lub prośba o obserwowanie, które zostały cofnięte, zostają w dzienniku, gdy TikTok usunie powiadomienie. Przesyłanie, LIVE i inne trwające powiadomienia są pomijane.
+Keeps what TikTok tells you about on this phone only, with its time: notifications, the alerts that slide in while TikTok is open, and what your Activity list shows. A like or follow request that's taken back stays in the log, unless it was taken back before this phone heard of it.	Zapisuje tylko na tym telefonie to, o czym informuje cię TikTok, wraz z godziną: powiadomienia, alerty wysuwające się przy otwartym TikToku i to, co pokazuje lista Aktywność. Polubienie lub prośba o obserwowanie, które zostały cofnięte, zostają w dzienniku, chyba że cofnięto je, zanim telefon się o nich dowiedział.
 Show the notification log	Pokaż dziennik powiadomień
 Lists the notifications kept, newest first.	Wyświetla zapisane powiadomienia, od najnowszych.
 The notification log is empty	Dziennik powiadomień jest pusty
@@ -5191,3 +5191,4 @@ Sorts the videos a profile grid has loaded, with pinned videos first. Videos tha
 audio delay, audio drift, out of sync, lip sync	opóźnienie dźwięku, przesunięcie dźwięku, brak synchronizacji, synchronizacja ust
 Start every launch muted	Zawsze zaczynaj bez dźwięku
 Each time TikTok starts, the feed starts muted, even if you turned the sound on last time.	Przy każdym uruchomieniu TikToka kanał zaczyna się wyciszony, nawet jeśli ostatnio dźwięk był włączony.
+Taken back at %1$s	Cofnięto %1$s

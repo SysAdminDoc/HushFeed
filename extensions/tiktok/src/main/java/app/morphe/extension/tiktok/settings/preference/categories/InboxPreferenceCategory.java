@@ -537,10 +537,11 @@ public final class InboxPreferenceCategory extends ConditionalPreferenceCategory
             addPreference(new TogglePreference(
                     context,
                     "Keep a notification log",
-                    "Keeps the time, title and text of each notification TikTok shows, on this "
-                            + "phone only. A like or follow request that's taken back stays in the "
-                            + "log after TikTok removes its notification. Uploads, LIVEs and other "
-                            + "ongoing ones are left out.",
+                    "Keeps what TikTok tells you about on this phone only, with its time: "
+                            + "notifications, the alerts that slide in while TikTok is open, and "
+                            + "what your Activity list shows. A like or follow request that's taken "
+                            + "back stays in the log, unless it was taken back before this phone "
+                            + "heard of it.",
                     Settings.NOTIFICATION_LOG
             ));
             addPreference(new ShowNotificationLogPreference(context));

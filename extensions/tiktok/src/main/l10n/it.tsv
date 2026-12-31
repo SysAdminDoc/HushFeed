@@ -4775,7 +4775,7 @@ Remove my photo on this phone	Rimuovi la mia foto su questo telefono
 Your real profile photo shows again on this phone.	La tua vera foto profilo torna a vedersi su questo telefono.
 Your real photo is back	La tua foto vera è tornata
 Keep a notification log	Tieni un registro delle notifiche
-Keeps the time, title and text of each notification TikTok shows, on this phone only. A like or follow request that's taken back stays in the log after TikTok removes its notification. Uploads, LIVEs and other ongoing ones are left out.	Conserva ora, titolo e testo di ogni notifica che TikTok mostra, solo su questo telefono. Un Mi piace o una richiesta di follow ritirati restano nel registro anche dopo che TikTok ne rimuove la notifica. Caricamenti, LIVE e altre notifiche in corso non vengono salvati.
+Keeps what TikTok tells you about on this phone only, with its time: notifications, the alerts that slide in while TikTok is open, and what your Activity list shows. A like or follow request that's taken back stays in the log, unless it was taken back before this phone heard of it.	Conserva solo su questo telefono ciò che TikTok ti segnala, con l'ora: notifiche, avvisi che compaiono mentre TikTok è aperto e ciò che mostra l'elenco Attività. Un Mi piace o una richiesta di follow ritirati restano nel registro, a meno che non siano stati ritirati prima di arrivare a questo telefono.
 Show the notification log	Mostra il registro delle notifiche
 Lists the notifications kept, newest first.	Elenca le notifiche conservate, dalla più recente.
 The notification log is empty	Il registro delle notifiche è vuoto
@@ -5034,3 +5034,4 @@ Sorts the videos a profile grid has loaded, with pinned videos first. Videos tha
 audio delay, audio drift, out of sync, lip sync	ritardo audio, audio sfasato, non sincronizzato, sincronizzazione labiale
 Start every launch muted	Avvia sempre senza audio
 Each time TikTok starts, the feed starts muted, even if you turned the sound on last time.	Ogni volta che TikTok si avvia, il feed parte senza audio, anche se l'ultima volta avevi attivato il suono.
+Taken back at %1$s	Ritirato il %1$s

@@ -4135,7 +4135,7 @@ Remove my photo on this phone,移除我在这部手机上的头像
 Your real profile photo shows again on this phone.,这部手机上会重新显示你真正的头像.
 Your real photo is back,已恢复你真正的头像
 Keep a notification log,保留通知记录
-"Keeps the time, title and text of each notification TikTok shows, on this phone only. A like or follow request that's taken back stays in the log after TikTok removes its notification. Uploads, LIVEs and other ongoing ones are left out.",只在这部手机上保存 TikTok 显示的每条通知的时间、标题和内容。被撤回的点赞或关注请求在 TikTok 移除通知后仍会留在记录里。上传、LIVE 和其他进行中的通知不会保存.
+"Keeps what TikTok tells you about on this phone only, with its time: notifications, the alerts that slide in while TikTok is open, and what your Activity list shows. A like or follow request that's taken back stays in the log, unless it was taken back before this phone heard of it.",只在这部手机上保存 TikTok 告诉你的内容和时间：通知、TikTok 打开时滑入的提醒，以及动态列表里显示的内容。被撤回的点赞或关注请求会留在记录里，除非在这部手机收到之前就已撤回.
 Show the notification log,查看通知记录
 "Lists the notifications kept, newest first.",列出保存的通知，最新的在前.
 The notification log is empty,通知记录为空
@@ -4350,3 +4350,4 @@ Restart to use the shared settings,重新启动以使用共享设置
 "audio delay, audio drift, out of sync, lip sync",声音延迟，音频漂移，不同步，口型同步
 Start every launch muted,每次启动都静音
 "Each time TikTok starts, the feed starts muted, even if you turned the sound on last time.",每次启动 TikTok 时，信息流都会以静音开始，即使你上次打开了声音.
+Taken back at %1$s,已于 %1$s 撤回

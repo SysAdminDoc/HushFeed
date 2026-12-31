@@ -4775,7 +4775,7 @@ Remove my photo on this phone	Bu telefondakı şəklimi sil
 Your real profile photo shows again on this phone.	Əsl profil şəkliniz bu telefonda yenidən görünür.
 Your real photo is back	Əsl şəkliniz geri qayıtdı
 Keep a notification log	Bildiriş jurnalını saxla
-Keeps the time, title and text of each notification TikTok shows, on this phone only. A like or follow request that's taken back stays in the log after TikTok removes its notification. Uploads, LIVEs and other ongoing ones are left out.	TikTok-un göstərdiyi hər bildirişin vaxtını, başlığını və mətnini yalnız bu telefonda saxlayır. Geri götürülən bəyənmə və ya izləmə sorğusu TikTok bildirişi sildikdən sonra da jurnalda qalır. Yükləmələr, LIVE-lar və digər davam edən bildirişlər saxlanmır.
+Keeps what TikTok tells you about on this phone only, with its time: notifications, the alerts that slide in while TikTok is open, and what your Activity list shows. A like or follow request that's taken back stays in the log, unless it was taken back before this phone heard of it.	TikTok-un sizə bildirdiklərini vaxtı ilə birlikdə yalnız bu telefonda saxlayır: bildirişləri, TikTok açıq olanda çıxan xəbərdarlıqları və Fəaliyyət siyahısında görünənləri. Geri götürülən bəyənmə və ya izləmə sorğusu, bu telefona çatmadan geri götürülməyibsə, jurnalda qalır.
 Show the notification log	Bildiriş jurnalını göstər
 Lists the notifications kept, newest first.	Saxlanan bildirişləri ən yenisi əvvəldə olmaqla göstərir.
 The notification log is empty	Bildiriş jurnalı boşdur
@@ -5034,3 +5034,4 @@ Sorts the videos a profile grid has loaded, with pinned videos first. Videos tha
 audio delay, audio drift, out of sync, lip sync	səs gecikməsi, səs sürüşməsi, sinxron deyil, dodaq sinxronu
 Start every launch muted	Hər açılışı səssiz başlat
 Each time TikTok starts, the feed starts muted, even if you turned the sound on last time.	TikTok hər dəfə açılanda lent səssiz başlayır, son dəfə səsi açmısınızsa belə.
+Taken back at %1$s	%1$s tarixində geri götürüldü

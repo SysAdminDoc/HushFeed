@@ -4778,7 +4778,7 @@ Remove my photo on this phone	ลบรูปของฉันบนโทร�
 Your real profile photo shows again on this phone.	รูปโปรไฟล์จริงของคุณจะแสดงอีกครั้งบนโทรศัพท์เครื่องนี้
 Your real photo is back	รูปจริงของคุณกลับมาแล้ว
 Keep a notification log	เก็บบันทึกการแจ้งเตือน
-Keeps the time, title and text of each notification TikTok shows, on this phone only. A like or follow request that's taken back stays in the log after TikTok removes its notification. Uploads, LIVEs and other ongoing ones are left out.	เก็บเวลา หัวข้อ และข้อความของการแจ้งเตือนแต่ละรายการที่ TikTok แสดง เฉพาะบนโทรศัพท์เครื่องนี้ การกดถูกใจหรือคำขอติดตามที่ถูกยกเลิกจะยังอยู่ในบันทึกแม้ TikTok จะลบการแจ้งเตือนไปแล้ว ไม่รวมการอัปโหลด LIVE และการแจ้งเตือนที่ยังดำเนินอยู่อื่น ๆ
+Keeps what TikTok tells you about on this phone only, with its time: notifications, the alerts that slide in while TikTok is open, and what your Activity list shows. A like or follow request that's taken back stays in the log, unless it was taken back before this phone heard of it.	เก็บสิ่งที่ TikTok แจ้งคุณพร้อมเวลาไว้บนโทรศัพท์เครื่องนี้เท่านั้น ทั้งการแจ้งเตือน ข้อความเตือนที่เลื่อนเข้ามาขณะเปิด TikTok และสิ่งที่แสดงในรายการกิจกรรม การกดถูกใจหรือคำขอติดตามที่ถูกยกเลิกจะยังอยู่ในบันทึก เว้นแต่ถูกยกเลิกก่อนที่โทรศัพท์เครื่องนี้จะได้รับ
 Show the notification log	แสดงบันทึกการแจ้งเตือน
 Lists the notifications kept, newest first.	แสดงการแจ้งเตือนที่เก็บไว้ ใหม่สุดก่อน
 The notification log is empty	บันทึกการแจ้งเตือนว่างเปล่า
@@ -5037,3 +5037,4 @@ Sorts the videos a profile grid has loaded, with pinned videos first. Videos tha
 audio delay, audio drift, out of sync, lip sync	เสียงดีเลย์, เสียงเหลื่อม, ไม่ตรงกัน, ปากไม่ตรงเสียง
 Start every launch muted	เริ่มแบบปิดเสียงทุกครั้งที่เปิด
 Each time TikTok starts, the feed starts muted, even if you turned the sound on last time.	ทุกครั้งที่ TikTok เริ่มทำงาน ฟีดจะเริ่มแบบปิดเสียง แม้ครั้งก่อนคุณจะเปิดเสียงไว้
+Taken back at %1$s	ยกเลิกเมื่อ %1$s

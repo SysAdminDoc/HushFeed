@@ -133,6 +133,11 @@ public final class SuggestedVideoPushBlock {
         manager.createNotificationChannel(channel);
     }
 
+    /** The switch is on by default, so a build with only Notification controls must not read it. */
+    static boolean isOn() {
+        return SettingsStatus.suggestedVideoPushBlockEnabled && Settings.BLOCK_SUGGESTED_VIDEO_NOTIFICATIONS.get();
+    }
+
     static boolean shouldBlock(Notification notification) {
         return blockReason(notification) != null;
     }
@@ -141,9 +146,7 @@ public final class SuggestedVideoPushBlock {
         if (PushShutoff.dropsFromDrawer(notification)) return PushDeliveryReport.Stage.NOTIFY_PUSH_OFF;
         // Android only has channels from 8.0, and TikTok posts none of these without one.
         if (notification == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return null;
-        // On by default, so a build with only Notification controls must not read it.
-        if (!SettingsStatus.suggestedVideoPushBlockEnabled
-                || !Settings.BLOCK_SUGGESTED_VIDEO_NOTIFICATIONS.get()) return null;
+        if (!isOn()) return null;
         String channel = notification.getChannelId();
         return channel != null && channel.startsWith(SUGGESTED_VIDEO_CHANNEL)
                 ? PushDeliveryReport.Stage.NOTIFY_SUGGESTED : null;

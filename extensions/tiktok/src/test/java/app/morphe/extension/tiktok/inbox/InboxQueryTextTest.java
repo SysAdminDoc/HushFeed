@@ -34,6 +34,30 @@ public class InboxQueryTextTest {
         assertFalse("the numeric account ID isn't a search field", text.contains("secret-account-id"));
     }
 
+    /** #814: the notification log's own line about a row, who first and then what. */
+    @Test public void aLogRowNamesThePeopleAndSaysWhatHappened() {
+        Template template = new Template();
+        template.content = "liked [[text_link_1]].";
+        template.contentTextLinkConfigs = Collections.singletonList(new Link("your video"));
+        template.titleTemplate = new Title(null, new User("Sam", "sam.handle"));
+        Listed row = new Listed(new General(template));
+        NotificationLog.Entry entry = NotificationLog.row(row);
+        assertEquals("Sam (@sam.handle)", entry.title);
+        assertEquals("liked your video.", entry.text);
+        assertEquals(1_767_225_600_000L, entry.when);
+        assertEquals("77", entry.id);
+        row.createTime = 0;
+        assertNull("a row without a time isn't an event", NotificationLog.row(row));
+        assertNull(NotificationLog.row(new Object()));
+    }
+
+    private static final class Listed extends MusNotice {
+        final String nid = "77";
+        long createTime = 1_767_225_600L;
+
+        Listed(Object templateNotice) { super(templateNotice); }
+    }
+
     @Test public void onlyTheNativeSingleDigitPlaceholderGrammarIsExpanded() {
         Template template = new Template();
         template.content = "[[text_link_10]] [[text_link_1]]";

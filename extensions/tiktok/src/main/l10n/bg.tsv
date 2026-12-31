@@ -4778,7 +4778,7 @@ Remove my photo on this phone	Премахване на моята снимка 
 Your real profile photo shows again on this phone.	Истинската ви профилна снимка се показва отново на този телефон.
 Your real photo is back	Истинската ви снимка е обратно
 Keep a notification log	Запазване на дневник на известията
-Keeps the time, title and text of each notification TikTok shows, on this phone only. A like or follow request that's taken back stays in the log after TikTok removes its notification. Uploads, LIVEs and other ongoing ones are left out.	Запазва часа, заглавието и текста на всяко известие, което TikTok показва, само на този телефон. Харесване или заявка за следване, които са оттеглени, остават в дневника, след като TikTok премахне известието. Качванията, LIVE излъчванията и другите текущи известия не се запазват.
+Keeps what TikTok tells you about on this phone only, with its time: notifications, the alerts that slide in while TikTok is open, and what your Activity list shows. A like or follow request that's taken back stays in the log, unless it was taken back before this phone heard of it.	Запазва само на този телефон това, за което TikTok ви уведомява, с часа му: известия, съобщенията, които се плъзгат, докато TikTok е отворен, и показаното в списъка Активност. Харесване или заявка за следване, които са оттеглени, остават в дневника, освен ако не са оттеглени, преди телефонът да научи за тях.
 Show the notification log	Показване на дневника на известията
 Lists the notifications kept, newest first.	Показва запазените известия, най-новите първи.
 The notification log is empty	Дневникът на известията е празен
@@ -5037,3 +5037,4 @@ Sorts the videos a profile grid has loaded, with pinned videos first. Videos tha
 audio delay, audio drift, out of sync, lip sync	закъснение на звука, разминаване на звука, несинхронизиран, синхрон на устните
 Start every launch muted	Всяко стартиране без звук
 Each time TikTok starts, the feed starts muted, even if you turned the sound on last time.	При всяко стартиране на TikTok лентата започва без звук, дори ако последния път сте пуснали звука.
+Taken back at %1$s	Оттеглено на %1$s

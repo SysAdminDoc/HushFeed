@@ -990,6 +990,7 @@
     ],
     "Paused video buttons": [
       "PAUSED_FIND_SONG",
+      "PAUSED_SEARCH_WORDS",
       "PAUSED_TRANSLATE"
     ],
     "Picture-in-picture": [

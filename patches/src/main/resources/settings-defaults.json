@@ -990,6 +990,7 @@
     ],
     "Paused video buttons": [
       "paused_find_song",
+      "paused_search_words",
       "paused_translate"
     ],
     "Picture-in-picture": [
@@ -6035,6 +6036,12 @@
     "paused_find_song": {
       "field": "PAUSED_FIND_SONG",
       "key": "paused_find_song",
+      "type": "boolean",
+      "default": false
+    },
+    "paused_search_words": {
+      "field": "PAUSED_SEARCH_WORDS",
+      "key": "paused_search_words",
       "type": "boolean",
       "default": false
     },

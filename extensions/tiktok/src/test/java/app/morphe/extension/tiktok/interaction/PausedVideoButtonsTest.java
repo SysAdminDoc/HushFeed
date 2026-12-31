@@ -11,6 +11,7 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import android.app.Activity;
+import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
@@ -26,10 +27,15 @@ import android.widget.FrameLayout;
 import android.widget.TextView;
 
 import app.morphe.extension.tiktok.SettingsContextRule;
+import app.morphe.extension.tiktok.blockauthor.CurrentVideoAuthor;
 import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.settings.SettingsStatus;
 import app.morphe.extension.tiktok.settings.preference.categories.InterfacePreferenceCategory;
 
+import java.lang.reflect.Method;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Rule;
@@ -228,6 +234,96 @@ public class PausedVideoButtonsTest {
         assertNull("the first row stayed", first.getParent());
     }
 
+    /** A video with what TikTok suggests searching for on it, by its own getters. */
+    public static final class Suggesting {
+        private final List<Object> places;
+
+        Suggesting(Object... places) { this.places = Arrays.asList(places); }
+        public String getAid() { return "suggesting"; }
+        /** The item TikTok hands the video tracker holds the video. */
+        public Object getAweme() { return this; }
+        public Object getCommentSuggestWordList() { return this; }
+        public List<Object> getSuggestWords() { return places; }
+    }
+
+    public static final class Place {
+        private final String scene;
+        private final List<Object> words = new ArrayList<>();
+
+        Place(String scene, String... words) {
+            this.scene = scene;
+            for (String word : words) this.words.add(new Word(word));
+        }
+
+        public String getScene() { return scene; }
+        public List<Object> getWords() { return words; }
+    }
+
+    public static final class Word {
+        private final String word;
+
+        Word(String word) { this.word = word; }
+        public String getWord() { return word; }
+    }
+
+    @Test public void theWordsAreTheStripsOwnBeforeAnyOther() {
+        assertEquals("cat videos", PausedVideoButtons.suggested(new Suggesting(
+                new Place("comment_top", "funny cats"), new Place("feed_bar", " cat videos ", "dog videos"))));
+        assertEquals("funny cats", PausedVideoButtons.suggested(new Suggesting(
+                new Place("feed_bar"), new Place("comment_top", "funny cats"))));
+        assertNull(PausedVideoButtons.suggested(new Suggesting()));
+        assertNull(PausedVideoButtons.suggested(null));
+    }
+
+    private TextView words() {
+        for (int i = 0; i < content().getChildCount(); i++) {
+            if (content().getChildAt(i) instanceof TextView words) return words;
+        }
+        return null;
+    }
+
+    private static void tracker(String name, Object argument, Class<?>... types) throws Exception {
+        Method method = CurrentVideoAuthor.class.getDeclaredMethod(name, types);
+        method.setAccessible(true);
+        if (types.length == 0) method.invoke(null);
+        else method.invoke(null, argument);
+    }
+
+    @Test public void theSuggestedSearchStandsUnderTheIconAndOpensTikToksSearch() throws Exception {
+        Settings.PAUSED_FIND_SONG.save(false);
+        Settings.PAUSED_TRANSLATE.save(false);
+        Settings.PAUSED_SEARCH_WORDS.save(true);
+        PausedVideoButtons.Row row = pause();
+        assertNull("nothing suggested on this one, so nothing shows", row);
+
+        tracker("update", new Suggesting(new Place("feed_bar", "cats & dogs")), Object.class);
+        tracker("onPlaying", "suggesting", String.class);
+        try {
+            row = pause();
+            assertNotNull(row);
+            TextView words = words();
+            assertEquals("Search · cats & dogs", words.getText().toString());
+            assertEquals("centered on the icon", middle(icon), middle(words), 1);
+            int[] iconAt = new int[2], at = new int[2];
+            icon.getLocationInWindow(iconAt);
+            words.getLocationInWindow(at);
+            assertTrue("below the icon", at[1] >= iconAt[1] + icon.getHeight());
+
+            words.performClick();
+            Intent opened = Shadows.shadowOf(activity).getNextStartedActivity();
+            assertEquals("cats & dogs", opened.getData().getQueryParameter("keyword"));
+            assertEquals("only this app", activity.getPackageName(), opened.getPackage());
+
+            icon.setVisibility(View.GONE);
+            row.onPreDraw();
+            idle();
+            assertNull("they leave with the icon", words());
+        } finally {
+            tracker("resetForTests", null);
+            Settings.PAUSED_SEARCH_WORDS.save(false);
+        }
+    }
+
     @Test public void onlyThePatchOffersTheSwitches() {
         try (var screen = Robolectric.buildActivity(SettingsScreen.class).setup()) {
             SettingsScreen page = screen.get();
@@ -237,6 +333,7 @@ public class PausedVideoButtonsTest {
                 new InterfacePreferenceCategory(page, rows);
                 assertEquals(on, rows.findPreference(Settings.PAUSED_FIND_SONG.key) != null);
                 assertEquals(on, rows.findPreference(Settings.PAUSED_TRANSLATE.key) != null);
+                assertEquals(on, rows.findPreference(Settings.PAUSED_SEARCH_WORDS.key) != null);
             }
         } finally {
             SettingsStatus.pausedVideoButtonsEnabled = false;

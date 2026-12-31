@@ -390,6 +390,10 @@ public final class InterfacePreferenceCategory extends ConditionalPreferenceCate
                     "Add a Translate button beside the play icon while a video is paused, and one on the screen where you crop its picture. "
                             + "The picture opens in Google Translate or Google Lens, so it goes to Google.",
                     Settings.PAUSED_TRANSLATE));
+            addPreference(new TogglePreference(context, "Show the suggested search on paused videos",
+                    "Put the words TikTok suggests searching for under the play icon while a video is paused. Tap them to search. "
+                            + "They show even with the search bar below videos hidden.",
+                    Settings.PAUSED_SEARCH_WORDS));
         }
         // #433: how big this card's buttons are, and where they stand.
         addPreference(new ChoicePreference(context, "Size of the buttons on videos", Settings.VIDEO_BUTTON_SIZE,

@@ -1945,6 +1945,8 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting PAUSED_FIND_SONG = new BooleanSetting("paused_find_song", FALSE);
     /** Translate beside the play icon while a video is paused, and on the screen that crops its picture (#765). */
     public static final BooleanSetting PAUSED_TRANSLATE = new BooleanSetting("paused_translate", FALSE);
+    /** The words TikTok suggests searching for, under the play icon while a video is paused (#784). */
+    public static final BooleanSetting PAUSED_SEARCH_WORDS = new BooleanSetting("paused_search_words", FALSE);
     /** Holding TikTok's own save button in the right column downloads the video (#433). */
     public static final BooleanSetting HOLD_SAVE_TO_DOWNLOAD = new BooleanSetting("hold_save_to_download", FALSE);
     /**

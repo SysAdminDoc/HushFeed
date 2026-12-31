@@ -59,6 +59,8 @@ import app.morphe.patches.tiktok.privacy.AI_PROFILING_SWITCH
 import app.morphe.patches.tiktok.privacy.PitayaPluginLookupFingerprint
 import app.morphe.patches.tiktok.privacy.PitayaRealProviderFingerprint
 import app.morphe.patches.tiktok.privacy.installAiProfilingSwitch
+import app.morphe.patches.tiktok.promobanners.PROFILE_EDIT_BANNER_SWITCH
+import app.morphe.patches.tiktok.promobanners.ProfileEditBannerFingerprint
 import app.morphe.patches.tiktok.promobanners.THOUGHTS_CONSUMPTION_KEY
 import app.morphe.patches.tiktok.promobanners.THOUGHTS_PUBLISH_KEY
 import app.morphe.patches.tiktok.promobanners.THOUGHTS_SWITCH
@@ -170,6 +172,7 @@ class SwitchedReturnFixturesTest {
                         add(before(thoughts.publish, THOUGHTS_SWITCH, true))
                         add(before(thoughts.consumption, THOUGHTS_SWITCH, true))
                         add(before(chatThoughts, CHAT_LIST_THOUGHTS_SWITCH, false))
+                        add(before(ProfileEditBannerFingerprint.method, PROFILE_EDIT_BANNER_SWITCH))
                         responseStores().forEach { add(before(it, REMOTE_CONFIG_SWITCH)) }
                         add(before(ChunkStoreFingerprint.method, REMOTE_CONFIG_SWITCH))
                         add(before(OptimizedChunkStoreFingerprint.method, REMOTE_CONFIG_SWITCH))
@@ -234,6 +237,7 @@ class SwitchedReturnFixturesTest {
                     installCommentTranslateButton()
                     thoughts.installThoughtsSwitch()
                     chatThoughts.hideChatListThoughts()
+                    ProfileEditBannerFingerprint.method.returnVoidWhenOn("Hide profile shortcuts", PROFILE_EDIT_BANNER_SWITCH)
                     installRemoteConfigFreeze()
 
                     for (hook in hooks) {

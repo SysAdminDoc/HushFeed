@@ -331,6 +331,17 @@ public class ProfileAddBioTest {
         assertSame(idea, ProfileAddBio.postIdea(idea));
     }
 
+    /** #783: clearing your bio opened TikTok's pop-up by the bottom bar with the switch on. */
+    @Test public void thePopUpForAMissingBioStaysClosedWithTheSameSwitch() {
+        assertFalse(ProfileAddBio.keepsEditBannerClosed());
+        Settings.HIDE_ADD_BIO.save(true);
+        assertTrue(ProfileAddBio.keepsEditBannerClosed());
+        String report = String.join(" ", HookStatus.report());
+        assertTrue(report, report.contains("profile edit pop-up: 2 found"));
+        PausedProcess.set(true);
+        assertFalse(ProfileAddBio.keepsEditBannerClosed());
+    }
+
     @Test public void pausedThePromptIsTikToks() {
         Settings.HIDE_ADD_BIO.save(true);
         PausedProcess.set(true);

@@ -18,6 +18,7 @@ import app.morphe.patches.tiktok.misc.theme.declaredVersions
 import app.morphe.patches.tiktok.profile.PROFILE_BACKGROUND_COMPONENT
 import app.morphe.patches.tiktok.profile.backgroundJsonReader
 import app.morphe.patches.tiktok.shared.requireLocals
+import app.morphe.patches.tiktok.shared.returnVoidWhenOn
 import app.morphe.util.addInstruction
 import app.morphe.util.addInstructions
 import app.morphe.util.findMutableMethodOf
@@ -132,6 +133,15 @@ val hideProfileShortcutsPatch = bytecodePatch(
             println("[$PATCH_NAME] Left out the post idea half of Hide tips on your profile on ${packageMetadata.versionName}: ${problem.message}")
             null
         }
+        // The pop-up by the bottom bar for a missing photo, name or bio (#783), behind the same
+        // switch. Held by SwitchedReturnFixturesTest.
+        val editBanner = try {
+            ProfileEditBannerFingerprint.method
+        } catch (problem: Exception) {
+            if (packageMetadata.versionName in declaredVersions()) throw problem
+            println("[$PATCH_NAME] Left out the edit pop-up half of Hide tips on your profile on ${packageMetadata.versionName}: ${problem.message}")
+            null
+        }
         // TikTok's message tips on your own profile (#546), behind the same switch. Held by
         // ProfileAddBioAnchorsTest too.
         val tips = try {
@@ -231,7 +241,8 @@ val hideProfileShortcutsPatch = bytecodePatch(
             val (grid, idea) = postIdea
             grid.leaveOutPostIdea(idea)
         }
-        if (addBio != null || addSchool != null || postIdea != null) {
+        editBanner?.returnVoidWhenOn(PATCH_NAME, PROFILE_EDIT_BANNER_SWITCH)
+        if (addBio != null || addSchool != null || postIdea != null || editBanner != null) {
             SettingsStatusLoadFingerprint.method.addInstruction(
                 0,
                 "invoke-static {}, Lapp/morphe/extension/tiktok/settings/SettingsStatus;->enableAddBio()V",

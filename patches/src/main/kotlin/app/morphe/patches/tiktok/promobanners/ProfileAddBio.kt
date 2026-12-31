@@ -52,6 +52,20 @@ internal object ProfileAddBioBindFingerprint : Fingerprint(
     strings = listOf(ADD_BIO_REPORT_KEY),
 )
 
+/** Whether Hide tips on your profile keeps that pop-up closed. */
+internal const val PROFILE_EDIT_BANNER_SWITCH = "$ADD_BIO->keepsEditBannerClosed()Z"
+
+/**
+ * Opens the pop-up by the bottom bar for a profile with no photo, name or bio (#783). Both your
+ * posts page and the profile's guide widget open it through this one method, and nothing else in it
+ * outlives the pop-up but the day it was last shown.
+ */
+internal object ProfileEditBannerFingerprint : Fingerprint(
+    definingClass = "Lcom/ss/android/ugc/profile/business/profile/edit/pop/ProfileEditBottomBannerImpl;",
+    returnType = "V",
+    strings = listOf("profile_update_intro_banner_show"),
+)
+
 /** The bind's one call that shows the prompt, and the register holding the prompt's view. */
 internal class AddBioShow(val index: Int, val view: Int)
 

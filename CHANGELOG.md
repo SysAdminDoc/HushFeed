@@ -44,6 +44,7 @@ Every Hushfeed release, newest first.
 
 ### Bug Fixes
 
+* `Hide tips on your profile` also stops the pop-up by the bottom bar that asks for a new bio after you clear yours, or for a missing photo or name (#783).
 * `Glass sheets and menus` reaches TikTok's newer pop-ups. The menu you get when you hold a story circle in the Inbox, and the warning before you block someone, blurred the screen behind them but kept a solid card (#866).
 * `Comment sheet blur` fills the whole sheet again on square and landscape videos. The blur used to stop where the picture ended, leaving the sheet's lower part over the black bar plain. Now the picture's edge carries on down to the bottom (#866).
 * With Ghost mode's `Hide story views` on, someone's stories open on the next one you haven't watched, like they do without Ghost mode. TikTok never hears about the stories Ghost mode keeps quiet, so it used to start you on the first story every time (#866).

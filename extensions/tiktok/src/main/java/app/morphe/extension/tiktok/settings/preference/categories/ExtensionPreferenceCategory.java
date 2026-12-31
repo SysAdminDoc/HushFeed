@@ -705,7 +705,8 @@ public class ExtensionPreferenceCategory extends ConditionalPreferenceCategory {
                 addPreference(new TogglePreference(
                         context,
                         "Hide tips on your profile",
-                        "Hide the Add bio and Add college prompts, the post ideas above your videos and the tip "
+                        "Hide the Add bio and Add college prompts, the post ideas above your videos, the "
+                                + "pop-up by the bottom bar that asks for a photo, name or bio, and the tip "
                                 + "bubbles TikTok points at things on your own profile. You can still add a bio "
                                 + "or college from Edit profile.",
                         Settings.HIDE_ADD_BIO

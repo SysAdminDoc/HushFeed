@@ -43,6 +43,10 @@ import app.morphe.extension.tiktok.settings.Settings;
  * a line of text), and one pointing at a view on your own profile never shows. Popovers and
  * action menus, like the comment sort menu, are built the same way but never asked about.
  *
+ * <p>Clearing your bio also has TikTok open a pop-up by the bottom bar that asks for a new one, as
+ * it does for a missing photo or name (#783). It isn't a tip and points at nothing, so its own
+ * launcher asks {@link #keepsEditBannerClosed} first.
+ *
  * <p>It also keeps out the post idea TikTok puts in a row over your posts (#767), like "Design a
  * creative triangle banner" with a Create button. The posts grid shows the row while it holds an
  * idea, and with the switch on {@link #postIdea} gives it none.
@@ -52,6 +56,7 @@ public final class ProfileAddBio {
     private static final String SCHOOL = "profile add school";
     private static final String TIPS = "profile tips";
     private static final String IDEA = "profile post idea";
+    private static final String EDIT_BANNER = "profile edit pop-up";
     private static final WeakHashMap<View, Keeper> KEEPERS = new WeakHashMap<>();
     /** The rows around a hidden prompt that are closed up right now, with what TikTok gave them. */
     private static final WeakHashMap<View, Room> CLOSED = new WeakHashMap<>();
@@ -87,6 +92,13 @@ public final class ProfileAddBio {
         boolean hide = Settings.HIDE_ADD_BIO.get();
         HookStatus.bound(IDEA, hide ? "row left out" : "row left");
         return hide ? null : idea;
+    }
+
+    /** Asked as TikTok is about to open its pop-up for a missing photo, name or bio (#783). */
+    public static boolean keepsEditBannerClosed() {
+        boolean hide = Settings.HIDE_ADD_BIO.get();
+        HookStatus.bound(EDIT_BANNER, hide ? "kept closed" : "left");
+        return hide;
     }
 
     /** Hides the prompt now with the switch on, and watches it so a later show is undone too. */

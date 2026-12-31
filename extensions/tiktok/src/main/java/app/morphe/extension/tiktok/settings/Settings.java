@@ -2582,6 +2582,8 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting LIVE_FEED_FILTER = new BooleanSetting("live_feed_filter", FALSE);
     public static final BooleanSetting LIVE_HIDE_BATTLES =
             new BooleanSetting("live_hide_battles", FALSE, false, Setting.parent(LIVE_FEED_FILTER));
+    public static final BooleanSetting LIVE_HIDE_AGE_RESTRICTED =
+            new BooleanSetting("live_hide_age_restricted", FALSE, false, Setting.parent(LIVE_FEED_FILTER));
     public static final BooleanSetting LIVE_HIDE_GAMING =
             new BooleanSetting("live_hide_gaming", FALSE, false, Setting.parent(LIVE_FEED_FILTER));
     public static final BooleanSetting LIVE_HIDE_SHOPPING =

@@ -61,6 +61,7 @@ public final class LiveFeedFilter {
     static final String VERIFIED = "verified creator";
     static final String GAMING = "gaming";
     static final String BATTLE = "battle";
+    static final String AGE_RESTRICTED = "age restricted";
     static final String CATEGORY = "hidden category";
     static final String VIEWERS = "viewers";
     static final String FOLLOWERS = "followers";
@@ -68,6 +69,9 @@ public final class LiveFeedFilter {
 
     /** The id of TikTok's Gaming LIVE category, the room's hashtag. */
     static final long GAMING_HASHTAG_ID = 5;
+
+    /** The age interval TikTok itself takes for a mature LIVE; 0 is one for everybody (48.4.2). */
+    static final long MATURE_AGE_INTERVAL = 4;
 
     private static final AtomicLong PAGES = new AtomicLong();
     private static final AtomicLong ROOMS = new AtomicLong();
@@ -235,6 +239,7 @@ public final class LiveFeedFilter {
         if (rules.verified && room.verified()) return VERIFIED;
         if (rules.gaming && room.gaming) return GAMING;
         if (rules.battles && room.battle) return BATTLE;
+        if (rules.ageRestricted && room.ageRestricted()) return AGE_RESTRICTED;
         if (!rules.categories.isEmpty() && KeywordRules.anyMatches(rules.categories, room.categoryText())) return CATEGORY;
         // A count TikTok didn't send keeps the room: an unknown is not a small number.
         if (room.viewers >= 0 && (room.viewers < rules.minViewers || room.viewers > rules.maxViewers)) return VIEWERS;
@@ -254,6 +259,7 @@ public final class LiveFeedFilter {
                 + ", verified " + (room.verifiedBy == null ? "no" : "by " + room.verifiedBy)
                 + ", gaming " + room.gaming + ", shopping " + room.shopping + ", sponsored " + room.sponsored
                 + ", battle " + room.battle
+                + ", age restricted " + (room.age == null ? "not sent" : room.age)
                 + ", categories " + room.categories + ", title " + (room.title == null ? "none" : '"' + room.title + '"'));
     }
 
@@ -267,6 +273,7 @@ public final class LiveFeedFilter {
         boolean verified;
         boolean gaming;
         boolean battles;
+        boolean ageRestricted;
         List<KeywordRules.Rule> categories = new ArrayList<>();
         long minViewers;
         long maxViewers = Long.MAX_VALUE;
@@ -287,6 +294,7 @@ public final class LiveFeedFilter {
             rules.verified = Settings.LIVE_HIDE_VERIFIED.get();
             rules.gaming = Settings.LIVE_HIDE_GAMING.get();
             rules.battles = Settings.LIVE_HIDE_BATTLES.get();
+            rules.ageRestricted = Settings.LIVE_HIDE_AGE_RESTRICTED.get();
             // Parsed here rather than cached: the cache holds one list, the caption words above.
             String categories = Settings.LIVE_HIDDEN_CATEGORIES.get();
             if (!categories.trim().isEmpty()) rules.categories = KeywordRules.parse(categories);
@@ -311,7 +319,7 @@ public final class LiveFeedFilter {
         }
 
         boolean anySubjective() {
-            return verified || gaming || battles || !categories.isEmpty()
+            return verified || gaming || battles || ageRestricted || !categories.isEmpty()
                     || minViewers > 0 || maxViewers != Long.MAX_VALUE
                     || minFollowers > 0 || maxFollowers != Long.MAX_VALUE
                     || minMinutes > 0 || maxMinutes != Long.MAX_VALUE;
@@ -341,6 +349,11 @@ public final class LiveFeedFilter {
         boolean battle;
         boolean shopping;
         boolean sponsored;
+        /** TikTok's own mark for a LIVE with mature themes, null when the room carries none. */
+        @Nullable Boolean restricted;
+        long ageInterval = -1;
+        /** What the mark said, for the debug log. */
+        @Nullable String age;
         /** Whole minutes since the room started, or -1 when neither its start time nor its ID says. */
         long minutesLive = -1;
 
@@ -422,6 +435,14 @@ public final class LiveFeedFilter {
                         && start <= nowMs && !expired;
             }
 
+            Object age = Reflect.readField(room, "ageRestricted");
+            if (age != null) {
+                Object restricted = Reflect.readField(age, "restricted");
+                if (restricted instanceof Boolean) live.restricted = (Boolean) restricted;
+                live.ageInterval = number(age, "ageInterval");
+                live.age = live.restricted + " (interval " + live.ageInterval + ", source " + number(age, "source") + ")";
+            }
+
             Object commerce = Reflect.readField(room, "commerceStruct");
             Object shopTags = Reflect.readField(room, "ecommerceRoomTags");
             // has_commerce_goods is the flag a feed room carries for a TikTok Shop showcase. The
@@ -458,6 +479,11 @@ public final class LiveFeedFilter {
 
         boolean verified() {
             return verifiedBy != null;
+        }
+
+        /** A room TikTok marks for adults. One without the mark stays: an unknown isn't a yes. */
+        boolean ageRestricted() {
+            return Boolean.TRUE.equals(restricted) || ageInterval == MATURE_AGE_INTERVAL;
         }
 
         private void addCategory(@Nullable String category) {

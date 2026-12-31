@@ -26,6 +26,7 @@ Every Hushfeed release, newest first.
 * `Start every launch muted` in Hushfeed settings > Playback starts the feed muted each time TikTok opens, even if you turned the sound on last time. Turn the sound on and it stays on until you close TikTok. It's off by default.
 * `Keep a video zoomed` in Hushfeed settings > Playback leaves a feed video at the size you pinched it to when you let go. Pinch it back or move to another video to see the usual size again. It's off to start, and TikTok needs a restart to apply it (#732).
 * `Heart for the likes count` puts a heart with the likes count on a profile instead of the word Likes. It's in Hushfeed settings > App and off to start (#732).
+* `Hide age-restricted LIVEs` in Hushfeed settings > Feed filter skips a LIVE TikTok marks as only for adults. A LIVE TikTok says nothing about stays, and it's off to start (#57).
 
 ### Bug Fixes
 

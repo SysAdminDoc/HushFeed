@@ -433,6 +433,7 @@
       "hide_subscriber_only",
       "hide_playable_games",
       "live_feed_filter",
+      "live_hide_age_restricted",
       "live_hide_battles",
       "live_hide_gaming",
       "live_hide_shopping",
@@ -5312,6 +5313,12 @@
       "key": "live_hidden_creators",
       "type": "string",
       "default": ""
+    },
+    "live_hide_age_restricted": {
+      "field": "LIVE_HIDE_AGE_RESTRICTED",
+      "key": "live_hide_age_restricted",
+      "type": "boolean",
+      "default": false
     },
     "live_hide_battles": {
       "field": "LIVE_HIDE_BATTLES",

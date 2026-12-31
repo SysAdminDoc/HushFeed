@@ -57,6 +57,7 @@ public class LiveFeedFilterTest {
         Bc bcToggleInfo;
         Partnership partnershipInfo;
         Link linkMicInfoGson;
+        Age ageRestricted;
     }
 
     static final class Link {
@@ -68,6 +69,12 @@ public class LiveFeedFilterTest {
     static final class Battle {
         Long battleId = 71L;
         BattleTimes setting = new BattleTimes();
+    }
+
+    static final class Age {
+        boolean restricted;
+        int ageInterval;
+        int source;
     }
 
     static final class BattleTimes {
@@ -131,6 +138,7 @@ public class LiveFeedFilterTest {
         LiveFeedFilter.resetForTests();
         Settings.LIVE_FEED_FILTER.save(true);
         Settings.LIVE_HIDE_BATTLES.save(false);
+        Settings.LIVE_HIDE_AGE_RESTRICTED.save(false);
         Settings.LIVE_HIDE_GAMING.save(false);
         Settings.LIVE_HIDE_SHOPPING.save(false);
         Settings.LIVE_HIDE_SPONSORED.save(false);
@@ -193,6 +201,27 @@ public class LiveFeedFilterTest {
         assertSame(rooms, LiveFeedFilter.filter(rooms));
         Settings.BLOCKED_CREATORS.save("@match");
         assertEquals(Arrays.asList("guests", "plain"), handles(LiveFeedFilter.filter(rooms)));
+    }
+
+    @Test
+    public void aLiveMarkedForAdultsIsHiddenAndOneTikTokSaysNothingAboutStays() {
+        Room marked = room("marked");
+        marked.ageRestricted = new Age();
+        marked.ageRestricted.restricted = true;
+        Room mature = room("mature");
+        mature.ageRestricted = new Age();
+        mature.ageRestricted.ageInterval = 4;
+        Room everybody = room("everybody");
+        everybody.ageRestricted = new Age();
+        Room unsaid = room("unsaid");
+        List<Object> rooms = page(marked, mature, everybody, unsaid);
+        assertSame("the switch starts off", rooms, LiveFeedFilter.filter(rooms));
+        Settings.LIVE_HIDE_AGE_RESTRICTED.save(true);
+        assertEquals(Arrays.asList("everybody", "unsaid"), handles(LiveFeedFilter.filter(rooms)));
+        assertSame("someone you follow keeps their place in the row", rooms,
+                LiveFeedFilter.filter(rooms, "following_window_live_cell_refresh"));
+        Settings.CREATOR_FILTER_EXCEPTIONS.save("@marked");
+        assertEquals(Arrays.asList("marked", "everybody", "unsaid"), handles(LiveFeedFilter.filter(rooms)));
     }
 
     @Test

@@ -394,6 +394,9 @@ public class FeedFilterPreferenceCategory extends ConditionalPreferenceCategory 
         addPreference(new TogglePreference(context, "Hide LIVE battles",
                 "Skip LIVEs with a battle in progress. Other co-hosted LIVEs stay in the feed.",
                 Settings.LIVE_HIDE_BATTLES));
+        addPreference(new TogglePreference(context, "Hide age-restricted LIVEs",
+                "Skip LIVEs TikTok marks as only for adults. One without the mark stays in the feed.",
+                Settings.LIVE_HIDE_AGE_RESTRICTED));
         addPreference(new TogglePreference(context, "Hide gaming LIVEs",
                 "Hide LIVEs that TikTok tags with a game or a gaming category.",
                 Settings.LIVE_HIDE_GAMING));

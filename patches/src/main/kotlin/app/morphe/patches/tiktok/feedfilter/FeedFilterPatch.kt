@@ -1134,6 +1134,8 @@ val feedFilterPatch = bytecodePatch(
             """,
         )
 
+        PineDramaButtonsFingerprint.method.hookPineDramaButtons()
+
         // An empty list is the app's own "no card to ask for", so the Lemon8 promo is never
         // requested and never arrives. Remove feed ads also drops it from the list if it came
         // another way. TikTok 48.0.2 has no Lemon8 card handler left (LemonServiceImpl answers

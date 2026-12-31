@@ -2548,6 +2548,8 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting HIDE_SERIES = new BooleanSetting("hide_series", FALSE, true);
     /** TikTok's short dramas and the cards that promote them (upstream #155). */
     public static final BooleanSetting HIDE_MINI_DRAMAS = new BooleanSetting("hide_mini_dramas", FALSE, true);
+    /** The button that opens the PineDrama app from a mini drama's episode list (#463). */
+    public static final BooleanSetting HIDE_PINEDRAMA_BUTTON = new BooleanSetting("hide_pinedrama_button", FALSE);
     public static final BooleanSetting HIDE_SEEN_VIDEOS = new BooleanSetting("hide_seen_videos", FALSE, true);
     public static final IntegerSetting SEEN_VIDEO_RETENTION_DAYS =
             new IntegerSetting("seen_video_retention_days", 30).withRange(0, 3650);

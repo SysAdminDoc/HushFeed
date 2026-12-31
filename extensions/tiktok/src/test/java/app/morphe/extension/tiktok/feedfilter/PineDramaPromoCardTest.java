@@ -4,6 +4,7 @@
  */
 package app.morphe.extension.tiktok.feedfilter;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
@@ -28,6 +29,16 @@ public class PineDramaPromoCardTest {
         Settings.HIDE_MINI_DRAMAS.resetToDefault();
         Settings.HIDE_SERIES.resetToDefault();
         Settings.HIDE_INSERTED_CARDS.resetToDefault();
+        Settings.HIDE_PINEDRAMA_BUTTON.resetToDefault();
+    }
+
+    /** #463: 0 is the episode list's layout with Add to Favorites and no PineDrama button. */
+    @Test public void theEpisodeListKeepsTheServersButtonsUntilTheSwitchIsOn() {
+        for (int served = 0; served < 3; served++) assertEquals(served, CardFilters.episodeListButtons(served));
+        Settings.HIDE_PINEDRAMA_BUTTON.save(true);
+        for (int served = 0; served < 3; served++) assertEquals(0, CardFilters.episodeListButtons(served));
+        PausedProcess.set(true);
+        assertEquals(1, CardFilters.episodeListButtons(1));
     }
 
     @Test public void offByDefaultKeepsTheCard() {

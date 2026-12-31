@@ -426,6 +426,7 @@
       "hide_verified",
       "hide_series",
       "hide_mini_dramas",
+      "hide_pinedrama_button",
       "hide_playlist_bar",
       "hide_event_badge",
       "hide_inserted_cards",
@@ -4335,6 +4336,12 @@
     "hide_pause_icon": {
       "field": "HIDE_PAUSE_ICON",
       "key": "hide_pause_icon",
+      "type": "boolean",
+      "default": false
+    },
+    "hide_pinedrama_button": {
+      "field": "HIDE_PINEDRAMA_BUTTON",
+      "key": "hide_pinedrama_button",
       "type": "boolean",
       "default": false
     },

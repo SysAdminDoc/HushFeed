@@ -151,6 +151,15 @@ public final class CardFilters {
     }
 
     /**
+     * Which buttons a mini drama's episode list shows, as TikTok's server picks them: 0 is Add to
+     * Favorites and the unlock button, 1 and 2 put the button that opens the PineDrama app there
+     * instead of one or both (#463). With the switch on it's always 0.
+     */
+    public static int episodeListButtons(int served) {
+        return Settings.HIDE_PINEDRAMA_BUTTON.get() ? 0 : served;
+    }
+
+    /**
      * TikTok locks scrolling until a short drama advert has counted down. It asks whether
      * the item is a blocking advert; answering no releases the scroll.
      */

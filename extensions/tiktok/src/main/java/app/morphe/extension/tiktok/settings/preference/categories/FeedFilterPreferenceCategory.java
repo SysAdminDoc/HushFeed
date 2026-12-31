@@ -171,6 +171,12 @@ public class FeedFilterPreferenceCategory extends ConditionalPreferenceCategory 
         ));
         addPreference(new TogglePreference(
                 context,
+                "Hide the PineDrama button",
+                "In a mini drama's episode list, TikTok's own Add to Favorites comes back in place of the button that opens the PineDrama app.",
+                Settings.HIDE_PINEDRAMA_BUTTON
+        ));
+        addPreference(new TogglePreference(
+                context,
                 "Hide playlist videos",
                 "Hide videos posted as part of a playlist.",
                 Settings.HIDE_PLAYLIST_VIDEOS

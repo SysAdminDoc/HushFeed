@@ -5292,3 +5292,4 @@ Restart to use this account's settings	Перезапустите, чтобы и
 Restart to use the shared settings	Перезапустите, чтобы использовать общие настройки
 # context: Note under Sort loaded videos on profile grids in TikTok Lite, whose grid has no automatic loading or grid button
 Sorts the videos a profile grid has loaded, with pinned videos first. Videos that load as you scroll are sorted in with the rest.	Сортирует загруженные видео в сетке профиля, закреплённые видео остаются первыми. Видео, которые подгружаются при прокрутке, сортируются вместе с остальными.
+audio delay, audio drift, out of sync, lip sync	задержка звука, рассинхрон звука, не синхронно, синхронизация губ

@@ -489,6 +489,9 @@ final class SettingsPageIndex {
     /** What the app icon's menu is called (#717): its row says "app icon", and "launcher" found only the other one. */
     static final String LAUNCHER_KEYWORDS = "launcher shortcut, home screen shortcut";
 
+    /** What people call the trouble Allow hardware decoding at startup fixes. */
+    static final String AUDIO_SYNC_KEYWORDS = "audio delay, audio drift, out of sync, lip sync";
+
     private static java.util.Map<String, String> searchAliases() {
         // More than Map.of takes.
         java.util.Map<String, String> aliases = new java.util.HashMap<>();
@@ -513,6 +516,9 @@ final class SettingsPageIndex {
         aliases.put(Settings.STOP_BENCHMARK_RUNS.key, BATTERY_GOVERNOR_KEYWORDS);
         aliases.put(Settings.LAUNCHER_SAVED_COLLECTIONS.key, LAUNCHER_KEYWORDS);
         aliases.put(Settings.HIDE_LAUNCHER_SHORTCUTS.key, LAUNCHER_KEYWORDS);
+        // The switch people are told to try for sound that runs behind the picture, and looked
+        // for under the symptom's name.
+        aliases.put(Settings.HARDWARE_DECODE.key, AUDIO_SYNC_KEYWORDS);
         return java.util.Collections.unmodifiableMap(aliases);
     }
 

@@ -5031,3 +5031,4 @@ Restart to use this account's settings	Bu hesabın ayarlarını kullanmak için 
 Restart to use the shared settings	Ortak ayarları kullanmak için yeniden başlat
 # context: Note under Sort loaded videos on profile grids in TikTok Lite, whose grid has no automatic loading or grid button
 Sorts the videos a profile grid has loaded, with pinned videos first. Videos that load as you scroll are sorted in with the rest.	Bir profil ızgarasının yüklediği videoları sıralar, sabitlenen videolar başta kalır. Kaydırdıkça yüklenen videolar da diğerleriyle birlikte sıralanır.
+audio delay, audio drift, out of sync, lip sync	ses gecikmesi, ses kayması, senkron değil, dudak senkronu

@@ -78,6 +78,10 @@ public class SettingsSearchAliasesTest {
         assertFinds(search, "search suggestions", "Hide search suggestions above comments");
         assertFinds(search, "ai", "Hide the Tako chat");
         assertFinds(search, "save photos", "Download original photos");
+        // Told to try the decoder switch for sound behind the picture, a reader searched the symptom.
+        for (String word : new String[] {"decoder", "decoding", "audio delay", "out of sync", "lip sync"}) {
+            assertFinds(search, word, "Allow hardware decoding at startup");
+        }
         // #776: people ask for a transparent or translucent bar, and for it on Profile and Inbox.
         for (String word : new String[] {"transparent", "translucent", "transparent navigation bar"}) {
             assertFinds(search, word, "Modify bottom bar");

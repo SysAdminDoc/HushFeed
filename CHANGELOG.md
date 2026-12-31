@@ -19,6 +19,7 @@ Every Hushfeed release, newest first.
 * `Resume videos after scrolling` works in TikTok Lite now. Scroll back to a video you left halfway and it picks up where you were, in this session. A video you watched to the end starts over. It's on by default, and the switch is in Hushfeed settings > Playback (#860).
 * Find song's YouTube Music button opens Morphe's YouTube Music when Google's app isn't installed. With both installed, Google's still opens (#865).
 * `My profile photo on this phone` takes an animated GIF or WebP now, and it moves on your phone (Android 9 and up, with animations turned on). Like a still one it's never uploaded, so everyone else still sees your real photo (Discussion #816).
+* Searching Hushfeed settings for "audio delay", "out of sync" or "lip sync" finds `Allow hardware decoding at startup`, the switch to try when a video's sound runs ahead of or behind the picture.
 
 ### Bug Fixes
 

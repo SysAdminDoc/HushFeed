@@ -22,6 +22,7 @@ Every Hushfeed release, newest first.
 * Searching Hushfeed settings for "audio delay", "out of sync" or "lip sync" now finds `Allow hardware decoding at startup`.
 * New `Switch off TikTok's report services` patch, which isn't picked for you. It turns off TikTok's network traffic report service, and in TikTok Lite it adds the six flags that keep Google's Firebase Analytics from collecting, the ones TikTok already ships in its main app. It's set while patching, so Pause can't undo it. Patch again without it to get them back.
 * When `Allow hardware decoding at startup` has nothing to change, the diagnostic report says so now. TikTok only starts videos in software after a restart when its server asks for that, and on many accounts it never does.
+* `Feed tabs to keep` has up and down arrows beside each feed tab now, so you can put Following or Explore ahead of For You along the top of the feed. Save, then restart TikTok when Hushfeed asks (#867).
 
 ### Bug Fixes
 

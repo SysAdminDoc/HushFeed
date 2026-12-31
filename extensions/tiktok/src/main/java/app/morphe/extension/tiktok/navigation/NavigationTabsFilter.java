@@ -215,6 +215,7 @@ public final class NavigationTabsFilter {
                     Settings.FEED_NAVIGATION_OBSERVED_TABS.get()
             );
             observeTabs(tabs, previousObservedKeys);
+            rememberTikToksOrder(tabs);
             // Community moved to the bottom bar has to leave the top whatever the list says (#558).
             if (DiscoverTab.asksFor(DiscoverTab.EXPLORE)) {
                 tabs = withoutTopTab(tabs, NavigationTabOptions.EXPLORE);
@@ -278,13 +279,56 @@ public final class NavigationTabsFilter {
 
             keptForMenu = forMenu;
             liveTopTabHidden = sawLiveTopTab && !keptLiveTopTab;
-            debugTabs("filtered", tabs, filtered);
-            return filtered;
+            List<?> arranged = arrangeTopTabs(filtered,
+                    NavigationTabOptions.parseObservedKeys(Settings.FEED_TAB_ORDER.get()));
+            debugTabs("filtered", tabs, arranged);
+            return arranged;
         } catch (Throwable throwable) {
             liveTopTabHidden = false;
             Logger.printException(() -> "Feed tab navigation failed; returning original tabs", throwable);
             return tabs;
         }
+    }
+
+    /** TikTok's feed tabs as it last handed them over, left to right, before the filter (#867). */
+    private static volatile List<String> tikToksTopOrder = Collections.emptyList();
+
+    private static void rememberTikToksOrder(List<?> tabs) {
+        List<String> keys = new ArrayList<>();
+        for (Object tab : tabs) {
+            String key = NavigationTabOptions.normalizeRuntimeTag(getTag(tab));
+            if (key != null && !keys.contains(key)) keys.add(key);
+        }
+        tikToksTopOrder = Collections.unmodifiableList(keys);
+    }
+
+    /** The keys of TikTok's feed tabs in its own order, for Feed tabs to keep's arrows. Empty before Home loads. */
+    public static List<String> tikToksTopTabOrder() {
+        return tikToksTopOrder;
+    }
+
+    /**
+     * The kept tabs in the order Feed tabs to keep saved (#867): the tabs it names first, in its order,
+     * then any it doesn't name (a tab TikTok added since) in TikTok's order. The pager and the strip
+     * both build from this list, and Home finds its tabs by tag, so moving one moves its page too.
+     */
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    static List<?> arrangeTopTabs(List<?> kept, Set<String> order) {
+        if (kept == null || order.isEmpty() || kept.size() < 2) return kept;
+        List<String> ranked = new ArrayList<>(order);
+        List<Object> named = new ArrayList<>();
+        List<Object> rest = new ArrayList<>();
+        for (Object tab : kept) {
+            String key = NavigationTabOptions.normalizeRuntimeTag(getTag(tab));
+            (key != null && ranked.contains(key) ? named : rest).add(tab);
+        }
+        // Stable, so two tabs with one key (a tag TikTok repeats) keep TikTok's order between them.
+        Collections.sort(named, (a, b) -> Integer.compare(
+                ranked.indexOf(NavigationTabOptions.normalizeRuntimeTag(getTag(a))),
+                ranked.indexOf(NavigationTabOptions.normalizeRuntimeTag(getTag(b)))));
+        CopyOnWriteArrayList arranged = new CopyOnWriteArrayList(named);
+        arranged.addAll(rest);
+        return arranged;
     }
 
     /** The keys of TikTok's bottom tabs at this start, before and after the filter. */

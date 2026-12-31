@@ -980,6 +980,13 @@ public class Settings extends BaseSettings {
             true,
             Setting.parent(FEED_NAVIGATION)
     );
+    /** Feed tabs to keep's tabs in the order picked for the strip (#867). Empty keeps TikTok's. */
+    public static final StringSetting FEED_TAB_ORDER = new StringSetting(
+            "feed_tab_order",
+            "",
+            true,
+            Setting.parent(FEED_NAVIGATION)
+    );
     public static final BooleanSetting FEED_NAVIGATION_BLOCK_NEW_TABS = new BooleanSetting(
             "feed_navigation_block_new_tabs",
             FALSE,

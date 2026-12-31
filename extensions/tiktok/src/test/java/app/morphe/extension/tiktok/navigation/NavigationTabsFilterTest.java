@@ -49,6 +49,21 @@ public class NavigationTabsFilterTest {
         Settings.BOTTOM_NAVIGATION_TABS.save(BottomNavigationTabOptions.defaultEnabledKeys());
         Settings.BOTTOM_NAVIGATION_OBSERVED_TABS.save("HOME,PROFILE");
         Settings.BOTTOM_NAVIGATION_BLOCK_NEW_TABS.save(false);
+        Settings.FEED_TAB_ORDER.save("");
+    }
+
+    @Test public void keptFeedTabsFollowTheSavedOrderAndTheRestKeepTikToks() {
+        Settings.FEED_NAVIGATION_TABS.save("HOT,EXPLORE,FOLLOWING");
+        Settings.FEED_NAVIGATION_OBSERVED_TABS.save("HOT,EXPLORE,FOLLOWING");
+        Settings.FEED_TAB_ORDER.save("FOLLOWING,HOT");
+        GetterTab hot = new GetterTab("For You");
+        GetterTab explore = new GetterTab("Explore");
+        FallbackTab following = new FallbackTab("Following");
+
+        List<?> result = NavigationTabsFilter.filterTopTabs(Arrays.asList(hot, explore, following));
+
+        assertEquals(Arrays.asList(following, hot, explore), result);
+        assertEquals(Arrays.asList("HOT", "EXPLORE", "FOLLOWING"), NavigationTabsFilter.tikToksTopTabOrder());
     }
 
     @Test public void tagGetterAndFallbackGetterKeepOnlyConfiguredTab() {

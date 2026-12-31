@@ -20,13 +20,20 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
+import app.morphe.extension.shared.Utils;
+import app.morphe.extension.shared.settings.Setting;
 import app.morphe.extension.shared.settings.StringSetting;
 import app.morphe.extension.tiktok.navigation.BottomNavigationTabOptions;
 import app.morphe.extension.tiktok.navigation.NavigationTabOptions;
+import app.morphe.extension.tiktok.navigation.NavigationTabsFilter;
 import app.morphe.extension.tiktok.navigation.TabOption;
 import app.morphe.extension.tiktok.settings.Settings;
 
@@ -176,6 +183,10 @@ public class TabSelectionPreference extends Preference {
         optionsContainer.setPadding(optionInset, optionInset, optionInset, optionInset);
 
         boolean empty = nothingSeenYet();
+        optionsView = optionsContainer;
+        selectedKeys = selected;
+        rowOrder = arrangedRows(observedOptions);
+        shownOrder = orderOf(rowOrder);
         if (empty) {
             TextView emptyState = new TextView(context);
             emptyState.setText(L10n.t(context, bottomTabs
@@ -187,12 +198,9 @@ public class TabSelectionPreference extends Preference {
             int emptyPad = SettingsUi.dp(context, 24);
             emptyState.setPadding(emptyPad, emptyPad, emptyPad, emptyPad);
             optionsContainer.addView(emptyState);
+        } else {
+            renderRows(context);
         }
-        for (OptionRow option : observedOptions) {
-            optionsContainer.addView(createOptionRow(context, selected, option));
-        }
-        optionsView = optionsContainer;
-        selectedKeys = selected;
 
         ScrollView scrollView = new ScrollView(context);
         scrollView.setFillViewport(false);
@@ -244,9 +252,89 @@ public class TabSelectionPreference extends Preference {
         if (saveButton != null) {
             saveButton.setOnClickListener(view -> {
                 setValue(serializeEnabledKeys(selected));
+                saveOrder();
                 dialog.dismiss();
             });
         }
+    }
+
+    /** The rows as the dialog shows them, and that order as the dialog opened, to tell a move from none. */
+    private List<OptionRow> rowOrder = new ArrayList<>();
+    private String shownOrder = "";
+
+    /**
+     * Feed tab rows in the order saved for the strip, then TikTok's own order for the rest (#867),
+     * then any TikTok hasn't handed over this run. Bottom tab rows stay in the list's order: the
+     * bottom bar's order is Modify bottom bar's.
+     */
+    private List<OptionRow> arrangedRows(List<OptionRow> rows) {
+        if (bottomTabs) return rows;
+        List<String> order = new ArrayList<>(NavigationTabOptions.parseObservedKeys(Settings.FEED_TAB_ORDER.savedValue()));
+        for (String key : NavigationTabsFilter.tikToksTopTabOrder()) {
+            if (!order.contains(key)) order.add(key);
+        }
+        List<OptionRow> arranged = new ArrayList<>();
+        for (String key : order) {
+            for (OptionRow row : rows) {
+                if (row.key.equals(key)) {
+                    arranged.add(row);
+                    break;
+                }
+            }
+        }
+        for (OptionRow row : rows) {
+            if (!arranged.contains(row)) arranged.add(row);
+        }
+        return arranged;
+    }
+
+    private static String orderOf(List<OptionRow> rows) {
+        StringBuilder order = new StringBuilder();
+        for (OptionRow row : rows) {
+            if (order.length() > 0) order.append(',');
+            order.append(row.key);
+        }
+        return order.toString();
+    }
+
+    private void renderRows(Context context) {
+        optionsView.removeAllViews();
+        for (int index = 0; index < rowOrder.size(); index++) {
+            optionsView.addView(createOptionRow(context, selectedKeys, rowOrder.get(index), index, rowOrder.size()));
+        }
+    }
+
+    /** Moves a feed tab's row one place, and keeps the focus on the arrow that moved it. */
+    void move(String key, int step) {
+        int from = -1;
+        for (int index = 0; index < rowOrder.size(); index++) {
+            if (rowOrder.get(index).key.equals(key)) from = index;
+        }
+        int to = from + step;
+        if (from < 0 || to < 0 || to >= rowOrder.size()) return;
+        Collections.swap(rowOrder, from, to);
+        renderRows(getContext());
+        View again = optionsView.findViewWithTag(moveTag(key, step));
+        if (again != null && again.isEnabled()) again.requestFocus();
+    }
+
+    static String moveTag(String key, int step) {
+        return "feed_tab_" + key + (step < 0 ? "_up" : "_down");
+    }
+
+    /** Saves the feed tab order when an arrow changed it; TikTok builds the strip as Home starts. */
+    private void saveOrder() {
+        if (bottomTabs) return;
+        String order = orderOf(rowOrder);
+        if (order.equals(shownOrder)) return;
+        Map<Setting<?>, Object> before = new LinkedHashMap<>();
+        before.put(Settings.FEED_TAB_ORDER, Settings.FEED_TAB_ORDER.savedValue());
+        if (!Settings.FEED_TAB_ORDER.save(order)) {
+            Utils.showToastShort(L10n.t(getContext(), "Couldn't save these choices. Try again."));
+            return;
+        }
+        shownOrder = order;
+        TikTokPreferenceFragment.onSettingsBatchChanged(before);
     }
 
     private List<OptionRow> getObservedOptions() {
@@ -310,7 +398,7 @@ public class TabSelectionPreference extends Preference {
         }
     }
 
-    private View createOptionRow(Context context, Set<String> selected, OptionRow option) {
+    private View createOptionRow(Context context, Set<String> selected, OptionRow option, int index, int count) {
         LinearLayout row = new LinearLayout(context);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
@@ -356,6 +444,12 @@ public class TabSelectionPreference extends Preference {
                 1
         );
         row.addView(textContainer, textParams);
+        if (!bottomTabs) {
+            // The strip's order (#867). The arrows take their own taps, so a move doesn't tick the row.
+            String name = L10n.t(getContext(), option.label);
+            row.addView(moveButton(context, option.key, name, index > 0, -1));
+            row.addView(moveButton(context, option.key, name, index < count - 1, 1));
+        }
 
         // The box is not clickable and the row does the toggling, so without this a screen
         // reader read the tab name and "double tap to activate" with no on or off in it, and
@@ -403,6 +497,15 @@ public class TabSelectionPreference extends Preference {
                 Math.max(1, SettingsUi.dp(getContext(), 1))
         ));
         return wrapper;
+    }
+
+    private TextView moveButton(Context context, String key, String label, boolean enabled, int step) {
+        TextView button = SettingsUi.moveButton(context, label, step);
+        button.setTag(moveTag(key, step));
+        button.setEnabled(enabled);
+        button.setClickable(true);
+        button.setOnClickListener(view -> move(key, step));
+        return button;
     }
 
     private Set<String> parseEnabledKeys(String value) {

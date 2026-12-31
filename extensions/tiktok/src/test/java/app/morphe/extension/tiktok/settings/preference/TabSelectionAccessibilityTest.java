@@ -60,10 +60,10 @@ public class TabSelectionAccessibilityTest {
 
             Set<String> selected = new LinkedHashSet<>();
             Method create = TabSelectionPreference.class.getDeclaredMethod(
-                    "createOptionRow", android.content.Context.class, Set.class, rowClass);
+                    "createOptionRow", android.content.Context.class, Set.class, rowClass, int.class, int.class);
             create.setAccessible(true);
             android.widget.LinearLayout container = new android.widget.LinearLayout(activity);
-            container.addView((View) create.invoke(preference, activity, selected, option));
+            container.addView((View) create.invoke(preference, activity, selected, option, 0, 1));
 
             var optionsView = TabSelectionPreference.class.getDeclaredField("optionsView");
             optionsView.setAccessible(true);
@@ -122,11 +122,11 @@ public class TabSelectionAccessibilityTest {
 
             Set<String> selected = new LinkedHashSet<>();
             Method create = TabSelectionPreference.class.getDeclaredMethod(
-                    "createOptionRow", android.content.Context.class, Set.class, rowClass);
+                    "createOptionRow", android.content.Context.class, Set.class, rowClass, int.class, int.class);
             create.setAccessible(true);
             // The method returns a wrapper holding the row and its divider. The row is the one
             // that takes the tap and the one a screen reader lands on.
-            View wrapper = (View) create.invoke(preference, activity, selected, option);
+            View wrapper = (View) create.invoke(preference, activity, selected, option, 0, 1);
             View row = ((android.view.ViewGroup) wrapper).getChildAt(0);
 
             AccessibilityNodeInfo before = describe(row);
@@ -140,6 +140,57 @@ public class TabSelectionAccessibilityTest {
             AccessibilityNodeInfo after = describe(row);
             assertTrue("choosing a tab did not change what the row announces", after.isChecked());
         }
+    }
+
+    @Test public void feedTabArrowsMoveTheRowAndSaveTheStripsOrder() throws Exception {
+        try (var owner = Robolectric.buildActivity(Host.class).setup()) {
+            Activity activity = owner.get();
+            Utils.setContext(activity);
+            TabSelectionPreference preference =
+                    new TabSelectionPreference(activity, Settings.FEED_NAVIGATION_TABS, false);
+
+            Class<?> rowClass = Class.forName(
+                    "app.morphe.extension.tiktok.settings.preference.TabSelectionPreference$OptionRow");
+            Constructor<?> make = rowClass.getDeclaredConstructors()[0];
+            make.setAccessible(true);
+            java.util.List<Object> rows = new java.util.ArrayList<>();
+            rows.add(make.newInstance("HOT", "For You"));
+            rows.add(make.newInstance("FOLLOWING", "Following"));
+
+            android.widget.LinearLayout container = new android.widget.LinearLayout(activity);
+            set(preference, "optionsView", container);
+            set(preference, "selectedKeys", new LinkedHashSet<String>());
+            set(preference, "rowOrder", rows);
+            set(preference, "shownOrder", "HOT,FOLLOWING");
+            Method render = TabSelectionPreference.class.getDeclaredMethod("renderRows", android.content.Context.class);
+            render.setAccessible(true);
+            render.invoke(preference, activity);
+
+            assertFalse("the top row can move up", container.findViewWithTag("feed_tab_HOT_up").isEnabled());
+            container.findViewWithTag("feed_tab_HOT_down").performClick();
+
+            assertEquals("For You", optionLabel(rows.get(1)));
+            assertTrue("For You can't move back up", container.findViewWithTag("feed_tab_HOT_up").isEnabled());
+            assertFalse("the new top row can move up", container.findViewWithTag("feed_tab_FOLLOWING_up").isEnabled());
+
+            Method save = TabSelectionPreference.class.getDeclaredMethod("saveOrder");
+            save.setAccessible(true);
+            save.invoke(preference);
+            assertEquals("FOLLOWING,HOT", Settings.FEED_TAB_ORDER.savedValue());
+            Settings.FEED_TAB_ORDER.resetToDefault();
+        }
+    }
+
+    private static void set(Object owner, String name, Object value) throws Exception {
+        var field = TabSelectionPreference.class.getDeclaredField(name);
+        field.setAccessible(true);
+        field.set(owner, value);
+    }
+
+    private static String optionLabel(Object option) throws Exception {
+        var field = option.getClass().getDeclaredField("label");
+        field.setAccessible(true);
+        return (String) field.get(option);
     }
 
     /**

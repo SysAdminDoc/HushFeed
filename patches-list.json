@@ -16397,6 +16397,68 @@
       ]
     },
     {
+      "name": "Switch off TikTok's report services",
+      "description": "Turns off TikTok's network traffic report service and, in TikTok Lite, Google's Firebase Analytics, the way TikTok already ships Firebase Analytics off. It's set while patching, so Pause Hushfeed can't turn them back on. Patch again without it to undo it.",
+      "category": "Privacy",
+      "use": false,
+      "dependencies": [
+        "Patch"
+      ],
+      "compatiblePackages": {
+        "com.zhiliaoapp.musically": [
+          "48.4.2"
+        ],
+        "com.zhiliaoapp.musically.go": [
+          "47.8.2"
+        ]
+      },
+      "compatibility": [
+        {
+          "name": "TikTok",
+          "packageName": "com.zhiliaoapp.musically",
+          "description": null,
+          "appIconColor": 16657493,
+          "signatures": [
+            "9041803e91bcb814b4b4399fb5c85a91640b755e5e8ba76813814bf4cf2ab5ba"
+          ],
+          "targets": [
+            {
+              "version": "48.4.2",
+              "experimental": false,
+              "versionCodes": {
+                "ARM64_V8A": 2024804020,
+                "ARMEABI_V7A": 2024804020,
+                "X86": 2024804020,
+                "X86_64": 2024804020
+              }
+            }
+          ]
+        },
+        {
+          "name": "TikTok Lite",
+          "packageName": "com.zhiliaoapp.musically.go",
+          "description": null,
+          "appIconColor": 16657493,
+          "signatures": [
+            "d7811ec4166fea6cc720ba66699dc84b584ac9e6986613a76d4e43d8cbe32b27"
+          ],
+          "targets": [
+            {
+              "version": "47.8.2",
+              "experimental": false,
+              "versionCodes": {
+                "ARM64_V8A": 470802,
+                "ARMEABI_V7A": 470802,
+                "X86": 470802,
+                "X86_64": 470802
+              }
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Translate comments",
       "description": "Translates comments as they load, using TikTok's own translator, so you don't have to tap Translate on each one. Starts off. Turn it on in Hushfeed settings > Comments, where more rows list languages TikTok's automatic translation should leave alone, keep videos in the language they were made in, pick the language translations come out in, and add TikTok's translate button beside the comment count.",
       "category": "Comments",

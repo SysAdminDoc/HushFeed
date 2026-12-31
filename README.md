@@ -25,14 +25,14 @@ Hushfeed is a set of [Morphe](https://github.com/MorpheApp/morphe-manager) patch
 
 Most switches start off, so a freshly patched TikTok looks and works the way it ships until you turn something on. What changed in each version is in the [changelog](CHANGELOG.md).
 
-**[Add Hushfeed to Morphe](https://morphe.software/add-source?github=SysAdminDoc%2Fhushfeed)** | [Download the latest bundle](https://github.com/SysAdminDoc/hushfeed/releases/latest) | [Browse all 171 patches](#patches)
+**[Add Hushfeed to Morphe](https://morphe.software/add-source?github=SysAdminDoc%2Fhushfeed)** | [Download the latest bundle](https://github.com/SysAdminDoc/hushfeed/releases/latest) | [Browse all 172 patches](#patches)
 
 > [!IMPORTANT]
 > Hushfeed targets the global TikTok package, `com.zhiliaoapp.musically`, version [48.4.2](https://www.apkmirror.com/apk/tiktok-pte-ltd/tik-tok-including-musical-ly/tik-tok-including-musical-ly-48-4-2-release/). Patch that exact build, as the bundle or the APK ([step 1](#install) says which). See [Supported target](#supported-target) for the build details.
 
 Hushfeed v0.91.0 contains 171 patches for TikTok 48.4.2. New in this one: TikTok 48.4.2, a bottom bar you build by dragging buttons onto it, your own translation service for comments, calmer settings with two panes on wide screens, and a lot of fixes for reports about 0.90.0. It needs Morphe Manager 2.13.0 or newer.
 
-The main branch contains 171 patches, the same set as v0.91.0.
+The main branch contains 172 patches, v0.91.0's 171 and the new `Switch off TikTok's report services`.
 
 ## What it changes
 
@@ -57,7 +57,7 @@ The block, hide, sound and Not interested buttons Hushfeed can put on a video:
    On Android 11 and newer, Morphe Manager checks that TikTok's own key signed the file and warns you if it didn't. That warning means the file was changed after TikTok published it, so download it again.
 2. Use Morphe Manager 2.13.0 or newer. The next Hushfeed release is built against patcher 2.9.2, which Manager 2.13.0 was the first to ship, and older Managers won't load it. v0.89.0 and v0.90.0 need Manager 2.12.0 or newer. v0.88.0 needs Manager 2.11.0 or newer. v0.86.0 and v0.87.0 need Manager 2.10.2 or newer. v0.86.0 itself stops at `Show the progress bar` in Manager 2.10.0 and morphe-desktop 2.6.0, so untick that patch there. morphe-desktop 2.9.0 or newer works from a computer. Give it 2 GB of memory (`java -Xmx2g -jar morphe-desktop-2.9.0-all.jar patch ...`), because with every patch picked it runs out at 1 GB, which is Java's default on a computer with 4 GB of RAM. Universal ReVanced Manager can't import a Morphe bundle at all ([its issue #733](https://github.com/Jman-Github/Universal-ReVanced-Manager/issues/733)).
 3. Add Hushfeed as a source. On the phone, open [Add Hushfeed to Morphe](https://morphe.software/add-source?github=SysAdminDoc%2Fhushfeed). If **Open in Morphe** leaves you in the browser, open Morphe Manager, tap **Sources**, tap **+**, and paste `https://github.com/SysAdminDoc/hushfeed`. You can also download the `.mpp` file from the [latest release](https://github.com/SysAdminDoc/hushfeed/releases/latest) and load it as a local bundle. It's a patch bundle, not a TikTok APK.
-4. Pick the patches. Simple mode in Morphe Manager selects 151 of the 170 Hushfeed patches for TikTok. The other 19 need Expert mode in Manager settings, and [Patches](#patches) says why each one stays out. Manager shows all 171 Hushfeed patches in eleven categories you can expand or collapse. Leave **Use embedded VM** on under **Settings > Patcher**, since it lets the patcher use whatever memory the phone can spare. Patch TikTok with Hushfeed's patches alone. Another source picked beside it can add to the memory patching needs, and its patches can change the same TikTok code Hushfeed does. Where Manager runs as a 32-bit app, Manager 2.7.0 gives the patcher 1.5 GB at most. On a phone with that limit, every Hushfeed patch went through on TikTok 47.9.3's bundle in about two and a half minutes, and on the APK in about three. The APK comes close to the limit, so the bundle is the safer pick there.
+4. Pick the patches. Simple mode in Morphe Manager selects 152 of the 172 Hushfeed patches for TikTok. The other 20 need Expert mode in Manager settings, and [Patches](#patches) says why each one stays out. Manager shows all 171 Hushfeed patches in eleven categories you can expand or collapse. Leave **Use embedded VM** on under **Settings > Patcher**, since it lets the patcher use whatever memory the phone can spare. Patch TikTok with Hushfeed's patches alone. Another source picked beside it can add to the memory patching needs, and its patches can change the same TikTok code Hushfeed does. Where Manager runs as a 32-bit app, Manager 2.7.0 gives the patcher 1.5 GB at most. On a phone with that limit, every Hushfeed patch went through on TikTok 47.9.3's bundle in about two and a half minutes, and on the APK in about three. The APK comes close to the limit, so the bundle is the safer pick there.
 5. Patch the original file from step 1. Hushfeed stops with an error on an APK it has already patched. Keep the manager's existing signing key, because an update only installs over your copy, with your login intact, when it's signed with the same key.
 6. Install the patched APK. If TikTok from Google Play is still on the phone, uninstall it first. Android won't put the patched app over it because they're signed with different keys. Uninstalling erases TikTok's data on the phone, so you'll log in again, and drafts you haven't posted go with it. Then open TikTok and go to **Settings and privacy**. Hushfeed is the first row, and [Settings](#settings) has two quicker ways in.
 
@@ -128,13 +128,13 @@ Since v0.87.0 the settings use the look every Hush package shares, in dark and l
 
 ## Patches
 
-Simple mode in Morphe Manager selects 152 of the 171 patches for TikTok. Each row says what the patch does, whether its switch starts on or off, and where to find it. Morphe Manager shows the full description of each one. The other 19 stay out of the default selection, and you pick them in Expert mode:
+Simple mode in Morphe Manager selects 152 of the 172 patches for TikTok. Each row says what the patch does, whether its switch starts on or off, and where to find it. Morphe Manager shows the full description of each one. The other 20 stay out of the default selection, and you pick them in Expert mode:
 
 - Change app name, Custom launcher icon, Hide Play Store update offer and Look like the store app change the app's name, icon, signature or version code.
 - Accent color, Block P2P video relay, Remove content credential and card scanner assets, Remove creation tools, Remove LIVE extras, Remove unused language packs and Remove voice tools change TikTok's files while patching. Only a fresh patch takes that back.
-- Trust user certificates changes TikTok with no switch in front of it.
+- Trust user certificates, Remove chosen permissions and Switch off TikTok's report services change TikTok with no switch in front of them. Remove chosen permissions also needs the list typed into its options.
 - Feature Gate Recorder and Network request report only record what TikTok does, for research. Hide the risk control CAPTCHA sits on TikTok's account checks.
-- Region spoof changes the region TikTok sees on every read, sign-in included. Skip first-launch setup only helps when it's picked before TikTok's first start, so its switch starts on.
+- Region spoof changes the region TikTok sees on every read, sign-in included. Skip first-launch setup only helps when it's picked before TikTok's first start, so its switch starts on. Skip sponsor reads skips parts of videos by itself, going by what the captions say, so it's for people who pick it.
 
 | Patch | Description |
 |---|---|
@@ -300,6 +300,7 @@ Simple mode in Morphe Manager selects 152 of the 171 patches for TikTok. Each ro
 | `Story controls` | Lets a story replay when it ends instead of moving on and keeps a photo story on screen until you tap or swipe. Starts off. Turn it on in Hushfeed settings > Playback. |
 | `Subtitle tools` | Lets you make captions bigger, change their background and keep them in clear display, bring back TikTok's captions switch where it's missing, skip the part of a video whose caption has a promo word you list, and save subtitle files with downloaded videos. Starts off. Turn it on in Hushfeed settings > Feed screen, Feed filter for promo words, and Downloads for subtitle files. |
 | `Swipe-left controls` | Lets a left swipe on a video open its comments, open the popup that saves it to one of your collections, or do nothing, instead of opening the creator's profile. Starts off. Pick an action in Hushfeed settings > Feed screen. |
+| `Switch off TikTok's report services` | Turns off TikTok's network traffic report service and, in TikTok Lite, Google's Firebase Analytics, the way TikTok already ships Firebase Analytics off. It's set while patching, so Pause can't turn it back on. Not picked for you. |
 | `Translate comments` | Translates comments as they load, using TikTok's own translator, so you don't have to tap Translate on each one. Starts off. Turn it on in Hushfeed settings > Comments, where more rows list languages TikTok's automatic translation should leave alone, keep videos in the language they were made in, pick the language translations come out in, send them to DeepL, Google Cloud Translation or an OpenAI-compatible server with your own key instead of TikTok's translator, and add TikTok's translate button beside the comment count. |
 | `Translate one comment` | In Comments, set `Comment translation languages` to codes such as `es, en` for Spanish and English. |
 | `Trust user certificates` | Lets TikTok trust security certificates you install yourself, so a tool like mitmproxy can show what the app sends. |

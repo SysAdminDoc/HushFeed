@@ -37,6 +37,7 @@ class DefaultSelectionPolicyTest {
         "Remove voice tools" to "takes files out of the APK while patching",
         "Skip first-launch setup" to "only helps with its switch on, since setup runs before settings can be reached",
         "Skip sponsor reads" to "skips parts of videos by itself from what the captions say, so it's for people who choose it",
+        "Switch off TikTok's report services" to "switches components off in the manifest while patching, with no switch, and Pause can't bring them back",
         "Trust user certificates" to "lets any user-installed certificate read TikTok's traffic, with no switch",
     )
 

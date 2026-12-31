@@ -28,6 +28,7 @@ import app.morphe.extension.shared.Utils;
 import app.morphe.extension.tiktok.SignedInUser;
 import app.morphe.extension.tiktok.settings.L10n;
 import app.morphe.extension.tiktok.settings.Settings;
+import app.morphe.extension.tiktok.settings.SettingsStatus;
 
 /**
  * Keeps a message in the chat when the other person unsends it, marks it as unsent, and removes
@@ -70,9 +71,6 @@ public final class KeepUnsent {
     /** The extension keys that name who a message is shown to and who it is hidden from, as uids split by commas. */
     private static final String VISIBLE = "s:visible";
     private static final String INVISIBLE = "s:invisible";
-
-    /** The short mark a kept message wears when the bin is picked: a space and the wastebasket emoji (#833). */
-    static final String BIN = " " + new String(Character.toChars(0x1F5D1)) + (char) 0xFE0F;
 
     /**
      * Content fields that say how a message is handled and not what was sent. TikTok's content
@@ -502,34 +500,49 @@ public final class KeepUnsent {
 
     /**
      * The message's content, with the text changed on this phone in its place when there is one
-     * (#833), and "unsent" after the text when it is one that was kept.
+     * (#833), and "unsent" after the text when it is one that was kept. With the bin picked the
+     * text stays as it was sent, and {@link MessageTimes} draws the bin under the bubble.
      *
      * <p>Called from the message's own content getter, which the chat draws from, so it has to be
      * quick for every message that was not kept.
      */
     public static String markContent(Object message, String content) {
         content = LocalMessageEdits.shown(message, content);
-        if (content == null || !Settings.MARK_KEPT_UNSENT_MESSAGES.get()) return content;
-        Set<Long> kept = KeptUnsentStore.ids();
-        if (kept.isEmpty()) return content;
+        if (content == null || !Settings.MARK_KEPT_UNSENT_MESSAGES.get() || marksWithBin()) return content;
         try {
-            Method method = getMsgId;
-            if (method == null || method.getDeclaringClass() != message.getClass()) {
-                method = message.getClass().getMethod("getMsgId");
-                getMsgId = method;
-            }
-            if (!kept.contains(((Number) method.invoke(message)).longValue())) return content;
+            if (!wasKept(message)) return content;
             JSONObject json = new JSONObject(content);
-            // Only text has a text to add to. A video or a sticker is left alone.
+            // Only text has a text to add to. A video or a sticker is left alone; the bin marks those too.
             if (!json.has("text")) return content;
             String text = json.optString("text", "");
             String word = "  " + L10n.t("(unsent)");
-            if (text.endsWith(word) || text.endsWith(BIN)) return content;
-            String tag = Settings.MARK_KEPT_UNSENT_WITH_BIN.get() ? BIN : word;
-            return json.put("text", text + tag).toString();
+            if (text.endsWith(word)) return content;
+            return json.put("text", text + word).toString();
         } catch (Throwable ignored) {
             return content;
         }
+    }
+
+    /**
+     * Whether a kept message wears the red bin under its bubble instead of the word in its text
+     * (#833). Only where the patch reached the chat's rows, or it would wear nothing at all.
+     */
+    static boolean marksWithBin() {
+        return SettingsStatus.keptBinEnabled && Settings.MARK_KEPT_UNSENT_MESSAGES.get()
+                && Settings.MARK_KEPT_UNSENT_WITH_BIN.get();
+    }
+
+    /** Whether this is a message somebody unsent that stayed in the chat. */
+    static boolean wasKept(Object message) throws ReflectiveOperationException {
+        if (message == null) return false;
+        Set<Long> kept = KeptUnsentStore.ids();
+        if (kept.isEmpty()) return false;
+        Method method = getMsgId;
+        if (method == null || method.getDeclaringClass() != message.getClass()) {
+            method = message.getClass().getMethod("getMsgId");
+            getMsgId = method;
+        }
+        return kept.contains(((Number) method.invoke(message)).longValue());
     }
 
     /** The line under the switch: how many messages are being kept. */

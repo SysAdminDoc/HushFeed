@@ -210,6 +210,8 @@ public class SettingsStatus {
     public static boolean duetStitchEnabled = false;
     public static boolean notificationControlsEnabled = false;
     public static boolean keepUnsentEnabled = false;
+    /** Keep unsent messages reached the chat's rows, for the bin under a kept message (#833). */
+    public static boolean keptBinEnabled = false;
     public static boolean suggestedVideoPushBlockEnabled = false;
     public static boolean autoStreakEnabled = false;
     public static boolean hideReadReceiptsEnabled = false;
@@ -909,6 +911,10 @@ public class SettingsStatus {
 
     public static void enableKeepUnsent() {
         keepUnsentEnabled = true;
+    }
+
+    public static void enableKeptBin() {
+        keptBinEnabled = true;
     }
 
     public static void enableSuggestedVideoPushBlock() {

@@ -194,9 +194,12 @@ internal fun isInterfaceType(type: String, classOf: (String) -> ClassDef?) =
 
 /**
  * Hands the padded row and the item to the extension right after the setPadding, straight-line and
- * with no register written, so TikTok's code after it reads what it always did.
+ * with no register written, so TikTok's code after it reads what it always did. Once per bind:
+ * Hide inbox items and Keep unsent messages both want the rows, and either can be left out.
  */
 internal fun MutableMethod.reportMessageRow(bind: MessageRowBind) {
+    val next = implementation?.instructions?.toList()?.getOrNull(bind.padding + 1)?.getReference<MethodReference>()
+    if (next?.definingClass == MESSAGE_TIMES) return
     addInstructions(
         bind.padding + 1,
         "invoke-static { v${bind.row}, v${bind.item} }, $MESSAGE_TIMES->bound(Landroid/view/View;Ljava/lang/Object;)V",
@@ -208,8 +211,28 @@ internal fun MutableMethod.reportMessageRow(bind: MessageRowBind) {
  * the item's message's `getCreatedAt()`, or 0 for anything that isn't an item or has no message.
  */
 internal fun messageTimeBridgeBody(path: MessagePath, messageIsInterface: Boolean): String {
-    val holderCall = if (path.holderIsInterface) "invoke-interface" else "invoke-virtual"
     val timeCall = if (messageIsInterface) "invoke-interface" else "invoke-virtual"
+    return messageRead(path) + """
+        $timeCall { v0 }, ${path.message.type}->getCreatedAt()J
+        move-result-wide v0
+        return-wide v0
+        :none
+        const-wide/16 v0, 0x0
+        return-wide v0
+    """
+}
+
+/** The body of the `messageOf(Object)Object` stub (#833): the item's message itself, or null. */
+internal fun messageBridgeBody(path: MessagePath): String = messageRead(path) + """
+        return-object v0
+        :none
+        const/4 v0, 0x0
+        return-object v0
+    """
+
+/** From the item in p0 to its message in v0, or to `:none` for anything else. */
+private fun messageRead(path: MessagePath): String {
+    val holderCall = if (path.holderIsInterface) "invoke-interface" else "invoke-virtual"
     return """
         instance-of v0, p0, ${path.itemType}
         if-eqz v0, :none
@@ -221,18 +244,19 @@ internal fun messageTimeBridgeBody(path: MessagePath, messageIsInterface: Boolea
         if-eqz v0, :none
         iget-object v0, v0, ${path.message}
         if-eqz v0, :none
-        $timeCall { v0 }, ${path.message.type}->getCreatedAt()J
-        move-result-wide v0
-        return-wide v0
-        :none
-        const-wide/16 v0, 0x0
-        return-wide v0
     """
 }
 
 internal fun MutableMethod.writeMessageTimeBridge(path: MessagePath, messageIsInterface: Boolean) {
     addInstructionsWithLabels(0, messageTimeBridgeBody(path, messageIsInterface))
 }
+
+internal fun MutableMethod.writeMessageBridge(path: MessagePath) {
+    addInstructionsWithLabels(0, messageBridgeBody(path))
+}
+
+/** Whether a stub in [MESSAGE_TIMES] has its read already: both bodies start by asking what the item is. */
+internal fun Method.readsMessageItem() = implementation?.instructions?.firstOrNull()?.opcode == Opcode.INSTANCE_OF
 
 internal fun requireMessageRowBind(patch: String, method: Method, classOf: (String) -> ClassDef?): MessageRowBind =
     method.messageRowBind { hasCreatedAt(it, classOf) }
@@ -254,14 +278,22 @@ internal fun messageTimeHooks(patch: String): MessageTimeHooks {
     return MessageTimeHooks(binds, path, isInterfaceType(path.message.type, classOf))
 }
 
-/** Fills the extension's `createdAt` stub with the read of the item's send time and hooks both binds. */
+/**
+ * Fills the extension's `createdAt` and `messageOf` stubs with the reads of the item's send time
+ * and message, and hooks both binds. The second patch that asks finds it all there already.
+ */
 internal fun MessageTimeHooks.install(patch: String) {
     val extension = mutableClassDefBy(MESSAGE_TIMES)
-    val stub = extension.methods.singleOrNull { it.name == "createdAt" && it.returnType == "J" }
-        ?: throw PatchException("$patch: the extension has no createdAt to fill in.")
-    val bridge = stub.cloneMutable(additionalRegisters = 2)
-    bridge.writeMessageTimeBridge(path, messageIsInterface)
-    extension.methods.remove(stub)
-    extension.methods.add(bridge)
+    fun fill(name: String, type: String, write: MutableMethod.() -> Unit) {
+        val stub = extension.methods.singleOrNull { it.name == name && it.returnType == type }
+            ?: throw PatchException("$patch: the extension has no $name to fill in.")
+        if (stub.readsMessageItem()) return
+        val bridge = stub.cloneMutable(additionalRegisters = 2)
+        bridge.write()
+        extension.methods.remove(stub)
+        extension.methods.add(bridge)
+    }
+    fill("createdAt", "J") { writeMessageTimeBridge(path, messageIsInterface) }
+    fill("messageOf", "Ljava/lang/Object;") { writeMessageBridge(path) }
     binds.forEach { (method, bind) -> method.reportMessageRow(bind) }
 }

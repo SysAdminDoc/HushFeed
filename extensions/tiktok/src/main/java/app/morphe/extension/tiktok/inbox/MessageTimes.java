@@ -8,6 +8,7 @@ import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.ColorFilter;
 import android.graphics.Paint;
+import android.graphics.Path;
 import android.graphics.PixelFormat;
 import android.graphics.drawable.Drawable;
 import android.text.format.DateFormat;
@@ -46,6 +47,11 @@ import app.morphe.extension.tiktok.settings.Settings;
  * <p>With the switch off, or Hushfeed paused, the drawable is emptied and the padding TikTok just
  * set stays. The time follows the zone TikTok runs in, which Region spoof can set, so it agrees with
  * TikTok's own date headers in the chat.
+ *
+ * <p>The same line holds the small red bin a kept unsent message wears when {@link KeepUnsent}
+ * marks with a bin (#833). It's drawn, not added to the message's text, so nobody can type it and
+ * a photo or a sticker gets it too. Keep unsent messages is a patch of its own, and either patch
+ * hooks the rows for both.
  */
 @SuppressWarnings("unused")
 public final class MessageTimes {
@@ -54,6 +60,9 @@ public final class MessageTimes {
     /** TikTok's gray for secondary text in a chat. */
     static final int COLOR = 0xFF8A8B91;
     static final float TEXT_SP = 11f;
+    /** TikTok's own red, for the bin under a message that was unsent (#833). */
+    static final int BIN_COLOR = 0xFFFE2C55;
+    static final float BIN_DP = 11f;
 
     /**
      * A time this small is in seconds, not milliseconds (it would be a date in 1973 otherwise), and
@@ -76,7 +85,8 @@ public final class MessageTimes {
     /** Called on the main thread right after TikTok sets a message row's padding in its bind. */
     public static void bound(View row, Object item) {
         try {
-            show(row, Settings.SHOW_MESSAGE_TIMES.get() ? createdAt(item) : 0L);
+            boolean unsent = KeepUnsent.marksWithBin() && KeepUnsent.wasKept(messageOf(item));
+            show(row, Settings.SHOW_MESSAGE_TIMES.get() ? createdAt(item) : 0L, unsent);
         } catch (Throwable error) {
             // Recorded once; the row keeps what TikTok's bind set.
             HookStatus.threw(HOOK_FAMILY, "message row", error);
@@ -86,11 +96,16 @@ public final class MessageTimes {
 
     /** Shows {@code at}, a send time in milliseconds or seconds, under the row, or nothing for 0. */
     static void show(View row, long at) {
+        show(row, at, false);
+    }
+
+    /** The same, with the red bin of a message that was unsent beside the time or on its own (#833). */
+    static void show(View row, long at, boolean unsent) {
         Label label = LABELS.get(row);
         long millis = at > 0 && at < SECONDS_BELOW ? at * 1000L : at;
-        if (millis <= 0) {
+        if (millis <= 0 && !unsent) {
             // Off, or a row with no message time: TikTok's padding from this bind stays.
-            if (label != null) label.setText(null);
+            if (label != null) label.set(null, false);
             return;
         }
         if (label == null) {
@@ -98,7 +113,7 @@ public final class MessageTimes {
             row.getOverlay().add(label);
             LABELS.put(row, label);
         }
-        label.setText(format(row.getContext(), millis));
+        label.set(millis > 0 ? format(row.getContext(), millis) : null, unsent);
         // The bind set this padding a moment ago, so the room is added once per bind.
         row.setPadding(row.getPaddingLeft(), row.getPaddingTop(), row.getPaddingRight(),
                 row.getPaddingBottom() + label.lineHeight());
@@ -136,6 +151,11 @@ public final class MessageTimes {
         return 0L;
     }
 
+    /** The bound item's message, or null. Replaced by the patch with the same read, one step short of the time. */
+    private static Object messageOf(Object item) {
+        return null;
+    }
+
     /**
      * The message's bubble in the row: the widest shown part, looking inside any part that spans
      * nearly the whole row, as a layer that only handles swipes and long presses does. Null when
@@ -164,12 +184,17 @@ public final class MessageTimes {
         return null;
     }
 
-    /** The time, drawn over the row in the room under the bubble. */
+    /** The time and the bin of an unsent message, drawn over the row in the room under the bubble. */
     static final class Label extends Drawable {
         private final WeakReference<View> row;
         private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint binPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final int gap;
+        /** The bin's height and width, a little taller than wide inside it. */
+        private final float binSize;
+        private final Path bin;
         @Nullable String text;
+        boolean unsent;
 
         Label(View row) {
             this.row = new WeakReference<>(row);
@@ -177,19 +202,51 @@ public final class MessageTimes {
             paint.setTextSize(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, TEXT_SP, metrics));
             paint.setColor(COLOR);
             gap = Math.round(2 * metrics.density);
+            binSize = BIN_DP * metrics.density;
+            bin = binPath(binSize);
+            binPaint.setColor(BIN_COLOR);
             // The overlay draws within the row's bounds whatever these are.
             setBounds(0, 0, 1 << 14, 1 << 14);
         }
 
-        /** The room one line takes under the bubble. */
-        int lineHeight() {
-            Paint.FontMetricsInt metrics = paint.getFontMetricsInt();
-            return metrics.descent - metrics.ascent + gap * 2;
+        /** A bin with a handle, a lid and two slots, in a square this big. */
+        private static Path binPath(float size) {
+            float unit = size / 24f;
+            Path path = new Path();
+            path.setFillType(Path.FillType.EVEN_ODD);
+            path.addRect(9 * unit, 1 * unit, 15 * unit, 3 * unit, Path.Direction.CW);
+            path.addRect(4 * unit, 3 * unit, 20 * unit, 6 * unit, Path.Direction.CW);
+            path.moveTo(5.5f * unit, 8 * unit);
+            path.lineTo(18.5f * unit, 8 * unit);
+            path.lineTo(17.5f * unit, 23 * unit);
+            path.lineTo(6.5f * unit, 23 * unit);
+            path.close();
+            path.addRect(9 * unit, 11 * unit, 10.75f * unit, 20 * unit, Path.Direction.CW);
+            path.addRect(13.25f * unit, 11 * unit, 15 * unit, 20 * unit, Path.Direction.CW);
+            return path;
         }
 
-        void setText(@Nullable String value) {
-            if (value == null ? text == null : value.equals(text)) return;
+        /** The room one line takes under the bubble. */
+        int lineHeight() {
+            int height = unsent ? (int) Math.ceil(binSize) : 0;
+            if (text != null) {
+                Paint.FontMetricsInt metrics = paint.getFontMetricsInt();
+                height = Math.max(height, metrics.descent - metrics.ascent);
+            }
+            return height + gap * 2;
+        }
+
+        /** How wide the bin and the time are together, with a small space between them. */
+        private float width() {
+            float width = text == null ? 0f : paint.measureText(text);
+            if (!unsent) return width;
+            return text == null ? binSize : width + gap * 2 + binSize;
+        }
+
+        void set(@Nullable String value, boolean bin) {
+            if (unsent == bin && (value == null ? text == null : value.equals(text))) return;
             text = value;
+            unsent = bin;
             invalidateSelf();
             View host = row.get();
             if (host != null) host.invalidate();
@@ -218,22 +275,34 @@ public final class MessageTimes {
         @Override
         public void draw(@NonNull Canvas canvas) {
             View host = row.get();
-            if (text == null || host == null) return;
-            float width = paint.measureText(text);
-            Paint.FontMetricsInt metrics = paint.getFontMetricsInt();
+            if (host == null || (text == null && !unsent)) return;
             // The room starts where the row's content ends, above TikTok's own bottom padding.
-            float top = host.getHeight() - host.getPaddingBottom();
-            canvas.drawText(text, left(host, width), top + gap - metrics.ascent, paint);
+            float top = host.getHeight() - host.getPaddingBottom() + gap;
+            float room = lineHeight() - gap * 2;
+            float x = left(host, width());
+            if (unsent) {
+                int saved = canvas.save();
+                canvas.translate(x, top + (room - binSize) / 2f);
+                canvas.drawPath(bin, binPaint);
+                canvas.restoreToCount(saved);
+                x += binSize + gap * 2;
+            }
+            if (text == null) return;
+            Paint.FontMetricsInt metrics = paint.getFontMetricsInt();
+            float line = metrics.descent - metrics.ascent;
+            canvas.drawText(text, x, top + (room - line) / 2f - metrics.ascent, paint);
         }
 
         @Override
         public void setAlpha(int alpha) {
             paint.setAlpha(alpha);
+            binPaint.setAlpha(alpha);
         }
 
         @Override
         public void setColorFilter(@Nullable ColorFilter filter) {
             paint.setColorFilter(filter);
+            binPaint.setColorFilter(filter);
         }
 
         @Override

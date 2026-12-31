@@ -287,6 +287,77 @@ public class MessageTimesTest {
         assertEquals("an emptied label draws nothing", 0, inked(empty, 0, 0, 1000, height));
     }
 
+    /** #833: the bin of a message that was unsent sits under its bubble in red, with no time of its own needed. */
+    @Test
+    public void anUnsentMessageWearsASmallRedBinUnderItsBubble() {
+        FrameLayout row = row(1000, 200);
+        child(row, 120, 10, 620, 150);
+        MessageTimes.show(row, 0L, true);
+        MessageTimes.Label label = MessageTimes.LABELS.get(row);
+        assertNull("no time", label.text);
+        assertEquals("room for the bin alone", TIKTOK_PADDING + label.lineHeight(), row.getPaddingBottom());
+        Bitmap drawn = drawn(row, 200 + label.lineHeight());
+        int bandTop = drawn.getHeight() - row.getPaddingBottom();
+        int[] bin = redColumns(drawn);
+        assertTrue("a red bin", bin[0] <= bin[1]);
+        assertTrue("under the bubble's outer edge", bin[0] >= 120 && bin[1] <= 120 + 12 * density());
+        assertEquals("and never over the bubble", 0, inked(drawn, 0, 0, 1000, bandTop));
+
+        // Beside the time: the bin first, then the time, and only one line of room.
+        FrameLayout both = row(1000, 200);
+        child(both, 120, 10, 620, 150);
+        MessageTimes.show(both, SENT, true);
+        MessageTimes.Label shared = MessageTimes.LABELS.get(both);
+        assertNotNull(shared.text);
+        Bitmap together = drawn(both, 200 + shared.lineHeight());
+        int[] beside = redColumns(together);
+        assertEquals("the bin keeps its place", bin[0], beside[0]);
+        assertTrue("and the time follows it", inked(together, beside[1] + 1, 0, 1000, together.getHeight()) > 0);
+        assertTrue("one line for both", shared.lineHeight() < label.lineHeight() * 2);
+
+        // The row recycled for a message nobody unsent.
+        both.setPadding(0, TIKTOK_PADDING, 0, TIKTOK_PADDING);
+        MessageTimes.show(both, SENT, false);
+        int[] none = redColumns(drawn(both, 200 + shared.lineHeight()));
+        assertTrue("no bin left behind", none[0] > none[1]);
+    }
+
+    /** One of your own messages shown as theirs, or the other way round, keeps the bin inside the bubble's edge. */
+    @Test
+    public void onTheRightTheBinEndsWithTheLineUnderTheBubble() {
+        FrameLayout row = row(1000, 200);
+        child(row, 400, 10, 960, 150);
+        MessageTimes.show(row, 0L, true);
+        int[] bin = redColumns(drawn(row, 200 + MessageTimes.LABELS.get(row).lineHeight()));
+        assertTrue(bin[0] >= 960 - 12 * density() && bin[1] <= 960);
+    }
+
+    private static float density() {
+        return context().getResources().getDisplayMetrics().density;
+    }
+
+    private static Bitmap drawn(FrameLayout row, int height) {
+        // Taller by the label's room, with the bubble left where the test put it.
+        row.setBottom(height);
+        Bitmap bitmap = Bitmap.createBitmap(row.getWidth(), height, Bitmap.Config.ARGB_8888);
+        row.draw(new Canvas(bitmap));
+        return bitmap;
+    }
+
+    /** The first and last column with a pixel of the bin's red in it, or a first past the last with none. */
+    private static int[] redColumns(Bitmap bitmap) {
+        int first = bitmap.getWidth();
+        int last = -1;
+        for (int x = 0; x < bitmap.getWidth(); x++) {
+            for (int y = 0; y < bitmap.getHeight(); y++) {
+                if (bitmap.getPixel(x, y) != MessageTimes.BIN_COLOR) continue;
+                first = Math.min(first, x);
+                last = x;
+            }
+        }
+        return new int[] {first, last};
+    }
+
     private static int inked(Bitmap bitmap, int left, int top, int right, int bottom) {
         int count = 0;
         for (int y = Math.max(0, top); y < Math.min(bitmap.getHeight(), bottom); y++) {

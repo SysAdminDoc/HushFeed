@@ -11,6 +11,7 @@ import app.morphe.patcher.patch.classDefForEach
 import app.morphe.patcher.patch.mutableClassDefBy
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.patch.PatchException
+import app.morphe.patcher.patch.packageMetadata
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.patches.shared.compat.AppCompatibilities
 import app.morphe.patches.tiktok.interaction.downloads.DmMediaActions
@@ -21,6 +22,7 @@ import app.morphe.patches.tiktok.misc.extension.sharedExtensionPatch
 import app.morphe.patches.tiktok.misc.settings.SettingsStatusLoadFingerprint
 import app.morphe.patches.tiktok.misc.settings.configurableBytecodePatch as bytecodePatch
 import app.morphe.patches.tiktok.misc.settings.settingsPatch
+import app.morphe.patches.tiktok.misc.theme.declaredVersions
 import app.morphe.patches.tiktok.shared.callThroughLocals
 import app.morphe.patches.tiktok.shared.guardAtEntry
 import app.morphe.patches.tiktok.shared.objectIn
@@ -239,6 +241,16 @@ val keepUnsentMessagesPatch = bytecodePatch(
     compatibleWith(*AppCompatibilities.tiktok())
 
     execute {
+        // The chat's message rows, for the bin under a kept message (#833), held to each declared
+        // build by MessageTimesAnchorsTest. Without them the mark stays the word in the text.
+        val messageRows = try {
+            messageTimeHooks(KEEP_UNSENT_PATCH)
+        } catch (problem: Exception) {
+            if (packageMetadata.versionName in declaredVersions()) throw problem
+            println("[$KEEP_UNSENT_PATCH] Left out the bin under a kept message on ${packageMetadata.versionName}: ${problem.message}")
+            null
+        }
+
         // 1. The recall itself: ask before it is applied, and leave as if it had been.
         RecallApplyFingerprint.method.apply {
             // The question writes v0 for its answer, and bringing p3 and p4 within reach takes two more locals.
@@ -399,5 +411,13 @@ val keepUnsentMessagesPatch = bytecodePatch(
             "invoke-static {}, " +
                 "Lapp/morphe/extension/tiktok/settings/SettingsStatus;->enableKeepUnsent()V",
         )
+        if (messageRows != null) {
+            messageRows.install(KEEP_UNSENT_PATCH)
+            SettingsStatusLoadFingerprint.method.addInstruction(
+                0,
+                "invoke-static {}, " +
+                    "Lapp/morphe/extension/tiktok/settings/SettingsStatus;->enableKeptBin()V",
+            )
+        }
     }
 }

@@ -791,12 +791,15 @@ public final class InboxPreferenceCategory extends ConditionalPreferenceCategory
                         + "from the rest.",
                 Settings.MARK_KEPT_UNSENT_MESSAGES
         ));
-        addPreference(new TogglePreference(
-                context,
-                "Mark with a bin instead",
-                "A kept message ends with a small bin instead of the word (unsent), so it takes less room.",
-                Settings.MARK_KEPT_UNSENT_WITH_BIN
-        ));
+        if (SettingsStatus.keptBinEnabled) {
+            addPreference(new TogglePreference(
+                    context,
+                    "Mark with a bin instead",
+                    "A small red bin sits under a kept message instead, photos and stickers included, "
+                            + "and its text stays as it was sent.",
+                    Settings.MARK_KEPT_UNSENT_WITH_BIN
+            ));
+        }
         addPreference(new ClearKeptMessagesPreference(context, refresh));
         TogglePreference edits = new TogglePreference(
                 context,

@@ -8,6 +8,7 @@ import static org.junit.Assert.assertTrue;
 import app.morphe.extension.tiktok.SettingsContextRule;
 import app.morphe.extension.tiktok.SignedInUser;
 import app.morphe.extension.tiktok.settings.Settings;
+import app.morphe.extension.tiktok.settings.SettingsStatus;
 
 import org.junit.After;
 import org.junit.Before;
@@ -202,25 +203,36 @@ public class KeepUnsentTest {
         assertEquals(null, KeepUnsent.markContent(new FakeMessage(5001), null));
     }
 
-    /** #833: the long "(unsent)" crowds a short message, so the mark can be a small bin instead. */
-    @Test public void theMarkCanBeASmallBinInsteadOfTheWord() throws Exception {
+    /** #833: with the bin picked nothing is added to the text, which anyone could type. The row draws the bin. */
+    @Test public void theBinLeavesTheMessagesTextAsItWasSent() throws Exception {
         Settings.KEEP_UNSENT_MESSAGES.save(true);
         KeepUnsent.shouldKeep(null, "5001", "2000", null, 7);
+        String content = "{\"text\":\"ok\"}";
+        String word = "{\"text\":\"ok  (unsent)\"}";
+        boolean hooked = SettingsStatus.keptBinEnabled;
         try {
+            SettingsStatus.keptBinEnabled = true;
             Settings.MARK_KEPT_UNSENT_WITH_BIN.save(true);
-            String marked = KeepUnsent.markContent(new FakeMessage(5001), "{\"text\":\"ok\"}");
-            assertEquals("ok" + KeepUnsent.BIN, new org.json.JSONObject(marked).optString("text"));
-            assertEquals(" ", KeepUnsent.BIN.substring(0, 1));
-            assertEquals(0x1F5D1, KeepUnsent.BIN.codePointAt(1));
-            // A redraw doesn't add a second bin, and a message marked before the switch keeps one mark.
-            assertEquals(marked, KeepUnsent.markContent(new FakeMessage(5001), marked));
-            String word = "{\"text\":\"ok  (unsent)\"}";
-            assertEquals(word, KeepUnsent.markContent(new FakeMessage(5001), word));
+            assertTrue(KeepUnsent.marksWithBin());
+            assertEquals(content, KeepUnsent.markContent(new FakeMessage(5001), content));
+            assertTrue("the row's message is known by its id", KeepUnsent.wasKept(new FakeMessage(5001)));
+            assertFalse(KeepUnsent.wasKept(new FakeMessage(5002)));
+            assertFalse("a row with no message", KeepUnsent.wasKept(null));
 
+            // A build whose chat rows couldn't be hooked draws no bin, so the word stays.
+            SettingsStatus.keptBinEnabled = false;
+            assertFalse(KeepUnsent.marksWithBin());
+            assertEquals(word, KeepUnsent.markContent(new FakeMessage(5001), content));
+
+            SettingsStatus.keptBinEnabled = true;
             Settings.MARK_KEPT_UNSENT_WITH_BIN.save(false);
-            assertEquals("{\"text\":\"ok  (unsent)\"}", KeepUnsent.markContent(new FakeMessage(5001), "{\"text\":\"ok\"}"));
+            assertEquals(word, KeepUnsent.markContent(new FakeMessage(5001), content));
+            Settings.MARK_KEPT_UNSENT_WITH_BIN.save(true);
+            Settings.MARK_KEPT_UNSENT_MESSAGES.save(false);
+            assertFalse("no mark at all", KeepUnsent.marksWithBin());
         } finally {
             Settings.MARK_KEPT_UNSENT_WITH_BIN.save(false);
+            SettingsStatus.keptBinEnabled = hooked;
         }
     }
 

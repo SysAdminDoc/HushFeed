@@ -165,6 +165,12 @@ public final class InterfacePreferenceCategory extends ConditionalPreferenceCate
                     new String[]{VideoOverlayHider.VIDEO_BUTTONS_RIGHT, VideoOverlayHider.VIDEO_BUTTONS_LEFT,
                             VideoOverlayHider.VIDEO_BUTTONS_BELOW, VideoOverlayHider.VIDEO_BUTTONS_HIDDEN})
                     .withNote("Where the video buttons sit on the main feed."));
+            addPreference(new TogglePreference(
+                    context,
+                    "Move them on opened videos too",
+                    "A video you open from a profile, your favorites or a message has its buttons in the same place as on the feed.",
+                    Settings.VIDEO_BUTTONS_ON_OPENED
+            ));
             // Nothing past 1.25x. The right column has no room between its slots, so a glyph
             // grown by more than a quarter lands on the count under it or the button above it
             // (S22, 2026-09-17); 1.5x and 2x were offered before that was measured. Smaller ones

@@ -762,6 +762,7 @@
       "burn_in_guard_level",
       "hide_share_guide",
       "hide_rail_follow",
+      "video_buttons_on_opened",
       "video_buttons_place",
       "hide_rail_like",
       "hide_rail_comments",
@@ -7441,6 +7442,12 @@
       "key": "video_button_size",
       "type": "string",
       "default": "48"
+    },
+    "video_buttons_on_opened": {
+      "field": "VIDEO_BUTTONS_ON_OPENED",
+      "key": "video_buttons_on_opened",
+      "type": "boolean",
+      "default": false
     },
     "video_buttons_over_rail": {
       "field": "VIDEO_BUTTONS_OVER_RAIL",

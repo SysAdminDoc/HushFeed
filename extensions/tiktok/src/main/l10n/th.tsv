@@ -5032,3 +5032,5 @@ Restart to use @%1$s's settings	รีสตาร์ทเพื่อใช้
 Restart to use this account's settings	รีสตาร์ทเพื่อใช้การตั้งค่าของบัญชีนี้
 # context: The same button when the restart loads the shared settings
 Restart to use the shared settings	รีสตาร์ทเพื่อใช้การตั้งค่าที่ใช้ร่วมกัน
+# context: Note under Sort loaded videos on profile grids in TikTok Lite, whose grid has no automatic loading or grid button
+Sorts the videos a profile grid has loaded, with pinned videos first. Videos that load as you scroll are sorted in with the rest.	จัดเรียงวิดีโอที่ตารางโปรไฟล์โหลดมาแล้ว โดยแสดงวิดีโอที่ปักหมุดไว้ก่อน วิดีโอที่โหลดเพิ่มขณะเลื่อนจะถูกจัดเรียงรวมกับวิดีโออื่น

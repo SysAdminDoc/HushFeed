@@ -47,6 +47,7 @@ import app.morphe.extension.shared.settings.Setting;
 import app.morphe.extension.shared.settings.StringSetting;
 import app.morphe.extension.tiktok.blockauthor.Reflect;
 import app.morphe.extension.tiktok.download.GridPicker;
+import app.morphe.extension.tiktok.feedfilter.VideoStats;
 import app.morphe.extension.tiktok.privacy.QuickRemove;
 import app.morphe.extension.tiktok.settings.L10n;
 import app.morphe.extension.tiktok.settings.Settings;
@@ -410,6 +411,35 @@ public final class GridSort {
             SavedVideoMemory.listIn(adapter, list, true);
         }
         return out;
+    }
+
+    /**
+     * TikTok Lite's profile list setter (#860), with the whole list a Lite profile list is about to
+     * show, each new page included: the list it should show. Lite's lists of every kind share the
+     * setter, so only an adapter that handed its tab over as it was built ({@link #tab}), a profile
+     * grid's, is sorted, by the order its tab follows. Its videos are sorted among themselves the
+     * way a TikTok grid's are, and every other row (Lite's drafts and story tiles) keeps its place.
+     * Lite's grid has none of TikTok's page loading, chip or video page order: this sorts what's loaded.
+     */
+    public static List<?> liteData(Object adapter, List<?> list) {
+        if (list == null || list.size() < 2 || tabOf(adapter) == Integer.MIN_VALUE) return list;
+        try {
+            String chosen = orderFor(adapter);
+            HookStatus.bound("profile grid sort", OFF.equals(chosen) ? "order left" : "order sorted");
+            List<Object> videos = new ArrayList<>(list.size());
+            for (Object item : list) {
+                if (item instanceof Aweme) videos.add(item);
+            }
+            List<?> order = sorted(videos, chosen);
+            if (order == videos) return list;
+            List<Object> out = new ArrayList<>(list.size());
+            int next = 0;
+            for (Object item : list) out.add(item instanceof Aweme ? order.get(next++) : item);
+            return out;
+        } catch (Throwable ex) {
+            Logger.printException(() -> "Could not sort a TikTok Lite grid", ex);
+            return list;
+        }
     }
 
     /**
@@ -1708,16 +1738,17 @@ public final class GridSort {
         return GridVideoLength.lengthMs(postOf(item));
     }
 
+    /** Through VideoStats, since TikTok Lite's AwemeStatistics keeps its counts in fields only (#860). */
     static long views(Object item) {
         Aweme post = postOf(item);
         AwemeStatistics statistics = post == null ? null : post.getStatistics();
-        return statistics == null ? 0 : statistics.getPlayCount();
+        return statistics == null ? 0 : VideoStats.plays(statistics);
     }
 
     static long likes(Object item) {
         Aweme post = postOf(item);
         AwemeStatistics statistics = post == null ? null : post.getStatistics();
-        return statistics == null ? 0 : statistics.getDiggCount();
+        return statistics == null ? 0 : VideoStats.likes(statistics);
     }
 
     static void resetForTests() {

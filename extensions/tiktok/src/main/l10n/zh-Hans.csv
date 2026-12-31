@@ -4346,3 +4346,4 @@ Couldn't save this account's settings. Try again.,无法保存此账号的设置
 Restart to use @%1$s's settings,重新启动以使用 @%1$s 的设置
 Restart to use this account's settings,重新启动以使用此账号的设置
 Restart to use the shared settings,重新启动以使用共享设置
+"Sorts the videos a profile grid has loaded, with pinned videos first. Videos that load as you scroll are sorted in with the rest.","对个人资料网格已加载的视频排序，置顶视频排在最前。滚动时加载的视频也会一起排序."

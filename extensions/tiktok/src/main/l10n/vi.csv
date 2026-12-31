@@ -4346,3 +4346,4 @@ Couldn't save this account's settings. Try again.,Không thể lưu cài đặt 
 Restart to use @%1$s's settings,Khởi động lại để dùng cài đặt của @%1$s
 Restart to use this account's settings,Khởi động lại để dùng cài đặt của tài khoản này
 Restart to use the shared settings,Khởi động lại để dùng cài đặt chung
+"Sorts the videos a profile grid has loaded, with pinned videos first. Videos that load as you scroll are sorted in with the rest.","Sắp xếp các video mà lưới trang cá nhân đã tải, với các video được ghim ở đầu. Video tải thêm khi bạn cuộn cũng được sắp xếp cùng những video khác."

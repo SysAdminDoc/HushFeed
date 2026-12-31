@@ -5029,3 +5029,5 @@ Restart to use @%1$s's settings	Reinicia para usar los ajustes de @%1$s
 Restart to use this account's settings	Reinicia para usar los ajustes de esta cuenta
 # context: The same button when the restart loads the shared settings
 Restart to use the shared settings	Reinicia para usar los ajustes compartidos
+# context: Note under Sort loaded videos on profile grids in TikTok Lite, whose grid has no automatic loading or grid button
+Sorts the videos a profile grid has loaded, with pinned videos first. Videos that load as you scroll are sorted in with the rest.	Ordena los vídeos que ha cargado la cuadrícula de un perfil, con los vídeos fijados primero. Los vídeos que se cargan al desplazarte se ordenan con el resto.

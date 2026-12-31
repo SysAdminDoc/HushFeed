@@ -3367,6 +3367,7 @@ Sort pinned videos with the rest,Sort pinned videos with the rest
 Sort the circles in the Inbox and the Following feed by each account's latest story. Your circle and LIVEs stay in place.,Sort the circles in the Inbox and the Following feed by each account's latest story. Your circle and LIVEs stay in place.
 Sort this grid,Sort this grid
 "Sorts a profile or Liked grid with pinned videos first. While an order is on, the grid keeps loading by itself up to %1$s videos, so the order covers more than the first screen. A button in the grid's top corner changes the order right there.","Sorts a profile or Liked grid with pinned videos first. While an order is on, the grid keeps loading by itself up to %1$s videos, so the order covers more than the first screen. A button in the grid's top corner changes the order right there."
+"Sorts the videos a profile grid has loaded, with pinned videos first. Videos that load as you scroll are sorted in with the rest.","Sorts the videos a profile grid has loaded, with pinned videos first. Videos that load as you scroll are sorted in with the rest."
 "Sorts the videos on a sound's page the same way, loading up to %1$s of them while an order is on.","Sorts the videos on a sound's page the same way, loading up to %1$s of them while an order is on."
 Sound,Sound
 "Sound IDs saved by the player's sound button, separated by commas. Remove one to unblock it.","Sound IDs saved by the player's sound button, separated by commas. Remove one to unblock it."

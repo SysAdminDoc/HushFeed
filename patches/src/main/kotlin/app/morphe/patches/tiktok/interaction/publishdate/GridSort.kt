@@ -517,6 +517,126 @@ internal fun hookGridSort(versionName: String): Boolean {
     return true
 }
 
+private const val LITE_PROFILE_VIEW_MODEL = "Lcom/ss/android/ugc/aweme/profile/tab/ProfileAwemeViewModel;"
+private const val LITE_BASE_PROFILE_VIEW_MODEL = "Lcom/ss/android/ugc/aweme/profile/tab/BaseProfileViewModel;"
+
+/**
+ * TikTok Lite's profile list adapter's list setter (`LX/IYL;->LILLZLZ` on 47.8.2), #860: the
+ * `(list, ..., source, ...)` method every Lite profile list goes through, its whole list each time
+ * with each new page added. It adds a footer row and hands the list to the adapter's differ. The
+ * one method of that shape naming the restricted mode footer's source.
+ */
+internal object LiteGridListFingerprint : Fingerprint(
+    returnType = "V",
+    parameters = listOf("Ljava/util/List;", "Z", "Z", "Ljava/lang/String;", "Z"),
+    strings = listOf("content_classification_restricted_mode_parent"),
+    custom = { method, _ -> !AccessFlags.STATIC.isSet(method.accessFlags) },
+)
+
+/**
+ * TikTok Lite's profile grid adapter's constructor (`LX/JWG` on 47.8.2), #860, the one taking the
+ * profile tab's view model and a flag. Its class extends [LiteGridListFingerprint]'s. Lite's other
+ * lists on that base (sounds, albums, collections, offline videos) take other view models.
+ */
+internal object LiteGridAdapterInitFingerprint : Fingerprint(
+    name = "<init>",
+    returnType = "V",
+    parameters = listOf(LITE_PROFILE_VIEW_MODEL, "Z"),
+)
+
+/** The profile tab view model's constructor, which keeps TikTok's number for the tab (0 posts, 1 Liked). */
+internal object LiteProfileTabFingerprint : Fingerprint(
+    definingClass = LITE_BASE_PROFILE_VIEW_MODEL,
+    name = "<init>",
+    returnType = "V",
+    parameters = listOf("I"),
+)
+
+/**
+ * Sorts the videos TikTok Lite's profile grids have loaded (#860) with the extension's grid sort.
+ * Lite has none of the anchors [hookGridSort] reads. Its grid adapter hands its tab number over as
+ * it's built, read from the view model it's built with, and the list setter its base class shares
+ * with Lite's other lists puts each list through the extension at its first instruction, before
+ * the footer row goes on. The extension sorts only adapters that handed a tab over. Says whether
+ * both went in; on a build that moved them the grid keeps Lite's order and the row stays hidden.
+ */
+internal fun hookLiteGridSort(): Boolean {
+    val list = LiteGridListFingerprint.methodOrNull
+    val init = LiteGridAdapterInitFingerprint.methodOrNull
+    val tabInit = LiteProfileTabFingerprint.methodOrNull
+    if (list == null || init == null || tabInit == null) {
+        println("[$PATCH] Left out the grid sort on TikTok Lite: no profile grid adapter, list setter or tab view model found.")
+        return false
+    }
+    val site = try {
+        planLiteGridSort(list, init, classDefByOrNull(init.definingClass)?.superclass, tabInit)
+    } catch (ex: PatchException) {
+        println("[$PATCH] ${ex.message?.removePrefix("$PATCH: ")} The grid on TikTok Lite keeps Lite's order.")
+        return false
+    }
+    site.hook()
+    return true
+}
+
+/** Where the Lite grid sort goes: [list] gets the extension call, [init] hands over [tab]'s value. */
+internal class LiteGridSortSite(val list: MutableMethod, val init: MutableMethod, val tab: FieldReference)
+
+/**
+ * Checks the three Lite anchors fit together before anything is written: the adapter extends the
+ * list setter's class ([adapterSuperclass]), the view model's constructor keeps the tab in one
+ * field, the adapter's constructor has a local to read it into and a `this` a short invoke can
+ * name and never writes its view model, and nothing jumps to the list setter's first instruction.
+ */
+internal fun planLiteGridSort(list: MutableMethod, init: MutableMethod, adapterSuperclass: String?, tabInit: Method): LiteGridSortSite {
+    if (adapterSuperclass != list.definingClass) {
+        throw PatchException("$PATCH: TikTok Lite's profile grid adapter doesn't extend the list setter's class.")
+    }
+    val tab = gridTabField(tabInit)
+        ?: throw PatchException("$PATCH: TikTok Lite's profile view model keeps no tab number.")
+    val code = init.implementation ?: throw PatchException("$PATCH: TikTok Lite's profile grid adapter has no constructor code.")
+    val self = code.registerCount - (1 + init.parameterTypes.sumOf(::registerSize))
+    val viewModel = self + 1
+    val writesViewModel = code.instructions.any {
+        it.opcode.setsRegister() && (it as? OneRegisterInstruction)?.registerA == viewModel
+    }
+    // v0, `this` and the view model all go in four-bit forms.
+    if (self < 1 || viewModel > 15 || writesViewModel) {
+        throw PatchException("$PATCH: TikTok Lite's profile grid adapter's constructor has no room for the hook.")
+    }
+    if (list.implementation!!.instructions.first().location.labels.isNotEmpty()) {
+        throw PatchException("$PATCH: something jumps to the start of TikTok Lite's list setter.")
+    }
+    return LiteGridSortSite(list, init, tab)
+}
+
+/**
+ * The tab is read into the adapter constructor's one local before each of its returns, past its
+ * own writes, and the list goes through the extension at the setter's first instruction, where
+ * `p1` is still the list it was given.
+ */
+internal fun LiteGridSortSite.hook() {
+    init.implementation!!.instructions.withIndex()
+        .filter { it.value.opcode == Opcode.RETURN_VOID }
+        .map { it.index }
+        .reversed()
+        .forEach { index ->
+            init.addInstructionsAtControlFlowLabel(
+                index,
+                """
+                    iget v0, p1, ${tab.definingClass}->${tab.name}:${tab.type}
+                    invoke-static { p0, v0 }, $GRID_SORT->tab(Ljava/lang/Object;I)V
+                """,
+            )
+        }
+    list.addInstructions(
+        0,
+        """
+            invoke-static/range { p0 .. p1 }, $GRID_SORT->liteData(Ljava/lang/Object;Ljava/util/List;)Ljava/util/List;
+            move-result-object p1
+        """,
+    )
+}
+
 /**
  * The string only the detail pages' grid adapter logs under. A sound's page, a hashtag's and an
  * effect's all draw their videos through it.

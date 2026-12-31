@@ -5029,3 +5029,5 @@ Restart to use @%1$s's settings	@%1$s ayarlarından istifadə etmək üçün yen
 Restart to use this account's settings	Bu hesabın ayarlarından istifadə etmək üçün yenidən başladın
 # context: The same button when the restart loads the shared settings
 Restart to use the shared settings	Ümumi ayarlardan istifadə etmək üçün yenidən başladın
+# context: Note under Sort loaded videos on profile grids in TikTok Lite, whose grid has no automatic loading or grid button
+Sorts the videos a profile grid has loaded, with pinned videos first. Videos that load as you scroll are sorted in with the rest.	Profil şəbəkəsinin yüklədiyi videoları sıralayır, sancılmış videolar əvvəldə qalır. Sürüşdürdükcə yüklənən videolar da qalanları ilə birlikdə sıralanır.

@@ -4348,3 +4348,4 @@ Couldn't save this account's settings. Try again.,Tidak bisa menyimpan pengatura
 Restart to use @%1$s's settings,Mulai ulang untuk memakai pengaturan @%1$s
 Restart to use this account's settings,Mulai ulang untuk memakai pengaturan akun ini
 Restart to use the shared settings,Mulai ulang untuk memakai pengaturan bersama
+"Sorts the videos a profile grid has loaded, with pinned videos first. Videos that load as you scroll are sorted in with the rest.","Mengurutkan video yang sudah dimuat di kisi profil, dan video yang disematkan tetap di depan. Video yang dimuat saat Anda menggulir ikut diurutkan bersama yang lain."

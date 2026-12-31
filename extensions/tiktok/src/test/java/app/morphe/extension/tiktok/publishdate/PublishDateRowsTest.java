@@ -42,6 +42,7 @@ public class PublishDateRowsTest {
         SettingsStatus.alwaysShowPublishDateEnabled = false;
         SettingsStatus.publishDateGridsEnabled = false;
         SettingsStatus.liteGridDatesEnabled = false;
+        SettingsStatus.liteGridSortEnabled = false;
         SettingsStatus.publishDateEverywhereEnabled = false;
         Settings.ALWAYS_SHOW_PUBLISH_DATE.resetToDefault();
         Settings.PUBLISH_DATE_DAY_FIRST.resetToDefault();
@@ -117,6 +118,18 @@ public class PublishDateRowsTest {
             assertNull(lite.findPreference(Settings.ROUNDED_GRID_CORNERS.key));
             assertNull(lite.findPreference(Settings.GRID_CORNER_RADIUS.key));
             assertNull(lite.findPreference(Settings.GRID_GAP.key));
+            assertNull(lite.findPreference(Settings.PROFILE_GRID_SORT.key));
+
+            // Lite's grid sort (#860) brings the order and pinned rows, and none of TikTok's other grids.
+            SettingsStatus.liteGridSortEnabled = true;
+            PreferenceScreen liteSort = activity.getPreferenceManager().createPreferenceScreen(activity);
+            new InterfacePreferenceCategory(activity, liteSort);
+            assertNotNull(liteSort.findPreference(Settings.PROFILE_GRID_SORT.key));
+            assertNotNull(liteSort.findPreference(Settings.SORT_PINNED_WITH_REST.key));
+            assertNull(liteSort.findPreference(Settings.LIKED_GRID_SORT.key));
+            assertNull(liteSort.findPreference(Settings.GRID_POSITION_CONTROLS.key));
+            assertNull(liteSort.findPreference(Settings.ROUNDED_GRID_CORNERS.key));
+            SettingsStatus.liteGridSortEnabled = false;
             SettingsStatus.liteGridDatesEnabled = false;
 
             SettingsStatus.publishDateGridsEnabled = true;

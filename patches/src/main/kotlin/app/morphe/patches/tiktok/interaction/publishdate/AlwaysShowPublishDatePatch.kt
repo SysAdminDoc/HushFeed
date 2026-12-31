@@ -66,6 +66,13 @@ val alwaysShowPublishDatePatch = bytecodePatch(
             showPublishDateOnLite()
             // Lite's grid dates can be written the way its author row writes its own (#588).
             fillTikTokDateStub(liteAuthorRow().tikTokDateWriter())
+            // Lite's grids sort their loaded videos through their own adapter (#860).
+            if (hookLiteGridSort()) {
+                SettingsStatusLoadFingerprint.method.addInstruction(
+                    0,
+                    "invoke-static {}, Lapp/morphe/extension/tiktok/settings/SettingsStatus;->enableLiteGridSort()V",
+                )
+            }
             return@execute
         }
 

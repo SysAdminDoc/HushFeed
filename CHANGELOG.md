@@ -11,6 +11,7 @@ Every Hushfeed release, newest first.
 * `Separate settings for @name` gives a TikTok account its own Hushfeed settings. Turn it on in Hushfeed settings > Backup and restore and the account starts from what's set now, while your other accounts keep the shared settings. After you switch accounts in TikTok, the green restart button says whose settings the restart loads. Safe mode and Pause stay the same for every account (#864).
 * `Hide stories tray` works in TikTok Lite's Inbox now. Turn it on in Hushfeed settings > Inbox and the row of story circles folds away (#860).
 * `Playback quality` works in TikTok Lite now. Pick Highest, a size like 720p or a lighter one for mobile data, set a bitrate limit, or let the phone's video decoder run from the first video, all in Hushfeed settings > Playback (#860).
+* `Sort loaded videos on profile grids` works in TikTok Lite now. Pick Newest first, Most viewed first or another order in Hushfeed settings > Feed screen and the videos a profile has loaded line up that way, more of them as you scroll. Your drafts and story tiles stay where Lite put them (#860).
 * `My profile photo on this phone` takes an animated GIF or WebP now, and it moves on your phone (Android 9 and up, with animations turned on). Like a still one it's never uploaded, so everyone else still sees your real photo (Discussion #816).
 
 ### Bug Fixes

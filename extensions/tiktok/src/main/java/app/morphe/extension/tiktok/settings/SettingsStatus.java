@@ -745,6 +745,16 @@ public class SettingsStatus {
     }
 
     /**
+     * Always show publish date hooked TikTok Lite's own profile grid adapter to sort its loaded
+     * videos (#860), without TikTok's page loading, grid button and other grids.
+     */
+    public static boolean liteGridSortEnabled = false;
+
+    public static void enableLiteGridSort() {
+        liteGridSortEnabled = true;
+    }
+
+    /**
      * Downloads hooked TikTok Lite's readers of a video's download permissions (#588). Lite saves
      * with its own downloader, so of the Downloads page only Remove watermark reaches it.
      */

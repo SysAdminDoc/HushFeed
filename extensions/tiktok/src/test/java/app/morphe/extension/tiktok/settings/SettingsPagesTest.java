@@ -3487,6 +3487,23 @@ assertEquals(View.LAYOUT_DIRECTION_RTL, configuration.getLayoutDirection());
         }
     }
 
+    /** #860: TikTok Lite's Feed screen has the two text sizes, and none of TikTok's color, backdrop or name rows. */
+    @Test public void liteFeedScreenHasTheTwoTextSizesOnly() throws Exception {
+        for (Field field : statuses.keySet()) field.setBoolean(null, false);
+        SettingsStatus.liteFeedTextSizeEnabled = true;
+        try (var owner = Robolectric.buildActivity(PageActivity.class).setup().visible()) {
+            Activity activity = owner.get();
+            Utils.setContext(activity);
+            TikTokPreferenceFragment page = attachSection(activity, "INTERFACE");
+            assertNotNull(page.findPreference(Settings.FEED_DESCRIPTION_TEXT_SIZE.key));
+            assertNotNull(page.findPreference(Settings.FEED_AUTHOR_TEXT_SIZE.key));
+            for (String tikTokOnly : new String[]{Settings.FEED_TEXT_COLOR.key, Settings.FEED_TEXT_BACKDROP.key,
+                    Settings.HIDE_FEED_AUTHOR.key}) {
+                assertNull(tikTokOnly + " is TikTok's only", page.findPreference(tikTokOnly));
+            }
+        }
+    }
+
     /** A greyed number row puts the note on its own line; it ran into "Current: Off" before. */
     @Test public void aGreyedNumberRowPutsTheNoteOnALineOfItsOwn() throws Exception {
         boolean autoAdvance = SettingsStatus.autoAdvanceEnabled;

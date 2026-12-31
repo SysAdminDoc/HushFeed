@@ -459,6 +459,7 @@ public final class FeedTextSize {
                 if (view != null && view.isAttachedToWindow()) refresh(owner, state, view);
             }
             LandscapeDescription.refresh();
+            LiteFeedTextSize.onSettingChanged();
         });
     }
 

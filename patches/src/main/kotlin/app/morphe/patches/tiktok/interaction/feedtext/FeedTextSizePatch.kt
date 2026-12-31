@@ -16,6 +16,8 @@ import app.morphe.patches.tiktok.misc.extension.sharedExtensionPatch
 import app.morphe.patches.tiktok.misc.inbox.MainActivityOnCreateFingerprint
 import app.morphe.patches.tiktok.misc.settings.SettingsStatusLoadFingerprint
 import app.morphe.patches.tiktok.misc.settings.settingsPatch
+import app.morphe.patches.tiktok.misc.settings.isTikTokLite
+import app.morphe.patcher.patch.packageMetadata
 import app.morphe.util.addInstruction
 import app.morphe.util.addInstructions
 import app.morphe.util.addInstructionsAtControlFlowLabel
@@ -159,12 +161,19 @@ val feedTextSizePatch = bytecodePatch(
     name = "Feed text sizes",
     description = "Lets you make video descriptions, creator names and post dates bigger or smaller, " +
         "or give them a color and a backdrop, so they're easier to read. Starts off. " +
-        "Pick them in Hushfeed settings > Feed screen.",
+        "Pick them in Hushfeed settings > Feed screen. TikTok Lite gets the description and name sizes.",
 ) {
     category("Interface")
-    compatibleWith(*AppCompatibilities.tiktok())
+    compatibleWith(*AppCompatibilities.tiktokAndLite())
     dependsOn(settingsPatch, sharedExtensionPatch)
     execute {
+        // TikTok Lite (#860) has its own caption and author row, and only the two sizes.
+        if (isTikTokLite(packageMetadata.packageName)) {
+            installLiteFeedText()
+            SettingsStatusLoadFingerprint.method.addInstruction(0,
+                "invoke-static {}, Lapp/morphe/extension/tiktok/settings/SettingsStatus;->enableLiteFeedTextSize()V")
+            return@execute
+        }
         val windows = listOf(MainActivityOnCreateFingerprint.method, DetailActivityOnCreateFingerprint.method)
         installFeedText()
         SettingsStatusLoadFingerprint.method.addInstruction(0,

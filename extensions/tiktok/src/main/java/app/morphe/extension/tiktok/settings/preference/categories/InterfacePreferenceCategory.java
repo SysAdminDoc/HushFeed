@@ -56,6 +56,7 @@ public final class InterfacePreferenceCategory extends ConditionalPreferenceCate
                 || SettingsStatus.liteFeedOverlaysEnabled
                 || SettingsStatus.musicDiscSpinEnabled
                 || SettingsStatus.feedTextSizeEnabled
+                || SettingsStatus.liteFeedTextSizeEnabled
                 || SettingsStatus.hideCaptionExtrasEnabled
                 || SettingsStatus.hideFeedFollowButtonEnabled
                 || SettingsStatus.hideFeedSaveButtonEnabled
@@ -398,12 +399,14 @@ public final class InterfacePreferenceCategory extends ConditionalPreferenceCate
                 || SettingsStatus.authorRegionEnabled
                 || SettingsStatus.engagementRateEnabled
                 || SettingsStatus.feedTextSizeEnabled
+                || SettingsStatus.liteFeedTextSizeEnabled
                 || SettingsStatus.hideCaptionExtrasEnabled
                 || SettingsStatus.videoOverlaysEnabled
                 || SettingsStatus.liteFeedOverlaysEnabled;
         if (!any) return;
         addPreference(new SectionHeadingPreference(context, "Video info"));
-        if (SettingsStatus.feedTextSizeEnabled) {
+        // TikTok Lite (#860) gets the two sizes, and none of the color, backdrop or name rows.
+        if (SettingsStatus.feedTextSizeEnabled || SettingsStatus.liteFeedTextSizeEnabled) {
             NumberInputPreference descriptionSize = new NumberInputPreference(context, "Description text size",
                     L10n.f(context, "Use 0 for TikTok's size, or %1$d to %2$d. Sizes the description below the author's name and keeps Android's font scaling.",
                             FeedTextSize.MIN_TEXT_SIZE, FeedTextSize.MAX_TEXT_SIZE),
@@ -420,6 +423,8 @@ public final class InterfacePreferenceCategory extends ConditionalPreferenceCate
             };
             authorSize.zeroMeans("TikTok's size");
             addPreference(authorSize);
+        }
+        if (SettingsStatus.feedTextSizeEnabled) {
             addPreference(new ChoicePreference(context, "Video text color", Settings.FEED_TEXT_COLOR,
                     new String[]{"TikTok's color", "White", "Light gray", "Gray", "Black", "Yellow"},
                     new String[]{"off", "white", "light_gray", "gray", "black", "yellow"})

@@ -209,6 +209,19 @@ internal object NpthSecondInitTaskFingerprint : Fingerprint(
 )
 
 /**
+ * The job that uploads the heap dumps TikTok's memory monitor writes to files/liko. Its start
+ * hands the job to an upload thread and answers true. The job can't be switched off in the
+ * manifest, since TikTok schedules it by name and JobScheduler.schedule throws for a disabled
+ * service (48.4.2 `LX/0sZe;->LIZ()V`). Lite 47.8.2, which this patch doesn't target, has no such job.
+ */
+internal object HprofUploadJobStartFingerprint : Fingerprint(
+    definingClass = "Lcom/bytedance/memdump/upload/HprofUploadJobService;",
+    name = "onStartJob",
+    returnType = "Z",
+    parameters = listOf("Landroid/app/job/JobParameters;"),
+)
+
+/**
  * The AppLog pack send. The pack worker and the real-time sender hand it a pack and read the
  * status it returns, and it parses the server's config out of the response. The forward worker
  * and the priority uploader post on their own, through the SDK's network client, and have

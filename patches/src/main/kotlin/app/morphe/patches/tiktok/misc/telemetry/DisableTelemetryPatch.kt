@@ -157,6 +157,14 @@ val disableTelemetryPatch = bytecodePatch(
         NpthCoreInitTaskFingerprint.method.returnEarlyIfTelemetryDisabled { "return-void" }
         NpthSecondInitTaskFingerprint.method.returnEarlyIfTelemetryDisabled { "return-void" }
 
+        // False tells JobScheduler the job is done, so nothing is uploaded and nothing reschedules it.
+        HprofUploadJobStartFingerprint.method.returnEarlyIfTelemetryDisabled { register ->
+            """
+                const/4 v$register, 0x0
+                return v$register
+            """
+        }
+
         TELEMETRY_SEND_GUARDS.forEach { guard ->
             val sends = guard.fingerprint.matchAllOrNull().orEmpty().map { it.method }
             if (sends.size != guard.sends) {

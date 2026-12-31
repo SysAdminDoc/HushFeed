@@ -338,6 +338,7 @@ public final class KeptFeed {
         shownBefore = Collections.emptySet();
         stillBelow = Collections.emptySet();
         reached = Collections.emptySet();
+        refreshing = false;
     }
 
     /** Forgets that this process already looked for a list. */
@@ -473,6 +474,41 @@ public final class KeptFeed {
             if (kept.contains(order.get(i))) return order.get(i);
         }
         return kept.isEmpty() ? null : kept.get(kept.size() - 1);
+    }
+
+    /** Whether a page that starts the feed over took a list put back away, and For You hasn't taken it yet. */
+    private static volatile boolean refreshing;
+
+    /**
+     * Called on the main thread with the list For You is about to take after a refresh, before it
+     * has it. TikTok keeps the rest of a list read from its feed cache under the page that starts
+     * the feed over, and the list put back goes in as that cache list. TikTok saw none of the
+     * videos above where it was put back on screen in this process, so after a refresh they came
+     * back below the new page (#761, S22 pass af). Those and the ones seen since are taken out of
+     * the list. What the reader hadn't come to stays where TikTok put it, and the first video,
+     * the new page's own, always stays.
+     */
+    public static void refreshArrives(List<?> videos) {
+        if (!refreshing) return;
+        refreshing = false;
+        try {
+            if (videos == null || videos.size() < 2 || !isOn()) return;
+            Set<String> seen = new HashSet<>(shownBefore);
+            seen.removeAll(stillBelow);
+            seen.addAll(reached);
+            int before = videos.size();
+            for (int i = before - 1; i >= 1; i--) {
+                if (seen.contains(id(videos.get(i)))) videos.remove(i);
+            }
+            int gone = before - videos.size();
+            if (gone > 0) {
+                Logger.printInfo(() -> "Kept For You list: " + gone
+                        + " videos seen before were taken out from under the refreshed page");
+            }
+            HookStatus.bound(FAMILY, "a refresh without the videos seen before");
+        } catch (Throwable problem) {
+            HookStatus.threw(FAMILY, "refresh", problem);
+        }
     }
 
     /**
@@ -613,7 +649,10 @@ public final class KeptFeed {
                 Logger.printDebug(() -> "Kept For You list: a page of " + size + " came from the server");
                 // A page that starts the feed over takes the list put back away. One added below
                 // leaves it on screen, so it goes on asking near its end (#761).
-                if (Boolean.TRUE.equals(STARTS_OVER.get())) putBack = false;
+                if (Boolean.TRUE.equals(STARTS_OVER.get())) {
+                    putBack = false;
+                    refreshing = true;
+                }
             }
             Set<String> shown = shownBefore;
             if (shown.isEmpty() || page == null || page.items == null || !isOn()) return;

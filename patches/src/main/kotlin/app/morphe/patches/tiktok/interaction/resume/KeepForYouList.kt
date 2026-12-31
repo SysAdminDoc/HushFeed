@@ -14,6 +14,7 @@ import app.morphe.patches.tiktok.misc.optimizer.isBranchTarget
 import app.morphe.patches.tiktok.shared.requireLocals
 import app.morphe.util.RegisterLiveness
 import app.morphe.util.addInstructions
+import app.morphe.util.addInstructionsAtControlFlowLabel
 import app.morphe.util.addInstructionsWithLabels
 import app.morphe.util.getReference
 import com.android.tools.smali.dexlib2.AccessFlags
@@ -95,7 +96,9 @@ internal object FeedPanelMoveFingerprint : Fingerprint(
  * video of another list ready to play. [take] is where the extension's list goes in, past the
  * lock [load] holds, so the two can't cross. TikTok then treats it as its own cached list and
  * adds the page from the server below it. [delivery] is where the pager goes to the kept video,
- * after the panel has the list and before the list is drawn.
+ * after the panel has the list and before the list is drawn. Right before the panel has it, the
+ * extension takes the videos seen before out from under a page that started the feed over,
+ * since TikTok keeps the rest of its cache list there (#761).
  *
  * A process that outlives the app's screen never asks for the cached list again. As For You
  * closes, TikTok stashes the videos nobody saw in a copy of its last page, and the next first
@@ -225,6 +228,13 @@ internal fun prepareKeepForYouList(
                 const-string v0, "${move.name}"
                 invoke-static {p0, p1, v0}, $KEPT_FEED->arrived(Ljava/lang/Object;Ljava/util/List;Ljava/lang/String;)V
             """,
+        )
+        // Below the call above, so its index still names the instruction after the handoff. The
+        // handoff is a jump target (three of the panel's branches end there), and the label moves
+        // to this call so none of them skips it.
+        delivery.addInstructionsAtControlFlowLabel(
+            handoff,
+            "invoke-static {v${panel + 1}}, $KEPT_FEED->refreshArrives(Ljava/util/List;)V",
         )
         take.addInstructions(
             taken,

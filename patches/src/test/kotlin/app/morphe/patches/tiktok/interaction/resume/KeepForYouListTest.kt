@@ -33,6 +33,7 @@ import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import com.android.tools.smali.dexlib2.iface.reference.StringReference
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -185,8 +186,25 @@ class KeepForYouListTest {
             assertEquals(move.name, deliveryCode[handoff + 3].getReference<StringReference>()?.string)
             assertEquals("$extension->arrived(Ljava/lang/Object;Ljava/util/List;Ljava/lang/String;)V",
                 deliveryCode[handoff + 4].getReference<MethodReference>()?.smali())
-            assertEquals(stockDelivery.code().map { it.opcode.kind() },
-                (deliveryCode.take(handoff + 1) + deliveryCode.drop(handoff + 5)).map { it.opcode.kind() })
+            // #761, S22 pass af: right before the panel has a refreshed list, the extension gets
+            // that same list, in the register the handoff passes it in.
+            val beforeHandoff = deliveryCode[handoff - 1]
+            assertEquals("$extension->refreshArrives(Ljava/util/List;)V",
+                beforeHandoff.getReference<MethodReference>()?.smali())
+            assertEquals((deliveryCode[handoff] as FiveRegisterInstruction).registerD,
+                (beforeHandoff as FiveRegisterInstruction).registerC)
+            val stockCode = stockDelivery.code()
+            val stockHandoff = stockCode.indexOfFirst { it.opcode == Opcode.INVOKE_SUPER }
+            // Every branch that ended on the handoff ends on the call now, so none of them skips it.
+            assertEquals(stockCode.filterIsInstance<OffsetInstruction>().size,
+                deliveryCode.filterIsInstance<OffsetInstruction>().size)
+            assertTrue("$version: the handoff is a jump target in stock",
+                stockDelivery.isBranchTarget(stockHandoff))
+            assertTrue("$version: the call took the handoff's label", delivery.isBranchTarget(handoff - 1))
+            assertFalse("$version: the handoff kept a label of its own", delivery.isBranchTarget(handoff))
+            assertEquals(stockCode.map { it.opcode.kind() },
+                (deliveryCode.take(handoff - 1) + deliveryCode.subList(handoff, handoff + 1) + deliveryCode.drop(handoff + 5))
+                    .map { it.opcode.kind() })
 
             // The extension sees the stash before TikTok keeps it, and TikTok keeps it either way:
             // it's a copy of the feed's last page, so the next page comes from its cursor (#761).
@@ -260,8 +278,8 @@ class KeepForYouListTest {
                 if (first == "list") { keep(); preload() } else { preload(); keep() }
                 val calls = delivery.code().mapNotNull { it.getReference<MethodReference>() }
                     .filter { it.definingClass.startsWith("Lapp/morphe/") }.map { it.name }
-                assertEquals("$version, $first first", setOf("loadsMoreWith", "arrived", "refreshed"), calls.toSet())
-                assertEquals(3, calls.size)
+                assertEquals("$version, $first first", setOf("loadsMoreWith", "arrived", "refreshed", "refreshArrives"), calls.toSet())
+                assertEquals(4, calls.size)
             }
         }
     }

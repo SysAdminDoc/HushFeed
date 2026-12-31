@@ -270,6 +270,39 @@ public class KeptFeedTest {
         assertEquals("and so is asking for more", 2, shown.asked.size());
     }
 
+    /**
+     * #761 on the S22, pass af: after a tap on Home, For You had the new page and then the list put
+     * back from its top, so the videos seen before this start came back after ten new ones. TikTok
+     * keeps a cache list's rest under a page that starts the feed over, and it saw none of the
+     * videos above where the list opened. Those go; the ones the reader hadn't come to stay.
+     */
+    @Test
+    public void aRefreshLeavesTheVideosSeenBeforeOutFromUnderTheNewPage() throws Exception {
+        leaveAt(videos(0, 30), 15);
+        FeedItemList list = restart(null);
+        shown = new Panel(new ArrayList<>(list.items), 15);
+        deliver(shown, list.items);
+        assertEquals(List.of("15 false"), shown.moves);
+
+        FeedItemList fresh = new FeedItemList();
+        fresh.items = videos(200, 209);
+        KeptFeed.asks(3);
+        KeptFeed.withoutRepeats(fresh);
+        // What TikTok hands the panel: the new page, then the rest of the list it read as its cache.
+        List<Aweme> refreshed = new ArrayList<>(fresh.items);
+        refreshed.addAll(list.items);
+        KeptFeed.refreshArrives(refreshed);
+        List<Aweme> expected = new ArrayList<>(videos(200, 209));
+        expected.addAll(videos(16, 30));
+        assertEquals(ids(expected), ids(refreshed));
+
+        // Only the refresh that took the list away is changed. TikTok's next one is its own.
+        List<Aweme> later = new ArrayList<>(videos(300, 309));
+        later.addAll(videos(0, 5));
+        KeptFeed.refreshArrives(later);
+        assertEquals(16, later.size());
+    }
+
     /** What TikTok stashes as For You closes: the videos below the one on screen, in a copy of its last page. */
     private static FeedItemList stash(List<Aweme> videos, int current) {
         FeedItemList unwatched = new FeedItemList();

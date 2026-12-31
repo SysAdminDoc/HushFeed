@@ -66,6 +66,7 @@ Every Hushfeed release, newest first.
 * A creator's poll in the comments goes see-through with the rest of the comments. Its answers stayed solid black boxes before (#784).
 * With your own `Double tap` action picked, a double tap on the black around a photo runs it too, not only one on the picture (#784).
 * TikTok Lite no longer shows a "Playing" notification when you leave it with the video paused or from the Inbox or a profile. `Keep playing in the background` checks that something was playing first (#860).
+* The count from `Show likes on stories` keeps the size of the counts beside feed videos. It used to shrink to fit the small space under the heart (#732).
 
 ### Performance Improvements
 

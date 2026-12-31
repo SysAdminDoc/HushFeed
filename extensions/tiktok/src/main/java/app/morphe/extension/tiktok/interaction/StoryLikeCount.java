@@ -279,8 +279,9 @@ public final class StoryLikeCount {
      * <p>TikTok's own count under a feed video's heart is white with a soft shadow (48.2.3's count
      * style: shadow #4E000000, radius 2, down 2), and this one matches it. The story's like slot is a
      * fixed 48dp tall around a 44dp heart frame (#586), so the count starts right under the icon,
-     * in the frame's own space below it, and is drawn from its top so the numbers stay inside the
-     * slot even when the line's lower padding is cut off. One line laid out as wide as the label,
+     * in the frame's own space below it. That leaves 12dp of the slot, too little for the feed's
+     * text size, and shrinking the count to it made the number hard to read (#732), so the rest of
+     * the line is drawn below the slot, in the bar's padding. One line laid out as wide as the label,
      * never a scrolling one: a scrolling line is drawn in the middle of a very wide layout and only
      * comes into view through TextView's own pre-draw scroll.
      */
@@ -292,6 +293,14 @@ public final class StoryLikeCount {
         static final float SHADOW_DY = 2f;
         /** How far into the heart frame the count goes when the icon's size can't be read. */
         private static final int UNKNOWN_GAP_DP = 4;
+        /** The size TikTok writes the count under a feed heart at. */
+        static final int TEXT_SP = 12;
+        /** The empty part of the reply box's end margin and of Share's frame, on either side. */
+        static final int SIDE_ROOM_DP = 8;
+        /** The bottom bar's own padding under the slot, 4 or 8dp in 48.4.2, and a little of the edge. */
+        static final int ROOM_BELOW_DP = 12;
+        /** The label's column, its slot, the bar and what holds the bar. */
+        private static final int MAX_PARENTS = 6;
         private WeakReference<Object> story = new WeakReference<>(null);
         private ViewTreeObserver observer;
         /**
@@ -307,7 +316,7 @@ public final class StoryLikeCount {
             super(context);
             setTag(TAG);
             setTextColor(Color.WHITE);
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, TEXT_SP);
             setTypeface(Typeface.DEFAULT_BOLD);
             setGravity(Gravity.TOP | Gravity.CENTER_HORIZONTAL);
             setMaxLines(1);
@@ -319,9 +328,10 @@ public final class StoryLikeCount {
 
         @Override
         protected void onMeasure(int widthSpec, int heightSpec) {
-            // The fixed story slot leaves about 12dp under the heart. Fit the entire
-            // number in that space, including grouping marks and the font's descent.
-            float size = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 12, getResources().getDisplayMetrics());
+            // The margins let the count out of the slot, so it keeps the size TikTok writes its own
+            // counts at. Only a number too long for the room between the reply box and Share, or
+            // text set very large, is drawn smaller.
+            float size = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, TEXT_SP, getResources().getDisplayMetrics());
             float current = getTextSize();
             if (current > 0 && length() > 0) {
                 if (MeasureSpec.getMode(widthSpec) != MeasureSpec.UNSPECIFIED) {
@@ -340,18 +350,25 @@ public final class StoryLikeCount {
             super.onMeasure(widthSpec, heightSpec);
         }
 
-        /** Centered under the heart, as wide as its frame, pulled up to just under the icon. */
+        /**
+         * Centered under the heart, pulled up to just under the icon. The negative margins at the
+         * sides and below hand the count the empty space around the slot without the slot, the
+         * column or the heart changing size: LinearLayout adds them to the room a child gets and
+         * never lets them shrink the column.
+         */
         LinearLayout.LayoutParams under(View heart) {
             LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             params.gravity = Gravity.CENTER_HORIZONTAL;
             ViewGroup.LayoutParams frame = heart == null ? null : heart.getLayoutParams();
-            if (frame != null && frame.width > 0) setMinWidth(frame.width);
+            if (frame != null && frame.width > 0) setMinWidth(frame.width + 2 * dp(SIDE_ROOM_DP));
             if (frame instanceof LinearLayout.LayoutParams) {
                 params.gravity = ((LinearLayout.LayoutParams) frame).gravity;
             }
             int gap = gapUnderIcon(heart);
             params.topMargin = -(gap >= 0 ? gap : dp(UNKNOWN_GAP_DP));
+            params.leftMargin = params.rightMargin = -dp(SIDE_ROOM_DP);
+            params.bottomMargin = -dp(ROOM_BELOW_DP);
             return params;
         }
 
@@ -381,6 +398,42 @@ public final class StoryLikeCount {
             return Math.max(0, below);
         }
 
+        /**
+         * Lets the count draw where it reaches past the slot, and past the bar's padding below it.
+         * A view group cuts its children to their own bounds and to its padding unless told
+         * otherwise, so each one between the count and the first that holds all of it is told.
+         */
+        private void unclip() {
+            int left = getLeft();
+            int top = getTop();
+            int right = getRight();
+            int bottom = getBottom();
+            View child = this;
+            for (int i = 0; i < MAX_PARENTS && child.getParent() instanceof ViewGroup; i++) {
+                ViewGroup parent = (ViewGroup) child.getParent();
+                if (left < child.getLeft() || top < child.getTop()
+                        || right > child.getRight() || bottom > child.getBottom()) {
+                    if (parent.getClipChildren()) parent.setClipChildren(false);
+                }
+                int width = parent.getWidth();
+                int height = parent.getHeight();
+                if (left >= parent.getPaddingLeft() && top >= parent.getPaddingTop()
+                        && right <= width - parent.getPaddingRight()
+                        && bottom <= height - parent.getPaddingBottom()) {
+                    return;
+                }
+                if (parent.getClipToPadding()) parent.setClipToPadding(false);
+                if (left >= 0 && top >= 0 && right <= width && bottom <= height) return;
+                int x = parent.getLeft() - parent.getScrollX();
+                int y = parent.getTop() - parent.getScrollY();
+                left += x;
+                right += x;
+                top += y;
+                bottom += y;
+                child = parent;
+            }
+        }
+
         void show(Object story) {
             this.story = new WeakReference<>(story);
             refresh();
@@ -395,6 +448,7 @@ public final class StoryLikeCount {
             }
             if (!TextUtils.equals(getText(), text)) setText(text);
             if (getVisibility() != VISIBLE) setVisibility(VISIBLE);
+            else if (getHeight() > 0) unclip();
         }
 
         @Override

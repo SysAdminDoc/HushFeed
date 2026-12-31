@@ -345,7 +345,8 @@ public class StoryLikeCountTest {
         assertSame(label, column.getChildAt(1));
         assertEquals(View.VISIBLE, label.getVisibility());
         assertEquals("41", label.getText().toString());
-        assertEquals(132, label.getMinWidth());
+        // The heart's own width, and the room to either side of its slot.
+        assertEquals(132 + 2 * StoryLikeCount.Label.SIDE_ROOM_DP, label.getMinWidth());
         assertEquals(Gravity.END, ((LinearLayout.LayoutParams) label.getLayoutParams()).gravity);
 
         // TikTok's like adds one to the story's statistics; the next frame shows it.
@@ -362,7 +363,8 @@ public class StoryLikeCountTest {
      * laid out the way 48.4.2 lays it out, and the count has to put white pixels under the icon,
      * inside the slot.
      */
-    @Test public void theCountDrawsUnderTheIconInsideTheStorysFixedSlot() {
+    /** Only 12dp of the slot is left under the icon (#732), so the count reaches into the bar's padding. */
+    @Test public void theCountKeepsItsSizeAndDrawsPastTheStorysFixedSlotUncut() {
         Settings.STORY_LIKE_COUNT.save(true);
         Activity activity = controller.get();
         float density = activity.getResources().getDisplayMetrics().density;
@@ -385,6 +387,12 @@ public class StoryLikeCountTest {
                 FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT));
         FrameLayout bar = new FrameLayout(activity);
         bar.setBackgroundColor(Color.BLACK);
+        // The bar's own padding in 48.4.2, the tighter of its two shapes: 12dp above, 4dp below.
+        int side = Math.round(16 * density);
+        int above = Math.round(12 * density);
+        int barWidth = slotWidth + 2 * side;
+        int barHeight = above + slotHeight + Math.round(4 * density);
+        bar.setPadding(side, above, side, barHeight - above - slotHeight);
         bar.addView(slot, new FrameLayout.LayoutParams(slotWidth, slotHeight));
         activity.setContentView(bar);
         button.contentView = slot;
@@ -394,36 +402,48 @@ public class StoryLikeCountTest {
         TextView label = slot.findViewWithTag(StoryLikeCount.TAG);
         assertNotNull("no count under the heart", label);
         assertEquals("19", label.getText().toString());
-        bar.measure(View.MeasureSpec.makeMeasureSpec(slotWidth, View.MeasureSpec.EXACTLY),
-                View.MeasureSpec.makeMeasureSpec(slotHeight, View.MeasureSpec.EXACTLY));
-        bar.layout(0, 0, slotWidth, slotHeight);
+        bar.measure(View.MeasureSpec.makeMeasureSpec(barWidth, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(barHeight, View.MeasureSpec.EXACTLY));
+        bar.layout(0, 0, barWidth, barHeight);
         frame();
 
-        Bitmap drawn = Bitmap.createBitmap(slotWidth, slotHeight, Bitmap.Config.ARGB_8888);
+        Bitmap drawn = Bitmap.createBitmap(barWidth, barHeight, Bitmap.Config.ARGB_8888);
         bar.draw(new Canvas(drawn));
         int iconBottom = (slotWidth + iconSize) / 2;
-        int under = 0;
-        int over = 0;
-        for (int y = 0; y < slotHeight; y++) {
-            for (int x = 0; x < slotWidth; x++) {
-                int pixel = drawn.getPixel(x, y);
-                if (Color.red(pixel) < 200 || Color.green(pixel) < 200 || Color.blue(pixel) < 200) continue;
-                if (y >= iconBottom) under++;
-                else over++;
-            }
-        }
-        assertTrue("the count draws nothing in the slot under the icon", under > 0);
-        assertEquals("the count reaches up over the icon", 0, over);
+        assertEquals("the count reaches up over the icon", 0, white(drawn, 0, above + iconBottom));
+        Bitmap alone = Bitmap.createBitmap(label.getWidth(), label.getHeight(), Bitmap.Config.ARGB_8888);
+        alone.eraseColor(Color.BLACK);
+        label.draw(new Canvas(alone));
+        int whole = white(alone, 0, alone.getHeight());
+        assertTrue("the count draws nothing", whole > 0);
+        assertEquals("part of the count is cut off", whole, white(drawn, above + iconBottom, barHeight));
+        assertEquals("the count is shrunk", 12 * activity.getResources().getDisplayMetrics().scaledDensity,
+                label.getTextSize(), 0.5f);
+        assertEquals("the heart moved", 0, storyHeart.getTop());
+        assertEquals("the column grew", slotWidth, storyColumn.getWidth());
+        assertEquals("the count isn't centered under the heart", slotWidth / 2f,
+                (label.getLeft() + label.getRight()) / 2f, 1f);
 
         assertEquals("starts right under the icon", -(slotWidth - iconSize) / 2,
                 ((LinearLayout.LayoutParams) label.getLayoutParams()).topMargin);
         assertEquals(iconBottom, label.getTop());
-        assertTrue("the count leaves the slot", label.getBottom() <= slotHeight);
+        assertTrue("the count leaves the bar", above + label.getBottom() <= barHeight);
         assertEquals(Color.WHITE, label.getCurrentTextColor());
         assertEquals(StoryLikeCount.Label.SHADOW_COLOR, label.getShadowColor());
         assertEquals(StoryLikeCount.Label.SHADOW_RADIUS, label.getShadowRadius(), 0f);
         assertEquals(StoryLikeCount.Label.SHADOW_DY, label.getShadowDy(), 0f);
         assertEquals(Gravity.TOP, label.getGravity() & Gravity.VERTICAL_GRAVITY_MASK);
+    }
+
+    private static int white(Bitmap drawn, int from, int to) {
+        int count = 0;
+        for (int y = from; y < to; y++) {
+            for (int x = 0; x < drawn.getWidth(); x++) {
+                int pixel = drawn.getPixel(x, y);
+                if (Color.red(pixel) >= 200 && Color.green(pixel) >= 200 && Color.blue(pixel) >= 200) count++;
+            }
+        }
+        return count;
     }
 
     @Test public void anExactStoryCountFitsItsSlotEvenWithLargeText() throws Exception {

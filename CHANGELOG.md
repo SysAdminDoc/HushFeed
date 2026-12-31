@@ -27,6 +27,7 @@ Every Hushfeed release, newest first.
 * `Keep a video zoomed` in Hushfeed settings > Playback leaves a feed video at the size you pinched it to when you let go. Pinch it back or move to another video to see the usual size again. It's off to start, and TikTok needs a restart to apply it (#732).
 * `Heart for the likes count` puts a heart with the likes count on a profile instead of the word Likes. It's in Hushfeed settings > App and off to start (#732).
 * `Hide the publish date` leaves the date out by the creator's name everywhere, also on videos opened from a profile, your favorites or search, where TikTok always adds one. It's in Hushfeed settings > Feed screen and off to start (#784).
+* `Caption labels above comments` in Hushfeed settings > Comments adds a line under the caption that `Caption above comments` shows: Photo or Live Photo, effects and templates like CapCut, and See translation. They're there even when you hide them on the feed. It's off to start (#784).
 * `Move them on opened videos too` under `Move video buttons` puts the buttons in the same place on a video you open from a profile, your favorites or a message. It's off to start (#784).
 * `Hide age-restricted LIVEs` in Hushfeed settings > Feed filter skips a LIVE TikTok marks as only for adults. A LIVE TikTok says nothing about stays, and it's off to start (#57).
 * `Hide the PineDrama button` in Hushfeed settings > Feed filter puts TikTok's own Add to Favorites back in a mini drama's episode list, where a button that opens the PineDrama app took its place. It's off to start (#463).

@@ -19,6 +19,7 @@ import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.patches.shared.compat.AppCompatibilities
 import app.morphe.patches.tiktok.interaction.blockauthor.BlockServiceFingerprint
 import app.morphe.patches.tiktok.interaction.blockauthor.sessionPlaybackBridgePatch
+import app.morphe.patches.tiktok.interaction.captionextras.TRANSLATION_ROW
 import app.morphe.patches.tiktok.interaction.gesture.doubleTapPatch
 import app.morphe.patches.tiktok.misc.absettings.appAbTypedClasses
 import app.morphe.patches.tiktok.misc.absettings.hookAppAbIntBoundary
@@ -459,9 +460,17 @@ val commentToolsPatch = bytecodePatch(
                     CaptionPlainTranslationFingerprint.originalMethod,
                 ) { classDefByOrNull(it) }
                 val row = CaptionRowViewBindFingerprint.method.resolveCaptionRowTranslation()
+                // Under that caption go the post's labels and See translation (#784), which the
+                // feed's own translation row for the same post answers.
+                val feedRow = captionLineNative(mutableClassDefBy(TRANSLATION_ROW)) { classDefByOrNull(it) }
+                val feedRowBind = mutableClassDefBy(TRANSLATION_ROW).methods.single { it.isSameMethodAs(feedRow.bind) }
+                val line = CaptionRowViewBindFingerprint.method.resolveCaptionRowLine()
                 val write: CommentToolsWrite = {
                     row()
+                    line()
+                    feedRowBind.handOverFeedTranslationRow()
                     installCaptionTranslationBridges(native)
+                    installCaptionLineBridges(feedRow)
                 }
                 write
             },

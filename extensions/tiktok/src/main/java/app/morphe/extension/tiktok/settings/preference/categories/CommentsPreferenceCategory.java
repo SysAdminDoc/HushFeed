@@ -330,6 +330,12 @@ public class CommentsPreferenceCategory extends ConditionalPreferenceCategory {
                     "The comment button also opens a video's comments with its caption at the top. The caption over the video goes away while this is on.",
                     Settings.CAPTION_ABOVE_COMMENTS
             ));
+            addPreference(new TogglePreference(
+                    context,
+                    "Caption labels above comments",
+                    "Photo or Live Photo, effects and templates like CapCut, and See translation, even when they're hidden on the feed.",
+                    Settings.CAPTION_ROW_LABELS
+            ));
         }
         if (SettingsStatus.copyCommentsWithoutUsernameEnabled) {
             addPreference(new TogglePreference(

@@ -4365,3 +4365,7 @@ Move them on opened videos too,在打开的视频中也移动
 "A video you open from a profile, your favorites or a message has its buttons in the same place as on the feed.",从个人主页、收藏或消息中打开的视频，按钮位置与信息流中相同.
 Hide the publish date,隐藏发布日期
 "No date by the creator's name anywhere, also on videos opened from a profile or search. Wins over Always show publish date.",任何地方都不在创作者名字旁显示日期，从个人主页或搜索打开的视频也一样。优先于始终显示发布日期.
+"Photo or Live Photo, effects and templates like CapCut, and See translation, even when they're hidden on the feed.",照片或实况照片、CapCut 等特效和模板，以及查看翻译，即使它们在信息流中被隐藏.
+Live Photo,实况照片
+See translation,查看翻译
+Caption labels above comments,评论上方的描述标签

@@ -474,6 +474,11 @@ public final class StoryDownloads {
         return live;
     }
 
+    /** Whether a photo post or story has a Live Photo in it. */
+    public static boolean hasLivePhoto(Object aweme) {
+        return livePhotos(aweme).contains(Boolean.TRUE);
+    }
+
     /**
      * One Live Photo of a story as {@code liveAs} asks, the still at {@code still} and its clip at
      * {@code clip}. A Motion Photo needs a JPEG: a still kept as TikTok sent it, or a clip that

@@ -168,6 +168,24 @@ public final class LocationBadgeFilter implements IFilter {
         return type instanceof Integer ? keyOfType((Integer) type) : null;
     }
 
+    /** The effects, templates and tools a video was made with, by the words on their strips (#784). */
+    public static List<String> toolNames(Aweme item) {
+        List<String> names = new ArrayList<>();
+        try {
+            Object anchors = Reflect.required(item, "getAnchors", FAMILY);
+            if (!(anchors instanceof List<?>)) return names;
+            for (Object anchor : (List<?>) anchors) {
+                String key = stripKey(anchor);
+                if (key == null || !CREATION_TOOL_KEYS.contains(key)) continue;
+                Object words = optional(anchor, "getKeyword");
+                if (words instanceof String && !((String) words).trim().isEmpty()) names.add(((String) words).trim());
+            }
+        } catch (RuntimeException error) {
+            HookStatus.threw(FAMILY, "tool names", error);
+        }
+        return names;
+    }
+
     /** Called only by the native badge renderer. Never edits Aweme.getAnchors() or its elements. */
     public static List<?> visibleAnchors(List<?> anchors) {
         HookStatus.bound(FAMILY, "native badge list");

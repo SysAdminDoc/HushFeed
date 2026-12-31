@@ -230,6 +230,7 @@
       "show_poll_results",
       "caption_opens_comments",
       "caption_above_comments",
+      "caption_row_labels",
       "hide_comment_search_suggestions",
       "compact_comment_header",
       "hide_comment_close_button",
@@ -2057,6 +2058,12 @@
     "caption_opens_comments": {
       "field": "CAPTION_OPENS_COMMENTS",
       "key": "caption_opens_comments",
+      "type": "boolean",
+      "default": false
+    },
+    "caption_row_labels": {
+      "field": "CAPTION_ROW_LABELS",
+      "key": "caption_row_labels",
       "type": "boolean",
       "default": false
     },

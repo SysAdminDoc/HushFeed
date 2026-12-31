@@ -2934,6 +2934,8 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting CAPTION_OPENS_COMMENTS = new BooleanSetting("caption_opens_comments", FALSE);
     /** Every video's comments open with its caption at the top. */
     public static final BooleanSetting CAPTION_ABOVE_COMMENTS = new BooleanSetting("caption_above_comments", FALSE);
+    /** Under that caption: Photo or Live Photo, the video's effects and templates, and See translation (#784). */
+    public static final BooleanSetting CAPTION_ROW_LABELS = new BooleanSetting("caption_row_labels", FALSE);
     public static final BooleanSetting HIDE_COMMENT_SEARCH_SUGGESTIONS =
             new BooleanSetting("hide_comment_search_suggestions", FALSE, true);
     public static final BooleanSetting COMPACT_COMMENT_HEADER =

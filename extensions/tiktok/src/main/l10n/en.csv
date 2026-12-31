@@ -609,6 +609,7 @@ Caption boldness,Caption boldness
 Caption height,Caption height
 Caption height in Clear display,Caption height in Clear display
 Caption height in landscape,Caption height in landscape
+Caption labels above comments,Caption labels above comments
 Caption languages,Caption languages
 Caption spot in Clear display,Caption spot in Clear display
 Caption text size,Caption text size
@@ -1963,6 +1964,7 @@ Listen for your name,Listen for your name
 "Lists the people kept and when TikTok showed them as active, newest first.","Lists the people kept and when TikTok showed them as active, newest first."
 "Lists the videos you watch on this phone, with who posted each one and its caption. It stays on your phone.","Lists the videos you watch on this phone, with who posted each one and its caption. It stays on your phone."
 Lite mode,Lite mode
+Live Photo,Live Photo
 Live Photo stories save as,Live Photo stories save as
 Live photo clip,Live photo clip
 Live photo clip saved to %1$s,Live photo clip saved to %1$s
@@ -2446,6 +2448,7 @@ Photo,Photo
 Photo and image posts,Photo and image posts
 Photo destination,Photo destination
 Photo filename,Photo filename
+"Photo or Live Photo, effects and templates like CapCut, and See translation, even when they're hidden on the feed.","Photo or Live Photo, effects and templates like CapCut, and See translation, even when they're hidden on the feed."
 Photos,Photos
 Photos and stickers,Photos and stickers
 "Photos and videos you save carry the date the post went up, so your gallery sorts them by that day instead of the day you saved them.","Photos and videos you save carry the date the post went up, so your gallery sorts them by that day instead of the day you saved them."
@@ -3032,6 +3035,7 @@ Seconds per photo,Seconds per photo
 "Seconds. Zero keeps every length. Photo posts and videos without a known length stay. If everything the feed just sent would be filtered out, the video closest to your limit is kept.","Seconds. Zero keeps every length. Photo posts and videos without a known length stay. If everything the feed just sent would be filtered out, the video closest to your limit is kept."
 Security & permissions,Security & permissions
 See the saved videos that went away after Hushfeed remembered them,See the saved videos that went away after Hushfeed remembered them
+See translation,See translation
 See-through,See-through
 See-through lock prompt,See-through lock prompt
 See-through search bar,See-through search bar

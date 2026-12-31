@@ -279,10 +279,10 @@ Name copied,名称已复制
 Black,黑色
 Block clipboard reads,阻止剪贴板读取
 Block contact list access,阻止联系人列表访问
-Block from a comment's menu,阻止评论菜单
+Block from a comment's menu,从评论菜单屏蔽评论者
 Block installed app scanning,阻止已安装的应用程序扫描
-Block location,街区位置
-Block motion sensors,块运动传感器
+Block location,屏蔽位置信息
+Block motion sensors,屏蔽运动传感器
 Block new bottom tabs,阻止新的底部标签
 Block new feed tabs,阻止新的信息流标签页
 Block popups,阻止弹出窗口

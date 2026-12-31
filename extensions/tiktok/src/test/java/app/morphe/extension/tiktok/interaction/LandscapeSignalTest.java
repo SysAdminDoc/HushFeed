@@ -24,6 +24,7 @@ import android.os.Build;
 import android.os.Looper;
 import android.telephony.SignalStrength;
 import android.telephony.TelephonyManager;
+import android.view.View;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 
@@ -192,11 +193,61 @@ public class LandscapeSignalTest {
         }
     }
 
+    /** The player takes its icon down on 5G, a kind of network its own list doesn't have. */
+    @Test public void theIconTikTokHidesOn5gComesBackWithTheBars() {
+        try (var controller = Robolectric.buildActivity(Activity.class).setup().visible()) {
+            Activity activity = controller.get();
+            Utils.setContext(activity);
+            ImageView icon = new ImageView(activity);
+            Drawable picture = new ColorDrawable(Color.WHITE), wifiPicture = new ColorDrawable(Color.WHITE);
+            icon.setImageDrawable(picture);
+            icon.setVisibility(View.GONE);
+            on(NetworkCapabilities.TRANSPORT_CELLULAR);
+            mobile(phone, 8);
+            LandscapeSignal.icon(icon);
+            activity.setContentView(icon, new FrameLayout.LayoutParams(40, 40));
+            shadowOf(Looper.getMainLooper()).idle();
+            assertEquals(3, shown(icon));
+            assertEquals(View.VISIBLE, icon.getVisibility());
+
+            PausedProcess.set(true);
+            later();
+            assertSame(picture, icon.getDrawable());
+            assertEquals("TikTok had it down", View.GONE, icon.getVisibility());
+            PausedProcess.set(false);
+            later();
+            assertEquals(View.VISIBLE, icon.getVisibility());
+
+            // Flight mode: no network, so the icon stays down as TikTok left it.
+            on(NetworkCapabilities.TRANSPORT_ETHERNET);
+            icon.setVisibility(View.GONE);
+            later();
+            assertEquals(View.GONE, icon.getVisibility());
+
+            // Wi-Fi again: the player puts its own picture up, and Pause leaves that one alone.
+            on(NetworkCapabilities.TRANSPORT_WIFI);
+            wifi(-45);
+            icon.setImageDrawable(wifiPicture);
+            icon.setVisibility(View.VISIBLE);
+            assertEquals(LandscapeSignal.WIFI + 4, shown(icon));
+            PausedProcess.set(true);
+            later();
+            assertSame(wifiPicture, icon.getDrawable());
+            assertEquals(View.VISIBLE, icon.getVisibility());
+        }
+    }
+
+    /** With no signal nothing is lit, and the icon still has to be seen. */
+    @Test public void aReadingOfZeroIsStillAnIconYouCanSee() {
+        assertTrue(Color.alpha(LandscapeSignal.Bars.FAINT) >= 0x80);
+        assertTrue(Color.alpha(LandscapeSignal.Bars.INK) - Color.alpha(LandscapeSignal.Bars.FAINT) >= 0x50);
+    }
+
     @Test public void eachLevelLightsThatManyBarsOrArcs() {
         for (int level = 0; level <= 4; level++) {
             Bitmap bars = draw(level), arcs = draw(LandscapeSignal.WIFI + level);
             for (int part = 0; part < 4; part++) {
-                int wanted = part < level ? 0xE6 : 0x47;
+                int wanted = Color.alpha(part < level ? LandscapeSignal.Bars.INK : LandscapeSignal.Bars.FAINT);
                 assertEquals("bar " + part + " at " + level, wanted,
                         Color.alpha(bars.getPixel(16 + part * 22, 80)), 1);
                 assertEquals("arc " + part + " at " + level, wanted,

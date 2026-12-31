@@ -30,7 +30,8 @@ import app.morphe.extension.shared.settings.HushfeedPause;
 /**
  * The full screen player draws its own clock, battery and signal. The first two are the phone's,
  * but the signal is one fixed picture for Wi-Fi and one for mobile data, full whatever the phone
- * gets (#732). This draws the level Android gives any app that holds what TikTok already does.
+ * gets, and none at all on 5G, a kind of network the player doesn't know (#732). This draws the
+ * level Android gives any app that holds what TikTok already does.
  */
 public final class LandscapeSignal {
     /** How long a reading stands. The phone's own bars settle about as slowly. */
@@ -92,6 +93,8 @@ public final class LandscapeSignal {
         /** The last picture TikTok put up. It picks another when the phone changes networks. */
         private Drawable stock;
         private int level = UNKNOWN;
+        /** TikTok took the icon down. On 5G it does, with bars to show all the same. */
+        private boolean hidden;
         private long readAt;
         private boolean failed;
 
@@ -127,11 +130,17 @@ public final class LandscapeSignal {
 
         private void refresh() {
             // The row goes away with Clear mode, and the next video's waits off screen.
-            if (failed || !view.isShown() || !view.getGlobalVisibleRect(seen)) return;
+            // Asked of the row, since an icon TikTok took down has no place of its own.
+            if (failed || !(view.getParent() instanceof View)) return;
+            View row = (View) view.getParent();
+            if (!row.isShown() || !row.getGlobalVisibleRect(seen)) return;
             try {
                 Drawable now = view.getDrawable();
                 boolean changed = now != bars && now != stock;
                 if (changed) stock = now;
+                // It puts a picture up again with every network it does know.
+                if (view.getVisibility() != View.VISIBLE) hidden = true;
+                else if (changed) hidden = false;
                 long time = SystemClock.uptimeMillis();
                 if (changed || readAt == 0 || time - readAt >= AGAIN_MS) {
                     readAt = time;
@@ -140,21 +149,30 @@ public final class LandscapeSignal {
                 if (level != UNKNOWN && stock != null) {
                     bars.show(level, stock);
                     if (now != bars) view.setImageDrawable(bars);
-                } else if (now == bars) {
-                    view.setImageDrawable(stock);
+                    if (hidden) view.setVisibility(View.VISIBLE);
+                } else {
+                    giveBack();
                 }
             } catch (Throwable error) {
                 failed = true;
-                if (view.getDrawable() == bars) view.setImageDrawable(stock);
+                giveBack();
                 Logger.printException(() -> "Could not read the phone's signal", error);
             }
+        }
+
+        private void giveBack() {
+            if (view.getDrawable() == bars) view.setImageDrawable(stock);
+            if (hidden) view.setVisibility(View.GONE);
         }
     }
 
     /** Four bars, or a dot under three arcs for Wi-Fi, faint past the phone's level. */
     static final class Bars extends Drawable {
-        /** The color of the clock beside it. */
-        private static final int INK = 0xE6FFFFFF, FAINT = 0x47FFFFFF;
+        /**
+         * The color of the clock beside it, and half of it for what the phone doesn't get. Any
+         * fainter and an icon with nothing lit is as good as gone over a bright video (#732).
+         */
+        static final int INK = 0xE6FFFFFF, FAINT = 0x80FFFFFF;
 
         private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private int level;

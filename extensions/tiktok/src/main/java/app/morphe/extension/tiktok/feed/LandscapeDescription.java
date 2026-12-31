@@ -87,8 +87,8 @@ public final class LandscapeDescription {
     }
 
     private void style(View view) {
-        band.apply(view);
         Layout shown = lines.get();
+        band.apply(view, shown);
         if (shown == null) return;
         Paint paint = shown.getPaint();
         int color = FeedTextStyle.color();

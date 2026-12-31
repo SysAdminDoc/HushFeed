@@ -5,8 +5,10 @@
 package app.morphe.extension.tiktok.feed;
 
 import android.content.res.ColorStateList;
+import android.graphics.Rect;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
+import android.text.Layout;
 import android.util.TypedValue;
 import android.view.View;
 import android.widget.TextView;
@@ -72,7 +74,7 @@ final class FeedTextStyle {
     /** One view's backdrop, and the background to give back when it goes. */
     static final class Band {
         private Drawable nativeBackground;
-        private Drawable written;
+        private TextBand written;
         private int writtenColor;
 
         void apply(View view) {
@@ -88,7 +90,7 @@ final class FeedTextStyle {
                 writtenColor = 0;
             }
             if (writtenColor == color) return;
-            GradientDrawable band = new GradientDrawable();
+            TextBand band = new TextBand();
             band.setColor(color);
             band.setCornerRadius(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, CORNER_DP,
                     view.getResources().getDisplayMetrics()));
@@ -97,12 +99,57 @@ final class FeedTextStyle {
             writtenColor = color;
         }
 
+        /**
+         * The view is as wide as the room for its text, so the band behind a short text goes only
+         * as far as its longest line (#732).
+         */
+        void apply(View view, Layout lines) {
+            apply(view);
+            if (written == null) return;
+            if (lines == null) {
+                written.behind(null);
+                return;
+            }
+            float left = Float.MAX_VALUE, right = 0;
+            for (int line = 0; line < lines.getLineCount(); line++) {
+                if (lines.getLineMax(line) <= 0) continue;
+                left = Math.min(left, lines.getLineLeft(line));
+                right = Math.max(right, lines.getLineRight(line));
+            }
+            int edge = Math.round(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, CORNER_DP,
+                    view.getResources().getDisplayMetrics()));
+            int start = view.getPaddingLeft();
+            written.behind(right <= left ? null : new Rect(start + (int) Math.floor(left) - edge, 0,
+                    start + (int) Math.ceil(right) + edge, 0));
+        }
+
         void restore(View view) {
             if (written == null) return;
             if (view.getBackground() == written) view.setBackground(nativeBackground);
             nativeBackground = null;
             written = null;
             writtenColor = 0;
+        }
+    }
+
+    /** A backdrop that can stop short of its view's sides. */
+    private static final class TextBand extends GradientDrawable {
+        private final Rect view = new Rect();
+        private Rect text;
+
+        /** Where the text starts and ends across the view, or null to fill it. */
+        void behind(Rect text) {
+            this.text = text;
+            setBounds(view.left, view.top, view.right, view.bottom);
+        }
+
+        @Override public void setBounds(int left, int top, int right, int bottom) {
+            view.set(left, top, right, bottom);
+            if (text != null) {
+                right = Math.min(right, left + text.right);
+                left = Math.min(right, Math.max(left, left + text.left));
+            }
+            super.setBounds(left, top, right, bottom);
         }
     }
 }

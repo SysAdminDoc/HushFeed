@@ -104,6 +104,48 @@ public class LandscapeDescriptionTest {
         assertSame(own, view.getBackground());
     }
 
+    /** The view is as wide as the room for the text, and the band reached its end behind one short word. */
+    @Test public void theBackdropStopsWhereTheTextDoes() {
+        View view = new View(RuntimeEnvironment.getApplication());
+        view.setPadding(10, 0, 10, 0);
+        view.layout(0, 0, 392, 60);
+        Settings.FEED_TEXT_BACKDROP.save("black");
+        Layout one = text("Short"), two = text("A much longer first row\nand a second");
+        LandscapeDescription.lines(view, one);
+        drawn(view);
+        int wide = (int) Math.ceil(one.getLineRight(0));
+        assertEquals("the text's end and the corner's 4 dp", 10 + wide + 4, view.getBackground().getBounds().right);
+        assertEquals("the text's start less 4 dp", 10 - 4, view.getBackground().getBounds().left);
+        assertEquals(60, view.getBackground().getBounds().height());
+
+        LandscapeDescription.lines(view, two);
+        drawn(view);
+        assertEquals("the longest line", 10 + (int) Math.ceil(two.getLineRight(0)) + 4,
+                view.getBackground().getBounds().right);
+
+        // Aligned to the other side, as right-to-left text is.
+        TextPaint paint = new TextPaint();
+        Layout end = new StaticLayout("Short", paint, 372, Layout.Alignment.ALIGN_OPPOSITE, 1, 0, false);
+        LandscapeDescription.lines(view, end);
+        drawn(view);
+        assertEquals(10 + (int) Math.floor(end.getLineLeft(0)) - 4, view.getBackground().getBounds().left);
+        assertEquals("never past the view", 10 + 372 + 4, view.getBackground().getBounds().right);
+
+        // Relaid out wider or narrower, the band still follows the text.
+        LandscapeDescription.lines(view, one);
+        view.layout(0, 0, 14, 90);
+        drawn(view);
+        assertEquals(14, view.getBackground().getBounds().right);
+        view.layout(0, 0, 392, 90);
+        drawn(view);
+        assertEquals(10 + wide + 4, view.getBackground().getBounds().right);
+        assertEquals(90, view.getBackground().getBounds().height());
+    }
+
+    private static void drawn(View view) {
+        view.draw(new android.graphics.Canvas(android.graphics.Bitmap.createBitmap(392, 90, android.graphics.Bitmap.Config.ARGB_8888)));
+    }
+
     @Test public void aNewVideoInTheSameRowIsStyledAndTikToksLaterColorWins() {
         View view = new View(RuntimeEnvironment.getApplication());
         Settings.FEED_TEXT_COLOR.save("yellow");

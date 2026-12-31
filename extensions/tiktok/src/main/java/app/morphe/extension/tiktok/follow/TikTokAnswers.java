@@ -11,12 +11,14 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.TimeZone;
 
 import org.json.JSONObject;
 
 import app.morphe.extension.shared.settings.HushfeedPause;
 import app.morphe.extension.shared.settings.preference.LogBufferManager;
+import app.morphe.extension.tiktok.blockauthor.Reflect;
 
 /**
  * What TikTok answered the last follow, like, comment and sign-in step, in plain words, in the
@@ -386,9 +388,10 @@ final class TikTokAnswers implements LogBufferManager.ReportSection {
      * or email change). TikTok's account calls answer {"message":"error","data":{"error_code":
      * N,"description":"..."}} when they turn one down; error 7 on a code is "maximum number of
      * attempts" (#455). Only a refusal's code, its description and whether TikTok asked for a
-     * puzzle or an extra check are read. Returns the line kept, for the probe's own log.
+     * puzzle or an extra check are read. Any other answer is described by its HTTP code, content
+     * type and shape, never by what it said (#817). Returns the line kept, for the probe's own log.
      */
-    String signIn(String path, Object body, String httpCode) {
+    String signIn(String path, Object body, String httpCode, String contentType) {
         long now = System.currentTimeMillis();
         JSONObject json = asJson(body);
         JSONObject data = json == null ? null : json.optJSONObject("data");
@@ -415,7 +418,10 @@ final class TikTokAnswers implements LogBufferManager.ReportSection {
             line.append("TikTok accepted ").append(path).append(" at ").append(clock(now));
         } else {
             line.append("TikTok answered ").append(path).append(" at ").append(clock(now))
-                    .append(" in a form this report doesn't read");
+                    .append(" in a form this report doesn't read (HTTP ")
+                    .append(httpCode != null && httpCode.matches("[0-9]{3}") ? httpCode : "code unknown")
+                    .append(", ").append(contentType == null ? "no content type" : contentType)
+                    .append(", ").append(shape(body)).append(')');
         }
         line.append(", ").append(hushfeedState());
         String kept = line.toString();
@@ -431,10 +437,27 @@ final class TikTokAnswers implements LogBufferManager.ReportSection {
         return kept;
     }
 
+    /**
+     * What an unreadable answer looks like, without a word of it: how long a text is and whether
+     * it's a web page or cut-off JSON, or the kind of object TikTok's own code made of it.
+     */
+    private static String shape(Object body) {
+        if (body == null) return "nothing in it";
+        if (body instanceof CharSequence) {
+            String text = body.toString().trim();
+            if (text.isEmpty()) return "an empty text";
+            String kind = text.startsWith("<") ? "a web page" : text.startsWith("{") ? "JSON that doesn't parse"
+                    : text.startsWith("[") ? "a JSON list" : "a text";
+            return kind + " of " + text.length() + " characters";
+        }
+        if (body instanceof byte[]) return ((byte[]) body).length + " bytes";
+        return "an object of " + body.getClass().getName();
+    }
+
     /** A JSON answer TikTok sent as text or as a parsed object; null for anything else. */
     private static JSONObject asJson(Object body) {
         if (body instanceof JSONObject) return (JSONObject) body;
-        if (!(body instanceof String)) return null;
+        if (!(body instanceof String)) return fromModel(body);
         String text = ((String) body).trim();
         if (!text.startsWith("{") || text.length() > 64 * 1024) return null;
         try {
@@ -443,6 +466,41 @@ final class TikTokAnswers implements LogBufferManager.ReportSection {
             return null;
         }
     }
+
+    /**
+     * Two-step, passkey and password steps come back as TikTok's own classes, which keep the
+     * answer's message and data by name (#817: GetNonceResponse on 48.4.2). Only the message and
+     * the data's error code, description and puzzle are copied out. Null for any other object.
+     */
+    private static JSONObject fromModel(Object body) {
+        if (body == null) return null;
+        String message = Reflect.string(body, "getMessage", "message");
+        Object data = Reflect.property(body, "getData", "data");
+        if (message == null && data == null) return null;
+        try {
+            JSONObject json = new JSONObject();
+            json.put("message", message);
+            JSONObject read = new JSONObject();
+            json.put("data", read);
+            // The data is a class of its own, a map, or a Gson tree that prints as its JSON.
+            JSONObject tree = data instanceof Map ? new JSONObject((Map<?, ?>) data)
+                    : data == null ? null : asJson(String.valueOf(data));
+            for (String[] names : MODEL_FIELDS) {
+                Object value = tree != null ? tree.opt(names[0]) : data == null ? null
+                        : Reflect.property(data, "get" + Character.toUpperCase(names[1].charAt(0)) + names[1].substring(1), names[1]);
+                if (value instanceof Number || value instanceof String) read.put(names[0], value);
+            }
+            return json;
+        } catch (Exception unreadable) {
+            return null;
+        }
+    }
+
+    /** What's read of a sign-in answer's data: its name in TikTok's JSON and in TikTok's classes. */
+    private static final String[][] MODEL_FIELDS = {
+            {"error_code", "errorCode"}, {"captcha", "captcha"}, {"description", "description"},
+            {"error_description", "errorDescription"}, {"error_msg", "errorMsg"},
+    };
 
     /** A whole number TikTok sent as a number or as digits; null when it sent neither. */
     private static String number(JSONObject json, String key) {

@@ -463,7 +463,8 @@ public final class FollowDiagnostics {
     private static void logSignInResponse(String path, Object response) {
         try {
             Object body = response == null ? null : readField(response, "LIZIZ");
-            String line = TikTokAnswers.INSTANCE.signIn(safeShort(path), body, responseCode(response));
+            String line = TikTokAnswers.INSTANCE.signIn(safeShort(path), body, responseCode(response),
+                    contentType(response));
             if (!reserveNetworkEvent()) return;
             Logger.printDebug(() -> "[Morphe TikTok FollowProbe] sign-in response " + line);
         } catch (Throwable throwable) {
@@ -1536,6 +1537,27 @@ public final class FollowDiagnostics {
         if (!"n/a".equals(success)) return success;
         String code = responseCode(response);
         return code.matches("[0-9]{3}") ? String.valueOf(code.charAt(0) == '2') : "n/a";
+    }
+
+    /**
+     * The kind of answer TikTok's servers said they sent, like "text/html", or null when the raw
+     * response names none. Its headers are its one list, each written "Name: value".
+     */
+    static String contentType(Object response) {
+        Object raw = rawResponse(response);
+        if (raw == null) return null;
+        for (Field field : raw.getClass().getDeclaredFields()) {
+            if (Modifier.isStatic(field.getModifiers()) || !List.class.isAssignableFrom(field.getType())) continue;
+            Object headers = readField(raw, field.getName());
+            if (!(headers instanceof List)) continue;
+            for (Object header : (List<?>) headers) {
+                String line = String.valueOf(header);
+                if (!line.regionMatches(true, 0, "content-type:", 0, 13)) continue;
+                String kind = line.substring(13).split(";", 2)[0].trim().toLowerCase(Locale.ROOT);
+                return kind.matches("[a-z0-9.+-]{1,40}/[a-z0-9.+-]{1,60}") ? kind : null;
+            }
+        }
+        return null;
     }
 
     private static Object rawResponse(Object response) {

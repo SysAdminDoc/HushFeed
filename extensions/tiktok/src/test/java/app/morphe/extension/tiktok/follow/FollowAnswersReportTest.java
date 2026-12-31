@@ -224,6 +224,108 @@ public class FollowAnswersReportTest {
         assertTrue(report, report.contains("(error_code 1105: Verify to continue), TikTok asked for a puzzle"));
     }
 
+    /** TikTok's raw response as 48.4.2 has it: the headers are its one list, each a "Name: value". */
+    public static final class RawAnswer {
+        public final String LIZ = "https://example.invalid/passport/?email=dana%40example.invalid";
+        public final int LIZIZ;
+        public final java.util.List<Object> LIZLLL;
+        RawAnswer(int code, Object... headers) {
+            LIZIZ = code;
+            LIZLLL = headers.length == 0 ? null : java.util.Arrays.asList(headers);
+        }
+        public boolean LIZJ() { return LIZIZ / 100 == 2; }
+    }
+
+    public static final class Header {
+        private final String line;
+        Header(String line) { this.line = line; }
+        @Override public String toString() { return line; }
+    }
+
+    public static final class WrappedAnswer {
+        public final Object LIZ;
+        public final Object LIZIZ;
+        WrappedAnswer(Object raw, Object body) { LIZ = raw; LIZIZ = body; }
+    }
+
+    private static String unread(Object raw, Object body) {
+        FollowDiagnostics.logParsedResponse(new FollowProfileReadbackTest.Request("/passport/auth/get_nonce/"),
+                new WrappedAnswer(raw, body));
+        return report();
+    }
+
+    /** #817: the report said only that it couldn't read the answer, which left nothing to go on. */
+    @Test public void anUnreadableSignInAnswerSaysItsShapeAndNothingItHolds() {
+        String report = unread(new RawAnswer(200, new Header("Server: nginx"), new Header("content-type: Text/HTML; charset=utf-8")),
+                "<html>Dana Q, code 123456</html>");
+        assertTrue(report, report.contains("sign-in: TikTok answered /passport/auth/get_nonce/ at "));
+        assertTrue(report, report.contains(
+                " in a form this report doesn't read (HTTP 200, text/html, a web page of 32 characters), with Hushfeed on"));
+        assertFalse(report, report.contains("Dana Q"));
+        assertFalse(report, report.contains("123456"));
+        assertFalse(report, report.contains("nginx"));
+        assertFalse(report, report.contains("example.invalid"));
+
+        report = unread(new RawAnswer(200), null);
+        assertTrue(report, report.contains("(HTTP 200, no content type, nothing in it)"));
+        report = unread(new RawAnswer(200, new Header("Content-Type: application/json")), "{\"data\":");
+        assertTrue(report, report.contains("(HTTP 200, application/json, JSON that doesn't parse of 8 characters)"));
+        report = unread(new RawAnswer(200, new Header("Content-Type: Dana Q")), new Header("Dana Q"));
+        assertTrue(report, report.contains("(HTTP 200, no content type, an object of " + Header.class.getName() + ")"));
+        assertFalse(report, report.contains("Dana Q"));
+        // A failed call still says its code and nothing else.
+        report = unread(new RawAnswer(503, new Header("Content-Type: text/html")), "<html>");
+        assertTrue(report, report.contains("sign-in: /passport/auth/get_nonce/ failed at "));
+        assertTrue(report, report.contains("(HTTP 503)"));
+    }
+
+    /** 48.4.2's GetNonceResponse and SendSmsCodeResponse: a message and a data class, by name. */
+    public static final class ModelAnswer {
+        public final String message;
+        public final Object data;
+        ModelAnswer(String message, Object data) { this.message = message; this.data = data; }
+    }
+
+    public static final class NonceData {
+        public final String description = "Maximum number of attempts reached. Try again later.";
+        public final String nonce = "secret-nonce";
+    }
+
+    public static final class SmsData {
+        public final Integer errorCode = 1206;
+        public final String errorDescription = "Too many codes";
+        public final String captcha = "a-puzzle";
+        public final String mobile = "+1 555 0100";
+        public final String ticket = "secret-ticket";
+    }
+
+    @Test public void aSignInAnswerTikTokMadeAClassOfIsReadByItsNames() {
+        String report = unread(new RawAnswer(200), new ModelAnswer("error", new NonceData()));
+        assertTrue(report, report.contains("sign-in: TikTok turned down /passport/auth/get_nonce/ at "));
+        assertTrue(report, report.contains("(error_code none: Maximum number of attempts reached. Try again later.), with Hushfeed on"));
+        assertFalse(report, report.contains("secret-nonce"));
+
+        report = unread(new RawAnswer(200), new ModelAnswer("error", new SmsData()));
+        assertTrue(report, report.contains("(error_code 1206: Too many codes), TikTok asked for a puzzle"));
+        assertFalse(report, report.contains("555 0100"));
+        assertFalse(report, report.contains("secret-ticket"));
+
+        java.util.Map<String, Object> map = new java.util.LinkedHashMap<>();
+        map.put("error_code", 7.0);
+        map.put("description", MAX_ATTEMPTS);
+        map.put("user_id", "42424242");
+        report = unread(new RawAnswer(200), new ModelAnswer("error", map));
+        assertTrue(report, report.contains("(error_code 7: " + MAX_ATTEMPTS + ")"));
+        assertFalse(report, report.contains("42424242"));
+
+        report = unread(new RawAnswer(200), new ModelAnswer("success", new Header("{\"public_key\":\"secret-key\"}")));
+        assertTrue(report, report.contains("sign-in: TikTok accepted /passport/auth/get_nonce/ at "));
+        assertFalse(report, report.contains("secret-key"));
+
+        report = unread(new RawAnswer(200), new ModelAnswer(null, null));
+        assertTrue(report, report.contains("an object of " + ModelAnswer.class.getName()));
+    }
+
     @Test public void nothingAnsweredLeavesTheSectionOut() {
         String report = report();
         assertFalse(report, report.contains(SECTION));

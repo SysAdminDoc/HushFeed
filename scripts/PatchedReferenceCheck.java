@@ -42,7 +42,8 @@ import java.util.TreeSet;
  * use of an extension class runs its static initializer, and a new-instance reaches every instance method of the
  * class (overrides, and what the framework calls back); an extension Activity, Service, receiver, provider or
  * Application is reached whole. A class only loaded by name through reflection isn't followed. A reached
- * reference to a class Lite lacks still passes behind a LinkageError catch or a presence check by name.
+ * reference to a class Lite lacks still passes behind a LinkageError catch or a presence check by name; an
+ * instanceof, cast, new or class literal needs that check in its own method (see guarded).
  */
 public class PatchedReferenceCheck {
     private static final String[] FRAMEWORK = {"Landroid/", "Ljava/", "Ljavax/", "Ldalvik/", "Lorg/json/", "Lorg/w3c/",
@@ -99,9 +100,11 @@ public class PatchedReferenceCheck {
                     checked++;
                     String problem = r instanceof MethodReference
                             ? unresolvedMethod(patched, (MethodReference) r)
-                            : unresolvedField(patched, (FieldReference) r);
+                            : r instanceof FieldReference
+                            ? unresolvedField(patched, (FieldReference) r)
+                            : unresolvedType(patched, (TypeReference) r);
                     if (problem != null && reachable != null && before == null && problem.startsWith("MISSING CLASS")
-                            && guarded(patched, c, impl, at, ownerOf(r))) {
+                            && guarded(patched, c, impl, at, ownerOf(r), r instanceof TypeReference)) {
                         guardedCount++;
                         continue;
                     }
@@ -131,18 +134,23 @@ public class PatchedReferenceCheck {
     private static final Map<String, Set<String>> STRINGS = new HashMap<>();
 
     private static String ownerOf(Reference r) {
+        if (r instanceof TypeReference) return elementType(((TypeReference) r).getType());
         return r instanceof MethodReference ? ((MethodReference) r).getDefiningClass()
                 : ((FieldReference) r).getDefiningClass();
     }
 
     /**
      * With --reachable-only, a reference to a class this build lacks is guarded when it sits inside a try whose
-     * handler catches LinkageError or wider (NoClassDefFoundError lands there), or when its class, or the class it
-     * is nested in, names the missing class as a string, the way a Class.forName presence check does before the
-     * code that uses it.
+     * handler catches LinkageError or wider (NoClassDefFoundError lands there). Past that, a call or field use is
+     * guarded when its class, or the class it is nested in, names the missing class as a string, the way a
+     * Class.forName presence check does before the code that uses it (such a filter checks in getEnabled and uses
+     * the class in getFiltered). An instanceof, cast, new or class literal needs its guard in the same method,
+     * before it: a read of a presence flag (a static boolean of a class that names the missing class), a call to a
+     * same-class helper that reads one, or a call to a same-class no-argument boolean the patch can flip
+     * (ownSettingsActivity). The class-wide rule let a bare instanceof through on TikTok Lite (#862).
      */
     private static boolean guarded(Map<String, ClassDef> classes, ClassDef c, MethodImplementation impl, int at,
-                                   String missing) {
+                                   String missing, boolean typeUse) {
         for (com.android.tools.smali.dexlib2.iface.TryBlock<?> t : impl.getTryBlocks()) {
             if (at < t.getStartCodeAddress() || at >= t.getStartCodeAddress() + t.getCodeUnitCount()) continue;
             for (com.android.tools.smali.dexlib2.iface.ExceptionHandler h : t.getExceptionHandlers()) {
@@ -150,10 +158,60 @@ public class PatchedReferenceCheck {
             }
         }
         String dotted = missing.substring(1, missing.length() - 1).replace('/', '.');
-        String type = c.getType();
-        int nest = type.indexOf('$');
-        String outer = nest < 0 ? type : type.substring(0, nest) + ";";
-        return strings(classes, type).contains(dotted) || strings(classes, outer).contains(dotted);
+        if (!typeUse) {
+            String type = c.getType();
+            int nest = type.indexOf('$');
+            String outer = nest < 0 ? type : type.substring(0, nest) + ";";
+            return strings(classes, type).contains(dotted) || strings(classes, outer).contains(dotted);
+        }
+        int address = 0;
+        for (Instruction i : impl.getInstructions()) {
+            if (address >= at) break;
+            address += i.getCodeUnits();
+            if (readsPresenceFlag(classes, i, dotted)) return true;
+            if (i.getOpcode() == Opcode.INVOKE_STATIC && i instanceof ReferenceInstruction
+                    && ((ReferenceInstruction) i).getReference() instanceof MethodReference) {
+                MethodReference called = (MethodReference) ((ReferenceInstruction) i).getReference();
+                if (!called.getDefiningClass().equals(c.getType())) continue;
+                if (called.getParameterTypes().isEmpty() && called.getReturnType().equals("Z")) return true;
+                Method helper = method(classes.get(c.getType()), called);
+                if (helper == null || helper.getImplementation() == null) continue;
+                for (Instruction h : helper.getImplementation().getInstructions()) {
+                    if (readsPresenceFlag(classes, h, dotted)) return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private static boolean readsPresenceFlag(Map<String, ClassDef> classes, Instruction i, String dotted) {
+        if (i.getOpcode() != Opcode.SGET_BOOLEAN || !(i instanceof ReferenceInstruction)) return false;
+        String owner = ((FieldReference) ((ReferenceInstruction) i).getReference()).getDefiningClass();
+        int nest = owner.indexOf('$');
+        String outer = nest < 0 ? owner : owner.substring(0, nest) + ";";
+        return strings(classes, owner).contains(dotted) || strings(classes, outer).contains(dotted);
+    }
+
+    private static Method method(ClassDef c, MethodReference r) {
+        if (c == null) return null;
+        for (Method m : c.getMethods()) {
+            if (!m.getName().equals(r.getName()) || !m.getReturnType().equals(r.getReturnType())) continue;
+            if (String.join("", m.getParameterTypes()).equals(String.join("", r.getParameterTypes()))) return m;
+        }
+        return null;
+    }
+
+    private static String elementType(String type) {
+        int dims = 0;
+        while (dims < type.length() && type.charAt(dims) == '[') dims++;
+        return type.substring(dims);
+    }
+
+    /** A class named by instance-of, check-cast, new-instance, const-class or an array type, missing from the APK. */
+    private static String unresolvedType(Map<String, ClassDef> classes, TypeReference r) {
+        String type = elementType(r.getType());
+        if (!type.startsWith("L") || framework(type)) return null;
+        return classes.containsKey(type) ? null : "MISSING CLASS " + type;
     }
 
     private static Set<String> strings(Map<String, ClassDef> classes, String type) {
@@ -300,7 +358,7 @@ public class PatchedReferenceCheck {
     private static Reference ref(Instruction i) {
         if (!(i instanceof ReferenceInstruction)) return null;
         Reference r = ((ReferenceInstruction) i).getReference();
-        return r instanceof MethodReference || r instanceof FieldReference ? r : null;
+        return r instanceof MethodReference || r instanceof FieldReference || r instanceof TypeReference ? r : null;
     }
 
     private static boolean framework(String type) {

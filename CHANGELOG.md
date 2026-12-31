@@ -34,6 +34,7 @@ Every Hushfeed release, newest first.
 
 ### Build
 
+* **Tooling:** The patched-reference check now also reads instanceof, casts, `new` and class literals, and on TikTok Lite one of those needs its presence check in its own method. It used to pass any class that named the missing class somewhere, which let the #862 feed filter break through three releases. Run on a pre-fix Lite build it names `openedAid`; on current builds of both apps it finds nothing.
 * The repo's own release script is gone. Releases run from the maintainer's release command, which cut 0.91.0, and the docs that named the old script now describe the steps instead.
 * **Docs:** The README's patch table is down to what each patch does, whether it starts on or off, and where its switch is (Morphe Manager still shows the full description). Help is a third shorter, with the same headings and steps.
 * **Docs:** The README's settings pictures show the redesigned settings pages, taken again on the S22.

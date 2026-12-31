@@ -67,6 +67,30 @@ public class FramePacingTest {
         assertEquals("0 (-)", FramePacing.share(0, 0));
     }
 
+    @Test public void framesAreHeldToTheirOwnDeadlineWhereAndroidGivesOne() {
+        // Android 12 and up, at 120 Hz: an 8.3 ms deadline, and the window's first frame left out.
+        FramePacing.Stats stats = new FramePacing.Stats();
+        stats.add(9_000_000L);
+        stats.stages(9_000_000L, 3_000_000L, 1_000_000L, 2_000_000L, 4_000_000L, 8_300_000L, false);
+        stats.add(8_000_000L);
+        stats.stages(8_000_000L, 3_000_000L, 1_000_000L, 2_000_000L, 2_000_000L, 8_300_000L, false);
+        stats.add(30_000_000L);
+        stats.stages(30_000_000L, 20_000_000L, 1_000_000L, 2_000_000L, 0L, 8_300_000L, true);
+        List<String> lines = stats.lines(1, false);
+        assertTrue(lines.toString(), lines.contains("frames_over_their_deadline: 1 (50.0%), first draws left out: 1"));
+        assertTrue(lines.toString(), lines.contains(
+                "frame_stage_avg_ms: main thread 8.7, draw 1.0, render thread 2.0, gpu 2.0 (stages overlap)"));
+
+        // Below Android 12 there's no deadline or GPU time, so only the fixed lines count.
+        FramePacing.Stats older = new FramePacing.Stats();
+        older.add(20_000_000L);
+        older.stages(20_000_000L, 5_000_000L, 1_000_000L, 2_000_000L, -1L, -1L, false);
+        List<String> old = older.lines(1, false);
+        assertTrue(old.contains("frames_over_16.7ms: 1 (100.0%)"));
+        assertFalse(old.toString(), old.toString().contains("deadline"));
+        assertTrue(old.toString(), old.contains("frame_stage_avg_ms: main thread 5.0, draw 1.0, render thread 2.0 (stages overlap)"));
+    }
+
     @Test public void nothingListensOutsideACapture() {
         assertFalse(FramePacing.isListening());
         FramePacing.start(null);

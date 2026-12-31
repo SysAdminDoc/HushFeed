@@ -67,6 +67,37 @@ public final class FramePacing implements LogBufferManager.ReportSection {
         private long overTwo;
         private long overSix;
         private long unreported;
+        /** Frames that came with their stage times, and those times summed. */
+        private long staged;
+        private long mainNs, drawNs, renderNs, gpuNs;
+        private boolean gpuKnown;
+        /** Frames held to their own deadline (Android 12 and up), and the ones past it. */
+        private long withDeadline, overDeadline, firstDraws;
+
+        /**
+         * One frame's stages: main thread (input, animation, layout), recording the draw, the
+         * render thread's sync, commands and swap, and the GPU, -1 below Android 12, against
+         * the frame's own {@code deadlineNs}, also -1 there. A window's first frame does extra
+         * work and has no deadline to keep, so it isn't held to one.
+         */
+        synchronized void stages(long totalNs, long main, long draw, long render, long gpu, long deadlineNs,
+                boolean firstDraw) {
+            staged++;
+            mainNs += Math.max(0, main);
+            drawNs += Math.max(0, draw);
+            renderNs += Math.max(0, render);
+            if (gpu >= 0) {
+                gpuNs += gpu;
+                gpuKnown = true;
+            }
+            if (deadlineNs <= 0) return;
+            if (firstDraw) {
+                firstDraws++;
+                return;
+            }
+            withDeadline++;
+            if (totalNs >= deadlineNs) overDeadline++;
+        }
 
         synchronized void add(long frameNs) {
             frames++;
@@ -94,6 +125,18 @@ public final class FramePacing implements LogBufferManager.ReportSection {
             lines.add("frames_over_33ms: " + share(overTwo, frames));
             lines.add("frames_over_100ms: " + share(overSix, frames));
             if (unreported > 0) lines.add("frames_not_reported: " + unreported);
+            if (withDeadline > 0 || firstDraws > 0) {
+                lines.add("frames_over_their_deadline: " + share(overDeadline, withDeadline)
+                        + (firstDraws > 0 ? ", first draws left out: " + firstDraws : ""));
+            }
+            if (staged > 0) {
+                // Side by side and never one named the cause: the stages overlap, the render
+                // thread working on one frame while the main thread starts the next.
+                lines.add("frame_stage_avg_ms: main thread " + ms(mainNs / staged) + ", draw " + ms(drawNs / staged)
+                        + ", render thread " + ms(renderNs / staged)
+                        + (gpuKnown ? ", gpu " + ms(gpuNs / staged) : "")
+                        + " (stages overlap)");
+            }
             return lines;
         }
     }
@@ -433,7 +476,19 @@ public final class FramePacing implements LogBufferManager.ReportSection {
             Stats stats = session.stats;
             Window.OnFrameMetricsAvailableListener listener = (where, metrics, dropped) -> {
                 stats.missed(dropped);
-                stats.add(metrics.getMetric(FrameMetrics.TOTAL_DURATION));
+                long total = metrics.getMetric(FrameMetrics.TOTAL_DURATION);
+                stats.add(total);
+                stats.stages(total,
+                        metrics.getMetric(FrameMetrics.INPUT_HANDLING_DURATION)
+                                + metrics.getMetric(FrameMetrics.ANIMATION_DURATION)
+                                + metrics.getMetric(FrameMetrics.LAYOUT_MEASURE_DURATION),
+                        metrics.getMetric(FrameMetrics.DRAW_DURATION),
+                        metrics.getMetric(FrameMetrics.SYNC_DURATION)
+                                + metrics.getMetric(FrameMetrics.COMMAND_ISSUE_DURATION)
+                                + metrics.getMetric(FrameMetrics.SWAP_BUFFERS_DURATION),
+                        Build.VERSION.SDK_INT >= 31 ? metrics.getMetric(FrameMetrics.GPU_DURATION) : -1L,
+                        Build.VERSION.SDK_INT >= 31 ? metrics.getMetric(FrameMetrics.DEADLINE) : -1L,
+                        metrics.getMetric(FrameMetrics.FIRST_DRAW_FRAME) == 1L);
             };
             window.addOnFrameMetricsAvailableListener(listener, new Handler(thread.getLooper()));
             session.listener = listener;

@@ -373,7 +373,7 @@ public final class GlassSheets {
     }
 
     /** Whether {@code view} is in a comment sheet the video shows through right now. */
-    static boolean overSeeThroughComments(View view) {
+    public static boolean overSeeThroughComments(View view) {
         for (ViewParent parent = view.getParent(); parent instanceof View; parent = parent.getParent()) {
             Sheet sheet = SHEETS.get((View) parent);
             if (sheet != null && sheet.videoBlur) return sheet.open;

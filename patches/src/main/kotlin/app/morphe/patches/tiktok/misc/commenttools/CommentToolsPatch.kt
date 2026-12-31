@@ -321,6 +321,7 @@ val commentToolsPatch = bytecodePatch(
                 }
                 write
             },
+            { PollAnswerDrawFingerprint.method.resolvePollAnswerFill() },
             {
                 // Share any comment (#481): a comment TikTok won't let you send to a chat or share
                 // carries the refusal in two getters, and every share check reads them, so both

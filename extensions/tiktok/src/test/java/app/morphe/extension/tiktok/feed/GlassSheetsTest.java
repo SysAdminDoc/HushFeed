@@ -402,6 +402,29 @@ public class GlassSheetsTest {
         return sheet;
     }
 
+    @Test public void aPollAnswerInSeeThroughCommentsDropsTheSolidFillItPaintsItself() {
+        Settings.GLASS_SHEETS.save(true);
+        Activity activity = Robolectric.buildActivity(Activity.class).setup().get();
+        FrameLayout root = new FrameLayout(activity);
+        LinearLayout sheet = dressedCommentSheet(activity, root);
+        View answer = new View(activity);
+        sheet.addView(answer);
+        android.graphics.Paint fill = new android.graphics.Paint();
+        fill.setColor(Color.BLACK);
+        app.morphe.extension.tiktok.comment.PollResults.answerPainted(answer, fill);
+        assertEquals("the answer stayed a black box over the video (#784)", 0, fill.getAlpha());
+
+        // Outside the sheet, and on comments TikTok draws solid, the box keeps its color.
+        fill.setColor(Color.BLACK);
+        app.morphe.extension.tiktok.comment.PollResults.answerPainted(new View(activity), fill);
+        assertEquals(255, fill.getAlpha());
+        Settings.GLASS_SHEETS.save(false);
+        root.requestLayout();
+        settle(root);
+        app.morphe.extension.tiktok.comment.PollResults.answerPainted(answer, fill);
+        assertEquals(255, fill.getAlpha());
+    }
+
     /** The color drawn in the middle of {@code view}, with red behind the sheet where the video would be. */
     private static int drawnOverRed(View root, View view) {
         Bitmap bitmap = Bitmap.createBitmap(root.getWidth(), root.getHeight(), Bitmap.Config.ARGB_8888);

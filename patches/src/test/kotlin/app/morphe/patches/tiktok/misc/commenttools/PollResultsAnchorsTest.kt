@@ -1,13 +1,16 @@
 package app.morphe.patches.tiktok.misc.commenttools
 
 import app.morphe.Fixtures
+import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.takes
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.Opcodes
 import com.android.tools.smali.dexlib2.iface.ClassDef
 import com.android.tools.smali.dexlib2.iface.Method
+import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.Instruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import java.io.File
@@ -86,6 +89,32 @@ class PollResultsAnchorsTest {
                 assertTrue("${apk.name}: the vote $name asks the result check the switch answers",
                     vote.implementation!!.instructions.none { it.calls(check) })
             }
+        }
+    }
+
+    @Test
+    fun `a poll answer's fill is handed over with its box right after the color is set`() {
+        for (apk in Fixtures.apks()) {
+            val build = Build(apk)
+            val (type, draw) = build.methods.filter { (classDef, method) -> PollAnswerDrawFingerprint.takes(method, classDef) }
+                .toList().single()
+            val fill = draw.pollAnswerFill()
+            val instructions = draw.implementation!!.instructions.toList()
+            val setColor = instructions[fill.index] as FiveRegisterInstruction
+            assertEquals("${apk.name}: the paint", setColor.registerC, fill.paint)
+            assertEquals("${apk.name}: the fill isn't what the box draws next", "drawRect",
+                instructions.drop(fill.index + 1).firstNotNullOf { it.call()?.name })
+            // The box is the view itself, copied down from the last register before anything reads it.
+            val self = draw.implementation!!.registerCount - 2
+            assertTrue("${apk.name}: ${type.type} keeps no copy of itself in v${fill.box}", instructions.take(fill.index).any {
+                it.opcode == Opcode.MOVE_OBJECT_FROM16 && (it as TwoRegisterInstruction).registerA == fill.box && it.registerB == self
+            })
+            assertTrue("${apk.name}: the paint moved before the call", fill.paint < 16 && fill.box < 16)
+
+            val hooked = MutableMethod(draw)
+            hooked.resolvePollAnswerFill()()
+            val added = hooked.implementation!!.instructions.toList()[fill.index + 1]
+            assertEquals("answerPainted", added.call()?.name)
         }
     }
 

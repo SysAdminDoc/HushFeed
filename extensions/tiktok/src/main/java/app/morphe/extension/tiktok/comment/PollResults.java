@@ -4,7 +4,13 @@
  */
 package app.morphe.extension.tiktok.comment;
 
+import android.graphics.Paint;
+import android.view.View;
+
+import androidx.annotation.Nullable;
+
 import app.morphe.extension.shared.diagnostics.HookStatus;
+import app.morphe.extension.tiktok.feed.GlassSheets;
 import app.morphe.extension.tiktok.settings.Settings;
 
 /**
@@ -30,5 +36,17 @@ public final class PollResults {
         if (!Settings.SHOW_POLL_RESULTS.get()) return false;
         HookStatus.bound(FAMILY, "shown before voting");
         return true;
+    }
+
+    /**
+     * Called as an answer's box draws, with the paint its fill is about to use. The box paints the
+     * sheet's own solid color rather than having it as a background, so on see-through comments
+     * the answers stayed black boxes with the video behind everything else (#784). There the fill
+     * goes clear too, and the outline and the bar still draw.
+     */
+    public static void answerPainted(@Nullable View box, @Nullable Paint fill) {
+        if (box == null || fill == null || !GlassSheets.overSeeThroughComments(box)) return;
+        fill.setAlpha(0);
+        HookStatus.bound(FAMILY, "clear answers");
     }
 }

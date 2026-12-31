@@ -1721,6 +1721,8 @@ public class Settings extends BaseSettings {
      * it turns once letting go locks stays (#587). Read as it shows.
      */
     public static final BooleanSetting SEE_THROUGH_LOCK_PROMPT = new BooleanSetting("see_through_lock_prompt", FALSE);
+    /** #732: a feed video stays at the size a pinch left it at, until you pinch back or move on. */
+    public static final BooleanSetting KEEP_VIDEO_ZOOM = new BooleanSetting("keep_video_zoom", FALSE, true);
     public static final BooleanSetting AUTO_ADVANCE = new BooleanSetting("auto_advance", FALSE, true);
     public static final IntegerSetting AUTO_ADVANCE_LIMIT = new IntegerSetting(
             "auto_advance_limit", 0, false, Setting.parent(AUTO_ADVANCE)).withRange(0, 1000);

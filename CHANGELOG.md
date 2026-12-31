@@ -24,6 +24,7 @@ Every Hushfeed release, newest first.
 * When `Allow hardware decoding at startup` has nothing to change, the diagnostic report says so now. TikTok only starts videos in software after a restart when its server asks for that, and on many accounts it never does.
 * `Feed tabs to keep` has up and down arrows beside each feed tab now, so you can put Following or Explore ahead of For You along the top of the feed. Save, then restart TikTok when Hushfeed asks (#867).
 * `Start every launch muted` in Hushfeed settings > Playback starts the feed muted each time TikTok opens, even if you turned the sound on last time. Turn the sound on and it stays on until you close TikTok. It's off by default.
+* `Keep a video zoomed` in Hushfeed settings > Playback leaves a feed video at the size you pinched it to when you let go. Pinch it back or move to another video to see the usual size again. It's off to start, and TikTok needs a restart to apply it (#732).
 * `Heart for the likes count` puts a heart with the likes count on a profile instead of the word Likes. It's in Hushfeed settings > App and off to start (#732).
 
 ### Bug Fixes

@@ -529,7 +529,8 @@
       "keep_middle_video_to_screen",
       "center_tall_videos",
       "shift_wide_videos",
-      "wide_video_backdrop"
+      "wide_video_backdrop",
+      "keep_video_zoom"
     ],
     "Foldable split comment view": [
       "foldable_split_view",
@@ -5153,6 +5154,12 @@
     "keep_video_size_under_comments": {
       "field": "KEEP_VIDEO_SIZE_UNDER_COMMENTS",
       "key": "keep_video_size_under_comments",
+      "type": "boolean",
+      "default": false
+    },
+    "keep_video_zoom": {
+      "field": "KEEP_VIDEO_ZOOM",
+      "key": "keep_video_zoom",
       "type": "boolean",
       "default": false
     },

@@ -6,6 +6,7 @@
  */
 package app.morphe.patches.tiktok.interaction.videofit
 
+import app.morphe.patcher.patch.classDefBy
 import app.morphe.patcher.patch.mutableClassDefBy
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
@@ -277,6 +278,8 @@ val videoFitPatch = bytecodePatch(
             println("[Fit the video to the screen] The comments no longer remember where a video stood on this build.")
         }
 
+        val keepZoom = feedZoom(mutableClassDefBy(FEED_PINCH)) { classDefBy(it) }
+
         // The story cell writes the result's own fields, from inside the result's own class.
         val registers = story.implementation!!.registerCount
         story.requireLocals("Fit video to the screen", 1)
@@ -311,6 +314,7 @@ val videoFitPatch = bytecodePatch(
             )
         }
         cellPosts.hook()
+        keepZoom()
         if (resting != null) overComments.answerRestingOffset(resting)
 
         // The story cell, which sizes the view from inside the result. The result's own class,

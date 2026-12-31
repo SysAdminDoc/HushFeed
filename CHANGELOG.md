@@ -60,6 +60,7 @@ Every Hushfeed release, newest first.
 * **Docs:** The README's patch table is down to what each patch does, whether it starts on or off, and where its switch is (Morphe Manager still shows the full description). Help is a third shorter, with the same headings and steps.
 * **Docs:** The README's settings pictures show the redesigned settings pages, taken again on the S22.
 * **Tooling:** The Bouncy Castle note in `settings.gradle.kts` now names CVE-2026-5598 and CVE-2026-12860 too. The 1.87 force already covered both.
+* **Tooling:** Building on a computer that has never built Hushfeed before works again. Dependency verification had no checksums for the Bouncy Castle version list that Robolectric's description imports, so a fresh Gradle cache stopped the extension tests.
 
 ## 0.91.0 (2026-12-30)
 

@@ -1525,6 +1525,14 @@
             <sha256 value="5f59cc51b21d92ddc08cc93b488983ea43dd211fe8d950335ef31bcdd7b15b47" origin="Matched Gradle plugin portal sha1 5cb0931f368ee6ea2c82e97edeb8a01ce1058afc"/>
          </artifact>
       </component>
+      <component group="org.bouncycastle" name="bc-jdk18on-bom" version="1.85">
+         <artifact name="bc-jdk18on-bom-1.85.module">
+            <sha256 value="e875dd54bcaf36f38c0e9442b413e2ffd309ba1cde028c36e65aa0ef8c89158b" origin="Matched Maven Central sha1 d114ba4ca5bacdaa8ffc557dcadf51055664f13f"/>
+         </artifact>
+         <artifact name="bc-jdk18on-bom-1.85.pom">
+            <sha256 value="d9628899e9fcb11a0751e7f2f0d42785ab729d1bb69831b9c63c3b1d05c3357b" origin="Matched Maven Central sha1 c714d96921d1f36e5eab2d5e38c8da63ada69038"/>
+         </artifact>
+      </component>
       <component group="org.bouncycastle" name="bc-jdk18on-bom" version="1.87">
          <artifact name="bc-jdk18on-bom-1.87.module">
             <sha256 value="a1a1968c233d4acd48754db2ea1e200a86784a7fa41c98b1d6af2a251679cb17" origin="Matched Maven Central sha1 4ff3b396304da757f2206eab40fe2af774dcac79"/>

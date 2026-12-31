@@ -5061,3 +5061,7 @@ Clear display for stories	Hekayələr üçün təmiz ekran
 Watch stories without the progress bars, name, Close button and bottom row, one after another. Tapping still moves on, and Back leaves the story.	Hekayələri irəliləyiş zolaqları, ad, Bağla düyməsi və alt sıra olmadan ardıcıl izlə. Toxunmaq yenə növbətiyə keçir, Geri isə hekayədən çıxır.
 Hide the reply box on stories	Hekayələrdə cavab qutusunu gizlət
 Hide the message box under a story. The like and share buttons beside it stay.	Hekayənin altındakı mesaj qutusunu gizlət. Yanındakı bəyənmə və paylaşma düymələri qalır.
+Message every chat with a streak	Seriyası olan hər söhbətə yaz
+Adds every friend you have a streak with, so you don't have to pick them. It checks who that is once a day, right before the first message goes out.	Seriyan olan hər dostu əlavə edir, onları özün seçməli olmursan. Bunların kim olduğunu gündə bir dəfə, ilk mesajdan dərhal əvvəl yoxlayır.
+Chats with a streak at the last look: %1$d.	Son yoxlamada seriyası olan söhbətlər: %1$d.
+No chat has a streak right now. It looks again at %1$s.	Hazırda heç bir söhbətdə seriya yoxdur. %1$s vaxtında yenə baxacaq.

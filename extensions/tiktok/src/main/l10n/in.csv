@@ -4379,3 +4379,7 @@ Clear display for stories,Tampilan bersih untuk story
 "Watch stories without the progress bars, name, Close button and bottom row, one after another. Tapping still moves on, and Back leaves the story.","Tonton story satu per satu tanpa bilah progres, nama, tombol Tutup, dan baris bawah. Ketukan tetap berpindah ke berikutnya, dan Kembali keluar dari story."
 Hide the reply box on stories,Sembunyikan kotak balasan di story
 Hide the message box under a story. The like and share buttons beside it stay.,Menyembunyikan kotak pesan di bawah story. Tombol suka dan bagikan di sampingnya tetap ada.
+Message every chat with a streak,Kirim pesan ke setiap chat dengan rentetan
+"Adds every friend you have a streak with, so you don't have to pick them. It checks who that is once a day, right before the first message goes out.","Menambahkan setiap teman yang punya rentetan denganmu, jadi kamu tidak perlu memilihnya. Daftarnya diperiksa sekali sehari, tepat sebelum pesan pertama dikirim."
+Chats with a streak at the last look: %1$d.,Chat dengan rentetan pada pemeriksaan terakhir: %1$d.
+No chat has a streak right now. It looks again at %1$s.,Belum ada chat dengan rentetan saat ini. Akan diperiksa lagi pukul %1$s.

@@ -358,6 +358,7 @@ Adds a search field at the top of the Add to collection sheet. It shows the coll
 "Adds an Auto tap button to LIVE rooms. Tap it to send taps to the stream at a steady pace, and tap it again to stop. It also stops when you leave or swipe to another room, leave TikTok or lock the screen.","Adds an Auto tap button to LIVE rooms. Tap it to send taps to the stream at a steady pace, and tap it again to stop. It also stops when you leave or swipe to another room, leave TikTok or lock the screen."
 "Adds an Edit on this phone button under the @username on someone else's profile. Set their follower, following and likes counts, and pick a profile picture and a cover for them. The cover shows as a banner at the top of their profile, even if they never set one. It's all kept on this phone, nothing is sent to TikTok, and Use TikTok's in the editor puts a profile back.","Adds an Edit on this phone button under the @username on someone else's profile. Set their follower, following and likes counts, and pick a profile picture and a cover for them. The cover shows as a banner at the top of their profile, even if they never set one. It's all kept on this phone, nothing is sent to TikTok, and Use TikTok's in the editor puts a profile back."
 "Adds an Export button to anyone's Followers and Following lists. It scrolls the list at a person's pace to load more accounts, then saves each one's username, name, user ID and follow status in Download/Hushfeed. A private list stays private, and anything that opens over the list, like a CAPTCHA, stops it.","Adds an Export button to anyone's Followers and Following lists. It scrolls the list at a person's pace to load more accounts, then saves each one's username, name, user ID and follow status in Download/Hushfeed. A private list stays private, and anything that opens over the list, like a CAPTCHA, stops it."
+"Adds every friend you have a streak with, so you don't have to pick them. It checks who that is once a day, right before the first message goes out.","Adds every friend you have a streak with, so you don't have to pick them. It checks who that is once a day, right before the first message goes out."
 "Adds space between the videos on profile grids, on top of TikTok's own thin line. Use 0 for TikTok's spacing.","Adds space between the videos on profile grids, on top of TikTok's own thin line. Use 0 for TikTok's spacing."
 "Adds the Main, Requests, Unread and Starred tabs above your chats, the ones TikTok gives creator accounts.","Adds the Main, Requests, Unread and Starred tabs above your chats, the ones TikTok gives creator accounts."
 "Adds the accounts in a file to Creators hidden on this phone: a following or blocked list Hushfeed saved, a text file with one @username or profile link per line, or your TikTok data export in JSON format, whose block list is read. Nothing is sent to TikTok.","Adds the accounts in a file to Creators hidden on this phone: a following or blocked list Hushfeed saved, a text file with one @username or profile link per line, or your TikTok data export in JSON format, whose block list is read. Nothing is sent to TikTok."
@@ -626,6 +627,7 @@ Changed so far: %1$d,Changed so far: %1$d
 Changes in Hushfeed %1$s,Changes in Hushfeed %1$s
 Changes to %1$s at %2$s,Changes to %1$s at %2$s
 Chat is off while you watch unseen.,Chat is off while you watch unseen.
+Chats with a streak at the last look: %1$d.,Chats with a streak at the last look: %1$d.
 "Check actions to hide them. Press and hold one to drag it to a new place, or use the arrows.","Check actions to hide them. Press and hold one to drag it to a new place, or use the arrows."
 Check for Hushfeed updates,Check for Hushfeed updates
 Check for already-saved videos,Check for already-saved videos
@@ -2074,6 +2076,7 @@ Mentions,Mentions
 Menu on a held bottom tab,Menu on a held bottom tab
 Message,Message
 "Message bubble colors, Inbox archive and sharing to more chats","Message bubble colors, Inbox archive and sharing to more chats"
+Message every chat with a streak,Message every chat with a streak
 Message search isn't on for this account,Message search isn't on for this account
 Message text,Message text
 Message title,Message title
@@ -2164,6 +2167,7 @@ No apps match this search,No apps match this search
 No badge picture is kept,No badge picture is kept
 No blocks noticed yet,No blocks noticed yet
 No changes since %1$s,No changes since %1$s
+No chat has a streak right now. It looks again at %1$s.,No chat has a streak right now. It looks again at %1$s.
 "No chat with @%1$s turned up on this account. Open your chat with them once, then try again.","No chat with @%1$s turned up on this account. Open your chat with them once, then try again."
 No clean copy yet. Saved the watermarked one to %1$s,No clean copy yet. Saved the watermarked one to %1$s
 No cleared videos fit the current history limits,No cleared videos fit the current history limits

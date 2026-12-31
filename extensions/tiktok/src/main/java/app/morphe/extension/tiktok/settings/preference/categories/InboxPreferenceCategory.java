@@ -655,6 +655,22 @@ public final class InboxPreferenceCategory extends ConditionalPreferenceCategory
         addPreference(who);
         addPreference(new StreakPicker(context, who, refresh));
 
+        TogglePreference everyone = new TogglePreference(
+                context,
+                "Message every chat with a streak",
+                "Adds every friend you have a streak with, so you don't have to pick them. It checks who that is once a day, right before the first message goes out.",
+                Settings.AUTO_STREAK_EVERYONE
+        );
+        everyone.showExtraLine(AutoStreak.everyoneLine(context));
+        everyone.setOnPreferenceChangeListener((preference, value) -> {
+            Utils.runOnMainThread(() -> AutoStreak.everyoneChanged(context, () -> {
+                everyone.showExtraLine(AutoStreak.everyoneLine(context));
+                refresh.run();
+            }));
+            return true;
+        });
+        addPreference(everyone);
+
         // A moved time makes one already past today wait for tomorrow.
         Preference.OnPreferenceChangeListener timeMoved = (preference, value) -> {
             Utils.runOnMainThread(() -> {

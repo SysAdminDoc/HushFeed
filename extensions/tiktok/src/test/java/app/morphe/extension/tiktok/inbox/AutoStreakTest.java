@@ -126,6 +126,8 @@ public class AutoStreakTest {
         Settings.AUTO_STREAK_MIX.resetToDefault();
         Settings.AUTO_STREAK_BUILT_IN.resetToDefault();
         Settings.AUTO_STREAK_MISSED.resetToDefault();
+        Settings.AUTO_STREAK_EVERYONE.resetToDefault();
+        Settings.AUTO_STREAK_FOUND.resetToDefault();
     }
 
     private static void resetProcessState() {
@@ -1048,6 +1050,140 @@ public class AutoStreakTest {
         assertEquals("", read.recipient("friend.two").dispatchDay);
         assertEquals(AutoStreak.Result.NOT_FOUND, read.recipient("friend.two").result);
         assertEquals(1, read.recipient("friend.two").triesOn("2026-09-30"));
+    }
+
+    /** A chat with a streak that TikTok's contacts file says is still going at the test's time. */
+    private void going(String chat) {
+        long now = AutoStreak.now() / 1000;
+        streak("200", chat + ":200", "{\"conv_id\":\"" + chat + "\",\"streak\":7,\"users\":[],\"active_start\":"
+                + (now - 100) + ",\"active_before\":" + (now + 1000) + ",\"end_at\":" + (now + 200_000) + "}");
+    }
+
+    /** #626: the switch messages the chats with a streak, nobody else, and reads who they are once a day. */
+    @Test public void everyChatWithAStreakIsMessagedOnceADayWithoutNamingIt() throws Exception {
+        contacts("200", "100", "friend.one", "First");
+        contacts("200", "300", "friend.two", "Second");
+        contacts("200", "500", "no.streak", "Third");
+        going("0:1:100:200");
+        going("0:1:200:300");
+        assertFalse("on without being asked", Settings.AUTO_STREAK_EVERYONE.get());
+        Settings.AUTO_STREAK.save(true);
+        Settings.AUTO_STREAK_EVERYONE.save(true);
+        AutoStreak.nowForTests = at(2026, Calendar.SEPTEMBER, 30, 12, 0);
+        Settings.AUTO_STREAK_STATE.save(active(1).format());
+        assertTrue(AutoStreak.isDue(AutoStreak.state(), AutoStreak.now(), NOON));
+
+        assertEquals(AutoStreak.Result.DISPATCHED, attemptOnWorker(true, false));
+        assertEquals(java.util.Set.of("0:1:100:200", "0:1:200:300"), new java.util.HashSet<>(receivedChats()));
+        assertEquals(2, receivedChats().size());
+        assertTrue(AutoStreak.statusLine(context), AutoStreak.statusLine(context).contains("Sent to 2/2 chats."));
+
+        // A streak that starts later the same day isn't on the day's list, and nobody hears twice.
+        going("0:1:200:500");
+        AutoStreak.nowForTests = at(2026, Calendar.SEPTEMBER, 30, 18, 0);
+        assertFalse(AutoStreak.isDue(AutoStreak.state(), AutoStreak.now(), NOON));
+        attemptOnWorker(true, false);
+        assertEquals(2, receivedChats().size());
+        assertEquals(at(2026, Calendar.OCTOBER, 1, 12, 0),
+                AutoStreak.nextAlarm(AutoStreak.state(), AutoStreak.now(), NOON));
+
+        AutoStreak.nowForTests = at(2026, Calendar.OCTOBER, 1, 12, 0);
+        assertEquals(AutoStreak.Result.DISPATCHED, attemptOnWorker(true, false));
+        assertEquals(5, receivedChats().size());
+        assertTrue(receivedChats().contains("0:1:200:500"));
+
+        // Off again, the found chats are nobody's to message.
+        Settings.AUTO_STREAK_EVERYONE.save(false);
+        AutoStreak.nowForTests = at(2026, Calendar.OCTOBER, 2, 12, 0);
+        assertEquals(AutoStreak.Result.NO_RECIPIENT, attemptOnWorker(true, false));
+        assertEquals(5, receivedChats().size());
+    }
+
+    @Test public void aDayWithNoStreaksSendsNothingAndWaitsForTomorrow() throws Exception {
+        contacts("200", "500", "no.streak", "Third");
+        Settings.AUTO_STREAK.save(true);
+        Settings.AUTO_STREAK_EVERYONE.save(true);
+        AutoStreak.nowForTests = at(2026, Calendar.SEPTEMBER, 30, 12, 0);
+        Settings.AUTO_STREAK_STATE.save(active(1).format());
+
+        assertEquals(AutoStreak.Result.NO_RECIPIENT, attemptOnWorker(true, false));
+        assertTrue(PushQuickActionReceiver.RECEIVED.isEmpty());
+        assertFalse(AutoStreak.isDue(AutoStreak.state(), AutoStreak.now(), NOON));
+        assertEquals(at(2026, Calendar.OCTOBER, 1, 12, 0),
+                AutoStreak.nextAlarm(AutoStreak.state(), AutoStreak.now(), NOON));
+        assertTrue(AutoStreak.statusLine(context).contains("No chat has a streak right now."));
+    }
+
+    @Test public void turningOnEveryChatAfterTheTimeSendsNothingToday() throws Exception {
+        contacts("200", "100", "friend.one", "First");
+        contacts("200", "300", "friend.two", "Second");
+        going("0:1:100:200");
+        going("0:1:200:300");
+        Settings.AUTO_STREAK.save(true);
+        Settings.AUTO_STREAK_RECIPIENT.save("friend.one");
+        long configured = at(2026, Calendar.SEPTEMBER, 30, 9, 0);
+        AutoStreak.State state = active(configured);
+        state.owner = "200";
+        state.record("friend.one").note("2026-09-30", AutoStreak.Result.NOT_FOUND, true);
+        Settings.AUTO_STREAK_STATE.save(state.format());
+        AutoStreak.nowForTests = at(2026, Calendar.SEPTEMBER, 30, 13, 0);
+        Settings.AUTO_STREAK_EVERYONE.save(true);
+
+        java.util.concurrent.atomic.AtomicBoolean told = new java.util.concurrent.atomic.AtomicBoolean();
+        AutoStreak.everyoneChanged(context, () -> told.set(true));
+        Utils.awaitBackgroundTasksForTests();
+        shadowOf(Looper.getMainLooper()).idle();
+
+        assertTrue(told.get());
+        assertEquals("Chats with a streak at the last look: 2.", AutoStreak.everyoneLine(context));
+        assertEquals("the entered friend's retry moved", configured,
+                AutoStreak.state().recipient("friend.one").activeSince);
+        attemptOnWorker(true, false);
+        assertEquals("a changed setting sent a message", List.of("0:1:100:200"), receivedChats());
+        AutoStreak.nowForTests = at(2026, Calendar.OCTOBER, 1, 12, 0);
+        attemptOnWorker(true, false);
+        assertEquals(List.of("0:1:100:200", "0:1:100:200", "0:1:200:300"), receivedChats());
+    }
+
+    @Test public void contactsThatCannotBeReadAreLookedAtAgain() throws Exception {
+        Settings.AUTO_STREAK.save(true);
+        Settings.AUTO_STREAK_EVERYONE.save(true);
+        AutoStreak.nowForTests = at(2026, Calendar.SEPTEMBER, 30, 12, 0);
+        Settings.AUTO_STREAK_STATE.save(active(1).format());
+        assertEquals(AutoStreak.Result.NO_RECIPIENT, attemptOnWorker(true, false));
+        assertTrue("a file that wasn't there counted as no streaks",
+                AutoStreak.isDue(AutoStreak.state(), AutoStreak.now(), NOON));
+
+        contacts("200", "100", "friend.one", "First");
+        going("0:1:100:200");
+        assertEquals(AutoStreak.Result.DISPATCHED, attemptOnWorker(true, false));
+        assertEquals(List.of("0:1:100:200"), receivedChats());
+    }
+
+    /** A long list takes more than one run, and a run that sent until its time was up isn't a failed try. */
+    @Test public void aRunThatEndsOnTimeWithChatsLeftGoesOnSoonWithoutUsingUpTheDaysTries() throws Exception {
+        contacts("200", "100", "friend.one", "First");
+        contacts("200", "300", "friend.two", "Second");
+        Settings.AUTO_STREAK.save(true);
+        Settings.AUTO_STREAK_RECIPIENT.save("friend.one,friend.two");
+        AutoStreak.nowForTests = at(2026, Calendar.SEPTEMBER, 30, 12, 0);
+        Settings.AUTO_STREAK_STATE.save(active(1).format());
+        PushQuickActionReceiver.AFTER_RECEIVE = intent -> StreakMessenger.settleMillis = 1_000_000L;
+
+        Thread worker = new Thread(() -> AutoStreak.alarmRun(context));
+        worker.start();
+        long until = System.currentTimeMillis() + 10_000;
+        while (worker.isAlive() && System.currentTimeMillis() < until) {
+            shadowOf(Looper.getMainLooper()).idle();
+            worker.join(10);
+        }
+        assertFalse(worker.isAlive());
+
+        assertEquals(List.of("0:1:100:200"), receivedChats());
+        assertEquals(AutoStreak.Result.PARTIAL, AutoStreak.state().result);
+        assertEquals(0, AutoStreak.state().triesOn("2026-09-30"));
+        assertEquals(AutoStreak.now() + AutoStreak.RETRY_MILLIS,
+                AutoStreak.nextAlarm(AutoStreak.state(), AutoStreak.now(), NOON));
     }
 
     @Test public void twoRecipientsDispatchToTheirOwnChatsWithoutDuplicatingTypedAliases() throws Exception {

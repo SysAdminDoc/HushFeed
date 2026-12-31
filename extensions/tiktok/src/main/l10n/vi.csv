@@ -4377,3 +4377,7 @@ Clear display for stories,Xóa hiển thị cho tin
 "Watch stories without the progress bars, name, Close button and bottom row, one after another. Tapping still moves on, and Back leaves the story.","Xem lần lượt các tin mà không có thanh tiến trình, tên, nút Đóng và hàng dưới cùng. Chạm vẫn chuyển sang tin tiếp theo, còn nút Quay lại sẽ thoát khỏi tin."
 Hide the reply box on stories,Ẩn ô trả lời trên tin
 Hide the message box under a story. The like and share buttons beside it stay.,Ẩn ô tin nhắn dưới tin. Nút thích và chia sẻ bên cạnh vẫn còn.
+Message every chat with a streak,Nhắn tới mọi cuộc trò chuyện có streak
+"Adds every friend you have a streak with, so you don't have to pick them. It checks who that is once a day, right before the first message goes out.","Thêm mọi người bạn đang có streak với bạn, nên bạn không cần chọn từng người. Danh sách được kiểm tra mỗi ngày một lần, ngay trước khi tin nhắn đầu tiên được gửi."
+Chats with a streak at the last look: %1$d.,Số cuộc trò chuyện có streak ở lần kiểm tra gần nhất: %1$d.
+No chat has a streak right now. It looks again at %1$s.,Hiện chưa có cuộc trò chuyện nào có streak. Sẽ kiểm tra lại lúc %1$s.

@@ -811,6 +811,7 @@
     "Keep a streak going": [
       "auto_streak",
       "auto_streak_recipient",
+      "auto_streak_everyone",
       "auto_streak_minute",
       "auto_streak_random",
       "auto_streak_latest_minute",
@@ -1610,6 +1611,12 @@
     "auto_streak_built_in": {
       "field": "AUTO_STREAK_BUILT_IN",
       "key": "auto_streak_built_in",
+      "type": "boolean",
+      "default": false
+    },
+    "auto_streak_everyone": {
+      "field": "AUTO_STREAK_EVERYONE",
+      "key": "auto_streak_everyone",
       "type": "boolean",
       "default": false
     },

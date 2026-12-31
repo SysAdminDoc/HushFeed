@@ -114,6 +114,22 @@ final class StreakContacts {
     }
 
     /**
+     * The handles of the friends this account has a streak with, or null when its contacts can't be
+     * read, which isn't the same as having none.
+     */
+    static List<String> withStreak(Context context, String self, long nowSeconds) {
+        if (self == null || !self.matches("[0-9]+") || !context.getDatabasePath("db_im_contact-" + self).isFile()) {
+            return null;
+        }
+        List<Friend> friends = friends(context, self, nowSeconds);
+        // An account that has chats has contacts, so an empty list is a file that didn't open.
+        if (friends.isEmpty()) return null;
+        List<String> handles = new ArrayList<>();
+        for (Friend friend : friends) if (friend.streak > 0) handles.add(friend.handle);
+        return handles;
+    }
+
+    /**
      * The streak days of this account's one-on-one chats, by the friend's uid. TikTok keeps each
      * chat's streak in the contacts file as a USER_INTERACTION row for a conversation (target 2)
      * and the streak business (1), keyed "chat:self", its data the streak as JSON. A streak

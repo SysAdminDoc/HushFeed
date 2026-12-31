@@ -5064,3 +5064,7 @@ Clear display for stories	Freie Ansicht für Storys
 Watch stories without the progress bars, name, Close button and bottom row, one after another. Tapping still moves on, and Back leaves the story.	Sieh dir Storys nacheinander ohne Fortschrittsbalken, Namen, Schließen-Knopf und untere Zeile an. Tippen geht weiterhin zur nächsten, und Zurück verlässt die Story.
 Hide the reply box on stories	Antwortfeld bei Storys ausblenden
 Hide the message box under a story. The like and share buttons beside it stay.	Blendet das Nachrichtenfeld unter einer Story aus. Die Knöpfe zum Liken und Teilen daneben bleiben.
+Message every chat with a streak	Jedem Chat mit einer Serie schreiben
+Adds every friend you have a streak with, so you don't have to pick them. It checks who that is once a day, right before the first message goes out.	Nimmt alle Freunde dazu, mit denen du eine Serie hast, damit du sie nicht auswählen musst. Wer das ist, wird einmal am Tag geprüft, kurz bevor die erste Nachricht rausgeht.
+Chats with a streak at the last look: %1$d.	Chats mit einer Serie bei der letzten Prüfung: %1$d.
+No chat has a streak right now. It looks again at %1$s.	Gerade hat kein Chat eine Serie. Um %1$s wird wieder nachgesehen.

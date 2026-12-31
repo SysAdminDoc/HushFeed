@@ -5412,3 +5412,7 @@ Clear display for stories	عرض نظيف للقصص
 Watch stories without the progress bars, name, Close button and bottom row, one after another. Tapping still moves on, and Back leaves the story.	شاهد القصص واحدة تلو الأخرى بدون أشرطة التقدم والاسم وزر الإغلاق والصف السفلي. النقر ما زال ينقلك إلى التالية، وزر الرجوع يخرجك من القصة.
 Hide the reply box on stories	إخفاء مربع الرد في القصص
 Hide the message box under a story. The like and share buttons beside it stay.	إخفاء مربع الرسالة أسفل القصة. يبقى زرا الإعجاب والمشاركة بجانبه.
+Message every chat with a streak	مراسلة كل محادثة فيها سلسلة
+Adds every friend you have a streak with, so you don't have to pick them. It checks who that is once a day, right before the first message goes out.	يضيف كل صديق لديك معه سلسلة، فلا تحتاج إلى اختيارهم. يتحقق من هؤلاء مرة واحدة يوميًا، قبل إرسال أول رسالة مباشرة.
+Chats with a streak at the last look: %1$d.	المحادثات التي فيها سلسلة عند آخر تحقق: %1$d.
+No chat has a streak right now. It looks again at %1$s.	لا توجد محادثة فيها سلسلة الآن. سيتم التحقق مجددًا عند %1$s.

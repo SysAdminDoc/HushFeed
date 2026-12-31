@@ -751,6 +751,12 @@ public class Settings extends BaseSettings {
     /** Handles or profile links, separated by commas or lines. */
     public static final StringSetting AUTO_STREAK_RECIPIENT =
             new StringSetting("auto_streak_recipient", "", false, Setting.parent(AUTO_STREAK));
+    /**
+     * Adds every chat that has a streak to the ones entered, without naming them (#626). The list
+     * is TikTok's own, read once a day. Off by default. See AutoStreak.
+     */
+    public static final BooleanSetting AUTO_STREAK_EVERYONE = new BooleanSetting(
+            "auto_streak_everyone", FALSE, false, Setting.parent(AUTO_STREAK));
     /** The time of day to send, in minutes after midnight. Noon leaves room for retries. */
     public static final IntegerSetting AUTO_STREAK_MINUTE = new IntegerSetting(
             "auto_streak_minute", 12 * 60, false, Setting.parent(AUTO_STREAK)).withRange(0, 24 * 60 - 1);
@@ -812,6 +818,9 @@ public class Settings extends BaseSettings {
      */
     public static final StringSetting AUTO_STREAK_STATE =
             new StringSetting("auto_streak_state", "", false, false);
+    /** The chats with a streak at the last look, and its day. Kept out of backups with the state above. */
+    public static final StringSetting AUTO_STREAK_FOUND =
+            new StringSetting("auto_streak_found", "", false, false);
 
     /**
      * A streak row that waits on Keep a streak going and on {@code second}, and names whichever
@@ -3218,6 +3227,7 @@ public class Settings extends BaseSettings {
                 FEED_MUTE_BUTTON_POSITION, DOWNLOAD_BUTTON_POSITION, COMMENT_TRANSLATE_BUTTON_TURNED_ON,
                 SHARE_ACTION_CATALOG, PROFILE_SHORTCUT_CATALOG, POPUP_LABEL_CATALOG, SEARCH_TAB_CATALOG,
                 SETTINGS_ROW_CATALOG, DIAGNOSTIC_REPORT_SALT, AUTO_STREAK_STATE, AUTO_STREAK_MISSED,
+                AUTO_STREAK_FOUND,
                 AMOLED_SWITCH_BUILT_IN, AD_SPLIT_CARRIED,
                 // The settings screen still searches while paused. Answering the empty default
                 // hid the recent searches, and the next search saved itself over all of them.

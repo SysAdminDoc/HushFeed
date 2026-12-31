@@ -5064,3 +5064,7 @@ Clear display for stories	Изчистен изглед за историите
 Watch stories without the progress bars, name, Close button and bottom row, one after another. Tapping still moves on, and Back leaves the story.	Гледай историите една след друга без лентите за напредък, името, бутона за затваряне и долния ред. Докосването пак минава напред, а „Назад“ излиза от историята.
 Hide the reply box on stories	Скриване на полето за отговор в историите
 Hide the message box under a story. The like and share buttons beside it stay.	Скрива полето за съобщение под историята. Бутоните за харесване и споделяне до него остават.
+Message every chat with a streak	Съобщение до всеки чат с поредица
+Adds every friend you have a streak with, so you don't have to pick them. It checks who that is once a day, right before the first message goes out.	Добавя всеки приятел, с когото имаш поредица, така че не е нужно да ги избираш. Проверява кои са веднъж на ден, точно преди първото съобщение.
+Chats with a streak at the last look: %1$d.	Чатове с поредица при последната проверка: %1$d.
+No chat has a streak right now. It looks again at %1$s.	В момента няма чат с поредица. Ще провери отново в %1$s.

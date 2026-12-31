@@ -5061,3 +5061,7 @@ Clear display for stories	Hikayeler için temiz ekran
 Watch stories without the progress bars, name, Close button and bottom row, one after another. Tapping still moves on, and Back leaves the story.	Hikayeleri ilerleme çubukları, isim, Kapat düğmesi ve alt sıra olmadan art arda izle. Dokunmak yine sonrakine geçer, Geri ise hikayeden çıkar.
 Hide the reply box on stories	Hikayelerde yanıt kutusunu gizle
 Hide the message box under a story. The like and share buttons beside it stay.	Hikayenin altındaki mesaj kutusunu gizler. Yanındaki beğeni ve paylaş düğmeleri kalır.
+Message every chat with a streak	Serisi olan her sohbete yaz
+Adds every friend you have a streak with, so you don't have to pick them. It checks who that is once a day, right before the first message goes out.	Serin olan her arkadaşı ekler, böylece tek tek seçmen gerekmez. Kimler olduğuna günde bir kez, ilk mesaj gitmeden hemen önce bakar.
+Chats with a streak at the last look: %1$d.	Son bakışta serisi olan sohbetler: %1$d.
+No chat has a streak right now. It looks again at %1$s.	Şu anda serisi olan sohbet yok. Saat %1$s olunca tekrar bakar.

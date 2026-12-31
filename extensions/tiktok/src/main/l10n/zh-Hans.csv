@@ -4377,3 +4377,7 @@ Clear display for stories,故事清屏
 "Watch stories without the progress bars, name, Close button and bottom row, one after another. Tapping still moves on, and Back leaves the story.",连续观看故事时不显示进度条、名称、关闭按钮和底部一行。点按仍会切换到下一个，返回键退出故事.
 Hide the reply box on stories,隐藏故事中的回复框
 Hide the message box under a story. The like and share buttons beside it stay.,隐藏故事下方的消息输入框。旁边的点赞和分享按钮保留.
+Message every chat with a streak,给每个有连胜的聊天发消息
+"Adds every friend you have a streak with, so you don't have to pick them. It checks who that is once a day, right before the first message goes out.",自动加入所有与你有连胜的好友，无需逐个选择。每天只在第一条消息发出前检查一次名单.
+Chats with a streak at the last look: %1$d.,上次检查时有连胜的聊天：%1$d.
+No chat has a streak right now. It looks again at %1$s.,目前没有聊天有连胜。将在 %1$s 再次检查.

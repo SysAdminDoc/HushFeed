@@ -724,6 +724,7 @@ public final class VideoOverlayHider {
             return;
         }
         applyTo(activity);
+        PhotoPostBands.look(activity);
         PhotoDoubleTap.sync(activity);
     }
 

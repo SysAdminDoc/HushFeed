@@ -182,6 +182,7 @@ public final class GestureActions {
      * the action doesn't run twice. A copy of the event carries the same times, so it counts too.
      */
     public static boolean onDoubleTap(MotionEvent event) {
+        askedAt = SystemClock.uptimeMillis();
         if (event != null && event.getDownTime() == answeredTapDown && event.getEventTime() == answeredTapAt) {
             return answeredTap;
         }
@@ -198,6 +199,14 @@ public final class GestureActions {
             }
         }
         return answer;
+    }
+
+    /** When a guard was last asked about a double tap, on the uptime clock touch events use. */
+    private static long askedAt = Long.MIN_VALUE;
+
+    /** Whether TikTok took a double tap for one, and so asked, since this moment. */
+    static boolean askedForDoubleTapSince(long uptime) {
+        return askedAt >= uptime;
     }
 
     /** The double tap the last guard answered, by its event's times, and what it answered. */
@@ -217,6 +226,7 @@ public final class GestureActions {
 
     /** Forgets the last double taps answered and taken, for tests that share the class across runs. */
     static void forgetDoubleTaps() {
+        askedAt = Long.MIN_VALUE;
         answeredTapDown = Long.MIN_VALUE;
         answeredTapAt = Long.MIN_VALUE;
         tookTapFrom = Long.MIN_VALUE;
@@ -247,6 +257,7 @@ public final class GestureActions {
 
     /** {@link #onDoubleTap(MotionEvent)} for a tap with no event to tell it apart by. */
     public static boolean onDoubleTap() {
+        askedAt = SystemClock.uptimeMillis();
         return runDoubleTap(doubleTapAction(null), null) || heldForTheWait();
     }
 

@@ -61,6 +61,7 @@ Every Hushfeed release, newest first.
 * A profile name, count or button text set much bigger than normal isn't cut off at the top and bottom anymore, and a long one shrinks a little to fit its space (#732).
 * `Dark LIVE panels` also darkens a panel when TikTok has no dark look ready for it. That could leave dark text on a dark LIVE ranking, or a white one. When a panel stays light, the diagnostic report now says why (#159).
 * A creator's poll in the comments goes see-through with the rest of the comments. Its answers stayed solid black boxes before (#784).
+* With your own `Double tap` action picked, a double tap on the black around a photo runs it too, not only one on the picture (#784).
 
 ### Performance Improvements
 

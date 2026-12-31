@@ -8,13 +8,13 @@ import android.view.MotionEvent;
 import android.view.ViewConfiguration;
 
 /**
- * Tells two quick taps in one spot from everything else a finger does on a LIVE (D#359). It only
- * watches, never takes a touch, so the room's own swipes, holds and taps go on as before. A tap is
- * a press shorter than a long press that stays within the touch slop; two count as a double tap
+ * Tells two quick taps in one spot from everything else a finger does on a LIVE (D#359) or on a
+ * photo post (#784). It only watches, never takes a touch, so TikTok's own swipes, holds and taps
+ * there go on as before. A tap is a press shorter than a long press that stays within the touch slop; two count as a double tap
  * when the second press starts within the double tap timeout of the first lift, near the first,
  * and the second lift is what reports it, so a hold or a drag after one tap never does.
  */
-final class DoubleTapWatch {
+public final class DoubleTapWatch {
     /** Two lifts closer together than this are one bouncing finger, as in Android's GestureDetector. */
     private static final long MIN_GAP_MS = 40;
 
@@ -30,13 +30,13 @@ final class DoubleTapWatch {
     private float tapY;
     private long tapUpAt;
 
-    DoubleTapWatch(float touchSlop, float doubleTapSlop) {
+    public DoubleTapWatch(float touchSlop, float doubleTapSlop) {
         this.touchSlop = touchSlop;
         this.doubleTapSlop = doubleTapSlop;
     }
 
     /** Feeds one touch event, in window coordinates; true when it ends a double tap. */
-    boolean feed(int action, float x, float y, long at) {
+    public boolean feed(int action, float x, float y, long at) {
         switch (action) {
             case MotionEvent.ACTION_DOWN:
                 if (haveTap && (at - tapUpAt > ViewConfiguration.getDoubleTapTimeout()
@@ -81,7 +81,7 @@ final class DoubleTapWatch {
     }
 
     /** The finger now on the screen doesn't count, and neither does a tap before it. */
-    void skipGesture() {
+    public void skipGesture() {
         counting = false;
         haveTap = false;
     }

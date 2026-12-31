@@ -39,6 +39,7 @@ import app.morphe.extension.shared.settings.BaseSettings;
 import app.morphe.extension.shared.settings.HushfeedPause;
 import app.morphe.extension.tiktok.blockauthor.FeedVisibility;
 import app.morphe.extension.tiktok.cleardisplay.RememberClearDisplayPatch;
+import app.morphe.extension.tiktok.interaction.PhotoDoubleTap;
 import app.morphe.extension.tiktok.interaction.VideoFit;
 import app.morphe.extension.tiktok.navigation.FrontWindow;
 import app.morphe.extension.tiktok.navigation.NavigationTabsFilter;
@@ -723,6 +724,7 @@ public final class VideoOverlayHider {
             return;
         }
         applyTo(activity);
+        PhotoDoubleTap.sync(activity);
     }
 
     /** One pass over {@code activity}, the same one the layout listener runs. */

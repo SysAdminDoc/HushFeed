@@ -4340,3 +4340,11 @@ No accounts found in that file. Choose another one.,Tidak ada akun di file itu. 
 Creators added: %1$d. Already hidden: %2$d.,Kreator ditambahkan: %1$d. Sudah disembunyikan: %2$d.
 "The list is full, so %1$d weren't added.","Daftarnya penuh, jadi %1$d tidak ditambahkan."
 Reading the file,Membaca file
+Separate settings for @%1$s,Pengaturan terpisah untuk @%1$s
+Separate settings for this account,Pengaturan terpisah untuk akun ini
+"Keeps a copy of Hushfeed's settings just for this account, starting from what's set now. Other accounts keep the shared settings.","Menyimpan salinan pengaturan Hushfeed khusus untuk akun ini, dimulai dari yang diatur sekarang. Akun lain tetap memakai pengaturan bersama."
+Sign in to TikTok to give an account its own settings.,Masuk ke TikTok untuk memberi akun pengaturannya sendiri.
+Couldn't save this account's settings. Try again.,Tidak bisa menyimpan pengaturan akun ini. Coba lagi.
+Restart to use @%1$s's settings,Mulai ulang untuk memakai pengaturan @%1$s
+Restart to use this account's settings,Mulai ulang untuk memakai pengaturan akun ini
+Restart to use the shared settings,Mulai ulang untuk memakai pengaturan bersama

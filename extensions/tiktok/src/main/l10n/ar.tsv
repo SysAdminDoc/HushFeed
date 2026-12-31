@@ -5364,3 +5364,19 @@ No accounts found in that file. Choose another one.	لم يُعثر على حس�
 Creators added: %1$d. Already hidden: %2$d.	صانعو المحتوى المضافون: %1$d. المخفيون من قبل: %2$d.
 The list is full, so %1$d weren't added.	القائمة ممتلئة، لذا لم يُضف %1$d.
 Reading the file	جارٍ قراءة الملف
+# context: Backup and restore page: title of the switch that gives the signed-in TikTok account (its @handle) its own copy of Hushfeed's settings
+Separate settings for @%1$s	إعدادات منفصلة لـ @%1$s
+# context: The same switch's title when the account's handle can't be read
+Separate settings for this account	إعدادات منفصلة لهذا الحساب
+# context: That switch's description. The shared settings are the ones every account without its own uses
+Keeps a copy of Hushfeed's settings just for this account, starting from what's set now. Other accounts keep the shared settings.	يحتفظ بنسخة من إعدادات Hushfeed لهذا الحساب وحده، بدءًا من الإعدادات الحالية. تبقى الحسابات الأخرى على الإعدادات المشتركة.
+# context: That switch's description while it's greyed out because nobody is signed in to TikTok
+Sign in to TikTok to give an account its own settings.	سجّل الدخول إلى TikTok لتمنح حسابًا إعداداته الخاصة.
+# context: Banner when turning that switch on or off couldn't be saved
+Couldn't save this account's settings. Try again.	تعذر حفظ إعدادات هذا الحساب. حاول مرة أخرى.
+# context: The green restart button at the bottom of a settings page, when the restart loads that account's own settings
+Restart to use @%1$s's settings	أعد التشغيل لاستخدام إعدادات @%1$s
+# context: The same button when the account's handle can't be read
+Restart to use this account's settings	أعد التشغيل لاستخدام إعدادات هذا الحساب
+# context: The same button when the restart loads the shared settings
+Restart to use the shared settings	أعد التشغيل لاستخدام الإعدادات المشتركة

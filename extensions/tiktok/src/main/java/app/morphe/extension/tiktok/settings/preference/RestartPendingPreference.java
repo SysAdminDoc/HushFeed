@@ -76,7 +76,10 @@ public final class RestartPendingPreference extends Preference {
                 "Restart TikTok to apply this change", "Restart TikTok to apply %1$d changes");
     }
 
-    /** What the button says, whatever is owed: the count goes to a screen reader with it. */
+    /**
+     * What the button says, unless the restart loads another account's settings
+     * ({@link #buttonText}): the count goes to a screen reader with it.
+     */
     public static final String BUTTON_TEXT = "Tap to apply changes";
     /** The bar's green: white bold text on it reads at 5.1:1, and it stands 3:1 off either page. */
     public static final int GREEN = 0xFF2E7D32;
@@ -91,7 +94,7 @@ public final class RestartPendingPreference extends Preference {
      * HushGram's SettingsDialog.restartBar.
      */
     public static TextView button(Context context, View.OnClickListener press) {
-        TextView row = SettingsUi.text(context, L10n.t(context, BUTTON_TEXT), 15, Color.WHITE, Typeface.BOLD);
+        TextView row = SettingsUi.text(context, buttonText(context), 15, Color.WHITE, Typeface.BOLD);
         row.setTag(ROW_TAG);
         row.setGravity(Gravity.CENTER);
         int pad = SettingsUi.dp(context, 16);
@@ -126,13 +129,22 @@ public final class RestartPendingPreference extends Preference {
 
     /** Puts the count a screen reader hears in step with what's owed now. */
     public static void refresh(TextView row) {
-        row.setText(L10n.t(row.getContext(), BUTTON_TEXT));
+        row.setText(buttonText(row.getContext()));
         row.setContentDescription(spoken(row.getContext()));
+    }
+
+    /**
+     * What the button says: "Tap to apply changes", or whose settings the restart loads while the
+     * live ones belong to another account (#864).
+     */
+    static String buttonText(Context context) {
+        String account = AccountSettingsPreference.restartText(context);
+        return account != null ? account : L10n.t(context, BUTTON_TEXT);
     }
 
     /** What a screen reader hears: the button's words, then what's owed, both from the table. */
     private static String spoken(Context context) {
-        return L10n.t(context, BUTTON_TEXT) + ". " + label(context);
+        return buttonText(context) + ". " + label(context);
     }
 
     /** A white chevron pointing on, centred in its bounds and drawn at [stroke]. */

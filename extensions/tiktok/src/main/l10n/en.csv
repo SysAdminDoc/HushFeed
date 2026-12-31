@@ -835,6 +835,7 @@ Couldn't save the picture in TikTok's storage. Free up some space and try again.
 Couldn't save the seen-history file. Try again.,Couldn't save the seen-history file. Try again.
 Couldn't save the settings backup. Try again.,Couldn't save the settings backup. Try again.
 Couldn't save these choices. Try again.,Couldn't save these choices. Try again.
+Couldn't save this account's settings. Try again.,Couldn't save this account's settings. Try again.
 Couldn't save this one. Try again.,Couldn't save this one. Try again.
 Couldn't save this override. Try again.,Couldn't save this override. Try again.
 "Couldn't save. Try again, or choose Automatic.","Couldn't save. Try again, or choose Automatic."
@@ -1817,6 +1818,7 @@ Keep watching in a small window,Keep watching in a small window
 Keep your LIVE going in a small window,Keep your LIVE going in a small window
 Keep your LIVE's quality up,Keep your LIVE's quality up
 Keep your place in chats,Keep your place in chats
+"Keeps a copy of Hushfeed's settings just for this account, starting from what's set now. Other accounts keep the shared settings.","Keeps a copy of Hushfeed's settings just for this account, starting from what's set now. Other accounts keep the shared settings."
 "Keeps every setting you changed from its default under a name, to apply later or share.","Keeps every setting you changed from its default under a name, to apply later or share."
 "Keeps logging until you turn it off, even after a restart. TikTok can feel slower while it's on.","Keeps logging until you turn it off, even after a restart. TikTok can feel slower while it's on."
 "Keeps the cover, creator, caption and post date of each video in your Favorites on this phone as the grid loads it. If one is later deleted or made private, its tile shows the kept cover and creator instead of a grey box, and a tap shows the rest. Videos that were already gone can't be recovered.","Keeps the cover, creator, caption and post date of each video in your Favorites on this phone as the grid loads it. If one is later deleted or made private, its tile shows the kept cover and creator instead of a grey box, and a tap shows the rest. Videos that were already gone can't be recovered."
@@ -2788,6 +2790,9 @@ Restart TikTok to apply this change,Restart TikTok to apply this change
 Restart TikTok to apply this.,Restart TikTok to apply this.
 Restart now,Restart now
 Restart pending,Restart pending
+Restart to use @%1$s's settings,Restart to use @%1$s's settings
+Restart to use the shared settings,Restart to use the shared settings
+Restart to use this account's settings,Restart to use this account's settings
 Restore failed. Some settings may still be changed.,Restore failed. Some settings may still be changed.
 Restore failed. Some settings may still be changed. Use Undo to put them back.,Restore failed. Some settings may still be changed. Use Undo to put them back.
 Restore profile views,Restore profile views
@@ -3064,6 +3069,8 @@ Separate download buttons,Separate download buttons
 "Separate language codes with commas, like es, de. When TikTok translates for you, captions and comments in these languages stay as they were written. See translation still works when you tap it. TikTok's own Don't translate list stays the way it is.","Separate language codes with commas, like es, de. When TikTok translates for you, captions and comments in these languages stay as they were written. See translation still works when you tap it. TikTok's own Don't translate list stays the way it is."
 "Separate names with commas, exactly as the share sheet shows them. These can be friends in the Send to row, apps such as Facebook, or actions such as Create group or Repost. The words copy, save and dislike also work before the sheet has opened.","Separate names with commas, exactly as the share sheet shows them. These can be friends in the Send to row, apps such as Facebook, or actions such as Create group or Repost. The words copy, save and dislike also work before the sheet has opened."
 Separate names with | to show them first in both lists. Other collections keep their order.,Separate names with | to show them first in both lists. Other collections keep their order.
+Separate settings for @%1$s,Separate settings for @%1$s
+Separate settings for this account,Separate settings for this account
 "Separate the titles of any other Inbox rows you want to hide with commas, spelled exactly. Use this for anything not listed above.","Separate the titles of any other Inbox rows you want to hide with commas, spelled exactly. Use this for anything not listed above."
 Separate usernames or display names with commas. Their comments are hidden.,Separate usernames or display names with commas. Their comments are hidden.
 Separate usernames with commas. Their comments and replies get a colored edge on every video.,Separate usernames with commas. Their comments and replies get a colored edge on every video.
@@ -3299,6 +3306,7 @@ Sideways,Sideways
 Sign in to TikTok before importing watch history.,Sign in to TikTok before importing watch history.
 Sign in to TikTok before saving or restoring seen history.,Sign in to TikTok before saving or restoring seen history.
 Sign in to TikTok first,Sign in to TikTok first
+Sign in to TikTok to give an account its own settings.,Sign in to TikTok to give an account its own settings.
 Sign in to change profile views,Sign in to change profile views
 Sign in to edit your own profile counts,Sign in to edit your own profile counts
 Sign in without a passkey,Sign in without a passkey

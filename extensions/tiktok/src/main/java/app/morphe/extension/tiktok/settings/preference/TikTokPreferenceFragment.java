@@ -1903,6 +1903,8 @@ public class TikTokPreferenceFragment extends TikTokPreferenceBinding {
         super.onResume();
         activeFragment = this;
         refreshStatusCard();
+        // Back from TikTok's Switch account: the live settings can be another account's (#864).
+        AccountSettingsPreference.refreshOwed(getActivity());
         // Back from a section onto the master menu: whatever was changed there is owed here.
         refreshRestartPending();
         // Back from a result's page onto the search: the index copied each row's summary when it

@@ -4338,3 +4338,11 @@ No accounts found in that file. Choose another one.,该文件中没有找到账�
 Creators added: %1$d. Already hidden: %2$d.,已添加创作者：%1$d。已隐藏：%2$d.
 "The list is full, so %1$d weren't added.",列表已满，所以有 %1$d 个没有添加.
 Reading the file,正在读取文件
+Separate settings for @%1$s,@%1$s 的单独设置
+Separate settings for this account,此账号的单独设置
+"Keeps a copy of Hushfeed's settings just for this account, starting from what's set now. Other accounts keep the shared settings.",为此账号单独保存一份 Hushfeed 设置，从当前的设置开始。其他账号继续使用共享设置.
+Sign in to TikTok to give an account its own settings.,登录 TikTok 即可为账号保留单独的设置.
+Couldn't save this account's settings. Try again.,无法保存此账号的设置。请重试.
+Restart to use @%1$s's settings,重新启动以使用 @%1$s 的设置
+Restart to use this account's settings,重新启动以使用此账号的设置
+Restart to use the shared settings,重新启动以使用共享设置

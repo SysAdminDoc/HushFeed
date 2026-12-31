@@ -5016,3 +5016,19 @@ No accounts found in that file. Choose another one.	In der Datei wurden keine Ko
 Creators added: %1$d. Already hidden: %2$d.	Hinzugefügte Creator: %1$d. Bereits ausgeblendet: %2$d.
 The list is full, so %1$d weren't added.	Die Liste ist voll, daher wurden %1$d nicht hinzugefügt.
 Reading the file	Datei wird gelesen
+# context: Backup and restore page: title of the switch that gives the signed-in TikTok account (its @handle) its own copy of Hushfeed's settings
+Separate settings for @%1$s	Eigene Einstellungen für @%1$s
+# context: The same switch's title when the account's handle can't be read
+Separate settings for this account	Eigene Einstellungen für dieses Konto
+# context: That switch's description. The shared settings are the ones every account without its own uses
+Keeps a copy of Hushfeed's settings just for this account, starting from what's set now. Other accounts keep the shared settings.	Behält eine Kopie der Hushfeed-Einstellungen nur für dieses Konto, ausgehend von dem, was jetzt eingestellt ist. Andere Konten behalten die gemeinsamen Einstellungen.
+# context: That switch's description while it's greyed out because nobody is signed in to TikTok
+Sign in to TikTok to give an account its own settings.	Melde dich bei TikTok an, um einem Konto eigene Einstellungen zu geben.
+# context: Banner when turning that switch on or off couldn't be saved
+Couldn't save this account's settings. Try again.	Die Einstellungen dieses Kontos konnten nicht gespeichert werden. Versuch es noch einmal.
+# context: The green restart button at the bottom of a settings page, when the restart loads that account's own settings
+Restart to use @%1$s's settings	Neu starten, um die Einstellungen von @%1$s zu nutzen
+# context: The same button when the account's handle can't be read
+Restart to use this account's settings	Neu starten, um die Einstellungen dieses Kontos zu nutzen
+# context: The same button when the restart loads the shared settings
+Restart to use the shared settings	Neu starten, um die gemeinsamen Einstellungen zu nutzen

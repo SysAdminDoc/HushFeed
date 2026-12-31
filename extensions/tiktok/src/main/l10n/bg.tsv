@@ -5016,3 +5016,19 @@ No accounts found in that file. Choose another one.	Във файла няма �
 Creators added: %1$d. Already hidden: %2$d.	Добавени създатели: %1$d. Вече скрити: %2$d.
 The list is full, so %1$d weren't added.	Списъкът е пълен, затова %1$d не бяха добавени.
 Reading the file	Чете се файлът
+# context: Backup and restore page: title of the switch that gives the signed-in TikTok account (its @handle) its own copy of Hushfeed's settings
+Separate settings for @%1$s	Отделни настройки за @%1$s
+# context: The same switch's title when the account's handle can't be read
+Separate settings for this account	Отделни настройки за този акаунт
+# context: That switch's description. The shared settings are the ones every account without its own uses
+Keeps a copy of Hushfeed's settings just for this account, starting from what's set now. Other accounts keep the shared settings.	Пази копие от настройките на Hushfeed само за този акаунт, като започва от сегашните. Другите акаунти остават с общите настройки.
+# context: That switch's description while it's greyed out because nobody is signed in to TikTok
+Sign in to TikTok to give an account its own settings.	Влез в TikTok, за да дадеш на акаунт собствени настройки.
+# context: Banner when turning that switch on or off couldn't be saved
+Couldn't save this account's settings. Try again.	Настройките на този акаунт не можаха да се запазят. Опитай пак.
+# context: The green restart button at the bottom of a settings page, when the restart loads that account's own settings
+Restart to use @%1$s's settings	Рестартирай, за да използваш настройките на @%1$s
+# context: The same button when the account's handle can't be read
+Restart to use this account's settings	Рестартирай, за да използваш настройките на този акаунт
+# context: The same button when the restart loads the shared settings
+Restart to use the shared settings	Рестартирай, за да използваш общите настройки

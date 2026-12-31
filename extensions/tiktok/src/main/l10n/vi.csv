@@ -4338,3 +4338,11 @@ No accounts found in that file. Choose another one.,Không tìm thấy tài kho�
 Creators added: %1$d. Already hidden: %2$d.,Đã thêm nhà sáng tạo: %1$d. Đã ẩn từ trước: %2$d.
 "The list is full, so %1$d weren't added.",Danh sách đã đầy nên %1$d mục chưa được thêm.
 Reading the file,Đang đọc tệp
+Separate settings for @%1$s,Cài đặt riêng cho @%1$s
+Separate settings for this account,Cài đặt riêng cho tài khoản này
+"Keeps a copy of Hushfeed's settings just for this account, starting from what's set now. Other accounts keep the shared settings.","Giữ một bản sao cài đặt Hushfeed chỉ cho tài khoản này, bắt đầu từ những gì đang đặt. Các tài khoản khác vẫn dùng cài đặt chung."
+Sign in to TikTok to give an account its own settings.,Đăng nhập TikTok để cho một tài khoản có cài đặt riêng.
+Couldn't save this account's settings. Try again.,Không thể lưu cài đặt của tài khoản này. Vui lòng thử lại.
+Restart to use @%1$s's settings,Khởi động lại để dùng cài đặt của @%1$s
+Restart to use this account's settings,Khởi động lại để dùng cài đặt của tài khoản này
+Restart to use the shared settings,Khởi động lại để dùng cài đặt chung

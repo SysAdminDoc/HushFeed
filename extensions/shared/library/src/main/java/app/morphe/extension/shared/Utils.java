@@ -68,6 +68,7 @@ import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 import java.util.regex.Pattern;
 
+import app.morphe.extension.shared.settings.AccountProfiles;
 import app.morphe.extension.shared.settings.AppLanguage;
 import app.morphe.extension.shared.settings.BaseSettings;
 import app.morphe.extension.shared.settings.BooleanSetting;
@@ -546,7 +547,14 @@ public class Utils {
 
     /** Persistent preference writes are owned by the package's main process. */
     public static boolean isMainProcess() {
-        Context appContext = context;
+        return isMainProcess(context);
+    }
+
+    /**
+     * {@link #isMainProcess()} asked through [appContext], for code that runs before the extension
+     * hook has handed its context over. True when there is no context to ask.
+     */
+    public static boolean isMainProcess(@Nullable Context appContext) {
         if (appContext == null) return true;
         String packageName = appContext.getPackageName();
         String declared = appContext.getApplicationInfo().processName;
@@ -575,6 +583,9 @@ public class Utils {
         // Intentionally use logger before context is set,
         // to expose any bugs in the 'no context available' logger code.
         Logger.printInfo(() -> "Set context: " + appContext);
+        // Before the context is set, since every setting read from then on keeps what it finds:
+        // the live settings file has to hold the account TikTok starts as (#864).
+        AccountProfiles.atProcessStart(appContext);
         // An activity is kept weakly, in getActivity(), for the callers that need one; the field
         // holds its application, so a finished MainActivity isn't reachable from here until the
         // next one is created. Any other context (a test's wrapper) is kept as given.

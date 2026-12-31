@@ -5170,3 +5170,19 @@ No accounts found in that file. Choose another one.	W tym pliku nie znaleziono k
 Creators added: %1$d. Already hidden: %2$d.	Dodani twórcy: %1$d. Już ukryci: %2$d.
 The list is full, so %1$d weren't added.	Lista jest pełna, więc nie dodano %1$d.
 Reading the file	Odczyt pliku
+# context: Backup and restore page: title of the switch that gives the signed-in TikTok account (its @handle) its own copy of Hushfeed's settings
+Separate settings for @%1$s	Osobne ustawienia dla @%1$s
+# context: The same switch's title when the account's handle can't be read
+Separate settings for this account	Osobne ustawienia dla tego konta
+# context: That switch's description. The shared settings are the ones every account without its own uses
+Keeps a copy of Hushfeed's settings just for this account, starting from what's set now. Other accounts keep the shared settings.	Zachowuje kopię ustawień Hushfeed tylko dla tego konta, zaczynając od obecnych. Pozostałe konta korzystają ze wspólnych ustawień.
+# context: That switch's description while it's greyed out because nobody is signed in to TikTok
+Sign in to TikTok to give an account its own settings.	Zaloguj się w TikToku, aby dać kontu własne ustawienia.
+# context: Banner when turning that switch on or off couldn't be saved
+Couldn't save this account's settings. Try again.	Nie zapisano ustawień tego konta. Spróbuj ponownie.
+# context: The green restart button at the bottom of a settings page, when the restart loads that account's own settings
+Restart to use @%1$s's settings	Uruchom ponownie, aby użyć ustawień @%1$s
+# context: The same button when the account's handle can't be read
+Restart to use this account's settings	Uruchom ponownie, aby użyć ustawień tego konta
+# context: The same button when the restart loads the shared settings
+Restart to use the shared settings	Uruchom ponownie, aby użyć wspólnych ustawień

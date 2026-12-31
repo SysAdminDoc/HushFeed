@@ -19,6 +19,8 @@ final class BackupAndRestorePage {
     }
 
     static void addActions(TikTokPreferenceFragment fragment, PreferenceGroup group) {
+        // First, since the rows after it back up, restore and reset the settings it says are in use (#864).
+        AccountSettingsPreference.addTo(fragment, group);
         SettingsBackupPreference.addTo(fragment, group);
         FeedPresetsPreference.addTo(fragment, group);
     }

@@ -76,6 +76,9 @@ public final class EarlySwitch {
             Logger.printInfo(() -> "Early switch: no application yet, " + key + " answers off");
             return false;
         }
+        // An early read can come before the first context, so it puts the starting account's
+        // settings in the file first, as that will (#864).
+        AccountProfiles.atProcessStart(application);
         try {
             SharedPreferences preferences =
                     application.getSharedPreferences(Setting.PREFERENCES_NAME, Context.MODE_PRIVATE);

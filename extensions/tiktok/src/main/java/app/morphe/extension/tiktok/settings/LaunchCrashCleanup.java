@@ -4,6 +4,7 @@
  */
 package app.morphe.extension.tiktok.settings;
 
+import app.morphe.extension.shared.settings.AccountProfiles;
 import app.morphe.extension.shared.settings.Setting;
 import app.morphe.extension.tiktok.featuregatelab.FeatureGateLabStore;
 import app.morphe.extension.tiktok.privacy.DeviceIdentity;
@@ -18,8 +19,9 @@ import java.util.Arrays;
  * pause anything.
  *
  * <p>This runs where TikTok builds that list, which can be inside its crash handler and before
- * Hushfeed has a context, so it touches nothing but the array it is given. The names are
- * compile-time constants, and reading them loads none of the classes they come from.
+ * Hushfeed has a context, so it touches no setting: the names are compile-time constants, and
+ * reading them loads none of the classes they come from. The one folder listing it makes, for the
+ * accounts' own settings, can't throw out of it.
  */
 public final class LaunchCrashCleanup {
     /** Every preferences file Hushfeed writes. A new one belongs here as well. */
@@ -52,16 +54,23 @@ public final class LaunchCrashCleanup {
             app.morphe.extension.tiktok.live.TimedLiveService.CHANNEL,
             app.morphe.extension.tiktok.privacy.ProfileViewHistory.PREFS_NAME,
             app.morphe.extension.tiktok.profile.ProfileHistoryShortcuts.PREFS_NAME,
+            AccountProfiles.INDEX_NAME,
+            AccountProfiles.GLOBAL_COPY_NAME,
     };
 
     private LaunchCrashCleanup() {
     }
 
-    /** TikTok's keep-list with Hushfeed's files after it. */
+    /**
+     * TikTok's keep-list with Hushfeed's files after it, then each account's own settings (#864),
+     * whose names carry the account's uid, so they're read from the folder.
+     */
     public static String[] keepHushfeedFiles(String[] kept) {
-        if (kept == null) return HUSHFEED_FILES.clone();
-        String[] joined = Arrays.copyOf(kept, kept.length + HUSHFEED_FILES.length);
-        System.arraycopy(HUSHFEED_FILES, 0, joined, kept.length, HUSHFEED_FILES.length);
+        String[] accounts = AccountProfiles.copyNamesOnDisk();
+        String[] before = kept == null ? new String[0] : kept;
+        String[] joined = Arrays.copyOf(before, before.length + HUSHFEED_FILES.length + accounts.length);
+        System.arraycopy(HUSHFEED_FILES, 0, joined, before.length, HUSHFEED_FILES.length);
+        System.arraycopy(accounts, 0, joined, before.length + HUSHFEED_FILES.length, accounts.length);
         return joined;
     }
 }

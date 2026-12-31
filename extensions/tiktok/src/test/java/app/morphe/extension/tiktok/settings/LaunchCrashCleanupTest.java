@@ -74,7 +74,7 @@ public class LaunchCrashCleanupTest {
                         "hushfeed_presets",
                         "hushfeed_creator_watches", "creator_folders", "hushfeed_video_storage",
                         "hushfeed_favorites_position", "hushfeed_timed_live", "hushfeed_profile_visits",
-                        "hushfeed_history_shortcuts"),
+                        "hushfeed_history_shortcuts", "hushfeed_accounts", "hushfeed_account_global"),
                 Arrays.asList(kept).subList(TIKTOK_KEEPS.length, kept.length));
         assertArrayEquals(LaunchCrashCleanup.HUSHFEED_FILES, LaunchCrashCleanup.keepHushfeedFiles(null));
     }
@@ -110,6 +110,9 @@ public class LaunchCrashCleanupTest {
         expected.put("translation/DmTranslationPreview.java", Arrays.asList("Setting.preferences.name"));
         expected.put("translation/ReceivedDmTranslationPreview.java", Arrays.asList("Setting.preferences.name"));
         expected.put("shared/settings/EarlySwitch.java", Arrays.asList("Setting.PREFERENCES_NAME"));
+        // The index, the live file and the copies: INDEX_NAME, Setting.PREFERENCES_NAME and the
+        // copies' names, which keepHushfeedFiles reads from the folder since they carry a uid.
+        expected.put("shared/settings/AccountProfiles.java", Arrays.asList("name"));
         expected.put("shared/settings/Setting.java", Arrays.asList("PREFERENCES_NAME"));
         expected.put("shared/settings/preference/AbstractPreferenceFragment.java", Arrays.asList("Setting.preferences.name"));
         expected.put("shared/settings/preference/SharedPrefCategory.java", Arrays.asList("name"));
@@ -155,6 +158,8 @@ public class LaunchCrashCleanupTest {
         assertTrue(kept.contains(app.morphe.extension.tiktok.profile.ProfileHistoryShortcuts.PREFS_NAME));
         assertFalse("TikTok's store-region file stays off Hushfeed's list",
                 kept.contains(constant(app.morphe.extension.tiktok.spoof.sim.ImageLoads.class, "STORE_PREFS")));
+        assertTrue(kept.contains(app.morphe.extension.shared.settings.AccountProfiles.INDEX_NAME));
+        assertTrue(kept.contains(app.morphe.extension.shared.settings.AccountProfiles.GLOBAL_COPY_NAME));
     }
 
     private static String constant(Class<?> owner, String name) throws ReflectiveOperationException {

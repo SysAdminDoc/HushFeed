@@ -36,6 +36,10 @@ import app.morphe.extension.tiktok.settings.Settings;
  * notification takes over, with Pause, Play and Close. Lite's feed player starts a video over
  * when it ends, so in Lite a video that ends in the background starts over without the separate
  * Replay switch TikTok needs.
+ *
+ * <p>Lite asks for the pause whether or not the player is playing: the video may be paused
+ * already, or stopped since you went to Inbox or your profile. Only a player that is playing as
+ * the pause is asked is held, so nothing says "Playing" over silence (#860).
  */
 public final class LiteBackgroundPlay {
     /** What the background play needs from Lite and the phone, which tests stand in for. */
@@ -45,6 +49,9 @@ public final class LiteBackgroundPlay {
 
         /** Lite's own resume of the feed's player. */
         void resume(Object player);
+
+        /** Whether Lite's own player says it's playing. */
+        boolean playing(Object player);
 
         /** Shows or updates the notification, playing or paused. */
         void show(boolean playing);
@@ -60,6 +67,10 @@ public final class LiteBackgroundPlay {
 
         @Override public void resume(Object player) {
             resumePlayer(player);
+        }
+
+        @Override public boolean playing(Object player) {
+            return playerPlaying(player);
         }
 
         @Override public void show(boolean playing) {
@@ -154,9 +165,14 @@ public final class LiteBackgroundPlay {
             // Followed only from now on: what was in front before isn't known, so this pause goes through.
             boolean startedNow = !following() && followFromContext();
             holds = !startedNow && keepsPlaying();
+            // Read now, before anything pauses it: a player that's already quiet has nothing to
+            // keep playing, so it gets its pause and no notification (#860).
             if (holds && player != away) {
-                held = player;
-                heldFrom = new WeakReference<>(lastPaused.get());
+                holds = host.playing(player);
+                if (holds) {
+                    held = player;
+                    heldFrom = new WeakReference<>(lastPaused.get());
+                }
             }
         } catch (Throwable error) {
             Logger.printException(() -> "Could not keep TikTok Lite's video playing", error);
@@ -279,9 +295,13 @@ public final class LiteBackgroundPlay {
         awayPlaying = false;
     }
 
-    // Replaced with Lite's own pause and resume on its feed player when the patch is applied. Not
-    // private, so the host above calls them straight and not through an accessor D8 would add.
+    // Replaced with Lite's own calls on its feed player when the patch is applied. Not private, so
+    // the host above calls them straight and not through an accessor D8 would add.
     static void pausePlayer(Object player) { }
 
     static void resumePlayer(Object player) { }
+
+    static boolean playerPlaying(Object player) {
+        return true;
+    }
 }

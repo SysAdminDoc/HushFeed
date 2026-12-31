@@ -74,9 +74,12 @@ public class LiteBackgroundPlayTest {
 
     private static final class FakeHost implements LiteBackgroundPlay.Host {
         final List<String> calls = new ArrayList<>();
+        /** What Lite's player answers when it's asked whether it plays. */
+        boolean playing = true;
 
         @Override public void pause(Object player) { calls.add("pause " + player); }
         @Override public void resume(Object player) { calls.add("resume " + player); }
+        @Override public boolean playing(Object player) { return playing; }
         @Override public void show(boolean playing) { calls.add(playing ? "show playing" : "show paused"); }
         @Override public void hide() { calls.add("hide"); }
     }
@@ -139,6 +142,38 @@ public class LiteBackgroundPlayTest {
         assertSame(PLAYER, LiteBackgroundPlay.away);
         assertTrue(LiteBackgroundPlay.awayPlaying);
         assertNull(LiteBackgroundPlay.held);
+    }
+
+    /** #860: a "Playing" notification came up over a video that was paused, or left behind on another tab. */
+    @Test public void leavingLiteWithTheVideoAlreadyPausedShowsNothing() {
+        Settings.BACKGROUND_PLAY.save(true);
+        ActivityController<FeedActivity> feed = open(FeedActivity.class);
+        host.playing = false;
+        feed.pause();
+        assertEquals("Lite's own pause goes through", List.of("pause " + PLAYER), host.calls);
+        feed.stop();
+        assertEquals("no notification", List.of("pause " + PLAYER), host.calls);
+        assertNull(LiteBackgroundPlay.held);
+        assertNull(LiteBackgroundPlay.away);
+        // Played again and left again, it carries on as before.
+        host.calls.clear();
+        feed.restart().start().resume();
+        assertEquals("nothing to take away", List.of(), host.calls);
+        host.playing = true;
+        feed.pause().stop();
+        assertEquals(List.of("show playing"), host.calls);
+    }
+
+    /** Lite's two feeds each pause a player of their own; the quiet one must not take the other's place. */
+    @Test public void aQuietSecondFeedDoesNotReplaceThePlayingOne() {
+        Settings.BACKGROUND_PLAY.save(true);
+        ActivityController<FeedActivity> feed = open(FeedActivity.class);
+        feed.pause();
+        host.playing = false;
+        LiteBackgroundPlay.pause("quiet player");
+        feed.stop();
+        assertEquals(List.of("pause quiet player", "show playing"), host.calls);
+        assertSame(PLAYER, LiteBackgroundPlay.away);
     }
 
     @Test public void comingBackClosesTheNotificationAndTheVideoPlaysOn() {

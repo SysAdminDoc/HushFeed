@@ -152,6 +152,25 @@ class LiteBackgroundPlayHooksTest {
     }
 
     @Test
+    fun `the playing bridge asks Lite's own player state, which is never missing its answer`() {
+        val player = litePauseSites { classes[it] }.map { it.player }.distinct().single()
+        val state = checkNotNull(litePlayerState(player) { classes[it] }) { "no call says whether the player plays" }
+        assertEquals(player, state.definingClass)
+        val stub = ImmutableMethod(LITE_EXTENSION, "playerPlaying",
+            listOf(ImmutableMethodParameter("Ljava/lang/Object;", null, null)), "Z",
+            AccessFlags.STATIC.value, null, null,
+            ImmutableMethodImplementation(1, listOf(ImmutableInstruction10x(Opcode.NOP)), null, null))
+        val bridge = litePlayingBridge(stub, player, state)
+        val code = code(bridge)
+        assertTrue("the player's state", code[1].callsPlayer(player, state.name))
+        val asked = code.mapNotNull { it.getReference<MethodReference>()?.toString() }
+        assertEquals(listOf(state.toString(), "${state.returnType}->isPlaying()Z"), asked)
+        assertEquals("no registers added", 1, bridge.implementation!!.registerCount)
+        assertEquals(emptyList<BridgeTypeFlow.Problem>(), BridgeTypeFlow.check(bridge))
+        assertEquals("TikTok's other classes have no such call", null, litePlayerState(LITE_FEED_FRAGMENTS[0]) { classes[it] })
+    }
+
+    @Test
     fun `both main screens follow Lite's screens before their own onCreate runs`() {
         for (type in listOf(LITE_HOME_ACTIVITY_CLASS, LITE_MAIN_ACTIVITY_CLASS)) {
             val stock = onCreateOf(type)

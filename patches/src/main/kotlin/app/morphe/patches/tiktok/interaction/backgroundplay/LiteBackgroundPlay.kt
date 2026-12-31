@@ -75,6 +75,22 @@ internal fun isLitePlayer(type: String, classDefOf: (String) -> ClassDef?): Bool
     return declares("pause", emptyList()) && declares("resume", emptyList()) && declares("setLoop", listOf("Z"))
 }
 
+/**
+ * How Lite's [player] says whether it's playing (#860): its one no-argument call whose answer is
+ * an interface with `isPlaying` and `getState`, which keep their own names in Lite 47.8.2. Lite's
+ * own tap on a video reads the same answer to choose between pausing and playing.
+ */
+internal fun litePlayerState(player: String, classDefOf: (String) -> ClassDef?): MethodReference? =
+    classDefOf(player)?.methods?.filter { method ->
+        if (method.parameterTypes.isNotEmpty()) return@filter false
+        val state = classDefOf(method.returnType) ?: return@filter false
+        fun answers(name: String, type: String) = state.methods.any {
+            it.name == name && it.returnType == type && it.parameterTypes.isEmpty()
+        }
+        AccessFlags.INTERFACE.isSet(state.accessFlags) && AccessFlags.PUBLIC.isSet(state.accessFlags) &&
+            answers("isPlaying", "Z") && answers("getState", "I")
+    }?.singleOrNull()
+
 /** Every pause of Lite's player in its feed fragments, in the order they sit. */
 internal fun litePauseSites(classDefOf: (String) -> ClassDef?): List<LitePauseSite> {
     val players = mutableMapOf<String, Boolean>()
@@ -125,6 +141,26 @@ internal fun litePlayerBridge(stub: Method, player: String, call: String): Mutab
         )
     }
 
+/** The body of the "is it playing" bridge: [state]'s own isPlaying, or no when Lite has no state to give. */
+internal fun litePlayingBridge(stub: Method, player: String, state: MethodReference): MutableMethod =
+    stub.cloneMutable().apply {
+        addInstructions(
+            0,
+            """
+                check-cast p0, $player
+                invoke-interface { p0 }, $player->${state.name}()${state.returnType}
+                move-result-object p0
+                if-eqz p0, :quiet
+                invoke-interface { p0 }, ${state.returnType}->isPlaying()Z
+                move-result p0
+                return p0
+                :quiet
+                const/4 p0, 0x0
+                return p0
+            """,
+        )
+    }
+
 /**
  * Keep playing in the background on TikTok Lite (#611). Lite has none of TikTok's background
  * play: no `background_play_enable` gate for the patch to turn on, no background session for a
@@ -145,6 +181,13 @@ internal fun keepLitePlaying() {
         extension.methods.remove(stub)
         extension.methods.add(bridge)
     }
+    val state = litePlayerState(player) { classDefByOrNull(it) }
+        ?: throw PatchException("Keep playing in the background: TikTok Lite's player has no single call that says whether it's playing.")
+    val playingStub = extension.methods.filter { it.name == "playerPlaying" }
+        .singleOrPatchException("Keep playing in the background: extension bridge playerPlaying")
+    val playing = litePlayingBridge(playingStub, player, state)
+    extension.methods.remove(playingStub)
+    extension.methods.add(playing)
 
     followLiteScreens()
     SettingsStatusLoadFingerprint.method.addInstruction(

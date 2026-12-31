@@ -9,6 +9,7 @@ import android.app.Application;
 import android.content.ComponentCallbacks2;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Debug;
 import android.os.SystemClock;
 
 import java.lang.ref.WeakReference;
@@ -260,8 +261,25 @@ public final class HeapRelief implements LogBufferManager.ReportSection {
         return TITLE;
     }
 
+    /**
+     * The process's graphics memory, where every picture on screen is copied to be drawn, or null
+     * when Android doesn't say. Past what the phone gives it, pictures draw as nothing while text
+     * and video carry on, which nothing in the Java heap shows (#784).
+     */
+    private static String graphics() {
+        try {
+            Debug.MemoryInfo info = new Debug.MemoryInfo();
+            Debug.getMemoryInfo(info);
+            String kilobytes = info.getMemoryStat("summary.graphics");
+            return kilobytes == null ? null : "Graphics memory now: " + Long.parseLong(kilobytes) / 1024 + " MB";
+        } catch (RuntimeException unreadable) {
+            return null;
+        }
+    }
+
     @Override
     public List<String> lines() {
+        String graphics = graphics();
         synchronized (LOCK) {
             if (heapMax <= 0) return Collections.emptyList();
             List<String> lines = new ArrayList<>();
@@ -282,6 +300,7 @@ public final class HeapRelief implements LogBufferManager.ReportSection {
                 lines.add("Freed in all: " + mb(totalFreed + (trimAt >= 0 && after >= 0
                         ? Math.max(0, lastBefore - after) : 0)) + " MB");
             }
+            if (graphics != null) lines.add(graphics);
             return lines;
         }
     }

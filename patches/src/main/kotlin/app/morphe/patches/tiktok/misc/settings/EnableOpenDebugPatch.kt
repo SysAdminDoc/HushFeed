@@ -71,6 +71,7 @@ val enableOpenDebugPatch = bytecodePatch(
             0,
             "invoke-static {}, Lapp/morphe/extension/tiktok/settings/SettingsStatus;->enableDiagnostics()V",
         )
+        watchHeldPictures()
 
         if (packageMetadata.packageName == AppCompatibilities.TIKTOK_LITE_PACKAGE) {
             // Lite (#48) has no NpthExtentTask. It starts the reporter from a start-up task of its

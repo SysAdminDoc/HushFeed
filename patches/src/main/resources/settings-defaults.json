@@ -1127,6 +1127,7 @@
       "share_action_layout",
       "long_press_action_layout",
       "share_full_height",
+      "share_compact",
       "share_sheet_height",
       "long_press_full_height",
       "share_visible_actions",
@@ -6776,6 +6777,12 @@
     "share_block_author": {
       "field": "SHARE_BLOCK_AUTHOR",
       "key": "share_block_author",
+      "type": "boolean",
+      "default": false
+    },
+    "share_compact": {
+      "field": "SHARE_COMPACT",
+      "key": "share_compact",
       "type": "boolean",
       "default": false
     },

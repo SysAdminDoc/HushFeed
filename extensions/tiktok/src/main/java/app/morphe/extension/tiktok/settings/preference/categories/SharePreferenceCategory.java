@@ -111,6 +111,9 @@ public final class SharePreferenceCategory extends ConditionalPreferenceCategory
             addPreference(new ChoicePreference(context, "Share sheet height", Settings.SHARE_SHEET_HEIGHT,
                     labels, shares)
                     .withNote("How much of the screen Share opens at. Open Share at full height wins while it's on."));
+            addPreference(new TogglePreference(context, "Compact Share sheet",
+                    "Hides the bar above the rows, with the title, the search and the close button. Use Back or swipe down to close Share.",
+                    Settings.SHARE_COMPACT));
             if (GlassSheets.canAdjustShare()) {
                 addPreference(new NumberInputPreference(
                         context,

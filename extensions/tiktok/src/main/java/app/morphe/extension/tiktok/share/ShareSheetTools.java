@@ -398,6 +398,7 @@ public final class ShareSheetTools {
         hideByLabel("channels", channels, hidden);
         hideByLabel("actions", actions, hidden);
         sizeActions(actions);
+        CompactShareSheet.settle();
         ShareSheetHeight.settle(actions);
         GlassSheets.shareSheetLaidOut(actions);
     }

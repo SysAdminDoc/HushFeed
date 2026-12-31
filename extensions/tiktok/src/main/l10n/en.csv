@@ -729,6 +729,7 @@ Comments today: %1$d,Comments today: %1$d
 Commercial content library,Commercial content library
 Community,Community
 Compact,Compact
+Compact Share sheet,Compact Share sheet
 Compact comment header,Compact comment header
 Compact long-press menu everywhere,Compact long-press menu everywhere
 Compact settings rows,Compact settings rows
@@ -1617,6 +1618,7 @@ Hides TikTok's floating Auto scroll icon on videos while leaving Auto scroll in 
 "Hides every prompt and promo sheet TikTok's pop-up layer tries to show, new ones included, so you don't have to tick them one by one below. Sign-in, CAPTCHA, verification, age, privacy and ban prompts still show. If something you tap stops opening, turn this off.","Hides every prompt and promo sheet TikTok's pop-up layer tries to show, new ones included, so you don't have to tick them one by one below. Sign-in, CAPTCHA, verification, age, privacy and ban prompts still show. If something you tap stops opening, turn this off."
 "Hides rooms in the LIVE feed you swipe through, using the rules below. Blocked creators, Creators hidden on this phone and Creator exceptions apply here too, and Blocked caption words are checked against each LIVE's title. The first room the LIVE button opens isn't filtered. If every room would be hidden, one gets through so the feed keeps loading.","Hides rooms in the LIVE feed you swipe through, using the rules below. Blocked creators, Creators hidden on this phone and Creator exceptions apply here too, and Blocked caption words are checked against each LIVE's title. The first room the LIVE button opens isn't filtered. If every room would be hidden, one gets through so the feed keeps loading."
 "Hides the X at the top of the comments, and the buttons next to it move over to fill the gap. Use Back or swipe down to close comments.","Hides the X at the top of the comments, and the buttons next to it move over to fill the gap. Use Back or swipe down to close comments."
+"Hides the bar above the rows, with the title, the search and the close button. Use Back or swipe down to close Share.","Hides the bar above the rows, with the title, the search and the close button. Use Back or swipe down to close Share."
 Hides the button that stretches the comments over the whole screen. Turn on Open the comments at full height to have them open that way.,Hides the button that stretches the comments over the whole screen. Turn on Open the comments at full height to have them open that way.
 Hides the button that turns the people you picked into a new group chat. Send separately stays.,Hides the button that turns the people you picked into a new group chat. Send separately stays.
 Hides the chat messages that scroll over a LIVE's video. The comment box and the room's buttons stay.,Hides the chat messages that scroll over a LIVE's video. The comment box and the room's buttons stay.

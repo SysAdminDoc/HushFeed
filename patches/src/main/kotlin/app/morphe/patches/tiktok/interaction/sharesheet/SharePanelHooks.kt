@@ -183,9 +183,25 @@ internal fun MutableMethod.bindActionOrientation() {
     }
 }
 
+private const val PANEL_ASSEMS = "Lcom/ss/android/ugc/aweme/internalshare/impl/panel/assem/"
+private const val COMPACT = "Lapp/morphe/extension/tiktok/share/CompactShareSheet;"
+
+/** The two bars TikTok can put above the panel's rows, its own and the one its design library has. */
+internal val SHARE_TOP_BARS = listOf("${PANEL_ASSEMS}SharePanelNavBarAssem;", "${PANEL_ASSEMS}SharePanelTuxNavBarAssem;")
+
+internal fun Method.isTopBarCreated() =
+    name == "onViewCreated" && returnType == "V" && parameterTypes.map(CharSequence::toString) == listOf(VIEW)
+
+/** Hands the bar over as it's made (#784). */
+internal fun MutableMethod.handOverTopBar() = addInstruction(
+    0, "invoke-static/range { p1 .. p1 }, $COMPACT->bar($VIEW)V",
+)
+
 internal fun hookSharePanel() {
+    val bars = SHARE_TOP_BARS.map { type -> mutableClassDefBy(type).methods.single { it.isTopBarCreated() } }
     val method = resolveSharePanel(classDefByStrings(PANEL_MARKER))
     val panel = mutableClassDefBy(method.definingClass).findMutableMethodOf(method)
     panel.notifyPanelBound()
     panel.bindActionOrientation()
+    bars.forEach { it.handOverTopBar() }
 }

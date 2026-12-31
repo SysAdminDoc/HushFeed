@@ -938,6 +938,8 @@ public class Settings extends BaseSettings {
      */
     public static final StringSetting SHARE_SHEET_HEIGHT =
             new StringSetting("share_sheet_height", "off", Setting.parentNot(SHARE_FULL_HEIGHT));
+    /** Share without the bar that holds its title, search and close button (#784). Read with each layout of the sheet. */
+    public static final BooleanSetting SHARE_COMPACT = new BooleanSetting("share_compact", FALSE);
     public static final BooleanSetting LONG_PRESS_FULL_HEIGHT = new BooleanSetting("long_press_full_height", FALSE);
     // Full height wins over both (ShareModelFilter.visibleActions), so the rows wait on it being off.
     public static final IntegerSetting SHARE_VISIBLE_ACTIONS = new IntegerSetting(

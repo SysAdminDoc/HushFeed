@@ -585,6 +585,7 @@ val commentToolsPatch = bytecodePatch(
                 }
                 write
             },
+            { CommentReplyPageLoadedFingerprint.method.resolveReplyPageFilter() },
             {
                 // Two comment sheet experiments, answered where TikTok reads them (#479):
                 // comment_panel_full_page at 1 builds the expand button on every sheet, and

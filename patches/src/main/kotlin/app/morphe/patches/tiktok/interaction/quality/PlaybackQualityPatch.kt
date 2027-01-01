@@ -23,11 +23,13 @@ import app.morphe.patches.tiktok.misc.settings.settingsPatch
 import app.morphe.util.addInstructionsAtControlFlowLabel
 import app.morphe.util.findInstructionIndicesReversedOrThrow
 import com.android.tools.smali.dexlib2.Opcode
+import com.android.tools.smali.dexlib2.iface.instruction.Instruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
+import com.android.tools.smali.dexlib2.iface.reference.StringReference
 
 private const val EXTENSION = "Lapp/morphe/extension/tiktok/playback/PlaybackQuality;"
 private const val LIST = "Ljava/util/List;"
@@ -98,6 +100,29 @@ internal object LiteColdStartDecodeFingerprint : Fingerprint(
     strings = listOf("play index:%s, forceSoftDecodeNum:%s, needUpdate:%s"),
 )
 
+private const val SOFTWARE_FOR_EVERYTHING = "player_global_force_soft_decode"
+
+/** The two numbers TikTok's server sends for the decoder, by format, and the callback each goes through. */
+private val DECODER_PICKS = mapOf("bytevc1DecodeType" to "hevcDecoder", "h264DecodeType" to "avcDecoder")
+
+/**
+ * Where TikTok's player options are filled in, on TikTok and on Lite alike. Option 17 is the
+ * decoder for ByteVC1 (TikTok's HEVC) and 16 the one for H.264, and the player reads both back
+ * for every video. They come from a list of old phones in the app, and for every other phone from
+ * the server's PlayerTypeAbConfig, unless the server asks for software on everything first.
+ */
+internal object PlayerDecoderFingerprint : Fingerprint(
+    strings = listOf(SOFTWARE_FOR_EVERYTHING, "player_enable_hw_dec_fix_list_decode"),
+    custom = { method, _ -> method.implementation?.instructions?.any { it.decoderPick() != null } == true },
+)
+
+/** The callback for the server's decoder number this instruction reads, or null for anything else. */
+private fun Instruction.decoderPick(): String? {
+    if (opcode != Opcode.IGET) return null
+    val field = (this as ReferenceInstruction).reference as FieldReference
+    return DECODER_PICKS[field.name].takeIf { field.definingClass.endsWith("/PlayerTypeAbConfig;") }
+}
+
 /** TikTok writes the spare zero between the count and the comparison as const/4. */
 internal val STARTUP_DECODE_FILLERS = setOf(Opcode.CONST_4)
 
@@ -146,6 +171,32 @@ internal fun MutableMethod.hookStartupDecode(fillers: Set<Opcode> = STARTUP_DECO
     """)
 }
 
+/**
+ * Both decoder numbers, and the switch that skips them, go through the extension on their way to
+ * the player. Lite first copies the server's answer into a second config, and those reads stay.
+ */
+internal fun MutableMethod.hookDecoderPicks() {
+    val code = implementation!!.instructions.toList()
+    val everything = code.indices.singleOrNull { i ->
+        ((code[i] as? ReferenceInstruction)?.reference as? StringReference)?.string == SOFTWARE_FOR_EVERYTHING
+    }?.let { it + 2 }?.takeIf { code[it].opcode == Opcode.MOVE_RESULT }
+        ?: throw PatchException("Playback quality: TikTok's software for every video switch moved.")
+    val picks = code.indices.mapNotNull { i ->
+        code[i].decoderPick()?.takeIf { code[i + 1].opcode != Opcode.IPUT }?.let { i to it }
+    }
+    val missing = DECODER_PICKS.values - picks.map { it.second }.toSet()
+    if (missing.isNotEmpty()) throw PatchException("Playback quality: the player no longer reads $missing.")
+    (picks + (everything to "softwareForEverything")).sortedByDescending { it.first }.forEach { (index, callback) ->
+        val instruction = code[index]
+        val register = (instruction as? TwoRegisterInstruction)?.registerA
+            ?: (instruction as OneRegisterInstruction).registerA
+        addInstructions(index + 1, """
+            invoke-static/range { v$register .. v$register }, $EXTENSION->$callback(I)I
+            move-result v$register
+        """)
+    }
+}
+
 @Suppress("unused")
 val playbackQualityPatch = bytecodePatch(
     name = "Playback quality",
@@ -164,6 +215,7 @@ val playbackQualityPatch = bytecodePatch(
             LiteUrlModelGearSetterFingerprint.method.filterSetterList("filterPlayerUrlModelGears")
             LiteSimVideoGearGetterFingerprint.method.filterEachReturn(LIST, "filterPlayerVideoGears")
             LiteColdStartDecodeFingerprint.method.hookStartupDecode(LITE_STARTUP_DECODE_FILLERS)
+            PlayerDecoderFingerprint.method.hookDecoderPicks()
             SettingsStatusLoadFingerprint.method.addInstruction(0,
                 "invoke-static {}, Lapp/morphe/extension/tiktok/settings/SettingsStatus;->enablePlaybackQuality()V")
             return@execute
@@ -206,6 +258,7 @@ val playbackQualityPatch = bytecodePatch(
             move-result-object p1
         """)
         ColdStartDecodeFingerprint.method.hookStartupDecode()
+        PlayerDecoderFingerprint.method.hookDecoderPicks()
         SettingsStatusLoadFingerprint.method.addInstruction(0,
             "invoke-static {}, Lapp/morphe/extension/tiktok/settings/SettingsStatus;->enablePlaybackQuality()V")
     }

@@ -4426,7 +4426,7 @@ No one to unfollow in the scanned list.	ไม่มีบัญชีให้�
 Show inactive or restricted accounts (%1$d)	แสดงบัญชีที่ไม่ได้ใช้งานหรือถูกจำกัด (%1$d)
 Inactive or restricted (%1$s)	ไม่ได้ใช้งานหรือถูกจำกัด (%1$s)
 Allow hardware decoding at startup	อนุญาตให้ถอดรหัสด้วยฮาร์ดแวร์เมื่อเปิดแอป
-Lets TikTok use your phone's video decoder from the first video. It can still switch to software when needed.	ให้ TikTok ใช้ตัวถอดรหัสวิดีโอของโทรศัพท์ตั้งแต่วิดีโอแรก และยังเปลี่ยนไปใช้ซอฟต์แวร์ได้เมื่อจำเป็น
+Lets TikTok use your phone's video decoder from the first video, even where its server picks software. It can still switch to software when needed.	ให้ TikTok ใช้ตัวถอดรหัสวิดีโอของโทรศัพท์ตั้งแต่วิดีโอแรก แม้เซิร์ฟเวอร์ของ TikTok จะเลือกซอฟต์แวร์ และยังเปลี่ยนไปใช้ซอฟต์แวร์ได้เมื่อจำเป็น
 Decode videos at low priority	ถอดรหัสวิดีโอด้วยลำดับความสำคัญต่ำ
 Opens your phone's video decoder without real-time priority. Try it if videos keep freezing for a moment on a phone with a new Snapdragon chip. If playback gets worse, turn it off.	เปิดตัวถอดรหัสวิดีโอของโทรศัพท์โดยไม่ใช้ลำดับความสำคัญแบบเรียลไทม์ ลองใช้หากวิดีโอค้างชั่วครู่บ่อยๆ บนโทรศัพท์ที่ใช้ชิป Snapdragon รุ่นใหม่ หากการเล่นแย่ลง ให้ปิด
 Disable QUIC	ปิด QUIC

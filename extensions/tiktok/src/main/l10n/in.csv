@@ -3847,7 +3847,7 @@ No one to unfollow in the scanned list.,Tidak ada akun di daftar yang diperiksa 
 Show inactive or restricted accounts (%1$d),Tampilkan akun tidak aktif atau dibatasi (%1$d)
 Inactive or restricted (%1$s),Tidak aktif atau dibatasi (%1$s)
 Allow hardware decoding at startup,Izinkan dekode perangkat keras saat aplikasi dibuka
-Lets TikTok use your phone's video decoder from the first video. It can still switch to software when needed.,TikTok bisa menggunakan dekoder video ponselmu sejak video pertama dan beralih ke perangkat lunak jika perlu.
+"Lets TikTok use your phone's video decoder from the first video, even where its server picks software. It can still switch to software when needed.","TikTok bisa menggunakan dekoder video ponselmu sejak video pertama, meski servernya memilih perangkat lunak, dan beralih ke perangkat lunak jika perlu."
 Decode videos at low priority,Dekode video dengan prioritas rendah
 "Opens your phone's video decoder without real-time priority. Try it if videos keep freezing for a moment on a phone with a new Snapdragon chip. If playback gets worse, turn it off.","Membuka dekoder video ponselmu tanpa prioritas waktu nyata. Coba ini jika video sering membeku sesaat di ponsel dengan chip Snapdragon baru. Jika pemutaran memburuk, matikan."
 Disable QUIC,Nonaktifkan QUIC

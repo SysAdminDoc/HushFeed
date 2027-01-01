@@ -4423,7 +4423,7 @@ No one to unfollow in the scanned list.	Yoxlanılan siyahıda izləmədən çıx
 Show inactive or restricted accounts (%1$d)	Qeyri-aktiv və ya məhdudlaşdırılmış hesabları göstər (%1$d)
 Inactive or restricted (%1$s)	Qeyri-aktiv və ya məhdudlaşdırılıb (%1$s)
 Allow hardware decoding at startup	Başlanğıcda aparatla dekodlaşdırmaya icazə ver
-Lets TikTok use your phone's video decoder from the first video. It can still switch to software when needed.	TikTok ilk videodan etibarən telefonun video dekoderindən istifadə edə bilər. Lazım gəldikdə proqramla dekodlaşdırmaya keçə bilər.
+Lets TikTok use your phone's video decoder from the first video, even where its server picks software. It can still switch to software when needed.	TikTok ilk videodan etibarən, serveri proqramı seçəndə belə, telefonun video dekoderindən istifadə edə bilər. Lazım gəldikdə proqramla dekodlaşdırmaya keçə bilər.
 Decode videos at low priority	Videoları aşağı prioritetlə dekodla
 Opens your phone's video decoder without real-time priority. Try it if videos keep freezing for a moment on a phone with a new Snapdragon chip. If playback gets worse, turn it off.	Telefonun video dekoderini real vaxt prioriteti olmadan açır. Yeni Snapdragon çipli telefonda videolar tez-tez bir anlıq donursa, bunu sına. Oxutma pisləşsə, söndür.
 Disable QUIC	QUIC-i söndür

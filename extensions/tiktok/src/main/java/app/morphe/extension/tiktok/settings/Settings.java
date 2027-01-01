@@ -256,7 +256,8 @@ public class Settings extends BaseSettings {
      */
     public static final BooleanSetting PLAY_SDR_IN_WINDOW = new BooleanSetting(
             "play_sdr_in_window", TRUE, true, Setting.parent(PLAY_SDR));
-    public static final BooleanSetting HARDWARE_DECODE = new BooleanSetting("hardware_decode", FALSE);
+    /** Restart: the players TikTok already made keep the decoder they started with. */
+    public static final BooleanSetting HARDWARE_DECODE = new BooleanSetting("hardware_decode", FALSE, true);
     /** Restart: TikTok can hand a decoder it already opened to the next video, with the priority it had. */
     public static final BooleanSetting LOW_PRIORITY_DECODE = new BooleanSetting("low_priority_decode", FALSE, true);
     public static final BooleanSetting PREFER_H264 = new BooleanSetting("prefer_h264", FALSE);

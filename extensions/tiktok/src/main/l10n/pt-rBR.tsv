@@ -4423,7 +4423,7 @@ No one to unfollow in the scanned list.	Não há ninguém para deixar de seguir 
 Show inactive or restricted accounts (%1$d)	Mostrar contas inativas ou restritas (%1$d)
 Inactive or restricted (%1$s)	Conta inativa ou restrita (%1$s)
 Allow hardware decoding at startup	Permitir decodificação por hardware ao iniciar
-Lets TikTok use your phone's video decoder from the first video. It can still switch to software when needed.	O TikTok pode usar o decodificador do celular desde o primeiro vídeo e mudar para a decodificação por software se necessário.
+Lets TikTok use your phone's video decoder from the first video, even where its server picks software. It can still switch to software when needed.	O TikTok pode usar o decodificador do celular desde o primeiro vídeo, mesmo quando o servidor dele escolhe software, e mudar para a decodificação por software se necessário.
 Decode videos at low priority	Decodificar vídeos com prioridade baixa
 Opens your phone's video decoder without real-time priority. Try it if videos keep freezing for a moment on a phone with a new Snapdragon chip. If playback gets worse, turn it off.	Abre o decodificador de vídeo do celular sem prioridade de tempo real. Experimente se os vídeos travam por um instante com frequência em um celular com chip Snapdragon novo. Se a reprodução piorar, desative.
 Disable QUIC	Desativar QUIC

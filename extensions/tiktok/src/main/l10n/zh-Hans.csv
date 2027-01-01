@@ -3845,7 +3845,7 @@ No one to unfollow in the scanned list.,已检查的列表中没有可取消关�
 Show inactive or restricted accounts (%1$d),显示不活跃或受限的账号 (%1$d)
 Inactive or restricted (%1$s),不活跃或受限 (%1$s)
 Allow hardware decoding at startup,启动时允许硬件解码
-Lets TikTok use your phone's video decoder from the first video. It can still switch to software when needed.,TikTok 可从第一个视频开始使用手机的硬件解码器，必要时仍可切换到软件解码.
+"Lets TikTok use your phone's video decoder from the first video, even where its server picks software. It can still switch to software when needed.",TikTok 可从第一个视频开始使用手机的硬件解码器，即使其服务器选择软件解码也一样，必要时仍可切换到软件解码.
 Decode videos at low priority,以低优先级解码视频
 "Opens your phone's video decoder without real-time priority. Try it if videos keep freezing for a moment on a phone with a new Snapdragon chip. If playback gets worse, turn it off.",打开手机的视频解码器时不使用实时优先级。如果在搭载新款骁龙芯片的手机上视频经常短暂卡住，可以试试。如果播放变差，请关闭.
 Disable QUIC,停用 QUIC

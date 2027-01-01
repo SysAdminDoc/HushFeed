@@ -409,9 +409,44 @@ public class PlaybackQualityTest {
         assertEquals(0, PlaybackQuality.startupSoftwareLimit(1, 0));
         assertEquals(0, PlaybackQuality.startupSoftwareLimit(2, 3));
         assertEquals("the first count this process saw, once",
-                List.of("Allow hardware decoding at startup: TikTok's startup count is 0, so no play "
-                        + "starts in software and there's nothing to skip"),
+                List.of("Allow hardware decoding at startup: TikTok's startup count is 0, so it "
+                        + "doesn't hold the first plays in software"),
                 PlaybackQuality.Report.INSTANCE.lines());
+    }
+
+    /** The server's software answer for a format (0) is what kept every video on the processor, startup or not. */
+    @Test public void theServersSoftwarePickGivesWayToThePhonesDecoderOnlyWhileEnabled() {
+        addDecoder("c2.qti.hevc.decoder", MediaFormat.MIMETYPE_VIDEO_HEVC, true);
+        addDecoder("c2.qti.avc.decoder", MediaFormat.MIMETYPE_VIDEO_AVC, true);
+        SettingsStatus.playbackQualityEnabled = true;
+        assertEquals(List.of(), PlaybackQuality.Report.INSTANCE.lines());
+        assertEquals(0, PlaybackQuality.hevcDecoder(0));
+        assertEquals(1, PlaybackQuality.avcDecoder(1));
+        assertEquals(1, PlaybackQuality.softwareForEverything(1));
+        assertEquals(0, PlaybackQuality.softwareForEverything(0));
+        assertEquals("the server's picks show with the switch off too",
+                List.of("Decoder TikTok's server picks: HEVC software (0), H.264 hardware"),
+                PlaybackQuality.Report.INSTANCE.lines());
+
+        Settings.HARDWARE_DECODE.save(true);
+        assertEquals(1, PlaybackQuality.hevcDecoder(0));
+        assertEquals(1, PlaybackQuality.avcDecoder(0));
+        assertEquals(0, PlaybackQuality.softwareForEverything(1));
+        assertEquals(List.of("Decoder TikTok's server picks: software for every video. Allow hardware "
+                + "decoding at startup is on, and this phone has a hardware HEVC decoder"),
+                PlaybackQuality.Report.INSTANCE.lines());
+        SettingsStatus.playbackQualityEnabled = false;
+        assertEquals(0, PlaybackQuality.hevcDecoder(0));
+    }
+
+    @Test public void eachFormatNeedsItsOwnHardwareDecoder() {
+        addDecoder("c2.android.hevc.decoder", MediaFormat.MIMETYPE_VIDEO_HEVC, false);
+        addDecoder("c2.qti.avc.decoder", MediaFormat.MIMETYPE_VIDEO_AVC, true);
+        SettingsStatus.playbackQualityEnabled = true;
+        Settings.HARDWARE_DECODE.save(true);
+        assertEquals("no hardware HEVC decoder on this phone", 0, PlaybackQuality.hevcDecoder(0));
+        assertEquals(1, PlaybackQuality.avcDecoder(0));
+        assertEquals("software for everything stays too", 1, PlaybackQuality.softwareForEverything(1));
     }
 
     @Test public void aPhoneWithoutAHardwareHevcDecoderKeepsTikToksSoftwareStart() {

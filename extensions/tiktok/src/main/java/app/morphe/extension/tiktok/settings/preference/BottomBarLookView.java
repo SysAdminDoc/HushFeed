@@ -148,7 +148,7 @@ final class BottomBarLookView extends LinearLayout {
             settings.addAll(Arrays.asList(Settings.SEE_THROUGH_BOTTOM_BAR, Settings.FLOATING_BOTTOM_BAR,
                     Settings.LIQUID_GLASS_BOTTOM_BAR, Settings.GLASS_BAR_HEIGHT, Settings.GLASS_BAR_WIDTH, Settings.GLASS_CORNERS,
                     Settings.GLASS_OPACITY, Settings.GLASS_VIDEO_BLUR, Settings.GLASS_BLUR_STRENGTH,
-                    Settings.GLASS_REFRACTION, Settings.GLASS_EDGE_LIGHT, Settings.GLASS_BAR_MOTION,
+                    Settings.GLASS_REFRACTION, Settings.GLASS_EDGE_LIGHT, Settings.GLASS_BAR_MOTION, Settings.GLASS_BAR_SHRINK,
                     Settings.HIDE_BOTTOM_BAR_LINE, Settings.COLLAPSE_BOTTOM_BAR, Settings.GLASS_TAB_LENS,
                     Settings.GLASS_TAB_SLIDE, Settings.GLASS_LIQUID_HOLD, Settings.GLASS_HAPTICS,
                     Settings.GLASS_HAPTIC_STYLE, Settings.FEED_VIDEOS_UNDER_BAR, Settings.PAGES_UNDER_BOTTOM_BAR,
@@ -221,6 +221,9 @@ final class BottomBarLookView extends LinearLayout {
                 toggle(Settings.GLASS_BAR_MOTION, L10n.t(context, "Glass bar motion"),
                         L10n.t(context, "The main feed's glass pill swells a little when you press and hold anywhere on it, lighting up under your finger, and squishes while the feed scrolls, then springs back."),
                         () -> style() == GLASS);
+                toggle(Settings.GLASS_BAR_SHRINK, L10n.t(context, "Smaller bar while you scroll"),
+                        L10n.t(context, "The whole bar gets smaller while you swipe through videos or scroll a page, then springs back to full size when it stops."),
+                        () -> style() == GLASS && on(Settings.GLASS_BAR_MOTION));
             }
             toggle(Settings.HIDE_BOTTOM_BAR_LINE, L10n.t(context, "Hide the line above the bottom bar"),
                     L10n.t(context, "Hide the thin light line along the top edge of the bottom bar, on the feed and on every other tab."),

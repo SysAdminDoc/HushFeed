@@ -36,6 +36,7 @@ import org.robolectric.Shadows;
 import org.robolectric.android.controller.ActivityController;
 import org.robolectric.annotation.Config;
 import org.robolectric.annotation.GraphicsMode;
+import org.robolectric.util.ReflectionHelpers;
 
 /**
  * Glass bar motion (#573): the switch, how far the glass squishes for a feed's speed and how it
@@ -61,6 +62,7 @@ public class GlassBarMotionTest {
     public void tearDown() {
         PausedProcess.set(false);
         Settings.GLASS_BAR_MOTION.save(false);
+        Settings.GLASS_BAR_SHRINK.save(false);
         Settings.GLASS_TAB_SLIDE.save(false);
         if (owner != null) owner.pause().stop().destroy();
     }
@@ -267,6 +269,125 @@ public class GlassBarMotionTest {
         Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(SeeThroughBottomBar.LIQUID_RELEASE_MS + 10));
         assertEquals("the glass stayed pressed after the finger let go", 1f,
                 scale(bar, SystemClock.uptimeMillis())[1], DELTA);
+    }
+
+    /** #874: the whole bar, tabs included, gets smaller while a swipe moves the page and springs back after it. */
+    @Test
+    public void aSwipedPageShrinksTheWholeBarAndLetsItSpringBack() {
+        Page page = new Page();
+        frames(page, 3, true);
+        assertEquals("a page that scrolls by itself, a LIVE's chat, leaves the bar alone", 1f, size(page), DELTA);
+        page.touch(MotionEvent.ACTION_DOWN, 200, 600);
+        page.touch(MotionEvent.ACTION_MOVE, 330, 560);
+        frames(page, 3, true);
+        assertEquals("a sideways swipe", 1f, size(page), DELTA);
+        page.touch(MotionEvent.ACTION_UP, 330, 560);
+
+        page.touch(MotionEvent.ACTION_DOWN, 200, 600);
+        page.touch(MotionEvent.ACTION_MOVE, 210, 400);
+        frames(page, 2, false);
+        assertEquals("the page hasn't moved yet", 1f, size(page), DELTA);
+        frames(page, 40, true);
+        assertEquals("the glass", 1f - GlassBarMotion.SHRINK, size(page), 0.01f);
+        assertEquals("the tabs with it", size(page), tabSize(page), DELTA);
+        frames(page, 40, false);
+        assertEquals("a finger resting on the page keeps it small", 1f - GlassBarMotion.SHRINK, size(page), 0.01f);
+
+        page.touch(MotionEvent.ACTION_UP, 210, 400);
+        frames(page, 10, true);
+        assertEquals("still gliding", 1f - GlassBarMotion.SHRINK, size(page), 0.01f);
+        float largest = 0f;
+        for (int i = 0; i < 80; i++) {
+            frames(page, 1, false);
+            largest = Math.max(largest, size(page));
+        }
+        assertTrue("no bounce: " + largest, largest > 1.002f && largest < 1.03f);
+        assertEquals("back at full size", 1f, size(page), DELTA);
+        assertEquals(null, page.bar.getChildAt(0).getAnimationMatrix());
+    }
+
+    /** A page that never stops, or a switch turned off in between, doesn't leave the bar small. */
+    @Test
+    public void theBarNeverStaysSmall() {
+        Page page = new Page();
+        page.touch(MotionEvent.ACTION_DOWN, 200, 400);
+        page.touch(MotionEvent.ACTION_MOVE, 200, 600);
+        frames(page, 30, true);
+        page.touch(MotionEvent.ACTION_UP, 200, 600);
+        frames(page, 20, true);
+        assertTrue(size(page) < 0.9f);
+        frames(page, (int) (GlassBarMotion.GLIDE_MAX_MS / 16) + 60, true);
+        assertEquals("a chat that goes on scrolling", 1f, size(page), DELTA);
+
+        page.touch(MotionEvent.ACTION_DOWN, 200, 400);
+        page.touch(MotionEvent.ACTION_MOVE, 200, 600);
+        frames(page, 30, true);
+        assertTrue(tabSize(page) < 0.9f);
+        Settings.GLASS_BAR_SHRINK.save(false);
+        frames(page, 1, true);
+        assertEquals("the switch", 1f, size(page), DELTA);
+        assertEquals(null, page.bar.getChildAt(0).getAnimationMatrix());
+
+        Settings.GLASS_BAR_SHRINK.save(true);
+        page.touch(MotionEvent.ACTION_DOWN, 200, 400);
+        page.touch(MotionEvent.ACTION_MOVE, 200, 600);
+        frames(page, 30, true);
+        assertTrue(tabSize(page) < 0.9f);
+        page.bar.setBackground(new ColorDrawable(Color.BLACK));
+        Settings.GLASS_BAR_MOTION.save(false);
+        frames(page, 1, true);
+        assertEquals("another look", null, page.bar.getChildAt(0).getAnimationMatrix());
+    }
+
+    /** A page with the glass bar at its lower edge, its window watched the way the app's is. */
+    private final class Page {
+        final Activity activity;
+        final LinearLayout bar;
+
+        Page() {
+            Settings.GLASS_BAR_MOTION.save(true);
+            Settings.GLASS_BAR_SHRINK.save(true);
+            owner = Robolectric.buildActivity(Activity.class).setup().visible();
+            activity = owner.get();
+            Utils.setContext(activity);
+            SeeThroughBottomBar.GlassBackground glass = new SeeThroughBottomBar.GlassBackground(1f);
+            bar = new LinearLayout(activity);
+            for (int i = 0; i < 5; i++) bar.addView(new View(activity), new LinearLayout.LayoutParams(W / 5, H));
+            bar.setBackground(glass);
+            FrameLayout root = new FrameLayout(activity);
+            FrameLayout.LayoutParams low = new FrameLayout.LayoutParams(W, H);
+            low.topMargin = 1000;
+            root.addView(bar, low);
+            activity.setContentView(root);
+            Shadows.shadowOf(Looper.getMainLooper()).idle();
+            glass.setBounds(0, 0, W, H);
+            glass.draw(new Canvas(blank()));
+            frames(this, 1, false);
+        }
+
+        void touch(int action, float x, float y) {
+            activity.getWindow().getCallback().dispatchTouchEvent(GlassBarMotionTest.touch(action, x, y));
+        }
+    }
+
+    /** {@code count} frames of {@code page}'s window, something in it scrolling or not. */
+    private static void frames(Page page, int count, boolean scrolls) {
+        for (int i = 0; i < count; i++) {
+            SystemClock.setCurrentTimeMillis(SystemClock.uptimeMillis() + 16);
+            if (scrolls) ReflectionHelpers.callInstanceMethod(page.bar.getViewTreeObserver(), "dispatchOnScrollChanged");
+            page.bar.getViewTreeObserver().dispatchOnPreDraw();
+        }
+    }
+
+    private static float size(Page page) {
+        return scale(page.bar, SystemClock.uptimeMillis())[1];
+    }
+
+    private static float tabSize(Page page) {
+        Matrix matrix = page.bar.getChildAt(0).getAnimationMatrix();
+        float[] values = new float[9];
+        (matrix == null ? new Matrix() : matrix).getValues(values);
+        return values[Matrix.MSCALE_X];
     }
 
     private static MotionEvent touch(int action, float x, float y) {

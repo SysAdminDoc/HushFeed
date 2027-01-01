@@ -6,6 +6,7 @@ package app.morphe.extension.tiktok.feed;
 
 import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.Matrix;
 import android.graphics.Paint;
 import android.graphics.RadialGradient;
 import android.graphics.Rect;
@@ -13,7 +14,11 @@ import android.graphics.RectF;
 import android.graphics.Shader;
 import android.os.Build;
 import android.os.SystemClock;
+import android.view.MotionEvent;
 import android.view.View;
+import android.view.ViewConfiguration;
+import android.view.ViewGroup;
+import android.view.ViewTreeObserver;
 
 import app.morphe.extension.tiktok.settings.Settings;
 
@@ -34,6 +39,11 @@ import java.util.WeakHashMap;
  * pill and what it carries move, the lens included, while the tabs stay where they are. Off to
  * begin with, and like Light the glass rim only on Android 13 and up. With the system's
  * animations off the pill neither squishes nor swells, and a held finger only lights it.
+ *
+ * <p>With Smaller bar while you scroll (#874) the whole bar, tabs included, also gets smaller while
+ * a swipe moves the page over it, the feed, a profile or the Inbox alike, and springs back once the
+ * page stops. The window's own word that something in it scrolled stands for every kind of page, and
+ * only a finger that dragged the page up or down starts it: a LIVE's chat scrolls by itself.
  *
  * <p>Main thread only, as the bar's drawing is.
  */
@@ -57,6 +67,17 @@ final class GlassBarMotion {
     /** How far that light reaches from the finger, as a share of the pill's width. */
     static final float GLOW_REACH = 0.6f;
 
+    /** How much smaller the whole bar gets while the page moves, as a share of its size. */
+    static final float SHRINK = 0.14f;
+    /** The spring that takes the bar there and back: how stiff, and how soon its bounce dies down. */
+    static final float SPRING = 273f, SPRING_DAMPING = 20.5f;
+    /** A bar this close to its size and this slow has settled. */
+    static final float SHRINK_REST = 0.002f;
+    /** With the finger up and nothing scrolled for this long, in ms, the page has stopped. */
+    static final long QUIET_MS = 110;
+    /** A page still scrolling this long after the finger left, in ms, scrolls by itself. */
+    static final long GLIDE_MAX_MS = 3_000;
+
     /** Each bar's motion, kept only as long as the bar is. */
     private static final Map<View, Motion> BARS = new WeakHashMap<>();
 
@@ -71,6 +92,11 @@ final class GlassBarMotion {
     /** True while the switch is on, Hushfeed isn't paused and the phone can draw it. */
     static boolean wanted() {
         return supported() && Settings.GLASS_BAR_MOTION.get();
+    }
+
+    /** True while the whole bar also gets smaller with a moving page. */
+    static boolean shrinks() {
+        return wanted() && Settings.GLASS_BAR_SHRINK.get() && SeeThroughBottomBar.animatorsEnabled();
     }
 
     /**
@@ -155,9 +181,11 @@ final class GlassBarMotion {
         Motion motion = BARS.get(bar);
         if (motion == null) return false;
         if (!wanted()) {
+            tabsBack(bar);
             BARS.remove(bar);
             return true;
         }
+        motion.watch(shrinks() ? bar : null);
         if (now <= motion.steppedAt) return moving(motion, now);
         long step = motion.steppedAt == 0 ? 0 : now - motion.steppedAt;
         motion.steppedAt = now;
@@ -176,7 +204,80 @@ final class GlassBarMotion {
             motion.sampled = false;
         }
         motion.squish = SeeThroughBottomBar.animatorsEnabled() ? follow(motion.squish, target, step) : 0f;
+        if (shrinks()) {
+            motion.settlePage(now);
+            motion.spring(Math.min(step, FRAME_GAP_MS));
+        } else {
+            motion.stopShrink();
+        }
         return moving(motion, now);
+    }
+
+    /**
+     * A touch of the window {@code bar} is in, before the page gets it. One that starts off the bar
+     * and goes up or down further than sideways drags the page.
+     */
+    static void touched(View bar, MotionEvent event) {
+        if (!shrinks()) return;
+        Motion motion = BARS.get(bar);
+        int action = event.getActionMasked();
+        if (action == MotionEvent.ACTION_DOWN) {
+            if (motion == null) BARS.put(bar, motion = new Motion());
+            int[] place = new int[2];
+            bar.getLocationOnScreen(place);
+            motion.downX = event.getRawX();
+            motion.downY = event.getRawY();
+            motion.onPage = bar.isShown() && event.getRawY() < place[1];
+            motion.dragged = false;
+            return;
+        }
+        if (motion == null || !motion.onPage) return;
+        if (action == MotionEvent.ACTION_MOVE && !motion.dragged) {
+            float up = Math.abs(event.getRawY() - motion.downY);
+            if (up < ViewConfiguration.get(bar.getContext()).getScaledTouchSlop()
+                    || up <= Math.abs(event.getRawX() - motion.downX)) return;
+            motion.dragged = true;
+            motion.draggedAt = SystemClock.uptimeMillis();
+        } else if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
+            motion.onPage = false;
+            if (!motion.dragged) return;
+            motion.dragged = false;
+            motion.liftedAt = SystemClock.uptimeMillis();
+            // A page that had stopped under the finger draws no frame of its own anymore.
+            bar.postInvalidateOnAnimation();
+        }
+    }
+
+    /** How large the bar is drawn with its shrink at {@code level}: 1 is its full size. */
+    static float sizeAt(float level) {
+        return 1f - SHRINK * level;
+    }
+
+    /** Takes {@code bar}'s tabs along with its glass, whose {@code pill} they stand on. */
+    static void carryTabs(ViewGroup bar, Rect pill) {
+        Motion motion = BARS.get(bar);
+        float size = motion == null || pill.isEmpty() ? 1f : sizeAt(motion.shrink);
+        if (size == 1f) {
+            tabsBack(bar);
+            return;
+        }
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return;
+        motion.carries = true;
+        for (int i = 0; i < bar.getChildCount(); i++) {
+            View tab = bar.getChildAt(i);
+            // Over whatever place and size the tab has, so nothing else that moves tabs is in the way.
+            motion.along.setScale(size, size, pill.exactCenterX() - tab.getLeft(), pill.bottom - tab.getTop());
+            tab.setAnimationMatrix(motion.along);
+        }
+    }
+
+    /** Draws {@code bar}'s tabs at their own size again. */
+    static void tabsBack(View bar) {
+        Motion motion = BARS.get(bar);
+        if (motion == null || !motion.carries || Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return;
+        motion.carries = false;
+        ViewGroup tabs = (ViewGroup) bar;
+        for (int i = 0; i < tabs.getChildCount(); i++) tabs.getChildAt(i).setAnimationMatrix(null);
     }
 
     /**
@@ -188,8 +289,10 @@ final class GlassBarMotion {
         if (motion == null || pill.isEmpty() || !wanted() || !SeeThroughBottomBar.animatorsEnabled()) return -1;
         float press = pressAt(motion, now);
         float sx = scaleX(motion.squish, press), sy = scaleY(motion.squish, press);
-        if (sx == 1f && sy == 1f) return -1;
+        float size = sizeAt(motion.shrink);
+        if (sx == 1f && sy == 1f && size == 1f) return -1;
         int saved = canvas.save();
+        canvas.scale(size, size, pill.exactCenterX(), pill.bottom);
         canvas.scale(sx, sy, pill.exactCenterX(), pill.exactCenterY());
         return saved;
     }
@@ -221,14 +324,14 @@ final class GlassBarMotion {
 
     /** Whether the squish or the press still changes, so the next frame has to draw. */
     private static boolean moving(Motion motion, long now) {
-        if (motion.squish > 0f) return true;
+        if (motion.squish > 0f || motion.shrinking()) return true;
         if (motion.heldChange == 0 || !SeeThroughBottomBar.animatorsEnabled()) return false;
         long since = now - motion.heldChange;
         return since < (motion.held ? SeeThroughBottomBar.LIQUID_PRESS_MS : SeeThroughBottomBar.LIQUID_RELEASE_MS);
     }
 
     /** One bar's glass: the pager it watches, its squish and the finger holding it. */
-    private static final class Motion {
+    private static final class Motion implements ViewTreeObserver.OnScrollChangedListener {
         WeakReference<View> pager;
         /** The pager's scroll at the last frame, and whether that frame read it. */
         int lastScroll;
@@ -242,7 +345,71 @@ final class GlassBarMotion {
         float pressFrom;
         /** Where the finger holding the glass is, or last was, in the bar's pixels. */
         float pressX = Float.NaN;
+        /** Where the finger on the page went down, and whether it did so off the bar. */
+        float downX, downY;
+        boolean onPage;
+        /** Whether that finger drags up or down, since when, and when the last one that did lifted. */
+        boolean dragged;
+        long draggedAt, liftedAt;
+        /** When anything in the window last scrolled. */
+        long scrolledAt;
+        /** Whether a drag moved the page and it hasn't stopped since. */
+        boolean pageMoves;
+        /** How far the bar has shrunk, 0 at full size, and how fast that changes, per second. */
+        float shrink, shrinkSpeed;
+        /** Whether the tabs are drawn at the glass's size right now. */
+        boolean carries;
+        /** The window's observer this listens to. */
+        private WeakReference<ViewTreeObserver> heard;
+        final Matrix along = new Matrix();
         final Paint light = new Paint(Paint.ANTI_ALIAS_FLAG);
         final RectF box = new RectF();
+
+        /** Hears every scroll in {@code bar}'s window, or none for null. */
+        void watch(View bar) {
+            ViewTreeObserver now = bar == null ? null : bar.getViewTreeObserver();
+            ViewTreeObserver before = heard == null ? null : heard.get();
+            if (now == before && (now == null || now.isAlive())) return;
+            if (before != null && before.isAlive()) before.removeOnScrollChangedListener(this);
+            heard = null;
+            if (now == null || !now.isAlive()) return;
+            now.addOnScrollChangedListener(this);
+            heard = new WeakReference<>(now);
+        }
+
+        @Override public void onScrollChanged() {
+            scrolledAt = SystemClock.uptimeMillis();
+            if (dragged && scrolledAt >= draggedAt) pageMoves = true;
+        }
+
+        /** The page stops once the finger is off it and nothing has scrolled for a moment. */
+        void settlePage(long now) {
+            if (!pageMoves || dragged) return;
+            if (now - Math.max(scrolledAt, liftedAt) > QUIET_MS || now - liftedAt > GLIDE_MAX_MS) pageMoves = false;
+        }
+
+        /** Takes the shrink {@code ms} on toward where the page wants it, in steps small enough to stay steady. */
+        void spring(long ms) {
+            float target = pageMoves ? 1f : 0f;
+            for (long left = ms; left > 0; left -= 4) {
+                float step = Math.min(4, left) / 1000f;
+                shrinkSpeed += (SPRING * (target - shrink) - SPRING_DAMPING * shrinkSpeed) * step;
+                shrink += shrinkSpeed * step;
+            }
+            if (Math.abs(target - shrink) < SHRINK_REST && Math.abs(shrinkSpeed) < SHRINK_REST * 10f) {
+                shrink = target;
+                shrinkSpeed = 0f;
+            }
+        }
+
+        void stopShrink() {
+            pageMoves = dragged = false;
+            shrink = shrinkSpeed = 0f;
+        }
+
+        /** Whether the size still changes, or a page the finger has left has yet to stop. */
+        boolean shrinking() {
+            return pageMoves && !dragged || shrink != (pageMoves ? 1f : 0f);
+        }
     }
 }

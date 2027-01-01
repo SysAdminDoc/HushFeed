@@ -9464,6 +9464,15 @@
           "values": null
         },
         {
+          "key": "glass_bar_shrink",
+          "title": "Default: glass bar shrink",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
           "key": "glass_blur_strength",
           "title": "Default: glass blur strength",
           "description": null,

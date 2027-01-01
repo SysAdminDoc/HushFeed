@@ -762,6 +762,7 @@
       "glass_refraction",
       "glass_edge_light",
       "glass_bar_motion",
+      "glass_bar_shrink",
       "glass_blur_strength",
       "glass_blur_smooth",
       "glass_opacity",
@@ -3461,6 +3462,12 @@
     "glass_bar_motion": {
       "field": "GLASS_BAR_MOTION",
       "key": "glass_bar_motion",
+      "type": "boolean",
+      "default": false
+    },
+    "glass_bar_shrink": {
+      "field": "GLASS_BAR_SHRINK",
+      "key": "glass_bar_shrink",
       "type": "boolean",
       "default": false
     },

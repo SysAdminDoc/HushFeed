@@ -130,6 +130,10 @@ public class BottomBarLookPreferenceTest {
         assertHidden(Settings.GLASS_OPACITY, Settings.GLASS_VIDEO_BLUR, Settings.GLASS_BAR_MOTION);
         look.setStyle(BottomBarLookView.GLASS);
         assertShown(Settings.GLASS_OPACITY, Settings.GLASS_VIDEO_BLUR, Settings.GLASS_EDGE_LIGHT, Settings.GLASS_BAR_MOTION);
+        look.pick(Settings.GLASS_BAR_MOTION, false);
+        assertHidden(Settings.GLASS_BAR_SHRINK);
+        look.pick(Settings.GLASS_BAR_MOTION, true);
+        assertShown(Settings.GLASS_BAR_SHRINK);
         look.pick(Settings.GLASS_VIDEO_BLUR, false);
         assertHidden(Settings.GLASS_REFRACTION);
         look.pick(Settings.GLASS_VIDEO_BLUR, true);
@@ -151,7 +155,7 @@ public class BottomBarLookPreferenceTest {
         look.setStyle(BottomBarLookView.GLASS);
         layOut();
         for (Setting<?> setting : new Setting<?>[]{Settings.GLASS_VIDEO_BLUR, Settings.GLASS_REFRACTION,
-                Settings.GLASS_EDGE_LIGHT, Settings.GLASS_BAR_MOTION}) {
+                Settings.GLASS_EDGE_LIGHT, Settings.GLASS_BAR_MOTION, Settings.GLASS_BAR_SHRINK}) {
             assertEquals(setting.key, null, look.findViewWithTag(setting.key));
         }
         assertShown(Settings.GLASS_OPACITY);

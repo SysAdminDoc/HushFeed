@@ -174,6 +174,7 @@ final class GlassTabSlide {
                 MotionEvent event = (MotionEvent) args[0];
                 boolean kept;
                 try {
+                    GlassBarMotion.touched(slide.bar, event);
                     if (event.getActionMasked() == MotionEvent.ACTION_DOWN) shift = slide.tapShift(event);
                     kept = slide.onTouch(event, inner);
                 } catch (RuntimeException failure) {

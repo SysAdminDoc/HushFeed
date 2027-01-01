@@ -825,6 +825,7 @@ public final class SeeThroughBottomBar {
             ViewGroup bar = watch.bar();
             if (bar != null && bar.getBackground() != this && painted(bar)) keepPill(bar);
             if (bar == null || bar.getBackground() != this) {
+                if (bar != null) GlassBarMotion.tabsBack(bar);
                 if (bar != null && !(bar.getBackground() instanceof FloatingBackground)) putTabsBack(bar);
                 watch.off();
                 return true;
@@ -943,7 +944,9 @@ public final class SeeThroughBottomBar {
         @Override
         boolean pillMoving(ViewGroup bar) {
             if (GlassBarMotion.wanted()) TabLens.keepSlide(bar);
-            return GlassBarMotion.frame(bar, SystemClock.uptimeMillis(), density);
+            boolean moving = GlassBarMotion.frame(bar, SystemClock.uptimeMillis(), density);
+            GlassBarMotion.carryTabs(bar, pillRect);
+            return moving;
         }
     }
 

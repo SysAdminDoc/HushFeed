@@ -2261,6 +2261,12 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting GLASS_BAR_MOTION = new BooleanSetting(
             "glass_bar_motion", FALSE, false, Setting.parent(LIQUID_GLASS_BOTTOM_BAR));
     /**
+     * With Glass bar motion, the whole bar gets smaller while a swipe moves the page and springs
+     * back once it stops (#874), like the glass bar on an iPhone. Read on each frame.
+     */
+    public static final BooleanSetting GLASS_BAR_SHRINK = new BooleanSetting(
+            "glass_bar_shrink", FALSE, false, Setting.parent(GLASS_BAR_MOTION));
+    /**
      * With Liquid glass look, how solid the glass's tint is: "clear", "light", "standard" or
      * "frosted", which scale the tint by a half, three quarters, one and 1.35. Glass sheets and
      * menus follow it too. Read on each draw.

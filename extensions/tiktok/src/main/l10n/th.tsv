@@ -4329,7 +4329,7 @@ Long-press actions in view	ตัวเลือกที่เห็นเม�
 Share actions in view	ตัวเลือกที่เห็นเมื่อแชร์
 Choose how many actions to show at first. Zero keeps TikTok's layout. Full height takes priority.	เลือกจำนวนตัวเลือกที่จะแสดงตอนเปิด ตั้งเป็นศูนย์เพื่อใช้เค้าโครงของ TikTok การเปิดเต็มความสูงมีผลก่อน
 Separate download buttons	แยกปุ่มดาวน์โหลด
-Replace Download in Share with two choices for this video. Your usual watermark setting stays the same.	แทนที่ปุ่มดาวน์โหลดในเมนูแชร์ด้วยสองตัวเลือกสำหรับวิดีโอนี้ การตั้งค่าลายน้ำจะเหมือนเดิม
+Replace Download in Share with two choices, with and without the watermark, for videos and photo posts. Your usual watermark setting stays the same.	แทนที่ปุ่มดาวน์โหลดในเมนูแชร์ด้วยสองตัวเลือก คือมีลายน้ำและไม่มีลายน้ำ สำหรับวิดีโอและโพสต์รูปภาพ การตั้งค่าลายน้ำเดิมจะไม่เปลี่ยน
 Download with watermark	ดาวน์โหลดพร้อมลายน้ำ
 Download without watermark	ดาวน์โหลดแบบไม่มีลายน้ำ
 Create a streak card	สร้างการ์ดสตรีค
@@ -5096,3 +5096,7 @@ Drama and Series in the top tabs	ละครและซีรีส์ใน�
 Nearby in the top tabs	บริเวณใกล้เคียงในแท็บด้านบน
 Adds this tab above the feed. If it's in your bottom bar, it stays there.	เพิ่มแท็บนี้ไว้เหนือฟีด หากอยู่ในแถบด้านล่างของคุณ แท็บจะยังอยู่ที่เดิม
 Adds this tab above the feed. What it shows depends on your region.	เพิ่มแท็บนี้ไว้เหนือฟีด สิ่งที่แสดงขึ้นอยู่กับภูมิภาคของคุณ
+Adding TikTok's watermark	กำลังเพิ่มลายน้ำของ TikTok
+Adding TikTok's watermark: %1$s	กำลังเพิ่มลายน้ำของ TikTok: %1$s
+No watermark added. Saved TikTok's copy to %1$s	ไม่ได้เพิ่มลายน้ำ บันทึกสำเนาของ TikTok ไว้ที่ %1$s
+TikTok has no watermarked copy of these photos	TikTok ไม่มีสำเนารูปเหล่านี้ที่มีลายน้ำ

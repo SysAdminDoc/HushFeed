@@ -4326,7 +4326,7 @@ Long-press actions in view	Acciones visibles al mantener pulsado
 Share actions in view	Acciones visibles al compartir
 Choose how many actions to show at first. Zero keeps TikTok's layout. Full height takes priority.	Elige cuántas acciones se ven al principio. Cero mantiene el diseño de TikTok. La altura completa tiene prioridad.
 Separate download buttons	Botones de descarga separados
-Replace Download in Share with two choices for this video. Your usual watermark setting stays the same.	Sustituye Descargar en el menú Compartir por dos opciones para este video. Tu ajuste de marca de agua no cambia.
+Replace Download in Share with two choices, with and without the watermark, for videos and photo posts. Your usual watermark setting stays the same.	Sustituye Descargar en el menú Compartir por dos opciones, con y sin marca de agua, para videos y publicaciones de fotos. Tu ajuste de marca de agua no cambia.
 Download with watermark	Descargar con marca de agua
 Download without watermark	Descargar sin marca de agua
 Create a streak card	Crear una tarjeta de racha
@@ -5093,3 +5093,7 @@ Drama and Series in the top tabs	Drama y series en las pestañas superiores
 Nearby in the top tabs	Cerca de ti en las pestañas superiores
 Adds this tab above the feed. If it's in your bottom bar, it stays there.	Añade esta pestaña encima del feed. Si está en tu barra inferior, se queda allí.
 Adds this tab above the feed. What it shows depends on your region.	Añade esta pestaña encima del feed. Lo que muestra depende de tu región.
+Adding TikTok's watermark	Añadiendo la marca de agua de TikTok
+Adding TikTok's watermark: %1$s	Añadiendo la marca de agua de TikTok: %1$s
+No watermark added. Saved TikTok's copy to %1$s	Sin marca de agua. Copia de TikTok en %1$s
+TikTok has no watermarked copy of these photos	TikTok no tiene copia con marca de agua de estas fotos

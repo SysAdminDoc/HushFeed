@@ -4326,7 +4326,7 @@ Long-press actions in view	Uzun basınca görünen eylemler
 Share actions in view	Paylaş menüsünde görünen eylemler
 Choose how many actions to show at first. Zero keeps TikTok's layout. Full height takes priority.	İlk başta kaç eylem görüneceğini seç. Sıfır, TikTok düzenini korur. Tam yükseklik önceliklidir.
 Separate download buttons	Ayrı indirme düğmeleri
-Replace Download in Share with two choices for this video. Your usual watermark setting stays the same.	Paylaş menüsündeki İndir düğmesi yerine bu video için iki seçenek göster. Filigran ayarın değişmez.
+Replace Download in Share with two choices, with and without the watermark, for videos and photo posts. Your usual watermark setting stays the same.	Videolar ve fotoğraf gönderileri için Paylaş menüsündeki İndir düğmesi yerine filigranlı ve filigransız iki seçenek göster. Filigran ayarın değişmez.
 Download with watermark	Filigranla indir
 Download without watermark	Filigransız indir
 Create a streak card	Seri kartı oluştur
@@ -5093,3 +5093,7 @@ Drama and Series in the top tabs	Üst sekmelerde Drama ve Seri
 Nearby in the top tabs	Üst sekmelerde Yakındakiler
 Adds this tab above the feed. If it's in your bottom bar, it stays there.	Bu sekmeyi akışın üstüne ekler. Alt çubuğunuzdaysa orada kalır.
 Adds this tab above the feed. What it shows depends on your region.	Bu sekmeyi akışın üstüne ekler. Ne gösterdiği bölgenize bağlıdır.
+Adding TikTok's watermark	TikTok filigranı ekleniyor
+Adding TikTok's watermark: %1$s	TikTok filigranı ekleniyor: %1$s
+No watermark added. Saved TikTok's copy to %1$s	Filigran eklenmedi. TikTok kopyası: %1$s
+TikTok has no watermarked copy of these photos	TikTok'ta bu fotoğrafların filigranlı kopyası yok

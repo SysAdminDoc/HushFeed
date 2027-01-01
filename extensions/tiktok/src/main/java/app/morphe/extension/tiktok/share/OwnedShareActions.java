@@ -112,6 +112,14 @@ public final class OwnedShareActions {
         return null;
     }
 
+    /**
+     * Taps {@code action}, one of TikTok's own share actions. Replaced by the patch with the call the
+     * share sheet makes on it, so false means this build has no such call.
+     */
+    static boolean nativeClick(Object action, Object sharePackage, Context context) {
+        return false;
+    }
+
     /** A menu row model and the owned carrier it was copied from, both held weakly. */
     private static final class MenuRow {
         final WeakReference<Object> row;

@@ -4326,7 +4326,7 @@ Long-press actions in view	Azioni visibili con la pressione lunga
 Share actions in view	Azioni visibili in Condividi
 Choose how many actions to show at first. Zero keeps TikTok's layout. Full height takes priority.	Scegli quante azioni vedere all'apertura. Zero mantiene la disposizione di TikTok. La modalità a tutta altezza ha la precedenza.
 Separate download buttons	Pulsanti di download separati
-Replace Download in Share with two choices for this video. Your usual watermark setting stays the same.	Sostituisci Scarica nel menu Condividi con due opzioni per questo video. La tua impostazione per la filigrana non cambia.
+Replace Download in Share with two choices, with and without the watermark, for videos and photo posts. Your usual watermark setting stays the same.	Sostituisci Scarica nel menu Condividi con due opzioni, con e senza filigrana, per video e post con foto. La tua impostazione per la filigrana non cambia.
 Download with watermark	Scarica con filigrana
 Download without watermark	Scarica senza filigrana
 Create a streak card	Crea una scheda della serie
@@ -5093,3 +5093,7 @@ Drama and Series in the top tabs	Drama e Serie nelle schede in alto
 Nearby in the top tabs	Nelle vicinanze nelle schede in alto
 Adds this tab above the feed. If it's in your bottom bar, it stays there.	Aggiunge questa scheda sopra il feed. Se è nella barra in basso, resta lì.
 Adds this tab above the feed. What it shows depends on your region.	Aggiunge questa scheda sopra il feed. Cosa mostra dipende dalla tua regione.
+Adding TikTok's watermark	Aggiunta della filigrana di TikTok
+Adding TikTok's watermark: %1$s	Aggiunta della filigrana di TikTok: %1$s
+No watermark added. Saved TikTok's copy to %1$s	Senza filigrana. Copia di TikTok salvata in %1$s
+TikTok has no watermarked copy of these photos	TikTok non ha una copia di queste foto con filigrana

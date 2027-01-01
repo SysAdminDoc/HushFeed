@@ -874,13 +874,139 @@ public class SavedVideoArchiveTest {
             assertEquals(List.of("/stamped.mp4", "/clean.mp4"), fetched);
             assertFalse(Settings.REMOVE_DOWNLOAD_WATERMARK.get());
 
-            StampedQualityPost missing = new StampedQualityPost("633");
-            missing.video.downloadAddr = null;
-            assertTrue(VideoDownloads.startPicked(missing, owner.get(), VideoDownloads.WATERMARKED));
-            awaitJobs();
-            assertEquals(2, fetched.size());
         } finally {
             Settings.REMOVE_DOWNLOAD_WATERMARK.save(before);
+        }
+    }
+
+    /** A post with TikTok's own answer on who draws its watermark, 0 for its server and 2 for the phone. */
+    public static final class AnsweredPost extends DownloadDetailsTest.Post {
+        public final AdvancedDownloadsTest.VideoData video;
+        public final TikTokStampTest.Permissions awemeACLShareInfo = new TikTokStampTest.Permissions();
+        AnsweredPost(String id, int transcode) {
+            super("alice", id);
+            video = new StampedQualityPost(id).video;
+            awemeACLShareInfo.downloadGeneral.transcode = transcode;
+        }
+        public AdvancedDownloadsTest.VideoData getVideo() { return video; }
+    }
+
+    private static final byte[] DRAWN = {0, 0, 0, 16, 'f', 't', 'y', 'p', 'm', 'p', '4', '2', 0, 0, 0, 1};
+
+    /**
+     * TikTok's server only marks some videos. For the rest its download address is a clean file, so
+     * "Download with watermark" saved a clean video (#873). The mark is drawn into the clean file.
+     */
+    @Test public void aVideoTikToksServerNeverMarkedGetsTheMarkDrawnHere() throws Exception {
+        List<String> drawn = new java.util.concurrent.CopyOnWriteArrayList<>();
+        TikTokStamp.drawerForTests = (source, output) -> {
+            drawn.add(java.util.Arrays.equals(VIDEO, Files.readAllBytes(source.toPath())) ? "fetched" : "something else");
+            Files.write(output.toPath(), DRAWN);
+        };
+        try {
+            Settings.DOWNLOAD_DETAILS.save(false); Settings.CHECK_SAVED_VIDEOS.save(false);
+            assertTrue(VideoDownloads.startPicked(new AnsweredPost("641", 0), owner.get(), VideoDownloads.WATERMARKED));
+            awaitJobs();
+            assertEquals("the server's own copy needs no drawing", List.of("/stamped.mp4"), fetched);
+            for (int transcode : new int[]{1, 2}) {
+                fetched.clear();
+                assertTrue(VideoDownloads.startPicked(new AnsweredPost("64" + (transcode + 1), transcode), owner.get(), VideoDownloads.WATERMARKED));
+                awaitJobs();
+                assertEquals(List.of("/clean.mp4"), fetched);
+                assertArrayEquals(DRAWN, Files.readAllBytes(new File(root, "alice/64" + (transcode + 1) + ".mp4").toPath()));
+            }
+            fetched.clear();
+            AnsweredPost none = new AnsweredPost("644", 0);
+            none.video.downloadAddr = null;
+            assertTrue(VideoDownloads.startPicked(none, owner.get(), VideoDownloads.WATERMARKED));
+            awaitJobs();
+            assertEquals(List.of("/clean.mp4"), fetched);
+            assertEquals(List.of("fetched", "fetched", "fetched"), drawn);
+
+            assertTrue(VideoDownloads.startPicked(new AnsweredPost("645", 2), owner.get(), VideoDownloads.CLEAN));
+            awaitJobs();
+            assertEquals("the clean button draws nothing", 3, drawn.size());
+            assertArrayEquals(VIDEO, Files.readAllBytes(new File(root, "alice/645.mp4").toPath()));
+        } finally {
+            TikTokStamp.drawerForTests = null;
+        }
+    }
+
+    /** With Remove watermark off TikTok's own save does the drawing, unless something else is asked of the save. */
+    @Test public void withRemoveWatermarkOffTikTokDrawsItsOwnMarkWhenItCan() throws Exception {
+        boolean before = Settings.REMOVE_DOWNLOAD_WATERMARK.get();
+        AtomicInteger drawn = new AtomicInteger();
+        TikTokStamp.drawerForTests = (source, output) -> {
+            drawn.incrementAndGet();
+            Files.write(output.toPath(), DRAWN);
+        };
+        try {
+            Settings.DOWNLOAD_DETAILS.save(false); Settings.CHECK_SAVED_VIDEOS.save(false);
+            Settings.REMOVE_DOWNLOAD_WATERMARK.save(false);
+            assertFalse(VideoDownloads.startForTikTok(new AnsweredPost("651", 2), owner.get()));
+            awaitJobs();
+            assertTrue(fetched.isEmpty());
+
+            assertTrue("TikTok would save this one clean", VideoDownloads.startForTikTok(new AnsweredPost("652", 1), owner.get()));
+            awaitJobs();
+            assertEquals(1, drawn.get());
+            assertTrue("the save button has no TikTok save behind it", VideoDownloads.start(new AnsweredPost("653", 2), owner.get()));
+            awaitJobs();
+            assertEquals(2, drawn.get());
+            Settings.CHECK_SAVED_VIDEOS.save(true);
+            assertTrue(VideoDownloads.startForTikTok(new AnsweredPost("654", 2), owner.get()));
+            awaitJobs();
+            assertEquals(3, drawn.get());
+            assertArrayEquals(DRAWN, Files.readAllBytes(new File(root, "alice/654.mp4").toPath()));
+
+            Settings.REMOVE_DOWNLOAD_WATERMARK.save(true);
+            assertTrue(VideoDownloads.start(new AnsweredPost("655", 2), owner.get()));
+            awaitJobs();
+            assertEquals("Remove watermark on draws none", 3, drawn.get());
+        } finally {
+            TikTokStamp.drawerForTests = null;
+            Settings.REMOVE_DOWNLOAD_WATERMARK.save(before);
+        }
+    }
+
+    /** A phone that can't draw it still gets TikTok's copy, and is told that's what it is. */
+    @Test public void aMarkThatCantBeDrawnSavesTikToksOwnCopyAndSaysSo() throws Exception {
+        TikTokStamp.drawerForTests = (source, output) -> { throw new java.io.IOException("No encoder"); };
+        try {
+            Settings.DOWNLOAD_DETAILS.save(false); Settings.CHECK_SAVED_VIDEOS.save(false);
+            ShadowToast.reset();
+            assertTrue(VideoDownloads.startPicked(new AnsweredPost("661", 2), owner.get(), VideoDownloads.WATERMARKED));
+            awaitJobs();
+            assertEquals(List.of("/clean.mp4", "/stamped.mp4"), fetched);
+            assertArrayEquals(VIDEO, Files.readAllBytes(new File(root, "alice/661.mp4").toPath()));
+            assertEquals("No watermark added. Saved TikTok's copy to " + FOLDER + "/alice",
+                    ShadowToast.getTextOfLatestToast());
+
+            AnsweredPost none = new AnsweredPost("662", 2);
+            none.video.downloadAddr = null;
+            assertTrue(VideoDownloads.startPicked(none, owner.get(), VideoDownloads.WATERMARKED));
+            awaitJobs();
+            assertFalse("no copy to fall back to, and a clean one isn't what was asked for",
+                    new File(root, "alice/662.mp4").exists());
+        } finally {
+            TikTokStamp.drawerForTests = null;
+        }
+    }
+
+    @Test public void cancelWhileTheMarkIsDrawnSavesNothing() throws Exception {
+        TikTokStamp.drawerForTests = (source, output) -> {
+            throw new MediaBudget.StopException("Cancelled while the watermark was drawn", MediaBudget.StopException.Reason.CANCELLED);
+        };
+        try {
+            Settings.DOWNLOAD_DETAILS.save(false); Settings.CHECK_SAVED_VIDEOS.save(false);
+            ShadowToast.reset();
+            assertTrue(VideoDownloads.startPicked(new AnsweredPost("671", 2), owner.get(), VideoDownloads.WATERMARKED));
+            awaitJobs();
+            assertEquals(List.of("/clean.mp4"), fetched);
+            assertFalse(new File(root, "alice/671.mp4").exists());
+            assertTrue(ShadowToast.showedToast("Save cancelled. Nothing was saved."));
+        } finally {
+            TikTokStamp.drawerForTests = null;
         }
     }
 

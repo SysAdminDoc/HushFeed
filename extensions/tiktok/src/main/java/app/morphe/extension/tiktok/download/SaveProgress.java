@@ -130,6 +130,8 @@ final class SaveProgress {
      * rather than after the file, so a single video's row offers Cancel while it runs.
      */
     private volatile boolean captioning;
+    /** What's being drawn is TikTok's watermark rather than the caption. */
+    private volatile boolean stamping;
     private volatile ProgressBar transferBar;
     private final AtomicBoolean cancelled = new AtomicBoolean();
     private volatile boolean finished;
@@ -230,21 +232,31 @@ final class SaveProgress {
         updateTransfer();
     }
 
-    /** The caption step is over, written in or given up, so the row says it's saving again. */
+    /** {@link #captioning} for TikTok's watermark drawn into the video (#873), {@code done} of {@code expected}. */
+    void stamping(long done, long expected) {
+        stamping = true;
+        captioning(done, expected);
+    }
+
+    /** The caption or watermark step is over, drawn in or given up, so the row says it's saving again. */
     void captionDone() {
         if (!captioning) return;
         captioning = false;
+        stamping = false;
         percent = -1;
         updateTransfer();
     }
 
-    private String progressText() {
+    String progressText() {
         MediaJobScheduler.Job queued = job;
         if (!started && queued != null && queued.parked()) return L10n.t("Waiting for Wi-Fi");
         if (!started && fileCount) return L10n.quantity(Utils.getContext(), total,
                 "Waiting to save one file", "Waiting to save %1$s files");
         if (!started) return total == 1 ? L10n.t("Waiting to save video")
                 : L10n.f("Waiting to save %1$s files", String.valueOf(total));
+        if (captioning && stamping) return percent < 0 ? L10n.t("Adding TikTok's watermark")
+                : L10n.f("Adding TikTok's watermark: %1$s",
+                        java.text.NumberFormat.getPercentInstance().format(percent / 100.0));
         if (captioning) return percent < 0 ? L10n.t("Writing the caption on the video")
                 : L10n.f("Writing the caption on the video: %1$s",
                         java.text.NumberFormat.getPercentInstance().format(percent / 100.0));

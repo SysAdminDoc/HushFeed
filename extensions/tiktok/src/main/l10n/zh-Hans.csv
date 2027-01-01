@@ -3748,7 +3748,7 @@ Long-press actions in view,长按时显示的操作数
 Share actions in view,分享时显示的操作数
 Choose how many actions to show at first. Zero keeps TikTok's layout. Full height takes priority.,选择首次显示的操作数量。设为零可保留 TikTok 的布局。完整高度设置优先.
 Separate download buttons,分开显示下载按钮
-Replace Download in Share with two choices for this video. Your usual watermark setting stays the same.,将分享菜单中的下载按钮换成此视频的两个下载选项。原有的水印设置保持不变.
+"Replace Download in Share with two choices, with and without the watermark, for videos and photo posts. Your usual watermark setting stays the same.",将分享菜单中的下载按钮换成带水印和不带水印两个选项，适用于视频和图文作品。原有的水印设置保持不变.
 Download with watermark,下载带水印视频
 Download without watermark,下载无水印视频
 Create a streak card,制作连续聊天卡片
@@ -4409,3 +4409,7 @@ Drama and Series in the top tabs,顶部标签显示“戏剧和连续剧”
 Nearby in the top tabs,顶部标签显示“附近”
 "Adds this tab above the feed. If it's in your bottom bar, it stays there.",在信息流上方添加此标签。如果它在您的底部栏中，则保留在那里.
 Adds this tab above the feed. What it shows depends on your region.,在信息流上方添加此标签。显示的内容取决于您所在的地区.
+Adding TikTok's watermark,正在添加 TikTok 水印
+Adding TikTok's watermark: %1$s,正在添加 TikTok 水印：%1$s
+No watermark added. Saved TikTok's copy to %1$s,未能添加水印，已将 TikTok 的版本保存到 %1$s
+TikTok has no watermarked copy of these photos,TikTok 没有这些照片的带水印版本

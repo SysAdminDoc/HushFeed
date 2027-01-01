@@ -91,6 +91,7 @@ Every Hushfeed release, newest first.
 * `Comment sheet blur` fills the whole sheet on square and landscape photo posts too, the same as on videos (#866).
 * `Keep captions in Clear display` draws its caption on a band with round corners now, like the captions TikTok draws itself. It was a plain square block (#866).
 * `Dark LIVE panels in dark mode` covers the Friends Ranking sheet in a LIVE now. Its names, scores and labels came out white on white (#871).
+* The `Download with watermark` button puts the watermark on every video now. For many videos TikTok keeps no watermarked copy and draws the mark on your phone while saving, and Hushfeed took the clean file instead. If the mark can't be drawn, a note says so. Photo posts get the two download buttons too (#873).
 
 ### Performance Improvements
 

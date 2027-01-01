@@ -36,6 +36,8 @@ import java.util.List;
 public final class ShareSaveCover {
     static final String KEY = "hushfeed_save_cover";
     private static final String SAVE_KEY = "save";
+    /** Download on a photo post, which opens TikTok's sheet or photo picker. */
+    private static final String SAVE_PHOTO_KEY = "save_photo";
     private static final String MARKED = "hushfeed_save_marked";
     static final String CLEAN = "hushfeed_save_clean";
     private static final String FAMILY = "cover saves";
@@ -80,7 +82,9 @@ public final class ShareSaveCover {
         try {
             post = post(sharePackage);
             boolean split = split(post);
-            boolean eligible = CoverSaver.buttonEnabled() && post != null && CoverSaver.hasCover(post);
+            // A photo post has no cover of its own, its pictures are what Download saves.
+            boolean eligible = CoverSaver.buttonEnabled() && post != null && !OriginalPhotos.isPhotoPost(post)
+                    && CoverSaver.hasCover(post);
             if (eligible) ShareActionCatalog.observe(Collections.singletonList(new CatalogEntry()), ShareSurface.VIDEO);
             eligible &= !hidden();
             int slot = -1;
@@ -187,7 +191,8 @@ public final class ShareSaveCover {
     /** Download's place in the row, or -1 so the button leads the row where Download is missing. */
     private static int saveIndex(List<?> row) {
         for (int i = 0; i < row.size(); i++) {
-            if (SAVE_KEY.equals(Reflect.string(row.get(i), "key", "key"))) return i;
+            String key = Reflect.string(row.get(i), "key", "key");
+            if (SAVE_KEY.equals(key) || SAVE_PHOTO_KEY.equals(key)) return i;
         }
         return -1;
     }
@@ -196,8 +201,9 @@ public final class ShareSaveCover {
         if (!OriginalPhotos.separateDownloads(post)) return false;
         if (!SettingsStatus.shareSheetEnabled) return true;
         if (Settings.HIDE_SHARE_ACTIONS.get()) return false;
+        String own = ShareActionCatalog.canonical(OriginalPhotos.isPhotoPost(post) ? SAVE_PHOTO_KEY : SAVE_KEY);
         for (String entry : ShareModelFilter.hiddenItems().split("[,\n]")) {
-            if (SAVE_KEY.equals(ShareActionCatalog.canonical(entry))) return false;
+            if (own.equals(ShareActionCatalog.canonical(entry))) return false;
         }
         return true;
     }
@@ -215,7 +221,7 @@ public final class ShareSaveCover {
 
     private static Object post(Object sharePackage) {
         if (sharePackage == null || !POST_PACKAGE.equals(sharePackage.getClass().getName())
-                || !"aweme".equals(Reflect.string(sharePackage, "getItemType", "itemType"))) return null;
+                || !ShareSurface.isPost(Reflect.string(sharePackage, "getItemType", "itemType"))) return null;
         Object aweme = Reflect.readField(sharePackage, "aweme");
         return aweme instanceof Aweme ? aweme : null;
     }
@@ -282,7 +288,10 @@ public final class ShareSaveCover {
             if (!built.matches(sharePackage, post)) return true;
             Context from = context instanceof Activity ? context : Utils.getVisibleActivity();
             if (!KEY.equals(built.key)) {
-                if (split(post)) OriginalPhotos.saveFromShare(post, from, MARKED.equals(built.key));
+                if (!split(post)) return true;
+                boolean marked = MARKED.equals(built.key);
+                if (!OriginalPhotos.isPhotoPost(post)) OriginalPhotos.saveFromShare(post, from, marked);
+                else OriginalPhotos.savePhotosFromShare(post, from, marked, () -> tiktokDownload(action, sharePackage, context));
                 return true;
             }
             if (!CoverSaver.buttonEnabled() || hidden()) return true;
@@ -296,6 +305,21 @@ public final class ShareSaveCover {
         return true;
     }
 
+    /** Runs the native Download that {@code action} took the place of, as a tap on it would. */
+    private static boolean tiktokDownload(Object action, Object sharePackage, Context context) {
+        Object original = Reflect.readField(action, ORIGINAL);
+        if (original == null) return false;
+        try {
+            Tap stand = tapForTests;
+            return stand != null ? stand.tap(original, sharePackage, context)
+                    : OwnedShareActions.nativeClick(original, sharePackage, context);
+        } catch (RuntimeException | LinkageError failure) {
+            HookStatus.threw(FAMILY, "photo download", failure);
+            Logger.printException(() -> "TikTok's own photo download couldn't be opened", failure);
+            return false;
+        }
+    }
+
     /** Catalog discovery uses the same localized label without guessing obfuscated getter names. */
     private static final class CatalogEntry {
         public String key() { return KEY; }
@@ -304,7 +328,9 @@ public final class ShareSaveCover {
 
     interface Native { Object newAction(Activity activity, Object aweme); }
     interface Saver { void save(Context context, Object aweme); }
+    interface Tap { boolean tap(Object original, Object sharePackage, Context context); }
     static volatile Native nativeForTests;
+    static volatile Tap tapForTests;
     static volatile Saver saverForTests;
 
     /** A native Report carrier from the shared bridge the patch fills in. */

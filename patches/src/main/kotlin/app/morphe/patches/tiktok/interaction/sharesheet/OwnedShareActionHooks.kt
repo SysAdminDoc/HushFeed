@@ -397,6 +397,38 @@ internal fun Method.withOwnedShareBody(action: ClassDef): MutableMethod {
     }
 }
 
+/** The method the sheet calls on a tapped action, declared on the interface every action has. */
+internal fun ClassDef.shareActionClick(contract: (String) -> ClassDef?): Method {
+    val click = reportClick()
+    return interfaces.mapNotNull(contract).flatMap { it.methods }.single {
+        it.name == click.name && it.returnType == click.returnType &&
+            it.parameterTypes.map(CharSequence::toString) == click.clickParameters()
+    }
+}
+
+/** The extension's tap on one of TikTok's own actions, in place of the stub's `false`. */
+internal fun Method.withNativeClickBody(click: Method): MutableMethod {
+    val parameters = checkNotNull(click.clickParameters()) { "$BLOCK: the action's click changed shape" }
+    check(AccessFlags.STATIC.isSet(accessFlags) && returnType == "Z" &&
+        parameterTypes.map(CharSequence::toString) == listOf(OBJECT, OBJECT, CONTEXT)) { "$BLOCK: invalid native click" }
+    val arguments = if (parameters == PACKAGE_FIRST_CLICK_PARAMETERS) "v0, v1, v2" else "v0, v2, v1"
+    return cloneMutable(additionalRegisters = 3).apply {
+        addInstructions(
+            0,
+            """
+                move-object/from16 v0, p0
+                check-cast v0, ${click.definingClass}
+                move-object/from16 v1, p1
+                check-cast v1, $BASE_PACKAGE
+                move-object/from16 v2, p2
+                invoke-interface { $arguments }, ${click.definingClass}->${click.name}(${parameters.joinToString("")})V
+                const/4 v0, 0x1
+                return v0
+            """,
+        )
+    }
+}
+
 /** Keep the native save with its two replacements even when a binder copies the row. */
 internal fun MutableClass.keepOriginalDownload() {
     val name = "hushfeedOriginalDownload"
@@ -462,6 +494,11 @@ internal fun hookOwnedShareActions() {
     val bridge = original.withOwnedShareBody(action)
     bridges.methods.remove(original)
     bridges.methods.add(bridge)
+    val tap = bridges.methods.singleOrNull { it.name == "nativeClick" && it.parameterTypes.size == 3 }
+        ?: throw PatchException("$BLOCK: no single native action click")
+    val click = tap.withNativeClickBody(action.shareActionClick(::classDefByOrNull))
+    bridges.methods.remove(tap)
+    bridges.methods.add(click)
 }
 
 /** Adds [extension]'s actions to every finished share sheet row; its carriers answer through the shared hooks. */

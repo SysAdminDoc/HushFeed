@@ -4475,7 +4475,7 @@ Long-press actions in view	Widoczne akcje przytrzymania
 Share actions in view	Widoczne akcje udostępniania
 Choose how many actions to show at first. Zero keeps TikTok's layout. Full height takes priority.	Wybierz, ile akcji pokazać na początku. Zero zachowuje układ TikToka. Pełna wysokość ma pierwszeństwo.
 Separate download buttons	Osobne przyciski pobierania
-Replace Download in Share with two choices for this video. Your usual watermark setting stays the same.	Zastąp Pobierz w Udostępnij dwiema opcjami dla tego filmu. Twoje zwykłe ustawienie znaku wodnego zostaje bez zmian.
+Replace Download in Share with two choices, with and without the watermark, for videos and photo posts. Your usual watermark setting stays the same.	Zastąp Pobierz w Udostępnij dwiema opcjami, ze znakiem wodnym i bez niego, dla filmów i postów ze zdjęciami. Twoje zwykłe ustawienie znaku wodnego zostaje bez zmian.
 Download with watermark	Pobierz ze znakiem wodnym
 Download without watermark	Pobierz bez znaku wodnego
 Create a streak card	Utwórz kartę serii
@@ -5250,3 +5250,7 @@ Drama and Series in the top tabs	Dramy i seriale w górnych kartach
 Nearby in the top tabs	W pobliżu w górnych kartach
 Adds this tab above the feed. If it's in your bottom bar, it stays there.	Dodaje tę kartę nad kanałem. Jeśli jest na dolnym pasku, zostaje tam.
 Adds this tab above the feed. What it shows depends on your region.	Dodaje tę kartę nad kanałem. To, co pokazuje, zależy od regionu.
+Adding TikTok's watermark	Dodawanie znaku wodnego TikToka
+Adding TikTok's watermark: %1$s	Dodawanie znaku wodnego TikToka: %1$s
+No watermark added. Saved TikTok's copy to %1$s	Bez znaku wodnego. Kopia z TikToka w %1$s
+TikTok has no watermarked copy of these photos	TikTok nie ma kopii tych zdjęć ze znakiem wodnym

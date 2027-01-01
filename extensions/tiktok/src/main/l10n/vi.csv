@@ -3748,7 +3748,7 @@ Long-press actions in view,Số thao tác hiển thị khi nhấn giữ
 Share actions in view,Số thao tác hiển thị khi chia sẻ
 Choose how many actions to show at first. Zero keeps TikTok's layout. Full height takes priority.,Chọn số thao tác hiện lúc đầu. Số 0 giữ bố cục của TikTok. Chế độ hiển thị hết chiều cao được ưu tiên.
 Separate download buttons,Nút tải xuống riêng
-Replace Download in Share with two choices for this video. Your usual watermark setting stays the same.,Thay nút Tải xuống trong menu Chia sẻ bằng hai lựa chọn cho video này. Cài đặt hình mờ của bạn vẫn giữ nguyên.
+"Replace Download in Share with two choices, with and without the watermark, for videos and photo posts. Your usual watermark setting stays the same.","Thay nút Tải xuống trong menu Chia sẻ bằng hai lựa chọn, có và không có hình mờ, cho video và bài đăng ảnh. Cài đặt hình mờ của bạn vẫn giữ nguyên."
 Download with watermark,Tải có hình mờ
 Download without watermark,Tải không có hình mờ
 Create a streak card,Tạo thẻ chuỗi tin nhắn
@@ -4409,3 +4409,7 @@ Drama and Series in the top tabs,Phim ngắn và Phim bộ ở các thẻ trên 
 Nearby in the top tabs,Lân cận ở các thẻ trên cùng
 "Adds this tab above the feed. If it's in your bottom bar, it stays there.","Thêm thẻ này phía trên bảng tin. Nếu thẻ đang ở thanh dưới cùng, thẻ vẫn ở đó."
 Adds this tab above the feed. What it shows depends on your region.,Thêm thẻ này phía trên bảng tin. Nội dung hiển thị tùy thuộc vào khu vực của bạn.
+Adding TikTok's watermark,Đang thêm hình mờ của TikTok
+Adding TikTok's watermark: %1$s,Đang thêm hình mờ của TikTok: %1$s
+No watermark added. Saved TikTok's copy to %1$s,Chưa thêm hình mờ. Đã lưu bản của TikTok vào %1$s
+TikTok has no watermarked copy of these photos,TikTok không có bản có hình mờ của các ảnh này

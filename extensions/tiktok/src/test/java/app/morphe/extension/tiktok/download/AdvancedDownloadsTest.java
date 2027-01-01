@@ -246,6 +246,53 @@ public class AdvancedDownloadsTest {
         }
     }
 
+    /**
+     * The Share sheet's two buttons on a photo post (#873): TikTok's own Download runs, and what it
+     * saves is the copy the tapped button names, for that post only and whatever Remove watermark says.
+     */
+    @Test public void aPhotoPostsShareButtonNamesTheCopyTikToksDownloadSaves() {
+        boolean before = Settings.REMOVE_DOWNLOAD_WATERMARK.get();
+        String viewer = app.morphe.extension.tiktok.SignedInUser.idForTests;
+        Photo photo = new Photo("https://example.com/display");
+        photo.userWatermarkImage = new Address("https://example.com/viewer", 10);
+        VideoData clip = new VideoData(List.of());
+        clip.downloadNoWatermarkAddr = new Address("https://example.com/clean.mp4", 10);
+        clip.downloadAddr = new Address("https://example.com/marked.mp4", 12);
+        PhotoPost post = new PhotoPost("873", List.of(photo, new Photo("https://example.com/second").clip(clip)));
+        PhotoPost other = new PhotoPost("874", List.of(photo));
+        java.util.concurrent.atomic.AtomicInteger taps = new java.util.concurrent.atomic.AtomicInteger();
+        try {
+            app.morphe.extension.tiktok.SignedInUser.idForTests = "77";
+            SettingsStatus.advancedDownloadsEnabled = true;
+            Settings.REMOVE_DOWNLOAD_WATERMARK.save(true);
+            assertFalse(OriginalPhotos.separateDownloads(post));
+            Settings.DOWNLOAD_WATERMARK_BUTTONS.save(true);
+            assertTrue(OriginalPhotos.separateDownloads(post));
+
+            OriginalPhotos.savePhotosFromShare(post, RuntimeEnvironment.getApplication(), true, () -> taps.incrementAndGet() > 0);
+            assertEquals(1, taps.get());
+            assertSame(photo.userWatermarkImage, OriginalPhotos.stillImage(photo, post));
+            assertSame("a live photo's clip goes with its post", clip.downloadAddr, OriginalPhotos.livePhotoVideo(clip));
+            assertEquals(List.of("https://example.com/viewer"), OriginalPhotos.sources(post).get(0));
+            assertFalse("TikTok's own render keeps its logo", OriginalPhotos.startImageAsVideo(post));
+            assertSame("another post keeps the setting", photo.displayImageNoWatermark, OriginalPhotos.stillImage(photo, other));
+
+            Settings.REMOVE_DOWNLOAD_WATERMARK.save(false);
+            OriginalPhotos.savePhotosFromShare(post, RuntimeEnvironment.getApplication(), false, () -> taps.incrementAndGet() > 0);
+            assertEquals(2, taps.get());
+            assertSame(photo.displayImageNoWatermark, OriginalPhotos.stillImage(photo, post));
+            assertSame(clip.downloadNoWatermarkAddr, OriginalPhotos.livePhotoVideo(clip));
+            assertSame(photo.userWatermarkImage, OriginalPhotos.stillImage(photo, other));
+            Settings.DOWNLOAD_WATERMARK_BUTTONS.save(false);
+            assertSame("with the buttons off the setting answers", photo.userWatermarkImage, OriginalPhotos.stillImage(photo, post));
+        } finally {
+            WatermarkChoice.clear();
+            app.morphe.extension.tiktok.SignedInUser.idForTests = viewer;
+            Settings.DOWNLOAD_WATERMARK_BUTTONS.resetToDefault();
+            Settings.REMOVE_DOWNLOAD_WATERMARK.save(before);
+        }
+    }
+
     /** A photo post with an id, which is what a save is keyed on. */
     public static final class PhotoPost {
         public Object author;

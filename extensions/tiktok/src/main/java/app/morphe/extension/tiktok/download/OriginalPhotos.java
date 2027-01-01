@@ -31,13 +31,36 @@ public final class OriginalPhotos {
 
     public static boolean separateDownloads(Object post) {
         return SettingsStatus.advancedDownloadsEnabled && Settings.DOWNLOAD_WATERMARK_BUTTONS.get()
-                && post != null && Reflect.property(post, "getVideo", "video") != null
-                && Reflect.property(post, "getPhotoModeImageInfo", "photoModeImageInfo") == null
+                && post != null && (isPhotoPost(post) || Reflect.property(post, "getVideo", "video") != null)
                 && PlayableVideo.marked(post) == null;
     }
 
-    public static void saveFromShare(Object post, Context context, boolean marked) {
+    /** TikTok's own Download for the post, false when it can't be run. */
+    public interface NativeDownload {
+        boolean run();
+    }
+
+    public static boolean isPhotoPost(Object post) {
+        return Reflect.property(post, "getPhotoModeImageInfo", "photoModeImageInfo") != null;
+    }
+
+    /**
+     * A photo post's two buttons (#873): {@code tiktok} runs TikTok's own Download, whose sheet or
+     * photo picker leads back to {@link #startPhotoJob} or {@link #startImageAsVideo}, and the copy
+     * asked for waits in {@link WatermarkChoice} until then. When TikTok's button can't be run, every
+     * photo of the post is saved.
+     */
+    public static void savePhotosFromShare(Object post, Context context, boolean marked, NativeDownload tiktok) {
         if (PlayableVideo.refusedUpFront(post) || !separateDownloads(post)) return;
+        WatermarkChoice.make(post, marked);
+        if (tiktok.run()) return;
+        if (!savePhotos(post, context, null, false, true, false)) {
+            Utils.showToastShort(L10n.t("Couldn't save this one. Try again."));
+        }
+    }
+
+    public static void saveFromShare(Object post, Context context, boolean marked) {
+        if (PlayableVideo.refusedUpFront(post) || !separateDownloads(post) || isPhotoPost(post)) return;
         if (!VideoDownloads.savesTheCover()) CoverSaver.beside(context, post);
         if (!VideoDownloads.startPicked(post, context, marked ? VideoDownloads.WATERMARKED : VideoDownloads.CLEAN)) {
             Utils.showToastShort(L10n.t("Couldn't save this one. Try again."));
@@ -57,7 +80,7 @@ public final class OriginalPhotos {
         // the already-saved check on, the video's save makes it once it knows the video is new
         // or the choice says Save again, so Open doesn't leave a second cover behind.
         if (!VideoDownloads.savesTheCover()) CoverSaver.beside(context, aweme);
-        if (VideoDownloads.start(aweme, context)) return true;
+        if (VideoDownloads.startForTikTok(aweme, context)) return true;
         if (VideoStore.privateSave(context) && Reflect.property(aweme, "getPhotoModeImageInfo", "photoModeImageInfo") == null) {
             Utils.showToastShort(L10n.t("Couldn't save this one. Try again."));
             return true;
@@ -95,6 +118,8 @@ public final class OriginalPhotos {
     }
 
     private static void startFromButton(Object aweme, Context context, boolean hold, boolean ask) {
+        // The usual setting again: the choice belongs to the Share sheet's own two buttons.
+        WatermarkChoice.clear();
         if (aweme == null || context == null) {
             Utils.showToastShort(L10n.t("No video selected. Open a video first."));
             return;
@@ -134,6 +159,9 @@ public final class OriginalPhotos {
         if (video && anyChosenIsLive(aweme, indices)) return false;
         // With Save photo posts as a video on, a post with several photos asks first.
         if (SlideshowVideo.offer(aweme, indices)) return true;
+        if (WatermarkChoice.of(aweme) != null) {
+            return savePhotos(aweme, Utils.getContext(), indices, false, true, StoryShareSave.isStory(aweme));
+        }
         return savePhotos(aweme, Utils.getContext(), indices);
     }
 
@@ -177,7 +205,9 @@ public final class OriginalPhotos {
     public static boolean startImageAsVideo(Object aweme) {
         boolean originals = Settings.DOWNLOAD_ORIGINAL_PHOTOS.get();
         boolean slideshow = SlideshowVideo.enabled();
-        boolean clean = SettingsStatus.advancedDownloadsEnabled && DownloadsPatch.shouldRemoveWatermark();
+        // TikTok's own render is the one with its logo and end card.
+        if (Boolean.TRUE.equals(WatermarkChoice.of(aweme))) return false;
+        boolean clean = SettingsStatus.advancedDownloadsEnabled && WatermarkChoice.clean(aweme);
         if (!slideshow && !clean && !originals) return false;
         Object info = Reflect.property(aweme, "getPhotoModeImageInfo", "photoModeImageInfo");
         // Keep the null-info video path outside this Photo Mode conversion hook.
@@ -282,6 +312,10 @@ public final class OriginalPhotos {
         List<Integer> chosen = positions(indices, photos.size());
         // Asked for photos this post doesn't have: TikTok's own save says what it makes of that.
         if (chosen.isEmpty()) return failedConversion(owned);
+        if (Boolean.TRUE.equals(WatermarkChoice.of(aweme)) && !allMarked(aweme, chosen)) {
+            Utils.showToastLong(L10n.t("TikTok has no watermarked copy of these photos"));
+            return true;
+        }
         String id = Reflect.string(aweme, "getAid", "aid");
         if (id == null) return failedConversion(owned);
         List<List<String>> photoSnapshot = snapshot(photos);
@@ -613,7 +647,7 @@ public final class OriginalPhotos {
     }
 
     public static UrlModel livePhotoVideo(Object video) {
-        if (!DownloadsPatch.shouldRemoveWatermark()
+        if (!WatermarkChoice.cleanClip(video)
                 && !app.morphe.extension.shared.settings.HushfeedPause.isPaused()) {
             Object stamped = VideoDownloads.stampedAddress(video);
             if (stamped instanceof UrlModel && !VideoDownloads.urls(stamped).isEmpty()) return (UrlModel) stamped;
@@ -623,7 +657,7 @@ public final class OriginalPhotos {
 
     /** Called in TikTok's still branch, after it has ruled out a motion clip. */
     public static Object stillImage(Object photo, Object post) {
-        if (!DownloadsPatch.shouldRemoveWatermark()
+        if (!WatermarkChoice.clean(post)
                 && !app.morphe.extension.shared.settings.HushfeedPause.isPaused()) {
             Object marked = markedPhoto(photo, post);
             if (marked != null) return marked;
@@ -631,10 +665,22 @@ public final class OriginalPhotos {
         return Reflect.readField(photo, "displayImageNoWatermark");
     }
 
-    private static Object markedPhoto(Object photo, Object post) {
+    private static boolean allMarked(Object post, List<Integer> positions) {
+        Object info = Reflect.property(post, "getPhotoModeImageInfo", "photoModeImageInfo");
+        Object photos = Reflect.property(info, "getImageList", "imageList");
+        if (!(photos instanceof List<?>)) return false;
+        for (int position : positions) if (markedPhoto(((List<?>) photos).get(position), post) == null) return false;
+        return true;
+    }
+
+    /** Whether the signed-in account posted it. */
+    static boolean own(Object post) {
         String viewer = SignedInUser.id();
-        Object author = Reflect.property(post, "getAuthor", "author");
-        if (viewer != null && viewer.equals(Reflect.string(author, "getUid", "uid"))) {
+        return viewer != null && viewer.equals(Reflect.string(Reflect.property(post, "getAuthor", "author"), "getUid", "uid"));
+    }
+
+    private static Object markedPhoto(Object photo, Object post) {
+        if (own(post)) {
             Object owner = Reflect.property(photo, "getOwnerWatermarkImage", "ownerWatermarkImage");
             if (!VideoDownloads.urls(owner).isEmpty()) return owner;
         }
@@ -665,7 +711,7 @@ public final class OriginalPhotos {
         Object raw = Reflect.property(info, "getImageList", "imageList");
         if (!(raw instanceof List<?>)) return Collections.emptyList();
         List<List<String>> result = new ArrayList<>();
-        boolean clean = DownloadsPatch.shouldRemoveWatermark();
+        boolean clean = WatermarkChoice.clean(aweme);
         for (Object photo : (List<?>) raw) {
             if (!clean) {
                 List<String> marked = VideoDownloads.urls(markedPhoto(photo, aweme));

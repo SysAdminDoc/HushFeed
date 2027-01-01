@@ -4329,7 +4329,7 @@ Long-press actions in view	Sichtbare Aktionen bei langem Drücken
 Share actions in view	Sichtbare Aktionen beim Teilen
 Choose how many actions to show at first. Zero keeps TikTok's layout. Full height takes priority.	Wähle, wie viele Aktionen zuerst sichtbar sind. Null behält TikToks Layout bei. Volle Höhe hat Vorrang.
 Separate download buttons	Getrennte Download-Schaltflächen
-Replace Download in Share with two choices for this video. Your usual watermark setting stays the same.	Im Teilen-Menü stehen für dieses Video zwei Optionen statt Download. Deine Einstellung für das Wasserzeichen bleibt gleich.
+Replace Download in Share with two choices, with and without the watermark, for videos and photo posts. Your usual watermark setting stays the same.	Im Teilen-Menü stehen bei Videos und Fotobeiträgen zwei Optionen statt Download, mit und ohne Wasserzeichen. Deine Einstellung für das Wasserzeichen bleibt gleich.
 Download with watermark	Mit Wasserzeichen laden
 Download without watermark	Ohne Wasserzeichen laden
 Create a streak card	Serienkarte erstellen
@@ -5096,3 +5096,7 @@ Drama and Series in the top tabs	Drama und Serien in den oberen Tabs
 Nearby in the top tabs	In der Nähe in den oberen Tabs
 Adds this tab above the feed. If it's in your bottom bar, it stays there.	Fügt diesen Tab über dem Feed hinzu. Ist er in deiner unteren Leiste, bleibt er dort.
 Adds this tab above the feed. What it shows depends on your region.	Fügt diesen Tab über dem Feed hinzu. Was er zeigt, hängt von deiner Region ab.
+Adding TikTok's watermark	TikTok-Wasserzeichen wird hinzugefügt
+Adding TikTok's watermark: %1$s	TikTok-Wasserzeichen wird hinzugefügt: %1$s
+No watermark added. Saved TikTok's copy to %1$s	Ohne Wasserzeichen. Kopie von TikTok in %1$s
+TikTok has no watermarked copy of these photos	TikTok hat von diesen Fotos keine Kopie mit Wasserzeichen

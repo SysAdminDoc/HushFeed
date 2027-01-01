@@ -26,6 +26,7 @@ import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import com.android.tools.smali.dexlib2.iface.reference.StringReference
+import com.android.tools.smali.dexlib2.iface.reference.TypeReference
 import com.android.tools.smali.dexlib2.immutable.ImmutableMethod
 import com.android.tools.smali.dexlib2.immutable.ImmutableMethodImplementation
 import com.android.tools.smali.dexlib2.immutable.ImmutableMethodParameter
@@ -332,6 +333,53 @@ class OwnedShareActionAnchorsTest {
                 }
             }
         }
+    }
+
+    // The two photo Download rows tap TikTok's own action, so its picker still asks which photos (#873).
+    @Test fun `the extension's tap reaches TikTok's photo Download through the call the sheet makes`() {
+        Fixtures.forEachDeclared { apk ->
+            val found = find(apk)
+            val click = found.action.shareActionClick { type -> found.interfaces.singleOrNull { it.type == type } }
+            val contract = found.interfaces.single { it.type == click.definingClass }
+            assertTrue(AccessFlags.PUBLIC.isSet(contract.accessFlags) && AccessFlags.INTERFACE.isSet(contract.accessFlags))
+            val stub = MutableMethod(ImmutableMethod(
+                OWNED_SHARE_ACTIONS, "nativeClick",
+                listOf("Ljava/lang/Object;", "Ljava/lang/Object;", "Landroid/content/Context;")
+                    .map { ImmutableMethodParameter(it, null, null) },
+                "Z", AccessFlags.STATIC.value, null, null,
+                ImmutableMethodImplementation(4, emptyList(), null, null),
+            )).apply { addInstructions(0, "const/4 v0, 0x0\nreturn v0") }
+            val tap = stub.withNativeClickBody(click)
+            val code = tap.implementation!!.instructions.toList()
+            assertEquals(contract.type, code[1].getReference<TypeReference>()!!.type)
+            assertEquals(BASE, code[3].getReference<TypeReference>()!!.type)
+            val call = code[5] as FiveRegisterInstruction
+            assertEquals(Opcode.INVOKE_INTERFACE, code[5].opcode)
+            val called = code[5].getReference<MethodReference>()!!
+            assertEquals(contract.type, called.definingClass)
+            assertEquals(found.action.reportClick().name, called.name)
+            val packageFirst = click.parameterTypes.first().toString() == BASE
+            assertEquals(if (packageFirst) listOf(0, 1, 2) else listOf(0, 2, 1),
+                listOf(call.registerC, call.registerD, call.registerE))
+            assertEquals(Opcode.RETURN, code[7].opcode)
+            assertEquals(emptyList<BridgeTypeFlow.Problem>(), BridgeTypeFlow.check(tap).filter { it.index < 8 })
+
+            val saves = mutableListOf<ClassDef>()
+            walk(apk) { owner ->
+                if (contract.type in owner.interfaces && owner.methods.any { it.name == "key" && it.returns("save_photo") }) {
+                    saves += owner
+                }
+            }
+            assertEquals("the photo Download action", 1, saves.size)
+            val save = saves.single().methods.single { it.name == click.name && sameSignature(it, click) }
+            assertTrue("the photo Download action does nothing on a tap", save.implementation!!.instructions.count() > 1)
+        }
+    }
+
+    private fun Method.returns(value: String): Boolean {
+        val code = implementation?.instructions?.toList() ?: return false
+        return parameterTypes.isEmpty() && code.size == 2 &&
+            code[0].getReference<StringReference>()?.string == value && code[1].opcode == Opcode.RETURN_OBJECT
     }
 
     @Test fun `the explicit post package and user identity members exist on the declared build`() {

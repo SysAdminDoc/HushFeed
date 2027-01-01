@@ -332,6 +332,8 @@ Added 1 seen video,Added 1 seen video
 Added 1 seen video.,Added 1 seen video.
 Added one older seen video to this account,Added one older seen video to this account
 Added to this account.,Added to this account.
+Adding TikTok's watermark,Adding TikTok's watermark
+Adding TikTok's watermark: %1$s,Adding TikTok's watermark: %1$s
 "Adds (unsent) after the text of a message that was kept, so you can tell it apart from the rest.","Adds (unsent) after the text of a message that was kept, so you can tell it apart from the rest."
 "Adds Audio only to a LIVE's Video quality list. The room plays its sound without the picture, which uses much less data, until you pick another quality or leave. Recording from the stream still saves the video.","Adds Audio only to a LIVE's Video quality list. The room plays its sound without the picture, which uses much less data, until you pick another quality or leave. Recording from the stream still saves the video."
 "Adds Edit on this phone to the share sheet on someone else's profile. Set their follower, following and likes counts, and pick a profile picture and a cover for them. The cover shows as a banner at the top of their profile, even if they never set one. It's all kept on this phone, nothing is sent to TikTok, and Use TikTok's in the editor puts a profile back.","Adds Edit on this phone to the share sheet on someone else's profile. Set their follower, following and likes counts, and pick a profile picture and a cover for them. The cover shows as a banner at the top of their profile, even if they never set one. It's all kept on this phone, nothing is sent to TikTok, and Use TikTok's in the editor puts a profile back."
@@ -2243,6 +2245,7 @@ No text,No text
 No video saved. The original photos are missing.,No video saved. The original photos are missing.
 No video selected. Open a video first.,No video selected. Open a video first.
 No videos match,No videos match
+No watermark added. Saved TikTok's copy to %1$s,No watermark added. Saved TikTok's copy to %1$s
 Nobody follows this account yet,Nobody follows this account yet
 "Nobody has reported a ban from Hushfeed, but TikTok can see the switches with a red !, so leave those off to be safe.","Nobody has reported a ban from Hushfeed, but TikTok can see the switches with a red !, so leave those off to be safe."
 Nobody was signed in to TikTok.,Nobody was signed in to TikTok.
@@ -2792,7 +2795,7 @@ Reopen a portrait LIVE. Spread two fingers to zoom in and hide chat. Lift a fing
 "Reopen a private chat to see each shared post on its own, so you can tell which one a reply goes with.","Reopen a private chat to see each shared post on its own, so you can tell which one a reply goes with."
 Reopen the LIVE to apply. Automatic uses TikTok's translator for new comments in supported languages. You can still translate individual comments.,Reopen the LIVE to apply. Automatic uses TikTok's translator for new comments in supported languages. You can still translate individual comments.
 Reopen the chat to update the message box.,Reopen the chat to update the message box.
-Replace Download in Share with two choices for this video. Your usual watermark setting stays the same.,Replace Download in Share with two choices for this video. Your usual watermark setting stays the same.
+"Replace Download in Share with two choices, with and without the watermark, for videos and photo posts. Your usual watermark setting stays the same.","Replace Download in Share with two choices, with and without the watermark, for videos and photo posts. Your usual watermark setting stays the same."
 Replace Start recording with Saved collections. Hold TikTok's icon and tap the shortcut to open all your collections. Hidden shortcuts stay hidden.,Replace Start recording with Saved collections. Hold TikTok's icon and tap the shortcut to open all your collections. Hidden shortcuts stay hidden.
 Replace values when TikTok asks for them,Replace values when TikTok asks for them
 Replay,Replay
@@ -3904,6 +3907,7 @@ TikTok gets no location from your phone. The Region settings change your country
 TikTok gives no country for this account,TikTok gives no country for this account
 TikTok goes back to this phone's IDs after the restart. Tap again to cancel.,TikTok goes back to this phone's IDs after the restart. Tap again to cancel.
 TikTok has no translation for this comment.,TikTok has no translation for this comment.
+TikTok has no watermarked copy of these photos,TikTok has no watermarked copy of these photos
 "TikTok has one spot for Friends, Discover, Community and Shop. This takes the place of %1$s.","TikTok has one spot for Friends, Discover, Community and Shop. This takes the place of %1$s."
 "TikTok hasn't loaded this setting yet. Open the part of the app that uses it, then come back.","TikTok hasn't loaded this setting yet. Open the part of the app that uses it, then come back."
 TikTok hasn't saved a store region yet,TikTok hasn't saved a store region yet

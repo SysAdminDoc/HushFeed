@@ -67,6 +67,16 @@ public class ShareSaveCoverTest {
         @Override public String getAid() { return id; }
     }
 
+    /** A photo post, whose Download is an action of its own in TikTok's row (#873). */
+    public static final class PhotoPost extends Aweme {
+        private final String id;
+        PhotoPost(String id) { this.id = id; }
+        @Override public String getAid() { return id; }
+        @Override public com.ss.android.ugc.aweme.feed.model.PhotoModeImageInfo getPhotoModeImageInfo() {
+            return new com.ss.android.ugc.aweme.feed.model.PhotoModeImageInfo();
+        }
+    }
+
     public static final class Action {
         private final String originalKey;
         public Aweme boundPost;
@@ -89,7 +99,7 @@ public class ShareSaveCoverTest {
         Settings.SAVE_COVER_BUTTON.save(true);
         ShareSaveCover.nativeForTests = (from, post) -> {
             assertSame(activity, from);
-            assertTrue(post instanceof Post);
+            assertTrue(post instanceof Post || post instanceof PhotoPost);
             constructed++;
             return new Action("report");
         };
@@ -99,6 +109,7 @@ public class ShareSaveCoverTest {
     @After public void tearDown() {
         ShareSaveCover.nativeForTests = null;
         ShareSaveCover.saverForTests = null;
+        ShareSaveCover.tapForTests = null;
         ((List<?>) ReflectionHelpers.getStaticField(ShareSaveCover.class, "BUILT")).clear();
         ((List<?>) ReflectionHelpers.getStaticField(ShareSaveCover.class, "ORIGINALS")).clear();
         Settings.SAVE_COVER_BUTTON.resetToDefault();
@@ -146,6 +157,38 @@ public class ShareSaveCoverTest {
         assertTrue(ShareSaveCover.click(marked, activity, sheet));
         assertTrue(ShareSaveCover.click(clean, activity, sheet("202")));
         assertTrue(saved.isEmpty());
+    }
+
+    /** A photo post gets both rows too, and each runs the Download it took the place of (#873). */
+    @Test public void aPhotoPostsDownloadIsReplacedAndEachRowRunsIt() {
+        Settings.SAVE_COVER_BUTTON.save(false);
+        Settings.DOWNLOAD_WATERMARK_BUTTONS.save(true);
+        AwemeSharePackage sheet = new AwemeSharePackage(new PhotoPost("873"));
+        // TikTok's own name for a photo post's sheet, where a video's is "aweme".
+        sheet.itemType = "aweme_photo";
+        Action download = new Action("save_photo");
+        List<Object> original = new ArrayList<>(Arrays.asList(new Action("report"), download));
+        List<?> both = ShareSaveCover.actions(sheet, original);
+        assertEquals(3, both.size());
+        assertFalse(both.contains(download));
+        assertEquals("Download with watermark", OwnedShareActions.label(both.get(1)));
+        assertEquals("Download without watermark", OwnedShareActions.label(both.get(2)));
+        List<Object> tapped = new ArrayList<>();
+        ShareSaveCover.tapForTests = (action, from, context) -> {
+            assertSame(sheet, from);
+            assertSame(activity, context);
+            return tapped.add(action);
+        };
+        assertTrue(ShareSaveCover.click(both.get(1), activity, sheet));
+        assertTrue(ShareSaveCover.click(both.get(2), activity, sheet));
+        assertEquals(List.of(download, download), tapped);
+
+        SettingsStatus.shareSheetEnabled = true;
+        Settings.SHARE_HIDDEN_ITEMS.save("save_photo");
+        assertSame(original, ShareSaveCover.actions(sheet, original));
+        Settings.SHARE_HIDDEN_ITEMS.save("");
+        Settings.DOWNLOAD_WATERMARK_BUTTONS.save(false);
+        assertSame(download, ShareSaveCover.actions(sheet, both).get(1));
     }
 
     @Test public void aReboundRowUsesTheFreshNativeActionAndNeverCarriesAnotherPostsSave() {

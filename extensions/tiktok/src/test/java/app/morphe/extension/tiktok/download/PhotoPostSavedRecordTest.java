@@ -252,6 +252,36 @@ public class PhotoPostSavedRecordTest {
         @Override public long getCreateTime() { return 0L; }
     }
 
+    /**
+     * The Share sheet's button with a photo that has no watermarked copy says so and saves nothing,
+     * and where TikTok's own Download can't be run the whole post is saved (#873).
+     */
+    @Test public void aShareButtonSavesThePhotosItselfWhenTikToksDownloadCantRun() throws Exception {
+        SettingsStatus.advancedDownloadsEnabled = true;
+        Settings.DOWNLOAD_ORIGINAL_PHOTOS.save(false);
+        Settings.DOWNLOAD_WATERMARK_BUTTONS.save(true);
+        try {
+            AdvancedDownloadsTest.PhotoPost post = post("post-share-873", 2);
+            OriginalPhotos.savePhotosFromShare(post, owner.get(), true, () -> false);
+            drainPool();
+            assertTrue(tried.isEmpty());
+            assertEquals("TikTok has no watermarked copy of these photos", ShadowToast.getTextOfLatestToast());
+            OriginalPhotos.savePhotosFromShare(post, owner.get(), false, () -> false);
+            drainPool();
+            assertEquals(List.of(0, 1), tried);
+            // The photos picked in TikTok's own sheet, which its Download leads to.
+            tried.clear();
+            Settings.CHECK_SAVED_VIDEOS.save(false);
+            OriginalPhotos.savePhotosFromShare(post, owner.get(), false, () -> true);
+            assertTrue(OriginalPhotos.startPhotos(post, Set.of(1), false));
+            drainPool();
+            assertEquals(List.of(1), tried);
+        } finally {
+            WatermarkChoice.clear();
+            Settings.DOWNLOAD_WATERMARK_BUTTONS.resetToDefault();
+        }
+    }
+
     @Test public void withTheCheckOffNothingIsRecorded() throws Exception {
         Settings.CHECK_SAVED_VIDEOS.save(false);
         var post = post("photos-unchecked", 2);

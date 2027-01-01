@@ -4329,7 +4329,7 @@ Long-press actions in view	Видими действия при задържан
 Share actions in view	Видими действия при споделяне
 Choose how many actions to show at first. Zero keeps TikTok's layout. Full height takes priority.	Избери колко действия да се виждат в началото. Нула запазва изгледа на TikTok. Пълната височина е с предимство.
 Separate download buttons	Отделни бутони за изтегляне
-Replace Download in Share with two choices for this video. Your usual watermark setting stays the same.	Вместо Изтегляне в менюто за споделяне ще видите два избора за този клип. Настройката за водния знак не се променя.
+Replace Download in Share with two choices, with and without the watermark, for videos and photo posts. Your usual watermark setting stays the same.	Вместо Изтегляне в менюто за споделяне ще видите два избора, със и без воден знак, за клипове и публикации със снимки. Настройката за водния знак не се променя.
 Download with watermark	Изтегли с воден знак
 Download without watermark	Изтегли без воден знак
 Create a streak card	Създай карта на поредицата
@@ -5096,3 +5096,7 @@ Drama and Series in the top tabs	„Драми и сериали“ в горн�
 Nearby in the top tabs	„Наблизо“ в горните раздели
 Adds this tab above the feed. If it's in your bottom bar, it stays there.	Добавя този раздел над емисията. Ако е в долната ви лента, остава там.
 Adds this tab above the feed. What it shows depends on your region.	Добавя този раздел над емисията. Какво показва зависи от региона ви.
+Adding TikTok's watermark	Водният знак на TikTok се добавя
+Adding TikTok's watermark: %1$s	Водният знак на TikTok се добавя: %1$s
+No watermark added. Saved TikTok's copy to %1$s	Без воден знак. Копието на TikTok е в %1$s
+TikTok has no watermarked copy of these photos	TikTok няма копие на тези снимки с воден знак

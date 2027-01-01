@@ -18,6 +18,8 @@ import android.preference.Preference;
 import android.preference.PreferenceScreen;
 
 import app.morphe.extension.shared.Utils;
+import app.morphe.extension.shared.diagnostics.HookStatus;
+import app.morphe.extension.shared.settings.preference.LogBufferManager;
 import app.morphe.extension.tiktok.SettingsContextRule;
 
 import org.junit.Rule;
@@ -54,8 +56,8 @@ public class SettingsFooterRowsTest {
                     "", String.valueOf(support.getSummary()));
             assertEquals(TikTokPreferenceFragment.REPORT_PROBLEM_KEY, report.getKey());
             assertEquals("Report a problem", String.valueOf(report.getTitle()));
-            assertEquals("Opens a GitHub report with your versions and settings filled in. Add what happened.",
-                    String.valueOf(report.getSummary()));
+            assertEquals("Saves a diagnostic report and opens a GitHub form with your versions and settings "
+                    + "filled in. Add what happened and attach the file.", String.valueOf(report.getSummary()));
 
             assertTrue(support.getOnPreferenceClickListener().onPreferenceClick(support));
             Intent kofi = Shadows.shadowOf(activity).getNextStartedActivity();
@@ -63,8 +65,11 @@ public class SettingsFooterRowsTest {
             assertEquals(Intent.ACTION_VIEW, kofi.getAction());
             assertEquals("https://ko-fi.com/X8K126YVER", String.valueOf(kofi.getData()));
 
+            // Nothing to save: the form opens as it always did.
+            HookStatus.clear();
+            LogBufferManager.clearLogBuffer();
             assertTrue(report.getOnPreferenceClickListener().onPreferenceClick(report));
-            Intent issue = Shadows.shadowOf(activity).getNextStartedActivity();
+            Intent issue = afterTheSave(activity);
             assertNotNull("Report a problem opened nothing", issue);
             assertEquals(Intent.ACTION_VIEW, issue.getAction());
             assertTrue(String.valueOf(issue.getData()), String.valueOf(issue.getData()).startsWith(ISSUE_FORM));
@@ -82,9 +87,15 @@ public class SettingsFooterRowsTest {
             Preference support = screen.getPreference(count - 1);
             Preference report = screen.findPreference(TikTokPreferenceFragment.REPORT_PROBLEM_KEY);
 
+            HookStatus.missingViewId("comments", "jlk");
             assertTrue(report.getOnPreferenceClickListener().onPreferenceClick(report));
-            Intent issue = Shadows.shadowOf(activity).getNextStartedActivity();
+            // A second tap while the file is written opens no second form.
+            assertTrue(report.getOnPreferenceClickListener().onPreferenceClick(report));
+            Intent issue = afterTheSave(activity);
             assertNotNull("Report a problem opened nothing", issue);
+            assertTrue(String.valueOf(issue.getData()), String.valueOf(issue.getData())
+                    .contains("&diagnostic_report=Attach%20this%20file%20here%3A%20morphe-diagnostics-"));
+            assertNull("the second tap opened a form of its own", Shadows.shadowOf(activity).getNextStartedActivity());
             assertEquals("com.example.browser", issue.getPackage());
             assertTrue(String.valueOf(issue.getData()), String.valueOf(issue.getData()).startsWith(ISSUE_FORM));
             assertTrue("the report left TikTok's task",
@@ -95,6 +106,13 @@ public class SettingsFooterRowsTest {
             assertNotNull("the Ko-fi row opened nothing", kofi);
             assertNull("the Ko-fi page has no form to lose, so it opens like any other link", kofi.getPackage());
         }
+    }
+
+    /** What the tap started once the diagnostic report was written and its answer reached the main thread. */
+    private static Intent afterTheSave(Activity activity) throws Exception {
+        Utils.awaitBackgroundTasksForTests();
+        Shadows.shadowOf(Looper.getMainLooper()).idle();
+        return Shadows.shadowOf(activity).getNextStartedActivity();
     }
 
     /** With several browsers and none the default, Android answers with its own chooser. */

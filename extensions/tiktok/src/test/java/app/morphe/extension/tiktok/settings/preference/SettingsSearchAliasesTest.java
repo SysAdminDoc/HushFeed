@@ -133,6 +133,8 @@ public class SettingsSearchAliasesTest {
         assertEquals(TikTokPreferenceFragment.SUPPORT_URL,
                 Shadows.shadowOf(owner.get()).getNextStartedActivity().getDataString());
         tap(search, "bug", "Report a problem");
+        app.morphe.extension.shared.Utils.awaitBackgroundTasksForTests();
+        Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
         String report = Shadows.shadowOf(owner.get()).getNextStartedActivity().getDataString();
         assertTrue("not a new GitHub report: " + report,
                 report.startsWith("https://github.com/SysAdminDoc/HushFeed/issues/new"));

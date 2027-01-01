@@ -287,6 +287,59 @@ public final class LogBufferManager {
         }
     }
 
+    /** Where {@link #saveThen} hands the file it wrote, on the main thread. */
+    public interface ReportSaved {
+        /** @param savedTo the folder and name {@link #writeToFile} gave, or null when there's no file. */
+        void done(String savedTo);
+    }
+
+    /** The longest {@link #saveThen} keeps its caller waiting for a slow save. */
+    private static final long SAVE_WAIT_MS = 4_000;
+
+    /**
+     * Saves the full report for a caller with something to do afterwards, and always answers it:
+     * with null when nothing was worth saving, when the save failed, when another one is running
+     * or when this one takes longer than {@link #SAVE_WAIT_MS}. It says nothing itself unless the
+     * file lands after that answer, which the caller can no longer pass on.
+     */
+    public static void saveThen(ReportSaved caller) {
+        Context context = Utils.getContext();
+        if (context == null || !FILE_EXPORT_RUNNING.compareAndSet(false, true)) {
+            caller.done(null);
+            return;
+        }
+        Context application = context.getApplicationContext();
+        final Context app = application == null ? context : application;
+        AtomicBoolean answered = new AtomicBoolean();
+        boolean started = Utils.runOnOwnThread("morphe-diagnostic-export", () -> {
+            String saved = null;
+            try {
+                String exportText = buildExportText();
+                if (!exportText.isEmpty()) saved = writeToFile(app, exportText);
+            } catch (Exception ex) {
+                Logger.printException(() -> "Failed to save diagnostics", ex);
+            } finally {
+                FILE_EXPORT_RUNNING.set(false);
+                String savedTo = saved;
+                Utils.runOnMainThread(() -> {
+                    if (answered.compareAndSet(false, true)) {
+                        caller.done(savedTo);
+                    } else if (savedTo != null) {
+                        Utils.showToastLong(String.format(say(savedToMessage, "Full report saved to %1$s"), savedTo));
+                    }
+                });
+            }
+        });
+        if (!started) {
+            FILE_EXPORT_RUNNING.set(false);
+            caller.done(null);
+            return;
+        }
+        Utils.runOnMainThreadDelayed(() -> {
+            if (answered.compareAndSet(false, true)) caller.done(null);
+        }, SAVE_WAIT_MS);
+    }
+
     static String writeToFile(Context context, String exportText) throws Exception {
         if (context == null) throw new IOException("Application context unavailable");
         String fileName = "morphe-diagnostics-" + fileTimestamp() + "-"

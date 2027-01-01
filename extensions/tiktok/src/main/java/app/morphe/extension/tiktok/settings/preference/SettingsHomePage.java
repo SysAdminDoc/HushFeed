@@ -29,6 +29,8 @@ import android.preference.Preference;
 import android.preference.PreferenceCategory;
 import android.preference.PreferenceScreen;
 
+import app.morphe.extension.shared.Utils;
+import app.morphe.extension.shared.settings.preference.LogBufferManager;
 import app.morphe.extension.tiktok.featuregatelab.FeatureGateLabFragment;
 import app.morphe.extension.tiktok.featuregatelab.FeatureGateLabRuntime;
 import app.morphe.extension.tiktok.settings.L10n;
@@ -307,7 +309,8 @@ final class SettingsHomePage {
     }
 
     static final String REPORT_SUMMARY =
-            "Opens a GitHub report with your versions and settings filled in. Add what happened.";
+            "Saves a diagnostic report and opens a GitHub form with your versions and settings "
+                    + "filled in. Add what happened and attach the file.";
 
     /** Report a problem, after the groups: a GitHub bug report with the facts filled in. */
     private Preference addReportProblem(PreferenceScreen screen) {
@@ -405,11 +408,25 @@ final class SettingsHomePage {
         return row;
     }
 
+    /** True from a tap on Report a problem until its form opens. */
+    private boolean reporting;
+
+    /** Saves the diagnostic report, then opens the GitHub form with the file named in it. */
     void reportProblem() {
         Activity activity = fragment.getActivity();
         if (activity == null) return;
+        // A second tap while the first one's file is being saved would open the form twice.
+        if (reporting) return;
         ProblemReport.Facts facts = ProblemReport.collect(activity, fragment.pages.switchesOnInEnglish(activity));
-        openInBrowser(activity, ProblemReport.url(facts));
+        reporting = true;
+        LogBufferManager.saveThen(savedTo -> {
+            reporting = false;
+            // Said before the browser covers TikTok, and once more by the line in the form.
+            if (savedTo != null) {
+                Utils.showToastLong(L10n.f(activity, "Report saved to %1$s. Attach it to the GitHub form.", savedTo));
+            }
+            openInBrowser(activity, ProblemReport.url(facts, savedTo));
+        });
     }
 
     /** A web page in the reader's browser, in a task of its own so it never opens inside TikTok's. */

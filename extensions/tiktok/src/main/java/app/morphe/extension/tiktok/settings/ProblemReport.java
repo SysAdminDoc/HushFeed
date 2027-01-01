@@ -8,6 +8,7 @@ import android.content.Context;
 import android.content.pm.PackageInfo;
 import android.os.Build;
 
+import java.io.File;
 import java.io.UnsupportedEncodingException;
 import java.net.URLEncoder;
 import java.util.ArrayList;
@@ -130,11 +131,24 @@ public final class ProblemReport {
      * text, and a body at its cap made a link GitHub refused.
      */
     public static String url(Facts facts) {
+        return url(facts, null);
+    }
+
+    /**
+     * The link with the saved diagnostic report named in the box that asks for it. GitHub takes no
+     * file through a link, so the line says which one to attach, and a report sent without it
+     * still tells us the file is there to ask for. A phone before Android 10 keeps the report in
+     * TikTok's own folder, and only the file's name goes in.
+     *
+     * @param savedTo where the report went, or null when there's none
+     */
+    public static String url(Facts facts, String savedTo) {
         String start = NEW_ISSUE_URL
                 + "?template=" + encode(TEMPLATE)
                 + "&title=" + encode(TITLE)
                 + "&versions=" + encode(versions(facts))
                 + "&device=" + encode(device(facts))
+                + (savedTo == null ? "" : "&diagnostic_report=" + encode(attach(savedTo)))
                 + "&additional_context=";
         int fits = 0;
         int tooLong = BODY_LIMIT - head(facts).length() - tail().length() + 1;
@@ -144,6 +158,12 @@ public final class ProblemReport {
             else tooLong = room;
         }
         return start + encode(switches(facts, fits));
+    }
+
+    static String attach(String savedTo) {
+        File file = new File(savedTo);
+        boolean whole = savedTo.startsWith("/") || file.isAbsolute();
+        return "Attach this file here: " + (whole ? file.getName() : savedTo);
     }
 
     /** How long {@code link} is once GitHub's sign-in page has wrapped it. */

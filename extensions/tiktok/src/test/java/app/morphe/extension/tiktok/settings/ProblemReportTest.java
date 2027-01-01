@@ -46,6 +46,21 @@ public class ProblemReportTest {
                 URLDecoder.decode(context, "UTF-8"));
     }
 
+    @Test public void theSavedReportIsNamedInItsOwnBoxAndTheLinkStillFits() throws Exception {
+        List<String> many = new ArrayList<>();
+        for (int i = 0; i < 400; i++) many.add("Switch number " + i);
+        String url = ProblemReport.url(facts(many), "Download/Morphe/morphe-diagnostics-20270101-1a2b.txt");
+
+        assertTrue(url, url.contains("&diagnostic_report="
+                + ProblemReport.encode("Attach this file here: Download/Morphe/morphe-diagnostics-20270101-1a2b.txt") + "&"));
+        assertTrue(ProblemReport.signInLength(url) <= ProblemReport.LINK_LIMIT);
+
+        // Before Android 10 the file sits in TikTok's folder, and the form gets its name alone.
+        assertEquals("Attach this file here: morphe-diagnostics-9.txt", ProblemReport.attach(
+                "/storage/emulated/0/Android/data/com.zhiliaoapp.musically/files/Documents/morphe-diagnostics-9.txt"));
+        assertFalse(ProblemReport.url(facts(many), null).contains("diagnostic_report"));
+    }
+
     @Test public void aLongSwitchListIsCutToTheCapAndSaysHowManyMore() throws Exception {
         List<String> many = new ArrayList<>();
         for (int index = 1; index <= 1_500; index++) many.add("A fairly long switch title, number " + index);

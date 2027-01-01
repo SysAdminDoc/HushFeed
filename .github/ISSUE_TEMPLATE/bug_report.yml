@@ -100,7 +100,7 @@ body:
     attributes:
       label: Diagnostic report
       description: |
-        This file answers most of our questions, so please add it if you can. In TikTok, open Settings and privacy > Hushfeed > Diagnostics > Export diagnostic report and choose Save full report. Then drag the file into this box. It's in your phone's Downloads folder, under Morphe. Copy quick report works too: paste it here.
+        This file answers most of our questions, so please add it if you can. Report a problem in Hushfeed settings saves it for you and names it here. Or open Settings and privacy > Hushfeed > Diagnostics > Export diagnostic report in TikTok and choose Save full report. Then drag the file into this box. It's in your phone's Downloads folder, under Morphe. Copy quick report works too: paste it here.
         The Diagnostics controls are only there if Diagnostic tools was selected when you patched. The report is redacted, but please look it over before you post it.
   - type: textarea
     id: additional_context

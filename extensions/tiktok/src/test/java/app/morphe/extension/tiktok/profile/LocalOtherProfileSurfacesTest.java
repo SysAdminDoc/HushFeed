@@ -47,6 +47,7 @@ import org.robolectric.android.controller.ActivityController;
 import org.robolectric.annotation.Config;
 import org.robolectric.annotation.GraphicsMode;
 import org.robolectric.shadows.ShadowAlertDialog;
+import org.robolectric.shadows.ShadowToast;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -148,6 +149,7 @@ public class LocalOtherProfileSurfacesTest {
     }
 
     private static void quietSwitches() {
+        Settings.MY_PROFILE_NAMES.save("");
         Settings.LOCAL_OTHER_PROFILES.save(false);
         Settings.LOCAL_OTHER_PROFILE_VALUES.save("");
         Settings.SHOW_FOLLOW_STATUS.save(false);
@@ -441,6 +443,86 @@ public class LocalOtherProfileSurfacesTest {
         assertEquals("@me_myself", LocalOtherProfileNames.profileUsername(new TextView(activity), self, "@me_myself"));
         assertEquals("Me", LocalOtherProfileNames.profileName(new LinearLayout(activity), self, "Me"));
         assertTrue(String.join(" ", HookStatus.report()).contains(LocalOtherProfiles.FAMILY + ": "));
+    }
+
+    /** The names picked for your own profile show in its header and top bar, for that account only (#814). */
+    @Test public void yourOwnProfileShowsTheNamesYouPickedForItOnThisPhone() {
+        FollowStatusTest.CommonInfo self = commonInfo("me");
+        self.userProfileInfo.username = "me_myself";
+        self.userProfileInfo.nickname = "Me";
+        TextView handle = new TextView(activity);
+        LinearLayout root = new LinearLayout(activity);
+        TextView title = new TextView(activity);
+        root.addView(title);
+        handle.setText(LocalOtherProfileNames.profileUsername(handle, self, "@me_myself"));
+        title.setText(LocalOtherProfileNames.profileName(root, self, "Me") + " " + BADGE);
+        assertEquals("@me_myself", handle.getText().toString());
+        assertEquals("Me " + BADGE, title.getText().toString());
+
+        // No switch, and the open profile shows them right away.
+        assertFalse(Settings.LOCAL_OTHER_PROFILES.get());
+        assertEquals(SaveResult.SAVED, LocalOtherProfiles.saveMyNames("me", names(" Captain  Me ", "@cap tain")));
+        idle();
+        assertEquals("Captain Me " + BADGE, title.getText().toString());
+        assertEquals("@captain", handle.getText().toString());
+        assertEquals("@captain", LocalOtherProfileNames.profileUsername(new TextView(activity), self, "@me_myself"));
+        assertEquals("Captain Me", LocalOtherProfileNames.profileName(new LinearLayout(activity), self, "Me"));
+        assertEquals("TikTok's own keeps the real one", "Me", self.userProfileInfo.nickname);
+        assertFalse("it stays on this phone", Settings.MY_PROFILE_NAMES.includeWithImportExport);
+
+        // The older header has each as an item of its own.
+        LinearLayout older = column();
+        TextView name = text(older, "Me"), item = text(older, "@me_myself");
+        FollowStatus.onHeaderText(name, self);
+        FollowStatus.onHeaderText(item, self);
+        idle();
+        assertEquals("Captain Me", name.getText().toString());
+        assertEquals("@captain", item.getText().toString());
+
+        // Paused, and for another account that opens this profile, TikTok's show.
+        PausedProcess.set(true);
+        assertEquals("Me", LocalOtherProfileNames.profileName(new LinearLayout(activity), self, "Me"));
+        PausedProcess.set(false);
+        SignedInUser.idForTests = NASA;
+        Settings.LOCAL_OTHER_PROFILES.save(true);
+        assertEquals("Me", LocalOtherProfileNames.profileName(new LinearLayout(activity), self, "Me"));
+        assertEquals(SaveResult.ACCOUNT_CHANGED, LocalOtherProfiles.saveMyNames("me", names("x", "y")));
+        SignedInUser.idForTests = "me";
+
+        assertEquals(SaveResult.SAVED, LocalOtherProfiles.saveMyNames("me", names("", "")));
+        idle();
+        assertEquals("", Settings.MY_PROFILE_NAMES.get());
+        assertEquals("Me " + BADGE, title.getText().toString());
+        assertEquals("@me_myself", handle.getText().toString());
+        assertEquals("Me", name.getText().toString());
+    }
+
+    @Test public void theSettingsRowEditsYourOwnNamesAndPutsTikToksBack() {
+        AlertDialog dialog = LocalOtherProfileEditor.editMine(activity, "My name on this phone", "About it");
+        idle();
+        EditText name = dialog.getWindow().getDecorView().findViewWithTag("my_profile_name");
+        EditText username = dialog.getWindow().getDecorView().findViewWithTag("my_profile_username");
+        name.setText("Captain");
+        username.setText("@cap");
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+        idle();
+        assertEquals("Saved", ShadowToast.getTextOfLatestToast());
+        assertFalse(dialog.isShowing());
+        assertEquals("Captain", LocalOtherProfiles.name("me", Name.NAME));
+        assertEquals("cap", LocalOtherProfiles.name("me", Name.USERNAME));
+
+        dialog = LocalOtherProfileEditor.editMine(activity, "My name on this phone", "About it");
+        idle();
+        name = dialog.getWindow().getDecorView().findViewWithTag("my_profile_name");
+        assertEquals("Captain", name.getText().toString());
+        dialog.getButton(AlertDialog.BUTTON_NEUTRAL).performClick();
+        idle();
+        assertEquals("Reset to TikTok's", ShadowToast.getTextOfLatestToast());
+        assertNull(LocalOtherProfiles.name("me", Name.NAME));
+
+        SignedInUser.idForTests = "";
+        assertNull(LocalOtherProfileEditor.editMine(activity, "My name on this phone", "About it"));
+        assertEquals("Sign in to TikTok first", ShadowToast.getTextOfLatestToast());
     }
 
     @Test public void theOlderHeaderShowsThemAndKeepsItsLabels() {

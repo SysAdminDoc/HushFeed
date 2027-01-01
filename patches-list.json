@@ -15436,6 +15436,15 @@
           "values": null
         },
         {
+          "key": "my_profile_names",
+          "title": "Default: my profile names",
+          "description": null,
+          "required": false,
+          "type": "kotlin.String",
+          "default": "",
+          "values": null
+        },
+        {
           "key": "hide_my_profile_photo",
           "title": "Default: hide my profile photo",
           "description": null,

@@ -165,7 +165,7 @@ public final class FollowStatus {
         return SettingsStatus.followStatusEnabled && (Settings.SHOW_FOLLOW_STATUS.get()
                 || Settings.SHOW_JOIN_DATE.get() || Settings.SHOW_PROFILE_CHANGES.get()
                 || Settings.SHOW_PROFILE_VIDEO_COUNT.get() || Settings.LOCAL_OTHER_PROFILES.get()
-                || AccountCountry.onProfiles());
+                || LocalOtherProfiles.hasMyNames() || AccountCountry.onProfiles());
     }
 
     /**
@@ -414,7 +414,7 @@ public final class FollowStatus {
                                 LocalOtherProfileEditor.EDIT) : null, null, EDIT_TAG);
                         if (edit != null) LocalOtherProfileEditor.dress(edit, uid, username);
                     }
-                    if (!own) LocalOtherProfileNames.onHeaderItem(text, uid, username, nickname);
+                    LocalOtherProfileNames.onHeaderItem(text, uid, username, nickname);
                 } catch (Throwable error) {
                     Logger.printException(() -> "Follow status: could not label the profile header", error);
                 }

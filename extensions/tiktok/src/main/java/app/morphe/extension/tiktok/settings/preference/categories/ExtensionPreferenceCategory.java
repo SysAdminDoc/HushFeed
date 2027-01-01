@@ -28,6 +28,7 @@ import app.morphe.extension.tiktok.settings.preference.FollowHistoryPreference;
 import app.morphe.extension.tiktok.settings.preference.FollowListExportPreference;
 import app.morphe.extension.tiktok.settings.preference.FollowerSearchPreference;
 import app.morphe.extension.tiktok.settings.preference.DefaultProfilePhotoPreference;
+import app.morphe.extension.tiktok.settings.preference.MyProfileNamesPreference;
 import app.morphe.extension.tiktok.settings.preference.MyProfilePhotoPreference;
 import app.morphe.extension.tiktok.settings.preference.NumberInputPreference;
 import app.morphe.extension.tiktok.settings.preference.OwnVideoStatsPreference;
@@ -473,6 +474,7 @@ public class ExtensionPreferenceCategory extends ConditionalPreferenceCategory {
                     Settings.HIDE_MY_PROFILE_PHOTO));
             addPreference(new MyProfilePhotoPreference(context, false));
             addPreference(new MyProfilePhotoPreference(context, true));
+            addPreference(new MyProfileNamesPreference(context));
             addPreference(new TogglePreference(context, "Hide the + on my profile photo",
                     "Take the small blue plus button off your picture on your own profile.",
                     Settings.HIDE_PROFILE_PHOTO_PLUS));

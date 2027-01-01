@@ -3159,6 +3159,8 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting LOCAL_OTHER_PROFILE_BUTTON = new BooleanSetting("local_other_profile_button", FALSE);
     public static final StringSetting LOCAL_OTHER_PROFILE_VALUES =
             new StringSetting("local_other_profile_values", "", false, false);
+    /** The display name and username your own profile shows on this phone, by account (#814). */
+    public static final StringSetting MY_PROFILE_NAMES = new StringSetting("my_profile_names", "", false, false);
     // Long-press a bio to copy it, and copy buttons for a profile's or a video's IDs on the share sheet.
     public static final BooleanSetting COPY_IDS = new BooleanSetting("copy_ids", TRUE);
     // The share sheet's copy buttons open a small sheet with the value and a Copy button first,

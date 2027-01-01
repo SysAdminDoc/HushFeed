@@ -56,6 +56,7 @@ Every Hushfeed release, newest first.
 * `Hide your coin balance` in Hushfeed settings > Playback shows dots instead of your coin count in a LIVE's gift panel, for when somebody can see your screen. (#868)
 * New `Repeat a section from the hold menu` switch on the Share sheet page. Press and hold a video, tap `Repeat a section` and pick a start and an end with sliders or half-second buttons. The video loops between them until you scroll away, and the picture moves along while you choose. It starts off.
 * New `Only lock the Inbox` switch under `Lock TikTok` on the Privacy page. The feed opens without asking, and the Inbox, chats, notification pages and Hushfeed settings ask for the phone's unlock. `Not now` on the lock goes back to the feed, and incoming calls can still be answered.
+* `My name on this phone` in Hushfeed settings > App shows another display name or username on your own profile and on your comments. Nothing is sent to TikTok, so everyone else still sees your real ones (#814).
 
 ### Bug Fixes
 

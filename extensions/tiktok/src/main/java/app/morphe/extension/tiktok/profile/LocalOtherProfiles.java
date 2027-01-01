@@ -96,7 +96,7 @@ public final class LocalOtherProfiles {
         }
     }
 
-    private static volatile Parsed cached;
+    private static volatile Parsed cached, cachedMine;
     private static volatile String rejectedText;
     /** Views wearing (or asked to wear) a picture, with the account and kind they were bound to. */
     private static final Map<View, Shown> SHOWN = new WeakHashMap<>();
@@ -188,10 +188,16 @@ public final class LocalOtherProfiles {
 
     /**
      * The name or @username (without its at sign) kept for this profile, or null for TikTok's own,
-     * and while the switch is off or Hushfeed is paused.
+     * and while the switch is off or Hushfeed is paused. Your own profile has its own names, which
+     * need no switch ({@link #saveMyNames}).
      */
     @Nullable public static String name(@Nullable String uid, @Nullable Name which) {
-        if (which == null || !enabled() || !otherAccount(uid)) return null;
+        if (which == null) return null;
+        if (myAccount(uid)) {
+            String mine = myNameValue(uid, which);
+            return mine.isEmpty() ? null : mine;
+        }
+        if (!enabled() || !otherAccount(uid)) return null;
         try {
             Profile profile = parsed().profiles.get(uid);
             return profile == null ? null : profile.names.get(which);
@@ -518,7 +524,74 @@ public final class LocalOtherProfiles {
         refresh(uid);
     }
 
-    // ---- your own picture (#814) ----
+    // ---- your own names and picture (#814) ----
+
+    /** Whether a name on this account's profile can be one kept here: someone else's, or yours. */
+    static boolean nameable(@Nullable String uid) {
+        return otherAccount(uid) || myAccount(uid);
+    }
+
+    /** True when any of your accounts has a name kept, so a screen can skip the account read. */
+    public static boolean hasMyNames() {
+        return !Settings.MY_PROFILE_NAMES.savedValue().isEmpty();
+    }
+
+    /** The name you picked for your own account, or null for TikTok's or anyone else's. */
+    @Nullable public static String myName(@Nullable String uid, Name which) {
+        if (!hasMyNames() || !myAccount(uid)) return null;
+        String mine = myNameValue(uid, which);
+        return mine.isEmpty() ? null : mine;
+    }
+
+    /** What your own name field starts with: the name kept for this account, or empty for TikTok's. */
+    public static String myNameValue(String uid, Name which) {
+        try {
+            Profile profile = myNames().get(uid);
+            String value = profile == null ? null : profile.names.get(which);
+            return value == null ? "" : value;
+        } catch (JSONException malformed) {
+            return "";
+        }
+    }
+
+    /**
+     * Keeps the names your own profile shows on this phone. They're apart from the ones kept for
+     * other profiles, like your picture, so signing in to an account you once edited shows its
+     * real name. An empty one is TikTok's again, at once where it's on screen.
+     */
+    public static SaveResult saveMyNames(String uid, Map<Name, String> names) {
+        if (!LocalProfileCounts.validUid(uid) || !uid.equals(SignedInUser.id())) return SaveResult.ACCOUNT_CHANGED;
+        EnumMap<Name, String> kept = new EnumMap<>(Name.class);
+        for (Name which : Name.values()) {
+            String clean = cleanName(which, names.get(which));
+            if (!clean.isEmpty()) kept.put(which, clean);
+        }
+        synchronized (Setting.class) {
+            try {
+                Map<String, Profile> profiles;
+                try {
+                    profiles = new LinkedHashMap<>(myNames());
+                } catch (JSONException malformed) {
+                    profiles = new LinkedHashMap<>();
+                }
+                profiles.remove(uid);
+                if (!kept.isEmpty()) profiles.put(uid, new Profile(new EnumMap<>(Metric.class), kept));
+                if (!Settings.MY_PROFILE_NAMES.save(encode(profiles))) return SaveResult.FAILED;
+            } catch (JSONException malformed) {
+                Logger.printException(() -> "Local edits on other profiles: could not save your names", malformed);
+                return SaveResult.FAILED;
+            }
+        }
+        Utils.runOnMainThread(() -> LocalOtherProfileNames.refresh(uid));
+        return SaveResult.SAVED;
+    }
+
+    private static Map<String, Profile> myNames() throws JSONException {
+        String text = Settings.MY_PROFILE_NAMES.savedValue();
+        Parsed found = cachedMine;
+        if (found == null || !found.text.equals(text)) cachedMine = found = decode(text);
+        return found.profiles;
+    }
 
     /**
      * Your own account: the signed-in one, with the profile patch in and Hushfeed not paused. The

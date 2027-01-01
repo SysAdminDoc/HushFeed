@@ -33,6 +33,7 @@ import app.morphe.extension.shared.diagnostics.HookStatus;
 import app.morphe.extension.tiktok.comment.StickerCreator;
 import app.morphe.extension.tiktok.download.ScrollLoader;
 import app.morphe.extension.tiktok.download.WholeProfileSave;
+import app.morphe.extension.tiktok.SignedInUser;
 import app.morphe.extension.tiktok.profile.LocalOtherProfiles.Name;
 import app.morphe.extension.tiktok.profile.LocalOtherProfiles.Picture;
 import app.morphe.extension.tiktok.profile.LocalProfileCounts.Metric;
@@ -45,6 +46,7 @@ import app.morphe.extension.tiktok.settings.preference.SettingsUi;
 import java.io.IOException;
 import java.lang.ref.WeakReference;
 import java.text.NumberFormat;
+import java.util.Collections;
 import java.util.EnumMap;
 import java.util.Map;
 
@@ -150,23 +152,7 @@ public final class LocalOtherProfileEditor {
         form.addView(summary);
         Map<Name, EditText> names = new EnumMap<>(Name.class);
         for (Name which : Name.values()) {
-            TextView label = SettingsUi.text(context, L10n.t(context, which.title), SettingsUi.TEXT_BODY,
-                    SettingsUi.textPrimary(), Typeface.NORMAL);
-            label.setPadding(0, SettingsUi.dp(context, 12), 0, 0);
-            form.addView(label);
-            EditText editor = new EditText(context);
-            editor.setTag("local_other_profile_" + which.key);
-            editor.setSingleLine(true);
-            editor.setInputType(which == Name.USERNAME
-                    ? InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
-                    : InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_WORDS);
-            editor.setFilters(new InputFilter[]{new InputFilter.LengthFilter(LocalOtherProfiles.NAME_LENGTH * 2)});
-            SettingsUi.styleEditText(editor);
-            SettingsUi.labelEditor(label, editor);
-            editor.setText(LocalOtherProfiles.nameValue(uid, which));
-            form.addView(editor, new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-            names.put(which, editor);
+            names.put(which, nameField(form, "local_other_profile_", which, LocalOtherProfiles.nameValue(uid, which)));
         }
         for (Metric metric : Metric.values()) {
             TextView label = SettingsUi.text(context, L10n.t(context, metric.title), SettingsUi.TEXT_BODY,
@@ -239,6 +225,88 @@ public final class LocalOtherProfileEditor {
         return dialog;
     }
 
+    /** A labelled field for a display name or @username at the end of {@code form}. */
+    private static EditText nameField(LinearLayout form, String tag, Name which, String value) {
+        Context context = form.getContext();
+        TextView label = SettingsUi.text(context, L10n.t(context, which.title), SettingsUi.TEXT_BODY,
+                SettingsUi.textPrimary(), Typeface.NORMAL);
+        label.setPadding(0, SettingsUi.dp(context, 12), 0, 0);
+        form.addView(label);
+        EditText editor = new EditText(context);
+        editor.setTag(tag + which.key);
+        editor.setSingleLine(true);
+        editor.setInputType(which == Name.USERNAME
+                ? InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
+                : InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_WORDS);
+        editor.setFilters(new InputFilter[]{new InputFilter.LengthFilter(LocalOtherProfiles.NAME_LENGTH * 2)});
+        SettingsUi.styleEditText(editor);
+        SettingsUi.labelEditor(label, editor);
+        editor.setText(value);
+        form.addView(editor, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        return editor;
+    }
+
+    /**
+     * From Hushfeed settings (#814): the display name and @username your own profile shows on this
+     * phone, under the row's own title and summary. Null when nobody is signed in.
+     */
+    @Nullable public static AlertDialog editMine(Context context, CharSequence title, CharSequence summary) {
+        String uid = SignedInUser.id();
+        Activity activity = activityOf(context);
+        if (activity == null || !LocalProfileCounts.validUid(uid)) {
+            Utils.showToastShort(L10n.t(context, "Sign in to TikTok first"));
+            return null;
+        }
+        SettingsUi.syncDarkMode(activity);
+        LinearLayout form = new LinearLayout(activity);
+        form.setOrientation(LinearLayout.VERTICAL);
+        int padding = SettingsUi.dp(activity, 22);
+        form.setPadding(padding, padding, padding, padding);
+        TextView heading = SettingsUi.text(activity, title.toString(), SettingsUi.TEXT_HEADLINE,
+                SettingsUi.textPrimary(), Typeface.BOLD);
+        SettingsUi.markDialogHeading(heading);
+        form.addView(heading);
+        TextView about = SettingsUi.text(activity, summary.toString(), SettingsUi.TEXT_BODY_SMALL,
+                SettingsUi.textSecondary(), Typeface.NORMAL);
+        about.setPadding(0, SettingsUi.dp(activity, 12), 0, SettingsUi.dp(activity, 8));
+        form.addView(about);
+        Map<Name, EditText> names = new EnumMap<>(Name.class);
+        for (Name which : Name.values()) {
+            names.put(which, nameField(form, "my_profile_", which, LocalOtherProfiles.myNameValue(uid, which)));
+        }
+        ScrollView scroll = new ScrollView(activity);
+        scroll.addView(form);
+        AlertDialog dialog = new AlertDialog.Builder(activity)
+                .setView(scroll)
+                .setPositiveButton(L10n.t(activity, "Save"), null)
+                .setNeutralButton(L10n.t(activity, "Use TikTok's"), null)
+                .setNegativeButton(L10n.t(activity, "Cancel"), null)
+                .create();
+        dialog.setOnShowListener(ignored -> {
+            SettingsUi.styleStandardAlertDialog(dialog);
+            SettingsUi.submitOnDone(names.get(Name.USERNAME), dialog);
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(view -> {
+                Map<Name, String> picked = new EnumMap<>(Name.class);
+                for (Name which : Name.values()) picked.put(which, names.get(which).getText().toString());
+                keepMyNames(dialog, uid, picked);
+            });
+            dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(view ->
+                    keepMyNames(dialog, uid, Collections.emptyMap()));
+        });
+        dialog.show();
+        return dialog;
+    }
+
+    /** Empty {@code names} are TikTok's again. */
+    private static void keepMyNames(AlertDialog dialog, String uid, Map<Name, String> names) {
+        Context context = dialog.getContext();
+        boolean saved = LocalOtherProfiles.saveMyNames(uid, names) == SaveResult.SAVED;
+        Utils.showToastShort(!saved ? L10n.t(context, "Couldn't save these choices. Try again.")
+                : names.isEmpty() ? L10n.t(context, "Reset to TikTok's") : L10n.t(context, "Saved"));
+        if (saved) dialog.dismiss();
+    }
+
     /** The handle the way TikTok shows it over a profile, with its at sign. */
     private static String shownHandle(String handle) {
         return handle.startsWith("@") ? handle : "@" + handle;
@@ -292,7 +360,7 @@ public final class LocalOtherProfileEditor {
      * shows as your own profile photo. It's kept in TikTok's private files and never uploaded.
      */
     public static void pickMine(Context context) {
-        String uid = app.morphe.extension.tiktok.SignedInUser.id();
+        String uid = SignedInUser.id();
         Activity activity = activityOf(context);
         if (activity == null || !LocalProfileCounts.validUid(uid)) {
             Utils.showToastShort(L10n.t(context, "Sign in to TikTok first"));

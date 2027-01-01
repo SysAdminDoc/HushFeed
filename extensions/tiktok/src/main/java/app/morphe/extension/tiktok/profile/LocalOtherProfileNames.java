@@ -27,7 +27,8 @@ import java.util.WeakHashMap;
 /**
  * A display name and @username kept on this phone for someone else's profile (#599), drawn where
  * TikTok shows that account's name: the profile's header and top bar, its Inbox row, the chat's
- * title and the bar over a video they sent you. Only the text on screen changes. TikTok's own
+ * title and the bar over a video they sent you. Your own profile's header and top bar show the
+ * names you picked for yourself (#814). Only the text on screen changes. TikTok's own
  * models keep the real name and @username, so a mention, a share, a copied name or link and a
  * search still carry those, and other people see them.
  *
@@ -259,7 +260,7 @@ public final class LocalOtherProfileNames {
                 if (ours != null) wearOn(text, ours.uid, ours.which, ours.worn);
                 return;
             }
-            if (!LocalOtherProfiles.otherAccount(uid)) {
+            if (!LocalOtherProfiles.nameable(uid)) {
                 forget(text, which);
                 return;
             }
@@ -438,7 +439,7 @@ public final class LocalOtherProfileNames {
         static Identity of(@Nullable Object commonInfo) {
             Object profile = Reflect.property(commonInfo, "getUserProfileInfo", "userProfileInfo");
             String uid = Reflect.string(profile, "getUid", "uid");
-            if (!LocalOtherProfiles.otherAccount(uid)) return null;
+            if (!LocalOtherProfiles.nameable(uid)) return null;
             return new Identity(uid, Reflect.string(profile, "getUsername", "username"),
                     Reflect.string(profile, "getNickname", "nickname"));
         }

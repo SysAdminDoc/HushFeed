@@ -1215,6 +1215,7 @@
       "follow_history",
       "local_profile_count_values",
       "local_other_profile_values",
+      "my_profile_names",
       "hide_my_profile_photo",
       "hide_profile_photo_plus",
       "default_profile_photo_row"
@@ -5949,6 +5950,12 @@
       "key": "morphe_show_menu_icons",
       "type": "boolean",
       "default": true
+    },
+    "my_profile_names": {
+      "field": "MY_PROFILE_NAMES",
+      "key": "my_profile_names",
+      "type": "string",
+      "default": ""
     },
     "nearby_top_tab": {
       "field": "NEARBY_TOP_TAB",

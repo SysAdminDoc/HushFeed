@@ -12,6 +12,9 @@ import android.os.Bundle;
 import android.os.Parcel;
 import android.os.Parcelable;
 import android.preference.DialogPreference;
+import android.preference.Preference;
+import android.preference.PreferenceManager;
+import android.preference.SwitchPreference;
 import android.text.InputFilter;
 import android.text.InputType;
 import android.view.View;
@@ -26,6 +29,7 @@ import app.morphe.extension.tiktok.SignedInUser;
 import app.morphe.extension.tiktok.profile.LocalProfileCounts;
 import app.morphe.extension.tiktok.profile.LocalProfileCounts.Metric;
 import app.morphe.extension.tiktok.settings.L10n;
+import app.morphe.extension.tiktok.settings.Settings;
 
 import java.text.NumberFormat;
 import java.util.EnumMap;
@@ -131,6 +135,7 @@ public final class LocalProfileCountsPreference extends DialogPreference {
                 LocalProfileCounts.SaveResult result = LocalProfileCounts.save(account, values);
                 Utils.runOnMainThread(() -> {
                     if (result == LocalProfileCounts.SaveResult.SAVED) {
+                        if (anyChosen(values)) turnOn();
                         notifyChanged();
                         Utils.showToastShort(L10n.t(getContext(), "Saved. Restart TikTok to apply this."));
                         dialog.dismiss();
@@ -147,6 +152,20 @@ public final class LocalProfileCountsPreference extends DialogPreference {
                 Utils.showToastShort(L10n.t(getContext(), "Couldn't save these choices. Try again."));
             }
         });
+    }
+
+    private static boolean anyChosen(Map<Metric, String> values) {
+        for (String value : values.values()) if (!value.trim().isEmpty()) return true;
+        return false;
+    }
+
+    /** Saved counts show only while Local profile counts is on, and it starts off (#878). */
+    private void turnOn() {
+        if (Settings.LOCAL_PROFILE_COUNTS.savedValue()) return;
+        Settings.LOCAL_PROFILE_COUNTS.save(true);
+        PreferenceManager manager = getPreferenceManager();
+        Preference row = manager == null ? null : manager.findPreference(Settings.LOCAL_PROFILE_COUNTS.key);
+        if (row instanceof SwitchPreference) ((SwitchPreference) row).setChecked(true);
     }
 
     private void setBusy(AlertDialog dialog, boolean busy) {

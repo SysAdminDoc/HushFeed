@@ -64,6 +64,7 @@ Every Hushfeed release, newest first.
 * `Report a problem` saves the diagnostic report for you now. It lands in Download/Morphe, and the GitHub form that opens names the file so you know which one to attach. If the file can't be saved, the form opens the way it did before.
 * `My name on this phone` in Hushfeed settings > App shows another display name or username on your own profile and on your comments. Nothing is sent to TikTok, so everyone else still sees your real ones (#814).
 * `Smaller bar while you scroll`, under `Glass bar motion` where you pick the bottom bar's look, shrinks the whole glass bar while you swipe through videos or scroll a profile or the Inbox. It springs back to full size when the page stops. It needs Android 13 or newer and is off by default (#874).
+* `Hide profile counts or tabs` in Hushfeed settings > App has `Likes count` in its list now, so you can hide the likes number on any profile. The word Likes, or the heart, stays where it is (#878).
 
 ### Bug Fixes
 
@@ -110,6 +111,7 @@ Every Hushfeed release, newest first.
 * `Share any comment` also works on comments TikTok sends without any share details. The switch was on and their Share still stayed away (#872).
 * `Repost from a comment's menu` keeps its row when your comments have a share button too. TikTok leaves Repost out of the menu then, and `Share any comment` turns that button on, so using both switches lost the row (#866).
 * The `Download with watermark` button puts the watermark on every video now. For many videos TikTok keeps no watermarked copy and draws the mark on your phone while saving, and Hushfeed took the clean file instead. If the mark can't be drawn, a note says so. Photo posts get the two download buttons too (#873).
+* Numbers you save in `Own profile counts` show after a restart now. Saving them turns on `Local profile counts` for you. They used to stay hidden until you found that switch yourself (#878).
 
 ### Performance Improvements
 

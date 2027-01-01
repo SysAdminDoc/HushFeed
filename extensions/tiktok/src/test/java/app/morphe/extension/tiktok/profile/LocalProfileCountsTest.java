@@ -286,6 +286,35 @@ public class LocalProfileCountsTest {
         }
     }
 
+    /** A saved number did nothing while the switch above it was off, which it is to start (#878). */
+    @Test public void savingACountTurnsItsSwitchOnAndEmptyFieldsLeaveItAlone() throws Exception {
+        try (var owner = Robolectric.buildActivity(Activity.class).setup().visible()) {
+            Activity activity = owner.get();
+            Utils.setContext(activity);
+            var fragment = open(activity);
+            submit(fragment, "");
+            assertFalse(Settings.LOCAL_PROFILE_COUNTS.savedValue());
+            submit(fragment, "1234");
+            assertTrue(Settings.LOCAL_PROFILE_COUNTS.savedValue());
+            assertTrue(((SwitchPreference) fragment.findPreference(Settings.LOCAL_PROFILE_COUNTS.key)).isChecked());
+            assertEquals(Long.valueOf(1234), override("account-a", Metric.LIKES));
+        }
+    }
+
+    /** Types {@code likes} in the editor, presses Save and waits for the dialog to close. */
+    private static void submit(android.preference.PreferenceFragment fragment, String likes) throws Exception {
+        LocalProfileCountsPreference row = (LocalProfileCountsPreference) fragment.findPreference("local_profile_counts_editor");
+        ReflectionHelpers.callInstanceMethod(row, "onClick");
+        AlertDialog dialog = (AlertDialog) row.getDialog();
+        ((EditText) dialog.getWindow().getDecorView().findViewWithTag("local_profile_count_likes")).setText(likes);
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+        for (int wait = 0; wait < 200 && dialog.isShowing(); wait++) {
+            Thread.sleep(10);
+            org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
+        }
+        assertFalse("the save never answered", dialog.isShowing());
+    }
+
     @Test public void typedCountsSurviveARecreatedSettingsScreenForTheSameAccountOnly() {
         save("account-a", "0", "", "42");
         try (var owner = Robolectric.buildActivity(Activity.class).setup().visible()) {

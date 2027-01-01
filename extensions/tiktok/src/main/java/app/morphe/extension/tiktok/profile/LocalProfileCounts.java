@@ -77,7 +77,8 @@ public final class LocalProfileCounts {
             boolean hideTab = metric == Metric.FOLLOWERS ? Settings.HIDE_FOLLOWERS_TAB.get()
                     : metric == Metric.FOLLOWING && Settings.HIDE_FOLLOWING_TAB.get();
             boolean hideNumber = metric == Metric.FOLLOWERS ? Settings.HIDE_FOLLOWERS_COUNT.get()
-                    : metric == Metric.FOLLOWING && Settings.HIDE_FOLLOWING_COUNT.get();
+                    : metric == Metric.FOLLOWING ? Settings.HIDE_FOLLOWING_COUNT.get()
+                    : metric == Metric.LIKES && Settings.HIDE_LIKES_COUNT.get();
             TextView word = FollowStatus.statWord(count);
             ViewGroup cell = count.getParent() instanceof ViewGroup ? (ViewGroup) count.getParent() : null;
             // Only collapse the whole cell when it owns exactly this number and its caption.

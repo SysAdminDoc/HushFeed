@@ -1218,6 +1218,7 @@
       "profile_details_text_size",
       "hide_followers_count",
       "hide_following_count",
+      "hide_likes_count",
       "hide_followers_tab",
       "hide_following_tab",
       "show_profile_changes",
@@ -4346,6 +4347,12 @@
     "hide_launcher_shortcuts": {
       "field": "HIDE_LAUNCHER_SHORTCUTS",
       "key": "hide_launcher_shortcuts",
+      "type": "boolean",
+      "default": false
+    },
+    "hide_likes_count": {
+      "field": "HIDE_LIKES_COUNT",
+      "key": "hide_likes_count",
       "type": "boolean",
       "default": false
     },

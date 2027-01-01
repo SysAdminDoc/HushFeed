@@ -3152,6 +3152,8 @@ public class Settings extends BaseSettings {
     public static final IntegerSetting PROFILE_DETAILS_TEXT_SIZE = new IntegerSetting("profile_details_text_size", 0).withRange(0, 48);
     public static final BooleanSetting HIDE_FOLLOWERS_COUNT = new BooleanSetting("hide_followers_count", FALSE);
     public static final BooleanSetting HIDE_FOLLOWING_COUNT = new BooleanSetting("hide_following_count", FALSE);
+    /** The number over Likes, yours and everyone else's (#878). The word or the heart stays. */
+    public static final BooleanSetting HIDE_LIKES_COUNT = new BooleanSetting("hide_likes_count", FALSE);
     public static final BooleanSetting HIDE_FOLLOWERS_TAB = new BooleanSetting("hide_followers_tab", FALSE);
     public static final BooleanSetting HIDE_FOLLOWING_TAB = new BooleanSetting("hide_following_tab", FALSE);
     // "Since Nov 18: +12 followers" under it, from the counts each profile showed on this phone last time.

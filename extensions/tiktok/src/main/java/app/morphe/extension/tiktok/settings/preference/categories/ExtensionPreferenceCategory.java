@@ -514,6 +514,7 @@ public class ExtensionPreferenceCategory extends ConditionalPreferenceCategory {
                     "Hide just the number to keep the list available. Hiding a tab removes its number too.",
                     List.of(new SwitchListPreference.Item(L10n.t(context, "Follower count"), Settings.HIDE_FOLLOWERS_COUNT),
                             new SwitchListPreference.Item(L10n.t(context, "Following count"), Settings.HIDE_FOLLOWING_COUNT),
+                            new SwitchListPreference.Item(L10n.t(context, "Likes count"), Settings.HIDE_LIKES_COUNT),
                             new SwitchListPreference.Item(L10n.t(context, "Followers tab"), Settings.HIDE_FOLLOWERS_TAB),
                             new SwitchListPreference.Item(L10n.t(context, "Following tab"), Settings.HIDE_FOLLOWING_TAB))));
             addPreference(new TogglePreference(context, "Show what changed since your last visit",

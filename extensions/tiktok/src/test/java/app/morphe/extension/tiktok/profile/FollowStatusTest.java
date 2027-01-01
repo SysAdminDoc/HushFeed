@@ -214,6 +214,16 @@ public class FollowStatusTest {
             assertEquals("Likes", word.getText().toString());
             assertEquals("12", number.getText().toString());
 
+            // The number alone can go, and the heart stays where it is (#878).
+            Settings.HIDE_LIKES_COUNT.save(true);
+            LocalProfileCounts.styleCount(number, "relation_info_like");
+            assertEquals(View.INVISIBLE, number.getVisibility());
+            assertEquals(View.VISIBLE, word.getVisibility());
+            assertEquals(1, hearts(word));
+            Settings.HIDE_LIKES_COUNT.save(false);
+            LocalProfileCounts.styleCount(number, "relation_info_like");
+            assertEquals(View.VISIBLE, number.getVisibility());
+
             LinearLayout followers = column();
             TextView others = text(followers, "7"), name = text(followers, "Followers");
             LocalProfileCounts.styleCount(others, "relation_info_follower");
@@ -232,6 +242,7 @@ public class FollowStatusTest {
             assertEquals("Likes", word.getText().toString());
         } finally {
             Settings.PROFILE_LIKES_HEART.resetToDefault();
+            Settings.HIDE_LIKES_COUNT.resetToDefault();
         }
     }
 

@@ -523,7 +523,9 @@ public class ExtensionPreferenceCategory extends ConditionalPreferenceCategory {
                     Settings.SHOW_PROFILE_CHANGES));
             addPreference(new TogglePreference(context, "Yellow counts for private lists",
                     "On a profile that keeps its followers or following list private, that count "
-                            + "shows in yellow, so you can tell it's private before you tap it. Yours too.",
+                            + "shows in yellow, so you can tell it's private before you tap it. Yours too. "
+                            + "In LIVE, the card that opens when you tap a name does the same, after asking "
+                            + "TikTok for that profile.",
                     Settings.YELLOW_PRIVATE_LISTS));
             addPreference(new TogglePreference(context, "Heart for the likes count",
                     "On a profile, a heart goes with the likes count instead of the word Likes.",

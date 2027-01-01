@@ -3419,7 +3419,7 @@ A profile's share sheet gets an Account facts button. It shows what TikTok alrea
 # context: Settings toggle title: a profile's Followers or Following count shows in yellow when that list is private
 Yellow counts for private lists	Contagens amarelas para listas privadas
 # context: Settings toggle summary for Yellow counts for private lists; it also applies to your own profile
-On a profile that keeps its followers or following list private, that count shows in yellow, so you can tell it's private before you tap it. Yours too.	Num perfil que mantém privada a lista de seguidores ou de seguindo, essa contagem aparece em amarelo, para você saber que é privada antes de tocar. O seu também.
+On a profile that keeps its followers or following list private, that count shows in yellow, so you can tell it's private before you tap it. Yours too. In LIVE, the card that opens when you tap a name does the same, after asking TikTok for that profile.	Num perfil que mantém privada a lista de seguidores ou de seguindo, essa contagem aparece em amarelo, para você saber que é privada antes de tocar. O seu também. Na LIVE, o cartão que abre quando você toca num nome faz o mesmo, depois de pedir esse perfil ao TikTok.
 # context: Settings toggle title: another app's username in a profile bio (IG, Snap, YT, X, Twitch, Threads, FB) becomes a tappable pill that opens its public page
 Links to other apps in bios	Links para outros apps nas bios
 # context: Settings toggle summary for Links to other apps in bios; IG, Snap, YT, X, Twitch, Threads and FB are the short names people type in bios and stay as written

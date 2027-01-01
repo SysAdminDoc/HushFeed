@@ -5,12 +5,15 @@
 package app.morphe.extension.tiktok.profile;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
 import android.app.Activity;
 import android.text.Spanned;
 import android.text.style.ForegroundColorSpan;
+import android.widget.TextView;
 
 import com.ss.android.ugc.profile.business.ur.platform.business.RelationFollowerProtocol;
 import com.ss.android.ugc.profile.business.ur.platform.business.RelationFollowingProtocol;
@@ -28,6 +31,9 @@ import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.android.controller.ActivityController;
 import org.robolectric.annotation.Config;
+
+import java.util.ArrayList;
+import java.util.List;
 
 import app.morphe.extension.shared.Utils;
 import app.morphe.extension.tiktok.settings.Settings;
@@ -52,9 +58,87 @@ public class PrivateListsTest {
     }
 
     @After public void tearDown() {
+        PrivateLists.resetForTests();
         Settings.YELLOW_PRIVATE_LISTS.save(previousSwitch);
         SettingsStatus.followStatusEnabled = previousStatus;
         Utils.setActivity(null);
+    }
+
+    /** LIVE's account record, whose getters TikTok keeps by name. */
+    public static final class LiveUser {
+        private final long id;
+        LiveUser(long id) { this.id = id; }
+        public long getId() { return id; }
+        public String getSecUid() { return "sec" + id; }
+    }
+
+    /** Hand back the lookups instead of sending them, so a test answers when it likes. */
+    private static final class Asked implements PrivateLists.Ask {
+        final List<String> who = new ArrayList<>();
+        final List<PrivateLists.Answer> answers = new ArrayList<>();
+        @Override public void request(String uid, String secUid, PrivateLists.Answer answer) {
+            who.add(uid + "/" + secUid);
+            answers.add(answer);
+        }
+    }
+
+    private static TextView line(int ink) {
+        TextView line = new TextView(RuntimeEnvironment.getApplication());
+        line.setTextColor(ink);
+        line.setText("12K Followers 32 Following");
+        return line;
+    }
+
+    @Test public void theLiveCardAsksOnceAndColorsOnlyAPrivateAccountsLine() {
+        Asked asked = new Asked();
+        TextView first = line(0x99FFFFFF), second = line(0x99000000);
+        PrivateLists.onLiveCounts(first, new LiveUser(7), asked);
+        PrivateLists.onLiveCounts(second, new LiveUser(7), asked);
+        assertEquals("one lookup for both cards", List.of("7/sec7"), asked.who);
+        asked.answers.get(0).onAnswer(true);
+        assertEquals(PrivateLists.YELLOW_ON_DARK, yellowOf(first.getText()));
+        assertEquals(PrivateLists.YELLOW_ON_LIGHT, yellowOf(second.getText()));
+        assertEquals("12K Followers 32 Following", first.getText().toString());
+
+        TextView again = line(0x99FFFFFF);
+        PrivateLists.onLiveCounts(again, new LiveUser(7), asked);
+        assertEquals("known from the first answer", PrivateLists.YELLOW_ON_DARK, yellowOf(again.getText()));
+        assertEquals(1, asked.who.size());
+
+        TextView open = line(0x99FFFFFF);
+        PrivateLists.onLiveCounts(open, new LiveUser(8), asked);
+        asked.answers.get(1).onAnswer(false);
+        assertFalse(open.getText() instanceof Spanned);
+    }
+
+    @Test public void aLiveLineThatMovedOnToSomeoneElseKeepsItsColor() {
+        Asked asked = new Asked();
+        TextView line = line(0x99FFFFFF);
+        PrivateLists.onLiveCounts(line, new LiveUser(7), asked);
+        PrivateLists.onLiveCounts(line, new LiveUser(8), asked);
+        asked.answers.get(0).onAnswer(true);
+        assertFalse("the line is someone else's now", line.getText() instanceof Spanned);
+        // No answer leaves the line alone and is asked again the next time.
+        asked.answers.get(1).onAnswer(null);
+        PrivateLists.onLiveCounts(line, new LiveUser(8), asked);
+        assertEquals(List.of("7/sec7", "8/sec8", "8/sec8"), asked.who);
+    }
+
+    @Test public void theLiveCardAsksNothingWhileTheSwitchIsOff() {
+        Settings.YELLOW_PRIVATE_LISTS.save(false);
+        Asked asked = new Asked();
+        PrivateLists.onLiveCounts(line(0x99FFFFFF), new LiveUser(7), asked);
+        PrivateLists.onLiveCounts(line(0x99FFFFFF), new LiveUser(0), asked);
+        assertEquals(List.of(), asked.who);
+    }
+
+    @Test public void theProfileReplySaysWhetherTheListsArePrivate() {
+        assertEquals(true, PrivateLists.listsPrivate("{\"user\":{\"following_visibility\": 2}}"));
+        assertEquals(false, PrivateLists.listsPrivate("{\"following_visibility\":1}"));
+        assertEquals("JSON inside a JSON string", true,
+                PrivateLists.listsPrivate("{\"data\":\"{\\\"following_visibility\\\":2}\"}"));
+        assertNull(PrivateLists.listsPrivate("{\"status_code\":8}"));
+        assertNull(PrivateLists.listsPrivate(null));
     }
 
     private static RelationFollowerProtocol followers(Integer visibility) {

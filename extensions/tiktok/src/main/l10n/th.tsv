@@ -3422,7 +3422,7 @@ A profile's share sheet gets an Account facts button. It shows what TikTok alrea
 # context: Settings toggle title: a profile's Followers or Following count shows in yellow when that list is private
 Yellow counts for private lists	ตัวเลขสีเหลืองสำหรับรายชื่อส่วนตัว
 # context: Settings toggle summary for Yellow counts for private lists; it also applies to your own profile
-On a profile that keeps its followers or following list private, that count shows in yellow, so you can tell it's private before you tap it. Yours too.	ในโปรไฟล์ที่ตั้งรายชื่อผู้ติดตามหรือกำลังติดตามเป็นส่วนตัว ตัวเลขนั้นจะเป็นสีเหลือง คุณจึงรู้ว่าเป็นส่วนตัวก่อนแตะ รวมถึงของคุณด้วย
+On a profile that keeps its followers or following list private, that count shows in yellow, so you can tell it's private before you tap it. Yours too. In LIVE, the card that opens when you tap a name does the same, after asking TikTok for that profile.	ในโปรไฟล์ที่ตั้งรายชื่อผู้ติดตามหรือกำลังติดตามเป็นส่วนตัว ตัวเลขนั้นจะเป็นสีเหลือง คุณจึงรู้ว่าเป็นส่วนตัวก่อนแตะ รวมถึงของคุณด้วย ใน LIVE การ์ดที่เปิดเมื่อแตะชื่อก็ทำแบบเดียวกัน หลังจากขอโปรไฟล์นั้นจาก TikTok
 # context: Settings toggle title: another app's username in a profile bio (IG, Snap, YT, X, Twitch, Threads, FB) becomes a tappable pill that opens its public page
 Links to other apps in bios	ลิงก์ไปยังแอปอื่นในประวัติ
 # context: Settings toggle summary for Links to other apps in bios; IG, Snap, YT, X, Twitch, Threads and FB are the short names people type in bios and stay as written

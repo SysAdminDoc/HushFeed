@@ -134,6 +134,7 @@ val showFollowStatusPatch = bytecodePatch(
             )
         }
         hookLocalProfileCounts()
+        LiveCardHeaderBindFingerprint.method.hookLiveCardCounts()
         hookLocalProfileAppearance()
         hookLocalOtherProfiles(commonInfo)
         // Use default photo in Change photo (#815), held to each declared build by DefaultProfilePhotoRowTest.

@@ -158,7 +158,7 @@ public class RailHoldTest {
         }
     }
 
-    /** #675: the repost panel on a held Like comes with the switch on accounts TikTok leaves out. */
+    /** #675: the repost on a held Like comes with the switch on accounts TikTok leaves out. */
     @Test public void theSwitchGivesAHeldLikeTikToksRepostPanel() {
         assertFalse("off by default", RailHold.offersHeldRepost(false));
         assertTrue("an account TikTok gave it to keeps it", RailHold.offersHeldRepost(true));

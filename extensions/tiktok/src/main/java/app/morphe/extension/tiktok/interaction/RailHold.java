@@ -181,7 +181,7 @@ public final class RailHold {
     }
 
     /**
-     * TikTok's own test of whether this account gets the repost panel on a held Like
+     * TikTok's own test of whether this account gets the repost on a held Like
      * ({@code enableLongPress} in tt_upvote_long_press_experiment, off unless TikTok's server says
      * otherwise). The switch says yes for the accounts left out (#675). TikTok still turns it down
      * where reposts are off or the column has a Repost button of its own, and Repost in the share

@@ -1573,8 +1573,8 @@ public final class InterfacePreferenceCategory extends ConditionalPreferenceCate
                             + "It needs Long press on TikTok default and Seek from the edges off.",
                     Settings.RAIL_HOLD_FAVORITES));
             addPreference(new TogglePreference(context, "Hold Like to repost",
-                    "Press and hold Like for TikTok's own repost panel, which TikTok gives only some accounts. "
-                            + "Accounts with a Repost button in the right column keep using that.",
+                    "Press and hold Like and TikTok reposts the video without asking, as it does for some accounts. "
+                            + "Let go early to stop it. Accounts with a Repost button in the right column keep using that.",
                     Settings.LIKE_HOLD_REPOST));
             // #433: TikTok's own long press on Favorites, which the hook above can skip.
             if (SettingsStatus.advancedDownloadsEnabled) {

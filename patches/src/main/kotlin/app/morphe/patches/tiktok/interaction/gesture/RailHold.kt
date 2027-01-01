@@ -420,7 +420,7 @@ internal fun Method.heldRepostTestAnswer(): Int {
     return read + 1
 }
 
-/** Lets a switch give this account TikTok's own repost panel on a held Like (#675). */
+/** Lets a switch give this account TikTok's own repost on a held Like (#675). */
 internal fun MutableMethod.offerHeldRepost() {
     val moveAt = heldRepostTestAnswer()
     val register = (implementation!!.instructions[moveAt] as OneRegisterInstruction).registerA

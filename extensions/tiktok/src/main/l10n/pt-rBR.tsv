@@ -5204,3 +5204,7 @@ The problem went away with this off:	O problema sumiu com isto desligado:
 The problem only went away with all of these off:	O problema só sumiu com tudo isto desligado:
 Turn it off	Desligar
 Turn them off	Desligar todas
+%1$s hour	%1$s hora
+%1$s hours	%1$s horas
+New posts skip the minimums	Posts novos ignoram os mínimos
+Hours. A post younger than this stays even when it has fewer views, likes, comments, favorites or shares than your ranges ask for. Too many still hides it. Zero turns this off.	Horas. Um post mais novo que isso fica mesmo com menos visualizações, curtidas, comentários, favoritos ou compartilhamentos do que suas faixas pedem. Se tiver demais, continua oculto. Zero desativa.

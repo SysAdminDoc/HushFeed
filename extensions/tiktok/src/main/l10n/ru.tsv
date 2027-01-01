@@ -5465,3 +5465,7 @@ The problem went away with this off:	Проблема исчезла, когда
 The problem only went away with all of these off:	Проблема исчезла, только когда всё это было выключено:
 Turn it off	Выключить
 Turn them off	Выключить их
+%1$s hour	%1$s ч
+%1$s hours	%1$s ч
+New posts skip the minimums	Новые публикации без минимумов
+Hours. A post younger than this stays even when it has fewer views, likes, comments, favorites or shares than your ranges ask for. Too many still hides it. Zero turns this off.	Часы. Публикация новее этого срока остаётся, даже если у неё меньше просмотров, лайков, комментариев, сохранений или репостов, чем требуют ваши диапазоны. Если их слишком много, она всё равно скрывается. Ноль отключает это.

@@ -33,6 +33,7 @@ public final class FavouriteCountFilter implements IFilter {
         if (statistics == null) return false;
 
         long count = VideoStats.favorites(statistics);
-        return count != VideoStats.UNREAD && (count < min || count > max);
+        return count != VideoStats.UNREAD
+                && (count > max || count < min && !NewPostGrace.covers(item));
     }
 }

@@ -30,7 +30,8 @@ public class ViewCountFilter implements IFilter {
         if (statistics == null) return false;
 
         long playCount = VideoStats.plays(statistics);
-        return playCount != VideoStats.UNREAD && (playCount < minView || playCount > maxView);
+        return playCount != VideoStats.UNREAD
+                && (playCount > maxView || playCount < minView && !NewPostGrace.covers(item));
     }
 }
 

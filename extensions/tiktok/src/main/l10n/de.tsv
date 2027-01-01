@@ -5207,3 +5207,7 @@ The problem went away with this off:	Das Problem war weg, als das hier aus war:
 The problem only went away with all of these off:	Das Problem war erst weg, als all das aus war:
 Turn it off	Ausschalten
 Turn them off	Alle ausschalten
+%1$s hour	%1$s Stunde
+%1$s hours	%1$s Stunden
+New posts skip the minimums	Neue Beiträge ohne Mindestwerte
+Hours. A post younger than this stays even when it has fewer views, likes, comments, favorites or shares than your ranges ask for. Too many still hides it. Zero turns this off.	Stunden. Ein jüngerer Beitrag bleibt auch dann, wenn er weniger Aufrufe, Likes, Kommentare, Favoriten oder Shares hat, als deine Spannen verlangen. Zu viele blenden ihn weiterhin aus. Null schaltet das aus.

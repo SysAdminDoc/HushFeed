@@ -68,6 +68,8 @@ source,target
 %1$s following,%1$s following
 "%1$s has type %2$s, but the file says %3$s.","%1$s has type %2$s, but the file says %3$s."
 "%1$s hid everything TikTok sent, %2$d times in a row. Turn it off if that's not what you wanted.","%1$s hid everything TikTok sent, %2$d times in a row. Turn it off if that's not what you wanted."
+%1$s hour,%1$s hour
+%1$s hours,%1$s hours
 %1$s is a kind of value the Lab can't override.,%1$s is a kind of value the Lab can't override.
 %1$s is already hidden,%1$s is already hidden
 %1$s is imported. Restart TikTok to see it.,%1$s is imported. Restart TikTok to see it.
@@ -1706,6 +1708,7 @@ Hook status,Hook status
 Hourly comment limit,Hourly comment limit
 Hourly follow limit,Hourly follow limit
 Hourly like limit,Hourly like limit
+"Hours. A post younger than this stays even when it has fewer views, likes, comments, favorites or shares than your ranges ask for. Too many still hides it. Zero turns this off.","Hours. A post younger than this stays even when it has fewer views, likes, comments, favorites or shares than your ranges ask for. Too many still hides it. Zero turns this off."
 "How big the bubble is drawn, from %1$d to %2$d. 100 is the normal size, which already grows with your phone's font size.","How big the bubble is drawn, from %1$d to %2$d. 100 is the normal size, which already grows with your phone's font size."
 How far a double tap on the left or right third moves the video. A double tap in the middle still likes it.,How far a double tap on the left or right third moves the video. A double tap in the middle still likes it.
 How far each edge press moves the video.,How far each edge press moves the video.
@@ -2194,6 +2197,7 @@ Never from these countries,Never from these countries
 New comment emoji,New comment emoji
 New device identity,New device identity
 New followers: %1$s,New followers: %1$s
+New posts skip the minimums,New posts skip the minimums
 New style 1,New style 1
 New style 2,New style 2
 New value,New value

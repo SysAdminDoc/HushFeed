@@ -5204,3 +5204,7 @@ The problem went away with this off:	Bu kapalıyken sorun geçti:
 The problem only went away with all of these off:	Sorun yalnızca bunların hepsi kapalıyken geçti:
 Turn it off	Kapat
 Turn them off	Hepsini kapat
+%1$s hour	%1$s saat
+%1$s hours	%1$s saat
+New posts skip the minimums	Yeni gönderiler alt sınırlara takılmaz
+Hours. A post younger than this stays even when it has fewer views, likes, comments, favorites or shares than your ranges ask for. Too many still hides it. Zero turns this off.	Saat. Bundan yeni bir gönderi, aralıklarının istediğinden az görüntüleme, beğeni, yorum, favori veya paylaşım alsa da kalır. Çok fazlaysa yine gizlenir. Sıfır bunu kapatır.

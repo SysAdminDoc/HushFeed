@@ -70,6 +70,7 @@ Every Hushfeed release, newest first.
 * **Choose which rows your profile's menu shows.** `Hide rows in the profile menu`, under Hushfeed settings > App, lists every row behind the top right button, like TikTok Studio, Activity center, Offline videos and Your QR code. Balance and the TikTok Minis icons moved into the same list, and what you'd picked for them stays. Settings and privacy can't be hidden. (#877)
 * `Keep the whole picture` in Hushfeed settings > Feed screen shows a tall video at its own size from the top edge of the screen, with the spare strip under it. Without it, `See-through status bar` grows the video until the strip is gone and its sides are cut off. It's off to start. (#876)
 * `Find the switch causing this` in Hushfeed settings > Pause and diagnostics finds the one switch behind a problem. TikTok restarts a few times with some of your switches off and asks if the problem is gone, usually six to eight times. Then it names the switch, or the two that do it together, and you can turn it off or report it right there. Your settings stay saved, and stopping puts every switch back.
+* `New posts skip the minimums` in Hushfeed settings > Feed filter, under Limits, gives a fresh post time to collect views and likes before your ranges hide it. Set it to 6 hours and a post from the last 6 hours stays even when it's under your minimum. A maximum still applies. It's off until you set it.
 
 ### Bug Fixes
 

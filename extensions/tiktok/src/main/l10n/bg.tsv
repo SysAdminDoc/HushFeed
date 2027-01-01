@@ -5207,3 +5207,7 @@ The problem went away with this off:	Проблемът изчезна, кога
 The problem only went away with all of these off:	Проблемът изчезна само когато всички тези бяха изключени:
 Turn it off	Изключване
 Turn them off	Изключване на всички
+%1$s hour	%1$s час
+%1$s hours	%1$s часа
+New posts skip the minimums	Новите публикации прескачат минимумите
+Hours. A post younger than this stays even when it has fewer views, likes, comments, favorites or shares than your ranges ask for. Too many still hides it. Zero turns this off.	Часове. Публикация, по-нова от това, остава дори с по-малко гледания, харесвания, коментари, запазвания или споделяния, отколкото искат диапазоните ви. Ако са твърде много, пак се скрива. Нула изключва това.

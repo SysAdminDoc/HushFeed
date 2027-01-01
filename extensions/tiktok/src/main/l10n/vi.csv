@@ -4520,3 +4520,7 @@ The problem went away with this off:,Lỗi hết khi tắt mục này:
 The problem only went away with all of these off:,Lỗi chỉ hết khi tắt tất cả các mục này:
 Turn it off,Tắt
 Turn them off,Tắt hết
+%1$s hour,%1$s giờ
+%1$s hours,%1$s giờ
+New posts skip the minimums,Bài đăng mới bỏ qua mức tối thiểu
+"Hours. A post younger than this stays even when it has fewer views, likes, comments, favorites or shares than your ranges ask for. Too many still hides it. Zero turns this off.","Giờ. Bài đăng mới hơn mức này vẫn được giữ dù có ít lượt xem, thích, bình luận, yêu thích hoặc chia sẻ hơn khoảng bạn đặt. Nếu quá nhiều thì vẫn bị ẩn. Số 0 sẽ tắt tính năng này."

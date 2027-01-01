@@ -4520,3 +4520,7 @@ The problem went away with this off:,关闭以下项后问题消失:
 The problem only went away with all of these off:,只有将以下各项全部关闭后问题才消失:
 Turn it off,将其关闭
 Turn them off,将它们关闭
+%1$s hour,%1$s 小时
+%1$s hours,%1$s 小时
+New posts skip the minimums,新作品不受最小值限制
+"Hours. A post younger than this stays even when it has fewer views, likes, comments, favorites or shares than your ranges ask for. Too many still hides it. Zero turns this off.",小时。比这更新的作品即使播放、点赞、评论、收藏或分享数低于您设置的范围也会保留。数量过多时仍会隐藏。设为零即关闭.

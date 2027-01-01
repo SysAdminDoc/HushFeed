@@ -394,6 +394,7 @@
       "max_video_seconds",
       "max_publication_age_days",
       "min_account_age_days",
+      "new_post_grace_hours",
       "max_views_per_like",
       "max_views_per_comment",
       "hide_promotional_music",
@@ -6280,6 +6281,14 @@
       "key": "network_proxy_user",
       "type": "string",
       "default": ""
+    },
+    "new_post_grace_hours": {
+      "field": "NEW_POST_GRACE_HOURS",
+      "key": "new_post_grace_hours",
+      "type": "integer",
+      "default": 0,
+      "minimum": 0,
+      "maximum": 168
     },
     "no_resume_on_foreground": {
       "field": "NO_RESUME_ON_FOREGROUND",

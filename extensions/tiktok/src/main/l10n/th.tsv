@@ -5207,3 +5207,7 @@ The problem went away with this off:	ปัญหาหายไปเมื่�
 The problem only went away with all of these off:	ปัญหาหายไปก็ต่อเมื่อปิดทั้งหมดนี้:
 Turn it off	ปิดเลย
 Turn them off	ปิดทั้งหมด
+%1$s hour	%1$s ชั่วโมง
+%1$s hours	%1$s ชั่วโมง
+New posts skip the minimums	โพสต์ใหม่ไม่ต้องถึงขั้นต่ำ
+Hours. A post younger than this stays even when it has fewer views, likes, comments, favorites or shares than your ranges ask for. Too many still hides it. Zero turns this off.	ชั่วโมง โพสต์ที่ใหม่กว่านี้จะยังอยู่ แม้ยอดดู ถูกใจ ความคิดเห็น รายการโปรด หรือการแชร์จะน้อยกว่าช่วงที่คุณตั้งไว้ ถ้ามากเกินไปก็ยังถูกซ่อน ศูนย์คือปิด

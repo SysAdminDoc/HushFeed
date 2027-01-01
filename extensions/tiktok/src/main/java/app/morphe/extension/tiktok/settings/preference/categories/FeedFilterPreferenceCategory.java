@@ -268,6 +268,9 @@ public class FeedFilterPreferenceCategory extends ConditionalPreferenceCategory 
                 "Shares range", "Show only videos with this many shares.",
                 Settings.MIN_MAX_SHARES
         ));
+        addPreference(new NumberInputPreference(context, "New posts skip the minimums",
+                "Hours. A post younger than this stays even when it has fewer views, likes, comments, favorites or shares than your ranges ask for. Too many still hides it. Zero turns this off.",
+                Settings.NEW_POST_GRACE_HOURS, "%1$s hour", "%1$s hours").zeroMeansOff());
     }
 
     private void addCreatorsAndSounds(Context context) {

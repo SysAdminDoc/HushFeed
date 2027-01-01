@@ -124,6 +124,40 @@ public class CountRangeFilterTest {
         assertTrue(comments.getFiltered(video(501, 0, 0)));
     }
 
+    /** {@code seconds} is the post's time as TikTok gives it. */
+    private static Aweme postedAt(long seconds, long comments) {
+        Aweme counted = video(comments, 0, 0);
+        return new Aweme() {
+            @Override
+            public AwemeStatistics getStatistics() {
+                return counted.getStatistics();
+            }
+
+            @Override
+            public long getCreateTime() {
+                return seconds;
+            }
+        };
+    }
+
+    @Test
+    public void aNewPostPassesAMinimumButNotAMaximum() {
+        Settings.MIN_MAX_COMMENTS.save("100-500");
+        CommentCountFilter comments = new CommentCountFilter();
+        long now = System.currentTimeMillis() / 1000L;
+        assertTrue("off by default", comments.getFiltered(postedAt(now - 3600, 5)));
+
+        Settings.NEW_POST_GRACE_HOURS.save(6);
+        try {
+            assertFalse(comments.getFiltered(postedAt(now - 3600, 5)));
+            assertTrue(comments.getFiltered(postedAt(now - 3600, 501)));
+            assertTrue(comments.getFiltered(postedAt(now - 7 * 3600, 5)));
+            assertTrue("no usable time counts as old", comments.getFiltered(postedAt(0, 5)));
+        } finally {
+            Settings.NEW_POST_GRACE_HOURS.save(0);
+        }
+    }
+
     @Test
     public void aVideoWithNoStatisticsIsKept() {
         Settings.MIN_MAX_COMMENTS.save("100-500");

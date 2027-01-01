@@ -4522,3 +4522,7 @@ The problem went away with this off:,Masalahnya hilang saat ini dimatikan:
 The problem only went away with all of these off:,Masalahnya baru hilang saat semua ini dimatikan:
 Turn it off,Matikan
 Turn them off,Matikan semuanya
+%1$s hour,%1$s jam
+%1$s hours,%1$s jam
+New posts skip the minimums,Kiriman baru melewati batas minimum
+"Hours. A post younger than this stays even when it has fewer views, likes, comments, favorites or shares than your ranges ask for. Too many still hides it. Zero turns this off.","Jam. Kiriman yang lebih baru dari ini tetap tampil meski tayangan, suka, komentar, favorit, atau bagikannya kurang dari rentang Anda. Jika terlalu banyak, tetap disembunyikan. Nol menonaktifkannya."

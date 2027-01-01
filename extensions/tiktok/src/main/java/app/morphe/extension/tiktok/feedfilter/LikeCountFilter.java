@@ -30,7 +30,8 @@ public final class LikeCountFilter implements IFilter {
         if (statistics == null) return false;
 
         long likeCount = VideoStats.likes(statistics);
-        return likeCount != VideoStats.UNREAD && (likeCount < minLike || likeCount > maxLike);
+        return likeCount != VideoStats.UNREAD
+                && (likeCount > maxLike || likeCount < minLike && !NewPostGrace.covers(item));
     }
 }
 

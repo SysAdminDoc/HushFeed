@@ -5204,3 +5204,7 @@ The problem went away with this off:	Bu söndürüləndə problem aradan qalxdı
 The problem only went away with all of these off:	Problem yalnız bunların hamısı söndürüləndə aradan qalxdı:
 Turn it off	Söndür
 Turn them off	Hamısını söndür
+%1$s hour	%1$s saat
+%1$s hours	%1$s saat
+New posts skip the minimums	Yeni paylaşımlar minimumlardan azaddır
+Hours. A post younger than this stays even when it has fewer views, likes, comments, favorites or shares than your ranges ask for. Too many still hides it. Zero turns this off.	Saat. Bundan yeni paylaşım baxışı, bəyənməsi, şərhi, favoriti və ya paylaşılması aralıqlarınızın istədiyindən az olsa da qalır. Həddindən çox olanda yenə gizlədilir. Sıfır bunu söndürür.

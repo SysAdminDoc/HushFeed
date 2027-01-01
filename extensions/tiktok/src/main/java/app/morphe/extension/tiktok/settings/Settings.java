@@ -984,6 +984,9 @@ public class Settings extends BaseSettings {
     public static final StringSetting MIN_MAX_COMMENTS = new StringSetting("min_max_comments", "0-" + Long.MAX_VALUE, true);
     public static final StringSetting MIN_MAX_FAVOURITES = new StringSetting("min_max_favourites", "0-" + Long.MAX_VALUE, true);
     public static final StringSetting MIN_MAX_SHARES = new StringSetting("min_max_shares", "0-" + Long.MAX_VALUE, true);
+    /** Posts younger than this many hours pass the minimums of the five ranges above; 0 is off. */
+    public static final IntegerSetting NEW_POST_GRACE_HOURS =
+            new IntegerSetting("new_post_grace_hours", 0).withRange(0, 168);
     public static final BooleanSetting HIDE_OFFLINE_VIDEOS = new BooleanSetting("hide_offline_videos", FALSE);
     /** Moot while the switch above takes every offline video out. */
     public static final BooleanSetting FILTER_OFFLINE_FALLBACK_VIDEOS = new BooleanSetting(

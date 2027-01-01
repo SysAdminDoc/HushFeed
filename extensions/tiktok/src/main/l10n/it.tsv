@@ -5204,3 +5204,7 @@ The problem went away with this off:	Il problema è sparito con questo spento:
 The problem only went away with all of these off:	Il problema è sparito solo con tutti questi spenti:
 Turn it off	Spegnilo
 Turn them off	Spegnili
+%1$s hour	%1$s ora
+%1$s hours	%1$s ore
+New posts skip the minimums	I post nuovi saltano i minimi
+Hours. A post younger than this stays even when it has fewer views, likes, comments, favorites or shares than your ranges ask for. Too many still hides it. Zero turns this off.	Ore. Un post più recente resta anche se ha meno visualizzazioni, Mi piace, commenti, preferiti o condivisioni di quanto chiedono i tuoi intervalli. Se ne ha troppi viene comunque nascosto. Zero lo disattiva.

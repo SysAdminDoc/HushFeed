@@ -5555,3 +5555,7 @@ The problem went away with this off:	اختفت المشكلة عند إيقاف
 The problem only went away with all of these off:	لم تختفِ المشكلة إلا عند إيقاف كل هذه:
 Turn it off	إيقافه
 Turn them off	إيقافها
+%1$s hour	%1$s ساعة
+%1$s hours	%1$s ساعة
+New posts skip the minimums	المنشورات الجديدة تتخطى الحدود الدنيا
+Hours. A post younger than this stays even when it has fewer views, likes, comments, favorites or shares than your ranges ask for. Too many still hides it. Zero turns this off.	بالساعات. يبقى المنشور الأحدث من هذه المدة حتى لو كانت مشاهداته أو إعجاباته أو تعليقاته أو مرات حفظه أو مشاركاته أقل مما تطلبه نطاقاتك. ويظل يُخفى إذا تجاوز الحد الأقصى. الصفر يوقف هذا.

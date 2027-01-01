@@ -5361,3 +5361,7 @@ The problem went away with this off:	Problem zniknął po wyłączeniu tego:
 The problem only went away with all of these off:	Problem zniknął dopiero po wyłączeniu tych wszystkich:
 Turn it off	Wyłącz
 Turn them off	Wyłącz je
+%1$s hour	%1$s godz.
+%1$s hours	%1$s godz.
+New posts skip the minimums	Nowe posty omijają minima
+Hours. A post younger than this stays even when it has fewer views, likes, comments, favorites or shares than your ranges ask for. Too many still hides it. Zero turns this off.	Godziny. Nowszy post zostaje, nawet jeśli ma mniej wyświetleń, polubień, komentarzy, zapisów lub udostępnień, niż wymagają Twoje zakresy. Gdy ma ich za dużo, nadal jest ukrywany. Zero to wyłącza.

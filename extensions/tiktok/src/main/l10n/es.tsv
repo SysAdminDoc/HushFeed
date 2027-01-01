@@ -5204,3 +5204,7 @@ The problem went away with this off:	El problema desapareció con esto apagado:
 The problem only went away with all of these off:	El problema solo desapareció con todo esto apagado:
 Turn it off	Apagarlo
 Turn them off	Apagarlos
+%1$s hour	%1$s hora
+%1$s hours	%1$s horas
+New posts skip the minimums	Las publicaciones nuevas se saltan los mínimos
+Hours. A post younger than this stays even when it has fewer views, likes, comments, favorites or shares than your ranges ask for. Too many still hides it. Zero turns this off.	Horas. Una publicación más reciente se queda aunque tenga menos visualizaciones, me gusta, comentarios, favoritos o compartidos de los que piden tus rangos. Si tiene demasiados, se oculta igual. Cero lo desactiva.

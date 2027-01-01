@@ -6,14 +6,18 @@ package app.morphe.extension.tiktok.feed;
 
 import android.graphics.Canvas;
 import android.graphics.ColorFilter;
+import android.graphics.Path;
 import android.graphics.PixelFormat;
 import android.graphics.Rect;
+import android.graphics.RectF;
 import android.graphics.drawable.Drawable;
 import android.view.View;
 
 import app.morphe.extension.shared.settings.BooleanSetting;
 import app.morphe.extension.tiktok.settings.Settings;
 
+import java.util.Collections;
+import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
 
@@ -57,7 +61,11 @@ final class StoriesPillGlass {
         if (pill == null) return;
         Drawable current = pill.getBackground();
         if (glass) {
-            if (current instanceof Glass || current == null && toggle == Settings.GLASS_STORIES_PILL) return;
+            if (current instanceof Glass) {
+                ((Glass) current).follow(pill);
+                return;
+            }
+            if (current == null && toggle == Settings.GLASS_STORIES_PILL) return;
             ORIGINALS.put(pill, current);
             pill.setBackground(new Glass(pill.getResources().getDisplayMetrics().density, toggle));
             return;
@@ -65,7 +73,7 @@ final class StoriesPillGlass {
         if (!ORIGINALS.containsKey(pill)) return;
         Drawable original = ORIGINALS.remove(pill);
         if (current instanceof Glass ours) {
-            if (ours.blur != null) ours.blur.release();
+            ours.release();
             pill.setBackground(original);
         }
     }
@@ -75,12 +83,35 @@ final class StoriesPillGlass {
         /** Null below Android 12, where only the plain glass is drawn. */
         final GlassVideoBlur blur;
         private final SeeThroughBottomBar.GlassPill pill;
+        private final float density;
+        /** True for the feed's top bar, which gets a pane behind its tabs and one behind each button (#866). */
+        private final boolean topBar;
+        /** True for the progress bar, whose glass is a tube along its line (#866). */
+        private final boolean seekbar;
+        private final Path clip = new Path();
+        private final RectF box = new RectF();
+        /** The panes last drawn, empty for one over the whole background. */
+        private List<Rect> panes = Collections.emptyList();
 
         Glass(float density, BooleanSetting toggle) {
+            this.density = density;
+            topBar = toggle == Settings.GLASS_FEED_TABS;
+            seekbar = toggle == Settings.GLASS_SEEKBAR;
             pill = new SeeThroughBottomBar.GlassPill(density, false);
             blur = GlassVideoBlur.supported()
                     ? new GlassVideoBlur(density, this, toggle, false)
                     : null;
+        }
+
+        /** The bar laid out again: draws it anew when a tab, a button or the line came, went or moved. */
+        void follow(View bar) {
+            if ((topBar || seekbar) && !panesOf(bar).equals(panes)) invalidateSelf();
+        }
+
+        private List<Rect> panesOf(View bar) {
+            if (bar == null) return Collections.emptyList();
+            if (topBar) return GlassTopBar.panes(bar, density);
+            return seekbar ? GlassSeekbar.panes(bar, density) : Collections.emptyList();
         }
 
         @Override
@@ -93,10 +124,42 @@ final class StoriesPillGlass {
             Rect bounds = getBounds();
             if (bounds.isEmpty()) return;
             Callback callback = getCallback();
-            if (blur != null && callback instanceof View) {
-                blur.drawBehind(canvas, (View) callback, bounds, bounds.height() / 2f);
+            View bar = callback instanceof View ? (View) callback : null;
+            panes = panesOf(bar);
+            // No line to run along: a tube the size of the whole frame would be worse than none.
+            if (seekbar && panes.isEmpty()) return;
+            if (panes.isEmpty()) {
+                if (blur != null && bar != null) blur.drawBehind(canvas, bar, bounds, bounds.height() / 2f);
+                pill.setBounds(bounds);
+                pill.draw(canvas);
+                return;
             }
-            pill.draw(canvas);
+            if (blur != null) {
+                // One blurred picture of what's behind the bar, seen through the panes only.
+                clip.rewind();
+                for (Rect pane : panes) {
+                    box.set(pane);
+                    clip.addRoundRect(box, box.height() / 2f, box.height() / 2f, Path.Direction.CW);
+                }
+                int saved = canvas.save();
+                canvas.clipPath(clip);
+                blur.drawBehind(canvas, bar, bounds, 0f);
+                canvas.restoreToCount(saved);
+            }
+            for (Rect pane : panes) {
+                pill.setBounds(pane);
+                pill.draw(canvas);
+            }
+        }
+
+        /** Lets go of the picture of the video, for a view the glass is taken off. */
+        void release() {
+            if (blur != null) blur.release();
+        }
+
+        /** The panes last drawn, for the tests. */
+        List<Rect> panes() {
+            return panes;
         }
 
         @Override

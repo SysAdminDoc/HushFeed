@@ -746,6 +746,7 @@
       "liquid_glass_bottom_bar",
       "glass_tab_lens",
       "glass_sheets",
+      "glass_no_dim",
       "comment_sheet_opacity",
       "comment_sheet_blur",
       "share_sheet_opacity",
@@ -755,6 +756,7 @@
       "glass_edge_light",
       "glass_bar_motion",
       "glass_blur_strength",
+      "glass_blur_smooth",
       "glass_opacity",
       "glass_bar_height",
       "glass_bar_width",
@@ -1214,6 +1216,7 @@
       "seekbar_time_placement",
       "seekbar_full_width",
       "seekbar_big_handle",
+      "glass_seekbar",
       "seekbar_smooth",
       "story_seekbar",
       "sound_seekbar"
@@ -3444,6 +3447,12 @@
       "type": "string",
       "default": "standard"
     },
+    "glass_blur_smooth": {
+      "field": "GLASS_BLUR_SMOOTH",
+      "key": "glass_blur_smooth",
+      "type": "boolean",
+      "default": false
+    },
     "glass_blur_strength": {
       "field": "GLASS_BLUR_STRENGTH",
       "key": "glass_blur_strength",
@@ -3492,6 +3501,12 @@
       "type": "boolean",
       "default": false
     },
+    "glass_no_dim": {
+      "field": "GLASS_NO_DIM",
+      "key": "glass_no_dim",
+      "type": "boolean",
+      "default": false
+    },
     "glass_opacity": {
       "field": "GLASS_OPACITY",
       "key": "glass_opacity",
@@ -3501,6 +3516,12 @@
     "glass_refraction": {
       "field": "GLASS_REFRACTION",
       "key": "glass_refraction",
+      "type": "boolean",
+      "default": false
+    },
+    "glass_seekbar": {
+      "field": "GLASS_SEEKBAR",
+      "key": "glass_seekbar",
       "type": "boolean",
       "default": false
     },

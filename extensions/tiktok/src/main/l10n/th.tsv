@@ -4409,7 +4409,7 @@ Separate names with | to show them first in both lists. Other collections keep t
 Hide Create new collection	ซ่อนปุ่มสร้างคอลเลกชันใหม่
 Remove the create button from the full list and from Collections on your profile.	นำปุ่มสร้างออกจากรายการทั้งหมดและจากคอลเลกชันในโปรไฟล์ของคุณ
 Glass feed tabs	แท็บฟีดแบบกระจก
-Show glass behind Following, For You and the other tabs at the top of the feed.	แสดงพื้นหลังกระจกใต้แท็บกำลังติดตาม สำหรับคุณ และแท็บอื่น ๆ ด้านบนของฟีด
+Show glass behind Following, For You and the other tabs at the top of the feed, and round glass behind LIVE and Search.	แสดงพื้นหลังกระจกใต้แท็บกำลังติดตาม สำหรับคุณ และแท็บอื่น ๆ ด้านบนของฟีด และกระจกทรงกลมใต้ LIVE และค้นหา
 Choose streak friends	เลือกเพื่อนสำหรับสตรีก
 Saved sticker	สติกเกอร์ที่บันทึกไว้
 Choose a saved sticker for your streaks.	เลือกสติกเกอร์ที่บันทึกไว้สำหรับสตรีก
@@ -5083,3 +5083,9 @@ TikTok Lite gives some accounts a Save button in the right column, for watching 
 Hide the Add comment bar under videos you open from a profile, its reposts or a chat. The video keeps its size, so the strip under it stays empty. The comment button on the right still opens comments.	ซ่อนแถบเพิ่มความคิดเห็นใต้วิดีโอที่คุณเปิดจากโปรไฟล์ รีโพสต์ของโปรไฟล์นั้น หรือแชท วิดีโอยังมีขนาดเท่าเดิม แถบด้านล่างจึงว่างไว้ ปุ่มความคิดเห็นทางขวายังเปิดความคิดเห็นได้
 Search in place of Explore	ค้นหาแทนสำรวจ
 The Explore tab in the bottom bar turns into Search, and a tap opens the same page as the magnifier at the top.	แท็บสำรวจในแถบด้านล่างจะกลายเป็นค้นหา และเมื่อแตะจะเปิดหน้าเดียวกับแว่นขยายด้านบน
+No dimming behind glass	ไม่หรี่พื้นหลังหลังกระจก
+Keep the screen behind a glass sheet, menu or dialog as bright as it was. The blur stays. Needs Glass sheets and menus.	หน้าจอหลังแผง เมนู หรือกล่องโต้ตอบแบบกระจกจะสว่างเท่าเดิม ส่วนการเบลอยังอยู่ ต้องเปิดแผงและเมนูแบบกระจก
+Smoother glass blur	เบลอกระจกให้เนียนขึ้น
+Draw the blur in glass bars, buttons and sheets finer, with the colors behind the glass a little stronger. Needs Android 12 or newer and uses a bit more power.	วาดการเบลอในแถบ ปุ่ม และแผงกระจกให้ละเอียดขึ้น และทำให้สีหลังกระจกเข้มขึ้นเล็กน้อย ต้องใช้ Android 12 ขึ้นไป และใช้พลังงานเพิ่มขึ้นเล็กน้อย
+Glass progress bar	แถบความคืบหน้าแบบกระจก
+Run the progress bar through a round strip of glass. Android 12 and up blurs the video behind it.	ให้แถบความคืบหน้าวิ่งผ่านแถบกระจกโค้งมน Android 12 ขึ้นไปจะเบลอวิดีโอด้านหลัง

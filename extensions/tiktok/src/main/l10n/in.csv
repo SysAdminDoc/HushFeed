@@ -3830,7 +3830,7 @@ Separate names with | to show them first in both lists. Other collections keep t
 Hide Create new collection,Sembunyikan Buat koleksi baru
 Remove the create button from the full list and from Collections on your profile.,Hapus tombol buat dari daftar lengkap dan dari Koleksi di profil Anda.
 Glass feed tabs,Tab beranda kaca
-"Show glass behind Following, For You and the other tabs at the top of the feed.","Tampilkan efek kaca di belakang Mengikuti, Untuk Anda dan tab lain di bagian atas beranda."
+"Show glass behind Following, For You and the other tabs at the top of the feed, and round glass behind LIVE and Search.","Tampilkan kaca di belakang Mengikuti, Untuk Anda, dan tab lain di bagian atas feed, serta kaca bulat di belakang LIVE dan Cari."
 Choose streak friends,Pilih teman untuk streak
 Saved sticker,Stiker tersimpan
 Choose a saved sticker for your streaks.,Pilih stiker tersimpan untuk streak kamu.
@@ -4398,3 +4398,9 @@ Favorites in place of Save,Favorit sebagai ganti Simpan
 "Hide the Add comment bar under videos you open from a profile, its reposts or a chat. The video keeps its size, so the strip under it stays empty. The comment button on the right still opens comments.","Sembunyikan bilah untuk menulis komentar di bawah video yang kamu buka dari profil, repost-nya, atau obrolan. Ukuran video tetap sama, jadi strip di bawahnya tetap kosong. Tombol komentar di kanan tetap membuka komentar."
 Search in place of Explore,Pencarian sebagai ganti Jelajahi
 "The Explore tab in the bottom bar turns into Search, and a tap opens the same page as the magnifier at the top.","Tab Jelajahi di bilah bawah berubah menjadi Pencarian, dan ketukan membuka halaman yang sama dengan kaca pembesar di atas."
+No dimming behind glass,Tanpa peredupan di belakang kaca
+"Keep the screen behind a glass sheet, menu or dialog as bright as it was. The blur stays. Needs Glass sheets and menus.","Layar di belakang panel, menu, atau dialog kaca tetap seterang semula. Efek blur tetap ada. Perlu Panel dan menu kaca."
+Smoother glass blur,Blur kaca lebih halus
+"Draw the blur in glass bars, buttons and sheets finer, with the colors behind the glass a little stronger. Needs Android 12 or newer and uses a bit more power.","Menggambar blur di bilah, tombol, dan panel kaca lebih halus, dengan warna di belakang kaca sedikit lebih kuat. Perlu Android 12 atau lebih baru dan sedikit lebih boros daya."
+Glass progress bar,Bilah progres kaca
+Run the progress bar through a round strip of glass. Android 12 and up blurs the video behind it.,Bilah progres melewati strip kaca bulat. Android 12 ke atas memburamkan video di belakangnya.

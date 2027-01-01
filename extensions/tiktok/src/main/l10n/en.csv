@@ -1013,6 +1013,7 @@ Drag up or down along the left or right edge of a video to change what that edge
 Drama and Series,Drama and Series
 "Draw Like, Comments, Favorites and Share as outlines. A video you've liked or saved fills its button in with the usual color. Works with Right column colors.","Draw Like, Comments, Favorites and Share as outlines. A video you've liked or saved fills its button in with the usual color. Works with Right column colors."
 "Draw a larger handle and a slightly thicker line on the progress bar, so it's easier to see where you are.","Draw a larger handle and a slightly thicker line on the progress bar, so it's easier to see where you are."
+"Draw the blur in glass bars, buttons and sheets finer, with the colors behind the glass a little stronger. Needs Android 12 or newer and uses a bit more power.","Draw the blur in glass bars, buttons and sheets finer, with the colors behind the glass a little stronger. Needs Android 12 or newer and uses a bit more power."
 Draw videos inside TikTok,Draw videos inside TikTok
 Draws a dark shadow under the line's letters so it stays readable on bright videos.,Draws a dark shadow under the line's letters so it stays readable on bright videos.
 "Draws the bottom tab bar over the feed at this level, and it still takes taps. At 100 it follows Fade the video controls.","Draws the bottom tab bar over the feed at this level, and it still takes taps. At 100 it follows Fade the video controls."
@@ -1265,6 +1266,7 @@ Glass bar motion,Glass bar motion
 Glass feed tabs,Glass feed tabs
 Glass lens on the current tab,Glass lens on the current tab
 Glass opacity,Glass opacity
+Glass progress bar,Glass progress bar
 Glass sheets and menus,Glass sheets and menus
 Glass title bar and message box,Glass title bar and message box
 Go to Following,Go to Following
@@ -1827,6 +1829,7 @@ Keep the music disc still,Keep the music disc still
 Keep the next videos in full screen,Keep the next videos in full screen
 Keep the original frame rate on upload,Keep the original frame rate on upload
 Keep the progress bar,Keep the progress bar
+"Keep the screen behind a glass sheet, menu or dialog as bright as it was. The blur stays. Needs Glass sheets and menus.","Keep the screen behind a glass sheet, menu or dialog as bright as it was. The blur stays. Needs Glass sheets and menus."
 Keep the screen's brightness in the camera,Keep the screen's brightness in the camera
 Keep the screen's refresh rate,Keep the screen's refresh rate
 "Keep the speed you chose for the next video. Off, each new video starts at 1x and a manual choice lasts for that video only.","Keep the speed you chose for the next video. Off, each new video starts at 1x and a manual choice lasts for that video only."
@@ -2189,6 +2192,7 @@ No current value,No current value
 No current value and no active override,No current value and no active override
 "No date by the creator's name anywhere, also on videos opened from a profile or search. Wins over Always show publish date.","No date by the creator's name anywhere, also on videos opened from a profile or search. Wins over Always show publish date."
 No delay,No delay
+No dimming behind glass,No dimming behind glass
 No emoji font is imported,No emoji font is imported
 No excluded accounts match this search. Clear the search to see them all.,No excluded accounts match this search. Clear the search to see them all.
 "No eye on the video. Double tap a LIVE to let that host see you, and the next LIVE you open hides you again. Needs Watch LIVEs unseen on.","No eye on the video. Double tap a LIVE to let that host see you, and the next LIVE you open hides you again. Needs Watch LIVEs unseen on."
@@ -2860,6 +2864,7 @@ Round the corners on profile grids,Round the corners on profile grids
 Rounder,Rounder
 Rows,Rows
 "Run the progress bar from one screen edge to the other, without the gap TikTok leaves at each end.","Run the progress bar from one screen edge to the other, without the gap TikTok leaves at each end."
+Run the progress bar through a round strip of glass. Android 12 and up blurs the video behind it.,Run the progress bar through a round strip of glass. Android 12 and up blurs the video behind it.
 SIM country preset,SIM country preset
 SIM country: %1$s,SIM country: %1$s
 SOCKS5,SOCKS5
@@ -3244,7 +3249,7 @@ Show failures on screen,Show failures on screen
 Show follow status,Show follow status
 Show full Activity text,Show full Activity text
 Show gates,Show gates
-"Show glass behind Following, For You and the other tabs at the top of the feed.","Show glass behind Following, For You and the other tabs at the top of the feed."
+"Show glass behind Following, For You and the other tabs at the top of the feed, and round glass behind LIVE and Search.","Show glass behind Following, For You and the other tabs at the top of the feed, and round glass behind LIVE and Search."
 Show how long a LIVE has been on,Show how long a LIVE has been on
 Show how long each video runs under its view count on profile grids. Photo posts and videos TikTok sent no length for show none.,Show how long each video runs under its view count on profile grids. Photo posts and videos TikTok sent no length for show none.
 Show how many videos a profile has,Show how many videos a profile has
@@ -3388,6 +3393,7 @@ Smaller (0.75x),Smaller (0.75x)
 Smaller text sizes,Smaller text sizes
 Smallest,Smallest
 Smooth progress bar,Smooth progress bar
+Smoother glass blur,Smoother glass blur
 Soft blur,Soft blur
 Soft tick,Soft tick
 "Some home screens drop the icon when it changes. If yours does, add TikTok back from the app list.","Some home screens drop the icon when it changes. If yours does, add TikTok back from the app list."

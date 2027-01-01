@@ -3518,7 +3518,8 @@ assertEquals(View.LAYOUT_DIRECTION_RTL, configuration.getLayoutDirection());
             assertNotNull(page.findPreference(Settings.SHOW_SEEKBAR.key));
             assertNotNull(page.findPreference(Settings.SEEKBAR_TIME.key));
             for (String tikTokOnly : new String[]{Settings.SEEKBAR_TIME_PLACEMENT.key,
-                    Settings.SEEKBAR_FULL_WIDTH.key, Settings.SEEKBAR_BIG_HANDLE.key}) {
+                    Settings.SEEKBAR_FULL_WIDTH.key, Settings.SEEKBAR_BIG_HANDLE.key,
+                    Settings.GLASS_SEEKBAR.key}) {
                 assertNull(tikTokOnly + " is TikTok's only", page.findPreference(tikTokOnly));
             }
         }

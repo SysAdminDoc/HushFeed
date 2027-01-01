@@ -132,6 +132,13 @@ public final class GlassSheets {
     private static final Set<View> SHARE_ROOTS = Collections.newSetFromMap(new WeakHashMap<>());
     /** Every photo page TikTok has bound a slide to. Weak, so a page goes when TikTok drops it. */
     private static final Set<View> PHOTO_PAGES = Collections.newSetFromMap(new WeakHashMap<>());
+    /** TikTok's holder of each photo page, which knows where on the page its picture is (#866). */
+    private static final Map<View, WeakReference<Object>> PHOTO_HOLDERS = new WeakHashMap<>();
+    /** The holder's method answering its picture's place in the window, from the patch. */
+    @Nullable private static String photoPictureMethod;
+    @Nullable private static WeakReference<View> lastPhotoBound;
+    /** The blur under the chat's hold menu shown last, for the message the menu is for. */
+    @Nullable private static WeakReference<Behind> popupBehind;
     private static final Map<Object, Menu> MENUS = new WeakHashMap<>();
     /** The blur under each window's decor that asked for one, by that decor. */
     private static final Map<View, Behind> BEHINDS = new WeakHashMap<>();
@@ -234,6 +241,10 @@ public final class GlassSheets {
         SHEETS.clear();
         SHARE_ROOTS.clear();
         PHOTO_PAGES.clear();
+        PHOTO_HOLDERS.clear();
+        photoPictureMethod = null;
+        lastPhotoBound = null;
+        popupBehind = null;
         MENUS.clear();
         // A decor from an earlier test still holds its Behind as a listener: it must do nothing now.
         for (Behind behind : new ArrayList<>(BEHINDS.values())) {
@@ -241,6 +252,8 @@ public final class GlassSheets {
             behind.on = false;
             if (behind.cover != null) behind.cover.remove();
             behind.cover = null;
+            if (behind.heldRow != null) behind.heldRow.remove();
+            behind.heldRow = null;
         }
         BEHINDS.clear();
         BLURRED_UNDER.clear();
@@ -249,25 +262,46 @@ public final class GlassSheets {
         backdrop = new SystemBackdrop();
     }
 
+    /** The most a glass window dims the screen: nothing with No dimming behind glass on (#866), little over a blur. */
+    private static float mostDim(boolean blurred) {
+        if (Settings.GLASS_SHEETS.get() && Settings.GLASS_NO_DIM.get()) return 0f;
+        return blurred ? DIM_OVER_BLUR : 1f;
+    }
+
     /**
-     * Dims less behind {@code window} while what's behind it is blurred, and puts its own dim back
-     * once it isn't. A window that dims no more than that already is left alone.
+     * Dims less behind {@code window} while what's behind it is blurred, or not at all with No
+     * dimming behind glass on, and puts its own dim back once neither holds. A window that dims no
+     * more than that already is left alone.
      */
     static void dimOverBlur(@Nullable Window window, boolean blurred) {
         if (window == null) return;
         WindowManager.LayoutParams params = window.getAttributes();
         Float before = DIMS.get(window);
-        if (blurred) {
-            if (before == null) {
-                if ((params.flags & WindowManager.LayoutParams.FLAG_DIM_BEHIND) == 0 || params.dimAmount <= DIM_OVER_BLUR) return;
-                DIMS.put(window, params.dimAmount);
-            }
-            if (params.dimAmount == DIM_OVER_BLUR) return;
-            window.setDimAmount(DIM_OVER_BLUR);
-        } else if (before != null) {
-            DIMS.remove(window);
-            window.setDimAmount(before);
+        float most = mostDim(blurred);
+        if (before == null) {
+            if ((params.flags & WindowManager.LayoutParams.FLAG_DIM_BEHIND) == 0 || params.dimAmount <= most) return;
+            DIMS.put(window, params.dimAmount);
+        } else if (before <= most) {
+            dimBack(window);
+            return;
         }
+        if (params.dimAmount != most) window.setDimAmount(most);
+    }
+
+    /** Gives {@code window} the dim it had, for one that is TikTok's own again. */
+    private static void dimBack(@Nullable Window window) {
+        Float before = window == null ? null : DIMS.remove(window);
+        if (before != null) window.setDimAmount(before);
+    }
+
+    /**
+     * How solid TikTok's cover over the chat is while the menu of a held message is up (#866). It
+     * lays the chat's own color over everything but that message, 85% solid, which left next to
+     * nothing of the blur to see. Over the blur it's as light as every other glass window's dim.
+     */
+    public static float heldDim(float dim) {
+        if (dim <= 0f || Build.VERSION.SDK_INT < Build.VERSION_CODES.S || !Settings.GLASS_SHEETS.get()) return dim;
+        return Math.min(dim, mostDim(true));
     }
 
     // Hook entry points.
@@ -409,7 +443,53 @@ public final class GlassSheets {
      */
     public static void photoBound(@Nullable View page) {
         // Kept with everything off too, for a photo that's up when the sheet is made see-through.
-        if (page != null) PHOTO_PAGES.add(page);
+        if (page == null) return;
+        PHOTO_PAGES.add(page);
+        lastPhotoBound = new WeakReference<>(page);
+    }
+
+    /** The name of the holder's own answer to where its picture is, said right after {@link #photoBound}. */
+    public static void photoPictureFrom(@Nullable String method) {
+        photoPictureMethod = method;
+    }
+
+    /** The holder of the page bound last. */
+    public static void photoHeldBy(@Nullable Object holder) {
+        View page = lastPhotoBound == null ? null : lastPhotoBound.get();
+        if (page != null && holder != null) PHOTO_HOLDERS.put(page, new WeakReference<>(holder));
+    }
+
+    /**
+     * Fills {@code out} with where the picture on a photo {@code page} shows in the window, inside
+     * the page. False when TikTok's holder can't say, or no picture has loaded.
+     */
+    static boolean pictureOn(View page, RectF out) {
+        WeakReference<Object> held = PHOTO_HOLDERS.get(page);
+        Object holder = held == null ? null : held.get();
+        String method = photoPictureMethod;
+        if (holder == null || method == null) return false;
+        try {
+            Object picture = answer(holder, method), image = answer(holder, "getImageView");
+            if (!(picture instanceof RectF) || !(image instanceof View) || ((RectF) picture).isEmpty()) return false;
+            // It's measured unscaled from the image view's corner, and TikTok can scale the page.
+            int[] corner = new int[2];
+            ((View) image).getLocationInWindow(corner);
+            out.set((RectF) picture);
+            out.offset(-corner[0], -corner[1]);
+            GlassVideoBlur.toWindow((View) image, new android.graphics.Matrix()).mapRect(out);
+            return out.intersect(new RectF(GlassVideoBlur.boundsInWindow(page)));
+        } catch (ReflectiveOperationException | RuntimeException failure) {
+            photoPictureMethod = null;
+            HookStatus.threw(FAMILY, "photo under the comments", failure);
+            return false;
+        }
+    }
+
+    private static Object answer(Object holder, String method) throws ReflectiveOperationException {
+        java.lang.reflect.Method asked = holder.getClass().getMethod(method);
+        // A public method of a class that isn't public itself is still closed to other packages.
+        asked.setAccessible(true);
+        return asked.invoke(holder);
     }
 
     /**
@@ -418,10 +498,14 @@ public final class GlassSheets {
      * and the slides TikTok keeps ready beside the screen stay out.
      */
     static List<View> photosUnder(View panel) {
-        if (PHOTO_PAGES.isEmpty() || !Settings.GLASS_SHEETS.get() && commentBlur() == 0 && commentOpacity() == 100) {
-            return Collections.emptyList();
-        }
-        View window = panel.getRootView();
+        if (!Settings.GLASS_SHEETS.get() && commentBlur() == 0 && commentOpacity() == 100) return Collections.emptyList();
+        return photosOnScreen(panel);
+    }
+
+    /** The photo pages on the screen in {@code view}'s window, whatever the switches say. */
+    static List<View> photosOnScreen(View view) {
+        if (PHOTO_PAGES.isEmpty()) return Collections.emptyList();
+        View window = view.getRootView();
         Rect screen = new Rect(0, 0, window.getWidth(), window.getHeight());
         List<View> found = new ArrayList<>(2);
         for (View page : PHOTO_PAGES) {
@@ -470,6 +554,9 @@ public final class GlassSheets {
             View under = activity.findViewById(android.R.id.content);
             if (under == null || under.getRootView() == content.getRootView()) return;
             sheet.behind = behindOf(content, sheet.kind);
+            // The same popup can come back for another message, or for none.
+            sheet.behind.hold(null);
+            popupBehind = new WeakReference<>(sheet.behind);
             sheet.behind.want(activity, under, PAGE_BLUR_DP * density(content));
             backdropBlurred(sheet, sheet.behind.on);
         } catch (RuntimeException failure) {
@@ -477,11 +564,26 @@ public final class GlassSheets {
         }
     }
 
-    /** Chat also puts the actions directly over its own list on some layouts. */
-    public static void messageMenuShown(@Nullable View view) {
+    /**
+     * The message the chat's hold menu is for, said right after {@link #popupShown}, when TikTok
+     * leaves it in the list. For a copy it puts in the menu's own window it says nothing.
+     */
+    public static void messageHeld(@Nullable View held) {
+        Behind behind = popupBehind == null ? null : popupBehind.get();
+        if (behind == null) return;
+        try {
+            behind.hold(held);
+        } catch (RuntimeException failure) {
+            HookStatus.threw(FAMILY, "held message", failure);
+        }
+    }
+
+    /** Chat also puts the actions directly over its own list on some layouts, for the message {@code held}. */
+    public static void messageMenuShown(@Nullable View view, @Nullable View held) {
         if (view == null) return;
         try {
             Menu menu = menu(view);
+            menu.held = new WeakReference<>(held);
             menu.attach(view, track(view, "message menu", null, false));
             menu.shown = true;
             syncPage(menu);
@@ -594,6 +696,8 @@ public final class GlassSheets {
             } else if (behind != null) {
                 behind.drop();
             }
+            // Where the settings under it are blurred, the blur sees to the dim as it comes on.
+            if (backing != Backing.BLUR_UNDER) dimOverBlur(window, false);
             HookStatus.bound(FAMILY, "own dialog");
             return glass;
         } catch (RuntimeException failure) {
@@ -996,11 +1100,11 @@ public final class GlassSheets {
         if (sheet.windowBlurred) {
             Window window = sheet.window == null ? null : sheet.window.get();
             if (window != null) backdrop.blurBehind(window, 0);
-            dimOverBlur(window, false);
             sheet.windowBlurred = false;
             sheet.windowBlurPx = 0;
         }
         if (sheet.behind != null) sheet.behind.drop();
+        if (sheet.window != null) dimBack(sheet.window.get());
         sheet.dressings = 0;
     }
 
@@ -1086,7 +1190,6 @@ public final class GlassSheets {
         int radius = windowBlurPx(sheet.face.commentBlur, sheet.face.density);
         if (want != sheet.windowBlurred || want && radius != sheet.windowBlurPx) {
             backdrop.blurBehind(window, want ? radius : 0);
-            dimOverBlur(window, want);
             sheet.windowBlurred = want;
             sheet.windowBlurPx = want ? radius : 0;
             if (want) HookStatus.bound(FAMILY, sheet.kind + " blurred");
@@ -1101,6 +1204,7 @@ public final class GlassSheets {
         } else if (sheet.behind != null) {
             sheet.behind.drop();
         }
+        dimOverBlur(window, want || sheet.behind != null && sheet.behind.on);
         if (share) noteSharePath(sheet, backing);
         boolean nothingBehind = backing == Backing.SOLID_TINT && !sheet.pageBlurred;
         if (sheet.face.nothingBehind != nothingBehind) {
@@ -1269,6 +1373,9 @@ public final class GlassSheets {
         boolean copy;
         /** That copy while it's on the screen. */
         @Nullable private ScreenCopy cover;
+        /** The chat message this is the menu of, drawn sharp over the blur (#866). */
+        private WeakReference<View> held = new WeakReference<>(null);
+        @Nullable private GlassHeldRow heldRow;
         @Nullable private WeakReference<View> focusWatched;
 
         Behind(View decor, String kind) {
@@ -1309,6 +1416,15 @@ public final class GlassSheets {
             sync(false);
         }
 
+        /** Keeps {@code view}'s row of the chat out of the blur, or nothing any more for null. */
+        void hold(@Nullable View view) {
+            held = new WeakReference<>(view);
+            if (heldRow != null) heldRow.remove();
+            heldRow = null;
+            View under = content.get();
+            if (on && !copy && view != null && under != null) heldRow = GlassHeldRow.over(view, under);
+        }
+
         /** Stops asking: the sheet went back to TikTok's look or the window blurs itself now. */
         void drop() {
             wanted = false;
@@ -1335,11 +1451,18 @@ public final class GlassSheets {
                 }
                 dimOverBlur(this.window.get(), true);
                 on = true;
+                hold(held.get());
                 watchFocus(under);
                 HookStatus.bound(FAMILY, kind + (copy ? " screen copy under it" : " blurred behind"));
             } else {
                 off();
             }
+        }
+
+        /** The held message drawn over the blur now, for the tests. */
+        @Nullable
+        GlassHeldRow heldRow() {
+            return heldRow;
         }
 
         /** The copy of the screen on the screen now, for the tests. */
@@ -1351,6 +1474,8 @@ public final class GlassSheets {
         private void off() {
             if (!on) return;
             on = false;
+            if (heldRow != null) heldRow.remove();
+            heldRow = null;
             View under = content.get();
             if (cover != null) {
                 cover.remove();
@@ -1405,6 +1530,9 @@ public final class GlassSheets {
         boolean shown;
         boolean blurring;
         boolean watching;
+        /** The chat message a message menu is for, kept out of the blur (#866). */
+        WeakReference<View> held = new WeakReference<>(null);
+        @Nullable GlassHeldRow heldRow;
         final List<WeakReference<View>> blurred = new ArrayList<>();
 
         void attach(View view, Sheet sheet) {
@@ -1490,6 +1618,10 @@ public final class GlassSheets {
             for (View under : under(page)) {
                 backdrop.blurView(under, radius);
                 menu.blurred.add(new WeakReference<>(under));
+                View held = menu.held.get();
+                if (menu.heldRow == null && held != null && GlassHeldRow.inside(held, under)) {
+                    menu.heldRow = GlassHeldRow.behind(held, page);
+                }
             }
             menu.blurring = true;
             if (!menu.blurred.isEmpty()) HookStatus.bound(FAMILY, menu.kind + " blurred under");
@@ -1515,6 +1647,8 @@ public final class GlassSheets {
         }
         menu.blurred.clear();
         menu.blurring = false;
+        if (menu.heldRow != null) menu.heldRow.remove();
+        menu.heldRow = null;
         Sheet sheet = menu.sheet;
         if (sheet != null && sheet.pageBlurred) {
             sheet.pageBlurred = false;

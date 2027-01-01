@@ -952,7 +952,7 @@ public final class InterfacePreferenceCategory extends ConditionalPreferenceCate
                         Settings.HIDE_FOLLOWING_STORY_COUNT));
             }
             addPreference(new TogglePreference(context, "Glass feed tabs",
-                    "Show glass behind Following, For You and the other tabs at the top of the feed.",
+                    "Show glass behind Following, For You and the other tabs at the top of the feed, and round glass behind LIVE and Search.",
                     Settings.GLASS_FEED_TABS));
             addPreference(new TogglePreference(
                     context,
@@ -1354,6 +1354,18 @@ public final class InterfacePreferenceCategory extends ConditionalPreferenceCate
                     "Glass sheets and menus",
                     "Use glass for sheets, long-press menus, message alerts and block warnings. Android 12 and up can blur the background. LIVE panels stay as they are.",
                     Settings.GLASS_SHEETS
+            ));
+            addPreference(new TogglePreference(
+                    context,
+                    "No dimming behind glass",
+                    "Keep the screen behind a glass sheet, menu or dialog as bright as it was. The blur stays. Needs Glass sheets and menus.",
+                    Settings.GLASS_NO_DIM
+            ));
+            addPreference(new TogglePreference(
+                    context,
+                    "Smoother glass blur",
+                    "Draw the blur in glass bars, buttons and sheets finer, with the colors behind the glass a little stronger. Needs Android 12 or newer and uses a bit more power.",
+                    Settings.GLASS_BLUR_SMOOTH
             ));
             addPreference(new TogglePreference(
                     context,

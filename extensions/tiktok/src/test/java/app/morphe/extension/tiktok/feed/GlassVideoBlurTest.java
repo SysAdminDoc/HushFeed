@@ -66,6 +66,22 @@ public class GlassVideoBlurTest {
         assertFalse(GlassVideoBlur.edgeFill(new Rect(0, 0, 196, 900), 1180, 1623, 8, false, 25, 113, row, into));
     }
 
+    /** #866 for photo posts: a square photo sits in the middle of a page that's empty around it. */
+    @Test public void aSquarePhotoCarriesItsLastRowsOnToTheRestOfTheSheet() {
+        android.graphics.RectF from = new android.graphics.RectF(), into = new android.graphics.RectF();
+        android.graphics.RectF photo = new android.graphics.RectF(0, -140, 1080, 940);
+        assertFalse("nothing above to fill", GlassVideoBlur.photoFill(photo, 1080, 1600, true, from, into));
+        assertTrue(GlassVideoBlur.photoFill(photo, 1080, 1600, false, from, into));
+        assertEquals(new android.graphics.RectF(0, 940, 1080, 1600), into);
+        assertEquals(new android.graphics.RectF(0, 940 - GlassVideoBlur.PHOTO_ROWS, 1080, 940), from);
+        photo.offset(0, 300);
+        assertTrue("a sheet taller than where the photo starts", GlassVideoBlur.photoFill(photo, 1080, 1600, true, from, into));
+        assertEquals(new android.graphics.RectF(0, 0, 1080, 160), into);
+        photo.set(0, -200, 1080, 1700);
+        assertFalse("a tall photo fills the sheet", GlassVideoBlur.photoFill(photo, 1080, 1600, false, from, into));
+        assertFalse("no picture yet", GlassVideoBlur.photoFill(new android.graphics.RectF(), 1080, 1600, false, from, into));
+    }
+
     @Test public void commentsReadOnlyThePictureUnderTheSheetAndDrawItOnlyThere() {
         // A 2880 by 1623 screen with the comments beside a 9:16 picture 913 wide (#854): the panel
         // showed a copy of the video stretched over all of it, where the video doesn't reach.
@@ -266,6 +282,22 @@ public class GlassVideoBlurTest {
         assertEquals("the video, where the surface cleared itself", Color.BLUE, strip.getPixel(80, 5));
         assertEquals("the caption, over the video", Color.RED, strip.getPixel(20, 15));
         assertEquals("the video, above the caption", Color.BLUE, strip.getPixel(20, 5));
+    }
+
+    /** An opened photo post paints no black of its own, and the page showed through the copy there (#866). */
+    @Test @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    public void aCopyOfTheScreenHasTheWindowsOwnColorUnderIt() {
+        View root = new View(RuntimeEnvironment.getApplication());
+        root.layout(0, 0, 40, 40);
+        Bitmap screen = Bitmap.createBitmap(40, 40, Bitmap.Config.ARGB_8888);
+        screen.eraseColor(Color.RED);
+        GlassVideoBlur.drawWindowGround(new Canvas(screen), root, new Rect(0, 0, 40, 20));
+        assertEquals("a window without a color is black", Color.BLACK, screen.getPixel(5, 5));
+        assertEquals("only under the copy", Color.RED, screen.getPixel(5, 30));
+        root.setBackgroundColor(Color.WHITE);
+        root.draw(new Canvas(Bitmap.createBitmap(40, 40, Bitmap.Config.ARGB_8888)));
+        GlassVideoBlur.drawWindowGround(new Canvas(screen), root, new Rect(0, 0, 40, 40));
+        assertEquals("the light theme's window", Color.WHITE, screen.getPixel(5, 30));
     }
 
     @Test

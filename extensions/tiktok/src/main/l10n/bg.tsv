@@ -4409,7 +4409,7 @@ Separate names with | to show them first in both lists. Other collections keep t
 Hide Create new collection	Скриване на Създаване на нова колекция
 Remove the create button from the full list and from Collections on your profile.	Премахва бутона за създаване от пълния списък и от Колекции в профила ви.
 Glass feed tabs	Стъклени раздели на канала
-Show glass behind Following, For You and the other tabs at the top of the feed.	Показва стъклен фон зад Следвани, За вас и другите раздели в горната част на канала.
+Show glass behind Following, For You and the other tabs at the top of the feed, and round glass behind LIVE and Search.	Показва стъклен фон зад Следвани, За вас и другите раздели в горната част на канала и кръгло стъкло зад LIVE и Търсене.
 Choose streak friends	Избери приятели за серията
 Saved sticker	Запазен стикер
 Choose a saved sticker for your streaks.	Избери запазен стикер за сериите си.
@@ -5083,3 +5083,9 @@ TikTok Lite gives some accounts a Save button in the right column, for watching 
 Hide the Add comment bar under videos you open from a profile, its reposts or a chat. The video keeps its size, so the strip under it stays empty. The comment button on the right still opens comments.	Скрива лентата „Добави коментар“ под видеата, които отваряш от профил, от репостовете му или от чат. Видеото запазва размера си, затова ивицата под него остава празна. Бутонът за коментари вдясно пак отваря коментарите.
 Search in place of Explore	Търсене вместо Разглеждане
 The Explore tab in the bottom bar turns into Search, and a tap opens the same page as the magnifier at the top.	Разделът Разглеждане в долната лента става Търсене, а докосване отваря същата страница като лупата горе.
+No dimming behind glass	Без затъмняване зад стъклото
+Keep the screen behind a glass sheet, menu or dialog as bright as it was. The blur stays. Needs Glass sheets and menus.	Екранът зад стъклен панел, меню или прозорец остава също толкова ярък. Размиването остава. Изисква Стъклени панели и менюта.
+Smoother glass blur	По-гладко стъклено размиване
+Draw the blur in glass bars, buttons and sheets finer, with the colors behind the glass a little stronger. Needs Android 12 or newer and uses a bit more power.	Рисува размиването в стъклените ленти, бутони и панели по-фино, с малко по-силни цветове зад стъклото. Изисква Android 12 или по-нов и харчи малко повече енергия.
+Glass progress bar	Стъклена лента за напредък
+Run the progress bar through a round strip of glass. Android 12 and up blurs the video behind it.	Лентата за напредък минава през заоблена стъклена ивица. На Android 12 и по-нов видеото зад нея се размива.

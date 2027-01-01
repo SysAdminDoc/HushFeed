@@ -46,6 +46,10 @@ Every Hushfeed release, newest first.
 * `Visit profile in the story ring menu` in Hushfeed settings > Inbox puts a way to the account's profile first in the menu you get when you hold a story circle at the top of the Inbox. Off by default (#866).
 * `Show full Activity text` reaches the Inbox list too. The Activity, New followers and System notifications rows get a second line, so "Maria and others liked your comment" isn't cut off (#717).
 * Two new switches in Hushfeed settings > Inbox for an open chat. `Hide the time lines between messages` takes out the dates and times TikTok writes in the middle of a chat, and `Hide the forward button beside messages` takes away the small arrow next to photos and videos. You can still forward by holding a message. Both start off (#758).
+* `No dimming behind glass` in Hushfeed settings > Feed screen keeps the screen behind a glass sheet, menu or dialog as bright as it was, so only the blur sets it apart. It's off by default (#866).
+* `Smoother glass blur` in Hushfeed settings > Feed screen draws the blur in glass bars, buttons and sheets finer, with the colors behind the glass a little stronger. It needs Android 12 or newer and is off by default (#866).
+* `Glass feed tabs` gives the tab names, LIVE and Search each their own piece of glass, in place of one long strip across the top (#866).
+* `Glass progress bar` in Hushfeed settings > Playback runs the progress bar through a round strip of glass, with the video blurred behind it on Android 12 and up. It's off by default (#866).
 
 ### Bug Fixes
 
@@ -81,6 +85,8 @@ Every Hushfeed release, newest first.
 * TikTok Lite no longer shows a "Playing" notification when you leave it with the video paused or from the Inbox or a profile. `Keep playing in the background` checks that something was playing first (#860).
 * `Hide Thoughts in the Inbox` takes the note bubbles off the pictures in the chat list too, once TikTok restarts. It only covered the circles in the stories tray. `Hide chat tips` holds back four more of TikTok's own notes: giving someone a nickname, holding the chat background to live react, the posts you both shared and who can message you (#758).
 * The count from `Show likes on stories` keeps the size of the counts beside feed videos. It used to shrink to fit the small space under the heart (#732).
+* With `Glass sheets and menus` on, holding a message in a chat keeps that message, sticker or photo sharp and blurs only the chat around it. The chat also blurs properly now: TikTok lays an almost solid cover over it while the menu is open, which hid the blur and looked like a plain fade (#866).
+* `Comment sheet blur` fills the whole sheet on square and landscape photo posts too, the same as on videos (#866).
 
 ### Performance Improvements
 

@@ -3828,7 +3828,7 @@ Separate names with | to show them first in both lists. Other collections keep t
 Hide Create new collection,Ẩn nút Tạo bộ sưu tập mới
 Remove the create button from the full list and from Collections on your profile.,Bỏ nút tạo khỏi danh sách đầy đủ và khỏi Bộ sưu tập trên hồ sơ của bạn.
 Glass feed tabs,Thẻ bảng tin dạng kính
-"Show glass behind Following, For You and the other tabs at the top of the feed.","Hiện nền kính sau mục Đang theo dõi, Dành cho bạn và các thẻ khác ở đầu bảng tin."
+"Show glass behind Following, For You and the other tabs at the top of the feed, and round glass behind LIVE and Search.","Hiện nền kính phía sau Đang theo dõi, Dành cho bạn và các tab khác ở đầu bảng tin, cùng kính tròn phía sau LIVE và Tìm kiếm."
 Choose streak friends,Chọn bạn để duy trì chuỗi
 Saved sticker,Nhãn dán đã lưu
 Choose a saved sticker for your streaks.,Chọn một nhãn dán đã lưu cho chuỗi của bạn.
@@ -4396,3 +4396,9 @@ Favorites in place of Save,Yêu thích thay cho Lưu
 "Hide the Add comment bar under videos you open from a profile, its reposts or a chat. The video keeps its size, so the strip under it stays empty. The comment button on the right still opens comments.","Ẩn thanh Thêm bình luận dưới các video mở từ trang cá nhân, bài đăng lại của họ hoặc cuộc trò chuyện. Video giữ nguyên kích thước nên dải bên dưới vẫn trống. Nút bình luận ở bên phải vẫn mở phần bình luận bình thường."
 Search in place of Explore,Tìm kiếm thay cho Khám phá
 "The Explore tab in the bottom bar turns into Search, and a tap opens the same page as the magnifier at the top.","Thẻ Khám phá ở thanh dưới trở thành Tìm kiếm, và một lần chạm sẽ mở cùng trang với biểu tượng kính lúp ở trên cùng."
+No dimming behind glass,Không làm tối phía sau kính
+"Keep the screen behind a glass sheet, menu or dialog as bright as it was. The blur stays. Needs Glass sheets and menus.","Màn hình phía sau bảng, menu hoặc hộp thoại kính vẫn sáng như cũ. Hiệu ứng mờ vẫn còn. Cần bật Bảng và menu dạng kính."
+Smoother glass blur,Làm mờ kính mịn hơn
+"Draw the blur in glass bars, buttons and sheets finer, with the colors behind the glass a little stronger. Needs Android 12 or newer and uses a bit more power.","Vẽ hiệu ứng mờ trong thanh, nút và bảng kính mịn hơn, màu phía sau kính đậm hơn một chút. Cần Android 12 trở lên và tốn pin hơn một chút."
+Glass progress bar,Thanh tiến trình kính
+Run the progress bar through a round strip of glass. Android 12 and up blurs the video behind it.,Thanh tiến trình chạy trong một dải kính bo tròn. Android 12 trở lên làm mờ video phía sau.

@@ -1301,6 +1301,8 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting SEEKBAR_FULL_WIDTH = new BooleanSetting("seekbar_full_width", FALSE);
     /** A larger handle and a slightly thicker line on the progress bar at rest (#90). */
     public static final BooleanSetting SEEKBAR_BIG_HANDLE = new BooleanSetting("seekbar_big_handle", FALSE);
+    /** The progress line runs through a tube of the bottom bar's glass (#866). */
+    public static final BooleanSetting GLASS_SEEKBAR = new BooleanSetting("glass_seekbar", FALSE);
     /** The progress bar glides between the player's reports, TikTok's own glide (#777). Read once per process. */
     public static final BooleanSetting SEEKBAR_SMOOTH = new BooleanSetting("seekbar_smooth", FALSE, true);
     /** A line along the bottom of a video story that can be dragged to seek (#72). */
@@ -2167,6 +2169,17 @@ public class Settings extends BaseSettings {
      * ChatGlass). TikTok lays a chat out for it as it opens; the glass itself is read on each frame.
      */
     public static final BooleanSetting GLASS_CHAT_BARS = new BooleanSetting("glass_chat_bars", FALSE);
+
+    /** Takes the dim off the screen behind a glass sheet, menu or dialog (#866). Read as each one shows. */
+    public static final BooleanSetting GLASS_NO_DIM = new BooleanSetting(
+            "glass_no_dim", FALSE, false, Setting.parent(GLASS_SHEETS));
+
+    /**
+     * Draws every glass blur at full size after its small copy is stretched, and brings its colors
+     * out a little (#866). Off, the stretched copy is what shows, which is lighter to draw (#797).
+     * Read on each draw.
+     */
+    public static final BooleanSetting GLASS_BLUR_SMOOTH = new BooleanSetting("glass_blur_smooth", FALSE);
 
     /** At 100 the comment sheet keeps TikTok's background or the glass chosen for all sheets. */
     public static final IntegerSetting COMMENT_SHEET_OPACITY =

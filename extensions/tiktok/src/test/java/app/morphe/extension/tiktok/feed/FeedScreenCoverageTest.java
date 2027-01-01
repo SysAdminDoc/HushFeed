@@ -378,6 +378,9 @@ public class FeedScreenCoverageTest {
         // sheet too, but its own comment and gift panels aren't hooked.
         // Both the bar and the sheets use the corner and opacity choices.
         put("glass_sheets", YES, YES, Reach.NO, "LIVE panels stay as they are.");
+        // LIVE's own panels get no glass, so there is no dimming or blur of ours to change there.
+        put("glass_no_dim", YES, YES, NONE);
+        put("glass_blur_smooth", YES, YES, NONE);
         put("glass_corners", YES, YES, Reach.NO, "LIVE panels stay as they are.");
         put("glass_opacity", YES, YES, Reach.NO, "LIVE panels stay as they are.");
         // An opened video keeps the feed's status bar spacer, so it goes under the bar too (#407).

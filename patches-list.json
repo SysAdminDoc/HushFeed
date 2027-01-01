@@ -9320,6 +9320,15 @@
           "values": null
         },
         {
+          "key": "glass_no_dim",
+          "title": "Default: glass no dim",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
           "key": "comment_sheet_opacity",
           "title": "Default: comment sheet opacity",
           "description": null,
@@ -9398,6 +9407,15 @@
           "required": false,
           "type": "kotlin.String",
           "default": "standard",
+          "values": null
+        },
+        {
+          "key": "glass_blur_smooth",
+          "title": "Default: glass blur smooth",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
           "values": null
         },
         {
@@ -15466,6 +15484,15 @@
         {
           "key": "seekbar_big_handle",
           "title": "Default: seekbar big handle",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "glass_seekbar",
+          "title": "Default: glass seekbar",
           "description": null,
           "required": false,
           "type": "kotlin.Boolean",

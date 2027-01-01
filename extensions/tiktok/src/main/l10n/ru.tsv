@@ -4619,7 +4619,7 @@ Separate names with | to show them first in both lists. Other collections keep t
 Hide Create new collection	Скрыть «Создать новую коллекцию»
 Remove the create button from the full list and from Collections on your profile.	Убирает кнопку создания из полного списка и из раздела «Коллекции» в вашем профиле.
 Glass feed tabs	Стеклянные вкладки ленты
-Show glass behind Following, For You and the other tabs at the top of the feed.	Стеклянный фон для вкладок «Подписки», «Рекомендации» и других вкладок вверху ленты.
+Show glass behind Following, For You and the other tabs at the top of the feed, and round glass behind LIVE and Search.	Стеклянный фон для вкладок «Подписки», «Рекомендации» и других вкладок вверху ленты и круглое стекло за LIVE и поиском.
 Choose streak friends	Выбрать друзей для серии
 Saved sticker	Сохранённый стикер
 Choose a saved sticker for your streaks.	Выберите сохранённый стикер для серий сообщений.
@@ -5341,3 +5341,9 @@ TikTok Lite gives some accounts a Save button in the right column, for watching 
 Hide the Add comment bar under videos you open from a profile, its reposts or a chat. The video keeps its size, so the strip under it stays empty. The comment button on the right still opens comments.	Скрывать строку для ввода комментария под видео, открытыми из профиля, из его репостов или из чата. Видео сохраняет размер, поэтому полоса под ним остаётся пустой. Кнопка комментариев справа по-прежнему открывает комментарии.
 Search in place of Explore	Поиск вместо «Просмотра контента»
 The Explore tab in the bottom bar turns into Search, and a tap opens the same page as the magnifier at the top.	Вкладка «Просмотр контента» на нижней панели становится поиском, и касание открывает ту же страницу, что и лупа вверху.
+No dimming behind glass	Без затемнения за стеклом
+Keep the screen behind a glass sheet, menu or dialog as bright as it was. The blur stays. Needs Glass sheets and menus.	Экран за стеклянной панелью, меню или окном остаётся таким же ярким. Размытие сохраняется. Нужны «Стеклянные панели и меню».
+Smoother glass blur	Более плавное размытие стекла
+Draw the blur in glass bars, buttons and sheets finer, with the colors behind the glass a little stronger. Needs Android 12 or newer and uses a bit more power.	Размытие в стеклянных панелях и кнопках рисуется точнее, а цвета за стеклом становятся чуть насыщеннее. Нужен Android 12 или новее, расход энергии немного больше.
+Glass progress bar	Стеклянная полоса прогресса
+Run the progress bar through a round strip of glass. Android 12 and up blurs the video behind it.	Полоса прогресса проходит через скруглённую полоску стекла. На Android 12 и новее видео за ней размывается.

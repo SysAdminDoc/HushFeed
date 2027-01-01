@@ -485,6 +485,13 @@ public final class PlaybackPreferenceCategory extends ConditionalPreferenceCateg
                             + "easier to see where you are.",
                     Settings.SEEKBAR_BIG_HANDLE
             ));
+            addPreference(new TogglePreference(
+                    context,
+                    "Glass progress bar",
+                    "Run the progress bar through a round strip of glass. Android 12 and up blurs "
+                            + "the video behind it.",
+                    Settings.GLASS_SEEKBAR
+            ));
         }
         if (SettingsStatus.showSeekbarEnabled && SettingsStatus.seekbarSmoothEnabled) {
             addPreference(new TogglePreference(

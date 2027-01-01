@@ -4555,7 +4555,7 @@ Separate names with | to show them first in both lists. Other collections keep t
 Hide Create new collection	Ukryj Utwórz nową kolekcję
 Remove the create button from the full list and from Collections on your profile.	Usuń przycisk tworzenia z pełnej listy i z Kolekcji na twoim profilu.
 Glass feed tabs	Szklane karty kanału
-Show glass behind Following, For You and the other tabs at the top of the feed.	Pokazuj szkło za Obserwowanymi, Dla Ciebie i innymi kartami u góry kanału.
+Show glass behind Following, For You and the other tabs at the top of the feed, and round glass behind LIVE and Search.	Pokazuj szkło za Obserwowanymi, Dla Ciebie i innymi kartami u góry kanału oraz okrągłe szkło za LIVE i Szukaj.
 Choose streak friends	Wybierz znajomych do serii
 Saved sticker	Zapisana naklejka
 Choose a saved sticker for your streaks.	Wybierz zapisaną naklejkę do swoich serii.
@@ -5237,3 +5237,9 @@ TikTok Lite gives some accounts a Save button in the right column, for watching 
 Hide the Add comment bar under videos you open from a profile, its reposts or a chat. The video keeps its size, so the strip under it stays empty. The comment button on the right still opens comments.	Ukryj pasek Dodaj komentarz pod filmami otwieranymi z profilu, jego repostów lub czatu. Film zachowuje swój rozmiar, więc pasek miejsca pod nim zostaje pusty. Przycisk komentarzy po prawej nadal otwiera komentarze.
 Search in place of Explore	Szukaj zamiast Eksploruj
 The Explore tab in the bottom bar turns into Search, and a tap opens the same page as the magnifier at the top.	Karta Eksploruj na dolnym pasku zmienia się w Szukaj, a dotknięcie otwiera tę samą stronę co lupa u góry.
+No dimming behind glass	Bez przyciemniania za szkłem
+Keep the screen behind a glass sheet, menu or dialog as bright as it was. The blur stays. Needs Glass sheets and menus.	Ekran za szklanym panelem, menu lub oknem pozostaje tak jasny jak wcześniej. Rozmycie zostaje. Wymaga opcji Szklane panele i menu.
+Smoother glass blur	Gładsze rozmycie szkła
+Draw the blur in glass bars, buttons and sheets finer, with the colors behind the glass a little stronger. Needs Android 12 or newer and uses a bit more power.	Rysuje rozmycie w szklanych paskach, przyciskach i panelach dokładniej, a kolory za szkłem są nieco mocniejsze. Wymaga Androida 12 lub nowszego i zużywa trochę więcej energii.
+Glass progress bar	Szklany pasek postępu
+Run the progress bar through a round strip of glass. Android 12 and up blurs the video behind it.	Pasek postępu biegnie przez zaokrąglony pasek szkła. Android 12 i nowszy rozmywa film za nim.

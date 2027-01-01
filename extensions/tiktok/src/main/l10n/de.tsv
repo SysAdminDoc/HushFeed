@@ -4409,7 +4409,7 @@ Separate names with | to show them first in both lists. Other collections keep t
 Hide Create new collection	Neue Sammlung erstellen ausblenden
 Remove the create button from the full list and from Collections on your profile.	Entfernt die Schaltfläche zum Erstellen aus der vollständigen Liste und aus Sammlungen in deinem Profil.
 Glass feed tabs	Feed-Tabs in Glasoptik
-Show glass behind Following, For You and the other tabs at the top of the feed.	Zeige Glas hinter Gefolgt, Für dich und den weiteren Tabs oben im Feed.
+Show glass behind Following, For You and the other tabs at the top of the feed, and round glass behind LIVE and Search.	Zeige Glas hinter Gefolgt, Für dich und den weiteren Tabs oben im Feed und rundes Glas hinter LIVE und Suche.
 Choose streak friends	Freunde für deine Serie auswählen
 Saved sticker	Gespeicherter Sticker
 Choose a saved sticker for your streaks.	Wähle einen gespeicherten Sticker für deine Serien.
@@ -5083,3 +5083,9 @@ TikTok Lite gives some accounts a Save button in the right column, for watching 
 Hide the Add comment bar under videos you open from a profile, its reposts or a chat. The video keeps its size, so the strip under it stays empty. The comment button on the right still opens comments.	Blende die Kommentarleiste unter Videos aus, die du über ein Profil, dessen Reposts oder einen Chat öffnest. Das Video behält seine Größe, der Streifen darunter bleibt also leer. Die Kommentar-Schaltfläche rechts öffnet die Kommentare weiterhin.
 Search in place of Explore	Suche statt Erkunden
 The Explore tab in the bottom bar turns into Search, and a tap opens the same page as the magnifier at the top.	Der Tab Erkunden in der unteren Leiste wird zur Suche, und ein Tipp öffnet dieselbe Seite wie die Lupe oben.
+No dimming behind glass	Kein Abdunkeln hinter Glas
+Keep the screen behind a glass sheet, menu or dialog as bright as it was. The blur stays. Needs Glass sheets and menus.	Der Bildschirm hinter einem Glas-Panel, -Menü oder -Dialog bleibt so hell wie zuvor. Die Unschärfe bleibt. Braucht Glas-Panels und -Menüs.
+Smoother glass blur	Weichere Glasunschärfe
+Draw the blur in glass bars, buttons and sheets finer, with the colors behind the glass a little stronger. Needs Android 12 or newer and uses a bit more power.	Zeichnet die Unschärfe in Glasleisten, -Buttons und -Panels feiner und die Farben hinter dem Glas etwas kräftiger. Braucht Android 12 oder neuer und etwas mehr Strom.
+Glass progress bar	Glas-Fortschrittsbalken
+Run the progress bar through a round strip of glass. Android 12 and up blurs the video behind it.	Der Fortschrittsbalken läuft durch einen runden Glasstreifen. Ab Android 12 wird das Video dahinter weichgezeichnet.

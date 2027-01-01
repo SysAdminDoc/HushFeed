@@ -4406,7 +4406,7 @@ Separate names with | to show them first in both lists. Other collections keep t
 Hide Create new collection	Yeni koleksiyon oluştur düğmesini gizle
 Remove the create button from the full list and from Collections on your profile.	Oluşturma düğmesini tam listeden ve profilindeki Koleksiyonlardan kaldırır.
 Glass feed tabs	Cam görünümlü akış sekmeleri
-Show glass behind Following, For You and the other tabs at the top of the feed.	Akışın üstündeki Takip Edilenler, Sizin İçin ve diğer sekmelere cam arka plan ekler.
+Show glass behind Following, For You and the other tabs at the top of the feed, and round glass behind LIVE and Search.	Akışın üstündeki Takip Edilenler, Sizin İçin ve diğer sekmelere cam arka plan, LIVE ve Ara'nın arkasına yuvarlak cam ekler.
 Choose streak friends	Seri arkadaşlarını seç
 Saved sticker	Kaydedilen çıkartma
 Choose a saved sticker for your streaks.	Serilerin için kayıtlı bir çıkartma seç.
@@ -5080,3 +5080,9 @@ TikTok Lite gives some accounts a Save button in the right column, for watching 
 Hide the Add comment bar under videos you open from a profile, its reposts or a chat. The video keeps its size, so the strip under it stays empty. The comment button on the right still opens comments.	Bir profilden, onun yeniden paylaşımlarından veya bir sohbetten açtığın videoların altındaki yorum yazma çubuğunu gizle. Video boyutunu korur, bu yüzden altındaki şerit boş kalır. Sağdaki yorum düğmesi yorumları açmaya devam eder.
 Search in place of Explore	Keşfet yerine Arama
 The Explore tab in the bottom bar turns into Search, and a tap opens the same page as the magnifier at the top.	Alt çubuktaki Keşfet sekmesi Arama olur ve dokunduğunda üstteki büyüteçle aynı sayfa açılır.
+No dimming behind glass	Camın arkasında karartma yok
+Keep the screen behind a glass sheet, menu or dialog as bright as it was. The blur stays. Needs Glass sheets and menus.	Cam panelin, menünün veya pencerenin arkasındaki ekran eskisi kadar parlak kalır. Bulanıklık kalır. Cam paneller ve menüler gerekir.
+Smoother glass blur	Daha yumuşak cam bulanıklığı
+Draw the blur in glass bars, buttons and sheets finer, with the colors behind the glass a little stronger. Needs Android 12 or newer and uses a bit more power.	Cam çubuklardaki, düğmelerdeki ve panellerdeki bulanıklığı daha ince çizer, camın arkasındaki renkleri biraz güçlendirir. Android 12 veya sonrası gerekir ve biraz daha fazla güç harcar.
+Glass progress bar	Cam ilerleme çubuğu
+Run the progress bar through a round strip of glass. Android 12 and up blurs the video behind it.	İlerleme çubuğu yuvarlak bir cam şeridin içinden geçer. Android 12 ve sonrası arkasındaki videoyu bulanıklaştırır.

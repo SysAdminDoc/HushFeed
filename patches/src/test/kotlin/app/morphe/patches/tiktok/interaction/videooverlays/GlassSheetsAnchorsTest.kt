@@ -169,6 +169,68 @@ class GlassSheetsAnchorsTest {
         }
     }
 
+    /**
+     * The chat's hold menu and the photo page (#866), on the real code: the held message is handed
+     * over on the branch that leaves it in the list, both covers over the chat go through the
+     * extension, and the photo's holder names the method that says where its picture is.
+     */
+    @Test
+    fun `the held message, its covers and the photo's place reach the extension`() {
+        Fixtures.forEachDeclared { apk ->
+            val version = Fixtures.versionOf(apk)
+            val dex = Fixtures.dexContainer(apk, Opcodes.getDefault())
+            val all = dex.dexEntryNames.flatMap { dex.getEntry(it)!!.dexFile.classes }.associateBy { it.type }
+            val touched = mutableMapOf<String, MutableClass>()
+            val inline = all.values.firstNotNullOf { owner ->
+                owner.methods.firstOrNull { InlineMessageMenuFingerprint.takes(it, owner) }
+            }
+            val hookedInline = MutableMethod(inline)
+            hookAdditionalGlass(hookedInline) { type ->
+                all[type]?.let { touched.getOrPut(type) { MutableClass(it) } }
+            }
+            val first = hookedInline.implementation!!.instructions.first()
+            assertCall("$version: inline menu", first, "messageMenuShown",
+                listOf("Landroid/view/View;", "Landroid/view/View;"),
+                inline.implementation!!.registerCount - 5, 2)
+
+            val calls = touched.values.flatMap { it.methods }.flatMap { method ->
+                method.implementation?.instructions.orEmpty()
+                    .mapNotNull { it.getReference<MethodReference>() }
+                    .filter { it.definingClass == GLASS_SHEETS_EXTENSION }.map { method to it.name }
+            }
+            fun count(name: String) = calls.count { it.second == name }
+            assertEquals("$version: held message", 1, count("messageHeld"))
+            assertEquals("$version: the menu's cover and both ends of the list's", 3, count("heldDim"))
+            assertEquals("$version: photo", listOf(1, 1, 1),
+                listOf("photoBound", "photoPictureFrom", "photoHeldBy").map(::count))
+
+            val shown = calls.single { it.second == "messageHeld" }.first
+            val code = shown.implementation!!.instructions.toList()
+            val held = code.indexOfFirst { it.getReference<MethodReference>()?.name == "messageHeld" }
+            assertTrue("$version: the popup is known first",
+                code.indexOfFirst { it.getReference<MethodReference>()?.name == "popupShown" } in 0 until held)
+            for ((method, _) in calls.filter { it.second == "heldDim" }) {
+                val body = method.implementation!!.instructions.toList()
+                body.indices.filter { body[it].getReference<MethodReference>()?.name == "heldDim" }.forEach {
+                    assertEquals(Opcode.MOVE_RESULT, body[it + 1].opcode)
+                    assertEquals((body[it] as RegisterRangeInstruction).startRegister,
+                        (body[it + 1] as OneRegisterInstruction).registerA)
+                }
+            }
+
+            val holder = touched.values.single { owner -> owner.methods.any { m -> calls.any { it.first === m && it.second == "photoBound" } } }
+            val picture = photoPictureMethod(holder)!!
+            // The holders of real photos answer it from the image itself.
+            assertTrue("$version: $picture", all.values.any { owner ->
+                owner.superclass == holder.type && owner.methods.any { method ->
+                    method.name == picture && method.implementation!!.instructions.any {
+                        it.getReference<MethodReference>()?.name == "getLocationInWindow"
+                    }
+                }
+            })
+        }
+    }
+
     private fun sample(body: String): MutableMethod = MutableMethod(
         ImmutableMethod(
             "LX/Wrap;", "action", emptyList(), "V", AccessFlags.PUBLIC.value,

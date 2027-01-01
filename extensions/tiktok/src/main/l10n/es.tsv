@@ -4406,7 +4406,7 @@ Separate names with | to show them first in both lists. Other collections keep t
 Hide Create new collection	Ocultar Crear una colección nueva
 Remove the create button from the full list and from Collections on your profile.	Quita el botón de creación de la lista completa y de Colecciones en tu perfil.
 Glass feed tabs	Pestañas de cristal
-Show glass behind Following, For You and the other tabs at the top of the feed.	Usa un fondo de cristal en Siguiendo, Para ti y las demás pestañas de la parte superior.
+Show glass behind Following, For You and the other tabs at the top of the feed, and round glass behind LIVE and Search.	Usa un fondo de cristal en Siguiendo, Para ti y las demás pestañas de la parte superior, y cristal redondo detrás de LIVE y Buscar.
 Choose streak friends	Elegir amigos para la racha
 Saved sticker	Sticker guardado
 Choose a saved sticker for your streaks.	Elige un sticker guardado para tus rachas.
@@ -5080,3 +5080,9 @@ TikTok Lite gives some accounts a Save button in the right column, for watching 
 Hide the Add comment bar under videos you open from a profile, its reposts or a chat. The video keeps its size, so the strip under it stays empty. The comment button on the right still opens comments.	Oculta la barra para escribir un comentario bajo los videos que abres desde un perfil, sus reposts o un chat. El video mantiene su tamaño, así que la franja de abajo queda vacía. El botón de comentarios de la derecha sigue abriendo los comentarios.
 Search in place of Explore	Búsqueda en lugar de Explora
 The Explore tab in the bottom bar turns into Search, and a tap opens the same page as the magnifier at the top.	La pestaña Explora de la barra inferior pasa a ser Búsqueda, y un toque abre la misma página que la lupa de arriba.
+No dimming behind glass	Sin oscurecer detrás del cristal
+Keep the screen behind a glass sheet, menu or dialog as bright as it was. The blur stays. Needs Glass sheets and menus.	La pantalla detrás de un panel, menú o cuadro de cristal sigue igual de clara. El desenfoque se mantiene. Necesita Paneles y menús de cristal.
+Smoother glass blur	Desenfoque de cristal más suave
+Draw the blur in glass bars, buttons and sheets finer, with the colors behind the glass a little stronger. Needs Android 12 or newer and uses a bit more power.	Dibuja con más detalle el desenfoque en las barras, los botones y los paneles de cristal, con los colores de detrás un poco más vivos. Necesita Android 12 o posterior y gasta algo más de batería.
+Glass progress bar	Barra de progreso de cristal
+Run the progress bar through a round strip of glass. Android 12 and up blurs the video behind it.	La barra de progreso pasa por una tira de cristal redondeada. En Android 12 y posteriores se desenfoca el vídeo que hay detrás.

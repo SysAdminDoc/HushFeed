@@ -152,7 +152,12 @@ final class GlassRefraction {
     @android.annotation.TargetApi(33)
     private static RenderEffect drawnWith(RuntimeShader shader, boolean bend) {
         RenderEffect soft = RenderEffect.createRuntimeShaderEffect(shader, "content");
-        if (!bend) return soft;
+        return bend ? lifted(soft) : soft;
+    }
+
+    /** {@code soft} with its colors brought out, as glass does to what's behind it. */
+    @android.annotation.TargetApi(31)
+    static RenderEffect lifted(RenderEffect soft) {
         ColorMatrix lift = new ColorMatrix();
         lift.setSaturation(SATURATION);
         return RenderEffect.createColorFilterEffect(new ColorMatrixColorFilter(lift), soft);

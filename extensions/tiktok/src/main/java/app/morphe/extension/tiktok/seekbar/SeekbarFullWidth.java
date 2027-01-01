@@ -173,7 +173,7 @@ final class SeekbarFullWidth {
 
     /** The frame holding the seek bar: the row's first child that isn't the time label. */
     @Nullable
-    private static View frameOf(LinearLayout row) {
+    static View frameOf(LinearLayout row) {
         for (int i = 0; i < row.getChildCount(); i++) {
             View child = row.getChildAt(i);
             if (!(child instanceof SeekbarTimeLabel)) return child;

@@ -4406,7 +4406,7 @@ Separate names with | to show them first in both lists. Other collections keep t
 Hide Create new collection	Yeni kolleksiya yarat düyməsini gizlət
 Remove the create button from the full list and from Collections on your profile.	Yaratma düyməsini tam siyahıdan və profilindəki Kolleksiyalardan sil.
 Glass feed tabs	Şüşə lent nişanları
-Show glass behind Following, For You and the other tabs at the top of the feed.	Lentin yuxarısında İzlənilənlər, Sizin üçün və digər nişanların fonunu şüşə kimi göstər.
+Show glass behind Following, For You and the other tabs at the top of the feed, and round glass behind LIVE and Search.	Lentin yuxarısında İzlənilənlər, Sizin üçün və digər nişanların fonunu şüşə kimi, LIVE və Axtarışın fonunu isə dairəvi şüşə kimi göstər.
 Choose streak friends	Seriya üçün dost seç
 Saved sticker	Yadda saxlanmış stiker
 Choose a saved sticker for your streaks.	Seriyalar üçün yadda saxlanmış stiker seç.
@@ -5080,3 +5080,9 @@ TikTok Lite gives some accounts a Save button in the right column, for watching 
 Hide the Add comment bar under videos you open from a profile, its reposts or a chat. The video keeps its size, so the strip under it stays empty. The comment button on the right still opens comments.	Profildən, onun təkrar paylaşımlarından və ya söhbətdən açdığınız videoların altındakı şərh yazma panelini gizlədin. Video ölçüsünü saxlayır, ona görə altındakı zolaq boş qalır. Sağdakı şərh düyməsi yenə də şərhləri açır.
 Search in place of Explore	Araşdırın yerinə Axtarış
 The Explore tab in the bottom bar turns into Search, and a tap opens the same page as the magnifier at the top.	Alt paneldəki Araşdırın nişanı Axtarışa çevrilir və toxunuş yuxarıdakı böyüdücü şüşə ilə eyni səhifəni açır.
+No dimming behind glass	Şüşənin arxasında qaralma olmasın
+Keep the screen behind a glass sheet, menu or dialog as bright as it was. The blur stays. Needs Glass sheets and menus.	Şüşə panelin, menyunun və ya pəncərənin arxasındakı ekran əvvəlki parlaqlığında qalır. Bulanıqlıq qalır. Şüşə panellər və menyular aktiv olmalıdır.
+Smoother glass blur	Daha hamar şüşə bulanıqlığı
+Draw the blur in glass bars, buttons and sheets finer, with the colors behind the glass a little stronger. Needs Android 12 or newer and uses a bit more power.	Şüşə zolaqlarda, düymələrdə və panellərdə bulanıqlığı daha incə çəkir, şüşənin arxasındakı rəngləri bir az gücləndirir. Android 12 və ya daha yenisi lazımdır, bir az çox enerji işlədir.
+Glass progress bar	Şüşə irəliləyiş zolağı
+Run the progress bar through a round strip of glass. Android 12 and up blurs the video behind it.	İrəliləyiş zolağı dairəvi şüşə zolağın içindən keçir. Android 12 və daha yenisi arxasındakı videonu bulanıqlaşdırır.

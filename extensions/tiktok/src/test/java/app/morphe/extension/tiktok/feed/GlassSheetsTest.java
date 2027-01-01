@@ -19,16 +19,22 @@ import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.PixelFormat;
 import android.graphics.Rect;
+import android.graphics.RectF;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Looper;
+import android.os.SystemClock;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
+import android.widget.AbsListView;
+import android.widget.BaseAdapter;
 import android.widget.FrameLayout;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.ListView;
 import android.widget.PopupWindow;
 import app.morphe.extension.shared.diagnostics.HookStatus;
 import app.morphe.extension.tiktok.SettingsContextRule;
@@ -105,6 +111,7 @@ public class GlassSheetsTest {
         SettingsStatus.videoOverlaysEnabled = oldOverlays;
         Settings.COMMENT_SHEET_OPACITY.resetToDefault();
         Settings.GLASS_SHEETS.save(false);
+        Settings.GLASS_NO_DIM.resetToDefault();
         Settings.GLASS_OPACITY.save("standard");
         Settings.GLASS_CORNERS.save("round");
         GlassSheets.resetForTests();
@@ -570,6 +577,187 @@ public class GlassSheetsTest {
         }
     }
 
+    /** A chat's list with two messages in it, under a top bar. */
+    private static ListView chat(Activity activity, LinearLayout screen) {
+        ListView chat = new ListView(activity);
+        chat.setTag("chat");
+        chat.setAdapter(new BaseAdapter() {
+            @Override public int getCount() {
+                return 2;
+            }
+
+            @Override public Object getItem(int position) {
+                return position;
+            }
+
+            @Override public long getItemId(int position) {
+                return position;
+            }
+
+            @Override public View getView(int position, View old, ViewGroup parent) {
+                FrameLayout row = new FrameLayout(activity);
+                row.setLayoutParams(new AbsListView.LayoutParams(-1, 60));
+                View bubble = new View(activity);
+                bubble.setTag("bubble " + position);
+                bubble.setBackground(new ColorDrawable(position == 0 ? Color.RED : Color.BLUE));
+                row.addView(bubble, new FrameLayout.LayoutParams(80, 60));
+                return row;
+            }
+        });
+        screen.setOrientation(LinearLayout.VERTICAL);
+        screen.addView(new View(activity), new LinearLayout.LayoutParams(-1, 40));
+        screen.addView(chat, new LinearLayout.LayoutParams(-1, 200));
+        return chat;
+    }
+
+    private static Bitmap drawn(View view, Drawable drawable) {
+        Bitmap picture = Bitmap.createBitmap(view.getWidth(), view.getHeight(), Bitmap.Config.ARGB_8888);
+        drawable.draw(new Canvas(picture));
+        return picture;
+    }
+
+    /** #866: holding a message blurred that message with the rest of the chat. */
+    @Test public void theHeldMessageStaysSharpOverTheBlurredChat() {
+        Settings.GLASS_SHEETS.save(true);
+        try (var owner = Robolectric.buildActivity(Activity.class).setup().visible()) {
+            Activity activity = owner.get();
+            LinearLayout screen = new LinearLayout(activity);
+            ListView chat = chat(activity, screen);
+            activity.setContentView(screen);
+            settle(screen);
+            View held = chat.findViewWithTag("bubble 1");
+            ViewGroup content = activity.findViewById(android.R.id.content);
+            assertSame("TikTok hands over the bubble, and its row is what's drawn",
+                    held.getParent(), GlassHeldRow.rowOf(held));
+            assertNull("not in the blurred view", GlassHeldRow.over(new View(activity), content));
+
+            GlassHeldRow row = GlassHeldRow.over(held, content);
+            assertNotNull(row);
+            ViewGroup host = (ViewGroup) content.getParent();
+            Rect at = GlassVideoBlur.boundsInWindow(held);
+            Bitmap picture = drawn(host, row);
+            assertEquals(Color.BLUE, picture.getPixel(at.left + 10, at.top + 30));
+            assertEquals("only the held row", 0, picture.getPixel(at.left + 10, at.top - 30));
+
+            // TikTok slides the row up to make room, and the list still cuts it off at its top.
+            View slid = (View) held.getParent();
+            slid.setTranslationY(-80f);
+            Rect list = GlassVideoBlur.boundsInWindow(chat);
+            picture = drawn(host, row);
+            assertEquals(Color.BLUE, picture.getPixel(at.left + 10, list.top + 5));
+            assertEquals(0, picture.getPixel(at.left + 10, list.top - 5));
+            slid.setAlpha(0f);
+            assertEquals(0, drawn(host, row).getPixel(at.left + 10, list.top + 5));
+            row.remove();
+        }
+    }
+
+    @Test public void theChatsMenuKeepsItsMessageOutOfTheBlurOnlyWhileItsUp() {
+        Settings.GLASS_SHEETS.save(true);
+        try (var owner = Robolectric.buildActivity(Activity.class).setup().visible()) {
+            Activity activity = owner.get();
+            FrameLayout root = new FrameLayout(activity);
+            LinearLayout screen = new LinearLayout(activity);
+            ListView chat = chat(activity, screen);
+            screen.setTag("chat");
+            root.addView(screen, new FrameLayout.LayoutParams(-1, -1));
+            // The one that sits in the chat's own window: a clear cover with the panels in it.
+            FrameLayout menu = new FrameLayout(activity);
+            menu.addView(block(activity, "actions", 100, 100, Color.BLACK), new FrameLayout.LayoutParams(100, 100));
+            root.addView(menu, new FrameLayout.LayoutParams(-1, -1));
+            activity.setContentView(root);
+            settle(root);
+            GlassSheets.messageMenuShown(menu, chat.findViewWithTag("bubble 0"));
+            settle(root);
+            root.getViewTreeObserver().dispatchOnPreDraw();
+            assertTrue(backdrop.calls.toString(), backdrop.calls.contains("view chat on"));
+            assertTrue("under the menu's panels", menu.getBackground() instanceof GlassHeldRow);
+            menu.setVisibility(View.GONE);
+            root.getViewTreeObserver().dispatchOnPreDraw();
+            assertTrue(backdrop.calls.toString(), backdrop.calls.contains("view chat off"));
+            assertNull(menu.getBackground());
+
+            View content = activity.findViewById(android.R.id.content);
+            View body = block(activity, "menu", 100, 100, Color.BLACK);
+            PopupWindow popup = new PopupWindow(body, 100, 100);
+            popup.showAtLocation(content, Gravity.CENTER, 0, 0);
+            GlassSheets.popupShown(popup);
+            GlassSheets.messageHeld(chat.findViewWithTag("bubble 1"));
+            settle(body);
+            GlassSheets.Behind behind = GlassSheets.sheetAt(body).behind;
+            assertTrue(behind.on);
+            assertNotNull(behind.heldRow());
+            popup.dismiss();
+            idle();
+            assertNull(behind.heldRow());
+        }
+    }
+
+    /** TikTok covers the chat at 85% while the menu is up, which hid the blur under it (#866). */
+    @Test @Config(sdk = {30, 33}) public void tikTokCoversTheBlurredChatOnlyALittle() {
+        boolean blurs = android.os.Build.VERSION.SDK_INT >= 31;
+        assertEquals("TikTok's own with the switch off", 0.85f, GlassSheets.heldDim(0.85f), 0f);
+        Settings.GLASS_SHEETS.save(true);
+        assertEquals(blurs ? GlassSheets.DIM_OVER_BLUR : 0.85f, GlassSheets.heldDim(0.85f), 0f);
+        assertEquals("the closing end of the fade", 0f, GlassSheets.heldDim(0f), 0f);
+        Settings.GLASS_NO_DIM.save(true);
+        assertEquals(blurs ? 0f : 0.85f, GlassSheets.heldDim(0.85f), 0f);
+        Settings.GLASS_SHEETS.save(false);
+        assertEquals("it needs the glass", 0.85f, GlassSheets.heldDim(0.85f), 0f);
+    }
+
+    /** Stands in for TikTok's photo holder. */
+    public static final class Holder {
+        final ImageView image;
+
+        Holder(ImageView image) {
+            this.image = image;
+        }
+
+        public ImageView getImageView() {
+            return image;
+        }
+
+        /** The picture's place in the window with no scaling in it, as TikTok's answers. */
+        public RectF Q7() {
+            int[] corner = new int[2];
+            image.getLocationInWindow(corner);
+            RectF picture = new RectF(0, 100, 200, 300);
+            picture.offset(corner[0], corner[1]);
+            return picture;
+        }
+    }
+
+    @Test public void theHolderSaysWhereASquarePhotoIsOnItsPage() {
+        try (var owner = Robolectric.buildActivity(Activity.class).setup().visible()) {
+            Activity activity = owner.get();
+            FrameLayout root = new FrameLayout(activity);
+            FrameLayout page = new FrameLayout(activity);
+            ImageView image = new ImageView(activity);
+            page.addView(image, new FrameLayout.LayoutParams(-1, -1));
+            root.addView(page, new FrameLayout.LayoutParams(200, 400));
+            activity.setContentView(root);
+            settle(root);
+            Rect at = GlassVideoBlur.boundsInWindow(page);
+            RectF picture = new RectF();
+            GlassSheets.photoBound(page);
+            assertFalse("no holder yet", GlassSheets.pictureOn(page, picture));
+            Holder holder = new Holder(image);
+            GlassSheets.photoPictureFrom("Q7");
+            GlassSheets.photoHeldBy(holder);
+            assertTrue(GlassSheets.pictureOn(page, picture));
+            assertEquals(new RectF(at.left, at.top + 100, at.left + 200, at.top + 300), picture);
+            page.setPivotX(0f);
+            page.setPivotY(0f);
+            page.setScaleX(0.5f);
+            page.setScaleY(0.5f);
+            assertTrue(GlassSheets.pictureOn(page, picture));
+            assertEquals(new RectF(at.left, at.top + 50, at.left + 100, at.top + 150), picture);
+            GlassSheets.photoPictureFrom("gone");
+            assertFalse("a holder without the method is left alone", GlassSheets.pictureOn(page, picture));
+        }
+    }
+
     @Test public void messageBannerAndInlineLongPressUseTheirOwnSurfaces() {
         Settings.GLASS_SHEETS.save(true);
         try (var owner = Robolectric.buildActivity(Activity.class).setup().visible()) {
@@ -587,7 +775,7 @@ public class GlassSheetsTest {
             assertTrue(banner.getBackground() instanceof GlassSheets.GlassColor);
             assertFalse(chat.getBackground() instanceof GlassSheets.GlassColor);
             assertTrue("the notification blurred the entire chat", backdrop.calls.isEmpty());
-            GlassSheets.messageMenuShown(menu);
+            GlassSheets.messageMenuShown(menu, null);
             settle(root);
             root.getViewTreeObserver().dispatchOnPreDraw();
             assertTrue(menu.getBackground() instanceof GlassSheets.GlassColor);
@@ -831,6 +1019,28 @@ public class GlassSheetsTest {
             decor.requestLayout();
             settle(decor);
             assertSame("one copy, its blur grown", copy, screenCopy(activity));
+
+            // A photo post keeps an idle player, and reading it failed until the copy gave up and
+            // the page showed through the holes in it (#866).
+            int[] looks = {0};
+            GlassVideoBlur.Finder finder = GlassVideoBlur.finder;
+            GlassVideoBlur.finder = bar -> {
+                looks[0]++;
+                return null;
+            };
+            try {
+                copy.draw(new Canvas(Bitmap.createBitmap(320, 470, Bitmap.Config.ARGB_8888)));
+                copy.blur.step(SystemClock.uptimeMillis() + 10_000);
+                assertEquals("a page without photos is searched for its video", 1, looks[0]);
+                View page = new View(activity);
+                activity.setContentView(page);
+                settle(activity.getWindow().getDecorView());
+                GlassSheets.photoBound(page);
+                copy.blur.step(SystemClock.uptimeMillis() + 20_000);
+                assertEquals("a photo post has none to look for", 1, looks[0]);
+            } finally {
+                GlassVideoBlur.finder = finder;
+            }
             assertEquals(40f, copy.blur.screenBlurDp(), 0.01f);
 
             share.dismiss();
@@ -982,6 +1192,22 @@ public class GlassSheetsTest {
         GlassSheets.tuxSheetShown(menu);
         settle(menu.getWindow().getDecorView());
         assertTrue(backdrop.calls.toString(), backdrop.calls.contains("behind 24"));
+        assertEquals(GlassSheets.DIM_OVER_BLUR, menu.getWindow().getAttributes().dimAmount, 0.001f);
+
+        // No dimming behind glass (#866) takes the rest off, with the phone's blur or without one.
+        Settings.GLASS_NO_DIM.save(true);
+        menu.getWindow().getDecorView().requestLayout();
+        settle(menu.getWindow().getDecorView());
+        assertEquals(0f, menu.getWindow().getAttributes().dimAmount, 0f);
+        Dialog bright = new Dialog(activity);
+        bright.setContentView(new View(activity));
+        bright.getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_DIM_BEHIND);
+        bright.getWindow().setDimAmount(0.6f);
+        GlassSheets.ownDialog(bright.getWindow(), Color.rgb(30, 30, 46));
+        assertEquals(0f, bright.getWindow().getAttributes().dimAmount, 0f);
+        Settings.GLASS_NO_DIM.save(false);
+        menu.getWindow().getDecorView().requestLayout();
+        settle(menu.getWindow().getDecorView());
         assertEquals(GlassSheets.DIM_OVER_BLUR, menu.getWindow().getAttributes().dimAmount, 0.001f);
 
         Settings.GLASS_SHEETS.save(false);

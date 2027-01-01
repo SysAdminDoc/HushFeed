@@ -6,6 +6,7 @@ import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
+import static org.robolectric.Shadows.shadowOf;
 
 import android.app.Activity;
 import android.graphics.Bitmap;
@@ -15,8 +16,14 @@ import android.graphics.Rect;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
+import android.os.Looper;
+import android.view.Gravity;
 import android.view.View;
 import android.widget.FrameLayout;
+import android.widget.HorizontalScrollView;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.TextView;
 
 import app.morphe.extension.shared.Utils;
 import app.morphe.extension.shared.settings.PausedProcess;
@@ -117,6 +124,78 @@ public class StoriesPillGlassTest {
         assertTrue(StoriesPillGlass.wanted());
         PausedProcess.set(true);
         assertFalse("Pause Hushfeed turns it off", StoriesPillGlass.wanted());
+    }
+
+    private static View button(Activity activity, int size) {
+        ImageView icon = new ImageView(activity);
+        icon.setImageDrawable(new ColorDrawable(Color.WHITE));
+        icon.setLayoutParams(new FrameLayout.LayoutParams(size, size));
+        return icon;
+    }
+
+    /** #866: one pane ran behind the tabs, LIVE and Search alike, as wide as the screen. */
+    @Test public void theTabsLiveAndSearchEachGetTheirOwnPane() {
+        try (var controller = Robolectric.buildActivity(Activity.class).setup().visible()) {
+            Activity activity = controller.get();
+            FrameLayout bar = new FrameLayout(activity);
+            FrameLayout start = new FrameLayout(activity);
+            View live = button(activity, 40);
+            start.addView(live);
+            LinearLayout names = new LinearLayout(activity);
+            for (String name : new String[]{"Following", "For You"}) {
+                TextView tab = new TextView(activity);
+                tab.setText(name);
+                names.addView(tab, new LinearLayout.LayoutParams(60, 40));
+            }
+            HorizontalScrollView tabs = new HorizontalScrollView(activity);
+            tabs.addView(names);
+            FrameLayout end = new FrameLayout(activity);
+            View search = button(activity, 40);
+            end.addView(search);
+            bar.addView(tabs, new FrameLayout.LayoutParams(120, 40, Gravity.CENTER));
+            bar.addView(start, new FrameLayout.LayoutParams(40, 40, Gravity.LEFT));
+            bar.addView(end, new FrameLayout.LayoutParams(40, 40, Gravity.RIGHT));
+            FrameLayout root = new FrameLayout(activity);
+            root.addView(bar, new FrameLayout.LayoutParams(320, 40));
+            activity.setContentView(root);
+            shadowOf(Looper.getMainLooper()).idle();
+
+            assertEquals(List.of(new Rect(2, 2, 38, 38), new Rect(86, 2, 234, 38), new Rect(282, 2, 318, 38)),
+                    GlassTopBar.panes(bar, 1f));
+            // Hide the LIVE button, or a tab with no Search on it: that pane goes with the button.
+            live.setVisibility(View.GONE);
+            assertEquals(2, GlassTopBar.panes(bar, 1f).size());
+            live.setVisibility(View.VISIBLE);
+            // Two buttons side by side share one, and names that reach the button leave it a gap.
+            FrameLayout.LayoutParams wide = new FrameLayout.LayoutParams(240, 40, Gravity.CENTER);
+            tabs.setLayoutParams(wide);
+            names.getChildAt(0).getLayoutParams().width = 120;
+            names.getChildAt(1).getLayoutParams().width = 120;
+            ImageView menu = (ImageView) button(activity, 40);
+            ((FrameLayout.LayoutParams) menu.getLayoutParams()).leftMargin = 30;
+            start.getLayoutParams().width = 70;
+            start.addView(menu);
+            root.requestLayout();
+            shadowOf(Looper.getMainLooper()).idle();
+            List<Rect> panes = GlassTopBar.panes(bar, 1f);
+            assertEquals(3, panes.size());
+            assertEquals(new Rect(2, 2, 68, 38), panes.get(0));
+            assertEquals(68 + 6, panes.get(1).left);
+            assertEquals(282 - 6, panes.get(1).right);
+
+            // The glass draws in the panes and leaves the video between them alone.
+            StoriesPillGlass.apply(bar, true, Settings.GLASS_FEED_TABS);
+            StoriesPillGlass.Glass glass = (StoriesPillGlass.Glass) bar.getBackground();
+            Bitmap picture = Bitmap.createBitmap(320, 40, Bitmap.Config.ARGB_8888);
+            glass.setBounds(0, 0, 320, 40);
+            glass.draw(new Canvas(picture));
+            assertEquals(panes, glass.panes());
+            assertEquals("between two panes", 0, picture.getPixel(71, 20));
+            assertTrue("behind the names", Color.alpha(picture.getPixel(160, 20)) > 0);
+            bar.removeView(tabs);
+            assertEquals("no tabs to go by", List.of(), GlassTopBar.panes(bar, 1f));
+            StoriesPillGlass.apply(bar, false, Settings.GLASS_FEED_TABS);
+        }
     }
 
     @Test public void followingAndTheOtherFeedTabsCanHaveTheirOwnGlass() {

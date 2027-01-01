@@ -3828,7 +3828,7 @@ Separate names with | to show them first in both lists. Other collections keep t
 Hide Create new collection,隐藏新建收藏夹
 Remove the create button from the full list and from Collections on your profile.,从完整列表和个人主页的收藏夹中移除新建按钮.
 Glass feed tabs,信息流玻璃标签栏
-"Show glass behind Following, For You and the other tabs at the top of the feed.",为信息流顶部的关注、推荐和其他标签添加玻璃背景.
+"Show glass behind Following, For You and the other tabs at the top of the feed, and round glass behind LIVE and Search.",在信息流顶部的“关注”“为你推荐”和其他标签后面显示玻璃背景，并在 LIVE 和搜索后面显示圆形玻璃.
 Choose streak friends,选择续火花的好友
 Saved sticker,已收藏的贴纸
 Choose a saved sticker for your streaks.,选择一张已收藏的贴纸来续火花.
@@ -4396,3 +4396,9 @@ Favorites in place of Save,用收藏代替保存
 "Hide the Add comment bar under videos you open from a profile, its reposts or a chat. The video keeps its size, so the strip under it stays empty. The comment button on the right still opens comments.",隐藏从个人资料、其转发或聊天中打开的视频下方的添加评论栏。视频大小不变，因此下方的区域会留空。右侧的评论按钮仍然可以打开评论.
 Search in place of Explore,用搜索代替探索
 "The Explore tab in the bottom bar turns into Search, and a tap opens the same page as the magnifier at the top.",底部栏的探索标签会变成搜索，点按后打开的页面与顶部放大镜相同.
+No dimming behind glass,玻璃后面不变暗
+"Keep the screen behind a glass sheet, menu or dialog as bright as it was. The blur stays. Needs Glass sheets and menus.",玻璃面板、菜单或对话框后面的画面保持原来的亮度，模糊效果保留。需要开启玻璃面板和菜单.
+Smoother glass blur,更平滑的玻璃模糊
+"Draw the blur in glass bars, buttons and sheets finer, with the colors behind the glass a little stronger. Needs Android 12 or newer and uses a bit more power.",让玻璃栏、按钮和面板里的模糊更细腻，玻璃后面的颜色也更浓一些。需要 Android 12 或更高版本，会多耗一点电.
+Glass progress bar,玻璃进度条
+Run the progress bar through a round strip of glass. Android 12 and up blurs the video behind it.,让进度条从一条圆角玻璃里穿过。Android 12 及更高版本会模糊它后面的视频.

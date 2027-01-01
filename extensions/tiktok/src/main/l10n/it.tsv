@@ -4406,7 +4406,7 @@ Separate names with | to show them first in both lists. Other collections keep t
 Hide Create new collection	Nascondi Crea nuova raccolta
 Remove the create button from the full list and from Collections on your profile.	Rimuovi il pulsante per creare raccolte dall’elenco completo e da Raccolte nel tuo profilo.
 Glass feed tabs	Schede del feed in vetro
-Show glass behind Following, For You and the other tabs at the top of the feed.	Mostra un effetto vetro dietro Seguiti, Per te e le altre schede in alto nel feed.
+Show glass behind Following, For You and the other tabs at the top of the feed, and round glass behind LIVE and Search.	Mostra un effetto vetro dietro Seguiti, Per te e le altre schede in alto nel feed, e vetro rotondo dietro LIVE e Cerca.
 Choose streak friends	Scegli gli amici per la serie
 Saved sticker	Sticker salvato
 Choose a saved sticker for your streaks.	Scegli uno sticker salvato per le tue serie.
@@ -5080,3 +5080,9 @@ TikTok Lite gives some accounts a Save button in the right column, for watching 
 Hide the Add comment bar under videos you open from a profile, its reposts or a chat. The video keeps its size, so the strip under it stays empty. The comment button on the right still opens comments.	Nascondi la barra per scrivere un commento sotto i video che apri da un profilo, dai suoi repost o da una chat. Il video mantiene le sue dimensioni, quindi la striscia sotto resta vuota. Il pulsante dei commenti a destra continua ad aprire i commenti.
 Search in place of Explore	Cerca al posto di Scopri
 The Explore tab in the bottom bar turns into Search, and a tap opens the same page as the magnifier at the top.	La scheda Scopri nella barra in basso diventa Cerca, e un tocco apre la stessa pagina della lente in alto.
+No dimming behind glass	Nessun oscuramento dietro il vetro
+Keep the screen behind a glass sheet, menu or dialog as bright as it was. The blur stays. Needs Glass sheets and menus.	Lo schermo dietro un pannello, un menu o una finestra di vetro resta luminoso come prima. La sfocatura rimane. Richiede Pannelli e menu di vetro.
+Smoother glass blur	Sfocatura del vetro più morbida
+Draw the blur in glass bars, buttons and sheets finer, with the colors behind the glass a little stronger. Needs Android 12 or newer and uses a bit more power.	Disegna in modo più fine la sfocatura in barre, pulsanti e pannelli di vetro, con i colori dietro il vetro un po' più intensi. Richiede Android 12 o successivo e consuma un po' di più.
+Glass progress bar	Barra di avanzamento in vetro
+Run the progress bar through a round strip of glass. Android 12 and up blurs the video behind it.	La barra di avanzamento scorre in una striscia di vetro arrotondata. Da Android 12 il video dietro viene sfocato.

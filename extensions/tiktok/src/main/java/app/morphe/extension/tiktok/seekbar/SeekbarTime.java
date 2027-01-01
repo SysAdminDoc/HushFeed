@@ -16,6 +16,7 @@ import java.util.Map;
 import java.util.WeakHashMap;
 
 import app.morphe.extension.shared.Logger;
+import app.morphe.extension.tiktok.feed.GlassSeekbar;
 import app.morphe.extension.tiktok.feed.VideoOverlayHider;
 import app.morphe.extension.tiktok.settings.Settings;
 
@@ -112,6 +113,7 @@ public final class SeekbarTime {
             // The full-width bar (#173) doesn't depend on the time, and it is put back first so the
             // label below attaches to the row as it will stay.
             SeekbarFullWidth.apply(bar, SeekbarFullWidth.isEnabled());
+            GlassSeekbar.apply(SeekbarFullWidth.frameOf(bar));
             long now = SystemClock.uptimeMillis();
             boolean showTime = isEnabled();
             Tick tick = showTime || SeekbarHandle.isEnabled() ? matching(percent, now) : null;

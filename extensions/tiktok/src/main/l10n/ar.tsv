@@ -4693,7 +4693,7 @@ Separate names with | to show them first in both lists. Other collections keep t
 Hide Create new collection	إخفاء إنشاء مجموعة جديدة
 Remove the create button from the full list and from Collections on your profile.	أزل زر الإنشاء من القائمة الكاملة ومن المجموعات في ملفك الشخصي.
 Glass feed tabs	علامات تبويب زجاجية للخلاصة
-Show glass behind Following, For You and the other tabs at the top of the feed.	أظهر خلفية زجاجية خلف أتابعه ولك وعلامات التبويب الأخرى أعلى الخلاصة.
+Show glass behind Following, For You and the other tabs at the top of the feed, and round glass behind LIVE and Search.	أظهر خلفية زجاجية خلف أتابعه ولك وعلامات التبويب الأخرى أعلى الخلاصة، وزجاجًا دائريًا خلف LIVE والبحث.
 Choose streak friends	اختيار أصدقاء السلسلة
 Saved sticker	ملصق محفوظ
 Choose a saved sticker for your streaks.	اختر ملصقًا محفوظًا لسلاسل المحادثات.
@@ -5431,3 +5431,9 @@ TikTok Lite gives some accounts a Save button in the right column, for watching 
 Hide the Add comment bar under videos you open from a profile, its reposts or a chat. The video keeps its size, so the strip under it stays empty. The comment button on the right still opens comments.	أخفِ شريط إضافة التعليق أسفل الفيديوهات التي تفتحها من ملف شخصي أو إعادات نشره أو من دردشة. يحتفظ الفيديو بحجمه، لذلك يبقى الشريط أسفله فارغًا. زر التعليقات على اليمين ما زال يفتح التعليقات.
 Search in place of Explore	البحث بدلًا من استكشاف
 The Explore tab in the bottom bar turns into Search, and a tap opens the same page as the magnifier at the top.	يتحول تبويب استكشاف في الشريط السفلي إلى البحث، والنقر عليه يفتح الصفحة نفسها التي تفتحها العدسة المكبرة في الأعلى.
+No dimming behind glass	بدون تعتيم خلف الزجاج
+Keep the screen behind a glass sheet, menu or dialog as bright as it was. The blur stays. Needs Glass sheets and menus.	تبقى الشاشة خلف اللوحة أو القائمة أو النافذة الزجاجية بنفس سطوعها. يبقى التمويه. يتطلب تفعيل لوحات وقوائم زجاجية.
+Smoother glass blur	تمويه زجاجي أنعم
+Draw the blur in glass bars, buttons and sheets finer, with the colors behind the glass a little stronger. Needs Android 12 or newer and uses a bit more power.	يرسم التمويه في الأشرطة والأزرار واللوحات الزجاجية بدقة أعلى، مع ألوان أقوى قليلًا خلف الزجاج. يتطلب Android 12 أو أحدث ويستهلك طاقة أكثر قليلًا.
+Glass progress bar	شريط تقدم زجاجي
+Run the progress bar through a round strip of glass. Android 12 and up blurs the video behind it.	يمر شريط التقدم عبر شريط زجاجي مستدير. على Android 12 والأحدث يتم تمويه الفيديو خلفه.

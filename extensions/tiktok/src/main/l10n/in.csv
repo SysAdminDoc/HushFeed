@@ -4534,3 +4534,20 @@ Clear creator speeds,Hapus kecepatan kreator
 No creator has a speed of their own yet,Belum ada kreator dengan kecepatan sendiri
 Creators with a speed of their own: %1$d,Kreator dengan kecepatan sendiri: %1$d
 Creator speeds cleared,Kecepatan kreator dihapus
+Always,Selalu
+1 day,1 hari
+1 week,1 minggu
+1 month,1 bulan
+How long it stays,Berapa lama bertahan
+How long it stays: %1$s,Berapa lama bertahan: %1$s
+New entries stay: %1$s,Entri baru bertahan: %1$s
+Rules that end,Aturan yang berakhir
+"No rule has an end yet. Pick one when you add a blocked word, creator or sound.","Belum ada aturan yang punya batas waktu. Pilih saat kamu menambahkan kata, kreator, atau suara yang diblokir."
+Still on: %1$d. Ended: %2$d.,Masih aktif: %1$d. Berakhir: %2$d.
+Ended: %1$d. Turn them on again under Rules that end.,Berakhir: %1$d. Aktifkan lagi di Aturan yang berakhir.
+Ends %1$s,Berakhir pada %1$s
+Ended %1$s,Sudah berakhir pada %1$s
+Turn on again,Aktifkan lagi
+Turn on %1$s again,Aktifkan lagi %1$s
+Change,Ubah
+Change when %1$s ends,Ubah kapan %1$s berakhir

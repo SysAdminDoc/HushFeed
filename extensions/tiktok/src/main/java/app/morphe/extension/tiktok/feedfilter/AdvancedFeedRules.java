@@ -36,14 +36,14 @@ public final class AdvancedFeedRules {
     private static final CreatorRuleCache LOCAL_CREATOR_CACHE = new CreatorRuleCache();
 
     public static final class KeywordFilter implements IFilter {
-        public boolean getEnabled() { return !Settings.BLOCKED_CAPTION_WORDS.get().trim().isEmpty(); }
+        public boolean getEnabled() { return !RuleEnds.active(Settings.BLOCKED_CAPTION_WORDS).trim().isEmpty(); }
         public boolean getFiltered(Aweme item) {
             String caption = Reflect.string(item, "getDesc", "desc");
             if (caption == null) return false;
             // Plain phrases still mean what they always did. The list also takes
             // "a" & "b" and "a" !& "b", which a phrase on its own cannot say.
             return KeywordRules.anyMatches(
-                    KeywordRules.cached(Settings.BLOCKED_CAPTION_WORDS.get()), caption);
+                    KeywordRules.cached(RuleEnds.active(Settings.BLOCKED_CAPTION_WORDS)), caption);
         }
     }
 
@@ -91,7 +91,7 @@ public final class AdvancedFeedRules {
     public static final class StickerTextFilter implements IFilter {
         public boolean getEnabled() {
             return Settings.BLOCKED_WORDS_IN_STICKERS.get()
-                    && !Settings.BLOCKED_CAPTION_WORDS.get().trim().isEmpty();
+                    && !RuleEnds.active(Settings.BLOCKED_CAPTION_WORDS).trim().isEmpty();
         }
         public boolean getFiltered(Aweme item) {
             return blockedWordIn(stickerTexts(item));
@@ -105,7 +105,7 @@ public final class AdvancedFeedRules {
     public static final class SuggestedSearchFilter implements IFilter {
         public boolean getEnabled() {
             return Settings.BLOCKED_WORDS_IN_SEARCHES.get()
-                    && !Settings.BLOCKED_CAPTION_WORDS.get().trim().isEmpty();
+                    && !RuleEnds.active(Settings.BLOCKED_CAPTION_WORDS).trim().isEmpty();
         }
         public boolean getFiltered(Aweme item) {
             return blockedWordIn(suggestedSearches(item));
@@ -114,7 +114,7 @@ public final class AdvancedFeedRules {
 
     private static boolean blockedWordIn(List<String> texts) {
         if (texts.isEmpty()) return false;
-        List<KeywordRules.Rule> rules = KeywordRules.cached(Settings.BLOCKED_CAPTION_WORDS.get());
+        List<KeywordRules.Rule> rules = KeywordRules.cached(RuleEnds.active(Settings.BLOCKED_CAPTION_WORDS));
         for (String text : texts) {
             if (KeywordRules.anyMatches(rules, text)) return true;
         }
@@ -168,8 +168,8 @@ public final class AdvancedFeedRules {
 
     public static final class CreatorFilter implements IFilter {
         public boolean getEnabled() {
-            return !Settings.BLOCKED_CREATORS.get().trim().isEmpty()
-                    || !Settings.LOCAL_HIDDEN_CREATORS.get().trim().isEmpty();
+            return !RuleEnds.active(Settings.BLOCKED_CREATORS).trim().isEmpty()
+                    || !RuleEnds.active(Settings.LOCAL_HIDDEN_CREATORS).trim().isEmpty();
         }
         public boolean getFiltered(Aweme item) {
             return blocks(CreatorIdentity.of(item));
@@ -178,9 +178,9 @@ public final class AdvancedFeedRules {
 
     /** Whether Blocked creators or Creators hidden on this phone names {@code who}. */
     static boolean blocks(CreatorIdentity who) {
-        return BLOCKED_CREATOR_CACHE.get(Settings.BLOCKED_CREATORS.get()).matches(
+        return BLOCKED_CREATOR_CACHE.get(RuleEnds.active(Settings.BLOCKED_CREATORS)).matches(
                 who.normalizedUid, who.normalizedSecUid, who.normalizedHandle, who.handle, who.nickname)
-                || LOCAL_CREATOR_CACHE.get(Settings.LOCAL_HIDDEN_CREATORS.get()).matches(
+                || LOCAL_CREATOR_CACHE.get(RuleEnds.active(Settings.LOCAL_HIDDEN_CREATORS)).matches(
                 who.normalizedUid, who.normalizedSecUid, who.normalizedHandle, who.handle, who.nickname);
     }
 
@@ -191,9 +191,9 @@ public final class AdvancedFeedRules {
     static boolean blockListsName(String entry) {
         String normalized = normalizedCreator(entry);
         if (normalized.isEmpty()) return false;
-        return BLOCKED_CREATOR_CACHE.get(Settings.BLOCKED_CREATORS.get()).matches(
+        return BLOCKED_CREATOR_CACHE.get(RuleEnds.active(Settings.BLOCKED_CREATORS)).matches(
                 normalized, normalized, normalized, normalized, null)
-                || LOCAL_CREATOR_CACHE.get(Settings.LOCAL_HIDDEN_CREATORS.get()).matches(
+                || LOCAL_CREATOR_CACHE.get(RuleEnds.active(Settings.LOCAL_HIDDEN_CREATORS)).matches(
                 normalized, normalized, normalized, normalized, null);
     }
 

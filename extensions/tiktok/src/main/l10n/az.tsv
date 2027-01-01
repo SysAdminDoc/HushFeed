@@ -5216,3 +5216,20 @@ Clear creator speeds	Yaradıcı sürətlərini təmizləyin
 No creator has a speed of their own yet	Hələ heç bir yaradıcının öz sürəti yoxdur
 Creators with a speed of their own: %1$d	Öz sürəti olan yaradıcılar: %1$d
 Creator speeds cleared	Yaradıcı sürətləri təmizləndi
+Always	Həmişə
+1 day	1 gün
+1 week	1 həftə
+1 month	1 ay
+How long it stays	Nə qədər qalır
+How long it stays: %1$s	Nə qədər qalır: %1$s
+New entries stay: %1$s	Yeni əlavələr qalır: %1$s
+Rules that end	Bitən qaydalar
+No rule has an end yet. Pick one when you add a blocked word, creator or sound.	Hələ heç bir qaydanın sonu yoxdur. Bloklanan söz, yaradıcı və ya səs əlavə edəndə müddət seçin.
+Still on: %1$d. Ended: %2$d.	Hələ aktiv: %1$d. Bitib: %2$d.
+Ended: %1$d. Turn them on again under Rules that end.	Bitib: %1$d. Onları "Bitən qaydalar" bölməsində yenidən yandırın.
+Ends %1$s	Bitir: %1$s
+Ended %1$s	Bitdi: %1$s
+Turn on again	Yenidən yandırın
+Turn on %1$s again	%1$s: yenidən yandırın
+Change	Dəyişin
+Change when %1$s ends	%1$s nə vaxt bitsin, dəyişin

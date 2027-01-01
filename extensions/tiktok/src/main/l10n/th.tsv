@@ -5219,3 +5219,20 @@ Clear creator speeds	ล้างความเร็วของครีเ�
 No creator has a speed of their own yet	ยังไม่มีครีเอเตอร์ที่มีความเร็วของตัวเอง
 Creators with a speed of their own: %1$d	ครีเอเตอร์ที่มีความเร็วของตัวเอง: %1$d
 Creator speeds cleared	ล้างความเร็วของครีเอเตอร์แล้ว
+Always	ตลอดไป
+1 day	1 วัน
+1 week	1 สัปดาห์
+1 month	1 เดือน
+How long it stays	อยู่นานแค่ไหน
+How long it stays: %1$s	อยู่นานแค่ไหน: %1$s
+New entries stay: %1$s	รายการใหม่อยู่นาน: %1$s
+Rules that end	กฎที่มีวันสิ้นสุด
+No rule has an end yet. Pick one when you add a blocked word, creator or sound.	ยังไม่มีกฎที่มีวันสิ้นสุด เลือกได้ตอนเพิ่มคำ ครีเอเตอร์ หรือเสียงที่บล็อก
+Still on: %1$d. Ended: %2$d.	ยังทำงานอยู่: %1$d สิ้นสุดแล้ว: %2$d
+Ended: %1$d. Turn them on again under Rules that end.	สิ้นสุดแล้ว: %1$d เปิดอีกครั้งได้ที่ "กฎที่มีวันสิ้นสุด"
+Ends %1$s	สิ้นสุด %1$s
+Ended %1$s	สิ้นสุดแล้วเมื่อ %1$s
+Turn on again	เปิดอีกครั้ง
+Turn on %1$s again	เปิด %1$s อีกครั้ง
+Change	เปลี่ยน
+Change when %1$s ends	เปลี่ยนเวลาสิ้นสุดของ %1$s

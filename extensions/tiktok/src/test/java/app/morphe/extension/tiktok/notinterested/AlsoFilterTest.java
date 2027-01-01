@@ -225,7 +225,7 @@ public class AlsoFilterTest {
         Settings.BLOCKED_CAPTION_WORDS.save("spoiler");
         AdvancedFeedRules.KeywordFilter feed = new AdvancedFeedRules.KeywordFilter();
         assertFalse(feed.getFiltered(new Caption("Monday #Cats")));
-        assertNotNull(AlsoFilter.add(new AlsoFilter.Choice(AlsoFilter.Kind.HASHTAG, "#cats", "#cats")));
+        assertNotNull(AlsoFilter.add(new AlsoFilter.Choice(AlsoFilter.Kind.HASHTAG, "#cats", "#cats"), 0));
         idle();
 
         assertTrue(feed.getFiltered(new Caption("Monday #Cats")));
@@ -236,7 +236,7 @@ public class AlsoFilterTest {
 
     @Test public void aPickGoesOnItsOwnListAndUndoTakesItOff() {
         Settings.BLOCKED_CAPTION_WORDS.save("spoiler");
-        Runnable undo = AlsoFilter.add(new AlsoFilter.Choice(AlsoFilter.Kind.HASHTAG, "#cats", "#cats"));
+        Runnable undo = AlsoFilter.add(new AlsoFilter.Choice(AlsoFilter.Kind.HASHTAG, "#cats", "#cats"), 0);
         idle();
         assertNotNull(undo);
         assertEquals("spoiler, #cats", Settings.BLOCKED_CAPTION_WORDS.get());
@@ -246,11 +246,11 @@ public class AlsoFilterTest {
         assertEquals("spoiler", Settings.BLOCKED_CAPTION_WORDS.get());
         assertTrue(ShadowToast.getTextOfLatestToast().startsWith("Showing"));
 
-        assertNotNull(AlsoFilter.add(new AlsoFilter.Choice(AlsoFilter.Kind.CREATOR, "@cat.daily", "@cat.daily")));
+        assertNotNull(AlsoFilter.add(new AlsoFilter.Choice(AlsoFilter.Kind.CREATOR, "@cat.daily", "@cat.daily"), 0));
         assertEquals("@cat.daily", Settings.BLOCKED_CREATORS.get());
-        assertNotNull(AlsoFilter.add(new AlsoFilter.Choice(AlsoFilter.Kind.SOUND_ID, "6900123", "Song")));
+        assertNotNull(AlsoFilter.add(new AlsoFilter.Choice(AlsoFilter.Kind.SOUND_ID, "6900123", "Song"), 0));
         assertEquals("6900123", Settings.BLOCKED_SOUND_IDS.get());
-        assertNotNull(AlsoFilter.add(new AlsoFilter.Choice(AlsoFilter.Kind.SOUND_NAME, "Song A", "Song A")));
+        assertNotNull(AlsoFilter.add(new AlsoFilter.Choice(AlsoFilter.Kind.SOUND_NAME, "Song A", "Song A"), 0));
         assertEquals("Song A", Settings.BLOCKED_SOUND_NAMES.get());
         assertEquals("spoiler", Settings.BLOCKED_CAPTION_WORDS.get());
     }
@@ -262,7 +262,7 @@ public class AlsoFilterTest {
             full.append('w').append(index);
         }
         Settings.BLOCKED_CAPTION_WORDS.save(full.toString());
-        assertNull(AlsoFilter.add(new AlsoFilter.Choice(AlsoFilter.Kind.HASHTAG, "#cats", "#cats")));
+        assertNull(AlsoFilter.add(new AlsoFilter.Choice(AlsoFilter.Kind.HASHTAG, "#cats", "#cats"), 0));
         idle();
         assertEquals("That list is full", ShadowToast.getTextOfLatestToast());
         assertEquals(full.toString(), Settings.BLOCKED_CAPTION_WORDS.get());

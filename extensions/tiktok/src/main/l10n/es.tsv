@@ -5216,3 +5216,20 @@ Clear creator speeds	Borrar las velocidades de los creadores
 No creator has a speed of their own yet	Ningún creador tiene aún su propia velocidad
 Creators with a speed of their own: %1$d	Creadores con velocidad propia: %1$d
 Creator speeds cleared	Velocidades de los creadores borradas
+Always	Siempre
+1 day	1 día
+1 week	1 semana
+1 month	1 mes
+How long it stays	Cuánto tiempo se queda
+How long it stays: %1$s	Cuánto tiempo se queda: %1$s
+New entries stay: %1$s	Las entradas nuevas se quedan: %1$s
+Rules that end	Reglas que terminan
+No rule has an end yet. Pick one when you add a blocked word, creator or sound.	Ninguna regla tiene fin todavía. Elígelo al añadir una palabra, un creador o un sonido bloqueado.
+Still on: %1$d. Ended: %2$d.	Siguen activas: %1$d. Terminadas: %2$d.
+Ended: %1$d. Turn them on again under Rules that end.	Terminadas: %1$d. Vuelve a activarlas en «Reglas que terminan».
+Ends %1$s	Termina: %1$s
+Ended %1$s	Terminó: %1$s
+Turn on again	Activar de nuevo
+Turn on %1$s again	Activar %1$s de nuevo
+Change	Cambiar
+Change when %1$s ends	Cambiar cuándo termina %1$s

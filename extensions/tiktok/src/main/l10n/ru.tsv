@@ -5477,3 +5477,20 @@ Clear creator speeds	Очистить скорости авторов
 No creator has a speed of their own yet	Пока ни у одного автора нет своей скорости
 Creators with a speed of their own: %1$d	Авторы со своей скоростью: %1$d
 Creator speeds cleared	Скорости авторов очищены
+Always	Всегда
+1 day	1 день
+1 week	1 неделя
+1 month	1 месяц
+How long it stays	Сколько действует
+How long it stays: %1$s	Сколько действует: %1$s
+New entries stay: %1$s	Новые записи действуют: %1$s
+Rules that end	Правила со сроком
+No rule has an end yet. Pick one when you add a blocked word, creator or sound.	Пока ни у одного правила нет срока. Выберите его, когда добавляете заблокированное слово, автора или звук.
+Still on: %1$d. Ended: %2$d.	Ещё действуют: %1$d. Закончились: %2$d.
+Ended: %1$d. Turn them on again under Rules that end.	Закончились: %1$d. Включите их снова в разделе «Правила со сроком».
+Ends %1$s	Закончится: %1$s
+Ended %1$s	Закончилось: %1$s
+Turn on again	Включить снова
+Turn on %1$s again	Включить снова %1$s
+Change	Изменить
+Change when %1$s ends	Изменить, когда закончится %1$s

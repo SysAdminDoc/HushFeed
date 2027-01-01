@@ -31,6 +31,7 @@ import app.morphe.extension.shared.settings.StringSetting;
 import app.morphe.extension.tiktok.download.OriginalPhotos;
 import app.morphe.extension.tiktok.feed.Notices;
 import app.morphe.extension.tiktok.feed.VideoOverlayHider;
+import app.morphe.extension.tiktok.feedfilter.RuleEnds;
 import app.morphe.extension.tiktok.feedfilter.SoundIdentity;
 import app.morphe.extension.tiktok.interaction.AskBefore;
 import app.morphe.extension.tiktok.interaction.GestureActions;
@@ -788,6 +789,7 @@ public final class BlockAuthorOverlay {
         StringSetting setting = byId ? Settings.BLOCKED_SOUND_IDS : Settings.BLOCKED_SOUND_NAMES;
         String identity = byId ? sound.id : sound.name;
         if (!saveAction(setting, SoundIdentity.withEntry(setting.get(), identity))) return;
+        RuleEnds.set(setting, identity, 0);
         // The sound's author is a creator, so the line says how the sound was recorded, not which.
         Logger.printDebug(() -> "Blocked sound " + (byId ? "by id" : "by name"));
 
@@ -800,7 +802,13 @@ public final class BlockAuthorOverlay {
 
     /** A local action may claim success only after its preference commit succeeded. */
     public static <T> boolean saveAction(Setting<T> setting, T value) {
-        if (setting.save(value)) return true;
+        T before = setting.savedValue();
+        if (setting.save(value)) {
+            if (setting instanceof StringSetting) {
+                RuleEnds.saved((StringSetting) setting, (String) before, (String) value, 0);
+            }
+            return true;
+        }
         Utils.showToastLong(L10n.t("This change couldn't be saved. Try again."));
         return false;
     }
@@ -1180,7 +1188,9 @@ public final class BlockAuthorOverlay {
         String before = Settings.LOCAL_HIDDEN_CREATORS.get();
         String after = app.morphe.extension.tiktok.feedfilter.AdvancedFeedRules.addCreatorEntry(
                 before, author.stableId());
-        if (after.equals(before)) {
+        boolean ended = RuleEnds.ended(Settings.LOCAL_HIDDEN_CREATORS, author.stableId());
+        String ends = Settings.RULE_ENDS.savedValue();
+        if (after.equals(before) && !ended) {
             Utils.showToastShort(L10n.f("%1$s is already hidden", author.label()));
             return;
         }
@@ -1190,8 +1200,10 @@ public final class BlockAuthorOverlay {
             return;
         }
         if (!saveAction(Settings.LOCAL_HIDDEN_CREATORS, after)) return;
+        if (ended) RuleEnds.set(Settings.LOCAL_HIDDEN_CREATORS, author.stableId(), 0);
         showUndoBanner(L10n.f("Hidden %1$s on this phone", author.label()), () -> {
             if (saveAction(Settings.LOCAL_HIDDEN_CREATORS, before)) {
+                if (ended) Settings.RULE_ENDS.save(ends);
                 Utils.showToastShort(L10n.f("Showing %1$s again", author.label()));
             }
         });

@@ -24,6 +24,7 @@ import android.widget.TextView;
 import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.settings.Setting;
 import app.morphe.extension.shared.settings.StringSetting;
+import app.morphe.extension.tiktok.feedfilter.RuleEnds;
 import app.morphe.extension.tiktok.feedfilter.SoundIdentity;
 import app.morphe.extension.tiktok.settings.L10n;
 import app.morphe.extension.tiktok.settings.Settings;
@@ -144,16 +145,17 @@ public final class SoundPageBlockButton {
         }
 
         boolean blocked() {
-            return (id != null && SoundIdentity.containsEntry(Settings.BLOCKED_SOUND_IDS.get(), id))
+            return (id != null && SoundIdentity.containsEntry(RuleEnds.active(Settings.BLOCKED_SOUND_IDS), id))
                     || (name != null
-                            && SoundIdentity.containsEntry(Settings.BLOCKED_SOUND_NAMES.get(), name));
+                            && SoundIdentity.containsEntry(RuleEnds.active(Settings.BLOCKED_SOUND_NAMES), name));
         }
 
         /** Records it the way the feed's button does: by id, or by name when there's no id. */
         boolean block() {
             StringSetting setting = id != null ? Settings.BLOCKED_SOUND_IDS : Settings.BLOCKED_SOUND_NAMES;
             String identity = id != null ? id : name;
-            return BlockAuthorOverlay.saveAction(setting, SoundIdentity.withEntry(setting.get(), identity));
+            return BlockAuthorOverlay.saveAction(setting, SoundIdentity.withEntry(setting.get(), identity))
+                    && RuleEnds.set(setting, identity, 0);
         }
 
         /** Takes it off both lists, since the feed's button may have recorded it by name. */

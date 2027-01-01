@@ -5219,3 +5219,20 @@ Clear creator speeds	Creator-Geschwindigkeiten löschen
 No creator has a speed of their own yet	Noch hat kein Creator eine eigene Geschwindigkeit
 Creators with a speed of their own: %1$d	Creator mit eigener Geschwindigkeit: %1$d
 Creator speeds cleared	Creator-Geschwindigkeiten gelöscht
+Always	Immer
+1 day	1 Tag
+1 week	1 Woche
+1 month	1 Monat
+How long it stays	Wie lange es bleibt
+How long it stays: %1$s	Wie lange es bleibt: %1$s
+New entries stay: %1$s	Neue Einträge bleiben: %1$s
+Rules that end	Regeln mit Ablauf
+No rule has an end yet. Pick one when you add a blocked word, creator or sound.	Noch hat keine Regel einen Ablauf. Wähle ihn, wenn du ein blockiertes Wort, einen Creator oder einen Sound hinzufügst.
+Still on: %1$d. Ended: %2$d.	Noch aktiv: %1$d. Abgelaufen: %2$d.
+Ended: %1$d. Turn them on again under Rules that end.	Abgelaufen: %1$d. Unter „Regeln mit Ablauf“ schaltest du sie wieder ein.
+Ends %1$s	Endet: %1$s
+Ended %1$s	Abgelaufen: %1$s
+Turn on again	Wieder einschalten
+Turn on %1$s again	%1$s wieder einschalten
+Change	Ändern
+Change when %1$s ends	Ändern, wann %1$s endet

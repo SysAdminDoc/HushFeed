@@ -284,9 +284,9 @@ public final class LiveFeedFilter {
 
         static Rules fromSettings() {
             Rules rules = new Rules();
-            rules.creators = !Settings.BLOCKED_CREATORS.get().trim().isEmpty()
-                    || !Settings.LOCAL_HIDDEN_CREATORS.get().trim().isEmpty();
-            String words = Settings.BLOCKED_CAPTION_WORDS.get();
+            rules.creators = !RuleEnds.active(Settings.BLOCKED_CREATORS).trim().isEmpty()
+                    || !RuleEnds.active(Settings.LOCAL_HIDDEN_CREATORS).trim().isEmpty();
+            String words = RuleEnds.active(Settings.BLOCKED_CAPTION_WORDS);
             // The feed filter reads the same list through this one-entry cache, so they share it.
             if (!words.trim().isEmpty()) rules.titleWords = KeywordRules.cached(words);
             rules.shopping = Settings.LIVE_HIDE_SHOPPING.get();
@@ -313,8 +313,8 @@ public final class LiveFeedFilter {
         /** The block list alone, for a LIVE row outside the feed (#212). */
         static Rules blockedCreatorsOnly() {
             Rules rules = new Rules();
-            rules.creators = !Settings.BLOCKED_CREATORS.get().trim().isEmpty()
-                    || !Settings.LOCAL_HIDDEN_CREATORS.get().trim().isEmpty();
+            rules.creators = !RuleEnds.active(Settings.BLOCKED_CREATORS).trim().isEmpty()
+                    || !RuleEnds.active(Settings.LOCAL_HIDDEN_CREATORS).trim().isEmpty();
             return rules;
         }
 

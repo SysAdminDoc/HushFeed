@@ -74,6 +74,7 @@ Every Hushfeed release, newest first.
 * Find song, and `Identify the song with Shazam` on a long press or double tap, try harder before they give up. When Shazam doesn't know the middle of a video's sound, they listen to its start and then its end, which helps when somebody talks over part of the song.
 * `Times in comments jump there` in Hushfeed settings > Comments makes a time in a comment tappable. Tap 0:42 and the video moves to that moment, with the comments still open. A time past the video's end stays plain text. It's off until you turn it on.
 * `Remember a speed for each creator` (Settings > Playback, off by default) brings a speed you picked on someone's video back on their next one. Everyone else's videos start at 1x, or at your default speed. Hushfeed keeps it by account, for the last 500 creators, and `Clear creator speeds` empties the list.
+* A blocked word, hashtag, creator or sound can now end on its own after a day, a week or a month. Pick how long under the box when you add one (`New entries stay`), or in the `Also filter it` list. It's `Always` unless you change it. The new `Rules that end` row (Settings > Feed filter) lists them, and one that ended stays there greyed out with `Turn on again`.
 
 ### Bug Fixes
 

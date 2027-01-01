@@ -4532,3 +4532,20 @@ Clear creator speeds,清除创作者速度
 No creator has a speed of their own yet,还没有创作者有自己的速度
 Creators with a speed of their own: %1$d,有自己速度的创作者：%1$d
 Creator speeds cleared,已清除创作者速度
+Always,始终
+1 day,1 天
+1 week,1 周
+1 month,1 个月
+How long it stays,保留多久
+How long it stays: %1$s,保留多久：%1$s
+New entries stay: %1$s,新条目保留：%1$s
+Rules that end,会到期的规则
+"No rule has an end yet. Pick one when you add a blocked word, creator or sound.",还没有会到期的规则。添加屏蔽的词、创作者或声音时可以选择期限.
+Still on: %1$d. Ended: %2$d.,仍在生效：%1$d。已到期：%2$d.
+Ended: %1$d. Turn them on again under Rules that end.,已到期：%1$d。可在“会到期的规则”中重新开启.
+Ends %1$s,到期时间：%1$s
+Ended %1$s,已于 %1$s 到期
+Turn on again,重新开启
+Turn on %1$s again,重新开启 %1$s
+Change,更改
+Change when %1$s ends,更改 %1$s 的到期时间

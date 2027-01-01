@@ -27,6 +27,7 @@ import androidx.annotation.Nullable;
 
 import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.settings.StringSetting;
+import app.morphe.extension.tiktok.feedfilter.RuleEnds;
 import app.morphe.extension.shared.Utils;
 
 @SuppressWarnings("deprecation")
@@ -86,6 +87,17 @@ public class InputTextPreference extends EditTextPreference {
 
     @Nullable
     private SamplePreview samplePreview;
+
+    /** The list whose new entries can be given an end, with the line that picks it. */
+    @Nullable
+    private StringSetting endingList;
+    private final RuleEndChoice endChoice = new RuleEndChoice();
+
+    /** Lets entries added here end on their own, and says on the row when some have. */
+    public InputTextPreference withEnds(StringSetting list) {
+        endingList = list;
+        return withNote(value -> RuleEndsPreference.note(getContext(), list));
+    }
 
     /**
      * Seals what's typed before it's saved and opens the saved value for the editor, so the
@@ -433,6 +445,8 @@ public class InputTextPreference extends EditTextPreference {
                 ViewGroup.LayoutParams.WRAP_CONTENT
         ));
 
+        if (endingList != null) dialogView.addView(endChoice.view(context, true));
+
         if (previewWatcher != null) editText.removeTextChangedListener(previewWatcher);
         previewWatcher = null;
         if (preview != null || samplePreview != null) {
@@ -555,7 +569,12 @@ public class InputTextPreference extends EditTextPreference {
             }
         }
         if (!callChangeListener(typed)) return false;
+        String before = getText();
         setText(saved);
+        if (endingList != null) {
+            RuleEnds.saved(endingList, before == null ? "" : before, saved, endChoice.days());
+            rebuildSummary();
+        }
         return true;
     }
 

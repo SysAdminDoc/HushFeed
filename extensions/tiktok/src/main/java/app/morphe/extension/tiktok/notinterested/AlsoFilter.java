@@ -6,6 +6,7 @@ package app.morphe.extension.tiktok.notinterested;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.widget.TextView;
 
 import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.Utils;
@@ -16,10 +17,12 @@ import app.morphe.extension.tiktok.blockauthor.Reflect;
 import app.morphe.extension.tiktok.feedfilter.AdvancedFeedRules;
 import app.morphe.extension.tiktok.feedfilter.FeedRuleLimits;
 import app.morphe.extension.tiktok.feedfilter.KeywordRules;
+import app.morphe.extension.tiktok.feedfilter.RuleEnds;
 import app.morphe.extension.tiktok.feedfilter.SoundIdentity;
 import app.morphe.extension.tiktok.settings.L10n;
 import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.settings.SettingsStatus;
+import app.morphe.extension.tiktok.settings.preference.RuleEndChoice;
 import app.morphe.extension.tiktok.settings.preference.SettingsUi;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -123,7 +126,7 @@ public final class AlsoFilter {
             if (choice.kind == Kind.HASHTAG && !wanted.contains(KeywordRules.fold(choice.entry))) continue;
             if (choice.kind == Kind.CREATOR && !choice.entry.matches("@?[a-zA-Z0-9_.]+")) continue;
             if (choice.kind == Kind.SOUND_ID && !choice.entry.matches("[1-9][0-9]*")) continue;
-            if (!listed(choice, setting(choice.kind).get())) add(choice);
+            if (!listed(choice, RuleEnds.active(setting(choice.kind)))) add(choice, 0);
         }
     }
 
@@ -157,9 +160,14 @@ public final class AlsoFilter {
             SettingsUi.syncDarkMode(activity);
             String[] labels = new String[offered.size()];
             for (int index = 0; index < labels.length; index++) labels[index] = label(offered.get(index));
+            RuleEndChoice stays = new RuleEndChoice();
+            TextView howLong = stays.view(activity, false);
+            int side = SettingsUi.dp(activity, 24);
+            howLong.setPadding(side, 0, side, 0);
             AlertDialog dialog = new AlertDialog.Builder(activity)
                     .setTitle(L10n.t("Also filter it"))
-                    .setItems(labels, (shown, index) -> add(offered.get(index)))
+                    .setItems(labels, (shown, index) -> add(offered.get(index), stays.days()))
+                    .setView(howLong)
                     .setNegativeButton(L10n.t("Cancel"), null)
                     .create();
             dialog.setOnShowListener(ignored -> SettingsUi.styleStandardAlertDialog(dialog));
@@ -206,7 +214,7 @@ public final class AlsoFilter {
         int tags = 0;
         for (Choice choice : choices) {
             if (choice.kind == Kind.HASHTAG && tags == MAX_HASHTAGS) continue;
-            if (listed(choice, setting(choice.kind).get())) continue;
+            if (listed(choice, RuleEnds.active(setting(choice.kind)))) continue;
             if (choice.kind == Kind.HASHTAG) tags++;
             offered.add(choice);
         }
@@ -290,11 +298,18 @@ public final class AlsoFilter {
         }
     }
 
-    /** Saves the pick and shows its undo banner. @return the banner's undo, or null when nothing was saved. */
-    static Runnable add(Choice choice) {
+    /**
+     * Saves the pick for {@code days}, or for good at zero, and shows its undo banner.
+     *
+     * @return the banner's undo, or null when nothing was saved.
+     */
+    static Runnable add(Choice choice, int days) {
         StringSetting setting = setting(choice.kind);
         String before = setting.get();
-        String after = withChoice(choice, before);
+        String ends = Settings.RULE_ENDS.savedValue();
+        // One that ended is still on its list, so it only needs its time back.
+        boolean again = RuleEnds.ended(setting, choice.entry);
+        String after = again ? before : withChoice(choice, before);
         String problem = choice.kind == Kind.CREATOR ? FeedRuleLimits.creatorProblem(after)
                 : choice.kind == Kind.HASHTAG ? FeedRuleLimits.captionProblem(after) : null;
         if (problem != null) {
@@ -303,12 +318,14 @@ public final class AlsoFilter {
             return null;
         }
         if (!BlockAuthorOverlay.saveAction(setting, after)) return null;
+        RuleEnds.set(setting, choice.entry, days);
         String shown = L10n.isolate(choice.shown);
         String done = choice.kind == Kind.CREATOR ? L10n.f("Skipping videos from %1$s", shown)
                 : choice.kind == Kind.HASHTAG ? L10n.f("Skipping videos tagged %1$s", shown)
                 : L10n.f("Skipping videos with %1$s", shown);
         Runnable undo = () -> {
             if (BlockAuthorOverlay.saveAction(setting, before)) {
+                Settings.RULE_ENDS.save(ends);
                 Utils.showToastShort(L10n.f("Showing %1$s again", shown));
             }
         };

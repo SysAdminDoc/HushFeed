@@ -170,6 +170,7 @@ source,target
 1 comment,1 comment
 1 comment in the last hour. Slow down.,1 comment in the last hour. Slow down.
 1 comment or reply loaded,1 comment or reply loaded
+1 day,1 day
 1 field overridden,1 field overridden
 1 field will be overridden when requested,1 field will be overridden when requested
 1 filtered out,1 filtered out
@@ -177,6 +178,7 @@ source,target
 1 gate selected,1 gate selected
 1 like in the last hour. Slow down.,1 like in the last hour. Slow down.
 1 min left,1 min left
+1 month,1 month
 1 reply,1 reply
 1 result,1 result
 1 result so far,1 result so far
@@ -185,6 +187,7 @@ source,target
 1 second,1 second
 1 unwatched offline video left,1 unwatched offline video left
 1 video left,1 video left
+1 week,1 week
 "1, from Background play in the long-press menu","1, from Background play in the long-press menu"
 12 hours,12 hours
 2 GB reached. Recording goes on in a new video.,2 GB reached. Recording goes on in a new video.
@@ -422,6 +425,7 @@ Also hide videos whose text stickers match a blocked caption word. Text stickers
 Also replaces the saved region and country code TikTok sends with every request. Signing in and TikTok Rewards still send your real region. Your IP address and your account's own rules still apply.,Also replaces the saved region and country code TikTok sends with every request. Signing in and TikTok Rewards still send your real region. Your IP address and your account's own rules still apply.
 Also shows Edit on this phone under the @username on someone else's profile. It's in their profile's share sheet either way.,Also shows Edit on this phone under the @username on someone else's profile. It's in their profile's share sheet either way.
 Also turns on TikTok's own Auto scroll for videos opened from search. Restart TikTok to apply this.,Also turns on TikTok's own Auto scroll for videos opened from search. Restart TikTok to apply this.
+Always,Always
 Always dark,Always dark
 Always light,Always light
 "Always open TikTok's full menu when you hold a comment, so you can send it to a chat. The rows Hushfeed adds stay there.","Always open TikTok's full menu when you hold a comment, so you can send it to a chat. The rows Hushfeed adds stay there."
@@ -633,7 +637,9 @@ Capture crash reports locally,Capture crash reports locally
 Capture the feed,Capture the feed
 "Capturing. Find the problem, then come back to stop.","Capturing. Find the problem, then come back to stop."
 Center tall videos,Center tall videos
+Change,Change
 Change messages on this phone,Change messages on this phone
+Change when %1$s ends,Change when %1$s ends
 Changed so far: %1$d,Changed so far: %1$d
 Changes in Hushfeed %1$s,Changes in Hushfeed %1$s
 Changes to %1$s at %2$s,Changes to %1$s at %2$s
@@ -1074,6 +1080,9 @@ Encrypt Hushfeed videos here instead of saving to the gallery or WebDAV. LIVE re
 End,End
 End earlier,End earlier
 End later,End later
+Ended %1$s,Ended %1$s
+Ended: %1$d. Turn them on again under Rules that end.,Ended: %1$d. Turn them on again under Rules that end.
+Ends %1$s,Ends %1$s
 English,English
 Enter a JSON object or array,Enter a JSON object or array
 Enter a creator handle or id,Enter a creator handle or id
@@ -1718,6 +1727,8 @@ How far a double tap on the left or right third moves the video. A double tap in
 How far each edge press moves the video.,How far each edge press moves the video.
 "How fast each of your videos grew, and which times of day your videos did best in their first days. It can be saved as a CSV from here.","How fast each of your videos grew, and which times of day your videos did best in their first days. It can be saved as a CSV from here."
 How long each photo stays on screen in a video made from a photo post. A post with just one photo runs as long as its sound. A story's video runs as long as the story does.,How long each photo stays on screen in a video made from a photo post. A post with just one photo runs as long as its sound. A story's video runs as long as the story does.
+How long it stays,How long it stays
+How long it stays: %1$s,How long it stays: %1$s
 How long the For You list is kept,How long the For You list is kept
 "How many accounts to save, counted from the top of the list, up to %1$s. With 0 it saves only the accounts already loaded.","How many accounts to save, counted from the top of the list, up to %1$s. With 0 it saves only the accounts already loaded."
 How many collections to show before More.,How many collections to show before More.
@@ -2200,6 +2211,7 @@ Network proxy,Network proxy
 Never from these countries,Never from these countries
 New comment emoji,New comment emoji
 New device identity,New device identity
+New entries stay: %1$s,New entries stay: %1$s
 New followers: %1$s,New followers: %1$s
 New posts skip the minimums,New posts skip the minimums
 New style 1,New style 1
@@ -2278,6 +2290,7 @@ No profile shortcuts have been seen yet,No profile shortcuts have been seen yet
 "No recording yet. Start one, use a feature, then return here.","No recording yet. Start one, use a feature, then return here."
 No reviewed presets for TikTok %1$s yet,No reviewed presets for TikTok %1$s yet
 No room left in this comment for the font,No room left in this comment for the font
+"No rule has an end yet. Pick one when you add a blocked word, creator or sound.","No rule has an end yet. Pick one when you add a blocked word, creator or sound."
 No rule matches this text.,No rule matches this text.
 "No rules yet, so nothing would match.","No rules yet, so nothing would match."
 No search tabs have been seen yet,No search tabs have been seen yet
@@ -2940,6 +2953,7 @@ Room ID copied,Room ID copied
 Round the corners on profile grids,Round the corners on profile grids
 Rounder,Rounder
 Rows,Rows
+Rules that end,Rules that end
 "Run the progress bar from one screen edge to the other, without the gap TikTok leaves at each end.","Run the progress bar from one screen edge to the other, without the gap TikTok leaves at each end."
 Run the progress bar through a round strip of glass. Android 12 and up blurs the video behind it.,Run the progress bar through a round strip of glass. Android 12 and up blurs the video behind it.
 SIM country preset,SIM country preset
@@ -3562,6 +3576,7 @@ Stickers: %1$s,Stickers: %1$s
 Still and clip,Still and clip
 Still here. Nothing is waiting.,Still here. Nothing is waiting.
 Still looking up the song,Still looking up the song
+Still on: %1$d. Ended: %2$d.,Still on: %1$d. Ended: %2$d.
 Still only,Still only
 Still reading loaded values. Try again soon.,Still reading loaded values. Try again soon.
 Still reading the record. Tap again in a moment.,Still reading the record. Tap again in a moment.
@@ -4152,11 +4167,13 @@ Turn off swipe to reply,Turn off swipe to reply
 Turn off the pull-down speed lock,Turn off the pull-down speed lock
 Turn off the swipe to the side menu,Turn off the swipe to the side menu
 Turn off the timer (TikTok closes at %1$s),Turn off the timer (TikTok closes at %1$s)
+Turn on %1$s again,Turn on %1$s again
 Turn on %1$s first.,Turn on %1$s first.
 Turn on Keep a follow history to start one.,Turn on Keep a follow history to start one.
 Turn on Keep a streak going first,Turn on Keep a streak going first
 Turn on Keep stats of your videos to start.,Turn on Keep stats of your videos to start.
 Turn on Thoughts,Turn on Thoughts
+Turn on again,Turn on again
 Turn on overrides,Turn on overrides
 Turn overrides off,Turn overrides off
 "Turn the music disc at the bottom of the right column while a video plays, the way TikTok used to.","Turn the music disc at the bottom of the right column while a video plays, the way TikTok used to."

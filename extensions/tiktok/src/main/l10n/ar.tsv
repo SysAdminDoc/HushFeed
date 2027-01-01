@@ -5567,3 +5567,20 @@ Clear creator speeds	مسح سرعات المنشئين
 No creator has a speed of their own yet	لا يوجد منشئ له سرعة خاصة به بعد
 Creators with a speed of their own: %1$d	المنشئون الذين لهم سرعة خاصة: %1$d
 Creator speeds cleared	تم مسح سرعات المنشئين
+Always	دائمًا
+1 day	يوم واحد
+1 week	أسبوع واحد
+1 month	شهر واحد
+How long it stays	مدة البقاء
+How long it stays: %1$s	مدة البقاء: %1$s
+New entries stay: %1$s	مدة بقاء الإدخالات الجديدة: %1$s
+Rules that end	قواعد تنتهي
+No rule has an end yet. Pick one when you add a blocked word, creator or sound.	لا توجد قاعدة لها نهاية بعد. اختر واحدة عند إضافة كلمة أو منشئ أو صوت محظور.
+Still on: %1$d. Ended: %2$d.	ما زالت تعمل: %1$d. انتهت: %2$d.
+Ended: %1$d. Turn them on again under Rules that end.	انتهت: %1$d. أعد تشغيلها من "قواعد تنتهي".
+Ends %1$s	تنتهي في %1$s
+Ended %1$s	انتهت في %1$s
+Turn on again	تشغيل مجددًا
+Turn on %1$s again	تشغيل %1$s مجددًا
+Change	تغيير
+Change when %1$s ends	تغيير موعد انتهاء %1$s

@@ -5216,3 +5216,20 @@ Clear creator speeds	İçerik üreticisi hızlarını temizle
 No creator has a speed of their own yet	Henüz kendi hızı olan içerik üreticisi yok
 Creators with a speed of their own: %1$d	Kendi hızı olan içerik üreticileri: %1$d
 Creator speeds cleared	İçerik üreticisi hızları temizlendi
+Always	Her zaman
+1 day	1 gün
+1 week	1 hafta
+1 month	1 ay
+How long it stays	Ne kadar kalır
+How long it stays: %1$s	Ne kadar kalır: %1$s
+New entries stay: %1$s	Yeni girişler kalır: %1$s
+Rules that end	Süresi dolan kurallar
+No rule has an end yet. Pick one when you add a blocked word, creator or sound.	Henüz süresi olan bir kural yok. Engellenen bir kelime, içerik üreticisi ya da ses eklerken süre seç.
+Still on: %1$d. Ended: %2$d.	Hâlâ açık: %1$d. Süresi dolan: %2$d.
+Ended: %1$d. Turn them on again under Rules that end.	Süresi dolan: %1$d. Bunları "Süresi dolan kurallar" altında yeniden aç.
+Ends %1$s	Bitiş: %1$s
+Ended %1$s	Süresi doldu: %1$s
+Turn on again	Yeniden aç
+Turn on %1$s again	%1$s: yeniden aç
+Change	Değiştir
+Change when %1$s ends	%1$s ne zaman bitsin, değiştir

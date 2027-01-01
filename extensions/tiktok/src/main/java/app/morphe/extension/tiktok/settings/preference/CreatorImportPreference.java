@@ -19,6 +19,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.Utils;
 import app.morphe.extension.tiktok.feedfilter.CreatorImport;
+import app.morphe.extension.tiktok.feedfilter.RuleEnds;
 import app.morphe.extension.tiktok.settings.L10n;
 import app.morphe.extension.tiktok.settings.Settings;
 
@@ -137,6 +138,7 @@ public final class CreatorImportPreference extends Preference {
             SettingsActionBanner.showNotice(window, L10n.t(window, "This change couldn't be saved. Try again."));
             return;
         }
+        RuleEnds.saved(Settings.LOCAL_HIDDEN_CREATORS, before, merge.value, 0);
         String said = message(window, merge);
         if (merge.added == 0) {
             SettingsActionBanner.showNotice(window, said);

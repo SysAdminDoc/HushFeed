@@ -30,6 +30,7 @@ import app.morphe.extension.shared.Utils;
 import app.morphe.extension.shared.settings.StringSetting;
 import app.morphe.extension.tiktok.feedfilter.AdvancedFeedRules;
 import app.morphe.extension.tiktok.feedfilter.FeedRuleLimits;
+import app.morphe.extension.tiktok.feedfilter.RuleEnds;
 import app.morphe.extension.tiktok.ghostmode.GhostModeExclusions;
 import app.morphe.extension.tiktok.settings.L10n;
 
@@ -75,6 +76,10 @@ public class CreatorListPreference extends DialogPreference {
     private Bundle restoring;
     private static final String TYPED = "typed";
 
+    /** The list whose new entries can be given an end, or null. */
+    private StringSetting endingList;
+    private final RuleEndChoice endChoice = new RuleEndChoice();
+
     private EntryValidator entryValidator = AdvancedFeedRules::creatorEntryProblem;
     private String searchLabelText = "Search hidden creators";
     private String addLabelText = "Add a creator";
@@ -95,6 +100,12 @@ public class CreatorListPreference extends DialogPreference {
     /** Uses a custom single-entry validator in place of the default feed creator validator. */
     public CreatorListPreference withCheck(EntryValidator validator) {
         if (validator != null) entryValidator = validator;
+        return this;
+    }
+
+    /** Lets creators added here come back on their own, and greys the ones whose time is up. */
+    public CreatorListPreference withEnds(StringSetting list) {
+        endingList = list;
         return this;
     }
 
@@ -251,6 +262,7 @@ public class CreatorListPreference extends DialogPreference {
         addButtonParams.setMarginStart(SettingsUi.dp(context, 8));
         addRow.addView(addButton, addButtonParams);
         dialogView.addView(addRow);
+        if (endingList != null) dialogView.addView(endChoice.view(context, true));
 
         resultCount = SettingsUi.resultCount(context, "creator_list_result_count");
         LinearLayout.LayoutParams resultParams = new LinearLayout.LayoutParams(
@@ -506,9 +518,14 @@ public class CreatorListPreference extends DialogPreference {
         row.setPaddingRelative(SettingsUi.dp(context, 12), SettingsUi.dp(context, 4),
                 SettingsUi.dp(context, 4), SettingsUi.dp(context, 4));
         row.setBackground(SettingsUi.borderedSurface(context, SettingsUi.RADIUS_SETTINGS_FIELD, true));
-        TextView label = SettingsUi.text(context, entry, SettingsUi.TEXT_BODY, SettingsUi.textPrimary(), Typeface.NORMAL);
+        boolean ended = endingList != null && RuleEnds.ended(endingList, entry);
+        String when = endingList == null ? null
+                : RuleEndsPreference.when(context, RuleEnds.endOf(endingList, entry), ended);
+        String said = when == null ? entry : entry + "\n" + when;
+        TextView label = SettingsUi.text(context, said, SettingsUi.TEXT_BODY,
+                ended ? SettingsUi.textDisabled() : SettingsUi.textPrimary(), Typeface.NORMAL);
         label.setTextIsSelectable(true);
-        label.setContentDescription(entry);
+        label.setContentDescription(said);
         row.addView(label, new LinearLayout.LayoutParams(0,
                 ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
@@ -601,7 +618,9 @@ public class CreatorListPreference extends DialogPreference {
         String next = AdvancedFeedRules.joinCreatorEntries(pendingEntries);
         String problem = FeedRuleLimits.creatorProblem(next);
         if (problem != null) return problem;
+        String before = getValue();
         setValue(next);
+        if (endingList != null) RuleEnds.saved(endingList, before, next, endChoice.days());
         return null;
     }
 

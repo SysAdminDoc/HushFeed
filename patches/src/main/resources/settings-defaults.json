@@ -380,6 +380,7 @@
     ],
     "Feed filter": [
       "blocked_caption_words",
+      "rule_ends",
       "blocked_words_in_stickers",
       "blocked_words_in_searches",
       "kept_caption_words",
@@ -6888,6 +6889,12 @@
       "key": "rounded_grid_corners",
       "type": "boolean",
       "default": false
+    },
+    "rule_ends": {
+      "field": "RULE_ENDS",
+      "key": "rule_ends",
+      "type": "string",
+      "default": ""
     },
     "save_cover_button": {
       "field": "SAVE_COVER_BUTTON",

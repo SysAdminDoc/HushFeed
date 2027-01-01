@@ -25,12 +25,12 @@ public class SoundFilter implements IFilter {
         if (!Settings.HIDE_BLOCKED_SOUNDS.get()) {
             return false;
         }
-        return !isBlank(Settings.BLOCKED_SOUND_IDS.get()) || !isBlank(Settings.BLOCKED_SOUND_NAMES.get());
+        return !isBlank(RuleEnds.active(Settings.BLOCKED_SOUND_IDS)) || !isBlank(RuleEnds.active(Settings.BLOCKED_SOUND_NAMES));
     }
 
     @Override
     public boolean getFiltered(Aweme item) {
-        String blockedIds = Settings.BLOCKED_SOUND_IDS.get();
+        String blockedIds = RuleEnds.active(Settings.BLOCKED_SOUND_IDS);
         if (!isBlank(blockedIds)) {
             // The Not interested sheet identifies the added song, even when the post
             // has its own original soundtrack under getMusic().
@@ -53,7 +53,7 @@ public class SoundFilter implements IFilter {
         }
         // Folded like the word lists, so a Turkish or Greek name typed in capitals still matches.
         String lower = KeywordRules.fold(name);
-        for (String phrase : SoundIdentity.entries(Settings.BLOCKED_SOUND_NAMES.get())) {
+        for (String phrase : SoundIdentity.entries(RuleEnds.active(Settings.BLOCKED_SOUND_NAMES))) {
             if (lower.contains(KeywordRules.fold(phrase))) {
                 return true;
             }

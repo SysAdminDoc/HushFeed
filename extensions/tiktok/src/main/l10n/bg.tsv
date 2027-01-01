@@ -5219,3 +5219,20 @@ Clear creator speeds	Изчистване на скоростите на съз�
 No creator has a speed of their own yet	Още никой създател няма своя скорост
 Creators with a speed of their own: %1$d	Създатели със своя скорост: %1$d
 Creator speeds cleared	Скоростите на създателите са изчистени
+Always	Винаги
+1 day	1 ден
+1 week	1 седмица
+1 month	1 месец
+How long it stays	Колко време остава
+How long it stays: %1$s	Колко време остава: %1$s
+New entries stay: %1$s	Новите записи остават: %1$s
+Rules that end	Правила с край
+No rule has an end yet. Pick one when you add a blocked word, creator or sound.	Още никое правило няма край. Избери го, когато добавяш блокирана дума, създател или звук.
+Still on: %1$d. Ended: %2$d.	Още действат: %1$d. Приключили: %2$d.
+Ended: %1$d. Turn them on again under Rules that end.	Приключили: %1$d. Включи ги отново в „Правила с край“.
+Ends %1$s	Приключва: %1$s
+Ended %1$s	Приключи: %1$s
+Turn on again	Включи отново
+Turn on %1$s again	Включи отново %1$s
+Change	Промени
+Change when %1$s ends	Промени кога приключва %1$s

@@ -16,6 +16,7 @@ import app.morphe.extension.tiktok.settings.L10n;
 import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.settings.SettingsStatus;
 import app.morphe.extension.tiktok.settings.preference.RangeValuePreference;
+import app.morphe.extension.tiktok.settings.preference.RuleEndsPreference;
 import app.morphe.extension.tiktok.settings.preference.InputTextPreference;
 import app.morphe.extension.tiktok.settings.preference.AdoptSeenVideoHistoryPreference;
 import app.morphe.extension.tiktok.settings.preference.ClearSeenVideoHistoryPreference;
@@ -280,10 +281,11 @@ public class FeedFilterPreferenceCategory extends ConditionalPreferenceCategory 
                     + "account handles or user IDs with commas. Videos from these accounts are "
                     + "always hidden. An entry between slashes, like /^news_/, is a search "
                     + "pattern checked against the handle and display name.", Settings.BLOCKED_CREATORS)
-                    .withCheck(AdvancedFeedRules::creatorEntryProblem).withNameKeyboard());
+                    .withCheck(AdvancedFeedRules::creatorEntryProblem).withNameKeyboard()
+                    .withEnds(Settings.BLOCKED_CREATORS));
             addPreference(new CreatorListPreference(context, "Creators hidden on this phone",
                     "Creators you hid from a video. Search the list and remove one at a time.",
-                    Settings.LOCAL_HIDDEN_CREATORS));
+                    Settings.LOCAL_HIDDEN_CREATORS).withEnds(Settings.LOCAL_HIDDEN_CREATORS));
             // Fills the list above from a file, locally: nothing is sent to TikTok (#863).
             addPreference(new CreatorImportPreference(context));
             addPreference(new InputTextPreference(context, "Creator exceptions",
@@ -309,14 +311,14 @@ public class FeedFilterPreferenceCategory extends ConditionalPreferenceCategory 
                     "Separate words with commas, like saxophone, to match against sound names. "
                             + "Capital letters don't matter.",
                     Settings.BLOCKED_SOUND_NAMES
-            ));
+            ).withEnds(Settings.BLOCKED_SOUND_NAMES));
             addPreference(new InputTextPreference(
                     context,
                     "Blocked sound ids",
                     "Sound IDs saved by the player's sound button, separated by commas. Remove "
                             + "one to unblock it.",
                     Settings.BLOCKED_SOUND_IDS
-            ).withNameKeyboard());
+            ).withNameKeyboard().withEnds(Settings.BLOCKED_SOUND_IDS));
         }
     }
 
@@ -331,7 +333,9 @@ public class FeedFilterPreferenceCategory extends ConditionalPreferenceCategory 
                 .withCheck(app.morphe.extension.tiktok.feedfilter.KeywordRules::problem)
                 .withSamplePreview(app.morphe.extension.tiktok.settings.L10n.t("Sample caption to test"),
                         app.morphe.extension.tiktok.feedfilter.KeywordRulePreview.MAX_SAMPLE_CHARS,
-                        app.morphe.extension.tiktok.feedfilter.KeywordRulePreview::blocked));
+                        app.morphe.extension.tiktok.feedfilter.KeywordRulePreview::blocked)
+                .withEnds(Settings.BLOCKED_CAPTION_WORDS));
+        addPreference(new RuleEndsPreference(context));
         addPreference(new InputTextPreference(context, "Only show videos with these words",
                 "For You only. Separate words or phrases with commas, like #recipe, cooking. A "
                         + "video stays only when its caption or hashtags match one, with the same "

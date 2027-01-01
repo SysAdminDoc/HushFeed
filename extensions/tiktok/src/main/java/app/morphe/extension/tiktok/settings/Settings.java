@@ -875,6 +875,8 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting ASK_BEFORE_ACTIONS = new BooleanSetting("ask_before_actions", FALSE);
     public static final StringSetting BLOCKED_CAPTION_WORDS =
             new FeedRuleStringSetting("blocked_caption_words", false);
+    /** When an entry of the blocked word, creator and sound lists ends, as JSON. See RuleEnds. */
+    public static final StringSetting RULE_ENDS = new StringSetting("rule_ends", "");
     public static final BooleanSetting BLOCKED_WORDS_IN_STICKERS = new BooleanSetting("blocked_words_in_stickers", FALSE);
     public static final BooleanSetting BLOCKED_WORDS_IN_SEARCHES = new BooleanSetting("blocked_words_in_searches", FALSE);
     /** Only show videos with these words (D#548): For You keeps a video only when its caption matches. */

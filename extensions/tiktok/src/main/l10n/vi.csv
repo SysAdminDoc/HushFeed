@@ -4532,3 +4532,20 @@ Clear creator speeds,Xóa tốc độ của nhà sáng tạo
 No creator has a speed of their own yet,Chưa có nhà sáng tạo nào có tốc độ riêng
 Creators with a speed of their own: %1$d,Nhà sáng tạo có tốc độ riêng: %1$d
 Creator speeds cleared,Đã xóa tốc độ của nhà sáng tạo
+Always,Luôn luôn
+1 day,1 ngày
+1 week,1 tuần
+1 month,1 tháng
+How long it stays,Giữ trong bao lâu
+How long it stays: %1$s,Giữ trong bao lâu: %1$s
+New entries stay: %1$s,Mục mới được giữ: %1$s
+Rules that end,Quy tắc có thời hạn
+"No rule has an end yet. Pick one when you add a blocked word, creator or sound.","Chưa có quy tắc nào có thời hạn. Hãy chọn khi bạn thêm từ, nhà sáng tạo hoặc âm thanh bị chặn."
+Still on: %1$d. Ended: %2$d.,Vẫn bật: %1$d. Đã hết hạn: %2$d.
+Ended: %1$d. Turn them on again under Rules that end.,Đã hết hạn: %1$d. Bật lại trong Quy tắc có thời hạn.
+Ends %1$s,Hết hạn lúc %1$s
+Ended %1$s,Đã hết hạn lúc %1$s
+Turn on again,Bật lại
+Turn on %1$s again,Bật lại %1$s
+Change,Thay đổi
+Change when %1$s ends,Thay đổi lúc %1$s hết hạn

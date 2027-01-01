@@ -15,6 +15,7 @@ import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.Utils;
 import app.morphe.extension.shared.settings.StringSetting;
 import app.morphe.extension.tiktok.feed.LiteFeedOverlays;
+import app.morphe.extension.tiktok.feedfilter.RuleEnds;
 import app.morphe.extension.tiktok.feedfilter.SoundIdentity;
 import app.morphe.extension.tiktok.settings.L10n;
 import app.morphe.extension.tiktok.settings.Settings;
@@ -115,6 +116,7 @@ public final class LiteBlockSound {
         StringSetting setting = byId ? Settings.BLOCKED_SOUND_IDS : Settings.BLOCKED_SOUND_NAMES;
         String identity = byId ? sound.id : sound.name;
         if (!BlockAuthorOverlay.saveAction(setting, SoundIdentity.withEntry(setting.get(), identity))) return;
+        RuleEnds.set(setting, identity, 0);
         Logger.printDebug(() -> "Blocked a TikTok Lite sound " + (byId ? "by id" : "by name"));
         BlockAuthorOverlay.showUndoBanner(root, L10n.f("Skipping videos with %1$s", sound.label()), () -> {
             if (BlockAuthorOverlay.saveAction(setting, SoundIdentity.withoutEntry(setting.get(), identity))) {

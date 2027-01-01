@@ -393,6 +393,13 @@ public class CommentsPreferenceCategory extends ConditionalPreferenceCategory {
             ).withNameKeyboard());
             addPreference(new TogglePreference(
                     context,
+                    "Open every reply at once",
+                    "Press and hold a comment with replies, then tap Show all replies. The rest of the "
+                            + "thread opens page by page, up to 2,000 loaded comments.",
+                    Settings.OPEN_ALL_REPLIES
+            ));
+            addPreference(new TogglePreference(
+                    context,
                     "Share any comment",
                     "Share a comment or send it in a chat even when TikTok says it can't be shared.",
                     Settings.SHARE_ANY_COMMENT

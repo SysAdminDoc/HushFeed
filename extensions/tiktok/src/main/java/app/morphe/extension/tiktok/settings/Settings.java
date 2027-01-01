@@ -2928,6 +2928,8 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting COUNTRY_FROM_COMMENT_MENU = new BooleanSetting("country_from_comment_menu", FALSE);
     /** Adds Only comments by @name and Highlight @name to the same menu (#763). */
     public static final BooleanSetting FIND_COMMENTER = new BooleanSetting("find_commenter", FALSE);
+    /** Adds Show all replies to the same menu, on a comment whose replies aren't all open. */
+    public static final BooleanSetting OPEN_ALL_REPLIES = new BooleanSetting("open_all_replies", FALSE);
     /** Usernames whose comments get a colored edge on every video, separated by commas (#763). */
     public static final StringSetting HIGHLIGHTED_COMMENTERS = new StringSetting("highlighted_commenters", "");
     /** Takes the number beside the heart off each comment (#317). A row isn't handed it back until a restart. */

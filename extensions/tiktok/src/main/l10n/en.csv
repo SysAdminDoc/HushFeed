@@ -389,6 +389,7 @@ All events,All events
 All go under,All go under
 All loaded items are picked or saved. Scroll for more.,All loaded items are picked or saved. Scroll for more.
 All loaded tabs,All loaded tabs
+All replies are open,All replies are open
 Allow Add to Story anyway,Allow Add to Story anyway
 Allow Duet and Stitch anyway,Allow Duet and Stitch anyway
 Allow hardware decoding at startup,Allow hardware decoding at startup
@@ -2397,6 +2398,7 @@ Open a LIVE while signed in to schedule a recording.,Open a LIVE while signed in
 Open all collections directly,Open all collections directly
 Open and close TikTok's screens without their slide. Swipes inside a screen still follow your finger.,Open and close TikTok's screens without their slide. Swipes inside a screen still follow your finger.
 Open comments,Open comments
+Open every reply at once,Open every reply at once
 Open external links directly,Open external links directly
 Open messages,Open messages
 Open profile,Open profile
@@ -2602,6 +2604,7 @@ Press and hold a comment to block its sticker. Other comments by that person sta
 Press and hold a comment to find Block this commenter in its menu. Their comments leave the list right away and an undo banner follows.,Press and hold a comment to find Block this commenter in its menu. Their comments leave the list right away and an undo banner follows.
 "Press and hold a comment to find Show account country in its menu. It asks TikTok where that account is based, or where its latest videos were posted from.","Press and hold a comment to find Show account country in its menu. It asks TikTok where that account is based, or where its latest videos were posted from."
 "Press and hold a comment to find TikTok's Repost in its menu, on accounts TikTok doesn't offer it to. TikTok can still turn a repost down.","Press and hold a comment to find TikTok's Repost in its menu, on accounts TikTok doesn't offer it to. TikTok can still turn a repost down."
+"Press and hold a comment with replies, then tap Show all replies. The rest of the thread opens page by page, up to 2,000 loaded comments.","Press and hold a comment with replies, then tap Show all replies. The rest of the thread opens page by page, up to 2,000 loaded comments."
 "Press and hold a comment, then tap Only comments by that person. It covers the comments that have loaded, so open a thread to include its replies. Highlight, in the same menu, marks their comments on every video.","Press and hold a comment, then tap Only comments by that person. It covers the comments that have loaded, so open a thread to include its replies. Highlight, in the same menu, marks their comments on every video."
 Press and hold a profile picture to save the full size original to your photo destination.,Press and hold a profile picture to save the full size original to your photo destination.
 "Press and hold a story to save it. Stories have no save button of their own, and holding one is how TikTok pauses it, so this takes that gesture over.","Press and hold a story to save it. Stories have no save button of their own, and holding one is how TikTok pauses it, so this takes that gesture over."
@@ -3250,6 +3253,7 @@ Show a verified badge on your own profile on this phone. Other people see your r
 Show a video preview thumbnail while dragging the progress bar.,Show a video preview thumbnail while dragging the progress bar.
 Show account country,Show account country
 Show all comments,Show all comments
+Show all replies,Show all replies
 Show all settings as a list,Show all settings as a list
 "Show another display name or username on your own profile, only on this phone. Nothing is sent to TikTok, so everyone else still sees your real ones.","Show another display name or username on your own profile, only on this phone. Nothing is sent to TikTok, so everyone else still sees your real ones."
 Show as theirs,Show as theirs
@@ -3519,6 +3523,7 @@ Stop cover images from flashing as you swipe. They still appear if a video takes
 Stop feature gate recording,Stop feature gate recording
 Stop highlighting %1$s,Stop highlighting %1$s
 Stop on-device AI profiling,Stop on-device AI profiling
+Stop opening replies,Stop opening replies
 Stop recording this LIVE,Stop recording this LIVE
 Stop repeating,Stop repeating
 Stop search results playing on their own,Stop search results playing on their own
@@ -3539,6 +3544,7 @@ Stop watching,Stop watching
 Stop watching a creator first,Stop watching a creator first
 Stopped after dismissing %1$s suggested accounts,Stopped after dismissing %1$s suggested accounts
 Stopped after dismissing one suggested account,Stopped after dismissing one suggested account
+Stopped at %1$s loaded comments,Stopped at %1$s loaded comments
 Stopped because you left the list,Stopped because you left the list
 Stopped because you left the profile,Stopped because you left the profile
 Stopped before anyone was read,Stopped before anyone was read
@@ -3927,6 +3933,7 @@ TikTok default (open the creator's profile),TikTok default (open the creator's p
 TikTok didn't accept the feedback. Try again later.,TikTok didn't accept the feedback. Try again later.
 TikTok didn't block %1$s. Try again in a moment.,TikTok didn't block %1$s. Try again in a moment.
 TikTok didn't open that page,TikTok didn't open that page
+TikTok didn't send the rest of the replies,TikTok didn't send the rest of the replies
 TikTok didn't take the message.,TikTok didn't take the message.
 TikTok didn't unblock %1$s. Try again in a moment.,TikTok didn't unblock %1$s. Try again in a moment.
 TikTok forgets the LIVE quality you picked when it closes. This starts rooms at that quality again after a restart. A room whose stream doesn't have it opens at TikTok's choice.,TikTok forgets the LIVE quality you picked when it closes. This starts rooms at that quality again after a restart. A room whose stream doesn't have it opens at TikTok's choice.

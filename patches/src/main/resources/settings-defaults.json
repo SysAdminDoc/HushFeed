@@ -196,6 +196,7 @@
       "comment_blocked_users",
       "find_commenter",
       "highlighted_commenters",
+      "open_all_replies",
       "block_from_comment",
       "block_from_comment_menu",
       "country_from_comment_menu",
@@ -6080,6 +6081,12 @@
     "open_all_collections": {
       "field": "OPEN_ALL_COLLECTIONS",
       "key": "open_all_collections",
+      "type": "boolean",
+      "default": false
+    },
+    "open_all_replies": {
+      "field": "OPEN_ALL_REPLIES",
+      "key": "open_all_replies",
       "type": "boolean",
       "default": false
     },

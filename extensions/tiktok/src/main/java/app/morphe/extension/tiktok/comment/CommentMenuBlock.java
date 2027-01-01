@@ -39,7 +39,8 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * Block this commenter (#169), Show account country (#417), Block this sticker (#640), Only
- * comments by @name and Highlight @name (#763) in the menu a long press on a comment opens.
+ * comments by @name and Highlight @name (#763) and Show all replies in the menu a long press on a
+ * comment opens.
  *
  * <p>TikTok builds that menu as a list of action rows and hands the finished list to the panel's
  * adapter in one place, which the patch routes through {@link #items}. The owned rows are built
@@ -58,6 +59,7 @@ public final class CommentMenuBlock {
     static final String STICKER_KEY = "hushfeed_block_sticker";
     static final String ONLY_KEY = "hushfeed_only_commenter";
     static final String HIGHLIGHT_KEY = "hushfeed_highlight_commenter";
+    static final String REPLIES_KEY = "hushfeed_all_replies";
     static final String FAMILY = "comment menu block";
     private static final String COMMENT = "com.ss.android.ugc.aweme.comment.model.Comment";
     private static final String DELETE_VM =
@@ -112,7 +114,8 @@ public final class CommentMenuBlock {
 
     /** The owned rows, in the order they follow Report. */
     enum Kind {
-        BLOCK(KEY), STICKER(STICKER_KEY), COUNTRY(COUNTRY_KEY), ONLY(ONLY_KEY), HIGHLIGHT(HIGHLIGHT_KEY);
+        BLOCK(KEY), STICKER(STICKER_KEY), COUNTRY(COUNTRY_KEY), ONLY(ONLY_KEY), HIGHLIGHT(HIGHLIGHT_KEY),
+        REPLIES(REPLIES_KEY);
 
         final String key;
 
@@ -122,7 +125,7 @@ public final class CommentMenuBlock {
 
         /** Whether the row acts on someone else's account from yours, so it needs both. */
         boolean needsAccount() {
-            return this != ONLY && this != HIGHLIGHT;
+            return this != ONLY && this != HIGHLIGHT && this != REPLIES;
         }
     }
 
@@ -137,12 +140,14 @@ public final class CommentMenuBlock {
             case BLOCK: return Settings.BLOCK_FROM_COMMENT_MENU.get();
             case STICKER: return Settings.BLOCK_STICKER_FROM_COMMENT.get();
             case COUNTRY: return Settings.COUNTRY_FROM_COMMENT_MENU.get();
+            case REPLIES: return Settings.OPEN_ALL_REPLIES.get();
             default: return OneCommenter.offered();
         }
     }
 
-    private static String label(Kind kind, String name, String handle, String uid) {
+    private static String label(Kind kind, Object comment, String name, String handle, String uid) {
         switch (kind) {
+            case REPLIES: return AllReplies.label(comment);
             case BLOCK: return L10n.t("Block this commenter");
             case STICKER: return L10n.t("Block this sticker");
             case COUNTRY: return L10n.t("Show account country");
@@ -160,6 +165,7 @@ public final class CommentMenuBlock {
         switch (kind) {
             case COUNTRY: return globe();
             case ONLY: return raw("icon_filter");
+            case REPLIES: return raw("icon_bubble_left_right");
             case HIGHLIGHT: return raw(CommentHighlight.listed(handle) ? "icon_star_slash" : "icon_star");
             default: return icon;
         }
@@ -240,6 +246,7 @@ public final class CommentMenuBlock {
             if (!enabled(kind) || kind.needsAccount() && !someoneElse) continue;
             // The list of highlighted commenters goes by username.
             if (kind == Kind.HIGHLIGHT && handle == null) continue;
+            if (kind == Kind.REPLIES && !AllReplies.offered(comment)) continue;
             if (kind == Kind.STICKER && (sticker == null || StickerFilter.blocked(sticker))) continue;
             kinds.add(kind);
         }
@@ -266,7 +273,7 @@ public final class CommentMenuBlock {
             Integer glyph = own != 0 ? Integer.valueOf(own) : fallback;
             Built built = new Built(kind, panel, comment, user, author, account, sticker, handle, name);
             Object owned = shape.constructor.newInstance(kind.key, glyph,
-                    label(kind, name, handle, uid), clickFor(shape, built), style, null);
+                    label(kind, comment, name, handle, uid), clickFor(shape, built), style, null);
             built.row = new WeakReference<>(owned);
             remember(built);
             row.add(++at, owned);
@@ -307,6 +314,7 @@ public final class CommentMenuBlock {
             case COUNTRY: lookUp(built); break;
             case ONLY: narrow(built); break;
             case HIGHLIGHT: highlight(built); break;
+            case REPLIES: openReplies(built); break;
         }
     }
 
@@ -602,6 +610,19 @@ public final class CommentMenuBlock {
             CommentHighlight.change(built.handle, !CommentHighlight.listed(built.handle));
         } catch (Throwable failure) {
             Logger.printException(() -> "Could not change who is highlighted", failure);
+        }
+    }
+
+    /** The Show all replies row's tap, or Stop opening replies while they are being opened. */
+    private static void openReplies(Built built) {
+        try {
+            Object panel = stillFor(built);
+            if (panel == null) return;
+            built.retired = true;
+            dismiss(panel);
+            AllReplies.toggle(built.comment.get());
+        } catch (Throwable failure) {
+            Logger.printException(() -> "Could not open all of a comment's replies", failure);
         }
     }
 

@@ -11,6 +11,7 @@ import android.app.Activity;
 import android.os.Looper;
 import android.view.View;
 import android.widget.LinearLayout;
+import android.widget.ListView;
 
 import app.morphe.extension.shared.Utils;
 import app.morphe.extension.shared.settings.BooleanSetting;
@@ -744,6 +745,47 @@ public class CommentMenuBlockTest {
         } finally {
             Settings.HIGHLIGHTED_COMMENTERS.resetToDefault();
             Settings.FIND_COMMENTER.resetToDefault();
+        }
+    }
+
+    /** The row shows on a comment whose replies aren't all open, and its tap opens them. */
+    @Test public void theRepliesRowShowsOnACommentWithMoreToOpen() {
+        Object[] thread = {null};
+        int[] taps = {0};
+        Activity activity = Robolectric.buildActivity(Activity.class).setup().visible().get();
+        ListView list = AllRepliesTest.shownList(activity);
+        activity.setContentView(list);
+        CommentListScreen.host = new CommentListScreen.Host() {
+            @Override Object list(Object screen) { return list; }
+        };
+        AllReplies.host = new AllReplies.Host() {
+            @Override List<?> rows(Object screen) { return thread[0] == null ? List.of() : List.of(thread[0]); }
+            @Override Object parent(Object row) { return row; }
+            @Override int state(Object row) { return 0; }
+            @Override int shown(Object row) { return 0; }
+            @Override void open(Object screen, Object row) { taps[0]++; }
+        };
+        Object sheet = new Object();
+        try {
+            CommentListScreen.onCreated(sheet);
+            UserComment comment = new UserComment("c1", user("200"));
+            Panel panel = new Panel(comment);
+            Settings.OPEN_ALL_REPLIES.save(true);
+            assertNull("no replies left to open",
+                    keyed(CommentMenuBlock.items(panel, menu()), CommentMenuBlock.REPLIES_KEY));
+            thread[0] = comment;
+            Row row = keyed(CommentMenuBlock.items(panel, menu()), CommentMenuBlock.REPLIES_KEY);
+            assertEquals("Show all replies", row.label);
+            Settings.OPEN_ALL_REPLIES.save(false);
+            assertNull(keyed(CommentMenuBlock.items(panel, menu()), CommentMenuBlock.REPLIES_KEY));
+            Settings.OPEN_ALL_REPLIES.save(true);
+            keyed(CommentMenuBlock.items(panel, menu()), CommentMenuBlock.REPLIES_KEY).click.invoke();
+            assertTrue("the tap started nothing", AllReplies.runningForTests() || taps[0] > 0);
+        } finally {
+            Settings.OPEN_ALL_REPLIES.resetToDefault();
+            AllReplies.forgetForTests();
+            CommentListScreen.forgetForTests();
+            activity.finish();
         }
     }
 

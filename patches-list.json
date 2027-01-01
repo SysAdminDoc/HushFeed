@@ -2590,6 +2590,15 @@
           "values": null
         },
         {
+          "key": "open_all_replies",
+          "title": "Default: open all replies",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
           "key": "block_from_comment",
           "title": "Default: block from comment",
           "description": null,

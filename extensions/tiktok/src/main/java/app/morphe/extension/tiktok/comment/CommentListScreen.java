@@ -21,6 +21,7 @@ import app.morphe.extension.tiktok.settings.L10n;
 import app.morphe.extension.tiktok.settings.preference.SettingsUi;
 
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
 
@@ -71,6 +72,7 @@ public final class CommentListScreen {
         try {
             if (!SCREENS.containsKey(screen)) return;
             SCREENS.put(screen, 0L);
+            AllReplies.onGone(screen);
             ViewGroup list = listIn(screen);
             if (list != null) CommentSearch.onListReused(list, Reflect.string(aweme, "getAid", "aid"));
         } catch (Throwable failure) {
@@ -82,6 +84,7 @@ public final class CommentListScreen {
     /** The panel is closing. TikTok hides it with its views still attached. */
     public static void onDismissed(Object screen) {
         try {
+            AllReplies.onGone(screen);
             ViewGroup list = listIn(screen);
             if (list != null) CommentSearch.onListDismissed(list);
         } catch (Throwable failure) {
@@ -125,6 +128,15 @@ public final class CommentListScreen {
             HookStatus.threw(FAMILY, "load", failure);
             Logger.printException(() -> "Could not load the next page of comments", failure);
         }
+    }
+
+    /** The screens whose list is somewhere the reader can see it. */
+    static List<Object> showing() {
+        List<Object> showing = new ArrayList<>();
+        for (Object screen : new ArrayList<>(SCREENS.keySet())) {
+            if (screen != null && AllReplies.onScreen(listIn(screen))) showing.add(screen);
+        }
+        return showing;
     }
 
     private static Object screenOf(ViewGroup list) {

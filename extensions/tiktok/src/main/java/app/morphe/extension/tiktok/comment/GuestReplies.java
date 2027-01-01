@@ -21,6 +21,7 @@ public final class GuestReplies {
     private GuestReplies() {}
 
     public static synchronized void onTap(Object model, boolean intercepted) {
+        if (intercepted) AllReplies.onIntercepted(model);
         pending.clear();
         outcome = "idle";
         if (model == null || HushfeedPause.isPaused() || !SignedInUser.confirmedGuest()) return;
@@ -32,6 +33,7 @@ public final class GuestReplies {
 
     /** Success and failure share the same button model, even after the coroutine resumes. */
     public static synchronized void onResult(Object model, Object result, boolean preload) {
+        AllReplies.onResult(model, result);
         if (preload || model == null || model != pending.get()) return;
         pending.clear();
         if (HushfeedPause.isPaused() || !SignedInUser.confirmedGuest()) {

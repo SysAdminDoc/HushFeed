@@ -5093,10 +5093,6 @@ Drama and Series in the top tabs	Drama e séries nas abas de cima
 Nearby in the top tabs	Por perto nas abas de cima
 Adds this tab above the feed. If it's in your bottom bar, it stays there.	Adiciona esta aba acima do feed. Se ela estiver na barra inferior, continua lá.
 Adds this tab above the feed. What it shows depends on your region.	Adiciona esta aba acima do feed. O que ela mostra depende da sua região.
-Adding TikTok's watermark	Adicionando a marca d'água do TikTok
-Adding TikTok's watermark: %1$s	Adicionando a marca d'água do TikTok: %1$s
-No watermark added. Saved TikTok's copy to %1$s	Sem marca d'água. Cópia do TikTok salva em %1$s
-TikTok has no watermarked copy of these photos	O TikTok não tem cópia dessas fotos com marca d'água
 Preview gifts	Prévia dos presentes
 Sending a gift in a LIVE plays it on your phone only. Nothing is sent and no coins are spent. Turn it off to send gifts for real.	Um presente enviado em uma LIVE aparece só no seu celular. Nada é enviado e nenhuma moeda é gasta. Desative para enviar presentes de verdade.
 Preview only. Nothing was sent.	Só uma prévia. Nada foi enviado.
@@ -5105,7 +5101,6 @@ Hide your coin balance	Ocultar seu saldo de moedas
 Shows dots instead of your coin count when you open the gifts in a LIVE.	Mostra pontos no lugar da sua quantidade de moedas quando você abre os presentes em uma LIVE.
 Coin balance hidden	Saldo de moedas oculto
 These dots are Vehicle motion cues	Estes pontos são Sinais de movimento do veículo
-Turn them off in Hushfeed settings > App	Desative nas configurações do Hushfeed > Aplicativo
 Repeat a section	Repetir um trecho
 Repeat a section from the hold menu	Repetir um trecho pelo menu de toque longo
 Press and hold a video to pick a start and an end. The video loops between them until you scroll away.	Toque e segure um vídeo para escolher um início e um fim. O vídeo se repete entre eles até você rolar para outro.
@@ -5125,8 +5120,6 @@ Your Inbox is locked	Sua Caixa de entrada está bloqueada
 Hushfeed settings are locked	Configurações do Hushfeed bloqueadas
 Not now	Agora não
 That file made App lock cover only the Inbox	Esse arquivo fez o Bloqueio do app cobrir só a Caixa de entrada
-My name on this phone	Meu nome neste celular
-Show another display name or username on your own profile, only on this phone. Nothing is sent to TikTok, so everyone else still sees your real ones.	Mostre outro nome de exibição ou nome de usuário no seu próprio perfil, só neste celular. Nada é enviado ao TikTok, então todo mundo continua vendo os seus nomes reais.
 Open every reply at once	Abrir todas as respostas de uma vez
 Press and hold a comment with replies, then tap Show all replies. The rest of the thread opens page by page, up to 2,000 loaded comments.	Toque e segure um comentário com respostas e depois toque em Mostrar todas as respostas. O restante abre página por página, até 2.000 comentários carregados.
 Show all replies	Mostrar todas as respostas
@@ -5134,3 +5127,16 @@ Stop opening replies	Parar de abrir respostas
 All replies are open	Todas as respostas estão abertas
 TikTok didn't send the rest of the replies	O TikTok não enviou o restante das respostas
 Stopped at %1$s loaded comments	Parou em %1$s comentários carregados
+Turn them off in Hushfeed settings > App	Desative nas configurações do Hushfeed > Aplicativo
+Recently hidden posts	Publicações escondidas recentemente
+Posts your feed filters hide show up here	As publicações que os filtros do feed escondem aparecem aqui
+List cleared	Lista limpa
+See which rule hid a post, and open it once without changing the rule. The list empties when TikTok closes and leaves out ads and LIVEs.	Veja qual regra escondeu uma publicação e abra-a uma vez sem mudar a regra. A lista se esvazia quando o TikTok fecha e não inclui anúncios nem LIVEs.
+Loaded posts these words would hide: %1$s of %2$s	Publicações carregadas que estas palavras esconderiam: %1$s de %2$s
+Loaded For You posts these words would keep: %1$s of %2$s	Publicações de Para você carregadas que estas palavras manteriam: %1$s de %2$s
+Adding TikTok's watermark	Adicionando a marca d'água do TikTok
+Adding TikTok's watermark: %1$s	Adicionando a marca d'água do TikTok: %1$s
+No watermark added. Saved TikTok's copy to %1$s	Sem marca d'água. Cópia do TikTok salva em %1$s
+TikTok has no watermarked copy of these photos	O TikTok não tem cópia dessas fotos com marca d'água
+My name on this phone	Meu nome neste celular
+Show another display name or username on your own profile, only on this phone. Nothing is sent to TikTok, so everyone else still sees your real ones.	Mostre outro nome de exibição ou nome de usuário no seu próprio perfil, só neste celular. Nada é enviado ao TikTok, então todo mundo continua vendo os seus nomes reais.

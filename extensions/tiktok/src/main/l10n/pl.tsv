@@ -5250,10 +5250,6 @@ Drama and Series in the top tabs	Dramy i seriale w górnych kartach
 Nearby in the top tabs	W pobliżu w górnych kartach
 Adds this tab above the feed. If it's in your bottom bar, it stays there.	Dodaje tę kartę nad kanałem. Jeśli jest na dolnym pasku, zostaje tam.
 Adds this tab above the feed. What it shows depends on your region.	Dodaje tę kartę nad kanałem. To, co pokazuje, zależy od regionu.
-Adding TikTok's watermark	Dodawanie znaku wodnego TikToka
-Adding TikTok's watermark: %1$s	Dodawanie znaku wodnego TikToka: %1$s
-No watermark added. Saved TikTok's copy to %1$s	Bez znaku wodnego. Kopia z TikToka w %1$s
-TikTok has no watermarked copy of these photos	TikTok nie ma kopii tych zdjęć ze znakiem wodnym
 Preview gifts	Podgląd prezentów
 Sending a gift in a LIVE plays it on your phone only. Nothing is sent and no coins are spent. Turn it off to send gifts for real.	Prezent wysłany na LIVE odtwarza się tylko na Twoim telefonie. Nic nie jest wysyłane i nie wydajesz monet. Wyłącz, aby naprawdę wysyłać prezenty.
 Preview only. Nothing was sent.	Tylko podgląd. Nic nie wysłano.
@@ -5262,7 +5258,6 @@ Hide your coin balance	Ukryj saldo monet
 Shows dots instead of your coin count when you open the gifts in a LIVE.	Pokazuje kropki zamiast liczby monet, gdy otwierasz prezenty na LIVE.
 Coin balance hidden	Saldo monet ukryte
 These dots are Vehicle motion cues	Te kropki to „Wskazówki ruchu pojazdu”
-Turn them off in Hushfeed settings > App	Wyłącz je w ustawieniach Hushfeed > Aplikacja
 Repeat a section	Powtarzaj fragment
 Repeat a section from the hold menu	Powtarzaj fragment z menu przytrzymania
 Press and hold a video to pick a start and an end. The video loops between them until you scroll away.	Przytrzymaj film, by wybrać początek i koniec. Film powtarza się między nimi, dopóki nie przewiniesz dalej.
@@ -5282,8 +5277,6 @@ Your Inbox is locked	Odebrane są zablokowane
 Hushfeed settings are locked	Ustawienia Hushfeed są zablokowane
 Not now	Nie teraz
 That file made App lock cover only the Inbox	Ten plik sprawił, że Blokada aplikacji obejmuje tylko Odebrane
-My name on this phone	Moja nazwa na tym telefonie
-Show another display name or username on your own profile, only on this phone. Nothing is sent to TikTok, so everyone else still sees your real ones.	Pokazuje na twoim własnym profilu inną nazwę wyświetlaną lub nazwę użytkownika, tylko na tym telefonie. Nic nie jest wysyłane do TikToka, więc wszyscy inni nadal widzą prawdziwe.
 Open every reply at once	Otwórz wszystkie odpowiedzi naraz
 Press and hold a comment with replies, then tap Show all replies. The rest of the thread opens page by page, up to 2,000 loaded comments.	Przytrzymaj komentarz z odpowiedziami, a potem stuknij Pokaż wszystkie odpowiedzi. Reszta otwiera się strona po stronie, do 2000 wczytanych komentarzy.
 Show all replies	Pokaż wszystkie odpowiedzi
@@ -5291,3 +5284,16 @@ Stop opening replies	Przestań otwierać odpowiedzi
 All replies are open	Wszystkie odpowiedzi są otwarte
 TikTok didn't send the rest of the replies	TikTok nie wysłał reszty odpowiedzi
 Stopped at %1$s loaded comments	Zatrzymano przy %1$s wczytanych komentarzach
+Turn them off in Hushfeed settings > App	Wyłącz je w ustawieniach Hushfeed > Aplikacja
+Recently hidden posts	Ostatnio ukryte posty
+Posts your feed filters hide show up here	Tu pojawią się posty ukryte przez filtry kanału
+List cleared	Lista wyczyszczona
+See which rule hid a post, and open it once without changing the rule. The list empties when TikTok closes and leaves out ads and LIVEs.	Sprawdź, która reguła ukryła post, i otwórz go raz bez zmieniania reguły. Lista znika po zamknięciu TikToka i nie obejmuje reklam ani LIVE.
+Loaded posts these words would hide: %1$s of %2$s	Wczytane posty, które te słowa by ukryły: %1$s z %2$s
+Loaded For You posts these words would keep: %1$s of %2$s	Wczytane posty z Dla Ciebie, które te słowa by zostawiły: %1$s z %2$s
+Adding TikTok's watermark	Dodawanie znaku wodnego TikToka
+Adding TikTok's watermark: %1$s	Dodawanie znaku wodnego TikToka: %1$s
+No watermark added. Saved TikTok's copy to %1$s	Bez znaku wodnego. Kopia z TikToka w %1$s
+TikTok has no watermarked copy of these photos	TikTok nie ma kopii tych zdjęć ze znakiem wodnym
+My name on this phone	Moja nazwa na tym telefonie
+Show another display name or username on your own profile, only on this phone. Nothing is sent to TikTok, so everyone else still sees your real ones.	Pokazuje na twoim własnym profilu inną nazwę wyświetlaną lub nazwę użytkownika, tylko na tym telefonie. Nic nie jest wysyłane do TikToka, więc wszyscy inni nadal widzą prawdziwe.

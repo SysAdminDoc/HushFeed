@@ -57,6 +57,7 @@ Every Hushfeed release, newest first.
 * New `Repeat a section from the hold menu` switch on the Share sheet page. Press and hold a video, tap `Repeat a section` and pick a start and an end with sliders or half-second buttons. The video loops between them until you scroll away, and the picture moves along while you choose. It starts off.
 * New `Only lock the Inbox` switch under `Lock TikTok` on the Privacy page. The feed opens without asking, and the Inbox, chats, notification pages and Hushfeed settings ask for the phone's unlock. `Not now` on the lock goes back to the feed, and incoming calls can still be answered.
 * New `Open every reply at once` switch on the Comments page. Press and hold a comment with replies and tap `Show all replies`, and the rest of the thread opens page by page without tapping View more each time. It stops at 2,000 loaded comments, when you close the comments, or when TikTok stops sending replies.
+* New `Recently hidden posts` row at the top of the Feed filter page. It lists the posts your filters hid since TikTok started, each with the rule that hid it, and a tap opens the post that once without changing the rule. Ads and LIVEs are left out, and nothing is saved. `Blocked caption words` and `Only show videos with these words` also show how many of the loaded posts the words you type would hide or keep.
 * `My name on this phone` in Hushfeed settings > App shows another display name or username on your own profile and on your comments. Nothing is sent to TikTok, so everyone else still sees your real ones (#814).
 
 ### Bug Fixes
@@ -97,6 +98,7 @@ Every Hushfeed release, newest first.
 * `Comment sheet blur` fills the whole sheet on square and landscape photo posts too, the same as on videos (#866).
 * `Keep captions in Clear display` draws its caption on a band with round corners now, like the captions TikTok draws itself. It was a plain square block (#866).
 * `Vehicle motion cues` no longer show their dots when you're not in a car. Picking the phone up, turning over in bed or a sensor that rests a little off zero was enough to bring them in for ten seconds at a time, and on phones without a gyroscope they could stay for minutes. Now a push has to last longer than a hand can move a phone, so pulling away, braking and turning still bring them in. The first time they show, a short message says what they are and where to turn them off (#870, #815).
+* A video opened from a link stays on its page for as long as the page is open. If a feed filter matched it, TikTok could lose it once a minute had passed.
 * `Dark LIVE panels in dark mode` covers the Friends Ranking sheet in a LIVE now. Its names, scores and labels came out white on white (#871).
 * `Share any comment` also works on comments TikTok sends without any share details. The switch was on and their Share still stayed away (#872).
 * `Repost from a comment's menu` keeps its row when your comments have a share button too. TikTok leaves Repost out of the menu then, and `Share any comment` turns that button on, so using both switches lost the row (#866).

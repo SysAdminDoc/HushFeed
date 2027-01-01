@@ -5444,10 +5444,6 @@ Drama and Series in the top tabs	الدراما والمسلسلات في الت
 Nearby in the top tabs	«بالقرب مني» في التبويبات العلوية
 Adds this tab above the feed. If it's in your bottom bar, it stays there.	يضيف هذا التبويب فوق الموجز. إذا كان في الشريط السفلي فسيبقى هناك.
 Adds this tab above the feed. What it shows depends on your region.	يضيف هذا التبويب فوق الموجز. ما يعرضه يعتمد على منطقتك.
-Adding TikTok's watermark	إضافة علامة TikTok المائية
-Adding TikTok's watermark: %1$s	إضافة علامة TikTok المائية: %1$s
-No watermark added. Saved TikTok's copy to %1$s	لم تُضف العلامة المائية. حُفظت نسخة TikTok في %1$s
-TikTok has no watermarked copy of these photos	لا توجد في TikTok نسخة من هذه الصور بعلامة مائية
 Preview gifts	معاينة الهدايا
 Sending a gift in a LIVE plays it on your phone only. Nothing is sent and no coins are spent. Turn it off to send gifts for real.	عند إرسال هدية في بث LIVE، تظهر على هاتفك فقط. لا يُرسل شيء ولا تُنفق أي عملات. أوقفه لإرسال الهدايا فعليًا.
 Preview only. Nothing was sent.	معاينة فقط. لم يُرسل شيء.
@@ -5456,7 +5452,6 @@ Hide your coin balance	إخفاء رصيد عملاتك
 Shows dots instead of your coin count when you open the gifts in a LIVE.	يعرض نقاطًا بدلًا من عدد عملاتك عند فتح الهدايا في بث LIVE.
 Coin balance hidden	رصيد العملات مخفي
 These dots are Vehicle motion cues	هذه النقاط هي إشارات حركة المركبة
-Turn them off in Hushfeed settings > App	أوقفها من إعدادات Hushfeed > التطبيق
 Repeat a section	تكرار مقطع
 Repeat a section from the hold menu	تكرار مقطع من قائمة الضغط المطوّل
 Press and hold a video to pick a start and an end. The video loops between them until you scroll away.	اضغط مطوّلًا على فيديو لاختيار بداية ونهاية. يتكرر الفيديو بينهما إلى أن تمرّر بعيدًا عنه.
@@ -5476,8 +5471,6 @@ Your Inbox is locked	صندوق الوارد مقفل
 Hushfeed settings are locked	إعدادات Hushfeed مقفلة
 Not now	ليس الآن
 That file made App lock cover only the Inbox	جعل ذلك الملف قفل التطبيق يغطي صندوق الوارد فقط
-My name on this phone	اسمي على هذا الهاتف
-Show another display name or username on your own profile, only on this phone. Nothing is sent to TikTok, so everyone else still sees your real ones.	اعرض اسم عرض أو اسم مستخدم آخر في ملفك الشخصي على هذا الهاتف فقط. لا يُرسل أي شيء إلى TikTok، لذا يظل الآخرون يرون اسميك الحقيقيين.
 Open every reply at once	فتح كل الردود دفعة واحدة
 Press and hold a comment with replies, then tap Show all replies. The rest of the thread opens page by page, up to 2,000 loaded comments.	اضغط مطولاً على تعليق له ردود، ثم اضغط على إظهار كل الردود. تُفتح بقية الردود صفحةً تلو الأخرى، حتى 2000 تعليق محمّل.
 Show all replies	إظهار كل الردود
@@ -5485,3 +5478,16 @@ Stop opening replies	إيقاف فتح الردود
 All replies are open	كل الردود مفتوحة
 TikTok didn't send the rest of the replies	لم يرسل TikTok بقية الردود
 Stopped at %1$s loaded comments	تم التوقف عند %1$s تعليق محمّل
+Turn them off in Hushfeed settings > App	أوقفها من إعدادات Hushfeed > التطبيق
+Recently hidden posts	المنشورات المخفية مؤخرًا
+Posts your feed filters hide show up here	المنشورات التي تخفيها مرشحات الخلاصة تظهر هنا
+List cleared	تم مسح القائمة
+See which rule hid a post, and open it once without changing the rule. The list empties when TikTok closes and leaves out ads and LIVEs.	اعرف القاعدة التي أخفت المنشور، وافتحه مرة واحدة دون تغيير القاعدة. تفرغ القائمة عند إغلاق TikTok ولا تشمل الإعلانات وبثوث LIVE.
+Loaded posts these words would hide: %1$s of %2$s	المنشورات المحمّلة التي ستخفيها هذه الكلمات: %1$s من %2$s
+Loaded For You posts these words would keep: %1$s of %2$s	منشورات «لك» المحمّلة التي ستُبقيها هذه الكلمات: %1$s من %2$s
+Adding TikTok's watermark	إضافة علامة TikTok المائية
+Adding TikTok's watermark: %1$s	إضافة علامة TikTok المائية: %1$s
+No watermark added. Saved TikTok's copy to %1$s	لم تُضف العلامة المائية. حُفظت نسخة TikTok في %1$s
+TikTok has no watermarked copy of these photos	لا توجد في TikTok نسخة من هذه الصور بعلامة مائية
+My name on this phone	اسمي على هذا الهاتف
+Show another display name or username on your own profile, only on this phone. Nothing is sent to TikTok, so everyone else still sees your real ones.	اعرض اسم عرض أو اسم مستخدم آخر في ملفك الشخصي على هذا الهاتف فقط. لا يُرسل أي شيء إلى TikTok، لذا يظل الآخرون يرون اسميك الحقيقيين.

@@ -4411,10 +4411,6 @@ Drama and Series in the top tabs,Drama dan Serial di tab atas
 Nearby in the top tabs,Terdekat di tab atas
 "Adds this tab above the feed. If it's in your bottom bar, it stays there.","Menambahkan tab ini di atas feed. Jika ada di bilah bawah Anda, tab ini tetap di sana."
 Adds this tab above the feed. What it shows depends on your region.,Menambahkan tab ini di atas feed. Isinya tergantung wilayah Anda.
-Adding TikTok's watermark,Menambahkan tanda air TikTok
-Adding TikTok's watermark: %1$s,Menambahkan tanda air TikTok: %1$s
-No watermark added. Saved TikTok's copy to %1$s,Tanpa tanda air. Salinan TikTok ada di %1$s
-TikTok has no watermarked copy of these photos,TikTok tidak punya salinan foto ini dengan tanda air
 Preview gifts,Pratinjau hadiah
 Sending a gift in a LIVE plays it on your phone only. Nothing is sent and no coins are spent. Turn it off to send gifts for real.,Hadiah yang kamu kirim di LIVE hanya diputar di ponselmu. Tidak ada yang terkirim dan tidak ada koin yang terpakai. Matikan untuk benar-benar mengirim hadiah.
 Preview only. Nothing was sent.,Hanya pratinjau. Tidak ada yang terkirim.
@@ -4423,7 +4419,6 @@ Hide your coin balance,Sembunyikan saldo koinmu
 Shows dots instead of your coin count when you open the gifts in a LIVE.,Menampilkan titik sebagai ganti jumlah koinmu saat kamu membuka hadiah di LIVE.
 Coin balance hidden,Saldo koin disembunyikan
 These dots are Vehicle motion cues,Titik-titik ini adalah Isyarat gerakan kendaraan
-Turn them off in Hushfeed settings > App,Matikan di pengaturan Hushfeed > Aplikasi
 Repeat a section,Ulangi satu bagian
 Repeat a section from the hold menu,Ulangi satu bagian dari menu tahan
 Press and hold a video to pick a start and an end. The video loops between them until you scroll away.,Tahan video untuk memilih awal dan akhir. Video berulang di antara keduanya sampai kamu menggulir ke video lain.
@@ -4443,8 +4438,6 @@ Your Inbox is locked,Kotak Masuk terkunci
 Hushfeed settings are locked,Pengaturan Hushfeed terkunci
 Not now,Jangan sekarang
 That file made App lock cover only the Inbox,File itu membuat Kunci aplikasi hanya melindungi Kotak Masuk
-My name on this phone,Nama saya di ponsel ini
-"Show another display name or username on your own profile, only on this phone. Nothing is sent to TikTok, so everyone else still sees your real ones.","Tampilkan nama tampilan atau nama pengguna lain di profilmu sendiri, hanya di ponsel ini. Tidak ada yang dikirim ke TikTok, jadi orang lain tetap melihat yang asli."
 Open every reply at once,Buka semua balasan sekaligus
 "Press and hold a comment with replies, then tap Show all replies. The rest of the thread opens page by page, up to 2,000 loaded comments.","Tekan lama komentar yang punya balasan, lalu ketuk Tampilkan semua balasan. Sisanya terbuka halaman demi halaman, hingga 2.000 komentar dimuat."
 Show all replies,Tampilkan semua balasan
@@ -4452,3 +4445,16 @@ Stop opening replies,Berhenti membuka balasan
 All replies are open,Semua balasan sudah terbuka
 TikTok didn't send the rest of the replies,TikTok tidak mengirim sisa balasannya
 Stopped at %1$s loaded comments,Berhenti di %1$s komentar yang dimuat
+Turn them off in Hushfeed settings > App,Matikan di pengaturan Hushfeed > Aplikasi
+Recently hidden posts,Postingan yang baru disembunyikan
+Posts your feed filters hide show up here,Postingan yang disembunyikan filter feed kamu muncul di sini
+List cleared,Daftar dihapus
+"See which rule hid a post, and open it once without changing the rule. The list empties when TikTok closes and leaves out ads and LIVEs.","Lihat aturan mana yang menyembunyikan postingan, lalu buka sekali tanpa mengubah aturannya. Daftar ini kosong saat TikTok ditutup dan tidak memuat iklan dan LIVE."
+Loaded posts these words would hide: %1$s of %2$s,Postingan dimuat yang akan disembunyikan kata-kata ini: %1$s dari %2$s
+Loaded For You posts these words would keep: %1$s of %2$s,Postingan Untuk Kamu yang dimuat dan akan dipertahankan kata-kata ini: %1$s dari %2$s
+Adding TikTok's watermark,Menambahkan tanda air TikTok
+Adding TikTok's watermark: %1$s,Menambahkan tanda air TikTok: %1$s
+No watermark added. Saved TikTok's copy to %1$s,Tanpa tanda air. Salinan TikTok ada di %1$s
+TikTok has no watermarked copy of these photos,TikTok tidak punya salinan foto ini dengan tanda air
+My name on this phone,Nama saya di ponsel ini
+"Show another display name or username on your own profile, only on this phone. Nothing is sent to TikTok, so everyone else still sees your real ones.","Tampilkan nama tampilan atau nama pengguna lain di profilmu sendiri, hanya di ponsel ini. Tidak ada yang dikirim ke TikTok, jadi orang lain tetap melihat yang asli."

@@ -314,7 +314,8 @@ final class FeedFilterFeedback {
         );
     }
 
-    private static String reasonLabel(String reason) {
+    /** What a reason is called in the settings, in English, for {@link L10n#t} to translate. */
+    static String reasonLabel(String reason) {
         if ("AdsFilter".equals(reason)) return "Ads";
         if ("LiveFilter".equals(reason)) return "LIVE videos";
         if ("HiddenLiveHostFilter".equals(reason)) return "Hide LIVEs from these creators";
@@ -336,6 +337,7 @@ final class FeedFilterFeedback {
         if ("MidAdFilter".equals(reason)) return "Mid-roll ads";
         if ("SeenVideoFilter".equals(reason)) return "Seen videos";
         if ("OfflineVideoFilter".equals(reason)) return "Offline videos";
+        if (FriendsMutuals.REASON.equals(reason)) return "Show only mutual friends on the Friends tab";
         if ("KeywordFilter".equals(reason)) return "Blocked caption words";
         if ("StickerTextFilter".equals(reason)) return "Text sticker words";
         if ("CreatorFilter".equals(reason)) return "Blocked and hidden creators";

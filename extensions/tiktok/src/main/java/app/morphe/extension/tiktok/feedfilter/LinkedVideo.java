@@ -10,6 +10,7 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.os.SystemClock;
 
+import java.lang.ref.WeakReference;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -28,6 +29,9 @@ import com.ss.android.ugc.aweme.feed.model.Aweme;
  * <p>A full link names its video and only that one is let through. A share's short link names
  * none until TikTok resolves it, so the lone video of the first one-video response after it is
  * taken as the link's (a page of the feed always carries several), unless it's an ad.
+ *
+ * <p>A post picked from Recently hidden posts opens the same way, named by its id, so the rule
+ * that hid it lets it through that once.
  */
 public final class LinkedVideo {
     /** How long after a link its video is still let through, covering a slow cold start. */
@@ -45,6 +49,22 @@ public final class LinkedVideo {
 
     /** The last link, replaced whole so a reader never sees half of one. */
     private static final AtomicReference<Link> last = new AtomicReference<>();
+
+    /**
+     * The list a video was let through in. TikTok reads its list again as the reader goes on, and
+     * past the window the rule would take the video out from under the player.
+     */
+    private static final class Kept {
+        final WeakReference<Object> list;
+        final String id;
+
+        Kept(Object list, String id) {
+            this.list = new WeakReference<>(list);
+            this.id = id;
+        }
+    }
+
+    private static volatile Kept kept;
 
     private static volatile Clock clock = SystemClock::elapsedRealtime;
 
@@ -101,14 +121,21 @@ public final class LinkedVideo {
         Logger.printDebug(() -> "Linked video: a link opened " + (named == null ? "a short link" : "video " + named));
     }
 
+    /** A hidden post the reader is opening from the list of them, about to load by its id. */
+    public static void letThrough(String aid) {
+        if (aid != null && !aid.isEmpty()) last.set(new Link(clock.now(), aid));
+    }
+
     /**
-     * Whether {@code item}, one of {@code size} videos in a list from {@code source}, is the one a
-     * recent link opened, so {@code reason} leaves it in.
+     * Whether {@code item}, one of {@code size} videos in {@code list} from {@code source}, is the
+     * one a recent link opened, so {@code reason} leaves it in.
      */
-    static boolean spares(String source, Aweme item, int size, String reason) {
+    static boolean spares(String source, Object list, Aweme item, int size, String reason) {
         if (item == null || !RESPONSE_SOURCE.equals(source)) return false;
         String aid = item.getAid();
         if (aid == null || aid.isEmpty()) return false;
+        Kept before = kept;
+        if (before != null && list != null && before.id.equals(aid) && before.list.get() == list) return true;
         while (true) {
             Link link = last.get();
             if (link == null || clock.now() - link.at > WINDOW_MS) return false;
@@ -119,6 +146,7 @@ public final class LinkedVideo {
                 // Kept as the link's video from now on, so a later one-video response isn't.
                 if (!last.compareAndSet(link, new Link(link.at, aid))) continue;
             }
+            if (list != null) kept = new Kept(list, aid);
             Logger.printDebug(() -> "Linked video: kept " + aid + ", which " + reason + " would have hidden");
             return true;
         }
@@ -130,6 +158,7 @@ public final class LinkedVideo {
 
     static void forgetForTests() {
         last.set(null);
+        kept = null;
         clock = SystemClock::elapsedRealtime;
     }
 }

@@ -1986,6 +1986,7 @@ Links,Links
 Links in comments open,Links in comments open
 Links to other apps in bios,Links to other apps in bios
 Liquid glass when held,Liquid glass when held
+List cleared,List cleared
 List export file type,List export file type
 Listen for your name,Listen for your name
 "Lists everyone you follow so you can pick who to keep, then unfollows the rest one at a time.","Lists everyone you follow so you can pick who to keep, then unfollows the rest one at a time."
@@ -2000,7 +2001,9 @@ Live photo clip,Live photo clip
 Live photo clip saved to %1$s,Live photo clip saved to %1$s
 Live photo clips: %1$s,Live photo clips: %1$s
 Load more,Load more
+Loaded For You posts these words would keep: %1$s of %2$s,Loaded For You posts these words would keep: %1$s of %2$s
 Loaded current values. Loading all known gates…,Loaded current values. Loading all known gates…
+Loaded posts these words would hide: %1$s of %2$s,Loaded posts these words would hide: %1$s of %2$s
 Loaded-value file export failed,Loaded-value file export failed
 Loading episodes,Loading episodes
 Loading gates…,Loading gates…
@@ -2589,6 +2592,7 @@ Posts,Posts
 Posts deleted: %1$d of %2$d,Posts deleted: %1$d of %2$d
 Posts in a whole profile save,Posts in a whole profile save
 Posts to delete: %1$d. Starting in %2$d,Posts to delete: %1$d. Starting in %2$d
+Posts your feed filters hide show up here,Posts your feed filters hide show up here
 Prefer H.264 video,Prefer H.264 video
 Preset applied,Preset applied
 Preset doesn't match the gates. Nothing changed.,Preset doesn't match the gates. Nothing changed.
@@ -2719,6 +2723,7 @@ Rebuilding message search,Rebuilding message search
 Received message translation,Received message translation
 Recent searches,Recent searches
 "Recent videos show the date they were posted by the creator's name, like 10-12, in place of an age like 2d ago. Day before month and Write the month as a word change it the same way.","Recent videos show the date they were posted by the creator's name, like 10-12, in place of an age like 2d ago. Day before month and Write the month as a word change it the same way."
+Recently hidden posts,Recently hidden posts
 Recently used,Recently used
 Record,Record
 Record @%s,Record @%s
@@ -3089,6 +3094,7 @@ Section start,Section start
 Security & permissions,Security & permissions
 See the saved videos that went away after Hushfeed remembered them,See the saved videos that went away after Hushfeed remembered them
 See translation,See translation
+"See which rule hid a post, and open it once without changing the rule. The list empties when TikTok closes and leaves out ads and LIVEs.","See which rule hid a post, and open it once without changing the rule. The list empties when TikTok closes and leaves out ads and LIVEs."
 See-through,See-through
 See-through lock prompt,See-through lock prompt
 See-through search bar,See-through search bar

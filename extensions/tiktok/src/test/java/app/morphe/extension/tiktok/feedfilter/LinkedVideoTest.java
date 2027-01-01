@@ -144,9 +144,9 @@ public class LinkedVideoTest {
     public void onlyTheResponseAListOpensIsSpared() {
         LinkedVideo.onNewIntent(view("https://www.tiktok.com/@someone/video/7001"));
         CreatorExceptionsTest.Item item = stranger("7001");
-        assertEquals(false, LinkedVideo.spares("FeedItemList:cold-cache", item, 1, "SeenVideosFilter"));
-        assertEquals(false, LinkedVideo.spares(FeedItemsFilter.OFFLINE_FALLBACK_SOURCE, item, 1, "SeenVideosFilter"));
-        assertEquals(true, LinkedVideo.spares(LinkedVideo.RESPONSE_SOURCE, item, 1, "SeenVideosFilter"));
+        assertEquals(false, LinkedVideo.spares("FeedItemList:cold-cache", null, item, 1, "SeenVideosFilter"));
+        assertEquals(false, LinkedVideo.spares(FeedItemsFilter.OFFLINE_FALLBACK_SOURCE, null, item, 1, "SeenVideosFilter"));
+        assertEquals(true, LinkedVideo.spares(LinkedVideo.RESPONSE_SOURCE, null, item, 1, "SeenVideosFilter"));
     }
 
     @Test
@@ -155,6 +155,20 @@ public class LinkedVideoTest {
         LinkedVideo.onNewIntent(view("https://www.tiktok.com/@someone/video/7001"));
         now[0] += LinkedVideo.WINDOW_MS + 1;
         assertEquals(List.of(), survivors(page("7001")));
+    }
+
+    /** TikTok reads the page's list again for as long as it's open. */
+    @Test
+    public void theVideoStaysOnItsOwnPagePastTheWindow() {
+        seen("7001");
+        LinkedVideo.onNewIntent(view("https://www.tiktok.com/@someone/video/7001"));
+        FeedItemList page = page("7001");
+        assertEquals(List.of("7001"), survivors(page));
+
+        now[0] += LinkedVideo.WINDOW_MS + 1;
+        page.items.add(stranger("7002"));
+        assertEquals("the page lost the video it opened", List.of("7001", "7002"), survivors(page));
+        assertEquals("another list still drops it", List.of(), survivors(page("7001")));
     }
 
     @Test

@@ -5093,10 +5093,6 @@ Drama and Series in the top tabs	Yuxarı tablarda Dram və Seriallar
 Nearby in the top tabs	Yuxarı tablarda Yaxında
 Adds this tab above the feed. If it's in your bottom bar, it stays there.	Bu tabı lentin üstünə əlavə edir. Aşağı panelinizdədirsə, orada qalır.
 Adds this tab above the feed. What it shows depends on your region.	Bu tabı lentin üstünə əlavə edir. Nə göstərdiyi regionunuzdan asılıdır.
-Adding TikTok's watermark	TikTok su nişanı əlavə olunur
-Adding TikTok's watermark: %1$s	TikTok su nişanı əlavə olunur: %1$s
-No watermark added. Saved TikTok's copy to %1$s	Su nişanı əlavə olunmadı. TikTok nüsxəsi: %1$s
-TikTok has no watermarked copy of these photos	TikTok-da bu şəkillərin su nişanlı nüsxəsi yoxdur
 Preview gifts	Hədiyyələrə önbaxış
 Sending a gift in a LIVE plays it on your phone only. Nothing is sent and no coins are spent. Turn it off to send gifts for real.	LIVE-da hədiyyə göndərəndə o, yalnız sizin telefonunuzda oynayır. Heç nə göndərilmir və sikkə xərclənmir. Hədiyyələri həqiqətən göndərmək üçün bunu söndürün.
 Preview only. Nothing was sent.	Yalnız önbaxış. Heç nə göndərilmədi.
@@ -5105,7 +5101,6 @@ Hide your coin balance	Sikkə balansını gizlət
 Shows dots instead of your coin count when you open the gifts in a LIVE.	LIVE-da hədiyyələri açanda sikkə sayınızın yerinə nöqtələr göstərir.
 Coin balance hidden	Sikkə balansı gizlədilib
 These dots are Vehicle motion cues	Bu nöqtələr Nəqliyyat hərəkəti işarələri seçimidir
-Turn them off in Hushfeed settings > App	Onu Hushfeed ayarları > Tətbiq bölməsində söndürün
 Repeat a section	Bir hissəni təkrarla
 Repeat a section from the hold menu	Basılı saxlama menyusundan bir hissəni təkrarla
 Press and hold a video to pick a start and an end. The video loops between them until you scroll away.	Başlanğıc və son seçmək üçün videonu basılı saxla. Sən sürüşdürüb keçənə qədər video onların arasında təkrarlanır.
@@ -5125,8 +5120,6 @@ Your Inbox is locked	Gələnlər kilidlidir
 Hushfeed settings are locked	Hushfeed ayarları kilidlidir
 Not now	İndi yox
 That file made App lock cover only the Inbox	Həmin fayl Tətbiq kilidini yalnız Gələnlərə aid etdi
-My name on this phone	Bu telefonda adım
-Show another display name or username on your own profile, only on this phone. Nothing is sent to TikTok, so everyone else still sees your real ones.	Yalnız bu telefonda öz profilinizdə başqa görünən ad və ya istifadəçi adı göstərin. TikTok-a heç nə göndərilmir, ona görə də başqaları əsl adlarınızı görməyə davam edir.
 Open every reply at once	Bütün cavabları birdən açın
 Press and hold a comment with replies, then tap Show all replies. The rest of the thread opens page by page, up to 2,000 loaded comments.	Cavabları olan şərhə basıb saxlayın, sonra Bütün cavabları göstərin sətrinə toxunun. Qalan cavablar səhifə-səhifə açılır, ən çoxu 2000 yüklənmiş şərhə qədər.
 Show all replies	Bütün cavabları göstərin
@@ -5134,3 +5127,16 @@ Stop opening replies	Cavabları açmağı dayandırın
 All replies are open	Bütün cavablar açıqdır
 TikTok didn't send the rest of the replies	TikTok qalan cavabları göndərmədi
 Stopped at %1$s loaded comments	%1$s yüklənmiş şərhdə dayandı
+Turn them off in Hushfeed settings > App	Onu Hushfeed ayarları > Tətbiq bölməsində söndürün
+Recently hidden posts	Son gizlədilən paylaşımlar
+Posts your feed filters hide show up here	Lent filtrlərinizin gizlətdiyi paylaşımlar burada görünür
+List cleared	Siyahı təmizləndi
+See which rule hid a post, and open it once without changing the rule. The list empties when TikTok closes and leaves out ads and LIVEs.	Paylaşımı hansı qaydanın gizlətdiyini görün və qaydanı dəyişmədən onu bir dəfə açın. Siyahı TikTok bağlananda boşalır, reklamlar və LIVE-lar siyahıya düşmür.
+Loaded posts these words would hide: %1$s of %2$s	Bu sözlərin gizlədəcəyi yüklənmiş paylaşımlar: %1$s / %2$s
+Loaded For You posts these words would keep: %1$s of %2$s	Bu sözlərin saxlayacağı yüklənmiş “Sənin üçün” paylaşımları: %1$s / %2$s
+Adding TikTok's watermark	TikTok su nişanı əlavə olunur
+Adding TikTok's watermark: %1$s	TikTok su nişanı əlavə olunur: %1$s
+No watermark added. Saved TikTok's copy to %1$s	Su nişanı əlavə olunmadı. TikTok nüsxəsi: %1$s
+TikTok has no watermarked copy of these photos	TikTok-da bu şəkillərin su nişanlı nüsxəsi yoxdur
+My name on this phone	Bu telefonda adım
+Show another display name or username on your own profile, only on this phone. Nothing is sent to TikTok, so everyone else still sees your real ones.	Yalnız bu telefonda öz profilinizdə başqa görünən ad və ya istifadəçi adı göstərin. TikTok-a heç nə göndərilmir, ona görə də başqaları əsl adlarınızı görməyə davam edir.

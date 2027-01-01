@@ -5096,10 +5096,6 @@ Drama and Series in the top tabs	„Драми и сериали“ в горн�
 Nearby in the top tabs	„Наблизо“ в горните раздели
 Adds this tab above the feed. If it's in your bottom bar, it stays there.	Добавя този раздел над емисията. Ако е в долната ви лента, остава там.
 Adds this tab above the feed. What it shows depends on your region.	Добавя този раздел над емисията. Какво показва зависи от региона ви.
-Adding TikTok's watermark	Водният знак на TikTok се добавя
-Adding TikTok's watermark: %1$s	Водният знак на TikTok се добавя: %1$s
-No watermark added. Saved TikTok's copy to %1$s	Без воден знак. Копието на TikTok е в %1$s
-TikTok has no watermarked copy of these photos	TikTok няма копие на тези снимки с воден знак
 Preview gifts	Преглед на подаръците
 Sending a gift in a LIVE plays it on your phone only. Nothing is sent and no coins are spent. Turn it off to send gifts for real.	Когато изпратиш подарък в LIVE, той се показва само на твоя телефон. Нищо не се изпраща и не се харчат монети. Изключи го, за да изпращаш подаръци наистина.
 Preview only. Nothing was sent.	Само преглед. Нищо не е изпратено.
@@ -5107,8 +5103,7 @@ This gift can't be previewed. Nothing was sent.	Този подарък не м�
 Hide your coin balance	Скриване на баланса с монети
 Shows dots instead of your coin count when you open the gifts in a LIVE.	Показва точки вместо броя на монетите ти, когато отвориш подаръците в LIVE.
 Coin balance hidden	Балансът с монети е скрит
-These dots are Vehicle motion cues	Тези точки са „Знаци за движението на превозното средство“
-Turn them off in Hushfeed settings > App	Изключи ги в настройките на Hushfeed > Приложение
+These dots are Vehicle motion cues	Това са „Знаци за движението на превозното средство“
 Repeat a section	Повтаряй откъс
 Repeat a section from the hold menu	Повтаряй откъс от менюто при задържане
 Press and hold a video to pick a start and an end. The video loops between them until you scroll away.	Задръж видео, за да избереш начало и край. Видеото се повтаря между тях, докато не превъртиш нататък.
@@ -5128,8 +5123,6 @@ Your Inbox is locked	Входящи е заключена
 Hushfeed settings are locked	Настройки на Hushfeed са заключени
 Not now	Не сега
 That file made App lock cover only the Inbox	Този файл направи Заключване на приложението да пази само Входящи
-My name on this phone	Моето име на този телефон
-Show another display name or username on your own profile, only on this phone. Nothing is sent to TikTok, so everyone else still sees your real ones.	Показвайте друго име или потребителско име в собствения си профил само на този телефон. До TikTok не се изпраща нищо, така че всички останали виждат истинските ви.
 Open every reply at once	Отваряне на всички отговори наведнъж
 Press and hold a comment with replies, then tap Show all replies. The rest of the thread opens page by page, up to 2,000 loaded comments.	Задръж коментар с отговори и докосни Показване на всички отговори. Останалите отговори се отварят страница по страница, до 2000 заредени коментара.
 Show all replies	Показване на всички отговори
@@ -5137,3 +5130,16 @@ Stop opening replies	Спиране на отварянето на отгово�
 All replies are open	Всички отговори са отворени
 TikTok didn't send the rest of the replies	TikTok не изпрати останалите отговори
 Stopped at %1$s loaded comments	Спряно при %1$s заредени коментара
+Turn them off in Hushfeed settings > App	Изключи ги в настройките на Hushfeed > Приложение
+Recently hidden posts	Наскоро скрити публикации
+Posts your feed filters hide show up here	Публикациите, които филтрите ти скриват, се показват тук
+List cleared	Списъкът е изчистен
+See which rule hid a post, and open it once without changing the rule. The list empties when TikTok closes and leaves out ads and LIVEs.	Виж кое правило е скрило публикацията и я отвори веднъж, без да променяш правилото. Списъкът се изпразва, когато TikTok се затвори, и не включва реклами и LIVE.
+Loaded posts these words would hide: %1$s of %2$s	Заредени публикации, които тези думи биха скрили: %1$s от %2$s
+Loaded For You posts these words would keep: %1$s of %2$s	Заредени публикации в „За вас“, които тези думи биха оставили: %1$s от %2$s
+Adding TikTok's watermark	Водният знак на TikTok се добавя
+Adding TikTok's watermark: %1$s	Водният знак на TikTok се добавя: %1$s
+No watermark added. Saved TikTok's copy to %1$s	Без воден знак. Копието на TikTok е в %1$s
+TikTok has no watermarked copy of these photos	TikTok няма копие на тези снимки с воден знак
+My name on this phone	Моето име на този телефон
+Show another display name or username on your own profile, only on this phone. Nothing is sent to TikTok, so everyone else still sees your real ones.	Показвайте друго име или потребителско име в собствения си профил само на този телефон. До TikTok не се изпраща нищо, така че всички останали виждат истинските ви.

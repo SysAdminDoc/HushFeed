@@ -5093,10 +5093,6 @@ Drama and Series in the top tabs	Üst sekmelerde Drama ve Seri
 Nearby in the top tabs	Üst sekmelerde Yakındakiler
 Adds this tab above the feed. If it's in your bottom bar, it stays there.	Bu sekmeyi akışın üstüne ekler. Alt çubuğunuzdaysa orada kalır.
 Adds this tab above the feed. What it shows depends on your region.	Bu sekmeyi akışın üstüne ekler. Ne gösterdiği bölgenize bağlıdır.
-Adding TikTok's watermark	TikTok filigranı ekleniyor
-Adding TikTok's watermark: %1$s	TikTok filigranı ekleniyor: %1$s
-No watermark added. Saved TikTok's copy to %1$s	Filigran eklenmedi. TikTok kopyası: %1$s
-TikTok has no watermarked copy of these photos	TikTok'ta bu fotoğrafların filigranlı kopyası yok
 Preview gifts	Hediye önizlemesi
 Sending a gift in a LIVE plays it on your phone only. Nothing is sent and no coins are spent. Turn it off to send gifts for real.	LIVE'da gönderdiğin hediye yalnızca senin telefonunda oynar. Hiçbir şey gönderilmez ve jeton harcanmaz. Hediyeleri gerçekten göndermek için bunu kapat.
 Preview only. Nothing was sent.	Yalnızca önizleme. Hiçbir şey gönderilmedi.
@@ -5105,7 +5101,6 @@ Hide your coin balance	Jeton bakiyeni gizle
 Shows dots instead of your coin count when you open the gifts in a LIVE.	LIVE'da hediyeleri açtığında jeton sayın yerine noktalar gösterir.
 Coin balance hidden	Jeton bakiyesi gizlendi
 These dots are Vehicle motion cues	Bu noktalar Araç hareketi işaretleri
-Turn them off in Hushfeed settings > App	Hushfeed ayarları > Uygulama içinden kapatabilirsin
 Repeat a section	Bir bölümü tekrarla
 Repeat a section from the hold menu	Basılı tutma menüsünden bir bölümü tekrarla
 Press and hold a video to pick a start and an end. The video loops between them until you scroll away.	Bir başlangıç ve bitiş seçmek için videoya basılı tut. Sen kaydırıp geçene kadar video ikisinin arasında tekrar eder.
@@ -5125,8 +5120,6 @@ Your Inbox is locked	Gelen Kutusu kilitli
 Hushfeed settings are locked	Hushfeed ayarları kilitli
 Not now	Şimdi değil
 That file made App lock cover only the Inbox	O dosya Uygulama kilidi'nin yalnızca Gelen Kutusu'nu korumasını sağladı
-My name on this phone	Bu telefondaki adım
-Show another display name or username on your own profile, only on this phone. Nothing is sent to TikTok, so everyone else still sees your real ones.	Kendi profilinde yalnızca bu telefonda başka bir görünen ad veya kullanıcı adı gösterir. TikTok'a hiçbir şey gönderilmez, bu yüzden herkes gerçek adlarını görmeye devam eder.
 Open every reply at once	Tüm yanıtları tek seferde aç
 Press and hold a comment with replies, then tap Show all replies. The rest of the thread opens page by page, up to 2,000 loaded comments.	Yanıtı olan bir yoruma basılı tut, sonra Tüm yanıtları göster'e dokun. Kalanlar sayfa sayfa açılır, en fazla 2.000 yüklenmiş yoruma kadar.
 Show all replies	Tüm yanıtları göster
@@ -5134,3 +5127,16 @@ Stop opening replies	Yanıtları açmayı durdur
 All replies are open	Tüm yanıtlar açık
 TikTok didn't send the rest of the replies	TikTok kalan yanıtları göndermedi
 Stopped at %1$s loaded comments	%1$s yüklenmiş yorumda durdu
+Turn them off in Hushfeed settings > App	Hushfeed ayarları > Uygulama içinden kapatabilirsin
+Recently hidden posts	Son gizlenen gönderiler
+Posts your feed filters hide show up here	Akış filtrelerinin gizlediği gönderiler burada görünür
+List cleared	Liste temizlendi
+See which rule hid a post, and open it once without changing the rule. The list empties when TikTok closes and leaves out ads and LIVEs.	Bir gönderiyi hangi kuralın gizlediğini gör ve kuralı değiştirmeden bir kez aç. Liste TikTok kapanınca boşalır; reklamlar ve LIVE yayınları listeye girmez.
+Loaded posts these words would hide: %1$s of %2$s	Bu kelimelerin gizleyeceği yüklenmiş gönderiler: %1$s / %2$s
+Loaded For You posts these words would keep: %1$s of %2$s	Bu kelimelerin tutacağı yüklenmiş Senin İçin gönderileri: %1$s / %2$s
+Adding TikTok's watermark	TikTok filigranı ekleniyor
+Adding TikTok's watermark: %1$s	TikTok filigranı ekleniyor: %1$s
+No watermark added. Saved TikTok's copy to %1$s	Filigran eklenmedi. TikTok kopyası: %1$s
+TikTok has no watermarked copy of these photos	TikTok'ta bu fotoğrafların filigranlı kopyası yok
+My name on this phone	Bu telefondaki adım
+Show another display name or username on your own profile, only on this phone. Nothing is sent to TikTok, so everyone else still sees your real ones.	Kendi profilinde yalnızca bu telefonda başka bir görünen ad veya kullanıcı adı gösterir. TikTok'a hiçbir şey gönderilmez, bu yüzden herkes gerçek adlarını görmeye devam eder.

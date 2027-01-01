@@ -20,6 +20,7 @@ import app.morphe.extension.tiktok.settings.preference.InputTextPreference;
 import app.morphe.extension.tiktok.settings.preference.AdoptSeenVideoHistoryPreference;
 import app.morphe.extension.tiktok.settings.preference.ClearSeenVideoHistoryPreference;
 import app.morphe.extension.tiktok.settings.preference.ImportSeenVideoHistoryPreference;
+import app.morphe.extension.tiktok.settings.preference.HiddenPostsPreference;
 import app.morphe.extension.tiktok.settings.preference.LocalWatchHistoryPreference;
 import app.morphe.extension.tiktok.settings.preference.SeenCapacityPreference;
 import app.morphe.extension.tiktok.settings.preference.SeenHistoryFilePreference;
@@ -61,6 +62,7 @@ public class FeedFilterPreferenceCategory extends ConditionalPreferenceCategory 
         // Each patch's rows go behind its own flag. The page is reachable when any of them
         // is in the bundle, and a page reachable because of one of them must not offer the
         // others' settings, which would sit there doing nothing.
+        if (SettingsStatus.feedFilterEnabled) addPreference(new HiddenPostsPreference(context));
         if (SettingsStatus.feedFilterEnabled) addAds(context);
         if (SettingsStatus.feedFilterEnabled) addKindsOfPost(context);
         if (SettingsStatus.feedFilterEnabled) addLimits(context);
@@ -326,7 +328,7 @@ public class FeedFilterPreferenceCategory extends ConditionalPreferenceCategory 
                 .withCheck(app.morphe.extension.tiktok.feedfilter.KeywordRules::problem)
                 .withSamplePreview(app.morphe.extension.tiktok.settings.L10n.t("Sample caption to test"),
                         app.morphe.extension.tiktok.feedfilter.KeywordRulePreview.MAX_SAMPLE_CHARS,
-                        app.morphe.extension.tiktok.feedfilter.KeywordRulePreview::result));
+                        app.morphe.extension.tiktok.feedfilter.KeywordRulePreview::blocked));
         addPreference(new InputTextPreference(context, "Only show videos with these words",
                 "For You only. Separate words or phrases with commas, like #recipe, cooking. A "
                         + "video stays only when its caption or hashtags match one, with the same "
@@ -336,7 +338,7 @@ public class FeedFilterPreferenceCategory extends ConditionalPreferenceCategory 
                 .withCheck(app.morphe.extension.tiktok.feedfilter.KeywordRules::problem)
                 .withSamplePreview(app.morphe.extension.tiktok.settings.L10n.t("Sample caption to test"),
                         app.morphe.extension.tiktok.feedfilter.KeywordRulePreview.MAX_SAMPLE_CHARS,
-                        app.morphe.extension.tiktok.feedfilter.KeywordRulePreview::result));
+                        app.morphe.extension.tiktok.feedfilter.KeywordRulePreview::kept));
         addPreference(new TogglePreference(context, "Match text stickers too",
                 "Also hide videos whose text stickers match a blocked caption word. Text stickers are the words a creator types over the video in TikTok's editor. Text that's part of the picture itself can't be read.",
                 Settings.BLOCKED_WORDS_IN_STICKERS));

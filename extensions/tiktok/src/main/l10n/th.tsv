@@ -5096,10 +5096,6 @@ Drama and Series in the top tabs	ละครและซีรีส์ใน�
 Nearby in the top tabs	บริเวณใกล้เคียงในแท็บด้านบน
 Adds this tab above the feed. If it's in your bottom bar, it stays there.	เพิ่มแท็บนี้ไว้เหนือฟีด หากอยู่ในแถบด้านล่างของคุณ แท็บจะยังอยู่ที่เดิม
 Adds this tab above the feed. What it shows depends on your region.	เพิ่มแท็บนี้ไว้เหนือฟีด สิ่งที่แสดงขึ้นอยู่กับภูมิภาคของคุณ
-Adding TikTok's watermark	กำลังเพิ่มลายน้ำของ TikTok
-Adding TikTok's watermark: %1$s	กำลังเพิ่มลายน้ำของ TikTok: %1$s
-No watermark added. Saved TikTok's copy to %1$s	ไม่ได้เพิ่มลายน้ำ บันทึกสำเนาของ TikTok ไว้ที่ %1$s
-TikTok has no watermarked copy of these photos	TikTok ไม่มีสำเนารูปเหล่านี้ที่มีลายน้ำ
 Preview gifts	ดูตัวอย่างของขวัญ
 Sending a gift in a LIVE plays it on your phone only. Nothing is sent and no coins are spent. Turn it off to send gifts for real.	เมื่อส่งของขวัญใน LIVE จะเล่นบนโทรศัพท์ของคุณเท่านั้น ไม่มีการส่งจริงและไม่เสียเหรียญ ปิดเพื่อส่งของขวัญจริง
 Preview only. Nothing was sent.	เป็นเพียงตัวอย่าง ไม่มีการส่งจริง
@@ -5108,7 +5104,6 @@ Hide your coin balance	ซ่อนยอดเหรียญของคุณ
 Shows dots instead of your coin count when you open the gifts in a LIVE.	แสดงจุดแทนจำนวนเหรียญของคุณเมื่อเปิดของขวัญใน LIVE
 Coin balance hidden	ซ่อนยอดเหรียญแล้ว
 These dots are Vehicle motion cues	จุดเหล่านี้คือสัญญาณการเคลื่อนที่ของยานพาหนะ
-Turn them off in Hushfeed settings > App	ปิดได้ในการตั้งค่า Hushfeed > แอป
 Repeat a section	เล่นซ้ำเฉพาะช่วง
 Repeat a section from the hold menu	เล่นซ้ำเฉพาะช่วงจากเมนูกดค้าง
 Press and hold a video to pick a start and an end. The video loops between them until you scroll away.	กดค้างที่วิดีโอเพื่อเลือกจุดเริ่มต้นและจุดสิ้นสุด วิดีโอจะเล่นวนระหว่างสองจุดนี้จนกว่าคุณจะเลื่อนผ่านไป
@@ -5128,8 +5123,6 @@ Your Inbox is locked	กล่องขาเข้าถูกล็อกอ�
 Hushfeed settings are locked	การตั้งค่า Hushfeed ถูกล็อกอยู่
 Not now	ไว้ทีหลัง
 That file made App lock cover only the Inbox	ไฟล์นั้นทำให้ล็อกแอปครอบคลุมเฉพาะกล่องขาเข้า
-My name on this phone	ชื่อของฉันบนโทรศัพท์เครื่องนี้
-Show another display name or username on your own profile, only on this phone. Nothing is sent to TikTok, so everyone else still sees your real ones.	แสดงชื่อที่แสดงหรือชื่อผู้ใช้อื่นในโปรไฟล์ของคุณเอง เฉพาะบนโทรศัพท์เครื่องนี้ ไม่มีการส่งอะไรไปยัง TikTok คนอื่นจึงยังเห็นชื่อจริงของคุณ
 Open every reply at once	เปิดการตอบกลับทั้งหมดในครั้งเดียว
 Press and hold a comment with replies, then tap Show all replies. The rest of the thread opens page by page, up to 2,000 loaded comments.	กดความคิดเห็นที่มีการตอบกลับค้างไว้ แล้วแตะแสดงการตอบกลับทั้งหมด ส่วนที่เหลือจะเปิดทีละหน้า สูงสุด 2,000 ความคิดเห็นที่โหลดแล้ว
 Show all replies	แสดงการตอบกลับทั้งหมด
@@ -5137,3 +5130,16 @@ Stop opening replies	หยุดเปิดการตอบกลับ
 All replies are open	เปิดการตอบกลับทั้งหมดแล้ว
 TikTok didn't send the rest of the replies	TikTok ไม่ได้ส่งการตอบกลับที่เหลือ
 Stopped at %1$s loaded comments	หยุดที่ %1$s ความคิดเห็นที่โหลดแล้ว
+Turn them off in Hushfeed settings > App	ปิดได้ในการตั้งค่า Hushfeed > แอป
+Recently hidden posts	โพสต์ที่ซ่อนล่าสุด
+Posts your feed filters hide show up here	โพสต์ที่ตัวกรองฟีดของคุณซ่อนไว้จะแสดงที่นี่
+List cleared	ล้างรายการแล้ว
+See which rule hid a post, and open it once without changing the rule. The list empties when TikTok closes and leaves out ads and LIVEs.	ดูว่ากฎใดซ่อนโพสต์ แล้วเปิดดูหนึ่งครั้งโดยไม่ต้องเปลี่ยนกฎ รายการจะว่างเมื่อ TikTok ปิด และไม่รวมโฆษณากับ LIVE
+Loaded posts these words would hide: %1$s of %2$s	โพสต์ที่โหลดแล้วซึ่งคำเหล่านี้จะซ่อน: %1$s จาก %2$s
+Loaded For You posts these words would keep: %1$s of %2$s	โพสต์ในสำหรับคุณที่โหลดแล้วซึ่งคำเหล่านี้จะเก็บไว้: %1$s จาก %2$s
+Adding TikTok's watermark	กำลังเพิ่มลายน้ำของ TikTok
+Adding TikTok's watermark: %1$s	กำลังเพิ่มลายน้ำของ TikTok: %1$s
+No watermark added. Saved TikTok's copy to %1$s	ไม่ได้เพิ่มลายน้ำ บันทึกสำเนาของ TikTok ไว้ที่ %1$s
+TikTok has no watermarked copy of these photos	TikTok ไม่มีสำเนารูปเหล่านี้ที่มีลายน้ำ
+My name on this phone	ชื่อของฉันบนโทรศัพท์เครื่องนี้
+Show another display name or username on your own profile, only on this phone. Nothing is sent to TikTok, so everyone else still sees your real ones.	แสดงชื่อที่แสดงหรือชื่อผู้ใช้อื่นในโปรไฟล์ของคุณเอง เฉพาะบนโทรศัพท์เครื่องนี้ ไม่มีการส่งอะไรไปยัง TikTok คนอื่นจึงยังเห็นชื่อจริงของคุณ

@@ -10,10 +10,12 @@ import android.graphics.PorterDuffColorFilter;
 import android.net.Uri;
 import android.text.TextUtils;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.ViewParent;
 import android.view.ViewTreeObserver;
 import android.view.accessibility.AccessibilityManager;
 import android.view.accessibility.AccessibilityNodeInfo;
+import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.Nullable;
@@ -265,10 +267,11 @@ public final class BottomTabLabels {
          * goes on setting its own colors and pictures under it as tabs open and themes change, so
          * the open tab keeps its filled icon and there's nothing to put back but the layer. The
          * create button's picture is a solid shape in two colors, so it keeps its look.
+         * The count on Inbox sits in the same cell, so the layer goes on the picture alone.
          */
         void dye() {
             int wanted = BottomNavigationTabOptions.PUBLISH.equals(key) ? 0 : OwnColor.of(Settings.COLOR_BOTTOM_BAR);
-            View picture = icon.get();
+            View picture = picture(icon.get());
             if (wanted == 0) {
                 if (ink == 0) return;
                 ink = 0;
@@ -284,6 +287,17 @@ public final class BottomTabLabels {
             // The same paint again redraws nothing, and an animation can hand the layer back bare.
             label.setLayerType(View.LAYER_TYPE_HARDWARE, inked);
             if (picture != null) picture.setLayerType(View.LAYER_TYPE_HARDWARE, inked);
+        }
+
+        /** The icon's picture: TikTok puts it first in the tab's cell, with its count and dot after it. */
+        @Nullable
+        private static View picture(@Nullable View cell) {
+            if (!(cell instanceof ViewGroup)) return cell;
+            ViewGroup parts = (ViewGroup) cell;
+            for (int i = 0; i < parts.getChildCount(); i++) {
+                if (parts.getChildAt(i) instanceof ImageView) return parts.getChildAt(i);
+            }
+            return null;
         }
 
         /** Brings the view in line with the switches, and says whether anything changed. */

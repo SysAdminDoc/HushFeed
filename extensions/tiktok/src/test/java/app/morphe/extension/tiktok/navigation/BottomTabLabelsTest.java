@@ -15,6 +15,7 @@ import android.graphics.Matrix;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.FrameLayout;
+import android.widget.ImageView;
 import android.widget.TextView;
 
 import app.morphe.extension.shared.diagnostics.HookStatus;
@@ -126,24 +127,45 @@ public class BottomTabLabelsTest {
     /** #732: a layer over the name and the icon, so TikTok's own colors stay under it for later. */
     @Test public void aBottomBarColorDrawsOverEachTabButTheCreateButton() {
         FrameLayout home = icon("HOME"), create = icon("PUBLISH");
+        ImageView homeIcon = picture(home), createIcon = picture(create);
         TextView name = label(home, "Home"), createName = label(create, "");
         frame();
         assertEquals(View.LAYER_TYPE_NONE, name.getLayerType());
         Settings.COLOR_BOTTOM_BAR.save("#123456");
         frame();
-        for (View part : new View[]{name, home}) {
+        for (View part : new View[]{name, homeIcon}) {
             assertEquals(View.LAYER_TYPE_HARDWARE, part.getLayerType());
         }
-        assertEquals(View.LAYER_TYPE_NONE, create.getLayerType());
+        assertEquals(View.LAYER_TYPE_NONE, createIcon.getLayerType());
         assertEquals(View.LAYER_TYPE_NONE, createName.getLayerType());
         // An animation that ran on a layer of its own hands it back; the next frame takes it again.
-        home.setLayerType(View.LAYER_TYPE_NONE, null);
+        homeIcon.setLayerType(View.LAYER_TYPE_NONE, null);
         frame();
-        assertEquals(View.LAYER_TYPE_HARDWARE, home.getLayerType());
+        assertEquals(View.LAYER_TYPE_HARDWARE, homeIcon.getLayerType());
         PausedProcess.set(true);
         frame();
         assertEquals(View.LAYER_TYPE_NONE, name.getLayerType());
-        assertEquals(View.LAYER_TYPE_NONE, home.getLayerType());
+        assertEquals(View.LAYER_TYPE_NONE, homeIcon.getLayerType());
+    }
+
+    /** #732: Inbox keeps its red count with the number in it, and the dot that can stand there instead. */
+    @Test public void aBottomBarColorLeavesTheUnreadCountAlone() {
+        FrameLayout inbox = icon("NOTIFICATION");
+        ImageView icon = picture(inbox);
+        label(inbox, "Inbox");
+        TextView count = new TextView(activity);
+        inbox.addView(count);
+        ImageView dot = picture(inbox);
+        Settings.COLOR_BOTTOM_BAR.save("#123456");
+        frame();
+        assertEquals(View.LAYER_TYPE_HARDWARE, icon.getLayerType());
+        for (View part : new View[]{inbox, count, dot}) assertEquals(View.LAYER_TYPE_NONE, part.getLayerType());
+    }
+
+    private ImageView picture(FrameLayout cell) {
+        ImageView picture = new ImageView(activity);
+        cell.addView(picture);
+        return picture;
     }
 
     @Test public void eachTabTakesItsOwnName() {

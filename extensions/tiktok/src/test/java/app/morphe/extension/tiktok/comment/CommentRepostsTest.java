@@ -8,6 +8,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
 import android.preference.PreferenceActivity;
@@ -94,6 +95,20 @@ public class CommentRepostsTest {
         SettingsStatus.commentToolsEnabled = false;
         assertEquals(0, CommentReposts.answer(CommentReposts.REPOST_KEY, 0));
         assertFalse(String.join("\n", HookStatus.report()).contains(CommentReposts.FAMILY));
+    }
+
+    /** The menu builds the row and drops it once comments have a share arrow (#866). */
+    @Test public void theMenuKeepsTheRowItBuiltWhileTheSwitchIsOn() {
+        Object row = new Object();
+        assertNull("TikTok drops it", CommentReposts.heldRow(row));
+        Settings.REPOST_FROM_COMMENT_MENU.save(true);
+        assertSame(row, CommentReposts.heldRow(row));
+        assertNull("a comment that can't be reposted built none", CommentReposts.heldRow(null));
+        PausedProcess.set(true);
+        assertNull(CommentReposts.heldRow(row));
+        PausedProcess.set(false);
+        SettingsStatus.commentToolsEnabled = false;
+        assertNull(CommentReposts.heldRow(row));
     }
 
     @Test public void theRowIsOnTheCommentsPageOnlyWithCommentTools() {

@@ -22,6 +22,10 @@ import app.morphe.extension.tiktok.settings.SettingsStatus;
  * answer {@link #ON}, so whichever group the account is in gets the row its group would show. The
  * repost itself still goes to TikTok's server, which can turn it down. Both values are read once
  * into a lazy holder and kept until TikTok restarts, so the switch is restart-gated.
+ *
+ * <p>An account whose comments have a share arrow (or anyone with Share any comment on) loses the
+ * row again: the menu builds it, then leaves it to the arrow's panel. {@link #heldRow} hands it
+ * back to the menu (#866).
  */
 public final class CommentReposts {
     static final String REPOST_KEY = "tt_comment_repost";
@@ -38,5 +42,12 @@ public final class CommentReposts {
         if (!SettingsStatus.commentToolsEnabled || !Settings.REPOST_FROM_COMMENT_MENU.get()) return value;
         HookStatus.bound(FAMILY, "repost offered");
         return ON;
+    }
+
+    /** The Repost row the menu built and is about to drop for the arrow's panel, or null to let it. */
+    public static Object heldRow(Object row) {
+        if (row == null || !SettingsStatus.commentToolsEnabled || !Settings.REPOST_FROM_COMMENT_MENU.get()) return null;
+        HookStatus.bound(FAMILY, "repost kept in the menu");
+        return row;
     }
 }

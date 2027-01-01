@@ -5,6 +5,8 @@
 package app.morphe.patches.tiktok.misc.commenttools
 
 import app.morphe.Fixtures
+import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
+import app.morphe.patches.tiktok.feedfilter.branchTarget
 import app.morphe.patches.tiktok.misc.absettings.APP_AB_INT
 import app.morphe.patches.tiktok.misc.absettings.MethodShape
 import app.morphe.util.getReference
@@ -15,6 +17,7 @@ import com.android.tools.smali.dexlib2.iface.Method
 import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.Instruction
 import com.android.tools.smali.dexlib2.iface.instruction.NarrowLiteralInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.OffsetInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
@@ -73,6 +76,30 @@ class CommentRepostsAnchorsTest {
                 "$version: ${holder.definingClass}'s gate no longer answers yes at 1",
                 comparisons(gate, holder).any { (_, literal) -> literal == 1 },
             )
+        }
+    }
+
+    /** The menu lists its rows from one slot, which stays empty while comments have a share arrow (#866). */
+    @Test
+    fun `the Repost row the comment menu drops for the share arrow is handed back to its slot`() = Fixtures.forEachDeclared { apk ->
+        val version = Fixtures.versionOf(apk)
+        val classes = classes(apk)
+        val menus = classes.getValue(LONG_PRESS_REPO).methods.filter { it.heldRepostSite { type -> classes[type] } != null }
+        assertEquals("$version: menus that drop their Repost row", 1, menus.size)
+        val site = menus.single().heldRepostSite { classes[it] }!!
+        val patched = MutableMethod(menus.single())
+        val before = patched.implementation!!.instructions.toList()
+        val joins = before.indices.filter { before[it] is OffsetInstruction && before.branchTarget(it) == site.after }
+        assertTrue("$version: the kept row joins right after the drop", joins.isNotEmpty())
+        patched.resolveHeldRepostRow { classes[it] }()
+        val after = patched.implementation!!.instructions.toList()
+        assertEquals(before.size + 3, after.size)
+        assertEquals(before, after.take(site.after) + after.drop(site.after + 3))
+        assertEquals("heldRow", after[site.after].getReference<MethodReference>()!!.name)
+        assertEquals(site.type, after[site.after + 2].getReference<TypeReference>()!!.type)
+        for (join in joins) {
+            val moved = if (join < site.after) join else join + 3
+            assertEquals("$version: a menu that keeps its rows never asks", site.after + 3, after.branchTarget(moved))
         }
     }
 

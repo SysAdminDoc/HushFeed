@@ -357,8 +357,12 @@ val commentToolsPatch = bytecodePatch(
                 // TikTok's newer repost style, is 1. Both are App AB ints, answered 1 here while
                 // the switch is on (CommentRepostsAnchorsTest holds the gate to every declared
                 // build). The AB classes are resolved first so a build without them writes nothing.
+                // With the share arrow beside comments the menu drops the row again, so it's
+                // handed back there (#866).
                 appAbTypedClasses()
+                val row = CommentMenuItemsFingerprint.method.resolveHeldRepostRow { classDefByOrNull(it) }
                 val write: CommentToolsWrite = {
+                    row()
                     hookAppAbIntBoundary(COMMENT_REPOSTS_DESCRIPTOR, "answer")
                 }
                 write

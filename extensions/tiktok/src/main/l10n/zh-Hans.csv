@@ -4526,3 +4526,9 @@ New posts skip the minimums,新作品不受最小值限制
 "Hours. A post younger than this stays even when it has fewer views, likes, comments, favorites or shares than your ranges ask for. Too many still hides it. Zero turns this off.",小时。比这更新的作品即使播放、点赞、评论、收藏或分享数低于您设置的范围也会保留。数量过多时仍会隐藏。设为零即关闭.
 Times in comments jump there,评论中的时间可跳转
 "Tap a time someone wrote in a comment, like 0:42, and the video moves to that moment with the comments still open. A time past the video's end stays plain text.",点按评论中写的时间（如 0:42），视频会跳到那一刻，评论保持打开。超出视频长度的时间仍是普通文字.
+Remember a speed for each creator,为每位创作者记住速度
+"A speed you pick on someone's video comes back on their next one. Everyone else's start at 1x, or at your default. While this is on, Remember the last speed does nothing.",你在某人的视频上选的速度，会在对方的下一个视频上恢复。其他人的视频以 1x 或你的默认速度开始。开启此项时，“记住最后的速度”不起作用.
+Clear creator speeds,清除创作者速度
+No creator has a speed of their own yet,还没有创作者有自己的速度
+Creators with a speed of their own: %1$d,有自己速度的创作者：%1$d
+Creator speeds cleared,已清除创作者速度

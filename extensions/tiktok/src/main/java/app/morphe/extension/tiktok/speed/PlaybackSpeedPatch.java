@@ -57,6 +57,8 @@ public final class PlaybackSpeedPatch {
 
     private static volatile float rememberedSpeed = 1.0f;
     private static String currentVideoId = "";
+    /** Who posted that video, while a speed is kept for each creator; "" otherwise. */
+    private static String currentCreator = "";
     private static float manualSpeed = Float.NaN;
     /** The Default speed value the first-frame bridge last gave TikTok's speed state, or NaN. */
     private static float defaultInNativeState = Float.NaN;
@@ -84,6 +86,7 @@ public final class PlaybackSpeedPatch {
             currentVideoId = id;
             manualSpeed = Float.NaN;
         }
+        currentCreator = CreatorSpeeds.creatorOf(aweme);
     }
 
     public static synchronized void onSelection(float speed, Aweme aweme, String event, String source) {
@@ -93,6 +96,11 @@ public final class PlaybackSpeedPatch {
         manualSpeed = speed;
         defaultInNativeState = Float.NaN;
         forgetLiveSpeed();
+        // Theirs alone: nothing is saved for everyone else.
+        if (CreatorSpeeds.enabled()) {
+            if (!currentCreator.isEmpty()) CreatorSpeeds.keep(currentCreator, speed, usualSpeed());
+            return;
+        }
         rememberPlaybackSpeed(speed, source);
     }
 
@@ -105,8 +113,9 @@ public final class PlaybackSpeedPatch {
         // The bridge writes this speed into TikTok's own speed state, which TikTok hands the next
         // video at the swipe. One that came from Default speed is kept so that, once the switch is
         // off, the swipe doesn't carry it on (a preloaded neighbour drew its first frame with it).
+        // A creator's speed is kept the same way.
         defaultInNativeState = !isValidSpeed(live) && !isValidSpeed(manualSpeed)
-                && Settings.DEFAULT_SPEED_ENABLED.get() ? speed : Float.NaN;
+                && picksEachStart() ? speed : Float.NaN;
         return speed;
     }
 
@@ -258,7 +267,8 @@ public final class PlaybackSpeedPatch {
             float dragged = liveSpeedFor(id == null ? "" : id);
             if (isValidSpeed(dragged)) return dragged;
             if (id != null && id.equals(currentVideoId) && isValidSpeed(manualSpeed)) return manualSpeed;
-            return getPlaybackSpeed();
+            // A preloaded neighbour can have moved the current video on, and its creator with it.
+            return CreatorSpeeds.enabled() ? startSpeed(CreatorSpeeds.creatorOf(live.aweme)) : getPlaybackSpeed();
         }
     }
 
@@ -687,28 +697,45 @@ public final class PlaybackSpeedPatch {
             }
             // Default speed's value, left in that state by a video started while the switch was on,
             // is not a speed TikTok chose.
-            if (!Settings.DEFAULT_SPEED_ENABLED.get()
+            if (!picksEachStart()
                     && Float.compare(requestedSpeed, defaultInNativeState) == 0) {
                 return getPlaybackSpeed();
             }
         }
-        if (Settings.DEFAULT_SPEED_ENABLED.get()) return getPlaybackSpeed();
+        if (picksEachStart()) return getPlaybackSpeed();
         if (Float.compare(requestedSpeed, 1.0f) != 0) {
             return requestedSpeed;
         }
         return getPlaybackSpeed();
     }
 
+    /** Whether each video starts at a speed chosen here, whatever the one before it played at. */
+    private static boolean picksEachStart() {
+        return Settings.DEFAULT_SPEED_ENABLED.get() || CreatorSpeeds.enabled();
+    }
+
+    /** The speed a video by {@code creator} starts at while {@link #picksEachStart()}. */
+    private static float startSpeed(String creator) {
+        float theirs = CreatorSpeeds.speedFor(creator);
+        return isValidSpeed(theirs) ? theirs : usualSpeed();
+    }
+
+    /** The default, or 1x with Use a default playback speed off. */
+    private static float usualSpeed() {
+        if (!Settings.DEFAULT_SPEED_ENABLED.get()) return 1.0f;
+        try {
+            float value = Float.parseFloat(Settings.DEFAULT_SPEED.get());
+            return isValidSpeed(value) && value >= MIN_SPEED && value <= MAX_SPEED ? value : 1.5f;
+        } catch (NumberFormatException error) {
+            return 1.5f;
+        }
+    }
+
     public static synchronized float getPlaybackSpeed() {
         try {
-            if (Settings.DEFAULT_SPEED_ENABLED.get()) {
+            if (picksEachStart()) {
                 if (!currentVideoId.isEmpty() && isValidSpeed(manualSpeed)) return manualSpeed;
-                try {
-                    float value = Float.parseFloat(Settings.DEFAULT_SPEED.get());
-                    return isValidSpeed(value) && value >= MIN_SPEED && value <= MAX_SPEED ? value : 1.5f;
-                } catch (NumberFormatException error) {
-                    return 1.5f;
-                }
+                return startSpeed(currentCreator);
             }
             if (!Settings.REMEMBER_SPEED.get()) return 1.0f;
             float persisted = Settings.REMEMBERED_SPEED.get();

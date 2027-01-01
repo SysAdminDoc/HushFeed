@@ -1071,6 +1071,8 @@
     ],
     "Playback speed": [
       "remember_playback_speed",
+      "speed_per_creator",
+      "creator_speeds",
       "default_speed_enabled",
       "default_speed",
       "custom_speeds",
@@ -2630,6 +2632,12 @@
       "key": "creator_playlists",
       "type": "boolean",
       "default": false
+    },
+    "creator_speeds": {
+      "field": "CREATOR_SPEEDS",
+      "key": "creator_speeds",
+      "type": "string",
+      "default": ""
     },
     "custom_offline_video_limit": {
       "field": "CUSTOM_OFFLINE_VIDEO_LIMIT",
@@ -7586,6 +7594,12 @@
     "sound_seekbar": {
       "field": "SOUND_SEEKBAR",
       "key": "sound_seekbar",
+      "type": "boolean",
+      "default": false
+    },
+    "speed_per_creator": {
+      "field": "SPEED_PER_CREATOR",
+      "key": "speed_per_creator",
       "type": "boolean",
       "default": false
     },

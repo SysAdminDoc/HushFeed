@@ -257,6 +257,7 @@ A removal is already running,A removal is already running
 "A small label on the feed shows the minutes or videos left of today's budget, whichever is closer to running out.","A small label on the feed shows the minutes or videos left of today's budget, whichever is closer to running out."
 "A small red bin sits under a kept message instead, photos and stickers included, and its text stays as it was sent.","A small red bin sits under a kept message instead, photos and stickers included, and its text stays as it was sent."
 "A soft dark fade behind the clock and status icons, so they stay easy to read over a bright video. Needs See-through status bar.","A soft dark fade behind the clock and status icons, so they stay easy to read over a bright video. Needs See-through status bar."
+"A speed you pick on someone's video comes back on their next one. Everyone else's start at 1x, or at your default. While this is on, Remember the last speed does nothing.","A speed you pick on someone's video comes back on their next one. Everyone else's start at 1x, or at your default. While this is on, Remember the last speed does nothing."
 "A sticker you add to Saved stickers is saved to the sticker folder too, like Save media does.","A sticker you add to Saved stickers is saved to the sticker folder too, like Save media does."
 A tap on Home or on the For You tab while For You is showing no longer reloads it. The video you're on stays.,A tap on Home or on the For You tab while For You is showing no longer reloads it. The video you're on stays.
 "A tap on a comment's text, or one that misses the heart, no longer opens the reply box. Tap Reply under the comment to answer it. Holding a comment still opens its menu, and with a screen reader on, rows work as before.","A tap on a comment's text, or one that misses the heart, no longer opens the reply box. Tap Reply under the comment to answer it. Holding a comment still opens its menu, and with a screen reader on, rows work as before."
@@ -678,6 +679,7 @@ Clear Favorites,Clear Favorites
 Clear all,Clear all
 "Clear all Lab data (overrides, switch, recordings)","Clear all Lab data (overrides, switch, recordings)"
 Clear all suggested accounts,Clear all suggested accounts
+Clear creator speeds,Clear creator speeds
 Clear diagnostic data,Clear diagnostic data
 Clear display,Clear display
 Clear display delay,Clear display delay
@@ -914,9 +916,11 @@ Creation credits,Creation credits
 Creator,Creator
 Creator commission posts,Creator commission posts
 Creator exceptions,Creator exceptions
+Creator speeds cleared,Creator speeds cleared
 Creators added: %1$d. Already hidden: %2$d.,Creators added: %1$d. Already hidden: %2$d.
 Creators and sounds,Creators and sounds
 Creators hidden on this phone,Creators hidden on this phone
+Creators with a speed of their own: %1$d,Creators with a speed of their own: %1$d
 Creators you hid from a video. Search the list and remove one at a time.,Creators you hid from a video. Search the list and remove one at a time.
 Crop and stretch to fill the screen,Crop and stretch to fill the screen
 Crop the video until it covers the whole window. On a tall phone the black strip TikTok leaves under a video goes and so does a little of each side.,Crop the video until it covers the whole window. On a tall phone the black strip TikTok leaves under a video goes and so does a little of each side.
@@ -2234,6 +2238,7 @@ No cleared videos fit the current history limits,No cleared videos fit the curre
 No comments are loaded to export yet.,No comments are loaded to export yet.
 No comments to show,No comments to show
 No counts kept yet,No counts kept yet
+No creator has a speed of their own yet,No creator has a speed of their own yet
 No creator to block on this video,No creator to block on this video
 No creator to hide on this video,No creator to hide on this video
 "No creators are hidden yet. Hide one from a video, or add a handle above.","No creators are hidden yet. Hide one from a video, or add a handle above."
@@ -2791,6 +2796,7 @@ Refreshing TikTok's current values…,Refreshing TikTok's current values…
 Region,Region
 Region check,Region check
 Region forced to %1$s,Region forced to %1$s
+Remember a speed for each creator,Remember a speed for each creator
 Remember expanded comments,Remember expanded comments
 Remember saved videos,Remember saved videos
 Remember the last speed,Remember the last speed

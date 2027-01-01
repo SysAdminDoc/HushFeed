@@ -1745,6 +1745,10 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting COPY_COMMENTS_WITHOUT_USERNAME = new BooleanSetting("copy_comments_without_username", TRUE);
     public static final FloatSetting REMEMBERED_SPEED = new FloatSetting("remembered_speed_v2", 1.0f);
     public static final BooleanSetting REMEMBER_SPEED = new BooleanSetting("remember_playback_speed", TRUE);
+    /** A speed picked on a creator's video comes back on their next one, in place of REMEMBER_SPEED. */
+    public static final BooleanSetting SPEED_PER_CREATOR = new BooleanSetting("speed_per_creator", FALSE);
+    /** Those speeds, "account id:speed" and so on. CreatorSpeeds reads and writes it. */
+    public static final StringSetting CREATOR_SPEEDS = new StringSetting("creator_speeds", "");
     public static final BooleanSetting DEFAULT_SPEED_ENABLED = new BooleanSetting("default_speed_enabled", FALSE);
     public static final StringSetting DEFAULT_SPEED = new StringSetting(
             "default_speed", "1.5", false, Setting.parent(DEFAULT_SPEED_ENABLED));
@@ -3348,7 +3352,7 @@ public class Settings extends BaseSettings {
         // unpatched value then (Setting#get).
         Setting.keepWhenPaused(LAUNCHER_SHORTCUTS_REMOVED, FEED_NAVIGATION_OBSERVED_TABS,
                 BOTTOM_NAVIGATION_OBSERVED_TABS, DOWNLOAD_PATH, DOWNLOAD_PATHS_MIGRATED,
-                REMEMBERED_SPEED, SESSION_BUDGET_STATE, BLOCK_AUTHOR_BUTTON_POSITION,
+                REMEMBERED_SPEED, CREATOR_SPEEDS, SESSION_BUDGET_STATE, BLOCK_AUTHOR_BUTTON_POSITION,
                 LOCAL_HIDE_BUTTON_POSITION, BLOCK_SOUND_BUTTON_POSITION, NOT_INTERESTED_BUTTON_POSITION,
                 FEED_MUTE_BUTTON_POSITION, DOWNLOAD_BUTTON_POSITION, COMMENT_TRANSLATE_BUTTON_TURNED_ON,
                 SHARE_ACTION_CATALOG, PROFILE_SHORTCUT_CATALOG, POPUP_LABEL_CATALOG, SEARCH_TAB_CATALOG,

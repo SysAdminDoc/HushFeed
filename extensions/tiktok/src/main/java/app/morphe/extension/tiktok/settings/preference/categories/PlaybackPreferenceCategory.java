@@ -16,6 +16,7 @@ import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.settings.L10n;
 import app.morphe.extension.tiktok.settings.SettingsStatus;
 import app.morphe.extension.tiktok.settings.preference.ChoicePreference;
+import app.morphe.extension.tiktok.settings.preference.ClearCreatorSpeedsPreference;
 import app.morphe.extension.tiktok.settings.preference.ColorPickPreference;
 import app.morphe.extension.tiktok.settings.preference.SectionHeadingPreference;
 import app.morphe.extension.tiktok.settings.preference.TogglePreference;
@@ -729,6 +730,11 @@ public final class PlaybackPreferenceCategory extends ConditionalPreferenceCateg
                     "Keep the speed you chose for the next video. Off, each new video "
                             + "starts at 1x and a manual choice lasts for that video only.",
                     Settings.REMEMBER_SPEED));
+            addPreference(new TogglePreference(context, "Remember a speed for each creator",
+                    "A speed you pick on someone's video comes back on their next one. Everyone else's "
+                            + "start at 1x, or at your default. While this is on, Remember the last speed does nothing.",
+                    Settings.SPEED_PER_CREATOR));
+            addPreference(new ClearCreatorSpeedsPreference(context));
             addPreference(new TogglePreference(context, "Use a default playback speed",
                     "Start each new video at your default. A manual choice lasts until the video changes.",
                     Settings.DEFAULT_SPEED_ENABLED));

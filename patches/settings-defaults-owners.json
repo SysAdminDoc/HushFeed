@@ -1071,6 +1071,8 @@
     ],
     "Playback speed": [
       "REMEMBER_SPEED",
+      "SPEED_PER_CREATOR",
+      "CREATOR_SPEEDS",
       "DEFAULT_SPEED_ENABLED",
       "DEFAULT_SPEED",
       "CUSTOM_SPEEDS",

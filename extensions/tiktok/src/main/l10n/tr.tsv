@@ -5210,3 +5210,9 @@ New posts skip the minimums	Yeni gönderiler alt sınırlara takılmaz
 Hours. A post younger than this stays even when it has fewer views, likes, comments, favorites or shares than your ranges ask for. Too many still hides it. Zero turns this off.	Saat. Bundan yeni bir gönderi, aralıklarının istediğinden az görüntüleme, beğeni, yorum, favori veya paylaşım alsa da kalır. Çok fazlaysa yine gizlenir. Sıfır bunu kapatır.
 Times in comments jump there	Yorumlardaki süreler oraya atlar
 Tap a time someone wrote in a comment, like 0:42, and the video moves to that moment with the comments still open. A time past the video's end stays plain text.	Birinin yorumda yazdığı bir süreye, örneğin 0:42, dokun; yorumlar açık kalırken video o ana gider. Videonun sonunu geçen bir süre düz metin olarak kalır.
+Remember a speed for each creator	Her içerik üreticisi için bir hız hatırla
+A speed you pick on someone's video comes back on their next one. Everyone else's start at 1x, or at your default. While this is on, Remember the last speed does nothing.	Birinin videosunda seçtiğin hız, o kişinin sonraki videosunda geri gelir. Diğer herkesin videoları 1x hızında ya da varsayılan hızında başlar. Bu açıkken "Son hızı hatırla" bir şey yapmaz.
+Clear creator speeds	İçerik üreticisi hızlarını temizle
+No creator has a speed of their own yet	Henüz kendi hızı olan içerik üreticisi yok
+Creators with a speed of their own: %1$d	Kendi hızı olan içerik üreticileri: %1$d
+Creator speeds cleared	İçerik üreticisi hızları temizlendi

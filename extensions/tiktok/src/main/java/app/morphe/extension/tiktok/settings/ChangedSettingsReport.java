@@ -120,9 +120,9 @@ public final class ChangedSettingsReport implements LogBufferManager.ReportSecti
         return setting.includeWithImportExport && !keptForItself(setting.key);
     }
 
-    /** What TikTok sent this phone, and where a button was dragged to. */
+    /** What TikTok sent this phone, where a button was dragged to, and whose videos play at which speed. */
     private static boolean keptForItself(String key) {
-        return key.endsWith("_catalog") || key.endsWith("_position");
+        return key.endsWith("_catalog") || key.endsWith("_position") || key.equals("creator_speeds");
     }
 
     /**

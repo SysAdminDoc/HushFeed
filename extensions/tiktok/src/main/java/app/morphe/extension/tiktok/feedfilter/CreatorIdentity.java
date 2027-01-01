@@ -21,7 +21,7 @@ import java.util.Set;
  * and the display name, which only a block pattern may see. The three ids are also carried
  * normalized the way a typed entry is, so a list and an item meet on equal terms.
  */
-final class CreatorIdentity {
+public final class CreatorIdentity {
     @Nullable final String uid;
     @Nullable final String secUid;
     @Nullable final String handle;
@@ -56,7 +56,7 @@ final class CreatorIdentity {
     }
 
     /** The author's uid alone, for a check that needs nothing else. */
-    static String uidOf(Aweme item) {
+    public static String uidOf(Aweme item) {
         return uid(item, Reflect.property(item, "getAuthor", "author"));
     }
 

@@ -5210,3 +5210,9 @@ New posts skip the minimums	I post nuovi saltano i minimi
 Hours. A post younger than this stays even when it has fewer views, likes, comments, favorites or shares than your ranges ask for. Too many still hides it. Zero turns this off.	Ore. Un post più recente resta anche se ha meno visualizzazioni, Mi piace, commenti, preferiti o condivisioni di quanto chiedono i tuoi intervalli. Se ne ha troppi viene comunque nascosto. Zero lo disattiva.
 Times in comments jump there	I tempi nei commenti portano lì
 Tap a time someone wrote in a comment, like 0:42, and the video moves to that moment with the comments still open. A time past the video's end stays plain text.	Tocca un tempo scritto in un commento, come 0:42, e il video va a quel momento con i commenti ancora aperti. Un tempo oltre la fine del video resta testo normale.
+Remember a speed for each creator	Ricorda una velocità per ogni creator
+A speed you pick on someone's video comes back on their next one. Everyone else's start at 1x, or at your default. While this is on, Remember the last speed does nothing.	La velocità che scegli sul video di qualcuno torna sul suo video successivo. Quelli di tutti gli altri partono a 1x o alla tua velocità predefinita. Finché è attivo, "Ricorda l'ultima velocità" non fa nulla.
+Clear creator speeds	Cancella le velocità dei creator
+No creator has a speed of their own yet	Nessun creator ha ancora una velocità propria
+Creators with a speed of their own: %1$d	Creator con una velocità propria: %1$d
+Creator speeds cleared	Velocità dei creator cancellate

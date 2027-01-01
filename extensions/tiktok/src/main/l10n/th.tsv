@@ -5213,3 +5213,9 @@ New posts skip the minimums	โพสต์ใหม่ไม่ต้องถ�
 Hours. A post younger than this stays even when it has fewer views, likes, comments, favorites or shares than your ranges ask for. Too many still hides it. Zero turns this off.	ชั่วโมง โพสต์ที่ใหม่กว่านี้จะยังอยู่ แม้ยอดดู ถูกใจ ความคิดเห็น รายการโปรด หรือการแชร์จะน้อยกว่าช่วงที่คุณตั้งไว้ ถ้ามากเกินไปก็ยังถูกซ่อน ศูนย์คือปิด
 Times in comments jump there	เวลาในความคิดเห็นพาไปยังจุดนั้น
 Tap a time someone wrote in a comment, like 0:42, and the video moves to that moment with the comments still open. A time past the video's end stays plain text.	แตะเวลาที่มีคนเขียนไว้ในความคิดเห็น เช่น 0:42 แล้ววิดีโอจะไปยังช่วงนั้นโดยความคิดเห็นยังเปิดอยู่ เวลาที่เกินความยาววิดีโอจะเป็นข้อความธรรมดา
+Remember a speed for each creator	จำความเร็วของครีเอเตอร์แต่ละคน
+A speed you pick on someone's video comes back on their next one. Everyone else's start at 1x, or at your default. While this is on, Remember the last speed does nothing.	ความเร็วที่คุณเลือกในวิดีโอของใครจะกลับมาในวิดีโอถัดไปของคนนั้น วิดีโอของคนอื่นเริ่มที่ 1x หรือที่ค่าเริ่มต้นของคุณ ขณะเปิดตัวเลือกนี้ "จำความเร็วล่าสุด" จะไม่มีผล
+Clear creator speeds	ล้างความเร็วของครีเอเตอร์
+No creator has a speed of their own yet	ยังไม่มีครีเอเตอร์ที่มีความเร็วของตัวเอง
+Creators with a speed of their own: %1$d	ครีเอเตอร์ที่มีความเร็วของตัวเอง: %1$d
+Creator speeds cleared	ล้างความเร็วของครีเอเตอร์แล้ว

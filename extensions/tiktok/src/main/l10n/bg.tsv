@@ -5213,3 +5213,9 @@ New posts skip the minimums	Новите публикации прескачат
 Hours. A post younger than this stays even when it has fewer views, likes, comments, favorites or shares than your ranges ask for. Too many still hides it. Zero turns this off.	Часове. Публикация, по-нова от това, остава дори с по-малко гледания, харесвания, коментари, запазвания или споделяния, отколкото искат диапазоните ви. Ако са твърде много, пак се скрива. Нула изключва това.
 Times in comments jump there	Часовете в коментарите водят дотам
 Tap a time someone wrote in a comment, like 0:42, and the video moves to that moment with the comments still open. A time past the video's end stays plain text.	Докоснете време, което някой е написал в коментар, например 0:42, и видеото отива на този момент, а коментарите остават отворени. Време след края на видеото си остава обикновен текст.
+Remember a speed for each creator	Запомняне на скорост за всеки създател
+A speed you pick on someone's video comes back on their next one. Everyone else's start at 1x, or at your default. While this is on, Remember the last speed does nothing.	Скоростта, която избереш за видео на някого, се връща при следващото му видео. Видеата на всички останали започват с 1x или със скоростта ти по подразбиране. Докато това е включено, „Запомняне на последната скорост“ не прави нищо.
+Clear creator speeds	Изчистване на скоростите на създателите
+No creator has a speed of their own yet	Още никой създател няма своя скорост
+Creators with a speed of their own: %1$d	Създатели със своя скорост: %1$d
+Creator speeds cleared	Скоростите на създателите са изчистени

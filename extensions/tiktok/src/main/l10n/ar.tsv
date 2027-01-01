@@ -5561,3 +5561,9 @@ New posts skip the minimums	المنشورات الجديدة تتخطى الح�
 Hours. A post younger than this stays even when it has fewer views, likes, comments, favorites or shares than your ranges ask for. Too many still hides it. Zero turns this off.	بالساعات. يبقى المنشور الأحدث من هذه المدة حتى لو كانت مشاهداته أو إعجاباته أو تعليقاته أو مرات حفظه أو مشاركاته أقل مما تطلبه نطاقاتك. ويظل يُخفى إذا تجاوز الحد الأقصى. الصفر يوقف هذا.
 Times in comments jump there	الأوقات في التعليقات تنقلك إليها
 Tap a time someone wrote in a comment, like 0:42, and the video moves to that moment with the comments still open. A time past the video's end stays plain text.	اضغط على وقت كتبه أحدهم في تعليق، مثل 0:42، فينتقل الفيديو إلى تلك اللحظة وتبقى التعليقات مفتوحة. الوقت الذي يتجاوز نهاية الفيديو يبقى نصًا عاديًا.
+Remember a speed for each creator	تذكر سرعة لكل منشئ
+A speed you pick on someone's video comes back on their next one. Everyone else's start at 1x, or at your default. While this is on, Remember the last speed does nothing.	السرعة التي تختارها في فيديو لشخص ما تعود في فيديوهه التالي. تبدأ فيديوهات الآخرين بسرعة 1x أو بسرعتك الافتراضية. أثناء تشغيل هذا الخيار، لا يعمل "تذكر آخر سرعة".
+Clear creator speeds	مسح سرعات المنشئين
+No creator has a speed of their own yet	لا يوجد منشئ له سرعة خاصة به بعد
+Creators with a speed of their own: %1$d	المنشئون الذين لهم سرعة خاصة: %1$d
+Creator speeds cleared	تم مسح سرعات المنشئين

@@ -35,6 +35,7 @@ public final class PlaybackSpeedPatch {
     private static final String SOURCE_IMMERSIVE_PICKER = "immersive_click";
     private static final String SOURCE_ON_SCREEN_BUTTON = "on_screen_button";
     private static final String SOURCE_SWIPE_LOCK = "swipe_up_lock_persist";
+    private static final String SOURCE_LANDSCAPE_MENU = "click_landscape_screen_button";
 
     /**
      * What the speed menu row accepts. The row's summary and its refusal say these numbers,
@@ -102,6 +103,37 @@ public final class PlaybackSpeedPatch {
             return;
         }
         rememberPlaybackSpeed(speed, source);
+    }
+
+    /**
+     * A speed change in the landscape player, which has its own menu (#732). A hold there reports as
+     * "long_press", the name the portrait menu's picks carry, so only the menu's source is taken.
+     */
+    public static void onLandscapeReport(Aweme aweme, String event, String source, float speed) {
+        try {
+            if (SOURCE_LANDSCAPE_MENU.equals(source)) onSelection(speed, aweme, event, source);
+        } catch (Throwable ex) {
+            Logger.printException(() -> "Could not keep the speed picked in landscape", ex);
+        }
+    }
+
+    /**
+     * The row the landscape menu marks as it opens, or -1 to leave TikTok's mark. TikTok marks 1x on
+     * every new video and ignores a tap on the marked row. A speed without a row marks none.
+     */
+    public static int landscapeMenuRow(Object speeds, float playing) {
+        try {
+            if (!(speeds instanceof List) || !isValidSpeed(playing) || Setting.isPaused()) return -1;
+            List<?> rows = (List<?>) speeds;
+            for (int i = 0; i < rows.size(); i++) {
+                Object row = rows.get(i);
+                if (row instanceof Number && Float.compare(((Number) row).floatValue(), playing) == 0) return i;
+            }
+            return rows.size();
+        } catch (Throwable ex) {
+            Logger.printException(() -> "Could not mark the landscape speed", ex);
+            return -1;
+        }
     }
 
     public static synchronized float getPlaybackSpeedForVideo(Aweme aweme) {
@@ -754,6 +786,7 @@ public final class PlaybackSpeedPatch {
             || SOURCE_SHARE_BUTTON.equals(source)
             || SOURCE_IMMERSIVE_PICKER.equals(source)
             || SOURCE_ON_SCREEN_BUTTON.equals(source)
+            || SOURCE_LANDSCAPE_MENU.equals(source)
             || SOURCE_SWIPE_LOCK.equals(source);
     }
 

@@ -306,6 +306,18 @@ val playbackSpeedPatch = bytecodePatch(
             "invoke-static/range {p0 .. p3}, $EXTENSION->onSelection(F${AWEME}Ljava/lang/String;Ljava/lang/String;)V",
         )
 
+        // The landscape player's own speed menu: its picks are kept like any other, and it marks the
+        // speed the video plays at. An add-on too.
+        try {
+            val menu = LandscapeSpeedMenuFingerprint
+            val mark = landscapeSpeedMark(menu.classDef, menu.method, mutableClassDefBy(LANDSCAPE_PLAYER))
+            LandscapeSpeedReportFingerprint.method.reportLandscapePicks()
+            mark.install(menu.method)
+        } catch (problem: Exception) {
+            if (packageMetadata.versionName in declaredVersions()) throw problem
+            println("[Playback speed] Left out the landscape speed menu on ${packageMetadata.versionName}: ${problem.message}")
+        }
+
         val controllerSetSpeed = PlayerControllerSetSpeedFingerprint.method
         val playerManagerSetSpeed = controllerSetSpeed.playerManagerSpeedBoundary() ?: throw PatchException(
             "Playback speed: player-manager speed boundary was not resolved.",

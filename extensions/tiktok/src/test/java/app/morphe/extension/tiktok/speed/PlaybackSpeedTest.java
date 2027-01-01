@@ -86,6 +86,25 @@ public class PlaybackSpeedTest {
         assertEquals(1.5f, PlaybackSpeedPatch.getPlaybackSpeedForVideo(b), 0);
         assertEquals(1.5f, PlaybackSpeedPatch.getPlaybackSpeedForVideo(a), 0);
     }
+    /** #732: the landscape player's own menu is kept too, its hold isn't, and its mark follows the player. */
+    @Test public void aSpeedPickedInLandscapeIsKeptAndMarked() {
+        Aweme a = video("a");
+        Settings.DEFAULT_SPEED_ENABLED.save(false);
+        Settings.REMEMBER_SPEED.save(true);
+        try {
+            PlaybackSpeedPatch.onLandscapeReport(a, "feed", "long_press", 2f);
+            assertEquals(1f, PlaybackSpeedPatch.getPlaybackSpeedForVideo(video("b")), 0);
+            PlaybackSpeedPatch.onLandscapeReport(a, "feed", "click_landscape_screen_button", 1.25f);
+            assertEquals(1.25f, PlaybackSpeedPatch.getPlaybackSpeedForVideo(video("b")), 0);
+        } finally {
+            Settings.REMEMBER_SPEED.resetToDefault();
+            Settings.REMEMBERED_SPEED.resetToDefault();
+        }
+        List<Float> rows = java.util.Arrays.asList(2f, 1.5f, 1.25f, 1f, 0.75f);
+        assertEquals(2, PlaybackSpeedPatch.landscapeMenuRow(rows, 1.25f));
+        assertEquals("1.75x has no row", 5, PlaybackSpeedPatch.landscapeMenuRow(rows, 1.75f));
+        assertEquals(-1, PlaybackSpeedPatch.landscapeMenuRow(rows, Float.NaN));
+    }
     @Test public void temporarySpeedAndInvalidInputsDoNotBecomeManualChoices() {
         Aweme a = video("a");
         PlaybackSpeedPatch.getPlaybackSpeedForVideo(a);

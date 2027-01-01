@@ -13,6 +13,7 @@ import androidx.annotation.Nullable;
 
 import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.diagnostics.HookStatus;
+import app.morphe.extension.tiktok.SignedInUser;
 import app.morphe.extension.tiktok.blockauthor.Reflect;
 import app.morphe.extension.tiktok.profile.LocalOtherProfiles.Name;
 import app.morphe.extension.tiktok.profile.LocalProfileCounts.Metric;
@@ -83,19 +84,36 @@ public final class LocalOtherProfileNames {
     /**
      * The name at the top of a profile and in its top bar, as TikTok's nickname renderers get it
      * ({@code root} is the part of the header they draw in). Only the profile's own name is
-     * swapped, which leaves the badge TikTok draws after it alone. Never throws.
+     * swapped, which leaves the badge TikTok draws after it alone. An account that never set a name
+     * has none to compare with, so there your kept name takes whatever TikTok would draw. Never
+     * throws.
      */
     public static String profileName(View root, Object commonInfo, String name) {
         try {
             HookStatus.bound(LocalOtherProfiles.FAMILY, "profile name");
             Identity identity = Identity.of(commonInfo);
-            if (root == null || name == null || identity == null || !identity.isName(name)) return name;
+            if (root == null || name == null || identity == null) return name;
+            if (!identity.isName(name) && LocalOtherProfiles.myName(identity.uid, Name.NAME) == null) return name;
             String shown = display(identity.uid, Name.NAME, name);
             remember(root, Name.NAME, identity.uid, name, shown);
             return shown;
         } catch (Throwable error) {
             Logger.printException(() -> "Local edits on other profiles: could not show a name", error);
             return name;
+        }
+    }
+
+    /**
+     * Whether your account counts as having a name, which TikTok asks before it draws one at the top
+     * of your profile. Without one it draws "+ Add name" there instead (#814). Never throws.
+     */
+    public static boolean hasMyName() {
+        try {
+            return LocalOtherProfiles.hasMyNames()
+                    && LocalOtherProfiles.myName(SignedInUser.id(), Name.NAME) != null;
+        } catch (Throwable error) {
+            Logger.printException(() -> "Local edits on other profiles: could not read your kept name", error);
+            return false;
         }
     }
 

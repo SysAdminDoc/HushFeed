@@ -12,6 +12,7 @@ import app.morphe.patches.tiktok.profile.ProfileFixtures.assertOnlyReads
 import app.morphe.patches.tiktok.profile.ProfileFixtures.assertStockKept
 import app.morphe.patches.tiktok.profile.ProfileFixtures.chain
 import app.morphe.patches.tiktok.profile.ProfileFixtures.classes
+import app.morphe.takes
 import app.morphe.util.RegisterLiveness
 import app.morphe.util.addInstructions
 import com.android.tools.smali.dexlib2.AccessFlags
@@ -275,6 +276,28 @@ class LocalProfileNameAnchorsTest {
                     } == true
                 })
             }
+        }
+    }
+
+    /** #814: the header and its top bar both ask one check before drawing "+ Add name" instead of a name. */
+    @Test fun `an account without a name counts as having the one kept on this phone`() {
+        Fixtures.forEachDeclared { apk ->
+            val classes = classes(apk)
+            val version = Fixtures.versionOf(apk)
+            val checks = classes.values.flatMap { owner -> owner.methods.filter { OwnNameCheckFingerprint.takes(it, owner) } }
+            assertEquals("$version: name checks", 1, checks.size)
+            val check = checks.single()
+            val asked = "${check.definingClass}->${check.name}()Z"
+            for (owner in listOf(NICKNAME_OWNER, NAVBAR_NICKNAME_OWNER)) {
+                assertTrue("$version: $owner no longer asks", classes.getValue(owner).methods.any { method ->
+                    method.implementation?.instructions?.any { it.called() == asked } == true
+                })
+            }
+            val patched = MutableMethod(check).apply { addOwnNameHook() }.code()
+            assertEquals("$EXTENSION->hasMyName()Z", patched[0].called())
+            assertEquals(listOf(Opcode.MOVE_RESULT, Opcode.IF_EQZ, Opcode.RETURN), patched.subList(1, 4).map { it.opcode })
+            assertEquals(4, (patched[2] as BuilderOffsetInstruction).target.location.index)
+            assertEquals(check.code().first().opcode, patched[4].opcode)
         }
     }
 

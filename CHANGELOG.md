@@ -124,6 +124,7 @@ Every Hushfeed release, newest first.
 * The `Download with watermark` button puts the watermark on every video now. For many videos TikTok keeps no watermarked copy and draws the mark on your phone while saving, and Hushfeed took the clean file instead. If the mark can't be drawn, a note says so. Photo posts get the two download buttons too (#873).
 * Numbers you save in `Own profile counts` show after a restart now. Saving them turns on `Local profile counts` for you. They used to stay hidden until you found that switch yourself (#878).
 * A speed picked in the landscape player is kept for the next video, the way one picked in the normal player is, and the speed menu there marks the speed the video is really playing at. It always marked 1x before, so a video that started faster couldn't be put back to normal speed from that menu (#732).
+* `My name on this phone` shows on an account that never set a display name. TikTok put its "+ Add name" button there and drew no name at all, so only the username changed (#814).
 
 ### Performance Improvements
 

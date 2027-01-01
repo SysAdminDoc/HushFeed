@@ -446,6 +446,25 @@ public class LocalOtherProfileSurfacesTest {
     }
 
     /** The names picked for your own profile show in its header and top bar, for that account only (#814). */
+    /** #814: TikTok draws "+ Add name" for an account that never set one, unless it counts as having one. */
+    @Test public void anAccountWithoutANameShowsTheOnePickedForIt() {
+        FollowStatusTest.CommonInfo self = commonInfo("me");
+        self.userProfileInfo.username = "user123";
+        self.userProfileInfo.nickname = "";
+        assertFalse(LocalOtherProfileNames.hasMyName());
+        assertEquals("", LocalOtherProfileNames.profileName(new LinearLayout(activity), self, ""));
+
+        assertEquals(SaveResult.SAVED, LocalOtherProfiles.saveMyNames("me", names("", "@captain")));
+        assertFalse("a username alone is no name", LocalOtherProfileNames.hasMyName());
+        assertEquals(SaveResult.SAVED, LocalOtherProfiles.saveMyNames("me", names("Captain Me", "")));
+        assertTrue(LocalOtherProfileNames.hasMyName());
+        assertEquals("Captain Me", LocalOtherProfileNames.profileName(new LinearLayout(activity), self, ""));
+        PausedProcess.set(true);
+        assertFalse(LocalOtherProfileNames.hasMyName());
+        PausedProcess.set(false);
+        assertEquals(SaveResult.SAVED, LocalOtherProfiles.saveMyNames("me", names("", "")));
+    }
+
     @Test public void yourOwnProfileShowsTheNamesYouPickedForItOnThisPhone() {
         FollowStatusTest.CommonInfo self = commonInfo("me");
         self.userProfileInfo.username = "me_myself";

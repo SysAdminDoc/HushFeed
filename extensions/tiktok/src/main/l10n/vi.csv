@@ -4503,3 +4503,5 @@ Supporting,Người bạn ủng hộ
 Purchased content,Nội dung đã mua
 Creation credits,Tín dụng sáng tạo
 Transparency,Minh bạch
+Keep the whole picture,Giữ nguyên toàn bộ hình
+"Show a tall video at its own size from the top edge of the screen, with the spare strip under it, instead of growing it until the sides are cut off. Needs See-through status bar or Hide the status bar. Fill the screen with the video wins when both are on.","Hiện video dọc ở đúng kích thước của nó từ mép trên màn hình, phần dư nằm bên dưới, thay vì phóng to đến khi hai bên bị cắt. Cần Thanh trạng thái trong suốt hoặc Ẩn thanh trạng thái. Nếu Lấp đầy màn hình bằng video cũng bật thì tùy chọn đó được áp dụng."

@@ -68,6 +68,7 @@ Every Hushfeed release, newest first.
 * `Match suggested searches too` in Hushfeed settings > Feed filter checks your `Blocked caption words` against the search TikTok suggests on a video. That search often says "part 2" when the caption doesn't. `Recently hidden posts` shows you which search it was. It's off to start.
 * **The diagnostic report says more about heat, lag and slow starts.** It names the switches that are heavy on the phone when they're in effect, even one that's on by default. A feed capture also records TikTok's processor time, and the phone's heat level and battery current at its start and end. On Android 15 and up, the report lists how long the last five starts took to draw their first frame. (#859, #869)
 * **Choose which rows your profile's menu shows.** `Hide rows in the profile menu`, under Hushfeed settings > App, lists every row behind the top right button, like TikTok Studio, Activity center, Offline videos and Your QR code. Balance and the TikTok Minis icons moved into the same list, and what you'd picked for them stays. Settings and privacy can't be hidden. (#877)
+* `Keep the whole picture` in Hushfeed settings > Feed screen shows a tall video at its own size from the top edge of the screen, with the spare strip under it. Without it, `See-through status bar` grows the video until the strip is gone and its sides are cut off. It's off to start. (#876)
 
 ### Bug Fixes
 

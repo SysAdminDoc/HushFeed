@@ -873,6 +873,9 @@ public final class VideoOverlayHider {
             // opened from search, a profile or the Liked and Favorites grids keeps the same spacer
             // and band in its cell, so it goes up too (#407).
             boolean seeThroughStatusBar = Settings.SEE_THROUGH_STATUS_BAR.get() && !statusBar;
+            // A tall picture goes up there whole instead of growing (#876), unless it's given a size of its own.
+            boolean keepWhole = (statusBar || seeThroughStatusBar) && Settings.KEEP_WHOLE_PICTURE.get()
+                    && !VideoFit.fitsWhole() && !VideoFit.fillsScreen();
             // The bottom bar goes clear and the spacer under each video goes, on the main feed
             // only: the opened-post pager has no tab bar (#145).
             boolean seeThroughBar = Settings.SEE_THROUGH_BOTTOM_BAR.get() && !detailPager;
@@ -1064,7 +1067,7 @@ public final class VideoOverlayHider {
                 // in it, so the picture stopped short of the tabs over a black band (#218).
                 // Not for a solid bar being put away: the picture grew at one tap on the arrow and
                 // lost its edges (#795). It comes down into the room instead (see PicturePlace).
-                wanted[PLAYER_VIEW_TARGET] = seeThroughStatusBar || clearBar || fillUnderBar;
+                wanted[PLAYER_VIEW_TARGET] = !keepWhole && (seeThroughStatusBar || clearBar || fillUnderBar);
                 wanted[BOTTOM_SPACER_TARGET] = stripForBar;
                 // With the strip under the pager gone the Following feed reaches under the bar,
                 // and only its own band still covered it there (#232).
@@ -1224,6 +1227,7 @@ public final class VideoOverlayHider {
                     bars.topGoes = hides(hidden, TRAVERSAL.selected, STATUS_BAR_SPACER_TARGET);
                     bars.bottomGoes = hides(hidden, TRAVERSAL.selected, BOTTOM_SPACER_TARGET);
                     bars.fills = wanted[PLAYER_VIEW_TARGET];
+                    bars.whole = keepWhole;
                     bars.clear = clearBar;
                     bars.strips = strips;
                     bars.cellId = cellId;

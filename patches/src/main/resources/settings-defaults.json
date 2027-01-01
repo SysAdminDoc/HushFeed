@@ -799,6 +799,7 @@
       "glass_haptic_style",
       "see_through_status_bar",
       "status_bar_shade",
+      "keep_whole_picture",
       "burn_in_guard",
       "burn_in_guard_level",
       "hide_share_guide",
@@ -5543,6 +5544,12 @@
     "keep_video_zoom": {
       "field": "KEEP_VIDEO_ZOOM",
       "key": "keep_video_zoom",
+      "type": "boolean",
+      "default": false
+    },
+    "keep_whole_picture": {
+      "field": "KEEP_WHOLE_PICTURE",
+      "key": "keep_whole_picture",
       "type": "boolean",
       "default": false
     },

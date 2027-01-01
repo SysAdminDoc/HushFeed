@@ -45,6 +45,10 @@ import app.morphe.extension.tiktok.interaction.VideoFit;
  * one grown for a solid bar being put away: that made a 9:16 video a seventh larger in one frame
  * (#795), so it comes down with the bar like a short one.
  *
+ * <p>Keep the whole picture (#876) asks for a tall one at its own size from the top edge on. Its
+ * column loses the blank over it and is padded under it by the same rows, so its space is as tall as
+ * TikTok made it and starts that much higher, with the still and the stickers where TikTok puts them.
+ *
  * <p>A photo post holds no video to measure, and its blanks are the 9:16 ones whatever its photos
  * are. TikTok puts each photo in the middle of a frame at the top of its page, and makes the frame
  * a share of the page's height that it works out once, as the photo comes in, from the page as it
@@ -74,6 +78,8 @@ final class PicturePlace {
         boolean bottomGoes;
         /** Whether a picture that nearly fills the cell is grown to. */
         boolean fills;
+        /** Whether a picture that nearly fills the cell goes up to the top edge at its own size instead (#876). */
+        boolean whole;
         /** Whether the bar is see-through, so the picture ran on under it before it was ever put away. */
         boolean clear;
         /** Whether only videos that fill the screen go under the bars (#582), or none (#793). */
@@ -159,18 +165,45 @@ final class PicturePlace {
         View picture = pictureIn(player);
         if (picture == null) RESTS.remove(column);
         else if (!GlassSheets.commentsOver(player)) RESTS.put(column, moved(picture, player));
-        boolean keep = (bars.topGoes || bars.bottomGoes) && keep(column, bars, top, bottom, player);
+        int lift = bars.whole && bars.topGoes ? lift(column, bars, top, bottom, player) : -1;
+        boolean keep = lift < 0 && (bars.topGoes || bars.bottomGoes) && keep(column, bars, top, bottom, player);
         // With the status bar only hidden, a tall picture has had its rows all along. They stay its
         // own as the bar is put away.
-        boolean opened = keep && bars.topGoes && !bars.fills && !between(column, rows(top));
+        boolean opened = keep && bars.topGoes && !bars.fills && !bars.whole && !between(column, rows(top));
         if (keep && !opened) KEPT.add(column);
         else KEPT.remove(column);
-        int under = keep ? under(column, bars, opened ? 0 : rows(top), opened ? 0 : rows(bottom), player) : 0;
+        int under = lift >= 0 ? lift
+                : keep ? under(column, bars, opened ? 0 : rows(top), opened ? 0 : rows(bottom), player) : 0;
         boolean changed = hide(top, bars.topGoes && (!keep || opened))
                 | hide(bottom, bars.bottomGoes && (!keep || opened)) | pad(column, under);
         if (changed) layOutAgain(column);
         View stickers = stickersBeside(column, bars.stickersId);
-        if (stickers != null && pad(stickers, under)) layOutAgain(stickers);
+        // The blank over the stickers stays, so around a picture at the top edge their column gives
+        // up its rows as well, or they'd sit half of it lower than the picture.
+        int beside = lift >= 0 && stickers != null ? lift + blankOver(stickers) : under;
+        if (stickers != null && pad(stickers, beside)) layOutAgain(stickers);
+    }
+
+    /**
+     * How many rows go under a tall picture so it starts at the top edge at its own size, or -1 for
+     * one that isn't: a picture TikTok keeps between the tabs and the bar, a wide one in a tall
+     * view, and a photo post. What TikTok moved the picture up by is room it still needs. Before the
+     * video has a view of its own it's the blank's rows and the bar's, which put the still there.
+     */
+    private static int lift(LinearLayout column, Bars bars, @Nullable View top, @Nullable View bottom,
+                            @Nullable View player) {
+        int height = column.getHeight();
+        View picture = pictureIn(player);
+        if (height <= 0 || picture == null || between(column, rows(top))
+                || bars.photosId != 0 && player.findViewById(bars.photosId) != null) return -1;
+        int tall = tall(picture, player);
+        if (tall <= 0) return rows(top) + under(column, bars, 0, 0, player);
+        int spare = height - (bars.bottomGoes ? 0 : rows(bottom)) - tall;
+        if (tall < picture.getHeight() || spare <= 0) return -1;
+        float up = 2f * Math.max(0f, -moved(picture, player));
+        // A player as tall as its space says nothing about its picture, so it's left a little shorter.
+        if (picture == player) up = Math.max(up, FILLS_SLACK_PX + 1f);
+        return Math.max(0, (int) Math.ceil(spare - up));
     }
 
     /** Whether TikTok has the picture in {@code player} drawn small, over its comments. */
@@ -211,7 +244,7 @@ final class PicturePlace {
         View picture = pictureIn(player);
         int tall = tall(picture, player);
         if (tall <= 0) return (between || photosKeep(player, bars.photosId)) && !VideoFit.fillsScreen();
-        if (!bars.fills && !bars.bottomGoes) return between;
+        if (!bars.fills && !bars.whole && !bars.bottomGoes) return between;
         int most = height - (bars.topGoes ? 0 : over) - (bars.bottomGoes ? 0 : below);
         if (tall + FILLS_SLACK_PX >= most) return false;
         View space = (View) player.getParent();
@@ -402,6 +435,12 @@ final class PicturePlace {
             if (cell.getChildAt(i).getId() == stickersId) return cell.getChildAt(i);
         }
         return null;
+    }
+
+    /** The rows of the blank at the top of {@code stickers}, or 0 when its first view is something else. */
+    private static int blankOver(View stickers) {
+        View first = stickers instanceof ViewGroup ? ((ViewGroup) stickers).getChildAt(0) : null;
+        return first instanceof ViewGroup ? 0 : rows(first);
     }
 
     private static boolean isStickers(View view, List<View> columns, int stickersId) {

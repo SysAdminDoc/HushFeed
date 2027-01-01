@@ -86,7 +86,8 @@ public class ShortPictureOverBarTest {
     public void tearDown() {
         PausedProcess.set(false);
         for (Setting<?> setting : new Setting<?>[] {Settings.SEE_THROUGH_BOTTOM_BAR,
-                Settings.SEE_THROUGH_STATUS_BAR, Settings.HIDE_STATUS_BAR, Settings.FIT_VIDEO_TO_SCREEN,
+                Settings.SEE_THROUGH_STATUS_BAR, Settings.HIDE_STATUS_BAR, Settings.KEEP_WHOLE_PICTURE,
+                Settings.FIT_VIDEO_TO_SCREEN,
                 Settings.FIT_BELOW_TOP_TABS, Settings.FEED_VIDEOS_UNDER_BAR, Settings.FLOATING_BOTTOM_BAR}) setting.resetToDefault();
         feed.settle();
         boolean back = feed.asTikTokHasIt();
@@ -174,6 +175,46 @@ public class ShortPictureOverBarTest {
         feed.playShort(WIDTH, 810);
         feed.settle();
         assertPlace("a short one again", SOLID);
+    }
+
+    /**
+     * Keep the whole picture (#876): a 9:16 video starts at the top edge at its own size, its still
+     * and stickers with it, wherever TikTok moved it, and the comments change nothing around it.
+     */
+    @Test
+    public void aTallPictureGoesUpWholeInsteadOfGrowing() {
+        Settings.KEEP_WHOLE_PICTURE.save(true);
+        int tall = 1920;
+        float edge = (BAR_TOP - STATUS - tall) / 2f;
+        BooleanSetting[][] ways = {{Settings.SEE_THROUGH_STATUS_BAR}, {Settings.HIDE_STATUS_BAR},
+                {Settings.SEE_THROUGH_STATUS_BAR, Settings.SEE_THROUGH_BOTTOM_BAR}};
+        for (BooleanSetting[] way : ways) {
+            for (BooleanSetting setting : way) setting.save(true);
+            for (float moved : new float[] {-edge, 0f}) {
+                String what = way[way.length - 1].key + ", moved " + moved;
+                feed.playFull(WIDTH, tall);
+                for (View view : new View[] {feed.surface, feed.cover, feed.sticker}) view.setTranslationY(moved);
+                feed.settle();
+                assertEquals(what + ": the top edge", 0f, feed.drawnTop(), 1f);
+                assertEquals(what + ": grown", 1f, feed.surface.getScaleY(), 0f);
+                assertEquals(what + ": its still", tall / 2f, feed.middle(feed.cover), 1f);
+                assertEquals(what + ": its stickers", tall / 2f, feed.middle(feed.sticker), 1f);
+
+                int space = feed.space.getHeight();
+                shrink(feed.surface, 0.5f, 600f);
+                feed.settle();
+                assertEquals(what + ": the space under the comments", space, feed.space.getHeight());
+                shrink(feed.surface, 1f, -moved);
+                feed.settle();
+                assertEquals(what + ": the top edge after the comments", 0f, feed.drawnTop(), 1f);
+            }
+            for (View view : new View[] {feed.surface, feed.cover, feed.sticker}) view.setTranslationY(0f);
+            feed.playShort(WIDTH, 1080);
+            feed.settle();
+            assertPlace("a square one with " + way[0].key, SOLID);
+            for (BooleanSetting setting : way) setting.resetToDefault();
+            feed.settle();
+        }
     }
 
     /** TikTok's own offset, for a picture it keeps clear of the caption, is TikTok's alone. */

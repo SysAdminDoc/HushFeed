@@ -2384,6 +2384,12 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting SPIN_MUSIC_DISC = new BooleanSetting("spin_music_disc", FALSE, true,
             Setting.parentNot(STOP_MUSIC_DISC_SPIN));
     public static final BooleanSetting HIDE_STATUS_BAR = new BooleanSetting("hide_status_bar", FALSE);
+    /**
+     * With the status bar hidden or see-through, a tall video goes up to the top edge at its own size
+     * instead of growing until it covers the screen (#876). PicturePlace leaves the spare rows under it.
+     */
+    public static final BooleanSetting KEEP_WHOLE_PICTURE = new BooleanSetting("keep_whole_picture", FALSE, false,
+            Setting.parentsAny(SEE_THROUGH_STATUS_BAR, HIDE_STATUS_BAR));
     /** LIVE rooms are an activity of their own, which Hide the status bar never reached (#38). */
     public static final BooleanSetting HIDE_STATUS_BAR_IN_LIVE = new BooleanSetting("hide_status_bar_in_live", FALSE);
     /** Only the black strip TikTok keeps for the bar goes; the bar stays over the stream (#137). */

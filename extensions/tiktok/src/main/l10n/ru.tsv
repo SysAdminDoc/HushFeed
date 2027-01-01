@@ -5448,3 +5448,5 @@ Supporting	Кого вы поддерживаете
 Purchased content	Купленный контент
 Creation credits	Кредиты на создание
 Transparency	Прозрачность
+Keep the whole picture	Сохранять картинку целиком
+Show a tall video at its own size from the top edge of the screen, with the spare strip under it, instead of growing it until the sides are cut off. Needs See-through status bar or Hide the status bar. Fill the screen with the video wins when both are on.	Показывает высокое видео в его собственном размере от верхнего края экрана, а лишняя полоса остаётся под ним, вместо увеличения с обрезкой по бокам. Нужна Прозрачная строка состояния или Скрывать строку состояния. Если включено и Заполнять экран видео, действует оно.

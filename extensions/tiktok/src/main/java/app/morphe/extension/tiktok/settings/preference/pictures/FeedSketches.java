@@ -613,6 +613,26 @@ final class FeedSketches {
         p.navigationBar();
     }
 
+    /** A tall video grown past both sides of the screen, then whole from the top edge with its black under it. */
+    static void keepWholePicture(Phone p, boolean on) {
+        float bottom = on ? TABS - 16 : TABS;
+        p.rect(0, 0, WIDTH, TABS, 0, p.screen);
+        p.rect(0, 0, WIDTH, bottom, 0, p.soft);
+        if (on) {
+            p.outline(0, 0, WIDTH, bottom, 0, 1, p.accent);
+        } else {
+            p.rect(0, 0, 3, TABS, 0, p.accent);
+            p.rect(WIDTH - 3, 0, WIDTH, TABS, 0, p.accent);
+        }
+        p.play(WIDTH / 2f, bottom / 2, on ? 7 : 8, p.line);
+        p.statusBar(p.line);
+        p.circle(72, 94, 2.6f, p.line);
+        p.circle(72, 103, 2.6f, p.line);
+        p.text(6, bottom - 10, 50, p.line);
+        p.tabBar();
+        p.navigationBar();
+    }
+
     /** A landscape video in the middle of its black bars, then lower than where it was. */
     static void shiftWideVideos(Phone p, boolean on) {
         wideVideo(p, on ? 65 : 57);

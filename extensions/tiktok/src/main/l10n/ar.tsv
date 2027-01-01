@@ -5538,3 +5538,5 @@ Supporting	من تدعمهم
 Purchased content	المحتوى المشترى
 Creation credits	أرصدة الإنشاء
 Transparency	الشفافية
+Keep the whole picture	عرض الصورة كاملة
+Show a tall video at its own size from the top edge of the screen, with the spare strip under it, instead of growing it until the sides are cut off. Needs See-through status bar or Hide the status bar. Fill the screen with the video wins when both are on.	اعرض الفيديو الطويل بحجمه الأصلي من الحافة العلوية للشاشة مع بقاء الشريط الزائد أسفله، بدلًا من تكبيره حتى تُقص جوانبه. يحتاج إلى شريط حالة شفاف أو إخفاء شريط الحالة. إذا كان املأ الشاشة بالفيديو مفعّلًا أيضًا فهو الذي يُطبَّق.

@@ -142,6 +142,7 @@ public final class Sketches {
         toggle("fit_video_to_screen", FeedSketches::fitVideo);
         toggle("fill_video_to_screen", FeedSketches::fillVideo);
         toggle("center_tall_videos", FeedSketches::centerTallVideos);
+        toggle("keep_whole_picture", FeedSketches::keepWholePicture);
         toggle("shift_wide_videos", FeedSketches::shiftWideVideos);
         toggle("wide_video_backdrop", FeedSketches::wideVideoBackdrop);
         toggle("hold_speed_slide", FeedSketches::holdSpeedSlide);

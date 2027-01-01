@@ -1415,6 +1415,12 @@ public final class InterfacePreferenceCategory extends ConditionalPreferenceCate
                     "A soft dark fade behind the clock and status icons, so they stay easy to read over a bright video. Needs See-through status bar.",
                     Settings.STATUS_BAR_SHADE
             ));
+            addPreference(new TogglePreference(
+                    context,
+                    "Keep the whole picture",
+                    "Show a tall video at its own size from the top edge of the screen, with the spare strip under it, instead of growing it until the sides are cut off. Needs See-through status bar or Hide the status bar. Fill the screen with the video wins when both are on.",
+                    Settings.KEEP_WHOLE_PICTURE
+            ));
             addPreference(new ChoicePreference(context, "Burn-in guard", Settings.BURN_IN_GUARD,
                     new String[]{"Off", "Dim when idle", "Dim when idle and shift"},
                     new String[]{BurnInGuard.OFF, BurnInGuard.DIM, BurnInGuard.DIM_AND_SHIFT})

@@ -5190,3 +5190,5 @@ Supporting	ที่คุณสนับสนุน
 Purchased content	เนื้อหาที่ซื้อ
 Creation credits	เครดิตการสร้าง
 Transparency	ความโปร่งใส
+Keep the whole picture	แสดงภาพเต็มทั้งภาพ
+Show a tall video at its own size from the top edge of the screen, with the spare strip under it, instead of growing it until the sides are cut off. Needs See-through status bar or Hide the status bar. Fill the screen with the video wins when both are on.	แสดงวิดีโอแนวตั้งในขนาดจริงตั้งแต่ขอบบนของหน้าจอ โดยให้แถบที่เหลืออยู่ด้านล่าง แทนการขยายจนด้านข้างถูกตัด ต้องเปิดแถบสถานะแบบโปร่งใสหรือซ่อนแถบสถานะ หากเปิดแสดงวิดีโอเต็มหน้าจอด้วย จะใช้ตัวเลือกนั้น

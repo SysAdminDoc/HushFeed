@@ -51,6 +51,7 @@ Every Hushfeed release, newest first.
 * `Glass feed tabs` gives the tab names, LIVE and Search each their own piece of glass, in place of one long strip across the top (#866).
 * `Use this date format everywhere` now covers the list of who reposted a video, your Activity, the Friends feed, reviews and every search page, on top of comments, search cards and chat headers. With `Show the time to the second` on, those places get the time too, in a short form (#866).
 * `Glass progress bar` in Hushfeed settings > Playback runs the progress bar through a round strip of glass, with the video blurred behind it on Android 12 and up. It's off by default (#866).
+* Hushfeed settings > Feed tabs can add Community, Shop, STEM, Drama and Series, and Nearby to the tabs above the feed when TikTok doesn't give you them. `Feed tabs to keep` moves them left or right like the others. What STEM, dramas and Nearby show depends on your region (#867).
 
 ### Bug Fixes
 

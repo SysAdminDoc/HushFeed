@@ -5347,3 +5347,10 @@ Smoother glass blur	Более плавное размытие стекла
 Draw the blur in glass bars, buttons and sheets finer, with the colors behind the glass a little stronger. Needs Android 12 or newer and uses a bit more power.	Размытие в стеклянных панелях и кнопках рисуется точнее, а цвета за стеклом становятся чуть насыщеннее. Нужен Android 12 или новее, расход энергии немного больше.
 Glass progress bar	Стеклянная полоса прогресса
 Run the progress bar through a round strip of glass. Android 12 and up blurs the video behind it.	Полоса прогресса проходит через скруглённую полоску стекла. На Android 12 и новее видео за ней размывается.
+Community in the top tabs	«Сообщество» во вкладках сверху
+Shop in the top tabs	Shop во вкладках сверху
+STEM in the top tabs	STEM во вкладках сверху
+Drama and Series in the top tabs	«Драма и сериалы» во вкладках сверху
+Nearby in the top tabs	«Рядом» во вкладках сверху
+Adds this tab above the feed. If it's in your bottom bar, it stays there.	Добавляет эту вкладку над лентой. Если она в нижней панели, она остаётся там.
+Adds this tab above the feed. What it shows depends on your region.	Добавляет эту вкладку над лентой. Что она показывает, зависит от региона.

@@ -27,7 +27,8 @@ public class FeedNavigationPreferenceCategory extends ConditionalPreferenceCateg
     public static boolean isAvailable() {
         return SettingsStatus.feedNavigationEnabled || SettingsStatus.bottomTabLabelsEnabled
                 || SettingsStatus.discoverTabEnabled || SettingsStatus.bottomTabIconsEnabled
-                || SettingsStatus.bottomBarHeightEnabled || SettingsStatus.liteFeedTabsEnabled;
+                || SettingsStatus.bottomBarHeightEnabled || SettingsStatus.liteFeedTabsEnabled
+                || SettingsStatus.addedTopTabsEnabled;
     }
 
     @Override
@@ -86,6 +87,39 @@ public class FeedNavigationPreferenceCategory extends ConditionalPreferenceCateg
                             + "takes its spot in the bottom bar, the way TikTok lays it out in some countries. "
                             + "Your region and your feed stay as they are.",
                     Settings.FRIENDS_TOP_TAB
+            ));
+        }
+        // Left out on a build where the method that makes the row from TikTok's list wasn't found.
+        if (SettingsStatus.addedTopTabsEnabled) {
+            addPreference(new TogglePreference(
+                    context,
+                    "Community in the top tabs",
+                    "Adds this tab above the feed. If it's in your bottom bar, it stays there.",
+                    Settings.COMMUNITY_TOP_TAB
+            ));
+            addPreference(new TogglePreference(
+                    context,
+                    "Shop in the top tabs",
+                    "Adds this tab above the feed. If it's in your bottom bar, it stays there.",
+                    Settings.SHOP_TOP_TAB
+            ));
+            addPreference(new TogglePreference(
+                    context,
+                    "STEM in the top tabs",
+                    "Adds this tab above the feed. What it shows depends on your region.",
+                    Settings.STEM_TOP_TAB
+            ));
+            addPreference(new TogglePreference(
+                    context,
+                    "Drama and Series in the top tabs",
+                    "Adds this tab above the feed. What it shows depends on your region.",
+                    Settings.SERIES_TOP_TAB
+            ));
+            addPreference(new TogglePreference(
+                    context,
+                    "Nearby in the top tabs",
+                    "Adds this tab above the feed. What it shows depends on your region.",
+                    Settings.NEARBY_TOP_TAB
             ));
         }
         addPreference(new ChoicePreference(context, "Open TikTok on", Settings.START_PAGE,

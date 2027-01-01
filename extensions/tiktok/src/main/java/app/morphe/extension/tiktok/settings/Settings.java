@@ -1035,6 +1035,12 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting DISCOVER_BOTTOM_TAB = new BooleanSetting("discover_bottom_tab", FALSE, true);
     /** Friends in the row of tabs along the top of the feed; TikTok reads the layout once at launch. */
     public static final BooleanSetting FRIENDS_TOP_TAB = new BooleanSetting("friends_top_tab", FALSE, true);
+    /** Tabs added to the row above the feed (#867); TikTok makes the row once at launch. */
+    public static final BooleanSetting COMMUNITY_TOP_TAB = new BooleanSetting("community_top_tab", FALSE, true);
+    public static final BooleanSetting SHOP_TOP_TAB = new BooleanSetting("shop_top_tab", FALSE, true);
+    public static final BooleanSetting STEM_TOP_TAB = new BooleanSetting("stem_top_tab", FALSE, true);
+    public static final BooleanSetting SERIES_TOP_TAB = new BooleanSetting("series_top_tab", FALSE, true);
+    public static final BooleanSetting NEARBY_TOP_TAB = new BooleanSetting("nearby_top_tab", FALSE, true);
     /** Community in the second spot of the bottom bar and off the top tabs; TikTok reads the layout once at launch. */
     public static final BooleanSetting COMMUNITY_BOTTOM_TAB = new BooleanSetting("community_bottom_tab", FALSE, true);
     /** Shop in the second spot of the bottom bar and off the top tabs (#772); TikTok reads the layout once at launch. */

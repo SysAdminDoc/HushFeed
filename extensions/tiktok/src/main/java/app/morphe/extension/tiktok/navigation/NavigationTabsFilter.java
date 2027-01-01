@@ -235,7 +235,7 @@ public final class NavigationTabsFilter {
                     Settings.FEED_NAVIGATION_OBSERVED_TABS.get()
             );
             boolean blockNewTabs = Settings.FEED_NAVIGATION_BLOCK_NEW_TABS.get();
-            // Asked for by its own switch, so it isn't a tab the list or block-new can take away.
+            // Asked for by a switch of their own, so they aren't tabs the list or block-new can take away.
             boolean keepFriends = Settings.FRIENDS_TOP_TAB.get();
             CopyOnWriteArrayList filtered = new CopyOnWriteArrayList();
             Object hotTab = null;
@@ -253,7 +253,7 @@ public final class NavigationTabsFilter {
                     sawLiveTopTab = true;
                 }
 
-                if ((keepFriends && NavigationTabOptions.FRIENDS.equals(key))
+                if ((keepFriends && NavigationTabOptions.FRIENDS.equals(key)) || AddedTopTabs.keeps(key)
                         || shouldKeepTab(key, enabledKeys, previousObservedKeys, observedKeys, blockNewTabs)) {
                     filtered.add(tab);
                     named++;

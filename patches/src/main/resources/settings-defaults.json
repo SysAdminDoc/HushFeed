@@ -462,6 +462,11 @@
       "friends_top_tab",
       "community_bottom_tab",
       "shop_bottom_tab",
+      "community_top_tab",
+      "shop_top_tab",
+      "stem_top_tab",
+      "series_top_tab",
+      "nearby_top_tab",
       "bottom_tab_icon_style",
       "bottom_bar_height",
       "hide_tab_badges",
@@ -2336,6 +2341,12 @@
     "community_bottom_tab": {
       "field": "COMMUNITY_BOTTOM_TAB",
       "key": "community_bottom_tab",
+      "type": "boolean",
+      "default": false
+    },
+    "community_top_tab": {
+      "field": "COMMUNITY_TOP_TAB",
+      "key": "community_top_tab",
       "type": "boolean",
       "default": false
     },
@@ -5923,6 +5934,12 @@
       "type": "boolean",
       "default": true
     },
+    "nearby_top_tab": {
+      "field": "NEARBY_TOP_TAB",
+      "key": "nearby_top_tab",
+      "type": "boolean",
+      "default": false
+    },
     "network_proxy": {
       "field": "NETWORK_PROXY",
       "key": "network_proxy",
@@ -6703,6 +6720,12 @@
       "type": "boolean",
       "default": false
     },
+    "series_top_tab": {
+      "field": "SERIES_TOP_TAB",
+      "key": "series_top_tab",
+      "type": "boolean",
+      "default": false
+    },
     "session_budget_cue": {
       "field": "SESSION_BUDGET_CUE",
       "key": "session_budget_cue",
@@ -6934,6 +6957,12 @@
     "shop_bottom_tab": {
       "field": "SHOP_BOTTOM_TAB",
       "key": "shop_bottom_tab",
+      "type": "boolean",
+      "default": false
+    },
+    "shop_top_tab": {
+      "field": "SHOP_TOP_TAB",
+      "key": "shop_top_tab",
       "type": "boolean",
       "default": false
     },
@@ -7260,6 +7289,12 @@
     "status_bar_shade": {
       "field": "STATUS_BAR_SHADE",
       "key": "status_bar_shade",
+      "type": "boolean",
+      "default": false
+    },
+    "stem_top_tab": {
+      "field": "STEM_TOP_TAB",
+      "key": "stem_top_tab",
       "type": "boolean",
       "default": false
     },

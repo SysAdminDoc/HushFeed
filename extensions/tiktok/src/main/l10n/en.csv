@@ -362,6 +362,8 @@ Adds a search field at the top of the Add to collection sheet. It shows the coll
 "Adds space between the videos on profile grids, on top of TikTok's own thin line. Use 0 for TikTok's spacing.","Adds space between the videos on profile grids, on top of TikTok's own thin line. Use 0 for TikTok's spacing."
 "Adds the Main, Requests, Unread and Starred tabs above your chats, the ones TikTok gives creator accounts.","Adds the Main, Requests, Unread and Starred tabs above your chats, the ones TikTok gives creator accounts."
 "Adds the accounts in a file to Creators hidden on this phone: a following or blocked list Hushfeed saved, a text file with one @username or profile link per line, or your TikTok data export in JSON format, whose block list is read. Nothing is sent to TikTok.","Adds the accounts in a file to Creators hidden on this phone: a following or blocked list Hushfeed saved, a text file with one @username or profile link per line, or your TikTok data export in JSON format, whose block list is read. Nothing is sent to TikTok."
+"Adds this tab above the feed. If it's in your bottom bar, it stays there.","Adds this tab above the feed. If it's in your bottom bar, it stays there."
+Adds this tab above the feed. What it shows depends on your region.,Adds this tab above the feed. What it shows depends on your region.
 "Adds three stops below the smallest size on TikTok's own Text size slider, in Settings and privacy > Accessibility. Pick one there, then restart TikTok.","Adds three stops below the smallest size on TikTok's own Text size slider, in Settings and privacy > Accessibility. Pick one there, then restart TikTok."
 Ads,Ads
 Advanced,Advanced
@@ -731,6 +733,7 @@ Comments removed: %1$d of %2$d,Comments removed: %1$d of %2$d
 Comments today: %1$d,Comments today: %1$d
 Commercial content library,Commercial content library
 Community,Community
+Community in the top tabs,Community in the top tabs
 Compact,Compact
 Compact Share sheet,Compact Share sheet
 Compact comment header,Compact comment header
@@ -1011,6 +1014,7 @@ Drag handle and jump buttons on grids,Drag handle and jump buttons on grids
 "Drag to move, release to place","Drag to move, release to place"
 Drag up or down along the left or right edge of a video to change what that edge strip is set to below. By default that's the screen brightness on the left and the volume on the right. Swiping anywhere else still scrolls the feed.,Drag up or down along the left or right edge of a video to change what that edge strip is set to below. By default that's the screen brightness on the left and the volume on the right. Swiping anywhere else still scrolls the feed.
 Drama and Series,Drama and Series
+Drama and Series in the top tabs,Drama and Series in the top tabs
 "Draw Like, Comments, Favorites and Share as outlines. A video you've liked or saved fills its button in with the usual color. Works with Right column colors.","Draw Like, Comments, Favorites and Share as outlines. A video you've liked or saved fills its button in with the usual color. Works with Right column colors."
 "Draw a larger handle and a slightly thicker line on the progress bar, so it's easier to see where you are.","Draw a larger handle and a slightly thicker line on the progress bar, so it's easier to see where you are."
 "Draw the blur in glass bars, buttons and sheets finer, with the colors behind the glass a little stronger. Needs Android 12 or newer and uses a bit more power.","Draw the blur in glass bars, buttons and sheets finer, with the colors behind the glass a little stronger. Needs Android 12 or newer and uses a bit more power."
@@ -2140,6 +2144,7 @@ Name copied,Name copied
 Names to listen for,Names to listen for
 Native,Native
 Nearby,Nearby
+Nearby in the top tabs,Nearby in the top tabs
 Needs Android 13 or newer.,Needs Android 13 or newer.
 "Network error. %1$d removed, %2$d skipped.","Network error. %1$d removed, %2$d skipped."
 Network error. %1$d removed.,Network error. %1$d removed.
@@ -2869,6 +2874,7 @@ SIM country preset,SIM country preset
 SIM country: %1$s,SIM country: %1$s
 SOCKS5,SOCKS5
 STEM,STEM
+STEM in the top tabs,STEM in the top tabs
 Safety Center,Safety Center
 Same as Download,Same as Download
 Same as Favorites grids,Same as Favorites grids
@@ -3191,6 +3197,7 @@ Shazam didn't recognize this song,Shazam didn't recognize this song
 Shazam is busy. Try again later.,Shazam is busy. Try again later.
 Shift wide videos,Shift wide videos
 Shop,Shop
+Shop in the top tabs,Shop in the top tabs
 Shop order updates and coupon messages no longer take up rows in the Inbox. Your orders are unchanged.,Shop order updates and coupon messages no longer take up rows in the Inbox. Your orders are unchanged.
 Shop posts,Shop posts
 Shop rating,Shop rating

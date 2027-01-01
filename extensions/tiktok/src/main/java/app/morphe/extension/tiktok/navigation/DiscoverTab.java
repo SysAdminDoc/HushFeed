@@ -266,37 +266,37 @@ public final class DiscoverTab {
     /** TikTok's fast start reuses the last run's tab list and asks none of the checks above. */
     @SuppressWarnings("unused")
     public static boolean useSavedTabs(boolean sent) {
-        return sent && spotTabs().isEmpty();
+        return sent && spotTabs().isEmpty() && !AddedTopTabs.asksForAny();
     }
 
     /** Whether Community has its bottom tab. TikTok asks an older experiment where this layout isn't in use. */
     @SuppressWarnings("unused")
     public static boolean communityInBottomBar(boolean sent) {
-        return sent || asksFor(EXPLORE);
+        return asksFor(EXPLORE) || sent && !AddedTopTabs.asksFor(EXPLORE);
     }
 
     /** Whether Community is in the top row. TikTok shows it in one of the two rows, never both. */
     @SuppressWarnings("unused")
     public static boolean communityOnTop(boolean sent) {
-        return sent && !asksFor(EXPLORE);
+        return (sent || AddedTopTabs.asksFor(EXPLORE)) && !asksFor(EXPLORE);
     }
 
     /** Whether the bottom bar offers Shop. TikTok asks an older experiment where this layout isn't in use. */
     @SuppressWarnings("unused")
     public static boolean shopInBottomBar(boolean sent) {
-        return sent || asksFor(MALL);
+        return asksFor(MALL) || sent && !AddedTopTabs.asksFor(MALL);
     }
 
     /** Whether the top row offers Shop. TikTok shows it in one of the two rows, never both. */
     @SuppressWarnings("unused")
     public static boolean shopOnTop(boolean sent) {
-        return sent && !asksFor(MALL);
+        return (sent || AddedTopTabs.asksFor(MALL)) && !asksFor(MALL);
     }
 
     /** Whether TikTok's server gave this account a Shop tab. Every Shop tab asks it after the two above. */
     @SuppressWarnings("unused")
     public static boolean accountHasShop(boolean sent) {
-        return sent || asksFor(MALL);
+        return sent || asksFor(MALL) || AddedTopTabs.asksFor(MALL);
     }
 
     /**

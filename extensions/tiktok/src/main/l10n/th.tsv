@@ -5089,3 +5089,10 @@ Smoother glass blur	เบลอกระจกให้เนียนขึ้
 Draw the blur in glass bars, buttons and sheets finer, with the colors behind the glass a little stronger. Needs Android 12 or newer and uses a bit more power.	วาดการเบลอในแถบ ปุ่ม และแผงกระจกให้ละเอียดขึ้น และทำให้สีหลังกระจกเข้มขึ้นเล็กน้อย ต้องใช้ Android 12 ขึ้นไป และใช้พลังงานเพิ่มขึ้นเล็กน้อย
 Glass progress bar	แถบความคืบหน้าแบบกระจก
 Run the progress bar through a round strip of glass. Android 12 and up blurs the video behind it.	ให้แถบความคืบหน้าวิ่งผ่านแถบกระจกโค้งมน Android 12 ขึ้นไปจะเบลอวิดีโอด้านหลัง
+Community in the top tabs	ชุมชนในแท็บด้านบน
+Shop in the top tabs	Shop ในแท็บด้านบน
+STEM in the top tabs	STEM ในแท็บด้านบน
+Drama and Series in the top tabs	ละครและซีรีส์ในแท็บด้านบน
+Nearby in the top tabs	บริเวณใกล้เคียงในแท็บด้านบน
+Adds this tab above the feed. If it's in your bottom bar, it stays there.	เพิ่มแท็บนี้ไว้เหนือฟีด หากอยู่ในแถบด้านล่างของคุณ แท็บจะยังอยู่ที่เดิม
+Adds this tab above the feed. What it shows depends on your region.	เพิ่มแท็บนี้ไว้เหนือฟีด สิ่งที่แสดงขึ้นอยู่กับภูมิภาคของคุณ

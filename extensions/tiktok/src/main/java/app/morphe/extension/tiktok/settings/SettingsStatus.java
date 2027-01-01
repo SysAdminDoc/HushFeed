@@ -95,6 +95,8 @@ public class SettingsStatus {
     public static boolean discoverTabEnabled = false;
     /** Whether TikTok's list of bottom tabs can take more than one tab from the second spot. */
     public static boolean severalBottomTabsEnabled = false;
+    /** Whether tabs can be added to the row above the feed (#867). */
+    public static boolean addedTopTabsEnabled = false;
     /** Playback speed found the on-screen player's progress report, so a strip can drag the speed. */
     public static boolean liveSpeedEnabled = false;
     public static boolean longPressSpeedLockEnabled = false;
@@ -533,6 +535,10 @@ public class SettingsStatus {
 
     public static void enableSeveralBottomTabs() {
         severalBottomTabsEnabled = true;
+    }
+
+    public static void enableAddedTopTabs() {
+        addedTopTabsEnabled = true;
     }
 
     public static void enableDiscoverTab() {

@@ -20,6 +20,7 @@ import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import com.android.tools.smali.dexlib2.iface.reference.StringReference
+import com.android.tools.smali.dexlib2.iface.reference.TypeReference
 
 private const val TAB_ABILITY = "/TabAbilityAssem;"
 private const val COPY_ON_WRITE = "Ljava/util/concurrent/CopyOnWriteArrayList;"
@@ -811,6 +812,63 @@ internal fun shopChecks(bottomTab: Method, topTab: Method, classOf: (String) -> 
 }
 
 private const val BOTTOM_TAB = "Lcom/bytedance/tiktok/homepage/mainfragment/BottomTabProtocol;"
+
+private const val TOP_TAB = "Lcom/bytedance/tiktok/homepage/mainfragment/TopTabProtocol;"
+private const val TOP_TAB_NODE = "Lcom/ss/android/ugc/aweme/hometab/base/TopTabNode;"
+
+/**
+ * Where TikTok makes the row of tabs above the feed from its finished list of them (#867), on the
+ * class that fills the bottom bar too. Every layout and the saved row come through here.
+ */
+internal object TopTabsFingerprint : Fingerprint(
+    returnType = "Lkotlin/Pair;",
+    custom = { method, _ ->
+        method.parameterTypes.size == 2 && !AccessFlags.STATIC.isSet(method.accessFlags) &&
+            method.implementation?.instructions?.any {
+                it.opcode == Opcode.NEW_INSTANCE && it.getReference<TypeReference>()?.type == TOP_TAB_NODE
+            } == true && method.topTabListAt() != null
+    },
+)
+
+/** The list the row is made from: its register, and where the next instruction is once it's filled. */
+internal class TopTabList(val register: Int, val filledAt: Int)
+
+/** TikTok's copy of its top tab list, or null when the method no longer makes just the one. */
+internal fun Method.topTabListAt(): TopTabList? = implementation?.instructions?.withIndex()?.filter { (_, instruction) ->
+    instruction.opcode == Opcode.INVOKE_DIRECT && instruction.getReference<MethodReference>()?.let {
+        it.definingClass == "Ljava/util/ArrayList;" && it.name == "<init>" &&
+            it.parameterTypes.map(CharSequence::toString) == listOf("Ljava/util/Collection;")
+    } == true
+}?.singleOrNull()?.let { (index, instruction) -> TopTabList((instruction as FiveRegisterInstruction).registerC, index + 1) }
+
+/** How [TopTabsFingerprint]'s class looks up a top tab by its layout key: its own getter, then the lookup. */
+internal class TopTabCalls(private val maker: String, private val tabs: MethodReference, private val tab: MethodReference) {
+    fun all() = listOf(tabs, tab)
+
+    /** The body of the extension's stub. Its parameters are all the registers it needs. */
+    fun body() = """
+        check-cast p0, $maker
+        invoke-virtual { p0 }, ${tabs.definingClass}->${tabs.name}()${tabs.returnType}
+        move-result-object p0
+        invoke-virtual { p0, p1 }, ${tab.definingClass}->${tab.name}(Ljava/lang/String;)${tab.returnType}
+        move-result-object p0
+        return-object p0
+    """
+}
+
+/** The two calls as the class itself makes them, or null when either is no longer the only one of its kind. */
+internal fun ClassDef.topTabCalls(): TopTabCalls? {
+    val calls = methods.flatMap { it.implementation?.instructions ?: emptyList() }
+        .filter { it.opcode == Opcode.INVOKE_VIRTUAL }
+        .mapNotNull { it.getReference<MethodReference>() }.distinctBy { it.toString() }
+    val tab = calls.singleOrNull {
+        it.returnType == TOP_TAB && it.parameterTypes.map(CharSequence::toString) == listOf("Ljava/lang/String;")
+    } ?: return null
+    val tabs = calls.singleOrNull {
+        it.definingClass == type && it.returnType == tab.definingClass && it.parameterTypes.isEmpty()
+    } ?: return null
+    return TopTabCalls(type, tabs, tab)
+}
 
 /** Where TikTok fills its bottom bar: the buttons and the tabs they're for, as a pair of lists. */
 internal object BottomTabsFingerprint : Fingerprint(

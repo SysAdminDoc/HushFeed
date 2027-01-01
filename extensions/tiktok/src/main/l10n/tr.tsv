@@ -5086,3 +5086,10 @@ Smoother glass blur	Daha yumuşak cam bulanıklığı
 Draw the blur in glass bars, buttons and sheets finer, with the colors behind the glass a little stronger. Needs Android 12 or newer and uses a bit more power.	Cam çubuklardaki, düğmelerdeki ve panellerdeki bulanıklığı daha ince çizer, camın arkasındaki renkleri biraz güçlendirir. Android 12 veya sonrası gerekir ve biraz daha fazla güç harcar.
 Glass progress bar	Cam ilerleme çubuğu
 Run the progress bar through a round strip of glass. Android 12 and up blurs the video behind it.	İlerleme çubuğu yuvarlak bir cam şeridin içinden geçer. Android 12 ve sonrası arkasındaki videoyu bulanıklaştırır.
+Community in the top tabs	Üst sekmelerde Topluluk
+Shop in the top tabs	Üst sekmelerde Mağaza
+STEM in the top tabs	Üst sekmelerde STEM
+Drama and Series in the top tabs	Üst sekmelerde Drama ve Seri
+Nearby in the top tabs	Üst sekmelerde Yakındakiler
+Adds this tab above the feed. If it's in your bottom bar, it stays there.	Bu sekmeyi akışın üstüne ekler. Alt çubuğunuzdaysa orada kalır.
+Adds this tab above the feed. What it shows depends on your region.	Bu sekmeyi akışın üstüne ekler. Ne gösterdiği bölgenize bağlıdır.

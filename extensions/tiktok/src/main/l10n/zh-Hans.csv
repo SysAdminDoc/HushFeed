@@ -4402,3 +4402,10 @@ Smoother glass blur,更平滑的玻璃模糊
 "Draw the blur in glass bars, buttons and sheets finer, with the colors behind the glass a little stronger. Needs Android 12 or newer and uses a bit more power.",让玻璃栏、按钮和面板里的模糊更细腻，玻璃后面的颜色也更浓一些。需要 Android 12 或更高版本，会多耗一点电.
 Glass progress bar,玻璃进度条
 Run the progress bar through a round strip of glass. Android 12 and up blurs the video behind it.,让进度条从一条圆角玻璃里穿过。Android 12 及更高版本会模糊它后面的视频.
+Community in the top tabs,顶部标签显示“社区”
+Shop in the top tabs,顶部标签显示“商店”
+STEM in the top tabs,顶部标签显示“STEM”
+Drama and Series in the top tabs,顶部标签显示“戏剧和连续剧”
+Nearby in the top tabs,顶部标签显示“附近”
+"Adds this tab above the feed. If it's in your bottom bar, it stays there.",在信息流上方添加此标签。如果它在您的底部栏中，则保留在那里.
+Adds this tab above the feed. What it shows depends on your region.,在信息流上方添加此标签。显示的内容取决于您所在的地区.

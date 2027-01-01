@@ -681,6 +681,25 @@ public class BottomVideoActionsTest {
         }
     }
 
+    /** TikTok clears its column under the comments, and a glass sheet showed the row through it (#784). */
+    @Test
+    public void theRowGoesWhileTheCommentsAreOpen() {
+        settle();
+        assertEquals(View.VISIBLE, now.row().getVisibility());
+        View sheet = new View(activity), title = new View(activity);
+        sheet.setId(0x7f0a1001);
+        title.setId(0x7f0a1002);
+        FeedVisibility.resolveForTests(activity.getPackageName(), "48.4.2:rvm", sheet.getId());
+        FeedVisibility.resolveForTests(activity.getPackageName(), "48.4.2:yl4", title.getId());
+        mask.addView(sheet, new FrameLayout.LayoutParams(WIDTH, HEIGHT / 2));
+        mask.addView(title, new FrameLayout.LayoutParams(WIDTH, 40));
+        settle();
+        assertEquals("the row showed through the comments", View.INVISIBLE, now.row().getVisibility());
+        sheet.setVisibility(View.GONE);
+        settle();
+        assertEquals("the row didn't come back", View.VISIBLE, now.row().getVisibility());
+    }
+
     /** The whole column goes across, and the caption into the room it had. */
     @Test
     public void theLeftOfTheVideoSwapsTheColumnAndTheCaption() {

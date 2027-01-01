@@ -1219,7 +1219,10 @@ public final class VideoOverlayHider {
                     // An opened video has its comment bar down there instead of the tabs.
                     BottomVideoActions.place(root, detailPager && BottomVideoActions.active()
                             ? openedCommentBar(activity) : bottomTabs, pillLift, roomAbove);
-                    BottomVideoActions.clear(root, clearLive && !fadedClear);
+                    // TikTok clears its column away under the comments, where a glass sheet over
+                    // a video shrunk above it let the row show through (#784).
+                    BottomVideoActions.clear(root, clearLive && !fadedClear || BottomVideoActions.active()
+                            && FeedVisibility.isCommentSheetVisible(activity));
                     for (View row : BottomVideoActions.rows(root)) fadeControl(row);
                     // Both the LIVE picture and its caption need the final pager height.
                     liftLiveCaptions(activity, root, seeThroughBar, barAway, cellId);

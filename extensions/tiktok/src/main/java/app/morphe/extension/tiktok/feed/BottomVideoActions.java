@@ -41,7 +41,7 @@ final class BottomVideoActions extends LinearLayout {
     private WeakReference<View> bar = new WeakReference<>(null);
     private int rise;
     private int time;
-    /** Whether Clear display has the row off the screen. */
+    /** Whether Clear display or the comments have the row off the screen. */
     private boolean away;
 
     private static final class Slot {
@@ -279,7 +279,8 @@ final class BottomVideoActions extends LinearLayout {
     }
 
     /**
-     * Hides the rows while Clear display is on, which only clears TikTok's own column.
+     * Hides the rows while Clear display is on or the comments are open, which only clear
+     * TikTok's own column.
      * Invisible rather than gone, so their return needs no layout.
      */
     static void clear(View root, boolean cleared) {

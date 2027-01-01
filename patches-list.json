@@ -11249,6 +11249,24 @@
           "values": null
         },
         {
+          "key": "preview_gifts",
+          "title": "Default: preview gifts",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "hide_coin_balance",
+          "title": "Default: hide coin balance",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
           "key": "live_auto_tap",
           "title": "Default: live auto tap",
           "description": null,

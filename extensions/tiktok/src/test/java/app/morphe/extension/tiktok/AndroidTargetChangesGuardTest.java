@@ -130,6 +130,9 @@ public class AndroidTargetChangesGuardTest {
                     "safe: write() refuses a static field, then writes mergeCount and fromUsers on "
                             + "a like row's title template and hasRead on the row and its template, "
                             + "all instances in the Likes page TikTok just received"),
+            new ReviewedWrites("live/GiftPreview.java", 1,
+                    "safe: set() refuses a static field, and writes the gift, its count and its ids "
+                            + "on a gift result this class just built with newInstance (#868)"),
             new ReviewedWrites("live/LivePanelTheme.java", 2,
                     "safe: writes a LIVE profile card label's background and that background's "
                             + "colorCode, and lightLabel() skips either field when it's static"),
@@ -339,8 +342,9 @@ public class AndroidTargetChangesGuardTest {
         // row's LIVE order for #511 on 2026-11-23. Fix Spotify login's sign-in client hold for #569
         // on 2026-11-29. TikTok's block event after a Hushfeed block for #449 on 2026-12-05.
         // The LIVE room page letting go of its small window's dialog for #413 on 2026-12-23.
-        // Comment font's last word at send on 2026-12-29.
-        assertEquals("the audit counted thirty-four reflective writes on 2026-12-29", 34, total);
+        // Comment font's last word at send on 2026-12-29. The gift result Preview gifts builds for
+        // #868 on 2026-12-31.
+        assertEquals("the audit counted thirty-five reflective writes on 2026-12-31", 35, total);
     }
 
     @Test

@@ -3158,6 +3158,10 @@ val liveControlsPatch = bytecodePatch(
         installLiveRoomInfoBridge(livePlayerStatsReads(LiveDebugInfoTextFingerprint.originalMethod))
         // The profile card's rows (#487): each cell's answer to its container, by TikTok's module name.
         hookLiveProfileCardRows()
+        // A gift, whichever button started it, shown on this phone and not sent (#868).
+        hookGiftPreview()
+        // Your coin count in the gift panel, as dots when Hide your coin balance is on (#868).
+        hookCoinBalance()
         // Each message a LIVE room gets, for the name alert, before TikTok hands it out (#424).
         LiveMessageDispatchFingerprint.method.addInstruction(
             0,

@@ -919,6 +919,8 @@
       "auto_record_live",
       "live_record_quality",
       "live_record_source",
+      "preview_gifts",
+      "hide_coin_balance",
       "live_auto_tap",
       "live_auto_tap_rate",
       "live_buttons_in_menu",
@@ -3768,6 +3770,12 @@
       "type": "boolean",
       "default": false
     },
+    "hide_coin_balance": {
+      "field": "HIDE_COIN_BALANCE",
+      "key": "hide_coin_balance",
+      "type": "boolean",
+      "default": false
+    },
     "hide_coin_purchases": {
       "field": "HIDE_COIN_PURCHASES",
       "key": "hide_coin_purchases",
@@ -6217,6 +6225,12 @@
     "preserve_upload_fps": {
       "field": "PRESERVE_UPLOAD_FPS",
       "key": "preserve_upload_fps",
+      "type": "boolean",
+      "default": false
+    },
+    "preview_gifts": {
+      "field": "PREVIEW_GIFTS",
+      "key": "preview_gifts",
       "type": "boolean",
       "default": false
     },

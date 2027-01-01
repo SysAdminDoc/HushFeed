@@ -1521,6 +1521,16 @@ public class Settings extends BaseSettings {
      */
     public static final StringSetting LIVE_RECORD_SOURCE = new StringSetting("live_record_source", "stream");
     /**
+     * Shows a gift you send in a LIVE room on this phone only and sends nothing (#868); the LIVE
+     * controls patch. Read as each gift is sent, so no restart.
+     */
+    public static final BooleanSetting PREVIEW_GIFTS = new BooleanSetting("preview_gifts", FALSE);
+    /**
+     * Dots for your coin count in a LIVE's gift panel (#868); the LIVE controls patch. Read each time
+     * TikTok writes the count, so no restart.
+     */
+    public static final BooleanSetting HIDE_COIN_BALANCE = new BooleanSetting("hide_coin_balance", FALSE);
+    /**
      * Puts an Auto tap button in LIVE rooms (#335); the LIVE controls patch. Tapping it sends taps
      * to the stream until it is tapped again or the room is left. Read as a room resumes and on the
      * chip's once-a-second check, so no restart.

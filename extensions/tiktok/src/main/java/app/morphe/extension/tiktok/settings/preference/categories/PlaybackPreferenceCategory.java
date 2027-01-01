@@ -344,6 +344,13 @@ public final class PlaybackPreferenceCategory extends ConditionalPreferenceCateg
             addPreference(new ChoicePreference(context, "Auto tap speed", Settings.LIVE_AUTO_TAP_RATE,
                     app.morphe.extension.tiktok.live.LiveAutoTap.RATE_LABELS,
                     app.morphe.extension.tiktok.live.LiveAutoTap.RATE_VALUES));
+            addPreference(new TogglePreference(context, "Preview gifts",
+                    "Sending a gift in a LIVE plays it on your phone only. Nothing is sent and no coins "
+                            + "are spent. Turn it off to send gifts for real.",
+                    Settings.PREVIEW_GIFTS));
+            addPreference(new TogglePreference(context, "Hide your coin balance",
+                    "Shows dots instead of your coin count when you open the gifts in a LIVE.",
+                    Settings.HIDE_COIN_BALANCE));
             // #359: Record, Auto tap, Block and the eye can cover the room's own buttons on small screens.
             addPreference(new ChoicePreference(context, "Size of the LIVE buttons", Settings.LIVE_BUTTON_SIZE,
                     new String[]{"Smallest", "Small", "Normal"},

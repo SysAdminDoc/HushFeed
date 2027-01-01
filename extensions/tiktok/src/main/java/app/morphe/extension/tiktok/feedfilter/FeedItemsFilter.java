@@ -78,6 +78,7 @@ public final class FeedItemsFilter {
         new OfflineVideoFilter(),
         new AdvancedFeedRules.KeywordFilter(),
         new AdvancedFeedRules.StickerTextFilter(),
+        new AdvancedFeedRules.SuggestedSearchFilter(),
         new AdvancedFeedRules.CreatorFilter(),
         PROMOTIONAL_MUSIC_FILTER,
         new AdvancedFeedRules.LiveReplayFilter(),

@@ -35,6 +35,7 @@ import com.ss.android.ugc.aweme.feed.model.Aweme;
  */
 public final class RecentPosts {
     static final int MAX_POSTS = 200;
+    private static final String SEARCH_REASON = "SuggestedSearchFilter";
 
     /** Reasons whose items have no video page to open. */
     private static final Set<String> NOT_POSTS = Set.of(
@@ -44,6 +45,7 @@ public final class RecentPosts {
         final CreatorIdentity author;
         final String caption;
         final List<String> stickers;
+        final List<String> searches;
         final boolean forYou;
         /** The rule that hid it, or null while it's in the feed. */
         @Nullable final String reason;
@@ -56,6 +58,7 @@ public final class RecentPosts {
             String text = Reflect.string(item, "getDesc", "desc");
             caption = text == null ? "" : text;
             stickers = AdvancedFeedRules.stickerTexts(item);
+            searches = AdvancedFeedRules.suggestedSearches(item);
             this.forYou = forYou;
             this.reason = reason;
             this.at = at;
@@ -138,16 +141,20 @@ public final class RecentPosts {
      * How many recent posts Blocked caption words would hide with {@code rules} on it. A post
      * another rule hid isn't counted: it's gone whatever this list says.
      */
-    static Count hiddenBy(List<KeywordRules.Rule> rules, boolean stickersToo) {
+    static Count hiddenBy(List<KeywordRules.Rule> rules, boolean stickersToo, boolean searchesToo) {
         int matched = 0;
         int of = 0;
         for (Post post : recent()) {
             if (post.reason != null && !post.reason.equals("KeywordFilter")
-                    && !post.reason.equals("StickerTextFilter")) continue;
+                    && !post.reason.equals("StickerTextFilter")
+                    && !post.reason.equals(SEARCH_REASON)) continue;
             of++;
             boolean hides = KeywordRules.anyMatches(rules, post.caption);
             if (!hides && stickersToo) {
                 for (String text : post.stickers) hides |= KeywordRules.anyMatches(rules, text);
+            }
+            if (!hides && searchesToo) {
+                for (String text : post.searches) hides |= KeywordRules.anyMatches(rules, text);
             }
             if (hides) matched++;
         }
@@ -183,6 +190,10 @@ public final class RecentPosts {
                 String who = Reflect.firstNonBlank(post.author.nickname, post.author.handle);
                 String caption = LocalWatchHistory.shorten(post.caption);
                 String why = L10n.t(FeedFilterFeedback.reasonLabel(post.reason));
+                // The words that hid it aren't in the caption, so the row says them.
+                if (SEARCH_REASON.equals(post.reason)) {
+                    why += ": " + LocalWatchHistory.shorten(String.join(", ", post.searches));
+                }
                 rows.add(new LocalWatchHistory.Entry(entry.getKey(), who == null ? "" : who,
                         caption.isEmpty() ? why : why + "\n" + caption, post.at));
             }

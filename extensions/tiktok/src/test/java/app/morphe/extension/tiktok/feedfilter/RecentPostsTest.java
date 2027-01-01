@@ -39,6 +39,7 @@ public class RecentPostsTest {
         Settings.REMOVE_ADS.save(false);
         for (app.morphe.extension.shared.settings.StringSetting list : lists()) list.save("");
         Settings.BLOCKED_WORDS_IN_STICKERS.save(false);
+        Settings.BLOCKED_WORDS_IN_SEARCHES.save(false);
         FeedItemsFilter.resetDiagnosticsForTests();
         LinkedVideo.forgetForTests();
     }
@@ -47,6 +48,7 @@ public class RecentPostsTest {
         Settings.REMOVE_ADS.resetToDefault();
         for (app.morphe.extension.shared.settings.StringSetting list : lists()) list.resetToDefault();
         Settings.BLOCKED_WORDS_IN_STICKERS.resetToDefault();
+        Settings.BLOCKED_WORDS_IN_SEARCHES.resetToDefault();
         BaseSettings.DEBUG.resetToDefault();
         FeedItemsFilter.resetDiagnosticsForTests();
         LinkedVideo.forgetForTests();
@@ -136,6 +138,22 @@ public class RecentPostsTest {
         Settings.BLOCKED_WORDS_IN_STICKERS.save(true);
         assertEquals("Loaded posts these words would hide: 1 of 2",
                 lastLine(KeywordRulePreview.blocked("dance", "")));
+    }
+
+    @Test public void aSuggestedSearchWithABlockedWordHidesThePostAndTheListSaysWhichSearch() {
+        CreatorExceptionsTest.Item teased = post("1", "wait for it");
+        teased.searches = new CreatorExceptionsTest.Searches("kitchen fail", "video Part 2");
+        Settings.BLOCKED_CAPTION_WORDS.save("part 2");
+        assertEquals("the switch is off", List.of("1", "2"), aids(load(teased, post("2", "pasta"))));
+        assertEquals("Loaded posts these words would hide: 0 of 2",
+                lastLine(KeywordRulePreview.blocked("part 2", "")));
+
+        Settings.BLOCKED_WORDS_IN_SEARCHES.save(true);
+        assertEquals("no suggested search, nothing to match", List.of("2"), aids(load(teased, post("2", "pasta"))));
+        assertEquals("Suggested search words: kitchen fail, video Part 2\nwait for it",
+                RecentPosts.hidden().get(0).caption);
+        assertEquals("Loaded posts these words would hide: 1 of 2",
+                lastLine(KeywordRulePreview.blocked("part 2", "")));
     }
 
     public static final class Sticker {

@@ -5521,3 +5521,6 @@ Skip flashing-lights warnings too	تخطي تحذيرات الأضواء الو�
 With the switch above on, TikTok's warning about flashing lights still shows. Turn this on to skip it as well. Flashing lights can set off seizures in people with photosensitive epilepsy.	مع تشغيل المفتاح أعلاه، يظل تحذير TikTok من الأضواء الوامضة ظاهرًا. شغّل هذا لتخطيه أيضًا. قد تسبب الأضواء الوامضة نوبات لدى المصابين بالصرع الحساس للضوء.
 Report saved to %1$s. Attach it to the GitHub form.	تم حفظ التقرير في %1$s. أرفقه بنموذج GitHub.
 Likes count	عدد الإعجابات
+Match suggested searches too	مطابقة عمليات البحث المقترحة أيضًا
+Also hide videos whose suggested search matches a blocked caption word. That's the search TikTok offers under a video or above its comments, and it often says part 2 when the caption doesn't.	إخفاء الفيديوهات التي يطابق بحثها المقترح كلمة محظورة من كلمات الوصف أيضًا. هذا هو البحث الذي يعرضه TikTok أسفل الفيديو أو فوق تعليقاته، وكثيرًا ما يذكر الجزء 2 عندما لا يذكره الوصف.
+Suggested search words	كلمات البحث المقترح

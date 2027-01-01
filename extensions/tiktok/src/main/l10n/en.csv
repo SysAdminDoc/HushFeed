@@ -412,6 +412,7 @@ Also apply these filters to downloaded videos TikTok uses when the feed can't lo
 Also change the region TikTok reports internally and set TikTok to the country's time zone. Keeps your interface language. Your IP address and your account's own rules still apply.,Also change the region TikTok reports internally and set TikTok to the country's time zone. Keeps your interface language. Your IP address and your account's own rules still apply.
 Also filter it,Also filter it
 Also hide them on profiles,Also hide them on profiles
+"Also hide videos whose suggested search matches a blocked caption word. That's the search TikTok offers under a video or above its comments, and it often says part 2 when the caption doesn't.","Also hide videos whose suggested search matches a blocked caption word. That's the search TikTok offers under a video or above its comments, and it often says part 2 when the caption doesn't."
 Also hide videos whose text stickers match a blocked caption word. Text stickers are the words a creator types over the video in TikTok's editor. Text that's part of the picture itself can't be read.,Also hide videos whose text stickers match a blocked caption word. Text stickers are the words a creator types over the video in TikTok's editor. Text that's part of the picture itself can't be read.
 "Also listens to the LIVE's sound, so your name counts when it's said out loud in rooms without captions. Your phone's own speech recognition does the listening, with TikTok's microphone permission. It hears only the LIVE, though Android shows its microphone dot, and it uses a little more data.","Also listens to the LIVE's sound, so your name counts when it's said out loud in rooms without captions. Your phone's own speech recognition does the listening, with TikTok's microphone permission. It hears only the LIVE, though Android shows its microphone dot, and it uses a little more data."
 "Also on a block list, so still hidden: %1$s","Also on a block list, so still hidden: %1$s"
@@ -2103,6 +2104,7 @@ Marked as not interested,Marked as not interested
 Match TikTok,Match TikTok
 Match locale and timezone to country,Match locale and timezone to country
 Match region fields in requests,Match region fields in requests
+Match suggested searches too,Match suggested searches too
 Match text stickers too,Match text stickers too
 Matches (%1$s),Matches (%1$s)
 Matches the rule: %1$s,Matches the rule: %1$s
@@ -3635,6 +3637,7 @@ Subscriber-only posts can't be saved,Subscriber-only posts can't be saved
 Subtitle language,Subtitle language
 Subtitles,Subtitles
 Subtitles: %1$s,Subtitles: %1$s
+Suggested search words,Suggested search words
 Support,Support
 Swap lists,Swap lists
 Swap the website in shared links,Swap the website in shared links

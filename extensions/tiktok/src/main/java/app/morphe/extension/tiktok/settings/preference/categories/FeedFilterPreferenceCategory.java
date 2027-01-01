@@ -342,6 +342,11 @@ public class FeedFilterPreferenceCategory extends ConditionalPreferenceCategory 
         addPreference(new TogglePreference(context, "Match text stickers too",
                 "Also hide videos whose text stickers match a blocked caption word. Text stickers are the words a creator types over the video in TikTok's editor. Text that's part of the picture itself can't be read.",
                 Settings.BLOCKED_WORDS_IN_STICKERS));
+        addPreference(new TogglePreference(context, "Match suggested searches too",
+                "Also hide videos whose suggested search matches a blocked caption word. That's the search "
+                        + "TikTok offers under a video or above its comments, and it often says part 2 when "
+                        + "the caption doesn't.",
+                Settings.BLOCKED_WORDS_IN_SEARCHES));
         if (SettingsStatus.promoSkipEnabled) {
             // Skip promo lines (#493): the same list editor, matched against each caption line.
             addPreference(new TogglePreference(context, "Skip promo lines",

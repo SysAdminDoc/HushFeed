@@ -4488,3 +4488,6 @@ Skip flashing-lights warnings too,Lewati juga peringatan cahaya berkedip
 "With the switch above on, TikTok's warning about flashing lights still shows. Turn this on to skip it as well. Flashing lights can set off seizures in people with photosensitive epilepsy.","Dengan tombol di atas aktif, peringatan TikTok tentang cahaya berkedip tetap muncul. Aktifkan ini untuk melewatinya juga. Cahaya berkedip dapat memicu kejang pada orang dengan epilepsi fotosensitif."
 Report saved to %1$s. Attach it to the GitHub form.,Laporan disimpan ke %1$s. Lampirkan ke formulir GitHub.
 Likes count,Jumlah suka
+Match suggested searches too,Cocokkan pencarian yang disarankan juga
+"Also hide videos whose suggested search matches a blocked caption word. That's the search TikTok offers under a video or above its comments, and it often says part 2 when the caption doesn't.","Sembunyikan juga video yang pencarian sarannya cocok dengan kata yang diblokir di keterangan. Itu pencarian yang ditawarkan TikTok di bawah video atau di atas komentarnya, dan sering menyebut part 2 padahal keterangannya tidak."
+Suggested search words,Kata di pencarian yang disarankan

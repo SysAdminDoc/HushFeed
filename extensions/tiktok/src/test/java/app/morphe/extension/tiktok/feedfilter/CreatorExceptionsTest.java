@@ -149,6 +149,22 @@ public class CreatorExceptionsTest {
         public String getTextStruct() { return textStruct; }
     }
 
+    /** The searches TikTok suggests on a post, as its CommentSuggestWordList has them: one place for each here. */
+    public static final class Searches {
+        final List<Object> places = new ArrayList<>();
+        public Searches(String... searches) {
+            for (String search : searches) places.add(new Place(search));
+        }
+        public List<Object> getSuggestWords() { return places; }
+
+        public static final class Place {
+            final String search;
+            Place(String search) { this.search = search; }
+            public List<Object> getWords() { return List.of(this); }
+            public String getWord() { return search; }
+        }
+    }
+
     /** A post whose every read has a plain answer, so only the trip set on it can hide it. */
     public static class Item extends Aweme {
         final String aid;
@@ -160,6 +176,7 @@ public class CreatorExceptionsTest {
         String desc = "";
         List<Object> images;
         List<?> anchors, stickers;
+        Searches searches;
         Object aigcInfo, mixInfo, music, mPaidContentInfo, commercialVideoInfo, anchor, microAppInfo;
         long createTime;
         long durationMs = 500;
@@ -192,6 +209,7 @@ public class CreatorExceptionsTest {
         public Object getAnchor() { return anchor; }
         public Object getMicroAppInfo() { return microAppInfo; }
         public List<?> getInteractStickerStructs() { return stickers; }
+        public Object getCommentSuggestWordList() { return searches; }
         public Object getContentModel() { return null; }
         public Object getAigcInfo() { return aigcInfo; }
         public Object getMixInfo() { return mixInfo; }
@@ -293,6 +311,10 @@ public class CreatorExceptionsTest {
                     Settings.BLOCKED_CAPTION_WORDS.save("sponsored");
                     Settings.BLOCKED_WORDS_IN_STICKERS.save(true);
                 }, item -> item.stickers = List.of(new Sticker(AdvancedFeedRules.TEXT_STICKER_TYPE, "a sponsored post"))),
+                new Case("SuggestedSearchFilter", () -> {
+                    Settings.BLOCKED_CAPTION_WORDS.save("sponsored");
+                    Settings.BLOCKED_WORDS_IN_SEARCHES.save(true);
+                }, item -> item.searches = new Searches("a sponsored post")),
                 new Case("CreatorFilter", () -> Settings.BLOCKED_CREATORS.save("@" + HANDLE), item -> { }),
                 new Case("CreatorFilter", () -> Settings.LOCAL_HIDDEN_CREATORS.save(UID), item -> { }),
                 new Case("PromotionalMusicFilter", () -> Settings.HIDE_PROMOTIONAL_MUSIC.save(true),
@@ -319,7 +341,7 @@ public class CreatorExceptionsTest {
                 Settings.HIDE_SERIES, Settings.HIDE_MINI_DRAMAS, Settings.HIDE_PLAYLIST_VIDEOS,
                 Settings.HIDE_INSERTED_CARDS, Settings.HIDE_SEEN_VIDEOS, Settings.HIDE_PROMOTIONAL_MUSIC,
                 Settings.HIDE_LIVE_REPLAYS, Settings.HIDE_UNPERSONALIZED_FOR_YOU, Settings.HIDE_OFFLINE_VIDEOS,
-                Settings.BLOCKED_WORDS_IN_STICKERS, Settings.HIDE_SUBSCRIBER_ONLY, Settings.HIDE_PLAYABLE_GAMES,
+                Settings.BLOCKED_WORDS_IN_STICKERS, Settings.BLOCKED_WORDS_IN_SEARCHES, Settings.HIDE_SUBSCRIBER_ONLY, Settings.HIDE_PLAYABLE_GAMES,
                 Settings.HIDE_OWN_FOR_YOU,
         };
     }

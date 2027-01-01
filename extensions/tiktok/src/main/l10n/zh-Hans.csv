@@ -4486,3 +4486,6 @@ Skip flashing-lights warnings too,同时跳过闪光警告
 "With the switch above on, TikTok's warning about flashing lights still shows. Turn this on to skip it as well. Flashing lights can set off seizures in people with photosensitive epilepsy.","打开上面的开关后, TikTok 的闪光警告仍会显示. 打开此项可将其一并跳过. 闪光可能会诱发光敏性癫痫患者的癫痫发作."
 Report saved to %1$s. Attach it to the GitHub form.,报告已保存到 %1$s。请将其附加到 GitHub 表单.
 Likes count,获赞数
+Match suggested searches too,也匹配建议搜索
+"Also hide videos whose suggested search matches a blocked caption word. That's the search TikTok offers under a video or above its comments, and it often says part 2 when the caption doesn't.",还隐藏建议搜索与被阻止的字幕词匹配的视频。这是 TikTok 在视频下方或评论上方提供的搜索，字幕没写第 2 部分时，它往往会写.
+Suggested search words,建议搜索字词

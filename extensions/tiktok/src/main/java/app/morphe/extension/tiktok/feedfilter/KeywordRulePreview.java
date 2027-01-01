@@ -48,7 +48,8 @@ public final class KeywordRulePreview {
     /** {@link #result} for Blocked caption words, with how many loaded posts it would hide. */
     public static String blocked(@Nullable String rules, @Nullable String sample) {
         return result(rules, sample, parsed -> {
-            RecentPosts.Count posts = RecentPosts.hiddenBy(parsed, Settings.BLOCKED_WORDS_IN_STICKERS.get());
+            RecentPosts.Count posts = RecentPosts.hiddenBy(parsed,
+                    Settings.BLOCKED_WORDS_IN_STICKERS.get(), Settings.BLOCKED_WORDS_IN_SEARCHES.get());
             return posts.of == 0 ? null : L10n.f("Loaded posts these words would hide: %1$s of %2$s",
                     number(posts.matched), number(posts.of));
         });

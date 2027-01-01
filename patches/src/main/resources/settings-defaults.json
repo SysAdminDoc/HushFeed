@@ -380,6 +380,7 @@
     "Feed filter": [
       "blocked_caption_words",
       "blocked_words_in_stickers",
+      "blocked_words_in_searches",
       "kept_caption_words",
       "blocked_creators",
       "local_hidden_creators",
@@ -1915,6 +1916,12 @@
       "key": "blocked_sticker_ids",
       "type": "string",
       "default": ""
+    },
+    "blocked_words_in_searches": {
+      "field": "BLOCKED_WORDS_IN_SEARCHES",
+      "key": "blocked_words_in_searches",
+      "type": "boolean",
+      "default": false
     },
     "blocked_words_in_stickers": {
       "field": "BLOCKED_WORDS_IN_STICKERS",

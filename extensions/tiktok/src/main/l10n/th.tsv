@@ -5173,3 +5173,6 @@ Skip flashing-lights warnings too	ข้ามคำเตือนแสงก�
 With the switch above on, TikTok's warning about flashing lights still shows. Turn this on to skip it as well. Flashing lights can set off seizures in people with photosensitive epilepsy.	เมื่อเปิดสวิตช์ด้านบน คำเตือนของ TikTok เกี่ยวกับแสงกะพริบจะยังแสดงอยู่ เปิดตัวเลือกนี้เพื่อข้ามคำเตือนนั้นด้วย แสงกะพริบอาจทำให้ผู้ที่เป็นโรคลมชักชนิดไวต่อแสงเกิดอาการชักได้
 Report saved to %1$s. Attach it to the GitHub form.	บันทึกรายงานไว้ที่ %1$s แล้ว แนบไฟล์นี้กับแบบฟอร์ม GitHub
 Likes count	จำนวนการถูกใจ
+Match suggested searches too	ตรวจสอบคำค้นหาแนะนำด้วย
+Also hide videos whose suggested search matches a blocked caption word. That's the search TikTok offers under a video or above its comments, and it often says part 2 when the caption doesn't.	ซ่อนวิดีโอที่คำค้นหาแนะนำตรงกับคำในคำบรรยายที่ถูกบล็อกด้วยเช่นกัน นี่คือคำค้นหาที่ TikTok เสนอใต้วิดีโอหรือเหนือความคิดเห็น และมักจะบอกว่าตอนที่ 2 แม้คำบรรยายจะไม่ได้บอก
+Suggested search words	คำในคำค้นหาแนะนำ

@@ -876,6 +876,7 @@ public class Settings extends BaseSettings {
     public static final StringSetting BLOCKED_CAPTION_WORDS =
             new FeedRuleStringSetting("blocked_caption_words", false);
     public static final BooleanSetting BLOCKED_WORDS_IN_STICKERS = new BooleanSetting("blocked_words_in_stickers", FALSE);
+    public static final BooleanSetting BLOCKED_WORDS_IN_SEARCHES = new BooleanSetting("blocked_words_in_searches", FALSE);
     /** Only show videos with these words (D#548): For You keeps a video only when its caption matches. */
     public static final StringSetting KEPT_CAPTION_WORDS =
             new FeedRuleStringSetting("kept_caption_words", false);

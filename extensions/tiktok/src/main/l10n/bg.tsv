@@ -5173,3 +5173,6 @@ Skip flashing-lights warnings too	Прескачане и на предупре�
 With the switch above on, TikTok's warning about flashing lights still shows. Turn this on to skip it as well. Flashing lights can set off seizures in people with photosensitive epilepsy.	Когато превключвателят по-горе е включен, предупреждението на TikTok за мигащи светлини пак се показва. Включи това, за да прескачаш и него. Мигащите светлини могат да предизвикат припадъци при хора с фоточувствителна епилепсия.
 Report saved to %1$s. Attach it to the GitHub form.	Докладът е запазен в %1$s. Прикачи го към формуляра в GitHub.
 Likes count	Брой харесвания
+Match suggested searches too	Проверка и на предложените търсения
+Also hide videos whose suggested search matches a blocked caption word. That's the search TikTok offers under a video or above its comments, and it often says part 2 when the caption doesn't.	Скрива и видеата, чието предложено търсене съдържа блокирана дума от описанията. Това е търсенето, което TikTok предлага под видеото или над коментарите му, и в него често пише част 2, когато в описанието го няма.
+Suggested search words	Думи в предложеното търсене

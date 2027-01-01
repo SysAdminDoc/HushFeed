@@ -5173,3 +5173,6 @@ Skip flashing-lights warnings too	Auch Warnungen vor Lichtblitzen überspringen
 With the switch above on, TikTok's warning about flashing lights still shows. Turn this on to skip it as well. Flashing lights can set off seizures in people with photosensitive epilepsy.	Auch wenn der Schalter oben an ist, zeigt TikTok seine Warnung vor Lichtblitzen weiter an. Schalte das hier ein, um auch sie zu überspringen. Lichtblitze können bei Menschen mit fotosensitiver Epilepsie Anfälle auslösen.
 Report saved to %1$s. Attach it to the GitHub form.	Bericht gespeichert unter %1$s. Hänge ihn an das GitHub-Formular an.
 Likes count	Anzahl der Likes
+Match suggested searches too	Auch vorgeschlagene Suchen prüfen
+Also hide videos whose suggested search matches a blocked caption word. That's the search TikTok offers under a video or above its comments, and it often says part 2 when the caption doesn't.	Blendet auch Videos aus, deren vorgeschlagene Suche ein gesperrtes Wort aus den Beschreibungen enthält. Das ist die Suche, die TikTok unter einem Video oder über den Kommentaren anbietet. Dort steht oft Teil 2, auch wenn die Beschreibung es nicht sagt.
+Suggested search words	Wörter in der vorgeschlagenen Suche

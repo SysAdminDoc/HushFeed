@@ -65,6 +65,7 @@ Every Hushfeed release, newest first.
 * `My name on this phone` in Hushfeed settings > App shows another display name or username on your own profile and on your comments. Nothing is sent to TikTok, so everyone else still sees your real ones (#814).
 * `Smaller bar while you scroll`, under `Glass bar motion` where you pick the bottom bar's look, shrinks the whole glass bar while you swipe through videos or scroll a profile or the Inbox. It springs back to full size when the page stops. It needs Android 13 or newer and is off by default (#874).
 * `Hide profile counts or tabs` in Hushfeed settings > App has `Likes count` in its list now, so you can hide the likes number on any profile. The word Likes, or the heart, stays where it is (#878).
+* `Match suggested searches too` in Hushfeed settings > Feed filter checks your `Blocked caption words` against the search TikTok suggests on a video. That search often says "part 2" when the caption doesn't. `Recently hidden posts` shows you which search it was. It's off to start.
 
 ### Bug Fixes
 

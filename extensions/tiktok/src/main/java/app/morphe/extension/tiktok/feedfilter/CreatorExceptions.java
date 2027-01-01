@@ -81,6 +81,7 @@ public final class CreatorExceptions {
             OfflineVideoFilter.class,
             AdvancedFeedRules.KeywordFilter.class,
             AdvancedFeedRules.StickerTextFilter.class,
+            AdvancedFeedRules.SuggestedSearchFilter.class,
             AdvancedFeedRules.CreatorFilter.class,
             AdvancedFeedRules.PromotionalMusicFilter.class,
             AdvancedFeedRules.LiveReplayFilter.class,

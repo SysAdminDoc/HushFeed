@@ -5170,3 +5170,6 @@ Skip flashing-lights warnings too	Yanıb-sönən işıq xəbərdarlıqlarını d
 With the switch above on, TikTok's warning about flashing lights still shows. Turn this on to skip it as well. Flashing lights can set off seizures in people with photosensitive epilepsy.	Yuxarıdakı açar açıq olanda TikTok-un yanıb-sönən işıqlar barədə xəbərdarlığı yenə görünür. Onu da keçmək üçün bunu açın. Yanıb-sönən işıqlar işığa həssas epilepsiyası olan insanlarda tutmalara səbəb ola bilər.
 Report saved to %1$s. Attach it to the GitHub form.	Hesabat burada saxlanıldı: %1$s. Onu GitHub formasına qoşun.
 Likes count	Bəyənmələrin sayı
+Match suggested searches too	Təklif olunan axtarışları da yoxlayın
+Also hide videos whose suggested search matches a blocked caption word. That's the search TikTok offers under a video or above its comments, and it often says part 2 when the caption doesn't.	Təklif olunan axtarışı bloklanmış başlıq sözünə uyğun gələn videoları da gizlədin. Bu, TikTok-un videonun altında və ya şərhlərin üstündə təklif etdiyi axtarışdır və başlıqda yazılmasa da, çox vaxt 2-ci hissə deyir.
+Suggested search words	Təklif olunan axtarış sözləri

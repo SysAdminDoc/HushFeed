@@ -4486,3 +4486,6 @@ Skip flashing-lights warnings too,Bỏ qua cả cảnh báo ánh sáng nhấp nh
 "With the switch above on, TikTok's warning about flashing lights still shows. Turn this on to skip it as well. Flashing lights can set off seizures in people with photosensitive epilepsy.","Khi bật công tắc ở trên, cảnh báo của TikTok về ánh sáng nhấp nháy vẫn hiện. Bật mục này để bỏ qua cả cảnh báo đó. Ánh sáng nhấp nháy có thể gây co giật ở người bị động kinh nhạy cảm với ánh sáng."
 Report saved to %1$s. Attach it to the GitHub form.,Đã lưu báo cáo vào %1$s. Hãy đính kèm vào biểu mẫu GitHub.
 Likes count,Số lượt thích
+Match suggested searches too,Khớp cả tìm kiếm gợi ý
+"Also hide videos whose suggested search matches a blocked caption word. That's the search TikTok offers under a video or above its comments, and it often says part 2 when the caption doesn't.","Cũng ẩn các video có tìm kiếm gợi ý khớp với từ khóa tiêu đề bị chặn. Đó là tìm kiếm TikTok gợi ý bên dưới video hoặc phía trên bình luận, và thường ghi phần 2 dù tiêu đề không ghi."
+Suggested search words,Từ ngữ trong tìm kiếm gợi ý

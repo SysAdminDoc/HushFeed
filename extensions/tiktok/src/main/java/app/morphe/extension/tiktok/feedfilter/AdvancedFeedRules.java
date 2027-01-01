@@ -94,14 +94,48 @@ public final class AdvancedFeedRules {
                     && !Settings.BLOCKED_CAPTION_WORDS.get().trim().isEmpty();
         }
         public boolean getFiltered(Aweme item) {
-            List<String> texts = stickerTexts(item);
-            if (texts.isEmpty()) return false;
-            List<KeywordRules.Rule> rules = KeywordRules.cached(Settings.BLOCKED_CAPTION_WORDS.get());
-            for (String text : texts) {
-                if (KeywordRules.anyMatches(rules, text)) return true;
-            }
-            return false;
+            return blockedWordIn(stickerTexts(item));
         }
+    }
+
+    /**
+     * Blocked caption words matched against the searches TikTok suggests on the post, under the
+     * video and above its comments. They often say "part 2" when the caption doesn't.
+     */
+    public static final class SuggestedSearchFilter implements IFilter {
+        public boolean getEnabled() {
+            return Settings.BLOCKED_WORDS_IN_SEARCHES.get()
+                    && !Settings.BLOCKED_CAPTION_WORDS.get().trim().isEmpty();
+        }
+        public boolean getFiltered(Aweme item) {
+            return blockedWordIn(suggestedSearches(item));
+        }
+    }
+
+    private static boolean blockedWordIn(List<String> texts) {
+        if (texts.isEmpty()) return false;
+        List<KeywordRules.Rule> rules = KeywordRules.cached(Settings.BLOCKED_CAPTION_WORDS.get());
+        for (String text : texts) {
+            if (KeywordRules.anyMatches(rules, text)) return true;
+        }
+        return false;
+    }
+
+    /** Every search TikTok suggests on {@code item}, from each place it lists them, once each, or an empty list. */
+    static List<String> suggestedSearches(Object item) {
+        Object list = Reflect.property(item, "getCommentSuggestWordList", "commentSuggestWordList");
+        Object places = Reflect.property(list, "getSuggestWords", "suggestWords");
+        if (!(places instanceof List)) return Collections.emptyList();
+        Set<String> searches = new LinkedHashSet<>();
+        for (Object place : (List<?>) places) {
+            Object words = Reflect.property(place, "getWords", "words");
+            if (!(words instanceof List)) continue;
+            for (Object word : (List<?>) words) {
+                String text = Reflect.string(word, "getWord", "word");
+                if (text != null && !text.trim().isEmpty()) searches.add(text.trim());
+            }
+        }
+        return new ArrayList<>(searches);
     }
 
     /**

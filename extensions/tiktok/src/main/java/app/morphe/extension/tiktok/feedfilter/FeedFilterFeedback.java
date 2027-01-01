@@ -340,6 +340,7 @@ final class FeedFilterFeedback {
         if (FriendsMutuals.REASON.equals(reason)) return "Show only mutual friends on the Friends tab";
         if ("KeywordFilter".equals(reason)) return "Blocked caption words";
         if ("StickerTextFilter".equals(reason)) return "Text sticker words";
+        if ("SuggestedSearchFilter".equals(reason)) return "Suggested search words";
         if ("CreatorFilter".equals(reason)) return "Blocked and hidden creators";
         if ("PromotionalMusicFilter".equals(reason)) return "Promotional music";
         if ("LiveReplayFilter".equals(reason)) return "LIVE replays";

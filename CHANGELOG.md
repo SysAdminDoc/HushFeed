@@ -63,6 +63,7 @@ Every Hushfeed release, newest first.
 
 ### Bug Fixes
 
+* With `Override SIM details` on and no VPN, avatars, covers and photo posts could still stay gray on some phones. TikTok's server turns on a second way of fetching pictures for them, the video player's own loader, and with the spoof on it timed out on one reporter's network. Pictures go through TikTok's regular network route now while the spoof keeps your real SIM for its servers, the same route other phones already use. With a VPN, or with `Use the preset for TikTok's servers` on, TikTok still picks. The diagnostic report's `IMAGE LOADS` part counts the pictures it moved (#415).
 * The diagnostic report can read why TikTok turned down a two-step, passkey or password step now. When an answer still can't be read, it says what came back: the HTTP code, the content type and how long it was, never what it said (#817).
 * `Hide tips on your profile` also stops the pop-up by the bottom bar that asks for a new bio after you clear yours, or for a missing photo or name (#783).
 * `Glass sheets and menus` reaches TikTok's newer pop-ups. The menu you get when you hold a story circle in the Inbox, and the warning before you block someone, blurred the screen behind them but kept a solid card (#866).

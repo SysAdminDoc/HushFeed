@@ -401,6 +401,11 @@ public final class ImageLoads implements LogBufferManager.ServerNamingSection {
                     + plural(used + setAside, " list", " lists") + " for " + hosts + plural(hosts, " host", " hosts")
                     + ", " + used + " used, " + setAside + " set aside so the hosts are looked up on the real network");
         }
+        long keptOff = NetworkStackSim.picturesKeptOff();
+        if (keptOff > 0) {
+            lines.add("Kept off TikTok's media loader because the network stack is on the real SIM: "
+                    + keptOff + plural(keptOff, " picture", " pictures"));
+        }
         if (context == null) return lines;
         String[] store = storeRegion(context);
         if (store == null) {

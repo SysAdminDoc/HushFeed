@@ -8,6 +8,7 @@ import android.content.Context;
 import android.net.ConnectivityManager;
 import android.net.Network;
 import android.net.NetworkCapabilities;
+import android.os.SystemClock;
 import android.telephony.TelephonyManager;
 
 import java.lang.reflect.Field;
@@ -59,6 +60,22 @@ public final class NetworkStackSim {
     private static final AtomicLong ADDRESS_LISTS_USED = new AtomicLong();
     private static final AtomicLong ADDRESS_LISTS_SET_ASIDE = new AtomicLong();
     private static final AtomicBoolean ADDRESSES_LOGGED = new AtomicBoolean();
+    private static final AtomicLong PICTURES_KEPT_OFF = new AtomicLong();
+    private static final AtomicBoolean PICTURES_LOGGED = new AtomicBoolean();
+    /** How long one look at the SIM and the VPN answers for the pictures that follow it. */
+    private static final long PICTURE_ANSWER_MS = 3_000;
+    private static volatile PictureAnswer pictureAnswer;
+
+    private static final class PictureAnswer {
+        final long at;
+        final boolean keptOff;
+
+        PictureAnswer(long at, boolean keptOff) {
+            this.at = at;
+            this.keptOff = keptOff;
+        }
+    }
+
     static final int ADDRESS_HOST_LIMIT = 24;
     /** Guarded by itself. */
     private static final Set<String> ADDRESS_HOSTS = new LinkedHashSet<>();
@@ -171,6 +188,46 @@ public final class NetworkStackSim {
         }
     }
 
+    /**
+     * Whether TikTok's media loader may fetch the next picture (#415). TikTok has two ways to get
+     * one: the media loader, the video player's own, which its server turns on for some phones,
+     * and the regular network stack every other phone uses. On 0.87.0 a phone in Bangladesh with
+     * the US preset had 561 pictures go out. 90 failed in the media loader after 15 seconds or
+     * more and 397 were stopped before an answer, and with the spoof off the loader failed none.
+     * The regular stack is the one kept on the real SIM here, so while it is, pictures
+     * go through it, the way TikTok sends them itself when its server leaves the loader off.
+     * Anywhere the preset stays, and with the spoof off, TikTok's own choice stands.
+     *
+     * <p>Asked once for each picture, so one look at the SIM and the VPN serves a few seconds.
+     */
+    public static boolean mediaLoader(boolean chosen) {
+        if (!chosen) return false;
+        try {
+            String preset = presetCountry();
+            if (preset == null) return true;
+            long now = SystemClock.elapsedRealtime();
+            PictureAnswer answer = pictureAnswer;
+            if (answer == null || now - answer.at >= PICTURE_ANSWER_MS) {
+                answer = new PictureAnswer(now, realCountry(preset) != null);
+                pictureAnswer = answer;
+            }
+            if (!answer.keptOff) return true;
+            PICTURES_KEPT_OFF.incrementAndGet();
+            if (PICTURES_LOGGED.compareAndSet(false, true)) {
+                Logger.printInfo(() -> "Pictures kept off TikTok's media loader: the network stack is on the real SIM");
+            }
+            return false;
+        } catch (RuntimeException failure) {
+            Logger.printException(() -> "Picture loader choice", failure);
+            return true;
+        }
+    }
+
+    /** Pictures sent through the regular network stack instead of the media loader since the app started. */
+    static long picturesKeptOff() {
+        return PICTURES_KEPT_OFF.get();
+    }
+
     /** How many answers went back to the real SIM since the app started, for the diagnostic export. */
     static long swapped() {
         return SWAPPED.get();
@@ -216,6 +273,9 @@ public final class NetworkStackSim {
         ADDRESS_LISTS_USED.set(0);
         ADDRESS_LISTS_SET_ASIDE.set(0);
         ADDRESSES_LOGGED.set(false);
+        PICTURES_KEPT_OFF.set(0);
+        PICTURES_LOGGED.set(false);
+        pictureAnswer = null;
         KEPT_LOGGED.set(false);
         synchronized (ADDRESS_HOSTS) {
             ADDRESS_HOSTS.clear();

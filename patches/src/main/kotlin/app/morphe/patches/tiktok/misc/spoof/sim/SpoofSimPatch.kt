@@ -166,6 +166,9 @@ val simSpoofPatch = bytecodePatch(
         val networkStack = planNetworkStackHooks(allClasses.asSequence()) { classDefByOrNull(it) }
         // The image server addresses a feed response picks follow the same SIM (#415).
         val feedAddresses = planFeedAddressHook(classDefByOrNull(FEED_COMPOSER))
+        // And so does the choice between TikTok's two ways of fetching a picture (#415). TikTok
+        // Lite has no media loader for pictures, so it's left out there.
+        val mediaLoader = planMediaLoaderChoice { classDefByOrNull(it) }
         // What the image loader below Fresco saw, for the report with Log diagnostics on, or with
         // this spoof on once a picture didn't load (#415).
         // Each one that's missing is left out, since it only adds report lines.
@@ -270,6 +273,9 @@ val simSpoofPatch = bytecodePatch(
                 .writeNetworkStackHook(hook.bridge)
         }
         mutableClassDefBy(FEED_COMPOSER).findMutableMethodOf(feedAddresses.method).writeFeedAddressHook()
+        mediaLoader?.let { choice ->
+            mutableClassDefBy(choice.method.definingClass).findMutableMethodOf(choice.method).writeMediaLoaderChoice(choice)
+        }
         imageRoutes.forEach { hook ->
             mutableClassDefBy(hook.method.definingClass).findMutableMethodOf(hook.method).writeImageRouteHook(hook.spec)
         }

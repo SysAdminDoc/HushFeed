@@ -15,6 +15,7 @@ import android.telephony.TelephonyManager;
 import app.morphe.extension.tiktok.SettingsContextRule;
 import app.morphe.extension.tiktok.settings.Settings;
 
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.LinkedHashSet;
@@ -30,6 +31,7 @@ import org.robolectric.RuntimeEnvironment;
 import org.robolectric.Shadows;
 import org.robolectric.annotation.Config;
 import org.robolectric.shadows.ShadowNetworkCapabilities;
+import org.robolectric.shadows.ShadowSystemClock;
 import org.robolectric.shadows.ShadowTelephonyManager;
 
 /**
@@ -327,6 +329,57 @@ public class NetworkStackSimTest {
         Shadows.shadowOf(connectivity).setNetworkCapabilities(connectivity.getActiveNetwork(), vpn);
         phone("bd", "bd", "47001", "47001");
         assertSame(addresses, NetworkStackSim.imageAddresses(addresses));
+    }
+
+    /** #415 on 0.87.0: every picture that failed with the spoof on was in TikTok's media loader. */
+    @Test public void picturesStayOffTheMediaLoaderWhileTheStackIsOnTheRealSim() {
+        assertFalse(NetworkStackSim.mediaLoader(true));
+        assertFalse(NetworkStackSim.mediaLoader(true));
+        assertEquals(2, NetworkStackSim.picturesKeptOff());
+        assertTrue(ImageLoads.placement(null).contains(
+            "Kept off TikTok's media loader because the network stack is on the real SIM: 2 pictures"));
+    }
+
+    @Test public void aPhoneWhoseServerLeavesTheMediaLoaderOffIsLeftAlone() {
+        assertFalse(NetworkStackSim.mediaLoader(false));
+        assertEquals(0, NetworkStackSim.picturesKeptOff());
+        for (String line : ImageLoads.placement(null)) assertFalse(line, line.contains("media loader"));
+    }
+
+    @Test public void whereverTheStackKeepsThePresetTikTokPicksThePictureLoader() {
+        Settings.SIM_SPOOF.save(false);
+        assertTrue(NetworkStackSim.mediaLoader(true));
+        Settings.SIM_SPOOF.save(true);
+        phone("cn", "cn", "46001", "46001");
+        assertTrue(NetworkStackSim.mediaLoader(true));
+        later();
+        phone("us", "us", "310260", "310260");
+        assertTrue(NetworkStackSim.mediaLoader(true));
+        later();
+        phone("bd", "bd", "47001", "47001");
+        vpn(true);
+        assertTrue(NetworkStackSim.mediaLoader(true));
+        later();
+        vpn(false);
+        Settings.SIM_SPOOF_KEEP_NETWORK.save(true);
+        assertTrue(NetworkStackSim.mediaLoader(true));
+        assertEquals(0, NetworkStackSim.picturesKeptOff());
+    }
+
+    /** One look serves the pictures that follow for a few seconds, then the next one looks again. */
+    @Test public void aVpnTurnedOnIsSeenAFewSecondsLater() {
+        assertFalse(NetworkStackSim.mediaLoader(true));
+        vpn(true);
+        assertFalse(NetworkStackSim.mediaLoader(true));
+        later();
+        assertTrue(NetworkStackSim.mediaLoader(true));
+        later();
+        vpn(false);
+        assertFalse(NetworkStackSim.mediaLoader(true));
+    }
+
+    private static void later() {
+        ShadowSystemClock.advanceBy(Duration.ofSeconds(3));
     }
 
     @Test public void noListOrAnEmptyOneIsLeftAsItCame() {

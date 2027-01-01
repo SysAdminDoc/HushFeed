@@ -1272,6 +1272,9 @@
     "Show the progress bar thumbnail": [
       "SHOW_SEEKBAR_THUMBNAIL"
     ],
+    "Show who liked a video": [
+      "VIDEO_LIKES"
+    ],
     "SIM spoof": [
       "SIM_SPOOF",
       "SIM_SPOOF_ISO",

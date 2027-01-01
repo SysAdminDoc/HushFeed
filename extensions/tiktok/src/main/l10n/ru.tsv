@@ -5499,3 +5499,15 @@ Marked as seen. They can see you watched this story.	Отмечена как п�
 Couldn't mark it as seen. Try again.	Не удалось отметить как просмотренную. Попробуйте ещё раз.
 Fading blur at the top and bottom	Плавное размытие сверху и снизу
 Blur the video behind the clock, the top tabs and the bottom bar, and let the blur melt into the clear picture. Turn on See-through status bar and a see-through bottom bar too, so the video runs on under them. Photos aren't blurred. Needs Android 12 or newer and uses more battery.	Размывает видео за часами, верхними вкладками и нижней панелью, а размытие плавно переходит в чёткую картинку. Включите также «Прозрачная строка состояния» и прозрачную нижнюю панель, чтобы видео шло под ними. Фото не размываются. Нужен Android 12 или новее, расход батареи выше.
+Show who liked a video on it	Показывать на видео, кому оно понравилось
+Puts a "Liked by" line with their names above the creator's name, on videos you posted or reposted. Tap it for the whole list. The names come from your notifications as the Activity page loads them, and stay on this phone after you've read them.	Добавляет над именем автора строку «Понравилось» с именами на видео, которые вы опубликовали или репостнули. Нажмите на неё, чтобы увидеть весь список. Имена берутся из уведомлений, когда их загружает страница «Активность», и остаются на этом телефоне после прочтения.
+Clear the kept likes	Очистить сохранённые лайки
+Forgets everyone kept so far, on every video.	Забывает всех, кто сохранён до сих пор, на всех видео.
+No likes are kept	Сохранённых лайков нет
+Kept likes cleared	Сохранённые лайки очищены
+Liked by %1$s	Понравилось: %1$s
+Liked by %1$s and %2$d more	Понравилось: %1$s и ещё %2$d
+Liked by %1$s and %2$s	Понравилось: %1$s и %2$s
+Liked by %1$s, %2$s and %3$d more	Понравилось: %1$s, %2$s и ещё %3$d
+Liked by	Понравилось
+People TikTok didn't name: %1$d	Люди, которых TikTok не назвал: %1$d

@@ -5395,3 +5395,15 @@ Marked as seen. They can see you watched this story.	Oznaczono jako obejrzaną. 
 Couldn't mark it as seen. Try again.	Nie udało się oznaczyć jako obejrzanej. Spróbuj ponownie.
 Fading blur at the top and bottom	Zanikające rozmycie u góry i u dołu
 Blur the video behind the clock, the top tabs and the bottom bar, and let the blur melt into the clear picture. Turn on See-through status bar and a see-through bottom bar too, so the video runs on under them. Photos aren't blurred. Needs Android 12 or newer and uses more battery.	Rozmywa film za zegarem, górnymi kartami i dolnym paskiem, a rozmycie przechodzi płynnie w ostry obraz. Włącz też Przezroczysty pasek stanu i przezroczysty dolny pasek, żeby film ciągnął się pod nimi. Zdjęcia nie są rozmywane. Wymaga Androida 12 lub nowszego i zużywa więcej baterii.
+Show who liked a video on it	Pokazuj na filmie, kto go polubił
+Puts a "Liked by" line with their names above the creator's name, on videos you posted or reposted. Tap it for the whole list. The names come from your notifications as the Activity page loads them, and stay on this phone after you've read them.	Dodaje nad nazwą twórcy wiersz „Lubią to” z nazwami, na filmach, które opublikowano lub podano dalej z tego konta. Dotknij go, aby zobaczyć całą listę. Nazwy pochodzą z powiadomień, gdy wczytuje je strona Aktywność, i zostają na tym telefonie po ich przeczytaniu.
+Clear the kept likes	Wyczyść zapisane polubienia
+Forgets everyone kept so far, on every video.	Zapomina wszystkie zapisane dotąd osoby, przy każdym filmie.
+No likes are kept	Brak zapisanych polubień
+Kept likes cleared	Wyczyszczono zapisane polubienia
+Liked by %1$s	Lubi to %1$s
+Liked by %1$s and %2$d more	Lubią to %1$s i jeszcze %2$d
+Liked by %1$s and %2$s	Lubią to %1$s i %2$s
+Liked by %1$s, %2$s and %3$d more	Lubią to %1$s, %2$s i jeszcze %3$d
+Liked by	Lubią to
+People TikTok didn't name: %1$d	Osoby, których TikTok nie wymienił: %1$d

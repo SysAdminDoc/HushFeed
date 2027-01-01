@@ -5589,3 +5589,15 @@ Marked as seen. They can see you watched this story.	تم وضع علامة كم
 Couldn't mark it as seen. Try again.	تعذّر وضع علامة كمُشاهَد. حاول مرة أخرى.
 Fading blur at the top and bottom	تمويه متلاشٍ في الأعلى والأسفل
 Blur the video behind the clock, the top tabs and the bottom bar, and let the blur melt into the clear picture. Turn on See-through status bar and a see-through bottom bar too, so the video runs on under them. Photos aren't blurred. Needs Android 12 or newer and uses more battery.	يموّه الفيديو خلف الساعة والتبويبات العلوية والشريط السفلي، ويتلاشى التمويه تدريجيًا في الصورة الواضحة. شغّل أيضًا "شريط حالة شفاف" وشريطًا سفليًا شفافًا ليمتد الفيديو تحتهما. لا يتم تمويه الصور. يتطلب Android 12 أو أحدث ويستهلك بطارية أكثر.
+Show who liked a video on it	إظهار من أعجبه الفيديو عليه
+Puts a "Liked by" line with their names above the creator's name, on videos you posted or reposted. Tap it for the whole list. The names come from your notifications as the Activity page loads them, and stay on this phone after you've read them.	يضع سطر "أعجب" بأسمائهم فوق اسم صانع المحتوى، على الفيديوهات التي نشرتها أو أعدت نشرها. اضغط عليه لرؤية القائمة كاملة. تأتي الأسماء من إشعاراتك عندما تحمّلها صفحة النشاط، وتبقى على هذا الهاتف بعد قراءتها.
+Clear the kept likes	مسح الإعجابات المحفوظة
+Forgets everyone kept so far, on every video.	ينسى كل من حُفظ حتى الآن، على كل الفيديوهات.
+No likes are kept	لا توجد إعجابات محفوظة
+Kept likes cleared	تم مسح الإعجابات المحفوظة
+Liked by %1$s	أعجب %1$s
+Liked by %1$s and %2$d more	أعجب %1$s و%2$d غيره
+Liked by %1$s and %2$s	أعجب %1$s و%2$s
+Liked by %1$s, %2$s and %3$d more	أعجب %1$s و%2$s و%3$d غيرهما
+Liked by	أعجب
+People TikTok didn't name: %1$d	أشخاص لم يذكر TikTok أسماءهم: %1$d

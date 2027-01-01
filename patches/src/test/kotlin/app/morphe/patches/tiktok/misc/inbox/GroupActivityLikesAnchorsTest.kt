@@ -8,11 +8,14 @@ package app.morphe.patches.tiktok.misc.inbox
 
 import app.morphe.Fixtures
 import app.morphe.takes
+import app.morphe.util.getReference
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcodes
 import com.android.tools.smali.dexlib2.iface.ClassDef
 import com.android.tools.smali.dexlib2.iface.DexFile
 import com.android.tools.smali.dexlib2.iface.MultiDexContainer
+import com.android.tools.smali.dexlib2.iface.instruction.WideLiteralInstruction
+import com.android.tools.smali.dexlib2.iface.reference.StringReference
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -64,6 +67,10 @@ class GroupActivityLikesAnchorsTest {
             field("${BEAN}MusNotice;", "nid", "Ljava/lang/String;")
             field("${BEAN}MusNotice;", "type", "I")
             field("${BEAN}MusNotice;", "hasRead", "Z")
+            // VideoLikes (#879) reads these two as well.
+            field("${BEAN}MusNotice;", "createTime", "J")
+            field("${BEAN}MusNotice;", "accountType", "Ljava/lang/String;")
+            field("${BEAN}GeneralTemplateNotice;", "schemaUrl", "Ljava/lang/String;")
             field("${BEAN}MusNotice;", "templateNotice", "${BEAN}GeneralTemplateNotice;")
             field("${BEAN}GeneralTemplateNotice;", "legacySubType", "Ljava/lang/Integer;")
             field("${BEAN}GeneralTemplateNotice;", "hasRead", "Z")
@@ -80,6 +87,23 @@ class GroupActivityLikesAnchorsTest {
                 .any { it.name == "getAid" && it.parameterTypes.isEmpty() && it.returnType == "Ljava/lang/String;" })
             assertTrue(dex.classOf("Lcom/bytedance/ies/powerlist/PowerCell;").methods
                 .any { it.name == "getAttachView\$powerlist_release" && it.parameterTypes.isEmpty() })
+        }
+    }
+
+    /** Where TikTok names a notification for its own reports, which is what tells this type apart (#879). */
+    @Test
+    fun `TikTok still tells a like on a reposted video by the type VideoLikes looks for`() {
+        Fixtures.forEachDeclared { apk ->
+            val dex = Fixtures.dexContainer(apk, Opcodes.getDefault())
+            val naming = dex.dexEntryNames.map { dex.getEntry(it)!!.dexFile }
+                .filter { file -> file.stringReferences.any { it.string == "notice_like_repost_aggregate" } }
+                .flatMap { it.classes }.flatMap { it.methods }
+                .mapNotNull { method -> method.implementation?.instructions?.toList() }
+                .filter { code -> code.any { it.getReference<StringReference>()?.string == "notice_like_repost_aggregate" } }
+            assertTrue("${apk.name}: ${naming.size} methods", naming.any { code ->
+                code.any { (it as? WideLiteralInstruction)?.wideLiteral == REPOST_LIKE_NOTICE_TYPE.toLong() } &&
+                    code.any { it.getReference<StringReference>()?.string == "social_upvote_digg_ui" }
+            })
         }
     }
 

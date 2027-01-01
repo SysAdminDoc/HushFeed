@@ -5241,3 +5241,15 @@ Marked as seen. They can see you watched this story.	ทำเครื่อง
 Couldn't mark it as seen. Try again.	ทำเครื่องหมายว่าดูแล้วไม่ได้ โปรดลองอีกครั้ง
 Fading blur at the top and bottom	เบลอแบบค่อยๆ จางที่ด้านบนและด้านล่าง
 Blur the video behind the clock, the top tabs and the bottom bar, and let the blur melt into the clear picture. Turn on See-through status bar and a see-through bottom bar too, so the video runs on under them. Photos aren't blurred. Needs Android 12 or newer and uses more battery.	เบลอวิดีโอที่อยู่หลังนาฬิกา แท็บด้านบน และแถบด้านล่าง โดยให้ความเบลอค่อยๆ กลืนไปกับภาพที่ชัด เปิดแถบสถานะแบบโปร่งใสและแถบด้านล่างแบบโปร่งใสด้วย เพื่อให้วิดีโอต่อเนื่องไปข้างใต้ รูปภาพจะไม่ถูกเบลอ ต้องใช้ Android 12 ขึ้นไปและใช้แบตเตอรี่มากขึ้น
+Show who liked a video on it	แสดงบนวิดีโอว่าใครถูกใจ
+Puts a "Liked by" line with their names above the creator's name, on videos you posted or reposted. Tap it for the whole list. The names come from your notifications as the Activity page loads them, and stay on this phone after you've read them.	แสดงบรรทัด "ถูกใจโดย" พร้อมชื่อเหนือชื่อครีเอเตอร์ ในวิดีโอที่คุณโพสต์หรือรีโพสต์ แตะเพื่อดูรายชื่อทั้งหมด ชื่อมาจากการแจ้งเตือนของคุณเมื่อหน้ากิจกรรมโหลด และยังอยู่บนโทรศัพท์เครื่องนี้หลังจากคุณอ่านแล้ว
+Clear the kept likes	ล้างการถูกใจที่เก็บไว้
+Forgets everyone kept so far, on every video.	ลืมทุกคนที่เก็บไว้จนถึงตอนนี้ ในทุกวิดีโอ
+No likes are kept	ไม่มีการถูกใจที่เก็บไว้
+Kept likes cleared	ล้างการถูกใจที่เก็บไว้แล้ว
+Liked by %1$s	ถูกใจโดย %1$s
+Liked by %1$s and %2$d more	ถูกใจโดย %1$s และอีก %2$d คน
+Liked by %1$s and %2$s	ถูกใจโดย %1$s และ %2$s
+Liked by %1$s, %2$s and %3$d more	ถูกใจโดย %1$s, %2$s และอีก %3$d คน
+Liked by	ถูกใจโดย
+People TikTok didn't name: %1$d	คนที่ TikTok ไม่ได้บอกชื่อ: %1$d

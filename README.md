@@ -25,14 +25,14 @@ Hushfeed is a set of [Morphe](https://github.com/MorpheApp/morphe-manager) patch
 
 Most switches start off, so a freshly patched TikTok looks and works the way it ships until you turn something on. What changed in each version is in the [changelog](CHANGELOG.md).
 
-**[Add Hushfeed to Morphe](https://morphe.software/add-source?github=SysAdminDoc%2Fhushfeed)** | [Download the latest bundle](https://github.com/SysAdminDoc/hushfeed/releases/latest) | [Browse all 172 patches](#patches)
+**[Add Hushfeed to Morphe](https://morphe.software/add-source?github=SysAdminDoc%2Fhushfeed)** | [Download the latest bundle](https://github.com/SysAdminDoc/hushfeed/releases/latest) | [Browse all 173 patches](#patches)
 
 > [!IMPORTANT]
 > Hushfeed targets the global TikTok package, `com.zhiliaoapp.musically`, version [48.4.2](https://www.apkmirror.com/apk/tiktok-pte-ltd/tik-tok-including-musical-ly/tik-tok-including-musical-ly-48-4-2-release/). Patch that exact build, as the bundle or the APK ([step 1](#install) says which). See [Supported target](#supported-target) for the build details.
 
 Hushfeed v0.91.0 contains 171 patches for TikTok 48.4.2. New in this one: TikTok 48.4.2, a bottom bar you build by dragging buttons onto it, your own translation service for comments, calmer settings with two panes on wide screens, and a lot of fixes for reports about 0.90.0. It needs Morphe Manager 2.13.0 or newer.
 
-The main branch contains 172 patches, v0.91.0's 171 and the new `Switch off TikTok's report services`.
+The main branch contains 173 patches, v0.91.0's 171 and two new ones, `Show who liked a video` and `Switch off TikTok's report services`.
 
 ## What it changes
 
@@ -129,7 +129,7 @@ Since v0.87.0 the settings use the look every Hush package shares, in dark and l
 
 ## Patches
 
-Simple mode in Morphe Manager selects 152 of the 172 patches for TikTok. Each row says what the patch does, whether its switch starts on or off, and where to find it. Morphe Manager shows the full description of each one. The other 20 stay out of the default selection, and you pick them in Expert mode:
+Simple mode in Morphe Manager selects 153 of the 173 patches for TikTok. Each row says what the patch does, whether its switch starts on or off, and where to find it. Morphe Manager shows the full description of each one. The other 20 stay out of the default selection, and you pick them in Expert mode:
 
 - Change app name, Custom launcher icon, Hide Play Store update offer and Look like the store app change the app's name, icon, signature or version code.
 - Accent color, Block P2P video relay, Remove content credential and card scanner assets, Remove creation tools, Remove LIVE extras, Remove unused language packs and Remove voice tools change TikTok's files while patching. Only a fresh patch takes that back.
@@ -283,6 +283,7 @@ Simple mode in Morphe Manager selects 152 of the 172 patches for TikTok. Each ro
 | `Show LIVE search` | Adds TikTok's search button inside the LIVE section where TikTok supports it, so you can look for LIVEs. Starts off. Turn it on in Hushfeed settings > App. |
 | `Show the progress bar` | Shows the progress bar on videos where TikTok hides it, so you can see how long a video is and skip around. On by default. Turn it off in Hushfeed settings > Playback, where you can also show the time beside the bar or give it a bigger handle. |
 | `Show the progress bar thumbnail` | Shows a small preview picture while you drag the progress bar, so you can find the part you want. On by default. Turn it off in Hushfeed settings > Playback. |
+| `Show who liked a video` | Keeps the names from notifications like "Anna liked a video you reposted" and shows them on the video, above the creator's name. They stay on this phone only. Starts off. Turn it on in Hushfeed settings > Inbox. |
 | `SIM spoof` | Makes TikTok see the SIM country and carrier you choose. Starts off. Turn it on in Hushfeed settings > Region. |
 | `Skip content warnings` | Plays videos without the warning screen you'd have to tap through first, and can hide the Check sources and Check your sources banners. TikTok's flashing-lights warning stays unless you skip that one too. Starts off. Turn it on in Hushfeed settings > Feed screen. |
 | `Skip first-launch setup` | Skips TikTok's setup screens on a fresh install, like the interest picker and the swipe tutorial. Turn it off in Hushfeed settings > App. |

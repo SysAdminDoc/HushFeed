@@ -4556,3 +4556,15 @@ Marked as seen. They can see you watched this story.,Ditandai sudah dilihat. Mer
 Couldn't mark it as seen. Try again.,Tidak bisa menandainya sudah dilihat. Coba lagi.
 Fading blur at the top and bottom,Blur memudar di atas dan bawah
 "Blur the video behind the clock, the top tabs and the bottom bar, and let the blur melt into the clear picture. Turn on See-through status bar and a see-through bottom bar too, so the video runs on under them. Photos aren't blurred. Needs Android 12 or newer and uses more battery.","Memburamkan video di belakang jam, tab atas, dan bilah bawah, lalu blurnya melebur ke gambar yang jernih. Aktifkan juga Bilah status transparan dan bilah bawah transparan agar video berlanjut di bawahnya. Foto tidak diburamkan. Perlu Android 12 atau lebih baru dan memakai lebih banyak baterai."
+Show who liked a video on it,Tampilkan siapa yang menyukai video di atasnya
+"Puts a ""Liked by"" line with their names above the creator's name, on videos you posted or reposted. Tap it for the whole list. The names come from your notifications as the Activity page loads them, and stay on this phone after you've read them.","Menampilkan baris ""Disukai oleh"" berisi nama mereka di atas nama kreator, pada video yang Anda posting atau posting ulang. Ketuk untuk melihat seluruh daftar. Nama diambil dari notifikasi Anda saat halaman Aktivitas memuatnya, dan tetap ada di ponsel ini setelah Anda membacanya."
+Clear the kept likes,Hapus suka yang disimpan
+"Forgets everyone kept so far, on every video.","Melupakan semua orang yang disimpan sejauh ini, di setiap video."
+No likes are kept,Tidak ada suka yang disimpan
+Kept likes cleared,Suka yang disimpan dihapus
+Liked by %1$s,Disukai oleh %1$s
+Liked by %1$s and %2$d more,Disukai oleh %1$s dan %2$d lainnya
+Liked by %1$s and %2$s,Disukai oleh %1$s dan %2$s
+"Liked by %1$s, %2$s and %3$d more","Disukai oleh %1$s, %2$s, dan %3$d lainnya"
+Liked by,Disukai oleh
+People TikTok didn't name: %1$d,Orang yang tidak disebut namanya oleh TikTok: %1$d

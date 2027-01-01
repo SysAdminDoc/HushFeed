@@ -5238,3 +5238,15 @@ Marked as seen. They can see you watched this story.	Segnata come vista. Possono
 Couldn't mark it as seen. Try again.	Impossibile segnarla come vista. Riprova.
 Fading blur at the top and bottom	Sfocatura sfumata in alto e in basso
 Blur the video behind the clock, the top tabs and the bottom bar, and let the blur melt into the clear picture. Turn on See-through status bar and a see-through bottom bar too, so the video runs on under them. Photos aren't blurred. Needs Android 12 or newer and uses more battery.	Sfoca il video dietro l'orologio, le schede in alto e la barra in basso, e la sfocatura si scioglie nell'immagine nitida. Attiva anche Barra di stato trasparente e una barra in basso trasparente, così il video continua lì sotto. Le foto non vengono sfocate. Richiede Android 12 o successivo e consuma più batteria.
+Show who liked a video on it	Mostra sul video a chi piace
+Puts a "Liked by" line with their names above the creator's name, on videos you posted or reposted. Tap it for the whole list. The names come from your notifications as the Activity page loads them, and stay on this phone after you've read them.	Mette una riga "Piace a" con i nomi sopra il nome del creator, sui video che hai pubblicato o ripubblicato. Toccala per vedere tutto l'elenco. I nomi vengono dalle tue notifiche quando la pagina Attività le carica, e restano su questo telefono dopo che le hai lette.
+Clear the kept likes	Cancella i Mi piace conservati
+Forgets everyone kept so far, on every video.	Dimentica tutte le persone conservate finora, su ogni video.
+No likes are kept	Nessun Mi piace conservato
+Kept likes cleared	Mi piace conservati cancellati
+Liked by %1$s	Piace a %1$s
+Liked by %1$s and %2$d more	Piace a %1$s e altri %2$d
+Liked by %1$s and %2$s	Piace a %1$s e %2$s
+Liked by %1$s, %2$s and %3$d more	Piace a %1$s, %2$s e altri %3$d
+Liked by	Piace a
+People TikTok didn't name: %1$d	Persone di cui TikTok non ha detto il nome: %1$d

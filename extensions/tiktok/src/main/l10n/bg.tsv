@@ -5241,3 +5241,15 @@ Marked as seen. They can see you watched this story.	Отбелязана кат
 Couldn't mark it as seen. Try again.	Неуспешно отбелязване като видяна. Опитай пак.
 Fading blur at the top and bottom	Преливащо размиване горе и долу
 Blur the video behind the clock, the top tabs and the bottom bar, and let the blur melt into the clear picture. Turn on See-through status bar and a see-through bottom bar too, so the video runs on under them. Photos aren't blurred. Needs Android 12 or newer and uses more battery.	Размива видеото зад часовника, горните раздели и долната лента, а размиването прелива в ясната картина. Включи и „Прозрачна лента на състоянието“ и прозрачна долна лента, за да продължава видеото под тях. Снимките не се размиват. Изисква Android 12 или по-нов и харчи повече батерия.
+Show who liked a video on it	Показване на видеото кой го е харесал
+Puts a "Liked by" line with their names above the creator's name, on videos you posted or reposted. Tap it for the whole list. The names come from your notifications as the Activity page loads them, and stay on this phone after you've read them.	Поставя ред „Харесано от“ с имената над името на автора, върху видеа, които сте публикували или публикували повторно. Докоснете го за целия списък. Имената идват от известията ви, когато страницата „Активност“ ги зареди, и остават на този телефон, след като ги прочетете.
+Clear the kept likes	Изчистване на запазените харесвания
+Forgets everyone kept so far, on every video.	Забравя всички запазени досега, за всяко видео.
+No likes are kept	Няма запазени харесвания
+Kept likes cleared	Запазените харесвания са изчистени
+Liked by %1$s	Харесано от %1$s
+Liked by %1$s and %2$d more	Харесано от %1$s и още %2$d
+Liked by %1$s and %2$s	Харесано от %1$s и %2$s
+Liked by %1$s, %2$s and %3$d more	Харесано от %1$s, %2$s и още %3$d
+Liked by	Харесано от
+People TikTok didn't name: %1$d	Хора, които TikTok не назова: %1$d

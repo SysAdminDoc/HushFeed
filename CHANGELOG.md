@@ -77,6 +77,7 @@ Every Hushfeed release, newest first.
 * A blocked word, hashtag, creator or sound can now end on its own after a day, a week or a month. Pick how long under the box when you add one (`New entries stay`), or in the `Also filter it` list. It's `Always` unless you change it. The new `Rules that end` row (Settings > Feed filter) lists them, and one that ended stays there greyed out with `Turn on again`.
 * `Mark as seen` tells one person you watched their story while Ghost mode's `Hide story views` keeps the rest quiet. Open the share menu on their story and tap it, next to Download. TikTok sends its own view report for that story alone, and a notice says they can see it now. Nothing goes out for the stories before or after it, and nothing goes out without the tap (#875).
 * New `Fading blur at the top and bottom` switch under `Interface`: the video is blurred behind the clock, the top tabs and the bottom bar, and the blur melts into the clear picture instead of stopping at a line. It goes best with `See-through status bar` and a see-through bottom bar. Needs Android 12 or newer (#881).
+* New `Show who liked a video` patch. TikTok tells you once, in your notifications, that someone liked a video you posted or reposted. Turn on `Show who liked a video on it` in Hushfeed settings > Inbox and their names stay on that video, in a "Liked by" line above the creator's name. Tap it for the whole list, and tap a name to open that profile. The names are kept on your phone only, and `Clear the kept likes` forgets them (#879).
 
 ### Bug Fixes
 

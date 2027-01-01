@@ -118,6 +118,8 @@ public final class ActivityLikeBundler {
     public static void onPage(Object viewModel, Object response, Object reason) {
         try {
             if (viewModel == null || response == null) return;
+            // Who liked a video is kept before folding leaves only five names on a row.
+            VideoLikes.onPage(viewModel, response, reason);
             if (!Settings.BUNDLE_ACTIVITY_LIKES.get()) {
                 KEPT.remove(viewModel);
                 COUNTED.remove(viewModel);

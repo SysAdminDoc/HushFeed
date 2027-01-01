@@ -145,7 +145,7 @@ public final class CaptionLine {
      * The creator's whole row, post time included, as the child of the vertical LinearLayout
      * above it: the same info column a line under the caption goes in.
      */
-    private static View rowOf(TextView name, TextView postTime, View root) {
+    static View rowOf(TextView name, TextView postTime, View root) {
         if (postTime == null) return null;
         View cell = GestureActions.cellOf(name);
         View child = name;

@@ -649,6 +649,11 @@ final class FeedSketches {
         }
     }
 
+    /** Who liked the video, as a line above the creator's name. */
+    static void likedBy(Phone p, boolean on) {
+        feed(p, on ? USUAL | TAG : USUAL, TAG);
+    }
+
     /** The video under see-through bars, then blurred at both ends, strongest at the edge. */
     static void fadingBlur(Phone p, boolean on) {
         p.video(0, TABS + TAB_BAR);

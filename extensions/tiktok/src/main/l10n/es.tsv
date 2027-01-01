@@ -5238,3 +5238,15 @@ Marked as seen. They can see you watched this story.	Marcada como vista. Pueden 
 Couldn't mark it as seen. Try again.	No se pudo marcar como vista. Inténtalo de nuevo.
 Fading blur at the top and bottom	Desenfoque gradual arriba y abajo
 Blur the video behind the clock, the top tabs and the bottom bar, and let the blur melt into the clear picture. Turn on See-through status bar and a see-through bottom bar too, so the video runs on under them. Photos aren't blurred. Needs Android 12 or newer and uses more battery.	Difumina el vídeo detrás del reloj, las pestañas de arriba y la barra inferior, y el desenfoque se funde con la imagen nítida. Activa también Barra de estado transparente y una barra inferior transparente para que el vídeo siga por debajo. Las fotos no se difuminan. Necesita Android 12 o posterior y gasta más batería.
+Show who liked a video on it	Mostrar en el vídeo a quién le gusta
+Puts a "Liked by" line with their names above the creator's name, on videos you posted or reposted. Tap it for the whole list. The names come from your notifications as the Activity page loads them, and stay on this phone after you've read them.	Pone una línea "Les gusta a" con los nombres encima del nombre del creador, en los vídeos que publicaste o republicaste. Tócala para ver la lista completa. Los nombres salen de tus notificaciones cuando la página Actividad las carga, y se quedan en este teléfono después de leerlas.
+Clear the kept likes	Borrar los me gusta guardados
+Forgets everyone kept so far, on every video.	Olvida a todas las personas guardadas hasta ahora, en todos los vídeos.
+No likes are kept	No hay me gusta guardados
+Kept likes cleared	Me gusta guardados borrados
+Liked by %1$s	Le gusta a %1$s
+Liked by %1$s and %2$d more	Les gusta a %1$s y %2$d más
+Liked by %1$s and %2$s	Les gusta a %1$s y %2$s
+Liked by %1$s, %2$s and %3$d more	Les gusta a %1$s, %2$s y %3$d más
+Liked by	Les gusta a
+People TikTok didn't name: %1$d	Personas que TikTok no nombró: %1$d

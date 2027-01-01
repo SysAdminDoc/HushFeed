@@ -70,7 +70,7 @@ public class LaunchCrashCleanupTest {
                         "hushfeed_sticker_recents", "hushfeed_new_dots", "hushfeed_story_reads",
                         "hushfeed_picture_in_picture", "hushfeed_local_likes", "hushfeed_profile_changes",
                         "hushfeed_lite_regions", "hushfeed_suggested_pushes", "hushfeed_offline_gears",
-                        "hushfeed_offline_sizes", "hushfeed_activity_log", "hushfeed_seen_times", "hushfeed_block_notices", "hushfeed_saved_stickers", "hushfeed_like_follow_counts",
+                        "hushfeed_offline_sizes", "hushfeed_activity_log", "hushfeed_video_likes", "hushfeed_seen_times", "hushfeed_block_notices", "hushfeed_saved_stickers", "hushfeed_like_follow_counts",
                         "hushfeed_presets",
                         "hushfeed_creator_watches", "creator_folders", "hushfeed_video_storage",
                         "hushfeed_favorites_position", "hushfeed_timed_live", "hushfeed_profile_visits",
@@ -97,6 +97,7 @@ public class LaunchCrashCleanupTest {
         expected.put("settings/preference/ReleaseNotes.java", Arrays.asList(
                 "PREFS_NAME", "PREFS_NAME", "PREFS_NAME"));
         expected.put("inbox/ActivityLog.java", Arrays.asList("PREFS_NAME"));
+        expected.put("inbox/VideoLikes.java", Arrays.asList("PREFS_NAME"));
         expected.put("inbox/SeenTimes.java", Arrays.asList("PREFS_NAME"));
         expected.put("inbox/BlockNotices.java", Arrays.asList("PREFS_NAME"));
         expected.put("interaction/LikeFollowCount.java", Arrays.asList("PREFS_NAME"));

@@ -42,6 +42,7 @@ public final class LaunchCrashCleanup {
             app.morphe.extension.tiktok.offline.OfflineVideoQuality.PREFS_NAME,
             app.morphe.extension.tiktok.offline.OfflineVideoQuality.SIZES_NAME,
             app.morphe.extension.tiktok.inbox.ActivityLog.PREFS_NAME,
+            app.morphe.extension.tiktok.inbox.VideoLikes.PREFS_NAME,
             app.morphe.extension.tiktok.inbox.SeenTimes.PREFS_NAME,
             app.morphe.extension.tiktok.inbox.BlockNotices.PREFS_NAME,
             app.morphe.extension.tiktok.download.SavedStickerSaves.PREFS_NAME,

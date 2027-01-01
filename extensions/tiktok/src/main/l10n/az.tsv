@@ -5238,3 +5238,15 @@ Marked as seen. They can see you watched this story.	Baxılıb kimi işarələnd
 Couldn't mark it as seen. Try again.	Baxılıb kimi işarələmək alınmadı. Yenidən cəhd edin.
 Fading blur at the top and bottom	Yuxarıda və aşağıda yavaş-yavaş itən bulanıqlıq
 Blur the video behind the clock, the top tabs and the bottom bar, and let the blur melt into the clear picture. Turn on See-through status bar and a see-through bottom bar too, so the video runs on under them. Photos aren't blurred. Needs Android 12 or newer and uses more battery.	Saatın, yuxarıdakı tabların və aşağı panelin arxasındakı videonu bulanıqlaşdırır, bulanıqlıq yavaş-yavaş aydın görüntüyə keçir. Video onların altında davam etsin deyə "Şəffaf status paneli" və şəffaf aşağı paneli də yandırın. Şəkillər bulanıqlaşmır. Android 12 və ya daha yenisi lazımdır, daha çox batareya işlədir.
+Show who liked a video on it	Videonu kimin bəyəndiyini üzərində göstərin
+Puts a "Liked by" line with their names above the creator's name, on videos you posted or reposted. Tap it for the whole list. The names come from your notifications as the Activity page loads them, and stay on this phone after you've read them.	Paylaşdığınız və ya yenidən paylaşdığınız videolarda müəllifin adının üstündə adlarla "Bəyənənlər" sətri göstərir. Bütün siyahı üçün ona toxunun. Adlar Fəaliyyət səhifəsi bildirişlərinizi yükləyəndə onlardan götürülür və oxuduqdan sonra da bu telefonda qalır.
+Clear the kept likes	Saxlanmış bəyənmələri təmizləyin
+Forgets everyone kept so far, on every video.	Bütün videolarda indiyə qədər saxlanmış hər kəsi unudur.
+No likes are kept	Saxlanmış bəyənmə yoxdur
+Kept likes cleared	Saxlanmış bəyənmələr təmizləndi
+Liked by %1$s	Bəyənən: %1$s
+Liked by %1$s and %2$d more	Bəyənənlər: %1$s və daha %2$d nəfər
+Liked by %1$s and %2$s	Bəyənənlər: %1$s və %2$s
+Liked by %1$s, %2$s and %3$d more	Bəyənənlər: %1$s, %2$s və daha %3$d nəfər
+Liked by	Bəyənənlər
+People TikTok didn't name: %1$d	TikTok-un adını çəkmədiyi adamlar: %1$d

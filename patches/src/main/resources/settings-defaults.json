@@ -1281,6 +1281,9 @@
     "Show the progress bar thumbnail": [
       "show_seekbar_thumbnail"
     ],
+    "Show who liked a video": [
+      "video_likes"
+    ],
     "Skip content warnings": [
       "hide_sensitive_warnings",
       "skip_flashing_lights_warnings",
@@ -7984,6 +7987,12 @@
     "video_length_on_grid": {
       "field": "VIDEO_LENGTH_ON_GRID",
       "key": "video_length_on_grid",
+      "type": "boolean",
+      "default": false
+    },
+    "video_likes": {
+      "field": "VIDEO_LIKES",
+      "key": "video_likes",
       "type": "boolean",
       "default": false
     },

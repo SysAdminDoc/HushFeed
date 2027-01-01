@@ -17139,6 +17139,46 @@
   "notes": "The preview picture itself shows only while the progress bar is dragged and needs the video's preview sheets (Video.bigThumbs) from the server; the log says how many sheets the video brought, so \"sheets=0\" means the server sent none, not that the patch is broken. Dragging the bar is not scripted (input swipe on the bar would need its bounds)."
  },
  {
+  "name": "Show who liked a video",
+  "category": "Inbox",
+  "default": true,
+  "kind": "runtime",
+  "source": [
+   "patches/src/main/kotlin/app/morphe/patches/tiktok/misc/inbox/VideoLikesPatch.kt",
+   "extensions/tiktok/src/main/java/app/morphe/extension/tiktok/inbox/VideoLikes.java",
+   "extensions/tiktok/src/main/java/app/morphe/extension/tiktok/feed/LikedByLine.java",
+   "extensions/tiktok/src/main/java/app/morphe/extension/tiktok/settings/preference/ClearVideoLikesPreference.java"
+  ],
+  "settings": [
+   {
+    "key": "video_likes",
+    "default": false,
+    "type": "bool",
+    "row": "Show who liked a video on it"
+   }
+  ],
+  "surface": "inbox",
+  "checks": [
+   {
+    "id": "patch-applied",
+    "what": "SettingsStatus.videoLikesEnabled is true, so the patch is in this APK and the extension loaded it.",
+    "steps": [
+     {
+      "probe": "fields",
+      "extras": {
+       "class": "app.morphe.extension.tiktok.settings.SettingsStatus",
+       "names": "videoLikesEnabled"
+      },
+      "expect": "\\bvideoLikesEnabled=true\\b",
+      "waitMs": 1500
+     }
+    ],
+    "auto": true
+   }
+  ],
+  "notes": "The line itself needs an account with a \"liked your video\" or \"liked a video you reposted\" notification: open the Activity page with the switch on, then that video, and the names show above the creator's name."
+ },
+ {
   "name": "Skip content warnings",
   "category": "Feed",
   "default": true,

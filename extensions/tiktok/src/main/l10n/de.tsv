@@ -5241,3 +5241,15 @@ Marked as seen. They can see you watched this story.	Als gesehen markiert. Die P
 Couldn't mark it as seen. Try again.	Konnte nicht als gesehen markiert werden. Versuch es erneut.
 Fading blur at the top and bottom	Auslaufende Unschärfe oben und unten
 Blur the video behind the clock, the top tabs and the bottom bar, and let the blur melt into the clear picture. Turn on See-through status bar and a see-through bottom bar too, so the video runs on under them. Photos aren't blurred. Needs Android 12 or newer and uses more battery.	Zeichnet das Video hinter der Uhr, den oberen Tabs und der unteren Leiste unscharf und lässt die Unschärfe in das klare Bild auslaufen. Schalte auch „Durchsichtige Statusleiste“ und eine durchsichtige untere Leiste ein, damit das Video darunter weiterläuft. Fotos bleiben scharf. Braucht Android 12 oder neuer und mehr Akku.
+Show who liked a video on it	Auf dem Video zeigen, wem es gefällt
+Puts a "Liked by" line with their names above the creator's name, on videos you posted or reposted. Tap it for the whole list. The names come from your notifications as the Activity page loads them, and stay on this phone after you've read them.	Zeigt über dem Namen des Erstellers eine Zeile „Gefällt“ mit den Namen, bei Videos, die du gepostet oder repostet hast. Tippe darauf für die ganze Liste. Die Namen kommen aus deinen Benachrichtigungen, wenn die Aktivitätsseite sie lädt, und bleiben auf diesem Handy, auch wenn du sie gelesen hast.
+Clear the kept likes	Gespeicherte Likes löschen
+Forgets everyone kept so far, on every video.	Vergisst alle bisher gespeicherten Personen, bei jedem Video.
+No likes are kept	Keine Likes gespeichert
+Kept likes cleared	Gespeicherte Likes gelöscht
+Liked by %1$s	Gefällt %1$s
+Liked by %1$s and %2$d more	Gefällt %1$s und %2$d weiteren
+Liked by %1$s and %2$s	Gefällt %1$s und %2$s
+Liked by %1$s, %2$s and %3$d more	Gefällt %1$s, %2$s und %3$d weiteren
+Liked by	Gefällt
+People TikTok didn't name: %1$d	Von TikTok nicht genannte Personen: %1$d

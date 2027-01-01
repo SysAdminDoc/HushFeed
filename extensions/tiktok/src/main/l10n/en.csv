@@ -702,6 +702,7 @@ Clear search,Clear search
 Clear search history,Clear search history
 Clear seen videos,Clear seen videos
 Clear the activity log,Clear the activity log
+Clear the kept likes,Clear the kept likes
 Clear the search,Clear the search
 Cleared. Tap to undo before TikTok closes.,Cleared. Tap to undo before TikTok closes.
 Clearing,Clearing
@@ -1258,6 +1259,7 @@ Forget the seen video.,Forget the seen video.
 Forget the video @%2$s has seen.,Forget the video @%2$s has seen.
 Forget what has been counted today and end any hold. The budgets themselves are left alone.,Forget what has been counted today and end any hold. The budgets themselves are left alone.
 "Forget which videos Hushfeed saved here, so the already-saved check starts over. The saved files and your settings stay. Turning the check off doesn't erase this record.","Forget which videos Hushfeed saved here, so the already-saved check starts over. The saved files and your settings stay. Turning the check off doesn't erase this record."
+"Forgets everyone kept so far, on every video.","Forgets everyone kept so far, on every video."
 Forgetting saved videos,Forgetting saved videos
 Forgotten. Tap to put them back.,Forgotten. Tap to put them back.
 Found %1$s in your chats.,Found %1$s in your chats.
@@ -1908,6 +1910,7 @@ Keep your place in chats,Keep your place in chats
 Keeps this shortcut once TikTok shows it for this account. Hidden shortcuts stay hidden.,Keeps this shortcut once TikTok shows it for this account. Hidden shortcuts stay hidden.
 "Keeps what TikTok tells you about on this phone only, with its time: notifications, the alerts that slide in while TikTok is open, and what your Activity list shows. A like or follow request that's taken back stays in the log, unless it was taken back before this phone heard of it.","Keeps what TikTok tells you about on this phone only, with its time: notifications, the alerts that slide in while TikTok is open, and what your Activity list shows. A like or follow request that's taken back stays in the log, unless it was taken back before this phone heard of it."
 Kept an interrupted change. Restart TikTok to apply.,Kept an interrupted change. Restart TikTok to apply.
+Kept likes cleared,Kept likes cleared
 Kept so far: %1$d,Kept so far: %1$d
 "Kept to %1$s, the nearest value this row allows","Kept to %1$s, the nearest value this row allows"
 Kinds of post,Kinds of post
@@ -2016,6 +2019,11 @@ Like color,Like color
 Like count color,Like count color
 Like or unlike the video,Like or unlike the video
 Like the video,Like the video
+Liked by,Liked by
+Liked by %1$s,Liked by %1$s
+Liked by %1$s and %2$d more,Liked by %1$s and %2$d more
+Liked by %1$s and %2$s,Liked by %1$s and %2$s
+"Liked by %1$s, %2$s and %3$d more","Liked by %1$s, %2$s and %3$d more"
 Liked videos,Liked videos
 Liked videos (%1$s),Liked videos (%1$s)
 Likes,Likes
@@ -2277,6 +2285,7 @@ No gates match this filter.,No gates match this filter.
 No gates match this search and filter.,No gates match this search and filter.
 "No group chat named %1$s turned up on this account. Open your Inbox once so TikTok loads it, then try again.","No group chat named %1$s turned up on this account. Open your Inbox once so TikTok loads it, then try again."
 No hidden creators match this search. Clear the search to see them all.,No hidden creators match this search. Clear the search to see them all.
+No likes are kept,No likes are kept
 No limit,No limit
 "No link to send, so TikTok saves it instead","No link to send, so TikTok saves it instead"
 "No matching comments. Try a different word, or clear the search with the X in the box.","No matching comments. Try a different word, or clear the search with the X in the box."
@@ -2537,6 +2546,7 @@ Pause the video while comments are open,Pause the video while comments are open
 Paused,Paused
 Paused while TikTok wasn't on screen,Paused while TikTok wasn't on screen
 Pauses the video behind the comment sheet while you read. It plays on from the same spot when the sheet closes.,Pauses the video behind the comment sheet while you read. It plays on from the same spot when the sheet closes.
+People TikTok didn't name: %1$d,People TikTok didn't name: %1$d
 People you chat with won't see that you're typing. Needs Ghost mode on.,People you chat with won't see that you're typing. Needs Ghost mode on.
 "People, shortcuts and sending controls","People, shortcuts and sending controls"
 Performance,Performance
@@ -2746,6 +2756,7 @@ Put every setting back to its default straight away. Your current settings are k
 Put the comment search away,Put the comment search away
 Put the words TikTok suggests searching for under the play icon while a video is paused. Tap them to search. They show even with the search bar below videos hidden.,Put the words TikTok suggests searching for under the play icon while a video is paused. Tap them to search. They show even with the search bar below videos hidden.
 "Puts TikTok's own Auto scroll in the menu you get when you press and hold a video, without Auto-advance. Nothing scrolls until you turn Auto scroll on there. Restart TikTok to apply this.","Puts TikTok's own Auto scroll in the menu you get when you press and hold a video, without Auto-advance. Nothing scrolls until you turn Auto scroll on there. Restart TikTok to apply this."
+"Puts a ""Liked by"" line with their names above the creator's name, on videos you posted or reposted. Tap it for the whole list. The names come from your notifications as the Activity page loads them, and stay on this phone after you've read them.","Puts a ""Liked by"" line with their names above the creator's name, on videos you posted or reposted. Tap it for the whole list. The names come from your notifications as the Activity page loads them, and stay on this phone after you've read them."
 "Puts a band of color behind the description, the author's name and the post date, so they stay readable on bright videos.","Puts a band of color behind the description, the author's name and the post date, so they stay readable on bright videos."
 "Puts a button in a video's small window that opens Hushfeed's menu with Save video, Copy username and Share. Previous moves into the menu, and Next too while the window is at its smallest. The video keeps playing in the window.","Puts a button in a video's small window that opens Hushfeed's menu with Save video, Copy username and Share. Previous moves into the menu, and Next too while the window is at its smallest. The video keeps playing in the window."
 "Puts a save button in the sheet a story's Share button opens. It saves the story you're watching, and holding a story still pauses it.","Puts a save button in the sheet a story's Share button opens. It saves the story you're watching, and holding a story still pauses it."
@@ -3437,6 +3448,7 @@ Show when the camera or microphone is in use,Show when the camera or microphone 
 Show where a video was posted,Show where a video was posted
 Show where commenters are from,Show where commenters are from
 Show who blocked you,Show who blocked you
+Show who liked a video on it,Show who liked a video on it
 "Show your newest comments at the top of the Activity page and likes below, each scrolling on its own. The bar between them swaps the two lists or hides the lower one until you bring it back. Picking another list from Activity still shows just that list. Applies the next time the page opens.","Show your newest comments at the top of the Activity page and likes below, each scrolling on its own. The bar between them swaps the two lists or hides the lower one until you bring it back. Picking another list from Activity still shows just that list. Applies the next time the page opens."
 Showcase,Showcase
 Showing %1$s again,Showing %1$s again

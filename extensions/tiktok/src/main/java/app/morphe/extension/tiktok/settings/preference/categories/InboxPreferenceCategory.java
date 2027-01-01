@@ -27,6 +27,7 @@ import app.morphe.extension.tiktok.settings.preference.ChoicePreference;
 import app.morphe.extension.tiktok.settings.preference.ClearActivityLogPreference;
 import app.morphe.extension.tiktok.settings.preference.ClearKeptMessagesPreference;
 import app.morphe.extension.tiktok.settings.preference.ClearLocalMessageEditsPreference;
+import app.morphe.extension.tiktok.settings.preference.ClearVideoLikesPreference;
 import app.morphe.extension.tiktok.settings.preference.ClockTimePreference;
 import app.morphe.extension.tiktok.settings.preference.InputTextPreference;
 import app.morphe.extension.tiktok.settings.preference.MissedStreakPreference;
@@ -76,6 +77,7 @@ public final class InboxPreferenceCategory extends ConditionalPreferenceCategory
                 || SettingsStatus.receivedDmTranslationPreviewEnabled
                 || SettingsStatus.badgeKindsEnabled
                 || SettingsStatus.activityLogEnabled
+                || SettingsStatus.videoLikesEnabled
                 || SettingsStatus.blockNoticesEnabled;
     }
 
@@ -618,6 +620,18 @@ public final class InboxPreferenceCategory extends ConditionalPreferenceCategory
                             + "Activity still shows just that list. Applies the next time the page opens.",
                     Settings.SPLIT_ACTIVITY_LIST
             ));
+        }
+        if (SettingsStatus.videoLikesEnabled) {
+            addPreference(new TogglePreference(
+                    context,
+                    "Show who liked a video on it",
+                    "Puts a \"Liked by\" line with their names above the creator's name, on videos you "
+                            + "posted or reposted. Tap it for the whole list. The names come from your "
+                            + "notifications as the Activity page loads them, and stay on this phone after "
+                            + "you've read them.",
+                    Settings.VIDEO_LIKES
+            ));
+            addPreference(new ClearVideoLikesPreference(context));
         }
         if (SettingsStatus.autoStreakEnabled) {
             addStreakRows(context);

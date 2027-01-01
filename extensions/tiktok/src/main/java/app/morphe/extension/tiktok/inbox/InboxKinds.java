@@ -78,6 +78,8 @@ public final class InboxKinds {
      */
     public static void onPage(Object viewModel, Object response, Object reason) {
         try {
+            // Who liked a video is kept before a hidden Likes kind takes the row away.
+            VideoLikes.onPage(viewModel, response, reason);
             HookStatus.bound(FAMILY, "activity page");
             Set<Kind> hidden = hidden();
             if (hidden.isEmpty() || response == null) return;

@@ -4554,3 +4554,15 @@ Marked as seen. They can see you watched this story.,已标记为已看。对方
 Couldn't mark it as seen. Try again.,无法标记为已看。请重试.
 Fading blur at the top and bottom,顶部和底部渐变模糊
 "Blur the video behind the clock, the top tabs and the bottom bar, and let the blur melt into the clear picture. Turn on See-through status bar and a see-through bottom bar too, so the video runs on under them. Photos aren't blurred. Needs Android 12 or newer and uses more battery.",模糊时钟、顶部标签和底部栏后面的视频，并让模糊逐渐融入清晰的画面。请同时开启“透视状态栏”和透明的底部栏，让视频延伸到它们下面。照片不会被模糊。需要 Android 12 或更高版本，并且更耗电.
+Show who liked a video on it,在视频上显示谁点了赞
+"Puts a ""Liked by"" line with their names above the creator's name, on videos you posted or reposted. Tap it for the whole list. The names come from your notifications as the Activity page loads them, and stay on this phone after you've read them.",在你发布或转发的视频上，在创作者名字上方加一行“点赞的人”并列出名字。点按可查看完整列表。名字来自活动页面加载的通知，你看过通知后仍保留在这部手机上.
+Clear the kept likes,清除保存的点赞
+"Forgets everyone kept so far, on every video.",忘记所有视频上目前保存的每个人.
+No likes are kept,没有保存的点赞
+Kept likes cleared,已清除保存的点赞
+Liked by %1$s,%1$s 点了赞
+Liked by %1$s and %2$d more,%1$s 和另外 %2$d 人点了赞
+Liked by %1$s and %2$s,%1$s 和 %2$s 点了赞
+"Liked by %1$s, %2$s and %3$d more",%1$s、%2$s 和另外 %3$d 人点了赞
+Liked by,点赞的人
+People TikTok didn't name: %1$d,TikTok 未列出名字的人：%1$d

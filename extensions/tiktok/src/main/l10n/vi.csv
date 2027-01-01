@@ -4554,3 +4554,15 @@ Marked as seen. They can see you watched this story.,Đã đánh dấu đã xem.
 Couldn't mark it as seen. Try again.,Không đánh dấu đã xem được. Hãy thử lại.
 Fading blur at the top and bottom,Làm mờ nhạt dần ở trên và dưới
 "Blur the video behind the clock, the top tabs and the bottom bar, and let the blur melt into the clear picture. Turn on See-through status bar and a see-through bottom bar too, so the video runs on under them. Photos aren't blurred. Needs Android 12 or newer and uses more battery.","Làm mờ video phía sau đồng hồ, các tab trên cùng và thanh dưới, rồi vùng mờ hòa dần vào hình rõ nét. Hãy bật cả Thanh trạng thái trong suốt và thanh dưới trong suốt để video kéo dài bên dưới. Ảnh không bị làm mờ. Cần Android 12 trở lên và tốn pin hơn."
+Show who liked a video on it,Hiện người đã thích ngay trên video
+"Puts a ""Liked by"" line with their names above the creator's name, on videos you posted or reposted. Tap it for the whole list. The names come from your notifications as the Activity page loads them, and stay on this phone after you've read them.","Đặt dòng ""Người thích"" kèm tên họ phía trên tên nhà sáng tạo, trên các video bạn đã đăng hoặc đăng lại. Chạm vào để xem toàn bộ danh sách. Tên lấy từ thông báo của bạn khi trang Hoạt động tải chúng, và vẫn ở trên điện thoại này sau khi bạn đã đọc."
+Clear the kept likes,Xóa các lượt thích đã lưu
+"Forgets everyone kept so far, on every video.","Quên tất cả những người đã lưu đến giờ, trên mọi video."
+No likes are kept,Không có lượt thích nào được lưu
+Kept likes cleared,Đã xóa các lượt thích đã lưu
+Liked by %1$s,Người thích: %1$s
+Liked by %1$s and %2$d more,Người thích: %1$s và %2$d người khác
+Liked by %1$s and %2$s,Người thích: %1$s và %2$s
+"Liked by %1$s, %2$s and %3$d more","Người thích: %1$s, %2$s và %3$d người khác"
+Liked by,Người thích
+People TikTok didn't name: %1$d,Người TikTok không nêu tên: %1$d

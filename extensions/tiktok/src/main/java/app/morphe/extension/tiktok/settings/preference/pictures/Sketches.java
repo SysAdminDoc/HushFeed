@@ -146,6 +146,7 @@ public final class Sketches {
         toggle("shift_wide_videos", FeedSketches::shiftWideVideos);
         toggle("wide_video_backdrop", FeedSketches::wideVideoBackdrop);
         toggle("fading_blur", FeedSketches::fadingBlur);
+        toggle("video_likes", FeedSketches::likedBy);
         toggle("hold_speed_slide", FeedSketches::holdSpeedSlide);
         // Comments.
         toggle("comment_translate_button", PageSketches::commentTranslateButton);

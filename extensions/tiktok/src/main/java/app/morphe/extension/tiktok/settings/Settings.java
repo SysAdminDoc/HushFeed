@@ -644,6 +644,9 @@ public class Settings extends BaseSettings {
      * screen is in front and the phone feels a steady push. Off until turned on. Read on each resume.
      */
     public static final BooleanSetting VEHICLE_MOTION_CUES = new BooleanSetting("vehicle_motion_cues", FALSE);
+    /** The message that says what those dots are has been shown (#870). Kept out of import and export. */
+    public static final BooleanSetting MOTION_CUES_EXPLAINED =
+            new BooleanSetting("motion_cues_explained", FALSE, false, false);
     public static final StringSetting STARTUP_MESSAGE_TITLE = new StringSetting(
             "startup_message_title", "", false, Setting.parent(STARTUP_MESSAGE));
     public static final StringSetting STARTUP_MESSAGE_TEXT = new StringSetting(

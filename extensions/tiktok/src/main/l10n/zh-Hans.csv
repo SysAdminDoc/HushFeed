@@ -4435,3 +4435,9 @@ Repeat,重复播放
 Stop repeating,停止重复
 Repeating %1$s to %2$s,重复播放 %1$s 至 %2$s
 That video isn't playing anymore,该视频已不在播放
+Only lock the Inbox,仅锁定收件箱
+"The feed opens without asking. The Inbox, chats, notification pages and Hushfeed settings ask for the unlock, and again once you've been away from them for the time above. Calls still ring and can be answered.",信息流无需验证即可打开。收件箱、聊天、通知页面和 Hushfeed 设置会要求解锁，离开它们超过上面的时间后会再次要求。来电仍会响铃并可接听.
+Your Inbox is locked,收件箱已锁定
+Hushfeed settings are locked,Hushfeed 设置已锁定
+Not now,暂不
+That file made App lock cover only the Inbox,该文件让应用锁仅保护收件箱

@@ -1723,6 +1723,7 @@ Hushfeed menu in a LIVE's share panel,Hushfeed menu in a LIVE's share panel
 Hushfeed menu in the small window,Hushfeed menu in the small window
 "Hushfeed menu, recording","Hushfeed menu, recording"
 Hushfeed settings,Hushfeed settings
+Hushfeed settings are locked,Hushfeed settings are locked
 Hushfeed turns back on when TikTok restarts.,Hushfeed turns back on when TikTok restarts.
 "Hushfeed's downloader doesn't fill this in, so it's kept as typed: %1$s","Hushfeed's downloader doesn't fill this in, so it's kept as typed: %1$s"
 Hushfeed's downloader: %1$s,Hushfeed's downloader: %1$s
@@ -2271,6 +2272,7 @@ Not blocked,Not blocked
 Not following you back: %1$s,Not following you back: %1$s
 Not interested in this video,Not interested in this video
 Not interested in this video?,Not interested in this video?
+Not now,Not now
 Not read yet,Not read yet
 Not requested in this process yet,Not requested in this process yet
 Not saved yet,Not saved yet
@@ -2363,6 +2365,7 @@ Only comments by %1$s,Only comments by %1$s
 Only fields the Lab can check and copy safely are shown.,Only fields the Lab can check and copy safely are shown.
 Only from these countries,Only from these countries
 Only in Clear display,Only in Clear display
+Only lock the Inbox,Only lock the Inbox
 Only on the sides of the video,Only on the sides of the video
 Only ones from %1$s to %2$s,Only ones from %1$s to %2$s
 Only ones newer than %1$s,Only ones newer than %1$s
@@ -3687,6 +3690,7 @@ That file isn't a font Android can use. Choose a .ttf or .otf file.,That file is
 "That file isn't a picture this phone can open. Choose a PNG, JPEG or WebP.","That file isn't a picture this phone can open. Choose a PNG, JPEG or WebP."
 "That file isn't readable text, so it may have been damaged in transit. Nothing was altered.","That file isn't readable text, so it may have been damaged in transit. Nothing was altered."
 That file lists more than %1$s videos. Nothing was restored.,That file lists more than %1$s videos. Nothing was restored.
+That file made App lock cover only the Inbox,That file made App lock cover only the Inbox
 That file made the save button send links to %1$s,That file made the save button send links to %1$s
 That file turned off the %1$s switch,That file turned off the %1$s switch
 That file turned on a network proxy: %1$s,That file turned on a network proxy: %1$s
@@ -3767,6 +3771,7 @@ The feed is locked,The feed is locked
 "The feed is locked until %1$s. Messages, profiles and search still work.","The feed is locked until %1$s. Messages, profiles and search still work."
 The feed is open again,The feed is open again
 "The feed locks by itself during these hours, on your phone's clock. Write days and hours like Mon-Fri 21:00-07:00; Sat Sun 13:00-15:00. Leave the days out for every day. A time that ends earlier than it starts runs past midnight.","The feed locks by itself during these hours, on your phone's clock. Write days and hours like Mon-Fri 21:00-07:00; Sat Sun 13:00-15:00. Leave the days out for every day. A time that ends earlier than it starts runs past midnight."
+"The feed opens without asking. The Inbox, chats, notification pages and Hushfeed settings ask for the unlock, and again once you've been away from them for the time above. Calls still ring and can be answered.","The feed opens without asking. The Inbox, chats, notification pages and Hushfeed settings ask for the unlock, and again once you've been away from them for the time above. Calls still ring and can be answered."
 "The feed slowly dims during the last 45 seconds before the hold, so it doesn't come as a sudden stop. Needs a time budget and a hold.","The feed slowly dims during the last 45 seconds before the hold, so it doesn't come as a sudden stop. Needs a time budget and a hold."
 The feed stops when this video ends.,The feed stops when this video ends.
 "The feed waits for one tap before it starts playing again when you come back to the app. Messages, profiles and search are still one tap away.","The feed waits for one tap before it starts playing again when you come back to the app. Messages, profiles and search are still one tap away."
@@ -4370,6 +4375,7 @@ You've already saved every one of these videos here,You've already saved every o
 YouTube Music,YouTube Music
 YouTube Music didn't open. Open it yourself to search.,YouTube Music didn't open. Open it yourself to search.
 YouTube Music isn't installed,YouTube Music isn't installed
+Your Inbox is locked,Your Inbox is locked
 Your Long press choice runs only on the left and right thirds of the video. A press in the middle still opens TikTok's own menu. It needs a Long press choice other than TikTok default.,Your Long press choice runs only on the left and right thirds of the video. A press in the middle still opens TikTok's own menu. It needs a Long press choice other than TikTok default.
 Your TikTok account changed. Choose the file again for this account.,Your TikTok account changed. Choose the file again for this account.
 Your account changed. Open the count editor again.,Your account changed. Open the count editor again.

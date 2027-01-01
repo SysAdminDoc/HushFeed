@@ -4,8 +4,10 @@
  */
 package app.morphe.patches.tiktok.privacy
 
+import app.morphe.BridgeTypeFlow
 import app.morphe.Fixtures
 import app.morphe.patcher.patch.PatchException
+import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.patches.tiktok.misc.extension.HostApplicationAttachBaseContextFingerprint
 import app.morphe.takes
 import com.android.apksig.internal.apk.AndroidBinXmlParser
@@ -30,6 +32,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 private const val HOST_APPLICATION = "Lcom/ss/android/ugc/aweme/app/host/AwemeHostApplication;"
+private const val CHAT_PAGE = "Lcom/ss/android/ugc/aweme/im/sdk/chat/ui/singleactivity/BaseChatRootFragment;"
 private const val ANDROID_NAME = 0x01010003
 
 /**
@@ -75,6 +78,37 @@ class AppLockAnchorsTest {
             var type: String? = owner.superclass
             while (type != null && type in classes) type = classes.getValue(type).superclass
             assertEquals("$version: the host application isn't an Application", "Landroid/app/Application;", type)
+        }
+    }
+
+    @Test
+    fun `every chat hands its page to the lock on each build`() {
+        Fixtures.forEachDeclared { apk ->
+            val version = Fixtures.versionOf(apk)
+            val container = Fixtures.dexContainer(apk, Opcodes.getDefault())
+            val chats = mutableListOf<ClassDef>()
+            val found = mutableListOf<Method>()
+            container.dexEntryNames.forEach { entry ->
+                container.getEntry(entry)!!.dexFile.classes.forEach { classDef ->
+                    if (classDef.superclass == CHAT_PAGE) chats += classDef
+                    classDef.methods.filterTo(found) { ChatPageFingerprint.takes(it, classDef) }
+                }
+            }
+            assertEquals("$version: chat pages matched", 1, found.size)
+            // A page that made its view without the shared one would open uncovered.
+            assertTrue("$version: no chat page left", chats.any { it.type.endsWith("/ChatRootFragment;") })
+            for (page in chats) {
+                val own = page.methods.singleOrNull { it.name == "onViewCreated" } ?: continue
+                assertTrue("$version: ${page.type} skips the shared onViewCreated",
+                    own.implementation!!.instructions.any { instruction ->
+                        val call = (instruction as? ReferenceInstruction)?.reference as? MethodReference
+                        call?.definingClass == CHAT_PAGE && call.name == "onViewCreated"
+                    })
+            }
+            val patched = MutableMethod(found.single())
+            patched.hookChatPage()
+            assertEquals(Opcode.INVOKE_STATIC_RANGE, patched.implementation!!.instructions.first().opcode)
+            assertEquals(emptyList<BridgeTypeFlow.Problem>(), BridgeTypeFlow.check(patched))
         }
     }
 

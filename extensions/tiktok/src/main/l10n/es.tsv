@@ -5119,3 +5119,9 @@ Repeat	Repetir
 Stop repeating	Dejar de repetir
 Repeating %1$s to %2$s	Se repite de %1$s a %2$s
 That video isn't playing anymore	Ese vídeo ya no se está reproduciendo
+Only lock the Inbox	Bloquear solo la bandeja de entrada
+The feed opens without asking. The Inbox, chats, notification pages and Hushfeed settings ask for the unlock, and again once you've been away from them for the time above. Calls still ring and can be answered.	El feed se abre sin preguntar. La bandeja de entrada, los chats, las páginas de notificaciones y los Ajustes de Hushfeed piden el desbloqueo, y de nuevo cuando llevas fuera de ellos el tiempo de arriba. Las llamadas siguen sonando y se pueden contestar.
+Your Inbox is locked	Tu bandeja de entrada está bloqueada
+Hushfeed settings are locked	Ajustes de Hushfeed bloqueados
+Not now	Ahora no
+That file made App lock cover only the Inbox	Ese archivo hizo que Bloqueo de la app cubra solo la bandeja de entrada

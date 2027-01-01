@@ -4,7 +4,9 @@
  */
 package app.morphe.patches.tiktok.privacy
 
+import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.patch.PatchException
+import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.patches.tiktok.misc.settings.configurableBytecodePatch as bytecodePatch
 import app.morphe.patches.shared.compat.AppCompatibilities
 import app.morphe.patches.tiktok.interaction.blockauthor.sessionPlaybackBridgePatch
@@ -44,12 +46,27 @@ internal fun appLockInstallIndex(method: Method): Int {
     return superCall + 1
 }
 
+/** p1 is the page's view. */
+internal fun MutableMethod.hookChatPage() =
+    addInstruction(0, "invoke-static/range { p1 .. p1 }, $APP_LOCK->onChatPage(Landroid/view/View;)V")
+
+/**
+ * The page every chat opens as, inside the screen in front or
+ * in TikTok's chat shell. Its view goes to the lock, which covers whichever screen holds it.
+ */
+internal object ChatPageFingerprint : Fingerprint(
+    definingClass = "Lcom/ss/android/ugc/aweme/im/sdk/chat/ui/singleactivity/BaseChatRootFragment;",
+    name = "onViewCreated",
+    returnType = "V",
+    parameters = listOf("Landroid/view/View;", "Landroid/os/Bundle;"),
+)
+
 @Suppress("unused")
 val appLockPatch = bytecodePatch(
     name = "App lock",
     description = "Asks for your fingerprint, face or PIN before TikTok opens, and again when " +
-        "you come back after a time you pick, so nobody else can open it on your phone. Starts " +
-        "off. Turn it on in Hushfeed settings > Privacy.",
+        "you come back after a time you pick, so nobody else can open it on your phone. It can " +
+        "cover only the Inbox and chats instead. Starts off. Turn it on in Hushfeed settings > Privacy.",
 ) {
     category("Privacy")
     // The bridge lets the lock stop the video on screen, which plays on under the prompt.
@@ -68,5 +85,10 @@ val appLockPatch = bytecodePatch(
                 "invoke-static/range { p0 .. p0 }, $APP_LOCK->install(Landroid/content/Context;)V",
             )
         }
+        ChatPageFingerprint.method.hookChatPage()
+        SettingsStatusLoadFingerprint.method.addInstruction(
+            0,
+            "invoke-static {}, Lapp/morphe/extension/tiktok/settings/SettingsStatus;->enableAppLockInbox()V",
+        )
     }
 }

@@ -5122,3 +5122,9 @@ Repeat	เล่นซ้ำ
 Stop repeating	หยุดเล่นซ้ำ
 Repeating %1$s to %2$s	เล่นซ้ำ %1$s ถึง %2$s
 That video isn't playing anymore	วิดีโอนั้นไม่ได้เล่นอยู่แล้ว
+Only lock the Inbox	ล็อกเฉพาะกล่องขาเข้า
+The feed opens without asking. The Inbox, chats, notification pages and Hushfeed settings ask for the unlock, and again once you've been away from them for the time above. Calls still ring and can be answered.	ฟีดเปิดได้โดยไม่ถาม กล่องขาเข้า แชท หน้าการแจ้งเตือน และการตั้งค่า Hushfeed จะขอให้ปลดล็อก และจะขออีกครั้งเมื่อคุณออกไปนานเท่าเวลาด้านบน สายเรียกเข้ายังดังและรับสายได้
+Your Inbox is locked	กล่องขาเข้าถูกล็อกอยู่
+Hushfeed settings are locked	การตั้งค่า Hushfeed ถูกล็อกอยู่
+Not now	ไว้ทีหลัง
+That file made App lock cover only the Inbox	ไฟล์นั้นทำให้ล็อกแอปครอบคลุมเฉพาะกล่องขาเข้า

@@ -5119,3 +5119,9 @@ Repeat	Repetir
 Stop repeating	Parar de repetir
 Repeating %1$s to %2$s	Repetindo de %1$s a %2$s
 That video isn't playing anymore	Esse vídeo não está mais tocando
+Only lock the Inbox	Bloquear só a Caixa de entrada
+The feed opens without asking. The Inbox, chats, notification pages and Hushfeed settings ask for the unlock, and again once you've been away from them for the time above. Calls still ring and can be answered.	O feed abre sem perguntar. A Caixa de entrada, as conversas, as páginas de notificações e as Configurações do Hushfeed pedem o desbloqueio, e de novo depois que você fica fora delas pelo tempo acima. As chamadas continuam tocando e podem ser atendidas.
+Your Inbox is locked	Sua Caixa de entrada está bloqueada
+Hushfeed settings are locked	Configurações do Hushfeed bloqueadas
+Not now	Agora não
+That file made App lock cover only the Inbox	Esse arquivo fez o Bloqueio do app cobrir só a Caixa de entrada

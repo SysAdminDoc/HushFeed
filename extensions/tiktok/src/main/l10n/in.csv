@@ -4437,3 +4437,9 @@ Repeat,Ulangi
 Stop repeating,Berhenti mengulang
 Repeating %1$s to %2$s,Mengulang %1$s sampai %2$s
 That video isn't playing anymore,Video itu sudah tidak diputar
+Only lock the Inbox,Hanya kunci Kotak Masuk
+"The feed opens without asking. The Inbox, chats, notification pages and Hushfeed settings ask for the unlock, and again once you've been away from them for the time above. Calls still ring and can be answered.","Feed terbuka tanpa bertanya. Kotak Masuk, obrolan, halaman notifikasi, dan Pengaturan Hushfeed meminta buka kunci, lalu meminta lagi setelah kamu meninggalkannya selama waktu di atas. Panggilan tetap berdering dan bisa dijawab."
+Your Inbox is locked,Kotak Masuk terkunci
+Hushfeed settings are locked,Pengaturan Hushfeed terkunci
+Not now,Jangan sekarang
+That file made App lock cover only the Inbox,File itu membuat Kunci aplikasi hanya melindungi Kotak Masuk

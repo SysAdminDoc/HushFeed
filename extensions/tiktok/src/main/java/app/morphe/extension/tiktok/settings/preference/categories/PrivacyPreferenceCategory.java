@@ -91,6 +91,16 @@ public final class PrivacyPreferenceCategory extends ConditionalPreferenceCatego
             addPreference(new ChoicePreference(context, "Lock again after", Settings.APP_LOCK_TIMEOUT,
                     new String[]{"Right away", "After 1 minute", "After 5 minutes", "After 15 minutes"},
                     new String[]{"0", "1", "5", "15"}));
+            if (SettingsStatus.appLockInboxEnabled) {
+                addPreference(new TogglePreference(
+                        context,
+                        "Only lock the Inbox",
+                        "The feed opens without asking. The Inbox, chats, notification pages and Hushfeed "
+                                + "settings ask for the unlock, and again once you've been away from them for "
+                                + "the time above. Calls still ring and can be answered.",
+                        Settings.APP_LOCK_INBOX_ONLY
+                ));
+            }
         }
         if (hasTracking()) {
             addPreference(new SectionHeadingPreference(context, "Tracking"));

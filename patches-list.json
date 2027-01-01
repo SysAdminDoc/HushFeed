@@ -1361,7 +1361,7 @@
     },
     {
       "name": "App lock",
-      "description": "Asks for your fingerprint, face or PIN before TikTok opens, and again when you come back after a time you pick, so nobody else can open it on your phone. Starts off. Turn it on in Hushfeed settings > Privacy.",
+      "description": "Asks for your fingerprint, face or PIN before TikTok opens, and again when you come back after a time you pick, so nobody else can open it on your phone. It can cover only the Inbox and chats instead. Starts off. Turn it on in Hushfeed settings > Privacy.",
       "category": "Privacy",
       "use": true,
       "dependencies": [
@@ -1413,6 +1413,15 @@
           "required": false,
           "type": "kotlin.String",
           "default": "0",
+          "values": null
+        },
+        {
+          "key": "app_lock_inbox_only",
+          "title": "Default: app lock inbox only",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
           "values": null
         }
       ]

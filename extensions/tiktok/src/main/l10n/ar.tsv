@@ -5470,3 +5470,9 @@ Repeat	تكرار
 Stop repeating	إيقاف التكرار
 Repeating %1$s to %2$s	يتكرر من %1$s إلى %2$s
 That video isn't playing anymore	لم يعد هذا الفيديو قيد التشغيل
+Only lock the Inbox	قفل صندوق الوارد فقط
+The feed opens without asking. The Inbox, chats, notification pages and Hushfeed settings ask for the unlock, and again once you've been away from them for the time above. Calls still ring and can be answered.	يفتح الموجز دون سؤال. ويُطلب فتح القفل عند صندوق الوارد والدردشات وصفحات الإشعارات وإعدادات Hushfeed، ثم مجددًا بعد ابتعادك عنها للمدة المحددة أعلاه. تظل المكالمات ترنّ ويمكن الرد عليها.
+Your Inbox is locked	صندوق الوارد مقفل
+Hushfeed settings are locked	إعدادات Hushfeed مقفلة
+Not now	ليس الآن
+That file made App lock cover only the Inbox	جعل ذلك الملف قفل التطبيق يغطي صندوق الوارد فقط

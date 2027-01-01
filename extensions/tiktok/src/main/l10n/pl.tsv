@@ -5276,3 +5276,9 @@ Repeat	Powtarzaj
 Stop repeating	Przestań powtarzać
 Repeating %1$s to %2$s	Powtarza się od %1$s do %2$s
 That video isn't playing anymore	Ten film już się nie odtwarza
+Only lock the Inbox	Blokuj tylko Odebrane
+The feed opens without asking. The Inbox, chats, notification pages and Hushfeed settings ask for the unlock, and again once you've been away from them for the time above. Calls still ring and can be answered.	Kanał otwiera się bez pytania. Odebrane, czaty, strony powiadomień i Ustawienia Hushfeed proszą o odblokowanie, i ponownie, gdy nie ma cię w nich przez czas podany wyżej. Połączenia nadal dzwonią i można je odebrać.
+Your Inbox is locked	Odebrane są zablokowane
+Hushfeed settings are locked	Ustawienia Hushfeed są zablokowane
+Not now	Nie teraz
+That file made App lock cover only the Inbox	Ten plik sprawił, że Blokada aplikacji obejmuje tylko Odebrane

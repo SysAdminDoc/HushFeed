@@ -209,6 +209,10 @@ public final class SettingsBackup {
                 notes.add(L10n.f("That file turned off the %1$s switch", L10n.t((String) guarded[1])));
             }
         }
+        if (Settings.APP_LOCK.savedValue() && !Settings.APP_LOCK_INBOX_ONLY.savedValue()
+                && Boolean.TRUE.equals(updates.get(Settings.APP_LOCK_INBOX_ONLY))) {
+            notes.add(L10n.t("That file made App lock cover only the Inbox"));
+        }
         String domain = changedTo(Settings.CUSTOM_SHARE_DOMAIN, updates);
         if (domain != null) {
             notes.add(domain.isEmpty()

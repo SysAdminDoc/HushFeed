@@ -5119,3 +5119,9 @@ Repeat	Tekrarla
 Stop repeating	Tekrarı durdur
 Repeating %1$s to %2$s	%1$s ile %2$s arası tekrar eder
 That video isn't playing anymore	O video artık oynamıyor
+Only lock the Inbox	Yalnızca Gelen Kutusu'nu kilitle
+The feed opens without asking. The Inbox, chats, notification pages and Hushfeed settings ask for the unlock, and again once you've been away from them for the time above. Calls still ring and can be answered.	Akış sormadan açılır. Gelen Kutusu, sohbetler, bildirim sayfaları ve Hushfeed ayarları kilidin açılmasını ister, yukarıdaki süre kadar uzak kaldığında yeniden sorar. Aramalar yine çalar ve yanıtlanabilir.
+Your Inbox is locked	Gelen Kutusu kilitli
+Hushfeed settings are locked	Hushfeed ayarları kilitli
+Not now	Şimdi değil
+That file made App lock cover only the Inbox	O dosya Uygulama kilidi'nin yalnızca Gelen Kutusu'nu korumasını sağladı

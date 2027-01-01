@@ -118,7 +118,8 @@
     ],
     "App lock": [
       "app_lock",
-      "app_lock_timeout"
+      "app_lock_timeout",
+      "app_lock_inbox_only"
     ],
     "Automatic video advance": [
       "auto_advance",
@@ -1534,6 +1535,12 @@
     "app_lock": {
       "field": "APP_LOCK",
       "key": "app_lock",
+      "type": "boolean",
+      "default": false
+    },
+    "app_lock_inbox_only": {
+      "field": "APP_LOCK_INBOX_ONLY",
+      "key": "app_lock_inbox_only",
       "type": "boolean",
       "default": false
     },

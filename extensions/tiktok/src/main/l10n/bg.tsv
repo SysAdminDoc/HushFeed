@@ -5122,3 +5122,9 @@ Repeat	Повтаряй
 Stop repeating	Спри повтарянето
 Repeating %1$s to %2$s	Повтаря се от %1$s до %2$s
 That video isn't playing anymore	Това видео вече не се възпроизвежда
+Only lock the Inbox	Заключвай само Входящи
+The feed opens without asking. The Inbox, chats, notification pages and Hushfeed settings ask for the unlock, and again once you've been away from them for the time above. Calls still ring and can be answered.	Емисията се отваря без въпрос. Входящи, чатовете, страниците с известия и Настройки на Hushfeed искат отключване, и отново, щом си бил извън тях за времето по-горе. Обажданията пак звънят и можеш да отговориш.
+Your Inbox is locked	Входящи е заключена
+Hushfeed settings are locked	Настройки на Hushfeed са заключени
+Not now	Не сега
+That file made App lock cover only the Inbox	Този файл направи Заключване на приложението да пази само Входящи

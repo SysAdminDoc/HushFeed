@@ -118,7 +118,8 @@
     ],
     "App lock": [
       "APP_LOCK",
-      "APP_LOCK_TIMEOUT"
+      "APP_LOCK_TIMEOUT",
+      "APP_LOCK_INBOX_ONLY"
     ],
     "Automatic video advance": [
       "AUTO_ADVANCE",

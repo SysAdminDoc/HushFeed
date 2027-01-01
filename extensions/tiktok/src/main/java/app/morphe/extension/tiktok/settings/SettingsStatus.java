@@ -321,6 +321,13 @@ public class SettingsStatus {
         appLockEnabled = true;
     }
 
+    /** The build's chat page tells App lock when it opens, which Only lock the Inbox needs. */
+    public static boolean appLockInboxEnabled = false;
+
+    public static void enableAppLockInbox() {
+        appLockInboxEnabled = true;
+    }
+
     public static void enableFeedFilter() {
         feedFilterEnabled = true;
     }

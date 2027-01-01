@@ -49,12 +49,17 @@ import java.util.concurrent.Executor;
 
 import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.Utils;
+import app.morphe.extension.tiktok.blockauthor.FeedVisibility;
+import app.morphe.extension.tiktok.settings.HushfeedSettingsActivity;
 import app.morphe.extension.tiktok.settings.L10n;
 import app.morphe.extension.tiktok.settings.Settings;
+import app.morphe.extension.tiktok.settings.SettingsStatus;
 import app.morphe.extension.tiktok.settings.preference.SettingsUi;
 import app.morphe.extension.tiktok.settings.preference.ShimmerTitle;
 import app.morphe.extension.tiktok.wellbeing.SessionLockOverlay;
 import app.morphe.extension.tiktok.wellbeing.SessionPlaybackHold;
+
+import com.bytedance.ies.ugc.aweme.commercialize.compliance.personalization.AdPersonalizationActivity;
 
 /**
  * Keeps TikTok behind the phone's own unlock.
@@ -69,6 +74,12 @@ import app.morphe.extension.tiktok.wellbeing.SessionPlaybackHold;
  *
  * <p>The callbacks are registered from the host application's attachBaseContext, before any
  * activity exists, so the trampoline a link opens through is covered as well as the feed.
+ *
+ * <p>With Only lock the Inbox on, the feed opens freely and the same cover goes over the Inbox tab, a
+ * chat, a notification page and Hushfeed's own settings, where the lock could be turned off. Those
+ * can sit inside TikTok's main screen, so each screen in front is looked at before every frame it
+ * draws, and one that turned to the Inbox is covered before that frame shows. The delay then counts
+ * from leaving the Inbox rather than TikTok.
  */
 @SuppressWarnings("deprecation")
 public final class AppLock {
@@ -133,8 +144,24 @@ public final class AppLock {
 
     private static final Runnable ASK = () -> guard(() -> {
         Activity activity = resumed.get();
-        if (activity != null && !declined) ask(activity);
+        if (activity != null && !declined && (!inboxOnly() || COVERED.contains(activity))) ask(activity);
     });
+
+    /** TikTok's chat, message request and call screens. A call has to be answerable, so those stay open. */
+    private static final String CHAT_SCREENS = "com.ss.android.ugc.aweme.im.";
+    private static final String CALL_SCREENS = "com.ss.android.ugc.aweme.im.callroom.";
+    /** The pages notifications open in. */
+    private static final String NOTICE_SCREENS = "com.ss.android.ugc.aweme.notification.";
+    /** The views of the chats open now. TikTok opens one in a screen of its own or inside the one in front. */
+    private static final Set<View> CHAT_PAGES = Collections.newSetFromMap(new WeakHashMap<>());
+    /** Screens looked at before each frame, for Only lock the Inbox. */
+    private static final Set<Activity> WATCHED = weakSet();
+    private static WeakReference<View> inboxTab = new WeakReference<>(null);
+    /** The screen was laid out since the Inbox tab was last looked for. */
+    private static boolean lookForInboxTab = true;
+    /** The screen in front is the Inbox, a chat or another one Only lock the Inbox covers. */
+    private static boolean inboxInFront;
+    private static long inboxLeftAt = NEVER;
 
     private AppLock() {
     }
@@ -214,6 +241,11 @@ public final class AppLock {
         return Settings.APP_LOCK.get();
     }
 
+    /** The feed opens freely, and only the Inbox and what belongs to it ask. */
+    private static boolean inboxOnly() {
+        return SettingsStatus.appLockInboxEnabled && Settings.APP_LOCK_INBOX_ONLY.get() && enabled();
+    }
+
     static long timeoutMillis() {
         try {
             return Math.max(0L, Long.parseLong(Settings.APP_LOCK_TIMEOUT.get().trim())) * 60_000L;
@@ -226,9 +258,10 @@ public final class AppLock {
         if (!inMainProcess()) return;
         STARTED.add(activity);
         boolean enabled = enabled();
+        boolean inboxOnly = inboxOnly();
         if (away) {
             away = false;
-            if (enabled && !locked && (leftAt == NEVER
+            if (enabled && !inboxOnly && !locked && (leftAt == NEVER
                     || SystemClock.elapsedRealtime() - leftAt >= timeoutMillis())) {
                 lock(activity);
             }
@@ -236,28 +269,37 @@ public final class AppLock {
         if (locked && !enabled) unlock(false);
         // Before the screen's first frame, which comes after its resume. A dialog left open on the
         // way out comes back with its screen, so it goes as well.
-        if (locked) {
+        if (inboxOnly) {
+            lookForInboxTab = true;
+            followInbox(activity, true);
+        } else if (locked) {
             cover(activity);
             tuckAll();
         }
-        syncRecentsScreenshot(activity, enabled);
+        syncRecentsScreenshot(activity, inboxOnly ? inboxIn(activity) : enabled);
     }
 
     private static void onResumed(Activity activity) {
         if (!inMainProcess()) return;
         resumed = new WeakReference<>(activity);
+        boolean inboxOnly = inboxOnly();
         // Back from the small window to the whole app: the same check as a start after leaving.
         // Split screen isn't leaving, since TikTok stays on the screen the whole time.
         if (pipAt != NEVER && !inPictureInPicture(activity)) {
             long since = pipAt;
             pipAt = NEVER;
-            if (enabled() && !locked && SystemClock.elapsedRealtime() - since >= timeoutMillis()) {
+            if (enabled() && !inboxOnly && !locked && SystemClock.elapsedRealtime() - since >= timeoutMillis()) {
                 lock(activity);
             }
         }
-        if (locked) keepCovered(activity);
+        if (inboxOnly) {
+            lookForInboxTab = true;
+            followInbox(activity, true);
+            watchForInbox(activity);
+        }
+        if (locked && (!inboxOnly || inboxIn(activity))) keepCovered(activity);
         showInRecentsAgain(activity);
-        syncRecentsScreenshot(activity, enabled());
+        syncRecentsScreenshot(activity, inboxOnly ? inboxIn(activity) : enabled());
     }
 
     private static void keepCovered(Activity activity) {
@@ -311,6 +353,133 @@ public final class AppLock {
         pipAt = NEVER;
         declined = false;
         systemCancels = 0;
+        if (inboxInFront) {
+            inboxInFront = false;
+            inboxLeftAt = leftAt;
+        }
+    }
+
+    // ------------------------------------------------------------------ only the Inbox
+
+    /** A chat's page was made, in whichever screen TikTok opened it. Hooked at its onViewCreated. */
+    public static void onChatPage(View page) {
+        if (page != null) guard(() -> CHAT_PAGES.add(page));
+    }
+
+    /**
+     * Whether {@code activity} shows something Only lock the Inbox covers. Hushfeed's own settings
+     * count, since the lock is turned off there and the notification log is read there.
+     */
+    private static boolean inboxIn(Activity activity) {
+        if (activity instanceof HushfeedSettingsActivity || activity instanceof AdPersonalizationActivity) return true;
+        String name = activity.getClass().getName();
+        if (name.startsWith(CHAT_SCREENS) && !name.startsWith(CALL_SCREENS) || name.startsWith(NOTICE_SCREENS)) return true;
+        ViewGroup decor = decorOf(activity);
+        if (decor == null) return false;
+        View tab = inboxTabIn(activity, decor);
+        if (tab != null && tab.isSelected()) return true;
+        for (View page : CHAT_PAGES) {
+            if (page != null && page.isShown() && page.getRootView() == decor) return true;
+        }
+        return false;
+    }
+
+    /** The bottom bar's Inbox tab, looked for again only once the screen has been laid out since. */
+    private static View inboxTabIn(Activity activity, View decor) {
+        if (!FeedVisibility.isMainFeed(activity)) return null;
+        View tab = inboxTab.get();
+        if (tab != null && tab.getRootView() == decor) return tab;
+        if (!lookForInboxTab) return null;
+        lookForInboxTab = false;
+        tab = FeedVisibility.inboxTabView(activity);
+        inboxTab = new WeakReference<>(tab);
+        return tab;
+    }
+
+    /**
+     * Locks as the Inbox comes to the front, covers it while the lock is up, and takes the cover off
+     * once the reader has gone back to the feed. {@code arriving} is a screen starting, which isn't
+     * the one in front yet. Answers whether the cover went up just now.
+     */
+    private static boolean followInbox(Activity activity, boolean arriving) {
+        boolean front = resumed.get() == activity;
+        if (!inboxIn(activity)) {
+            if (COVERED.remove(activity)) {
+                uncover(activity);
+                untuckAll();
+                SessionPlaybackHold.releaseForLock(true);
+            }
+            if (front && inboxInFront) {
+                inboxInFront = false;
+                inboxLeftAt = SystemClock.elapsedRealtime();
+                // The next visit asks again, however this one ended.
+                declined = false;
+                systemCancels = 0;
+                MAIN.removeCallbacks(ASK);
+            }
+            return false;
+        }
+        if ((front || arriving) && !inboxInFront) {
+            inboxInFront = true;
+            if (!locked && (inboxLeftAt == NEVER
+                    || SystemClock.elapsedRealtime() - inboxLeftAt >= timeoutMillis())) {
+                lock(activity);
+            }
+        }
+        if (!locked || !front && !arriving) return false;
+        ViewGroup decor = decorOf(activity);
+        if (decor == null || coverIn(decor) != null || !cover(activity)) return false;
+        tuckAll();
+        SessionPlaybackHold.pauseForLock();
+        if (front && !declined && asking == Asking.NONE) {
+            MAIN.removeCallbacks(ASK);
+            MAIN.postDelayed(ASK, ASK_DELAY_MS);
+        }
+        return true;
+    }
+
+    private static void watchForInbox(Activity activity) {
+        ViewGroup decor = decorOf(activity);
+        if (decor == null || !WATCHED.add(activity)) return;
+        InboxWatch watch = new InboxWatch(activity);
+        decor.getViewTreeObserver().addOnGlobalLayoutListener(watch);
+        decor.getViewTreeObserver().addOnPreDrawListener(watch);
+    }
+
+    /** Looks at the screen in front before each frame, since its tabs and chats change without a new screen. */
+    private static final class InboxWatch
+            implements ViewTreeObserver.OnGlobalLayoutListener, ViewTreeObserver.OnPreDrawListener {
+        private final WeakReference<Activity> owner;
+
+        InboxWatch(Activity activity) {
+            owner = new WeakReference<>(activity);
+        }
+
+        @Override public void onGlobalLayout() {
+            lookForInboxTab = true;
+        }
+
+        @Override public boolean onPreDraw() {
+            boolean[] covered = {false};
+            guard(() -> {
+                Activity activity = owner.get();
+                if (activity == null || resumed.get() != activity || !inboxOnly()) return;
+                boolean was = inboxInFront;
+                covered[0] = followInbox(activity, false);
+                if (was != inboxInFront) syncRecentsScreenshot(activity, inboxInFront);
+            });
+            // The cover isn't laid out yet, so this frame would still show what's under it.
+            return !covered[0];
+        }
+    }
+
+    /** Leaves a covered Inbox locked: its tab goes back to the feed, a chat or a page closes. */
+    private static void leaveInbox(Activity activity) {
+        View tab = inboxTab.get();
+        boolean onTab = tab != null && tab.getRootView() == decorOf(activity) && tab.isSelected();
+        View home = onTab ? FeedVisibility.homeTabView(activity) : null;
+        if (home != null) home.performClick();
+        else activity.onBackPressed();
     }
 
     private static void lock(Activity activity) {
@@ -601,7 +770,10 @@ public final class AppLock {
         int side = SettingsUi.dp(activity, 24);
         column.setPadding(side, side, side, side);
 
-        String titleText = L10n.t(activity, "TikTok is locked");
+        boolean inboxOnly = inboxOnly();
+        String titleText = L10n.t(activity, !inboxOnly ? "TikTok is locked"
+                : activity instanceof HushfeedSettingsActivity || activity instanceof AdPersonalizationActivity
+                ? "Hushfeed settings are locked" : "Your Inbox is locked");
         if (Build.VERSION.SDK_INT >= 28) cover.setAccessibilityPaneTitle(titleText);
         TextView title = new TextView(activity);
         title.setText(titleText);
@@ -636,6 +808,22 @@ public final class AppLock {
             ask(activity);
         }));
         column.addView(unlock);
+
+        if (inboxOnly) {
+            TextView leave = new TextView(activity);
+            leave.setText(L10n.t(activity, "Not now"));
+            SettingsUi.markAsButton(leave);
+            leave.setTextColor(SettingsUi.OVERLAY_TEXT);
+            leave.setTextSize(TypedValue.COMPLEX_UNIT_SP, SettingsUi.TEXT_BODY);
+            leave.setGravity(Gravity.CENTER);
+            leave.setFocusable(true);
+            leave.setPadding(padding, SettingsUi.dp(activity, 14), padding, SettingsUi.dp(activity, 14));
+            leave.setMinimumHeight(SettingsUi.dp(activity, 48));
+            LinearLayout.LayoutParams leaveParams = new LinearLayout.LayoutParams(-2, -2);
+            leaveParams.topMargin = SettingsUi.dp(activity, 8);
+            leave.setOnClickListener(view -> guard(() -> leaveInbox(activity)));
+            column.addView(leave, leaveParams);
+        }
 
         cover.addView(column, new FrameLayout.LayoutParams(-1, -1));
         decor.addView(cover, new FrameLayout.LayoutParams(-1, -1));
@@ -842,7 +1030,7 @@ public final class AppLock {
         if (params.type >= WindowManager.LayoutParams.FIRST_SYSTEM_WINDOW) return false;
         Activity opener = activityOf(root.getContext());
         List<Activity> screens = new ArrayList<>(COVERED);
-        screens.addAll(STARTED);
+        if (!inboxOnly()) screens.addAll(STARTED);
         for (Activity screen : screens) {
             Window window = screen.getWindow();
             if (window == null) continue;
@@ -930,6 +1118,7 @@ public final class AppLock {
      */
     private static void hideFromRecents(Activity activity) {
         if (Build.VERSION.SDK_INT >= 33 || !inMainProcess() || SECURED.contains(activity) || !enabled()) return;
+        if (inboxOnly() && !inboxIn(activity)) return;
         Window window = activity.getWindow();
         if (window == null) return;
         if ((window.getAttributes().flags & WindowManager.LayoutParams.FLAG_SECURE) != 0) return;
@@ -954,6 +1143,12 @@ public final class AppLock {
         SECURED.clear();
         UNSNAPPED.clear();
         TUCKED.clear();
+        CHAT_PAGES.clear();
+        WATCHED.clear();
+        inboxTab = new WeakReference<>(null);
+        lookForInboxTab = true;
+        inboxInFront = false;
+        inboxLeftAt = NEVER;
         watchedWindows = new WeakReference<>(null);
         windowManagerGlobal = null;
         windowManagerLock = null;

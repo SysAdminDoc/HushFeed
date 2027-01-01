@@ -4435,3 +4435,9 @@ Repeat,Lặp lại
 Stop repeating,Dừng lặp lại
 Repeating %1$s to %2$s,Lặp lại từ %1$s đến %2$s
 That video isn't playing anymore,Video đó không còn phát nữa
+Only lock the Inbox,Chỉ khóa Hộp thư đến
+"The feed opens without asking. The Inbox, chats, notification pages and Hushfeed settings ask for the unlock, and again once you've been away from them for the time above. Calls still ring and can be answered.","Bảng tin mở ra mà không hỏi. Hộp thư đến, các đoạn chat, trang thông báo và Cài đặt Hushfeed sẽ yêu cầu mở khóa, và yêu cầu lại khi bạn rời khỏi chúng đủ thời gian ở trên. Cuộc gọi vẫn đổ chuông và vẫn trả lời được."
+Your Inbox is locked,Hộp thư đến đã bị khóa
+Hushfeed settings are locked,Cài đặt Hushfeed đã bị khóa
+Not now,Để sau
+That file made App lock cover only the Inbox,Tệp đó khiến Khóa ứng dụng chỉ bảo vệ Hộp thư đến

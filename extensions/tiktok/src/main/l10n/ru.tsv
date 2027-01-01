@@ -5380,3 +5380,9 @@ Repeat	Повторять
 Stop repeating	Не повторять
 Repeating %1$s to %2$s	Повторяется с %1$s до %2$s
 That video isn't playing anymore	Это видео больше не воспроизводится
+Only lock the Inbox	Блокировать только «Входящие»
+The feed opens without asking. The Inbox, chats, notification pages and Hushfeed settings ask for the unlock, and again once you've been away from them for the time above. Calls still ring and can be answered.	Лента открывается без запроса. «Входящие», чаты, страницы уведомлений и Настройки Hushfeed просят разблокировку, и снова, если вас не было в них указанное выше время. Звонки по-прежнему проходят, и на них можно ответить.
+Your Inbox is locked	«Входящие» заблокированы
+Hushfeed settings are locked	Настройки Hushfeed заблокированы
+Not now	Не сейчас
+That file made App lock cover only the Inbox	Из-за этого файла Блокировка приложения защищает только «Входящие»

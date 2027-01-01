@@ -33,6 +33,11 @@ import app.morphe.extension.tiktok.settings.L10n;
 import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.settings.SettingsStatus;
 
+import com.bytedance.ies.ugc.aweme.commercialize.compliance.personalization.AdPersonalizationActivity;
+import com.ss.android.ugc.aweme.im.sdk.chat.ui.singleactivity.ChatShellActivity;
+import com.ss.android.ugc.aweme.main.MainActivity;
+
+import java.lang.ref.WeakReference;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
@@ -86,6 +91,8 @@ public class AppLockTest {
         PausedProcess.set(false);
         Settings.APP_LOCK.save(Settings.APP_LOCK.defaultValue);
         Settings.APP_LOCK_TIMEOUT.save(Settings.APP_LOCK_TIMEOUT.defaultValue);
+        Settings.APP_LOCK_INBOX_ONLY.resetToDefault();
+        SettingsStatus.appLockInboxEnabled = false;
     }
 
     @Test public void aColdStartIsCoveredBeforeItsFirstFrameAndAsksUntilUnlocked() {
@@ -798,6 +805,136 @@ public class AppLockTest {
         }
     }
 
+    // Only lock the Inbox: the feed opens freely, and the Inbox, chats and Hushfeed settings ask.
+
+    /** TikTok's main screen with the bottom bar's Inbox tab, which a press selects and Home clears. */
+    private static TextView mainWithInboxTab(Activity main) {
+        FrameLayout content = new FrameLayout(main);
+        TextView tab = new TextView(main);
+        content.addView(tab);
+        main.setContentView(content);
+        ReflectionHelpers.setStaticField(AppLock.class, "inboxTab", new WeakReference<View>(tab));
+        return tab;
+    }
+
+    private static boolean drawn(Activity activity) {
+        return !activity.getWindow().getDecorView().getViewTreeObserver().dispatchOnPreDraw();
+    }
+
+    private void inboxOnly(String minutes) {
+        SettingsStatus.appLockInboxEnabled = true;
+        Settings.APP_LOCK_INBOX_ONLY.save(true);
+        Settings.APP_LOCK_TIMEOUT.save(minutes);
+    }
+
+    @Test public void onlyTheInboxAsksAndTheFeedOpensFreely() {
+        inboxOnly("1");
+        try (ActivityController<MainActivity> screen = Robolectric.buildActivity(MainActivity.class).create()) {
+            Activity main = screen.get();
+            TextView tab = mainWithInboxTab(main);
+            screen.start().resume().visible();
+            idleFor(AppLock.ASK_DELAY_MS + 50);
+            assertNull("the feed was covered", coverOf(main));
+            assertTrue(asked.isEmpty());
+
+            tab.setSelected(true);
+            assertFalse("the Inbox had a frame before the cover", drawn(main));
+            assertNotNull(coverOf(main));
+            assertTrue("the next frame shows the cover", drawn(main));
+            idleFor(AppLock.ASK_DELAY_MS + 50);
+            assertEquals(List.of(main), asked);
+            assertNotNull(find(coverOf(main), "Your Inbox is locked"));
+
+            // Back to the feed without unlocking: the cover goes, and the Inbox still asks.
+            AppLock.onPromptError(BiometricPrompt.BIOMETRIC_ERROR_USER_CANCELED, main);
+            tab.setSelected(false);
+            assertTrue(drawn(main));
+            assertNull("the feed stayed covered", coverOf(main));
+            tab.setSelected(true);
+            drawn(main);
+            assertNotNull(coverOf(main));
+            idleFor(AppLock.ASK_DELAY_MS + 50);
+            assertEquals("the second visit didn't ask", 2, asked.size());
+
+            AppLock.succeeded();
+            assertNull(coverOf(main));
+            tab.setSelected(false);
+            drawn(main);
+            idleFor(30_000);
+            tab.setSelected(true);
+            assertTrue("a return inside the delay asked", drawn(main));
+            assertNull(coverOf(main));
+            tab.setSelected(false);
+            drawn(main);
+            idleFor(Duration.ofMinutes(2).toMillis());
+            tab.setSelected(true);
+            assertFalse("a return past the delay stayed open", drawn(main));
+            assertNotNull(coverOf(main));
+        }
+    }
+
+    @Test public void aChatOpenedInsideTheFeedsScreenAsksAndReadingOnFromTheInboxDoesNot() {
+        inboxOnly("0");
+        try (ActivityController<MainActivity> screen = Robolectric.buildActivity(MainActivity.class).create()) {
+            Activity main = screen.get();
+            TextView tab = mainWithInboxTab(main);
+            screen.start().resume().visible();
+            assertNull(coverOf(main));
+
+            FrameLayout chat = new FrameLayout(main);
+            AppLock.onChatPage(chat);
+            assertTrue("a chat that isn't on screen yet locked the feed", drawn(main));
+            ((ViewGroup) tab.getParent()).addView(chat);
+            assertFalse("the chat had a frame before the cover", drawn(main));
+            assertNotNull(coverOf(main));
+            AppLock.succeeded();
+
+            // Its screen of its own, opened from the unlocked Inbox, is the same visit.
+            tab.setSelected(true);
+            drawn(main);
+            screen.pause();
+            try (ActivityController<ChatShellActivity> shell = Robolectric.buildActivity(ChatShellActivity.class).setup()) {
+                screen.stop();
+                assertNull("a chat opened from the open Inbox asked", coverOf(shell.get()));
+                assertFalse(AppLock.isLocked());
+
+                shell.pause().stop();
+                shell.restart();
+                assertNotNull("a chat left and come back to stayed open", coverOf(shell.get()));
+            }
+        }
+    }
+
+    @Test public void hushfeedSettingsAskSoTheLockCantBeTurnedOffThere() {
+        inboxOnly("0");
+        try (ActivityController<AdPersonalizationActivity> screen =
+                     Robolectric.buildActivity(AdPersonalizationActivity.class).create()) {
+            screen.get().setContentView(new FrameLayout(screen.get()));
+            screen.start();
+            assertNotNull(find(coverOf(screen.get()), "Hushfeed settings are locked"));
+        }
+    }
+
+    /** The feed's own dialogs stay up while the Inbox behind them is still locked. */
+    @Test public void aDialogOverTheFeedStaysWhileTheInboxIsLocked() {
+        inboxOnly("0");
+        try (ActivityController<MainActivity> screen = Robolectric.buildActivity(MainActivity.class).create()) {
+            Activity main = screen.get();
+            TextView tab = mainWithInboxTab(main);
+            screen.start().resume().visible();
+            tab.setSelected(true);
+            drawn(main);
+            assertTrue(AppLock.isLocked());
+            tab.setSelected(false);
+            drawn(main);
+            assertTrue("leaving counted as an unlock", AppLock.isLocked());
+            Dialog dialog = new Dialog(main);
+            dialog.show();
+            assertEquals(View.VISIBLE, dialog.getWindow().getDecorView().getVisibility());
+            dialog.dismiss();
+        }
+    }
+
     @Test public void aPipEntryAfterPauseAlsoCountsTowardTheDelay() {
         try (ActivityController<Screen> screen = Robolectric.buildActivity(Screen.class).setup()) {
             Activity activity = screen.get();
@@ -821,6 +958,12 @@ public class AppLockTest {
     private static View coverOf(Activity activity) {
         View decor = activity.getWindow().peekDecorView();
         return decor instanceof ViewGroup ? AppLock.coverIn((ViewGroup) decor) : null;
+    }
+
+    private static View find(View root, String text) {
+        ArrayList<View> found = new ArrayList<>();
+        root.findViewsWithText(found, text, View.FIND_VIEWS_WITH_TEXT);
+        return found.isEmpty() ? null : found.get(0);
     }
 
     private static void idle() {

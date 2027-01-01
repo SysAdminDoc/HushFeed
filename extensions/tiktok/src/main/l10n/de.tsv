@@ -5122,3 +5122,9 @@ Repeat	Wiederholen
 Stop repeating	Nicht mehr wiederholen
 Repeating %1$s to %2$s	%1$s bis %2$s wird wiederholt
 That video isn't playing anymore	Dieses Video läuft nicht mehr
+Only lock the Inbox	Nur den Posteingang sperren
+The feed opens without asking. The Inbox, chats, notification pages and Hushfeed settings ask for the unlock, and again once you've been away from them for the time above. Calls still ring and can be answered.	Der Feed öffnet sich ohne Abfrage. Posteingang, Chats, Benachrichtigungsseiten und Hushfeed-Einstellungen verlangen das Entsperren, und erneut, sobald du sie für die Zeit oben verlassen hast. Anrufe klingeln weiterhin und lassen sich annehmen.
+Your Inbox is locked	Dein Posteingang ist gesperrt
+Hushfeed settings are locked	Hushfeed-Einstellungen sind gesperrt
+Not now	Nicht jetzt
+That file made App lock cover only the Inbox	Durch diese Datei schützt die App-Sperre nur noch den Posteingang

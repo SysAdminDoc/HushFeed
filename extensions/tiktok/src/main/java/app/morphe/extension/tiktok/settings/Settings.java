@@ -2798,6 +2798,9 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting APP_LOCK = new BooleanSetting("app_lock", FALSE);
     public static final StringSetting APP_LOCK_TIMEOUT =
             new StringSetting("app_lock_timeout", "0", false, Setting.parent(APP_LOCK));
+    /** The feed opens freely and only the Inbox, chats, notification pages and Hushfeed settings ask. */
+    public static final BooleanSetting APP_LOCK_INBOX_ONLY =
+            new BooleanSetting("app_lock_inbox_only", FALSE, false, Setting.parent(APP_LOCK));
     // Feed toolbar controls. The LIVE button shares HIDE_LIVE_ENTRANCE with the overlay hider.
     public static final BooleanSetting HIDE_FEED_FOLLOW_BUTTON =
             new BooleanSetting("hide_feed_follow_button", FALSE, true);
@@ -3292,7 +3295,7 @@ public class Settings extends BaseSettings {
         Setting.keepWhenPaused(HOME_TAB_OPENS_SETTINGS);
         // A lock that Pause turned off would open to anyone who can make the safe-mode file,
         // which any file manager can. The lock stays what the owner set.
-        Setting.keepWhenPaused(APP_LOCK, APP_LOCK_TIMEOUT);
+        Setting.keepWhenPaused(APP_LOCK, APP_LOCK_TIMEOUT, APP_LOCK_INBOX_ONLY);
         // Downloads rewrite TikTok's own save folder and file name with no switch in front, so
         // pausing cannot give TikTok its own back. They keep the reader's choice instead of
         // falling back to Hushfeed's defaults. The README lists them as not paused.

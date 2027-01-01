@@ -49,6 +49,7 @@ Every Hushfeed release, newest first.
 * `No dimming behind glass` in Hushfeed settings > Feed screen keeps the screen behind a glass sheet, menu or dialog as bright as it was, so only the blur sets it apart. It's off by default (#866).
 * `Smoother glass blur` in Hushfeed settings > Feed screen draws the blur in glass bars, buttons and sheets finer, with the colors behind the glass a little stronger. It needs Android 12 or newer and is off by default (#866).
 * `Glass feed tabs` gives the tab names, LIVE and Search each their own piece of glass, in place of one long strip across the top (#866).
+* `Use this date format everywhere` now covers the list of who reposted a video, your Activity, the Friends feed, reviews and every search page, on top of comments, search cards and chat headers. With `Show the time to the second` on, those places get the time too, in a short form (#866).
 * `Glass progress bar` in Hushfeed settings > Playback runs the progress bar through a round strip of glass, with the video blurred behind it on Android 12 and up. It's off by default (#866).
 
 ### Bug Fixes

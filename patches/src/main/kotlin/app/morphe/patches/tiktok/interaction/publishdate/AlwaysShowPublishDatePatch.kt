@@ -51,7 +51,7 @@ private val FORMATTER_CALLS = setOf(
 val alwaysShowPublishDatePatch = bytecodePatch(
     name = "Always show publish date",
     description = "Shows the date a video was posted next to the creator's name, so you can " +
-        "tell how old it is. It can also show the exact time, dates and lengths on profile grids, hide the view counts there, sort the videos a grid has loaded, start your Liked grid at a year or month you pick, or add a drag handle and jump buttons to long grids. Its date options can cover the dates on comments, chats and search results too. On by " +
+        "tell how old it is. It can also show the exact time, dates and lengths on profile grids, hide the view counts there, sort the videos a grid has loaded, start your Liked grid at a year or month you pick, or add a drag handle and jump buttons to long grids. Its date options can cover the dates on comments, reposts, your Activity, chats and search results too. On by " +
         "default. Turn it off in Hushfeed settings > Feed screen.",
     default = true,
 ) {
@@ -96,7 +96,17 @@ val alwaysShowPublishDatePatch = bytecodePatch(
             val site = postTimeSite()
             // Write grid dates the way TikTok does (#546): the extension's stub gets the call
             // this row makes for its own date text. Read before the hook below adds a call.
-            fillTikTokDateStub(tikTokDateWriter())
+            val writer = tikTokDateWriter()
+            fillTikTokDateStub(writer)
+            // Use this date format everywhere (#866): the writers comments, reposts, your
+            // Activity, stories and search get their times from.
+            val writers = mutableClassDefBy(writer.definingClass)
+            val hooked = writers.dateWriters().map { it.name }
+            if (writer.name !in hooked) {
+                throw PatchException("$WHAT: ${writer.name} isn't among TikTok's date writers $hooked.")
+            }
+            writers.methods.filter { it.name in hooked && it.parameterTypes.map(CharSequence::toString) == DATE_WRITER_PARAMETERS }
+                .forEach { it.hookWrittenDate() }
             addInstructions(
                 site.insertAt,
                 """
@@ -140,8 +150,6 @@ val alwaysShowPublishDatePatch = bytecodePatch(
 
 private fun Instruction.calls(owner: String, name: String) =
     getReference<MethodReference>()?.let { it.definingClass == owner && it.name == name } == true
-
-private val DATE_WRITER_PARAMETERS = listOf("J", "Landroid/content/Context;")
 
 /**
  * The static writer the creator's row hands its post time in milliseconds and the app to, for

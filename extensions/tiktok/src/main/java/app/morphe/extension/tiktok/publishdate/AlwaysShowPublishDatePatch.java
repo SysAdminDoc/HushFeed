@@ -88,17 +88,20 @@ public final class AlwaysShowPublishDatePatch {
             if (context != null && StoryShareSave.isStory(item)) {
                 return storyTime(context, seconds, now);
             }
-            // Without a context the language's own clock stands.
-            boolean hour24 = context != null
-                    ? android.text.format.DateFormat.is24HourFormat(context)
-                    : ((SimpleDateFormat) DateFormat.getTimeInstance(DateFormat.LONG)).toPattern().indexOf('H') >= 0;
-            return exactTime(seconds, Locale.getDefault(), TimeZone.getDefault(), hour24,
+            return exactTime(seconds, Locale.getDefault(), TimeZone.getDefault(), hour24(context),
                     Settings.PUBLISH_DATE_TIME_ZONE.get(), Settings.PUBLISH_DATE_SHORT_DATE.get(),
                     Settings.PUBLISH_DATE_DAY_FIRST.get());
         } catch (Throwable ex) {
             Logger.printException(() -> "Could not write the exact posting time", ex);
             return original;
         }
+    }
+
+    /** Whether the phone writes 24 hour times. Without a context the language's own clock stands. */
+    private static boolean hour24(Context context) {
+        return context != null
+                ? android.text.format.DateFormat.is24HourFormat(context)
+                : ((SimpleDateFormat) DateFormat.getTimeInstance(DateFormat.LONG)).toPattern().indexOf('H') >= 0;
     }
 
     /**
@@ -222,6 +225,45 @@ public final class AlwaysShowPublishDatePatch {
     }
 
     /**
+     * Called where TikTok's own date writers hand back the text for a time in milliseconds (#866).
+     * Comments, the list of who reposted, your Activity, stories, the Friends feed, reviews and
+     * search all get their time from those few writers, so Use this date format everywhere reaches
+     * them here. An age under a day ("2h ago") stays: it says more than today's date would, and
+     * it's what a story's row is about. With Show the time to the second on it's the time as well.
+     */
+    public static String writtenDate(String original, long millis) {
+        if (original == null || original.trim().isEmpty() || TIKTOKS_OWN.get() != null || !everywhere()) {
+            return original;
+        }
+        try {
+            long seconds = millis >= MILLISECONDS_FROM ? millis / 1000 : millis;
+            long now = System.currentTimeMillis();
+            if (!plausible(seconds, now)) return original;
+            if (!Settings.PUBLISH_DATE_EXACT_TIME.get() && now / 1000 - seconds < DAY_SECONDS) return original;
+            return everywhereText(original, seconds);
+        } catch (Throwable ex) {
+            Logger.printException(() -> "Could not write a date TikTok's way", ex);
+            return original;
+        }
+    }
+
+    private static final long DAY_SECONDS = 86_400L;
+
+    /** Set on a thread asking TikTok's writer for its own text, which nothing here changes then. */
+    private static final ThreadLocal<Boolean> TIKTOKS_OWN = new ThreadLocal<>();
+
+    /**
+     * The text for something made at {@code seconds} away from the creator's row: the date rows'
+     * date, or with Show the time to the second on the short date and the time, without the zone.
+     * Those places are narrow, and the zone is the same all over the phone.
+     */
+    private static String everywhereText(String original, long seconds) {
+        if (!Settings.PUBLISH_DATE_EXACT_TIME.get()) return dateRowsAt(original, seconds);
+        return exactTime(seconds, Locale.getDefault(), TimeZone.getDefault(), hour24(Utils.getContext()),
+                false, true, Settings.PUBLISH_DATE_DAY_FIRST.get());
+    }
+
+    /**
      * A comment's time (#536) with the date rows on it, from the comment's createTime (Unix
      * seconds, or milliseconds from an older model), while Use this date format everywhere is on.
      * Otherwise, or with no plausible time, TikTok's text as it came.
@@ -231,7 +273,7 @@ public final class AlwaysShowPublishDatePatch {
         try {
             long seconds = createTime >= MILLISECONDS_FROM ? createTime / 1000 : createTime;
             if (!plausible(seconds, System.currentTimeMillis())) return original;
-            return dateRowsAt(original, seconds);
+            return everywhereText(original, seconds);
         } catch (Throwable ex) {
             Logger.printException(() -> "Could not write a comment's date", ex);
             return original;
@@ -255,7 +297,12 @@ public final class AlwaysShowPublishDatePatch {
      */
     public static CharSequence searchCardDate(String original, Object aweme) {
         try {
-            String date = everywhere() && original != null ? dateRows(original, aweme) : original;
+            String date = original;
+            if (original != null && everywhere()) {
+                long seconds = postedAt(aweme, System.currentTimeMillis());
+                date = seconds > 0 && !original.trim().isEmpty() ? everywhereText(original, seconds)
+                        : dateRows(original, aweme);
+            }
             Context context = Utils.getContext();
             if (context != null && (date == null || date.trim().isEmpty())) {
                 date = missingDate(context, aweme, false);
@@ -474,7 +521,13 @@ public final class AlwaysShowPublishDatePatch {
             if (seconds <= 0) return null;
             Context context = Utils.getContext();
             if (Settings.PUBLISH_DATE_GRID_LIKE_TIKTOK.get()) {
-                String tiktok = tiktokDates.write(seconds * 1000L, context);
+                String tiktok;
+                TIKTOKS_OWN.set(Boolean.TRUE);
+                try {
+                    tiktok = tiktokDates.write(seconds * 1000L, context);
+                } finally {
+                    TIKTOKS_OWN.remove();
+                }
                 if (tiktok != null && !tiktok.trim().isEmpty()) return dateRowsAt(tiktok.trim(), seconds);
             }
             return shortDate(context, seconds, now);

@@ -10,9 +10,12 @@ import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.patches.tiktok.shared.callThroughLocals
 import app.morphe.patches.tiktok.shared.objectIn
+import app.morphe.patches.tiktok.shared.wideIn
 import app.morphe.util.ControlFlow
 import app.morphe.util.addInstructions
+import app.morphe.util.addInstructionsAtControlFlowLabel
 import app.morphe.util.getReference
+import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.ClassDef
 import com.android.tools.smali.dexlib2.iface.Method
@@ -141,6 +144,60 @@ internal fun ClassDef.describesChatDate(): Boolean {
         .flatMap { method -> method.implementation?.instructions?.toList().orEmpty() }
         .mapNotNull { it.getReference<StringReference>()?.string }
     return strings.any { it.startsWith(CHAT_DATE_ITEM_NAME) } && CHAT_DATE_CREATED_AT in strings
+}
+
+/** What TikTok puts in front of the time in an Inbox row, where the row's own text comes first. */
+private const val ROW_TIME_SEPARATOR = " \u00B7 "
+
+/** A writer's parameters: the time in milliseconds, and the app for its words. */
+internal val DATE_WRITER_PARAMETERS = listOf("J", "Landroid/content/Context;")
+
+/**
+ * TikTok's writers of a time as text (#866), all in the class the creator's row takes its own
+ * from: static, a time in milliseconds and a Context in, "2d ago" or "10-07" out, measured against
+ * the phone's clock. The class also holds a helper that takes an age, which never reads the clock,
+ * and the two that write " · 2h" on the Inbox's rows, where a full date would push the row's own
+ * text out. Neither kind counts.
+ */
+internal fun ClassDef.dateWriters(): List<Method> = methods.filter { method ->
+    val code = method.implementation?.instructions?.toList() ?: return@filter false
+    AccessFlags.STATIC.isSet(method.accessFlags) && method.returnType == STRING_TYPE &&
+        method.parameterTypes.map(CharSequence::toString) == DATE_WRITER_PARAMETERS &&
+        code.any { it.readsTheClock() } &&
+        code.none { it.getReference<StringReference>()?.string == ROW_TIME_SEPARATOR }
+}
+
+private fun Instruction.readsTheClock() = getReference<MethodReference>()?.let {
+    (it.definingClass == "Ljava/util/Calendar;" && it.name == "getInstance") ||
+        (it.definingClass == "Ljava/lang/System;" && it.name == "currentTimeMillis")
+} == true
+
+/** Every text one of [dateWriters] returns goes through the extension with the time it was written for. */
+internal fun MutableMethod.hookWrittenDate() {
+    val instructions = implementation!!.instructions.toList()
+    val time = implementation!!.registerCount - 3
+    if (instructions.any { it.overwrites(time) || it.overwrites(time + 1) }) {
+        throw PatchException("$EVERYWHERE: $name no longer keeps the time it was given")
+    }
+    val returns = instructions.indices.filter { instructions[it].opcode == Opcode.RETURN_OBJECT }
+    if (returns.isEmpty()) throw PatchException("$EVERYWHERE: $name returns no text")
+    returns.asReversed().forEach { at ->
+        val text = (instructions[at] as OneRegisterInstruction).registerA
+        val call = callThroughLocals(
+            EVERYWHERE,
+            "invoke-static",
+            "$DATES_EXTENSION->writtenDate(${STRING_TYPE}J)$STRING_TYPE",
+            objectIn("v$text"),
+            wideIn("p0"),
+        )
+        addInstructionsAtControlFlowLabel(
+            at,
+            """
+                $call
+                move-result-object v$text
+            """,
+        )
+    }
 }
 
 private fun Method.refuseBranchesOnto(index: Int, what: String) {

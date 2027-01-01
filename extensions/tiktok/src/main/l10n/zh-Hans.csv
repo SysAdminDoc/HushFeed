@@ -3131,7 +3131,7 @@ Fade the controls out,淡出控件
 Date instead of age,显示日期而非时长
 "Recent videos show the date they were posted by the creator's name, like 10-12, in place of an age like 2d ago. Day before month and Write the month as a word change it the same way.",新视频在创作者名字旁显示发布日期，如 10-12，而不是像 2天前 这样的时长。日在月前 和 用文字写月份 也会以同样方式改变它.
 Use this date format everywhere,在所有地方使用此日期格式
-"Writes the dates on comments, the date headers in chats and the dates on search results the way the three rows above write the date by the creator's name.",评论的日期、聊天中的日期标题和搜索结果中的日期，都按上面三行写创作者名字旁日期的方式来写.
+"Writes the dates on comments, reposts, your Activity, search results and chat headers the way the rows above write the date by the creator's name. Show the time to the second adds the time there too.",评论、转发、动态、搜索结果和聊天标题里的日期，都按上面几行写创作者名字旁日期的方式来写。开启“将时间显示到秒”后，这些地方也会加上时间.
 Keep your place in chats,保持聊天中的位置
 A chat you've scrolled up in stays where you were when you come back from a video or send a reply. Sending a regular message or tapping the down arrow still takes you to the newest.,在聊天中向上滚动后，从视频返回或发送回复时会停留在原处。发送普通消息或点按向下箭头仍会跳到最新消息.
 Fill wide videos too,宽视频也铺满

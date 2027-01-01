@@ -134,4 +134,53 @@ class DatesEverywhereAnchorsTest {
             assertEquals("$version", emptyList<BridgeTypeFlow.Problem>(), BridgeTypeFlow.check(method))
         }
     }
+
+    @Test
+    fun `the writers behind comments, reposts, Activity and search hand their text over`() {
+        Fixtures.forEachDeclared { apk ->
+            val version = Fixtures.versionOf(apk)
+            val classes = classesOf(apk)
+            val row = classes.flatMap { cls -> cls.methods.filter { VideoAuthorInfoStateFingerprint.takes(it, cls) } }
+                .single().tikTokDateWriter()
+            val writers = classes.single { it.type == row.definingClass }.dateWriters()
+            val names = writers.map { it.name }
+            assertTrue("$version: the creator's row takes its time from ${row.name}, not in $names", row.name in names)
+
+            // The screens named in the switch's description, by the class that draws each.
+            for ((screen, type) in listOf(
+                "a comment" to "Lcom/ss/android/ugc/aweme/commentv2/commentlist/powercell/BaseCommentCell;",
+                "who reposted" to "Lcom/ss/android/ugc/aweme/comment/bubble/cell/ReactionBubbleDescriptionCell;",
+                "your Activity" to "Lcom/ss/android/ugc/aweme/notification/v2/cell/BaseTemplateNotificationCell;",
+                "a search card" to SEARCH_CARD_TIME,
+            )) {
+                val asked = classes.filter { it.type == type }.flatMap { cls -> cls.methods.toList() }
+                    .flatMap { it.implementation?.instructions?.toList().orEmpty() }
+                    .mapNotNull { it.getReference<MethodReference>() }
+                    .filter { it.definingClass == row.definingClass }.map { it.name }
+                assertTrue("$version: $screen asks $asked, hooked are $names", asked.any { it in names })
+            }
+
+            for (stock in writers) {
+                val method = MutableMethod(stock)
+                val time = stock.implementation!!.registerCount - 3
+                method.hookWrittenDate()
+                val after = method.implementation!!.instructions.toList()
+                val returns = after.indices.filter { after[it].opcode == Opcode.RETURN_OBJECT }
+                assertEquals("$version: ${stock.name}'s returns",
+                    stock.implementation!!.instructions.count { it.opcode == Opcode.RETURN_OBJECT }, returns.size)
+                for (at in returns) {
+                    val text = (after[at] as OneRegisterInstruction).registerA
+                    assertEquals("Lapp/morphe/extension/tiktok/publishdate/AlwaysShowPublishDatePatch;->writtenDate" +
+                        "(Ljava/lang/String;J)Ljava/lang/String;", after[at - 2].getReference<MethodReference>().toString())
+                    val call = after[at - 2] as FiveRegisterInstruction
+                    assertEquals("$version: ${stock.name}", listOf(text, time, time + 1),
+                        listOf(call.registerC, call.registerD, call.registerE))
+                    assertEquals(text, (after[at - 1] as OneRegisterInstruction).registerA)
+                    assertFalse("$version: ${stock.name} jumps past the hook",
+                        branchedOnto(method, at) || branchedOnto(method, at - 1))
+                }
+                assertEquals("$version: ${stock.name}", emptyList<BridgeTypeFlow.Problem>(), BridgeTypeFlow.check(method))
+            }
+        }
+    }
 }

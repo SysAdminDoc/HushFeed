@@ -5,6 +5,10 @@
 package app.morphe.extension.tiktok.publishdate;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotEquals;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
 
 import com.ss.android.ugc.aweme.feed.model.Aweme;
 
@@ -102,6 +106,7 @@ public class DatesEverywhereTest {
         Settings.PUBLISH_DATE_MONTH_NAME.resetToDefault();
         Settings.PUBLISH_DATE_INSTEAD_OF_AGE.resetToDefault();
         Settings.PUBLISH_DATE_EVERYWHERE.resetToDefault();
+        Settings.PUBLISH_DATE_EXACT_TIME.resetToDefault();
     }
 
     private static String utc(String pattern, long millis) {
@@ -162,6 +167,77 @@ public class DatesEverywhereTest {
         // No time on the comment, or one from before TikTok: TikTok's text.
         assertEquals("2d ago", AlwaysShowPublishDatePatch.commentTime("2d ago", 0));
         assertEquals("2d ago", AlwaysShowPublishDatePatch.commentTime("2d ago", 1_000L));
+    }
+
+    /** #866: what TikTok's own writers hand back, for reposts, your Activity, stories and the rest. */
+    @Test
+    public void everyDateTikTokWritesFollowsTheDateRows() {
+        long millis = POSTED * 1000L;
+        Settings.PUBLISH_DATE_DAY_FIRST.save(true);
+        assertEquals("the switch is off", "2025-10-07", AlwaysShowPublishDatePatch.writtenDate("2025-10-07", millis));
+
+        Settings.PUBLISH_DATE_EVERYWHERE.save(true);
+        assertEquals("07.10.25", AlwaysShowPublishDatePatch.writtenDate("2025-10-07", millis));
+        // A hook that dates the same text again, like a comment's, changes nothing.
+        assertEquals("07.10.25", AlwaysShowPublishDatePatch.commentTime("07.10.25", POSTED));
+
+        Settings.PUBLISH_DATE_INSTEAD_OF_AGE.save(true);
+        long now = System.currentTimeMillis();
+        long twoDaysAgo = now - 2 * 86_400_000L;
+        boolean sameYear = utc("yyyy", now).equals(utc("yyyy", twoDaysAgo));
+        assertEquals(utc(sameYear ? "dd.MM" : "dd.MM.yy", twoDaysAgo),
+                AlwaysShowPublishDatePatch.writtenDate("2d ago", twoDaysAgo));
+        assertEquals("a story from two hours ago keeps its hours", "2h ago",
+                AlwaysShowPublishDatePatch.writtenDate("2h ago", now - 2 * 3_600_000L));
+        assertEquals("", AlwaysShowPublishDatePatch.writtenDate("", millis));
+        assertNull(AlwaysShowPublishDatePatch.writtenDate(null, millis));
+        // The helper that writes an age is handed the age, not a time.
+        assertEquals("2h ago", AlwaysShowPublishDatePatch.writtenDate("2h ago", 7_200_000L));
+    }
+
+    @Test
+    public void theTimeToTheSecondReachesThoseDatesInItsShortForm() {
+        Settings.PUBLISH_DATE_EVERYWHERE.save(true);
+        Settings.PUBLISH_DATE_EXACT_TIME.save(true);
+        long millis = POSTED * 1000L;
+        String date = utc("M/d/yy", millis);
+        String minutes = utc(":mm:ss", millis);
+
+        String written = AlwaysShowPublishDatePatch.writtenDate("2025-10-07", millis);
+        assertTrue(written, written.startsWith(date) && written.contains(minutes));
+        assertFalse("no zone in a narrow row: " + written, written.contains("UTC") || written.contains("GMT"));
+        assertEquals("a comment reads the same", written, AlwaysShowPublishDatePatch.commentTime(written, POSTED));
+        assertEquals("and a search card", written,
+                AlwaysShowPublishDatePatch.searchCardDate("2025-10-7", new Card(POSTED)));
+
+        Settings.PUBLISH_DATE_DAY_FIRST.save(true);
+        written = AlwaysShowPublishDatePatch.writtenDate("2025-10-07", millis);
+        assertTrue(written, written.startsWith(utc("dd.MM.yy", millis)) && written.contains(minutes));
+
+        long justNow = System.currentTimeMillis() - 2 * 3_600_000L;
+        written = AlwaysShowPublishDatePatch.writtenDate("2h ago", justNow);
+        assertTrue("a fresh one gets the time too: " + written, written.contains(utc(":mm:ss", justNow)));
+    }
+
+    /** Write grid dates the way TikTok does asks TikTok's writer itself, and a cell has no room for the time. */
+    @Test
+    public void aGridCellStillGetsTikToksShortText() {
+        Settings.PUBLISH_DATE_EVERYWHERE.save(true);
+        Settings.PUBLISH_DATE_EXACT_TIME.save(true);
+        Settings.PUBLISH_DATE_ON_GRID.save(true);
+        Settings.PUBLISH_DATE_GRID_LIKE_TIKTOK.save(true);
+        AlwaysShowPublishDatePatch.DateWriter stock = AlwaysShowPublishDatePatch.tiktokDates;
+        AlwaysShowPublishDatePatch.tiktokDates =
+                (millis, context) -> AlwaysShowPublishDatePatch.writtenDate("2025-10-07", millis);
+        try {
+            assertEquals("2025-10-07", AlwaysShowPublishDatePatch.gridDate(new Card(POSTED)));
+            String elsewhere = AlwaysShowPublishDatePatch.writtenDate("2025-10-07", POSTED * 1000L);
+            assertNotEquals("the next text is dated again", "2025-10-07", elsewhere);
+        } finally {
+            AlwaysShowPublishDatePatch.tiktokDates = stock;
+            Settings.PUBLISH_DATE_ON_GRID.resetToDefault();
+            Settings.PUBLISH_DATE_GRID_LIKE_TIKTOK.resetToDefault();
+        }
     }
 
     @Test

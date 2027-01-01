@@ -77,7 +77,7 @@ final class InlineVideoDetails extends MetricAffectingSpan {
     }
 
     static void bind(TextView date, Object video, boolean story) {
-        boolean force = SettingsStatus.alwaysShowPublishDateEnabled && Settings.ALWAYS_SHOW_PUBLISH_DATE.get();
+        boolean force = AlwaysShowPublishDatePatch.addsMissingDates();
         int style = style();
         if (date != null && date == last.get() && date.getText() == written
                 && date.getVisibility() == View.VISIBLE && item.get() == video

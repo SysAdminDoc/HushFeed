@@ -1305,6 +1305,40 @@ public class AuthorRegionTest {
         }
     }
 
+    /** Hide the publish date (#784) took TikTok's date off the row, and the fallback put one back. */
+    @Test public void aHiddenPublishDateIsNotFilledBackIn() throws Exception {
+        boolean dates = SettingsStatus.alwaysShowPublishDateEnabled;
+        SettingsStatus.alwaysShowPublishDateEnabled = true;
+        Settings.ALWAYS_SHOW_PUBLISH_DATE.save(true);
+        try (var owner = Robolectric.buildActivity(DetailActivity.class).setup().visible()) {
+            Activity activity = owner.get();
+            Utils.setContext(activity);
+            FrameLayout container = new FrameLayout(activity);
+            LinearLayout row = feedRow("Sam");
+            container.addView(row);
+            activity.setContentView(container);
+            TextView date = (TextView) row.getChildAt(1);
+            date.setText("");
+            date.setVisibility(View.GONE);
+            AuthorRegion.install(activity);
+            RowComponent component = new RowComponent(container);
+            AuthorRegion.onRowBound(component, new Params(new BoundVideo("jp", false)));
+            Shadows.shadowOf(Looper.getMainLooper()).idle();
+            assertEquals(View.VISIBLE, date.getVisibility());
+
+            Settings.HIDE_PUBLISH_DATE.save(true);
+            AuthorRegion.onRowBound(component, new Params(new BoundVideo("gb", false)));
+            Shadows.shadowOf(Looper.getMainLooper()).idle();
+            assertEquals(View.GONE, date.getVisibility());
+            assertEquals("", date.getText().toString());
+        } finally {
+            SettingsStatus.alwaysShowPublishDateEnabled = dates;
+            Settings.ALWAYS_SHOW_PUBLISH_DATE.resetToDefault();
+            Settings.HIDE_PUBLISH_DATE.resetToDefault();
+            AuthorRegion.restore();
+        }
+    }
+
     @Test public void aSearchCardUsesItsOwnCountryAndDateRatherThanTheLastPlayingVideo() {
         boolean dates = SettingsStatus.alwaysShowPublishDateEnabled;
         SettingsStatus.alwaysShowPublishDateEnabled = true;

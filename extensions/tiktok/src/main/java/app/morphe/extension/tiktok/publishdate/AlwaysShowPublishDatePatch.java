@@ -280,9 +280,15 @@ public final class AlwaysShowPublishDatePatch {
         }
     }
 
+    /** Whether a row TikTok left without a date gets one. Not while Hide the publish date is what left it out. */
+    public static boolean addsMissingDates() {
+        return SettingsStatus.alwaysShowPublishDateEnabled
+                && Settings.ALWAYS_SHOW_PUBLISH_DATE.get() && !Settings.HIDE_PUBLISH_DATE.get();
+    }
+
     /** Use the bound video's own posting time when TikTok skipped the time label. */
     public static String missingDate(Context context, Object item, boolean story) {
-        if (!SettingsStatus.alwaysShowPublishDateEnabled || !Settings.ALWAYS_SHOW_PUBLISH_DATE.get()) return null;
+        if (!addsMissingDates()) return null;
         long now = System.currentTimeMillis();
         long seconds = postedAt(item, now);
         if (seconds <= 0) return null;

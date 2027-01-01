@@ -23,8 +23,9 @@ import app.morphe.extension.shared.diagnostics.HookStatus;
 import app.morphe.extension.tiktok.settings.Settings;
 
 /**
- * Cells in the menu your profile's top right button opens (#194). Balance is the one that shows
- * your coins and gift earnings, and the TikTok Minis entry has a second cell of app icons (#230).
+ * Cells in the menu your profile's top right button opens (#194, #877). {@link ProfileMenuRows}
+ * lists them with their switches. Balance is the one that shows your coins and gift earnings, and
+ * the TikTok Minis entry has a second cell of app icons (#230).
  *
  * <p>TikTok asks one method about each cell by its id while it builds that menu, and leaves a cell
  * out when the answer is no. The patch puts {@link #hide} in front of that question, so a hidden
@@ -35,11 +36,6 @@ import app.morphe.extension.tiktok.settings.Settings;
 public final class ProfileMenuCells {
     /** The Balance cell's id, the same on every build that has the cell. */
     static final String BALANCE = "content_section_cell_balance";
-    /**
-     * Balance's row in the sheet the same button opens on some accounts: TikTok's own id for it
-     * (SemiPopBalanceProtocol on 48.4.2).
-     */
-    static final String SEMI_POP_BALANCE = "settings_semi_pop_up_balance";
     /**
      * The ids of the newer menu's sections and cells, and of the sheet's rows, start with these.
      * Only those are matched by the page they open, so the profile header is never touched.
@@ -196,9 +192,27 @@ public final class ProfileMenuCells {
      * route to it passes.
      */
     public static boolean hideMinisCard() {
-        boolean hide = Settings.HIDE_PROFILE_MENU_MINIS_ICONS.get();
+        boolean hide = minisIconsHidden();
         HookStatus.bound("profile menu minis icons", hide ? "card view left out" : "card view made");
         return hide;
+    }
+
+    /** The icons go by their own switch, or along with the TikTok Minis row they sit under. */
+    private static boolean minisIconsHidden() {
+        ProfileMenuRows.Row icons = ProfileMenuRows.of(MINIS_ICONS);
+        return icons != null && icons.hidden();
+    }
+
+    /**
+     * The view of that Minis section (#775), as TikTok starts to fill it. Its title is the TikTok
+     * Minis row on those accounts, and no list asks about it, so with that row hidden the section
+     * closes here, and its slot once it's in the menu.
+     */
+    public static void minisSectionView(View view) {
+        if (view == null || !Settings.HIDE_PROFILE_MENU_MINIS.get()) return;
+        view.setVisibility(View.GONE);
+        view.post(() -> slotOf(view).setVisibility(View.GONE));
+        HookStatus.bound("profile menu rows", "minis section left out");
     }
 
     /**
@@ -209,21 +223,19 @@ public final class ProfileMenuCells {
      */
     public static Object minisSection(Object data) {
         if (data == null) return null;
-        boolean hide = Settings.HIDE_PROFILE_MENU_MINIS_ICONS.get();
+        boolean hide = minisIconsHidden();
         HookStatus.bound("profile menu minis icons", hide ? "section icons left out" : "section icons drawn");
         return hide ? null : data;
     }
 
     /** Whether a switch hides the cell with this id. */
     private static boolean hidden(String cell) {
-        boolean hide = false;
-        if (BALANCE.equals(cell) || SEMI_POP_BALANCE.equals(cell)) {
-            hide = Settings.HIDE_PROFILE_MENU_BALANCE.get();
-            HookStatus.bound("profile menu balance", hide ? "cell hidden" : "cell left");
-        } else if (MINIS_ICONS.equals(cell)) {
-            hide = Settings.HIDE_PROFILE_MENU_MINIS_ICONS.get();
-            HookStatus.bound("profile menu minis icons", hide ? "cell hidden" : "cell left");
-        }
+        ProfileMenuRows.Row row = ProfileMenuRows.of(cell);
+        if (row == null) return false;
+        boolean hide = row.hidden();
+        HookStatus.bound(row.setting == Settings.HIDE_PROFILE_MENU_BALANCE ? "profile menu balance"
+                : row.setting == Settings.HIDE_PROFILE_MENU_MINIS_ICONS ? "profile menu minis icons"
+                : "profile menu rows", hide ? "cell hidden" : "cell left");
         return hide;
     }
 
@@ -246,9 +258,7 @@ public final class ProfileMenuCells {
         try {
             if (components == null || components.isEmpty()) return components;
             logIds(components);
-            if (!Settings.HIDE_PROFILE_MENU_BALANCE.get() && !Settings.HIDE_PROFILE_MENU_MINIS_ICONS.get()) {
-                return components;
-            }
+            if (!ProfileMenuRows.anyHidden()) return components;
             List kept = null;
             for (int i = 0; i < components.size(); i++) {
                 Object item = components.get(i);

@@ -260,6 +260,15 @@ internal fun MutableMethod.leaveOutMinisSectionIcons(patch: String) {
     )
 }
 
+/**
+ * Hands the Minis section's view (p1) to the extension as TikTok starts to fill it (#877), so the
+ * section closes, title and all, with the TikTok Minis row hidden. No list asks about that title.
+ */
+internal fun MutableMethod.watchMinisSection() = addInstruction(
+    0,
+    "invoke-static/range { p1 .. p1 }, $PROFILE_MENU_CELLS->minisSectionView(Landroid/view/View;)V",
+)
+
 /** With Hide the TikTok Minis icons on, the card's view is null, the answer for a cell with no card. */
 internal fun MutableMethod.leaveOutMinisCard(patch: String) = guardAtEntry(
     patch,

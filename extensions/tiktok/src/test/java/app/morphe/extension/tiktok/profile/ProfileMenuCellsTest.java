@@ -44,14 +44,14 @@ import org.robolectric.Shadows;
 import org.robolectric.annotation.Config;
 
 /**
- * Hide Balance in the profile menu (#194). The patch asks {@link ProfileMenuCells#hide} about each
- * cell of the menu your profile's top right button opens, by id. The switch starts off, hides the
- * Balance cell and nothing else, and leaves TikTok's menu alone while Hushfeed is paused.
+ * Hide rows in the profile menu (#194, #877). The patch asks {@link ProfileMenuCells#hide} about
+ * each cell of the menu your profile's top right button opens, by id. Each row's switch starts
+ * off, hides that row and nothing else, and leaves TikTok's menu alone while Hushfeed is paused.
  */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 28)
 public class ProfileMenuCellsTest {
-    private static final String TITLE = "Hide Balance in the profile menu";
+    private static final String TITLE = "Hide rows in the profile menu";
 
     @Rule public final SettingsContextRule settingsContext = new SettingsContextRule();
 
@@ -65,8 +65,7 @@ public class ProfileMenuCellsTest {
     @After public void tearDown() {
         PausedProcess.set(false);
         Utils.setContext(RuntimeEnvironment.getApplication());
-        Settings.HIDE_PROFILE_MENU_BALANCE.resetToDefault();
-        Settings.HIDE_PROFILE_MENU_MINIS_ICONS.resetToDefault();
+        for (ProfileMenuRows.Row row : ProfileMenuRows.ALL) row.setting.resetToDefault();
         SettingsStatus.profileShortcutsEnabled = false;
         SettingsStatus.profileMenuCellsEnabled = false;
         HookStatus.clear();
@@ -166,23 +165,30 @@ public class ProfileMenuCellsTest {
         assertSame("turned back off, the icons are back", data, ProfileMenuCells.minisSection(data));
     }
 
-    @Test public void theMinisIconsRowSitsBesideBalanceAndNamesTheEntryItKeeps() {
-        try (var controller = Robolectric.buildActivity(TestActivity.class).setup()) {
-            var activity = controller.get();
-            Utils.setContext(activity);
-            SettingsStatus.profileShortcutsEnabled = true;
-            SettingsStatus.profileMenuCellsEnabled = true;
-            Preference row = build(activity).findPreference(Settings.HIDE_PROFILE_MENU_MINIS_ICONS.key);
-            assertNotNull(row);
-            assertEquals("Hide the TikTok Minis icons in the profile menu", String.valueOf(row.getTitle()));
-            String summary = String.valueOf(row.getSummary());
-            assertTrue(summary, summary.contains("TikTok Minis entry") && summary.contains("icons"));
-            assertFalse("no restart is asked for", summary.contains("Restart TikTok"));
+    /** #877: TikTok Studio, Your QR code and the rest, in the old menu, the newer one and the sheet. */
+    @Test public void aPickedRowLeavesEveryMenuAndItsNeighborsStay() {
+        Settings.HIDE_PROFILE_MENU_STUDIO.save(true);
+        Settings.HIDE_PROFILE_MENU_QR_CODE.save(true);
+        assertTrue(ProfileMenuCells.hide("content_section_cell_creator_studio"));
+        assertTrue(ProfileMenuCells.hide("settings_semi_pop_up_creator_studio"));
+        assertTrue(ProfileMenuCells.hide("content_section_cell_my_qr_code"));
+        assertFalse(ProfileMenuCells.hide("content_section_cell_offline_videos"));
+        assertFalse("a row TikTok adds later stays", ProfileMenuCells.hide("content_section_cell_something_new"));
 
-            SettingsStatus.profileMenuCellsEnabled = false;
-            assertNull("the row showed on a build where the menu wasn't hooked",
-                    build(activity).findPreference(Settings.HIDE_PROFILE_MENU_MINIS_ICONS.key));
-        }
+        ProfileComponents studio = node("content_section_cell_creator_studio");
+        ProfileComponents offline = node("content_section_cell_offline_videos");
+        assertEquals(List.of(offline), ProfileMenuCells.components(Arrays.asList(studio, offline)));
+
+        // The Minis icons sit under the TikTok Minis row, so they go with it.
+        assertFalse(ProfileMenuCells.hideMinisCard());
+        Settings.HIDE_PROFILE_MENU_MINIS.save(true);
+        assertTrue(ProfileMenuCells.hide("content_section_cell_tiktok_minis"));
+        assertTrue(ProfileMenuCells.hideMinisCard());
+
+        // With every row picked, the way to TikTok's settings is still there.
+        for (ProfileMenuRows.Row row : ProfileMenuRows.ALL) row.setting.save(true);
+        assertFalse(ProfileMenuCells.hide("content_section_cell_settings_and_privacy"));
+        assertFalse(ProfileMenuCells.hide("settings_semi_pop_up_settings_and_privacy"));
     }
 
     /**
@@ -442,7 +448,7 @@ public class ProfileMenuCellsTest {
         assertEquals(List.of(activity), ProfileMenuCells.components(mixed.components));
 
         // The sheet some accounts get names its Balance row by TikTok's own id.
-        ProfileComponents sheetBalance = node(ProfileMenuCells.SEMI_POP_BALANCE);
+        ProfileComponents sheetBalance = node("settings_semi_pop_up_balance");
         ProfileComponents sheetSettings = node("settings_semi_pop_up_settings_and_privacy");
         assertEquals(List.of(sheetSettings),
                 ProfileMenuCells.components(new ArrayList<>(List.of(sheetBalance, sheetSettings))));
@@ -479,22 +485,22 @@ public class ProfileMenuCellsTest {
         assertTrue(ProfileMenuCells.hide(ProfileMenuCells.BALANCE));
     }
 
-    @Test public void theRowIsOnTheAppPageOnlyWhereTheMenuWasHooked() {
+    @Test public void theChecklistIsOnTheAppPageOnlyWhereTheMenuWasHooked() {
         try (var controller = Robolectric.buildActivity(TestActivity.class).setup()) {
             var activity = controller.get();
             Utils.setContext(activity);
 
             SettingsStatus.profileShortcutsEnabled = true;
             assertNull("the row showed on a build where the menu wasn't hooked",
-                    build(activity).findPreference(Settings.HIDE_PROFILE_MENU_BALANCE.key));
+                    build(activity).findPreference("profile_menu_rows"));
 
             SettingsStatus.profileMenuCellsEnabled = true;
-            assertTrue(ExtensionPreferenceCategory.isAvailable());
-            Preference row = build(activity).findPreference(Settings.HIDE_PROFILE_MENU_BALANCE.key);
+            Settings.HIDE_PROFILE_MENU_BALANCE.save(true);
+            Preference row = build(activity).findPreference("profile_menu_rows");
             assertNotNull(row);
             assertEquals(TITLE, String.valueOf(row.getTitle()));
             String summary = String.valueOf(row.getSummary());
-            assertTrue(summary, summary.contains("Balance") && summary.contains("coins"));
+            assertTrue("a choice made with the old switch is lost: " + summary, summary.endsWith("Hidden: Balance"));
             assertFalse("no restart is asked for", summary.contains("Restart TikTok"));
         }
     }

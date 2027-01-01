@@ -680,6 +680,27 @@
       "hide_profile_menu_balance",
       "hide_coin_purchases",
       "hide_profile_menu_minis_icons",
+      "hide_profile_menu_studio",
+      "hide_profile_menu_activity",
+      "hide_profile_menu_offline",
+      "hide_profile_menu_qr_code",
+      "hide_profile_menu_watch_history",
+      "hide_profile_menu_minis",
+      "hide_profile_menu_orders",
+      "hide_profile_menu_shop",
+      "hide_profile_menu_seller",
+      "hide_profile_menu_showcase",
+      "hide_profile_menu_business",
+      "hide_profile_menu_promote",
+      "hide_profile_menu_leads",
+      "hide_profile_menu_go",
+      "hide_profile_menu_live",
+      "hide_profile_menu_supporting",
+      "hide_profile_menu_music",
+      "hide_profile_menu_purchases",
+      "hide_profile_menu_bulletin",
+      "hide_profile_menu_credits",
+      "hide_profile_menu_transparency",
       "hidden_profile_shortcuts",
       "keep_profile_watch_history",
       "keep_profile_search_history",
@@ -4591,15 +4612,141 @@
       "type": "boolean",
       "default": false
     },
+    "hide_profile_menu_activity": {
+      "field": "HIDE_PROFILE_MENU_ACTIVITY",
+      "key": "hide_profile_menu_activity",
+      "type": "boolean",
+      "default": false
+    },
     "hide_profile_menu_balance": {
       "field": "HIDE_PROFILE_MENU_BALANCE",
       "key": "hide_profile_menu_balance",
       "type": "boolean",
       "default": false
     },
+    "hide_profile_menu_bulletin": {
+      "field": "HIDE_PROFILE_MENU_BULLETIN",
+      "key": "hide_profile_menu_bulletin",
+      "type": "boolean",
+      "default": false
+    },
+    "hide_profile_menu_business": {
+      "field": "HIDE_PROFILE_MENU_BUSINESS",
+      "key": "hide_profile_menu_business",
+      "type": "boolean",
+      "default": false
+    },
+    "hide_profile_menu_credits": {
+      "field": "HIDE_PROFILE_MENU_CREDITS",
+      "key": "hide_profile_menu_credits",
+      "type": "boolean",
+      "default": false
+    },
+    "hide_profile_menu_go": {
+      "field": "HIDE_PROFILE_MENU_GO",
+      "key": "hide_profile_menu_go",
+      "type": "boolean",
+      "default": false
+    },
+    "hide_profile_menu_leads": {
+      "field": "HIDE_PROFILE_MENU_LEADS",
+      "key": "hide_profile_menu_leads",
+      "type": "boolean",
+      "default": false
+    },
+    "hide_profile_menu_live": {
+      "field": "HIDE_PROFILE_MENU_LIVE",
+      "key": "hide_profile_menu_live",
+      "type": "boolean",
+      "default": false
+    },
+    "hide_profile_menu_minis": {
+      "field": "HIDE_PROFILE_MENU_MINIS",
+      "key": "hide_profile_menu_minis",
+      "type": "boolean",
+      "default": false
+    },
     "hide_profile_menu_minis_icons": {
       "field": "HIDE_PROFILE_MENU_MINIS_ICONS",
       "key": "hide_profile_menu_minis_icons",
+      "type": "boolean",
+      "default": false
+    },
+    "hide_profile_menu_music": {
+      "field": "HIDE_PROFILE_MENU_MUSIC",
+      "key": "hide_profile_menu_music",
+      "type": "boolean",
+      "default": false
+    },
+    "hide_profile_menu_offline": {
+      "field": "HIDE_PROFILE_MENU_OFFLINE",
+      "key": "hide_profile_menu_offline",
+      "type": "boolean",
+      "default": false
+    },
+    "hide_profile_menu_orders": {
+      "field": "HIDE_PROFILE_MENU_ORDERS",
+      "key": "hide_profile_menu_orders",
+      "type": "boolean",
+      "default": false
+    },
+    "hide_profile_menu_promote": {
+      "field": "HIDE_PROFILE_MENU_PROMOTE",
+      "key": "hide_profile_menu_promote",
+      "type": "boolean",
+      "default": false
+    },
+    "hide_profile_menu_purchases": {
+      "field": "HIDE_PROFILE_MENU_PURCHASES",
+      "key": "hide_profile_menu_purchases",
+      "type": "boolean",
+      "default": false
+    },
+    "hide_profile_menu_qr_code": {
+      "field": "HIDE_PROFILE_MENU_QR_CODE",
+      "key": "hide_profile_menu_qr_code",
+      "type": "boolean",
+      "default": false
+    },
+    "hide_profile_menu_seller": {
+      "field": "HIDE_PROFILE_MENU_SELLER",
+      "key": "hide_profile_menu_seller",
+      "type": "boolean",
+      "default": false
+    },
+    "hide_profile_menu_shop": {
+      "field": "HIDE_PROFILE_MENU_SHOP",
+      "key": "hide_profile_menu_shop",
+      "type": "boolean",
+      "default": false
+    },
+    "hide_profile_menu_showcase": {
+      "field": "HIDE_PROFILE_MENU_SHOWCASE",
+      "key": "hide_profile_menu_showcase",
+      "type": "boolean",
+      "default": false
+    },
+    "hide_profile_menu_studio": {
+      "field": "HIDE_PROFILE_MENU_STUDIO",
+      "key": "hide_profile_menu_studio",
+      "type": "boolean",
+      "default": false
+    },
+    "hide_profile_menu_supporting": {
+      "field": "HIDE_PROFILE_MENU_SUPPORTING",
+      "key": "hide_profile_menu_supporting",
+      "type": "boolean",
+      "default": false
+    },
+    "hide_profile_menu_transparency": {
+      "field": "HIDE_PROFILE_MENU_TRANSPARENCY",
+      "key": "hide_profile_menu_transparency",
+      "type": "boolean",
+      "default": false
+    },
+    "hide_profile_menu_watch_history": {
+      "field": "HIDE_PROFILE_MENU_WATCH_HISTORY",
+      "key": "hide_profile_menu_watch_history",
       "type": "boolean",
       "default": false
     },

@@ -2886,6 +2886,28 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting HIDE_COIN_PURCHASES = new BooleanSetting("hide_coin_purchases", FALSE);
     /** The row of app icons under TikTok Minis in your profile's menu (#230). Read each time the menu is built. */
     public static final BooleanSetting HIDE_PROFILE_MENU_MINIS_ICONS = new BooleanSetting("hide_profile_menu_minis_icons", FALSE);
+    /** The other rows of that menu (#877), listed in ProfileMenuRows. Read each time the menu is built. */
+    public static final BooleanSetting HIDE_PROFILE_MENU_STUDIO = new BooleanSetting("hide_profile_menu_studio", FALSE);
+    public static final BooleanSetting HIDE_PROFILE_MENU_ACTIVITY = new BooleanSetting("hide_profile_menu_activity", FALSE);
+    public static final BooleanSetting HIDE_PROFILE_MENU_OFFLINE = new BooleanSetting("hide_profile_menu_offline", FALSE);
+    public static final BooleanSetting HIDE_PROFILE_MENU_QR_CODE = new BooleanSetting("hide_profile_menu_qr_code", FALSE);
+    public static final BooleanSetting HIDE_PROFILE_MENU_WATCH_HISTORY = new BooleanSetting("hide_profile_menu_watch_history", FALSE);
+    public static final BooleanSetting HIDE_PROFILE_MENU_MINIS = new BooleanSetting("hide_profile_menu_minis", FALSE);
+    public static final BooleanSetting HIDE_PROFILE_MENU_ORDERS = new BooleanSetting("hide_profile_menu_orders", FALSE);
+    public static final BooleanSetting HIDE_PROFILE_MENU_SHOP = new BooleanSetting("hide_profile_menu_shop", FALSE);
+    public static final BooleanSetting HIDE_PROFILE_MENU_SELLER = new BooleanSetting("hide_profile_menu_seller", FALSE);
+    public static final BooleanSetting HIDE_PROFILE_MENU_SHOWCASE = new BooleanSetting("hide_profile_menu_showcase", FALSE);
+    public static final BooleanSetting HIDE_PROFILE_MENU_BUSINESS = new BooleanSetting("hide_profile_menu_business", FALSE);
+    public static final BooleanSetting HIDE_PROFILE_MENU_PROMOTE = new BooleanSetting("hide_profile_menu_promote", FALSE);
+    public static final BooleanSetting HIDE_PROFILE_MENU_LEADS = new BooleanSetting("hide_profile_menu_leads", FALSE);
+    public static final BooleanSetting HIDE_PROFILE_MENU_GO = new BooleanSetting("hide_profile_menu_go", FALSE);
+    public static final BooleanSetting HIDE_PROFILE_MENU_LIVE = new BooleanSetting("hide_profile_menu_live", FALSE);
+    public static final BooleanSetting HIDE_PROFILE_MENU_SUPPORTING = new BooleanSetting("hide_profile_menu_supporting", FALSE);
+    public static final BooleanSetting HIDE_PROFILE_MENU_MUSIC = new BooleanSetting("hide_profile_menu_music", FALSE);
+    public static final BooleanSetting HIDE_PROFILE_MENU_PURCHASES = new BooleanSetting("hide_profile_menu_purchases", FALSE);
+    public static final BooleanSetting HIDE_PROFILE_MENU_BULLETIN = new BooleanSetting("hide_profile_menu_bulletin", FALSE);
+    public static final BooleanSetting HIDE_PROFILE_MENU_CREDITS = new BooleanSetting("hide_profile_menu_credits", FALSE);
+    public static final BooleanSetting HIDE_PROFILE_MENU_TRANSPARENCY = new BooleanSetting("hide_profile_menu_transparency", FALSE);
     public static final BooleanSetting HIDE_VISUAL_SEARCH = new BooleanSetting("hide_visual_search", FALSE);
     public static final BooleanSetting HIDE_FULLSCREEN_BUTTON = new BooleanSetting("hide_fullscreen_button", FALSE, true);
     public static final BooleanSetting FULL_SCREEN_IN_HOLD_MENU = new BooleanSetting("full_screen_in_hold_menu", FALSE, true);

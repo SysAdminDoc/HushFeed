@@ -753,8 +753,6 @@ Hidden: %1$s,Đã ẩn: %1$s
 Hide,Ẩn
 Hide AI-generated videos,Ẩn video do AI tạo
 Hide Add friends,Ẩn nút Thêm bạn bè
-Hide Balance from the menu your profile's top right button opens. Your coins and gifts stay as they are.,Ẩn số dư khỏi menu mở ra từ nút góc trên bên phải trang cá nhân. Xu và quà tặng của bạn vẫn giữ nguyên.
-Hide Balance in the profile menu,Ẩn số dư trong menu trang cá nhân
 Hide coin purchases,Ẩn mua xu
 Hide coin purchases closed this page,“Ẩn mua xu” đã đóng trang này
 "Close TikTok's Get Coins page and its coin package sheets as they open, so no coin packages or prices show. Your coins, gifts and Balance stay as they are.","Đóng trang Nhận xu của TikTok và các bảng gói xu ngay khi chúng mở, để không gói xu hay giá nào hiện ra. Xu, quà tặng và số dư của bạn vẫn giữ nguyên."
@@ -940,7 +938,6 @@ Keep Copy link,Giữ Sao chép liên kết
 Hide the Tako bubble,Ẩn bong bóng Tako
 Hide the Tako chat,Ẩn đoạn chat Tako
 "Hide the Thoughts bubble TikTok shows above a profile picture, and the prompt to share one on your own profile. Restart TikTok to apply this.","Ẩn bong bóng Suy nghĩ mà TikTok hiển thị phía trên ảnh đại diện, cùng lời nhắc chia sẻ suy nghĩ trên trang cá nhân của bạn. Khởi động lại TikTok để áp dụng."
-Hide the TikTok Minis icons in the profile menu,Ẩn các biểu tượng TikTok Minis trong menu trang cá nhân
 Hide the actions row of the share sheet.,Ẩn hàng thao tác của bảng chia sẻ.
 Hide the add people icon,Ẩn biểu tượng thêm người
 Hide the bottom tab names,Ẩn tên các thẻ dưới cùng
@@ -1084,7 +1081,6 @@ Keep playing in the background,Tiếp tục phát ở nền
 Keep the Favorites tab,Giữ thẻ Yêu thích
 Keep the For You feed on your real SIM,Giữ mục Dành cho bạn trên SIM thực của bạn
 Keep the LIVE quality after TikTok restarts,Giữ nguyên chất lượng LIVE sau khi TikTok khởi động lại
-"Keep the TikTok Minis entry in the menu your profile's top right button opens, and hide the row of app icons under it so the menu is shorter.","Giữ lại mục TikTok Minis trong menu mở ra từ nút góc trên bên phải trang cá nhân, đồng thời ẩn hàng biểu tượng ứng dụng bên dưới để menu gọn gàng hơn."
 Keep the clock and status icons off the screen while TikTok is open. Swipe down from the top to peek at them.,Ẩn đồng hồ và các biểu tượng trạng thái khỏi màn hình khi mở TikTok. Vuốt xuống từ mép trên để xem nhanh.
 Keep the language picked in TikTok,Giữ nguyên ngôn ngữ đã chọn trong TikTok
 Freeze TikTok's experiments,Đóng băng thử nghiệm của TikTok
@@ -4489,3 +4485,21 @@ Likes count,Số lượt thích
 Match suggested searches too,Khớp cả tìm kiếm gợi ý
 "Also hide videos whose suggested search matches a blocked caption word. That's the search TikTok offers under a video or above its comments, and it often says part 2 when the caption doesn't.","Cũng ẩn các video có tìm kiếm gợi ý khớp với từ khóa tiêu đề bị chặn. Đó là tìm kiếm TikTok gợi ý bên dưới video hoặc phía trên bình luận, và thường ghi phần 2 dù tiêu đề không ghi."
 Suggested search words,Từ ngữ trong tìm kiếm gợi ý
+Hide rows in the profile menu,Ẩn các hàng trong menu hồ sơ
+"Pick the rows to take out of the menu your profile's top right button opens. Settings and privacy always stays, and nothing in your account changes.","Chọn các hàng cần bỏ khỏi menu mà nút trên cùng bên phải hồ sơ của bạn mở ra. Cài đặt và quyền riêng tư luôn ở lại, và tài khoản của bạn không thay đổi gì."
+TikTok Studio,TikTok Studio
+TikTok Minis,TikTok Minis
+TikTok GO,TikTok GO
+Business Suite,Business Suite
+Seller Center,Trung tâm người bán
+TikTok Minis icons only,Chỉ các biểu tượng TikTok Minis
+Your QR code,Mã QR của bạn
+Your orders,Đơn hàng của bạn
+Showcase,Gian hàng trưng bày
+Promote,Quảng bá
+Leads,Khách hàng tiềm năng
+LIVE events and subscriptions,Sự kiện và gói đăng ký LIVE
+Supporting,Người bạn ủng hộ
+Purchased content,Nội dung đã mua
+Creation credits,Tín dụng sáng tạo
+Transparency,Minh bạch

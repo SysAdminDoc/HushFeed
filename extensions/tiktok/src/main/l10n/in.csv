@@ -2317,11 +2317,9 @@ Hide profile views,Sembunyikan tayangan profil
 Hide the profile views button at the top of your profile. Your profile view history setting doesn't change.,Sembunyikan tombol tayangan profil di bagian atas profilmu. Pengaturan riwayat tayangan profilmu tidak berubah.
 Hide Add friends,Sembunyikan Tambah teman
 Hide the Add friends button at the top of your profile. The menu button stays where it is.,Sembunyikan tombol Tambah teman di bagian atas profilmu. Tombol menu tetap di tempatnya.
-Hide Balance in the profile menu,Sembunyikan Saldo di menu profil
 Hide coin purchases,Sembunyikan pembelian koin
 Hide coin purchases closed this page,“Sembunyikan pembelian koin” menutup halaman ini
 "Close TikTok's Get Coins page and its coin package sheets as they open, so no coin packages or prices show. Your coins, gifts and Balance stay as they are.","Tutup halaman Dapatkan Koin TikTok dan lembar paket koinnya saat terbuka, jadi tidak ada paket koin atau harga yang muncul. Koin, hadiah, dan Saldomu tetap seperti semula."
-Hide Balance from the menu your profile's top right button opens. Your coins and gifts stay as they are.,Sembunyikan Saldo dari menu yang dibuka tombol kanan atas di profilmu. Koin dan hadiahmu tetap seperti semula.
 See-through status bar,Bilah status transparan
 "Let the video reach the top of the screen, with the clock and status icons over it. Works on the main feed and on videos you open from search, a profile or your Liked and Favorites. The tabs at the top stay where they are.","Biarkan video menjangkau bagian atas layar, dengan jam dan ikon status di atasnya. Berlaku di feed utama dan pada video yang kamu buka dari pencarian, profil, atau Disukai dan Favorit milikmu. Tab di bagian atas tetap di tempatnya."
 Glass lens on the current tab,Lensa kaca di tab saat ini
@@ -2383,8 +2381,6 @@ Long-press Profile for Watch history,Tekan lama Profil untuk riwayat tontonan
 "Press and hold the Profile tab to open your Watch history. A tap on Profile works as before. If holding Profile switches accounts for you, this takes that press, and the name at the top of your profile still switches accounts.","Tekan lama tab Profil untuk membuka riwayat tontonanmu. Mengetuk Profil tetap berfungsi seperti biasa. Jika menekan lama Profil mengganti akunmu, opsi ini mengambil alih tekanan itu, dan nama di bagian atas profilmu tetap bisa mengganti akun."
 Open the comments at full height,Buka komentar dengan tinggi penuh
 "Opens the comment sheet at the full height of the screen instead of part way up. Drag it down to close it, as before.","Membuka komentar setinggi layar penuh, bukan hanya sebagian. Untuk menutupnya, tarik ke bawah seperti biasa."
-Hide the TikTok Minis icons in the profile menu,Sembunyikan ikon TikTok Minis di menu profil
-"Keep the TikTok Minis entry in the menu your profile's top right button opens, and hide the row of app icons under it so the menu is shorter.","Biarkan entri TikTok Minis di menu yang dibuka tombol kanan atas di profilmu, dan sembunyikan baris ikon aplikasi di bawahnya agar menunya lebih pendek."
 Turn off the swipe to the side menu,Matikan usapan ke menu samping
 "Swiping right on the For You feed no longer opens TikTok's side menu, with Your orders, TikTok Minis and more.","Mengusap ke kanan di feed Untuk Kamu tidak lagi membuka menu samping TikTok, berisi Pesananmu, TikTok Minis, dan lainnya."
 Sort loaded videos on profile grids,Urutkan video yang dimuat di kisi profil
@@ -4491,3 +4487,21 @@ Likes count,Jumlah suka
 Match suggested searches too,Cocokkan pencarian yang disarankan juga
 "Also hide videos whose suggested search matches a blocked caption word. That's the search TikTok offers under a video or above its comments, and it often says part 2 when the caption doesn't.","Sembunyikan juga video yang pencarian sarannya cocok dengan kata yang diblokir di keterangan. Itu pencarian yang ditawarkan TikTok di bawah video atau di atas komentarnya, dan sering menyebut part 2 padahal keterangannya tidak."
 Suggested search words,Kata di pencarian yang disarankan
+Hide rows in the profile menu,Sembunyikan baris di menu profil
+"Pick the rows to take out of the menu your profile's top right button opens. Settings and privacy always stays, and nothing in your account changes.","Pilih baris yang ingin dihapus dari menu yang dibuka tombol kanan atas di profil Anda. Pengaturan dan privasi selalu ada, dan tidak ada yang berubah di akun Anda."
+TikTok Studio,TikTok Studio
+TikTok Minis,TikTok Minis
+TikTok GO,TikTok GO
+Business Suite,Business Suite
+Seller Center,Seller Center
+TikTok Minis icons only,Hanya ikon TikTok Minis
+Your QR code,Kode QR Anda
+Your orders,Pesanan Anda
+Showcase,Etalase
+Promote,Promosikan
+Leads,Prospek
+LIVE events and subscriptions,Acara dan langganan LIVE
+Supporting,Yang Anda dukung
+Purchased content,Konten yang dibeli
+Creation credits,Kredit pembuatan
+Transparency,Transparansi

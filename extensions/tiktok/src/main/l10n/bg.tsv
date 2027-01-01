@@ -2390,11 +2390,9 @@ Hide profile views	Скриване на прегледите на профил�
 Hide the profile views button at the top of your profile. Your profile view history setting doesn't change.	Скрива бутона за прегледите на профила горе в профила ти. Настройката ти за история на прегледите на профила не се променя.
 Hide Add friends	Скриване на „Добави приятели“
 Hide the Add friends button at the top of your profile. The menu button stays where it is.	Скрива бутона „Добави приятели“ горе в профила ти. Бутонът за менюто остава на мястото си.
-Hide Balance in the profile menu	Скриване на „Баланс“ в менюто на профила
 Hide coin purchases	Скриване на покупките на монети
 Hide coin purchases closed this page	Затворено от „Скриване на покупките на монети“
 Close TikTok's Get Coins page and its coin package sheets as they open, so no coin packages or prices show. Your coins, gifts and Balance stay as they are.	Затваря страницата „Вземи монети“ на TikTok и листовете с пакети монети още при отварянето им, така че не се показват пакети или цени. Монетите, подаръците и „Баланс“ остават както са.
-Hide Balance from the menu your profile's top right button opens. Your coins and gifts stay as they are.	Скрива „Баланс“ от менюто, което отваря бутонът горе вдясно в профила ти. Монетите и подаръците ти остават както са.
 See-through status bar	Прозрачна лента на състоянието
 Let the video reach the top of the screen, with the clock and status icons over it. Works on the main feed and on videos you open from search, a profile or your Liked and Favorites. The tabs at the top stay where they are.	Позволява на видеото да стига до горния край на екрана, с часовника и иконите за състояние върху него. Работи в основната лента и във видеата, които отваряш от търсенето, от профил или от „Харесани“ и „Любими“. Разделите горе остават на мястото си.
 Glass lens on the current tab	Стъклена леща върху текущия раздел
@@ -2455,8 +2453,6 @@ Long-press Profile for Watch history	Дълго натискане на „Пр�
 Press and hold the Profile tab to open your Watch history. A tap on Profile works as before. If holding Profile switches accounts for you, this takes that press, and the name at the top of your profile still switches accounts.	Натисни и задръж раздела „Профил“, за да отвориш историята на гледане. Докосването на „Профил“ работи както преди. Ако задържането на „Профил“ сменя акаунтите ти, това поема натискането, а името горе в профила ти пак сменя акаунтите.
 Open the comments at full height	Отваряне на коментарите на цяла височина
 Opens the comment sheet at the full height of the screen instead of part way up. Drag it down to close it, as before.	Отваря панела с коментари на цялата височина на екрана, а не до средата. Плъзни го надолу, за да го затвориш, както преди.
-Hide the TikTok Minis icons in the profile menu	Скриване на иконите на TikTok Minis в менюто на профила
-Keep the TikTok Minis entry in the menu your profile's top right button opens, and hide the row of app icons under it so the menu is shorter.	Оставя елемента TikTok Minis в менюто, което отваря бутонът горе вдясно в профила ти, и скрива реда с икони на приложения под него, за да е менюто по-кратко.
 Turn off the swipe to the side menu	Изключване на плъзгането към страничното меню
 Swiping right on the For You feed no longer opens TikTok's side menu, with Your orders, TikTok Minis and more.	Плъзгането надясно в лентата „За вас“ вече не отваря страничното меню на TikTok с „Твоите поръчки“, TikTok Minis и други.
 Sort loaded videos on profile grids	Подреждане на заредените видеа в мрежите на профилите
@@ -5176,3 +5172,21 @@ Likes count	Брой харесвания
 Match suggested searches too	Проверка и на предложените търсения
 Also hide videos whose suggested search matches a blocked caption word. That's the search TikTok offers under a video or above its comments, and it often says part 2 when the caption doesn't.	Скрива и видеата, чието предложено търсене съдържа блокирана дума от описанията. Това е търсенето, което TikTok предлага под видеото или над коментарите му, и в него често пише част 2, когато в описанието го няма.
 Suggested search words	Думи в предложеното търсене
+Hide rows in the profile menu	Скриване на редове в менюто на профила
+Pick the rows to take out of the menu your profile's top right button opens. Settings and privacy always stays, and nothing in your account changes.	Изберете редовете, които да махнете от менюто, отваряно от горния десен бутон на профила ви. Настройки и поверителност винаги остава и нищо в акаунта ви не се променя.
+TikTok Studio	TikTok Studio
+TikTok Minis	TikTok Minis
+TikTok GO	TikTok GO
+Business Suite	Business Suite
+Seller Center	Център за продавачи
+TikTok Minis icons only	Само иконите на TikTok Minis
+Your QR code	Вашият QR код
+Your orders	Вашите поръчки
+Showcase	Витрина
+Promote	Популяризиране
+Leads	Потенциални клиенти
+LIVE events and subscriptions	LIVE събития и абонаменти
+Supporting	Подкрепяни
+Purchased content	Закупено съдържание
+Creation credits	Кредити за създаване
+Transparency	Прозрачност

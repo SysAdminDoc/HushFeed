@@ -33,11 +33,16 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.File
 
 private const val PATCH = "Hide profile shortcuts"
 private const val BALANCE = "content_section_cell_balance"
 private const val MINIS_ICONS = "content_section_cell_tiktok_minis_rich_card"
 private const val GUARD_SIZE = 6
+private const val SETTINGS_ROW = "settings_and_privacy"
+
+/** A menu row's id. The ids of the lists that hold rows, and of the plain row they're drawn from, aren't rows. */
+private val MENU_ROW = Regex("(?:content_section_cell|settings_semi_pop_up)_(?!list(?:_|$)|(?:rich_)?base_item$)([a-z_]+)")
 private const val SEMI_POP_BALANCE = "settings_semi_pop_up_balance"
 private const val PLATFORM_COMPONENTS = "Lcom/ss/android/ugc/profile/platform/base/data/ProfileComponents;"
 private const val PLATFORM_ACTION = "Lcom/ss/android/ugc/profile/platform/base/data/Action;"
@@ -58,6 +63,7 @@ class ProfileMenuCellsAnchorsTest {
             val version = Fixtures.versionOf(apk)
             val taken = mutableListOf<Method>()
             val idsLoaded = mutableSetOf<String>()
+            val rows = mutableSetOf<String>()
             val container = Fixtures.dexContainer(apk, Opcodes.getDefault())
             for (entry in container.dexEntryNames) {
                 for (classDef in container.getEntry(entry)!!.dexFile.classes) {
@@ -66,6 +72,7 @@ class ProfileMenuCellsAnchorsTest {
                         method.implementation?.instructions?.forEach {
                             val loaded = it.getReference<StringReference>()?.string
                             if (loaded != null && (loaded == BALANCE || loaded == MINIS_ICONS)) idsLoaded += loaded
+                            if (loaded != null) MENU_ROW.matchEntire(loaded)?.let { id -> rows += id.groupValues[1] }
                         }
                     }
                 }
@@ -73,6 +80,13 @@ class ProfileMenuCellsAnchorsTest {
             assertEquals("$version: cell questions ${taken.map { it.definingClass }}", 1, taken.size)
             assertTrue("$version: no method loads the Balance cell id $BALANCE", BALANCE in idsLoaded)
             assertTrue("$version: no method loads the Minis icon card id $MINIS_ICONS (#230)", MINIS_ICONS in idsLoaded)
+            // #877: a row the checklist doesn't know can't be hidden, so a new one shows up here.
+            val repo = if (File("src/main/kotlin").isDirectory) File("..") else File(".")
+            val listed = File(repo, "extensions/tiktok/src/main/java/app/morphe/extension/tiktok/profile/ProfileMenuRows.java")
+                .readText()
+            assertTrue("$version: $rows", "creator_studio" in rows && "my_qr_code" in rows && SETTINGS_ROW in rows)
+            assertEquals("$version: menu rows the checklist leaves out", setOf(SETTINGS_ROW),
+                rows.filterNot { "\"$it\"" in listed }.toSet())
 
             val native = taken.single()
             val registers = native.implementation!!.registerCount

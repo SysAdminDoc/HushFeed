@@ -2630,11 +2630,9 @@ Hide profile views	إخفاء مشاهدات الملف الشخصي
 Hide the profile views button at the top of your profile. Your profile view history setting doesn't change.	أخف زر مشاهدات الملف الشخصي في أعلى ملفك الشخصي. لا يتغير إعداد سجل مشاهدات الملف الشخصي.
 Hide Add friends	إخفاء «إضافة الأصدقاء»
 Hide the Add friends button at the top of your profile. The menu button stays where it is.	أخف زر إضافة الأصدقاء أعلى ملفك الشخصي. يبقى زر القائمة في مكانه.
-Hide Balance in the profile menu	إخفاء «الرصيد» في قائمة الملف الشخصي
 Hide coin purchases	إخفاء شراء العملات
 Hide coin purchases closed this page	أغلق «إخفاء شراء العملات» هذه الصفحة
 Close TikTok's Get Coins page and its coin package sheets as they open, so no coin packages or prices show. Your coins, gifts and Balance stay as they are.	أغلق صفحة «الحصول على العملات» في TikTok وأوراق باقات العملات فور فتحها، فلا تظهر أي باقات أو أسعار للعملات. عملاتك وهداياك والرصيد تبقى كما هي.
-Hide Balance from the menu your profile's top right button opens. Your coins and gifts stay as they are.	أخف الرصيد من القائمة التي يفتحها الزر أعلى يمين ملفك الشخصي. عملاتك وهداياك تبقى كما هي.
 See-through status bar	شريط حالة شفاف
 Let the video reach the top of the screen, with the clock and status icons over it. Works on the main feed and on videos you open from search, a profile or your Liked and Favorites. The tabs at the top stay where they are.	يتيح للفيديو أن يصل إلى أعلى الشاشة، مع ظهور الساعة وأيقونات الحالة فوقه. يعمل في الخلاصة الرئيسية وفي الفيديوهات التي تفتحها من البحث أو من ملف شخصي أو من الإعجابات والمفضلة. تبقى علامات التبويب في الأعلى مكانها.
 Glass lens on the current tab	عدسة زجاجية على التبويب الحالي
@@ -2695,8 +2693,6 @@ Long-press Profile for Watch history	اضغط باستمرار على «المل
 Press and hold the Profile tab to open your Watch history. A tap on Profile works as before. If holding Profile switches accounts for you, this takes that press, and the name at the top of your profile still switches accounts.	اضغط باستمرار على تبويب «الملف الشخصي» لفتح سجل المشاهدة. النقر على «الملف الشخصي» يعمل كما كان. إذا كان الضغط المطول على «الملف الشخصي» يبدّل الحسابات لديك، فإن هذه الميزة تأخذ تلك الضغطة، والاسم أعلى ملفك الشخصي ما زال يبدّل الحسابات.
 Open the comments at full height	فتح التعليقات بكامل الارتفاع
 Opens the comment sheet at the full height of the screen instead of part way up. Drag it down to close it, as before.	يفتح لوحة التعليقات بكامل ارتفاع الشاشة بدلا من جزء منها. اسحبها لأسفل لإغلاقها، كما في السابق.
-Hide the TikTok Minis icons in the profile menu	إخفاء أيقونات TikTok Minis في قائمة الملف الشخصي
-Keep the TikTok Minis entry in the menu your profile's top right button opens, and hide the row of app icons under it so the menu is shorter.	يحتفظ بإدخال TikTok Minis في القائمة التي يفتحها الزر أعلى يمين ملفك الشخصي، ويخفي صف أيقونات التطبيقات تحته لتصبح القائمة أقصر.
 Turn off the swipe to the side menu	إيقاف السحب إلى القائمة الجانبية
 Swiping right on the For You feed no longer opens TikTok's side menu, with Your orders, TikTok Minis and more.	لم يعد التمرير إلى اليمين في خلاصة لك يفتح القائمة الجانبية لـ TikTok، مع طلباتك وTikTok Minis والمزيد.
 Sort loaded videos on profile grids	فرز الفيديوهات المحملة في شبكات الملف الشخصي
@@ -5524,3 +5520,21 @@ Likes count	عدد الإعجابات
 Match suggested searches too	مطابقة عمليات البحث المقترحة أيضًا
 Also hide videos whose suggested search matches a blocked caption word. That's the search TikTok offers under a video or above its comments, and it often says part 2 when the caption doesn't.	إخفاء الفيديوهات التي يطابق بحثها المقترح كلمة محظورة من كلمات الوصف أيضًا. هذا هو البحث الذي يعرضه TikTok أسفل الفيديو أو فوق تعليقاته، وكثيرًا ما يذكر الجزء 2 عندما لا يذكره الوصف.
 Suggested search words	كلمات البحث المقترح
+Hide rows in the profile menu	إخفاء صفوف من قائمة الملف الشخصي
+Pick the rows to take out of the menu your profile's top right button opens. Settings and privacy always stays, and nothing in your account changes.	اختر الصفوف التي تريد إزالتها من القائمة التي يفتحها الزر العلوي الأيمن في ملفك الشخصي. يبقى صف الإعدادات والخصوصية دائمًا، ولا يتغير أي شيء في حسابك.
+TikTok Studio	TikTok Studio
+TikTok Minis	TikTok Minis
+TikTok GO	TikTok GO
+Business Suite	Business Suite
+Seller Center	مركز البائع
+TikTok Minis icons only	أيقونات TikTok Minis فقط
+Your QR code	رمز QR الخاص بك
+Your orders	طلباتك
+Showcase	واجهة العرض
+Promote	الترويج
+Leads	العملاء المحتملون
+LIVE events and subscriptions	فعاليات LIVE والاشتراكات
+Supporting	من تدعمهم
+Purchased content	المحتوى المشترى
+Creation credits	أرصدة الإنشاء
+Transparency	الشفافية

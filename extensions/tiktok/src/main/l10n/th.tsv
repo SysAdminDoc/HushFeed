@@ -2390,11 +2390,9 @@ Hide profile views	ซ่อนการดูโปรไฟล์
 Hide the profile views button at the top of your profile. Your profile view history setting doesn't change.	ซ่อนปุ่มการดูโปรไฟล์ที่ด้านบนของโปรไฟล์คุณ การตั้งค่าประวัติการดูโปรไฟล์ของคุณจะไม่เปลี่ยนแปลง
 Hide Add friends	ซ่อน "เพิ่มเพื่อน"
 Hide the Add friends button at the top of your profile. The menu button stays where it is.	ซ่อนปุ่มเพิ่มเพื่อนที่ด้านบนของโปรไฟล์คุณ ปุ่มเมนูจะยังคงอยู่ที่เดิม
-Hide Balance in the profile menu	ซ่อนยอดคงเหลือในเมนูโปรไฟล์
 Hide coin purchases	ซ่อนการซื้อเหรียญ
 Hide coin purchases closed this page	“ซ่อนการซื้อเหรียญ” ปิดหน้านี้แล้ว
 Close TikTok's Get Coins page and its coin package sheets as they open, so no coin packages or prices show. Your coins, gifts and Balance stay as they are.	ปิดหน้ารับเหรียญของ TikTok และแผ่นแพ็กเกจเหรียญทันทีที่เปิดขึ้น จึงไม่มีแพ็กเกจเหรียญหรือราคาแสดง เหรียญ ของขวัญ และยอดคงเหลือของคุณจะยังคงอยู่เหมือนเดิม
-Hide Balance from the menu your profile's top right button opens. Your coins and gifts stay as they are.	ซ่อนยอดคงเหลือจากเมนูที่เปิดด้วยปุ่มมุมขวาบนของโปรไฟล์คุณ เหรียญและของขวัญของคุณจะยังคงอยู่เหมือนเดิม
 See-through status bar	แถบสถานะแบบโปร่งใส
 Let the video reach the top of the screen, with the clock and status icons over it. Works on the main feed and on videos you open from search, a profile or your Liked and Favorites. The tabs at the top stay where they are.	ให้วิดีโอขยายไปจนถึงขอบบนสุดของหน้าจอ โดยมีนาฬิกาและไอคอนสถานะแสดงทับอยู่ด้านบน ใช้ได้ในฟีดหลักและในวิดีโอที่คุณเปิดจากการค้นหา โปรไฟล์ หรือรายการที่ถูกใจและรายการโปรดของคุณ แท็บที่ด้านบนจะยังคงอยู่ที่เดิม
 Glass lens on the current tab	เลนส์กระจกบนแท็บปัจจุบัน
@@ -2455,8 +2453,6 @@ Long-press Profile for Watch history	กดค้างที่โปรไฟ�
 Press and hold the Profile tab to open your Watch history. A tap on Profile works as before. If holding Profile switches accounts for you, this takes that press, and the name at the top of your profile still switches accounts.	กดแท็บโปรไฟล์ค้างไว้เพื่อเปิดประวัติการดูของคุณ การแตะที่โปรไฟล์จะยังคงทำงานตามปกติ หากการกดโปรไฟล์ค้างไว้เป็นการสลับบัญชีสำหรับคุณ การตั้งค่านี้จะเข้ามาแทนที่การกดนั้น และชื่อที่ด้านบนสุดของโปรไฟล์จะยังคงสลับบัญชีได้เช่นเดิม
 Open the comments at full height	เปิดความคิดเห็นแบบเต็มความสูง
 Opens the comment sheet at the full height of the screen instead of part way up. Drag it down to close it, as before.	เปิดแผงความคิดเห็นแบบเต็มความสูงของหน้าจอแทนที่จะเปิดเพียงบางส่วน ลากลงเพื่อปิดตามปกติ
-Hide the TikTok Minis icons in the profile menu	ซ่อนไอคอน TikTok Minis ในเมนูโปรไฟล์
-Keep the TikTok Minis entry in the menu your profile's top right button opens, and hide the row of app icons under it so the menu is shorter.	คงรายการ TikTok Minis ไว้ในเมนูที่เปิดด้วยปุ่มมุมขวาบนของโปรไฟล์คุณ และซ่อนแถวไอคอนแอปด้านล่างเพื่อให้เมนูสั้นลง
 Turn off the swipe to the side menu	ปิดการปัดเพื่อเปิดเมนูด้านข้าง
 Swiping right on the For You feed no longer opens TikTok's side menu, with Your orders, TikTok Minis and more.	การปัดไปทางขวาบนฟีดสำหรับคุณจะไม่เปิดเมนูด้านข้างของ TikTok ที่มีคำสั่งซื้อของคุณ TikTok Minis และอื่นๆ อีกต่อไป
 Sort loaded videos on profile grids	จัดเรียงวิดีโอที่โหลดแล้วในตารางโปรไฟล์
@@ -5176,3 +5172,21 @@ Likes count	จำนวนการถูกใจ
 Match suggested searches too	ตรวจสอบคำค้นหาแนะนำด้วย
 Also hide videos whose suggested search matches a blocked caption word. That's the search TikTok offers under a video or above its comments, and it often says part 2 when the caption doesn't.	ซ่อนวิดีโอที่คำค้นหาแนะนำตรงกับคำในคำบรรยายที่ถูกบล็อกด้วยเช่นกัน นี่คือคำค้นหาที่ TikTok เสนอใต้วิดีโอหรือเหนือความคิดเห็น และมักจะบอกว่าตอนที่ 2 แม้คำบรรยายจะไม่ได้บอก
 Suggested search words	คำในคำค้นหาแนะนำ
+Hide rows in the profile menu	ซ่อนแถวในเมนูโปรไฟล์
+Pick the rows to take out of the menu your profile's top right button opens. Settings and privacy always stays, and nothing in your account changes.	เลือกแถวที่จะเอาออกจากเมนูที่เปิดด้วยปุ่มมุมขวาบนของโปรไฟล์คุณ การตั้งค่าและความเป็นส่วนตัวจะอยู่เสมอ และไม่มีอะไรในบัญชีของคุณเปลี่ยนไป
+TikTok Studio	TikTok Studio
+TikTok Minis	TikTok Minis
+TikTok GO	TikTok GO
+Business Suite	Business Suite
+Seller Center	Seller Center
+TikTok Minis icons only	เฉพาะไอคอน TikTok Minis
+Your QR code	คิวอาร์โค้ดของคุณ
+Your orders	คำสั่งซื้อของคุณ
+Showcase	โชว์เคส
+Promote	โปรโมท
+Leads	ลูกค้าเป้าหมาย
+LIVE events and subscriptions	กิจกรรมและการสมัครสมาชิก LIVE
+Supporting	ที่คุณสนับสนุน
+Purchased content	เนื้อหาที่ซื้อ
+Creation credits	เครดิตการสร้าง
+Transparency	ความโปร่งใส

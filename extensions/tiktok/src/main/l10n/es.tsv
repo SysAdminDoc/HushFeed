@@ -2387,11 +2387,9 @@ Hide profile views	Ocultar las visualizaciones del perfil
 Hide the profile views button at the top of your profile. Your profile view history setting doesn't change.	Oculta el botón de visualizaciones del perfil de la parte superior de tu perfil. Tu ajuste del historial de visualizaciones del perfil no cambia.
 Hide Add friends	Ocultar Añadir amigos
 Hide the Add friends button at the top of your profile. The menu button stays where it is.	Oculta el botón Añadir amigos de la parte superior de tu perfil. El botón de menú se queda donde está.
-Hide Balance in the profile menu	Ocultar Saldo en el menú del perfil
 Hide coin purchases	Ocultar compras de monedas
 Hide coin purchases closed this page	«Ocultar compras de monedas» cerró esta página
 Close TikTok's Get Coins page and its coin package sheets as they open, so no coin packages or prices show. Your coins, gifts and Balance stay as they are.	Cierra la página Obtener monedas de TikTok y sus hojas de paquetes de monedas en cuanto se abren, para que no se vean paquetes ni precios. Tus monedas, regalos y Saldo se quedan como están.
-Hide Balance from the menu your profile's top right button opens. Your coins and gifts stay as they are.	Oculta Saldo del menú que abre el botón de arriba a la derecha de tu perfil. Tus monedas y regalos se quedan como están.
 See-through status bar	Barra de estado transparente
 Let the video reach the top of the screen, with the clock and status icons over it. Works on the main feed and on videos you open from search, a profile or your Liked and Favorites. The tabs at the top stay where they are.	Deja que el vídeo llegue hasta el borde superior de la pantalla, con el reloj y los iconos de estado encima. Funciona en el feed principal y en los vídeos que abres desde la búsqueda, un perfil o tus Me gusta y Favoritos. Las pestañas de arriba se quedan donde están.
 Glass lens on the current tab	Lente de cristal en la pestaña actual
@@ -2452,8 +2450,6 @@ Long-press Profile for Watch history	Mantener pulsado Perfil para abrir el histo
 Press and hold the Profile tab to open your Watch history. A tap on Profile works as before. If holding Profile switches accounts for you, this takes that press, and the name at the top of your profile still switches accounts.	Mantén pulsada la pestaña Perfil para abrir tu historial de visualización. Tocar Perfil funciona como antes. Si al mantener pulsado Perfil cambias de cuenta, esta opción ocupa ese gesto, y el nombre en la parte superior de tu perfil sigue cambiando de cuenta.
 Open the comments at full height	Abrir los comentarios a toda la altura
 Opens the comment sheet at the full height of the screen instead of part way up. Drag it down to close it, as before.	Abre los comentarios a toda la altura de la pantalla en lugar de solo una parte. Para cerrarlos, deslízalos hacia abajo como siempre.
-Hide the TikTok Minis icons in the profile menu	Ocultar los iconos de TikTok Minis en el menú del perfil
-Keep the TikTok Minis entry in the menu your profile's top right button opens, and hide the row of app icons under it so the menu is shorter.	Mantén la entrada de TikTok Minis en el menú que abre el botón de arriba a la derecha de tu perfil y oculta la fila de iconos de apps que tiene debajo para que el menú sea más corto.
 Turn off the swipe to the side menu	Desactivar el deslizamiento al menú lateral
 Swiping right on the For You feed no longer opens TikTok's side menu, with Your orders, TikTok Minis and more.	Deslizar a la derecha en el feed Para ti ya no abre el menú lateral de TikTok, con Tus pedidos, TikTok Minis y más.
 Sort loaded videos on profile grids	Ordenar los vídeos cargados en las cuadrículas de perfil
@@ -5173,3 +5169,21 @@ Likes count	Número de Me gusta
 Match suggested searches too	Revisar también las búsquedas sugeridas
 Also hide videos whose suggested search matches a blocked caption word. That's the search TikTok offers under a video or above its comments, and it often says part 2 when the caption doesn't.	Oculta también los videos cuya búsqueda sugerida coincide con una palabra bloqueada en las descripciones. Es la búsqueda que TikTok ofrece debajo de un video o encima de sus comentarios, y a menudo dice parte 2 cuando la descripción no lo dice.
 Suggested search words	Palabras en la búsqueda sugerida
+Hide rows in the profile menu	Ocultar filas del menú del perfil
+Pick the rows to take out of the menu your profile's top right button opens. Settings and privacy always stays, and nothing in your account changes.	Elige las filas que quieres quitar del menú que abre el botón superior derecho de tu perfil. Ajustes y privacidad siempre se queda, y nada cambia en tu cuenta.
+TikTok Studio	TikTok Studio
+TikTok Minis	TikTok Minis
+TikTok GO	TikTok GO
+Business Suite	Business Suite
+Seller Center	Centro del vendedor
+TikTok Minis icons only	Solo los iconos de TikTok Minis
+Your QR code	Tu código QR
+Your orders	Tus pedidos
+Showcase	Escaparate
+Promote	Promocionar
+Leads	Clientes potenciales
+LIVE events and subscriptions	Eventos y suscripciones de LIVE
+Supporting	A quién apoyas
+Purchased content	Contenido comprado
+Creation credits	Créditos de creación
+Transparency	Transparencia

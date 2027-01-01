@@ -5142,3 +5142,27 @@ My name on this phone	Bu telefondaki adım
 Show another display name or username on your own profile, only on this phone. Nothing is sent to TikTok, so everyone else still sees your real ones.	Kendi profilinde yalnızca bu telefonda başka bir görünen ad veya kullanıcı adı gösterir. TikTok'a hiçbir şey gönderilmez, bu yüzden herkes gerçek adlarını görmeye devam eder.
 Smaller bar while you scroll	Kaydırırken daha küçük çubuk
 The whole bar gets smaller while you swipe through videos or scroll a page, then springs back to full size when it stops.	Videolar arasında kaydırırken veya bir sayfada gezinirken çubuğun tamamı küçülür, durunca yaylanarak tam boyutuna döner.
+Like button color	Beğeni düğmesi rengi
+Comments button color	Yorum düğmesi rengi
+Favorites button color	Favoriler düğmesi rengi
+Share button color	Paylaş düğmesi rengi
+Like count color	Beğeni sayısı rengi
+Comment count color	Yorum sayısı rengi
+Favorites count color	Favori sayısı rengi
+Share count color	Paylaşım sayısı rengi
+Glass behind the video buttons	Video düğmelerinin arkasında cam
+LIVE button color	LIVE düğmesi rengi
+Feed tab name color	Akış sekmesi adlarının rengi
+Bottom bar color	Alt çubuk rengi
+Progress bar color	İlerleme çubuğu rengi
+Commenter name color	Yorum yapan adı rengi
+Comment text color	Yorum metni rengi
+Colors this button beside a video. A video you've liked or saved keeps its usual color.	Videonun yanındaki bu düğmeyi renklendirir. Beğendiğin veya kaydettiğin video her zamanki rengini korur.
+Colors the number under this button.	Bu düğmenin altındaki sayıyı renklendirir.
+Puts a strip of glass behind the buttons beside a video, so they stand out on a bright one. Glass opacity sets how dark it is. Android 12 and up blurs the video behind it.	Videonun yanındaki düğmelerin arkasına bir cam şerit koyar, böylece parlak videolarda da belli olurlar. Ne kadar koyu olacağını Cam opaklığı belirler. Android 12 ve üzerinde arkadaki video bulanıklaşır.
+Colors the LIVE icon above the feed.	Akışın üstündeki LIVE simgesini renklendirir.
+Colors Following, For You and the other names above the feed. The open tab stays brighter.	Akışın üstündeki Following, For You ve diğer adları renklendirir. Açık sekme daha parlak kalır.
+Colors the icons and names in the bottom bar. The create button keeps its look.	Alt çubuktaki simgeleri ve adları renklendirir. Oluştur düğmesi aynı kalır.
+Colors the played part of the progress bar and its handle, from the next video on.	İlerleme çubuğunun oynatılan kısmını ve tutamacını bir sonraki videodan itibaren renklendirir.
+One color for every commenter's name. Goes before Color commenter names.	Tüm yorum yapanların adı için tek renk. Yorum yapanların adlarını renklendir ayarından önce gelir.
+Colors the words of comments and replies. Links and @names keep their own color.	Yorum ve yanıtlardaki sözcükleri renklendirir. Bağlantılar ve @adlar kendi rengini korur.

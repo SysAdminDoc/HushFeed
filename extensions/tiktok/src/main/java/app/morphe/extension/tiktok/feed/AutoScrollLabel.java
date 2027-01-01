@@ -5,6 +5,7 @@
 package app.morphe.extension.tiktok.feed;
 
 import android.app.Activity;
+import android.graphics.Color;
 import android.view.View;
 import android.widget.ImageView;
 import android.widget.TextView;
@@ -29,8 +30,8 @@ public final class AutoScrollLabel {
         View window = activity.getWindow().getDecorView();
         for (View part : PARTS) {
             if (part.getRootView() != window) continue;
-            if (part instanceof ImageView) FeedButtonColors.icon(part, false, true, 0);
-            else if (part instanceof TextView) FeedButtonColors.count((TextView) part);
+            if (part instanceof ImageView) FeedButtonColors.icon(part, false, Color.BLACK, 0);
+            else if (part instanceof TextView) FeedButtonColors.count((TextView) part, Color.BLACK);
             else FeedButtonColors.ground(part);
         }
     }

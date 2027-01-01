@@ -5403,3 +5403,27 @@ My name on this phone	Моё имя на этом телефоне
 Show another display name or username on your own profile, only on this phone. Nothing is sent to TikTok, so everyone else still sees your real ones.	Показывает в вашем профиле другое отображаемое имя или имя пользователя, только на этом телефоне. В TikTok ничего не отправляется, поэтому остальные по-прежнему видят настоящие.
 Smaller bar while you scroll	Уменьшать панель при прокрутке
 The whole bar gets smaller while you swipe through videos or scroll a page, then springs back to full size when it stops.	Вся панель уменьшается, пока вы листаете видео или прокручиваете страницу, и пружинисто возвращается к полному размеру, когда движение прекращается.
+Like button color	Цвет кнопки лайка
+Comments button color	Цвет кнопки комментариев
+Favorites button color	Цвет кнопки избранного
+Share button color	Цвет кнопки «Поделиться»
+Like count color	Цвет числа лайков
+Comment count color	Цвет числа комментариев
+Favorites count color	Цвет числа добавлений в избранное
+Share count color	Цвет числа репостов
+Glass behind the video buttons	Стекло за кнопками видео
+LIVE button color	Цвет кнопки LIVE
+Feed tab name color	Цвет названий вкладок ленты
+Bottom bar color	Цвет нижней панели
+Progress bar color	Цвет полосы прогресса
+Commenter name color	Цвет имён комментаторов
+Comment text color	Цвет текста комментариев
+Colors this button beside a video. A video you've liked or saved keeps its usual color.	Меняет цвет этой кнопки рядом с видео. Если вы лайкнули или сохранили видео, остаётся обычный цвет.
+Colors the number under this button.	Меняет цвет числа под этой кнопкой.
+Puts a strip of glass behind the buttons beside a video, so they stand out on a bright one. Glass opacity sets how dark it is. Android 12 and up blurs the video behind it.	Кладёт полоску стекла за кнопки рядом с видео, чтобы их было видно и на светлом фоне. Насколько она тёмная, решает «Прозрачность стекла». На Android 12 и новее видео за ней размыто.
+Colors the LIVE icon above the feed.	Меняет цвет значка LIVE над лентой.
+Colors Following, For You and the other names above the feed. The open tab stays brighter.	Меняет цвет Following, For You и других названий над лентой. Открытая вкладка остаётся ярче.
+Colors the icons and names in the bottom bar. The create button keeps its look.	Меняет цвет значков и названий на нижней панели. Кнопка создания остаётся прежней.
+Colors the played part of the progress bar and its handle, from the next video on.	Меняет цвет просмотренной части полосы прогресса и её ползунка, начиная со следующего видео.
+One color for every commenter's name. Goes before Color commenter names.	Один цвет для имён всех комментаторов. Важнее, чем «Цветные имена комментаторов».
+Colors the words of comments and replies. Links and @names keep their own color.	Меняет цвет слов в комментариях и ответах. Ссылки и @имена сохраняют свой цвет.

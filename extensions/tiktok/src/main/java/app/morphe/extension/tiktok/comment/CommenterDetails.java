@@ -24,6 +24,7 @@ import app.morphe.extension.tiktok.profile.LocalOtherProfiles;
 import app.morphe.extension.tiktok.publishdate.AlwaysShowPublishDatePatch;
 import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.settings.SettingsStatus;
+import app.morphe.extension.tiktok.theme.OwnColor;
 
 import androidx.annotation.Nullable;
 
@@ -335,7 +336,8 @@ public final class CommenterDetails {
             int[] colored = COLORED.get(name);
             // Ours still on the view means TikTok wrote no color of its own this time.
             int tikTok = colored != null && colored[0] == current ? colored[1] : current;
-            Integer ours = colorsOn() ? nameColor(comment, tikTok) : null;
+            int picked = SettingsStatus.commenterDetailsEnabled ? OwnColor.of(Settings.COLOR_COMMENT_NAMES) : 0;
+            Integer ours = picked != 0 ? Integer.valueOf(picked) : colorsOn() ? nameColor(comment, tikTok) : null;
             if (ours == null) {
                 COLORED.remove(name);
                 if (tikTok != current) {

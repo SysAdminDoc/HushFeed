@@ -5299,3 +5299,27 @@ My name on this phone	Moja nazwa na tym telefonie
 Show another display name or username on your own profile, only on this phone. Nothing is sent to TikTok, so everyone else still sees your real ones.	Pokazuje na twoim własnym profilu inną nazwę wyświetlaną lub nazwę użytkownika, tylko na tym telefonie. Nic nie jest wysyłane do TikToka, więc wszyscy inni nadal widzą prawdziwe.
 Smaller bar while you scroll	Mniejszy pasek podczas przewijania
 The whole bar gets smaller while you swipe through videos or scroll a page, then springs back to full size when it stops.	Cały pasek maleje, gdy przesuwasz filmy lub przewijasz stronę, a po zatrzymaniu sprężyście wraca do pełnego rozmiaru.
+Like button color	Kolor przycisku polubienia
+Comments button color	Kolor przycisku komentarzy
+Favorites button color	Kolor przycisku ulubionych
+Share button color	Kolor przycisku udostępniania
+Like count color	Kolor liczby polubień
+Comment count color	Kolor liczby komentarzy
+Favorites count color	Kolor liczby ulubionych
+Share count color	Kolor liczby udostępnień
+Glass behind the video buttons	Szkło za przyciskami filmu
+LIVE button color	Kolor przycisku LIVE
+Feed tab name color	Kolor nazw kart nad kanałem
+Bottom bar color	Kolor dolnego paska
+Progress bar color	Kolor paska postępu
+Commenter name color	Kolor nazw komentujących
+Comment text color	Kolor tekstu komentarzy
+Colors this button beside a video. A video you've liked or saved keeps its usual color.	Zmienia kolor tego przycisku obok filmu. Film, który lubisz lub masz zapisany, zachowuje zwykły kolor.
+Colors the number under this button.	Zmienia kolor liczby pod tym przyciskiem.
+Puts a strip of glass behind the buttons beside a video, so they stand out on a bright one. Glass opacity sets how dark it is. Android 12 and up blurs the video behind it.	Umieszcza pasek szkła za przyciskami obok filmu, żeby były widoczne także na jasnym tle. Krycie szkła określa, jak jest ciemny. Od Androida 12 film za nim jest rozmyty.
+Colors the LIVE icon above the feed.	Zmienia kolor ikony LIVE nad kanałem.
+Colors Following, For You and the other names above the feed. The open tab stays brighter.	Zmienia kolor Following, For You i pozostałych nazw nad kanałem. Otwarta karta pozostaje jaśniejsza.
+Colors the icons and names in the bottom bar. The create button keeps its look.	Zmienia kolor ikon i nazw na dolnym pasku. Przycisk tworzenia zostaje bez zmian.
+Colors the played part of the progress bar and its handle, from the next video on.	Zmienia kolor odtworzonej części paska postępu i jego uchwytu, od następnego filmu.
+One color for every commenter's name. Goes before Color commenter names.	Jeden kolor dla nazw wszystkich komentujących. Ma pierwszeństwo przed opcją Koloruj nazwy komentujących.
+Colors the words of comments and replies. Links and @names keep their own color.	Zmienia kolor słów w komentarzach i odpowiedziach. Linki i @nazwy zachowują swój kolor.

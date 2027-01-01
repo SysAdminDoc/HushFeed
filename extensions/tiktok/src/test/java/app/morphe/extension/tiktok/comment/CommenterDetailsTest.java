@@ -249,6 +249,29 @@ public class CommenterDetailsTest {
         assertEquals("a color TikTok wrote was taken back", darkSheet, name.getCurrentTextColor());
     }
 
+    /** #732: one color for everyone goes before the color per account. */
+    @Test
+    public void onePickedColorGoesOnEveryNameAndComesOffAgain() {
+        int lightSheet = 0xFF161823;
+        TextView name = nameIn(lightSheet);
+        Settings.COLOR_COMMENTER_NAMES.save(true);
+        Settings.COLOR_COMMENT_NAMES.save("#00AA88");
+        try {
+            CommenterDetails.onCommenterName(by("1", "river.otter", null), name);
+            assertEquals(0xFF00AA88, name.getCurrentTextColor());
+            CommenterDetails.onCommenterName(by("2", "bob", null), name);
+            assertEquals(0xFF00AA88, name.getCurrentTextColor());
+            Settings.COLOR_COMMENT_NAMES.resetToDefault();
+            CommenterDetails.onCommenterName(by("2", "bob", null), name);
+            assertEquals((int) CommenterDetails.nameColor(by("2", "bob", null), lightSheet), name.getCurrentTextColor());
+            Settings.COLOR_COMMENTER_NAMES.save(false);
+            CommenterDetails.onCommenterName(by("2", "bob", null), name);
+            assertEquals(lightSheet, name.getCurrentTextColor());
+        } finally {
+            Settings.COLOR_COMMENT_NAMES.resetToDefault();
+        }
+    }
+
     @Test
     public void aNameColorLeavesTheNameTextAsAString() {
         // TikTok's helper casts the name to a String on one path, so the color never rides in it.

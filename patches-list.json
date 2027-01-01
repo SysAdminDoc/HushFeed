@@ -2536,6 +2536,15 @@
       ],
       "options": [
         {
+          "key": "color_comment_text",
+          "title": "Default: color comment text",
+          "description": null,
+          "required": false,
+          "type": "kotlin.String",
+          "default": "off",
+          "values": null
+        },
+        {
           "key": "pause_on_comments",
           "title": "Default: pause on comments",
           "description": null,
@@ -5931,6 +5940,15 @@
           "required": false,
           "type": "kotlin.Boolean",
           "default": false,
+          "values": null
+        },
+        {
+          "key": "color_bottom_bar",
+          "title": "Default: color bottom bar",
+          "description": null,
+          "required": false,
+          "type": "kotlin.String",
+          "default": "off",
           "values": null
         },
         {
@@ -9929,6 +9947,105 @@
           "required": false,
           "type": "kotlin.Boolean",
           "default": false,
+          "values": null
+        },
+        {
+          "key": "color_like_button",
+          "title": "Default: color like button",
+          "description": null,
+          "required": false,
+          "type": "kotlin.String",
+          "default": "off",
+          "values": null
+        },
+        {
+          "key": "color_comments_button",
+          "title": "Default: color comments button",
+          "description": null,
+          "required": false,
+          "type": "kotlin.String",
+          "default": "off",
+          "values": null
+        },
+        {
+          "key": "color_save_button",
+          "title": "Default: color save button",
+          "description": null,
+          "required": false,
+          "type": "kotlin.String",
+          "default": "off",
+          "values": null
+        },
+        {
+          "key": "color_share_button",
+          "title": "Default: color share button",
+          "description": null,
+          "required": false,
+          "type": "kotlin.String",
+          "default": "off",
+          "values": null
+        },
+        {
+          "key": "color_like_count",
+          "title": "Default: color like count",
+          "description": null,
+          "required": false,
+          "type": "kotlin.String",
+          "default": "off",
+          "values": null
+        },
+        {
+          "key": "color_comments_count",
+          "title": "Default: color comments count",
+          "description": null,
+          "required": false,
+          "type": "kotlin.String",
+          "default": "off",
+          "values": null
+        },
+        {
+          "key": "color_save_count",
+          "title": "Default: color save count",
+          "description": null,
+          "required": false,
+          "type": "kotlin.String",
+          "default": "off",
+          "values": null
+        },
+        {
+          "key": "color_share_count",
+          "title": "Default: color share count",
+          "description": null,
+          "required": false,
+          "type": "kotlin.String",
+          "default": "off",
+          "values": null
+        },
+        {
+          "key": "glass_video_buttons",
+          "title": "Default: glass video buttons",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "color_live_button",
+          "title": "Default: color live button",
+          "description": null,
+          "required": false,
+          "type": "kotlin.String",
+          "default": "off",
+          "values": null
+        },
+        {
+          "key": "color_feed_tabs",
+          "title": "Default: color feed tabs",
+          "description": null,
+          "required": false,
+          "type": "kotlin.String",
+          "default": "off",
           "values": null
         },
         {
@@ -15133,6 +15250,15 @@
           "type": "kotlin.Boolean",
           "default": false,
           "values": null
+        },
+        {
+          "key": "color_comment_names",
+          "title": "Default: color comment names",
+          "description": null,
+          "required": false,
+          "type": "kotlin.String",
+          "default": "off",
+          "values": null
         }
       ]
     },
@@ -15596,6 +15722,15 @@
           "required": false,
           "type": "kotlin.Boolean",
           "default": false,
+          "values": null
+        },
+        {
+          "key": "color_progress_bar",
+          "title": "Default: color progress bar",
+          "description": null,
+          "required": false,
+          "type": "kotlin.String",
+          "default": "off",
           "values": null
         },
         {

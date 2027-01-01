@@ -27,6 +27,7 @@ import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.settings.SettingsStatus;
 import app.morphe.extension.tiktok.settings.preference.BottomBarEditorPreference;
 import app.morphe.extension.tiktok.settings.preference.ChoicePreference;
+import app.morphe.extension.tiktok.settings.preference.ColorPickPreference;
 import app.morphe.extension.tiktok.settings.preference.CountHistoryExportPreference;
 import app.morphe.extension.tiktok.settings.preference.InputTextPreference;
 import app.morphe.extension.tiktok.settings.preference.NumberInputPreference;
@@ -221,6 +222,31 @@ public final class InterfacePreferenceCategory extends ConditionalPreferenceCate
                     "Draw Like, Comments, Favorites and Share as outlines. A video you've liked or saved "
                             + "fills its button in with the usual color. Works with Right column colors.",
                     Settings.OUTLINE_FEED_BUTTONS));
+            // A color each, before Right column colors where both are picked (#732).
+            addPreference(ColorPickPreference.own(context, "Like button color",
+                    "Colors this button beside a video. A video you've liked or saved keeps its usual color.",
+                    Settings.COLOR_LIKE_BUTTON));
+            addPreference(ColorPickPreference.own(context, "Comments button color",
+                    "Colors this button beside a video. A video you've liked or saved keeps its usual color.",
+                    Settings.COLOR_COMMENTS_BUTTON));
+            addPreference(ColorPickPreference.own(context, "Favorites button color",
+                    "Colors this button beside a video. A video you've liked or saved keeps its usual color.",
+                    Settings.COLOR_SAVE_BUTTON));
+            addPreference(ColorPickPreference.own(context, "Share button color",
+                    "Colors this button beside a video. A video you've liked or saved keeps its usual color.",
+                    Settings.COLOR_SHARE_BUTTON));
+            addPreference(ColorPickPreference.own(context, "Like count color",
+                    "Colors the number under this button.", Settings.COLOR_LIKE_COUNT));
+            addPreference(ColorPickPreference.own(context, "Comment count color",
+                    "Colors the number under this button.", Settings.COLOR_COMMENTS_COUNT));
+            addPreference(ColorPickPreference.own(context, "Favorites count color",
+                    "Colors the number under this button.", Settings.COLOR_SAVE_COUNT));
+            addPreference(ColorPickPreference.own(context, "Share count color",
+                    "Colors the number under this button.", Settings.COLOR_SHARE_COUNT));
+            addPreference(new TogglePreference(context, "Glass behind the video buttons",
+                    "Puts a strip of glass behind the buttons beside a video, so they stand out on a bright one. "
+                            + "Glass opacity sets how dark it is. Android 12 and up blurs the video behind it.",
+                    Settings.GLASS_VIDEO_BUTTONS));
         }
         // TikTok 47.1.4 holds the disc still by default (#68); these answer the setting that does.
         if (SettingsStatus.musicDiscSpinEnabled) {
@@ -822,6 +848,8 @@ public final class InterfacePreferenceCategory extends ConditionalPreferenceCate
         if (SettingsStatus.videoOverlaysEnabled) {
             addPreference(new TogglePreference(context, "Black LIVE button",
                     "Use black for the LIVE icon above the feed.", Settings.BLACK_LIVE_BUTTON));
+            addPreference(ColorPickPreference.own(context, "LIVE button color",
+                    "Colors the LIVE icon above the feed.", Settings.COLOR_LIVE_BUTTON));
         }
         // TikTok builds the side menu button in code with no view id, so only the LIVE patch's
         // toolbar check can take it away; the video overlay hider has nothing to find it by.

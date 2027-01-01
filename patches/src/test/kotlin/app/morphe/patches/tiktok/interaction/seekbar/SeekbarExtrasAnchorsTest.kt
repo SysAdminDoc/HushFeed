@@ -103,7 +103,7 @@ class SeekbarExtrasAnchorsTest {
             val style = build.method(showType.barStyle())
             val arguments = style.styleArguments()
             assertEquals(
-                listOf("lineHeight", "lineHeight", "handleSide", "handleSide", "handleCorner"),
+                listOf("color", "lineHeight", "lineHeight", "handleSide", "handleSide", "handleCorner", "color"),
                 arguments.map { it.call },
             )
             val liveness = RegisterLiveness.of(style)
@@ -112,7 +112,7 @@ class SeekbarExtrasAnchorsTest {
                     argument.register in liveness.liveInto(argument.index + 1))
                 assertFalse("${apk.name}: a branch goes straight to the ${argument.call} setter", style.jumpedTo(argument.index))
             }
-            val handle = arguments.filter { it.call != "lineHeight" }
+            val handle = arguments.filter { it.call.startsWith("handle") }
             assertEquals("${apk.name}: the handle's sizes share a register", 3, handle.map { it.register }.toSet().size)
 
             val instructions = style.implementation!!.instructions.toList()

@@ -19,9 +19,14 @@ import android.widget.TextView;
 
 import androidx.annotation.Nullable;
 
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+
 import app.morphe.extension.shared.settings.StringSetting;
 import app.morphe.extension.tiktok.settings.L10n;
 import app.morphe.extension.tiktok.theme.AccentColors;
+import app.morphe.extension.tiktok.theme.OwnColor;
 
 /**
  * A color row in Hushfeed settings (#591). Tapping it lists As patched and the presets, and its
@@ -84,6 +89,16 @@ public final class ColorPickPreference extends InputTextPreference {
                 : L10n.t(context, "Type a color code of six hex digits, like #2D7FF9."));
         withPreview(this::closestNote);
         refreshSummary();
+    }
+
+    private static final String[] OWN_LABELS = {"TikTok's color", "White", "Black", "TikTok red", "Blue", "Green",
+            "Purple", "Orange", "Teal"};
+
+    /** A row for one thing TikTok draws, which keeps TikTok's color until another is picked (#732, {@link OwnColor}). */
+    public static ColorPickPreference own(Context context, String title, String summary, StringSetting setting) {
+        List<String> values = new ArrayList<>(Arrays.asList(OwnColor.OFF, OwnColor.WHITE, OwnColor.BLACK));
+        values.addAll(AccentColors.PRESETS.keySet());
+        return new ColorPickPreference(context, title, summary, setting, OWN_LABELS, values.toArray(new String[0]), null);
     }
 
     private boolean isChoice(String value) {

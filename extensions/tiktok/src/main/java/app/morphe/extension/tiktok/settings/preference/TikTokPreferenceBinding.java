@@ -147,6 +147,7 @@ abstract class TikTokPreferenceBinding extends AbstractPreferenceFragment {
         }
         if (!applySettingToPreference && (setting == Settings.SHOW_COMMENTER_HANDLE
                 || setting == Settings.SHOW_COMMENTER_REGION || setting == Settings.COLOR_COMMENTER_NAMES
+                || setting == Settings.COLOR_COMMENT_NAMES
                 || setting == Settings.REGION_AS_FLAG || setting == Settings.REGION_FLAG_WITH_CODE
                 || setting == Settings.REGION_CODE_LETTERS || setting == Settings.REGION_CODE_KEEP_TWO
                 || setting == BaseSettings.PAUSED

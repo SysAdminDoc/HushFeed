@@ -56,6 +56,7 @@ public class BottomTabLabelsTest {
         Settings.BOTTOM_TAB_NAME_INBOX.resetToDefault();
         Settings.BOTTOM_TAB_NAME_PROFILE.resetToDefault();
         Settings.BOTTOM_TAB_NAME_SHOP.resetToDefault();
+        Settings.COLOR_BOTTOM_BAR.resetToDefault();
         PausedProcess.set(false);
         HookStatus.clear();
     }
@@ -120,6 +121,29 @@ public class BottomTabLabelsTest {
         Settings.BOTTOM_TAB_NAME_INBOX.resetToDefault();
         frame();
         assertEquals("Inbox", label.getText().toString());
+    }
+
+    /** #732: a layer over the name and the icon, so TikTok's own colors stay under it for later. */
+    @Test public void aBottomBarColorDrawsOverEachTabButTheCreateButton() {
+        FrameLayout home = icon("HOME"), create = icon("PUBLISH");
+        TextView name = label(home, "Home"), createName = label(create, "");
+        frame();
+        assertEquals(View.LAYER_TYPE_NONE, name.getLayerType());
+        Settings.COLOR_BOTTOM_BAR.save("#123456");
+        frame();
+        for (View part : new View[]{name, home}) {
+            assertEquals(View.LAYER_TYPE_HARDWARE, part.getLayerType());
+        }
+        assertEquals(View.LAYER_TYPE_NONE, create.getLayerType());
+        assertEquals(View.LAYER_TYPE_NONE, createName.getLayerType());
+        // An animation that ran on a layer of its own hands it back; the next frame takes it again.
+        home.setLayerType(View.LAYER_TYPE_NONE, null);
+        frame();
+        assertEquals(View.LAYER_TYPE_HARDWARE, home.getLayerType());
+        PausedProcess.set(true);
+        frame();
+        assertEquals(View.LAYER_TYPE_NONE, name.getLayerType());
+        assertEquals(View.LAYER_TYPE_NONE, home.getLayerType());
     }
 
     @Test public void eachTabTakesItsOwnName() {

@@ -103,8 +103,8 @@ internal fun Method.barStyle(): MethodReference {
     )
 }
 
-/** One size the style method passes to the seek bar, and the extension call that may raise it. */
-internal data class StyleArgument(val index: Int, val register: Int, val call: String)
+/** One size or color the style method passes to the seek bar, and the extension call that may change it. */
+internal data class StyleArgument(val index: Int, val register: Int, val call: String, val type: String)
 
 /** The seek bar's line setter: progress and background colors, height, radius, secondary color, offset, animate. */
 private val LINE_SHAPE = listOf(INTEGER, INTEGER, FLOAT, FLOAT, INTEGER, "F", "Z")
@@ -113,7 +113,8 @@ private val LINE_SHAPE = listOf(INTEGER, INTEGER, FLOAT, FLOAT, INTEGER, "F", "Z
  * The sizes the style method hands the seek bar, found by the shape of each setter:
  * - the line setter, an instance call on the seek bar, whose third argument is the line height;
  * - the chapter marks setter, static, taking the seek bar and then the same height;
- * - the handle setter, static, taking the seek bar, then width, height and corner radius.
+ * - the handle setter, static, taking the seek bar, then width, height, corner radius and color.
+ * The line setter's first argument is the played line's color, and that and the handle's go along (#732).
  * Each has to be there exactly once.
  */
 internal fun Method.styleArguments(): List<StyleArgument> {
@@ -145,14 +146,19 @@ internal fun Method.styleArguments(): List<StyleArgument> {
     }.single()
 
     fun argument(site: Pair<Int, MethodReference>, static: Boolean, parameter: Int, call: String) =
-        StyleArgument(site.first, instructions[site.first].argumentRegister(site.second, static, parameter), call)
+        StyleArgument(
+            site.first, instructions[site.first].argumentRegister(site.second, static, parameter), call,
+            site.second.params[parameter],
+        )
 
     return listOf(
+        argument(line, static = false, parameter = 0, call = "color"),
         argument(line, static = false, parameter = 2, call = "lineHeight"),
         argument(marks, static = true, parameter = 1, call = "lineHeight"),
         argument(handle, static = true, parameter = 1, call = "handleSide"),
         argument(handle, static = true, parameter = 2, call = "handleSide"),
         argument(handle, static = true, parameter = 3, call = "handleCorner"),
+        argument(handle, static = true, parameter = 4, call = "color"),
     )
 }
 
@@ -228,9 +234,9 @@ internal fun MutableMethod.barProgressHook(): () -> Unit {
 }
 
 /**
- * Passes each size the style method hands the seek bar through the bigger handle on its way in,
- * and tells both features which style is starting. Every size register is read by its setter and
- * by nothing after it, which is checked here, so raising it changes that call and no other.
+ * Passes each size and color the style method hands the seek bar through the extension on its way
+ * in, and tells both features which style is starting. Every register is read by its setter and by
+ * nothing after it, which is checked here, so changing it changes that call and no other.
  */
 internal fun MutableMethod.barStyleHook(): () -> Unit {
     val arguments = styleArguments()
@@ -239,7 +245,7 @@ internal fun MutableMethod.barStyleHook(): () -> Unit {
         if (argument.register in liveness.liveInto(argument.index + 1)) {
             throw PatchException(
                 "$PATCH: v${argument.register}, the ${argument.call} argument in $definingClass->$name, " +
-                    "is read again after its setter, so it can't be raised there",
+                    "is read again after its setter, so it can't be changed there",
             )
         }
         if (jumpedTo(argument.index)) {
@@ -255,7 +261,7 @@ internal fun MutableMethod.barStyleHook(): () -> Unit {
             addInstructions(
                 argument.index,
                 """
-                    invoke-static/range {v$register .. v$register}, $SEEKBAR_HANDLE->${argument.call}($FLOAT)$FLOAT
+                    invoke-static/range {v$register .. v$register}, $SEEKBAR_HANDLE->${argument.call}(${argument.type})${argument.type}
                     move-result-object v$register
                 """,
             )

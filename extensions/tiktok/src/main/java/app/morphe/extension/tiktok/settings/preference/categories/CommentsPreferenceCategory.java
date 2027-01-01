@@ -13,6 +13,7 @@ import app.morphe.extension.tiktok.settings.L10n;
 import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.settings.SettingsStatus;
 import app.morphe.extension.tiktok.settings.preference.ChoicePreference;
+import app.morphe.extension.tiktok.settings.preference.ColorPickPreference;
 import app.morphe.extension.tiktok.settings.preference.InputTextPreference;
 import app.morphe.extension.tiktok.settings.preference.NumberInputPreference;
 import app.morphe.extension.tiktok.settings.preference.SectionHeadingPreference;
@@ -368,6 +369,9 @@ public class CommentsPreferenceCategory extends ConditionalPreferenceCategory {
                             + "that account, so a long thread is easier to follow.",
                     Settings.COLOR_COMMENTER_NAMES
             ));
+            addPreference(ColorPickPreference.own(context, "Commenter name color",
+                    "One color for every commenter's name. Goes before Color commenter names.",
+                    Settings.COLOR_COMMENT_NAMES));
         }
         if (SettingsStatus.commentToolsEnabled) {
             addPreference(new TogglePreference(
@@ -708,6 +712,9 @@ public class CommentsPreferenceCategory extends ConditionalPreferenceCategory {
             labels[index] = index == 0 ? names[index]
                     : names[index] + "\n" + CommentFonts.convert(styles[index], "Abc 123");
         }
+        addPreference(ColorPickPreference.own(context, "Comment text color",
+                "Colors the words of comments and replies. Links and @names keep their own color.",
+                Settings.COLOR_COMMENT_TEXT));
         addPreference(new ChoicePreference(context, "Comment font", Settings.COMMENT_FONT, labels, values)
                 .withNote("Letters and numbers you type in a comment change to this style as you write, "
                         + "and everyone sees them that way. @mentions, #hashtags and links stay as typed. "

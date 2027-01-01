@@ -88,6 +88,8 @@ final class StoriesPillGlass {
         private final boolean topBar;
         /** True for the progress bar, whose glass is a tube along its line (#866). */
         private final boolean seekbar;
+        /** True for the buttons beside a video, which get a pane as tall as the ones on show (#732). */
+        private final boolean column;
         private final Path clip = new Path();
         private final RectF box = new RectF();
         /** The panes last drawn, empty for one over the whole background. */
@@ -97,6 +99,7 @@ final class StoriesPillGlass {
             this.density = density;
             topBar = toggle == Settings.GLASS_FEED_TABS;
             seekbar = toggle == Settings.GLASS_SEEKBAR;
+            column = toggle == Settings.GLASS_VIDEO_BUTTONS;
             pill = new SeeThroughBottomBar.GlassPill(density, false);
             blur = GlassVideoBlur.supported()
                     ? new GlassVideoBlur(density, this, toggle, false)
@@ -105,12 +108,13 @@ final class StoriesPillGlass {
 
         /** The bar laid out again: draws it anew when a tab, a button or the line came, went or moved. */
         void follow(View bar) {
-            if ((topBar || seekbar) && !panesOf(bar).equals(panes)) invalidateSelf();
+            if ((topBar || seekbar || column) && !panesOf(bar).equals(panes)) invalidateSelf();
         }
 
         private List<Rect> panesOf(View bar) {
             if (bar == null) return Collections.emptyList();
             if (topBar) return GlassTopBar.panes(bar, density);
+            if (column) return GlassButtonColumn.panes(bar, density);
             return seekbar ? GlassSeekbar.panes(bar, density) : Collections.emptyList();
         }
 
@@ -126,8 +130,8 @@ final class StoriesPillGlass {
             Callback callback = getCallback();
             View bar = callback instanceof View ? (View) callback : null;
             panes = panesOf(bar);
-            // No line to run along: a tube the size of the whole frame would be worse than none.
-            if (seekbar && panes.isEmpty()) return;
+            // No line to run along, or no button: glass the size of the whole frame would be worse than none.
+            if ((seekbar || column) && panes.isEmpty()) return;
             if (panes.isEmpty()) {
                 if (blur != null && bar != null) blur.drawBehind(canvas, bar, bounds, bounds.height() / 2f);
                 pill.setBounds(bounds);

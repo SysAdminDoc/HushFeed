@@ -125,7 +125,10 @@ public class FeedScreenCoverageTest {
         // both windows (#47). A LIVE room has its own screen with no rail.
         for (String rail : new String[]{"hide_rail_follow", "hide_rail_like", "hide_rail_comments",
                 "hide_rail_favourite", "hide_rail_share", "hide_rail_music", "hide_rail_counts",
-                "feed_button_color", "outline_feed_buttons"}) {
+                "feed_button_color", "outline_feed_buttons",
+                "color_like_button", "color_comments_button", "color_save_button", "color_share_button",
+                "color_like_count", "color_comments_count", "color_save_count", "color_share_count",
+                "glass_video_buttons"}) {
             put(rail, YES, YES, NONE);
         }
         put("hide_feed_action_bar", YES, YES, NONE);
@@ -271,6 +274,7 @@ public class FeedScreenCoverageTest {
         // which an opened video doesn't have.
         put("hide_live_entrance", YES, NONE, NONE);
         put("black_live_button", YES, NONE, NONE);
+        put("color_live_button", YES, NONE, NONE);
         put("hide_feed_sidebar_button", YES, NONE, NONE);
         // The swipe to that same side menu, which an opened video doesn't have (#213).
         put("disable_feed_sidebar_swipe", YES, NONE, NONE);

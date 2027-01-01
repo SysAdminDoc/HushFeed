@@ -47,10 +47,12 @@ import app.morphe.extension.tiktok.profile.ProfileTopBar;
 import app.morphe.extension.tiktok.seekbar.SeekbarTime;
 import app.morphe.extension.shared.diagnostics.FramePacing;
 import app.morphe.extension.shared.diagnostics.HookStatus;
+import app.morphe.extension.shared.settings.StringSetting;
 import app.morphe.extension.tiktok.navigation.BottomBarHeight;
 import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.settings.SettingsStatus;
 import app.morphe.extension.tiktok.settings.preference.AnimatedText;
+import app.morphe.extension.tiktok.theme.OwnColor;
 
 import java.lang.ref.WeakReference;
 import java.util.ArrayDeque;
@@ -409,6 +411,21 @@ public final class VideoOverlayHider {
      * the switch doing nothing, and was reported as exactly that.
      */
     private static final int[] RAIL_COUNT_BUTTON_INDEX = {1, 2, 3, 5};
+    /** The colors the reader can give each count, in the order of {@link #RAIL_COUNT_TEXT_IDS} (#732). */
+    private static final StringSetting[] COUNT_COLORS = {
+            Settings.COLOR_LIKE_COUNT, Settings.COLOR_COMMENTS_COUNT,
+            Settings.COLOR_SAVE_COUNT, Settings.COLOR_SHARE_COUNT
+    };
+    /** And each button, in the order of {@link #RAIL_BUTTON_IDS}; the avatar and the disc keep theirs. */
+    private static final StringSetting[] RAIL_BUTTON_COLORS = {
+            null, Settings.COLOR_LIKE_BUTTON, Settings.COLOR_COMMENTS_BUTTON,
+            Settings.COLOR_SAVE_BUTTON, null, Settings.COLOR_SHARE_BUTTON
+    };
+    /** What this pass draws them in, or 0 for TikTok's color. */
+    private static final int[] RAIL_INKS = new int[RAIL_BUTTON_COLORS.length];
+    private static final int[] COUNT_INKS = new int[COUNT_COLORS.length];
+    private static int tabInkNow;
+    private static boolean railGlassNow;
     /** The six buttons inside the action column, in the order they are stacked. */
     private static final String[] AVATAR_BUTTON_IDS = {"48.4.2:ki6"};
     private static final String[] LIKE_BUTTON_IDS = {"48.4.2:ik_"};
@@ -914,12 +931,32 @@ public final class VideoOverlayHider {
             boolean blackCounts = "black_counts".equals(colors);
             boolean blackIcons = blackCounts || "black".equals(colors);
             boolean outlines = overlaysOn && Settings.OUTLINE_FEED_BUTTONS.get();
-            if (overlaysOn && !detailPager && Settings.BLACK_LIVE_BUTTON.get() && !Settings.HIDE_LIVE_ENTRANCE.get()) {
-                FeedButtonColors.icon(view(activity, activity.getPackageName(), LIVE_ENTRANCE_IDS), false, true, 0);
+            // A color of the reader's own for a button, its count or the tabs (#732) goes before the black.
+            boolean ownColors = false;
+            for (int i = 0; i < RAIL_BUTTON_IDS.length; i++) {
+                int own = overlaysOn && RAIL_BUTTON_COLORS[i] != null ? OwnColor.of(RAIL_BUTTON_COLORS[i]) : 0;
+                RAIL_INKS[i] = own != 0 ? own : blackIcons && i != 0 ? Color.BLACK : 0;
+                ownColors |= own != 0;
+            }
+            boolean inkedCounts = blackCounts;
+            for (int i = 0; i < COUNT_COLORS.length; i++) {
+                int own = overlaysOn ? OwnColor.of(COUNT_COLORS[i]) : 0;
+                COUNT_INKS[i] = own != 0 ? own : blackCounts ? Color.BLACK : 0;
+                inkedCounts |= own != 0;
+            }
+            tabInkNow = overlaysOn && !detailPager ? OwnColor.of(Settings.COLOR_FEED_TABS) : 0;
+            railGlassNow = overlaysOn && Settings.GLASS_VIDEO_BUTTONS.get();
+            ownColors |= inkedCounts || tabInkNow != 0 || railGlassNow;
+            if (overlaysOn && !detailPager && !Settings.HIDE_LIVE_ENTRANCE.get()) {
+                int own = OwnColor.of(Settings.COLOR_LIVE_BUTTON);
+                int ink = own != 0 ? own : Settings.BLACK_LIVE_BUTTON.get() ? Color.BLACK : 0;
+                if (ink != 0) {
+                    FeedButtonColors.icon(view(activity, activity.getPackageName(), LIVE_ENTRANCE_IDS), false, ink, 0);
+                }
             }
             if (blackIcons) AutoScrollLabel.blacken(activity);
             boolean anyRail = counts || bottomActions || BottomVideoActions.active() || VideoButtonSide.holdsAny()
-                    || blackIcons || outlines || FeedButtonColors.active();
+                    || blackIcons || outlines || ownColors || FeedButtonColors.active();
             for (boolean one : rail) {
                 anyRail |= one;
             }
@@ -1061,7 +1098,7 @@ public final class VideoOverlayHider {
                 int cellId = identifier(activity, activity.getPackageName(), CELL_ROOT_ID);
                 try {
                     collect(root, table, needsCell, found, cellId, cellId == 0);
-                    if (animatedCounts || blackCounts) wearCounts(found, blackCounts);
+                    if (animatedCounts || inkedCounts) wearCounts(found);
                     // Only a strip this class hid is ever put back, and that one was the
                     // column's, so the column is looked up only while the strip is wanted.
                     if (detailCommentBar || stripForBar || fillUnderBar) {
@@ -1251,9 +1288,9 @@ public final class VideoOverlayHider {
                             int first = scaled.size();
                             collectIcons(button, scaled);
                             int outline = outlines && RailOutlineIcons.has(i) ? i : 0;
-                            if (blackIcons && i != 0 || outline != 0) {
+                            if (RAIL_INKS[i] != 0 || outline != 0) {
                                 for (int j = first; j < scaled.size(); j++) {
-                                    FeedButtonColors.icon(scaled.get(j), i == 1 || i == 3, blackIcons, outline);
+                                    FeedButtonColors.icon(scaled.get(j), i == 1 || i == 3, RAIL_INKS[i], outline);
                                 }
                             }
                         }
@@ -1585,8 +1622,9 @@ public final class VideoOverlayHider {
     /**
      * Animated counts (#606): the like, comment, save and share counts the walk found, in every
      * cell the feed keeps, wear Animated text's pick. Its loop leaves the ones off the screen be.
+     * A count with a color of its own, or black, takes that instead.
      */
-    private static void wearCounts(List<List<View>> found, boolean black) {
+    private static void wearCounts(List<List<View>> found) {
         for (int i = 0; i < RAIL_COUNT_TEXT_IDS.length; i++) {
             int at = firstCandidate(COUNT_TEXT_TARGET_START + i);
             for (int c = 0; c < RAIL_COUNT_TEXT_IDS[i].length; c++) {
@@ -1594,7 +1632,7 @@ public final class VideoOverlayHider {
                 for (int v = 0, n = views.size(); v < n; v++) {
                     View view = views.get(v);
                     if (view instanceof TextView) {
-                        if (black) FeedButtonColors.count((TextView) view);
+                        if (COUNT_INKS[i] != 0) FeedButtonColors.count((TextView) view, COUNT_INKS[i]);
                         else AnimatedText.wearChosen((TextView) view, AnimatedText.FEED_COUNTS);
                     }
                 }
@@ -3665,6 +3703,7 @@ public final class VideoOverlayHider {
                         // so nothing invisible takes a tap, except under the invisible controls,
                         // whose whole point is buttons that still work where they were.
                         boolean gone = wanted || (fadeLevel == 0 && !ghostNow);
+                        StoriesPillGlass.apply(view, railGlassNow, Settings.GLASS_VIDEO_BUTTONS);
                         setFaded(view, gone ? 100 : fadeLevel, fadedClear);
                         TapThroughControls.mark(view, !gone && fadedClear);
                         setHidden(view, gone);
@@ -3692,6 +3731,7 @@ public final class VideoOverlayHider {
                         if (target == FOLLOWING_STORY_TARGET) StoriesPillGlass.apply(view, storiesGlassNow);
                         if (target == TAB_STRIP_TARGET) {
                             StoriesPillGlass.apply(view, !detailPager && Settings.GLASS_FEED_TABS.get(), Settings.GLASS_FEED_TABS);
+                            if (tabInkNow != 0) GlassTopBar.dye(view, tabInkNow);
                         }
                         int barLevel = target == BOTTOM_TABS_TARGET ? CollapsibleBar.slideBar(view, bottomBarLevel)
                                 : target == BOTTOM_TABS_DIVIDER_TARGET ? CollapsibleBar.fade(bottomBarLevel) : topTabsLevel;

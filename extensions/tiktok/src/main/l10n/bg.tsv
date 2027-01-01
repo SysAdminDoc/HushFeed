@@ -5145,3 +5145,27 @@ My name on this phone	Моето име на този телефон
 Show another display name or username on your own profile, only on this phone. Nothing is sent to TikTok, so everyone else still sees your real ones.	Показвайте друго име или потребителско име в собствения си профил само на този телефон. До TikTok не се изпраща нищо, така че всички останали виждат истинските ви.
 Smaller bar while you scroll	По-малка лента при превъртане
 The whole bar gets smaller while you swipe through videos or scroll a page, then springs back to full size when it stops.	Цялата лента се смалява, докато прелиствате видеа или превъртате страница, и се връща с отскок до пълния си размер, когато спрете.
+Like button color	Цвят на бутона за харесване
+Comments button color	Цвят на бутона за коментари
+Favorites button color	Цвят на бутона за любими
+Share button color	Цвят на бутона за споделяне
+Like count color	Цвят на броя харесвания
+Comment count color	Цвят на броя коментари
+Favorites count color	Цвят на броя любими
+Share count color	Цвят на броя споделяния
+Glass behind the video buttons	Стъкло зад бутоните на видеото
+LIVE button color	Цвят на бутона LIVE
+Feed tab name color	Цвят на имената на разделите над лентата
+Bottom bar color	Цвят на долната лента
+Progress bar color	Цвят на лентата за напредък
+Commenter name color	Цвят на имената на коментиращите
+Comment text color	Цвят на текста на коментарите
+Colors this button beside a video. A video you've liked or saved keeps its usual color.	Оцветява този бутон до видеото. Видео, което сте харесали или запазили, остава с обичайния си цвят.
+Colors the number under this button.	Оцветява числото под този бутон.
+Puts a strip of glass behind the buttons beside a video, so they stand out on a bright one. Glass opacity sets how dark it is. Android 12 and up blurs the video behind it.	Поставя ивица стъкло зад бутоните до видеото, за да се виждат добре и върху светло видео. Плътност на стъклото определя колко е тъмна. На Android 12 и по-нов видеото зад нея се размива.
+Colors the LIVE icon above the feed.	Оцветява иконата LIVE над лентата.
+Colors Following, For You and the other names above the feed. The open tab stays brighter.	Оцветява Following, For You и другите имена над лентата. Отвореният раздел остава по-ярък.
+Colors the icons and names in the bottom bar. The create button keeps its look.	Оцветява иконите и имената в долната лента. Бутонът за създаване остава същият.
+Colors the played part of the progress bar and its handle, from the next video on.	Оцветява изгледаната част от лентата за напредък и плъзгача ѝ, от следващото видео нататък.
+One color for every commenter's name. Goes before Color commenter names.	Един цвят за имената на всички коментиращи. Има предимство пред Оцветяване на имената на коментиращите.
+Colors the words of comments and replies. Links and @names keep their own color.	Оцветява думите в коментарите и отговорите. Връзките и @имената запазват своя цвят.

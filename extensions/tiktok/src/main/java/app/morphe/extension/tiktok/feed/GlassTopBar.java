@@ -113,6 +113,21 @@ final class GlassTopBar {
         return null;
     }
 
+    /** Draws the names of the tabs in {@code strip} in {@code color}; the next pass without it puts TikTok's back. */
+    static void dye(View strip, int color) {
+        HorizontalScrollView tabs = strip instanceof ViewGroup ? scroller((ViewGroup) strip, 0) : null;
+        if (tabs != null) dyeNames(tabs, color);
+    }
+
+    private static void dyeNames(View view, int color) {
+        if (view instanceof TextView) {
+            FeedButtonColors.tab((TextView) view, color);
+        } else if (view instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup) view;
+            for (int i = 0; i < group.getChildCount(); i++) dyeNames(group.getChildAt(i), color);
+        }
+    }
+
     /** Adds to {@code names} what the tabs' names cover, cut to {@code scroller}, all in {@code strip}'s pixels. */
     private static void names(View view, Rect scroller, View strip, Rect names) {
         if (!shown(view)) return;

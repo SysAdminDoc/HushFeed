@@ -1313,6 +1313,8 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting SEEKBAR_FULL_WIDTH = new BooleanSetting("seekbar_full_width", FALSE);
     /** A larger handle and a slightly thicker line on the progress bar at rest (#90). */
     public static final BooleanSetting SEEKBAR_BIG_HANDLE = new BooleanSetting("seekbar_big_handle", FALSE);
+    /** The played part of the progress bar and its handle (#732). */
+    public static final StringSetting COLOR_PROGRESS_BAR = new StringSetting("color_progress_bar", "off");
     /** The progress line runs through a tube of the bottom bar's glass (#866). */
     public static final BooleanSetting GLASS_SEEKBAR = new BooleanSetting("glass_seekbar", FALSE);
     /** The progress bar glides between the player's reports, TikTok's own glide (#777). Read once per process. */
@@ -2337,6 +2339,21 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting HIDE_SHARE_GUIDE = new BooleanSetting("hide_share_guide", FALSE);
     public static final BooleanSetting BLACK_LIVE_BUTTON = new BooleanSetting("black_live_button", FALSE);
     public static final StringSetting FEED_BUTTON_COLOR = new StringSetting("feed_button_color", "default");
+    /** A color each for the buttons beside a video and the counts under them (#732, OwnColor). */
+    public static final StringSetting COLOR_LIKE_BUTTON = new StringSetting("color_like_button", "off");
+    public static final StringSetting COLOR_COMMENTS_BUTTON = new StringSetting("color_comments_button", "off");
+    public static final StringSetting COLOR_SAVE_BUTTON = new StringSetting("color_save_button", "off");
+    public static final StringSetting COLOR_SHARE_BUTTON = new StringSetting("color_share_button", "off");
+    public static final StringSetting COLOR_LIKE_COUNT = new StringSetting("color_like_count", "off");
+    public static final StringSetting COLOR_COMMENTS_COUNT = new StringSetting("color_comments_count", "off");
+    public static final StringSetting COLOR_SAVE_COUNT = new StringSetting("color_save_count", "off");
+    public static final StringSetting COLOR_SHARE_COUNT = new StringSetting("color_share_count", "off");
+    /** The names of the tabs above the feed, the LIVE icon beside them and the bottom bar (#732). */
+    public static final StringSetting COLOR_FEED_TABS = new StringSetting("color_feed_tabs", "off");
+    public static final StringSetting COLOR_LIVE_BUTTON = new StringSetting("color_live_button", "off");
+    public static final StringSetting COLOR_BOTTOM_BAR = new StringSetting("color_bottom_bar", "off");
+    /** A pane of the bottom bar's glass behind the buttons beside a video (#732). */
+    public static final BooleanSetting GLASS_VIDEO_BUTTONS = new BooleanSetting("glass_video_buttons", FALSE);
     /** Like, Comment, Save and Share as outlines until they're liked or saved (#760, RailOutlineIcons). */
     public static final BooleanSetting OUTLINE_FEED_BUTTONS = new BooleanSetting("outline_feed_buttons", FALSE);
     public static final BooleanSetting HIDE_RAIL_FOLLOW = new BooleanSetting("hide_rail_follow", FALSE);
@@ -3013,6 +3030,10 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting SHOW_COMMENTER_REGION = new BooleanSetting("show_commenter_region", FALSE);
     /** Each commenter's name in a color of its own, the same for that account every time. Read on each bind. */
     public static final BooleanSetting COLOR_COMMENTER_NAMES = new BooleanSetting("color_commenter_names", FALSE);
+    /** One color for every commenter's name, before the one per account above (#732). */
+    public static final StringSetting COLOR_COMMENT_NAMES = new StringSetting("color_comment_names", "off");
+    /** The words of comments and replies (#732). */
+    public static final StringSetting COLOR_COMMENT_TEXT = new StringSetting("color_comment_text", "off");
     /** Tapping "more" under a video opens its comments with the caption at the top (upstream #156). */
     public static final BooleanSetting CAPTION_OPENS_COMMENTS = new BooleanSetting("caption_opens_comments", FALSE);
     /** Every video's comments open with its caption at the top. */

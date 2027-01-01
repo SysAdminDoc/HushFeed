@@ -22,6 +22,7 @@ import android.graphics.drawable.Drawable;
 import android.graphics.drawable.StateListDrawable;
 import android.view.View;
 import android.widget.FrameLayout;
+import android.widget.HorizontalScrollView;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.RelativeLayout;
@@ -31,6 +32,7 @@ import app.morphe.extension.shared.BuildNames;
 import app.morphe.extension.shared.Utils;
 import app.morphe.extension.shared.diagnostics.HookStatus;
 import app.morphe.extension.shared.settings.PausedProcess;
+import app.morphe.extension.shared.settings.StringSetting;
 import app.morphe.extension.tiktok.blockauthor.FeedVisibility;
 import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.settings.SettingsStatus;
@@ -1659,6 +1661,168 @@ public class VideoOverlayHiderTest {
         } finally {
             Settings.FEED_BUTTON_COLOR.resetToDefault();
             SettingsStatus.videoOverlaysEnabled = overlays;
+        }
+    }
+
+    /** #732: a color of the reader's own for one button or one count, over the black for all of them. */
+    @Test
+    public void eachButtonAndCountTakesItsOwnColorAndGivesTikToksBack() {
+        boolean overlays = SettingsStatus.videoOverlaysEnabled;
+        SettingsStatus.videoOverlaysEnabled = true;
+        String[] buttons = {"48.4.2:ik_", "48.4.2:h38", "48.4.2:kgo", "48.4.2:y_m"};
+        String[] names = {"48.4.2:ika", "48.4.2:gx5", "48.4.2:kfm", "48.4.2:y6s"};
+        StringSetting[] colors = {Settings.COLOR_LIKE_BUTTON, Settings.COLOR_COMMENTS_BUTTON,
+                Settings.COLOR_SAVE_BUTTON, Settings.COLOR_SHARE_BUTTON};
+        StringSetting[] countColors = {Settings.COLOR_LIKE_COUNT, Settings.COLOR_COMMENTS_COUNT,
+                Settings.COLOR_SAVE_COUNT, Settings.COLOR_SHARE_COUNT};
+        int cellId = 0x7f0a0570;
+        VideoOverlayHider.resolveForTests("view_rootview", cellId);
+        try (var controller = Robolectric.buildActivity(Activity.class).setup().visible()) {
+            Activity activity = controller.get();
+            Utils.setContext(activity);
+            FrameLayout cell = new FrameLayout(activity);
+            cell.setId(cellId);
+            ImageView[] icons = new ImageView[buttons.length];
+            TextView[] counts = new TextView[names.length];
+            for (int i = 0; i < buttons.length; i++) {
+                VideoOverlayHider.resolveForTests(buttons[i], cellId + 1 + i);
+                VideoOverlayHider.resolveForTests(names[i], cellId + 11 + i);
+                FrameLayout button = new FrameLayout(activity);
+                button.setId(cellId + 1 + i);
+                icons[i] = new ImageView(activity);
+                StateListDrawable picture = new StateListDrawable();
+                picture.addState(new int[]{android.R.attr.state_selected}, new ColorDrawable(Color.MAGENTA));
+                picture.addState(new int[0], new ColorDrawable(Color.WHITE));
+                icons[i].setImageDrawable(picture);
+                button.addView(icons[i], 40, 40);
+                cell.addView(button, 60, 60);
+                counts[i] = new TextView(activity);
+                counts[i].setId(cellId + 11 + i);
+                counts[i].setText("123");
+                counts[i].setTextColor(Color.WHITE);
+                cell.addView(counts[i], 60, 20);
+            }
+            activity.setContentView(cell);
+            sizeCell(cell);
+            VideoOverlayHider.applyTo(activity);
+            for (int i = 0; i < icons.length; i++) {
+                assertNull(icons[i].getColorFilter());
+                assertEquals(Color.WHITE, counts[i].getCurrentTextColor());
+            }
+
+            for (int i = 0; i < icons.length; i++) {
+                int picked = 0xFF000000 | 0x102030 * (i + 1);
+                colors[i].save(String.format("#%06X", picked & 0xFFFFFF));
+                VideoOverlayHider.applyTo(activity);
+                for (int j = 0; j < icons.length; j++) {
+                    assertEquals(buttons[i] + " on " + buttons[j],
+                            i == j ? new PorterDuffColorFilter(picked, PorterDuff.Mode.SRC_IN) : null,
+                            icons[j].getColorFilter());
+                    assertEquals(Color.WHITE, counts[j].getCurrentTextColor());
+                }
+                colors[i].resetToDefault();
+                countColors[i].save(String.format("#%06X", picked & 0xFFFFFF));
+                VideoOverlayHider.applyTo(activity);
+                for (int j = 0; j < icons.length; j++) {
+                    assertNull(icons[j].getColorFilter());
+                    assertEquals(names[i] + " on " + names[j], i == j ? picked : Color.WHITE,
+                            counts[j].getCurrentTextColor());
+                }
+                countColors[i].resetToDefault();
+            }
+
+            // Black for the rest, and a liked video keeps its red heart.
+            Settings.FEED_BUTTON_COLOR.save("black_counts");
+            Settings.COLOR_LIKE_BUTTON.save("#00FF00");
+            Settings.COLOR_LIKE_COUNT.save("#00FF00");
+            VideoOverlayHider.applyTo(activity);
+            assertEquals(new PorterDuffColorFilter(Color.GREEN, PorterDuff.Mode.SRC_IN), icons[0].getColorFilter());
+            assertEquals(new PorterDuffColorFilter(Color.BLACK, PorterDuff.Mode.SRC_IN), icons[1].getColorFilter());
+            assertEquals(Color.GREEN, counts[0].getCurrentTextColor());
+            assertEquals(Color.BLACK, counts[1].getCurrentTextColor());
+            icons[0].setSelected(true);
+            VideoOverlayHider.applyTo(activity);
+            assertNull(icons[0].getColorFilter());
+
+            PausedProcess.set(true);
+            VideoOverlayHider.applyTo(activity);
+            assertEquals(Color.WHITE, counts[0].getCurrentTextColor());
+            assertNull(icons[1].getColorFilter());
+        } finally {
+            PausedProcess.set(false);
+            Settings.FEED_BUTTON_COLOR.resetToDefault();
+            for (StringSetting color : colors) color.resetToDefault();
+            for (StringSetting color : countColors) color.resetToDefault();
+            SettingsStatus.videoOverlaysEnabled = overlays;
+            VideoOverlayHider.resolveForTests("view_rootview", 0);
+            for (String name : buttons) VideoOverlayHider.resolveForTests(name, 0);
+            for (String name : names) VideoOverlayHider.resolveForTests(name, 0);
+        }
+    }
+
+    /** #732: the tabs' names keep how see-through TikTok draws them, which is what marks the open one. */
+    @Test
+    public void theFeedTabsAndLiveTakeTheirOwnColorAndGiveTikToksBack() {
+        boolean overlays = SettingsStatus.videoOverlaysEnabled;
+        SettingsStatus.videoOverlaysEnabled = true;
+        try (var controller = Robolectric.buildActivity(Activity.class).setup().visible()) {
+            Activity activity = controller.get();
+            Utils.setContext(activity);
+            FrameLayout page = new FrameLayout(activity);
+            FrameLayout strip = new FrameLayout(activity);
+            strip.setId(0x7f0a0590);
+            VideoOverlayHider.resolveForTests("48.4.2:wvg", 0x7f0a0590);
+            LinearLayout names = new LinearLayout(activity);
+            TextView open = new TextView(activity), closed = new TextView(activity), beside = new TextView(activity);
+            open.setTextColor(0xFFFFFFFF);
+            closed.setTextColor(0x99FFFFFF);
+            beside.setTextColor(0xFFFFFFFF);
+            for (TextView tab : new TextView[]{closed, open}) {
+                tab.setText("Tab");
+                names.addView(tab, 60, 40);
+            }
+            HorizontalScrollView tabs = new HorizontalScrollView(activity);
+            tabs.addView(names);
+            strip.addView(tabs, 120, 40);
+            strip.addView(beside, 40, 40);
+            page.addView(strip, 320, 40);
+            ImageView live = new ImageView(activity);
+            live.setId(0x7f0a0531);
+            VideoOverlayHider.resolveForTests("48.4.2:mf4", 0x7f0a0531);
+            live.setImageDrawable(new ColorDrawable(Color.WHITE));
+            page.addView(live, 40, 40);
+            activity.setContentView(page);
+            sizeCell(page);
+
+            Settings.COLOR_FEED_TABS.save("#112233");
+            Settings.COLOR_LIVE_BUTTON.save("#445566");
+            Settings.BLACK_LIVE_BUTTON.save(true);
+            VideoOverlayHider.applyTo(activity);
+            assertEquals(0xFF112233, open.getCurrentTextColor());
+            assertEquals(0x99112233, closed.getCurrentTextColor());
+            assertEquals(0xFFFFFFFF, beside.getCurrentTextColor());
+            assertEquals(new PorterDuffColorFilter(0xFF445566, PorterDuff.Mode.SRC_IN), live.getColorFilter());
+
+            // Another tab opens: TikTok writes both colors again, and ours follow.
+            open.setTextColor(0x99FFFFFF);
+            closed.setTextColor(0xFFFFFFFF);
+            VideoOverlayHider.applyTo(activity);
+            assertEquals(0x99112233, open.getCurrentTextColor());
+            assertEquals(0xFF112233, closed.getCurrentTextColor());
+
+            Settings.COLOR_FEED_TABS.resetToDefault();
+            Settings.COLOR_LIVE_BUTTON.resetToDefault();
+            VideoOverlayHider.applyTo(activity);
+            assertEquals(0x99FFFFFF, open.getCurrentTextColor());
+            assertEquals(0xFFFFFFFF, closed.getCurrentTextColor());
+            assertEquals(new PorterDuffColorFilter(Color.BLACK, PorterDuff.Mode.SRC_IN), live.getColorFilter());
+        } finally {
+            Settings.COLOR_FEED_TABS.resetToDefault();
+            Settings.COLOR_LIVE_BUTTON.resetToDefault();
+            Settings.BLACK_LIVE_BUTTON.resetToDefault();
+            SettingsStatus.videoOverlaysEnabled = overlays;
+            VideoOverlayHider.resolveForTests("48.4.2:wvg", 0);
+            VideoOverlayHider.resolveForTests("48.4.2:mf4", 0);
         }
     }
 

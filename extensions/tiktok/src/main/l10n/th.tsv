@@ -5145,3 +5145,27 @@ My name on this phone	ชื่อของฉันบนโทรศัพท�
 Show another display name or username on your own profile, only on this phone. Nothing is sent to TikTok, so everyone else still sees your real ones.	แสดงชื่อที่แสดงหรือชื่อผู้ใช้อื่นในโปรไฟล์ของคุณเอง เฉพาะบนโทรศัพท์เครื่องนี้ ไม่มีการส่งอะไรไปยัง TikTok คนอื่นจึงยังเห็นชื่อจริงของคุณ
 Smaller bar while you scroll	ย่อแถบขณะเลื่อน
 The whole bar gets smaller while you swipe through videos or scroll a page, then springs back to full size when it stops.	แถบทั้งแถบจะเล็กลงขณะคุณปัดดูวิดีโอหรือเลื่อนหน้า แล้วเด้งกลับเป็นขนาดเต็มเมื่อหยุด
+Like button color	สีปุ่มถูกใจ
+Comments button color	สีปุ่มความคิดเห็น
+Favorites button color	สีปุ่มรายการโปรด
+Share button color	สีปุ่มแชร์
+Like count color	สีจำนวนถูกใจ
+Comment count color	สีจำนวนความคิดเห็น
+Favorites count color	สีจำนวนรายการโปรด
+Share count color	สีจำนวนการแชร์
+Glass behind the video buttons	กระจกด้านหลังปุ่มวิดีโอ
+LIVE button color	สีปุ่ม LIVE
+Feed tab name color	สีชื่อแท็บฟีด
+Bottom bar color	สีแถบด้านล่าง
+Progress bar color	สีแถบความคืบหน้า
+Commenter name color	สีชื่อผู้แสดงความคิดเห็น
+Comment text color	สีข้อความความคิดเห็น
+Colors this button beside a video. A video you've liked or saved keeps its usual color.	เปลี่ยนสีปุ่มนี้ที่อยู่ข้างวิดีโอ วิดีโอที่คุณถูกใจหรือบันทึกไว้จะยังใช้สีปกติ
+Colors the number under this button.	เปลี่ยนสีตัวเลขใต้ปุ่มนี้
+Puts a strip of glass behind the buttons beside a video, so they stand out on a bright one. Glass opacity sets how dark it is. Android 12 and up blurs the video behind it.	วางแถบกระจกไว้ด้านหลังปุ่มข้างวิดีโอ เพื่อให้เห็นชัดบนวิดีโอที่สว่าง ความทึบของกระจกกำหนดว่าจะเข้มแค่ไหน บน Android 12 ขึ้นไป วิดีโอด้านหลังจะเบลอ
+Colors the LIVE icon above the feed.	เปลี่ยนสีไอคอน LIVE เหนือฟีด
+Colors Following, For You and the other names above the feed. The open tab stays brighter.	เปลี่ยนสี Following, For You และชื่ออื่นๆ เหนือฟีด แท็บที่เปิดอยู่จะยังสว่างกว่า
+Colors the icons and names in the bottom bar. The create button keeps its look.	เปลี่ยนสีไอคอนและชื่อในแถบด้านล่าง ปุ่มสร้างจะยังเหมือนเดิม
+Colors the played part of the progress bar and its handle, from the next video on.	เปลี่ยนสีส่วนที่เล่นไปแล้วของแถบความคืบหน้าและปุ่มเลื่อน เริ่มจากวิดีโอถัดไป
+One color for every commenter's name. Goes before Color commenter names.	สีเดียวสำหรับชื่อผู้แสดงความคิดเห็นทุกคน มีผลก่อนใส่สีชื่อผู้แสดงความคิดเห็น
+Colors the words of comments and replies. Links and @names keep their own color.	เปลี่ยนสีคำในความคิดเห็นและการตอบกลับ ลิงก์และ @ชื่อ จะยังใช้สีของตัวเอง

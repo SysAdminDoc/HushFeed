@@ -28,6 +28,7 @@ import android.widget.TextView;
 import app.morphe.extension.shared.Utils;
 import app.morphe.extension.shared.settings.PausedProcess;
 import app.morphe.extension.tiktok.settings.Settings;
+import app.morphe.extension.tiktok.settings.SettingsStatus;
 
 import org.junit.After;
 import org.junit.Before;
@@ -195,6 +196,58 @@ public class StoriesPillGlassTest {
             bar.removeView(tabs);
             assertEquals("no tabs to go by", List.of(), GlassTopBar.panes(bar, 1f));
             StoriesPillGlass.apply(bar, false, Settings.GLASS_FEED_TABS);
+        }
+    }
+
+    /** #732: the pane goes round the buttons on show, not the taller frame TikTok keeps them in. */
+    @Test public void theVideoButtonsShareOnePaneAsTallAsTheOnesOnShow() {
+        boolean overlays = SettingsStatus.videoOverlaysEnabled;
+        SettingsStatus.videoOverlaysEnabled = true;
+        try (var controller = Robolectric.buildActivity(Activity.class).setup().visible()) {
+            Activity activity = controller.get();
+            int id = 0x7f0305a0;
+            FrameLayout column = new FrameLayout(activity);
+            column.setId(id);
+            VideoOverlayHider.resolveForTests("48.4.2:nlb", id);
+            View[] buttons = new View[3];
+            for (int i = 0; i < buttons.length; i++) {
+                FrameLayout slot = new FrameLayout(activity);
+                slot.addView(buttons[i] = button(activity, 40));
+                FrameLayout.LayoutParams at = new FrameLayout.LayoutParams(40, 40);
+                at.leftMargin = 10;
+                at.topMargin = 100 + i * 60;
+                column.addView(slot, at);
+            }
+            FrameLayout root = new FrameLayout(activity);
+            root.addView(column, new FrameLayout.LayoutParams(60, 400));
+            activity.setContentView(root);
+            shadowOf(Looper.getMainLooper()).idle();
+
+            assertEquals(List.of(new Rect(6, 90, 54, 270)), GlassButtonColumn.panes(column, 1f));
+            // A hidden button at an end takes its piece of glass along.
+            buttons[0].setVisibility(View.GONE);
+            assertEquals(List.of(new Rect(6, 150, 54, 270)), GlassButtonColumn.panes(column, 1f));
+            for (View button : buttons) button.setVisibility(View.GONE);
+            assertEquals(List.of(), GlassButtonColumn.panes(column, 1f));
+            for (View button : buttons) button.setVisibility(View.VISIBLE);
+
+            VideoOverlayHider.applyTo(activity);
+            assertNull("the switch starts off", column.getBackground());
+            Settings.GLASS_VIDEO_BUTTONS.save(true);
+            VideoOverlayHider.applyTo(activity);
+            StoriesPillGlass.Glass glass = (StoriesPillGlass.Glass) column.getBackground();
+            Bitmap picture = Bitmap.createBitmap(60, 400, Bitmap.Config.ARGB_8888);
+            glass.setBounds(0, 0, 60, 400);
+            glass.draw(new Canvas(picture));
+            assertEquals("over the buttons", 0, picture.getPixel(30, 40));
+            assertTrue("between two buttons", Color.alpha(picture.getPixel(30, 150)) > 0);
+            Settings.GLASS_VIDEO_BUTTONS.save(false);
+            VideoOverlayHider.applyTo(activity);
+            assertNull(column.getBackground());
+        } finally {
+            Settings.GLASS_VIDEO_BUTTONS.resetToDefault();
+            SettingsStatus.videoOverlaysEnabled = overlays;
+            VideoOverlayHider.resolveForTests("48.4.2:nlb", 0);
         }
     }
 

@@ -4,6 +4,9 @@
  */
 package app.morphe.extension.tiktok.navigation;
 
+import android.graphics.Paint;
+import android.graphics.PorterDuff;
+import android.graphics.PorterDuffColorFilter;
 import android.net.Uri;
 import android.text.TextUtils;
 import android.view.View;
@@ -26,6 +29,7 @@ import app.morphe.extension.shared.settings.StringSetting;
 import app.morphe.extension.tiktok.settings.L10n;
 import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.settings.SettingsStatus;
+import app.morphe.extension.tiktok.theme.OwnColor;
 
 /**
  * The names under TikTok's bottom tab icons.
@@ -86,7 +90,7 @@ public final class BottomTabLabels {
         synchronized (TAGS) {
             tag = icon == null ? null : TAGS.get(icon);
         }
-        Keeper keeper = new Keeper(label, BottomNavigationTabOptions.normalizeRuntimeTag(tag));
+        Keeper keeper = new Keeper(label, icon, BottomNavigationTabOptions.normalizeRuntimeTag(tag));
         label.addOnAttachStateChangeListener(keeper);
         if (label.isAttachedToWindow()) keeper.onViewAttachedToWindow(label);
         if (keeper.apply()) BottomBarHeight.refitTab(label);
@@ -224,9 +228,14 @@ public final class BottomTabLabels {
         private String renamed;
         @Nullable
         private CharSequence own;
+        private final WeakReference<View> icon;
+        /** What the name and the icon are drawn in, or 0 for TikTok's own (#732). */
+        private int ink;
+        private Paint inked;
 
-        Keeper(TextView label, @Nullable String key) {
+        Keeper(TextView label, @Nullable View icon, @Nullable String key) {
             this.label = label;
+            this.icon = new WeakReference<>(icon);
             this.key = key;
         }
 
@@ -246,8 +255,35 @@ public final class BottomTabLabels {
          */
         @Override
         public boolean onPreDraw() {
+            dye();
             if (apply()) BottomBarHeight.refitTab(label);
             return true;
+        }
+
+        /**
+         * The reader's color over the tab's name and icon (#732), drawn through a layer. TikTok
+         * goes on setting its own colors and pictures under it as tabs open and themes change, so
+         * the open tab keeps its filled icon and there's nothing to put back but the layer. The
+         * create button's picture is a solid shape in two colors, so it keeps its look.
+         */
+        void dye() {
+            int wanted = BottomNavigationTabOptions.PUBLISH.equals(key) ? 0 : OwnColor.of(Settings.COLOR_BOTTOM_BAR);
+            View picture = icon.get();
+            if (wanted == 0) {
+                if (ink == 0) return;
+                ink = 0;
+                label.setLayerType(View.LAYER_TYPE_NONE, null);
+                if (picture != null) picture.setLayerType(View.LAYER_TYPE_NONE, null);
+                return;
+            }
+            if (ink != wanted) {
+                ink = wanted;
+                inked = new Paint();
+                inked.setColorFilter(new PorterDuffColorFilter(wanted, PorterDuff.Mode.SRC_IN));
+            }
+            // The same paint again redraws nothing, and an animation can hand the layer back bare.
+            label.setLayerType(View.LAYER_TYPE_HARDWARE, inked);
+            if (picture != null) picture.setLayerType(View.LAYER_TYPE_HARDWARE, inked);
         }
 
         /** Brings the view in line with the switches, and says whether anything changed. */

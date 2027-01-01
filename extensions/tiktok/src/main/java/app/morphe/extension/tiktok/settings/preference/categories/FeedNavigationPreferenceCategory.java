@@ -12,6 +12,7 @@ import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.settings.SettingsStatus;
 import app.morphe.extension.tiktok.settings.preference.BottomBarEditorPreference;
 import app.morphe.extension.tiktok.settings.preference.ChoicePreference;
+import app.morphe.extension.tiktok.settings.preference.ColorPickPreference;
 import app.morphe.extension.tiktok.settings.preference.InputTextPreference;
 import app.morphe.extension.tiktok.settings.preference.TabSelectionPreference;
 import app.morphe.extension.tiktok.settings.preference.TogglePreference;
@@ -77,7 +78,18 @@ public class FeedNavigationPreferenceCategory extends ConditionalPreferenceCateg
             addPreference(new TogglePreference(context, "Hide the line under the selected feed tab",
                     "The tab names stay visible.", Settings.HIDE_FEED_TAB_UNDERLINE));
         }
+        // The video overlay pass draws it. That patch alone gives this page nothing else to show.
+        if (SettingsStatus.videoOverlaysEnabled && isAvailable()) {
+            addPreference(ColorPickPreference.own(context, "Feed tab name color",
+                    "Colors Following, For You and the other names above the feed. The open tab stays brighter.",
+                    Settings.COLOR_FEED_TABS));
+        }
         addPreference(new BottomBarEditorPreference(context));
+        if (SettingsStatus.bottomTabLabelsEnabled) {
+            addPreference(ColorPickPreference.own(context, "Bottom bar color",
+                    "Colors the icons and names in the bottom bar. The create button keeps its look.",
+                    Settings.COLOR_BOTTOM_BAR));
+        }
         // Left out on a build where the getter the bar's layout comes through wasn't found.
         if (SettingsStatus.discoverTabEnabled) {
             addPreference(new TogglePreference(

@@ -190,6 +190,7 @@
       "comment_sort_by_likes"
     ],
     "Comment tools": [
+      "color_comment_text",
       "pause_on_comments",
       "comment_keyword_filter",
       "comment_blocked_keywords",
@@ -475,6 +476,7 @@
       "hide_inbox_bubble",
       "badge_hidden_kinds",
       "hide_bottom_tab_labels",
+      "color_bottom_bar",
       "bottom_tab_name_home",
       "bottom_tab_name_friends",
       "bottom_tab_name_inbox",
@@ -814,6 +816,17 @@
       "black_live_button",
       "feed_button_color",
       "outline_feed_buttons",
+      "color_like_button",
+      "color_comments_button",
+      "color_save_button",
+      "color_share_button",
+      "color_like_count",
+      "color_comments_count",
+      "color_save_count",
+      "color_share_count",
+      "glass_video_buttons",
+      "color_live_button",
+      "color_feed_tabs",
       "fade_top_tabs_opacity",
       "fade_bottom_bar_opacity"
     ],
@@ -1188,7 +1201,8 @@
       "region_code_keep_two",
       "show_commenter_handle",
       "show_commenter_region",
-      "color_commenter_names"
+      "color_commenter_names",
+      "color_comment_names"
     ],
     "Show engagement rate": [
       "show_engagement_rate"
@@ -1228,6 +1242,7 @@
       "seekbar_time_placement",
       "seekbar_full_width",
       "seekbar_big_handle",
+      "color_progress_bar",
       "glass_seekbar",
       "seekbar_smooth",
       "story_seekbar",
@@ -2173,11 +2188,95 @@
       "type": "boolean",
       "default": false
     },
+    "color_bottom_bar": {
+      "field": "COLOR_BOTTOM_BAR",
+      "key": "color_bottom_bar",
+      "type": "string",
+      "default": "off"
+    },
+    "color_comment_names": {
+      "field": "COLOR_COMMENT_NAMES",
+      "key": "color_comment_names",
+      "type": "string",
+      "default": "off"
+    },
+    "color_comment_text": {
+      "field": "COLOR_COMMENT_TEXT",
+      "key": "color_comment_text",
+      "type": "string",
+      "default": "off"
+    },
     "color_commenter_names": {
       "field": "COLOR_COMMENTER_NAMES",
       "key": "color_commenter_names",
       "type": "boolean",
       "default": false
+    },
+    "color_comments_button": {
+      "field": "COLOR_COMMENTS_BUTTON",
+      "key": "color_comments_button",
+      "type": "string",
+      "default": "off"
+    },
+    "color_comments_count": {
+      "field": "COLOR_COMMENTS_COUNT",
+      "key": "color_comments_count",
+      "type": "string",
+      "default": "off"
+    },
+    "color_feed_tabs": {
+      "field": "COLOR_FEED_TABS",
+      "key": "color_feed_tabs",
+      "type": "string",
+      "default": "off"
+    },
+    "color_like_button": {
+      "field": "COLOR_LIKE_BUTTON",
+      "key": "color_like_button",
+      "type": "string",
+      "default": "off"
+    },
+    "color_like_count": {
+      "field": "COLOR_LIKE_COUNT",
+      "key": "color_like_count",
+      "type": "string",
+      "default": "off"
+    },
+    "color_live_button": {
+      "field": "COLOR_LIVE_BUTTON",
+      "key": "color_live_button",
+      "type": "string",
+      "default": "off"
+    },
+    "color_progress_bar": {
+      "field": "COLOR_PROGRESS_BAR",
+      "key": "color_progress_bar",
+      "type": "string",
+      "default": "off"
+    },
+    "color_save_button": {
+      "field": "COLOR_SAVE_BUTTON",
+      "key": "color_save_button",
+      "type": "string",
+      "default": "off"
+    },
+    "color_save_count": {
+      "field": "COLOR_SAVE_COUNT",
+      "key": "color_save_count",
+      "type": "string",
+      "default": "off"
+    },
+    "color_share_button": {
+      "field": "COLOR_SHARE_BUTTON",
+      "key": "color_share_button",
+      "type": "string",
+      "default": "off"
+    },
+    "color_share_count": {
+      "field": "COLOR_SHARE_COUNT",
+      "key": "color_share_count",
+      "type": "string",
+      "default": "off"
     },
     "comment_batch_translation": {
       "field": "COMMENT_BATCH_TRANSLATION",
@@ -3582,6 +3681,12 @@
     "glass_video_blur": {
       "field": "GLASS_VIDEO_BLUR",
       "key": "glass_video_blur",
+      "type": "boolean",
+      "default": false
+    },
+    "glass_video_buttons": {
+      "field": "GLASS_VIDEO_BUTTONS",
+      "key": "glass_video_buttons",
       "type": "boolean",
       "default": false
     },

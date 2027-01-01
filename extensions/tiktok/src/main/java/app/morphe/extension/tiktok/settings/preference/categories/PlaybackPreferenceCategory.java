@@ -16,6 +16,7 @@ import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.settings.L10n;
 import app.morphe.extension.tiktok.settings.SettingsStatus;
 import app.morphe.extension.tiktok.settings.preference.ChoicePreference;
+import app.morphe.extension.tiktok.settings.preference.ColorPickPreference;
 import app.morphe.extension.tiktok.settings.preference.SectionHeadingPreference;
 import app.morphe.extension.tiktok.settings.preference.TogglePreference;
 import app.morphe.extension.tiktok.settings.preference.InputTextPreference;
@@ -499,6 +500,9 @@ public final class PlaybackPreferenceCategory extends ConditionalPreferenceCateg
                             + "the video behind it.",
                     Settings.GLASS_SEEKBAR
             ));
+            addPreference(ColorPickPreference.own(context, "Progress bar color",
+                    "Colors the played part of the progress bar and its handle, from the next video on.",
+                    Settings.COLOR_PROGRESS_BAR));
         }
         if (SettingsStatus.showSeekbarEnabled && SettingsStatus.seekbarSmoothEnabled) {
             addPreference(new TogglePreference(

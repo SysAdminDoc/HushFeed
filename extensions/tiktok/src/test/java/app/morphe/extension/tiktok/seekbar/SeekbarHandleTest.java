@@ -40,6 +40,7 @@ public class SeekbarHandleTest {
 
     @After
     public void tearDown() {
+        Settings.COLOR_PROGRESS_BAR.resetToDefault();
         Settings.SEEKBAR_BIG_HANDLE.save(false);
         PausedProcess.set(false);
         SeekbarHandle.beginStyle(bar, SeekbarHandle.STYLE_REST);
@@ -57,6 +58,22 @@ public class SeekbarHandleTest {
         assertEquals(12f * density, SeekbarHandle.handleSide(dp(4f)), 0.001f);
         assertEquals(6f * density, SeekbarHandle.handleCorner(dp(2f)), 0.001f);
         assertEquals(3f * density, SeekbarHandle.lineHeight(dp(2f)), 0.001f);
+    }
+
+    /** #732: the played line and its handle, in a color of the reader's own. */
+    @Test
+    public void thePickedColorStandsInForTikToksInEveryStyle() {
+        Integer white = 0xFFFFFFFF;
+        assertSame(white, SeekbarHandle.color(white));
+        Settings.COLOR_PROGRESS_BAR.save("#FE2C55");
+        for (int style : new int[]{SeekbarHandle.STYLE_REST, SeekbarHandle.STYLE_PAUSED}) {
+            SeekbarHandle.beginStyle(bar, style);
+            assertEquals(Integer.valueOf(0xFFFE2C55), SeekbarHandle.color(white));
+        }
+        // TikTok passes no color for a part it leaves as it is.
+        assertNull(SeekbarHandle.color(null));
+        PausedProcess.set(true);
+        assertSame(white, SeekbarHandle.color(white));
     }
 
     @Test

@@ -5142,3 +5142,27 @@ My name on this phone	Bu telefonda adım
 Show another display name or username on your own profile, only on this phone. Nothing is sent to TikTok, so everyone else still sees your real ones.	Yalnız bu telefonda öz profilinizdə başqa görünən ad və ya istifadəçi adı göstərin. TikTok-a heç nə göndərilmir, ona görə də başqaları əsl adlarınızı görməyə davam edir.
 Smaller bar while you scroll	Sürüşdürərkən daha kiçik panel
 The whole bar gets smaller while you swipe through videos or scroll a page, then springs back to full size when it stops.	Videolar arasında keçəndə və ya səhifəni sürüşdürəndə bütün panel kiçilir, dayananda isə yaylanaraq tam ölçüsünə qayıdır.
+Like button color	Bəyənmə düyməsinin rəngi
+Comments button color	Şərhlər düyməsinin rəngi
+Favorites button color	Sevimlilər düyməsinin rəngi
+Share button color	Paylaşma düyməsinin rəngi
+Like count color	Bəyənmə sayının rəngi
+Comment count color	Şərh sayının rəngi
+Favorites count color	Sevimlilər sayının rəngi
+Share count color	Paylaşma sayının rəngi
+Glass behind the video buttons	Video düymələrinin arxasında şüşə
+LIVE button color	LIVE düyməsinin rəngi
+Feed tab name color	Lent tablarının ad rəngi
+Bottom bar color	Alt panelin rəngi
+Progress bar color	İrəliləyiş zolağının rəngi
+Commenter name color	Şərh yazanın ad rəngi
+Comment text color	Şərh mətninin rəngi
+Colors this button beside a video. A video you've liked or saved keeps its usual color.	Videonun yanındakı bu düyməni rəngləyir. Bəyəndiyiniz və ya saxladığınız video öz adi rəngini saxlayır.
+Colors the number under this button.	Bu düymənin altındakı rəqəmi rəngləyir.
+Puts a strip of glass behind the buttons beside a video, so they stand out on a bright one. Glass opacity sets how dark it is. Android 12 and up blurs the video behind it.	Videonun yanındakı düymələrin arxasına şüşə zolaq qoyur ki, parlaq videoda yaxşı görünsünlər. Nə qədər tünd olduğunu Şüşənin qeyri-şəffaflığı təyin edir. Android 12 və daha yenisində arxadakı video bulanıqlaşır.
+Colors the LIVE icon above the feed.	Lentin üstündəki LIVE ikonunu rəngləyir.
+Colors Following, For You and the other names above the feed. The open tab stays brighter.	Lentin üstündəki Following, For You və digər adları rəngləyir. Açıq tab daha parlaq qalır.
+Colors the icons and names in the bottom bar. The create button keeps its look.	Alt paneldəki ikonları və adları rəngləyir. Yaratma düyməsi olduğu kimi qalır.
+Colors the played part of the progress bar and its handle, from the next video on.	İrəliləyiş zolağının oxunmuş hissəsini və tutacağını növbəti videodan etibarən rəngləyir.
+One color for every commenter's name. Goes before Color commenter names.	Bütün şərh yazanların adı üçün bir rəng. Şərh yazanların adlarını rənglə ayarından öndə gəlir.
+Colors the words of comments and replies. Links and @names keep their own color.	Şərhlərin və cavabların sözlərini rəngləyir. Keçidlər və @adlar öz rəngini saxlayır.

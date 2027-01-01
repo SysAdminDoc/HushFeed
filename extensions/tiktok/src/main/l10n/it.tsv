@@ -5142,3 +5142,27 @@ My name on this phone	Il mio nome su questo telefono
 Show another display name or username on your own profile, only on this phone. Nothing is sent to TikTok, so everyone else still sees your real ones.	Mostra un altro nome visualizzato o nome utente sul tuo profilo, solo su questo telefono. A TikTok non viene inviato nulla, quindi tutti gli altri vedono ancora quelli veri.
 Smaller bar while you scroll	Barra più piccola mentre scorri
 The whole bar gets smaller while you swipe through videos or scroll a page, then springs back to full size when it stops.	Tutta la barra si rimpicciolisce mentre scorri i video o una pagina, poi torna di scatto alla dimensione intera quando ti fermi.
+Like button color	Colore del pulsante Mi piace
+Comments button color	Colore del pulsante dei commenti
+Favorites button color	Colore del pulsante Preferiti
+Share button color	Colore del pulsante Condividi
+Like count color	Colore del numero di Mi piace
+Comment count color	Colore del numero di commenti
+Favorites count color	Colore del numero di Preferiti
+Share count color	Colore del numero di condivisioni
+Glass behind the video buttons	Vetro dietro i pulsanti del video
+LIVE button color	Colore del pulsante LIVE
+Feed tab name color	Colore dei nomi delle schede del feed
+Bottom bar color	Colore della barra inferiore
+Progress bar color	Colore della barra di avanzamento
+Commenter name color	Colore del nome di chi commenta
+Comment text color	Colore del testo dei commenti
+Colors this button beside a video. A video you've liked or saved keeps its usual color.	Colora questo pulsante accanto al video. Se hai messo Mi piace o salvato il video, resta il colore solito.
+Colors the number under this button.	Colora il numero sotto questo pulsante.
+Puts a strip of glass behind the buttons beside a video, so they stand out on a bright one. Glass opacity sets how dark it is. Android 12 and up blurs the video behind it.	Mette una striscia di vetro dietro i pulsanti accanto al video, così risaltano anche su quelli chiari. Opacità del vetro decide quanto è scura. Da Android 12 in poi il video dietro è sfocato.
+Colors the LIVE icon above the feed.	Colora l'icona LIVE sopra il feed.
+Colors Following, For You and the other names above the feed. The open tab stays brighter.	Colora Following, For You e gli altri nomi sopra il feed. La scheda aperta resta più luminosa.
+Colors the icons and names in the bottom bar. The create button keeps its look.	Colora le icone e i nomi nella barra inferiore. Il pulsante per creare resta com'è.
+Colors the played part of the progress bar and its handle, from the next video on.	Colora la parte già riprodotta della barra di avanzamento e il suo cursore, dal video successivo in poi.
+One color for every commenter's name. Goes before Color commenter names.	Un solo colore per il nome di chiunque commenti. Ha la precedenza su Colora i nomi di chi commenta.
+Colors the words of comments and replies. Links and @names keep their own color.	Colora le parole di commenti e risposte. I link e gli @nomi mantengono il loro colore.

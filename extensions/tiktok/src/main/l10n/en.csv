@@ -581,6 +581,7 @@ Bold italic,Bold italic
 Bold without serifs,Bold without serifs
 Both,Both
 Bottom bar appearance,Bottom bar appearance
+Bottom bar color,Bottom bar color
 Bottom bar height,Bottom bar height
 Bottom bar icons,Bottom bar icons
 Bottom left double tap,Bottom left double tap
@@ -711,12 +712,20 @@ Collection order,Collection order
 Collections aren't available for this video,Collections aren't available for this video
 Collections in the corner,Collections in the corner
 Color commenter names,Color commenter names
+"Colors Following, For You and the other names above the feed. The open tab stays brighter.","Colors Following, For You and the other names above the feed. The open tab stays brighter."
 Colors and language,Colors and language
+Colors the LIVE icon above the feed.,Colors the LIVE icon above the feed.
 "Colors the card a tap on a name opens in a LIVE room. Chips, buttons and boxes on it keep their own colors, and while a color is picked the card skips Dark LIVE panels.","Colors the card a tap on a name opens in a LIVE room. Chips, buttons and boxes on it keep their own colors, and while a color is picked the card skips Dark LIVE panels."
 "Colors the description, the author's name and the post date on videos.","Colors the description, the author's name and the post date on videos."
+Colors the icons and names in the bottom bar. The create button keeps its look.,Colors the icons and names in the bottom bar. The create button keeps its look.
+Colors the number under this button.,Colors the number under this button.
+"Colors the played part of the progress bar and its handle, from the next video on.","Colors the played part of the progress bar and its handle, from the next video on."
 "Colors the text drawn on the card itself. Automatic picks white or black, whichever stands out from the card.","Colors the text drawn on the card itself. Automatic picks white or black, whichever stands out from the card."
+Colors the words of comments and replies. Links and @names keep their own color.,Colors the words of comments and replies. Links and @names keep their own color.
 Colors these settings and Hushfeed's own pop-ups.,Colors these settings and Hushfeed's own pop-ups.
+Colors this button beside a video. A video you've liked or saved keeps its usual color.,Colors this button beside a video. A video you've liked or saved keeps its usual color.
 "Comma separated names exactly as the row under a profile's bio shows them, such as TikTok Studio or Your orders. Restart TikTok to apply this.","Comma separated names exactly as the row under a profile's bio shows them, such as TikTok Studio or Your orders. Restart TikTok to apply this."
+Comment count color,Comment count color
 Comment export failed,Comment export failed
 Comment font,Comment font
 Comment media filename,Comment media filename
@@ -726,11 +735,14 @@ Comment sheet blur,Comment sheet blur
 Comment sheet height,Comment sheet height
 Comment sheet opacity,Comment sheet opacity
 Comment sort and dislike styles,Comment sort and dislike styles
+Comment text color,Comment text color
 Comment translation languages,Comment translation languages
 "Comment with live photos, the camera or audio","Comment with live photos, the camera or audio"
+Commenter name color,Commenter name color
 Comments,Comments
 Comments aren't available for this video,Comments aren't available for this video
 Comments beside the video,Comments beside the video
+Comments button color,Comments button color
 Comments range,Comments range
 Comments removed: %1$d,Comments removed: %1$d
 Comments removed: %1$d of %2$d,Comments removed: %1$d of %2$d
@@ -1121,6 +1133,8 @@ Fast,Fast
 Favorite video,Favorite video
 Favorites,Favorites
 Favorites (%1$s),Favorites (%1$s)
+Favorites button color,Favorites button color
+Favorites count color,Favorites count color
 Favorites in place of Save,Favorites in place of Save
 Favorites or Save,Favorites or Save
 Favorites range,Favorites range
@@ -1135,6 +1149,7 @@ Feed capture not saved. Tap the row to retry.,Feed capture not saved. Tap the ro
 Feed capture saved to %1$s. Read it before you share it.,Feed capture saved to %1$s. Read it before you share it.
 Feed filter,Feed filter
 Feed screen,Feed screen
+Feed tab name color,Feed tab name color
 Feed tabs,Feed tabs
 Feed tabs to keep,Feed tabs to keep
 "Feed tabs you turned off stay in the Home menu, with no name above the feed. Swiping between the feeds reaches them too. Restart TikTok to apply this.","Feed tabs you turned off stay in the Home menu, with no name above the feed. Swiping between the feeds reaches them too. Restart TikTok to apply this."
@@ -1273,6 +1288,7 @@ Give the three-dot menu a solid black background.,Give the three-dot menu a soli
 Glass,Glass
 Glass Stories button on Following,Glass Stories button on Following
 Glass bar motion,Glass bar motion
+Glass behind the video buttons,Glass behind the video buttons
 Glass feed tabs,Glass feed tabs
 Glass lens on the current tab,Glass lens on the current tab
 Glass opacity,Glass opacity
@@ -1871,6 +1887,7 @@ Kept so far: %1$d,Kept so far: %1$d
 Kinds of post,Kinds of post
 LIVE,LIVE
 LIVE %1$d scheduled,LIVE %1$d scheduled
+LIVE button color,LIVE button color
 LIVE buttons in the long-press menu,LIVE buttons in the long-press menu
 LIVE chat auto-translate,LIVE chat auto-translate
 LIVE ended or dropped. Recording saved to %1$s,LIVE ended or dropped. Recording saved to %1$s
@@ -1966,7 +1983,9 @@ Light gray,Light gray
 Light the glass rim,Light the glass rim
 "Light the main feed's glass pill from the top left, so its rim shines on the curve facing the light and stays faint where it turns away, in place of the plain bright line along the top.","Light the main feed's glass pill from the top left, so its rim shines on the curve facing the light and stays faint where it turns away, in place of the plain bright line along the top."
 Like,Like
+Like button color,Like button color
 Like color,Like color
+Like count color,Like count color
 Like or unlike the video,Like or unlike the video
 Like the video,Like the video
 Liked videos,Liked videos
@@ -2351,6 +2370,7 @@ On. Hushfeed hasn't seen TikTok send any reports since it started.,On. Hushfeed 
 "Once you stretch the comments over the whole screen with the expand button, they open that way on the next videos too, until you shrink them again.","Once you stretch the comments over the whole screen with the expand button, they open that way on the next videos too, until you shrink them again."
 One area was checked and everything it needs is here.,One area was checked and everything it needs is here.
 One at a time,One at a time
+One color for every commenter's name. Goes before Color commenter names.,One color for every commenter's name. Goes before Color commenter names.
 One isn't on TikTok anymore,One isn't on TikTok anymore
 "One language code, like en or es. Comments and captions TikTok translates come out in this language instead of the app's. Leave it empty to keep TikTok's choice.","One language code, like en or es. Comments and captions TikTok translates come out in this language instead of the app's. Leave it empty to keep TikTok's choice."
 One minute left,One minute left
@@ -2657,6 +2677,7 @@ Profile picture links,Profile picture links
 Profile picture saved to %1$s,Profile picture saved to %1$s
 Profile share actions,Profile share actions
 Profile text size,Profile text size
+Progress bar color,Progress bar color
 Promo words,Promo words
 Promotional music,Promotional music
 Proof,Proof
@@ -2689,6 +2710,7 @@ Put the words TikTok suggests searching for under the play icon while a video is
 "Puts a band of color behind the description, the author's name and the post date, so they stay readable on bright videos.","Puts a band of color behind the description, the author's name and the post date, so they stay readable on bright videos."
 "Puts a button in a video's small window that opens Hushfeed's menu with Save video, Copy username and Share. Previous moves into the menu, and Next too while the window is at its smallest. The video keeps playing in the window.","Puts a button in a video's small window that opens Hushfeed's menu with Save video, Copy username and Share. Previous moves into the menu, and Next too while the window is at its smallest. The video keeps playing in the window."
 "Puts a save button in the sheet a story's Share button opens. It saves the story you're watching, and holding a story still pauses it.","Puts a save button in the sheet a story's Share button opens. It saves the story you're watching, and holding a story still pauses it."
+"Puts a strip of glass behind the buttons beside a video, so they stand out on a bright one. Glass opacity sets how dark it is. Android 12 and up blurs the video behind it.","Puts a strip of glass behind the buttons beside a video, so they stand out on a bright one. Glass opacity sets how dark it is. Android 12 and up blurs the video behind it."
 "Puts a ✓ by videos and photo posts you saved with Hushfeed, on profile grids and next to the time in the feed. Works only while Check for already-saved videos is on.","Puts a ✓ by videos and photo posts you saved with Hushfeed, on profile grids and next to the time in the feed. Works only while Check for already-saved videos is on."
 Puts the button that stretches the comments over the whole screen on every video. TikTok only gives it to some accounts. Hide the expand button in comments wins if both are on.,Puts the button that stretches the comments over the whole screen on every video. TikTok only gives it to some accounts. Hide the expand button in comments wins if both are on.
 Puts the time each message was sent under it in a chat. TikTok's own timestamps stay where they are.,Puts the time each message was sent under it in a chat. TikTok's own timestamps stay where they are.
@@ -3212,6 +3234,8 @@ Share,Share
 Share a comment or send it in a chat even when TikTok says it can't be shared.,Share a comment or send it in a chat even when TikTok says it can't be shared.
 Share actions in view,Share actions in view
 Share any comment,Share any comment
+Share button color,Share button color
+Share count color,Share count color
 Share in a LIVE's small window,Share in a LIVE's small window
 Share profile,Share profile
 Share sheet,Share sheet

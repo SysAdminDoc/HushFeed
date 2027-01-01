@@ -10,6 +10,7 @@ import androidx.annotation.Nullable;
 
 import app.morphe.extension.shared.Logger;
 import app.morphe.extension.tiktok.settings.Settings;
+import app.morphe.extension.tiktok.theme.OwnColor;
 
 /**
  * Bigger progress bar handle (#90): a larger handle and a slightly thicker line at rest.
@@ -57,6 +58,16 @@ public final class SeekbarHandle {
         } catch (RuntimeException failure) {
             Logger.printException(() -> "Bigger progress bar handle: no display metrics", failure);
         }
+    }
+
+    /**
+     * The color of the played line, or of the handle, on its way to the seek bar: the reader's own
+     * where one is picked (#732), in every style.
+     */
+    @Nullable
+    public static Integer color(@Nullable Integer color) {
+        int own = OwnColor.of(Settings.COLOR_PROGRESS_BAR);
+        return own == 0 || color == null ? color : Integer.valueOf(own);
     }
 
     /** The handle's width or height on its way to the seek bar. */

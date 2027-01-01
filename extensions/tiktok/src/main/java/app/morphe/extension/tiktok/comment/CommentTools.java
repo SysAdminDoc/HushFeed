@@ -33,6 +33,7 @@ import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.settings.preference.AnimatedText;
 import app.morphe.extension.tiktok.settings.preference.SettingsUi;
 import app.morphe.extension.tiktok.settings.L10n;
+import app.morphe.extension.tiktok.theme.OwnColor;
 
 import java.lang.ref.WeakReference;
 import java.lang.reflect.Field;
@@ -465,7 +466,13 @@ public final class CommentTools {
         app.morphe.extension.tiktok.playback.PausePlayback.onCommentCellBound(itemView);
         CommentLikeTouchTarget.onCellBound(itemView);
         hideRowControls(itemView, manager);
-        if (AnimatedText.offered(Settings.ANIMATED_TEXT_COMMENTS)) animateCommentText(itemView, manager);
+        if (CommentTextColor.watches()) {
+            String said = boundText(manager);
+            if (said != null) CommentTextColor.onCellBound(itemView, said);
+        }
+        if (OwnColor.of(Settings.COLOR_COMMENT_TEXT) == 0 && AnimatedText.offered(Settings.ANIMATED_TEXT_COMMENTS)) {
+            animateCommentText(itemView, manager);
+        }
 
         boolean block = Settings.BLOCK_FROM_COMMENT.get();
         if (!block) {
@@ -1388,6 +1395,18 @@ public final class CommentTools {
     private static final Set<Class<?>> COMMENT_TYPES =
             Collections.newSetFromMap(new java.util.concurrent.ConcurrentHashMap<Class<?>, Boolean>());
 
+    /** The bound comment's own words, or null for one without any. */
+    private static String boundText(Object manager) {
+        try {
+            Object comment = findComment(manager);
+            String raw = comment == null ? null : Reflect.string(comment, "getText", "text");
+            return raw == null || raw.trim().isEmpty() ? null : raw;
+        } catch (Throwable ex) {
+            Logger.printException(() -> "Could not read a comment's text", ex);
+            return null;
+        }
+    }
+
     /**
      * Animated comments (#606): the comment's own words wear Animated text's pick. Posted like
      * the links and the fold, the text isn't set during the bind, and ahead of them, since the
@@ -1395,9 +1414,8 @@ public final class CommentTools {
      */
     private static void animateCommentText(View cell, Object manager) {
         try {
-            Object comment = findComment(manager);
-            String raw = comment == null ? null : Reflect.string(comment, "getText", "text");
-            if (raw == null || raw.trim().isEmpty()) return;
+            String raw = boundText(manager);
+            if (raw == null) return;
             cell.post(() -> {
                 try {
                     TextView words = CommentFold.commentText(cell, raw);

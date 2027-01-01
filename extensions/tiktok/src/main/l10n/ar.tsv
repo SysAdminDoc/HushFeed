@@ -5493,3 +5493,27 @@ My name on this phone	اسمي على هذا الهاتف
 Show another display name or username on your own profile, only on this phone. Nothing is sent to TikTok, so everyone else still sees your real ones.	اعرض اسم عرض أو اسم مستخدم آخر في ملفك الشخصي على هذا الهاتف فقط. لا يُرسل أي شيء إلى TikTok، لذا يظل الآخرون يرون اسميك الحقيقيين.
 Smaller bar while you scroll	شريط أصغر أثناء التمرير
 The whole bar gets smaller while you swipe through videos or scroll a page, then springs back to full size when it stops.	يصغر الشريط كله أثناء التنقل بين الفيديوهات أو تمرير صفحة، ثم يرتد إلى حجمه الكامل عند التوقف.
+Like button color	لون زر الإعجاب
+Comments button color	لون زر التعليقات
+Favorites button color	لون زر المفضلة
+Share button color	لون زر المشاركة
+Like count color	لون عدد الإعجابات
+Comment count color	لون عدد التعليقات
+Favorites count color	لون عدد المفضلة
+Share count color	لون عدد المشاركات
+Glass behind the video buttons	زجاج خلف أزرار الفيديو
+LIVE button color	لون زر LIVE
+Feed tab name color	لون أسماء تبويبات الصفحة الرئيسية
+Bottom bar color	لون الشريط السفلي
+Progress bar color	لون شريط التقدم
+Commenter name color	لون أسماء المعلقين
+Comment text color	لون نص التعليق
+Colors this button beside a video. A video you've liked or saved keeps its usual color.	يلوّن هذا الزر بجانب الفيديو. الفيديو الذي أعجبك أو حفظته يحتفظ بلونه المعتاد.
+Colors the number under this button.	يلوّن الرقم تحت هذا الزر.
+Puts a strip of glass behind the buttons beside a video, so they stand out on a bright one. Glass opacity sets how dark it is. Android 12 and up blurs the video behind it.	يضع شريطًا زجاجيًا خلف الأزرار بجانب الفيديو، فتبرز فوق الفيديو الساطع. تحدد «شفافية الزجاج» مدى قتامته. على أندرويد 12 والأحدث يُطمس الفيديو خلفه.
+Colors the LIVE icon above the feed.	يلوّن أيقونة LIVE أعلى الصفحة الرئيسية.
+Colors Following, For You and the other names above the feed. The open tab stays brighter.	يلوّن Following وFor You والأسماء الأخرى أعلى الصفحة الرئيسية. يبقى التبويب المفتوح أكثر سطوعًا.
+Colors the icons and names in the bottom bar. The create button keeps its look.	يلوّن الأيقونات والأسماء في الشريط السفلي. يحتفظ زر الإنشاء بشكله.
+Colors the played part of the progress bar and its handle, from the next video on.	يلوّن الجزء الذي تم تشغيله من شريط التقدم ومقبضه، بدءًا من الفيديو التالي.
+One color for every commenter's name. Goes before Color commenter names.	لون واحد لأسماء كل المعلقين. يسبق «تلوين أسماء المعلقين».
+Colors the words of comments and replies. Links and @names keep their own color.	يلوّن كلمات التعليقات والردود. تحتفظ الروابط وأسماء @ بألوانها.

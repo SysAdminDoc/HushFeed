@@ -6,7 +6,10 @@ package app.morphe.extension.tiktok.share;
 
 import static org.junit.Assert.assertEquals;
 
+import android.content.Context;
 import android.view.View;
+import android.widget.LinearLayout;
+import android.widget.TextView;
 
 import org.junit.After;
 import org.junit.Rule;
@@ -56,5 +59,50 @@ public class CompactShareSheetTest {
         Settings.SHARE_COMPACT.save(false);
         CompactShareSheet.settle();
         assertEquals("the hold menu has no bar of its own to give back", View.GONE, bar.getVisibility());
+    }
+
+    /** The usual sheet has the bar in its own layout, and TikTok's other bar hidden under it. */
+    @Test public void theSheetsOwnBarFoldsAndItsHiddenOneStaysOut() {
+        Settings.SHARE_COMPACT.save(true);
+        Context context = RuntimeEnvironment.getApplication();
+        LinearLayout sheet = new LinearLayout(context);
+        sheet.setPadding(0, 3, 0, 0);
+        LinearLayout row = new LinearLayout(context);
+        TextView title = new TextView(context);
+        title.setId(101);
+        row.addView(title);
+        sheet.addView(row);
+        View other = new View(context);
+        other.setId(102);
+        other.setVisibility(View.GONE);
+        sheet.addView(other);
+        View contacts = new View(context);
+        sheet.addView(contacts);
+
+        CompactShareSheet.panel(sheet, 101, 102);
+        assertEquals(View.GONE, row.getVisibility());
+        assertEquals("the people under it stay", View.VISIBLE, contacts.getVisibility());
+        int gap = Math.round(12 * context.getResources().getDisplayMetrics().density);
+        assertEquals("and keep clear of the rounded edge", 3 + gap, sheet.getPaddingTop());
+        other.setVisibility(View.VISIBLE);
+        CompactShareSheet.settle();
+        assertEquals("TikTok swapped to its other bar", View.GONE, other.getVisibility());
+        assertEquals("one gap for both bars", 3 + gap, sheet.getPaddingTop());
+
+        Settings.SHARE_COMPACT.save(false);
+        CompactShareSheet.settle();
+        assertEquals("the switch off puts the sheet back", 3, sheet.getPaddingTop());
+    }
+
+    @Test public void aSheetWithoutTheBarIsLeftAlone() {
+        Settings.SHARE_COMPACT.save(true);
+        LinearLayout sheet = new LinearLayout(RuntimeEnvironment.getApplication());
+        TextView title = new TextView(RuntimeEnvironment.getApplication());
+        title.setId(101);
+        sheet.addView(title);
+        CompactShareSheet.panel(sheet, 101, 102);
+        assertEquals("a title right in the sheet has no row of its own", View.VISIBLE, sheet.getVisibility());
+        CompactShareSheet.panel(sheet, 0, 0);
+        assertEquals(View.VISIBLE, title.getVisibility());
     }
 }

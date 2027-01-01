@@ -131,6 +131,8 @@ inbox/InboxFilter.java|SUGGESTED_REMOVE_IDS|48.4.2:ia6|app|com.ss.android.ugc.aw
 inbox/InboxFilter.java|HEADER_ADD_PEOPLE_IDS|48.4.2:hso|app|com.ss.android.ugc.aweme.inbox.v2.InboxFragmentV2|on:TuxIconView#1
 inbox/InboxFilter.java|HEADER_SEARCH_IDS|48.4.2:mua|app|com.ss.android.ugc.aweme.inbox.v2.InboxFragmentV2|on:TuxIconView#2
 inbox/InboxFilter.java|HEADER_ACTIVITY_STATUS_IDS|48.4.2:n9e|app|layout:com.ss.android.ugc.aweme.inbox.lego.PreloadInboxTask|tag:LinearLayout#2
+share/CompactShareSheet.java|inline|tv_title|app|layout:com.ss.android.ugc.aweme.share.core.ui.SkeletonSharePanelFragment|tag:TuxTextView#1
+share/CompactShareSheet.java|inline|tnb_skeleton_share_normal|app|layout:com.ss.android.ugc.aweme.share.core.ui.SkeletonSharePanelFragment|tag:TuxNavBar
 share/ShareSheetTools.java|CONTACTS_SECTION_IDS|48.4.2:kyj|app|com.ss.android.ugc.aweme.share.core.ui.TuxSharePanelNewBehavior|on:View#3
 share/ShareSheetTools.java|CONTACTS_LIST_IDS|48.4.2:x1t|app|com.ss.android.ugc.aweme.internalshare.impl.refactor.assem.SharePanelContactRootAssem|-
 share/ShareSheetTools.java|CHANNELS_LIST_IDS|48.4.2:gar|app|com.ss.android.ugc.aweme.internalshare.impl.fragment.DownloadAndShareFragment|on:View#3

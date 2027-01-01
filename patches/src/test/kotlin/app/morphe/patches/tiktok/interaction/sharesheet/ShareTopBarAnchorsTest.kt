@@ -37,4 +37,20 @@ class ShareTopBarAnchorsTest {
             }
         }
     }
+
+    @Test
+    fun `the sheet hands over its layout first`() {
+        Fixtures.forEachDeclared { apk ->
+            val dex = Fixtures.dexContainer(apk, Opcodes.getDefault())
+            val sheet = dex.dexEntryNames.flatMap { dex.getEntry(it)!!.dexFile.classes }.single { it.type == SHARE_PANEL }
+            val native = sheet.methods.single { it.isSharePanelCreated() }
+            assertFalse(AccessFlags.STATIC.isSet(native.accessFlags))
+            val hooked = MutableMethod(native)
+            hooked.handOverPanel()
+            val first = hooked.implementation!!.instructions.first()
+            assertEquals("panel", first.getReference<MethodReference>()!!.name)
+            // The view, with the bundle after it.
+            assertEquals(hooked.implementation!!.registerCount - 2, (first as RegisterRangeInstruction).startRegister)
+        }
+    }
 }

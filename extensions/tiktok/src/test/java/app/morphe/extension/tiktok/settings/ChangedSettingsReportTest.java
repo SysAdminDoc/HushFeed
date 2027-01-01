@@ -64,6 +64,24 @@ public class ChangedSettingsReportTest {
                 Settings.FEED_MUTE_BUTTON_POSITION, Settings.SIM_SPOOF_ISO, Settings.BLOCKED_SOUND_NAMES);
     }
 
+    @Test public void aHeavySwitchThatIsOnByDefaultIsNamedOnceItsParentIsOn() {
+        // #859's best lead was this switch, and no export said it was on.
+        List<Setting<?>> settings = Arrays.<Setting<?>>asList(
+                Settings.PLAY_SDR, Settings.PLAY_SDR_IN_WINDOW, Settings.GRAYSCALE_VIDEOS);
+        assertEquals("its parent is off, so it does nothing",
+                List.of(ChangedSettingsReport.NONE), ChangedSettingsReport.lines(settings));
+        try {
+            Settings.PLAY_SDR.save(true);
+            assertEquals(List.of(
+                    "1 of 3 settings differ from their defaults; typed text shows no value",
+                    "on: play_sdr",
+                    "heavy on the phone, in effect: play_sdr_in_window (on by default)"),
+                    ChangedSettingsReport.lines(settings));
+        } finally {
+            Settings.PLAY_SDR.resetToDefault();
+        }
+    }
+
     @Test public void changedSettingsAreListedByKindAndATextSettingKeepsItsValue() {
         Settings.HIDE_BOTTOM_SEARCH_BAR.save(true);
         Settings.SHOW_AUTHOR_REGION.save(true);

@@ -10,6 +10,7 @@ package app.morphe.extension.shared.settings.preference;
 
 import android.app.ActivityManager;
 import android.app.ApplicationExitInfo;
+import android.app.ApplicationStartInfo;
 import android.content.ContentValues;
 import android.content.ContentResolver;
 import android.content.Context;
@@ -19,6 +20,8 @@ import android.os.Environment;
 import android.provider.MediaStore;
 import android.util.AtomicFile;
 import android.database.Cursor;
+
+import androidx.annotation.Nullable;
 
 import java.io.File;
 import java.io.FileInputStream;
@@ -36,6 +39,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 import java.util.TimeZone;
 import java.util.concurrent.ConcurrentLinkedDeque;
@@ -574,6 +578,10 @@ public final class LogBufferManager {
         if (!lastExits.isEmpty()) {
             report.append("\n[LAST EXITS]\n").append(lastExits).append('\n');
         }
+        String lastStarts = lastStartLines(includeAll, selected);
+        if (!lastStarts.isEmpty()) {
+            report.append("\n[LAST STARTS]\n").append(lastStarts).append('\n');
+        }
         int sectionStart = -1;
         int eventsStart = -1;
         if (events.length() > 0) {
@@ -744,6 +752,64 @@ public final class LogBufferManager {
             // A build that cannot answer this is not a build that should fail to export.
             return "";
         }
+    }
+
+    /**
+     * How long the app's last starts took to show something, from Android's own records, which
+     * it keeps from Android 15 on. The last five that reached the screen, newest first: a start
+     * for a notification draws nothing and has no time to give. Read only for an export, under
+     * the same filter as the exits.
+     */
+    private static String lastStartLines(boolean includeAll, Set<String> selected) {
+        if (Build.VERSION.SDK_INT < 35) return "";
+        if (!includeAll && !selected.contains(
+                app.morphe.extension.shared.diagnostics.DiagnosticCategory.PATCH_ERRORS.value)) {
+            return "";
+        }
+        try {
+            Context context = Utils.getContext();
+            if (context == null) return "";
+            ActivityManager manager =
+                    (ActivityManager) context.getSystemService(Context.ACTIVITY_SERVICE);
+            if (manager == null) return "";
+            StringBuilder lines = new StringBuilder();
+            int shown = 0;
+            // Newest first already, and 0 asks for every record.
+            for (ApplicationStartInfo start : manager.getHistoricalProcessStartReasons(0)) {
+                if (!context.getPackageName().equals(start.getProcessName())) continue;
+                String line = startLine(start.getStartType(), start.getReason(), start.getStartupTimestamps());
+                if (line == null) continue;
+                if (shown > 0) lines.append('\n');
+                lines.append(DiagnosticRedactor.redact(line));
+                if (++shown == 5) break;
+            }
+            return lines.toString();
+        } catch (Throwable unavailable) {
+            // Like the exits: a phone that can't answer still gets its report.
+            return "";
+        }
+    }
+
+    /**
+     * One start, from the nanosecond stamps Android kept with it: 0 is the launch, 2 the app's
+     * own code starting and 4 its first frame. Null for a start that never drew one.
+     */
+    @Nullable
+    static String startLine(int type, int reason, Map<Integer, Long> stamps) {
+        Long launch = stamps.get(0), code = stamps.get(2), frame = stamps.get(4);
+        if (launch == null || frame == null || frame < launch) return null;
+        String kind = type == 1 ? "cold" : type == 2 ? "warm" : type == 3 ? "hot" : "type " + type;
+        // A warm or hot start keeps the stamp of the cold one that came before it.
+        boolean timed = code != null && code >= launch && code <= frame;
+        return kind + ", reason: " + startReasonName(reason)
+                + ", first frame after " + (frame - launch) / 1_000_000L + " ms"
+                + (timed ? ", TikTok's code after " + (code - launch) / 1_000_000L + " ms" : "");
+    }
+
+    private static String startReasonName(int reason) {
+        String[] names = {"ALARM", "BACKUP", "BOOT_COMPLETE", "BROADCAST", "CONTENT_PROVIDER", "JOB",
+                "LAUNCHER", "LAUNCHER_RECENTS", "OTHER", "PUSH", "SERVICE", "START_ACTIVITY"};
+        return reason >= 0 && reason < names.length ? names[reason] : "REASON " + reason;
     }
 
     private static String exitReasonName(int reason) {

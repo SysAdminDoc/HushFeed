@@ -66,6 +66,7 @@ Every Hushfeed release, newest first.
 * `Smaller bar while you scroll`, under `Glass bar motion` where you pick the bottom bar's look, shrinks the whole glass bar while you swipe through videos or scroll a profile or the Inbox. It springs back to full size when the page stops. It needs Android 13 or newer and is off by default (#874).
 * `Hide profile counts or tabs` in Hushfeed settings > App has `Likes count` in its list now, so you can hide the likes number on any profile. The word Likes, or the heart, stays where it is (#878).
 * `Match suggested searches too` in Hushfeed settings > Feed filter checks your `Blocked caption words` against the search TikTok suggests on a video. That search often says "part 2" when the caption doesn't. `Recently hidden posts` shows you which search it was. It's off to start.
+* **The diagnostic report says more about heat, lag and slow starts.** It names the switches that are heavy on the phone when they're in effect, even one that's on by default. A feed capture also records TikTok's processor time, and the phone's heat level and battery current at its start and end. On Android 15 and up, the report lists how long the last five starts took to draw their first frame. (#859, #869)
 
 ### Bug Fixes
 

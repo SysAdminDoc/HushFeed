@@ -122,6 +122,27 @@ public class FramePacingTest {
         }
     }
 
+    @Test @Config(sdk = 29)
+    public void aCaptureSaysHowHotThePhoneGotAndLeavesOutWhatItCantRead() {
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup().visible()) {
+            Activity activity = controller.get();
+            android.os.PowerManager power = activity.getSystemService(android.os.PowerManager.class);
+            org.robolectric.Shadows.shadowOf(power).setCurrentThermalStatus(1);
+            FramePacing.start(activity);
+            org.robolectric.Shadows.shadowOf(power).setCurrentThermalStatus(3);
+            String lines = String.join("\n", FramePacing.stop());
+            assertTrue(lines, lines.contains("heat_level: 1 at the start, 3 at the end"));
+            assertFalse("no battery gauge answered: " + lines, lines.contains("battery_current"));
+        }
+        assertEquals(Arrays.asList(
+                "processor_time_ms: 4500 in 3000 ms, 150% of one core",
+                "battery_current: -350000 at the start, -900000 at the end"
+                        + " (microamps on most phones, below 0 draining)"),
+                FramePacing.Load.lines(
+                        new FramePacing.Load(1_000, 500, FramePacing.Load.UNKNOWN, -350_000),
+                        new FramePacing.Load(4_000, 5_000, FramePacing.Load.UNKNOWN, -900_000)));
+    }
+
     @Test @Config(sdk = 23)
     public void belowAndroid7TheSectionSaysThereIsNoFrameData() {
         try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup()) {

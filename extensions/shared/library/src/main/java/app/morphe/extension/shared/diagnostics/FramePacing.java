@@ -5,9 +5,13 @@
 package app.morphe.extension.shared.diagnostics;
 
 import android.app.Activity;
+import android.content.Context;
+import android.os.BatteryManager;
 import android.os.Build;
 import android.os.Handler;
 import android.os.HandlerThread;
+import android.os.PowerManager;
+import android.os.Process;
 import android.os.SystemClock;
 import android.view.FrameMetrics;
 import android.view.View;
@@ -41,8 +45,10 @@ import app.morphe.extension.shared.settings.preference.LogBufferManager;
  * one, two and six frames at 60 Hz, and lists the layout and pre-draw listeners of Hushfeed's own
  * that sit on that window. The layout listeners installed through
  * {@link app.morphe.extension.shared.GlobalLayoutHook} are also timed per feature, so a report can
- * tell Hushfeed's share of the frame time from TikTok's. Nothing listens or times outside a capture,
- * and nothing leaves the phone but the report the user saves.
+ * tell Hushfeed's share of the frame time from TikTok's. What the capture cost the phone goes
+ * beside it: TikTok's processor time over it, and the phone's heat level and battery current at
+ * its start and end. Nothing listens or times outside a capture, and nothing leaves the phone but
+ * the report the user saves.
  */
 public final class FramePacing implements LogBufferManager.ReportSection {
     static final String TITLE = "FRAMES";
@@ -262,6 +268,65 @@ public final class FramePacing implements LogBufferManager.ReportSection {
         }
     }
 
+    /**
+     * What the phone says about its own load at one moment. A reading Android can't give is left
+     * out of the report rather than shown as a zero.
+     */
+    static final class Load {
+        static final int UNKNOWN = Integer.MIN_VALUE;
+        final long atMs;
+        /** TikTok's processor time since it started, all threads. */
+        final long processorMs;
+        /** Android's heat level, 0 for none to 6 for shutting down, from Android 10 on. */
+        final int heat;
+        /** Current into the battery, or out of it below zero, as the phone's gauge reports it. */
+        final int current;
+
+        Load(long atMs, long processorMs, int heat, int current) {
+            this.atMs = atMs;
+            this.processorMs = processorMs;
+            this.heat = heat;
+            this.current = current;
+        }
+
+        static Load read(Context context) {
+            int heat = UNKNOWN, current = UNKNOWN;
+            try {
+                if (Build.VERSION.SDK_INT >= 29) {
+                    PowerManager power = (PowerManager) context.getSystemService(Context.POWER_SERVICE);
+                    if (power != null) heat = power.getCurrentThermalStatus();
+                }
+                BatteryManager battery = (BatteryManager) context.getSystemService(Context.BATTERY_SERVICE);
+                // 0 is what a phone without the gauge answers below Android 9.
+                int now = battery == null ? 0
+                        : battery.getIntProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_NOW);
+                if (now != 0) current = now;
+            } catch (RuntimeException unanswered) {
+                Logger.printInfo(() -> "Frame pacing: the phone's load couldn't be read", unanswered);
+            }
+            return new Load(SystemClock.elapsedRealtime(), Process.getElapsedCpuTime(), heat, current);
+        }
+
+        /** From {@code start} to {@code end}, one line per reading both of them have. */
+        static List<String> lines(Load start, Load end) {
+            List<String> lines = new ArrayList<>();
+            long took = end.atMs - start.atMs, busy = end.processorMs - start.processorMs;
+            if (took > 0 && busy > 0) {
+                lines.add("processor_time_ms: " + busy + " in " + took + " ms, "
+                        + Math.round(busy * 100.0 / took) + "% of one core");
+            }
+            if (start.heat >= 0 && end.heat >= 0) {
+                lines.add("heat_level: " + start.heat + " at the start, " + end.heat
+                        + " at the end (0 none, 6 shutting down)");
+            }
+            if (start.current != UNKNOWN && end.current != UNKNOWN) {
+                lines.add("battery_current: " + start.current + " at the start, " + end.current
+                        + " at the end (microamps on most phones, below 0 draining)");
+            }
+            return lines;
+        }
+    }
+
     /** One capture's listening. */
     private static final class Session {
         final Stats stats = new Stats();
@@ -269,6 +334,8 @@ public final class FramePacing implements LogBufferManager.ReportSection {
         /** The main screen's refresh rate when the capture started, or 0 when unknown. */
         float refreshHz;
         final long startedAt = SystemClock.elapsedRealtime();
+        /** The phone's load when the capture started, or null when there was no main screen. */
+        @Nullable Load load;
         @Nullable Activity activity;
         @Nullable HandlerThread thread;
         @Nullable Object listener;
@@ -302,6 +369,7 @@ public final class FramePacing implements LogBufferManager.ReportSection {
         }
         session.activity = activity;
         session.refreshHz = refreshHz(activity);
+        session.load = Load.read(activity);
         try {
             Frames.listen(session, activity.getWindow());
             timing = session.times;
@@ -359,6 +427,9 @@ public final class FramePacing implements LogBufferManager.ReportSection {
         List<String> lines = session.stats.lines(seconds, live);
         if (session.refreshHz > 0) {
             lines.add("display_refresh_hz: " + Math.round(session.refreshHz));
+        }
+        if (session.load != null && session.activity != null) {
+            lines.addAll(Load.lines(session.load, Load.read(session.activity)));
         }
         lines.addAll(session.times.lines(session.stats.totalNs()));
         lines.add("hushfeed_layout_listeners: " + names(session.layoutListeners, session.listenersRead));

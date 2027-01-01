@@ -5,6 +5,7 @@
 package app.morphe.extension.tiktok.settings;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.regex.Pattern;
@@ -39,12 +40,18 @@ import app.morphe.extension.shared.settings.preference.LogBufferManager;
  * <p>The keys go in lists after one label, never as {@code key: value}. The export's redactor
  * blanks the value after any name holding "auth", "sid", "session" or "uid", and written that way
  * {@code show_author_region} and {@code hide_feed_sidebar_button} would each read "[omitted]".
+ *
+ * <p>The switches in {@link #HEAVY} are named whenever they're in effect, changed or not. The one
+ * behind the best lead on #859's heat is on by default, so no export ever showed it.
  */
 public final class ChangedSettingsReport implements LogBufferManager.ReportSection {
     static final String TITLE = "CHANGED SETTINGS";
     static final String NONE = "Every setting is at its default";
     /** Keys on one line, so a long list stays readable in an issue comment. */
     static final int PER_LINE = 6;
+    /** Switches that redraw every video frame in the window, which costs a phone heat and battery. */
+    static final List<String> HEAVY = Collections.unmodifiableList(Arrays.asList(
+            "play_sdr_in_window", "grayscale_videos", "see_through_video_in_window"));
     /**
      * A choice's value, or a number kept as text: letters, digits and the marks a list of keys, a
      * range or a package name is written with. No spaces, slashes, colons or at signs, so a
@@ -74,13 +81,17 @@ public final class ChangedSettingsReport implements LogBufferManager.ReportSecti
     /** A count, then the changed settings by kind in key order; {@link #NONE} when none did. */
     static List<String> lines(List<Setting<?>> settings) {
         List<String> on = new ArrayList<>(), off = new ArrayList<>();
-        List<String> valued = new ArrayList<>(), text = new ArrayList<>();
+        List<String> valued = new ArrayList<>(), text = new ArrayList<>(), heavy = new ArrayList<>();
         int choices = 0;
         for (Setting<?> setting : settings) {
             if (!setting.includeWithImportExport || keptForItself(setting.key)) continue;
             choices++;
-            if (setting.isSetToDefault()) continue;
             Object value = setting.savedValue();
+            // A switch under another one does nothing until that one is on.
+            if (HEAVY.contains(setting.key) && Boolean.TRUE.equals(value) && setting.isAvailable()) {
+                heavy.add(setting.key + (setting.isSetToDefault() ? " (on by default)" : ""));
+            }
+            if (setting.isSetToDefault()) continue;
             if (setting instanceof BooleanSetting) {
                 (Boolean.TRUE.equals(value) ? on : off).add(setting.key);
             } else if (setting instanceof IntegerSetting || setting instanceof LongSetting
@@ -100,6 +111,7 @@ public final class ChangedSettingsReport implements LogBufferManager.ReportSecti
         list(lines, "off", off);
         list(lines, "set", valued);
         list(lines, "text changed", text);
+        list(lines, "heavy on the phone, in effect", heavy);
         return lines;
     }
 

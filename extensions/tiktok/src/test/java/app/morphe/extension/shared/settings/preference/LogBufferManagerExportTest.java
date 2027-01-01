@@ -293,6 +293,20 @@ public class LogBufferManagerExportTest {
                 report.indexOf("[LAST EXIT") < 0);
     }
 
+    @Test public void aStartIsTimedToItsFirstFrameAndOneThatDrewNothingIsLeftOut() {
+        java.util.Map<Integer, Long> stamps = new java.util.HashMap<>();
+        stamps.put(0, 5_000_000_000L);
+        stamps.put(2, 5_312_000_000L);
+        assertEquals("a start for a push drew nothing", null, LogBufferManager.startLine(1, 9, stamps));
+        stamps.put(4, 6_834_000_000L);
+        assertEquals("cold, reason: LAUNCHER, first frame after 1834 ms, TikTok's code after 312 ms",
+                LogBufferManager.startLine(1, 6, stamps));
+        // A warm start carries the app-code stamp of the cold start before it.
+        stamps.put(2, 1_000_000_000L);
+        assertEquals("warm, reason: START_ACTIVITY, first frame after 1834 ms",
+                LogBufferManager.startLine(2, 11, stamps));
+    }
+
     @Test @Config(sdk = 30)
     public void theReportListsTheLastFiveExitsNewestFirst() throws Exception {
         // One exit can't show a pattern, such as a memory kill every time a LIVE opens.

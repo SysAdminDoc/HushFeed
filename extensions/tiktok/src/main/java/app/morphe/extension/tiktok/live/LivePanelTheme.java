@@ -76,6 +76,13 @@ public final class LivePanelTheme {
      * the guest panel's, found by its width, and its pages and lists take its dark context.
      */
     static final String RANK_LIST = "com.bytedance.android.live.rank.impl.list.RankListDialog";
+    /**
+     * The newer ranking page a LIVE room opens, Friends Ranking among its tabs (#871, 48.4.2). Its
+     * root is a fixed white sheet while its names and scores read the dark overlay, so they came
+     * out white on white.
+     */
+    static final String CREATOR_RANKING =
+            "com.bytedance.android.live.rank.impl.page.ui.CreatorRankingPageDialogFragment";
     /** The trending ranking's first-time guide over the daily ranking, drawn on a fixed light image. */
     static final String RANK_GUIDE = "com.bytedance.android.live.rank.impl.list.view.PopularityRankingEducationDialog";
     private static final Set<String> STOCK_PANELS = new HashSet<>(Arrays.asList(RANK_GUIDE));
@@ -177,19 +184,20 @@ public final class LivePanelTheme {
     /**
      * Class name pieces of the panels whose own fixed light fills get swapped: the profile card,
      * the fan club, both quality pickers, the quick gift's card, the guest panels, the block
-     * keywords prompt and the daily ranking.
+     * keywords prompt and both rankings.
      */
     private static final String[] FILL_PANELS = {".fansclub.", ".superfan.", ".livesdk.profile.",
             QUALITY_PICKER, TALENT_QUALITY_PICKER, QUICK_GIFT, GUEST_PANEL, BLOCK_KEYWORDS_PROMPT, BLOCK_KEYWORDS_PAGE,
-            RANK_LIST};
+            RANK_LIST, CREATOR_RANKING};
     /** The panels whose own view is their sheet, lit even where its fill was dark already. */
     private static final String[] SHEET_PANELS = {QUALITY_PICKER, TALENT_QUALITY_PICKER, QUICK_GIFT,
             BLOCK_KEYWORDS_PROMPT, BLOCK_KEYWORDS_PAGE};
     /**
      * The panels whose white sheet sits inside the page they show, known by its width: the guest
-     * panels and the daily ranking (its sheet is a ConstraintLayout under its root, #159).
+     * panels, the daily ranking (its sheet is a ConstraintLayout under its root, #159) and the
+     * newer ranking page, whose root is the sheet.
      */
-    private static final String[] WIDE_SHEET_PANELS = {GUEST_PANEL, RANK_LIST};
+    private static final String[] WIDE_SHEET_PANELS = {GUEST_PANEL, RANK_LIST, CREATOR_RANKING};
     /** The wide panels' white sheets, kept so a sheet is known again once its fill went dark. */
     private static final Map<View, Boolean> WIDE_SHEETS = Collections.synchronizedMap(new WeakHashMap<>());
     private static final int LIGHT_NAVIGATION_BAR_FLAG = 0x10;

@@ -1200,12 +1200,14 @@ class LiveDarkPanelsAnchorsTest {
     fun `each declared build keeps the ranking dialogs the extension names`() {
         // LivePanelTheme names these: the guide (STOCK_PANELS) is drawn on a fixed light image, so
         // it takes TikTok's light overlay with force instead of the dark one, and the daily ranking
-        // (FILL_PANELS, WIDE_SHEET_PANELS, #159) has its white sheet swapped for black. A rename
-        // would put the guide under the dark one and leave the ranking's sheet white, unnoticed.
+        // and the newer ranking page (FILL_PANELS, WIDE_SHEET_PANELS, #159, #871) have their white
+        // sheets swapped for black. A rename would put the guide under the dark one and leave a
+        // ranking's sheet white, unnoticed.
         Fixtures.forEachDeclared { apk ->
             val classes = classes(apk)
             for (type in listOf(
                 "Lcom/bytedance/android/live/rank/impl/list/RankListDialog;",
+                "Lcom/bytedance/android/live/rank/impl/page/ui/CreatorRankingPageDialogFragment;",
                 "Lcom/bytedance/android/live/rank/impl/list/view/PopularityRankingEducationDialog;",
             )) {
                 assertTrue("${apk.name}: $type is gone", type in classes)

@@ -33,6 +33,7 @@ import app.morphe.extension.tiktok.interaction.GestureActions;
 import app.morphe.extension.tiktok.settings.L10n;
 import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.settings.SettingsStatus;
+import app.morphe.extension.tiktok.theme.OwnColor;
 
 /**
  * Search in the bottom bar (#558): one more bottom tab, after TikTok's last one, that opens
@@ -233,6 +234,9 @@ public final class SearchBottomTab {
             TextView title = textOf(model);
             if (title != null) {
                 int color = title.getCurrentTextColor();
+                // The reader's own color lies over TikTok's names, so it isn't in the one read here (#732).
+                int own = OwnColor.of(Settings.COLOR_BOTTOM_BAR);
+                if (own != 0) color = color & 0xFF000000 | own & 0xFFFFFF;
                 if (name.getCurrentTextColor() != color) {
                     name.setTextColor(color);
                     changed = true;

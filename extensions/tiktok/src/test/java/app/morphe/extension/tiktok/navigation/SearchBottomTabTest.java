@@ -208,6 +208,27 @@ public class SearchBottomTabTest {
      * name at the text view's own size, down at the cell's foot (#855). It takes the look and the
      * baseline of a tab with a name, Floating pill's shorter bar included.
      */
+    /** #732: TikTok's tabs wear the picked color through a layer, which the copied name can't see. */
+    @Test public void aBottomBarColorReachesTheAddedTabToo() {
+        installAndResume();
+        home.setSelected(true);
+        inbox.title.setTextColor(0x99FFFFFF);
+        preDraw();
+        SearchBottomTab.Cell cell = SearchBottomTab.cellForTests();
+        assertEquals(0x99FFFFFF, cell.name.getCurrentTextColor());
+        try {
+            Settings.COLOR_BOTTOM_BAR.save("#123456");
+            preDraw();
+            assertEquals(0x99123456, cell.name.getCurrentTextColor());
+            assertEquals(0x99123456, cell.glyph.getColor());
+        } finally {
+            Settings.COLOR_BOTTOM_BAR.resetToDefault();
+        }
+        preDraw();
+        assertEquals(0x99FFFFFF, cell.name.getCurrentTextColor());
+        assertEquals(0x99FFFFFF, cell.glyph.getColor());
+    }
+
     @Test @GraphicsMode(GraphicsMode.Mode.NATIVE)
     public void theNameMatchesANamedTabWhenCreateComesFirst() {
         bar.removeAllViews();

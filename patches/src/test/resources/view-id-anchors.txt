@@ -182,3 +182,4 @@ feed/LiteFeedOverlays.java|RELATED_SEARCH_ID|47.8.2:ev4|df_edit_filter|class-str
 interaction/CropTranslateButton.java|MORE_IDS|48.4.2:rd|df_search_biz|com.ss.android.ugc.aweme.search.pages.visualsearch.landingpage.assem.VisualSearchHeaderContainerAssem|on:TuxIconView#2
 interaction/CropTranslateButton.java|FRAME_IDS|48.4.2:qh|df_search_biz|com.ss.android.ugc.aweme.search.pages.visualsearch.landingpage.fragment.VisualSearchBackgroundFragmentV2|at:4
 interaction/CropTranslateButton.java|PICTURE_IDS|48.4.2:qi|df_search_biz|com.ss.android.ugc.aweme.search.pages.visualsearch.landingpage.fragment.VisualSearchBackgroundFragmentV2|on:ImageView
+interaction/PhotoDoubleTap.java|PAGER|48.4.2:t7n|app|com.ss.android.ugc.aweme.ui.feed.photos.assem.PhotoSlideViewPagerComponent|under:ViewGroup

@@ -400,6 +400,7 @@ patches/src/main/kotlin/app/morphe/patches/tiktok/misc/diagnostics/TargetBuildPa
 extensions/tiktok/src/main/java/app/morphe/extension/tiktok/interaction/CropTranslateButton.java|qh
 extensions/tiktok/src/main/java/app/morphe/extension/tiktok/interaction/CropTranslateButton.java|qi
 extensions/tiktok/src/main/java/app/morphe/extension/tiktok/interaction/CropTranslateButton.java|rd
+extensions/tiktok/src/main/java/app/morphe/extension/tiktok/interaction/PhotoDoubleTap.java|t7n
 patches/src/main/kotlin/app/morphe/patches/tiktok/misc/theme/AccentColorPatch.kt|am6
 patches/src/main/kotlin/app/morphe/patches/tiktok/misc/theme/AccentColorPatch.kt|am7
 patches/src/main/kotlin/app/morphe/patches/tiktok/misc/theme/AccentColorPatch.kt|b1i

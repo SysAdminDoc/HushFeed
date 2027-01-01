@@ -64,8 +64,16 @@ class ChatGlassBarsTest {
                 owner.methods.filter { ChatTitleLayoutFingerprint(gate).takes(it, owner) }
             }
             assertEquals("$version: layouts of the title bar", 1, layouts.size)
-            val (at, view) = layouts.single().titleScrimSite()!!
-            val code = hooked(version, layouts.single()) { followTitleScrim() }
+            val stock = layouts.single()
+            val (read, answer) = stock.titleWallpaperSite()!!
+            val code = hooked(version, stock) { followTitleScrim() }
+            // A chat without a wallpaper floats its title bar too with the switch on.
+            assertEquals(version, "$CHAT_GLASS_EXTENSION->floats(Z)Z", called(code[read + 1]).toString())
+            assertEquals(version, answer, (code[read + 1] as RegisterRangeInstruction).startRegister)
+            assertEquals(version, answer, (code[read + 2] as OneRegisterInstruction).registerA)
+            assertEquals(version, Opcode.IF_EQZ, code[read + 3].opcode)
+            val (stockAt, view) = stock.titleScrimSite()!!
+            val at = stockAt + 2
             assertEquals(version, Opcode.IF_EQZ, code[at - 1].opcode)
             assertEquals(version, "$CHAT_GLASS_EXTENSION->titleScrim(Landroid/view/View;)V", called(code[at]).toString())
             assertEquals(version, view, (code[at] as RegisterRangeInstruction).startRegister)

@@ -29,7 +29,8 @@ import com.android.tools.smali.dexlib2.iface.reference.MethodReference
  * Glass behind a chat's title bar and message box (#866). TikTok 48.4.2 already carries layouts
  * where the messages scroll under both, each behind its own server test, with a plain view under
  * the bar that it fills with a fade of the chat's color. Both tests ask Hushfeed's switch after
- * their own answer, and both of those views are handed over so the fade can become glass.
+ * their own answer, and both of those views are handed over so the fade can become glass. The
+ * title bar's layout asks the switch once more, where TikTok wants a wallpaper in the chat.
  */
 
 internal const val CHAT_GLASS_EXTENSION = "Lapp/morphe/extension/tiktok/feed/ChatGlass;"
@@ -95,9 +96,30 @@ internal class ChatTitleLayoutFingerprint(gate: Method) : Fingerprint(
     custom = { method, _ -> method.titleScrimSite() != null },
 )
 
+/**
+ * Where the title bar's layout has read whether the chat has a wallpaper, and that answer's
+ * register. TikTok floats the title bar over a wallpaper alone, and most chats have none.
+ */
+internal fun Method.titleWallpaperSite(): Pair<Int, Int>? {
+    val code = implementation?.instructions?.toList() ?: return null
+    val read = code.indices.singleOrNull { code[it].opcode == Opcode.IGET_BOOLEAN } ?: return null
+    val answer = (code[read] as TwoRegisterInstruction).registerA
+    val check = code.getOrNull(read + 1)?.takeIf { it.opcode == Opcode.IF_EQZ } ?: return null
+    return if ((check as OneRegisterInstruction).registerA == answer) read to answer else null
+}
+
 internal fun MutableMethod.followTitleScrim() {
     val (at, view) = titleScrimSite() ?: throw PatchException("$WHAT: the title bar's layout changed")
+    val (read, answer) = titleWallpaperSite()?.takeIf { it.first < at }
+        ?: throw PatchException("$WHAT: the title bar no longer asks for a wallpaper first")
     addInstruction(at, "invoke-static/range { v$view .. v$view }, $CHAT_GLASS_EXTENSION->titleScrim($VIEW)V")
+    addInstructions(
+        read + 1,
+        """
+            invoke-static/range { v$answer .. v$answer }, $CHAT_GLASS_EXTENSION->floats(Z)Z
+            move-result v$answer
+        """,
+    )
 }
 
 private fun Method.staticCalls(returnType: String, vararg parameters: String): List<MethodReference> =

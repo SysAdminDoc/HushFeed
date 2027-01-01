@@ -11,7 +11,9 @@ import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.takes
 import app.morphe.util.getReference
 import com.android.tools.smali.dexlib2.Opcode
+import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.NarrowLiteralInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -42,6 +44,39 @@ class StoryRingMenuTest {
             assertEquals(version, "profileRow", calls[0])
             assertEquals(version, "profileAction", calls[1])
             assertEquals("$version: TikTok's own call", storyRingRows(stock, owner)!!.add.name, calls[2])
+        }
+    }
+
+    @Test
+    fun `the popup gets the row too, for the ring that is held`() {
+        Fixtures.forEachDeclared { apk ->
+            val version = Fixtures.versionOf(apk)
+            val classes = classesOf(apk).toList()
+            val owner = classes.single { it.type == STORY_RING_HOLD }
+            val hold = owner.methods.single { StoryRingHoldFingerprint.takes(it, owner) }
+            val popup = owner.methods.single { StoryRingPopupFingerprint.takes(it, owner) }
+            val row = ringPopupRowType(popup)
+            assertTrue("$version: a popup row's values", isRingPopupRow(classes.single { it.type == row }))
+
+            val held = MutableMethod(hold)
+            held.noteHeldStoryRing()
+            assertEquals(version, BridgeTypeFlow.check(hold), BridgeTypeFlow.check(held))
+            val noted = held.implementation!!.instructions.toList()
+            val at = noted.indexOfFirst { it.getReference<MethodReference>()?.name == "holding" }
+            assertEquals("$version: noted right before the popup", popup.name, noted[at + 1].getReference<MethodReference>()!!.name)
+
+            val filled = MutableMethod(popup)
+            filled.addVisitProfilePopupRow()
+            assertEquals(version, BridgeTypeFlow.check(popup), BridgeTypeFlow.check(filled))
+            val code = filled.implementation!!.instructions.toList()
+            val rows = code.indexOfFirst { it.getReference<MethodReference>()?.name == "popupRows" }
+            assertEquals("$version: the popup takes the changed rows", rows + 2, ringPopupRows(filled))
+            assertEquals(
+                version,
+                (code[rows + 1] as OneRegisterInstruction).registerA,
+                (code[rows + 2] as FiveRegisterInstruction).registerD,
+            )
+            assertEquals(version, popup.implementation!!.instructions.count() + 2, code.size)
         }
     }
 }

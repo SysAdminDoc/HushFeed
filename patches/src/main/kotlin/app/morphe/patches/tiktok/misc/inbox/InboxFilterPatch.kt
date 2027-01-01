@@ -312,7 +312,10 @@ val inboxFilterPatch = bytecodePatch(
         }
         // Visit profile in a held story ring's menu (#866), held by StoryRingMenuTest.
         val ringMenu = try {
-            StoryRingMenuFingerprint.method to StoryRingMenuFingerprint.classDef
+            val popup = StoryRingPopupFingerprint.method
+            val row = ringPopupRowType(popup)
+            if (row == null || !isRingPopupRow(classDefBy(row))) throw PatchException("the popup of a held story ring is no longer built from its own rows")
+            StoryRingMenuHooks(StoryRingMenuFingerprint.method, StoryRingMenuFingerprint.classDef, StoryRingHoldFingerprint.method, popup)
         } catch (problem: Exception) {
             if (packageMetadata.versionName in declaredVersions()) throw problem
             println("[$PATCH_NAME] Left out Visit profile in the story ring menu on ${packageMetadata.versionName}: ${problem.message}")
@@ -530,7 +533,7 @@ val inboxFilterPatch = bytecodePatch(
         }
 
         if (ringMenu != null) {
-            ringMenu.first.addVisitProfileRow(ringMenu.second)
+            ringMenu.install()
             SettingsStatusLoadFingerprint.method.addInstruction(
                 0,
                 "invoke-static {}, Lapp/morphe/extension/tiktok/settings/SettingsStatus;->enableStoryRingMenu()V",

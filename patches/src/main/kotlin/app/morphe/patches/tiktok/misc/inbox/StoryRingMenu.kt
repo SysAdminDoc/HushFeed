@@ -5,6 +5,8 @@
 package app.morphe.patches.tiktok.misc.inbox
 
 import app.morphe.patcher.Fingerprint
+import app.morphe.patcher.extensions.InstructionExtensions.addInstruction
+import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
@@ -14,14 +16,17 @@ import app.morphe.util.getReference
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.ClassDef
 import com.android.tools.smali.dexlib2.iface.Method
+import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import com.android.tools.smali.dexlib2.iface.reference.TypeReference
 
 /*
- * The menu a held story ring opens in the stories tray (#866). It's a TUX dialog whose rows one
- * lambda adds, all of them mutes, so a row to the profile goes in ahead of them.
+ * The menu a held story ring opens in the stories tray (#866). TikTok's servers pick one of two
+ * for an account. One is a TUX dialog whose rows one lambda adds, all of them mutes. The other is a
+ * small popup at the ring, built from a list of row objects, with a single mute. A row to the
+ * profile goes in ahead of the mutes in both.
  */
 
 internal const val STORY_RING_HOLD = "Lcom/ss/android/ugc/aweme/skylight/SkylightCellLongClickAbilityImpl;"
@@ -79,4 +84,85 @@ internal fun MutableMethod.addVisitProfileRow(owner: ClassDef) {
         """,
         ExternalLabel("mutes", getInstruction(1)),
     )
+}
+
+private const val VIEW = "Landroid/view/View;"
+private const val LIST = "Ljava/util/List;"
+private const val ACTION = "Lkotlin/jvm/functions/Function0;"
+private val POPUP = listOf(VIEW, "Ljava/lang/String;", "I", ACTION, ACTION)
+private val POPUP_ROW = listOf(CHARS, ACTION, "I", FUNCTION, "I", FUNCTION, "I", "Z", "Z", ACTION)
+
+private fun Method.parameters() = parameterTypes.map(CharSequence::toString)
+
+/** Where a held ring opens its menu. It has the account, which the popup's builder isn't given. */
+internal object StoryRingHoldFingerprint : Fingerprint(
+    returnType = "V",
+    parameters = listOf(VIEW, USER, "Ljava/util/Set;", "Ljava/util/Map;"),
+    custom = { method, owner -> owner.type == STORY_RING_HOLD && ringPopupCall(method) >= 0 },
+)
+
+/** Builds the popup from its one row. */
+internal object StoryRingPopupFingerprint : Fingerprint(
+    returnType = "V",
+    parameters = POPUP,
+    custom = { method, owner -> owner.type == STORY_RING_HOLD && ringPopupRows(method) >= 0 },
+)
+
+private fun ringPopupCall(method: Method) = method.implementation?.instructions?.indexOfFirst {
+    it.getReference<MethodReference>()?.run {
+        definingClass == STORY_RING_HOLD && parameterTypes.map(CharSequence::toString) == POPUP
+    } == true
+} ?: -1
+
+/** The call that gives the popup its groups of rows, the only one in the builder that takes a list alone. */
+internal fun ringPopupRows(method: Method) = method.implementation?.instructions?.indexOfFirst {
+    it.opcode == Opcode.INVOKE_VIRTUAL && it.getReference<MethodReference>()?.run {
+        returnType == "V" && parameterTypes.map(CharSequence::toString) == listOf(LIST)
+    } == true
+} ?: -1
+
+/** Whether [row] is made the way StoryRingMenu.popupRow makes one. */
+internal fun isRingPopupRow(row: ClassDef) =
+    row.methods.filter { it.name == "<init>" && it.parameterTypes.size == POPUP_ROW.size }.singleOrNull()?.parameters() == POPUP_ROW
+
+/** The class of the popup's rows: the first object the builder makes with words and an action. */
+internal fun ringPopupRowType(method: Method) = method.implementation?.instructions?.firstNotNullOfOrNull {
+    it.getReference<MethodReference>()?.takeIf { made ->
+        made.name == "<init>" && made.parameterTypes.take(2).map(CharSequence::toString) == POPUP_ROW.take(2)
+    }?.definingClass
+}
+
+/** Notes the held ring's account before the popup opens. */
+internal fun MutableMethod.noteHeldStoryRing() {
+    addInstruction(
+        ringPopupCall(this),
+        "invoke-static/range { p1 .. p2 }, $STORY_RING_MENU_EXTENSION->holding($VIEW$OBJECT)V",
+    )
+}
+
+/** Puts the row ahead of the popup's own. */
+internal fun MutableMethod.addVisitProfilePopupRow() {
+    val index = ringPopupRows(this)
+    val list = getInstruction<FiveRegisterInstruction>(index).registerD
+    addInstructions(
+        index,
+        """
+            invoke-static { v$list }, $STORY_RING_MENU_EXTENSION->popupRows($LIST)$LIST
+            move-result-object v$list
+        """,
+    )
+}
+
+/** Both menus, found before either is changed. */
+internal class StoryRingMenuHooks(
+    private val sheet: MutableMethod,
+    private val sheetClass: ClassDef,
+    private val hold: MutableMethod,
+    private val popup: MutableMethod,
+) {
+    fun install() {
+        sheet.addVisitProfileRow(sheetClass)
+        hold.noteHeldStoryRing()
+        popup.addVisitProfilePopupRow()
+    }
 }

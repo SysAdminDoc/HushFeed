@@ -1153,6 +1153,7 @@
       "share_block_author",
       "profile_in_hold_menu",
       "feed_tab_in_hold_menu",
+      "repeat_in_hold_menu",
       "hide_share_contacts",
       "share_tap_copies_link",
       "hide_share_new_group",
@@ -6519,6 +6520,12 @@
       "key": "remove_ads",
       "type": "boolean",
       "default": true
+    },
+    "repeat_in_hold_menu": {
+      "field": "REPEAT_IN_HOLD_MENU",
+      "key": "repeat_in_hold_menu",
+      "type": "boolean",
+      "default": false
     },
     "reply_only_from_reply_button": {
       "field": "REPLY_ONLY_FROM_REPLY_BUTTON",

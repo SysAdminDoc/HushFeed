@@ -5457,3 +5457,16 @@ Shows dots instead of your coin count when you open the gifts in a LIVE.	يعر�
 Coin balance hidden	رصيد العملات مخفي
 These dots are Vehicle motion cues	هذه النقاط هي إشارات حركة المركبة
 Turn them off in Hushfeed settings > App	أوقفها من إعدادات Hushfeed > التطبيق
+Repeat a section	تكرار مقطع
+Repeat a section from the hold menu	تكرار مقطع من قائمة الضغط المطوّل
+Press and hold a video to pick a start and an end. The video loops between them until you scroll away.	اضغط مطوّلًا على فيديو لاختيار بداية ونهاية. يتكرر الفيديو بينهما إلى أن تمرّر بعيدًا عنه.
+Section start	بداية المقطع
+Section end	نهاية المقطع
+Start earlier	بداية أبكر
+Start later	بداية متأخرة أكثر
+End earlier	نهاية أبكر
+End later	نهاية متأخرة أكثر
+Repeat	تكرار
+Stop repeating	إيقاف التكرار
+Repeating %1$s to %2$s	يتكرر من %1$s إلى %2$s
+That video isn't playing anymore	لم يعد هذا الفيديو قيد التشغيل

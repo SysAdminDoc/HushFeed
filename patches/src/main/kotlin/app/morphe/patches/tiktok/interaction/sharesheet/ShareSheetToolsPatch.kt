@@ -10,6 +10,8 @@ import app.morphe.patcher.patch.classDefByOrNull
 import app.morphe.util.addInstruction
 import app.morphe.patches.tiktok.misc.settings.configurableBytecodePatch as bytecodePatch
 import app.morphe.patches.shared.compat.AppCompatibilities
+import app.morphe.patches.tiktok.interaction.captions.PromoProgressFingerprint
+import app.morphe.patches.tiktok.interaction.captions.hookProgress
 import app.morphe.patches.tiktok.misc.extension.sharedExtensionPatch
 import app.morphe.patches.tiktok.misc.inbox.MainActivityOnCreateFingerprint
 import app.morphe.patches.tiktok.misc.settings.SettingsStatusLoadFingerprint
@@ -18,11 +20,15 @@ import app.morphe.patches.tiktok.misc.settings.settingsPatch
 private const val EXTENSION_CLASS_DESCRIPTOR =
     "Lapp/morphe/extension/tiktok/share/ShareSheetTools;"
 
+/** Repeat a section, which the video hold menu opens and the player's progress ticks drive. */
+internal const val REPEAT_SECTION = "Lapp/morphe/extension/tiktok/interaction/RepeatSection;"
+
 @Suppress("unused")
 val shareSheetToolsPatch = bytecodePatch(
     name = "Share sheet tools",
     description = "Lets you hide people, apps and buttons you don't use from the share sheet, " +
-        "add apps you do use, and copy a video's link with one press on Share. Starts off. " +
+        "add apps you do use, copy a video's link with one press on Share, and repeat a section of a " +
+        "video from its hold menu. Starts off. " +
         "Turn it on in Hushfeed settings > Share sheet.",
 ) {
     category("Interaction")
@@ -41,6 +47,7 @@ val shareSheetToolsPatch = bytecodePatch(
         hookSharePanel()
         addOwnedShareAction(SHARE_BLOCK_AUTHOR)
         hookShareButtonTap { classDefByOrNull(it) }
+        PromoProgressFingerprint.method.hookProgress("Share sheet tools", REPEAT_SECTION)
         SettingsStatusLoadFingerprint.method.addInstruction(
             0,
             "invoke-static {}, " +

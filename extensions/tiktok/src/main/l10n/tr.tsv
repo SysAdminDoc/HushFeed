@@ -5106,3 +5106,16 @@ Shows dots instead of your coin count when you open the gifts in a LIVE.	LIVE'da
 Coin balance hidden	Jeton bakiyesi gizlendi
 These dots are Vehicle motion cues	Bu noktalar Araç hareketi işaretleri
 Turn them off in Hushfeed settings > App	Hushfeed ayarları > Uygulama içinden kapatabilirsin
+Repeat a section	Bir bölümü tekrarla
+Repeat a section from the hold menu	Basılı tutma menüsünden bir bölümü tekrarla
+Press and hold a video to pick a start and an end. The video loops between them until you scroll away.	Bir başlangıç ve bitiş seçmek için videoya basılı tut. Sen kaydırıp geçene kadar video ikisinin arasında tekrar eder.
+Section start	Bölümün başı
+Section end	Bölümün sonu
+Start earlier	Daha erken başla
+Start later	Daha geç başla
+End earlier	Daha erken bitir
+End later	Daha geç bitir
+Repeat	Tekrarla
+Stop repeating	Tekrarı durdur
+Repeating %1$s to %2$s	%1$s ile %2$s arası tekrar eder
+That video isn't playing anymore	O video artık oynamıyor

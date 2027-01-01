@@ -7,6 +7,7 @@ package app.morphe.patches.tiktok.interaction.captions
 import app.morphe.BridgeTypeFlow
 import app.morphe.Fixtures
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
+import app.morphe.patches.tiktok.interaction.sharesheet.REPEAT_SECTION
 import app.morphe.takes
 import app.morphe.util.getReference
 import com.android.tools.smali.dexlib2.Opcode
@@ -18,13 +19,13 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 /**
- * Skip promo lines (#493) moves the player from TikTok's own progress callback. On every declared
+ * Skip promo lines (#493) and Repeat a section move the player from TikTok's own progress callback. On every declared
  * build that callback is found once, an instance method taking the video's id, its position and
  * its length, and the extension gets all of it, the controller included, ahead of TikTok's code.
  */
 class PromoSkipAnchorsTest {
     @Test
-    fun `each build hands every progress tick to the promo skip first`() {
+    fun `each build hands every progress tick to the promo skip and the section repeat first`() {
         Fixtures.forEachDeclared { apk ->
             val version = Fixtures.versionOf(apk)
             val found = mutableListOf<Method>()
@@ -40,21 +41,26 @@ class PromoSkipAnchorsTest {
 
             val native = found.single()
             val before = native.implementation!!.instructions.toList()
-            val patched = MutableMethod(native)
-            patched.hookPromoSkip()
-            val after = patched.implementation!!.instructions.toList()
+            for ((owner, hook) in listOf<Pair<String, MutableMethod.() -> Unit>>(
+                PROMO_SKIP to { hookPromoSkip() },
+                REPEAT_SECTION to { hookProgress("Share sheet tools", REPEAT_SECTION) },
+            )) {
+                val patched = MutableMethod(native)
+                patched.hook()
+                val after = patched.implementation!!.instructions.toList()
 
-            val call = after[0]
-            assertEquals(Opcode.INVOKE_STATIC_RANGE, call.opcode)
-            val target = call.getReference<MethodReference>()!!
-            assertEquals(PROMO_SKIP, target.definingClass)
-            assertEquals("onProgress", target.name)
-            assertEquals(listOf("Ljava/lang/Object;", "Ljava/lang/String;", "J", "J"), target.parameterTypes.map { it.toString() })
-            val registers = native.implementation!!.registerCount
-            assertEquals("$version: from p0, the controller", registers - 6, (call as RegisterRangeInstruction).startRegister)
-            assertEquals("$version: through p5, the length's second half", 6, call.registerCount)
-            assertEquals("$version: TikTok's callback after it is unchanged", before.map { it.opcode }, after.drop(1).map { it.opcode })
-            assertEquals(emptyList<BridgeTypeFlow.Problem>(), BridgeTypeFlow.check(patched))
+                val call = after[0]
+                assertEquals(Opcode.INVOKE_STATIC_RANGE, call.opcode)
+                val target = call.getReference<MethodReference>()!!
+                assertEquals(owner, target.definingClass)
+                assertEquals("onProgress", target.name)
+                assertEquals(listOf("Ljava/lang/Object;", "Ljava/lang/String;", "J", "J"), target.parameterTypes.map { it.toString() })
+                val registers = native.implementation!!.registerCount
+                assertEquals("$version: from p0, the controller", registers - 6, (call as RegisterRangeInstruction).startRegister)
+                assertEquals("$version: through p5, the length's second half", 6, call.registerCount)
+                assertEquals("$version: TikTok's callback after it is unchanged", before.map { it.opcode }, after.drop(1).map { it.opcode })
+                assertEquals(emptyList<BridgeTypeFlow.Problem>(), BridgeTypeFlow.check(patched))
+            }
         }
     }
 }

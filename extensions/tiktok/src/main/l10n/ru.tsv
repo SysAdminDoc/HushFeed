@@ -5367,3 +5367,16 @@ Shows dots instead of your coin count when you open the gifts in a LIVE.	Пок�
 Coin balance hidden	Баланс монет скрыт
 These dots are Vehicle motion cues	Эти точки — «Подсказки движения транспорта»
 Turn them off in Hushfeed settings > App	Выключите их в настройках Hushfeed > Приложение
+Repeat a section	Повторять отрезок
+Repeat a section from the hold menu	Повторять отрезок из меню долгого нажатия
+Press and hold a video to pick a start and an end. The video loops between them until you scroll away.	Нажмите и удерживайте видео, чтобы выбрать начало и конец. Видео повторяется между ними, пока вы не пролистнёте дальше.
+Section start	Начало отрезка
+Section end	Конец отрезка
+Start earlier	Начать раньше
+Start later	Начать позже
+End earlier	Закончить раньше
+End later	Закончить позже
+Repeat	Повторять
+Stop repeating	Не повторять
+Repeating %1$s to %2$s	Повторяется с %1$s до %2$s
+That video isn't playing anymore	Это видео больше не воспроизводится

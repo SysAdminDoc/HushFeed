@@ -941,6 +941,8 @@ public class Settings extends BaseSettings {
     /** Open profile and Go to Following or For You in the video hold menu (#732). Read as each menu is built. */
     public static final BooleanSetting PROFILE_IN_HOLD_MENU = new BooleanSetting("profile_in_hold_menu", FALSE);
     public static final BooleanSetting FEED_TAB_IN_HOLD_MENU = new BooleanSetting("feed_tab_in_hold_menu", FALSE);
+    /** Repeat a section in the video hold menu, which loops the video between a start and an end. */
+    public static final BooleanSetting REPEAT_IN_HOLD_MENU = new BooleanSetting("repeat_in_hold_menu", FALSE);
     public static final StringSetting SHARE_ACTION_LAYOUT = new StringSetting("share_action_layout", "");
     public static final StringSetting LONG_PRESS_ACTION_LAYOUT = new StringSetting("long_press_action_layout", "");
     public static final BooleanSetting SHARE_FULL_HEIGHT = new BooleanSetting("share_full_height", FALSE);

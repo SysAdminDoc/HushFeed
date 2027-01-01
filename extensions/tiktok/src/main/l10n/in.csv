@@ -4424,3 +4424,16 @@ Shows dots instead of your coin count when you open the gifts in a LIVE.,Menampi
 Coin balance hidden,Saldo koin disembunyikan
 These dots are Vehicle motion cues,Titik-titik ini adalah Isyarat gerakan kendaraan
 Turn them off in Hushfeed settings > App,Matikan di pengaturan Hushfeed > Aplikasi
+Repeat a section,Ulangi satu bagian
+Repeat a section from the hold menu,Ulangi satu bagian dari menu tahan
+Press and hold a video to pick a start and an end. The video loops between them until you scroll away.,Tahan video untuk memilih awal dan akhir. Video berulang di antara keduanya sampai kamu menggulir ke video lain.
+Section start,Awal bagian
+Section end,Akhir bagian
+Start earlier,Mulai lebih awal
+Start later,Mulai lebih lambat
+End earlier,Akhiri lebih awal
+End later,Akhiri lebih lambat
+Repeat,Ulangi
+Stop repeating,Berhenti mengulang
+Repeating %1$s to %2$s,Mengulang %1$s sampai %2$s
+That video isn't playing anymore,Video itu sudah tidak diputar

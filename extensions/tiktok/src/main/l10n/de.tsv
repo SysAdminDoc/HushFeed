@@ -5109,3 +5109,16 @@ Shows dots instead of your coin count when you open the gifts in a LIVE.	Zeigt P
 Coin balance hidden	Münzguthaben ausgeblendet
 These dots are Vehicle motion cues	Diese Punkte sind „Hinweise auf Fahrzeugbewegungen“
 Turn them off in Hushfeed settings > App	Schalte sie in den Hushfeed-Einstellungen > App aus
+Repeat a section	Abschnitt wiederholen
+Repeat a section from the hold menu	Abschnitt wiederholen im Haltemenü
+Press and hold a video to pick a start and an end. The video loops between them until you scroll away.	Halte ein Video gedrückt, um Anfang und Ende festzulegen. Das Video läuft dazwischen in Schleife, bis du weiterscrollst.
+Section start	Anfang des Abschnitts
+Section end	Ende des Abschnitts
+Start earlier	Früher anfangen
+Start later	Später anfangen
+End earlier	Früher enden
+End later	Später enden
+Repeat	Wiederholen
+Stop repeating	Nicht mehr wiederholen
+Repeating %1$s to %2$s	%1$s bis %2$s wird wiederholt
+That video isn't playing anymore	Dieses Video läuft nicht mehr

@@ -5106,3 +5106,16 @@ Shows dots instead of your coin count when you open the gifts in a LIVE.	Mostra 
 Coin balance hidden	Saldo de moedas oculto
 These dots are Vehicle motion cues	Estes pontos são Sinais de movimento do veículo
 Turn them off in Hushfeed settings > App	Desative nas configurações do Hushfeed > Aplicativo
+Repeat a section	Repetir um trecho
+Repeat a section from the hold menu	Repetir um trecho pelo menu de toque longo
+Press and hold a video to pick a start and an end. The video loops between them until you scroll away.	Toque e segure um vídeo para escolher um início e um fim. O vídeo se repete entre eles até você rolar para outro.
+Section start	Início do trecho
+Section end	Fim do trecho
+Start earlier	Começar antes
+Start later	Começar depois
+End earlier	Terminar antes
+End later	Terminar depois
+Repeat	Repetir
+Stop repeating	Parar de repetir
+Repeating %1$s to %2$s	Repetindo de %1$s a %2$s
+That video isn't playing anymore	Esse vídeo não está mais tocando

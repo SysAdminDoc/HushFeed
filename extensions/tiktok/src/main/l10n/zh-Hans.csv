@@ -4422,3 +4422,16 @@ Shows dots instead of your coin count when you open the gifts in a LIVE.,在 LIV
 Coin balance hidden,硬币余额已隐藏
 These dots are Vehicle motion cues,这些圆点是“车辆运动提示”
 Turn them off in Hushfeed settings > App,可在 Hushfeed 设置 > 应用程序中关闭
+Repeat a section,重复播放片段
+Repeat a section from the hold menu,从长按菜单重复播放片段
+Press and hold a video to pick a start and an end. The video loops between them until you scroll away.,长按视频选择起点和终点。视频会在两者之间循环播放，直到你滑走.
+Section start,片段起点
+Section end,片段终点
+Start earlier,起点提前
+Start later,起点推后
+End earlier,终点提前
+End later,终点推后
+Repeat,重复播放
+Stop repeating,停止重复
+Repeating %1$s to %2$s,重复播放 %1$s 至 %2$s
+That video isn't playing anymore,该视频已不在播放

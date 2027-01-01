@@ -5109,3 +5109,16 @@ Shows dots instead of your coin count when you open the gifts in a LIVE.	แส�
 Coin balance hidden	ซ่อนยอดเหรียญแล้ว
 These dots are Vehicle motion cues	จุดเหล่านี้คือสัญญาณการเคลื่อนที่ของยานพาหนะ
 Turn them off in Hushfeed settings > App	ปิดได้ในการตั้งค่า Hushfeed > แอป
+Repeat a section	เล่นซ้ำเฉพาะช่วง
+Repeat a section from the hold menu	เล่นซ้ำเฉพาะช่วงจากเมนูกดค้าง
+Press and hold a video to pick a start and an end. The video loops between them until you scroll away.	กดค้างที่วิดีโอเพื่อเลือกจุดเริ่มต้นและจุดสิ้นสุด วิดีโอจะเล่นวนระหว่างสองจุดนี้จนกว่าคุณจะเลื่อนผ่านไป
+Section start	จุดเริ่มต้นของช่วง
+Section end	จุดสิ้นสุดของช่วง
+Start earlier	เริ่มเร็วขึ้น
+Start later	เริ่มช้าลง
+End earlier	จบเร็วขึ้น
+End later	จบช้าลง
+Repeat	เล่นซ้ำ
+Stop repeating	หยุดเล่นซ้ำ
+Repeating %1$s to %2$s	เล่นซ้ำ %1$s ถึง %2$s
+That video isn't playing anymore	วิดีโอนั้นไม่ได้เล่นอยู่แล้ว

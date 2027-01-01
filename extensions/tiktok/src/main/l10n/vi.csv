@@ -4422,3 +4422,16 @@ Shows dots instead of your coin count when you open the gifts in a LIVE.,Hiện 
 Coin balance hidden,Đã ẩn số dư xu
 These dots are Vehicle motion cues,Các chấm này là Tín hiệu chuyển động của xe
 Turn them off in Hushfeed settings > App,Tắt trong cài đặt Hushfeed > Ứng dụng
+Repeat a section,Lặp lại một đoạn
+Repeat a section from the hold menu,Lặp lại một đoạn từ menu nhấn giữ
+Press and hold a video to pick a start and an end. The video loops between them until you scroll away.,Nhấn giữ video để chọn điểm đầu và điểm cuối. Video lặp lại giữa hai điểm đó cho đến khi bạn cuộn đi.
+Section start,Đầu đoạn
+Section end,Cuối đoạn
+Start earlier,Bắt đầu sớm hơn
+Start later,Bắt đầu muộn hơn
+End earlier,Kết thúc sớm hơn
+End later,Kết thúc muộn hơn
+Repeat,Lặp lại
+Stop repeating,Dừng lặp lại
+Repeating %1$s to %2$s,Lặp lại từ %1$s đến %2$s
+That video isn't playing anymore,Video đó không còn phát nữa

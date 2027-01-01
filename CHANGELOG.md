@@ -54,6 +54,7 @@ Every Hushfeed release, newest first.
 * Hushfeed settings > Feed tabs can add Community, Shop, STEM, Drama and Series, and Nearby to the tabs above the feed when TikTok doesn't give you them. `Feed tabs to keep` moves them left or right like the others. What STEM, dramas and Nearby show depends on your region (#867).
 * `Preview gifts` in Hushfeed settings > Playback shows gifts without sending them. A gift you send in a LIVE plays on your phone only, streaks included. Nothing goes to the host, no coins are spent, and a short note says so each time. Turn it off to send gifts for real (#868).
 * `Hide your coin balance` in Hushfeed settings > Playback shows dots instead of your coin count in a LIVE's gift panel, for when somebody can see your screen. (#868)
+* New `Repeat a section from the hold menu` switch on the Share sheet page. Press and hold a video, tap `Repeat a section` and pick a start and an end with sliders or half-second buttons. The video loops between them until you scroll away, and the picture moves along while you choose. It starts off.
 
 ### Bug Fixes
 

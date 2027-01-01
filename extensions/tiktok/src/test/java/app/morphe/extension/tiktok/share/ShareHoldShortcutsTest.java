@@ -7,13 +7,16 @@ package app.morphe.extension.tiktok.share;
 import static org.junit.Assert.*;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.content.Intent;
 import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
+import android.os.Looper;
 import android.widget.ImageView;
 
 import app.morphe.extension.shared.Utils;
 import app.morphe.extension.tiktok.SettingsContextRule;
+import app.morphe.extension.tiktok.interaction.RepeatSection;
 import app.morphe.extension.tiktok.navigation.FeedTabSwitch;
 import app.morphe.extension.tiktok.navigation.NavigationTabOptions;
 import app.morphe.extension.tiktok.settings.Settings;
@@ -34,8 +37,10 @@ import org.robolectric.RobolectricTestRunner;
 import org.robolectric.annotation.Config;
 import org.robolectric.annotation.Implementation;
 import org.robolectric.annotation.Implements;
+import org.robolectric.shadows.ShadowDialog;
 import org.robolectric.shadows.ShadowToast;
 
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -100,6 +105,7 @@ public class ShareHoldShortcutsTest {
     @After public void reset() {
         Settings.PROFILE_IN_HOLD_MENU.resetToDefault();
         Settings.FEED_TAB_IN_HOLD_MENU.resetToDefault();
+        Settings.REPEAT_IN_HOLD_MENU.resetToDefault();
         SettingsStatus.shareSheetEnabled = false;
         SettingsStatus.feedNavigationEnabled = false;
         switched.clear();
@@ -197,6 +203,36 @@ public class ShareHoldShortcutsTest {
         AwemeSharePackage search = hold(new Clip("maker"));
         search.extras.putString("enter_from", "search_result");
         assertEquals("Open profile", OwnedShareActions.label(ShareModelFilter.menuActions(search, stock).get(0)));
+    }
+
+    /** Repeat a section shows only for the video the player is on, and its tap opens the start and end choice. */
+    @Test public void theRepeatRowOpensTheStartAndEndOfThePlayingVideo() {
+        Settings.PROFILE_IN_HOLD_MENU.save(false);
+        Settings.FEED_TAB_IN_HOLD_MENU.save(false);
+        Settings.REPEAT_IN_HOLD_MENU.save(true);
+        assertEquals(stock, ShareModelFilter.menuActions(hold(new Clip("maker")), stock));
+
+        RepeatSection.onProgress(new Object(), "123", 4_200, 20_000);
+        AwemeSharePackage pkg = hold(new Clip("maker"));
+        List<?> menu = ShareModelFilter.menuActions(pkg, stock);
+        assertEquals(3, menu.size());
+        Object repeat = menu.get(0);
+        assertEquals("Repeat a section", OwnedShareActions.label(repeat));
+        assertEquals(ShareHoldShortcuts.REPEAT_KEY, ((Action) repeat).key());
+        ImageView icon = new ImageView(activity);
+        OwnedShareActions.bindIcon(repeat, icon);
+        assertNotNull(icon.getDrawable());
+
+        assertTrue(OwnedShareActions.click(repeat, activity, pkg));
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(2));
+        AlertDialog choice = (AlertDialog) ShadowDialog.getLatestDialog();
+        assertNotNull(choice);
+        assertTrue(choice.isShowing());
+        choice.dismiss();
+
+        // The feed moved on, so the held video isn't the one playing.
+        RepeatSection.onProgress(new Object(), "456", 100, 20_000);
+        assertEquals(stock, ShareModelFilter.menuActions(hold(new Clip("maker")), stock));
     }
 
     @Test public void aFailedSwitchSaysSoAndNeverOpensReport() {

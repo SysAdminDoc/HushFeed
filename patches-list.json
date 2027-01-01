@@ -14541,7 +14541,7 @@
     },
     {
       "name": "Share sheet tools",
-      "description": "Lets you hide people, apps and buttons you don't use from the share sheet, add apps you do use, and copy a video's link with one press on Share. Starts off. Turn it on in Hushfeed settings > Share sheet.",
+      "description": "Lets you hide people, apps and buttons you don't use from the share sheet, add apps you do use, copy a video's link with one press on Share, and repeat a section of a video from its hold menu. Starts off. Turn it on in Hushfeed settings > Share sheet.",
       "category": "Interaction",
       "use": true,
       "dependencies": [
@@ -14715,6 +14715,15 @@
         {
           "key": "feed_tab_in_hold_menu",
           "title": "Default: feed tab in hold menu",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "repeat_in_hold_menu",
+          "title": "Default: repeat in hold menu",
           "description": null,
           "required": false,
           "type": "kotlin.Boolean",

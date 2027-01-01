@@ -26,15 +26,20 @@ internal object PromoProgressFingerprint : Fingerprint(
 
 /**
  * Skip promo lines (#493): each tick goes to the extension first, which seeks past a caption line
- * holding a word from the Promo words list. p0 is the controller, p1 the id, then the position and
- * the length, a pair of registers each, so the range form reaches all six.
+ * holding a word from the Promo words list.
  */
-internal fun MutableMethod.hookPromoSkip() {
+internal fun MutableMethod.hookPromoSkip() = hookProgress("Subtitle tools", PROMO_SKIP)
+
+/**
+ * Hands each tick to [owner]'s onProgress ahead of TikTok's code. p0 is the controller, p1 the id,
+ * then the position and the length, a pair of registers each, so the range form reaches all six.
+ */
+internal fun MutableMethod.hookProgress(patch: String, owner: String) {
     if (AccessFlags.STATIC.isSet(accessFlags)) {
-        throw PatchException("Subtitle tools: $definingClass->$name is static, so it has no controller to seek.")
+        throw PatchException("$patch: $definingClass->$name is static, so it has no controller to seek.")
     }
     addInstruction(
         0,
-        "invoke-static/range { p0 .. p5 }, $PROMO_SKIP->onProgress(Ljava/lang/Object;Ljava/lang/String;JJ)V",
+        "invoke-static/range { p0 .. p5 }, $owner->onProgress(Ljava/lang/Object;Ljava/lang/String;JJ)V",
     )
 }

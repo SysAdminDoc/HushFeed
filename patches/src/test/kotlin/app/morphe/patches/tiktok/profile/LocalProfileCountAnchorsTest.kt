@@ -133,6 +133,26 @@ class LocalProfileCountAnchorsTest {
         }
     }
 
+    @Test fun `a refreshed header writes the word under a count in one place, and only that write changes`() {
+        Fixtures.forEachDeclared { apk ->
+            val component = find(apk).classes.getValue(RELATION_COMPONENT)
+            val (original, site) = component.methods.flatMap { method -> method.profileCountWords().map { method to it } }.single()
+            val patched = MutableMethod(original)
+            val before = patched.implementation!!.instructions.toList()
+            patched.replaceProfileCountWord(site)
+            val after = patched.implementation!!.instructions.toList()
+            assertEquals(before.size, after.size)
+            before.forEachIndexed { index, instruction -> if (index != site.index) assertSame(instruction, after[index]) }
+            val stock = before[site.index] as FiveRegisterInstruction
+            val call = after[site.index] as FiveRegisterInstruction
+            assertEquals(Opcode.INVOKE_STATIC, after[site.index].opcode)
+            assertEquals(listOf(stock.registerC, stock.registerD), listOf(call.registerC, call.registerD))
+            val target = after[site.index].getReference<MethodReference>()!!
+            assertEquals("setWord", target.name)
+            assertEquals(listOf(TEXT_VIEW, TEXT), target.parameterTypes.map(CharSequence::toString))
+        }
+    }
+
     @Test fun `the older edit changes only the number setter and preserves its unset fallback branch`() {
         Fixtures.forEachDeclared { apk ->
             val (original, site) = find(apk).legacy

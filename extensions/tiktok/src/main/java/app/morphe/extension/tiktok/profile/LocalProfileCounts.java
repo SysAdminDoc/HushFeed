@@ -85,11 +85,21 @@ public final class LocalProfileCounts {
             visibility(cell, collapse, View.GONE);
             visibility(word, hideTab && !collapse, View.GONE);
             visibility(count, !collapse && (hideTab || hideNumber), hideTab ? View.GONE : View.INVISIBLE);
-            if (metric == Metric.LIKES) LikesHeart.dress(word);
+            LikesHeart.bound(word, metric == Metric.LIKES);
             FollowStatus.sizeStat(count);
             FollowStatus.sizeStat(word);
         } catch (Throwable error) {
             Logger.printException(() -> "Could not style a profile count", error);
+        }
+    }
+
+    /** Stands in for the profile refresh's own write of the word under a count (#732). */
+    public static void setWord(TextView word, @Nullable CharSequence text) {
+        word.setText(text);
+        try {
+            LikesHeart.rewritten(word);
+        } catch (Throwable error) {
+            Logger.printException(() -> "Could not keep the heart under a likes count", error);
         }
     }
 

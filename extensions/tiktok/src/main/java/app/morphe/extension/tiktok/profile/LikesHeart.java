@@ -15,6 +15,10 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import java.util.Collections;
+import java.util.Set;
+import java.util.WeakHashMap;
+
 import app.morphe.extension.tiktok.settings.Settings;
 
 /**
@@ -22,10 +26,29 @@ import app.morphe.extension.tiktok.settings.Settings;
  * under the heart, so a screen reader still says what the number is.
  */
 final class LikesHeart {
+    /** The words under a likes count, which TikTok also writes on its own when a profile refreshes. */
+    private static final Set<TextView> LIKES_WORDS = Collections.newSetFromMap(new WeakHashMap<>());
+
     private LikesHeart() { }
 
-    static void dress(@Nullable TextView word) {
-        if (word == null || word.length() == 0) return;
+    /** [word] was bound under a count that is, or isn't, the likes count. */
+    static void bound(@Nullable TextView word, boolean likes) {
+        if (word == null) return;
+        if (!likes) {
+            LIKES_WORDS.remove(word);
+            return;
+        }
+        LIKES_WORDS.add(word);
+        dress(word);
+    }
+
+    /** TikTok wrote the word of a count by itself, so a heart it wore is gone. */
+    static void rewritten(TextView word) {
+        if (LIKES_WORDS.contains(word)) dress(word);
+    }
+
+    private static void dress(TextView word) {
+        if (word.length() == 0) return;
         CharSequence text = word.getText();
         boolean worn = text instanceof Spanned && ((Spanned) text).getSpans(0, text.length(), Heart.class).length > 0;
         boolean wanted = Settings.PROFILE_LIKES_HEART.get();

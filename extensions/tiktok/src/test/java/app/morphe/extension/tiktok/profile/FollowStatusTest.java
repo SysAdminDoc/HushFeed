@@ -219,6 +219,13 @@ public class FollowStatusTest {
             LocalProfileCounts.styleCount(others, "relation_info_follower");
             assertEquals("only the likes", 0, hearts(name));
 
+            // Coming back to the profile, TikTok writes the words again and leaves the counts alone.
+            LocalProfileCounts.setWord(word, "Likes");
+            LocalProfileCounts.setWord(name, "Followers");
+            assertEquals(1, hearts(word));
+            assertEquals(0, hearts(name));
+            assertEquals("Followers", name.getText().toString());
+
             Settings.PROFILE_LIKES_HEART.save(false);
             LocalProfileCounts.styleCount(number, "relation_info_like");
             assertEquals(0, hearts(word));

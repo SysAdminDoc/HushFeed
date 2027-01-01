@@ -29,6 +29,7 @@ internal const val PROFILE_CHANGES = "Lapp/morphe/extension/tiktok/profile/Profi
 internal const val PRIVATE_LISTS = "Lapp/morphe/extension/tiktok/profile/PrivateLists;"
 internal const val RELATION_COMPONENT = "Lcom/ss/android/ugc/profile/platform/business/header/business/info/business/relationinfo/base/RelationInfoBaseUIComponent;"
 internal const val RELATION_DATA = "Lcom/ss/android/ugc/profile/platform/business/header/business/info/business/relationinfo/data/RelationData;"
+private const val DESCRIBE = "Lcom/ss/android/ugc/profile/platform/base/data/Describe;"
 internal const val PROFILE_PROTOCOL = "Lcom/ss/android/ugc/profile/platform/standard/protocol/ProfilePlatformProtocol;"
 internal const val PROFILE_INFO = "Lcom/ss/android/ugc/profile/platform/base/data/UserProfileInfo;"
 private const val COMPONENTS = "Lcom/ss/android/ugc/profile/platform/base/data/ProfileComponents;"
@@ -47,6 +48,7 @@ internal enum class ProfileCountMetric(val component: String, val protocol: Stri
 
 internal data class ProfileCountFormatSite(val index: Int, val formatter: MethodReference, val registers: List<Int>)
 internal data class ProfileCountTextSite(val index: Int, val view: Int, val text: Int)
+internal data class ProfileCountWordSite(val index: Int, val view: Int, val text: Int)
 internal data class LegacyCountIdentity(val attached: FieldReference, val holder: FieldReference,
     val key: FieldReference, val fallback: FieldReference)
 
@@ -93,6 +95,28 @@ internal fun Method.profileCountTexts(): List<ProfileCountTextSite> {
         ProfileCountTextSite(at, setter.registerC, setter.registerD)
     }
 }
+
+/**
+ * Where a refreshed header writes the word under a count again without binding the count (#732):
+ * 48.4.2 `RelationInfoBaseUIComponent.Qu`, which hands Describe.getSubText straight to setText.
+ */
+internal fun Method.profileCountWords(): List<ProfileCountWordSite> {
+    if (definingClass != RELATION_COMPONENT || AccessFlags.STATIC.isSet(accessFlags)) return emptyList()
+    val code = implementation?.instructions?.toList() ?: return emptyList()
+    return code.indices.mapNotNull { at ->
+        if (at < 3 || code[at].opcode != Opcode.INVOKE_VIRTUAL || code[at].getReference<MethodReference>()?.isTextSetter() != true) return@mapNotNull null
+        val getter = code[at - 3].getReference<MethodReference>() ?: return@mapNotNull null
+        val result = code[at - 2] as? OneRegisterInstruction ?: return@mapNotNull null
+        val setter = code[at] as? FiveRegisterInstruction ?: return@mapNotNull null
+        if (getter.definingClass != DESCRIBE || getter.name != "getSubText" || getter.returnType != STRING ||
+            code[at - 2].opcode != Opcode.MOVE_RESULT_OBJECT || code[at - 1].opcode != Opcode.IF_EQZ ||
+            setter.registerCount != 2 || setter.registerD != result.registerA) return@mapNotNull null
+        ProfileCountWordSite(at, setter.registerC, setter.registerD)
+    }
+}
+
+internal fun MutableMethod.replaceProfileCountWord(site: ProfileCountWordSite) = replaceInstruction(site.index,
+    "invoke-static { v${site.view}, v${site.text} }, $LOCAL_COUNTS->setWord($TEXT_VIEW$TEXT)V")
 
 internal fun Method.legacyCountIdentity(): LegacyCountIdentity {
     val fields = implementation!!.instructions.mapNotNull { it.getReference<FieldReference>() }.distinct()
@@ -222,6 +246,8 @@ internal fun hookLocalProfileCounts() {
     }.also { if (it.size != metric.sites) throw PatchException("$COUNTS: found ${it.size} ${metric.name} display sites") } }
     val legacy = classDefBy(RELATION_COMPONENT).methods.flatMap { method -> method.profileCountTexts().map { method to it } }
         .singleOrNull() ?: throw PatchException("$COUNTS: no single older-layout count bind")
+    val word = classDefBy(RELATION_COMPONENT).methods.flatMap { method -> method.profileCountWords().map { method to it } }
+        .singleOrNull() ?: throw PatchException("$COUNTS: no single refreshed word under a count")
     val formatter = sites.values.flatten().map { it.second.formatter }.distinctBy { it.descriptor() }.singleOrNull()
         ?: throw PatchException("$COUNTS: display counts no longer share one native formatter")
     val nativeFormatter = classDefBy(formatter.definingClass).methods.singleOrNull {
@@ -252,5 +278,7 @@ internal fun hookLocalProfileCounts() {
     val (original, site) = legacy
     mutableClassDefBy(RELATION_COMPONENT).methods.single { it.name == original.name && it.parameterTypes == original.parameterTypes && it.returnType == original.returnType }
         .replaceProfileCount(site.index, listOf(site.view, site.text), true)
+    mutableClassDefBy(RELATION_COMPONENT).methods.single { it.name == word.first.name && it.parameterTypes == word.first.parameterTypes && it.returnType == word.first.returnType }
+        .replaceProfileCountWord(word.second)
     println("[Show follow status] Added five owned profile count presentation hooks.")
 }

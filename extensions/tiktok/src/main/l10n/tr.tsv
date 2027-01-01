@@ -5208,3 +5208,5 @@ Turn them off	Hepsini kapat
 %1$s hours	%1$s saat
 New posts skip the minimums	Yeni gönderiler alt sınırlara takılmaz
 Hours. A post younger than this stays even when it has fewer views, likes, comments, favorites or shares than your ranges ask for. Too many still hides it. Zero turns this off.	Saat. Bundan yeni bir gönderi, aralıklarının istediğinden az görüntüleme, beğeni, yorum, favori veya paylaşım alsa da kalır. Çok fazlaysa yine gizlenir. Sıfır bunu kapatır.
+Times in comments jump there	Yorumlardaki süreler oraya atlar
+Tap a time someone wrote in a comment, like 0:42, and the video moves to that moment with the comments still open. A time past the video's end stays plain text.	Birinin yorumda yazdığı bir süreye, örneğin 0:42, dokun; yorumlar açık kalırken video o ana gider. Videonun sonunu geçen bir süre düz metin olarak kalır.

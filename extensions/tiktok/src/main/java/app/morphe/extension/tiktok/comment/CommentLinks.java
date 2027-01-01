@@ -66,7 +66,7 @@ public final class CommentLinks {
             String text = Reflect.string(comment, "getText", "text");
             if (text == null || !LOOKS_LIKE_A_LINK.matcher(text).find()) return;
 
-            TextView view = findCommentTextView(cell, text.trim(), 0);
+            TextView view = findCommentTextView(cell, text.trim(), LOOKS_LIKE_A_LINK, 0);
             if (view == null) {
                 // Not a hook status miss. A cell whose text view is not laid out yet, or a
                 // comment whose address TikTok has already shortened out of the text, would
@@ -92,19 +92,19 @@ public final class CommentLinks {
     }
 
     /**
-     * The view showing this comment, which has to be showing the address as well.
+     * The view showing this comment, which has to be showing what {@code wanted} looks for as well.
      *
      * <p>Both conditions matter. The username sits in its own view and the comment's own text
      * can be repeated in a reply preview, so the address is what separates the view a reader
      * wants to tap from the ones that merely mention the same words.
      */
-    private static TextView findCommentTextView(View view, String comment, int depth) {
+    static TextView findCommentTextView(View view, String comment, Pattern wanted, int depth) {
         if (view == null || depth > MAX_DEPTH) return null;
         if (view instanceof TextView) {
             CharSequence shown = ((TextView) view).getText();
             if (shown == null) return null;
             String rendered = shown.toString();
-            if (!LOOKS_LIKE_A_LINK.matcher(rendered).find()) return null;
+            if (!wanted.matcher(rendered).find()) return null;
             boolean carriesTheComment = comment.length() >= MIN_MATCHABLE_LENGTH
                     ? rendered.contains(comment)
                     : rendered.equals(comment);
@@ -113,7 +113,7 @@ public final class CommentLinks {
         if (!(view instanceof ViewGroup)) return null;
         ViewGroup group = (ViewGroup) view;
         for (int index = 0; index < group.getChildCount(); index++) {
-            TextView found = findCommentTextView(group.getChildAt(index), comment, depth + 1);
+            TextView found = findCommentTextView(group.getChildAt(index), comment, wanted, depth + 1);
             if (found != null) return found;
         }
         return null;
@@ -127,7 +127,7 @@ public final class CommentLinks {
      * that would be changing how they behave. A view with none gets one that answers only for a
      * touch that actually landed on a link, and gets its touch flags put back to what they were.
      */
-    private static void ensureLinksCanBeTapped(TextView view, MovementMethod before,
+    static void ensureLinksCanBeTapped(TextView view, MovementMethod before,
             boolean wasClickable, boolean wasLongClickable) {
         if (before instanceof LinkMovementMethod) return;
 

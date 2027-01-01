@@ -72,6 +72,7 @@ Every Hushfeed release, newest first.
 * `Find the switch causing this` in Hushfeed settings > Pause and diagnostics finds the one switch behind a problem. TikTok restarts a few times with some of your switches off and asks if the problem is gone, usually six to eight times. Then it names the switch, or the two that do it together, and you can turn it off or report it right there. Your settings stay saved, and stopping puts every switch back.
 * `New posts skip the minimums` in Hushfeed settings > Feed filter, under Limits, gives a fresh post time to collect views and likes before your ranges hide it. Set it to 6 hours and a post from the last 6 hours stays even when it's under your minimum. A maximum still applies. It's off until you set it.
 * Find song, and `Identify the song with Shazam` on a long press or double tap, try harder before they give up. When Shazam doesn't know the middle of a video's sound, they listen to its start and then its end, which helps when somebody talks over part of the song.
+* `Times in comments jump there` in Hushfeed settings > Comments makes a time in a comment tappable. Tap 0:42 and the video moves to that moment, with the comments still open. A time past the video's end stays plain text. It's off until you turn it on.
 
 ### Bug Fixes
 

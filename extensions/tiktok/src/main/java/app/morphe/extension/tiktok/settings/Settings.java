@@ -3010,6 +3010,8 @@ public class Settings extends BaseSettings {
     /** A Unicode style for the letters and numbers of comments you write (#832): off or a CommentFonts.Style value. */
     public static final StringSetting COMMENT_FONT = new StringSetting("comment_font", "off");
     public static final BooleanSetting COMMENT_LINKS = new BooleanSetting("comment_links", FALSE);
+    /** A time in a comment, like 0:42, moves the video there. */
+    public static final BooleanSetting COMMENT_TIMES = new BooleanSetting("comment_times", FALSE);
     /** @names in comments take the color of the comment's own text instead of TikTok's blue (#777). */
     public static final BooleanSetting COMMENT_PLAIN_MENTIONS = new BooleanSetting("comment_plain_mentions", FALSE);
     /** Shows the first few lines of a long comment and a "more" that opens the rest in place. */

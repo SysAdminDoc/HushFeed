@@ -3710,6 +3710,7 @@ Tap a comment's heart twice within %1$d seconds. A double tap on the comment nee
 Tap a creator you watch to open their profile.,Tap a creator you watch to open their profile.
 "Tap a small arrow beside Profile to slide the bottom bar away, on the feed and on every other tab. What's on the page moves down into the bar's place. The arrow brings the bar back.","Tap a small arrow beside Profile to slide the bottom bar away, on the feed and on every other tab. What's on the page moves down into the bar's place. The arrow brings the bar back."
 Tap a story's heart twice within %1$d seconds. Removing a like stays immediate.,Tap a story's heart twice within %1$d seconds. Removing a like stays immediate.
+"Tap a time someone wrote in a comment, like 0:42, and the video moves to that moment with the comments still open. A time past the video's end stays plain text.","Tap a time someone wrote in a comment, like 0:42, and the video moves to that moment with the comments still open. A time past the video's end stays plain text."
 Tap a video to remove it,Tap a video to remove it
 Tap again to follow,Tap again to follow
 Tap again to like,Tap again to like
@@ -4087,6 +4088,7 @@ Time zone,Time zone
 Time zone %1$s: %2$s,Time zone %1$s: %2$s
 Timed LIVE recording,Timed LIVE recording
 Timed logging stopped,Timed logging stopped
+Times in comments jump there,Times in comments jump there
 Times you can open the feed anyway,Times you can open the feed anyway
 Tiếng Việt,Tiếng Việt
 Today can't start over while Wait a day to loosen the budget is on. The day starts over at %1$s.,Today can't start over while Wait a day to loosen the budget is on. The day starts over at %1$s.

@@ -212,6 +212,7 @@
       "comment_bracket_emoji",
       "comment_font",
       "comment_links",
+      "comment_times",
       "comment_plain_mentions",
       "fold_long_comments",
       "fold_long_comments_lines",
@@ -2437,6 +2438,12 @@
     "comment_sort_hide_newest": {
       "field": "COMMENT_SORT_HIDE_NEWEST",
       "key": "comment_sort_hide_newest",
+      "type": "boolean",
+      "default": false
+    },
+    "comment_times": {
+      "field": "COMMENT_TIMES",
+      "key": "comment_times",
       "type": "boolean",
       "default": false
     },

@@ -297,6 +297,14 @@ public class CommentsPreferenceCategory extends ConditionalPreferenceCategory {
             ));
             addPreference(new TogglePreference(
                     context,
+                    "Times in comments jump there",
+                    "Tap a time someone wrote in a comment, like 0:42, and the video moves to that "
+                            + "moment with the comments still open. A time past the video's end "
+                            + "stays plain text.",
+                    Settings.COMMENT_TIMES
+            ));
+            addPreference(new TogglePreference(
+                    context,
                     "Plain names in comments",
                     "An @name in a comment is drawn in the same color as the rest of the "
                             + "comment instead of TikTok's blue. A tap on it still opens the profile.",

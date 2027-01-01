@@ -63,6 +63,16 @@ public final class FeedSeek {
         return positionMs;
     }
 
+    /** How long {@code videoId} is, in milliseconds, or -1 when the ticks describe another video. */
+    public static long lengthOf(String videoId) {
+        return positionOf(videoId) < 0 ? -1 : durationMs;
+    }
+
+    /** Moves {@code videoId} to {@code targetMs}, on the terms of {@link #seekBy}. */
+    public static boolean moveTo(String videoId, long targetMs) {
+        return seekBy(videoId, targetMs - positionMs);
+    }
+
     /**
      * Moves {@code videoId} by {@code deltaMs}, kept inside its length. False when that is not
      * the video the player has been reporting, which is the case for anything that scrolled

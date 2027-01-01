@@ -4524,3 +4524,5 @@ Turn them off,将它们关闭
 %1$s hours,%1$s 小时
 New posts skip the minimums,新作品不受最小值限制
 "Hours. A post younger than this stays even when it has fewer views, likes, comments, favorites or shares than your ranges ask for. Too many still hides it. Zero turns this off.",小时。比这更新的作品即使播放、点赞、评论、收藏或分享数低于您设置的范围也会保留。数量过多时仍会隐藏。设为零即关闭.
+Times in comments jump there,评论中的时间可跳转
+"Tap a time someone wrote in a comment, like 0:42, and the video moves to that moment with the comments still open. A time past the video's end stays plain text.",点按评论中写的时间（如 0:42），视频会跳到那一刻，评论保持打开。超出视频长度的时间仍是普通文字.

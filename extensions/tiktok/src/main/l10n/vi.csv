@@ -4524,3 +4524,5 @@ Turn them off,Tắt hết
 %1$s hours,%1$s giờ
 New posts skip the minimums,Bài đăng mới bỏ qua mức tối thiểu
 "Hours. A post younger than this stays even when it has fewer views, likes, comments, favorites or shares than your ranges ask for. Too many still hides it. Zero turns this off.","Giờ. Bài đăng mới hơn mức này vẫn được giữ dù có ít lượt xem, thích, bình luận, yêu thích hoặc chia sẻ hơn khoảng bạn đặt. Nếu quá nhiều thì vẫn bị ẩn. Số 0 sẽ tắt tính năng này."
+Times in comments jump there,Mốc thời gian trong bình luận nhảy đến đó
+"Tap a time someone wrote in a comment, like 0:42, and the video moves to that moment with the comments still open. A time past the video's end stays plain text.","Nhấn vào mốc thời gian ai đó viết trong bình luận, như 0:42, và video sẽ chuyển đến lúc đó trong khi bình luận vẫn mở. Mốc vượt quá độ dài video vẫn là văn bản thường."

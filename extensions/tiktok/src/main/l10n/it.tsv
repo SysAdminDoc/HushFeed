@@ -5208,3 +5208,5 @@ Turn them off	Spegnili
 %1$s hours	%1$s ore
 New posts skip the minimums	I post nuovi saltano i minimi
 Hours. A post younger than this stays even when it has fewer views, likes, comments, favorites or shares than your ranges ask for. Too many still hides it. Zero turns this off.	Ore. Un post più recente resta anche se ha meno visualizzazioni, Mi piace, commenti, preferiti o condivisioni di quanto chiedono i tuoi intervalli. Se ne ha troppi viene comunque nascosto. Zero lo disattiva.
+Times in comments jump there	I tempi nei commenti portano lì
+Tap a time someone wrote in a comment, like 0:42, and the video moves to that moment with the comments still open. A time past the video's end stays plain text.	Tocca un tempo scritto in un commento, come 0:42, e il video va a quel momento con i commenti ancora aperti. Un tempo oltre la fine del video resta testo normale.

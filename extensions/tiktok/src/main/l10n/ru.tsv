@@ -5469,3 +5469,5 @@ Turn them off	Выключить их
 %1$s hours	%1$s ч
 New posts skip the minimums	Новые публикации без минимумов
 Hours. A post younger than this stays even when it has fewer views, likes, comments, favorites or shares than your ranges ask for. Too many still hides it. Zero turns this off.	Часы. Публикация новее этого срока остаётся, даже если у неё меньше просмотров, лайков, комментариев, сохранений или репостов, чем требуют ваши диапазоны. Если их слишком много, она всё равно скрывается. Ноль отключает это.
+Times in comments jump there	Время в комментариях переводит к моменту
+Tap a time someone wrote in a comment, like 0:42, and the video moves to that moment with the comments still open. A time past the video's end stays plain text.	Нажмите на время, которое кто-то написал в комментарии, например 0:42, и видео перейдёт к этому моменту, а комментарии останутся открытыми. Время после конца видео остаётся обычным текстом.

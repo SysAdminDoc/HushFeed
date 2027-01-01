@@ -4526,3 +4526,5 @@ Turn them off,Matikan semuanya
 %1$s hours,%1$s jam
 New posts skip the minimums,Kiriman baru melewati batas minimum
 "Hours. A post younger than this stays even when it has fewer views, likes, comments, favorites or shares than your ranges ask for. Too many still hides it. Zero turns this off.","Jam. Kiriman yang lebih baru dari ini tetap tampil meski tayangan, suka, komentar, favorit, atau bagikannya kurang dari rentang Anda. Jika terlalu banyak, tetap disembunyikan. Nol menonaktifkannya."
+Times in comments jump there,Waktu di komentar langsung ke sana
+"Tap a time someone wrote in a comment, like 0:42, and the video moves to that moment with the comments still open. A time past the video's end stays plain text.","Ketuk waktu yang ditulis seseorang di komentar, seperti 0:42, dan video berpindah ke momen itu dengan komentar tetap terbuka. Waktu yang melewati akhir video tetap teks biasa."

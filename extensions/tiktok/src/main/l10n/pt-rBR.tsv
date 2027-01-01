@@ -5208,3 +5208,5 @@ Turn them off	Desligar todas
 %1$s hours	%1$s horas
 New posts skip the minimums	Posts novos ignoram os mínimos
 Hours. A post younger than this stays even when it has fewer views, likes, comments, favorites or shares than your ranges ask for. Too many still hides it. Zero turns this off.	Horas. Um post mais novo que isso fica mesmo com menos visualizações, curtidas, comentários, favoritos ou compartilhamentos do que suas faixas pedem. Se tiver demais, continua oculto. Zero desativa.
+Times in comments jump there	Tempos nos comentários levam até lá
+Tap a time someone wrote in a comment, like 0:42, and the video moves to that moment with the comments still open. A time past the video's end stays plain text.	Toque em um tempo que alguém escreveu em um comentário, como 0:42, e o vídeo vai para aquele momento com os comentários abertos. Um tempo depois do fim do vídeo continua como texto comum.

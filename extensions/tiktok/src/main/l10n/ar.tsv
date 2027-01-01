@@ -5559,3 +5559,5 @@ Turn them off	إيقافها
 %1$s hours	%1$s ساعة
 New posts skip the minimums	المنشورات الجديدة تتخطى الحدود الدنيا
 Hours. A post younger than this stays even when it has fewer views, likes, comments, favorites or shares than your ranges ask for. Too many still hides it. Zero turns this off.	بالساعات. يبقى المنشور الأحدث من هذه المدة حتى لو كانت مشاهداته أو إعجاباته أو تعليقاته أو مرات حفظه أو مشاركاته أقل مما تطلبه نطاقاتك. ويظل يُخفى إذا تجاوز الحد الأقصى. الصفر يوقف هذا.
+Times in comments jump there	الأوقات في التعليقات تنقلك إليها
+Tap a time someone wrote in a comment, like 0:42, and the video moves to that moment with the comments still open. A time past the video's end stays plain text.	اضغط على وقت كتبه أحدهم في تعليق، مثل 0:42، فينتقل الفيديو إلى تلك اللحظة وتبقى التعليقات مفتوحة. الوقت الذي يتجاوز نهاية الفيديو يبقى نصًا عاديًا.

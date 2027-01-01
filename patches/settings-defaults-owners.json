@@ -1253,6 +1253,7 @@
     ],
     "Skip content warnings": [
       "HIDE_SENSITIVE_WARNINGS",
+      "SKIP_FLASHING_LIGHTS_WARNINGS",
       "HIDE_UNVERIFIED_NOTICES",
       "HIDE_CHECK_YOUR_SOURCES"
     ],

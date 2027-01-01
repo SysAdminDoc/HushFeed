@@ -2527,7 +2527,7 @@ Conversations	المحادثات
 About	حول
 Your settings	إعداداتك
 Report a problem	الإبلاغ عن مشكلة
-Opens a GitHub report with your versions and settings filled in. Add what happened.	يفتح تقرير GitHub مع تعبئة إصداراتك وإعداداتك. أضف ما حدث.
+Saves a diagnostic report and opens a GitHub form with your versions and settings filled in. Add what happened and attach the file.	يحفظ تقريرًا تشخيصيًا ويفتح نموذج GitHub مع تعبئة إصداراتك وإعداداتك. أضف ما حدث وأرفق الملف.
 No app on this phone opens web links	لا يوجد تطبيق على هذا الهاتف يفتح روابط الويب
 # context: toast after a long press hides the Quick setups card from the settings home page; the page name is the one holding the row that brings it back
 # context: row on the Backup and restore page; shows or hides the Quick setups card on the settings home page
@@ -5517,3 +5517,6 @@ Colors the icons and names in the bottom bar. The create button keeps its look.	
 Colors the played part of the progress bar and its handle, from the next video on.	يلوّن الجزء الذي تم تشغيله من شريط التقدم ومقبضه، بدءًا من الفيديو التالي.
 One color for every commenter's name. Goes before Color commenter names.	لون واحد لأسماء كل المعلقين. يسبق «تلوين أسماء المعلقين».
 Colors the words of comments and replies. Links and @names keep their own color.	يلوّن كلمات التعليقات والردود. تحتفظ الروابط وأسماء @ بألوانها.
+Skip flashing-lights warnings too	تخطي تحذيرات الأضواء الوامضة أيضًا
+With the switch above on, TikTok's warning about flashing lights still shows. Turn this on to skip it as well. Flashing lights can set off seizures in people with photosensitive epilepsy.	مع تشغيل المفتاح أعلاه، يظل تحذير TikTok من الأضواء الوامضة ظاهرًا. شغّل هذا لتخطيه أيضًا. قد تسبب الأضواء الوامضة نوبات لدى المصابين بالصرع الحساس للضوء.
+Report saved to %1$s. Attach it to the GitHub form.	تم حفظ التقرير في %1$s. أرفقه بنموذج GitHub.

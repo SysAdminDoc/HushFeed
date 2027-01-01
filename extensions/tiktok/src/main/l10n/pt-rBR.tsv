@@ -2296,7 +2296,7 @@ Conversations	Conversas
 About	Sobre
 Your settings	Suas configurações
 Report a problem	Relatar um problema
-Opens a GitHub report with your versions and settings filled in. Add what happened.	Abre um relatório no GitHub com suas versões e configurações já preenchidas. Conte o que aconteceu.
+Saves a diagnostic report and opens a GitHub form with your versions and settings filled in. Add what happened and attach the file.	Salva um relatório de diagnóstico e abre um formulário do GitHub com suas versões e configurações já preenchidas. Conte o que aconteceu e anexe o arquivo.
 No app on this phone opens web links	Nenhum app deste celular abre links da web
 # context: toast after a long press hides the Quick setups card from the settings home page; the page name is the one holding the row that brings it back
 # context: row on the Backup and restore page; shows or hides the Quick setups card on the settings home page
@@ -5166,3 +5166,6 @@ Colors the icons and names in the bottom bar. The create button keeps its look.	
 Colors the played part of the progress bar and its handle, from the next video on.	Muda a cor da parte já reproduzida da barra de progresso e do marcador, a partir do próximo vídeo.
 One color for every commenter's name. Goes before Color commenter names.	Uma cor só para o nome de todos que comentam. Vale antes de Colorir os nomes de quem comenta.
 Colors the words of comments and replies. Links and @names keep their own color.	Muda a cor das palavras dos comentários e das respostas. Links e @nomes mantêm a cor deles.
+Skip flashing-lights warnings too	Pular também os avisos de luzes piscantes
+With the switch above on, TikTok's warning about flashing lights still shows. Turn this on to skip it as well. Flashing lights can set off seizures in people with photosensitive epilepsy.	Com a opção acima ativada, o aviso do TikTok sobre luzes piscantes continua aparecendo. Ative esta para pular ele também. Luzes piscantes podem causar convulsões em pessoas com epilepsia fotossensível.
+Report saved to %1$s. Attach it to the GitHub form.	Relatório salvo em %1$s. Anexe-o ao formulário do GitHub.

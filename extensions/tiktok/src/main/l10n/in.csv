@@ -2233,7 +2233,7 @@ Unknown resolution,Resolusi tidak diketahui
 "About","Tentang"
 Your settings,Pengaturanmu
 Report a problem,Laporkan masalah
-Opens a GitHub report with your versions and settings filled in. Add what happened.,Membuka laporan GitHub dengan versi dan pengaturanmu yang sudah terisi. Tambahkan apa yang terjadi.
+Saves a diagnostic report and opens a GitHub form with your versions and settings filled in. Add what happened and attach the file.,Menyimpan laporan diagnostik dan membuka formulir GitHub dengan versi dan pengaturanmu yang sudah terisi. Tambahkan apa yang terjadi dan lampirkan filenya.
 No app on this phone opens web links,Tidak ada aplikasi di ponsel ini yang membuka tautan web
 "Your feed","Feed kamu"
 "Saving and sharing","Menyimpan dan berbagi"
@@ -4484,3 +4484,6 @@ Colors the icons and names in the bottom bar. The create button keeps its look.,
 "Colors the played part of the progress bar and its handle, from the next video on.","Mewarnai bagian bilah progres yang sudah diputar dan pegangannya, mulai dari video berikutnya."
 One color for every commenter's name. Goes before Color commenter names.,Satu warna untuk nama semua pengomentar. Didahulukan dari Warnai nama pengomentar.
 Colors the words of comments and replies. Links and @names keep their own color.,Mewarnai kata-kata di komentar dan balasan. Tautan dan @nama tetap memakai warnanya sendiri.
+Skip flashing-lights warnings too,Lewati juga peringatan cahaya berkedip
+"With the switch above on, TikTok's warning about flashing lights still shows. Turn this on to skip it as well. Flashing lights can set off seizures in people with photosensitive epilepsy.","Dengan tombol di atas aktif, peringatan TikTok tentang cahaya berkedip tetap muncul. Aktifkan ini untuk melewatinya juga. Cahaya berkedip dapat memicu kejang pada orang dengan epilepsi fotosensitif."
+Report saved to %1$s. Attach it to the GitHub form.,Laporan disimpan ke %1$s. Lampirkan ke formulir GitHub.

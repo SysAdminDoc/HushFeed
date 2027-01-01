@@ -1166,6 +1166,14 @@ public final class InterfacePreferenceCategory extends ConditionalPreferenceCate
                             + "to tap through first.",
                     Settings.HIDE_SENSITIVE_WARNINGS
             ));
+            addPreference(new TogglePreference(
+                    context,
+                    "Skip flashing-lights warnings too",
+                    "With the switch above on, TikTok's warning about flashing lights still shows. "
+                            + "Turn this on to skip it as well. Flashing lights can set off seizures "
+                            + "in people with photosensitive epilepsy.",
+                    Settings.SKIP_FLASHING_LIGHTS_WARNINGS
+            ));
             // Left out with its hook on a build where the risk model getter wasn't found.
             if (SettingsStatus.unverifiedNoticesEnabled) {
                 addPreference(new TogglePreference(

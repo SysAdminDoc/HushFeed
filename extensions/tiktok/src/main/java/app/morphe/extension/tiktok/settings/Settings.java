@@ -2394,6 +2394,9 @@ public class Settings extends BaseSettings {
      */
     public static final StringSetting FEED_BUTTON_SHIFT = new StringSetting("feed_button_shift", "0");
     public static final BooleanSetting HIDE_SENSITIVE_WARNINGS = new BooleanSetting("hide_sensitive_warnings", FALSE);
+    /** The warning for people a strobing video can hurt, which Skip content warnings leaves up without this. */
+    public static final BooleanSetting SKIP_FLASHING_LIGHTS_WARNINGS =
+            new BooleanSetting("skip_flashing_lights_warnings", FALSE, false, Setting.parent(HIDE_SENSITIVE_WARNINGS));
     /** The Check sources banner on a video TikTok flags as unverified, and the share warnings that read it. */
     public static final BooleanSetting HIDE_UNVERIFIED_NOTICES = new BooleanSetting("hide_unverified_notices", FALSE);
     /** The Check your sources banner across the top of a video (TikTok's Know the facts), and the prompt it raises when you share one. */

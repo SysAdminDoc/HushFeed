@@ -2299,7 +2299,7 @@ Conversations	การสนทนา
 About	เกี่ยวกับ
 Your settings	การตั้งค่าของคุณ
 Report a problem	รายงานปัญหา
-Opens a GitHub report with your versions and settings filled in. Add what happened.	เปิดการรายงานบน GitHub โดยกรอกเวอร์ชันและการตั้งค่าของคุณไว้ล่วงหน้า โปรดระบุสิ่งที่เกิดขึ้นเพิ่มเติม
+Saves a diagnostic report and opens a GitHub form with your versions and settings filled in. Add what happened and attach the file.	บันทึกรายงานการวินิจฉัยและเปิดแบบฟอร์ม GitHub ที่กรอกเวอร์ชันและการตั้งค่าของคุณไว้แล้ว โปรดระบุสิ่งที่เกิดขึ้นและแนบไฟล์
 No app on this phone opens web links	ไม่มีแอปบนโทรศัพท์เครื่องนี้ที่เปิดเว็บลิงก์ได้
 # context: toast after a long press hides the Quick setups card from the settings home page; the page name is the one holding the row that brings it back
 # context: row on the Backup and restore page; shows or hides the Quick setups card on the settings home page
@@ -5169,3 +5169,6 @@ Colors the icons and names in the bottom bar. The create button keeps its look.	
 Colors the played part of the progress bar and its handle, from the next video on.	เปลี่ยนสีส่วนที่เล่นไปแล้วของแถบความคืบหน้าและปุ่มเลื่อน เริ่มจากวิดีโอถัดไป
 One color for every commenter's name. Goes before Color commenter names.	สีเดียวสำหรับชื่อผู้แสดงความคิดเห็นทุกคน มีผลก่อนใส่สีชื่อผู้แสดงความคิดเห็น
 Colors the words of comments and replies. Links and @names keep their own color.	เปลี่ยนสีคำในความคิดเห็นและการตอบกลับ ลิงก์และ @ชื่อ จะยังใช้สีของตัวเอง
+Skip flashing-lights warnings too	ข้ามคำเตือนแสงกะพริบด้วย
+With the switch above on, TikTok's warning about flashing lights still shows. Turn this on to skip it as well. Flashing lights can set off seizures in people with photosensitive epilepsy.	เมื่อเปิดสวิตช์ด้านบน คำเตือนของ TikTok เกี่ยวกับแสงกะพริบจะยังแสดงอยู่ เปิดตัวเลือกนี้เพื่อข้ามคำเตือนนั้นด้วย แสงกะพริบอาจทำให้ผู้ที่เป็นโรคลมชักชนิดไวต่อแสงเกิดอาการชักได้
+Report saved to %1$s. Attach it to the GitHub form.	บันทึกรายงานไว้ที่ %1$s แล้ว แนบไฟล์นี้กับแบบฟอร์ม GitHub

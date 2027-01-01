@@ -2299,7 +2299,7 @@ Conversations	Разговори
 About	Информация
 Your settings	Твоите настройки
 Report a problem	Съобщи за проблем
-Opens a GitHub report with your versions and settings filled in. Add what happened.	Отваря доклад в GitHub с попълнени версии и настройки. Добави какво се е случило.
+Saves a diagnostic report and opens a GitHub form with your versions and settings filled in. Add what happened and attach the file.	Запазва диагностичен доклад и отваря формуляр в GitHub с попълнени версии и настройки. Добави какво се е случило и прикачи файла.
 No app on this phone opens web links	На този телефон няма приложение, което отваря уеб линкове
 # context: toast after a long press hides the Quick setups card from the settings home page; the page name is the one holding the row that brings it back
 # context: row on the Backup and restore page; shows or hides the Quick setups card on the settings home page
@@ -5169,3 +5169,6 @@ Colors the icons and names in the bottom bar. The create button keeps its look.	
 Colors the played part of the progress bar and its handle, from the next video on.	Оцветява изгледаната част от лентата за напредък и плъзгача ѝ, от следващото видео нататък.
 One color for every commenter's name. Goes before Color commenter names.	Един цвят за имената на всички коментиращи. Има предимство пред Оцветяване на имената на коментиращите.
 Colors the words of comments and replies. Links and @names keep their own color.	Оцветява думите в коментарите и отговорите. Връзките и @имената запазват своя цвят.
+Skip flashing-lights warnings too	Прескачане и на предупрежденията за мигащи светлини
+With the switch above on, TikTok's warning about flashing lights still shows. Turn this on to skip it as well. Flashing lights can set off seizures in people with photosensitive epilepsy.	Когато превключвателят по-горе е включен, предупреждението на TikTok за мигащи светлини пак се показва. Включи това, за да прескачаш и него. Мигащите светлини могат да предизвикат припадъци при хора с фоточувствителна епилепсия.
+Report saved to %1$s. Attach it to the GitHub form.	Докладът е запазен в %1$s. Прикачи го към формуляра в GitHub.

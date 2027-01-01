@@ -1407,7 +1407,7 @@ Open the search page,Mở trang tìm kiếm
 Open the story again and try once more,Hãy mở lại tin (story) và thử lại một lần nữa
 "Open your profile once, then return here to choose its shortcuts.",Hãy mở trang cá nhân của bạn một lần rồi quay lại đây để chọn các lối tắt.
 "Opens TikTok's own profile background editor in Edit profile, and shows the backgrounds other profiles have set. TikTok's servers may still refuse to save one for an account TikTok hasn't offered it to yet.",Mở trình chỉnh sửa ảnh nền trang cá nhân của TikTok trong mục Chỉnh sửa trang cá nhân và hiển thị ảnh nền mà các trang cá nhân khác đã đặt. Máy chủ của TikTok vẫn có thể từ chối lưu ảnh nền cho tài khoản chưa được bổ sung tính năng này.
-Opens a GitHub report with your versions and settings filled in. Add what happened.,Mở báo cáo GitHub với thông tin phiên bản và cài đặt của bạn được điền sẵn. Hãy mô tả thêm sự cố đã xảy ra.
+Saves a diagnostic report and opens a GitHub form with your versions and settings filled in. Add what happened and attach the file.,Lưu báo cáo chẩn đoán và mở biểu mẫu GitHub với phiên bản và cài đặt của bạn được điền sẵn. Hãy mô tả sự cố và đính kèm tệp.
 Opens github.com in your browser,Mở github.com trong trình duyệt của bạn
 "Opens the comment sheet at the full height of the screen instead of part way up. Drag it down to close it, as before.",Mở bảng bình luận chiếm toàn bộ chiều cao màn hình thay vì chỉ hiển thị một phần. Kéo xuống để đóng lại như bình thường.
 Operator code,Mã nhà mạng
@@ -4482,3 +4482,6 @@ Colors the icons and names in the bottom bar. The create button keeps its look.,
 "Colors the played part of the progress bar and its handle, from the next video on.","Đổi màu phần đã phát của thanh tiến trình và tay cầm, từ video tiếp theo."
 One color for every commenter's name. Goes before Color commenter names.,Một màu cho tên của mọi người bình luận. Được ưu tiên hơn Đổi màu tên người bình luận.
 Colors the words of comments and replies. Links and @names keep their own color.,Đổi màu chữ của bình luận và câu trả lời. Liên kết và @tên giữ màu riêng.
+Skip flashing-lights warnings too,Bỏ qua cả cảnh báo ánh sáng nhấp nháy
+"With the switch above on, TikTok's warning about flashing lights still shows. Turn this on to skip it as well. Flashing lights can set off seizures in people with photosensitive epilepsy.","Khi bật công tắc ở trên, cảnh báo của TikTok về ánh sáng nhấp nháy vẫn hiện. Bật mục này để bỏ qua cả cảnh báo đó. Ánh sáng nhấp nháy có thể gây co giật ở người bị động kinh nhạy cảm với ánh sáng."
+Report saved to %1$s. Attach it to the GitHub form.,Đã lưu báo cáo vào %1$s. Hãy đính kèm vào biểu mẫu GitHub.

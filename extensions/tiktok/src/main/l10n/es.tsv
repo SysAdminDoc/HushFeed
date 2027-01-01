@@ -2296,7 +2296,7 @@ Conversations	Conversaciones
 About	Acerca de
 Your settings	Tus ajustes
 Report a problem	Informar de un problema
-Opens a GitHub report with your versions and settings filled in. Add what happened.	Abre un informe en GitHub con tus versiones y ajustes ya rellenados. Añade lo que pasó.
+Saves a diagnostic report and opens a GitHub form with your versions and settings filled in. Add what happened and attach the file.	Guarda un informe de diagnóstico y abre un formulario de GitHub con tus versiones y ajustes ya rellenados. Añade lo que pasó y adjunta el archivo.
 No app on this phone opens web links	Ninguna app de este teléfono abre enlaces web
 # context: toast after a long press hides the Quick setups card from the settings home page; the page name is the one holding the row that brings it back
 # context: row on the Backup and restore page; shows or hides the Quick setups card on the settings home page
@@ -5166,3 +5166,6 @@ Colors the icons and names in the bottom bar. The create button keeps its look.	
 Colors the played part of the progress bar and its handle, from the next video on.	Cambia el color de la parte reproducida de la barra de progreso y de su control, a partir del siguiente video.
 One color for every commenter's name. Goes before Color commenter names.	Un solo color para el nombre de todos los que comentan. Tiene prioridad sobre Colorear los nombres de quienes comentan.
 Colors the words of comments and replies. Links and @names keep their own color.	Cambia el color del texto de los comentarios y las respuestas. Los enlaces y los @nombres conservan el suyo.
+Skip flashing-lights warnings too	Saltar también los avisos de luces intermitentes
+With the switch above on, TikTok's warning about flashing lights still shows. Turn this on to skip it as well. Flashing lights can set off seizures in people with photosensitive epilepsy.	Con el interruptor de arriba activado, el aviso de TikTok sobre luces intermitentes se sigue mostrando. Activa esto para saltarlo también. Las luces intermitentes pueden provocar convulsiones en personas con epilepsia fotosensible.
+Report saved to %1$s. Attach it to the GitHub form.	Informe guardado en %1$s. Adjúntalo al formulario de GitHub.

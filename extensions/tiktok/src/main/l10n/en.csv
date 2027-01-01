@@ -2449,7 +2449,6 @@ Opening TikTok or your messages no longer pauses music from another app. TikTok 
 Opening the Inbox marks Activity and New followers as read. Chats keep their unread counts.,Opening the Inbox marks Activity and New followers as read. Chats keep their unread counts.
 "Opens Android's share sheet with the file as soon as a video is saved, video stories included, so you can send it straight to WhatsApp, Telegram or any other app. Picked videos saved together get the usual notice.","Opens Android's share sheet with the file as soon as a video is saved, video stories included, so you can send it straight to WhatsApp, Telegram or any other app. Picked videos saved together get the usual notice."
 "Opens TikTok's own profile background editor in Edit profile, and shows the backgrounds other profiles have set. TikTok's servers may still refuse to save one for an account TikTok hasn't offered it to yet.","Opens TikTok's own profile background editor in Edit profile, and shows the backgrounds other profiles have set. TikTok's servers may still refuse to save one for an account TikTok hasn't offered it to yet."
-Opens a GitHub report with your versions and settings filled in. Add what happened.,Opens a GitHub report with your versions and settings filled in. Add what happened.
 Opens github.com in your browser,Opens github.com in your browser
 "Opens the comment sheet at the full height of the screen instead of part way up. Drag it down to close it, as before.","Opens the comment sheet at the full height of the screen instead of part way up. Drag it down to close it, as before."
 "Opens your phone's video decoder without real-time priority. Try it if videos keep freezing for a moment on a phone with a new Snapdragon chip. If playback gets worse, turn it off.","Opens your phone's video decoder without real-time priority. Try it if videos keep freezing for a moment on a phone with a new Snapdragon chip. If playback gets worse, turn it off."
@@ -2852,6 +2851,7 @@ Report a newer phone to effects,Report a newer phone to effects
 Report a newer phone to game LIVE,Report a newer phone to game LIVE
 Report a problem,Report a problem
 Report saved to %1$s,Report saved to %1$s
+Report saved to %1$s. Attach it to the GitHub form.,Report saved to %1$s. Attach it to the GitHub form.
 Repost from a comment's menu,Repost from a comment's menu
 Repost with a comment,Repost with a comment
 Reposts,Reposts
@@ -3036,6 +3036,7 @@ Saved. Open the chat again to see it.,Saved. Open the chat again to see it.
 Saved. Open the profile again.,Saved. Open the profile again.
 Saved. Restart TikTok to apply this.,Saved. Restart TikTok to apply this.
 Saves TikTok's latest crash report on this phone so it can go in the diagnostic report.,Saves TikTok's latest crash report on this phone so it can go in the diagnostic report.
+Saves a diagnostic report and opens a GitHub form with your versions and settings filled in. Add what happened and attach the file.,Saves a diagnostic report and opens a GitHub form with your versions and settings filled in. Add what happened and attach the file.
 "Saves a preset as a file in Download/Hushfeed, for another phone or a friend.","Saves a preset as a file in Download/Hushfeed, for another phone or a friend."
 Saves at once,Saves at once
 "Saves every sticker on your Saved stickers page to the sticker folder, moving ones included. Ones saved here before are skipped.","Saves every sticker on your Saved stickers page to the sticker folder, moving ones included. Ones saved here before are skipped."
@@ -3427,6 +3428,7 @@ Skip LIVEs TikTok marks as only for adults. One without the mark stays in the fe
 Skip LIVEs with a battle in progress. Other co-hosted LIVEs stay in the feed.,Skip LIVEs with a battle in progress. Other co-hosted LIVEs stay in the feed.
 Skip TikTok's setup screens,Skip TikTok's setup screens
 Skip content warnings,Skip content warnings
+Skip flashing-lights warnings too,Skip flashing-lights warnings too
 Skip promo lines,Skip promo lines
 Skip sponsor reads,Skip sponsor reads
 Skip the Share to sheet after a save,Skip the Share to sheet after a save
@@ -4378,6 +4380,7 @@ Window width needed to enable the layout. Restart TikTok to apply this.,Window w
 "With the SIM changed, TikTok can keep showing videos you've already watched. Turn this on to stop that. Sticker search and the rest of TikTok still see the SIM above, while For You asks for videos with your phone's own SIM country and carrier. Your IP address and account history still count.","With the SIM changed, TikTok can keep showing videos you've already watched. Turn this on to stop that. Sticker search and the rest of TikTok still see the SIM above, while For You asks for videos with your phone's own SIM country and carrier. Your IP address and account history still count."
 "With the fade below 100, the buttons and caption stay on screen at that level in Clear display, and taps go through them to the video. Off, Clear display hides them the way it does at 100.","With the fade below 100, the buttons and caption stay on screen at that level in Clear display, and taps go through them to the video. Off, Clear display hides them the way it does at 100."
 "With the long press save on, holding a profile picture opens it full screen at full size, with a Save button under it.","With the long press save on, holding a profile picture opens it full screen at full size, with a Save button under it."
+"With the switch above on, TikTok's warning about flashing lights still shows. Turn this on to skip it as well. Flashing lights can set off seizures in people with photosensitive epilepsy.","With the switch above on, TikTok's warning about flashing lights still shows. Turn this on to skip it as well. Flashing lights can set off seizures in people with photosensitive epilepsy."
 "With the switch above on, landscape and square videos are cropped to cover the screen too, so only their middle shows. Off, they stay whole.","With the switch above on, landscape and square videos are cropped to cover the screen too, so only their middle shows. Off, they stay whole."
 "With the switch above on, the video is cropped to fill a tall screen like a folding phone's front screen. A squarer one, like the big screen opened up, still shows the whole video.","With the switch above on, the video is cropped to fill a tall screen like a folding phone's front screen. A squarer one, like the big screen opened up, still shows the whole video."
 "Word rules only, not every feed filter:","Word rules only, not every feed filter:"

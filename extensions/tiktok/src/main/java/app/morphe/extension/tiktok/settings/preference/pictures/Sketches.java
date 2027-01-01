@@ -101,6 +101,7 @@ public final class Sketches {
         toggle("hide_inserted_cards", FeedSketches::hideInsertedCards);
         toggle("hide_homepage_coin", FeedSketches::hideFloatingPromotions);
         toggle("hide_sensitive_warnings", FeedSketches::skipContentWarnings);
+        toggle("skip_flashing_lights_warnings", FeedSketches::skipContentWarnings);
         toggle("hide_unverified_notices", FeedSketches::hideUnverifiedNotices);
         toggle("hide_check_your_sources", FeedSketches::hideCheckYourSources);
         toggle("automatic_clear_display", FeedSketches::clearDisplay);

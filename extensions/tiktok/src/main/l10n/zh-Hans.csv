@@ -1263,7 +1263,7 @@ Open the profile again and try once more,再次打开配置文件并再试一次
 Open the story again and try once more,再次打开故事并再试一次
 "Open your profile once, then return here to choose its shortcuts.",打开你的个人资料一次，然后返回此处选择其快捷方式.
 "Opens TikTok's own profile background editor in Edit profile, and shows the backgrounds other profiles have set. TikTok's servers may still refuse to save one for an account TikTok hasn't offered it to yet.",在编辑个人资料中打开 TikTok 自己的个人资料背景编辑器，并显示其他个人资料已设置的背景。 TikTok 的服务器可能仍然拒绝为 TikTok 尚未提供的账号保存一个.
-Opens a GitHub report with your versions and settings filled in. Add what happened.,打开 GitHub 报告，其中填写了你的版本和设置。添加发生的情况.
+Saves a diagnostic report and opens a GitHub form with your versions and settings filled in. Add what happened and attach the file.,保存诊断报告并打开 GitHub 表单，其中已填写你的版本和设置。请补充发生的情况并附上文件.
 Opens github.com in your browser,在浏览器中打开 github.com
 Operator code,操作员代码
 Operator name,操作员名称
@@ -4482,3 +4482,6 @@ Colors the icons and names in the bottom bar. The create button keeps its look.,
 "Colors the played part of the progress bar and its handle, from the next video on.",从下一个视频起，为进度条已播放的部分和手柄换颜色.
 One color for every commenter's name. Goes before Color commenter names.,所有评论者的名称使用同一种颜色。优先于颜色评论者姓名.
 Colors the words of comments and replies. Links and @names keep their own color.,为评论和回复的文字换颜色。链接和 @名称保持自己的颜色.
+Skip flashing-lights warnings too,同时跳过闪光警告
+"With the switch above on, TikTok's warning about flashing lights still shows. Turn this on to skip it as well. Flashing lights can set off seizures in people with photosensitive epilepsy.","打开上面的开关后, TikTok 的闪光警告仍会显示. 打开此项可将其一并跳过. 闪光可能会诱发光敏性癫痫患者的癫痫发作."
+Report saved to %1$s. Attach it to the GitHub form.,报告已保存到 %1$s。请将其附加到 GitHub 表单.

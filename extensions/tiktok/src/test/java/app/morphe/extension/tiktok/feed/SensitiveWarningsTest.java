@@ -28,21 +28,29 @@ import org.robolectric.annotation.Config;
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 28)
 public class SensitiveWarningsTest {
-    public static final class Mask {
-        public Boolean showMask;
+    /** The kinds TikTok's own getters ask the list for. */
+    private static final int REPORTED = 1;
+    private static final int GENERAL = 3;
+    private static final int FLASHING = 4;
+    private static final int CLASSIFIED = 5;
 
-        Mask(Boolean showMask) {
-            this.showMask = showMask;
+    public static final class Mask {
+        public Boolean showMask = Boolean.TRUE;
+        public Integer maskType;
+
+        Mask(Integer maskType) {
+            this.maskType = maskType;
         }
     }
 
+    /** 48.4.2's Aweme, as far as the masks go: ContentWarningMasksTest holds these names to the build. */
     public static final class Clip {
         public Mask videoMaskInfo;
-        public List<Mask> videoMaskInfos = new ArrayList<>();
-        public Mask generalMaskInfo;
-        public Mask photosensitiveMaskInfo;
-        public Mask reportMaskInfo;
-        public Mask contentClassificationMaskInfo;
+        public List<Mask> _videoMaskInfos = new ArrayList<>();
+        public Mask _generalMaskInfo;
+        public Mask _photosensitiveMaskInfo;
+        public Mask _reportMaskInfo;
+        public Mask _contentClassificationMaskInfo;
     }
 
     public static final class Params {
@@ -55,13 +63,14 @@ public class SensitiveWarningsTest {
 
     private Clip masked() {
         Clip clip = new Clip();
-        clip.videoMaskInfo = new Mask(Boolean.TRUE);
-        clip.videoMaskInfos.add(new Mask(Boolean.TRUE));
-        clip.videoMaskInfos.add(new Mask(Boolean.TRUE));
-        clip.generalMaskInfo = new Mask(Boolean.TRUE);
-        clip.photosensitiveMaskInfo = new Mask(Boolean.TRUE);
-        clip.reportMaskInfo = new Mask(Boolean.TRUE);
-        clip.contentClassificationMaskInfo = new Mask(Boolean.TRUE);
+        clip.videoMaskInfo = new Mask(GENERAL);
+        for (Integer type : new Integer[]{REPORTED, GENERAL, FLASHING, CLASSIFIED, null}) {
+            clip._videoMaskInfos.add(new Mask(type));
+        }
+        clip._generalMaskInfo = new Mask(GENERAL);
+        clip._photosensitiveMaskInfo = new Mask(FLASHING);
+        clip._reportMaskInfo = new Mask(REPORTED);
+        clip._contentClassificationMaskInfo = new Mask(CLASSIFIED);
         return clip;
     }
 
@@ -73,26 +82,55 @@ public class SensitiveWarningsTest {
     @After
     public void tearDown() {
         Settings.HIDE_SENSITIVE_WARNINGS.save(false);
+        Settings.SKIP_FLASHING_LIGHTS_WARNINGS.resetToDefault();
         // Shared with every later class in this sandbox, so what this recorded is cleared.
         HookStatus.clear();
     }
 
+    /** This used to ask for the flashing-lights mask to go with the rest, which nobody had asked for. */
     @Test
-    public void everyMaskOnTheVideoStopsAskingToBeTappedThrough() {
+    public void theFlashingLightsWarningStaysWhenTheOthersGo() {
+        assertEquals(Boolean.FALSE, Settings.SKIP_FLASHING_LIGHTS_WARNINGS.defaultValue);
         Settings.HIDE_SENSITIVE_WARNINGS.save(true);
         Clip clip = masked();
 
         SensitiveWarnings.clear(new Params(clip));
 
         assertEquals(Boolean.FALSE, clip.videoMaskInfo.showMask);
-        for (Mask mask : clip.videoMaskInfos) {
-            assertEquals(Boolean.FALSE, mask.showMask);
+        for (Mask mask : clip._videoMaskInfos) {
+            boolean stays = mask.maskType == null || mask.maskType == FLASHING;
+            assertEquals("kind " + mask.maskType, stays, mask.showMask);
         }
-        // TikTok's own reset drops these four outright, so a null is a state it handles.
-        assertNull(clip.generalMaskInfo);
-        assertNull(clip.photosensitiveMaskInfo);
-        assertNull(clip.reportMaskInfo);
-        assertNull(clip.contentClassificationMaskInfo);
+        // Dropped ones are read from the list again, where their flags are off.
+        assertNull(clip._generalMaskInfo);
+        assertNull(clip._reportMaskInfo);
+        assertNull(clip._contentClassificationMaskInfo);
+        assertEquals(Boolean.TRUE, clip._photosensitiveMaskInfo.showMask);
+
+        Clip onlyFlashing = new Clip();
+        onlyFlashing.videoMaskInfo = new Mask(FLASHING);
+        SensitiveWarnings.clear(new Params(onlyFlashing));
+        assertEquals(Boolean.TRUE, onlyFlashing.videoMaskInfo.showMask);
+    }
+
+    @Test
+    public void withItsOwnSwitchOnTheFlashingLightsWarningGoesToo() {
+        Settings.HIDE_SENSITIVE_WARNINGS.save(true);
+        Settings.SKIP_FLASHING_LIGHTS_WARNINGS.save(true);
+        Clip clip = masked();
+
+        SensitiveWarnings.clear(new Params(clip));
+
+        for (Mask mask : clip._videoMaskInfos) {
+            assertEquals("kind " + mask.maskType, Boolean.FALSE, mask.showMask);
+        }
+        assertNull(clip._photosensitiveMaskInfo);
+
+        // Alone it does nothing: the switch above is the one that skips warnings.
+        Settings.HIDE_SENSITIVE_WARNINGS.save(false);
+        Clip untouched = masked();
+        SensitiveWarnings.clear(new Params(untouched));
+        assertEquals(Boolean.TRUE, untouched._photosensitiveMaskInfo.showMask);
     }
 
     @Test
@@ -103,17 +141,19 @@ public class SensitiveWarningsTest {
         SensitiveWarnings.clear(new Params(clip));
 
         assertEquals(Boolean.TRUE, clip.videoMaskInfo.showMask);
-        assertEquals(Boolean.TRUE, clip.videoMaskInfos.get(0).showMask);
-        assertNotNull(clip.generalMaskInfo);
+        assertEquals(Boolean.TRUE, clip._videoMaskInfos.get(0).showMask);
+        assertNotNull(clip._generalMaskInfo);
     }
 
     /** A mask model that kept the name of the field and nothing else. */
     public static final class RenamedMask {
         public Boolean overlayVisible = Boolean.TRUE;
+        public Integer maskType = GENERAL;
     }
 
     public static final class RenamedClip {
         public RenamedMask videoMaskInfo = new RenamedMask();
+        public List<RenamedMask> videoMaskInfos = new ArrayList<>();
     }
 
     /** The same shape as {@link Params}, around the model that was renamed. */
@@ -167,6 +207,6 @@ public class SensitiveWarningsTest {
         SensitiveWarnings.clear(new Object());
 
         assertNull(clip.videoMaskInfo);
-        assertEquals(0, clip.videoMaskInfos.size());
+        assertEquals(0, clip._videoMaskInfos.size());
     }
 }

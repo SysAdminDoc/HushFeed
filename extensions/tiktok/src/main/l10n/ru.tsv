@@ -2467,7 +2467,7 @@ Conversations	Общение
 About	О приложении
 Your settings	Твои настройки
 Report a problem	Сообщить о проблеме
-Opens a GitHub report with your versions and settings filled in. Add what happened.	Открывает отчёт на GitHub, где уже указаны ваши версии и настройки. Добавьте, что произошло.
+Saves a diagnostic report and opens a GitHub form with your versions and settings filled in. Add what happened and attach the file.	Сохраняет диагностический отчёт и открывает форму GitHub, где уже указаны ваши версии и настройки. Добавьте, что произошло, и прикрепите файл.
 No app on this phone opens web links	На этом телефоне нет приложения для веб-ссылок
 # context: toast after a long press hides the Quick setups card from the settings home page; the page name is the one holding the row that brings it back
 # context: row on the Backup and restore page; shows or hides the Quick setups card on the settings home page
@@ -5427,3 +5427,6 @@ Colors the icons and names in the bottom bar. The create button keeps its look.	
 Colors the played part of the progress bar and its handle, from the next video on.	Меняет цвет просмотренной части полосы прогресса и её ползунка, начиная со следующего видео.
 One color for every commenter's name. Goes before Color commenter names.	Один цвет для имён всех комментаторов. Важнее, чем «Цветные имена комментаторов».
 Colors the words of comments and replies. Links and @names keep their own color.	Меняет цвет слов в комментариях и ответах. Ссылки и @имена сохраняют свой цвет.
+Skip flashing-lights warnings too	Пропускать и предупреждения о мигающем свете
+With the switch above on, TikTok's warning about flashing lights still shows. Turn this on to skip it as well. Flashing lights can set off seizures in people with photosensitive epilepsy.	Когда переключатель выше включён, предупреждение TikTok о мигающем свете всё равно показывается. Включите это, чтобы пропускать и его. Мигающий свет может вызвать приступ у людей со светочувствительной эпилепсией.
+Report saved to %1$s. Attach it to the GitHub form.	Отчёт сохранён: %1$s. Прикрепите его к форме GitHub.

@@ -1253,6 +1253,7 @@
     ],
     "Skip content warnings": [
       "hide_sensitive_warnings",
+      "skip_flashing_lights_warnings",
       "hide_unverified_notices",
       "hide_check_your_sources"
     ],
@@ -7311,6 +7312,12 @@
       "key": "skip_first_launch_setup",
       "type": "boolean",
       "default": true
+    },
+    "skip_flashing_lights_warnings": {
+      "field": "SKIP_FLASHING_LIGHTS_WARNINGS",
+      "key": "skip_flashing_lights_warnings",
+      "type": "boolean",
+      "default": false
     },
     "skip_passkey_sign_in": {
       "field": "SKIP_PASSKEY_SIGN_IN",

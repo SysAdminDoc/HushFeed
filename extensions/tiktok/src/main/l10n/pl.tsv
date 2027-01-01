@@ -2410,7 +2410,7 @@ Conversations	Rozmowy
 About	Informacje
 Your settings	Twoje ustawienia
 Report a problem	Zgłoś problem
-Opens a GitHub report with your versions and settings filled in. Add what happened.	Otwiera zgłoszenie na GitHubie z wypełnionymi wersjami i ustawieniami. Dopisz, co się stało.
+Saves a diagnostic report and opens a GitHub form with your versions and settings filled in. Add what happened and attach the file.	Zapisuje raport diagnostyczny i otwiera formularz GitHub z wypełnionymi wersjami i ustawieniami. Dopisz, co się stało, i załącz plik.
 No app on this phone opens web links	Na tym telefonie nie ma aplikacji otwierającej linki
 # context: toast after a long press hides the Quick setups card from the settings home page; the page name is the one holding the row that brings it back
 # context: row on the Backup and restore page; shows or hides the Quick setups card on the settings home page
@@ -5323,3 +5323,6 @@ Colors the icons and names in the bottom bar. The create button keeps its look.	
 Colors the played part of the progress bar and its handle, from the next video on.	Zmienia kolor odtworzonej części paska postępu i jego uchwytu, od następnego filmu.
 One color for every commenter's name. Goes before Color commenter names.	Jeden kolor dla nazw wszystkich komentujących. Ma pierwszeństwo przed opcją Koloruj nazwy komentujących.
 Colors the words of comments and replies. Links and @names keep their own color.	Zmienia kolor słów w komentarzach i odpowiedziach. Linki i @nazwy zachowują swój kolor.
+Skip flashing-lights warnings too	Pomijaj też ostrzeżenia o migających światłach
+With the switch above on, TikTok's warning about flashing lights still shows. Turn this on to skip it as well. Flashing lights can set off seizures in people with photosensitive epilepsy.	Przy włączonym przełączniku powyżej ostrzeżenie TikToka o migających światłach nadal się pokazuje. Włącz to, aby pomijać także je. Migające światła mogą wywołać napady u osób z padaczką światłoczułą.
+Report saved to %1$s. Attach it to the GitHub form.	Raport zapisano w %1$s. Załącz go do formularza GitHub.

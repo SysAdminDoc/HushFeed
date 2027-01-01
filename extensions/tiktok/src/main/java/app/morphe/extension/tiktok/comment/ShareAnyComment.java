@@ -4,8 +4,12 @@
  */
 package app.morphe.extension.tiktok.comment;
 
+import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.diagnostics.HookStatus;
+import app.morphe.extension.tiktok.blockauthor.Reflect;
 import app.morphe.extension.tiktok.settings.Settings;
+
+import java.lang.reflect.Method;
 
 /**
  * Lets a comment TikTok marks as not shareable be shared and sent like any other (#481).
@@ -15,7 +19,11 @@ import app.morphe.extension.tiktok.settings.Settings;
  * menu, the comment's action sheet and the share step read only those two getters, and the link
  * TikTok shares is built on the phone from the video's own link and the comment's id. With the
  * switch on both getters answer 0. The comment status check before them is left alone, so a
- * deleted or held comment still has no share, and so does one on a video that can't be shared.
+ * deleted or held comment still can't be sent to a chat, and a comment on a video that can't be
+ * shared has no share at all.
+ *
+ * <p>A comment can also arrive with no share details, or details without an ACL. TikTok takes
+ * that as a no before it asks either getter, so {@link #fill} puts the details in first (#872).
  */
 public final class ShareAnyComment {
     static final String FAMILY = "share any comment";
@@ -27,6 +35,10 @@ public final class ShareAnyComment {
     static final String SHARE_BUTTON_GATE = "comment_share_expose_revamp";
     /** App AB gate for sending a comment to a chat: 0 never, 1 checks the comment, 2 always. */
     static final String CHAT_SHARE_GATE = "long_press_to_share_comment";
+    private static final String INFO = "com.ss.android.ugc.aweme.comment.model.CommentShareInfo";
+    private static final String ACL = "com.ss.android.ugc.aweme.comment.model.CommentShareACL";
+    /** Writes the link, title and text of a comment's share details from its video, on the phone. */
+    private static final String WRITER = "com.ss.android.ugc.aweme.comment.model.CommentShareInfoKt";
     /** The lowest value that offers the share, keeping each gate's own comment checks. */
     static final int SHARE_OFFERED = 1;
 
@@ -71,5 +83,61 @@ public final class ShareAnyComment {
         if (!Settings.SHARE_ANY_COMMENT.get()) return false;
         HookStatus.bound(FAMILY, "share block lifted");
         return true;
+    }
+
+    /** TikTok is about to ask whether a comment can be sent to a chat, which comes first of its share checks. */
+    public static void beforeShareCheck(Object comment, Object video) {
+        fill(comment, video);
+    }
+
+    /** TikTok is about to build the share panel for a comment, from the arrow or the long-press menu. */
+    public static void beforeSharePanel(Object video, Object comment) {
+        fill(comment, video);
+    }
+
+    /**
+     * Gives a comment that came without them its share details: an empty block with an ACL of 0,
+     * and TikTok's own link and text for it. Details that are there stay as they are.
+     */
+    private static void fill(Object comment, Object video) {
+        try {
+            if (comment == null || video == null || !Settings.SHARE_ANY_COMMENT.get()) return;
+            Object info = Reflect.invoke(comment, "getShareInfo");
+            boolean added = info == null;
+            if (added) {
+                info = create(comment, INFO);
+                set(comment, "setShareInfo", info);
+            }
+            if (Reflect.invoke(info, "getAcl") == null) {
+                set(info, "setAcl", create(comment, ACL));
+                added = true;
+            }
+            String link = Reflect.string(info, "getUrl", "url");
+            if (link == null || link.isEmpty()) {
+                Method write = null;
+                for (Method method : type(comment, WRITER).getMethods()) {
+                    if ("updateShareInfo".equals(method.getName())) write = method;
+                }
+                if (write == null) throw new NoSuchMethodException("updateShareInfo");
+                write.invoke(null, comment, video);
+                added = true;
+            }
+            if (added) HookStatus.bound(FAMILY, "share details filled in");
+        } catch (Throwable failure) {
+            HookStatus.threw(FAMILY, "share details", failure);
+            Logger.printException(() -> "Could not fill in a comment's share details", failure);
+        }
+    }
+
+    private static Class<?> type(Object comment, String name) throws ClassNotFoundException {
+        return Class.forName(name, true, comment.getClass().getClassLoader());
+    }
+
+    private static Object create(Object comment, String name) throws ReflectiveOperationException {
+        return type(comment, name).getConstructor().newInstance();
+    }
+
+    private static void set(Object target, String setter, Object value) throws ReflectiveOperationException {
+        target.getClass().getMethod(setter, value.getClass()).invoke(target, value);
     }
 }

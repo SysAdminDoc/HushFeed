@@ -5,9 +5,11 @@
 package app.morphe.patches.tiktok.misc.commenttools
 
 import app.morphe.Fixtures
+import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.takes
 import app.morphe.util.getReference
+import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.Opcodes
 import com.android.tools.smali.dexlib2.iface.ClassDef
@@ -106,6 +108,67 @@ class ShareAnyCommentAnchorsTest {
                     method.implementation!!.instructions.any {
                         it.getReference<StringReference>()?.string == "comment_external_share_disable"
                     }
+                },
+            )
+        }
+    }
+
+    @Test
+    fun `a comment without share details gets them before TikTok reads its link or checks its ACL`() {
+        // #872: the ACL check gives up on a comment with no details, and details without an ACL.
+        Fixtures.forEachDeclared { apk ->
+            val version = Fixtures.versionOf(apk)
+            val build = Build(apk)
+            fun one(fingerprint: Fingerprint) = build.methods
+                .filter { (classDef, method) -> fingerprint.takes(method, classDef) }.toList()
+                .also { assertEquals("$version: ${fingerprint.javaClass.simpleName} ${it.map { m -> m.second.name }}", 1, it.size) }
+                .single()
+            val (checkClass, check) = one(CommentChatShareCheckFingerprint)
+            val panel = one(CommentSharePanelFingerprint).second
+            for ((method, hook) in listOf(check to "beforeShareCheck", panel to "beforeSharePanel")) {
+                val patched = MutableMethod(method)
+                patched.fillShareDetails(hook)
+                val first = patched.implementation!!.instructions.first()
+                assertEquals("$version: $hook", Opcode.INVOKE_STATIC_RANGE, first.opcode)
+                assertEquals(hook, first.getReference<MethodReference>()!!.name)
+            }
+            // The full menu asks the chat check before the ACL check.
+            val menu = build.byType.getValue(LONG_PRESS_REPOSITORY).methods.single { method ->
+                method.returnType == "Ljava/util/List;" && method.implementation?.instructions?.any {
+                    it.getReference<MethodReference>()?.let { ref -> ref.definingClass == checkClass.type && ref.name == check.name } == true
+                } == true
+            }.implementation!!.instructions.toList()
+            val chatAt = menu.indexOfFirst {
+                it.getReference<MethodReference>()?.let { ref -> ref.definingClass == checkClass.type && ref.name == check.name } == true
+            }
+            val aclAt = menu.indexOfFirst {
+                it.getReference<MethodReference>()?.let { ref ->
+                    ref.returnType == "Z" && ref.definingClass.endsWith("/ShareExtService;") &&
+                        ref.parameterTypes.map(CharSequence::toString) == listOf(SHARE_BLOCK_COMMENT)
+                } == true
+            }
+            assertTrue("$version: chat check at $chatAt, ACL check at $aclAt", chatAt in 0 until aclAt)
+
+            // What the extension reaches by name.
+            val info = build.byType.getValue("Lcom/ss/android/ugc/aweme/comment/model/CommentShareInfo;")
+            val acl = build.byType.getValue(SHARE_BLOCK_ACL)
+            for (type in listOf(info, acl)) {
+                assertTrue(
+                    "$version: ${type.type} can be made empty",
+                    type.methods.any { it.name == "<init>" && it.parameterTypes.isEmpty() && AccessFlags.PUBLIC.isSet(it.accessFlags) },
+                )
+            }
+            fun setter(owner: ClassDef, name: String, value: String) = assertTrue(
+                "$version: ${owner.type}->$name",
+                owner.methods.any { it.name == name && it.parameterTypes.map(CharSequence::toString) == listOf(value) },
+            )
+            setter(info, "setAcl", SHARE_BLOCK_ACL)
+            setter(build.byType.getValue(SHARE_BLOCK_COMMENT), "setShareInfo", info.type)
+            assertTrue(
+                "$version: TikTok's own writer of the link",
+                build.byType.getValue(SHARE_INFO_KT).methods.any {
+                    it.name == "updateShareInfo" &&
+                        it.parameterTypes.map(CharSequence::toString) == listOf(SHARE_BLOCK_COMMENT, SHARE_CHECK_VIDEO)
                 },
             )
         }

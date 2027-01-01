@@ -334,14 +334,19 @@ val commentToolsPatch = bytecodePatch(
                 // carries the refusal in two getters, and every share check reads them, so both
                 // answer 0 first while the switch is on. An account TikTok leaves at 0 on the
                 // App AB gates comment_share_expose_revamp and long_press_to_share_comment has no
-                // share button and no chat row at all (D#632), so those two answer 1 as well.
+                // share button and no chat row at all (D#632), so those two answer 1 as well. A
+                // comment that came with no share details gets them before TikTok's checks (#872).
                 val dm = CommentDmShareBlockFingerprint.method
                 val acl = CommentShareAclCodeFingerprint.method
+                val check = CommentChatShareCheckFingerprint.method
+                val panel = CommentSharePanelFingerprint.method
                 dm.requireLocals("Comment tools", 1)
                 acl.requireLocals("Comment tools", 1)
                 val write: CommentToolsWrite = {
                     dm.answerShareable()
                     acl.answerShareable()
+                    check.fillShareDetails("beforeShareCheck")
+                    panel.fillShareDetails("beforeSharePanel")
                     hookAppAbIntBoundary(SHARE_ANY_COMMENT_CLASS_DESCRIPTOR, "shareGate")
                 }
                 write

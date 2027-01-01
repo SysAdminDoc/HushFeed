@@ -95,9 +95,10 @@ public final class CommentMenuBlock {
     private static final int SHARE_BUTTON_ONLY = 2;
 
     /**
-     * TikTok asks on every long press. The full menu comes back while a row is on, or while Hold a
-     * comment to share is, which also offers the menu's Send to on an account TikTok left without
-     * it. TikTok's own check of the comment stays, and so does the button beside the heart.
+     * TikTok asks on every long press. The full menu comes back while a row or Share any comment is
+     * on (#872: the popover has no share rows), or while Hold a comment to share is, which also
+     * offers the menu's Send to on an account TikTok left without it. TikTok's own check of the
+     * comment stays, and so does the button beside the heart.
      */
     public static int panelGate(String key, int value) {
         boolean popover = value == POPOVER && PANEL_GATE.equals(key);
@@ -107,7 +108,7 @@ public final class CommentMenuBlock {
             HookStatus.bound(FAMILY, "share on hold");
             return popover ? SHARE_BUTTON_ONLY : ShareAnyComment.SHARE_OFFERED;
         }
-        if (!popover || !anyEnabled()) return value;
+        if (!popover || !anyEnabled() && !Settings.SHARE_ANY_COMMENT.get()) return value;
         HookStatus.bound(FAMILY, "menu kept");
         return SHARE_BUTTON_ONLY;
     }

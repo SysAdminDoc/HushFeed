@@ -475,6 +475,10 @@ public class CommentMenuBlockTest {
 
         Settings.BLOCK_FROM_COMMENT_MENU.save(false);
         assertEquals(3, CommentMenuBlock.panelGate(gate, 3));
+        // #872: the popover has no share rows, so Share any comment needs the menu as well.
+        Settings.SHARE_ANY_COMMENT.save(true);
+        assertEquals(2, CommentMenuBlock.panelGate(gate, 3));
+        Settings.SHARE_ANY_COMMENT.resetToDefault();
         Settings.BLOCK_FROM_COMMENT_MENU.save(true);
         SettingsStatus.commentToolsEnabled = false;
         assertEquals(3, CommentMenuBlock.panelGate(gate, 3));

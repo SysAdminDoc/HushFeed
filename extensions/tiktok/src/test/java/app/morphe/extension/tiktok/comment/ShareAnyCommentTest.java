@@ -6,11 +6,16 @@ package app.morphe.extension.tiktok.comment;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
 import app.morphe.extension.shared.diagnostics.HookStatus;
 import app.morphe.extension.tiktok.SettingsContextRule;
 import app.morphe.extension.tiktok.settings.Settings;
+import com.ss.android.ugc.aweme.comment.model.Comment;
+import com.ss.android.ugc.aweme.comment.model.CommentShareACL;
+import com.ss.android.ugc.aweme.comment.model.CommentShareInfo;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Rule;
@@ -83,6 +88,41 @@ public class ShareAnyCommentTest {
         Settings.SHARE_ANY_COMMENT.save(false);
         ShareAnyComment.shareGate(button, 0);
         assertFalse(ShareAnyComment.shareButtonBesideHeart());
+    }
+
+    /** #872: with no share details, or none about who may share it, TikTok shows no share row at all. */
+    @Test public void aCommentThatCameWithoutShareDetailsGetsThem() {
+        Object video = new Object();
+        Comment bare = new Comment("c1", false);
+        ShareAnyComment.beforeShareCheck(bare, video);
+        assertNull("switch off: as TikTok sent it", bare.getShareInfo());
+
+        Settings.SHARE_ANY_COMMENT.save(true);
+        ShareAnyComment.beforeShareCheck(bare, video);
+        assertEquals("can be shared", 0, bare.getShareInfo().getAcl().getCode());
+        assertEquals("TikTok's own link for it", "https://video?share_comment_id=c1", bare.getShareInfo().getUrl());
+
+        Comment half = new Comment("c2", false);
+        half.setShareInfo(new CommentShareInfo());
+        ShareAnyComment.beforeSharePanel(video, half);
+        assertEquals(0, half.getShareInfo().getAcl().getCode());
+        assertEquals("https://video?share_comment_id=c2", half.getShareInfo().getUrl());
+
+        Comment whole = new Comment("c3", false);
+        CommentShareInfo sent = new CommentShareInfo();
+        CommentShareACL acl = new CommentShareACL(3);
+        sent.setAcl(acl);
+        sent.url = "https://sent";
+        whole.setShareInfo(sent);
+        ShareAnyComment.beforeShareCheck(whole, video);
+        assertSame("details TikTok sent stay", sent, whole.getShareInfo());
+        assertSame(acl, sent.getAcl());
+        assertEquals("https://sent", sent.getUrl());
+
+        ShareAnyComment.beforeShareCheck(null, video);
+        Comment alone = new Comment("c4", false);
+        ShareAnyComment.beforeShareCheck(alone, null);
+        assertNull("no video, no link to share", alone.getShareInfo());
     }
 
     @Test public void theExportCountsTheReadAndTheLift() {

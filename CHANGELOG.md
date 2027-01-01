@@ -98,6 +98,7 @@ Every Hushfeed release, newest first.
 * `Keep captions in Clear display` draws its caption on a band with round corners now, like the captions TikTok draws itself. It was a plain square block (#866).
 * `Vehicle motion cues` no longer show their dots when you're not in a car. Picking the phone up, turning over in bed or a sensor that rests a little off zero was enough to bring them in for ten seconds at a time, and on phones without a gyroscope they could stay for minutes. Now a push has to last longer than a hand can move a phone, so pulling away, braking and turning still bring them in. The first time they show, a short message says what they are and where to turn them off (#870, #815).
 * `Dark LIVE panels in dark mode` covers the Friends Ranking sheet in a LIVE now. Its names, scores and labels came out white on white (#871).
+* `Share any comment` also works on comments TikTok sends without any share details. The switch was on and their Share still stayed away (#872).
 * The `Download with watermark` button puts the watermark on every video now. For many videos TikTok keeps no watermarked copy and draws the mark on your phone while saving, and Hushfeed took the clean file instead. If the mark can't be drawn, a note says so. Photo posts get the two download buttons too (#873).
 
 ### Performance Improvements

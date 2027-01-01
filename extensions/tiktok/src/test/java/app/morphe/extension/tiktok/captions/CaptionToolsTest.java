@@ -1171,6 +1171,11 @@ public class CaptionToolsTest {
             assertEquals("the band ran past a one-row caption",
                     CaptionStyle.longestLine(caption.getLayout()) + sides, caption.getWidth(), 1);
             assertTrue("the band filled the screen", caption.getWidth() < decor.getWidth() / 2);
+            // Round corners, like the captions TikTok draws (#866).
+            android.graphics.drawable.Drawable band = caption.getBackground();
+            assertTrue(String.valueOf(band), band instanceof android.graphics.drawable.GradientDrawable);
+            assertEquals(10 * activity.getResources().getDisplayMetrics().density,
+                    ((android.graphics.drawable.GradientDrawable) band).getCornerRadius(), 0.01f);
             int[] at = new int[2];
             caption.getLocationInWindow(at);
             assertEquals("the band left the middle", decor.getWidth() / 2, at[0] + caption.getWidth() / 2, 1);

@@ -11,6 +11,7 @@ import android.content.Context;
 import android.content.ContextWrapper;
 import android.graphics.Color;
 import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
 import android.text.Layout;
 import android.util.LruCache;
@@ -367,6 +368,17 @@ public final class CaptionTools {
         }
     }
 
+    /** The kept line's band, with round corners like the captions TikTok draws itself (#866). */
+    private static GradientDrawable band(TextView text, int color) {
+        GradientDrawable band = new GradientDrawable();
+        band.setColor(color);
+        band.setCornerRadius(BAND_CORNER_DP * text.getResources().getDisplayMetrics().density);
+        return band;
+    }
+
+    /** Rounder than TikTok's own 4 dp strip: this band has 12 dp of room around its text. */
+    private static final float BAND_CORNER_DP = 10;
+
     private static void detachOverlay() {
         TextView text = overlay.get();
         View decor = observedDecor.get();
@@ -419,7 +431,7 @@ public final class CaptionTools {
                 overlayWeight = weight;
             }
             int color = CaptionStyle.backgroundColor();
-            if (!Objects.equals(text.getTag(), color)) { text.setBackgroundColor(color); text.setTag(color); }
+            if (!Objects.equals(text.getTag(), color)) { text.setBackground(band(text, color)); text.setTag(color); }
             place(text, decor, newLine);
         }
         int visibility = visible ? View.VISIBLE : View.GONE;

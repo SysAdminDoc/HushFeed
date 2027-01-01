@@ -88,6 +88,7 @@ Every Hushfeed release, newest first.
 * The count from `Show likes on stories` keeps the size of the counts beside feed videos. It used to shrink to fit the small space under the heart (#732).
 * With `Glass sheets and menus` on, holding a message in a chat keeps that message, sticker or photo sharp and blurs only the chat around it. The chat also blurs properly now: TikTok lays an almost solid cover over it while the menu is open, which hid the blur and looked like a plain fade (#866).
 * `Comment sheet blur` fills the whole sheet on square and landscape photo posts too, the same as on videos (#866).
+* `Keep captions in Clear display` draws its caption on a band with round corners now, like the captions TikTok draws itself. It was a plain square block (#866).
 
 ### Performance Improvements
 

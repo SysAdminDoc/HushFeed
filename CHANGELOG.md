@@ -75,6 +75,7 @@ Every Hushfeed release, newest first.
 * `Times in comments jump there` in Hushfeed settings > Comments makes a time in a comment tappable. Tap 0:42 and the video moves to that moment, with the comments still open. A time past the video's end stays plain text. It's off until you turn it on.
 * `Remember a speed for each creator` (Settings > Playback, off by default) brings a speed you picked on someone's video back on their next one. Everyone else's videos start at 1x, or at your default speed. Hushfeed keeps it by account, for the last 500 creators, and `Clear creator speeds` empties the list.
 * A blocked word, hashtag, creator or sound can now end on its own after a day, a week or a month. Pick how long under the box when you add one (`New entries stay`), or in the `Also filter it` list. It's `Always` unless you change it. The new `Rules that end` row (Settings > Feed filter) lists them, and one that ended stays there greyed out with `Turn on again`.
+* `Mark as seen` tells one person you watched their story while Ghost mode's `Hide story views` keeps the rest quiet. Open the share menu on their story and tap it, next to Download. TikTok sends its own view report for that story alone, and a notice says they can see it now. Nothing goes out for the stories before or after it, and nothing goes out without the tap (#875).
 
 ### Bug Fixes
 

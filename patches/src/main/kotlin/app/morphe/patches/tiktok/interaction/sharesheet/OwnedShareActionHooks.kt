@@ -6,6 +6,7 @@ package app.morphe.patches.tiktok.interaction.sharesheet
 
 import app.morphe.patcher.patch.classDefByOrNull
 import app.morphe.patcher.patch.mutableClassDefBy
+import app.morphe.patcher.patch.packageMetadata
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.fieldAccess
 import app.morphe.patcher.methodCall
@@ -17,6 +18,7 @@ import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.patches.tiktok.interaction.downloads.addShareActionToSnapshot
 import app.morphe.patches.tiktok.interaction.downloads.snapshotActionFields
 import app.morphe.patches.tiktok.misc.extension.sharedExtensionPatch
+import app.morphe.patches.tiktok.misc.settings.isTikTokLite
 import app.morphe.patches.tiktok.shared.guardAtEntry
 import app.morphe.util.addInstructions
 import app.morphe.util.addInstructionsAtControlFlowLabel
@@ -509,14 +511,16 @@ internal fun addOwnedShareAction(extension: String) {
 
 /**
  * The native Report carrier's key, label, click and icon hooks and its constructor bridge, which
- * Block this creator (Share sheet tools), Save cover (Advanced downloads) and Make sticker (Create
- * stickers) share. A build with several installs them once, and each patch adds its own action to
+ * Block this creator (Share sheet tools), Save cover (Advanced downloads), Make sticker (Create
+ * stickers) and Mark as seen (Ghost mode) share. A build with several installs them once, and each patch adds its own action to
  * the finished row.
  */
 internal val ownedShareActionsPatch = bytecodePatch {
     dependsOn(sharedExtensionPatch)
 
     execute {
+        // Ghost mode adds a row too, and it patches TikTok Lite, which has no share rows of ours.
+        if (isTikTokLite(packageMetadata.packageName)) return@execute
         hookOwnedShareActions()
     }
 }

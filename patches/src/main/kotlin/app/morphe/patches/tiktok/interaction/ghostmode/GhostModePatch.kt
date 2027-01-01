@@ -24,6 +24,8 @@ import app.morphe.patches.tiktok.interaction.live.LIVE_PLAY_FRAGMENT
 import app.morphe.patches.tiktok.interaction.live.LIVE_ROOM_STRUCT
 import app.morphe.patches.tiktok.interaction.live.LivePlayFragmentResumeFingerprint
 import app.morphe.patches.tiktok.interaction.publishdate.LikedListRequestFingerprint
+import app.morphe.patches.tiktok.interaction.sharesheet.addOwnedShareAction
+import app.morphe.patches.tiktok.interaction.sharesheet.ownedShareActionsPatch
 import app.morphe.patches.tiktok.misc.theme.declaredVersions
 import app.morphe.patches.tiktok.misc.extension.sharedExtensionPatch
 import app.morphe.patches.tiktok.misc.navigation.MainNewIntentFingerprint
@@ -77,6 +79,48 @@ internal object StoryViewReportFingerprint : Fingerprint(
             method.name in setOf("reportStoryViewed", "reportUserInteraction", "reportStoryReveal")
     },
 )
+
+internal const val STORY_SEEN_EXTENSION = "Lapp/morphe/extension/tiktok/ghostmode/StorySeen;"
+internal const val SHARE_MARK_SEEN = "Lapp/morphe/extension/tiktok/share/ShareMarkSeen;"
+
+/**
+ * TikTok's story service sending one story's view (#875): the story's id and its author's id, both
+ * handed to StoryApi's reportStoryViewed. R8 names the class (48.4.2 LX/07jp;), which keeps its one
+ * instance in a static field of its own type.
+ */
+internal object StoryViewSenderFingerprint : Fingerprint(
+    name = "reportStoryViewed",
+    returnType = "V",
+    parameters = listOf("Ljava/lang/String;", "Ljava/lang/String;"),
+    filters = listOf(
+        methodCall(definingClass = "Lcom/ss/android/ugc/aweme/story/api/StoryApi;", name = "reportStoryViewed"),
+    ),
+)
+
+/**
+ * StorySeen.report(String, String) with TikTok's own send written in front: [sender], called on the
+ * one instance [service] keeps. The guard inside that send still asks the extension, which lets
+ * only the story it's sending through.
+ */
+internal fun Method.withStorySeenBody(service: ClassDef, sender: Method): MutableMethod {
+    val instances = service.fields.filter { AccessFlags.STATIC.isSet(it.accessFlags) && it.type == service.type }
+    val instance = instances.singleOrNull()
+        ?: throw PatchException("Ghost mode: ${service.type} keeps ${instances.size} instances of the story service.")
+    if (listOf(service.accessFlags, instance.accessFlags, sender.accessFlags).any { !AccessFlags.PUBLIC.isSet(it) }) {
+        throw PatchException("Ghost mode: the story service ${service.type} isn't public in this build.")
+    }
+    return cloneMutable(additionalRegisters = 1).apply {
+        addInstructions(
+            0,
+            """
+                sget-object v0, ${service.type}->${instance.name}:${service.type}
+                invoke-virtual { v0, p0, p1 }, ${service.type}->${sender.name}(Ljava/lang/String;Ljava/lang/String;)V
+                const/4 v0, 0x1
+                return v0
+            """,
+        )
+    }
+}
 
 /** Records a profile visit against the profile's viewer list. */
 internal object ProfileViewReportFingerprint : Fingerprint(
@@ -887,7 +931,7 @@ val ghostModePatch = bytecodePatch(
         "keeping your likes on the phone.",
 ) {
     category("Privacy")
-    dependsOn(settingsPatch, sharedExtensionPatch)
+    dependsOn(settingsPatch, sharedExtensionPatch, ownedShareActionsPatch)
 
     compatibleWith(*AppCompatibilities.tiktokAndLite())
 
@@ -948,6 +992,12 @@ val ghostModePatch = bytecodePatch(
         val unseen = mutableClassDefBy(LIVE_UNSEEN_EXTENSION)
         val reEnterStub = unseen.methods.filter { it.name == "enterAgain" }
             .singleOrPatchException("Ghost mode: extension bridge enterAgain")
+        // Mark as seen (#875): TikTok's own send of one story's view.
+        val storySeen = mutableClassDefBy(STORY_SEEN_EXTENSION)
+        val storySeenStub = storySeen.methods.filter { it.name == "report" }
+            .singleOrPatchException("Ghost mode: extension bridge report")
+        val storySeenBridge =
+            storySeenStub.withStorySeenBody(StoryViewSenderFingerprint.classDef, StoryViewSenderFingerprint.method)
         // Open shared links privately (#613): the startup check and TikTok's link screen.
         val startupLinkCheck = StartupLinkCheckFingerprint.method
         val linkScreenCreate = LinkScreenCreateFingerprint.method
@@ -1035,6 +1085,11 @@ val ghostModePatch = bytecodePatch(
                 "$GHOST_MODE_EXTENSION->shouldBlockStoryStats(Lcom/ss/android/ugc/aweme/feed/model/Aweme;)Z",
             "return-void",
         )
+
+        // A story's share sheet offers Mark as seen, which sends that one story's view (#875).
+        storySeen.methods.remove(storySeenStub)
+        storySeen.methods.add(storySeenBridge)
+        addOwnedShareAction(SHARE_MARK_SEEN)
 
         // A story whose report is held back above comes back unwatched from the server once
         // TikTok's own record of the play is gone. Its ring is worked out as watched (#427).

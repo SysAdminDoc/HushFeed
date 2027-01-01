@@ -138,6 +138,7 @@ public final class GhostMode {
      * never worked out. reportUserInteraction's second id is the viewer, which never matches.
      */
     public static boolean shouldBlockStoryView(String storyAid, String authorId) {
+        if (StorySeen.sending(storyAid)) return answer(STORY_VIEW, false);
         boolean blocked = Settings.GHOST_MODE.get() && Settings.GHOST_HIDE_STORY_VIEWS.get()
                 && !GhostModeExclusions.isStoryExcluded(storyAid)
                 && !GhostModeExclusions.isProfileTargetExcluded(authorId);
@@ -190,11 +191,15 @@ public final class GhostMode {
         if (!isStory(aweme)) return false;
         GhostModeExclusions.rememberAweme(aweme);
         // Either call alone puts you on the viewer list, so both follow the story views switch.
-        boolean blocked = Settings.GHOST_MODE.get() && Settings.GHOST_HIDE_STORY_VIEWS.get()
-                && !GhostModeExclusions.isExcluded(aweme);
-        boolean block = answer(STORY_PLAY_STATS, blocked);
+        boolean block = answer(STORY_PLAY_STATS, hidesStoryView(aweme));
         if (block) StoryReads.remember(aweme);
         return block;
+    }
+
+    /** Whether Ghost mode keeps your view of this story from its author. Nothing is recorded. */
+    static boolean hidesStoryView(Aweme aweme) {
+        return isStory(aweme) && Settings.GHOST_MODE.get() && Settings.GHOST_HIDE_STORY_VIEWS.get()
+                && !GhostModeExclusions.isExcluded(aweme);
     }
 
     /**

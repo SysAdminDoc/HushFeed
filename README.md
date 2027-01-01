@@ -197,7 +197,7 @@ Simple mode in Morphe Manager selects 152 of the 172 patches for TikTok. Each ro
 | `Follow diagnostics` | Tells you when TikTok quietly turned down a follow, and why, since the app shows it as if it worked. Works as soon as you patch it in, with no switch. |
 | `Freeze TikTok's experiments` | Lets you keep the settings TikTok's servers sent it so far. Starts off. Turn it on in Hushfeed settings > App. |
 | `Gallery video preview` | Preview a gallery video on your screen in the camera or before going LIVE. Starts off. Turn it on in Hushfeed settings > App. |
-| `Ghost mode` | Stops TikTok telling people you viewed their story or profile, or that you're typing. Starts off. Turn it on in Hushfeed settings > Privacy. |
+| `Ghost mode` | Stops TikTok telling people you viewed their story or profile, or that you're typing. Starts off. Turn it on in Hushfeed settings > Privacy. `Mark as seen` in a story's share menu lets one person know you watched. |
 | `Group likes per comment` | Shows one row in the Inbox's Likes list for each comment or video people liked, with everyone counted, instead of a new row every few likes. Starts off. Turn it on in Hushfeed settings > Inbox. |
 | `Hide already seen videos` | Remembers the videos you've watched and hides them when the feed sends them again, so you only see new ones. Starts off. Turn them on in Hushfeed settings > Feed filter. |
 | `Hide CAPTCHA popups` | Skips the puzzle TikTok shows while you're just browsing. Starts off. Turn it on in Hushfeed settings > Feed screen, then restart TikTok. |

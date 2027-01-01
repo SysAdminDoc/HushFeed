@@ -7,11 +7,18 @@
 package app.morphe.patches.tiktok.interaction.ghostmode
 
 import app.morphe.Fixtures
+import app.morphe.util.getReference
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.Opcodes
+import com.android.tools.smali.dexlib2.iface.ClassDef
+import com.android.tools.smali.dexlib2.iface.Method
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
+import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import com.android.tools.smali.dexlib2.iface.reference.StringReference
+import com.android.tools.smali.dexlib2.immutable.ImmutableMethod
+import com.android.tools.smali.dexlib2.immutable.ImmutableMethodImplementation
+import com.android.tools.smali.dexlib2.immutable.ImmutableMethodParameter
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -46,6 +53,38 @@ class StoryPlayStatsAnchorsTest {
                 }
             }
             assertEquals("play report senders: $senders", 1, senders.size)
+        }
+    }
+
+    @Test
+    fun `each declared build has one story service Mark as seen can send a view through`() {
+        val strings = listOf("Ljava/lang/String;", "Ljava/lang/String;")
+        Fixtures.forEachDeclared { apk ->
+            val container = Fixtures.dexContainer(apk, Opcodes.getDefault())
+            val senders = mutableListOf<Pair<ClassDef, Method>>()
+            for (entry in container.dexEntryNames) {
+                for (classDef in container.getEntry(entry)!!.dexFile.classes) {
+                    for (method in classDef.methods) {
+                        if (method.name != "reportStoryViewed" || method.returnType != "V") continue
+                        if (method.parameterTypes.map { it.toString() } != strings) continue
+                        val sends = method.implementation?.instructions?.any {
+                            it.getReference<MethodReference>()?.definingClass?.endsWith(STORY_API) == true
+                        } ?: false
+                        if (sends) senders += classDef to method
+                    }
+                }
+            }
+            assertEquals("story view senders: ${senders.map { it.first.type }}", 1, senders.size)
+            val (service, sender) = senders.single()
+            val stub = ImmutableMethod(
+                STORY_SEEN_EXTENSION, "report", strings.map { ImmutableMethodParameter(it, null, null) },
+                "Z", AccessFlags.STATIC.value, null, null, ImmutableMethodImplementation(3, emptyList(), null, null),
+            )
+            val code = stub.withStorySeenBody(service, sender).implementation!!.instructions.toList()
+            assertEquals(
+                listOf(Opcode.SGET_OBJECT, Opcode.INVOKE_VIRTUAL, Opcode.CONST_4, Opcode.RETURN), code.map { it.opcode },
+            )
+            assertEquals(service.type, code[1].getReference<MethodReference>()!!.definingClass)
         }
     }
 }

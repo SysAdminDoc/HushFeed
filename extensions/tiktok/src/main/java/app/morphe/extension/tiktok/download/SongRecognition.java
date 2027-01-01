@@ -36,10 +36,12 @@ import java.util.UUID;
  * Names the song in a video's sound by asking Shazam, the way SongRec does from a desktop.
  *
  * <p>The sound entry's audio is fetched from TikTok's own mirrors, 12 seconds from its middle are
- * decoded to 16 kHz mono, and {@link ShazamSignature} turns them into a fingerprint. Only that
- * fingerprint goes out: one POST to amp.shazam.com, made when the reader picks the action and at
- * no other time, with no account, no cookie and a fixed place and time zone, as SongRec sends
- * it. The audio itself never leaves the phone.
+ * decoded to 16 kHz mono, and {@link ShazamSignature} turns them into a fingerprint. When Shazam
+ * doesn't know those, its start and then its end get the same, since somebody often talks over
+ * part of a song. Only fingerprints go out: a POST to amp.shazam.com for each, one after the
+ * other until a song matches, made when the reader picks the action and at no other time, with no
+ * account, no cookie and a fixed place and time zone, as SongRec sends it. The audio itself never
+ * leaves the phone.
  */
 public final class SongRecognition {
     static final String TAG_URL = "https://amp.shazam.com/discovery/v5/en/US/android/-/tag/";
@@ -47,6 +49,10 @@ public final class SongRecognition {
             "?sync=true&webv3=true&sampling=true&connected=&shazamapiversion=v3&sharehub=true&video=v3";
     static final int CLIP_SAMPLES = 12 * ShazamSignature.SAMPLE_RATE;
     private static final long CLIP_US = 12_000_000L;
+    /** The places in a sound to listen in, in the order they're tried: its middle, its start, its end. */
+    static final int WINDOWS = 3;
+    /** From here on, the start and the end each hold three seconds or more the middle didn't. */
+    private static final long SEVERAL_WINDOWS_US = CLIP_US * 3 / 2;
     private static final int TIMEOUT_MS = 15_000;
     private static final int MAX_ANSWER_BYTES = 1 << 20;
     private static final long TIMEOUT_US = 10_000L;
@@ -90,7 +96,8 @@ public final class SongRecognition {
     }
 
     interface ClipDecoder {
-        short[] clip(File sound) throws IOException;
+        /** The sound at one of its {@link #WINDOWS}, or null when it is too short to have that one. */
+        @Nullable short[] clip(File sound, int window) throws IOException;
     }
 
     static volatile Poster posterForTests;
@@ -112,16 +119,18 @@ public final class SongRecognition {
         try {
             fetched = MediaCache.createTempFile(context.getApplicationContext(), "song-lookup-", ".tmp");
             RemoteMedia.fetch(sources, fetched, RemoteMedia.Kind.AUDIO);
-            ClipDecoder decoder = decoderForTests;
-            short[] clip = decoder != null ? decoder.clip(fetched) : clip(fetched);
-            ShazamSignature signature = ShazamSignature.of(clip);
-            // A silent or near silent sound has nothing to match on, so nothing is sent.
-            if (signature.peakCount() == 0) return Result.of(Outcome.QUIET);
-            Poster poster = posterForTests;
-            String url = url(UUID.randomUUID(), UUID.randomUUID());
-            String body = requestBody(signature, System.currentTimeMillis());
-            String answer = poster != null ? poster.post(url, body) : post(url, body);
-            return parse(answer);
+            Outcome missed = Outcome.QUIET;
+            for (int window = 0; window < WINDOWS; window++) {
+                short[] clip = listen(fetched, window);
+                if (clip == null) continue;
+                ShazamSignature signature = ShazamSignature.of(clip);
+                // A silent or near silent part has nothing to match on, so nothing is sent for it.
+                if (signature.peakCount() == 0) continue;
+                Result result = ask(signature);
+                if (result.outcome == Outcome.FOUND) return result;
+                missed = result.outcome;
+            }
+            return Result.of(missed);
         } catch (RateLimited limited) {
             return Result.of(Outcome.LIMITED);
         } catch (IOException | JSONException | RuntimeException failure) {
@@ -132,6 +141,27 @@ public final class SongRecognition {
                 Logger.printInfo(() -> "Could not remove the song lookup's temporary file");
             }
         }
+    }
+
+    /** One window of {@code sound}, or null when it has no such window or a later one won't decode. */
+    @Nullable
+    private static short[] listen(File sound, int window) throws IOException {
+        ClipDecoder decoder = decoderForTests;
+        try {
+            return decoder != null ? decoder.clip(sound, window) : clip(sound, window);
+        } catch (IOException | RuntimeException failure) {
+            // The middle has been asked about by then, and its answer stands.
+            if (window == 0) throw failure;
+            Logger.printInfo(() -> "Song lookup: window " + window + " gave nothing: " + failure);
+            return null;
+        }
+    }
+
+    private static Result ask(ShazamSignature signature) throws IOException, JSONException {
+        Poster poster = posterForTests;
+        String url = url(UUID.randomUUID(), UUID.randomUUID());
+        String body = requestBody(signature, System.currentTimeMillis());
+        return parse(poster != null ? poster.post(url, body) : post(url, body));
     }
 
     /** SongRec's tag address: two fresh UUIDs, the first in capitals. */
@@ -204,19 +234,30 @@ public final class SongRecognition {
     }
 
     /**
-     * Twelve seconds of the sound at 16 kHz mono, from its middle when it is longer, padded with
-     * silence when it is shorter, as SongRec takes them.
+     * Where {@code window} starts in a sound {@code durationUs} long, or -1 when it hasn't that
+     * window: a short one is heard whole, or nearly, the first time.
      */
-    static short[] clip(File sound) throws IOException {
+    static long windowStart(long durationUs, int window) {
+        if (window == 0) return durationUs > CLIP_US ? durationUs / 2 - CLIP_US / 2 : 0;
+        if (durationUs < SEVERAL_WINDOWS_US) return -1;
+        return window == 1 ? 0 : durationUs - CLIP_US;
+    }
+
+    /**
+     * Twelve seconds of the sound at 16 kHz mono, from its middle when it is longer, padded with
+     * silence when it is shorter, as SongRec takes them. The other windows are for a longer sound.
+     */
+    @Nullable
+    static short[] clip(File sound, int window) throws IOException {
         MediaExtractor extractor = new MediaExtractor();
         MediaCodec decoder = null;
         try {
             extractor.setDataSource(sound.getAbsolutePath());
             MediaFormat input = selectAudio(extractor);
             long duration = input.containsKey(MediaFormat.KEY_DURATION) ? input.getLong(MediaFormat.KEY_DURATION) : 0;
-            if (duration > CLIP_US) {
-                extractor.seekTo(duration / 2 - CLIP_US / 2, MediaExtractor.SEEK_TO_PREVIOUS_SYNC);
-            }
+            long start = windowStart(duration, window);
+            if (start < 0) return null;
+            if (start > 0) extractor.seekTo(start, MediaExtractor.SEEK_TO_PREVIOUS_SYNC);
             decoder = MediaCodec.createDecoderByType(input.getString(MediaFormat.KEY_MIME));
             decoder.configure(input, null, null, 0);
             decoder.start();

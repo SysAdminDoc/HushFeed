@@ -48,7 +48,7 @@ public class SongRecognitionTest {
             fetched.add(url.toString());
             return MediaTransportFixtures.response(url, 200, m4a);
         });
-        SongRecognition.decoderForTests = sound -> ShazamSignatureTest.bursts(1000, 2.5);
+        SongRecognition.decoderForTests = (sound, window) -> ShazamSignatureTest.bursts(1000, 2.5);
     }
 
     @After public void tearDown() {
@@ -132,8 +132,48 @@ public class SongRecognitionTest {
         assertEquals(List.of(), posted);
     }
 
+    @Test public void aMissOnTheMiddleTriesTheStartAndThenTheEnd() {
+        List<Integer> heard = new ArrayList<>();
+        SongRecognition.decoderForTests = (sound, window) -> {
+            heard.add(window);
+            return ShazamSignatureTest.bursts(1000, 2.5);
+        };
+        SongRecognition.posterForTests = (url, body) -> {
+            posted.add(url);
+            return posted.size() == 3 ? FOUND : "{\"matches\":[]}";
+        };
+        assertEquals("A Song", SongRecognition.identify(context, postWithSound()).title);
+        assertEquals(List.of(0, 1, 2), heard);
+        assertEquals("the sound is fetched once", 1, fetched.size());
+
+        // A quiet part sends nothing, and the first match is the last request.
+        posted.clear();
+        SongRecognition.decoderForTests = (sound, window) -> window == 0
+                ? new short[SongRecognition.CLIP_SAMPLES] : ShazamSignatureTest.bursts(1000, 2.5);
+        SongRecognition.posterForTests = (url, body) -> {
+            posted.add(url);
+            return FOUND;
+        };
+        assertEquals(SongRecognition.Outcome.FOUND, SongRecognition.identify(context, postWithSound()).outcome);
+        assertEquals(1, posted.size());
+
+        // A miss everywhere says so, also when a later part won't decode.
+        SongRecognition.decoderForTests = (sound, window) -> {
+            if (window == 2) throw new IOException("cut short");
+            return ShazamSignatureTest.bursts(1000, 2.5);
+        };
+        SongRecognition.posterForTests = (url, body) -> "{\"matches\":[]}";
+        assertEquals(SongRecognition.Outcome.NOT_FOUND, SongRecognition.identify(context, postWithSound()).outcome);
+
+        // The start and the end are their own windows only in a sound long enough to have them.
+        assertEquals(24_000_000L, SongRecognition.windowStart(60_000_000L, 0));
+        assertEquals(0L, SongRecognition.windowStart(60_000_000L, 1));
+        assertEquals(48_000_000L, SongRecognition.windowStart(60_000_000L, 2));
+        assertEquals(-1L, SongRecognition.windowStart(15_000_000L, 1));
+    }
+
     @Test public void aSilentSoundIsNeverSent() {
-        SongRecognition.decoderForTests = sound -> new short[SongRecognition.CLIP_SAMPLES];
+        SongRecognition.decoderForTests = (sound, window) -> new short[SongRecognition.CLIP_SAMPLES];
         SongRecognition.posterForTests = (url, body) -> {
             posted.add(url);
             return FOUND;

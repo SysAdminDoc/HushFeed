@@ -5239,3 +5239,5 @@ Change when %1$s ends	Промени кога приключва %1$s
 Mark as seen	Отбележи като видяна
 Marked as seen. They can see you watched this story.	Отбелязана като видяна. Вече се вижда, че тази история е гледана от теб.
 Couldn't mark it as seen. Try again.	Неуспешно отбелязване като видяна. Опитай пак.
+Fading blur at the top and bottom	Преливащо размиване горе и долу
+Blur the video behind the clock, the top tabs and the bottom bar, and let the blur melt into the clear picture. Turn on See-through status bar and a see-through bottom bar too, so the video runs on under them. Photos aren't blurred. Needs Android 12 or newer and uses more battery.	Размива видеото зад часовника, горните раздели и долната лента, а размиването прелива в ясната картина. Включи и „Прозрачна лента на състоянието“ и прозрачна долна лента, за да продължава видеото под тях. Снимките не се размиват. Изисква Android 12 или по-нов и харчи повече батерия.

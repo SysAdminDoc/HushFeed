@@ -12,6 +12,7 @@ import static app.morphe.extension.tiktok.settings.preference.pictures.PicturePa
 import static app.morphe.extension.tiktok.settings.preference.pictures.PicturePair.Phone.STATUS;
 import static app.morphe.extension.tiktok.settings.preference.pictures.PicturePair.Phone.TABS;
 import static app.morphe.extension.tiktok.settings.preference.pictures.PicturePair.Phone.TAB_BAR;
+import static app.morphe.extension.tiktok.settings.preference.pictures.PicturePair.Phone.TAB_COUNT;
 import static app.morphe.extension.tiktok.settings.preference.pictures.PicturePair.Phone.WIDTH;
 
 import app.morphe.extension.tiktok.settings.preference.pictures.PicturePair.Phone;
@@ -646,6 +647,27 @@ final class FeedSketches {
             p.tint(0, 57);
             p.tint(87, TABS);
         }
+    }
+
+    /** The video under see-through bars, then blurred at both ends, strongest at the edge. */
+    static void fadingBlur(Phone p, boolean on) {
+        p.video(0, TABS + TAB_BAR);
+        if (on) {
+            for (float reach : new float[]{5, 10, 16}) {
+                p.tint(0, STATUS + reach);
+                p.tint(TABS - reach, TABS + TAB_BAR);
+            }
+        }
+        p.statusBar(p.line);
+        p.text(22, STATUS + 6, 16, p.line);
+        p.text(42, STATUS + 6, 14, p.line);
+        p.circle(72, 110, 2.6f, p.line);
+        p.circle(72, 119, 2.6f, p.line);
+        p.text(4, TABS - 6, 40, p.line);
+        for (int slot = 0; slot < TAB_COUNT; slot++) {
+            p.circle(WIDTH * (slot + 0.5f) / TAB_COUNT, TABS + TAB_BAR / 2f, 1.6f, p.line);
+        }
+        p.navigationBar();
     }
 
     private static void wideVideo(Phone p, float top) {

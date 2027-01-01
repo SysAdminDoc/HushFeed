@@ -5,8 +5,10 @@
 package app.morphe.extension.tiktok.feed;
 
 import android.graphics.Bitmap;
+import android.graphics.BlendMode;
 import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.LinearGradient;
 import android.graphics.Matrix;
 import android.graphics.Paint;
 import android.graphics.Path;
@@ -235,6 +237,43 @@ final class GlassVideoBlur {
         return this;
     }
 
+    /** True for the blur that melts into the picture at its top and bottom ({@link FadingBlur}, #881). */
+    private boolean fading;
+    /**
+     * Where that blur is whole and where it's gone, from the pill's top in px: whole down to the
+     * first, gone from the second to the third, whole again from the last. Null while it has no
+     * place, and for every other blur.
+     */
+    private int[] fade;
+    /** How much of that blur shows, from 0 to 1. */
+    private float strength = 1f;
+
+    /**
+     * Makes this the blur at the top and bottom of a feed video that fades into the clear picture
+     * (#881). One strip is read for both ends, and only the video is in it: the caption and buttons
+     * are drawn over this.
+     */
+    GlassVideoBlur fading() {
+        fading = true;
+        return this;
+    }
+
+    /** Places the fade; see {@link #fade}. True when that moved it. */
+    boolean fadeAt(int[] stops) {
+        if (Arrays.equals(fade, stops)) return false;
+        fade = stops;
+        return true;
+    }
+
+    /** Where the fade is, for the tests. */
+    int[] fadeStops() {
+        return fade == null ? null : fade.clone();
+    }
+
+    void strength(float share) {
+        strength = share;
+    }
+
     /** The copy of the screen's blur in dp, for the tests; 0 for any other blur. */
     float screenBlurDp() {
         return screenDp;
@@ -246,7 +285,7 @@ final class GlassVideoBlur {
 
     /** True for a blur that draws the video only where it is under the pill, never stretched over the rest. */
     private boolean exact() {
-        return commentSheet() || screenDp > 0f;
+        return commentSheet() || screenDp > 0f || fading;
     }
 
     /** Where the video read last sits in the pill, from its corner, for a blur that draws it only there. */
@@ -489,9 +528,11 @@ final class GlassVideoBlur {
             }
         }
         if (!on()) return;
-        if (capturing && banner) return;
-        // A closed comment sheet can still draw, below the screen, with nothing to read for.
-        if (!commentSheet() || inSight(view)) begin(view);
+        if (capturing && (banner || fading)) return;
+        // A closed comment sheet can still draw, below the screen, with nothing to read for. The
+        // feed draws the videos before and after this one the same way.
+        if (!commentSheet() && !fading || inSight(view)) begin(view);
+        if (fading && (fade == null || strength <= 0f)) return;
         if (!canvas.isHardwareAccelerated() || Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return;
         Bitmap frame = hasFrame && (!exact() || !videoInPill.isEmpty()) ? sample : null;
         if (frame == null && !forBar && !banner) return;
@@ -500,6 +541,8 @@ final class GlassVideoBlur {
         if (frame == null && (behind == null || behind.isEmpty())) return;
         if (painter == null) painter = new Painter();
         painter.photos = false;
+        painter.fade = fade;
+        painter.strength = strength;
         float blur = screenDp > 0f ? screenDp : forBar ? blurDp(Settings.GLASS_BLUR_STRENGTH.get())
                 : commentSheet() ? GlassSheets.commentBlurDp() : BLUR_DP;
         if (screenDp > 0f && (frame != null || noVideo)) drawWindowGround(canvas, view.getRootView(), pill);
@@ -795,7 +838,7 @@ final class GlassVideoBlur {
 
     /** Starts the loop for a comment sheet found on screen with none going. Cheap on every layout. */
     void resume(View view) {
-        if (running || !on() || !inSight(view) || !GlassSheets.photosUnder(view).isEmpty()) return;
+        if (running || !on() || !inSight(view) || !fading && !GlassSheets.photosUnder(view).isEmpty()) return;
         begin(view);
     }
 
@@ -853,6 +896,14 @@ final class GlassVideoBlur {
         }
         if (commentSheet() && parked(view, now)) {
             // Closed: nothing stays behind it, and the next video never opens under this one's picture.
+            boolean shown = hasFrame;
+            running = false;
+            release();
+            if (shown) view.invalidate();
+            return;
+        }
+        if (fading && !inSight(view)) {
+            // Swiped away. FadingBlur starts it again when its video comes back.
             boolean shown = hasFrame;
             running = false;
             release();
@@ -1362,6 +1413,11 @@ final class GlassVideoBlur {
         private final GlassRefraction refraction = new GlassRefraction();
         /** True while the views to draw are a photo post's pages under the comments. */
         boolean photos;
+        /** Where a fading blur is whole and gone ({@link GlassVideoBlur#fade}), or null. */
+        int[] fade;
+        /** How much of a fading blur shows. */
+        float strength = 1f;
+        private int[] faded;
         private boolean lifted;
         private float effect = -1f;
         private float softened;
@@ -1393,7 +1449,7 @@ final class GlassVideoBlur {
                 } else {
                     drawStrip(recording, sample, box, paint, behind, windowToPill, by);
                 }
-                if (videoAt != null && !screenCopy && sample != null) {
+                if (videoAt != null && !screenCopy && sample != null && fade == null) {
                     for (int edge = 0; edge < 2; edge++) {
                         if (edgeFill(videoAt, width, height, by, edge == 0, sample.getWidth(),
                                 sample.getHeight(), row, box)) {
@@ -1406,13 +1462,20 @@ final class GlassVideoBlur {
             }
             bend = bend && !refraction.broken();
             // The bent pill brings its colors out already.
-            boolean smooth = Settings.GLASS_BLUR_SMOOTH.get(), lift = smooth && !bend;
+            // A fading blur keeps the picture's own colors, or the fade would show where it starts.
+            boolean smooth = fade == null && Settings.GLASS_BLUR_SMOOTH.get(), lift = smooth && !bend;
             if (blur != effect || bend != bent || lift != lifted || width != bentWidth || height != bentHeight
-                    || radius != bentRadius) {
+                    || radius != bentRadius || !Arrays.equals(fade, faded)) {
                 RenderEffect soft = refraction.over(
                         RenderEffect.createBlurEffect(blur / by, blur / by, Shader.TileMode.CLAMP),
                         blur, bend, width, height, radius, density, by);
+                if (fade != null) {
+                    // On the small strip, which has a layer of its own already, so the fade adds none.
+                    soft = RenderEffect.createBlendModeEffect(soft,
+                            RenderEffect.createShaderEffect(fadeMask(fade, height, smallHeight)), BlendMode.DST_IN);
+                }
                 small.setRenderEffect(lift ? GlassRefraction.lifted(soft) : soft);
+                faded = fade;
                 effect = blur;
                 lifted = lift;
                 bent = bend && !refraction.broken();
@@ -1420,6 +1483,7 @@ final class GlassVideoBlur {
                 bentHeight = height;
                 bentRadius = radius;
             }
+            small.setAlpha(fade == null ? 1f : strength);
             node.setPosition(0, 0, width, height);
             recording = node.beginRecording(width, height);
             try {
@@ -1434,6 +1498,10 @@ final class GlassVideoBlur {
                         ? RenderEffect.createBlurEffect(soften, soften, Shader.TileMode.CLAMP) : null);
                 softened = soften;
             }
+            if (fade != null) {
+                drawFade(canvas, pill, videoAt);
+                return;
+            }
             box.set(pill);
             clip.rewind();
             clip.addRoundRect(box, radius, radius, Path.Direction.CW);
@@ -1442,6 +1510,48 @@ final class GlassVideoBlur {
             canvas.translate(pill.left, pill.top);
             canvas.drawRenderNode(node);
             canvas.restoreToCount(saved);
+        }
+
+        /** The two ends of a fading blur, only over the picture, so nothing is drawn in the clear middle. */
+        private void drawFade(Canvas canvas, Rect pill, Rect videoAt) {
+            int saved = canvas.save();
+            canvas.translate(pill.left, pill.top);
+            for (int end = 0; end < 2; end++) {
+                int top = end == 0 ? videoAt.top : Math.max(videoAt.top, fade[2]);
+                int bottom = end == 0 ? Math.min(videoAt.bottom, fade[1]) : videoAt.bottom;
+                if (top >= bottom) continue;
+                int strip = canvas.save();
+                canvas.clipRect(videoAt.left, top, videoAt.right, bottom);
+                canvas.drawRenderNode(node);
+                canvas.restoreToCount(strip);
+            }
+            canvas.restoreToCount(saved);
+        }
+
+        /** The steps a fade eases through, as shares of its way and what's left of the blur there. */
+        private static final float[] EASE_AT = {0f, 0.25f, 0.5f, 0.75f, 1f};
+        private static final float[] EASE_ALPHA = {1f, 0.844f, 0.5f, 0.156f, 0f};
+
+        /**
+         * How much of the blur shows down the strip, for {@code stops} in a pill {@code height} tall,
+         * drawn over {@code length}. It eases in and out of each fade, since a straight one shows a
+         * line where it starts and ends.
+         */
+        static LinearGradient fadeMask(int[] stops, int height, int length) {
+            int steps = EASE_AT.length;
+            float[] at = new float[2 * steps];
+            int[] colors = new int[2 * steps];
+            for (int i = 0; i < steps; i++) {
+                at[i] = share(stops[0] + (stops[1] - stops[0]) * EASE_AT[i], height);
+                colors[i] = Math.round(255 * EASE_ALPHA[i]) << 24;
+                at[steps + i] = share(stops[2] + (stops[3] - stops[2]) * EASE_AT[i], height);
+                colors[steps + i] = Math.round(255 * EASE_ALPHA[steps - 1 - i]) << 24;
+            }
+            return new LinearGradient(0f, 0f, 0f, length, colors, at, Shader.TileMode.CLAMP);
+        }
+
+        private static float share(float at, int height) {
+            return Math.max(0f, Math.min(1f, at / height));
         }
     }
 }

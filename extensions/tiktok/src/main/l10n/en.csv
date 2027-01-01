@@ -581,6 +581,7 @@ Blur behind notices,Blur behind notices
 "Blur the part of the video that sits behind the glass pill on the main feed, so it looks like frosted glass.","Blur the part of the video that sits behind the glass pill on the main feed, so it looks like frosted glass."
 Blur the video behind Hushfeed's notices so they look like frosted glass. Needs Android 12 and up. Away from a video they keep the plain dark look.,Blur the video behind Hushfeed's notices so they look like frosted glass. Needs Android 12 and up. Away from a video they keep the plain dark look.
 Blur the video behind the bar,Blur the video behind the bar
+"Blur the video behind the clock, the top tabs and the bottom bar, and let the blur melt into the clear picture. Turn on See-through status bar and a see-through bottom bar too, so the video runs on under them. Photos aren't blurred. Needs Android 12 or newer and uses more battery.","Blur the video behind the clock, the top tabs and the bottom bar, and let the blur melt into the clear picture. Turn on See-through status bar and a see-through bottom bar too, so the video runs on under them. Photos aren't blurred. Needs Android 12 or newer and uses more battery."
 Blurred backdrop for wide videos,Blurred backdrop for wide videos
 "Blurs the screen behind Share and the long-press menu, more as you raise it. If Share sheet opacity is at 100, the sheet turns a little see-through while this is above 0. Needs Android 12 and up.","Blurs the screen behind Share and the long-press menu, more as you raise it. If Share sheet opacity is at 100, the sheet turns a little see-through while this is above 0. Needs Android 12 and up."
 "Blurs the video behind the comments, more as you raise it. It shows best with a lower Comment sheet opacity. If that's at 100, the sheet turns a little see-through while this is above 0. Needs Android 12 and up.","Blurs the video behind the comments, more as you raise it. It shows best with a lower Comment sheet opacity. If that's at 100, the sheet turns a little see-through while this is above 0. Needs Android 12 and up."
@@ -1146,6 +1147,7 @@ Fade the feed out before the hold,Fade the feed out before the hold
 "Fade the name, date and caption","Fade the name, date and caption"
 Fade the top tabs,Fade the top tabs
 Fade the video controls,Fade the video controls
+Fading blur at the top and bottom,Fading blur at the top and bottom
 Fall back to the watermarked copy,Fall back to the watermarked copy
 Family Pairing,Family Pairing
 Fast,Fast

@@ -802,6 +802,7 @@
       "glass_haptic_style",
       "see_through_status_bar",
       "status_bar_shade",
+      "fading_blur",
       "keep_whole_picture",
       "burn_in_guard",
       "burn_in_guard_level",
@@ -3157,6 +3158,12 @@
       "default": 100,
       "minimum": 10,
       "maximum": 100
+    },
+    "fading_blur": {
+      "field": "FADING_BLUR",
+      "key": "fading_blur",
+      "type": "boolean",
+      "default": false
     },
     "favorites_grid_sort": {
       "field": "FAVORITES_GRID_SORT",

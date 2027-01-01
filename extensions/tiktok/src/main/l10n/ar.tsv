@@ -5587,3 +5587,5 @@ Change when %1$s ends	تغيير موعد انتهاء %1$s
 Mark as seen	وضع علامة كمُشاهَد
 Marked as seen. They can see you watched this story.	تم وضع علامة كمُشاهَد. يمكنهم رؤية أنك شاهدت هذه القصة.
 Couldn't mark it as seen. Try again.	تعذّر وضع علامة كمُشاهَد. حاول مرة أخرى.
+Fading blur at the top and bottom	تمويه متلاشٍ في الأعلى والأسفل
+Blur the video behind the clock, the top tabs and the bottom bar, and let the blur melt into the clear picture. Turn on See-through status bar and a see-through bottom bar too, so the video runs on under them. Photos aren't blurred. Needs Android 12 or newer and uses more battery.	يموّه الفيديو خلف الساعة والتبويبات العلوية والشريط السفلي، ويتلاشى التمويه تدريجيًا في الصورة الواضحة. شغّل أيضًا "شريط حالة شفاف" وشريطًا سفليًا شفافًا ليمتد الفيديو تحتهما. لا يتم تمويه الصور. يتطلب Android 12 أو أحدث ويستهلك بطارية أكثر.

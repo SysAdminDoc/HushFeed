@@ -4552,3 +4552,5 @@ Change when %1$s ends,更改 %1$s 的到期时间
 Mark as seen,标记为已看
 Marked as seen. They can see you watched this story.,已标记为已看。对方可以看到你看过这个故事.
 Couldn't mark it as seen. Try again.,无法标记为已看。请重试.
+Fading blur at the top and bottom,顶部和底部渐变模糊
+"Blur the video behind the clock, the top tabs and the bottom bar, and let the blur melt into the clear picture. Turn on See-through status bar and a see-through bottom bar too, so the video runs on under them. Photos aren't blurred. Needs Android 12 or newer and uses more battery.",模糊时钟、顶部标签和底部栏后面的视频，并让模糊逐渐融入清晰的画面。请同时开启“透视状态栏”和透明的底部栏，让视频延伸到它们下面。照片不会被模糊。需要 Android 12 或更高版本，并且更耗电.

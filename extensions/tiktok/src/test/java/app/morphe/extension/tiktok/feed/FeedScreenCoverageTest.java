@@ -397,6 +397,7 @@ public class FeedScreenCoverageTest {
         // An opened video keeps the feed's status bar spacer, so it goes under the bar too (#407).
         put("see_through_status_bar", YES, YES, NONE);
         put("status_bar_shade", YES, YES, NONE);
+        put("fading_blur", YES, YES, NONE);
         put("keep_whole_picture", YES, YES, NONE);
         // The guard runs with the overlay pass, which walks both windows and no LIVE room.
         put("burn_in_guard", YES, YES, NONE);

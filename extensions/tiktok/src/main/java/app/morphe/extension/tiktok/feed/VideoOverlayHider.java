@@ -384,6 +384,7 @@ public final class VideoOverlayHider {
         reapplyFade();
         refill();
         reapplyLifts();
+        FadingBlur.frame();
         return settleCaptions();
     });
     /** The row under each rail button holding its count, without the button itself. */
@@ -991,6 +992,8 @@ public final class VideoOverlayHider {
             // Its Stories pill can be glass (#409); a pill that has the glass keeps the pass going
             // until TikTok's own background is back. An opened video over the feed keeps it as is.
             storiesGlassNow = StoriesPillGlass.wanted();
+            // The bars it lies under are gone in Clear display, so the picture is left whole there.
+            boolean fadingBlur = overlaysOn && !clearLive && FadingBlur.wanted();
             if (caption || music || actionBar || surveys || tabStrip || carry || detailCommentBar || anchor
                     || skylight || hideStoryCount || storiesGlassNow || Settings.GLASS_FEED_TABS.get() || StoriesPillGlass.holdsAny()
                     || clearControls || hideProgress || detailSearchBox
@@ -1007,7 +1010,7 @@ public final class VideoOverlayHider {
                     || !CAPTIONS_LIFTED.isEmpty() || !DISCS_LIFTED.isEmpty() || !RAILS_LIFTED.isEmpty()
                     || touchScale != 1f || scaledLastPass || railShift != 0f || !RAILS_SHIFTED.isEmpty()
                     || roomAbove > 0 || raise > 0
-                    || CollapsibleBar.holdsAny()) {
+                    || fadingBlur || FadingBlur.holdsAny() || CollapsibleBar.holdsAny()) {
                 ViewGroup root = activity.findViewById(android.R.id.content);
                 int[] ids = TRAVERSAL.ids;
                 boolean[] hidden = TRAVERSAL.hidden;
@@ -1269,6 +1272,17 @@ public final class VideoOverlayHider {
                     liftLiveCaptions(activity, root, seeThroughBar, barAway, cellId);
                     if (detailPager && detailCommentBar) noteColumnChildren(strips);
                     alignBarRows(found, TRAVERSAL.selected, hidden, cellId);
+                    if (fadingBlur) {
+                        View under = detailPager ? openedCommentBar(activity) : bottomTabs;
+                        boolean barUp = under != null && under.isShown() && under.getHeight() > 0 && !barAway;
+                        int barTop = !barUp ? root.getRootView().getHeight()
+                                : Math.round(detailPager ? SeeThroughBottomBar.topInWindow(under)
+                                : CollapsibleBar.edge(under) - rise);
+                        FadingBlur.apply(roomLayers, cellId, VideoFit.topTabsBottom(activity, root), barTop,
+                                barUp ? under.getHeight() : 0);
+                    } else {
+                        FadingBlur.clear();
+                    }
                     CollapsibleBar.apply(bottomTabs, bottomBarLevel);
                     fadeNotedControls();
                     int photoExit = TRAVERSAL.selected[CLEAR_PHOTO_EXIT_TARGET];
@@ -1434,7 +1448,7 @@ public final class VideoOverlayHider {
         if (touchScale != 1f || FeedButtonColors.active() || !FADED_TO.isEmpty() || !FADED_HERE.isEmpty()
                 || !CAPTION_LABELS.isEmpty() || !WIDGETS_LIFTED.isEmpty()
                 || !SEEK_BARS_LIFTED.isEmpty() || !LIVE_CAPTIONS_LIFTED.isEmpty()
-                || ClearDisplayShownControls.anyKept() || SeeThroughStatusBar.anyFilled()) {
+                || ClearDisplayShownControls.anyKept() || SeeThroughStatusBar.anyFilled() || FadingBlur.holdsAny()) {
             if (watched != root && root != null) {
                 if (watched != null && watched.getViewTreeObserver().isAlive()) {
                     watched.getViewTreeObserver().removeOnPreDrawListener(RESCALE);

@@ -5236,3 +5236,5 @@ Change when %1$s ends	%1$s ne zaman bitsin, değiştir
 Mark as seen	Görüldü olarak işaretle
 Marked as seen. They can see you watched this story.	Görüldü olarak işaretlendi. Bu hikâyeyi izlediğini görebilirler.
 Couldn't mark it as seen. Try again.	Görüldü olarak işaretlenemedi. Tekrar dene.
+Fading blur at the top and bottom	Üstte ve altta yumuşakça kaybolan bulanıklık
+Blur the video behind the clock, the top tabs and the bottom bar, and let the blur melt into the clear picture. Turn on See-through status bar and a see-through bottom bar too, so the video runs on under them. Photos aren't blurred. Needs Android 12 or newer and uses more battery.	Saatin, üstteki sekmelerin ve alt çubuğun arkasındaki videoyu bulanıklaştırır, bulanıklık da net görüntüye karışır. Videonun altlarında devam etmesi için Şeffaf durum çubuğu ile şeffaf bir alt çubuğu da açın. Fotoğraflar bulanıklaşmaz. Android 12 veya sonrası gerekir ve daha fazla pil harcar.

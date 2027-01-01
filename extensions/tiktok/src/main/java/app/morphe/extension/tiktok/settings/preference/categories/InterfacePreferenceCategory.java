@@ -1417,6 +1417,12 @@ public final class InterfacePreferenceCategory extends ConditionalPreferenceCate
             ));
             addPreference(new TogglePreference(
                     context,
+                    "Fading blur at the top and bottom",
+                    "Blur the video behind the clock, the top tabs and the bottom bar, and let the blur melt into the clear picture. Turn on See-through status bar and a see-through bottom bar too, so the video runs on under them. Photos aren't blurred. Needs Android 12 or newer and uses more battery.",
+                    Settings.FADING_BLUR
+            ));
+            addPreference(new TogglePreference(
+                    context,
                     "Keep the whole picture",
                     "Show a tall video at its own size from the top edge of the screen, with the spare strip under it, instead of growing it until the sides are cut off. Needs See-through status bar or Hide the status bar. Fill the screen with the video wins when both are on.",
                     Settings.KEEP_WHOLE_PICTURE

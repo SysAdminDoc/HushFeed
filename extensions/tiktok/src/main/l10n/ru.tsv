@@ -5497,3 +5497,5 @@ Change when %1$s ends	Изменить, когда закончится %1$s
 Mark as seen	Отметить как просмотренную
 Marked as seen. They can see you watched this story.	Отмечена как просмотренная. Автор может увидеть, что вы посмотрели эту историю.
 Couldn't mark it as seen. Try again.	Не удалось отметить как просмотренную. Попробуйте ещё раз.
+Fading blur at the top and bottom	Плавное размытие сверху и снизу
+Blur the video behind the clock, the top tabs and the bottom bar, and let the blur melt into the clear picture. Turn on See-through status bar and a see-through bottom bar too, so the video runs on under them. Photos aren't blurred. Needs Android 12 or newer and uses more battery.	Размывает видео за часами, верхними вкладками и нижней панелью, а размытие плавно переходит в чёткую картинку. Включите также «Прозрачная строка состояния» и прозрачную нижнюю панель, чтобы видео шло под ними. Фото не размываются. Нужен Android 12 или новее, расход батареи выше.

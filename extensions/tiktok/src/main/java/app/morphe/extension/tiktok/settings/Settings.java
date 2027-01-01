@@ -2339,6 +2339,11 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting STATUS_BAR_SHADE = new BooleanSetting("status_bar_shade", FALSE, false,
             Setting.parent(SEE_THROUGH_STATUS_BAR));
     /**
+     * The video blurred behind the clock, the top tabs and the bottom bar, with the blur fading into
+     * the clear picture (#881). Android 12 and up, drawn by FadingBlur. Read on each layout.
+     */
+    public static final BooleanSetting FADING_BLUR = new BooleanSetting("fading_blur", FALSE);
+    /**
      * Burn-in guard for OLED screens (BurnInGuard): "dim" draws the controls the fade covers at a
      * quarter after a few seconds without a touch, "dim_shift" also moves the window's content a
      * couple of dp every two minutes. Over the feed and an opened video only.

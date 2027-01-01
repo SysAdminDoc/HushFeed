@@ -23,6 +23,7 @@ import app.morphe.extension.tiktok.settings.preference.HookStatusPreference;
 import app.morphe.extension.tiktok.settings.preference.ScreenLayoutPreference;
 import app.morphe.extension.tiktok.settings.preference.SectionHeadingPreference;
 import app.morphe.extension.tiktok.settings.preference.SettingsUi;
+import app.morphe.extension.tiktok.settings.preference.SwitchSearchPreference;
 import app.morphe.extension.tiktok.settings.preference.TimedDiagnosticsPreference;
 import app.morphe.extension.tiktok.settings.preference.TogglePreference;
 import app.morphe.extension.tiktok.storage.StorageReport;
@@ -53,6 +54,10 @@ public class DebugPreferenceCategory extends ConditionalPreferenceCategory {
             // Measured as the page opens, so the export made from it says where TikTok's
             // storage went (#70).
             StorageReport.prepare(context);
+
+            // Right under Pause Hushfeed: that one says whether it's Hushfeed, this one says which
+            // switch.
+            addPreference(new SwitchSearchPreference(context));
 
             addPreference(new TogglePreference(
                     context,

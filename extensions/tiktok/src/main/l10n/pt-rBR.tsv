@@ -5189,3 +5189,18 @@ Creation credits	Créditos de criação
 Transparency	Transparência
 Keep the whole picture	Manter a imagem inteira
 Show a tall video at its own size from the top edge of the screen, with the spare strip under it, instead of growing it until the sides are cut off. Needs See-through status bar or Hide the status bar. Fill the screen with the video wins when both are on.	Mostra um vídeo vertical no tamanho dele a partir da borda superior da tela, com a faixa que sobra embaixo, em vez de ampliá-lo até cortar os lados. Precisa de Barra de status transparente ou Esconder a barra de status. Se Preencher a tela com o vídeo também estiver ativado, vale ele.
+Find the switch causing this	Encontrar a opção que causa isso
+Restarts TikTok a few times with some of your switches off and asks if the problem is gone, until it knows which one it is. Your settings stay saved. Ghost mode can be off while it looks.	Reinicia o TikTok algumas vezes com parte das suas opções desligadas e pergunta se o problema sumiu, até saber qual é. Suas configurações continuam salvas. O modo fantasma pode ficar desligado durante a busca.
+Try %1$d of about %2$d is on. Tap to answer or stop.	Tentativa %1$d de cerca de %2$d em andamento. Toque para responder ou parar.
+Is the problem gone?	O problema sumiu?
+Try %1$d of about %2$d. Some of your switches are off for now. Look where the problem was, then answer.	Tentativa %1$d de cerca de %2$d. Parte das suas opções está desligada por enquanto. Veja onde o problema estava e responda.
+TikTok closed by itself, so the search stopped. Your switches are back on.	O TikTok fechou sozinho e a busca parou. Suas opções estão ligadas de novo.
+The search for the switch stopped. Your switches are back on.	A busca pela opção parou. Suas opções estão ligadas de novo.
+No switch is on, so there's nothing to look through.	Nenhuma opção está ligada, então não há o que procurar.
+It isn't one of your switches	Não é nenhuma das suas opções
+The problem stayed with your switches off.	O problema continuou com as suas opções desligadas.
+Found it	Encontrado
+The problem went away with this off:	O problema sumiu com isto desligado:
+The problem only went away with all of these off:	O problema só sumiu com tudo isto desligado:
+Turn it off	Desligar
+Turn them off	Desligar todas

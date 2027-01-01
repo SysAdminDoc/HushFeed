@@ -1182,6 +1182,7 @@ Find and reopen the videos you've watched on this phone,Find and reopen the vide
 Find one person's comments,Find one person's comments
 Find song,Find song
 Find the sound on YouTube Music,Find the sound on YouTube Music
+Find the switch causing this,Find the switch causing this
 First caller,First caller
 First rejection:,First rejection:
 Fit the video to the screen,Fit the video to the screen
@@ -1242,6 +1243,7 @@ Forget what has been counted today and end any hold. The budgets themselves are 
 Forgetting saved videos,Forgetting saved videos
 Forgotten. Tap to put them back.,Forgotten. Tap to put them back.
 Found %1$s in your chats.,Found %1$s in your chats.
+Found it,Found it
 Frame saved to %1$s,Frame saved to %1$s
 Free data,Free data
 Free memory early,Free memory early
@@ -1792,6 +1794,8 @@ Instead of these settings. The list has a button that brings you back here.,Inst
 Interrupted,Interrupted
 Invisible controls button,Invisible controls button
 Invite friends,Invite friends
+Is the problem gone?,Is the problem gone?
+It isn't one of your switches,It isn't one of your switches
 "It keeps going if you close this box, and pauses while TikTok isn't on screen.","It keeps going if you close this box, and pauses while TikTok isn't on screen."
 "It stopped before the end of the list, so the file is partial.","It stopped before the end of the list, so the file is partial."
 "It's in %1$s, under %2$s. Tap to go there.","It's in %1$s, under %2$s. Tap to go there."
@@ -2275,6 +2279,7 @@ No sound to block on this video,No sound to block on this video
 No sticker could be saved. Try again.,No sticker could be saved. Try again.
 No stream found to record. Reopen the LIVE.,No stream found to record. Reopen the LIVE.
 No suggested accounts to clear,No suggested accounts to clear
+"No switch is on, so there's nothing to look through.","No switch is on, so there's nothing to look through."
 No text,No text
 No video saved. The original photos are missing.,No video saved. The original photos are missing.
 No video selected. Open a video first.,No video selected. Open a video first.
@@ -2893,6 +2898,7 @@ Restart pending,Restart pending
 Restart to use @%1$s's settings,Restart to use @%1$s's settings
 Restart to use the shared settings,Restart to use the shared settings
 Restart to use this account's settings,Restart to use this account's settings
+"Restarts TikTok a few times with some of your switches off and asks if the problem is gone, until it knows which one it is. Your settings stay saved. Ghost mode can be off while it looks.","Restarts TikTok a few times with some of your switches off and asks if the problem is gone, until it knows which one it is. Your settings stay saved. Ghost mode can be off while it looks."
 Restore failed. Some settings may still be changed.,Restore failed. Some settings may still be changed.
 Restore failed. Some settings may still be changed. Use Undo to put them back.,Restore failed. Some settings may still be changed. Use Undo to put them back.
 Restore profile views,Restore profile views
@@ -3864,6 +3870,9 @@ The picture couldn't be read. Try again.,The picture couldn't be read. Try again
 "The port the proxy listens on, like 8080 or 1080.","The port the proxy listens on, like 8080 or 1080."
 The preset couldn't be saved. Try again.,The preset couldn't be saved. Try again.
 The presets couldn't load. Open the Lab again.,The presets couldn't load. Open the Lab again.
+The problem only went away with all of these off:,The problem only went away with all of these off:
+The problem stayed with your switches off.,The problem stayed with your switches off.
+The problem went away with this off:,The problem went away with this off:
 The profile couldn't be saved. Try again.,The profile couldn't be saved. Try again.
 The profile picture couldn't be loaded. Try again.,The profile picture couldn't be loaded. Try again.
 The profile picture couldn't be saved. Try again.,The profile picture couldn't be saved. Try again.
@@ -3882,6 +3891,7 @@ The row of story avatars across the top of the Inbox goes. Stories still play fr
 The saved-video choice couldn't open. Try again.,The saved-video choice couldn't open. Try again.
 The saved-video choice is still open,The saved-video choice is still open
 The screen recording did not finish. Its files can be exported but may not play.,The screen recording did not finish. Its files can be exported but may not play.
+The search for the switch stopped. Your switches are back on.,The search for the switch stopped. Your switches are back on.
 The server asked us to wait. Try again later.,The server asked us to wait. Try again later.
 The setting couldn't finish updating. Its saved value is shown.,The setting couldn't finish updating. Its saved value is shown.
 The settings backup was rejected. Nothing was altered.,The settings backup was rejected. Nothing was altered.
@@ -3971,6 +3981,7 @@ TikTok can crop the sides even on a tall phone. Turn this on to see the whole vi
 TikTok can see this.,TikTok can see this.
 TikTok can't lock without a phone screen lock,TikTok can't lock without a phone screen lock
 "TikTok checks how it was signed and installed. This answers those checks the way the Play Store version would. Try it if follows or likes undo themselves after a refresh. It may not help, since TikTok has other checks.","TikTok checks how it was signed and installed. This answers those checks the way the Play Store version would. Try it if follows or likes undo themselves after a refresh. It may not help, since TikTok has other checks."
+"TikTok closed by itself, so the search stopped. Your switches are back on.","TikTok closed by itself, so the search stopped. Your switches are back on."
 TikTok closed during these saves,TikTok closed during these saves
 "TikTok closed three times within a minute of starting, so Hushfeed paused itself. Your settings stay as they are.","TikTok closed three times within a minute of starting, so Hushfeed paused itself. Your settings stay as they are."
 TikTok closed. What was recorded is saved to %1$s,TikTok closed. What was recorded is saved to %1$s
@@ -4109,6 +4120,8 @@ Translator error %1$s. Using TikTok.,Translator error %1$s. Using TikTok.
 Transparency,Transparency
 Transparent,Transparent
 Try %1$d of %2$d.,Try %1$d of %2$d.
+Try %1$d of about %2$d is on. Tap to answer or stop.,Try %1$d of about %2$d is on. Tap to answer or stop.
+"Try %1$d of about %2$d. Some of your switches are off for now. Look where the problem was, then answer.","Try %1$d of about %2$d. Some of your switches are off for now. Look where the problem was, then answer."
 Try a different word or clear the search.,Try a different word or clear the search.
 Try a different word or clear the search. Switches from patches you didn't tick in Morphe Manager aren't listed.,Try a different word or clear the search. Switches from patches you didn't tick in Morphe Manager aren't listed.
 "Try again, or go back to TikTok.","Try again, or go back to TikTok."
@@ -4116,6 +4129,7 @@ Try the rest again,Try the rest again
 Turn Clear display on or off,Turn Clear display on or off
 Turn Hushfeed back on,Turn Hushfeed back on
 Turn it back on in Hushfeed settings,Turn it back on in Hushfeed settings
+Turn it off,Turn it off
 Turn off %1$s first.,Turn off %1$s first.
 Turn off Line them up over the right column to move it,Turn off Line them up over the right column to move it
 Turn off double tap to react,Turn off double tap to react
@@ -4135,6 +4149,7 @@ Turn on overrides,Turn on overrides
 Turn overrides off,Turn overrides off
 "Turn the music disc at the bottom of the right column while a video plays, the way TikTok used to.","Turn the music disc at the bottom of the right column while a video plays, the way TikTok used to."
 Turn them all off,Turn them all off
+Turn them off,Turn them off
 Turn them off in Hushfeed settings > App,Turn them off in Hushfeed settings > App
 Turned off %1$d gates,Turned off %1$d gates
 Turned off %1$d of %2$d gates,Turned off %1$d of %2$d gates

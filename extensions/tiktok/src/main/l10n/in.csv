@@ -4507,3 +4507,18 @@ Creation credits,Kredit pembuatan
 Transparency,Transparansi
 Keep the whole picture,Pertahankan gambar utuh
 "Show a tall video at its own size from the top edge of the screen, with the spare strip under it, instead of growing it until the sides are cut off. Needs See-through status bar or Hide the status bar. Fill the screen with the video wins when both are on.","Tampilkan video tinggi dengan ukuran aslinya dari tepi atas layar, dengan sisa ruang di bawahnya, alih-alih memperbesarnya sampai sisinya terpotong. Perlu Bilah status transparan atau Sembunyikan bilah status. Jika Penuhi layar dengan video juga aktif, itulah yang dipakai."
+Find the switch causing this,Cari sakelar penyebabnya
+"Restarts TikTok a few times with some of your switches off and asks if the problem is gone, until it knows which one it is. Your settings stay saved. Ghost mode can be off while it looks.","Memulai ulang TikTok beberapa kali dengan sebagian sakelar Anda mati dan menanyakan apakah masalahnya hilang, sampai diketahui yang mana. Pengaturan Anda tetap tersimpan. Mode siluman bisa mati selama pencarian."
+Try %1$d of about %2$d is on. Tap to answer or stop.,Percobaan %1$d dari sekitar %2$d sedang berjalan. Ketuk untuk menjawab atau berhenti.
+Is the problem gone?,Apakah masalahnya hilang?
+"Try %1$d of about %2$d. Some of your switches are off for now. Look where the problem was, then answer.","Percobaan %1$d dari sekitar %2$d. Sebagian sakelar Anda sedang mati. Lihat tempat masalahnya muncul, lalu jawab."
+"TikTok closed by itself, so the search stopped. Your switches are back on.","TikTok tertutup sendiri, jadi pencarian berhenti. Sakelar Anda aktif lagi."
+The search for the switch stopped. Your switches are back on.,Pencarian sakelar berhenti. Sakelar Anda aktif lagi.
+"No switch is on, so there's nothing to look through.","Tidak ada sakelar yang aktif, jadi tidak ada yang perlu dicari."
+It isn't one of your switches,Bukan salah satu sakelar Anda
+The problem stayed with your switches off.,Masalahnya tetap ada meski sakelar Anda mati.
+Found it,Ketemu
+The problem went away with this off:,Masalahnya hilang saat ini dimatikan:
+The problem only went away with all of these off:,Masalahnya baru hilang saat semua ini dimatikan:
+Turn it off,Matikan
+Turn them off,Matikan semuanya

@@ -5346,3 +5346,18 @@ Creation credits	Kredyty na tworzenie
 Transparency	Przejrzystość
 Keep the whole picture	Zachowaj cały obraz
 Show a tall video at its own size from the top edge of the screen, with the spare strip under it, instead of growing it until the sides are cut off. Needs See-through status bar or Hide the status bar. Fill the screen with the video wins when both are on.	Pokazuje wysoki film w jego własnym rozmiarze od górnej krawędzi ekranu, z wolnym paskiem pod nim, zamiast powiększać go, aż boki zostaną ucięte. Wymaga opcji Przezroczysty pasek stanu lub Ukryj pasek stanu. Gdy włączone jest też Wypełnij ekran filmem, działa tamta opcja.
+Find the switch causing this	Znajdź przełącznik, który to powoduje
+Restarts TikTok a few times with some of your switches off and asks if the problem is gone, until it knows which one it is. Your settings stay saved. Ghost mode can be off while it looks.	Uruchamia TikToka ponownie kilka razy z częścią przełączników wyłączoną i pyta, czy problem zniknął, aż będzie wiadomo, który to. Twoje ustawienia pozostają zapisane. Tryb ducha może być w tym czasie wyłączony.
+Try %1$d of about %2$d is on. Tap to answer or stop.	Trwa próba %1$d z około %2$d. Dotknij, aby odpowiedzieć lub zatrzymać.
+Is the problem gone?	Czy problem zniknął?
+Try %1$d of about %2$d. Some of your switches are off for now. Look where the problem was, then answer.	Próba %1$d z około %2$d. Część przełączników jest na razie wyłączona. Sprawdź tam, gdzie był problem, i odpowiedz.
+TikTok closed by itself, so the search stopped. Your switches are back on.	TikTok sam się zamknął, więc wyszukiwanie się zatrzymało. Twoje przełączniki są znów włączone.
+The search for the switch stopped. Your switches are back on.	Wyszukiwanie przełącznika się zatrzymało. Twoje przełączniki są znów włączone.
+No switch is on, so there's nothing to look through.	Żaden przełącznik nie jest włączony, więc nie ma czego szukać.
+It isn't one of your switches	To nie jest żaden z Twoich przełączników
+The problem stayed with your switches off.	Problem pozostał mimo wyłączonych przełączników.
+Found it	Znaleziono
+The problem went away with this off:	Problem zniknął po wyłączeniu tego:
+The problem only went away with all of these off:	Problem zniknął dopiero po wyłączeniu tych wszystkich:
+Turn it off	Wyłącz
+Turn them off	Wyłącz je

@@ -5189,3 +5189,18 @@ Creation credits	Créditos de creación
 Transparency	Transparencia
 Keep the whole picture	Mantener la imagen completa
 Show a tall video at its own size from the top edge of the screen, with the spare strip under it, instead of growing it until the sides are cut off. Needs See-through status bar or Hide the status bar. Fill the screen with the video wins when both are on.	Muestra un video vertical en su tamaño desde el borde superior de la pantalla, con la franja sobrante debajo, en vez de agrandarlo hasta cortar los lados. Necesita Barra de estado transparente u Ocultar la barra de estado. Si también está activado Llenar la pantalla con el video, se aplica ese.
+Find the switch causing this	Encontrar el interruptor que causa esto
+Restarts TikTok a few times with some of your switches off and asks if the problem is gone, until it knows which one it is. Your settings stay saved. Ghost mode can be off while it looks.	Reinicia TikTok varias veces con algunos de tus interruptores apagados y pregunta si el problema desapareció, hasta saber cuál es. Tus ajustes siguen guardados. El modo fantasma puede estar apagado mientras busca.
+Try %1$d of about %2$d is on. Tap to answer or stop.	Intento %1$d de unos %2$d en curso. Toca para responder o parar.
+Is the problem gone?	¿Desapareció el problema?
+Try %1$d of about %2$d. Some of your switches are off for now. Look where the problem was, then answer.	Intento %1$d de unos %2$d. Algunos de tus interruptores están apagados por ahora. Mira donde estaba el problema y luego responde.
+TikTok closed by itself, so the search stopped. Your switches are back on.	TikTok se cerró solo y la búsqueda se detuvo. Tus interruptores vuelven a estar activos.
+The search for the switch stopped. Your switches are back on.	La búsqueda del interruptor se detuvo. Tus interruptores vuelven a estar activos.
+No switch is on, so there's nothing to look through.	No hay ningún interruptor activado, así que no hay nada que revisar.
+It isn't one of your switches	No es ninguno de tus interruptores
+The problem stayed with your switches off.	El problema siguió con tus interruptores apagados.
+Found it	Encontrado
+The problem went away with this off:	El problema desapareció con esto apagado:
+The problem only went away with all of these off:	El problema solo desapareció con todo esto apagado:
+Turn it off	Apagarlo
+Turn them off	Apagarlos

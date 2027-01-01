@@ -5540,3 +5540,18 @@ Creation credits	أرصدة الإنشاء
 Transparency	الشفافية
 Keep the whole picture	عرض الصورة كاملة
 Show a tall video at its own size from the top edge of the screen, with the spare strip under it, instead of growing it until the sides are cut off. Needs See-through status bar or Hide the status bar. Fill the screen with the video wins when both are on.	اعرض الفيديو الطويل بحجمه الأصلي من الحافة العلوية للشاشة مع بقاء الشريط الزائد أسفله، بدلًا من تكبيره حتى تُقص جوانبه. يحتاج إلى شريط حالة شفاف أو إخفاء شريط الحالة. إذا كان املأ الشاشة بالفيديو مفعّلًا أيضًا فهو الذي يُطبَّق.
+Find the switch causing this	البحث عن المفتاح المسبب للمشكلة
+Restarts TikTok a few times with some of your switches off and asks if the problem is gone, until it knows which one it is. Your settings stay saved. Ghost mode can be off while it looks.	يعيد تشغيل TikTok عدة مرات مع إيقاف بعض مفاتيحك ويسألك هل اختفت المشكلة، حتى يعرف المفتاح المسبب. تبقى إعداداتك محفوظة. قد يتوقف وضع الشبح أثناء البحث.
+Try %1$d of about %2$d is on. Tap to answer or stop.	المحاولة %1$d من حوالي %2$d جارية. اضغط للإجابة أو الإيقاف.
+Is the problem gone?	هل اختفت المشكلة؟
+Try %1$d of about %2$d. Some of your switches are off for now. Look where the problem was, then answer.	المحاولة %1$d من حوالي %2$d. بعض مفاتيحك متوقفة الآن. انظر حيث كانت المشكلة ثم أجب.
+TikTok closed by itself, so the search stopped. Your switches are back on.	أُغلق TikTok من تلقاء نفسه فتوقف البحث. عادت مفاتيحك إلى العمل.
+The search for the switch stopped. Your switches are back on.	توقف البحث عن المفتاح. عادت مفاتيحك إلى العمل.
+No switch is on, so there's nothing to look through.	لا يوجد مفتاح قيد التشغيل، فلا شيء للبحث فيه.
+It isn't one of your switches	ليس أحد مفاتيحك
+The problem stayed with your switches off.	بقيت المشكلة مع إيقاف مفاتيحك.
+Found it	تم العثور عليه
+The problem went away with this off:	اختفت المشكلة عند إيقاف هذا:
+The problem only went away with all of these off:	لم تختفِ المشكلة إلا عند إيقاف كل هذه:
+Turn it off	إيقافه
+Turn them off	إيقافها

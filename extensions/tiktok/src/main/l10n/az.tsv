@@ -5189,3 +5189,18 @@ Creation credits	Yaratma kreditləri
 Transparency	Şəffaflıq
 Keep the whole picture	Bütün görüntünü saxla
 Show a tall video at its own size from the top edge of the screen, with the spare strip under it, instead of growing it until the sides are cut off. Needs See-through status bar or Hide the status bar. Fill the screen with the video wins when both are on.	Hündür videonu yanları kəsilənə qədər böyütmək əvəzinə ekranın yuxarı kənarından öz ölçüsündə göstərin, artıq zolaq isə altında qalsın. Şəffaf status paneli və ya Status panelini gizlədin tələb olunur. Hər ikisi açıqdırsa, Ekranı videoyla doldurun üstün tutulur.
+Find the switch causing this	Problemə səbəb olan açarı tap
+Restarts TikTok a few times with some of your switches off and asks if the problem is gone, until it knows which one it is. Your settings stay saved. Ghost mode can be off while it looks.	TikTok-u bir neçə dəfə bəzi açarlarınız söndürülmüş halda yenidən başladır və hansının səbəb olduğunu tapana qədər problemin aradan qalxıb-qalxmadığını soruşur. Ayarlarınız yadda qalır. Axtarış zamanı Xəyal rejimi sönülü ola bilər.
+Try %1$d of about %2$d is on. Tap to answer or stop.	Təxminən %2$d cəhddən %1$d-cisi gedir. Cavab vermək və ya dayandırmaq üçün toxunun.
+Is the problem gone?	Problem aradan qalxdı?
+Try %1$d of about %2$d. Some of your switches are off for now. Look where the problem was, then answer.	Təxminən %2$d cəhddən %1$d-cisi. Bəzi açarlarınız hələlik sönülüdür. Problemin olduğu yerə baxın, sonra cavab verin.
+TikTok closed by itself, so the search stopped. Your switches are back on.	TikTok öz-özünə bağlandı, ona görə axtarış dayandı. Açarlarınız yenidən yanılıdır.
+The search for the switch stopped. Your switches are back on.	Açar axtarışı dayandı. Açarlarınız yenidən yanılıdır.
+No switch is on, so there's nothing to look through.	Heç bir açar yanılı deyil, ona görə axtarılacaq bir şey yoxdur.
+It isn't one of your switches	Açarlarınızdan biri deyil
+The problem stayed with your switches off.	Açarlarınız sönülü olanda da problem qaldı.
+Found it	Tapıldı
+The problem went away with this off:	Bu söndürüləndə problem aradan qalxdı:
+The problem only went away with all of these off:	Problem yalnız bunların hamısı söndürüləndə aradan qalxdı:
+Turn it off	Söndür
+Turn them off	Hamısını söndür

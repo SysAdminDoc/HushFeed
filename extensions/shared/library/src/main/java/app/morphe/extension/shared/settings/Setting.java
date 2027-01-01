@@ -208,6 +208,9 @@ public abstract class Setting<T> {
     /** Hushfeed's own state rather than a change to TikTok: it keeps its value while paused. */
     private volatile boolean keptWhenPaused;
 
+    /** Resting for this process while Hushfeed looks for the switch behind a problem ({@link SwitchSearch}). */
+    private volatile boolean resting;
+
     /** Whether this process runs with Hushfeed paused. */
     public static boolean isPaused() {
         return pausedForProcess;
@@ -228,6 +231,21 @@ public abstract class Setting<T> {
 
     public boolean isKeptWhenPaused() {
         return keptWhenPaused;
+    }
+
+    /** Whether resting this setting would change anything now: it isn't kept, and it does something. */
+    final boolean canRest() {
+        return !keptWhenPaused && !value.equals(pausedValue());
+    }
+
+    /** Saves the value this setting rests at, which turns a switch off for good. */
+    final boolean saveResting() {
+        return save(pausedValue());
+    }
+
+    /** Asks {@link SwitchSearch} again which settings rest, after a search ended in this process. */
+    static void restAgain() {
+        for (Setting<?> setting : allLoadedSettings()) setting.resting = SwitchSearch.rests(setting.key);
     }
 
     public Setting(String key, T defaultValue) {
@@ -287,6 +305,7 @@ public abstract class Setting<T> {
         }
 
         load();
+        resting = SwitchSearch.rests(key);
     }
 
     /**
@@ -460,10 +479,11 @@ public abstract class Setting<T> {
     /**
      * What the setting says now, which is what every hook reads. While Hushfeed is paused, a
      * setting that changes TikTok answers {@link #pausedValue()}; the saved value is untouched.
+     * So does a setting that rests while {@link SwitchSearch} looks for the one behind a problem.
      */
     @NonNull
     public final T get() {
-        return pausedForProcess && !keptWhenPaused ? pausedValue() : currentValue();
+        return resting || (pausedForProcess && !keptWhenPaused) ? pausedValue() : currentValue();
     }
 
     /**

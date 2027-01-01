@@ -5192,3 +5192,18 @@ Creation credits	Guthaben fürs Erstellen
 Transparency	Transparenz
 Keep the whole picture	Ganzes Bild behalten
 Show a tall video at its own size from the top edge of the screen, with the spare strip under it, instead of growing it until the sides are cut off. Needs See-through status bar or Hide the status bar. Fill the screen with the video wins when both are on.	Zeigt ein hohes Video in seiner eigenen Größe ab der oberen Bildschirmkante, mit dem übrigen Streifen darunter, statt es zu vergrößern, bis die Seiten abgeschnitten sind. Braucht Durchsichtige Statusleiste oder Statusleiste ausblenden. Ist auch Bildschirm mit dem Video füllen an, gilt das.
+Find the switch causing this	Den schuldigen Schalter finden
+Restarts TikTok a few times with some of your switches off and asks if the problem is gone, until it knows which one it is. Your settings stay saved. Ghost mode can be off while it looks.	Startet TikTok ein paarmal mit einem Teil deiner Schalter aus neu und fragt, ob das Problem weg ist, bis klar ist, welcher es ist. Deine Einstellungen bleiben gespeichert. Der Geistermodus kann währenddessen aus sein.
+Try %1$d of about %2$d is on. Tap to answer or stop.	Versuch %1$d von etwa %2$d läuft. Tippe, um zu antworten oder zu stoppen.
+Is the problem gone?	Ist das Problem weg?
+Try %1$d of about %2$d. Some of your switches are off for now. Look where the problem was, then answer.	Versuch %1$d von etwa %2$d. Ein Teil deiner Schalter ist gerade aus. Sieh dort nach, wo das Problem war, und antworte dann.
+TikTok closed by itself, so the search stopped. Your switches are back on.	TikTok hat sich von selbst geschlossen, daher wurde die Suche beendet. Deine Schalter sind wieder an.
+The search for the switch stopped. Your switches are back on.	Die Suche nach dem Schalter wurde beendet. Deine Schalter sind wieder an.
+No switch is on, so there's nothing to look through.	Kein Schalter ist an, also gibt es nichts zu durchsuchen.
+It isn't one of your switches	Es ist keiner deiner Schalter
+The problem stayed with your switches off.	Das Problem blieb auch mit deinen Schaltern aus.
+Found it	Gefunden
+The problem went away with this off:	Das Problem war weg, als das hier aus war:
+The problem only went away with all of these off:	Das Problem war erst weg, als all das aus war:
+Turn it off	Ausschalten
+Turn them off	Alle ausschalten

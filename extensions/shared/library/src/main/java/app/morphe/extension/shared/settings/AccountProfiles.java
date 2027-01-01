@@ -96,7 +96,11 @@ public final class AccountProfiles {
             "morphe_experimental_app_target_confirmed",
             // The page settings reopen on after a restart. The restart that swaps accounts notes it.
             "hushfeed_return_page",
-            "hushfeed_return_at")));
+            "hushfeed_return_at",
+            // A search for the switch behind a problem, which ends when the account changes, and
+            // what the last one found.
+            SwitchSearch.STATE_KEY,
+            SwitchSearch.RESULT_KEY)));
 
     private static final AtomicBoolean STARTED = new AtomicBoolean();
     /** The context the start was given, for the launch-crash keep-list, which has none. */

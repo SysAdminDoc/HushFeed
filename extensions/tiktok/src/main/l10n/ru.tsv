@@ -5450,3 +5450,18 @@ Creation credits	Кредиты на создание
 Transparency	Прозрачность
 Keep the whole picture	Сохранять картинку целиком
 Show a tall video at its own size from the top edge of the screen, with the spare strip under it, instead of growing it until the sides are cut off. Needs See-through status bar or Hide the status bar. Fill the screen with the video wins when both are on.	Показывает высокое видео в его собственном размере от верхнего края экрана, а лишняя полоса остаётся под ним, вместо увеличения с обрезкой по бокам. Нужна Прозрачная строка состояния или Скрывать строку состояния. Если включено и Заполнять экран видео, действует оно.
+Find the switch causing this	Найти переключатель, из-за которого это происходит
+Restarts TikTok a few times with some of your switches off and asks if the problem is gone, until it knows which one it is. Your settings stay saved. Ghost mode can be off while it looks.	Несколько раз перезапускает TikTok с частью ваших переключателей выключенными и спрашивает, исчезла ли проблема, пока не найдёт нужный. Ваши настройки сохраняются. Режим призрака на время поиска может быть выключен.
+Try %1$d of about %2$d is on. Tap to answer or stop.	Идёт попытка %1$d примерно из %2$d. Нажмите, чтобы ответить или остановить.
+Is the problem gone?	Проблема исчезла?
+Try %1$d of about %2$d. Some of your switches are off for now. Look where the problem was, then answer.	Попытка %1$d примерно из %2$d. Часть ваших переключателей пока выключена. Проверьте там, где была проблема, и ответьте.
+TikTok closed by itself, so the search stopped. Your switches are back on.	TikTok закрылся сам, поэтому поиск остановлен. Ваши переключатели снова включены.
+The search for the switch stopped. Your switches are back on.	Поиск переключателя остановлен. Ваши переключатели снова включены.
+No switch is on, so there's nothing to look through.	Ни один переключатель не включён, искать не в чем.
+It isn't one of your switches	Дело не в ваших переключателях
+The problem stayed with your switches off.	Проблема осталась и при выключенных переключателях.
+Found it	Найдено
+The problem went away with this off:	Проблема исчезла, когда это было выключено:
+The problem only went away with all of these off:	Проблема исчезла, только когда всё это было выключено:
+Turn it off	Выключить
+Turn them off	Выключить их

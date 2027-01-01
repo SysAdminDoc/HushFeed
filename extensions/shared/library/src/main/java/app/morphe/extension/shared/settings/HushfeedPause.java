@@ -76,6 +76,8 @@ public final class HushfeedPause {
         startElapsed = SystemClock.elapsedRealtime();
         Context application = context.getApplicationContext();
         appContext = application != null ? application : context;
+        // Before the record of the last start is replaced, which can say that it crashed.
+        SwitchSearch.atProcessStart(context);
         try {
             filesDir = context.getFilesDir();
             if (Utils.isMainProcess()) countLastStart(context);
@@ -210,10 +212,7 @@ public final class HushfeedPause {
         if (Build.VERSION.SDK_INT >= 30) {
             ApplicationExitInfo exit = firstExitSince(context, pid, started);
             if (exit != null) {
-                int reason = exit.getReason();
-                boolean crash = reason == ApplicationExitInfo.REASON_CRASH
-                        || reason == ApplicationExitInfo.REASON_CRASH_NATIVE
-                        || reason == ApplicationExitInfo.REASON_ANR;
+                boolean crash = isCrash(exit.getReason());
                 // Android writes a crash down when it is reported, before any "keeps stopping"
                 // dialog holds the process open, so the first record since the start says when
                 // the crash happened. A process that lived past the minute by the clock on the
@@ -222,6 +221,25 @@ public final class HushfeedPause {
             }
         }
         return markedByHandler;
+    }
+
+    private static boolean isCrash(int reason) {
+        return reason == ApplicationExitInfo.REASON_CRASH
+                || reason == ApplicationExitInfo.REASON_CRASH_NATIVE
+                || reason == ApplicationExitInfo.REASON_ANR;
+    }
+
+    /**
+     * Whether the process {@code pid}, running since {@code started}, ended in a crash or a hang,
+     * however long it had run. Before Android 11 only a crash in its first minute is known.
+     */
+    static boolean crashed(Context context, int pid, long started) {
+        if (Build.VERSION.SDK_INT >= 30) {
+            ApplicationExitInfo exit = firstExitSince(context, pid, started);
+            if (exit != null) return isCrash(exit.getReason());
+        }
+        String record = read(new File(context.getFilesDir(), START_RECORD_NAME));
+        return record != null && record.startsWith(pid + " ") && record.trim().endsWith(CRASHED);
     }
 
     /**

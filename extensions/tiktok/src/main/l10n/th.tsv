@@ -5192,3 +5192,18 @@ Creation credits	เครดิตการสร้าง
 Transparency	ความโปร่งใส
 Keep the whole picture	แสดงภาพเต็มทั้งภาพ
 Show a tall video at its own size from the top edge of the screen, with the spare strip under it, instead of growing it until the sides are cut off. Needs See-through status bar or Hide the status bar. Fill the screen with the video wins when both are on.	แสดงวิดีโอแนวตั้งในขนาดจริงตั้งแต่ขอบบนของหน้าจอ โดยให้แถบที่เหลืออยู่ด้านล่าง แทนการขยายจนด้านข้างถูกตัด ต้องเปิดแถบสถานะแบบโปร่งใสหรือซ่อนแถบสถานะ หากเปิดแสดงวิดีโอเต็มหน้าจอด้วย จะใช้ตัวเลือกนั้น
+Find the switch causing this	หาสวิตช์ที่เป็นต้นเหตุ
+Restarts TikTok a few times with some of your switches off and asks if the problem is gone, until it knows which one it is. Your settings stay saved. Ghost mode can be off while it looks.	รีสตาร์ท TikTok สองสามครั้งโดยปิดสวิตช์บางส่วนของคุณ แล้วถามว่าปัญหาหายไปหรือยัง จนกว่าจะรู้ว่าเป็นสวิตช์ไหน การตั้งค่าของคุณยังถูกบันทึกไว้ โหมดล่องหนอาจปิดอยู่ระหว่างค้นหา
+Try %1$d of about %2$d is on. Tap to answer or stop.	กำลังลองครั้งที่ %1$d จากประมาณ %2$d แตะเพื่อตอบหรือหยุด
+Is the problem gone?	ปัญหาหายไปแล้วหรือยัง?
+Try %1$d of about %2$d. Some of your switches are off for now. Look where the problem was, then answer.	ครั้งที่ %1$d จากประมาณ %2$d ตอนนี้สวิตช์บางส่วนของคุณปิดอยู่ ดูตรงที่เคยมีปัญหา แล้วตอบ
+TikTok closed by itself, so the search stopped. Your switches are back on.	TikTok ปิดตัวเอง การค้นหาจึงหยุด สวิตช์ของคุณกลับมาเปิดแล้ว
+The search for the switch stopped. Your switches are back on.	การค้นหาสวิตช์หยุดแล้ว สวิตช์ของคุณกลับมาเปิดแล้ว
+No switch is on, so there's nothing to look through.	ไม่มีสวิตช์ใดเปิดอยู่ จึงไม่มีอะไรให้ค้นหา
+It isn't one of your switches	ไม่ใช่สวิตช์ของคุณ
+The problem stayed with your switches off.	ปัญหายังอยู่แม้ปิดสวิตช์ของคุณแล้ว
+Found it	เจอแล้ว
+The problem went away with this off:	ปัญหาหายไปเมื่อปิดสิ่งนี้:
+The problem only went away with all of these off:	ปัญหาหายไปก็ต่อเมื่อปิดทั้งหมดนี้:
+Turn it off	ปิดเลย
+Turn them off	ปิดทั้งหมด

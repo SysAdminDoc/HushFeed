@@ -120,6 +120,7 @@ public class TikTokActivityHook {
         app.morphe.extension.tiktok.network.NetworkRoutes.install();
         // Which settings the reader changed, so an export answers "which switch is on" itself.
         ChangedSettingsReport.install();
+        SwitchSearchPrompt.install();
         // Whether TikTok runs on an identity made here, and how often it was wiped for one.
         app.morphe.extension.tiktok.privacy.DeviceIdentity.installReport();
         // What the Video bitrate limit did to the videos played since TikTok started.
@@ -178,6 +179,11 @@ public class TikTokActivityHook {
                         app.morphe.extension.tiktok.featuregatelab.FeatureGateLabFragment.open(base);
                     }
                 });
+            }
+            // Report a problem pressed on what a switch search found: the form opens over home,
+            // once the restart has every switch back.
+            if (TikTokPreferenceFragment.PAGE_REPORT.equals(intent.getStringExtra(SETTINGS_PAGE_EXTRA))) {
+                settingsSurface.post(((TikTokPreferenceFragment) preferenceFragment)::reportProblem);
             }
         }
 

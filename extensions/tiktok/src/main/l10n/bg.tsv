@@ -5192,3 +5192,18 @@ Creation credits	Кредити за създаване
 Transparency	Прозрачност
 Keep the whole picture	Запазване на цялата картина
 Show a tall video at its own size from the top edge of the screen, with the spare strip under it, instead of growing it until the sides are cut off. Needs See-through status bar or Hide the status bar. Fill the screen with the video wins when both are on.	Показва високо видео в собствения му размер от горния ръб на екрана, с излишната ивица под него, вместо да го уголемява, докато страните се отрежат. Изисква Прозрачна лента на състоянието или Скриване на лентата на състоянието. Ако е включено и Запълване на екрана с видеото, важи то.
+Find the switch causing this	Намиране на превключвателя, който причинява това
+Restarts TikTok a few times with some of your switches off and asks if the problem is gone, until it knows which one it is. Your settings stay saved. Ghost mode can be off while it looks.	Рестартира TikTok няколко пъти с част от превключвателите ви изключени и пита дали проблемът е изчезнал, докато разбере кой е. Настройките ви остават запазени. Режим призрак може да е изключен, докато търси.
+Try %1$d of about %2$d is on. Tap to answer or stop.	Тече опит %1$d от около %2$d. Докоснете, за да отговорите или спрете.
+Is the problem gone?	Изчезна ли проблемът?
+Try %1$d of about %2$d. Some of your switches are off for now. Look where the problem was, then answer.	Опит %1$d от около %2$d. Част от превключвателите ви са изключени засега. Вижте там, където беше проблемът, и отговорете.
+TikTok closed by itself, so the search stopped. Your switches are back on.	TikTok се затвори сам и търсенето спря. Превключвателите ви отново са включени.
+The search for the switch stopped. Your switches are back on.	Търсенето на превключвателя спря. Превключвателите ви отново са включени.
+No switch is on, so there's nothing to look through.	Няма включен превключвател, така че няма какво да се търси.
+It isn't one of your switches	Не е някой от вашите превключватели
+The problem stayed with your switches off.	Проблемът остана и при изключени превключватели.
+Found it	Намерен е
+The problem went away with this off:	Проблемът изчезна, когато това беше изключено:
+The problem only went away with all of these off:	Проблемът изчезна само когато всички тези бяха изключени:
+Turn it off	Изключване
+Turn them off	Изключване на всички

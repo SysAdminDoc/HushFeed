@@ -84,7 +84,7 @@ public final class ChangedSettingsReport implements LogBufferManager.ReportSecti
         List<String> valued = new ArrayList<>(), text = new ArrayList<>(), heavy = new ArrayList<>();
         int choices = 0;
         for (Setting<?> setting : settings) {
-            if (!setting.includeWithImportExport || keptForItself(setting.key)) continue;
+            if (!isChoice(setting)) continue;
             choices++;
             Object value = setting.savedValue();
             // A switch under another one does nothing until that one is on.
@@ -113,6 +113,11 @@ public final class ChangedSettingsReport implements LogBufferManager.ReportSecti
         list(lines, "text changed", text);
         list(lines, "heavy on the phone, in effect", heavy);
         return lines;
+    }
+
+    /** Whether the reader sets it, rather than Hushfeed keeping it for itself. */
+    static boolean isChoice(Setting<?> setting) {
+        return setting.includeWithImportExport && !keptForItself(setting.key);
     }
 
     /** What TikTok sent this phone, and where a button was dragged to. */

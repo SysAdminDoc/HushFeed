@@ -144,10 +144,11 @@ public class AccountProfilesTest {
         for (String key : Arrays.asList(BaseSettings.SAFE_MODE.key, BaseSettings.PAUSED.key,
                 BaseSettings.DEBUG_CAPTURE.key, Settings.DIAGNOSTIC_REPORT_SALT.key,
                 BaseSettings.FIRST_TIME_APP_LAUNCHED.key, BaseSettings.CHECK_ENVIRONMENT_WARNINGS_ISSUED.key,
-                BaseSettings.EXPERIMENTAL_APP_CONFIRMED.key, SettingsReturn.PAGE_KEY, SettingsReturn.AT_KEY)) {
+                BaseSettings.EXPERIMENTAL_APP_CONFIRMED.key, SettingsReturn.PAGE_KEY, SettingsReturn.AT_KEY,
+                SwitchSearch.STATE_KEY, SwitchSearch.RESULT_KEY)) {
             assertTrue(key, AccountProfiles.STAY_GLOBAL.contains(key));
         }
-        assertEquals(9, AccountProfiles.STAY_GLOBAL.size());
+        assertEquals(11, AccountProfiles.STAY_GLOBAL.size());
     }
 
     private SharedPreferences copy(String profile) {

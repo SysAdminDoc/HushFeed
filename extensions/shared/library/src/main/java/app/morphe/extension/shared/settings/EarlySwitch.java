@@ -92,6 +92,8 @@ public final class EarlySwitch {
             }
             File marker = HushfeedPause.markerFile(application);
             if (marker != null && marker.exists()) return false;
+            SwitchSearch.atProcessStart(application);
+            if (SwitchSearch.rests(key)) return false;
             Logger.printInfo(() -> "Early switch: " + key + " is on before the settings context");
             return true;
         } catch (RuntimeException unreadable) {

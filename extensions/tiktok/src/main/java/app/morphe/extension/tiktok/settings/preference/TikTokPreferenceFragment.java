@@ -67,6 +67,8 @@ public class TikTokPreferenceFragment extends TikTokPreferenceBinding {
     public static final String PAGE_HOME = "home";
     /** The Feature Gate Lab, which the settings screen opens over home after a restart from it. */
     public static final String PAGE_LAB = "lab";
+    /** Home with Report a problem pressed on it. */
+    public static final String PAGE_REPORT = "report";
     static final String REPORT_PROBLEM_KEY = "action_report_problem";
     static final String SUPPORT_KEY = "action_support_hushfeed";
     static final String SUPPORT_URL = "https://ko-fi.com/X8K126YVER";
@@ -1433,6 +1435,11 @@ public class TikTokPreferenceFragment extends TikTokPreferenceBinding {
             this.page = page;
             this.labels = labels;
         }
+    }
+
+    /** What a tap on Report a problem does. */
+    public void reportProblem() {
+        if (isAdded() && home != null) home.reportProblem();
     }
 
     java.util.Map<String, SettingRow> settingRows() {

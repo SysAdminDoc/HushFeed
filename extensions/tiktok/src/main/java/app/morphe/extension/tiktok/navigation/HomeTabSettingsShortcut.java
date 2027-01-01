@@ -24,6 +24,7 @@ import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.settings.SettingsReturn;
 import app.morphe.extension.tiktok.settings.SettingsStatus;
 import app.morphe.extension.tiktok.settings.StartupMessage;
+import app.morphe.extension.tiktok.settings.SwitchSearchPrompt;
 import app.morphe.extension.tiktok.settings.TikTokActivityHook;
 import app.morphe.extension.tiktok.wellbeing.IdleLeave;
 import app.morphe.extension.tiktok.wellbeing.MotionCues;
@@ -115,6 +116,8 @@ public final class HomeTabSettingsShortcut {
         if (context instanceof Activity) IdleLeave.onMainActivityCreate((Activity) context);
         // The reader's own startup message (#347), in every bundle like the lines above.
         if (context instanceof Activity) StartupMessage.onMainActivityCreate((Activity) context);
+        // And the question a search for the switch behind a problem asks after each restart.
+        if (context instanceof Activity) SwitchSearchPrompt.onMainActivityCreate((Activity) context);
         // And a report line when the main screen starts over in a running app, which resets the
         // feed with no crash to show for it (#419).
         if (context instanceof Activity) MainScreenRestarts.onMainActivityCreate((Activity) context);

@@ -36,6 +36,8 @@ import com.ss.android.ugc.aweme.feed.model.Aweme;
 import com.ss.android.ugc.aweme.main.MainActivity;
 
 import java.lang.reflect.Method;
+import java.util.ArrayList;
+import java.util.List;
 
 import org.junit.After;
 import org.junit.Before;
@@ -118,6 +120,7 @@ public class AuthorRegionTest {
 
     @After
     public void tearDown() {
+        Params.HELD.clear();
         SettingsStatus.authorRegionEnabled = regionPatched;
     }
 
@@ -592,10 +595,13 @@ public class AuthorRegionTest {
 
     /** Stands in for VideoItemParams, which hands the player its Aweme. */
     public static final class Params {
+        /** TikTok holds a row's post while it's up and the row only weakly, so one made here was at times collected first. */
+        static final List<Object> HELD = new ArrayList<>();
         public final Object aweme;
 
         Params(Object aweme) {
             this.aweme = aweme;
+            HELD.add(aweme);
         }
     }
 

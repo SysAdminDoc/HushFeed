@@ -63,19 +63,37 @@ public class StoryReadsTest {
         assertEquals(StoryReads.ALL_WATCHED, user.storyStatus);
     }
 
+    /** TikTok opens on its own first unwatched place when the flag is up, and on the server's position after a restart. */
     @Test public void reopenedStoriesStartPastTheOnesGhostModeKeptWatched() {
         assertTrue(GhostMode.shouldBlockStoryStats(story("7001")));
         restart();
-
-        UserStory three = new UserStory(story("7001"), story("7002"), story("7003"));
-        StoryReads.startPastWatched(three);
-        assertEquals(1, three.firstUnViewedStoryIdx);
+        for (boolean counted : new boolean[]{true, false}) {
+            UserStory three = new UserStory(story("7001"), story("7002"), story("7003"));
+            three.shouldStart = counted;
+            StoryReads.startPastWatched(three);
+            assertTrue(three.shouldStart);
+            assertEquals(1, three.firstUnViewedStoryIdx);
+        }
 
         assertTrue(GhostMode.shouldBlockStoryStats(story("7002")));
         assertTrue(GhostMode.shouldBlockStoryStats(story("7003")));
         UserStory allWatched = new UserStory(story("7001"), story("7002"), story("7003"));
         StoryReads.startPastWatched(allWatched);
-        assertEquals("with every story watched TikTok starts where it picks", 0, allWatched.firstUnViewedStoryIdx);
+        assertFalse("with every story watched TikTok starts where it picks", allWatched.shouldStart);
+    }
+
+    @Test public void aPlaceYouLeftThisRunAndAHalfLoadedListStayTikToks() {
+        assertTrue(GhostMode.shouldBlockStoryStats(story("7001")));
+        UserStory left = new UserStory(story("7001"), story("7002"));
+        left.currentInfo = new CurrentInfo();
+        left.currentInfo.currentIndex = 0;
+        UserStory partial = new UserStory(story("7001"), story("7002"));
+        partial.total = 9;
+        for (UserStory stories : new UserStory[]{left, partial}) {
+            StoryReads.startPastWatched(stories);
+            assertFalse(stories.shouldStart);
+            assertEquals(0, stories.firstUnViewedStoryIdx);
+        }
     }
 
     @Test public void aNewStoryBesideAWatchedOneKeepsTheRingLit() {
@@ -199,18 +217,35 @@ public class StoryReadsTest {
     /** A person's whole story list, as the server sends it with the first one unwatched. */
     public static final class UserStory {
         final List<Aweme> stories;
+        long total;
+        boolean shouldStart;
         int firstUnViewedStoryIdx;
+        CurrentInfo currentInfo;
 
-        UserStory(Aweme... stories) { this.stories = new ArrayList<>(Arrays.asList(stories)); }
+        UserStory(Aweme... stories) {
+            this.stories = new ArrayList<>(Arrays.asList(stories));
+            total = stories.length;
+        }
 
-        public boolean getShouldStartFromUnViewedStoryIdx() { return true; }
+        public boolean getShouldStartFromUnViewedStoryIdx() { return shouldStart; }
+
+        public void setShouldStartFromUnViewedStoryIdx(boolean start) { shouldStart = start; }
+
+        public CurrentInfo getCurrentInfo() { return currentInfo; }
+
+        public long getCurrentPosition() { return 0; }
 
         public List<Aweme> getStories() { return stories; }
 
-        public long getTotalCount() { return stories.size(); }
+        public long getTotalCount() { return total; }
 
         public int getFirstUnViewedStoryIdx() { return firstUnViewedStoryIdx; }
 
         public void setFirstUnViewedStoryIdx(int index) { firstUnViewedStoryIdx = index; }
+    }
+
+    /** Where you are in someone's stories, which TikTok fills in once you've opened them. */
+    public static final class CurrentInfo {
+        public Integer currentIndex;
     }
 }

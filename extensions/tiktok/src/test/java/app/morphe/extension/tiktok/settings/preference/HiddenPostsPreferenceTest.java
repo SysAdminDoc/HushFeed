@@ -16,6 +16,7 @@ import android.widget.ListView;
 
 import app.morphe.extension.tiktok.SettingsContextRule;
 import app.morphe.extension.tiktok.feedfilter.HiddenPostsFixture;
+import app.morphe.extension.tiktok.settings.Settings;
 
 import org.junit.Rule;
 import org.junit.Test;
@@ -34,6 +35,7 @@ public class HiddenPostsPreferenceTest {
     /** A tap opens the hidden post's own page, and the feed rules let it onto that page. */
     @Test public void aTapOpensTheHiddenPostPastItsRule() {
         Activity page = Robolectric.buildActivity(Activity.class).setup().get();
+        Settings.BLOCKED_CAPTION_WORDS.save("dance");
         HiddenPostsFixture.hideOne("7701777817456987405");
         try {
             HiddenPostsPreference row = new HiddenPostsPreference(page);
@@ -48,6 +50,7 @@ public class HiddenPostsPreferenceTest {
             assertEquals("7701777817456987405", started.getStringExtra("id"));
             assertEquals("the rule took it off its own page", 1, HiddenPostsFixture.loadAgain("7701777817456987405"));
         } finally {
+            Settings.BLOCKED_CAPTION_WORDS.resetToDefault();
             HiddenPostsFixture.reset();
         }
     }

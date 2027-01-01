@@ -4,22 +4,23 @@
  */
 package app.morphe.extension.tiktok.feedfilter;
 
-import app.morphe.extension.tiktok.settings.Settings;
-
 import com.ss.android.ugc.aweme.feed.model.FeedItemList;
 
 import java.util.ArrayList;
 import java.util.List;
 
-/** Hides a post by its caption for the settings tests, which can't reach the feed's own classes. */
+/**
+ * Hides a post by its caption for the settings tests, which can't reach the feed's own classes. The
+ * test sets the word rule itself: its rule installs the context that a setting needs.
+ */
 public final class HiddenPostsFixture {
     private HiddenPostsFixture() {
     }
 
+    /** Hides one post with the word "dance" in its caption, which the test's rule has to block. */
     public static void hideOne(String aid) {
         FeedItemsFilter.resetDiagnosticsForTests();
         LinkedVideo.forgetForTests();
-        Settings.BLOCKED_CAPTION_WORDS.save("dance");
         if (loadAgain(aid) != 0) throw new AssertionError("the rule kept the post");
     }
 
@@ -35,7 +36,6 @@ public final class HiddenPostsFixture {
     }
 
     public static void reset() {
-        Settings.BLOCKED_CAPTION_WORDS.resetToDefault();
         FeedItemsFilter.resetDiagnosticsForTests();
         LinkedVideo.forgetForTests();
     }

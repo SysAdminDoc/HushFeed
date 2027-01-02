@@ -82,6 +82,8 @@ public final class FollowStatus {
     /** Marks the Edit on this phone button of Local edits on other profiles (#549), last of them all. */
     static final String EDIT_TAG = "hushfeed_local_profile_edit";
     private static final int MAX_CLIMB = 4;
+    /** From a label up past the whole header: name column, row, TikTok's own two boxes, header, page. */
+    private static final int HEADER_CLIMB = 8;
     private static final String USER_CLASS = "com.ss.android.ugc.aweme.profile.model.User";
 
     private static final Map<Class<?>, Field> USER_FIELDS = new ConcurrentHashMap<>();
@@ -672,6 +674,10 @@ public final class FollowStatus {
                 params.gravity = Gravity.CENTER_VERTICAL;
             }
             layout.addView(view, Math.min(layout.indexOfChild(after) + 1, layout.getChildCount()), params);
+            if (profile) {
+                view.addOnLayoutChangeListener((laid, left, top, right, bottom, oldLeft, oldTop, oldRight,
+                        oldBottom) -> laid.post(() -> growHeader(laid)));
+            }
         }
         int color = anchor.getCurrentTextColor();
         view.setTextColor(Color.argb(Math.round(Color.alpha(color) * 0.7f),
@@ -686,6 +692,39 @@ public final class FollowStatus {
         view.setText(label);
         view.setVisibility(View.VISIBLE);
         return view;
+    }
+
+    /** The header last asked to lay out again and the height it wanted, so a refusal isn't asked twice. */
+    private static WeakReference<View> askedHeader = new WeakReference<>(null);
+    private static int askedHeight;
+
+    /**
+     * On a profile opened as TikTok starts, TikTok resizes the name after the first layout and lays
+     * out only the header's inside again. Its avatar is taller than the name's column, so nothing
+     * shows. With a line of ours the column is the taller one, and the header kept its first height
+     * and cut off the last row, a bio link. So a header smaller than it measured is laid out again.
+     */
+    private static void growHeader(View label) {
+        try {
+            View view = label;
+            for (int step = 0; step < HEADER_CLIMB && view.getParent() instanceof View; step++) {
+                view = (View) view.getParent();
+                int wanted = view.getMeasuredHeight();
+                if (view.getHeight() == 0 || view.getHeight() >= wanted) continue;
+                if (askedHeader.get() == view && askedHeight == wanted) return;
+                askedHeader = new WeakReference<>(view);
+                askedHeight = wanted;
+                // Every parent is asked: one still marked from the last pass keeps a request from below to itself.
+                for (View above = view; above != null;
+                        above = above.getParent() instanceof View ? (View) above.getParent() : null) {
+                    above.requestLayout();
+                }
+                return;
+            }
+            askedHeader = new WeakReference<>(null);
+        } catch (Throwable error) {
+            Logger.printException(() -> "Follow status: could not lay out the profile header again", error);
+        }
     }
 
     private static int gravityOf(View child) {

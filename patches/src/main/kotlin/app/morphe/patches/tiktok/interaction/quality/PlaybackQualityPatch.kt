@@ -216,6 +216,7 @@ val playbackQualityPatch = bytecodePatch(
             LiteSimVideoGearGetterFingerprint.method.filterEachReturn(LIST, "filterPlayerVideoGears")
             LiteColdStartDecodeFingerprint.method.hookStartupDecode(LITE_STARTUP_DECODE_FILLERS)
             PlayerDecoderFingerprint.method.hookDecoderPicks()
+            hookLiteCommentWarmUp()
             SettingsStatusLoadFingerprint.method.addInstruction(0,
                 "invoke-static {}, Lapp/morphe/extension/tiktok/settings/SettingsStatus;->enablePlaybackQuality()V")
             return@execute

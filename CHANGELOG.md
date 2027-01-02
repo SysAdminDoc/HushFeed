@@ -139,6 +139,7 @@ Every Hushfeed release, newest first.
 
 ### Performance Improvements
 
+* TikTok Lite loads its comment page ahead of time on For You now, so the first tap on the comment button has less to wait for. Lite only did that for videos you opened from a profile or a search (#860).
 * The share sheet tools stopped searching every window for a share sheet on each layout of the feed. They now wait for a sheet to say it's opening, which takes a recurring chunk of work off scrolling and playback (#859).
 * The LIVE room's eye, info line and block button stop their once-a-second check while TikTok is in the background, and pick it back up when you return. Picture-in-picture keeps it.
 * The ads filter builds its list fingerprint only when the list could be a repeat, instead of walking every item's ad evidence on each delivery (#859).

@@ -969,6 +969,41 @@ public class CaptionToolsTest {
     }
 
     /**
+     * #732: with Clear display carried into a sideways screen no strip has been seen there, so the
+     * kept line takes the fixed spot, and the spot and the chosen height were both an upright
+     * screen's: 96 and 100 dp up on a 360 dp tall screen is above its middle.
+     */
+    @Test @Config(qualifiers = "w780dp-h360dp-land-xxhdpi")
+    public void sidewaysTheKeptLineStaysInTheLowerPartOfTheScreen() {
+        try (var owner = Robolectric.buildActivity(CaptionActivity.class).setup().visible()) {
+            var activity = owner.get();
+            Utils.setContext(activity);
+            FrameLayout source = new FrameLayout(activity);
+            activity.setContentView(source);
+            owner.windowFocusChanged(true);
+            Settings.KEEP_CAPTIONS_CLEAR_DISPLAY.save(true);
+            Settings.CAPTION_CLEAR_DISPLAY_SPOT.save("bottom");
+            Settings.CAPTION_CLEAR_DISPLAY_OFFSET.save(100);
+            View decor = activity.getWindow().getDecorView();
+            lay(decor);
+            CaptionTools.onVideoChanged("sideways");
+            CaptionTools.onCaption(source, "sideways", "EXPANDED", "Sideways cue");
+            CaptionTools.onClear(new Video("sideways"), true);
+            lay(decor);
+            decor.getViewTreeObserver().dispatchOnPreDraw();
+            lay(decor);
+            TextView caption = find(decor, "Sideways cue");
+            assertNotNull(caption);
+            assertEquals(View.VISIBLE, caption.getVisibility());
+            int up = decor.getHeight() - decor.getPaddingBottom() - bottom(caption);
+            float share = (float) decor.getHeight() / decor.getWidth();
+            assertEquals("the line isn't at the sideways share of its spot and height",
+                    share * (Math.round(dp(12)) * 8 + Math.round(dp(100))), up, 2);
+            assertTrue("the line sits mid-screen: " + up, up < decor.getHeight() / 3);
+        }
+    }
+
+    /**
      * #456: TikTok draws a video's first caption during the swipe, before the feed names that
      * video current, and doesn't send it again. Dropping it left the kept line empty until the
      * second caption, seconds in. A caption TikTok hides on that video stays hidden.

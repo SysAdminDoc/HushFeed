@@ -472,21 +472,31 @@ public final class CaptionTools {
      * (#428), and the height lifts from there. Clear display carried over from the last video can
      * mean no strip is ever seen, and the line then sits near where TikTok's would. In every case
      * it stays above a progress bar that's showing (#456).
+     *
+     * <p>The fixed spot and the height are made for an upright screen. Sideways they keep the same
+     * share of the shorter one, or a caption lifted a little upright sits mid-screen there (#732).
      */
     private static void place(TextView text, View decor, boolean findBar) {
         if (!(text.getLayoutParams() instanceof FrameLayout.LayoutParams)) return;
         FrameLayout.LayoutParams params = (FrameLayout.LayoutParams) text.getLayoutParams();
         boolean low = "bottom".equals(Settings.CAPTION_CLEAR_DISPLAY_SPOT.get());
+        int fixed = shareOf(decor, fallbackMargin(text));
         int spot;
-        if (low || decor == null) spot = fallbackMargin(text);
-        else if (stripGap < 0) spot = Math.max(fallbackMargin(text), decor.getHeight() / NO_STRIP_DIVISOR);
-        else if (decor.getHeight() != stripGapHeight) spot = fallbackMargin(text);
+        if (low || decor == null) spot = fixed;
+        else if (stripGap < 0) spot = Math.max(fixed, decor.getHeight() / NO_STRIP_DIVISOR);
+        else if (decor.getHeight() != stripGapHeight) spot = fixed;
         else spot = Math.max(0, stripGap - decor.getPaddingBottom());
-        int margin = Math.max(spot + CaptionStyle.heightPx(text, Settings.CAPTION_CLEAR_DISPLAY_OFFSET),
+        int margin = Math.max(spot + shareOf(decor, CaptionStyle.heightPx(text, Settings.CAPTION_CLEAR_DISPLAY_OFFSET)),
                 aboveSeekBar(text, decor, findBar));
         if (params.bottomMargin == margin) return;
         params.bottomMargin = margin;
         text.setLayoutParams(params);
+    }
+
+    /** A distance chosen on an upright screen, cut down to the same share of a sideways one. */
+    private static int shareOf(View decor, int px) {
+        if (decor == null || decor.getHeight() <= 0 || decor.getWidth() <= decor.getHeight()) return px;
+        return Math.round(px * (float) decor.getHeight() / decor.getWidth());
     }
 
     /**

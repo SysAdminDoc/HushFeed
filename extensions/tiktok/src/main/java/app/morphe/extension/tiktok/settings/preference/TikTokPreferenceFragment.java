@@ -167,6 +167,9 @@ public class TikTokPreferenceFragment extends TikTokPreferenceBinding {
     private int paneWidthDp;
     /** The page open last, which the pane beside the list opens on when none is open. */
     private Section lastPage;
+    /** The page opened from the main page, and how far down the screen its row was. Null for none. */
+    private Section leftFrom;
+    private int leftTop;
     /**
      * The categories' list beside the page: a second list over the same rows, with an adapter
      * of its own only while it shows, so a phone's settings run exactly as they did.
@@ -1537,7 +1540,8 @@ public class TikTokPreferenceFragment extends TikTokPreferenceBinding {
         boolean turning = twoPanes() && openPage != null && styledAdapter != null
                 && listPaneAdapter != null && listPane != null && getView() != null;
         if (turning) holdRows(home.sectionMenus.get(openPage), menu);
-        if (openPage != null) leavePage();
+        if (openPage == null) rememberRow(section);
+        else leavePage();
         syncBuiltRows(home.expandSection(section));
         openPage = section;
         pagePicked = picked;
@@ -1616,14 +1620,37 @@ public class TikTokPreferenceFragment extends TikTokPreferenceBinding {
         refreshShownRows();
         showChips();
         showTitle();
-        // The main page comes back at the category the reader came from.
+        // The main page comes back as it was left, or at the page's category when a chip led there.
         SettingsMenuPreference menu = home.sectionMenus.get(was);
         View view = getView();
         ListView list = view == null ? null : view.findViewById(android.R.id.list);
-        // In the grid, the tiles are where it came from.
-        String back = gridShown() ? CategoryGrid.KEY : menu == null ? null : menu.getKey();
-        if (list != null && back != null) list.post(() -> scrollToPreference(list, back, false));
+        String back = homeRowKey(menu);
+        int top = was == leftFrom ? leftTop : 0;
+        leftFrom = null;
+        if (list != null && back != null) list.post(() -> scrollToPreference(list, back, top, false));
         return true;
+    }
+
+    /** The main page's row for a page: its category, or the tiles in the grid. */
+    private String homeRowKey(SettingsMenuPreference menu) {
+        return gridShown() ? CategoryGrid.KEY : menu == null ? null : menu.getKey();
+    }
+
+    /** Keeps where [section]'s row sits on the main page, so Back shows the page as it was left. */
+    private void rememberRow(Section section) {
+        leftFrom = null;
+        ListView list = pageList();
+        String key = homeRowKey(home.sectionMenus.get(section));
+        if (twoPanes() || list == null || list.getAdapter() == null || key == null) return;
+        int first = list.getFirstVisiblePosition();
+        for (int index = 0; index < list.getChildCount(); index++) {
+            if (first + index >= list.getAdapter().getCount()) return;
+            Object item = list.getAdapter().getItem(first + index);
+            if (!(item instanceof Preference) || !key.equals(((Preference) item).getKey())) continue;
+            leftFrom = section;
+            leftTop = list.getChildAt(index).getTop() - list.getPaddingTop();
+            return;
+        }
     }
 
     private void leavePage() {

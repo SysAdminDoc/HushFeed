@@ -508,6 +508,41 @@ public class SettingsViewToggleTest {
         assertEquals("the open page's chip is cut off", current.getWidth(), seen.width());
     }
 
+    /** Back used to scroll the main page until the category that was open sat at its very top. */
+    @Test public void backFindsTheMainPageWhereItWasLeft() {
+        openHome();
+        for (int scrolled : new int[] {0, 5}) {
+            list().setSelectionFromTop(scrolled, 0);
+            layoutPage();
+            int first = list().getFirstVisiblePosition();
+            SettingsMenuPreference lowest = null;
+            for (SettingsMenuPreference row : pages()) {
+                int at = position(row);
+                if (at > first && at < list().getLastVisiblePosition()) lowest = row;
+            }
+            assertNotNull("no category in view under the first row", lowest);
+            int top = list().getChildAt(position(lowest) - first).getTop();
+            assertTrue("the category is at the very top already", top > dp(48));
+            tap(lowest);
+            assertTrue("no page opened", page.closePage());
+            layoutPage();
+            View back = list().getChildAt(position(lowest) - list().getFirstVisiblePosition());
+            assertNotNull("the category is out of view", back);
+            assertEquals("the main page moved", top, back.getTop());
+        }
+    }
+
+    @Test public void backFromAPageAChipLedToShowsThatPagesCategory() {
+        openHome();
+        tap(pages().get(0));
+        page.selectSection(TikTokPreferenceFragment.Section.PLAYBACK);
+        layoutPage();
+        assertTrue("no page is open", page.closePage());
+        layoutPage();
+        int at = position(keyed("section_playback"));
+        assertTrue("its category is out of view", at >= list().getFirstVisiblePosition() && at <= list().getLastVisiblePosition());
+    }
+
     private static Object read(Object owner, String name) throws Exception {
         Field field = owner.getClass().getDeclaredField(name);
         field.setAccessible(true);

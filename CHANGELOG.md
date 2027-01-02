@@ -89,6 +89,7 @@ Every Hushfeed release, newest first.
 
 * Shop's strip at the bottom ("Your data and info are protected") is readable again with the see-through or floating bar, and with the bar folded away. Half of its text was hidden behind the bar.
 * With `Pages under the bar` off, Shop and Community stop at the floating bar. Their last rows showed behind its top half, with a white or black line across them just above it.
+* Going back from a page in Hushfeed settings leaves the main page where you had it. It used to scroll until the category you'd opened sat at the very top.
 * A profile opened from a link while TikTok is still starting no longer cuts off the bottom of the bio when a Hushfeed line (follow status, join month, country) shows under the @username.
 * A LIVE's small window no longer opens a bit too wide, with a dark strip beside the picture, on slower phones (#413).
 * A LIVE's small window gets the previous, next, Record and Share buttons on phones where TikTok opens it with a speaker button instead of play and pause. Those phones only had TikTok's own button (#413).

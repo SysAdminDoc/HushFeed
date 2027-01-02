@@ -91,6 +91,20 @@ public class CommentSheetHeightTest {
         }
     }
 
+    /** #791: a landscape video has its own code for going up, with a flag in place of the room beside it. */
+    @Test public void aSheetSizedHereKeepsALandscapeVideoItsOwnSize() {
+        assertTrue("TikTok's height", CommentSheetHeight.growsPastTheSides(true));
+        assertFalse(CommentSheetHeight.growsPastTheSides(false));
+        Settings.COMMENT_SHEET_HEIGHT.save("60");
+        assertFalse(CommentSheetHeight.growsPastTheSides(true));
+        PausedProcess.set(true);
+        try {
+            assertTrue("paused", CommentSheetHeight.growsPastTheSides(true));
+        } finally {
+            PausedProcess.set(false);
+        }
+    }
+
     @Test public void switchedOnEveryModeBecomesTheTallOne() {
         Settings.COMMENTS_FULL_HEIGHT.save(true);
         assertEquals("a mode of 0 never asks for the height, so it becomes one that does",

@@ -445,6 +445,50 @@ internal fun MutableMethod.keepPictureSides(options: MutableClass) {
     )
 }
 
+/**
+ * One step of a landscape video going up over the comments, told by the log each way of showing one
+ * writes (`LX/1V5m;` and `LX/1V5l;->LJFF(FFZLX/0NJn;)V` on 48.4.2, and an older pair without the
+ * options). None of them reads the room to leave beside the video.
+ */
+internal class LandscapeShrinkFingerprint(log: String) : Fingerprint(
+    isStatic = false,
+    returnType = "V",
+    filters = listOf(string(log)),
+    custom = { method, _ ->
+        method.parameterTypes.take(3).map(CharSequence::toString) == listOf("F", "F", "Z") && growsPastSite(method) != null
+    },
+)
+
+internal val landscapeShrinks = listOf("landscape ", "fakelandscape ").map(::LandscapeShrinkFingerprint)
+
+/** The flag's read and the register it's in: the last of the class's own flags before the scale is held to 1. */
+internal fun growsPastSite(step: Method): Pair<Int, Int>? {
+    val instructions = step.implementation?.instructions?.toList() ?: return null
+    val hold = instructions.indices.singleOrNull { index ->
+        instructions[index].opcode == Opcode.INVOKE_STATIC && instructions[index].getReference<MethodReference>()?.let {
+            it.returnType == "F" && it.parameterTypes.map(CharSequence::toString) == listOf("F", "F", "F")
+        } == true
+    } ?: return null
+    val read = (hold - 1 downTo maxOf(0, hold - 6)).firstOrNull {
+        instructions[it].opcode == Opcode.IGET_BOOLEAN &&
+            instructions[it].getReference<FieldReference>()?.definingClass == step.definingClass
+    } ?: return null
+    return read to (instructions[read] as TwoRegisterInstruction).registerA
+}
+
+/** Lets the extension turn the flag off, which holds the video to the size it plays at. */
+internal fun MutableMethod.keepLandscapeSides() {
+    val (read, flag) = growsPastSite(this)
+        ?: throw PatchException("$PATCH: $definingClass->$name no longer holds the video's scale")
+    addInstructions(
+        read + 1,
+        """
+            invoke-static/range { v$flag .. v$flag }, $EXTENSION->growsPastTheSides(Z)Z
+            move-result v$flag
+        """,
+    )
+}
+
 @Suppress("unused")
 val commentSheetHeightPatch = bytecodePatch(
     name = "Open the comments at full height",
@@ -494,6 +538,10 @@ val commentSheetHeightPatch = bytecodePatch(
             println("[$PATCH] The comments don't move the video on this build.")
         } else {
             report.keepPictureSides(mutableClassDefBy(shrinkOptionsSite(report).type))
+            val landscape = landscapeShrinks.flatMap { it.matchAllOrNull().orEmpty() }.map { it.method }
+                .distinctBy { it.definingClass + it.name }
+            if (landscape.isEmpty()) println("[$PATCH] Landscape videos don't go up over the comments on this build.")
+            landscape.forEach { it.keepLandscapeSides() }
         }
 
         // TikTok lays a search icon over the shrunken video while comments are open. At full

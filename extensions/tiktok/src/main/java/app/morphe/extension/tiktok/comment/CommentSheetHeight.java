@@ -215,6 +215,19 @@ public final class CommentSheetHeight {
     }
 
     /**
+     * Injection point, on the flag that lets a landscape video grow past its own size over the
+     * comments (#791). TikTok moves those up in code of their own, which never reads the room to leave
+     * beside the video. With the flag off it holds them to the size they play at. Never throws.
+     */
+    public static boolean growsPastTheSides(boolean grows) {
+        try {
+            return grows && share() <= 0;
+        } catch (Throwable failure) {
+            return grows;
+        }
+    }
+
+    /**
      * Injection point, on the sheet's mode as its sizing reads it. A mode of 0 or below sends the
      * sheet to a fixed height that never asks for the tall one, and TikTok 48.4.2 opens the tall
      * sheet only at exactly 1, so with the switch on, or a height picked, every mode becomes 1.

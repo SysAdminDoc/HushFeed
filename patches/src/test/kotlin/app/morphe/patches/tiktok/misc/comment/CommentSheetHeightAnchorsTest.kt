@@ -386,6 +386,33 @@ class CommentSheetHeightAnchorsTest {
         }
     }
 
+    /** A landscape video goes up in code of its own, with a flag where the portrait one reads a number. */
+    @Test
+    fun `a landscape video above the comments is held to the size it plays at`() {
+        Fixtures.forEachDeclared { apk ->
+            val steps = methodsOf(apk).filter { (classDef, method) -> landscapeShrinks.any { it.takes(method, classDef) } }
+                .map { it.second }.toList()
+            val options = steps.filter { it.parameterTypes.size == 4 }
+            assertEquals("${apk.name}: ${steps.map { it.definingClass }}", 2, options.size)
+            for (step in steps) {
+                val before = step.implementation!!.instructions.toList()
+                val (read, flag) = growsPastSite(step)!!
+                val field = before[read].getReference<FieldReference>()!!
+                val hooked = MutableMethod(step)
+                hooked.keepLandscapeSides()
+                val after = hooked.implementation!!.instructions.toList()
+                assertEquals(field, after[read].getReference<FieldReference>())
+                assertEquals("growsPastTheSides", after[read + 1].getReference<MethodReference>()!!.name)
+                assertEquals(listOf(flag), registersNamed(after[read + 1]))
+                assertEquals(Opcode.MOVE_RESULT, after[read + 2].opcode)
+                assertEquals(flag, (after[read + 2] as OneRegisterInstruction).registerA)
+                assertEquals(before.map { it.opcode.kind() }, (after.take(read + 1) + after.drop(read + 3)).map { it.opcode.kind() })
+                // The flag is asked about, not written: nothing else in the method writes that field.
+                assertTrue(before.none { it.opcode == Opcode.IPUT_BOOLEAN && it.getReference<FieldReference>() == field })
+            }
+        }
+    }
+
     private fun registersNamed(instruction: Instruction): List<Int> = when (instruction) {
         is RegisterRangeInstruction -> (instruction.startRegister until instruction.startRegister + instruction.registerCount).toList()
         is FiveRegisterInstruction -> listOf(

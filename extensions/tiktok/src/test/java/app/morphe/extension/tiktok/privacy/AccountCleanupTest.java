@@ -1181,11 +1181,13 @@ public class AccountCleanupTest {
         assertEquals("Unfollow everyone except the ones you keep", rows.get(7).getTitle().toString());
         assertEquals("Lists everyone you follow so you can pick who to keep, then unfollows the rest one at a time.",
                 rows.get(7).getSummary().toString());
-        // The date range sits first under the heading, above the removals it applies to (#598).
-        int heading = indexOf(privacy, rows.get(0)) - 2;
+        // The date range sits above the removals it applies to (#598).
+        // The export of the lists the removals read comes before both (#863).
+        int heading = indexOf(privacy, rows.get(0)) - 3;
         assertEquals("Clean up your account", privacy.getPreference(heading).getTitle().toString());
-        assertEquals("Date range", privacy.getPreference(heading + 1).getTitle().toString());
-        assertEquals("Everything\n" + GOES_BY, privacy.getPreference(heading + 1).getSummary().toString());
+        assertEquals("Export your account lists", privacy.getPreference(heading + 1).getTitle().toString());
+        assertEquals("Date range", privacy.getPreference(heading + 2).getTitle().toString());
+        assertEquals("Everything\n" + GOES_BY, privacy.getPreference(heading + 2).getSummary().toString());
 
         // A tap starts the countdown, not a dialog.
         AccountCleanup.servicesForTests = new FakeTikTok.Account();

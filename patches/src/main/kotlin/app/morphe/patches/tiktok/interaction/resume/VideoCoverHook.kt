@@ -16,12 +16,17 @@ private const val VIEW = "Lcom/bytedance/lighten/loader/SmartImageView;"
 private const val COVERS = "Lapp/morphe/extension/tiktok/playback/VideoCovers;"
 private const val COMPONENT = "Lcom/ss/android/ugc/feed/platform/cell/component/cover/VideoCoverComponent"
 
-/** The two cover components of the upright feed, and the landscape player's cell, which keeps
- * its own cover and shows it on every video it selects until the first frame (#732). */
-internal val VIDEO_COVER_OWNERS = listOf("$COMPONENT;", "${COMPONENT}Temp;", LANDSCAPE_CELL)
+/** Holds the landscape player's cover instead of the cell once TikTok turns its newer parts on. */
+internal const val LANDSCAPE_PLAYER_PART =
+    "Lcom/ss/android/ugc/aweme/feed/landscape/cell/assem/LandscapeCellPlayerViewAssem;"
+
+/** The two cover components of the upright feed, and the landscape player's cell and its newer
+ * player part, which keep a cover of their own and show it until the first frame (#732). */
+internal val VIDEO_COVER_OWNERS =
+    listOf("$COMPONENT;", "${COMPONENT}Temp;", LANDSCAPE_CELL, LANDSCAPE_PLAYER_PART)
 
 /**
- * All three send the visibility first and the image second. Watch
+ * They all send the visibility first and the image second. Watch
  * the bind, ordinary playback, SurfaceView startup and first-frame hide through the same call.
  */
 internal fun MutableMethod.watchVideoCovers(): Int {

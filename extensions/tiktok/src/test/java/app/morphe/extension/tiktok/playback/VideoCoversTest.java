@@ -85,8 +85,6 @@ public class VideoCoversTest {
             ImageView cover = new ImageView(activity);
             cover.setAlpha(.6f);
             Settings.DELAY_VIDEO_COVERS.save(true);
-            VideoCovers.onVisibility(cover);
-            assertEquals("no delay can run off screen", .6f, cover.getAlpha(), .001f);
             activity.setContentView(cover);
             VideoCovers.onVisibility(cover);
             assertEquals(0f, cover.getAlpha(), .001f);
@@ -125,6 +123,23 @@ public class VideoCoversTest {
             ReflectionHelpers.callInstanceMethod(cover.getViewTreeObserver(), "dispatchOnScrollChanged");
             waitFor(1000);
             assertEquals("the swipe drew the cover", 0f, cover.getAlpha(), 0f);
+            waitFor(300);
+            assertEquals("a slow load lost its fallback", 1f, cover.getAlpha(), 0f);
+        }
+    }
+
+    /** #732: the landscape player shows the next page's cover before the page is in the window. */
+    @Test public void aPageFilledBeforeItsInTheWindowStartsItsWaitOnceItIs() {
+        try (var owner = Robolectric.buildActivity(Activity.class).setup().visible()) {
+            Activity activity = owner.get();
+            Utils.setContext(activity);
+            ImageView cover = new ImageView(activity);
+            Settings.DELAY_VIDEO_COVERS.save(true);
+            VideoCovers.onVisibility(cover);
+            waitFor(5000);
+            activity.setContentView(cover);
+            waitFor(1000);
+            assertEquals("the page came in with its cover", 0f, cover.getAlpha(), 0f);
             waitFor(300);
             assertEquals("a slow load lost its fallback", 1f, cover.getAlpha(), 0f);
         }

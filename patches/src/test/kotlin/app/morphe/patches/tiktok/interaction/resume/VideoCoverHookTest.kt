@@ -44,8 +44,11 @@ class VideoCoverHookTest {
     /** #732: every image the landscape cell shows or hides this way has to be its video cover. */
     @Test fun theLandscapePlayerOnlyReportsItsOwnCover() = Fixtures.forEachDeclared { apk ->
         val container = Fixtures.dexContainer(apk)
-        val cell = container.dexEntryNames.asSequence().flatMap { container.getEntry(it)!!.dexFile.classes }
-            .first { it.type == LANDSCAPE_CELL }
+        val classes = container.dexEntryNames.asSequence().flatMap { container.getEntry(it)!!.dexFile.classes }
+            .filter { it.type == LANDSCAPE_CELL || it.type == LANDSCAPE_PLAYER_PART }.associateBy { it.type }
+        val cell = classes.getValue(LANDSCAPE_CELL)
+        val part = classes.getValue(LANDSCAPE_PLAYER_PART).methods.filter { it.implementation != null }
+        assertEquals("shown and hidden once each", 2, part.sumOf { MutableMethod(it).watchVideoCovers() })
         val images = mutableListOf<String>()
         for (method in cell.methods) {
             val code = method.implementation?.instructions?.toList() ?: continue

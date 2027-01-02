@@ -30,14 +30,13 @@ public final class VideoCovers {
             return;
         }
         cancel(cover);
-        if (!cover.isAttachedToWindow() || cover.getVisibility() != View.VISIBLE || !Settings.DELAY_VIDEO_COVERS.get()
+        if (cover.getVisibility() != View.VISIBLE || !Settings.DELAY_VIDEO_COVERS.get()
                 || cover.getAlpha() == 0f) return;
         Pending show = new Pending(cover);
         pending.put(cover, show);
         cover.addOnAttachStateChangeListener(show);
-        if (!onScreen(cover)) cover.getViewTreeObserver().addOnScrollChangedListener(show);
         cover.setAlpha(0f);
-        if (!cover.postDelayed(show, WAIT_MS)) show.run();
+        if (cover.isAttachedToWindow()) show.start(cover);
     }
 
     private static void cancel(View cover) {
@@ -50,13 +49,14 @@ public final class VideoCovers {
     }
 
     private static boolean onScreen(View cover) {
-        return cover.getGlobalVisibleRect(new Rect());
+        return cover.isAttachedToWindow() && cover.getGlobalVisibleRect(new Rect());
     }
 
     /**
      * The next video is bound while its page is still below the screen, so a wait counted from
      * there ran out before the swipe and the cover slid in with the page (#732). The wait starts
-     * over when the page comes into view, and never ends out of sight.
+     * over when the page comes into view, and never ends out of sight. The landscape player fills
+     * a page before the page is in the window at all, so its wait starts once it's attached.
      */
     private static final class Pending implements Runnable, View.OnAttachStateChangeListener,
             ViewTreeObserver.OnScrollChangedListener {
@@ -69,7 +69,14 @@ public final class VideoCovers {
             alpha = cover.getAlpha();
         }
 
-        @Override public void onViewAttachedToWindow(View view) { }
+        void start(View cover) {
+            if (!onScreen(cover)) cover.getViewTreeObserver().addOnScrollChangedListener(this);
+            if (!cover.postDelayed(this, WAIT_MS)) run();
+        }
+
+        @Override public void onViewAttachedToWindow(View view) {
+            if (pending.get(view) == this && !shown) start(view);
+        }
         @Override public void onViewDetachedFromWindow(View view) {
             if (pending.get(view) == this) cancel(view);
         }

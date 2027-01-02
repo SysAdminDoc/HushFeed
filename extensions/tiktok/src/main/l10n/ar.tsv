@@ -5613,6 +5613,10 @@ Nobody is unfollowed until you pick.	لن تُلغى متابعة أي شخص ق
 Last active %s	آخر نشاط %s
 Last active on profiles	آخر نشاط في الملفات الشخصية
 Under the @username on a profile, show when that person was last active. TikTok only sends this for people who share their activity status with you, and it shows once your inbox has loaded.	يُظهر تحت @اسم المستخدم في الملف الشخصي متى كان الشخص نشطًا آخر مرة. لا يرسل TikTok ذلك إلا للأشخاص الذين يشاركون حالة نشاطهم معك، ويظهر بعد تحميل صندوق الوارد.
-Some saves are missing their caption, details, sound or subtitles	بعض الملفات المحفوظة ينقصها الوصف أو التفاصيل أو الصوت أو الترجمة
+Some of the extras didn't save	لم تُحفظ بعض الإضافات
 Saved one post	تم حفظ منشور واحد
 Saved %1$s posts	المنشورات المحفوظة: %1$s
+Saved %1$s posts|zero	المنشورات المحفوظة: %1$s
+Saved %1$s posts|two	المنشورات المحفوظة: %1$s
+Saved %1$s posts|few	المنشورات المحفوظة: %1$s
+Saved %1$s posts|many	المنشورات المحفوظة: %1$s

@@ -224,7 +224,7 @@ public class MutedDashSaveTest {
 
             Settings.DOWNLOAD_SUBTITLES.save(true);
             assertEquals(BatchSave.Result.SAVED, BatchSave.saveOne(RuntimeEnvironment.getApplication(), post, last));
-            assertEquals("Saved 2\nSome saves are missing their caption, details, sound or subtitles",
+            assertEquals("Saved 2\nSome of the extras didn't save",
                     BatchSave.withMissing("Saved 2"));
             BatchSave.startCounting();
             assertEquals("Saved 3", BatchSave.withMissing("Saved 3"));

@@ -226,7 +226,7 @@ final class BatchSave {
     /** {@code said}, with a line more when a post landed without something its switches asked for. */
     static String withMissing(String said) {
         return Boolean.TRUE.equals(MISSING.get())
-                ? said + "\n" + L10n.t("Some saves are missing their caption, details, sound or subtitles") : said;
+                ? said + "\n" + L10n.t("Some of the extras didn't save") : said;
     }
 
     /** The real saver: a photo post's photos, or the video. */

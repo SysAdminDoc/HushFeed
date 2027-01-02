@@ -158,8 +158,7 @@ val resumeVideoAfterScrollPatch = bytecodePatch(
             )
         }
 
-        val covers = "Lcom/ss/android/ugc/feed/platform/cell/component/cover/VideoCoverComponent"
-        val coverWrites = listOf("$covers;", "${covers}Temp;").mapNotNull { classDefByOrNull(it) }
+        val coverWrites = VIDEO_COVER_OWNERS.mapNotNull { classDefByOrNull(it) }
             .flatMap { mutableClassDefBy(it).methods }
             .sumOf { it.watchVideoCovers() }
         if (coverWrites > 0) {

@@ -2044,6 +2044,9 @@ public class Settings extends BaseSettings {
             new BooleanSetting("hide_following_story_count", FALSE);
     /** The LIVE and stories row across the top of the Following tab and its count pill (#262). */
     public static final BooleanSetting HIDE_FOLLOWING_LIVE_ROW = new BooleanSetting("hide_following_live_row", FALSE);
+    /** That row opens only for a tap or a pull, never by itself after a load or refresh (#732). */
+    public static final BooleanSetting KEEP_FOLLOWING_ROW_CLOSED =
+            new BooleanSetting("keep_following_row_closed", FALSE);
     /**
      * The Stories pill under the Following tab drawn as glass, with the video behind it blurred
      * on Android 12 and newer, in place of TikTok's flat gray (#409). Read on each layout.

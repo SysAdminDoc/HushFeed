@@ -4,6 +4,7 @@
  */
 package app.morphe.extension.tiktok.feed;
 
+import android.os.SystemClock;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewTreeObserver;
@@ -30,6 +31,14 @@ public final class FeedOverlayControls {
     private static final int MAX_FEED_COMPONENT_NAMES = 40;
     private static final Set<String> FEED_COMPONENT_NAMES =
             Collections.newSetFromMap(new ConcurrentHashMap<>());
+    /** What TikTok calls the Following row opening with nobody touching it. */
+    private static final String OPENS_BY_ITSELF = "auto";
+    /** TikTok hides the Stories button in the same pass it opens the row in. */
+    private static final long SAME_PASS_MS = 250;
+    /** The row somebody opened by hand and hasn't folded since. Main thread only, like the rest. */
+    private static WeakReference<Object> skylightOpened = new WeakReference<>(null);
+    private static WeakReference<Object> skylightRefused = new WeakReference<>(null);
+    private static long skylightRefusedAt;
 
     public static void bindFullscreen(View view) {
         VideoOverlayHider.noteControl(view);
@@ -108,12 +117,49 @@ public final class FeedOverlayControls {
     /**
      * Whether the Following tab's LIVE and stories row may open (#262). Asked with TikTok's own
      * isShow at the top of the row's toggle, so false is the fold TikTok does when the row has
-     * nothing in it, and with the switch off TikTok's answer comes back untouched.
+     * nothing in it, and with the switches off TikTok's answer comes back untouched. {@code how}
+     * is what opened it: "auto" when TikTok did it by itself after a load or a refresh, else a tap
+     * or a pull. Keep it closed refuses only the first kind, and only until the row was opened by
+     * hand: one that's open stays open through a refresh (#732).
      */
-    public static boolean skylightShown(boolean show) {
+    public static boolean skylightShown(Object row, boolean show, String how) {
         boolean hide = Settings.HIDE_FOLLOWING_LIVE_ROW.get();
         if (show) HookStatus.bound("following live row", hide ? "row kept folded" : "row left");
-        return show && !hide;
+        if (!show || hide) {
+            if (skylightOpened.get() == row) skylightOpened = new WeakReference<>(null);
+            return false;
+        }
+        if (!OPENS_BY_ITSELF.equals(how)) {
+            skylightOpened = new WeakReference<>(row);
+            skylightRefused = new WeakReference<>(null);
+            return true;
+        }
+        if (!Settings.KEEP_FOLLOWING_ROW_CLOSED.get() || skylightOpened.get() == row) return true;
+        HookStatus.bound("following row opening", "kept closed");
+        skylightRefused = new WeakReference<>(row);
+        skylightRefusedAt = SystemClock.uptimeMillis();
+        showSkylightPill(row, 1, 0);
+        return false;
+    }
+
+    /**
+     * Whether the Stories button over a folded row shows. TikTok hides it right after it opens the
+     * row, so when that opening was just refused the button stays, or there would be nothing left
+     * to open the row with. Every other answer goes back as it came.
+     */
+    public static boolean skylightPillShown(Object row, boolean show) {
+        if (show || row == null || skylightRefused.get() != row) return show;
+        skylightRefused = new WeakReference<>(null);
+        return SystemClock.uptimeMillis() - skylightRefusedAt <= SAME_PASS_MS;
+    }
+
+    /**
+     * Shows the Stories button over a folded row. The patch replaces this body with the row's own
+     * call for it. {@code yes} is always 1 and {@code no} always 0: the patched body passes them
+     * on, since the compiled stub may have no register of its own.
+     */
+    @SuppressWarnings("unused")
+    static void showSkylightPill(Object row, int yes, int no) {
     }
 
     /**

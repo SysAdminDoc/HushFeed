@@ -975,6 +975,14 @@ public final class InterfacePreferenceCategory extends ConditionalPreferenceCate
                         "Hide the row of LIVE and story circles across the top of the Following feed, and the pill that counts them. For You is left as it is.",
                         Settings.HIDE_FOLLOWING_LIVE_ROW
                 ));
+                if (SettingsStatus.followingRowClosedEnabled) {
+                    addPreference(new TogglePreference(
+                            context,
+                            "Keep the story row closed on Following",
+                            "The row of LIVE and story circles across the top of the Following feed no longer opens by itself. Tap the Stories button there to open it.",
+                            Settings.KEEP_FOLLOWING_ROW_CLOSED
+                    ));
+                }
                 addPreference(new TogglePreference(context, "Hide the story count on Following",
                         "Hide just the story count at the top of the Following feed. The circles stay visible.",
                         Settings.HIDE_FOLLOWING_STORY_COUNT));

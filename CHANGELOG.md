@@ -79,6 +79,7 @@ Every Hushfeed release, newest first.
 * New `Fading blur at the top and bottom` switch under `Interface`: the video is blurred behind the clock, the top tabs and the bottom bar, and the blur melts into the clear picture instead of stopping at a line. It goes best with `See-through status bar` and a see-through bottom bar. Needs Android 12 or newer (#881).
 * New `Show who liked a video` patch. TikTok tells you once, in your notifications, that someone liked a video you posted or reposted. Turn on `Show who liked a video on it` in Hushfeed settings > Inbox and their names stay on that video, in a "Liked by" line above the creator's name. Tap it for the whole list, and tap a name to open that profile. The names are kept on your phone only, and `Clear the kept likes` forgets them (#879).
 * The website for shared links can have a path after its name, like example.com/tiktok.com. The path used to be dropped, so links to a front end that lives under one went to the wrong page (#882).
+* `Keep the story row closed on Following` in Hushfeed settings > Feed screen stops the row of LIVE and story circles from opening by itself each time Following loads. The Stories button stays at the top, and a tap opens the row. Off by default (#732).
 
 ### Bug Fixes
 

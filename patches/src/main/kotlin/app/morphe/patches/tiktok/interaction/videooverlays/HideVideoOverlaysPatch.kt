@@ -389,7 +389,22 @@ val hideVideoOverlaysPatch = bytecodePatch(
         // The Following row folds through the same toggle TikTok uses when it has nothing to
         // show, and VideoOverlayHider hides its container in case the row was already open.
         if (skylightToggle != null) {
+            // Read before the hook goes in, and hooked with it: a row kept closed needs its button.
+            val pill = skylightPillCall(skylightToggle)
+            if (pill == null && packageMetadata.versionName in declaredVersions()) {
+                throw PatchException("$PATCH_NAME: no single call shows the Following row's Stories button.")
+            }
             skylightToggle.keepFollowingSkylightFolded(PATCH_NAME)
+            if (pill != null) {
+                mutableClassDefBy(SKYLIGHT_VIEW_MODEL).methods.single { it.name == pill.name && it.parameterTypes == listOf("Z", "Z") }
+                    .keepSkylightPill()
+                mutableClassDefBy("Lapp/morphe/extension/tiktok/feed/FeedOverlayControls;").methods.single { it.name == "showSkylightPill" }
+                    .callSkylightPill(pill)
+                status.addInstruction(
+                    0,
+                    "invoke-static {}, Lapp/morphe/extension/tiktok/settings/SettingsStatus;->enableFollowingRowClosed()V",
+                )
+            }
             status.addInstruction(
                 0,
                 "invoke-static {}, Lapp/morphe/extension/tiktok/settings/SettingsStatus;->enableFollowingSkylight()V",

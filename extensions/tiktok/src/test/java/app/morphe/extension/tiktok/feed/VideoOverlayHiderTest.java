@@ -994,8 +994,8 @@ public class VideoOverlayHiderTest {
             assertEquals("the count stayed on Following", View.GONE, pill.getVisibility());
             assertEquals(View.VISIBLE, row.getVisibility());
             assertEquals(View.VISIBLE, liveButton.getVisibility());
-            assertTrue(FeedOverlayControls.skylightShown(true));
-            assertFalse(FeedOverlayControls.skylightShown(false));
+            assertTrue(FeedOverlayControls.skylightShown(null, true, "auto"));
+            assertFalse(FeedOverlayControls.skylightShown(null, false, "auto"));
 
             pill.setVisibility(View.VISIBLE);
             VideoOverlayHider.applyTo(activity);

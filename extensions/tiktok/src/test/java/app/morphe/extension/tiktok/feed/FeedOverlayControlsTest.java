@@ -167,21 +167,56 @@ public class FeedOverlayControlsTest {
     }
 
     /**
+     * Issue #732: kept closed, the row refuses only TikTok's own opening and keeps the Stories
+     * button TikTok hides right after it. A tap opens it, it stays open through a refresh, and
+     * folding it starts over.
+     */
+    @Test public void aFollowingRowKeptClosedOpensOnlyByHand() {
+        Object row = new Object();
+        try {
+            assertEquals(Boolean.FALSE, Settings.KEEP_FOLLOWING_ROW_CLOSED.defaultValue);
+            assertTrue(FeedOverlayControls.skylightShown(row, true, "auto"));
+            assertFalse("the button TikTok hides came back with the switch off",
+                    FeedOverlayControls.skylightPillShown(row, false));
+
+            Settings.KEEP_FOLLOWING_ROW_CLOSED.save(true);
+            assertFalse(FeedOverlayControls.skylightShown(row, true, "auto"));
+            assertFalse("another row's button stayed", FeedOverlayControls.skylightPillShown(new Object(), false));
+            assertTrue("no button left to open the row with", FeedOverlayControls.skylightPillShown(row, false));
+            assertFalse("a later hide was refused too", FeedOverlayControls.skylightPillShown(row, false));
+
+            assertTrue(FeedOverlayControls.skylightShown(row, true, "click"));
+            assertFalse("the button stayed over an open row", FeedOverlayControls.skylightPillShown(row, false));
+            assertTrue("a refresh closed the open row", FeedOverlayControls.skylightShown(row, true, "auto"));
+            assertFalse(FeedOverlayControls.skylightShown(row, false, "unknown"));
+            assertFalse("it opened by itself after a fold", FeedOverlayControls.skylightShown(row, true, "auto"));
+
+            PausedProcess.set(true);
+            assertTrue(FeedOverlayControls.skylightShown(row, true, "auto"));
+        } finally {
+            PausedProcess.set(false);
+            HookStatus.clear();
+            Settings.KEEP_FOLLOWING_ROW_CLOSED.resetToDefault();
+        }
+    }
+
+    /**
      * Issue #262: the Following tab's LIVE row is kept folded only by its own switch. A fold
      * TikTok asked for stays a fold, and Pause hands TikTok's answer back.
      */
     @Test public void theFollowingLiveRowIsFoldedOnlyByItsOwnSwitchAndHonoursPause() {
+        Object row = new Object();
         try {
             assertEquals(Boolean.FALSE, Settings.HIDE_FOLLOWING_LIVE_ROW.defaultValue);
             Settings.HIDE_FOOTNOTES.save(true);
-            assertTrue("another overlay switch folded the row", FeedOverlayControls.skylightShown(true));
-            assertFalse(FeedOverlayControls.skylightShown(false));
+            assertTrue("another overlay switch folded the row", FeedOverlayControls.skylightShown(row, true, "auto"));
+            assertFalse(FeedOverlayControls.skylightShown(row, false, "auto"));
             Settings.HIDE_FOOTNOTES.save(false);
             Settings.HIDE_FOLLOWING_LIVE_ROW.save(true);
-            assertFalse(FeedOverlayControls.skylightShown(true));
-            assertFalse(FeedOverlayControls.skylightShown(false));
+            assertFalse(FeedOverlayControls.skylightShown(row, true, "auto"));
+            assertFalse(FeedOverlayControls.skylightShown(row, false, "auto"));
             PausedProcess.set(true);
-            assertTrue("a paused Hushfeed still folded the row", FeedOverlayControls.skylightShown(true));
+            assertTrue("a paused Hushfeed still folded the row", FeedOverlayControls.skylightShown(row, true, "auto"));
             PausedProcess.set(false);
             assertTrue(String.join(" ", HookStatus.report()).contains("following live row"));
         } finally {

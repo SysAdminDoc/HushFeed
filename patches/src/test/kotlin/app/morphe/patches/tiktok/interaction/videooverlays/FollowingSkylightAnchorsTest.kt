@@ -69,11 +69,56 @@ class FollowingSkylightAnchorsTest {
             val call = after[0].getReference<MethodReference>()!!
             assertEquals(CONTROLS, call.definingClass)
             assertEquals("skylightShown", call.name)
-            assertEquals(listOf("Z"), call.parameterTypes.map(CharSequence::toString))
+            assertEquals(
+                listOf("Ljava/lang/Object;", "Z", "Ljava/lang/String;"),
+                call.parameterTypes.map(CharSequence::toString),
+            )
             assertEquals("Z", call.returnType)
-            assertEquals(isShow, (after[0] as FiveRegisterInstruction).registerC)
+            assertEquals(isShow - 1, (after[0] as FiveRegisterInstruction).registerC)
+            assertEquals(isShow, (after[0] as FiveRegisterInstruction).registerD)
+            assertEquals(isShow + 1, (after[0] as FiveRegisterInstruction).registerE)
             assertEquals(isShow, (after[1] as OneRegisterInstruction).registerA)
             assertEquals(before.map { it.opcode }, after.drop(2).map { it.opcode })
+        }
+    }
+
+    @Test
+    fun `the row's Stories button is one call the toggle makes and both ends of it take the hooks`() {
+        Fixtures.forEachDeclared { apk ->
+            val version = Fixtures.versionOf(apk)
+            val toggle = methodsOf(apk) { _, method -> isSkylightToggle(method) && logsIsShow(method) }.single().second
+            val pill = skylightPillCall(toggle) ?: throw AssertionError("$version: no single call for the button")
+            val native = methodsOf(apk) { classDef, method ->
+                classDef.type == SKYLIGHT_VIEW_MODEL && method.name == pill.name &&
+                    method.parameterTypes.map(CharSequence::toString) == listOf("Z", "Z")
+            }.single().second
+            val before = native.implementation!!.instructions.toList()
+            val show = native.implementation!!.registerCount - 2
+
+            val hooked = MutableMethod(native)
+            hooked.keepSkylightPill()
+            val after = hooked.implementation!!.instructions.toList()
+            assertEquals("skylightPillShown", after[0].getReference<MethodReference>()!!.name)
+            assertEquals(show - 1, (after[0] as FiveRegisterInstruction).registerC)
+            assertEquals(show, (after[0] as FiveRegisterInstruction).registerD)
+            assertEquals(show, (after[1] as OneRegisterInstruction).registerA)
+            assertEquals(before.map { it.opcode }, after.drop(2).map { it.opcode })
+
+            val stub = MutableMethod(
+                ImmutableMethod(
+                    CONTROLS, "showSkylightPill",
+                    listOf("Ljava/lang/Object;", "I", "I").map { ImmutableMethodParameter(it, null, null) }, "V",
+                    AccessFlags.STATIC.value, null, null,
+                    ImmutableMethodImplementation(3, listOf(ImmutableInstruction10x(Opcode.RETURN_VOID)), null, null),
+                ),
+            )
+            stub.callSkylightPill(pill)
+            val body = stub.implementation!!.instructions.toList()
+            assertEquals(
+                listOf(Opcode.CHECK_CAST, Opcode.CONST_4, Opcode.CONST_4, Opcode.INVOKE_VIRTUAL, Opcode.RETURN_VOID),
+                body.map { it.opcode },
+            )
+            assertEquals(pill.name, body[3].getReference<MethodReference>()!!.name)
         }
     }
 

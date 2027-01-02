@@ -1243,6 +1243,13 @@ public class SettingsStatus {
         followingSkylightEnabled = true;
     }
 
+    /** It also found the call for that row's Stories button, which a row kept closed needs (#732). */
+    public static boolean followingRowClosedEnabled = false;
+
+    public static void enableFollowingRowClosed() {
+        followingRowClosedEnabled = true;
+    }
+
     /** Hide video overlays found the story rows' All button and Create circle and hooked them (#308, #309). */
     public static boolean storyRowButtonsEnabled = false;
 

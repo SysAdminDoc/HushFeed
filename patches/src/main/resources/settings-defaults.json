@@ -752,6 +752,7 @@
       "hide_may_know_tag",
       "hide_pause_icon",
       "hide_following_live_row",
+      "keep_following_row_closed",
       "glass_feed_tabs",
       "glass_stories_pill",
       "hide_following_all_button",
@@ -5453,6 +5454,12 @@
       "key": "keep_favorites_tab",
       "type": "boolean",
       "default": true
+    },
+    "keep_following_row_closed": {
+      "field": "KEEP_FOLLOWING_ROW_CLOSED",
+      "key": "keep_following_row_closed",
+      "type": "boolean",
+      "default": false
     },
     "keep_for_you_list": {
       "field": "KEEP_FOR_YOU_LIST",

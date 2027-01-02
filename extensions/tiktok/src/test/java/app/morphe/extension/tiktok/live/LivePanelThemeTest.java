@@ -2395,7 +2395,7 @@ public class LivePanelThemeTest {
         Settings.DARK_LIVE_PANELS.save(true);
         java.lang.ref.WeakReference<Object> panel = darkenPanelItsRoomHolds();
         // The tries settle makes for a panel with no views yet.
-        shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofSeconds(1));
+        shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofSeconds(4));
         for (int attempt = 0; attempt < 20 && panel.get() != null; attempt++) {
             System.gc();
             System.runFinalization();
@@ -2531,6 +2531,30 @@ public class LivePanelThemeTest {
                 textColor(LivePanelTheme.darkLivePanel(hourly, tiktok).getContext()));
         LayoutInflater day = LayoutInflater.from(light);
         assertSame("light mode", day, LivePanelTheme.darkLivePanel(daily, day));
+    }
+
+    /**
+     * On a tablet the ranking stands in a window wider than it, and the first one opened can take
+     * more than half a second to get its view. Its sheet still goes black.
+     */
+    @Test public void aSlowRankingNarrowerThanItsWindowStillGetsItsBlackSheet() {
+        Settings.DARK_LIVE_PANELS.save(true);
+        FrameLayout root = new FrameLayout(dark);
+        android.widget.LinearLayout sheet = new android.widget.LinearLayout(dark);
+        RankListDialog daily = ranking(root, sheet);
+        sheet.setLayoutParams(new FrameLayout.LayoutParams(600, ViewGroup.LayoutParams.MATCH_PARENT));
+        root.measure(View.MeasureSpec.makeMeasureSpec(1000, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(800, View.MeasureSpec.EXACTLY));
+        root.layout(0, 0, 1000, 800);
+        assertSame("found by the panel's width", sheet, LivePanelTheme.sheet(daily, root));
+
+        daily.view = null;
+        LivePanelTheme.settle(daily);
+        shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofSeconds(1));
+        daily.view = root;
+        shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofSeconds(1));
+        assertEquals(LivePanelTheme.SHEET_FILL,
+                ((GradientDrawable) sheet.getBackground()).getColor().getDefaultColor());
     }
 
     @Test public void theDailyRankingGoesDarkEvenWhenTikTokHasNoOverlayForIt() {

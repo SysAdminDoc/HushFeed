@@ -201,7 +201,12 @@ public final class LivePanelTheme {
     /** The wide panels' white sheets, kept so a sheet is known again once its fill went dark. */
     private static final Map<View, Boolean> WIDE_SHEETS = Collections.synchronizedMap(new WeakHashMap<>());
     private static final int LIGHT_NAVIGATION_BAR_FLAG = 0x10;
-    private static final int SETTLE_TRIES = 5;
+    /**
+     * How many times a panel's window or view is looked for. Three seconds: the first panel opened
+     * after TikTok starts can take far longer than the next ones, and it stayed white when half a
+     * second wasn't enough.
+     */
+    private static final int SETTLE_TRIES = 30;
     private static final long SETTLE_DELAY_MS = 100;
     /**
      * How many times the long-press menu is looked for on screen, SETTLE_DELAY_MS apart: the room
@@ -363,6 +368,8 @@ public final class LivePanelTheme {
             if (root == null) {
                 if (attempt < SETTLE_TRIES) {
                     new Handler(Looper.getMainLooper()).postDelayed(() -> settle(panel, attempt + 1), SETTLE_DELAY_MS);
+                } else {
+                    Logger.printDebug(() -> "No window or view to darken for " + panel.getClass().getName());
                 }
                 return;
             }
@@ -706,7 +713,7 @@ public final class LivePanelTheme {
         if (own != null || root == null || root.getWidth() <= 0 || !wideSheetPanel(panel)) {
             return own;
         }
-        return wideSheet(root, root.getWidth(), 0);
+        return wideSheet(root, panelWidth(root), 0);
     }
 
     private static boolean wideSheetPanel(Object panel) {
@@ -731,7 +738,7 @@ public final class LivePanelTheme {
     }
 
     /**
-     * The outermost shown view with a light solid fill as wide as the window, or the one found
+     * The outermost shown view with a light solid fill as wide as the panel, or the one found
      * before, whose fill has gone dark since (Login2, 2026-11-13: the sheet under the Request
      * button is a #FFFFFF shape the page's own views sit on).
      */
@@ -1737,6 +1744,8 @@ public final class LivePanelTheme {
             if (!(view instanceof View)) {
                 if (attempt < SETTLE_TRIES) {
                     new Handler(Looper.getMainLooper()).postDelayed(() -> inkPage(page, attempt + 1), SETTLE_DELAY_MS);
+                } else {
+                    Logger.printDebug(() -> "No view to light the ink of for " + page.getClass().getName());
                 }
                 return;
             }

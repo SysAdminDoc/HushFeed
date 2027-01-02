@@ -132,6 +132,7 @@ Every Hushfeed release, newest first.
 * `My name on this phone` shows on an account that never set a display name. TikTok put its "+ Add name" button there and drew no name at all, so only the username changed (#814).
 * Captions kept in Clear display stay in the lower part of the screen when the phone is sideways. Their spot and `Caption height in Clear display` were measured for an upright screen, so a small lift there put the line in the middle of a sideways one (#732).
 * With `Clear display` on in the landscape player, the name, caption and buttons stay hidden as you swipe. They used to show for about a second on every new video (#732).
+* `Dark LIVE panels` waits longer for a panel that's slow to open, like the first ranking after TikTok starts, so it doesn't stay white. On a tablet it also finds a ranking or guest sheet that's narrower than the screen (#159).
 
 ### Performance Improvements
 

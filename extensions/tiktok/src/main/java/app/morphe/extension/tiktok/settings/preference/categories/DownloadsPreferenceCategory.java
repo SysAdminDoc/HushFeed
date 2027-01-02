@@ -227,7 +227,7 @@ public class DownloadsPreferenceCategory extends ConditionalPreferenceCategory {
                     "Adds Save sound next to Download when you share a video, so you can save just its sound. It uses the format picked under Sound format, and on Android 10 and later it lands in Music under the same folder name as your videos.",
                     Settings.SAVE_SOUND_BUTTON));
             addPreference(new TogglePreference(context, "Save episodes button in the share sheet",
-                    "Adds Save episodes when you share an episode of a mini drama. It lists the drama's episodes so you can pick several and save them in one go. An episode you haven't unlocked saves only its preview.",
+                    "Adds Save episodes when you share an episode of a mini drama. It lists the drama's episodes so you can pick several and save them in one go. An episode you haven't unlocked saves only its preview. In TikTok's own episode list, hold an episode to start picking there.",
                     Settings.SAVE_EPISODES_BUTTON));
             addPreference(new TogglePreference(context, "Show download progress",
                     "Show a progress bar while a video saves.", Settings.DOWNLOAD_PROGRESS));

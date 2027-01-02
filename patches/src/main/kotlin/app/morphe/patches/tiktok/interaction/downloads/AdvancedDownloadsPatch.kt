@@ -452,6 +452,9 @@ val advancedDownloadsPatch = bytecodePatch(
         CollectionGridHolderBindFingerprint.method.hookGridPickFromField { classDefByOrNull(it)?.superclass }
         val playlist = if (declared) PlaylistRowFingerprint.method else PlaylistRowFingerprint.methodOrNull
         playlist?.hookPlaylistPick { classDefByOrNull(it)?.superclass }
+        // A mini drama's own episode list: holding a square there picks episodes to save (#463).
+        val square = if (declared) EpisodeSquareBindFingerprint.method else EpisodeSquareBindFingerprint.methodOrNull
+        square?.hookEpisodeSquare({ classDefByOrNull(it)?.superclass }) { classDefByOrNull(it) }
         // Export on someone's Followers and Following lists, read from the rows TikTok loaded (#549).
         hookFollowListExport()
 

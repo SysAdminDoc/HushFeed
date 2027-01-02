@@ -645,7 +645,7 @@ public final class GridPicker {
         if (shown != null && shown.getParent() instanceof ViewGroup) ((ViewGroup) shown.getParent()).removeView(shown);
     }
 
-    private static Activity activityOf(View view) {
+    static Activity activityOf(View view) {
         Context context = view.getContext();
         while (context instanceof android.content.ContextWrapper) {
             if (context instanceof Activity) return (Activity) context;

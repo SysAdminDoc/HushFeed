@@ -2734,6 +2734,15 @@
           "values": null
         },
         {
+          "key": "comment_times",
+          "title": "Default: comment times",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
           "key": "comment_plain_mentions",
           "title": "Default: comment plain mentions",
           "description": null,
@@ -5024,8 +5033,26 @@
           "values": null
         },
         {
+          "key": "rule_ends",
+          "title": "Default: rule ends",
+          "description": null,
+          "required": false,
+          "type": "kotlin.String",
+          "default": "",
+          "values": null
+        },
+        {
           "key": "blocked_words_in_stickers",
           "title": "Default: blocked words in stickers",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "blocked_words_in_searches",
+          "title": "Default: blocked words in searches",
           "description": null,
           "required": false,
           "type": "kotlin.Boolean",
@@ -5143,6 +5170,15 @@
         {
           "key": "min_account_age_days",
           "title": "Default: min account age days",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Int",
+          "default": 0,
+          "values": null
+        },
+        {
+          "key": "new_post_grace_hours",
+          "title": "Default: new post grace hours",
           "description": null,
           "required": false,
           "type": "kotlin.Int",
@@ -8458,7 +8494,7 @@
     },
     {
       "name": "Hide profile shortcuts",
-      "description": "Hides the shortcuts you pick from the row under a profile's bio, like TikTok Studio or Your orders, and the profile tabs you pick, like Reposts or Liked videos, with the tabs that stay in your order. It can hide the Thoughts bubble, the Add bio, Add college and post idea prompts and the tip bubbles on your own profile, plus Balance and the TikTok Minis icons in your profile's menu, and close the Get Coins page and coin package sheets as they open. It can also turn Thoughts on for accounts TikTok left out. Starts off. Turn it on in Hushfeed settings > App, then restart TikTok.",
+      "description": "Hides the shortcuts you pick from the row under a profile's bio, like TikTok Studio or Your orders, and the profile tabs you pick, like Reposts or Liked videos, with the tabs that stay in your order. It can hide the Thoughts bubble, the Add bio, Add college and post idea prompts and the tip bubbles on your own profile, plus the rows you pick in your profile's menu, like Balance or TikTok Studio, and close the Get Coins page and coin package sheets as they open. It can also turn Thoughts on for accounts TikTok left out. Starts off. Turn it on in Hushfeed settings > App, then restart TikTok.",
       "category": "Feed",
       "use": true,
       "dependencies": [
@@ -8515,6 +8551,195 @@
         {
           "key": "hide_profile_menu_minis_icons",
           "title": "Default: hide profile menu minis icons",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "hide_profile_menu_studio",
+          "title": "Default: hide profile menu studio",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "hide_profile_menu_activity",
+          "title": "Default: hide profile menu activity",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "hide_profile_menu_offline",
+          "title": "Default: hide profile menu offline",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "hide_profile_menu_qr_code",
+          "title": "Default: hide profile menu qr code",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "hide_profile_menu_watch_history",
+          "title": "Default: hide profile menu watch history",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "hide_profile_menu_minis",
+          "title": "Default: hide profile menu minis",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "hide_profile_menu_orders",
+          "title": "Default: hide profile menu orders",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "hide_profile_menu_shop",
+          "title": "Default: hide profile menu shop",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "hide_profile_menu_seller",
+          "title": "Default: hide profile menu seller",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "hide_profile_menu_showcase",
+          "title": "Default: hide profile menu showcase",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "hide_profile_menu_business",
+          "title": "Default: hide profile menu business",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "hide_profile_menu_promote",
+          "title": "Default: hide profile menu promote",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "hide_profile_menu_leads",
+          "title": "Default: hide profile menu leads",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "hide_profile_menu_go",
+          "title": "Default: hide profile menu go",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "hide_profile_menu_live",
+          "title": "Default: hide profile menu live",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "hide_profile_menu_supporting",
+          "title": "Default: hide profile menu supporting",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "hide_profile_menu_music",
+          "title": "Default: hide profile menu music",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "hide_profile_menu_purchases",
+          "title": "Default: hide profile menu purchases",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "hide_profile_menu_bulletin",
+          "title": "Default: hide profile menu bulletin",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "hide_profile_menu_credits",
+          "title": "Default: hide profile menu credits",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "hide_profile_menu_transparency",
+          "title": "Default: hide profile menu transparency",
           "description": null,
           "required": false,
           "type": "kotlin.Boolean",
@@ -9149,6 +9374,15 @@
           "values": null
         },
         {
+          "key": "keep_following_row_closed",
+          "title": "Default: keep following row closed",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
           "key": "glass_feed_tabs",
           "title": "Default: glass feed tabs",
           "description": null,
@@ -9592,6 +9826,24 @@
         {
           "key": "status_bar_shade",
           "title": "Default: status bar shade",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "fading_blur",
+          "title": "Default: fading blur",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "keep_whole_picture",
+          "title": "Default: keep whole picture",
           "description": null,
           "required": false,
           "type": "kotlin.Boolean",
@@ -12904,6 +13156,24 @@
           "values": null
         },
         {
+          "key": "speed_per_creator",
+          "title": "Default: speed per creator",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "creator_speeds",
+          "title": "Default: creator speeds",
+          "description": null,
+          "required": false,
+          "type": "kotlin.String",
+          "default": "",
+          "values": null
+        },
+        {
           "key": "default_speed_enabled",
           "title": "Default: default speed enabled",
           "description": null,
@@ -15463,6 +15733,15 @@
           "values": null
         },
         {
+          "key": "hide_likes_count",
+          "title": "Default: hide likes count",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
           "key": "hide_followers_tab",
           "title": "Default: hide followers tab",
           "description": null,
@@ -15821,7 +16100,7 @@
     },
     {
       "name": "Skip content warnings",
-      "description": "Plays videos without the warning screen you'd have to tap through first, and can hide the Check sources and Check your sources banners. Starts off. Turn it on in Hushfeed settings > Feed screen.",
+      "description": "Plays videos without the warning screen you'd have to tap through first, and can hide the Check sources and Check your sources banners. TikTok's flashing-lights warning stays unless you skip that one too. Starts off. Turn it on in Hushfeed settings > Feed screen.",
       "category": "Feed",
       "use": true,
       "dependencies": [
@@ -15860,6 +16139,15 @@
         {
           "key": "hide_sensitive_warnings",
           "title": "Default: hide sensitive warnings",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "skip_flashing_lights_warnings",
+          "title": "Default: skip flashing lights warnings",
           "description": null,
           "required": false,
           "type": "kotlin.Boolean",

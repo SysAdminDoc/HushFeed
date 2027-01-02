@@ -3693,7 +3693,6 @@ Views in the last day: %1$s,Tayangan dalam sehari terakhir: %1$s
 "Keep stats of your videos is off, so new counts aren't noted.","Simpan statistik videomu nonaktif, jadi jumlah baru tidak dicatat."
 Video stats cleared,Statistik video dihapus
 Draw videos inside TikTok,Gambar video di dalam TikTok
-"Draws videos inside TikTok instead of on a layer of their own, so a video with no standard version (Dolby Vision, HDR10+) stays at normal brightness too. That takes more work and a little more battery, so turn it off if the feed feels choppy. Needs Play SDR instead of HDR.","Menggambar video di dalam TikTok, bukan di lapisan tersendiri, sehingga video tanpa versi standar (Dolby Vision, HDR10+) juga tetap pada kecerahan normal. Ini butuh kerja lebih dan sedikit lebih banyak baterai, jadi matikan jika feed terasa patah-patah. Perlu Putar SDR, bukan HDR."
 Keep the video below the top tabs,Jaga video di bawah tab atas
 "With Fit the video to the screen on, a video in the main feed starts under TikTok's top tabs instead of behind them, and gets a little smaller when it has to.","Saat Sesuaikan video dengan layar aktif, video di feed utama dimulai di bawah tab atas TikTok, bukan di belakangnya, dan sedikit mengecil bila perlu."
 Remove all notifications,Hapus semua notifikasi
@@ -4570,5 +4569,6 @@ Liked by,Disukai oleh
 People TikTok didn't name: %1$d,Orang yang tidak disebut namanya oleh TikTok: %1$d
 Keep the story row closed on Following,Biarkan baris Story tertutup di Mengikuti
 The row of LIVE and story circles across the top of the Following feed no longer opens by itself. Tap the Stories button there to open it.,Baris lingkaran LIVE dan Story tidak lagi terbuka sendiri. Ketuk tombol Story di bagian atas Mengikuti untuk membukanya.
+"Try this if an HDR video still lights up the screen. TikTok then draws every video itself, which takes more work and a little more battery. Needs Play SDR instead of HDR.","Coba ini jika video HDR masih membuat layar terang. TikTok lalu menggambar setiap video sendiri, yang butuh kerja lebih dan sedikit lebih banyak baterai. Perlu Putar SDR, bukan HDR."
 Ambient light around videos,Cahaya sekitar di sekeliling video
 "Light up the black bars around a video with its own colors, like YouTube does. The light follows the picture and fades out toward the edge of the screen. It works on tall videos too, and it takes the place of the blurred backdrop above. Uses a little more battery.","Menerangi bilah hitam di sekeliling video dengan warnanya sendiri, seperti YouTube. Cahayanya mengikuti gambar dan memudar ke arah tepi layar. Berfungsi juga pada video tegak, dan menggantikan latar buram di atas. Memakai baterai sedikit lebih banyak."

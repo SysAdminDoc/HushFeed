@@ -61,8 +61,14 @@ import org.json.JSONObject;
  * and whoever made the phone. So with the switch on, {@link #videoSurfaceGate} answers both of
  * TikTok's keys for a TextureView. TikTok reads them as its players start, so the answer is
  * settled once for the process and the switch asks for a restart. Every video frame then goes
- * through TikTok's own renderer, so Draw videos inside TikTok, on by default, lets a phone that
- * feels that work keep the video on its own layer and only the gear filter (#698).
+ * through TikTok's own renderer, which a phone feels as lag and heat (#698, #859), so that's Draw
+ * videos inside TikTok, off by default: the video keeps its own layer and only the gear filter.
+ *
+ * <p>That own layer can't be held at SDR on a Galaxy. Told not to make a SurfaceControl of its own
+ * (48.4.2's {@code surfaceview_use_surface_control} answered no), TikTok draws into its
+ * SurfaceView, and a headroom of 1 on that view does reach the layer: SurfaceFlinger then asks for
+ * a ratio of 1.00 in place of 49.26. The S22 on Android 16 still drove its panel 2.4 times
+ * brighter for as long as an HDR layer was on screen (2027-01-01).
  *
  * <p>The decoder itself is left as TikTok sets it up: asking it for SDR output
  * ({@code color-transfer-request}) turned the picture green and pink on a Galaxy S23 Ultra and

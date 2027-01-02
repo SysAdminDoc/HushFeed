@@ -42,7 +42,7 @@ import app.morphe.extension.shared.settings.preference.LogBufferManager;
  * {@code show_author_region} and {@code hide_feed_sidebar_button} would each read "[omitted]".
  *
  * <p>The switches in {@link #HEAVY} are named whenever they're in effect, changed or not. The one
- * behind the best lead on #859's heat is on by default, so no export ever showed it.
+ * behind the best lead on #859's heat was on by default, so no export ever showed it.
  */
 public final class ChangedSettingsReport implements LogBufferManager.ReportSection {
     static final String TITLE = "CHANGED SETTINGS";
@@ -51,7 +51,7 @@ public final class ChangedSettingsReport implements LogBufferManager.ReportSecti
     static final int PER_LINE = 6;
     /** Switches that redraw every video frame in the window, which costs a phone heat and battery. */
     static final List<String> HEAVY = Collections.unmodifiableList(Arrays.asList(
-            "play_sdr_in_window", "grayscale_videos", "see_through_video_in_window"));
+            "play_sdr_in_window_v2", "grayscale_videos", "see_through_video_in_window"));
     /**
      * A choice's value, or a number kept as text: letters, digits and the marks a list of keys, a
      * range or a package name is written with. No spaces, slashes, colons or at signs, so a

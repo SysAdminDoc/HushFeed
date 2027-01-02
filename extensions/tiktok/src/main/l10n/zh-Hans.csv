@@ -3691,7 +3691,6 @@ Views in the last day: %1$s,最近一天的播放量：%1$s
 "Keep stats of your videos is off, so new counts aren't noted.",保留你的视频统计已关闭，所以新的数字不会被记下.
 Video stats cleared,视频统计已清除
 Draw videos inside TikTok,在 TikTok 内绘制视频
-"Draws videos inside TikTok instead of on a layer of their own, so a video with no standard version (Dolby Vision, HDR10+) stays at normal brightness too. That takes more work and a little more battery, so turn it off if the feed feels choppy. Needs Play SDR instead of HDR.",把视频直接绘制在 TikTok 内，而不是单独的图层上，因此没有标准版本的视频 (Dolby Vision、HDR10+) 也保持正常亮度。这需要更多处理，也会稍微多耗一点电，所以如果信息流卡顿，请关闭它。需要播放 SDR 而不是 HDR.
 Keep the video below the top tabs,让视频位于顶部标签下方
 "With Fit the video to the screen on, a video in the main feed starts under TikTok's top tabs instead of behind them, and gets a little smaller when it has to.",开启让视频适合屏幕后，主信息流中的视频会从 TikTok 顶部标签下方开始，而不是被标签遮住，必要时会稍微缩小.
 Remove all notifications,删除所有通知
@@ -4568,5 +4567,6 @@ Liked by,点赞的人
 People TikTok didn't name: %1$d,TikTok 未列出名字的人：%1$d
 Keep the story row closed on Following,让“关注”页的故事栏保持收起
 The row of LIVE and story circles across the top of the Following feed no longer opens by itself. Tap the Stories button there to open it.,LIVE 和故事圆圈那一栏不再自动展开。点按“关注”页顶部的故事按钮即可展开.
+"Try this if an HDR video still lights up the screen. TikTok then draws every video itself, which takes more work and a little more battery. Needs Play SDR instead of HDR.",如果 HDR 视频仍会让屏幕变亮，可以试试这个。之后 TikTok 会自己绘制每个视频，需要更多处理，也会稍微多耗一点电。需要播放 SDR 而不是 HDR.
 Ambient light around videos,视频周围的氛围光
 "Light up the black bars around a video with its own colors, like YouTube does. The light follows the picture and fades out toward the edge of the screen. It works on tall videos too, and it takes the place of the blurred backdrop above. Uses a little more battery.",像 YouTube 那样，用视频自身的颜色照亮它周围的黑边。光线会跟随画面变化，并向屏幕边缘逐渐变暗。竖屏视频也适用，并会取代上面的模糊背景。会多耗一点电.

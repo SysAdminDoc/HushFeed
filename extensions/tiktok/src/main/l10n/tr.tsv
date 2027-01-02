@@ -4260,7 +4260,6 @@ Video stats cleared	Video istatistikleri temizlendi
 # context: Playback page: switch under Play SDR instead of HDR, on Android 13 and later (#698)
 Draw videos inside TikTok	Videoları TikTok'un içinde çiz
 # context: Playback page: summary of the switch under Play SDR instead of HDR (#698)
-Draws videos inside TikTok instead of on a layer of their own, so a video with no standard version (Dolby Vision, HDR10+) stays at normal brightness too. That takes more work and a little more battery, so turn it off if the feed feels choppy. Needs Play SDR instead of HDR.	Videoları ayrı bir katman yerine TikTok'un içinde çizer, böylece standart sürümü olmayan bir video (Dolby Vision, HDR10+) da normal parlaklıkta kalır. Bu daha fazla iş ve biraz daha fazla pil ister, akış takılıyorsa kapat. HDR yerine SDR oynat açık olmalıdır.
 # context: Playback page: switch under Fit the video to the screen (#647)
 Keep the video below the top tabs	Videoyu üst sekmelerin altında tut
 # context: Playback page: summary of the switch under Fit the video to the screen (#647)
@@ -5252,5 +5251,6 @@ Liked by	Beğenenler
 People TikTok didn't name: %1$d	TikTok'un adını vermediği kişiler: %1$d
 Keep the story row closed on Following	Takip Edilenler'de hikaye satırını kapalı tut
 The row of LIVE and story circles across the top of the Following feed no longer opens by itself. Tap the Stories button there to open it.	LIVE ve hikaye dairelerinin satırı artık kendiliğinden açılmaz. Açmak için Takip Edilenler'in üstündeki Hikayeler düğmesine dokunun.
+Try this if an HDR video still lights up the screen. TikTok then draws every video itself, which takes more work and a little more battery. Needs Play SDR instead of HDR.	Bir HDR video hâlâ ekranı parlatıyorsa bunu dene. TikTok o zaman her videoyu kendisi çizer, bu da daha fazla iş ve biraz daha fazla pil ister. HDR yerine SDR oynat açık olmalıdır.
 Ambient light around videos	Videoların çevresinde ortam ışığı
 Light up the black bars around a video with its own colors, like YouTube does. The light follows the picture and fades out toward the edge of the screen. It works on tall videos too, and it takes the place of the blurred backdrop above. Uses a little more battery.	Videonun çevresindeki siyah şeritleri YouTube'daki gibi videonun kendi renkleriyle aydınlatır. Işık görüntüyü takip eder ve ekranın kenarına doğru söner. Dikey videolarda da çalışır ve yukarıdaki bulanık arka planın yerini alır. Pili biraz daha fazla kullanır.

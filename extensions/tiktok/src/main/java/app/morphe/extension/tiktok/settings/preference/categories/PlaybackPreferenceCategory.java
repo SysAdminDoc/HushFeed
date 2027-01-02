@@ -884,10 +884,9 @@ public final class PlaybackPreferenceCategory extends ConditionalPreferenceCateg
                     Settings.PLAY_SDR));
             if (SdrPlayback.windowToneMaps()) {
                 addPreference(new TogglePreference(context, "Draw videos inside TikTok",
-                        "Draws videos inside TikTok instead of on a layer of their own, so a video "
-                                + "with no standard version (Dolby Vision, HDR10+) stays at normal "
-                                + "brightness too. That takes more work and a little more battery, so "
-                                + "turn it off if the feed feels choppy. Needs Play SDR instead of HDR.",
+                        "Try this if an HDR video still lights up the screen. TikTok then "
+                                + "draws every video itself, which takes more work and a little more "
+                                + "battery. Needs Play SDR instead of HDR.",
                         Settings.PLAY_SDR_IN_WINDOW));
             }
         }

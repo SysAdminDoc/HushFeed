@@ -1061,7 +1061,7 @@
     ],
     "Play SDR instead of HDR": [
       "play_sdr",
-      "play_sdr_in_window",
+      "play_sdr_in_window_v2",
       "grayscale_videos"
     ],
     "Play original audio": [
@@ -6538,11 +6538,11 @@
       "type": "boolean",
       "default": false
     },
-    "play_sdr_in_window": {
+    "play_sdr_in_window_v2": {
       "field": "PLAY_SDR_IN_WINDOW",
-      "key": "play_sdr_in_window",
+      "key": "play_sdr_in_window_v2",
       "type": "boolean",
-      "default": true
+      "default": false
     },
     "playback_bitrate_limit": {
       "field": "PLAYBACK_BITRATE_LIMIT",

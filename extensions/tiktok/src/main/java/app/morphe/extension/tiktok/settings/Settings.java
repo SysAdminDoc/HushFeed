@@ -252,10 +252,13 @@ public class Settings extends BaseSettings {
      * With Play SDR on Android 13 and later, whether TikTok draws its videos in the window, where
      * Android tone maps an HDR stream that carries no mark (#575). Every video frame then goes
      * through TikTok's own renderer: on the S22 the app drew 2.4 times the frames with 3.5 times
-     * the janky ones, which a slower phone feels as lag (#698). Restart, like Play SDR.
+     * the janky ones, which a slower phone feels as lag (#698), and one video left playing took
+     * TikTok about 130% of a core instead of 92% (#859). So it's off until a reader meets such a
+     * stream. A new key, because a backup carries the old one's "on" for people who never chose
+     * it. Restart, like Play SDR.
      */
     public static final BooleanSetting PLAY_SDR_IN_WINDOW = new BooleanSetting(
-            "play_sdr_in_window", TRUE, true, Setting.parent(PLAY_SDR));
+            "play_sdr_in_window_v2", FALSE, true, Setting.parent(PLAY_SDR));
     /** Restart: the players TikTok already made keep the decoder they started with. */
     public static final BooleanSetting HARDWARE_DECODE = new BooleanSetting("hardware_decode", FALSE, true);
     /** Restart: TikTok can hand a decoder it already opened to the next video, with the priority it had. */

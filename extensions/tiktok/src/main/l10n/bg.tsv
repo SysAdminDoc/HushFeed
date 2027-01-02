@@ -4263,7 +4263,6 @@ Video stats cleared	Статистиката на видеата е изчист
 # context: Playback page: switch under Play SDR instead of HDR, on Android 13 and later (#698)
 Draw videos inside TikTok	Изобразяване на видеата вътре в TikTok
 # context: Playback page: summary of the switch under Play SDR instead of HDR (#698)
-Draws videos inside TikTok instead of on a layer of their own, so a video with no standard version (Dolby Vision, HDR10+) stays at normal brightness too. That takes more work and a little more battery, so turn it off if the feed feels choppy. Needs Play SDR instead of HDR.	Изобразява видеата вътре в TikTok вместо на отделен слой, така че и видео без стандартна версия (Dolby Vision, HDR10+) остава с нормална яркост. Това иска повече работа и малко повече батерия, така че го изключи, ако лентата насича. Изисква „Възпроизвеждане в SDR вместо в HDR“.
 # context: Playback page: switch under Fit the video to the screen (#647)
 Keep the video below the top tabs	Видеото да е под горните раздели
 # context: Playback page: summary of the switch under Fit the video to the screen (#647)
@@ -5255,5 +5254,6 @@ Liked by	Харесано от
 People TikTok didn't name: %1$d	Хора, които TikTok не назова: %1$d
 Keep the story row closed on Following	Редът с истории в „Следвате“ да стои затворен
 The row of LIVE and story circles across the top of the Following feed no longer opens by itself. Tap the Stories button there to open it.	Редът с кръгчета за LIVE и истории вече не се отваря сам. Докоснете бутона за истории най-горе в „Следвате“, за да го отворите.
+Try this if an HDR video still lights up the screen. TikTok then draws every video itself, which takes more work and a little more battery. Needs Play SDR instead of HDR.	Пробвай това, ако HDR видео все още осветява екрана. Тогава TikTok сам изобразява всяко видео, а това иска повече работа и малко повече батерия. Изисква „Възпроизвеждане в SDR вместо в HDR“.
 Ambient light around videos	Околна светлина около видеоклиповете
 Light up the black bars around a video with its own colors, like YouTube does. The light follows the picture and fades out toward the edge of the screen. It works on tall videos too, and it takes the place of the blurred backdrop above. Uses a little more battery.	Осветява черните ленти около видеото със собствените му цветове, както прави YouTube. Светлината следва картината и избледнява към края на екрана. Работи и при високи видеоклипове и заменя замъгления фон по-горе. Изразходва малко повече батерия.

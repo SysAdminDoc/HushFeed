@@ -4260,7 +4260,6 @@ Video stats cleared	Estadísticas de videos borradas
 # context: Playback page: switch under Play SDR instead of HDR, on Android 13 and later (#698)
 Draw videos inside TikTok	Dibujar los videos dentro de TikTok
 # context: Playback page: summary of the switch under Play SDR instead of HDR (#698)
-Draws videos inside TikTok instead of on a layer of their own, so a video with no standard version (Dolby Vision, HDR10+) stays at normal brightness too. That takes more work and a little more battery, so turn it off if the feed feels choppy. Needs Play SDR instead of HDR.	Dibuja los videos dentro de TikTok en lugar de en una capa propia, así uno sin versión estándar (Dolby Vision, HDR10+) también se queda con el brillo normal. Eso exige más trabajo y un poco más de batería, así que desactívalo si el feed va a tirones. Necesita Reproducir SDR en lugar de HDR.
 # context: Playback page: switch under Fit the video to the screen (#647)
 Keep the video below the top tabs	Mantener el vídeo debajo de las pestañas superiores
 # context: Playback page: summary of the switch under Fit the video to the screen (#647)
@@ -5252,5 +5251,6 @@ Liked by	Les gusta a
 People TikTok didn't name: %1$d	Personas que TikTok no nombró: %1$d
 Keep the story row closed on Following	Mantener cerrada la fila de historias en Siguiendo
 The row of LIVE and story circles across the top of the Following feed no longer opens by itself. Tap the Stories button there to open it.	La fila de círculos de LIVE e historias ya no se abre sola. Toca el botón de historias en la parte superior de Siguiendo para abrirla.
+Try this if an HDR video still lights up the screen. TikTok then draws every video itself, which takes more work and a little more battery. Needs Play SDR instead of HDR.	Prueba esto si un video HDR todavía ilumina la pantalla. TikTok dibuja entonces cada video por su cuenta, lo que exige más trabajo y un poco más de batería. Necesita Reproducir SDR en lugar de HDR.
 Ambient light around videos	Luz ambiental alrededor de los vídeos
 Light up the black bars around a video with its own colors, like YouTube does. The light follows the picture and fades out toward the edge of the screen. It works on tall videos too, and it takes the place of the blurred backdrop above. Uses a little more battery.	Ilumina las barras negras alrededor de un vídeo con sus propios colores, como hace YouTube. La luz sigue la imagen y se desvanece hacia el borde de la pantalla. También funciona con vídeos verticales y sustituye al fondo desenfocado de arriba. Gasta un poco más de batería.

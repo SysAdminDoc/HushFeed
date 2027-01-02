@@ -4409,7 +4409,6 @@ Video stats cleared	Wyczyszczono statystyki filmów
 # context: Playback page: switch under Play SDR instead of HDR, on Android 13 and later (#698)
 Draw videos inside TikTok	Rysuj filmy wewnątrz TikToka
 # context: Playback page: summary of the switch under Play SDR instead of HDR (#698)
-Draws videos inside TikTok instead of on a layer of their own, so a video with no standard version (Dolby Vision, HDR10+) stays at normal brightness too. That takes more work and a little more battery, so turn it off if the feed feels choppy. Needs Play SDR instead of HDR.	Rysuje filmy wewnątrz TikToka zamiast na osobnej warstwie, więc film bez wersji standardowej (Dolby Vision, HDR10+) też zostaje przy normalnej jasności. To wymaga więcej pracy i trochę więcej baterii, więc wyłącz to, jeśli kanał się zacina. Wymaga „Odtwarzaj SDR zamiast HDR”.
 # context: Playback page: switch under Fit the video to the screen (#647)
 Keep the video below the top tabs	Trzymaj film pod górnymi kartami
 # context: Playback page: summary of the switch under Fit the video to the screen (#647)
@@ -5411,5 +5410,6 @@ Liked by	Lubią to
 People TikTok didn't name: %1$d	Osoby, których TikTok nie wymienił: %1$d
 Keep the story row closed on Following	Trzymaj rząd relacji zamknięty w Obserwowanych
 The row of LIVE and story circles across the top of the Following feed no longer opens by itself. Tap the Stories button there to open it.	Rząd kółek LIVE i relacji nie otwiera się już sam. Stuknij przycisk relacji u góry Obserwowanych, aby go otworzyć.
+Try this if an HDR video still lights up the screen. TikTok then draws every video itself, which takes more work and a little more battery. Needs Play SDR instead of HDR.	Wypróbuj, jeśli film HDR nadal rozjaśnia ekran. TikTok rysuje wtedy każdy film sam, co wymaga więcej pracy i trochę więcej baterii. Wymaga „Odtwarzaj SDR zamiast HDR”.
 Ambient light around videos	Światło otoczenia wokół filmów
 Light up the black bars around a video with its own colors, like YouTube does. The light follows the picture and fades out toward the edge of the screen. It works on tall videos too, and it takes the place of the blurred backdrop above. Uses a little more battery.	Podświetla czarne pasy wokół filmu jego własnymi kolorami, tak jak robi to YouTube. Światło podąża za obrazem i gaśnie w stronę krawędzi ekranu. Działa też przy pionowych filmach i zastępuje rozmyte tło powyżej. Zużywa trochę więcej baterii.

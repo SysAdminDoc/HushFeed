@@ -3691,7 +3691,6 @@ Views in the last day: %1$s,Lượt xem trong ngày qua: %1$s
 "Keep stats of your videos is off, so new counts aren't noted.",Lưu thống kê video của bạn đang tắt nên số liệu mới không được ghi lại.
 Video stats cleared,Đã xóa thống kê video
 Draw videos inside TikTok,Vẽ video ngay trong TikTok
-"Draws videos inside TikTok instead of on a layer of their own, so a video with no standard version (Dolby Vision, HDR10+) stays at normal brightness too. That takes more work and a little more battery, so turn it off if the feed feels choppy. Needs Play SDR instead of HDR.","Vẽ video ngay trong TikTok thay vì trên một lớp riêng, nên video không có phiên bản chuẩn (Dolby Vision, HDR10+) cũng giữ độ sáng bình thường. Việc này tốn công xử lý hơn và tốn pin hơn một chút, nên hãy tắt nếu bảng tin bị giật. Yêu cầu bật Phát định dạng SDR thay vì HDR."
 Keep the video below the top tabs,Giữ video bên dưới các tab trên cùng
 "With Fit the video to the screen on, a video in the main feed starts under TikTok's top tabs instead of behind them, and gets a little smaller when it has to.","Khi bật Hiển thị vừa vặn video trên màn hình, video trong bảng tin chính bắt đầu bên dưới các tab trên cùng của TikTok thay vì nằm sau chúng, và nhỏ lại một chút khi cần."
 Remove all notifications,Xóa tất cả thông báo
@@ -4568,5 +4567,6 @@ Liked by,Người thích
 People TikTok didn't name: %1$d,Người TikTok không nêu tên: %1$d
 Keep the story row closed on Following,Giữ hàng tin luôn đóng ở mục Đang theo dõi
 The row of LIVE and story circles across the top of the Following feed no longer opens by itself. Tap the Stories button there to open it.,Hàng vòng tròn LIVE và tin không còn tự mở nữa. Chạm nút tin ở đầu mục Đang theo dõi để mở.
+"Try this if an HDR video still lights up the screen. TikTok then draws every video itself, which takes more work and a little more battery. Needs Play SDR instead of HDR.","Hãy thử nếu video HDR vẫn làm màn hình sáng rực. Khi đó TikTok tự vẽ mọi video, tốn công xử lý hơn và tốn pin hơn một chút. Yêu cầu bật Phát định dạng SDR thay vì HDR."
 Ambient light around videos,Ánh sáng xung quanh video
 "Light up the black bars around a video with its own colors, like YouTube does. The light follows the picture and fades out toward the edge of the screen. It works on tall videos too, and it takes the place of the blurred backdrop above. Uses a little more battery.","Chiếu sáng các dải đen quanh video bằng chính màu của video, như YouTube vẫn làm. Ánh sáng đi theo hình ảnh và mờ dần về phía mép màn hình. Cũng dùng được với video dọc và thay cho nền mờ ở trên. Tốn pin hơn một chút."

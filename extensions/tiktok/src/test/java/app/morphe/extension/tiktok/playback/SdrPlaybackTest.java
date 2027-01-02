@@ -72,12 +72,13 @@ public class SdrPlaybackTest {
 
     /** The window answer is settled once for a process, and other classes' tests share this one. */
     @Before public void setUp() {
+        Settings.PLAY_SDR_IN_WINDOW.save(true);
         SdrPlayback.resetForTests();
     }
 
     @After public void tearDown() {
         Settings.PLAY_SDR.save(false);
-        Settings.PLAY_SDR_IN_WINDOW.save(true);
+        Settings.PLAY_SDR_IN_WINDOW.save(false);
         Settings.PLAYBACK_QUALITY.save("auto");
         SettingsStatus.sdrPlaybackEnabled = false;
         SdrPlayback.resetForTests();
@@ -269,11 +270,12 @@ public class SdrPlaybackTest {
 
     /**
      * Drawing every video in the window doubled the frames TikTok drew on the S22 and the janky
-     * ones with them (#698). With Draw videos inside TikTok off, Play SDR still picks the standard
-     * version but the video keeps its own layer, and the switch starts on so #575's fix stays.
+     * ones with them (#698), and made one playing video cost TikTok 40% more processor time (#859).
+     * With Draw videos inside TikTok off, as it starts, Play SDR still picks the standard version
+     * but the video keeps its own layer.
      */
     @Test public void drawVideosInsideTikTokOffKeepsTheVideoOnItsOwnLayer() {
-        assertTrue("on by default", Settings.PLAY_SDR_IN_WINDOW.defaultValue);
+        assertFalse("off by default", Settings.PLAY_SDR_IN_WINDOW.defaultValue);
         SettingsStatus.sdrPlaybackEnabled = true;
         Settings.PLAY_SDR.save(true);
         Settings.PLAY_SDR_IN_WINDOW.save(false);

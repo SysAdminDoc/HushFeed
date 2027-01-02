@@ -51,6 +51,9 @@ import java.util.WeakHashMap;
  * place, whatever the bar looks like and with or without a list: what stops at the bar's top is
  * looked for from the frame down, since there are no tabs left to run in under. It goes back with
  * the bar, but for a page that Pages under the bar has under it anyway.
+ *
+ * <p>A strip TikTok pins to such a page's bottom (Shop's "Your data and info are protected") comes
+ * up to where a last row ends, above the tabs or the arrow.
  */
 final class PageUnderBar {
     private static final int MAX_DEPTH = 24;
@@ -125,6 +128,8 @@ final class PageUnderBar {
     private static final Map<ViewGroup, Padded> PADDED = new WeakHashMap<>();
     /** Anchors whose layout wouldn't take the room, and lists that wouldn't, left as TikTok has them. */
     private static final Map<View, Boolean> REFUSED = new WeakHashMap<>();
+    /** Strips pinned to a page's bottom that were moved up: how TikTok had each moved, and how it was left. */
+    private static final Map<View, float[]> LIFTED = new WeakHashMap<>();
     /** Layouts that page through LIVE rooms, known by the first room seen playing in them. */
     private static final Map<View, Boolean> ROOMS = new WeakHashMap<>();
     /** TikTok's paint under the gesture bar, hidden while a page in front runs under the bar. */
@@ -133,7 +138,7 @@ final class PageUnderBar {
 
     /** Whether a page runs under the bar and a pass has to come by to put it back. */
     static boolean holds() {
-        return !GROWN.isEmpty() || !PADDED.isEmpty() || shade.get() != null;
+        return !GROWN.isEmpty() || !PADDED.isEmpty() || !LIFTED.isEmpty() || shade.get() != null;
     }
 
     /**
@@ -175,9 +180,7 @@ final class PageUnderBar {
         int barTop = at[1] - Math.round(CollapsibleBar.slideOf(bar));
         int barBottom = barTop + bar.getHeight();
         int floor = bottomInWindow(frame);
-        // The line a last row has to get above: the tabs, or the arrow left once they're gone.
-        Float arrow = away && CollapsibleBar.share() >= 1f ? CollapsibleBar.arrowTop() : null;
-        int clear = arrow != null ? Math.round(arrow) : barTop - rise;
+        int clear = clearLine(barTop, rise, away);
         float density = bar.getResources().getDisplayMetrics().density;
         if (look && cellId != 0) {
             List<ViewGroup> lists = new ArrayList<>();
@@ -227,6 +230,80 @@ final class PageUnderBar {
         }
         keepShade(decor, mask, barBottom, inFront);
         return inFront;
+    }
+
+    /** The line a last row has to get above: the tabs, or the arrow left once they're gone. */
+    private static int clearLine(int barTop, int rise, boolean away) {
+        Float arrow = away && CollapsibleBar.share() >= 1f ? CollapsibleBar.arrowTop() : null;
+        return arrow != null ? Math.round(arrow) : barTop - rise;
+    }
+
+    /**
+     * Brings a strip TikTok pins to the bottom of the page in front up to where a last row ends,
+     * while {@code wanted}, and puts it back otherwise. Shop has one over its products ("Your data
+     * and info are protected"). Home's frame reaches under the gesture bar with a see-through bar,
+     * and the whole page does with the bar put away, so its text was half behind the pill or the
+     * gesture bar (48.4.2, 2027-01-02).
+     */
+    static void liftStrips(Activity activity, @Nullable View bar, int rise, int cellId, boolean away, boolean wanted) {
+        if (!wanted && LIFTED.isEmpty()) return;
+        ViewGroup mask = wanted && cellId != 0 && bar != null && bar.isShown() && bar.getHeight() > 0
+                ? VideoUnderGestureBar.maskOf(bar) : null;
+        View frame = mask != null ? mask.getChildAt(0) : null;
+        List<View> strips = new ArrayList<>();
+        int clear = 0;
+        if (frame instanceof ViewGroup && frame.isShown()) {
+            int[] at = new int[2];
+            bar.getLocationInWindow(at);
+            clear = clearLine(at[1] - Math.round(CollapsibleBar.slideOf(bar)), rise, away);
+            collectStrips((ViewGroup) frame, frame, mask, cellId, 0, strips);
+        }
+        View decor = activity.getWindow().getDecorView();
+        for (Map.Entry<View, float[]> entry : new ArrayList<>(LIFTED.entrySet())) {
+            View strip = entry.getKey();
+            if (strips.contains(strip) || strip.isAttachedToWindow() && strip.getRootView() != decor) continue;
+            LIFTED.remove(strip);
+            if (strip.getTranslationY() == entry.getValue()[1]) strip.setTranslationY(entry.getValue()[0]);
+        }
+        for (View strip : strips) {
+            float[] held = LIFTED.get(strip);
+            float now = strip.getTranslationY();
+            // Anything else there now is where TikTok has moved it since.
+            float own = held != null && now == held[1] ? held[0] : now;
+            float up = Math.max(0f, bottomInWindow(strip) - now + own - clear);
+            if (up > 0f) LIFTED.put(strip, new float[] {own, own - up});
+            else LIFTED.remove(strip);
+            if (now != own - up) strip.setTranslationY(own - up);
+        }
+    }
+
+    /**
+     * The strips pinned over the page in front: as wide as the page, a small part of its height, at
+     * its parent's bottom and over something there that's most of the page. A LIVE room keeps its
+     * controls where they are, and what's in a list scrolls with it.
+     */
+    private static void collectStrips(ViewGroup group, View frame, View mask, int cellId, int depth, List<View> out) {
+        boolean overPage = false;
+        for (int i = 0; i < group.getChildCount(); i++) {
+            View child = group.getChildAt(i);
+            if (!(child instanceof ViewGroup) || child.getVisibility() != View.VISIBLE || child.getId() == cellId
+                    || child.getHeight() <= 0 || !onScreen(child, mask)) {
+                continue;
+            }
+            ViewGroup inner = (ViewGroup) child;
+            if (inner.getHeight() * 2 >= frame.getHeight()) {
+                overPage = true;
+                if (depth >= MAX_DEPTH || FeedVisibility.isFeedPager(inner) || isListType(inner)
+                        || isList(inner) && (holdsFeed(inner, cellId, 0) || playsRooms(inner))) {
+                    continue;
+                }
+                collectStrips(inner, frame, mask, cellId, depth + 1, out);
+            } else if (overPage && inner.getHeight() * 8 <= frame.getHeight()
+                    && inner.getWidth() * 10 >= frame.getWidth() * 9
+                    && Math.abs(group.getHeight() - inner.getBottom()) <= 1) {
+                out.add(inner);
+            }
+        }
     }
 
     /**

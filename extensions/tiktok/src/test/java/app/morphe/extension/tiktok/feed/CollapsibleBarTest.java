@@ -1004,6 +1004,42 @@ public class CollapsibleBarTest {
         assertFalse("a page is still held", PageUnderBar.holds());
     }
 
+    /**
+     * Shop's strip over the bottom of its products ("Your data and info are protected"). Half its
+     * text was behind the bar once the frame reached under the gesture bar, and behind the gesture
+     * bar with the bar away (48.4.2, 2027-01-02).
+     */
+    @Test
+    public void shopsStripStaysInSightOverTheBarAndTheArrow() {
+        Settings.SEE_THROUGH_BOTTOM_BAR.save(true);
+        turnOn();
+        ScrollView products = list(new View[1]);
+        FrameLayout shop = new FrameLayout(activity);
+        shop.addView(products);
+        FrameLayout strip = new FrameLayout(activity);
+        shop.addView(strip, bottom(135, 0));
+        FrameLayout page = new FrameLayout(activity);
+        FrameLayout.LayoutParams at = new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
+        // As tall as the bar less the gesture bar's 68 px, which the frame reaches under.
+        at.bottomMargin = BAR - 68;
+        page.addView(shop, at);
+        pick(page);
+        assertEquals("the strip is behind the bar", HEIGHT - BAR, end(strip), 0f);
+
+        tapArrow();
+        assertEquals("the products don't reach the bottom", HEIGHT, end(products), 0f);
+        assertEquals("the strip is behind the arrow or the gesture bar", top(arrow()), end(strip), 0f);
+
+        tapArrow();
+        assertEquals("the strip went under the bar coming back", HEIGHT - BAR, end(strip), 0f);
+        Settings.COLLAPSE_BOTTOM_BAR.save(false);
+        Settings.SEE_THROUGH_BOTTOM_BAR.save(false);
+        settle();
+        assertEquals("the strip isn't where TikTok has it", 0f, strip.getTranslationY(), 0f);
+        assertFalse("a page is still held", PageUnderBar.holds());
+    }
+
     /** With products too few to scroll, or none yet, the outer list's own last row is what has to clear the arrow. */
     @Test
     public void theOuterListGivesItsRoomUpOnceTheProductsAreIn() {

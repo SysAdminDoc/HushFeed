@@ -1144,6 +1144,8 @@ public final class VideoOverlayHider {
                     // bar put away by its arrow it has the bar's place whatever the bar looks like (#779).
                     boolean pageUnder = PageUnderBar.apply(activity, bottomTabs, rise, cellId, pagesUnder,
                             barAway, !feedInFront);
+                    PageUnderBar.liftStrips(activity, bottomTabs, rise, cellId, barAway,
+                            (seeThroughBar || barAway) && !feedInFront);
                     // Over a page that still stops at the bar's top, the strip the pill stands in
                     // is painted, so the pill stays inside the bottom area (#436). Over the feed's
                     // video, or a page that runs on under the bar, it stays clear: the user's own

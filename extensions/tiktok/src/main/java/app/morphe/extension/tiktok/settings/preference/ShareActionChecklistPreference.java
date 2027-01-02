@@ -89,7 +89,7 @@ public final class ShareActionChecklistPreference extends DialogPreference {
             default:
                 setKey("share_action_checklist");
                 setTitle("Hide share actions");
-                setSummary("Pick the actions to remove from the share sheet. Names you typed by hand that TikTok hasn't shown yet stay in the list above.");
+                setSummary("Pick the actions to remove from the share sheet.");
                 break;
         }
     }

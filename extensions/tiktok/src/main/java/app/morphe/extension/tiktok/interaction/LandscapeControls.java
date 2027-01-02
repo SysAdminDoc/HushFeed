@@ -275,22 +275,30 @@ public final class LandscapeControls {
     private static final float SHOWN = 0.99f;
 
     /**
-     * Called first thing in the landscape cell's controls reset (48.4.2 LandscapeVideoViewCell
+     * Called last thing in the landscape cell's controls reset (48.4.2 LandscapeVideoViewCell
      * LLLFF), which binding, selecting and leaving a video all run and which shows the controls
-     * again. With Clear display on they go again once that pass is done, so the next video comes
-     * up clean (#732).
+     * again. With Clear display on they go again inside that same call: a posted hide waits behind
+     * the swipe's animation, so the details flashed on every new video (#732). TikTok adds the
+     * controls a little later for some accounts, and a cell with none yet gets one more look.
      */
     public static void controlsReset(Object cell) {
         if (cell == null || !Settings.FULL_SCREEN_CLEAR.get()) return;
-        Utils.runOnMainThread(() -> {
-            if (!Settings.FULL_SCREEN_CLEAR.get()) return;
-            try {
-                String did = hide(cell);
-                if (did != null) Logger.printDebug(() -> "Landscape Clear display kept: " + did);
-            } catch (ReflectiveOperationException | RuntimeException | LinkageError failure) {
-                HookStatus.threw(FAMILY, "keep landscape controls clear", failure);
-            }
+        Utils.runOnMainThreadNowOrLater(() -> {
+            if (!keepClear(cell)) Utils.runOnMainThread(() -> keepClear(cell));
         });
+    }
+
+    /** False when the cell has no controls to hide yet. */
+    private static boolean keepClear(Object cell) {
+        if (!Settings.FULL_SCREEN_CLEAR.get()) return true;
+        try {
+            String did = hide(cell);
+            if (did == null) return false;
+            Logger.printDebug(() -> "Landscape Clear display kept: " + did);
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError failure) {
+            HookStatus.threw(FAMILY, "keep landscape controls clear", failure);
+        }
+        return true;
     }
 
     /**

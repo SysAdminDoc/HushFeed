@@ -654,7 +654,7 @@ public class LandscapeControlsTest {
      * 48.4.2's LandscapeVideoViewCell, which runs the controls itself when TikTok's experiment
      * leaves out the clean-mode assem (the S22): the controls in a set (LLZL), its clean flags
      * (LLLLL, LLLLLIL), the handler holding the three second hide (LLLLZLLLI), and the reset that
-     * binding and selecting run (LLLFF), which the patch starts with the hook.
+     * binding and selecting run (LLLFF), which the patch ends with the hook.
      */
     private static final class LandscapeCell {
         final Set<View> LLZL = new LinkedHashSet<>();
@@ -669,12 +669,12 @@ public class LandscapeControlsTest {
         }
 
         public void LLLFF() {
-            LandscapeControls.controlsReset(this);
             for (View view : LLZL) {
                 view.setVisibility(View.VISIBLE);
                 view.setAlpha(0.99f);
             }
             LLLIIIIL(CleanState.IS_NOT_CLEAN);
+            LandscapeControls.controlsReset(this);
         }
 
         /** Selecting a video resets the controls, then starts the three second hide (LLLFZ). */
@@ -732,16 +732,22 @@ public class LandscapeControlsTest {
         }
         assertTrue("a tap shows them again and the pending hide does nothing", cell.LLLLL);
 
-        // The next video: its select shows the controls, and they go once that pass is done.
+        // The next video: its select shows the controls, and they go before that call is over,
+        // since anything posted waits for the swipe and the details flash (#732).
         LandscapeCell next = new LandscapeCell();
         View nextControls = new View(viewer);
         next.LLZL.add(nextControls);
         next.select();
-        assertEquals(View.VISIBLE, nextControls.getVisibility());
-        idle();
         assertEquals(View.INVISIBLE, nextControls.getVisibility());
         assertEquals(0f, nextControls.getAlpha(), 0f);
         assertTrue(next.LLLLL);
+        // A cell whose controls are added after its first reset.
+        LandscapeCell late = new LandscapeCell();
+        late.LLLFF();
+        View lateControls = new View(viewer);
+        late.LLZL.add(lateControls);
+        idle();
+        assertEquals(View.INVISIBLE, lateControls.getVisibility());
 
         // Exit: shown until a tap, so the three second hide still pending from the select is dropped.
         assertTrue(row.performClick());

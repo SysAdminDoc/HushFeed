@@ -14,6 +14,7 @@ import app.morphe.patches.tiktok.interaction.sharesheet.resolveSharePanel
 import app.morphe.patches.tiktok.interaction.sharesheet.sharePanelRows
 import app.morphe.util.addInstruction
 import app.morphe.util.addInstructions
+import app.morphe.util.addInstructionsAtControlFlowLabel
 import app.morphe.util.findMutableMethodOf
 import app.morphe.util.getReference
 import com.android.tools.smali.dexlib2.Opcode
@@ -152,7 +153,7 @@ private fun ClassDef.controls(model: ClassDef): LandscapeHook {
  * S22 it was off, so the controls hook above never ran (#732). Then the cell runs its own
  * controls, and binding, selecting and leaving a video all reset them to shown through one
  * method, the only no-argument one reading both IS_LANDSCAPE_CLEAN and IS_NOT_CLEAN (48.4.2
- * LLLFF). Clear display hides them again once that reset is done. */
+ * LLLFF). Clear display hides them again at each of its returns, before they can be drawn. */
 private fun ClassDef.controlsReset(): LandscapeHook {
     val method = methods.singleOrNull { candidate ->
         val fields = candidate.implementation?.instructions?.mapNotNull {
@@ -162,7 +163,13 @@ private fun ClassDef.controlsReset(): LandscapeHook {
             fields.containsAll(listOf("IS_LANDSCAPE_CLEAN", "IS_NOT_CLEAN"))
     } ?: throw PatchException("Full screen: expected one controls reset in $type")
     return LandscapeHook(method) {
-        it.addInstruction(0, "invoke-static/range {p0 .. p0}, $LANDSCAPE_CONTROLS->controlsReset(Ljava/lang/Object;)V")
+        // Last to first, so an earlier insert doesn't move a later return. Its last return is where
+        // the loop showing the controls ends up, so the call has to take over that label.
+        val code = it.implementation!!.instructions.toList()
+        for (at in code.indices.reversed()) if (code[at].opcode == Opcode.RETURN_VOID) {
+            it.addInstructionsAtControlFlowLabel(at,
+                "invoke-static/range {p0 .. p0}, $LANDSCAPE_CONTROLS->controlsReset(Ljava/lang/Object;)V")
+        }
     }
 }
 

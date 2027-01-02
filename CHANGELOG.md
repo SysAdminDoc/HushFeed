@@ -130,6 +130,7 @@ Every Hushfeed release, newest first.
 * A speed picked in the landscape player is kept for the next video, the way one picked in the normal player is, and the speed menu there marks the speed the video is really playing at. It always marked 1x before, so a video that started faster couldn't be put back to normal speed from that menu (#732).
 * `My name on this phone` shows on an account that never set a display name. TikTok put its "+ Add name" button there and drew no name at all, so only the username changed (#814).
 * Captions kept in Clear display stay in the lower part of the screen when the phone is sideways. Their spot and `Caption height in Clear display` were measured for an upright screen, so a small lift there put the line in the middle of a sideways one (#732).
+* With `Clear display` on in the landscape player, the name, caption and buttons stay hidden as you swipe. They used to show for about a second on every new video (#732).
 
 ### Performance Improvements
 

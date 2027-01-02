@@ -9,6 +9,7 @@ import app.morphe.patches.tiktok.interaction.sharesheet.resolveSharePanel
 import app.morphe.util.getReference
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.OffsetInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.RegisterRangeInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
@@ -54,7 +55,8 @@ class LandscapeControlsAnchorsTest {
                 code.forEachIndexed { i, instruction ->
                     val method = instruction.getReference<MethodReference>()
                     if (method?.definingClass != LANDSCAPE_CONTROLS) return@forEachIndexed
-                    names += method.name
+                    // One per return of the reset, counted in its own branch.
+                    if (method.name != "controlsReset" || method.name !in names) names += method.name
                     when (method.name) {
                         "entrance" -> {
                             assertEquals(FULL_SCREEN_ENTRANCE, patched.definingClass)
@@ -118,9 +120,19 @@ class LandscapeControlsAnchorsTest {
                         "menu" -> assertEquals("onAttachedToWindow", patched.name)
                         "controlsReset" -> {
                             // #732: without the clean-mode assem (the S22) the cell's own reset
-                            // shows the controls on every bind and select, so the hook runs first
-                            // and gets the cell itself.
-                            assertEquals(0, i)
+                            // shows the controls on every bind and select, so the hook runs at
+                            // every return and gets the cell itself.
+                            assertEquals(Opcode.RETURN_VOID, code[i + 1].opcode)
+                            assertEquals(code.count { it.opcode == Opcode.RETURN_VOID },
+                                code.count { it.getReference<MethodReference>()?.name == "controlsReset" })
+                            // Nothing may jump past the call to the return behind it.
+                            val returns = code.runningFold(0) { at, next -> at + next.codeUnits }
+                                .filterIndexed { n, _ -> n < code.size && code[n].opcode == Opcode.RETURN_VOID }
+                            var at = 0
+                            for (next in code) {
+                                if (next is OffsetInstruction) assertTrue(at + next.codeOffset !in returns)
+                                at += next.codeUnits
+                            }
                             assertEquals(LANDSCAPE_CELL, patched.definingClass)
                             assertEquals("V", patched.returnType)
                             assertTrue(patched.parameterTypes.isEmpty())

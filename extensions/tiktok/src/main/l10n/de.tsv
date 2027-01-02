@@ -5262,3 +5262,5 @@ Last active %s	Zuletzt aktiv: %s
 Last active on profiles	Zuletzt aktiv auf Profilen
 Under the @username on a profile, show when that person was last active. TikTok only sends this for people who share their activity status with you, and it shows once your inbox has loaded.	Zeigt unter dem @Nutzernamen auf einem Profil, wann die Person zuletzt aktiv war. TikTok sendet das nur für Leute, die ihren Aktivitätsstatus mit dir teilen, und es erscheint, sobald dein Posteingang geladen ist.
 Some saves are missing their caption, details, sound or subtitles	Bei einigen gespeicherten Dateien fehlen Beschreibung, Details, Ton oder Untertitel
+Saved one post	Ein Beitrag gespeichert
+Saved %1$s posts	%1$s Beiträge gespeichert

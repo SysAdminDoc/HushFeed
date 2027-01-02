@@ -202,7 +202,7 @@ public final class PostDelete {
                     if (started != null && (activity.isFinishing() || activity.isDestroyed())) started.stop();
                 }
             });
-            content.addView(row, BlockAuthorOverlay.bannerParams(activity, content));
+            BlockAuthorOverlay.addBar(activity, content, row);
             bar = row;
             return true;
         }

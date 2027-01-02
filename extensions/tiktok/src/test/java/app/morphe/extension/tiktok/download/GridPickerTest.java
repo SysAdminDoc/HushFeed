@@ -26,6 +26,8 @@ import app.morphe.extension.shared.Utils;
 import app.morphe.extension.shared.settings.PausedProcess;
 import app.morphe.extension.tiktok.NativeSqlite;
 import app.morphe.extension.tiktok.SettingsContextRule;
+import app.morphe.extension.tiktok.blockauthor.BlockAuthorOverlay;
+import app.morphe.extension.tiktok.feed.NoticesTest;
 import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.settings.SettingsStatus;
 import app.morphe.extension.tiktok.settings.preference.SettingsUi;
@@ -638,6 +640,63 @@ public class GridPickerTest {
         barText("Pick all").performClick();
         barText("Save").performClick();
         assertEquals(List.of(List.of(((Row) list.data.get(0)).post, ((Row) list.data.get(1)).post)), runs);
+    }
+
+    /** The last save's notice lay over the bar and took its taps, and so did a save's row (#27). */
+    @Test public void aNoticeAndASaveRowSitAboveThePickingBar() throws Exception {
+        ViewGroup content = activity.findViewById(android.R.id.content);
+        ViewGroup window = (ViewGroup) activity.getWindow().getDecorView();
+        BlockAuthorOverlay.showActionBanner(content, "Saved 2 videos", "Open", () -> { });
+        SaveProgress running = SaveProgress.begin(3);
+        Shadows.shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofSeconds(1));
+        View notice = childHolding(content, "Saved 2 videos");
+        View row = childHolding(window, "Saving 1 of 3");
+        int noticeWas = bottomMargin(notice), rowWas = bottomMargin(row);
+
+        FrameLayout cell = cell();
+        pick(cell, new Post("one"));
+        NoticesTest.layOut(window, 1080, 2400);
+        idle();
+        NoticesTest.layOut(window, 1080, 2400);
+        View bar = GridPicker.barForTests();
+        assertTrue("the bar has no height", bar.getHeight() > 0);
+        assertTrue("the notice covers the bar", top(notice) + notice.getHeight() <= top(bar));
+        assertTrue("the save's row covers the bar or the notice", top(row) + row.getHeight() <= top(bar)
+                && bottomMargin(row) > bottomMargin(notice));
+
+        BlockAuthorOverlay.showActionBanner(content, "Saved one post", "Open", () -> { });
+        idle();
+        NoticesTest.layOut(window, 1080, 2400);
+        View later = childHolding(content, "Saved one post");
+        assertTrue("a later notice covers the bar", top(later) + later.getHeight() <= top(bar));
+
+        barText("Cancel").performClick();
+        idle();
+        assertEquals("the notice stayed up in the air",
+                noticeWas, bottomMargin(childHolding(content, "Saved one post")));
+        assertEquals(rowWas, bottomMargin(row));
+        running.run(index -> { });
+        idle();
+    }
+
+    private static int top(View view) {
+        int[] at = new int[2];
+        view.getLocationInWindow(at);
+        return at[1];
+    }
+
+    private static int bottomMargin(View view) {
+        return ((FrameLayout.LayoutParams) view.getLayoutParams()).bottomMargin;
+    }
+
+    /** The view right under {@code root} with {@code text} in it. */
+    private static View childHolding(ViewGroup root, String text) {
+        for (int i = 0; i < root.getChildCount(); i++) {
+            ArrayList<View> found = new ArrayList<>();
+            root.getChildAt(i).findViewsWithText(found, text, View.FIND_VIEWS_WITH_TEXT);
+            if (!found.isEmpty()) return root.getChildAt(i);
+        }
+        throw new AssertionError("nothing on the screen says " + text);
     }
 
     @Test public void closingThePlaylistDropsItsPicksAndNeverCoversTheGridBehindIt() {

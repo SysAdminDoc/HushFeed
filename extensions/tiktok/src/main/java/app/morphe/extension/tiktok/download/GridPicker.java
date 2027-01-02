@@ -525,7 +525,7 @@ public final class GridPicker {
         }
         if (shown == null) {
             shown = newBar(activity, list != null);
-            content.addView(shown, BlockAuthorOverlay.bannerParams(activity, content));
+            BlockAuthorOverlay.addBar(activity, content, shown);
             bar = new WeakReference<>(shown);
         }
         TextView label = barLabel.get();

@@ -43,7 +43,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * so once. More than {@link #MAX_ROWS} rows at once keep the rest out of sight behind a single
  * line that counts them, so a long queue can't cover the video.
  */
-final class SaveProgress {
+public final class SaveProgress {
     /** The default count row starts here; optional stream progress also covers smaller saves. */
     static final int MIN_FILES = 3;
     /**
@@ -544,6 +544,11 @@ final class SaveProgress {
         if (view.getParent() instanceof ViewGroup) ((ViewGroup) view.getParent()).removeView(view);
         content.addView(view);
         placeRows();
+    }
+
+    /** Places the rows again after a bar with buttons came up under them or went. Main thread. */
+    public static void placeAgain() {
+        if (!LIVE_ROWS.isEmpty()) placeRows();
     }
 
     /**

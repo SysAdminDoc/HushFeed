@@ -174,7 +174,7 @@ final class BatchSave {
                 Utils.showToastLong(L10n.t("None of the picked videos could be saved. Try again."));
                 return;
             }
-            String notice = message(app, outcome, already[0]);
+            String notice = message(app, outcome, already[0], anyPhotos(posts));
             if (last[0] != null && last[0].inVault) notice += "\n" + L10n.t("Locked vault");
             SaveNotice.saved(withMissing(notice), last[0]);
         } catch (RuntimeException failure) {
@@ -189,6 +189,11 @@ final class BatchSave {
      * already-saved ones included, and why the rest aren't.
      */
     static String message(Context context, SaveProgress.Outcome outcome, int already) {
+        return message(context, outcome, already, false);
+    }
+
+    /** As above, counting posts rather than videos when the run had photo posts in it. */
+    private static String message(Context context, SaveProgress.Outcome outcome, int already, boolean photos) {
         String before = already <= 0 ? null : L10n.quantity(context, already, "One was already saved",
                 "%1$s were already saved", String.valueOf(already));
         if (!outcome.complete()) {
@@ -197,8 +202,20 @@ final class BatchSave {
         }
         int fresh = outcome.saved - Math.max(0, already);
         if (fresh <= 0) return before;
-        String saved = L10n.quantity(context, fresh, "Saved one video", "Saved %1$s videos", String.valueOf(fresh));
+        String saved = photos
+                ? L10n.quantity(context, fresh, "Saved one post", "Saved %1$s posts", String.valueOf(fresh))
+                : L10n.quantity(context, fresh, "Saved one video", "Saved %1$s videos", String.valueOf(fresh));
         return before == null ? saved : saved + "\n" + before;
+    }
+
+    /** Whether to count posts: a photo post is no video, but several joined into one are one video. */
+    private static boolean anyPhotos(List<Object> posts) {
+        boolean photos = false;
+        for (Object post : posts) {
+            if (post instanceof Joined) return false;
+            if (Reflect.property(post, "getPhotoModeImageInfo", "photoModeImageInfo") != null) photos = true;
+        }
+        return photos;
     }
 
     /** Forgets what an earlier run on this thread left out. Each run calls it first. */

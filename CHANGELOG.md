@@ -155,6 +155,8 @@ Every Hushfeed release, newest first.
 * Saving several videos at once brings the same extras a single save does. With `Save details beside the video`, tags, subtitles, a separate sound file or the caption written on the video turned on, every video picked on a profile grid, every story of a run and every video of a whole profile gets them too, and photo posts get their details file. Before, a run saved only the videos. If a few come out without one of those, the notice at the end says so (#27).
 * `Pick posts to save from grids and playlists` shows its circles on the Reposts tab, yours and other people's. The tab had none, so reposts could only be saved one by one (#27).
 * The circle for picking posts no longer sits on top of the small badge TikTok puts on photo posts in a grid. It starts just below the badge now (#27).
+* While you pick posts, episodes or videos to delete, the "Saved" notice and the progress of a running save sit above the bar at the bottom. They used to lie on top of it, so `Save` and `Cancel` couldn't be tapped until they went away (#27).
+* A run of saves with photo posts in it says how many posts it saved. It called photos videos before (#27).
 
 ### Performance Improvements
 

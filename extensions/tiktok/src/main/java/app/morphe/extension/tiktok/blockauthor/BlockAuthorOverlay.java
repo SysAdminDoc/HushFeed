@@ -29,6 +29,7 @@ import app.morphe.extension.shared.Utils;
 import app.morphe.extension.shared.settings.Setting;
 import app.morphe.extension.shared.settings.StringSetting;
 import app.morphe.extension.tiktok.download.OriginalPhotos;
+import app.morphe.extension.tiktok.download.SaveProgress;
 import app.morphe.extension.tiktok.feed.Notices;
 import app.morphe.extension.tiktok.feed.VideoOverlayHider;
 import app.morphe.extension.tiktok.feedfilter.RuleEnds;
@@ -48,6 +49,10 @@ import app.morphe.extension.tiktok.wellbeing.SessionBudget;
 import app.morphe.extension.tiktok.wellbeing.SessionLockOverlay;
 
 import java.lang.ref.WeakReference;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Set;
+import java.util.WeakHashMap;
 
 /**
  * The block button that sits on the video player, plus the undo banner shown after a block.
@@ -1472,6 +1477,7 @@ public final class BlockAuthorOverlay {
     /** Where the banner sat before it measured anything: a fixed 96dp up from the bottom. */
     private static final int BANNER_FALLBACK_BOTTOM_DP = 96;
     private static final int BANNER_GAP_DP = 16;
+    private static final int BAR_HEIGHT_DP = 56, BAR_GAP_DP = 8;
 
     /**
      * Where the banner goes, decided by what is under it.
@@ -1516,15 +1522,70 @@ public final class BlockAuthorOverlay {
         return params;
     }
 
+    /** The bars with buttons up now: picks, picked episodes and a run of deletes. Main thread. */
+    private static final Set<View> BARS = Collections.newSetFromMap(new WeakHashMap<>());
+
+    /**
+     * Puts a bar with buttons at the bottom of {@code root}, where {@link #bannerParams} says. A
+     * notice goes to the same place, and one up already, or one that came while picking went on,
+     * lay over the bar and took its taps (#27). So a notice and a running save's rows sit above
+     * the bar for as long as it shows, and come back down when it goes.
+     */
+    public static void addBar(Activity activity, ViewGroup root, View bar) {
+        BARS.add(bar);
+        bar.addOnLayoutChangeListener((view, left, top, right, bottom,
+                oldLeft, oldTop, oldRight, oldBottom) -> {
+            if (bottom - top != oldBottom - oldTop) Utils.runOnMainThread(BlockAuthorOverlay::clearOfBars);
+        });
+        bar.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
+            @Override public void onViewAttachedToWindow(View view) {
+            }
+
+            @Override public void onViewDetachedFromWindow(View view) {
+                Utils.runOnMainThread(BlockAuthorOverlay::clearOfBars);
+            }
+        });
+        root.addView(bar, bannerParams(activity, root));
+        clearOfBars();
+    }
+
+    /** Places the notice up now, and the rows of the saves running, for the bars shown now. */
+    private static void clearOfBars() {
+        View notice = undoReference.get();
+        if (notice != null && notice.getParent() instanceof ViewGroup) {
+            ViewGroup root = (ViewGroup) notice.getParent();
+            Activity activity = ownerOf(root);
+            if (activity != null) notice.setLayoutParams(noticeParams(activity, root));
+        }
+        SaveProgress.placeAgain();
+    }
+
+    /** The room the tallest bar in {@code root}'s window takes, with a gap over it, or none. */
+    private static int roomForBars(Activity activity, ViewGroup root) {
+        int room = 0;
+        for (View bar : new ArrayList<>(BARS)) {
+            if (!bar.isAttachedToWindow() || bar.getVisibility() != View.VISIBLE
+                    || bar.getRootView() != root.getRootView()) continue;
+            // Not laid out yet, it's as tall as its buttons and its own padding.
+            int height = bar.getHeight() > 0 ? bar.getHeight() : SettingsUi.dp(activity, BAR_HEIGHT_DP);
+            room = Math.max(room, height + SettingsUi.dp(activity, BAR_GAP_DP));
+        }
+        return room;
+    }
+
     /**
      * Where a notice goes: the banner and a running save's rows (#545). With Show notices at the
      * top on, a gap under the status bar where the root reaches up under it, or under the root's
      * top where it starts lower, the way the unblock chip clears the bar; else where
-     * {@link #bannerParams} puts the banner. The bars a run of picks or deletes shows aren't
-     * notices and stay at the bottom.
+     * {@link #bannerParams} puts the banner, above any bar {@link #addBar} put there. The bars
+     * aren't notices and stay at the bottom.
      */
     public static FrameLayout.LayoutParams noticeParams(Activity activity, ViewGroup root) {
-        if (!Settings.NOTICES_AT_TOP.get()) return bannerParams(activity, root);
+        if (!Settings.NOTICES_AT_TOP.get()) {
+            FrameLayout.LayoutParams params = bannerParams(activity, root);
+            params.bottomMargin += roomForBars(activity, root);
+            return params;
+        }
         int side = SettingsUi.dp(activity, BANNER_GAP_DP);
         Rect bars = SystemBarInsets.current(root);
         int[] origin = new int[2];

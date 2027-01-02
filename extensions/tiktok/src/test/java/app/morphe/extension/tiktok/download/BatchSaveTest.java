@@ -158,6 +158,16 @@ public class BatchSaveTest {
         assertEquals("Saved one video", BatchSave.message(context, new SaveProgress.Outcome(1, 1, 0, 0), 0));
     }
 
+    public static final class PhotoPost {
+        public Object getPhotoModeImageInfo() { return new Object(); }
+    }
+
+    @Test public void aRunWithAPhotoPostCountsPostsNotVideos() {
+        BatchSave.run(context, new ArrayList<>(List.of("a", new PhotoPost())), (app, post, last) -> BatchSave.Result.SAVED,
+                SaveProgress.queuedFiles(2));
+        assertEquals("Saved 2 posts", said());
+    }
+
     @Test public void theRunIsOneJobInTheMediaQueue() throws Exception {
         CountDownLatch done = new CountDownLatch(2);
         BatchSave.saverForTests = (app, post, last) -> {

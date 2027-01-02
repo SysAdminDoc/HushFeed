@@ -380,7 +380,7 @@ public final class EpisodeSquares {
             shown = newBar(activity);
             bar = new WeakReference<>(shown);
             if (old != null && old.getParent() instanceof ViewGroup) ((ViewGroup) old.getParent()).removeView(old);
-            content.addView(shown, BlockAuthorOverlay.bannerParams(activity, content));
+            BlockAuthorOverlay.addBar(activity, content, shown);
         }
         count(activity);
     }

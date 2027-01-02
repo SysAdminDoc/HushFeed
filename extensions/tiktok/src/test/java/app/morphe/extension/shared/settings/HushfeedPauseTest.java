@@ -157,6 +157,10 @@ public class HushfeedPauseTest {
 
     /** An exit Android wrote down for the pid at the wall-clock moment [at]. */
     private void exited(int pid, int reason, long at) {
+        exited(pid, reason, at, ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND);
+    }
+
+    private void exited(int pid, int reason, long at, int importance) {
         ActivityManager manager = (ActivityManager) context.getSystemService(Context.ACTIVITY_SERVICE);
         shadowOf(manager).addApplicationExitInfo(ShadowActivityManager.ApplicationExitInfoBuilder.newBuilder()
                 .setProcessName(context.getPackageName())
@@ -164,6 +168,7 @@ public class HushfeedPauseTest {
                 .setReason(reason)
                 .setStatus(reason == ApplicationExitInfo.REASON_CRASH ? 1 : 0)
                 .setTimestamp(at)
+                .setImportance(importance)
                 .build());
     }
 
@@ -185,6 +190,30 @@ public class HushfeedPauseTest {
         assertTrue(HushfeedPause.diedYoungFromACrash(context, "5199 1000 crashed"));
         assertFalse(HushfeedPause.diedYoungFromACrash(context, "5199 1000"));
         assertFalse(HushfeedPause.diedYoungFromACrash(context, "not a pid"));
+    }
+
+    @Test @Config(sdk = 30)
+    public void hangsInTheBackgroundNeverPauseHushfeed() {
+        // Seen after a boot: Android started TikTok by itself three times and ended each one as
+        // hung ("bg anr: failed to complete startup"), and the next open ran with Hushfeed off.
+        int cached = ActivityManager.RunningAppProcessInfo.IMPORTANCE_CACHED;
+        exited(7101, ApplicationExitInfo.REASON_CRASH, 11_000);
+        exited(7102, ApplicationExitInfo.REASON_ANR, 12_000, cached);
+        exited(7103, ApplicationExitInfo.REASON_ANR, 13_000, cached);
+        exited(7104, ApplicationExitInfo.REASON_ANR, 14_000, cached);
+        exited(7105, ApplicationExitInfo.REASON_CRASH_NATIVE, 15_000, cached);
+
+        start("7101 1000");
+        assertEquals("1", HushfeedPause.read(streak));
+        start("7102 1000");
+        start("7103 1000");
+        start("7104 1000");
+        assertFalse(Setting.isPaused());
+        assertEquals("a hang nobody saw leaves the count alone", "1", HushfeedPause.read(streak));
+        // A crash counts wherever it happens.
+        start("7105 1000");
+        assertEquals("2", HushfeedPause.read(streak));
+        assertFalse(HushfeedPause.crashed(context, 7104, 1000));
     }
 
     @Test @Config(sdk = 30)

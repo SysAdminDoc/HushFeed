@@ -14,6 +14,7 @@ import android.os.Process;
 import android.os.SystemClock;
 
 import androidx.annotation.Nullable;
+import androidx.annotation.RequiresApi;
 
 import java.io.File;
 import java.io.FileInputStream;
@@ -38,9 +39,11 @@ import app.morphe.extension.shared.Utils;
  * can't reach the settings at all. Safe mode turns on after three starts in a row that crashed
  * within a minute. A start is recorded when the process begins and cleared once it has run for a
  * minute, so a record that is still there at the next start belonged to a process that died
- * young. Android 11 and newer say why it died, and only a crash, a native crash or a hang counts;
- * being swiped away or force-stopped does not. Older Android counts the crashes that reached the
- * Java uncaught-exception handler.
+ * young. Android 11 and newer say why it died, and only a crash, a native crash or a hang on
+ * screen counts; being swiped away or force-stopped does not. Android also starts TikTok by
+ * itself for a notification or a job and ends it as hung when a slow or freshly started phone
+ * can't get it up in time. Nobody saw that, so it neither counts nor ends the streak. Older
+ * Android counts the crashes that reached the Java uncaught-exception handler.
  */
 public final class HushfeedPause {
     /** Why this process runs paused. */
@@ -148,7 +151,8 @@ public final class HushfeedPause {
         File streakFile = new File(dir, CRASH_STREAK_NAME);
         String last = read(record);
         if (last != null) {
-            int streak = diedYoungFromACrash(context, last) ? parseCount(read(streakFile)) + 1 : 0;
+            int streak = diedYoungFromACrash(context, last) ? parseCount(read(streakFile)) + 1
+                    : hungUnseen(context, last) ? parseCount(read(streakFile)) : 0;
             if (streak >= CRASHES_TO_SAFE_MODE) {
                 BaseSettings.SAFE_MODE.save(true);
                 streak = 0;
@@ -198,6 +202,19 @@ public final class HushfeedPause {
         return false;
     }
 
+    /** Whether the recorded start ended as a hang in the background, where nobody saw it. */
+    private static boolean hungUnseen(Context context, String record) {
+        if (Build.VERSION.SDK_INT < 30) return false;
+        String[] parts = record.trim().split(" ");
+        try {
+            ApplicationExitInfo exit = firstExitSince(context, Integer.parseInt(parts[0]),
+                    parts.length > 1 ? Long.parseLong(parts[1]) : 0L);
+            return exit != null && exit.getReason() == ApplicationExitInfo.REASON_ANR && !isCrash(exit);
+        } catch (NumberFormatException unreadable) {
+            return false;
+        }
+    }
+
     static boolean diedYoungFromACrash(Context context, String record) {
         String[] parts = record.trim().split(" ");
         int pid;
@@ -212,7 +229,7 @@ public final class HushfeedPause {
         if (Build.VERSION.SDK_INT >= 30) {
             ApplicationExitInfo exit = firstExitSince(context, pid, started);
             if (exit != null) {
-                boolean crash = isCrash(exit.getReason());
+                boolean crash = isCrash(exit);
                 // Android writes a crash down when it is reported, before any "keeps stopping"
                 // dialog holds the process open, so the first record since the start says when
                 // the crash happened. A process that lived past the minute by the clock on the
@@ -223,20 +240,24 @@ public final class HushfeedPause {
         return markedByHandler;
     }
 
-    private static boolean isCrash(int reason) {
+    /** A crash anywhere, or a hang while TikTok was on screen. */
+    @RequiresApi(30)
+    private static boolean isCrash(ApplicationExitInfo exit) {
+        int reason = exit.getReason();
         return reason == ApplicationExitInfo.REASON_CRASH
                 || reason == ApplicationExitInfo.REASON_CRASH_NATIVE
-                || reason == ApplicationExitInfo.REASON_ANR;
+                || reason == ApplicationExitInfo.REASON_ANR
+                && exit.getImportance() <= ActivityManager.RunningAppProcessInfo.IMPORTANCE_VISIBLE;
     }
 
     /**
-     * Whether the process {@code pid}, running since {@code started}, ended in a crash or a hang,
-     * however long it had run. Before Android 11 only a crash in its first minute is known.
+     * Whether the process {@code pid}, running since {@code started}, ended in a crash or a hang
+     * on screen, however long it had run. Before Android 11 only a crash in its first minute is known.
      */
     static boolean crashed(Context context, int pid, long started) {
         if (Build.VERSION.SDK_INT >= 30) {
             ApplicationExitInfo exit = firstExitSince(context, pid, started);
-            if (exit != null) return isCrash(exit.getReason());
+            if (exit != null) return isCrash(exit);
         }
         String record = read(new File(context.getFilesDir(), START_RECORD_NAME));
         return record != null && record.startsWith(pid + " ") && record.trim().endsWith(CRASHED);

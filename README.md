@@ -318,7 +318,7 @@ Simple mode in Morphe Manager selects 153 of the 173 patches for TikTok. Each ro
 ### Logging in fails
 
 - Turn off Private DNS, AdGuard or any other ad blocker while you log in.
-- After several failed tries TikTok stops taking new ones for a while. Wait an hour.
+- After several failed tries TikTok stops taking new ones and says you've reached the maximum number of attempts. Wait an hour. If it still says so, leave it alone for a full day, then sign in with your email and password.
 - Facebook login can't work on a patched build, because Facebook checks the signing key. Use your email or phone number with a code, or Google.
 - If a login stalls with Hide CAPTCHA popups on, turn it off and restart TikTok.
 

@@ -347,8 +347,9 @@ public final class PrivacyPreferenceCategory extends ConditionalPreferenceCatego
                     context,
                     "Swap the website in shared links",
                     "Type a website name to use instead of tiktok.com in links you share or "
-                            + "copy, like vxtiktok.com. Leave empty to share TikTok's own "
-                            + "links. Only TikTok links change, and only the website name.",
+                            + "copy, like vxtiktok.com. A path after the name is kept, like "
+                            + "example.com/tiktok.com. Leave empty to share TikTok's own links. "
+                            + "Only TikTok links change, and only the website name.",
                     Settings.CUSTOM_SHARE_DOMAIN
             ).withNameKeyboard());
             addPreference(new TogglePreference(

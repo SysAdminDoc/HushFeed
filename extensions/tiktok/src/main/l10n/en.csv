@@ -4213,7 +4213,7 @@ Two letters,Two letters
 Type,Type
 "Type a color code of six hex digits, like #2D7FF9.","Type a color code of six hex digits, like #2D7FF9."
 Type a name for the preset,Type a name for the preset
-"Type a website name to use instead of tiktok.com in links you share or copy, like vxtiktok.com. Leave empty to share TikTok's own links. Only TikTok links change, and only the website name.","Type a website name to use instead of tiktok.com in links you share or copy, like vxtiktok.com. Leave empty to share TikTok's own links. Only TikTok links change, and only the website name."
+"Type a website name to use instead of tiktok.com in links you share or copy, like vxtiktok.com. A path after the name is kept, like example.com/tiktok.com. Leave empty to share TikTok's own links. Only TikTok links change, and only the website name.","Type a website name to use instead of tiktok.com in links you share or copy, like vxtiktok.com. A path after the name is kept, like example.com/tiktok.com. Leave empty to share TikTok's own links. Only TikTok links change, and only the website name."
 Type another model,Type another model
 "Type one language code here, like en.","Type one language code here, like en."
 Type some sample text to see whether these rules match it.,Type some sample text to see whether these rules match it.

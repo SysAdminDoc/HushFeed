@@ -2379,7 +2379,7 @@ Turns off at %1$s,Tự động tắt lúc %1$s
 Two at once,Hai tệp cùng lúc
 "Two letters, like us, gb or jp.","Hai chữ cái, ví dụ us, gb hoặc jp."
 Type,Kiểu
-"Type a website name to use instead of tiktok.com in links you share or copy, like vxtiktok.com. Leave empty to share TikTok's own links. Only TikTok links change, and only the website name.","Nhập tên trang web để thay thế tiktok.com trong các liên kết bạn chia sẻ hoặc sao chép, ví dụ như vxtiktok.com. Để trống nếu muốn chia sẻ liên kết gốc của TikTok. Chỉ liên kết TikTok thay đổi và chỉ thay đổi tên miền trang web."
+"Type a website name to use instead of tiktok.com in links you share or copy, like vxtiktok.com. A path after the name is kept, like example.com/tiktok.com. Leave empty to share TikTok's own links. Only TikTok links change, and only the website name.","Nhập tên trang web để thay thế tiktok.com trong các liên kết bạn chia sẻ hoặc sao chép, ví dụ như vxtiktok.com. Đường dẫn sau tên trang vẫn được giữ, ví dụ như example.com/tiktok.com. Để trống nếu muốn chia sẻ liên kết gốc của TikTok. Chỉ liên kết TikTok thay đổi và chỉ thay đổi tên miền trang web."
 "Type one language code here, like en.","Nhập một mã ngôn ngữ vào đây, ví dụ như en."
 Type some sample text to see whether these rules match it.,Nhập một số đoạn văn bản mẫu để kiểm tra xem các quy tắc này có khớp hay không.
 "Type the other app's ID, like com.dv.adm. The save button sends the video's link there instead of saving. Leave empty to save here.","Nhập ID của ứng dụng khác, ví dụ com.dv.adm. Nút lưu sẽ gửi liên kết video đến ứng dụng đó thay vì lưu trực tiếp. Để trống để lưu tại đây."

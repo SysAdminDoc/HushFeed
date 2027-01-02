@@ -69,6 +69,10 @@ public class ShareUrlSanitizerTest {
         // A bare host with nothing after it still has its host replaced.
         assertEquals("https://vxtiktok.com", ShareUrlSanitizer.withCustomDomain("https://tiktok.com"));
         assertEquals("https://vxtiktok.com?a=1", ShareUrlSanitizer.withCustomDomain("https://tiktok.com?a=1"));
+        // A website with a path goes in front of the link's own path (D#882).
+        Settings.CUSTOM_SHARE_DOMAIN.save("example.com/tiktok.com");
+        assertEquals("https://example.com/tiktok.com/@dancer/video/7712345",
+                ShareUrlSanitizer.withCustomDomain("https://www.tiktok.com/@dancer/video/7712345"));
         // Nothing to work with is not a crash.
         assertEquals(null, ShareUrlSanitizer.withCustomDomain(null));
         assertEquals("tiktok.com/ZSabc", ShareUrlSanitizer.withCustomDomain("tiktok.com/ZSabc"));
@@ -81,7 +85,10 @@ public class ShareUrlSanitizerTest {
         assertEquals("vxtiktok.com", ShareUrlSanitizer.domain("  vxtiktok.com  "));
         assertEquals("vxtiktok.com", ShareUrlSanitizer.domain("https://vxtiktok.com"));
         assertEquals("vxtiktok.com", ShareUrlSanitizer.domain("https://vxtiktok.com/"));
-        assertEquals("vxtiktok.com", ShareUrlSanitizer.domain("http://vxtiktok.com/some/path"));
+        // A front end can sit under a path, which stays (D#882).
+        assertEquals("example.com/tiktok.com", ShareUrlSanitizer.domain("https://example.com/tiktok.com/"));
+        assertEquals("", ShareUrlSanitizer.domain("example.com/tiktok.com?a=1"));
+        assertEquals("", ShareUrlSanitizer.domain("/tiktok.com"));
         // Anything that is not a host would make the link unusable, so it is ignored instead.
         assertEquals("", ShareUrlSanitizer.domain(""));
         assertEquals("", ShareUrlSanitizer.domain("   "));

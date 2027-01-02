@@ -2196,7 +2196,7 @@ Turned off 1 gate,已关闭 1 个门
 Turns off at %1$s,于 %1$s 关闭
 "Two letters, like us, gb or jp.",两个字母，例如 us，gb 或 jp.
 Type,类型
-"Type a website name to use instead of tiktok.com in links you share or copy, like vxtiktok.com. Leave empty to share TikTok's own links. Only TikTok links change, and only the website name.",在你共享或复制的链接中键入要使用的网站名称，而不是 tiktok.com，例如 vxtiktok.com。留空以共享 TikTok 自己的链接。仅 TikTok 链接发生变化，并且仅网站名称发生变化.
+"Type a website name to use instead of tiktok.com in links you share or copy, like vxtiktok.com. A path after the name is kept, like example.com/tiktok.com. Leave empty to share TikTok's own links. Only TikTok links change, and only the website name.",在你共享或复制的链接中键入要使用的网站名称，而不是 tiktok.com，例如 vxtiktok.com。名称后面的路径会保留，例如 example.com/tiktok.com。留空以共享 TikTok 自己的链接。仅 TikTok 链接发生变化，并且仅网站名称发生变化.
 "Type one language code here, like en.",在此输入一种语言代码，例如 en.
 Type some sample text to see whether these rules match it.,输入一些示例文本以查看这些规则是否匹配.
 "Type the other app's ID, like com.dv.adm. The save button sends the video's link there instead of saving. Leave empty to save here.",输入其他应用程序的 ID，例如 com.dv.adm。保存按钮将视频的链接发送到那里而不是保存。留空以保存此处.

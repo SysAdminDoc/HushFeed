@@ -70,9 +70,10 @@ public final class ShareUrlSanitizer {
     }
 
     /**
-     * Swaps a TikTok host for the one in the settings, keeping the scheme, the path and anything
-     * after it. A front end like this is what makes a link show a preview where TikTok's own does
-     * not; nothing is sent anywhere by this, the link simply names a different host.
+     * Swaps a TikTok host for the website in the settings, keeping the scheme, the path and
+     * anything after it. A website set with a path of its own (D#882) goes in front of the link's.
+     * A front end like this is what makes a link show a preview where TikTok's own does not;
+     * nothing is sent anywhere by this, the link simply names a different host.
      */
     static String withCustomDomain(String url) {
         String host = domain(Settings.CUSTOM_SHARE_DOMAIN.get());
@@ -99,28 +100,34 @@ public final class ShareUrlSanitizer {
         }
     }
 
-    /** The setting as a bare host: a scheme, a path or stray spaces around it are all allowed. */
+    /**
+     * The setting as a host, with the path typed after it when there is one (D#882): some front
+     * ends sit at example.com/tiktok.com. A scheme, stray spaces and a last slash come off.
+     */
     public static String domain(String configured) {
         if (configured == null) return "";
-        String host = configured.trim();
-        int scheme = host.indexOf("://");
-        if (scheme >= 0) host = host.substring(scheme + 3);
-        int slash = host.indexOf('/');
-        if (slash >= 0) host = host.substring(0, slash);
-        host = host.trim();
-        // A host is the only thing that can go here. Anything else written into a link sends it
-        // somewhere it should not go: a "?" or a "#" in the box would push the rest of the link
-        // into a query or a fragment, leaving the front page of the host behind.
-        if (host.isEmpty() || host.indexOf('.') < 0) return "";
-        for (int at = 0; at < host.length(); at++) {
-            char character = host.charAt(at);
+        String site = configured.trim();
+        int scheme = site.indexOf("://");
+        if (scheme >= 0) site = site.substring(scheme + 3);
+        int end = site.length();
+        while (end > 0 && site.charAt(end - 1) == '/') end--;
+        site = site.substring(0, end).trim();
+        int slash = site.indexOf('/');
+        String host = slash >= 0 ? site.substring(0, slash) : site;
+        if (host.indexOf('.') < 0) return "";
+        // A host and a path are the only things that can go here. Anything else written into a
+        // link sends it somewhere it should not go: a "?" or a "#" in the box would push the rest
+        // of the link into a query or a fragment, leaving the front page of the host behind.
+        for (int at = 0; at < site.length(); at++) {
+            char character = site.charAt(at);
             boolean allowed = (character >= 'a' && character <= 'z')
                     || (character >= 'A' && character <= 'Z')
                     || (character >= '0' && character <= '9')
-                    || character == '.' || character == '-';
+                    || character == '.' || character == '-'
+                    || (at >= host.length() && (character == '/' || character == '_'));
             if (!allowed) return "";
         }
-        return host;
+        return site;
     }
 
     public static String stripAllQueryParams(String url) {

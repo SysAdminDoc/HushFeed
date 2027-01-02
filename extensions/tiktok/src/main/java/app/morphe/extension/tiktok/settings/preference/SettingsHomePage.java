@@ -30,6 +30,7 @@ import android.preference.PreferenceCategory;
 import android.preference.PreferenceScreen;
 
 import app.morphe.extension.shared.Utils;
+import app.morphe.extension.shared.settings.HushfeedPause;
 import app.morphe.extension.shared.settings.preference.LogBufferManager;
 import app.morphe.extension.tiktok.featuregatelab.FeatureGateLabFragment;
 import app.morphe.extension.tiktok.featuregatelab.FeatureGateLabRuntime;
@@ -154,11 +155,13 @@ final class SettingsHomePage {
             if (app && FeatureGateLabRuntime.isInstalled()) addFeatureGateLab(screen).setOrder(order++);
             if (app) addAbout(screen).setOrder(order++);
         }
-        // Detailed state and recovery, with Turn Hushfeed back on while paused.
+        // Detailed state and recovery, with Turn Hushfeed back on while paused. A paused start puts
+        // it first: the notice on TikTok's screen sends people here for it, and the last row of a
+        // long page is no place to find it.
         SettingsStatusPreference status = new SettingsStatusPreference(context,
                 () -> fragment.openSection(Section.DIAGNOSTICS));
         status.setTurnBackOnAction(fragment::turnHushfeedBackOn);
-        status.setOrder(order);
+        status.setOrder(HushfeedPause.isPaused() ? -960 : order);
         screen.addPreference(status);
         reportRow = addReportProblem(screen);
         reportRow.setOrder(30_000);

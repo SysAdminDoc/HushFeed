@@ -8,6 +8,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
 import android.app.Activity;
@@ -78,6 +79,7 @@ public class PauseSettingsScreenTest {
             assertEquals("Hushfeed is paused", String.valueOf(status.getTitle()));
             assertEquals("TikTok closed three times within a minute of starting, so Hushfeed paused "
                     + "itself. Your settings stay as they are.", String.valueOf(status.getSummary()));
+            assertSame("the way back isn't right under the header", status, home.getPreferenceScreen().getPreference(1));
 
             View card = status.getView(null, null);
             TextView back = card.findViewWithTag(SettingsStatusPreference.TURN_BACK_ON_TAG);

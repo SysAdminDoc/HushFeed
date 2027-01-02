@@ -135,6 +135,7 @@ Every Hushfeed release, newest first.
 * The speed menu a long press opens ticks the speed the video is playing at. On a video Hushfeed had started faster or slower it ticked `Normal`, and tapping `Normal` there did nothing.
 * The two unfollow rows under Privacy > Clean up your account say that nobody is unfollowed until you pick, for as long as they're reading your lists. The count going up beside a Stop button looked like the unfollowing had already begun (#839).
 * Hushfeed no longer pauses itself because of starts you never saw. After a phone restarts, Android can open TikTok by itself a few times and stop it each time for being slow, and three of those turned every switch off, Ghost mode included.
+* When Hushfeed has paused itself, `Turn Hushfeed back on` is the first thing in Hushfeed settings. It used to sit under the last row of the page.
 * `My name on this phone` shows on an account that never set a display name. TikTok put its "+ Add name" button there and drew no name at all, so only the username changed (#814).
 * Captions kept in Clear display stay in the lower part of the screen when the phone is sideways. Their spot and `Caption height in Clear display` were measured for an upright screen, so a small lift there put the line in the middle of a sideways one (#732).
 * `Delay video covers` starts its wait when the next video comes into view. It used to start while that video was still loading below the screen, so the wait was over before you swiped and the cover slid in anyway (#732).

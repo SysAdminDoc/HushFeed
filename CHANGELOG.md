@@ -137,6 +137,8 @@ Every Hushfeed release, newest first.
 * `Delay video covers` starts its wait when the next video comes into view. It used to start while that video was still loading below the screen, so the wait was over before you swiped and the cover slid in anyway (#732).
 * With `Clear display` on in the landscape player, the name, caption and buttons stay hidden as you swipe. They used to show for about a second on every new video (#732).
 * `Dark LIVE panels` waits longer for a panel that's slow to open, like the first ranking after TikTok starts, so it doesn't stay white. On a tablet it also finds a ranking or guest sheet that's narrower than the screen (#159).
+* Guest tiles in a LIVE keep their white names, scores and mute icons with `Dark LIVE panels in dark mode` on. They turned black over the guest's picture, so you could hardly read them (#362).
+* `Dark LIVE panels in dark mode` covers the rest of a LIVE's ranking now. The League page and its questions page open dark, the line of popular LIVEs fades into black at both ends instead of white, the chip you picked stays readable, and the pink LIVE badges keep their color (#871).
 * With `Glass sheets and menus` on, the menu that slides in on your profile stays solid. TikTok moves the profile aside for it, so there was nothing to see through to and it only came out dark, with a black corner (#809).
 
 ### Performance Improvements

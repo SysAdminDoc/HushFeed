@@ -33,10 +33,12 @@ import android.graphics.drawable.RippleDrawable;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
 import android.view.ContextThemeWrapper;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.ViewParent;
 import android.view.ViewTreeObserver;
 import android.view.Window;
 import android.view.WindowInsetsController;
@@ -225,6 +227,8 @@ public final class LivePanelTheme {
     private static final float SAMPLE_SIZE = 48f;
     /** How many frames a still blank icon is looked at before it's left as it is. */
     private static final int MAX_EMPTY_SAMPLES = 10;
+    /** How many more times an image loader's picture is judged, about 3 then 15 seconds' worth. */
+    private static final int LOADED_LOOKS = 30;
     /** Draws an icon's ink white, its see-through edges kept. */
     private static final ColorFilter WHITE_INK = new PorterDuffColorFilter(Color.WHITE, PorterDuff.Mode.SRC_IN);
     /** Views already watched, so a panel isn't hooked twice. */
@@ -655,6 +659,10 @@ public final class LivePanelTheme {
         if (dark || view == sheet) {
             filled.add(view);
         }
+        if (darkFade(view) && view.getParent() instanceof View && !filled.contains(view.getParent())) {
+            // The strip it fades into was dark already, so its ink wasn't looked at.
+            filled.add((View) view.getParent());
+        }
         if (view instanceof ViewGroup) {
             ViewGroup group = (ViewGroup) view;
             for (int i = 0; i < group.getChildCount(); i++) {
@@ -1033,6 +1041,66 @@ public final class LivePanelTheme {
         }
     }
 
+    /** The fades that were given the color of what's behind them. */
+    private static final Map<View, Boolean> FADES = Collections.synchronizedMap(new WeakHashMap<>());
+
+    /**
+     * True for a view that fades a light color out to nothing, like the two ends of the Popular
+     * LIVE ticker, which were white blocks on its dark strip (S22, 2027-01-02). The fade takes the
+     * color of the ground behind it, so the text slides under it unseen again.
+     */
+    private static boolean darkFade(View view) {
+        Drawable background = view.getBackground();
+        if (!(background instanceof GradientDrawable) || Build.VERSION.SDK_INT < 24) {
+            return false;
+        }
+        int[] stops = ((GradientDrawable) background).getColors();
+        if (stops == null) {
+            return false;
+        }
+        boolean solid = false;
+        boolean clear = false;
+        for (int stop : stops) {
+            int alpha = Color.alpha(stop);
+            if (alpha != 0 && !isLight(stop)) {
+                return FADES.containsKey(view);
+            }
+            solid |= alpha >= MIN_FILL_ALPHA;
+            clear |= alpha < MIN_INK_ALPHA;
+        }
+        if (!solid || !clear) {
+            return false;
+        }
+        int ground = groundColor(view) & 0x00FFFFFF;
+        int[] faded = new int[stops.length];
+        for (int i = 0; i < stops.length; i++) {
+            faded[i] = (stops[i] & 0xFF000000) | ground;
+        }
+        background.mutate();
+        ((GradientDrawable) background).setColors(faded);
+        FADES.put(view, Boolean.TRUE);
+        return true;
+    }
+
+    /** The first solid color behind the view, or the dark sheet's where none is known. */
+    private static int groundColor(View view) {
+        for (ViewParent parent = view.getParent(); parent instanceof View; parent = parent.getParent()) {
+            Drawable background = ((View) parent).getBackground();
+            Integer color = null;
+            if (background instanceof ColorDrawable) {
+                color = ((ColorDrawable) background).getColor();
+            } else if (background instanceof GradientDrawable && Build.VERSION.SDK_INT >= 24) {
+                ColorStateList fill = ((GradientDrawable) background).getColor();
+                color = fill == null ? null : fill.getDefaultColor();
+            }
+            if (color != null && Color.alpha(color) == 0xFF && !isLight(color)) {
+                return color;
+            }
+        }
+        int page = AmoledTheme.pageColor();
+        return page != 0 ? page : SHEET_FILL;
+    }
+
     /** Each view class's public getGradientColors()[I and setGradientColors([I)V, or none. */
     private static final Map<Class<?>, Method[]> GRADIENT_METHODS = Collections.synchronizedMap(new WeakHashMap<>());
     private static final Method[] NO_GRADIENT = new Method[0];
@@ -1400,12 +1468,17 @@ public final class LivePanelTheme {
         }
     }
 
+    /**
+     * Whether ink over the color reads against something dark, on ground the walk already knows is
+     * dark. A see-through dark color keeps that ground dark: the Gaming ranking's picked chip is a
+     * thin black wash under black text (S22, 2027-01-02).
+     */
     private static boolean darkBackdrop(int color, boolean seeThroughDark) {
         int alpha = Color.alpha(color);
-        if (alpha == 0) {
+        if (alpha == 0 || !isLight(color)) {
             return true;
         }
-        return alpha < MIN_FILL_ALPHA ? seeThroughDark : !isLight(color);
+        return alpha < MIN_FILL_ALPHA && seeThroughDark;
     }
 
     /**
@@ -1477,13 +1550,15 @@ public final class LivePanelTheme {
         Drawable drawable = image.getDrawable();
         ColorFilter filter = image.getColorFilter();
         IconCheck seen = ICONS.get(image);
-        if (seen != null && seen.shows(drawable, filter)) {
+        boolean same = seen != null && seen.shows(drawable, filter);
+        if (same && !seen.lookAgain()) {
             return;
         }
         if (drawable == null) {
-            ICONS.put(image, new IconCheck(null, filter, 0));
+            ICONS.put(image, new IconCheck(null, filter, 0, 0));
             return;
         }
+        int looks = same ? seen.looks + 1 : 0;
         if (filter == WHITE_INK) {
             // A new image under the white ink, judged as TikTok draws it.
             image.clearColorFilter();
@@ -1500,29 +1575,44 @@ public final class LivePanelTheme {
         }
         if ((pixels == null || inked(pixels) == 0) && tries < MAX_EMPTY_SAMPLES) {
             // Not drawn yet: looked at again on the next frames, a few times.
-            ICONS.put(image, new IconCheck(null, image.getColorFilter(), tries));
+            ICONS.put(image, new IconCheck(null, image.getColorFilter(), tries, 0));
             return;
         }
         if (pixels != null && darkMonochrome(pixels)) {
             image.setColorFilter(WHITE_INK);
         }
-        ICONS.put(image, new IconCheck(image.getDrawable(), image.getColorFilter(), tries));
+        ICONS.put(image, new IconCheck(image.getDrawable(), image.getColorFilter(), tries, looks));
     }
 
     /**
      * What an icon showed when last judged, so an unchanged one isn't drawn again each frame. No
      * drawable means it was still blank and gets looked at again. The drawable is held weakly,
      * since TikTok's can reach back to the view this is kept for.
+     *
+     * TikTok's image loader keeps one drawable of its own in the view and swaps the pictures
+     * inside it, so an unchanged one says nothing: the daily ranking's pink LIVE badges were judged
+     * on their gray placeholder and stayed white discs (S22, 2027-01-02). Such an image is looked
+     * at again while its picture can still be on the way.
      */
     private static final class IconCheck {
         final WeakReference<Drawable> drawable;
         final ColorFilter filter;
         final int emptyTries;
+        final int looks;
+        private final long lookAt;
 
-        IconCheck(Drawable drawable, ColorFilter filter, int emptyTries) {
+        IconCheck(Drawable drawable, ColorFilter filter, int emptyTries, int looks) {
             this.drawable = drawable == null ? null : new WeakReference<>(drawable);
             this.filter = filter;
             this.emptyTries = emptyTries;
+            this.looks = looks;
+            boolean loaded = drawable != null && !drawable.getClass().getName().startsWith("android");
+            lookAt = !loaded || looks >= LOADED_LOOKS ? Long.MAX_VALUE
+                    : SystemClock.uptimeMillis() + (looks < LOADED_LOOKS / 2 ? 200 : 1000);
+        }
+
+        boolean lookAgain() {
+            return SystemClock.uptimeMillis() >= lookAt;
         }
 
         boolean shows(Drawable current, ColorFilter currentFilter) {
@@ -2002,6 +2092,8 @@ public final class LivePanelTheme {
      * inflater for its card's rows. The rows' Pinned and timer tags resolve their pill color on
      * that context, and the dark LIVE colors the darkened room got make it white at 50%, so the
      * tags sat on pale pills they don't have with the switch off (#362).
+     * Also called as each part of a guest's tile is made: the name, score and mute icon over a
+     * guest's picture are white in LIVE's light colors and near black in its dark ones (#362).
      */
     public static Context lightRoomView(Context context) {
         try {
@@ -2757,11 +2849,18 @@ public final class LivePanelTheme {
      */
     public static boolean sparkKeepsStock(Object page, Context context) {
         try {
-            if (page == null || !buyersRanking(page)) {
+            boolean buyers = page != null && buyersRanking(page);
+            // A page with no dark look of its own is darkened as it draws instead.
+            boolean light = page != null && !buyers && LiveLightPages.lightOnly(page);
+            if (!buyers && !light) {
                 return false;
             }
             Activity room = sparkRoom(context);
-            return room != null && LiveControls.darkLivePanels(room);
+            boolean dark = room != null && LiveControls.darkLivePanels(room);
+            if (light && dark) {
+                LiveLightPages.darken(page);
+            }
+            return buyers && dark;
         } catch (Throwable failure) {
             if (!sparkFailureLogged) {
                 sparkFailureLogged = true;

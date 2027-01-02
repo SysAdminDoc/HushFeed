@@ -1964,9 +1964,9 @@ internal object LiveAnchorTipFingerprint : Fingerprint(
  */
 internal fun hookLightRoomView(constructor: MutableMethod, view: String) {
     if (constructor.name != "<init>" ||
-        constructor.parameterTypes.map(CharSequence::toString) != listOf("Landroid/content/Context;")
+        constructor.parameterTypes.firstOrNull()?.toString() != "Landroid/content/Context;"
     ) {
-        throw PatchException("LIVE controls: $view has no constructor taking a Context")
+        throw PatchException("LIVE controls: $view has no constructor taking a Context first")
     }
     constructor.addInstructions(
         0,
@@ -1976,6 +1976,22 @@ internal fun hookLightRoomView(constructor: MutableMethod, view: String) {
         """,
     )
 }
+
+/**
+ * The base of every part of a guest's tile in a LIVE with guests (the name bar, the score, the mute
+ * icon: X.0u8n's subclasses on 48.4.2), as it's made. LIVE's light colors make the parts' text and
+ * icons white over the guest's picture, and its dark ones make the same attribute #121212 (cao in
+ * styles wr and wp), so over a darkened room they read black on dark gray (#362). Parts inflate
+ * and color themselves from their own context in many places, so that context is what's swapped.
+ */
+internal object LiveGuestTilePartFingerprint : Fingerprint(
+    name = "<init>",
+    custom = { method, classDef ->
+        method.parameterTypes.size > 1 && method.parameterTypes.first().toString() == "Landroid/content/Context;" &&
+            classDef.superclass == "Landroid/widget/FrameLayout;" &&
+            classDef.methods.any { it.name == "getLayoutBizViewThemeMode" }
+    },
+)
 
 /** Compose's view for Android layouts, real-named on every build. */
 internal const val COMPOSE_VIEW = "Landroidx/compose/ui/platform/ComposeView;"
@@ -3047,6 +3063,10 @@ val liveControlsPatch = bytecodePatch(
         hookLightRoomView(LiveAnchorTipFingerprint.classDef.methods.single {
             it.name == "<init>" && it.parameterTypes.map(CharSequence::toString) == listOf("Landroid/content/Context;")
         }, "the toolbar tip")
+        // A guest's tile in a LIVE with guests draws its name, score and mute icon over the guest's
+        // picture, white in LIVE's light colors and near black in the dark ones the darkened room
+        // got, so its parts are made over the light theme too.
+        hookLightRoomView(LiveGuestTilePartFingerprint.method, "a guest's tile")
         // The guest panel's "Find an open guest spot" bar is a Compose view, which TikTok's LIVE
         // Compose host always gives the Light palette, so its black text and arrow sat on the
         // black sheet (#362). The page hands its view to the extension as it makes it, and the

@@ -1,5 +1,6 @@
 package app.morphe.extension.tiktok.live;
 
+import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNotSame;
@@ -1124,6 +1125,10 @@ public class LivePanelThemeTest {
         assertTrue("no page", !LivePanelTheme.sparkKeepsStock(null, live));
         assertTrue("another room the switch never darkened", !LivePanelTheme.sparkKeepsStock(buyers, room()));
 
+        SparkPage questions = new SparkPage();
+        questions.fullUrl = "aweme://lynxview?url=https%3A%2F%2Fexample%2Fpages%2Franking-rules%2Ftemplate.js";
+        assertTrue("a page with no dark look still gets told dark", !LivePanelTheme.sparkKeepsStock(questions, live));
+
         // The schema's parsed query wins; the page's URLs answer when it has none.
         SparkPage parsed = ranking(false);
         parsed.fullUrl = rankingUrl("1", "top_buyers");
@@ -2247,6 +2252,69 @@ public class LivePanelThemeTest {
         LivePanelTheme.darkFills(root, ink);
         assertEquals("text on the swapped card turns white", Color.WHITE, onCard.getCurrentTextColor());
         assertEquals("text on a see-through pill of its own keeps its ink", 0xFF161823, onPill.getCurrentTextColor());
+    }
+
+    /** The Gaming ranking's picked chip is black text on a thin black wash over the dark sheet (#871). */
+    @Test public void textOnASeeThroughDarkChipOverADarkFillTurnsLight() {
+        FrameLayout root = new FrameLayout(dark);
+        root.setBackground(new ColorDrawable(Color.WHITE));
+        FrameLayout chip = new FrameLayout(dark);
+        GradientDrawable wash = new GradientDrawable();
+        wash.setColor(0x0D000000);
+        chip.setBackground(wash);
+        TextView label = text(dark, Color.BLACK);
+        chip.addView(label);
+        root.addView(chip);
+
+        LivePanelTheme.darkFills(root, new ArrayList<>());
+
+        assertEquals(Color.WHITE, label.getCurrentTextColor());
+    }
+
+    /** The Popular LIVE ticker's strip is dark already while its two ends fade to white (#871). */
+    @Test public void aFadeToWhiteTakesTheColorOfTheDarkStripBehindIt() {
+        FrameLayout root = new FrameLayout(dark);
+        FrameLayout strip = new FrameLayout(dark);
+        strip.setBackground(new ColorDrawable(0xFF1F1F1F));
+        TextView ticker = text(dark, Color.BLACK);
+        strip.addView(ticker);
+        View end = new View(dark);
+        end.setBackground(new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
+                new int[] {Color.WHITE, 0x00FFFFFF}));
+        strip.addView(end);
+        root.addView(strip);
+
+        for (int pass = 0; pass < 2; pass++) {
+            LivePanelTheme.darkFills(root, new ArrayList<>());
+            assertArrayEquals(new int[] {0xFF1F1F1F, 0x001F1F1F}, ((GradientDrawable) end.getBackground()).getColors());
+            assertEquals("the strip's text", Color.WHITE, ticker.getCurrentTextColor());
+        }
+    }
+
+    /** TikTok's image loader: one drawable that stays in the view while the picture in it changes. */
+    private static final class LoadedImage extends ColorDrawable {
+        LoadedImage(int placeholder) {
+            super(placeholder);
+        }
+    }
+
+    /** The daily ranking's pink LIVE badges were judged on their gray placeholder (#871). */
+    @Test @org.robolectric.annotation.GraphicsMode(org.robolectric.annotation.GraphicsMode.Mode.NATIVE)
+    public void aLoadedPictureIsJudgedAgainOnceItReplacesItsPlaceholder() {
+        android.widget.ImageView badge = new android.widget.ImageView(dark);
+        badge.setScaleType(android.widget.ImageView.ScaleType.FIT_XY);
+        badge.setPadding(10, 10, 10, 10);
+        LoadedImage picture = new LoadedImage(0xFF303030);
+        badge.setImageDrawable(picture);
+        badge.layout(0, 0, 40, 40);
+
+        LivePanelTheme.lightInk(badge);
+        assertNotNull("the dark placeholder reads as an icon", badge.getColorFilter());
+
+        picture.setColor(0xFFFE2C55);
+        android.os.SystemClock.setCurrentTimeMillis(android.os.SystemClock.uptimeMillis() + 300);
+        LivePanelTheme.lightInk(badge);
+        assertNull("the pink badge shows as drawn", badge.getColorFilter());
     }
 
     /**

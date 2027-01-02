@@ -257,7 +257,7 @@ public final class Haptics {
 
     /** Every window root view in the process, or none when the platform won't say. */
     @SuppressWarnings("unchecked")
-    static List<View> windowRoots() {
+    public static List<View> windowRoots() {
         try {
             if (Build.VERSION.SDK_INT >= 29) {
                 return new ArrayList<>(android.view.inspector.WindowInspector.getGlobalWindowViews());

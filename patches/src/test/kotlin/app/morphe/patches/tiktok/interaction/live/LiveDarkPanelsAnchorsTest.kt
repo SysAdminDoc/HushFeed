@@ -637,6 +637,33 @@ class LiveDarkPanelsAnchorsTest {
         }
     }
 
+    /**
+     * A guest's name, score and mute icon in a LIVE with guests are white over the guest's picture
+     * in LIVE's light colors and near black in the dark ones a darkened room gets. One base makes
+     * every part of a tile on each build, and its constructor swaps its Context for the extension's
+     * answer before the super call keeps it.
+     */
+    @Test
+    fun `each declared build makes a guest tile's parts over the extension's context`() {
+        Fixtures.forEachDeclared { apk ->
+            val parts = classes(apk).values.flatMap { owner ->
+                owner.methods.filter { LiveGuestTilePartFingerprint.takes(it, owner) }
+            }
+            assertEquals("${apk.name}: the tile part's base", 1, parts.size)
+            val original = parts.single().implementation!!.instructions.filter { it.opcode != Opcode.NOP }
+            val hooked = MutableMethod(parts.single())
+            hookLightRoomView(hooked, "a guest's tile")
+            val code = hooked.implementation!!.instructions.filter { it.opcode != Opcode.NOP }
+            val context = (code[0] as RegisterRangeInstruction).startRegister
+            assertEquals("${apk.name}: the swap goes first", "lightRoomView", called(code[0])?.name)
+            assertEquals("${apk.name}: back into its register", context, (code[1] as OneRegisterInstruction).registerA)
+            assertEquals("${apk.name}: nothing else moves", original.map { it.opcode }, code.drop(2).map { it.opcode })
+            val made = code.drop(2).first { called(it)?.name == "<init>" && called(it)?.definingClass == "Landroid/widget/FrameLayout;" }
+            assertEquals("${apk.name}: the view keeps the swapped Context", context, (made as FiveRegisterInstruction).registerD)
+            assertEquals("${apk.name}", emptyList<BridgeTypeFlow.Problem>(), BridgeTypeFlow.check(hooked))
+        }
+    }
+
     private fun called(instruction: com.android.tools.smali.dexlib2.iface.instruction.Instruction): MethodReference? =
         (instruction as? ReferenceInstruction)?.reference as? MethodReference
 

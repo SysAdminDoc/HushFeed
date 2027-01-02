@@ -10,6 +10,7 @@ import android.graphics.PixelFormat;
 import android.graphics.drawable.Drawable;
 import android.os.SystemClock;
 import android.view.View;
+import android.view.ViewGroup;
 
 import java.lang.ref.WeakReference;
 import java.util.ArrayList;
@@ -27,7 +28,9 @@ import app.morphe.extension.tiktok.settings.Settings;
  * <p>TikTok keeps a video's caption, buttons and music line in one layer over the picture, as large
  * as the cell. The blur is that layer's background, so it lies over the picture and under every
  * word and button. It fades out as its video leaves on a swipe and comes back in with the next one
- * once that has been read. Clear display takes the bars away, so the blur goes with them.
+ * once that has been read. Clear display takes the bars away, so the blur goes with them. The layer
+ * is lifted clear of a see-through bar and the blur would rise with it, so it reaches past the
+ * layer to the cell's own end.
  *
  * <p>{@link GlassVideoBlur} reads and blurs the video, one small strip for both ends. A photo post
  * has no video to read and keeps its picture.
@@ -93,6 +96,7 @@ final class FadingBlur {
         Strips strips = HELD.remove(layer);
         if (strips == null) return;
         strips.blur.release();
+        strips.cutAgain();
         if (layer.getBackground() == strips) layer.setBackground(null);
     }
 
@@ -133,6 +137,10 @@ final class FadingBlur {
         private final float density;
         private final int[] spot = new int[2];
         private WeakReference<View> cell = new WeakReference<>(null);
+        /** The layer's parent while it lets the blur out under the layer, or null. */
+        private WeakReference<ViewGroup> opened;
+        /** How far the blur goes on under the layer, in px. */
+        private int past;
         /** How much of the blur the video's place leaves, from 0 to 1. */
         private float near = 1f;
         /** When the blur got its picture, or 0 while it has none. */
@@ -152,9 +160,35 @@ final class FadingBlur {
 
         void place(View layer, int top, int bottom, int barHeight) {
             if (layer.getHeight() == 0) return;
+            reach(layer);
             layer.getLocationInWindow(spot);
             int rests = Math.round(spot[1] - away());
-            if (blur.fadeAt(stops(rests, layer.getHeight(), top, bottom, barHeight, density))) invalidateSelf();
+            if (blur.fadeAt(stops(rests, getBounds().height(), top, bottom, barHeight, density))) invalidateSelf();
+        }
+
+        /** Takes the blur down to where the layer's parent ends, however far the layer is lifted. */
+        private void reach(View layer) {
+            ViewGroup parent = layer.getParent() instanceof ViewGroup group ? group : null;
+            past = parent == null ? 0 : Math.max(0, parent.getHeight() - Math.round(layer.getBottom() + layer.getTranslationY()));
+            setBounds(0, 0, layer.getWidth(), layer.getHeight());
+            if (opened != null && (past == 0 || opened.get() != parent)) cutAgain();
+            if (past > 0 && parent.getClipChildren()) {
+                parent.setClipChildren(false);
+                opened = new WeakReference<>(parent);
+            }
+        }
+
+        /** Has the layer's parent cut its children to their own size again. */
+        void cutAgain() {
+            ViewGroup parent = opened == null ? null : opened.get();
+            if (parent != null) parent.setClipChildren(true);
+            opened = null;
+        }
+
+        /** The view gives its own size here, on each change of it. */
+        @Override
+        public void setBounds(int left, int top, int right, int bottom) {
+            super.setBounds(left, top, right, bottom + past);
         }
 
         void follow(View layer) {

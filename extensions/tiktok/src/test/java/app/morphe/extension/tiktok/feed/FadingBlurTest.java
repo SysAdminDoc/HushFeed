@@ -91,4 +91,32 @@ public class FadingBlurTest {
             assertFalse(FadingBlur.holdsAny());
         }
     }
+
+    @Test
+    public void aLiftedLayersBlurStillReachesTheCellsEnd() {
+        try (var controller = Robolectric.buildActivity(Activity.class).setup().visible()) {
+            FrameLayout cell = new FrameLayout(controller.get());
+            View layer = new View(controller.get());
+            cell.addView(layer);
+            controller.get().setContentView(cell);
+            cell.layout(0, 0, 1080, 2316);
+            layer.layout(0, 0, 1080, 2316);
+            Settings.FADING_BLUR.save(true);
+
+            FadingBlur.apply(Collections.singletonList(layer), 0, 250, 2100, 150);
+            assertEquals(2316, layer.getBackground().getBounds().bottom);
+            assertTrue("a layer that fills its cell is cut as before", cell.getClipChildren());
+
+            layer.setTranslationY(-48f);
+            FadingBlur.apply(Collections.singletonList(layer), 0, 250, 2100, 150);
+            assertEquals("the strip the lift left", 2364, layer.getBackground().getBounds().bottom);
+            assertFalse(cell.getClipChildren());
+            // A view hands its background its own size when it's laid out again.
+            layer.getBackground().setBounds(0, 0, 1080, 2316);
+            assertEquals(2364, layer.getBackground().getBounds().bottom);
+
+            FadingBlur.clear();
+            assertTrue("the cell cuts its children again", cell.getClipChildren());
+        }
+    }
 }

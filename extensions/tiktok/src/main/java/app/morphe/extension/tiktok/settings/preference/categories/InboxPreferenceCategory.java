@@ -383,8 +383,9 @@ public final class InboxPreferenceCategory extends ConditionalPreferenceCategory
             addPreference(new TogglePreference(
                     context,
                     "Hide sticker suggestions",
-                    "The sticker suggestion banner stops showing in a chat. Your own stickers "
-                            + "are still in the sticker picker.",
+                    "Hides the stickers TikTok suggests in a chat, in the banner, while you type and "
+                            + "when you answer a sticker. Emoji suggestions go too. Your own "
+                            + "stickers are still in the sticker picker.",
                     Settings.HIDE_CHAT_STICKER_BANNER
             ));
             addPreference(new TogglePreference(

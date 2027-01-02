@@ -87,6 +87,7 @@ Every Hushfeed release, newest first.
 
 ### Bug Fixes
 
+* `Hide sticker suggestions` in Hushfeed settings > Inbox works in a chat again. TikTok moved its sticker banner, so the switch had stopped doing anything. It also hides the stickers and emoji TikTok suggests while you type, and the stickers it offers when you answer one. Your own stickers and the sticker picker stay where they are (#886).
 * Shop's strip at the bottom ("Your data and info are protected") is readable again with the see-through or floating bar, and with the bar folded away. Half of its text was hidden behind the bar.
 * With `Pages under the bar` off, Shop and Community stop at the floating bar. Their last rows showed behind its top half, with a white or black line across them just above it.
 * Going back from a page in Hushfeed settings leaves the main page where you had it. It used to scroll until the category you'd opened sat at the very top.

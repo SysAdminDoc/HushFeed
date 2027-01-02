@@ -52,47 +52,59 @@ private const val SKELETON = "Lcom/ss/android/ugc/aweme/im/sdk/chat/ui/base/asse
  * hook is applied to the real method it would patch.
  */
 class ChatDeclutterAnchorsTest {
-    private val gates = listOf(
-        Triple(ChatStickerBannerEnabledFingerprint, "PRESHOWN_STICKER_BANNER_PROTOCOL", "shouldShowChatStickerBanner"),
-    )
-
     @Test
-    fun `each enable check is one method that answers true, and the gate wraps it on every build`() {
+    fun `hiding sticker suggestions gates the banner, the typing strip and sticker replies`() {
         Fixtures.forEachDeclared { apk ->
             val version = Fixtures.versionOf(apk)
-            val taken = gates.associate { it.first to mutableListOf<Method>() }
-            for (classDef in allClasses(apk)) {
-                for ((fingerprint) in gates) {
-                    classDef.methods.filterTo(taken.getValue(fingerprint)) { fingerprint.takes(it, classDef) }
-                }
+            val banner = mutableListOf<Method>()
+            val typing = mutableListOf<Method>()
+            val replies = mutableListOf<Method>()
+            for (classDef in allClasses(apk)) for (method in classDef.methods) {
+                if (ChatStickerBannerSkipFingerprint.takes(method, classDef)) banner += method
+                if (ChatTypingStickersFingerprint.takes(method, classDef)) typing += method
+                if (ChatReplyStickersFingerprint.takes(method, classDef)) replies += method
             }
-            for ((fingerprint, owner, callback) in gates) {
-                assertEquals("$version: $owner enable checks matched", 1, taken.getValue(fingerprint).size)
-                val native = taken.getValue(fingerprint).single()
-                assertTrue("$version: $owner is not a bare answer of true", answersTrue(native))
+            assertEquals("$version: banner checks matched", 1, banner.size)
+            assertEquals("$version: typing methods matched", 1, typing.size)
+            assertEquals("$version: sticker reply methods matched", 1, replies.size)
 
-                val gated = MutableMethod(native)
-                gated.hideInboxWidget(callback)
-                val code = gated.implementation!!.instructions.toList()
-                assertEquals(
-                    "$version: $owner opcodes",
-                    listOf(
-                        Opcode.INVOKE_STATIC, Opcode.MOVE_RESULT, Opcode.IF_NEZ, Opcode.RETURN,
-                        Opcode.CONST_4, Opcode.RETURN,
-                    ),
-                    code.map { it.opcode },
-                )
-                val call = code[0].getReference<MethodReference>()!!
-                assertEquals(CONTROLS, call.definingClass)
-                assertEquals(callback, call.name)
-                assertEquals("Z", call.returnType)
-                assertTrue(call.parameterTypes.isEmpty())
-                // TikTok's own answer sits behind the gate, untouched.
-                native.implementation!!.instructions.toList().forEachIndexed { index, original ->
-                    assertEquals(original.opcode, code[index + 4].opcode)
-                }
-            }
+            assertStickerGate(version, banner.single(), "hideChatStickerBanner", Opcode.RETURN) { hideChatStickerBanner() }
+            assertStickerGate(version, typing.single(), "hideChatTypingStickers", Opcode.RETURN_VOID) { hideChatTypingStickers() }
+            val reply = replies.single()
+            val gated = assertStickerGate(version, reply, "hideChatReplyStickers", Opcode.RETURN_VOID) { hideChatReplyStickers() }
+            // The argument is the boolean that says the keyboard opened, second of four.
+            assertEquals(listOf("Z"), reply.parameterTypes.map(CharSequence::toString).filter { it == "Z" })
+            val at = reply.parameterTypes.map(CharSequence::toString).indexOf("Z")
+            val first = reply.implementation!!.registerCount - reply.parameterTypes.size
+            assertEquals(first + at, (gated.first() as RegisterRangeInstruction).startRegister)
         }
+    }
+
+    private fun assertStickerGate(
+        version: String,
+        native: Method,
+        callback: String,
+        leaves: Opcode,
+        gate: MutableMethod.() -> Unit,
+    ): List<Instruction> {
+        // v0 has to be a local, or the gate would write over an argument.
+        val arguments = native.parameterTypes.size + if (AccessFlags.STATIC.isSet(native.accessFlags)) 0 else 1
+        assertTrue("$version: $callback has no local", native.implementation!!.registerCount > arguments)
+        val gated = MutableMethod(native)
+        gated.gate()
+        val code = gated.implementation!!.instructions.toList()
+        val call = code[0].getReference<MethodReference>()!!
+        assertEquals(CONTROLS, call.definingClass)
+        assertEquals(callback, call.name)
+        assertEquals(listOf(Opcode.MOVE_RESULT, Opcode.IF_EQZ, leaves), code.subList(1, 4).map { it.opcode })
+        assertEquals("$version: $callback skips to TikTok's own start", 4,
+            (code[2] as BuilderOffsetInstruction).target.location.index)
+        // TikTok's own code sits behind the gate, untouched.
+        fun kinds(list: List<Instruction>) = list.map { it.opcode }.filter { it != Opcode.NOP }.map {
+            if (it == Opcode.GOTO_16 || it == Opcode.GOTO_32) Opcode.GOTO else it
+        }
+        assertEquals(kinds(native.implementation!!.instructions.toList()), kinds(code.drop(4)))
+        return code
     }
 
     @Test
@@ -129,20 +141,6 @@ class ChatDeclutterAnchorsTest {
             assertEquals(Opcode.IF_NEZ, code[2].opcode)
             assertEquals(Opcode.RETURN, code[3].opcode)
             assertEquals(gate.implementation!!.instructions.map { it.opcode }, code.drop(4).map { it.opcode })
-        }
-    }
-
-    @Test
-    fun `each protocol constant is registered by exactly one message list protocol on every build`() {
-        val constants = gates.map { it.second }
-        Fixtures.forEachDeclared { apk ->
-            val version = Fixtures.versionOf(apk)
-            val protocols = allClasses(apk).filter { MESSAGE_LIST_PROTOCOL in it.interfaces }.toList()
-            assertTrue("$version: no message list protocols", protocols.size > constants.size)
-            for (constant in constants) {
-                val owners = protocols.filter { it.registersMessageListProtocol(constant) }.map { it.type }
-                assertEquals("$version: protocols registering $constant", 1, owners.size)
-            }
         }
     }
 
@@ -411,15 +409,6 @@ class ChatDeclutterAnchorsTest {
             if (instruction.opcode == Opcode.RETURN_VOID || instruction.opcode == Opcode.THROW) break
         }
         return casts
-    }
-
-    private fun answersTrue(method: Method): Boolean {
-        val code = method.implementation?.instructions?.toList() ?: return false
-        if (code.size != 2) return false
-        val literal = code[0] as? NarrowLiteralInstruction ?: return false
-        val register = (code[0] as OneRegisterInstruction).registerA
-        return literal.narrowLiteral == 1 && code[1].opcode == Opcode.RETURN &&
-            (code[1] as OneRegisterInstruction).registerA == register
     }
 
     private fun allClasses(apk: java.io.File): Sequence<ClassDef> {

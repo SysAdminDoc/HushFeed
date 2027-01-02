@@ -57,14 +57,20 @@ public class ChatDeclutterTest {
     @Test public void everySwitchIsOffByDefault() {
         assertFalse(Settings.HIDE_CHAT_CALL_BUTTONS.defaultValue);
         assertFalse(Settings.HIDE_CHAT_STICKER_BANNER.defaultValue);
-        assertTrue(InboxControls.shouldShowChatStickerBanner());
+        assertFalse(InboxControls.hideChatStickerBanner());
     }
 
-    @Test public void theStickerBannerAnswerFollowsItsSwitchOnly() {
+    @Test public void stickerSuggestionsFollowTheirSwitchOnly() {
         Settings.HIDE_CHAT_STICKER_BANNER.save(true);
-        assertFalse(InboxControls.shouldShowChatStickerBanner());
+        assertTrue(InboxControls.hideChatStickerBanner());
+        assertTrue(InboxControls.hideChatTypingStickers());
+        assertTrue(InboxControls.hideChatReplyStickers(1));
+        // A tap on a sticker's own reply button still gets its stickers.
+        assertFalse(InboxControls.hideChatReplyStickers(0));
         Settings.HIDE_CHAT_STICKER_BANNER.save(false);
-        assertTrue(InboxControls.shouldShowChatStickerBanner());
+        assertFalse(InboxControls.hideChatStickerBanner());
+        assertFalse(InboxControls.hideChatTypingStickers());
+        assertFalse(InboxControls.hideChatReplyStickers(1));
     }
 
     @Test public void keepSharedPostsSeparateOnlyInUnpausedChatsWithTheSwitchOn() {
@@ -73,7 +79,7 @@ public class ChatDeclutterTest {
 
         Settings.SEPARATE_CHAT_POSTS.save(true);
         assertFalse(InboxControls.shouldStackChatPosts());
-        assertTrue(InboxControls.shouldShowChatStickerBanner());
+        assertFalse(InboxControls.hideChatStickerBanner());
         PausedProcess.set(true);
         assertTrue(InboxControls.shouldStackChatPosts());
         PausedProcess.set(false);
@@ -86,7 +92,8 @@ public class ChatDeclutterTest {
         Settings.HIDE_CHAT_STICKER_BANNER.save(true);
         Settings.HIDE_CHAT_CALL_BUTTONS.save(true);
         PausedProcess.set(true);
-        assertTrue(InboxControls.shouldShowChatStickerBanner());
+        assertFalse(InboxControls.hideChatStickerBanner());
+        assertFalse(InboxControls.hideChatTypingStickers());
         try (var owner = Robolectric.buildActivity(Activity.class).setup()) {
             View button = new View(owner.get());
             ChatTitleBar.hideCallButton(button);

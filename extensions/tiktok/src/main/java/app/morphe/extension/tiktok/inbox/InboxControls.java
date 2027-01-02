@@ -32,9 +32,30 @@ public final class InboxControls {
         return !Settings.SEPARATE_CHAT_POSTS.get();
     }
 
-    /** Answers the sticker suggestion banner's enable check in a chat. */
-    public static boolean shouldShowChatStickerBanner() {
-        return !Settings.HIDE_CHAT_STICKER_BANNER.get();
+    /** Whether a chat goes without TikTok's banner of suggested stickers (#886). */
+    public static boolean hideChatStickerBanner() {
+        return hideStickerSuggestions("chat sticker banner");
+    }
+
+    /** Whether TikTok stops suggesting stickers and emoji from the text in the message box (#886). */
+    public static boolean hideChatTypingStickers() {
+        return hideStickerSuggestions("stickers while typing");
+    }
+
+    /**
+     * Whether TikTok stops offering stickers as the answer to one (#886). Only when the keyboard
+     * opened for the reply: a tap on a sticker's reply button asks for them.
+     *
+     * @param keyboardOpened non-zero when the keyboard opened on the reply
+     */
+    public static boolean hideChatReplyStickers(int keyboardOpened) {
+        return keyboardOpened != 0 && hideStickerSuggestions("stickers for a reply");
+    }
+
+    private static boolean hideStickerSuggestions(String place) {
+        boolean hide = Settings.HIDE_CHAT_STICKER_BANNER.get();
+        HookStatus.bound(place, hide ? "hidden" : "left");
+        return hide;
     }
 
     /**

@@ -7,6 +7,7 @@
 package app.morphe.patches.tiktok.misc.inbox
 
 import app.morphe.patcher.Fingerprint
+import app.morphe.patcher.fieldAccess
 import app.morphe.patcher.methodCall
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.patch.PatchException
@@ -17,7 +18,6 @@ import app.morphe.util.addInstructionsWithLabels
 import app.morphe.util.getReference
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
-import com.android.tools.smali.dexlib2.iface.ClassDef
 import com.android.tools.smali.dexlib2.iface.Method
 import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
@@ -26,10 +26,9 @@ import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import com.android.tools.smali.dexlib2.iface.reference.StringReference
 
 /*
- * The chat screen's clutter, hidden one switch at a time. The title bar and the gesture
- * dispatcher keep their real names on 47.4.3. The three message list protocols with an enable
- * check do not: R8 renamed them, so each is found by the MessageListProtocolEnum constant its
- * constructor registers.
+ * The chat screen's clutter, hidden one switch at a time. The title bar, the
+ * gesture dispatcher and the classes that suggest stickers keep their real names on 48.4.2.
+ * Their methods don't, so each is found by what it takes and reads.
  */
 
 private const val CHAT_TITLE_BAR_EXTENSION = "Lapp/morphe/extension/tiktok/inbox/ChatTitleBar;"
@@ -60,34 +59,92 @@ internal object ChatPostStackFingerprint : Fingerprint(
     ),
 )
 
-internal const val MESSAGE_LIST_PROTOCOL = "Lcom/ss/android/ugc/aweme/im/messagelist/api/cell/IMMessageListProtocol;"
-
 /**
- * Whether the class is the chat message list protocol that registers [constant], a
- * MessageListProtocolEnum name its constructor stores. R8 renames the protocol classes from build
- * to build, but the enum keeps its names.
+ * Whether a chat goes without the banner of stickers TikTok suggests (#886). True for message
+ * requests, blocked people and the like, and when the chat's server config leaves
+ * PRE_SHOWN_STICKER out. The footer asks it before it fetches the stickers, so a yes means the
+ * banner's message is never put in the list. The list protocol that held the banner up to 47.x
+ * only strips that message now when there is nothing to show, so it has to stay on.
  */
-internal fun ClassDef.registersMessageListProtocol(constant: String): Boolean =
-    MESSAGE_LIST_PROTOCOL in interfaces && methods.any { method ->
-        method.name == "<init>" &&
-            method.implementation?.instructions?.any { it.getReference<FieldReference>()?.name == constant } == true
-    }
-
-/**
- * The banner of sticker suggestions in a chat. Its enable check answers true. On 47.4.3 R8 renamed
- * the protocol class (it was PreshownStickerBannerProtocol); it is the one IMMessageListProtocol
- * whose constructor stores MessageListProtocolEnum.PRESHOWN_STICKER_BANNER_PROTOCOL.
- */
-internal object ChatStickerBannerEnabledFingerprint : Fingerprint(
-    classFingerprint = Fingerprint(
-        name = "<init>",
-        filters = listOf(app.morphe.patcher.fieldAccess(name = "PRESHOWN_STICKER_BANNER_PROTOCOL")),
-    ),
-    name = "isEnabled",
+internal object ChatStickerBannerSkipFingerprint : Fingerprint(
+    definingClass = "/MessageListFooterViewModel;",
     returnType = "Z",
     parameters = emptyList(),
-    custom = { _, classDef -> classDef.registersMessageListProtocol("PRESHOWN_STICKER_BANNER_PROTOCOL") },
+    filters = listOf(
+        methodCall(definingClass = CHAT_SESSION, name = "isMessageRequest"),
+        fieldAccess(name = "PRE_SHOWN_STICKER"),
+    ),
 )
+
+/**
+ * The stickers and emoji TikTok suggests from what's in a chat's message box (#886). Every text
+ * change comes through here, and it feeds the popup and the strip above the box alike.
+ */
+internal object ChatTypingStickersFingerprint : Fingerprint(
+    definingClass = "/SuggestedEmojiAssem;",
+    returnType = "V",
+    parameters = listOf("Ljava/lang/CharSequence;"),
+)
+
+/**
+ * The stickers TikTok offers as an answer to a sticker (#886). Its boolean is true when the
+ * keyboard opened on a reply, and false when the sticker's own reply button was tapped.
+ */
+internal object ChatReplyStickersFingerprint : Fingerprint(
+    definingClass = "/ReplyToStickerRecommendationViewModel;",
+    isStatic = true,
+    returnType = "V",
+    strings = listOf("open_keyboard", "sticker_reply_button"),
+)
+
+private const val INBOX_CONTROLS_EXTENSION = "Lapp/morphe/extension/tiktok/inbox/InboxControls;"
+
+/** Answers the banner's check with yes while sticker suggestions are hidden. */
+internal fun MutableMethod.hideChatStickerBanner() {
+    addInstructionsWithLabels(
+        0,
+        """
+            invoke-static {}, $INBOX_CONTROLS_EXTENSION->hideChatStickerBanner()Z
+            move-result v0
+            if-eqz v0, :tiktok_check
+            return v0
+        """,
+        ExternalLabel("tiktok_check", getInstruction(0)),
+    )
+}
+
+/** Leaves before TikTok looks for stickers that match the text. */
+internal fun MutableMethod.hideChatTypingStickers() {
+    addInstructionsWithLabels(
+        0,
+        """
+            invoke-static {}, $INBOX_CONTROLS_EXTENSION->hideChatTypingStickers()Z
+            move-result v0
+            if-eqz v0, :tiktok_suggestions
+            return-void
+        """,
+        ExternalLabel("tiktok_suggestions", getInstruction(0)),
+    )
+}
+
+/** Leaves before TikTok fetches stickers for a reply whose keyboard opened. */
+internal fun MutableMethod.hideChatReplyStickers() {
+    val types = parameterTypes.map(CharSequence::toString)
+    val opened = types.indexOf("Z")
+    if (!AccessFlags.STATIC.isSet(accessFlags) || types.count { it == "Z" } != 1 || types.any { it == "J" || it == "D" }) {
+        throw PatchException("Hide inbox items: $definingClass->$name no longer says which way a sticker reply opened.")
+    }
+    addInstructionsWithLabels(
+        0,
+        """
+            invoke-static/range {p$opened .. p$opened}, $INBOX_CONTROLS_EXTENSION->hideChatReplyStickers(I)Z
+            move-result v0
+            if-eqz v0, :tiktok_suggestions
+            return-void
+        """,
+        ExternalLabel("tiktok_suggestions", getInstruction(0)),
+    )
+}
 
 private const val CHAT_GESTURES_EXTENSION = "Lapp/morphe/extension/tiktok/inbox/ChatGestures;"
 

@@ -406,7 +406,10 @@ val inboxFilterPatch = bytecodePatch(
         } ?: throw PatchException("Hide inbox items: the chat call button constructor moved.")
         callButtons.hideCallButtonsAtBind()
         titleBar.bindStreakCard()
-        ChatStickerBannerEnabledFingerprint.method.hideInboxWidget("shouldShowChatStickerBanner")
+        // The stickers TikTok suggests: the banner, while typing and when answering a sticker (#886).
+        ChatStickerBannerSkipFingerprint.method.hideChatStickerBanner()
+        ChatTypingStickersFingerprint.method.hideChatTypingStickers()
+        ChatReplyStickersFingerprint.method.hideChatReplyStickers()
         stackedPosts.hideInboxWidget("shouldStackChatPosts")
         gestures.skipChatGestures(gestureRegister)
         // TikTok's own notes among a chat's messages, and the shortcuts above its message box (#681).

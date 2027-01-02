@@ -1687,6 +1687,7 @@ Hides the button that turns the people you picked into a new group chat. Send se
 Hides the chat messages that scroll over a LIVE's video. The comment box and the room's buttons stay.,Hides the chat messages that scroll over a LIVE's video. The comment box and the room's buttons stay.
 "Hides the comment count, the sort, translate and close buttons and the suggestions above them. Use Back or swipe down to close comments.","Hides the comment count, the sort, translate and close buttons and the suggestions above them. Use Back or swipe down to close comments."
 "Hides the small arrow next to photos, videos and other messages. Hold a message to forward it.","Hides the small arrow next to photos, videos and other messages. Hold a message to forward it."
+"Hides the stickers TikTok suggests in a chat, in the banner, while you type and when you answer a sticker. Emoji suggestions go too. Your own stickers are still in the sticker picker.","Hides the stickers TikTok suggests in a chat, in the banner, while you type and when you answer a sticker. Emoji suggestions go too. Your own stickers are still in the sticker picker."
 Hiding,Hiding
 Highest,Highest
 Highlight,Highlight
@@ -3952,7 +3953,6 @@ The smallest value is above the largest,The smallest value is above the largest
 The song couldn't be looked up. Try again.,The song couldn't be looked up. Try again.
 The sound couldn't be saved. Try again.,The sound couldn't be saved. Try again.
 The sticker couldn't be saved. Try again.,The sticker couldn't be saved. Try again.
-The sticker suggestion banner stops showing in a chat. Your own stickers are still in the sticker picker.,The sticker suggestion banner stops showing in a chat. Your own stickers are still in the sticker picker.
 The story couldn't be saved. Try again.,The story couldn't be saved. Try again.
 The tab names stay visible.,The tab names stay visible.
 The thumbs down on each comment blocks the commenter instead of disliking. Their comments leave the list right away and an undo banner follows.,The thumbs down on each comment blocks the commenter instead of disliking. Their comments leave the list right away and an undo banner follows.

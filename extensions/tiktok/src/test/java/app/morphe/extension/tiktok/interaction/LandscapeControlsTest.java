@@ -715,12 +715,23 @@ public class LandscapeControlsTest {
         cell.LLZL.add(top);
         cell.LLZL.add(bottom);
         pager.addView(page);
+        // The next video's page, bound before Clear display is turned on and still below the screen.
+        FrameLayout below = new FrameLayout(viewer);
+        LandscapeCell bound = new LandscapeCell();
+        below.setTag(bound);
+        View boundControls = new View(viewer);
+        below.addView(boundControls);
+        bound.LLZL.add(boundControls);
+        pager.addView(below);
+        below.setTranslationY(5000f);
         SharePanel panel = threeDotMenu(viewer);
         panel.addView(new View(viewer));
         LinearLayout list = list(panel);
         window.addView(list);
         show(viewer, window);
         cell.select();
+        bound.LLLFF();
+        assertEquals(View.VISIBLE, boundControls.getVisibility());
         LandscapeControls.menu(panel);
         idle();
         View row = list.getChildAt(1);
@@ -731,6 +742,7 @@ public class LandscapeControlsTest {
             assertEquals(0f, control.getAlpha(), 0f);
         }
         assertTrue("a tap shows them again and the pending hide does nothing", cell.LLLLL);
+        assertEquals("the next video slides in clean on the first swipe", View.INVISIBLE, boundControls.getVisibility());
 
         // The next video: its select shows the controls, and they go before that call is over,
         // since anything posted waits for the swipe and the details flash (#732).
@@ -757,6 +769,7 @@ public class LandscapeControlsTest {
             assertEquals(0.99f, control.getAlpha(), 0f);
         }
         assertFalse(cell.LLLLL);
+        assertEquals(View.VISIBLE, boundControls.getVisibility());
         Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(4));
         assertEquals(0, cell.hides);
         next.select();

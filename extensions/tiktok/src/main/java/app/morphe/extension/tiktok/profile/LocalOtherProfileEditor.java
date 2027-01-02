@@ -251,7 +251,8 @@ public final class LocalOtherProfileEditor {
      * From Hushfeed settings (#814): the display name and @username your own profile shows on this
      * phone, under the row's own title and summary. Null when nobody is signed in.
      */
-    @Nullable public static AlertDialog editMine(Context context, CharSequence title, CharSequence summary) {
+    @Nullable public static AlertDialog editMine(Context context, CharSequence title, CharSequence summary,
+                                                 Runnable restartOwed) {
         String uid = SignedInUser.id();
         Activity activity = activityOf(context);
         if (activity == null || !LocalProfileCounts.validUid(uid)) {
@@ -289,22 +290,26 @@ public final class LocalOtherProfileEditor {
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(view -> {
                 Map<Name, String> picked = new EnumMap<>(Name.class);
                 for (Name which : Name.values()) picked.put(which, names.get(which).getText().toString());
-                keepMyNames(dialog, uid, picked);
+                keepMyNames(dialog, uid, picked, restartOwed);
             });
             dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(view ->
-                    keepMyNames(dialog, uid, Collections.emptyMap()));
+                    keepMyNames(dialog, uid, Collections.emptyMap(), restartOwed));
         });
         dialog.show();
         return dialog;
     }
 
-    /** Empty {@code names} are TikTok's again. */
-    private static void keepMyNames(AlertDialog dialog, String uid, Map<Name, String> names) {
+    /** Empty {@code names} are TikTok's again. {@code restartOwed} runs when a saved name needs a restart to show. */
+    private static void keepMyNames(AlertDialog dialog, String uid, Map<Name, String> names, Runnable restartOwed) {
         Context context = dialog.getContext();
         boolean saved = LocalOtherProfiles.saveMyNames(uid, names) == SaveResult.SAVED;
         Utils.showToastShort(!saved ? L10n.t(context, "Couldn't save these choices. Try again.")
                 : names.isEmpty() ? L10n.t(context, "Reset to TikTok's") : L10n.t(context, "Saved"));
-        if (saved) dialog.dismiss();
+        if (!saved) return;
+        dialog.dismiss();
+        if (!LocalOtherProfiles.myNameValue(uid, Name.NAME).isEmpty() && LocalOtherProfileNames.showsAddName()) {
+            restartOwed.run();
+        }
     }
 
     /** The handle the way TikTok shows it over a profile, with its at sign. */

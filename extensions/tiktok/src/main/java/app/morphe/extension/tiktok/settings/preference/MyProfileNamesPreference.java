@@ -31,7 +31,8 @@ public final class MyProfileNamesPreference extends Preference implements Immedi
         setTitle(L10n.t(context, "My name on this phone"));
         setSummary(L10n.t(context, "Show another display name or username on your own profile, only on this phone. Nothing is sent to TikTok, so everyone else still sees your real ones."));
         setOnPreferenceClickListener(preference -> {
-            LocalOtherProfileEditor.editMine(context, getTitle(), getSummary());
+            LocalOtherProfileEditor.editMine(context, getTitle(), getSummary(),
+                    () -> TikTokPreferenceFragment.noteFileRestartPending(KEY));
             return true;
         });
     }

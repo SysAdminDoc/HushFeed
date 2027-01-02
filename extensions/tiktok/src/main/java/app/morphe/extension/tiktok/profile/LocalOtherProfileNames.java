@@ -96,11 +96,24 @@ public final class LocalOtherProfileNames {
             if (!identity.isName(name) && LocalOtherProfiles.myName(identity.uid, Name.NAME) == null) return name;
             String shown = display(identity.uid, Name.NAME, name);
             remember(root, Name.NAME, identity.uid, name, shown);
+            if (identity.uid.equals(addNameUid)) addNameUid = null;
             return shown;
         } catch (Throwable error) {
             Logger.printException(() -> "Local edits on other profiles: could not show a name", error);
             return name;
         }
+    }
+
+    /** The account whose header asked for a name while none was kept, until TikTok draws one for it. */
+    @Nullable private static volatile String addNameUid;
+
+    /**
+     * Whether your profile shows "+ Add name" since TikTok started. Its header settles that once,
+     * so a name you pick now shows after a restart.
+     */
+    static boolean showsAddName() {
+        String uid = addNameUid;
+        return uid != null && uid.equals(SignedInUser.id());
     }
 
     /**
@@ -109,8 +122,10 @@ public final class LocalOtherProfileNames {
      */
     public static boolean hasMyName() {
         try {
-            return LocalOtherProfiles.hasMyNames()
-                    && LocalOtherProfiles.myName(SignedInUser.id(), Name.NAME) != null;
+            String uid = SignedInUser.id();
+            if (LocalOtherProfiles.hasMyNames() && LocalOtherProfiles.myName(uid, Name.NAME) != null) return true;
+            addNameUid = uid;
+            return false;
         } catch (Throwable error) {
             Logger.printException(() -> "Local edits on other profiles: could not read your kept name", error);
             return false;

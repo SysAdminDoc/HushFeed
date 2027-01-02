@@ -517,7 +517,10 @@ public class LocalOtherProfileSurfacesTest {
     }
 
     @Test public void theSettingsRowEditsYourOwnNamesAndPutsTikToksBack() {
-        AlertDialog dialog = LocalOtherProfileEditor.editMine(activity, "My name on this phone", "About it");
+        int[] restarts = {0};
+        Runnable restart = () -> restarts[0]++;
+        LocalOtherProfileNames.hasMyName();
+        AlertDialog dialog = LocalOtherProfileEditor.editMine(activity, "My name on this phone", "About it", restart);
         idle();
         EditText name = dialog.getWindow().getDecorView().findViewWithTag("my_profile_name");
         EditText username = dialog.getWindow().getDecorView().findViewWithTag("my_profile_username");
@@ -529,8 +532,11 @@ public class LocalOtherProfileSurfacesTest {
         assertFalse(dialog.isShowing());
         assertEquals("Captain", LocalOtherProfiles.name("me", Name.NAME));
         assertEquals("cap", LocalOtherProfiles.name("me", Name.USERNAME));
+        assertEquals("the header drew + Add name, which stays until a restart", 1, restarts[0]);
 
-        dialog = LocalOtherProfileEditor.editMine(activity, "My name on this phone", "About it");
+        // A drawn name follows a new one right away.
+        LocalOtherProfileNames.profileName(new LinearLayout(activity), commonInfo("me"), "Captain");
+        dialog = LocalOtherProfileEditor.editMine(activity, "My name on this phone", "About it", restart);
         idle();
         name = dialog.getWindow().getDecorView().findViewWithTag("my_profile_name");
         assertEquals("Captain", name.getText().toString());
@@ -538,9 +544,10 @@ public class LocalOtherProfileSurfacesTest {
         idle();
         assertEquals("Reset to TikTok's", ShadowToast.getTextOfLatestToast());
         assertNull(LocalOtherProfiles.name("me", Name.NAME));
+        assertEquals(1, restarts[0]);
 
         SignedInUser.idForTests = "";
-        assertNull(LocalOtherProfileEditor.editMine(activity, "My name on this phone", "About it"));
+        assertNull(LocalOtherProfileEditor.editMine(activity, "My name on this phone", "About it", restart));
         assertEquals("Sign in to TikTok first", ShadowToast.getTextOfLatestToast());
     }
 

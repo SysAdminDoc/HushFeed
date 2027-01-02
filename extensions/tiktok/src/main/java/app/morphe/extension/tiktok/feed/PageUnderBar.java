@@ -315,6 +315,20 @@ final class PageUnderBar {
      * gesture bar. A list holding feed cells never counts, and with no cell id resolved nothing does.
      */
     static boolean runsUnder(@Nullable View bar, int cellId) {
+        return rowsBelowTop(bar, cellId, true);
+    }
+
+    /**
+     * Whether the page in front shows rows below {@code bar}'s top at all. One that keeps the bar's
+     * height free does too once Home's frame reaches under the gesture bar: it then ends that much
+     * lower, so Shop's products showed behind the pill's upper half with the strip over it as a
+     * white line across them (Login2, 2027-01-02).
+     */
+    static boolean reachesUnder(@Nullable View bar, int cellId) {
+        return rowsBelowTop(bar, cellId, false);
+    }
+
+    private static boolean rowsBelowTop(@Nullable View bar, int cellId, boolean toTheBottom) {
         if (cellId == 0 || bar == null || !bar.isShown() || bar.getHeight() <= 0) return false;
         ViewGroup mask = VideoUnderGestureBar.maskOf(bar);
         View first = mask != null ? mask.getChildAt(0) : null;
@@ -329,7 +343,7 @@ final class PageUnderBar {
         for (ViewGroup list : lists) {
             if (!onScreen(list, mask) || handsOn(list, lists, mask)) continue;
             int bottom = rowsBottom(list, first);
-            if (bottom > barTop + 1 && bottom >= frameBottom - slack) return true;
+            if (bottom > barTop + 1 && (!toTheBottom || bottom >= frameBottom - slack)) return true;
         }
         return false;
     }

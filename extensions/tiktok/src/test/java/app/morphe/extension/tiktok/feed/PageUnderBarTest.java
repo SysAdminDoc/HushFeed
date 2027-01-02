@@ -243,6 +243,40 @@ public class PageUnderBarTest {
     }
 
     /**
+     * With the switch off, a Home page that keeps the bar's height free still ends below the bar's
+     * top, because the frame reaches under the gesture bar. Shop's products showed behind the
+     * pill's upper half with a white line across them where the pill's strip is painted.
+     */
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    public void aHomePageStopsAtThePillWithNoRowsBehindItWithTheSwitchOff() {
+        try (var controller = Robolectric.buildActivity(Activity.class).setup().visible()) {
+            Activity activity = controller.get();
+            Utils.setContext(activity);
+            Window window = new Window(activity);
+            FrameLayout page = window.page(activity, BAR);
+            ScrollView products = list(activity, new View[1]);
+            products.getChildAt(0).setBackgroundColor(Color.RED);
+            page.addView(products, new FrameLayout.LayoutParams(MATCH, MATCH));
+            window.show(activity);
+
+            window.settle(activity);
+            int rise = window.rise();
+            int barTop = window.bar.getTop();
+            assertTrue(rise > 0);
+            assertTrue("the page doesn't end below the bar's top", products.getBottom() > barTop + 20);
+            assertEquals("products show behind the pill", Color.BLACK, pixel(window, 4, barTop + 10));
+            assertEquals(Color.BLACK, pixel(window, 4, barTop - rise / 2));
+            assertEquals("products above the pill are covered", Color.RED, pixel(window, 4, barTop - rise - 4));
+
+            Settings.PAGES_UNDER_BOTTOM_BAR.save(true);
+            window.settle(activity);
+            assertEquals("products don't run on under the pill with the switch on", Color.RED,
+                    pixel(window, 4, barTop + 10));
+        }
+    }
+
+    /**
      * On three-button navigation the system's bar is about as tall as the tabs: once the frame
      * reaches under it, the grid TikTok stopped at the bar's top ends near the bar's bottom, and it
      * still goes down under the bar.

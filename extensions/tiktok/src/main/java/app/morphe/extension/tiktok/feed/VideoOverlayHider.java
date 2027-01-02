@@ -1167,7 +1167,11 @@ public final class VideoOverlayHider {
                     boolean stopsShort = seeThroughBar && !floatingBarNow && !feedShown
                             && !pageUnder && !videoUnder && !runsUnder
                             && PageUnderBar.pageShown(bottomTabs, cellId, FeedVisibility.isOnFeed(activity));
-                    SeeThroughBottomBar.fillUnder(bottomTabs, stopAtBar && runsUnder || stopsShort);
+                    // One that ends a little below the bar's top, Shop in Home's longer frame, is
+                    // stopped the same way.
+                    boolean reachesUnder = runsUnder || stopAtBar && !feedInFront && !pageUnder && !videoUnder
+                            && PageUnderBar.reachesUnder(bottomTabs, cellId);
+                    SeeThroughBottomBar.fillUnder(bottomTabs, stopAtBar && reachesUnder || stopsShort);
                     GlassBarMotion.followFeed(tabs, feedPagerUnder(tabs, activity, root, cellId));
                     // The feed goes on under the gesture bar too, while it's the page in front: the
                     // tab host's other pages keep the room TikTok gives them (#408), but for one

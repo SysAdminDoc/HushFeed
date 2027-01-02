@@ -303,7 +303,10 @@ function Suspend-WalkVideo {
 }
 
 function Get-WalkScreen([string]$Name, [switch]$AllowPause) {
-    for ($attempt = 1; $attempt -le 3; $attempt++) {
+    # Three quick tries weren't enough on a busy phone: the 0.83.0 walk ended PARTIAL twice on screens
+    # uiautomator couldn't read, so the last two wait longer. A crash or a hang still fails the walk.
+    $waits = 2, 2, 6, 12, 0
+    for ($attempt = 1; $attempt -le $waits.Count; $attempt++) {
         $local = Join-Path $dumps 'last.xml'
         Remove-Item -LiteralPath $local -Force -ErrorAction SilentlyContinue
         Invoke-WalkAdb shell "rm -f $remoteDump; uiautomator dump $remoteDump >/dev/null 2>&1" | Out-Null
@@ -318,7 +321,8 @@ function Get-WalkScreen([string]$Name, [switch]$AllowPause) {
                 if ($nodes.Count -gt 0) { return , $nodes }
             }
         }
-        if ($AllowPause -and $attempt -eq 1) { [void](Suspend-WalkVideo) } else { Start-Sleep -Seconds 2 }
+        if ($AllowPause -and $attempt -eq 1) { [void](Suspend-WalkVideo) } else { Start-Sleep -Seconds $waits[$attempt - 1] }
+        if ($attempt -eq 3) { Write-WalkLog "$Name can't be read yet, waiting longer" }
     }
     Write-WalkLog "no UI dump for $Name"
     return , @()

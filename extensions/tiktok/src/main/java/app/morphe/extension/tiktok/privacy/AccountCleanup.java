@@ -651,7 +651,7 @@ public final class AccountCleanup {
             }
             AtomicBoolean stopped = new AtomicBoolean();
             checking = stopped;
-            if (!SettingsActionBanner.showProgress(ui, checkingText(ui, false, 0, -1), L10n.t(ui, "Stop"), stop, true)) {
+            if (!SettingsActionBanner.showProgress(ui, checkText(ui, false, 0), L10n.t(ui, "Stop"), stop, true)) {
                 checking = null;
                 finished(this);
                 return;
@@ -698,11 +698,20 @@ public final class AccountCleanup {
             });
         }
 
+        /**
+         * The check's count, and that nobody has gone yet: a climbing number beside a Stop reads
+         * as an unfollow run that began before anything was picked (#839).
+         */
+        private String checkText(Context ui, boolean followers, int count) {
+            return checkingText(ui, followers, count, counted) + "\n"
+                    + L10n.t(ui, "Nobody is unfollowed until you pick.");
+        }
+
         private void checked(AtomicBoolean stopped, boolean followers, int count) {
             Utils.runOnMainThread(() -> {
                 if (stopped.get()) return;
                 Context ui = ui();
-                String text = checkingText(ui, followers, count, counted);
+                String text = checkText(ui, followers, count);
                 if (followers && listed >= 0 && counted > listed) text += "\n" + followingGap(ui, counted, listed);
                 if (!SettingsActionBanner.showProgress(ui, text, L10n.t(ui, "Stop"), stop, false)) {
                     checkHidden = true;

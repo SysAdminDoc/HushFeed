@@ -677,7 +677,7 @@ public class AccountCleanupTest {
         AccountCleanup.executorForTests = later::add;
 
         AccountCleanup.startUnfollow(activity);
-        assertEquals("Checking who you follow: 0", shownText());
+        assertEquals("Checking who you follow: 0\nNobody is unfollowed until you pick.", shownText());
         assertEquals("Stop", shownAction().getText().toString());
         assertTrue(AccountCleanup.running());
         later.remove(0).run();
@@ -716,7 +716,7 @@ public class AccountCleanupTest {
         AccountCleanup.executorForTests = later::add;
 
         AccountCleanup.startUnfollowAllExcept(activity);
-        assertEquals("Checking who you follow: 0", shownText());
+        assertEquals("Checking who you follow: 0\nNobody is unfollowed until you pick.", shownText());
         later.remove(0).run();
         AlertDialog picker = unfollowPicker();
         ListView list = picker.getListView();
@@ -757,7 +757,7 @@ public class AccountCleanupTest {
         AccountCleanup.checkerForTests = (stopped, progress) -> {
             progress.following(40);
             looper.idle();
-            assertEquals("Checking who you follow: 40", shownText());
+            assertEquals("Checking who you follow: 40\nNobody is unfollowed until you pick.", shownText());
             assertTrue(shownAction().performClick());
             assertTrue(stopped.get());
             return found.check(stopped, progress);
@@ -856,7 +856,7 @@ public class AccountCleanupTest {
             checks[0]++;
             progress.followingOf(479, 489);
             looper.idle();
-            assertEquals("Checking who you follow: 479 of 489", shownText());
+            assertEquals("Checking who you follow: 479 of 489\nNobody is unfollowed until you pick.", shownText());
             return new FollowLists.NotFollowingBack(found, FollowLists.End.DONE, handles, 489, 479, false);
         };
 
@@ -930,7 +930,7 @@ public class AccountCleanupTest {
         };
         AccountCleanup.startUnfollow(activity);
         AlertDialog picker = unfollowPicker();
-        assertEquals(List.of("Checking your followers: 7\n" + gap), seen);
+        assertEquals(List.of("Checking your followers: 7\nNobody is unfollowed until you pick.\n" + gap), seen);
         TextView summary = inBox(picker, "hushfeed_unfollow_summary");
         assertNotNull(summary);
         assertEquals(gap + "\nFollowers: 10 on your profile, 7 scanned. 3 missing.", summary.getText().toString());
@@ -1203,7 +1203,7 @@ public class AccountCleanupTest {
         AccountCleanup.executorForTests = later::add;
         Preference unfollow = rows.get(6);
         assertTrue(unfollow.getOnPreferenceClickListener().onPreferenceClick(unfollow));
-        assertEquals("Checking who you follow: 0", shownText());
+        assertEquals("Checking who you follow: 0\nNobody is unfollowed until you pick.", shownText());
         assertEquals(1, later.size());
     }
 

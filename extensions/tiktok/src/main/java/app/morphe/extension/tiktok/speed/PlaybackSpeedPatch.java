@@ -87,7 +87,9 @@ public final class PlaybackSpeedPatch {
             currentVideoId = id;
             manualSpeed = Float.NaN;
         }
-        currentCreator = CreatorSpeeds.creatorOf(aweme);
+        // TikTok resets the speed with no video once more right after a first frame. That's still the
+        // video playing, and forgetting its creator there put their next video back to 1x.
+        if (aweme != null) currentCreator = CreatorSpeeds.creatorOf(aweme);
     }
 
     public static synchronized void onSelection(float speed, Aweme aweme, String event, String source) {

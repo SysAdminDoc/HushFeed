@@ -156,6 +156,9 @@ public class PlaybackSpeedTest {
             assertEquals(1f, PlaybackSpeedPatch.preserveTransitionSpeed(1.75f), 0);
             assertEquals(1f, PlaybackSpeedPatch.getPlaybackSpeedForVideo(videoBy("72", "b")), 0);
             assertEquals(1.75f, PlaybackSpeedPatch.getPlaybackSpeedForVideo(videoBy("71", "c")), 0);
+            // TikTok's reset without a video, which comes after the first frame.
+            PlaybackSpeedPatch.beginVideo(null);
+            assertEquals(1.75f, PlaybackSpeedPatch.preserveTransitionSpeed(1f), 0);
             assertEquals("nobody else's start changes", 2f, Settings.REMEMBERED_SPEED.get(), 0);
 
             // 1x again is what everyone starts at, so nothing is kept for them.

@@ -1152,7 +1152,7 @@ public final class VideoFit {
      * the view's own resources rather than the application's, because in split view only the
      * activity's configuration reports the half of the screen TikTok actually has.
      */
-    private static int containerWidth(View view) {
+    static int containerWidth(View view) {
         int width = measuredAncestor(view, true);
         if (width > 0) return width;
         return metrics(view, true);

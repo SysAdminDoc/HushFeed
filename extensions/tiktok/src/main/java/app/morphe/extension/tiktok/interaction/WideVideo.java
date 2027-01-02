@@ -8,9 +8,13 @@ import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.ColorFilter;
+import android.graphics.LinearGradient;
+import android.graphics.Matrix;
 import android.graphics.Paint;
 import android.graphics.PixelFormat;
 import android.graphics.Rect;
+import android.graphics.RectF;
+import android.graphics.Shader;
 import android.graphics.drawable.Drawable;
 import android.os.Handler;
 import android.os.Looper;
@@ -19,6 +23,7 @@ import android.view.TextureView;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewParent;
+import android.view.ViewTreeObserver;
 
 import java.lang.ref.WeakReference;
 import java.util.ArrayList;
@@ -43,6 +48,10 @@ import app.morphe.extension.tiktok.settings.Settings;
  * <p>Blurred backdrop reads one {@link #STILL_WIDTH} by {@link #STILL_HEIGHT} still of the video's
  * first frame, blurs those few pixels once and lets the space behind the video draw them scaled up
  * under a dark layer. Nothing is blurred or read again while the video plays.
+ *
+ * <p>Ambient light (#883) goes in the same place, for a video of any shape with black around it. It
+ * reads that still over and over and eases from one to the next, and instead of one picture over
+ * the whole space each bar gets the video's own nearest edge, mirrored and fading to black.
  */
 final class WideVideo {
     /** The furthest a video goes from where TikTok put it. */
@@ -59,6 +68,20 @@ final class WideVideo {
     static final int DARK = 24;
     static final long READ_AGAIN_MS = 700L;
     static final int READS = 3;
+
+    /** Time between two reads for the ambient light, and once the picture has stopped changing. */
+    static final long LIGHT_MS = 125L;
+    static final long LIGHT_STILL_MS = 500L;
+    /** Reads in a row that changed nothing before the picture counts as stopped. */
+    static final int LIGHT_STILL_READS = 10;
+    /** How far each read takes the light toward the picture it read, so a cut doesn't flash. */
+    static final float LIGHT_EASE = 0.3f;
+    /** The most of the picture, from its edge in, that a bar mirrors. */
+    static final float LIGHT_SHARE = 0.35f;
+    /** The dark over the light: next to the video, and {@link #LIGHT_FADE_DP} or a bar away from it. */
+    static final int LIGHT_NEAR = 0x4D000000;
+    static final int LIGHT_FAR = 0xE6000000;
+    static final float LIGHT_FADE_DP = 160f;
 
     /** Reads a small still of a view's video. */
     interface Stills {
@@ -80,7 +103,11 @@ final class WideVideo {
     private WideVideo() {}
 
     static boolean wanted() {
-        return Settings.SHIFT_WIDE_VIDEOS.get() || Settings.WIDE_VIDEO_BACKDROP.get();
+        return Settings.SHIFT_WIDE_VIDEOS.get() || backdrops();
+    }
+
+    private static boolean backdrops() {
+        return Settings.WIDE_VIDEO_BACKDROP.get() || Settings.AMBIENT_LIGHT.get();
     }
 
     /** The post the cell is about to size, or null when it isn't a video. */
@@ -107,9 +134,11 @@ final class WideVideo {
         float top = top(picture, space, down, fromTop) + (fromTop ? (height - picture) / 2f : 0f);
         float density = view.getResources().getDisplayMetrics().density;
         // A video view as tall as its space covers it, so nothing behind it would show.
-        if (Settings.WIDE_VIDEO_BACKDROP.get() && picture == height
-                && bar(width, height, top, space) >= MIN_BAR_DP * density) {
-            offer(view, post, height);
+        boolean light = Settings.AMBIENT_LIGHT.get();
+        float black = light ? widestBar(width, height, top, VideoFit.containerWidth(view), space)
+                : Settings.WIDE_VIDEO_BACKDROP.get() ? bar(width, height, top, space) : 0f;
+        if (picture == height && black >= MIN_BAR_DP * density) {
+            offer(view, post, width, height, light);
         } else {
             takeBack(view);
         }
@@ -185,20 +214,26 @@ final class WideVideo {
         return Math.max(0f, Math.min(top, space - height - top));
     }
 
+    /** The widest bar on any side of a video of any shape. A video off to one side counts as centred. */
+    static float widestBar(int width, int height, float top, int spaceWidth, int space) {
+        if (width <= 0 || height <= 0) return 0f;
+        return Math.max(Math.max(top, space - height - top), (spaceWidth - width) / 2f);
+    }
+
     // ---------------------------------------------------------------------------------------
     // The backdrop.
 
     /** Notes that {@code video} is due a backdrop for {@code post} once it has a frame. */
-    private static void offer(View video, String post, int height) {
+    private static void offer(View video, String post, int width, int height, boolean light) {
         View surface = surfaceIn(video);
         if (surface == null) return;
-        View space = spaceAround(video, height);
+        View space = spaceAround(video, width, height);
         Backdrop now = BACKDROPS.get(video);
-        boolean same = now != null && now.post.equals(post);
+        boolean same = now != null && now.post.equals(post) && now.light == light;
         if (same && now.space.get() == space) return;
         takeBack(video);
         if (space == null) return;
-        Backdrop due = new Backdrop(post, surface, space);
+        Backdrop due = new Backdrop(post, surface, space, light, width < height);
         BACKDROPS.put(video, due);
         // The video is already playing, so its first frame won't be told again.
         if (same && now.started) due.read(READS);
@@ -213,7 +248,7 @@ final class WideVideo {
 
     /** Called by the feed cell when the first frame of {@code post} is on screen. */
     static void firstFrame(Object post) {
-        if (BACKDROPS.isEmpty() || post == null || !Settings.WIDE_VIDEO_BACKDROP.get()) return;
+        if (BACKDROPS.isEmpty() || post == null || !backdrops()) return;
         String id = Reflect.string(post, "getAid", "aid");
         for (Backdrop due : new ArrayList<>(BACKDROPS.values())) {
             if (due.post.equals(id) && !due.started) due.read(READS);
@@ -232,29 +267,38 @@ final class WideVideo {
         return null;
     }
 
-    /** The nearest view around the video that's taller than it. */
-    private static View spaceAround(View video, int height) {
+    /** The nearest view around the video that's taller or wider than it. */
+    private static View spaceAround(View video, int width, int height) {
         ViewParent parent = video.getParent();
         for (int level = 0; level < VideoFit.LEVELS && parent instanceof View; level++) {
             View around = (View) parent;
-            if (around.getHeight() > height) return around;
+            if (around.getHeight() > height || around.getWidth() > width) return around;
             parent = around.getParent();
         }
         return null;
     }
 
-    /** One video's still, from when it's due until its cell takes another video. */
+    /** One video's still or light, from when it's due until its cell takes another video. */
     private static final class Backdrop {
         final String post;
         // Weak: the map's key is the video, which the space holds.
         final WeakReference<View> surface;
         final WeakReference<View> space;
-        Still shown;
+        final boolean light;
+        private final int stillWidth;
+        private final int stillHeight;
+        private final Rect inSight = new Rect();
+        Behind shown;
         boolean started;
         private boolean gone;
+        /** Reads in a row that left the light as it was. */
+        private int unchanged;
 
-        Backdrop(String post, View surface, View space) {
+        Backdrop(String post, View surface, View space, boolean light, boolean upright) {
             this.post = post;
+            this.light = light;
+            stillWidth = upright ? STILL_HEIGHT : STILL_WIDTH;
+            stillHeight = upright ? STILL_WIDTH : STILL_HEIGHT;
             this.surface = new WeakReference<>(surface);
             this.space = new WeakReference<>(space);
         }
@@ -263,7 +307,11 @@ final class WideVideo {
             started = true;
             View from = surface.get();
             if (gone || from == null) return;
-            stills.read(from, STILL_WIDTH, STILL_HEIGHT, still -> {
+            if (light) {
+                follow();
+                return;
+            }
+            stills.read(from, stillWidth, stillHeight, still -> {
                 if (gone) return;
                 if (still != null && (reads <= 1 || !dark(still))) {
                     show(still);
@@ -280,7 +328,58 @@ final class WideVideo {
             shown = new Still(still, behind.getBackground());
             behind.setBackground(shown);
             Logger.printDebug(() -> "Blurred backdrop behind a wide video, from a "
-                    + STILL_WIDTH + "x" + STILL_HEIGHT + " still");
+                    + stillWidth + "x" + stillHeight + " still");
+        }
+
+        /** One step of the light: reads the video if it's in sight, and comes back for the next. */
+        private void follow() {
+            View from = surface.get();
+            View behind = space.get();
+            if (gone || from == null || behind == null) return;
+            if (!Settings.AMBIENT_LIGHT.get()) {
+                BACKDROPS.values().remove(this);
+                remove();
+                return;
+            }
+            if (behind.getWindowVisibility() != View.VISIBLE || !behind.getGlobalVisibleRect(inSight)) {
+                waitForADraw(behind);
+                return;
+            }
+            stills.read(from, stillWidth, stillHeight, still -> {
+                if (gone) return;
+                if (still != null) light(still, from, behind);
+                long pause = still == null || unchanged >= LIGHT_STILL_READS ? LIGHT_STILL_MS : LIGHT_MS;
+                // A TextureView is read on this thread, so half as often.
+                later(from instanceof TextureView ? 2 * pause : pause);
+            });
+        }
+
+        private void later(long pause) {
+            new Handler(Looper.getMainLooper()).postDelayed(this::follow, pause);
+        }
+
+        /** Out of sight or in the background nothing runs: the window's next draw looks again. */
+        private void waitForADraw(View behind) {
+            behind.getViewTreeObserver().addOnPreDrawListener(new ViewTreeObserver.OnPreDrawListener() {
+                @Override public boolean onPreDraw() {
+                    behind.getViewTreeObserver().removeOnPreDrawListener(this);
+                    if (!gone) later(LIGHT_STILL_MS);
+                    return true;
+                }
+            });
+        }
+
+        private void light(Bitmap still, View from, View behind) {
+            blur(still);
+            if (!(shown instanceof Light) || behind.getBackground() != shown) {
+                shown = new Light(still.getWidth(), still.getHeight(), from, behind);
+                behind.setBackground(shown);
+                Logger.printDebug(() -> "Ambient light around a video");
+            }
+            boolean changed = ((Light) shown).toward(pixels(still));
+            still.recycle();
+            unchanged = changed ? 0 : unchanged + 1;
+            if (changed) behind.invalidate();
         }
 
         void remove() {
@@ -339,17 +438,24 @@ final class WideVideo {
         }
     }
 
-    /** The space's background: the still cropped to cover it, under {@link #DIM}. */
-    static final class Still extends Drawable {
-        /** The background the space had. */
+    /** What a backdrop puts behind a video, with the background the space had. */
+    private abstract static class Behind extends Drawable {
         final Drawable before;
+
+        Behind(Drawable before) {
+            this.before = before;
+        }
+    }
+
+    /** The space's background: the still cropped to cover it, under {@link #DIM}. */
+    static final class Still extends Behind {
         private final Bitmap still;
         private final Paint paint = new Paint(Paint.FILTER_BITMAP_FLAG);
         private final Rect from = new Rect();
 
         Still(Bitmap still, Drawable before) {
+            super(before);
             this.still = still;
-            this.before = before;
         }
 
         @Override protected void onBoundsChange(Rect bounds) {
@@ -387,6 +493,124 @@ final class WideVideo {
         @Override public int getOpacity() {
             return PixelFormat.OPAQUE;
         }
+    }
+
+    /**
+     * Ambient light: each bar shows the picture's nearest edge mirrored into it, so the colors go on
+     * from where the video stops, and fades to black further out. It starts from black.
+     */
+    static final class Light extends Behind {
+        private final WeakReference<View> video;
+        private final WeakReference<View> space;
+        private final Bitmap glow;
+        private final float[] channels;
+        private final int[] colors;
+        private final Paint paint = new Paint(Paint.FILTER_BITMAP_FLAG);
+        private final Paint shade = new Paint();
+        private final Matrix mirror = new Matrix();
+        private final RectF picture = new RectF();
+        private final float fade;
+
+        Light(int width, int height, View video, View space) {
+            super(space.getBackground());
+            this.video = new WeakReference<>(video);
+            this.space = new WeakReference<>(space);
+            glow = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
+            glow.eraseColor(Color.BLACK);
+            colors = new int[width * height];
+            channels = new float[colors.length * 3];
+            fade = LIGHT_FADE_DP * space.getResources().getDisplayMetrics().density;
+        }
+
+        /** Takes the light a step toward {@code next}. False when it was there already. */
+        boolean toward(int[] next) {
+            boolean moved = false;
+            for (int i = 0; i < colors.length; i++) {
+                int pixel = next[i];
+                int at = i * 3;
+                moved |= ease(at, Color.red(pixel)) | ease(at + 1, Color.green(pixel)) | ease(at + 2, Color.blue(pixel));
+                colors[i] = Color.rgb(Math.round(channels[at]), Math.round(channels[at + 1]), Math.round(channels[at + 2]));
+            }
+            if (moved) glow.setPixels(colors, 0, glow.getWidth(), 0, 0, glow.getWidth(), glow.getHeight());
+            return moved;
+        }
+
+        private boolean ease(int at, int to) {
+            float left = to - channels[at];
+            if (Math.abs(left) < 1f) return false;
+            channels[at] += left * LIGHT_EASE;
+            return true;
+        }
+
+        @Override public void draw(Canvas canvas) {
+            if (before != null) {
+                before.setBounds(getBounds());
+                before.draw(canvas);
+            }
+            View from = video.get();
+            View behind = space.get();
+            if (from == null || behind == null || !placeIn(from, behind, picture) || picture.isEmpty()) return;
+            Rect whole = getBounds();
+            canvas.save();
+            canvas.clipRect(whole);
+            bar(canvas, whole.top, picture.top, picture.top, true);
+            bar(canvas, picture.bottom, whole.bottom, picture.bottom, true);
+            bar(canvas, whole.left, picture.left, picture.left, false);
+            bar(canvas, picture.right, whole.right, picture.right, false);
+            canvas.restore();
+        }
+
+        /** Lights the bar from {@code start} to {@code end}, whose side at {@code edge} is the picture's. */
+        private void bar(Canvas canvas, float start, float end, float edge, boolean upright) {
+            float length = end - start;
+            if (length < 1f) return;
+            float across = upright ? picture.height() : picture.width();
+            int pixels = upright ? glow.getHeight() : glow.getWidth();
+            // A narrow bar mirrors as much of the picture as it's wide, a deep one at most this share.
+            float scale = -length / (Math.min(LIGHT_SHARE, length / across) * pixels);
+            boolean first = edge == end;
+            float from = first ? edge : edge - scale * pixels;
+            if (upright) {
+                mirror.setScale(picture.width() / glow.getWidth(), scale);
+                mirror.postTranslate(picture.left, from);
+            } else {
+                mirror.setScale(scale, picture.height() / glow.getHeight());
+                mirror.postTranslate(from, picture.top);
+            }
+            float far = edge + (first ? -1f : 1f) * Math.max(length, fade);
+            shade.setShader(upright
+                    ? new LinearGradient(0f, edge, 0f, far, LIGHT_NEAR, LIGHT_FAR, Shader.TileMode.CLAMP)
+                    : new LinearGradient(edge, 0f, far, 0f, LIGHT_NEAR, LIGHT_FAR, Shader.TileMode.CLAMP));
+            canvas.save();
+            if (upright) canvas.clipRect(picture.left, start, picture.right, end);
+            else canvas.clipRect(start, picture.top, end, picture.bottom);
+            canvas.drawBitmap(glow, mirror, paint);
+            canvas.drawPaint(shade);
+            canvas.restore();
+        }
+
+        @Override public void setAlpha(int alpha) {
+        }
+
+        @Override public void setColorFilter(ColorFilter filter) {
+        }
+
+        @Override public int getOpacity() {
+            return PixelFormat.TRANSLUCENT;
+        }
+    }
+
+    /** Where {@code view} draws inside {@code around}, its own and its parents' moves and scales included. */
+    static boolean placeIn(View view, View around, RectF out) {
+        out.set(0f, 0f, view.getWidth(), view.getHeight());
+        for (View at = view; at != around; ) {
+            if (!at.getMatrix().isIdentity()) at.getMatrix().mapRect(out);
+            out.offset(at.getLeft(), at.getTop());
+            if (!(at.getParent() instanceof View)) return false;
+            at = (View) at.getParent();
+            out.offset(-at.getScrollX(), -at.getScrollY());
+        }
+        return true;
     }
 
     static void resetForTests() {

@@ -649,6 +649,16 @@ final class FeedSketches {
         }
     }
 
+    /** The bars around a wide video lit from its edges, weaker further out. */
+    static void ambientLight(Phone p, boolean on) {
+        wideVideo(p, 57);
+        if (!on) return;
+        for (float reach : new float[]{10, 22, 36}) {
+            p.tint(57 - reach, 57);
+            p.tint(87, 87 + reach);
+        }
+    }
+
     /** Who liked the video, as a line above the creator's name. */
     static void likedBy(Phone p, boolean on) {
         feed(p, on ? USUAL | TAG : USUAL, TAG);

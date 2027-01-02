@@ -548,6 +548,7 @@
       "center_tall_videos",
       "shift_wide_videos",
       "wide_video_backdrop",
+      "ambient_light",
       "keep_video_zoom"
     ],
     "Foldable split comment view": [
@@ -1558,6 +1559,12 @@
     "always_upload_hd": {
       "field": "ALWAYS_UPLOAD_HD",
       "key": "always_upload_hd",
+      "type": "boolean",
+      "default": false
+    },
+    "ambient_light": {
+      "field": "AMBIENT_LIGHT",
+      "key": "ambient_light",
       "type": "boolean",
       "default": false
     },

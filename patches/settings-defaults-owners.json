@@ -548,6 +548,7 @@
       "CENTER_TALL_VIDEOS",
       "SHIFT_WIDE_VIDEOS",
       "WIDE_VIDEO_BACKDROP",
+      "AMBIENT_LIGHT",
       "KEEP_VIDEO_ZOOM"
     ],
     "Foldable split comment view": [

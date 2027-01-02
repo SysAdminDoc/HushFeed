@@ -99,6 +99,7 @@ public class WideVideoTest {
     @After public void tearDown() {
         Settings.SHIFT_WIDE_VIDEOS.save(false);
         Settings.WIDE_VIDEO_BACKDROP.save(false);
+        Settings.AMBIENT_LIGHT.save(false);
         Settings.FIT_VIDEO_TO_SCREEN.save(false);
         Settings.SEE_THROUGH_BOTTOM_BAR.save(false);
         Settings.SEE_THROUGH_STATUS_BAR.save(false);
@@ -406,6 +407,62 @@ public class WideVideoTest {
         }
         assertTrue(WideVideo.dark(still(4, 4, Color.rgb(20, 20, 20))));
         assertFalse(WideVideo.dark(still(4, 4, Color.rgb(20, 40, 20))));
+    }
+
+    /** #883: the bars take the color of the edge beside them, follow the video and fade further out. */
+    @Test public void ambientLightFollowsTheVideoAndFadesOut() {
+        Settings.AMBIENT_LIGHT.save(true);
+        Drawable own = new ColorDrawable(Color.BLACK);
+        space.setBackground(own);
+        activity.setContentView(space, new FrameLayout.LayoutParams(WIDTH, SPACE));
+        Shadows.shadowOf(Looper.getMainLooper()).idle();
+        int[] playing = {Color.RED, Color.GREEN};
+        WideVideo.stills = (view, width, height, reader) -> {
+            read.add(view);
+            Bitmap still = still(width, height, playing[0]);
+            for (int y = height / 2; y < height; y++) {
+                for (int x = 0; x < width; x++) still.setPixel(x, y, playing[1]);
+            }
+            reader.read(still);
+        };
+        sized("1", video, wide());
+        VideoFit.firstFrame(new Post("1"));
+        assertTrue(space.getBackground() instanceof WideVideo.Light);
+        Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(6));
+        int top = (SPACE - HEIGHT) / 2, bottom = top + HEIGHT;
+        Bitmap screen = lit();
+        int near = Color.red(screen.getPixel(WIDTH / 2, top - 20));
+        assertTrue("red beside the red edge: " + near, near > 120);
+        assertTrue("weaker at the far end", Color.red(screen.getPixel(WIDTH / 2, 5)) < near / 2);
+        assertTrue("green under the green edge", Color.green(screen.getPixel(WIDTH / 2, bottom + 20)) > 120);
+        assertEquals("the video's own place is left alone", Color.BLACK, screen.getPixel(WIDTH / 2, SPACE / 2));
+
+        playing[0] = Color.BLUE;
+        Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(6));
+        int after = lit().getPixel(WIDTH / 2, top - 20);
+        assertTrue("the light went with the picture", Color.blue(after) > 120 && Color.red(after) < 20);
+
+        // Switched off while it plays, the space has its own background again and nothing is read.
+        Settings.AMBIENT_LIGHT.save(false);
+        Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(2));
+        assertSame(own, space.getBackground());
+        int reads = read.size();
+        Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(2));
+        assertEquals(reads, read.size());
+    }
+
+    private Bitmap lit() {
+        Bitmap screen = Bitmap.createBitmap(WIDTH, SPACE, Bitmap.Config.ARGB_8888);
+        space.getBackground().setBounds(0, 0, WIDTH, SPACE);
+        space.getBackground().draw(new Canvas(screen));
+        return screen;
+    }
+
+    @Test public void ambientLightGoesAroundTallVideosAndNarrowOnesToo() {
+        assertEquals("a tall one with a strip under it", 219f, WideVideo.widestBar(1080, 2000, 0f, 1080, 2219), 0f);
+        assertEquals("a narrow one on a wide screen", 400f, WideVideo.widestBar(1000, 1800, 0f, 1800, 1800), 0f);
+        assertEquals("one that fills its space", 0f, WideVideo.widestBar(1080, 2219, 0f, 1080, 2219), 0f);
+        assertEquals("the still keeps to wide ones", 0f, WideVideo.bar(1080, 2000, 0f, 2219), 0f);
     }
 
     @Test public void theSurfaceIsFoundInsideThePlayersOwnFrame() {

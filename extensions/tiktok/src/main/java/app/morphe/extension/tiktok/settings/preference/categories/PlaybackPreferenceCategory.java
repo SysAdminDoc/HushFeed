@@ -636,6 +636,13 @@ public final class PlaybackPreferenceCategory extends ConditionalPreferenceCateg
                             + "darkened picture of it. It's one tiny still per video, taken as the "
                             + "video starts, so it doesn't move and costs next to no battery.",
                     Settings.WIDE_VIDEO_BACKDROP));
+            // #883: the same bars, lit by the video while it plays.
+            addPreference(new TogglePreference(context, "Ambient light around videos",
+                    "Light up the black bars around a video with its own colors, like YouTube does. "
+                            + "The light follows the picture and fades out toward the edge of the "
+                            + "screen. It works on tall videos too, and it takes the place of the "
+                            + "blurred backdrop above. Uses a little more battery.",
+                    Settings.AMBIENT_LIGHT));
         }
         if (SettingsStatus.feedMuteEnabled) {
             addPreference(new TogglePreference(context, "Mute feed videos",

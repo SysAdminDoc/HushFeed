@@ -28,6 +28,7 @@ import app.morphe.extension.tiktok.NativeSqlite;
 import app.morphe.extension.tiktok.SettingsContextRule;
 import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.settings.SettingsStatus;
+import app.morphe.extension.tiktok.settings.preference.SettingsUi;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -619,6 +620,24 @@ public class GridPickerTest {
             SavedVideoArchive.resetForTests();
             context.deleteDatabase(SavedVideoArchive.DATABASE_NAME);
         }
+    }
+
+    /** The Reposts tab draws from a PowerList too, whose rows wrap their posts (#27). */
+    @Test public void theRepostsTabGetsCirclesBelowThePhotoBadgeAndPickAll() {
+        Mix.RecyclerView list = new Mix.RecyclerView(activity);
+        activity.setContentView(list);
+        list.data.add(new Row(0, new Post("r1")));
+        list.data.add(new Row(0, Post.photos("r2")));
+        FrameLayout cell = new FrameLayout(activity);
+        list.addView(cell);
+        GridPicker.bind(cell, list.data.get(0));
+        assertNotNull("no circle on a repost", circle(cell));
+        assertEquals("the circle sits on TikTok's photo badge", SettingsUi.dp(activity, GridPicker.BELOW_BADGE_DP),
+                ((FrameLayout.LayoutParams) circle(cell).getLayoutParams()).topMargin);
+        circle(cell).performClick();
+        barText("Pick all").performClick();
+        barText("Save").performClick();
+        assertEquals(List.of(List.of(((Row) list.data.get(0)).post, ((Row) list.data.get(1)).post)), runs);
     }
 
     @Test public void closingThePlaylistDropsItsPicksAndNeverCoversTheGridBehindIt() {

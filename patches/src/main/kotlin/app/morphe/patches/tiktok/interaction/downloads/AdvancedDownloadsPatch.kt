@@ -26,6 +26,7 @@ import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.patches.shared.compat.AppCompatibilities
 import app.morphe.patches.tiktok.interaction.blockauthor.blockAuthorPatch
 import app.morphe.patches.tiktok.interaction.engagement.ProfileGridHolderBindFingerprint
+import app.morphe.patches.tiktok.interaction.publishdate.RepostGridBindFingerprint
 import app.morphe.patches.tiktok.interaction.engagement.profileGridCountPatch
 import app.morphe.patches.tiktok.interaction.sharesheet.SHARE_SAVE_COVER
 import app.morphe.patches.tiktok.interaction.sharesheet.SHARE_SAVE_EPISODES
@@ -450,6 +451,9 @@ val advancedDownloadsPatch = bytecodePatch(
         ProfileGridHolderBindFingerprint.method.hookGridPick { classDefByOrNull(it)?.superclass }
         // A Favorites collection folder draws its posts with a holder of its own.
         CollectionGridHolderBindFingerprint.method.hookGridPickFromField { classDefByOrNull(it)?.superclass }
+        // So does the Reposts tab.
+        val repost = if (declared) RepostGridBindFingerprint.method else RepostGridBindFingerprint.methodOrNull
+        repost?.hookRepostPick { classDefByOrNull(it)?.superclass }
         val playlist = if (declared) PlaylistRowFingerprint.method else PlaylistRowFingerprint.methodOrNull
         playlist?.hookPlaylistPick { classDefByOrNull(it)?.superclass }
         // A mini drama's own episode list: holding a square there picks episodes to save (#463).

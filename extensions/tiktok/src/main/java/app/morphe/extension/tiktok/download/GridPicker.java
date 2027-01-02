@@ -42,7 +42,7 @@ import java.util.Map;
 import java.util.WeakHashMap;
 
 /**
- * Picking several videos on a profile, Liked or Favorites grid, or in a Favorites collection
+ * Picking several videos on a profile, Liked, Favorites or Reposts grid, or in a Favorites collection
  * folder or a playlist sheet, and saving them in one run (#27).
  *
  * <p>Each grid's cell holder hands every bind to {@link #bind}: the cell's root view and the post
@@ -81,6 +81,11 @@ public final class GridPicker {
     static final String LAYER_TAG = "hushfeed_grid_pick_layer";
     private static final int CIRCLE_DP = 24;
     private static final int TARGET_DP = 48;
+    /**
+     * How far down a profile tile's circle starts. TikTok draws its photo post badge 16 dp high and
+     * 6 dp in from the same corner, and the circle used to sit right on it.
+     */
+    static final int BELOW_BADGE_DP = 12;
 
     /** The post each cell shows right now, by its root view. Rewritten on every bind. */
     private static final Map<View, Object> BOUND = new WeakHashMap<>();
@@ -133,7 +138,8 @@ public final class GridPicker {
                 if (!PICKED.isEmpty()) clear();
                 return;
             }
-            if (mix) item = postIn(item);
+            // A playlist's or the Reposts tab's row wraps its post. A profile grid hands the post itself.
+            item = postIn(item);
             String id = pickableId(item);
             if (id == null) {
                 // A story cell, an ad or anything without an id: no circle, and a tap on it is
@@ -232,6 +238,7 @@ public final class GridPicker {
             // 47.1.4) in its top right corner, so there the circle takes the top left one.
             int corner = host == cell ? Gravity.END : Gravity.START;
             FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(target, target, Gravity.TOP | corner);
+            if (host == cell) params.topMargin = SettingsUi.dp(context, BELOW_BADGE_DP);
             host.addView(circle, params);
         }
         // Last in the host, so both sit over TikTok's own views and get the tap first.
@@ -471,14 +478,15 @@ public final class GridPicker {
      * The rows the cell's list holds: its RecyclerView's adapter's {@code getData()}, the list the
      * profile, Liked and Favorites grids draw from (X/0Of2 on 47.1.4), and a Favorites collection
      * folder's (X/10J1, whose rows wrap their posts; see {@link #postIn}). A playlist's
-     * PowerAdapter has no getData. Its PowerList returns the loaded rows directly, without
-     * asking the view model for a page. Keep reading that list when the first pick scrolls away.
+     * PowerAdapter has no getData, and neither does the Reposts tab's. Their PowerList returns
+     * the loaded rows directly, without asking the view model for a page. Keep reading a playlist's
+     * list when the first pick scrolls away.
      */
     static List<?> listOf(View cell) {
         View list = cell == playlist.get() ? cell : recyclerOf(cell);
-        Object data = PLAYLIST_ROWS.containsKey(cell) || (list != null && list == playlist.get())
-                ? Reflect.invoke(list, "getListItems")
-                : Reflect.invoke(Reflect.invoke(list, "getAdapter"), "getData");
+        boolean sheet = PLAYLIST_ROWS.containsKey(cell) || (list != null && list == playlist.get());
+        Object data = sheet ? null : Reflect.invoke(Reflect.invoke(list, "getAdapter"), "getData");
+        if (!(data instanceof List)) data = Reflect.invoke(list, "getListItems");
         return data instanceof List ? (List<?>) data : null;
     }
 

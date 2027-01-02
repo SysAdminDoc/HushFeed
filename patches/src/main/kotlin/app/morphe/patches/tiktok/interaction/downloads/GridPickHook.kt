@@ -43,6 +43,23 @@ internal fun MutableMethod.hookPlaylistPick(superclassOf: (String) -> String?) {
     )
 }
 
+/**
+ * The Reposts tab's own PowerCell (RepostGridBindFingerprint). Its row wraps the post like a
+ * playlist's, but it sits on the profile, so the picker treats it as any other profile tile (#27).
+ */
+internal fun MutableMethod.hookRepostPick(superclassOf: (String) -> String?) {
+    gridHolderProblem(superclassOf)?.let { throw PatchException("Advanced downloads: $it.") }
+    addInstructions(
+        0,
+        """
+            move-object/from16 v0, p0
+            iget-object v0, v0, $VIEW_HOLDER->itemView:Landroid/view/View;
+            move-object/from16 v1, p1
+            invoke-static { v0, v1 }, $GRID_PICKER->bind(Landroid/view/View;Ljava/lang/Object;)V
+        """,
+    )
+}
+
 /** How far up the holder's superclasses RecyclerView.ViewHolder is looked for. */
 private const val HOLDER_DEPTH = 8
 

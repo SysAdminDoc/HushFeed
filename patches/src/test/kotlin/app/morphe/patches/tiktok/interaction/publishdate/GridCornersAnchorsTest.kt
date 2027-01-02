@@ -11,6 +11,7 @@ import app.morphe.patches.tiktok.interaction.downloads.VIEW_HOLDER
 import app.morphe.patches.tiktok.interaction.downloads.boundPostField
 import app.morphe.patches.tiktok.interaction.downloads.gridPickProblem
 import app.morphe.patches.tiktok.interaction.downloads.hookGridPickFromField
+import app.morphe.patches.tiktok.interaction.downloads.hookRepostPick
 import app.morphe.patches.tiktok.interaction.engagement.ProfileGridHolderBindFingerprint
 import app.morphe.patches.tiktok.privacy.REPOST_LIST_CELL
 import app.morphe.takes
@@ -84,6 +85,15 @@ class GridCornersAnchorsTest {
             assertEquals("${GRID_CORNERS_CLASS_DESCRIPTOR}->cell(Landroid/view/View;)V",
                 (call as ReferenceInstruction).reference.toString())
             assertEquals(describe(repost.implementation!!.instructions.first()), describe(code[3]))
+
+            // The picker hooks the same bind and hands over its row, which wraps one post (#27).
+            hooked.hookRepostPick { classes[it]?.superclass }
+            val picked = hooked.implementation!!.instructions.toList()
+            assertEquals(listOf(Opcode.MOVE_OBJECT_FROM16, Opcode.IGET_OBJECT, Opcode.MOVE_OBJECT_FROM16,
+                Opcode.INVOKE_STATIC), picked.take(4).map { it.opcode })
+            assertEquals(hooked.implementation!!.registerCount - 1, (picked[2] as TwoRegisterInstruction).registerB)
+            assertEquals("bind", ((picked[3] as ReferenceInstruction).reference as MethodReference).name)
+            assertEquals(code.map(::describe), picked.drop(4).map(::describe))
         }
     }
 

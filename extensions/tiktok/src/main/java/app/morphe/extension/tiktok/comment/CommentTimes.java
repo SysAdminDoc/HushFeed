@@ -19,6 +19,7 @@ import app.morphe.extension.tiktok.blockauthor.Reflect;
 import app.morphe.extension.tiktok.interaction.FeedSeek;
 import app.morphe.extension.tiktok.settings.L10n;
 import app.morphe.extension.tiktok.settings.Settings;
+import app.morphe.extension.tiktok.wellbeing.SessionPlaybackHold;
 
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -64,7 +65,7 @@ public final class CommentTimes {
             MovementMethod before = view.getMovementMethod();
             boolean wasClickable = view.isClickable();
             boolean wasLongClickable = view.isLongClickable();
-            view.setText(marked);
+            view.setText(CommentLinks.closed(marked));
             CommentLinks.ensureLinksCanBeTapped(view, before, wasClickable, wasLongClickable);
             HookStatus.bound(FAMILY, "comment text");
         } catch (RuntimeException | LinkageError failure) {
@@ -91,7 +92,13 @@ public final class CommentTimes {
 
         @Override
         public void onClick(View widget) {
-            if (!FeedSeek.moveTo(videoId, at)) Utils.showToastShort(L10n.t("Nothing is playing to seek"));
+            if (!FeedSeek.moveTo(videoId, at)) {
+                Utils.showToastShort(L10n.t("Nothing is playing to seek"));
+                return;
+            }
+            // A paused video keeps showing its old picture after a move, so the tap looked like
+            // it did nothing. TikTok's seekbar plays on when it's let go too.
+            if (Boolean.FALSE.equals(SessionPlaybackHold.currentPlaying())) SessionPlaybackHold.setCurrentPlaying(true);
         }
     }
 }

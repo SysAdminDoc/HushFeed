@@ -94,6 +94,10 @@ public class CommentTimesTest {
         text.getSpans(0, text.length(), CommentTimes.Jump.class)[0].onClick(view);
         assertEquals(Collections.singletonList(42_000f / LENGTH * 100f), seeks);
 
+        // A hold beside a comment that ends in a time still has to reach the row.
+        Spanned ending = (Spanned) bind("the drop at 0:42", VIDEO).getText();
+        assertEquals(0, ending.getSpans(ending.length(), ending.length(), CommentTimes.Jump.class).length);
+
         // Past the end, a time of day, part of a longer number, and a comment on another video.
         assertEquals(Collections.emptyList(), times(bind("see you at 1:30:00", VIDEO)));
         assertEquals(Collections.emptyList(), times(bind("posted 10:30 PM, ratio 1:2, id 4:123", VIDEO)));

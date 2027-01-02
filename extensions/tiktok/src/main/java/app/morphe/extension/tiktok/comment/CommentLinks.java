@@ -8,6 +8,8 @@ package app.morphe.extension.tiktok.comment;
 
 import android.text.Layout;
 import android.text.Spannable;
+import android.text.SpannableStringBuilder;
+import android.text.Spanned;
 import android.text.method.LinkMovementMethod;
 import android.text.method.MovementMethod;
 import android.text.style.ClickableSpan;
@@ -84,6 +86,7 @@ public final class CommentLinks {
 
             if (!Linkify.addLinks(view, Linkify.WEB_URLS)) return;
             HookStatus.bound(FAMILY, "comment text");
+            view.setText(closed(view.getText()));
             ensureLinksCanBeTapped(view, before, wasClickable, wasLongClickable);
         } catch (Throwable ex) {
             HookStatus.threw(FAMILY, "linkify", ex);
@@ -117,6 +120,19 @@ public final class CommentLinks {
             if (found != null) return found;
         }
         return null;
+    }
+
+    /**
+     * The text with a character of no width after it when it ends in a link. Android answers a
+     * touch in the empty space past the last line with the end of the text, and TikTok's own
+     * movement method takes a link that ends right there for the one that was touched. So a hold
+     * or a tap beside such a comment did nothing, where any other comment opens its menu.
+     */
+    static CharSequence closed(CharSequence text) {
+        if (!(text instanceof Spanned) || text.length() == 0) return text;
+        int end = text.length();
+        if (((Spanned) text).getSpans(end - 1, end, ClickableSpan.class).length == 0) return text;
+        return new SpannableStringBuilder(text).append('\u200B');
     }
 
     /**

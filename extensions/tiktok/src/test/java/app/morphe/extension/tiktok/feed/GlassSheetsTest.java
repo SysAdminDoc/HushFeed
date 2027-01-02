@@ -1281,6 +1281,36 @@ public class GlassSheetsTest {
         assertFalse(face.backdropBlurred);
     }
 
+    /** TikTok pushes the profile aside for its menu, so there's nothing behind the menu (#809). */
+    @Test public void theSideMenuKeepsItsSurfaceWhileThePageIsPushedAside() {
+        Settings.GLASS_SHEETS.save(true);
+        Activity activity = Robolectric.buildActivity(Activity.class).setup().get();
+        FrameLayout root = new FrameLayout(activity);
+        View profile = new View(activity);
+        profile.setTag("profile");
+        profile.setTranslationX(-200);
+        root.addView(profile, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        FrameLayout page = new FrameLayout(activity);
+        Drawable white = new ColorDrawable(Color.WHITE);
+        page.setBackground(white);
+        FrameLayout.LayoutParams right = new FrameLayout.LayoutParams(200, ViewGroup.LayoutParams.MATCH_PARENT);
+        right.gravity = Gravity.END;
+        Object fragment = new FakeProfileSidebarPageFragment();
+        GlassSheets.menuPageCreated(fragment, page);
+        root.addView(page, right);
+        activity.setContentView(root);
+        settle(root);
+
+        GlassSheets.menuPageShown(fragment);
+        assertSame(white, page.getBackground());
+        assertTrue("the page beside it stays sharp", backdrop.calls.isEmpty());
+
+        profile.setTranslationX(0);
+        root.getViewTreeObserver().dispatchOnPreDraw();
+        assertTrue("with the page behind it, it's glass", page.getBackground() instanceof GlassSheets.GlassColor);
+        assertEquals(List.of("view profile on"), backdrop.calls);
+    }
+
     @Test public void theSideMenuNeverBlursAPageHoldingTheVideo() {
         Activity activity = Robolectric.buildActivity(Activity.class).setup().get();
         FrameLayout root = new FrameLayout(activity);

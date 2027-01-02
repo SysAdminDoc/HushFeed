@@ -133,6 +133,7 @@ Every Hushfeed release, newest first.
 * Captions kept in Clear display stay in the lower part of the screen when the phone is sideways. Their spot and `Caption height in Clear display` were measured for an upright screen, so a small lift there put the line in the middle of a sideways one (#732).
 * With `Clear display` on in the landscape player, the name, caption and buttons stay hidden as you swipe. They used to show for about a second on every new video (#732).
 * `Dark LIVE panels` waits longer for a panel that's slow to open, like the first ranking after TikTok starts, so it doesn't stay white. On a tablet it also finds a ranking or guest sheet that's narrower than the screen (#159).
+* With `Glass sheets and menus` on, the menu that slides in on your profile stays solid. TikTok moves the profile aside for it, so there was nothing to see through to and it only came out dark, with a black corner (#809).
 
 ### Performance Improvements
 

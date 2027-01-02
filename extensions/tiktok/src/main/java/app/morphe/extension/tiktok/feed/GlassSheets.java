@@ -67,7 +67,8 @@ import java.util.WeakHashMap;
  * activity's views never reaches the video's own surface (#784). A window over a
  * blurred screen dims it only a little, since its full dim on top of the blur read as the screen
  * going dark (#809). Where nothing can blur, the tint is more solid, and nearly solid for a window
- * with nothing blurred behind it.
+ * with nothing blurred behind it. The side menu keeps TikTok's surface while the profile is pushed
+ * aside for it, since there's only the dimmed window behind it then (#809).
  *
  * <p>The comment sheet has two settings of its own, Comment sheet opacity and Comment sheet blur
  * (#792), which work with the switch off too: the sheet keeps TikTok's shape then, with no rim.
@@ -829,6 +830,11 @@ public final class GlassSheets {
         @Nullable Behind behind;
         /** Set by the side menu while the page under it is blurred. */
         boolean pageBlurred;
+        /** The side menu's own surface and the pages drawn before it, as the last layout found them. */
+        WeakReference<View> drawer = new WeakReference<>(null);
+        List<WeakReference<View>> pages = new ArrayList<>();
+        /** True while the side menu keeps TikTok's surface, with the page beside it. */
+        boolean beside;
         /** Which blur Share's window got, as last written to the log, null since it last showed. */
         @Nullable String blurPath;
         boolean listening;
@@ -906,6 +912,26 @@ public final class GlassSheets {
         return sheet;
     }
 
+    /**
+     * True while the page the side menu belongs to isn't behind it. TikTok pushes the profile aside
+     * as the menu comes in, so the glass there showed the dimmed, empty window (#809).
+     */
+    static boolean besidePage(Sheet sheet) {
+        View drawer = sheet.drawer.get();
+        if (drawer == null || sheet.pages.isEmpty()) return false;
+        int[] at = new int[2];
+        drawer.getLocationInWindow(at);
+        int left = at[0], width = drawer.getWidth();
+        for (WeakReference<View> held : sheet.pages) {
+            View page = held.get();
+            if (page == null) continue;
+            page.getLocationInWindow(at);
+            int across = Math.min(left + width, at[0] + page.getWidth()) - Math.max(left, at[0]);
+            if (across * 2 >= width) return false;
+        }
+        return true;
+    }
+
     /** The sheet tracked at {@code root}, for the tests. */
     @Nullable
     static Sheet sheetAt(View root) {
@@ -935,6 +961,18 @@ public final class GlassSheets {
         if (!glass && opacity == 100 && blur == 0) {
             restore(sheet);
             return;
+        }
+        if ("side menu".equals(sheet.kind)) {
+            View drawer = sheet.surface.get();
+            if (drawer == null) drawer = findSurface(root, false, density(root));
+            sheet.drawer = new WeakReference<>(drawer);
+            sheet.pages.clear();
+            for (View under : under(root)) sheet.pages.add(new WeakReference<>(under));
+            sheet.beside = besidePage(sheet);
+            if (sheet.beside) {
+                restore(sheet);
+                return;
+            }
         }
         // A plain comment sheet uses a copy of TikTok's fill, and a blurred one or one over a photo
         // post the glass's own drawable in TikTok's shape. Going from one to another starts again
@@ -1609,7 +1647,10 @@ public final class GlassSheets {
      */
     static void syncPage(Menu menu) {
         View page = menu.page.get();
-        boolean want = page != null && menu.shown && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+        Sheet side = menu.sheet != null && "side menu".equals(menu.sheet.kind) ? menu.sheet : null;
+        // A menu that slides in over the page gets its glass once the page is behind it.
+        if (side != null && menu.shown && besidePage(side) != side.beside) refreshSafely(side);
+        boolean want = page != null && menu.shown && (side == null || !side.beside) && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
                 && Settings.GLASS_SHEETS.get() && page.isAttachedToWindow() && page.isShown()
                 && onScreen(probe(menu, page));
         if (want == menu.blurring) return;

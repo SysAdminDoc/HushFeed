@@ -6,6 +6,7 @@ import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.Opcodes
 import com.android.tools.smali.dexlib2.iface.ClassDef
+import com.android.tools.smali.dexlib2.iface.Method
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
@@ -147,4 +148,50 @@ class LiveRecordAnchorsTest {
             )
         }
     }
+
+    /**
+     * #413: the window Android opens by itself on leaving the app gets its buttons from one
+     * helper, whoever asks. Each declared build has one, it hands back the list it made from a
+     * single return, and every other method setting a LIVE window's buttons takes that list.
+     */
+    @Test
+    fun `each declared build takes its other LIVE window buttons from one helper`() {
+        Fixtures.forEachDeclared { apk ->
+            val container = Fixtures.dexContainer(apk, Opcodes.getDefault())
+            val classes = container.dexEntryNames.asSequence()
+                .flatMap { container.getEntry(it)!!.dexFile.classes.asSequence() }.toList()
+            val taken = classes.flatMap { cls ->
+                cls.methods.filter { it.implementation != null && LivePipAutoEnterActionsFingerprint.takes(it, cls) }
+            }
+            assertEquals("${apk.name}: ${taken.map { "${it.definingClass}->${it.name}" }}", 1, taken.size)
+            val helper = taken.single()
+            val (_, list) = livePipAutoEnterReturn(helper)
+            val made = helper.implementation!!.instructions.filter {
+                it.opcode == Opcode.NEW_INSTANCE &&
+                    ((it as ReferenceInstruction).reference as TypeReference).type == "Ljava/util/ArrayList;"
+            }
+            assertEquals("${apk.name}: one list made", 1, made.size)
+            assertEquals(
+                "${apk.name}: the helper hands back the list it made",
+                (made.single() as OneRegisterInstruction).registerA,
+                list,
+            )
+
+            val page = classes.single { it.type == LIVE_PLAY_FRAGMENT }
+            val own = page.methods.single { it.implementation != null && LivePipActionsFingerprint.takes(it, page) }
+            val setters = classes.filter { it.type == LIVE_PLAY_FRAGMENT || it.type == helper.definingClass }
+                .flatMap { it.methods }
+                .filter { method -> method.calls().any { it.name == "setActions" } && method != own }
+            assertTrue("${apk.name}: nothing else sets a LIVE window's buttons", setters.isNotEmpty())
+            for (setter in setters) {
+                assertTrue(
+                    "${apk.name}: ${setter.definingClass}->${setter.name} sets buttons the helper didn't make",
+                    setter.calls().any { it.definingClass == helper.definingClass && it.name == helper.name },
+                )
+            }
+        }
+    }
+
+    private fun Method.calls(): List<MethodReference> = implementation?.instructions
+        ?.mapNotNull { (it as? ReferenceInstruction)?.reference as? MethodReference }.orEmpty()
 }

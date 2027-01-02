@@ -137,6 +137,34 @@ internal object LivePipActionsFingerprint : Fingerprint(
     ),
 )
 
+/**
+ * The other way TikTok opens that window (#413): a helper that lets Android open it on leaving
+ * the app, with a speaker button in place of play and pause. Everything there that sets the
+ * window's buttons, before it opens, while it's up and when the picture changes size, takes the
+ * list this one method makes, so the hook adds to that list just before it's handed back.
+ */
+internal object LivePipAutoEnterActionsFingerprint : Fingerprint(
+    returnType = "Ljava/util/ArrayList;",
+    parameters = listOf("Landroid/content/Context;", "Z"),
+    strings = listOf("media_control", "control_type"),
+    filters = listOf(
+        methodCall(
+            opcode = Opcode.INVOKE_DIRECT,
+            definingClass = "Landroid/app/RemoteAction;",
+            name = "<init>",
+        ),
+    ),
+)
+
+/** The one place [method] hands its list back and the register holding it. */
+internal fun livePipAutoEnterReturn(method: Method): Pair<Int, Int> {
+    val returns = method.implementation?.instructions?.withIndex()
+        ?.filter { it.value.opcode == Opcode.RETURN_OBJECT }.orEmpty()
+    val back = returns.singleOrNull()
+        ?: throw PatchException("LIVE controls: expected one return of the PiP buttons, found ${returns.size}")
+    return back.index to (back.value as OneRegisterInstruction).registerA
+}
+
 /** The one `setActions` call of [method] and the register holding its list. */
 internal fun livePipActionsCall(method: Method): Pair<Int, Int> {
     val calls = method.implementation?.instructions?.withIndex()?.filter { (_, instruction) ->
@@ -3192,6 +3220,14 @@ val liveControlsPatch = bytecodePatch(
             val (setActions, list) = livePipActionsCall(pipActions)
             pipActions.addInstructionsAtControlFlowLabel(
                 setActions,
+                "invoke-static/range {v$list .. v$list}, $PIP_RECORD_EXTENSION->addTo(Ljava/util/List;)V",
+            )
+        }
+        // And in the window Android opens by itself on leaving the app, which has its own list.
+        LivePipAutoEnterActionsFingerprint.method.let { pipActions ->
+            val (back, list) = livePipAutoEnterReturn(pipActions)
+            pipActions.addInstructionsAtControlFlowLabel(
+                back,
                 "invoke-static/range {v$list .. v$list}, $PIP_RECORD_EXTENSION->addTo(Ljava/util/List;)V",
             )
         }

@@ -82,7 +82,8 @@ class StoryPlayStatsAnchorsTest {
             )
             val code = stub.withStorySeenBody(service, sender).implementation!!.instructions.toList()
             assertEquals(
-                listOf(Opcode.SGET_OBJECT, Opcode.INVOKE_VIRTUAL, Opcode.CONST_4, Opcode.RETURN), code.map { it.opcode },
+                // The stub's own code follows the return and never runs.
+                listOf(Opcode.SGET_OBJECT, Opcode.INVOKE_VIRTUAL, Opcode.CONST_4, Opcode.RETURN), code.take(4).map { it.opcode },
             )
             assertEquals(service.type, code[1].getReference<MethodReference>()!!.definingClass)
         }

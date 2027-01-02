@@ -5191,12 +5191,12 @@ Keep the whole picture	Görüntünün tamamını koru
 Show a tall video at its own size from the top edge of the screen, with the spare strip under it, instead of growing it until the sides are cut off. Needs See-through status bar or Hide the status bar. Fill the screen with the video wins when both are on.	Uzun bir videoyu, yanları kesilene kadar büyütmek yerine ekranın üst kenarından başlayarak kendi boyutunda gösterir; artan şerit altında kalır. Şeffaf durum çubuğu ya da Durum çubuğunu gizle gerekir. Ekranı videoyla doldur da açıksa o geçerli olur.
 Find the switch causing this	Buna neden olan anahtarı bul
 Restarts TikTok a few times with some of your switches off and asks if the problem is gone, until it knows which one it is. Your settings stay saved. Ghost mode can be off while it looks.	TikTok'u birkaç kez bazı anahtarların kapalıyken yeniden başlatır ve hangisi olduğunu bulana kadar sorunun geçip geçmediğini sorar. Ayarların kayıtlı kalır. Arama sırasında Hayalet modu kapalı olabilir.
-Try %1$d of about %2$d is on. Tap to answer or stop.	Yaklaşık %2$d denemeden %1$d. deneme sürüyor. Yanıtlamak veya durdurmak için dokun.
+Try %1$d of about %2$d. Tap to answer or stop.	Yaklaşık %2$d denemeden %1$d. deneme sürüyor. Yanıtlamak veya durdurmak için dokun.
 Is the problem gone?	Sorun geçti mi?
 Try %1$d of about %2$d. Some of your switches are off for now. Look where the problem was, then answer.	Yaklaşık %2$d denemeden %1$d. deneme. Bazı anahtarların şimdilik kapalı. Sorunun olduğu yere bak, sonra yanıtla.
-TikTok closed by itself, so the search stopped. Your switches are back on.	TikTok kendi kendine kapandı, bu yüzden arama durdu. Anahtarların yeniden açık.
-The search for the switch stopped. Your switches are back on.	Anahtar araması durdu. Anahtarların yeniden açık.
-No switch is on, so there's nothing to look through.	Hiçbir anahtar açık değil, bu yüzden aranacak bir şey yok.
+TikTok closed. Your switches are back on.	TikTok kapandı. Anahtarların yeniden açık.
+Search stopped. Your switches are back on.	Arama durdu. Anahtarların yeniden açık.
+No switch is on, so there's nothing to look through	Hiçbir anahtar açık değil, bu yüzden aranacak bir şey yok
 It isn't one of your switches	Anahtarlarından biri değil
 The problem stayed with your switches off.	Anahtarların kapalıyken de sorun sürdü.
 Found it	Bulundu
@@ -5234,7 +5234,7 @@ Turn on %1$s again	%1$s: yeniden aç
 Change	Değiştir
 Change when %1$s ends	%1$s ne zaman bitsin, değiştir
 Mark as seen	Görüldü olarak işaretle
-Marked as seen. They can see you watched this story.	Görüldü olarak işaretlendi. Bu hikâyeyi izlediğini görebilirler.
+Marked as seen	Görüldü olarak işaretlendi
 Couldn't mark it as seen. Try again.	Görüldü olarak işaretlenemedi. Tekrar dene.
 Fading blur at the top and bottom	Üstte ve altta yumuşakça kaybolan bulanıklık
 Blur the video behind the clock, the top tabs and the bottom bar, and let the blur melt into the clear picture. Turn on See-through status bar and a see-through bottom bar too, so the video runs on under them. Photos aren't blurred. Needs Android 12 or newer and uses more battery.	Saatin, üstteki sekmelerin ve alt çubuğun arkasındaki videoyu bulanıklaştırır, bulanıklık da net görüntüye karışır. Videonun altlarında devam etmesi için Şeffaf durum çubuğu ile şeffaf bir alt çubuğu da açın. Fotoğraflar bulanıklaşmaz. Android 12 veya sonrası gerekir ve daha fazla pil harcar.

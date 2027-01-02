@@ -5348,12 +5348,12 @@ Keep the whole picture	Zachowaj cały obraz
 Show a tall video at its own size from the top edge of the screen, with the spare strip under it, instead of growing it until the sides are cut off. Needs See-through status bar or Hide the status bar. Fill the screen with the video wins when both are on.	Pokazuje wysoki film w jego własnym rozmiarze od górnej krawędzi ekranu, z wolnym paskiem pod nim, zamiast powiększać go, aż boki zostaną ucięte. Wymaga opcji Przezroczysty pasek stanu lub Ukryj pasek stanu. Gdy włączone jest też Wypełnij ekran filmem, działa tamta opcja.
 Find the switch causing this	Znajdź przełącznik, który to powoduje
 Restarts TikTok a few times with some of your switches off and asks if the problem is gone, until it knows which one it is. Your settings stay saved. Ghost mode can be off while it looks.	Uruchamia TikToka ponownie kilka razy z częścią przełączników wyłączoną i pyta, czy problem zniknął, aż będzie wiadomo, który to. Twoje ustawienia pozostają zapisane. Tryb ducha może być w tym czasie wyłączony.
-Try %1$d of about %2$d is on. Tap to answer or stop.	Trwa próba %1$d z około %2$d. Dotknij, aby odpowiedzieć lub zatrzymać.
+Try %1$d of about %2$d. Tap to answer or stop.	Trwa próba %1$d z około %2$d. Dotknij, aby odpowiedzieć lub zatrzymać.
 Is the problem gone?	Czy problem zniknął?
 Try %1$d of about %2$d. Some of your switches are off for now. Look where the problem was, then answer.	Próba %1$d z około %2$d. Część przełączników jest na razie wyłączona. Sprawdź tam, gdzie był problem, i odpowiedz.
-TikTok closed by itself, so the search stopped. Your switches are back on.	TikTok sam się zamknął, więc wyszukiwanie się zatrzymało. Twoje przełączniki są znów włączone.
-The search for the switch stopped. Your switches are back on.	Wyszukiwanie przełącznika się zatrzymało. Twoje przełączniki są znów włączone.
-No switch is on, so there's nothing to look through.	Żaden przełącznik nie jest włączony, więc nie ma czego szukać.
+TikTok closed. Your switches are back on.	TikTok się zamknął. Przełączniki znów działają.
+Search stopped. Your switches are back on.	Koniec szukania. Przełączniki znów działają.
+No switch is on, so there's nothing to look through	Żaden przełącznik nie jest włączony, więc nie ma czego szukać
 It isn't one of your switches	To nie jest żaden z Twoich przełączników
 The problem stayed with your switches off.	Problem pozostał mimo wyłączonych przełączników.
 Found it	Znaleziono
@@ -5363,6 +5363,8 @@ Turn it off	Wyłącz
 Turn them off	Wyłącz je
 %1$s hour	%1$s godz.
 %1$s hours	%1$s godz.
+%1$s hours|few	%1$s godz.
+%1$s hours|many	%1$s godz.
 New posts skip the minimums	Nowe posty omijają minima
 Hours. A post younger than this stays even when it has fewer views, likes, comments, favorites or shares than your ranges ask for. Too many still hides it. Zero turns this off.	Godziny. Nowszy post zostaje, nawet jeśli ma mniej wyświetleń, polubień, komentarzy, zapisów lub udostępnień, niż wymagają Twoje zakresy. Gdy ma ich za dużo, nadal jest ukrywany. Zero to wyłącza.
 Times in comments jump there	Czasy w komentarzach przenoszą do momentu
@@ -5391,7 +5393,7 @@ Turn on %1$s again	Włącz ponownie %1$s
 Change	Zmień
 Change when %1$s ends	Zmień, kiedy kończy się %1$s
 Mark as seen	Oznacz jako obejrzaną
-Marked as seen. They can see you watched this story.	Oznaczono jako obejrzaną. Autor może zobaczyć, że ta relacja została przez Ciebie obejrzana.
+Marked as seen	Oznaczono jako obejrzaną
 Couldn't mark it as seen. Try again.	Nie udało się oznaczyć jako obejrzanej. Spróbuj ponownie.
 Fading blur at the top and bottom	Zanikające rozmycie u góry i u dołu
 Blur the video behind the clock, the top tabs and the bottom bar, and let the blur melt into the clear picture. Turn on See-through status bar and a see-through bottom bar too, so the video runs on under them. Photos aren't blurred. Needs Android 12 or newer and uses more battery.	Rozmywa film za zegarem, górnymi kartami i dolnym paskiem, a rozmycie przechodzi płynnie w ostry obraz. Włącz też Przezroczysty pasek stanu i przezroczysty dolny pasek, żeby film ciągnął się pod nimi. Zdjęcia nie są rozmywane. Wymaga Androida 12 lub nowszego i zużywa więcej baterii.

@@ -142,7 +142,7 @@ public final class ShareMarkSeen {
             Logger.printException(() -> "Could not mark the story as seen", failure);
         }
         Utils.showToastShort(sent
-                ? L10n.t("Marked as seen. They can see you watched this story.")
+                ? L10n.t("Marked as seen")
                 : L10n.t("Couldn't mark it as seen. Try again."));
         return true;
     }

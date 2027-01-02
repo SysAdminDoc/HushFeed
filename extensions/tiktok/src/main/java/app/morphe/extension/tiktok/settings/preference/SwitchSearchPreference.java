@@ -60,7 +60,7 @@ public final class SwitchSearchPreference extends Preference
     private void applyState() {
         SwitchSearch search = SwitchSearch.current();
         setSummary(search == null ? L10n.t(getContext(), SUMMARY)
-                : L10n.f(getContext(), "Try %1$d of about %2$d is on. Tap to answer or stop.",
+                : L10n.f(getContext(), "Try %1$d of about %2$d. Tap to answer or stop.",
                         search.step(), search.steps()));
     }
 

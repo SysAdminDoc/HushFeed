@@ -5167,7 +5167,7 @@ One color for every commenter's name. Goes before Color commenter names.	Еди�
 Colors the words of comments and replies. Links and @names keep their own color.	Оцветява думите в коментарите и отговорите. Връзките и @имената запазват своя цвят.
 Skip flashing-lights warnings too	Прескачане и на предупрежденията за мигащи светлини
 With the switch above on, TikTok's warning about flashing lights still shows. Turn this on to skip it as well. Flashing lights can set off seizures in people with photosensitive epilepsy.	Когато превключвателят по-горе е включен, предупреждението на TikTok за мигащи светлини пак се показва. Включи това, за да прескачаш и него. Мигащите светлини могат да предизвикат припадъци при хора с фоточувствителна епилепсия.
-Report saved to %1$s. Attach it to the GitHub form.	Докладът е запазен в %1$s. Прикачи го към формуляра в GitHub.
+Report saved to %1$s. Attach it to the GitHub form.	Докладът е в %1$s. Прикачи го в GitHub.
 Likes count	Брой харесвания
 Match suggested searches too	Проверка и на предложените търсения
 Also hide videos whose suggested search matches a blocked caption word. That's the search TikTok offers under a video or above its comments, and it often says part 2 when the caption doesn't.	Скрива и видеата, чието предложено търсене съдържа блокирана дума от описанията. Това е търсенето, което TikTok предлага под видеото или над коментарите му, и в него често пише част 2, когато в описанието го няма.
@@ -5194,12 +5194,12 @@ Keep the whole picture	Запазване на цялата картина
 Show a tall video at its own size from the top edge of the screen, with the spare strip under it, instead of growing it until the sides are cut off. Needs See-through status bar or Hide the status bar. Fill the screen with the video wins when both are on.	Показва високо видео в собствения му размер от горния ръб на екрана, с излишната ивица под него, вместо да го уголемява, докато страните се отрежат. Изисква Прозрачна лента на състоянието или Скриване на лентата на състоянието. Ако е включено и Запълване на екрана с видеото, важи то.
 Find the switch causing this	Намиране на превключвателя, който причинява това
 Restarts TikTok a few times with some of your switches off and asks if the problem is gone, until it knows which one it is. Your settings stay saved. Ghost mode can be off while it looks.	Рестартира TikTok няколко пъти с част от превключвателите ви изключени и пита дали проблемът е изчезнал, докато разбере кой е. Настройките ви остават запазени. Режим призрак може да е изключен, докато търси.
-Try %1$d of about %2$d is on. Tap to answer or stop.	Тече опит %1$d от около %2$d. Докоснете, за да отговорите или спрете.
+Try %1$d of about %2$d. Tap to answer or stop.	Тече опит %1$d от около %2$d. Докоснете, за да отговорите или спрете.
 Is the problem gone?	Изчезна ли проблемът?
 Try %1$d of about %2$d. Some of your switches are off for now. Look where the problem was, then answer.	Опит %1$d от около %2$d. Част от превключвателите ви са изключени засега. Вижте там, където беше проблемът, и отговорете.
-TikTok closed by itself, so the search stopped. Your switches are back on.	TikTok се затвори сам и търсенето спря. Превключвателите ви отново са включени.
-The search for the switch stopped. Your switches are back on.	Търсенето на превключвателя спря. Превключвателите ви отново са включени.
-No switch is on, so there's nothing to look through.	Няма включен превключвател, така че няма какво да се търси.
+TikTok closed. Your switches are back on.	TikTok се затвори. Всичко пак е включено.
+Search stopped. Your switches are back on.	Търсенето спря. Всичко пак е включено.
+No switch is on, so there's nothing to look through	Няма включен превключвател, така че няма какво да се търси
 It isn't one of your switches	Не е някой от вашите превключватели
 The problem stayed with your switches off.	Проблемът остана и при изключени превключватели.
 Found it	Намерен е
@@ -5237,7 +5237,7 @@ Turn on %1$s again	Включи отново %1$s
 Change	Промени
 Change when %1$s ends	Промени кога приключва %1$s
 Mark as seen	Отбележи като видяна
-Marked as seen. They can see you watched this story.	Отбелязана като видяна. Вече се вижда, че тази история е гледана от теб.
+Marked as seen	Отбелязана като видяна
 Couldn't mark it as seen. Try again.	Неуспешно отбелязване като видяна. Опитай пак.
 Fading blur at the top and bottom	Преливащо размиване горе и долу
 Blur the video behind the clock, the top tabs and the bottom bar, and let the blur melt into the clear picture. Turn on See-through status bar and a see-through bottom bar too, so the video runs on under them. Photos aren't blurred. Needs Android 12 or newer and uses more battery.	Размива видеото зад часовника, горните раздели и долната лента, а размиването прелива в ясната картина. Включи и „Прозрачна лента на състоянието“ и прозрачна долна лента, за да продължава видеото под тях. Снимките не се размиват. Изисква Android 12 или по-нов и харчи повече батерия.

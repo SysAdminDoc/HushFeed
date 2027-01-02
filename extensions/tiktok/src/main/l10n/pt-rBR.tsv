@@ -5164,7 +5164,7 @@ One color for every commenter's name. Goes before Color commenter names.	Uma cor
 Colors the words of comments and replies. Links and @names keep their own color.	Muda a cor das palavras dos comentários e das respostas. Links e @nomes mantêm a cor deles.
 Skip flashing-lights warnings too	Pular também os avisos de luzes piscantes
 With the switch above on, TikTok's warning about flashing lights still shows. Turn this on to skip it as well. Flashing lights can set off seizures in people with photosensitive epilepsy.	Com a opção acima ativada, o aviso do TikTok sobre luzes piscantes continua aparecendo. Ative esta para pular ele também. Luzes piscantes podem causar convulsões em pessoas com epilepsia fotossensível.
-Report saved to %1$s. Attach it to the GitHub form.	Relatório salvo em %1$s. Anexe-o ao formulário do GitHub.
+Report saved to %1$s. Attach it to the GitHub form.	Relatório salvo em %1$s. Anexe-o no GitHub.
 Likes count	Número de curtidas
 Match suggested searches too	Verificar também as buscas sugeridas
 Also hide videos whose suggested search matches a blocked caption word. That's the search TikTok offers under a video or above its comments, and it often says part 2 when the caption doesn't.	Oculta também vídeos cuja busca sugerida bate com uma palavra bloqueada nas legendas. É a busca que o TikTok oferece embaixo de um vídeo ou acima dos comentários, e muitas vezes ela diz parte 2 quando a legenda não diz.
@@ -5191,12 +5191,12 @@ Keep the whole picture	Manter a imagem inteira
 Show a tall video at its own size from the top edge of the screen, with the spare strip under it, instead of growing it until the sides are cut off. Needs See-through status bar or Hide the status bar. Fill the screen with the video wins when both are on.	Mostra um vídeo vertical no tamanho dele a partir da borda superior da tela, com a faixa que sobra embaixo, em vez de ampliá-lo até cortar os lados. Precisa de Barra de status transparente ou Esconder a barra de status. Se Preencher a tela com o vídeo também estiver ativado, vale ele.
 Find the switch causing this	Encontrar a opção que causa isso
 Restarts TikTok a few times with some of your switches off and asks if the problem is gone, until it knows which one it is. Your settings stay saved. Ghost mode can be off while it looks.	Reinicia o TikTok algumas vezes com parte das suas opções desligadas e pergunta se o problema sumiu, até saber qual é. Suas configurações continuam salvas. O modo fantasma pode ficar desligado durante a busca.
-Try %1$d of about %2$d is on. Tap to answer or stop.	Tentativa %1$d de cerca de %2$d em andamento. Toque para responder ou parar.
+Try %1$d of about %2$d. Tap to answer or stop.	Tentativa %1$d de cerca de %2$d em andamento. Toque para responder ou parar.
 Is the problem gone?	O problema sumiu?
 Try %1$d of about %2$d. Some of your switches are off for now. Look where the problem was, then answer.	Tentativa %1$d de cerca de %2$d. Parte das suas opções está desligada por enquanto. Veja onde o problema estava e responda.
-TikTok closed by itself, so the search stopped. Your switches are back on.	O TikTok fechou sozinho e a busca parou. Suas opções estão ligadas de novo.
-The search for the switch stopped. Your switches are back on.	A busca pela opção parou. Suas opções estão ligadas de novo.
-No switch is on, so there's nothing to look through.	Nenhuma opção está ligada, então não há o que procurar.
+TikTok closed. Your switches are back on.	O TikTok fechou. Suas opções estão ligadas de novo.
+Search stopped. Your switches are back on.	A busca parou. Suas opções estão ligadas de novo.
+No switch is on, so there's nothing to look through	Nenhuma opção está ligada, então não há o que procurar
 It isn't one of your switches	Não é nenhuma das suas opções
 The problem stayed with your switches off.	O problema continuou com as suas opções desligadas.
 Found it	Encontrado
@@ -5234,7 +5234,7 @@ Turn on %1$s again	Ligar %1$s de novo
 Change	Mudar
 Change when %1$s ends	Mudar quando %1$s termina
 Mark as seen	Marcar como visto
-Marked as seen. They can see you watched this story.	Marcado como visto. A pessoa pode ver que você assistiu a este story.
+Marked as seen	Marcado como visto
 Couldn't mark it as seen. Try again.	Não foi possível marcar como visto. Tente de novo.
 Fading blur at the top and bottom	Desfoque gradual em cima e embaixo
 Blur the video behind the clock, the top tabs and the bottom bar, and let the blur melt into the clear picture. Turn on See-through status bar and a see-through bottom bar too, so the video runs on under them. Photos aren't blurred. Needs Android 12 or newer and uses more battery.	Desfoca o vídeo atrás do relógio, das abas de cima e da barra inferior, e o desfoque se mistura à imagem nítida. Ative também Barra de status transparente e uma barra inferior transparente para o vídeo continuar embaixo delas. As fotos não são desfocadas. Requer Android 12 ou mais recente e gasta mais bateria.

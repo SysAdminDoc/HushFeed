@@ -94,8 +94,8 @@ public final class SwitchSearchPrompt {
             if (ended != SwitchSearch.Ended.NO) {
                 // After the host's onCreate, so the message lands on a screen that is there.
                 MAIN.post(() -> Utils.showToastLong(L10n.t(ended == SwitchSearch.Ended.CRASH
-                        ? "TikTok closed by itself, so the search stopped. Your switches are back on."
-                        : "The search for the switch stopped. Your switches are back on.")));
+                        ? "TikTok closed. Your switches are back on."
+                        : "Search stopped. Your switches are back on.")));
             }
             if (SwitchSearch.current() != null) FRONT.add(activity);
         } catch (RuntimeException failure) {
@@ -117,7 +117,7 @@ public final class SwitchSearchPrompt {
         List<Setting<?>> changed = new ArrayList<>(), others = new ArrayList<>();
         sort(Setting.allLoadedSettings(), changed, others);
         if (!SwitchSearch.begin(context, changed, others, titles)) {
-            SettingsActionBanner.showNotice(context, L10n.t(context, "No switch is on, so there's nothing to look through."));
+            SettingsActionBanner.showNotice(context, L10n.t(context, "No switch is on, so there's nothing to look through"));
             return;
         }
         restart(context);

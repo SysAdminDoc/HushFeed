@@ -5425,7 +5425,7 @@ One color for every commenter's name. Goes before Color commenter names.	Оди�
 Colors the words of comments and replies. Links and @names keep their own color.	Меняет цвет слов в комментариях и ответах. Ссылки и @имена сохраняют свой цвет.
 Skip flashing-lights warnings too	Пропускать и предупреждения о мигающем свете
 With the switch above on, TikTok's warning about flashing lights still shows. Turn this on to skip it as well. Flashing lights can set off seizures in people with photosensitive epilepsy.	Когда переключатель выше включён, предупреждение TikTok о мигающем свете всё равно показывается. Включите это, чтобы пропускать и его. Мигающий свет может вызвать приступ у людей со светочувствительной эпилепсией.
-Report saved to %1$s. Attach it to the GitHub form.	Отчёт сохранён: %1$s. Прикрепите его к форме GitHub.
+Report saved to %1$s. Attach it to the GitHub form.	Отчёт: %1$s. Прикрепите его в GitHub.
 Likes count	Число лайков
 Match suggested searches too	Проверять и предложенные поиски
 Also hide videos whose suggested search matches a blocked caption word. That's the search TikTok offers under a video or above its comments, and it often says part 2 when the caption doesn't.	Скрывает и видео, в предложенном поиске которых есть заблокированное слово из подписей. Это поиск, который TikTok предлагает под видео или над комментариями, и в нём часто написано «часть 2», когда в подписи этого нет.
@@ -5452,12 +5452,12 @@ Keep the whole picture	Сохранять картинку целиком
 Show a tall video at its own size from the top edge of the screen, with the spare strip under it, instead of growing it until the sides are cut off. Needs See-through status bar or Hide the status bar. Fill the screen with the video wins when both are on.	Показывает высокое видео в его собственном размере от верхнего края экрана, а лишняя полоса остаётся под ним, вместо увеличения с обрезкой по бокам. Нужна Прозрачная строка состояния или Скрывать строку состояния. Если включено и Заполнять экран видео, действует оно.
 Find the switch causing this	Найти переключатель, из-за которого это происходит
 Restarts TikTok a few times with some of your switches off and asks if the problem is gone, until it knows which one it is. Your settings stay saved. Ghost mode can be off while it looks.	Несколько раз перезапускает TikTok с частью ваших переключателей выключенными и спрашивает, исчезла ли проблема, пока не найдёт нужный. Ваши настройки сохраняются. Режим призрака на время поиска может быть выключен.
-Try %1$d of about %2$d is on. Tap to answer or stop.	Идёт попытка %1$d примерно из %2$d. Нажмите, чтобы ответить или остановить.
+Try %1$d of about %2$d. Tap to answer or stop.	Идёт попытка %1$d примерно из %2$d. Нажмите, чтобы ответить или остановить.
 Is the problem gone?	Проблема исчезла?
 Try %1$d of about %2$d. Some of your switches are off for now. Look where the problem was, then answer.	Попытка %1$d примерно из %2$d. Часть ваших переключателей пока выключена. Проверьте там, где была проблема, и ответьте.
-TikTok closed by itself, so the search stopped. Your switches are back on.	TikTok закрылся сам, поэтому поиск остановлен. Ваши переключатели снова включены.
-The search for the switch stopped. Your switches are back on.	Поиск переключателя остановлен. Ваши переключатели снова включены.
-No switch is on, so there's nothing to look through.	Ни один переключатель не включён, искать не в чем.
+TikTok closed. Your switches are back on.	TikTok закрылся. Всё снова включено.
+Search stopped. Your switches are back on.	Поиск остановлен. Всё снова включено.
+No switch is on, so there's nothing to look through	Ни один переключатель не включён, искать не в чем
 It isn't one of your switches	Дело не в ваших переключателях
 The problem stayed with your switches off.	Проблема осталась и при выключенных переключателях.
 Found it	Найдено
@@ -5467,6 +5467,9 @@ Turn it off	Выключить
 Turn them off	Выключить их
 %1$s hour	%1$s ч
 %1$s hours	%1$s ч
+%1$s hours|one	%1$s ч
+%1$s hours|few	%1$s ч
+%1$s hours|many	%1$s ч
 New posts skip the minimums	Новые публикации без минимумов
 Hours. A post younger than this stays even when it has fewer views, likes, comments, favorites or shares than your ranges ask for. Too many still hides it. Zero turns this off.	Часы. Публикация новее этого срока остаётся, даже если у неё меньше просмотров, лайков, комментариев, сохранений или репостов, чем требуют ваши диапазоны. Если их слишком много, она всё равно скрывается. Ноль отключает это.
 Times in comments jump there	Время в комментариях переводит к моменту
@@ -5495,8 +5498,8 @@ Turn on %1$s again	Включить снова %1$s
 Change	Изменить
 Change when %1$s ends	Изменить, когда закончится %1$s
 Mark as seen	Отметить как просмотренную
-Marked as seen. They can see you watched this story.	Отмечена как просмотренная. Автор может увидеть, что вы посмотрели эту историю.
-Couldn't mark it as seen. Try again.	Не удалось отметить как просмотренную. Попробуйте ещё раз.
+Marked as seen	Отмечена как просмотренная
+Couldn't mark it as seen. Try again.	Не удалось отметить. Попробуйте ещё раз.
 Fading blur at the top and bottom	Плавное размытие сверху и снизу
 Blur the video behind the clock, the top tabs and the bottom bar, and let the blur melt into the clear picture. Turn on See-through status bar and a see-through bottom bar too, so the video runs on under them. Photos aren't blurred. Needs Android 12 or newer and uses more battery.	Размывает видео за часами, верхними вкладками и нижней панелью, а размытие плавно переходит в чёткую картинку. Включите также «Прозрачная строка состояния» и прозрачную нижнюю панель, чтобы видео шло под ними. Фото не размываются. Нужен Android 12 или новее, расход батареи выше.
 Show who liked a video on it	Показывать на видео, кому оно понравилось

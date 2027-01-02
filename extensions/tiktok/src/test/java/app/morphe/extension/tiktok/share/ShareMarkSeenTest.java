@@ -102,7 +102,7 @@ public class ShareMarkSeenTest {
 
         assertTrue(OwnedShareActions.click(button, activity, sheet));
         assertEquals(List.of("7001 by 42"), sent);
-        assertEquals("Marked as seen. They can see you watched this story.", ShadowToast.getTextOfLatestToast());
+        assertEquals("Marked as seen", ShadowToast.getTextOfLatestToast());
         assertTrue("the story is held back again after it", GhostMode.shouldBlockStoryView("7001", "42"));
         assertFalse("TikTok's own Report keeps its click", OwnedShareActions.click(finished.get(2), activity, sheet));
 

@@ -5191,12 +5191,12 @@ Keep the whole picture	Mantieni l'immagine intera
 Show a tall video at its own size from the top edge of the screen, with the spare strip under it, instead of growing it until the sides are cut off. Needs See-through status bar or Hide the status bar. Fill the screen with the video wins when both are on.	Mostra un video verticale nelle sue dimensioni dal bordo superiore dello schermo, con la striscia in più sotto, invece di ingrandirlo fino a tagliarne i lati. Richiede Barra di stato trasparente o Nascondi la barra di stato. Se è attivo anche Riempi lo schermo con il video, vale quello.
 Find the switch causing this	Trova l'interruttore responsabile
 Restarts TikTok a few times with some of your switches off and asks if the problem is gone, until it knows which one it is. Your settings stay saved. Ghost mode can be off while it looks.	Riavvia TikTok alcune volte con una parte dei tuoi interruttori spenti e chiede se il problema è sparito, finché non sa qual è. Le tue impostazioni restano salvate. La modalità fantasma può essere spenta durante la ricerca.
-Try %1$d of about %2$d is on. Tap to answer or stop.	Tentativo %1$d di circa %2$d in corso. Tocca per rispondere o fermarti.
+Try %1$d of about %2$d. Tap to answer or stop.	Tentativo %1$d di circa %2$d in corso. Tocca per rispondere o fermarti.
 Is the problem gone?	Il problema è sparito?
 Try %1$d of about %2$d. Some of your switches are off for now. Look where the problem was, then answer.	Tentativo %1$d di circa %2$d. Alcuni dei tuoi interruttori sono spenti per ora. Guarda dove c'era il problema, poi rispondi.
-TikTok closed by itself, so the search stopped. Your switches are back on.	TikTok si è chiuso da solo e la ricerca si è fermata. I tuoi interruttori sono di nuovo attivi.
-The search for the switch stopped. Your switches are back on.	La ricerca dell'interruttore si è fermata. I tuoi interruttori sono di nuovo attivi.
-No switch is on, so there's nothing to look through.	Nessun interruttore è attivo, quindi non c'è nulla da controllare.
+TikTok closed. Your switches are back on.	TikTok si è chiuso. Interruttori di nuovo attivi.
+Search stopped. Your switches are back on.	Ricerca fermata. Interruttori di nuovo attivi.
+No switch is on, so there's nothing to look through	Nessun interruttore è attivo, quindi non c'è nulla da controllare
 It isn't one of your switches	Non è uno dei tuoi interruttori
 The problem stayed with your switches off.	Il problema è rimasto anche con i tuoi interruttori spenti.
 Found it	Trovato
@@ -5234,7 +5234,7 @@ Turn on %1$s again	Riattiva %1$s
 Change	Cambia
 Change when %1$s ends	Cambia quando scade %1$s
 Mark as seen	Segna come vista
-Marked as seen. They can see you watched this story.	Segnata come vista. Possono vedere che hai guardato questa storia.
+Marked as seen	Segnata come vista
 Couldn't mark it as seen. Try again.	Impossibile segnarla come vista. Riprova.
 Fading blur at the top and bottom	Sfocatura sfumata in alto e in basso
 Blur the video behind the clock, the top tabs and the bottom bar, and let the blur melt into the clear picture. Turn on See-through status bar and a see-through bottom bar too, so the video runs on under them. Photos aren't blurred. Needs Android 12 or newer and uses more battery.	Sfoca il video dietro l'orologio, le schede in alto e la barra in basso, e la sfocatura si scioglie nell'immagine nitida. Attiva anche Barra di stato trasparente e una barra in basso trasparente, così il video continua lì sotto. Le foto non vengono sfocate. Richiede Android 12 o successivo e consuma più batteria.

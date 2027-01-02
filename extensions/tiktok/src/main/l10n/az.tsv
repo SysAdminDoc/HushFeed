@@ -5164,7 +5164,7 @@ One color for every commenter's name. Goes before Color commenter names.	Bütün
 Colors the words of comments and replies. Links and @names keep their own color.	Şərhlərin və cavabların sözlərini rəngləyir. Keçidlər və @adlar öz rəngini saxlayır.
 Skip flashing-lights warnings too	Yanıb-sönən işıq xəbərdarlıqlarını da keçin
 With the switch above on, TikTok's warning about flashing lights still shows. Turn this on to skip it as well. Flashing lights can set off seizures in people with photosensitive epilepsy.	Yuxarıdakı açar açıq olanda TikTok-un yanıb-sönən işıqlar barədə xəbərdarlığı yenə görünür. Onu da keçmək üçün bunu açın. Yanıb-sönən işıqlar işığa həssas epilepsiyası olan insanlarda tutmalara səbəb ola bilər.
-Report saved to %1$s. Attach it to the GitHub form.	Hesabat burada saxlanıldı: %1$s. Onu GitHub formasına qoşun.
+Report saved to %1$s. Attach it to the GitHub form.	Hesabat: %1$s. Onu GitHub formasına qoşun.
 Likes count	Bəyənmələrin sayı
 Match suggested searches too	Təklif olunan axtarışları da yoxlayın
 Also hide videos whose suggested search matches a blocked caption word. That's the search TikTok offers under a video or above its comments, and it often says part 2 when the caption doesn't.	Təklif olunan axtarışı bloklanmış başlıq sözünə uyğun gələn videoları da gizlədin. Bu, TikTok-un videonun altında və ya şərhlərin üstündə təklif etdiyi axtarışdır və başlıqda yazılmasa da, çox vaxt 2-ci hissə deyir.
@@ -5191,12 +5191,12 @@ Keep the whole picture	Bütün görüntünü saxla
 Show a tall video at its own size from the top edge of the screen, with the spare strip under it, instead of growing it until the sides are cut off. Needs See-through status bar or Hide the status bar. Fill the screen with the video wins when both are on.	Hündür videonu yanları kəsilənə qədər böyütmək əvəzinə ekranın yuxarı kənarından öz ölçüsündə göstərin, artıq zolaq isə altında qalsın. Şəffaf status paneli və ya Status panelini gizlədin tələb olunur. Hər ikisi açıqdırsa, Ekranı videoyla doldurun üstün tutulur.
 Find the switch causing this	Problemə səbəb olan açarı tap
 Restarts TikTok a few times with some of your switches off and asks if the problem is gone, until it knows which one it is. Your settings stay saved. Ghost mode can be off while it looks.	TikTok-u bir neçə dəfə bəzi açarlarınız söndürülmüş halda yenidən başladır və hansının səbəb olduğunu tapana qədər problemin aradan qalxıb-qalxmadığını soruşur. Ayarlarınız yadda qalır. Axtarış zamanı Xəyal rejimi sönülü ola bilər.
-Try %1$d of about %2$d is on. Tap to answer or stop.	Təxminən %2$d cəhddən %1$d-cisi gedir. Cavab vermək və ya dayandırmaq üçün toxunun.
+Try %1$d of about %2$d. Tap to answer or stop.	Təxminən %2$d cəhddən %1$d-cisi gedir. Cavab vermək və ya dayandırmaq üçün toxunun.
 Is the problem gone?	Problem aradan qalxdı?
 Try %1$d of about %2$d. Some of your switches are off for now. Look where the problem was, then answer.	Təxminən %2$d cəhddən %1$d-cisi. Bəzi açarlarınız hələlik sönülüdür. Problemin olduğu yerə baxın, sonra cavab verin.
-TikTok closed by itself, so the search stopped. Your switches are back on.	TikTok öz-özünə bağlandı, ona görə axtarış dayandı. Açarlarınız yenidən yanılıdır.
-The search for the switch stopped. Your switches are back on.	Açar axtarışı dayandı. Açarlarınız yenidən yanılıdır.
-No switch is on, so there's nothing to look through.	Heç bir açar yanılı deyil, ona görə axtarılacaq bir şey yoxdur.
+TikTok closed. Your switches are back on.	TikTok bağlandı. Açarlarınız yenidən yanılıdır.
+Search stopped. Your switches are back on.	Axtarış dayandı. Açarlarınız yenidən yanılıdır.
+No switch is on, so there's nothing to look through	Heç bir açar yanılı deyil, ona görə axtarılacaq bir şey yoxdur
 It isn't one of your switches	Açarlarınızdan biri deyil
 The problem stayed with your switches off.	Açarlarınız sönülü olanda da problem qaldı.
 Found it	Tapıldı
@@ -5234,7 +5234,7 @@ Turn on %1$s again	%1$s: yenidən yandırın
 Change	Dəyişin
 Change when %1$s ends	%1$s nə vaxt bitsin, dəyişin
 Mark as seen	Baxılıb kimi işarələ
-Marked as seen. They can see you watched this story.	Baxılıb kimi işarələndi. Bu hekayəyə baxdığınızı görə bilərlər.
+Marked as seen	Baxılıb kimi işarələndi
 Couldn't mark it as seen. Try again.	Baxılıb kimi işarələmək alınmadı. Yenidən cəhd edin.
 Fading blur at the top and bottom	Yuxarıda və aşağıda yavaş-yavaş itən bulanıqlıq
 Blur the video behind the clock, the top tabs and the bottom bar, and let the blur melt into the clear picture. Turn on See-through status bar and a see-through bottom bar too, so the video runs on under them. Photos aren't blurred. Needs Android 12 or newer and uses more battery.	Saatın, yuxarıdakı tabların və aşağı panelin arxasındakı videonu bulanıqlaşdırır, bulanıqlıq yavaş-yavaş aydın görüntüyə keçir. Video onların altında davam etsin deyə "Şəffaf status paneli" və şəffaf aşağı paneli də yandırın. Şəkillər bulanıqlaşmır. Android 12 və ya daha yenisi lazımdır, daha çox batareya işlədir.

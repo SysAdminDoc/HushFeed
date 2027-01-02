@@ -110,7 +110,7 @@ public final class RuleEndsPreference extends Preference {
             card.addView(SettingsUi.text(context, ending.entry, SettingsUi.TEXT_BODY,
                     ended ? SettingsUi.textDisabled() : SettingsUi.textPrimary(), Typeface.NORMAL));
             card.addView(SettingsUi.text(context,
-                    L10n.t(context, listName(ending.list)) + "\n" + when(context, ending.end, ended),
+                    L10n.t(context, listName(ending.list)) + '\n' + when(context, ending.end, ended),
                     SettingsUi.TEXT_BODY_SMALL, SettingsUi.textSecondary(), Typeface.NORMAL));
 
             ViewGroup actions = SettingsUi.actionRow(context);

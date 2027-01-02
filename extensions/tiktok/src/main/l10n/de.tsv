@@ -5167,7 +5167,7 @@ One color for every commenter's name. Goes before Color commenter names.	Eine Fa
 Colors the words of comments and replies. Links and @names keep their own color.	Färbt den Text von Kommentaren und Antworten. Links und @Namen behalten ihre eigene Farbe.
 Skip flashing-lights warnings too	Auch Warnungen vor Lichtblitzen überspringen
 With the switch above on, TikTok's warning about flashing lights still shows. Turn this on to skip it as well. Flashing lights can set off seizures in people with photosensitive epilepsy.	Auch wenn der Schalter oben an ist, zeigt TikTok seine Warnung vor Lichtblitzen weiter an. Schalte das hier ein, um auch sie zu überspringen. Lichtblitze können bei Menschen mit fotosensitiver Epilepsie Anfälle auslösen.
-Report saved to %1$s. Attach it to the GitHub form.	Bericht gespeichert unter %1$s. Hänge ihn an das GitHub-Formular an.
+Report saved to %1$s. Attach it to the GitHub form.	Bericht in %1$s. Hänge ihn bei GitHub an.
 Likes count	Anzahl der Likes
 Match suggested searches too	Auch vorgeschlagene Suchen prüfen
 Also hide videos whose suggested search matches a blocked caption word. That's the search TikTok offers under a video or above its comments, and it often says part 2 when the caption doesn't.	Blendet auch Videos aus, deren vorgeschlagene Suche ein gesperrtes Wort aus den Beschreibungen enthält. Das ist die Suche, die TikTok unter einem Video oder über den Kommentaren anbietet. Dort steht oft Teil 2, auch wenn die Beschreibung es nicht sagt.
@@ -5194,12 +5194,12 @@ Keep the whole picture	Ganzes Bild behalten
 Show a tall video at its own size from the top edge of the screen, with the spare strip under it, instead of growing it until the sides are cut off. Needs See-through status bar or Hide the status bar. Fill the screen with the video wins when both are on.	Zeigt ein hohes Video in seiner eigenen Größe ab der oberen Bildschirmkante, mit dem übrigen Streifen darunter, statt es zu vergrößern, bis die Seiten abgeschnitten sind. Braucht Durchsichtige Statusleiste oder Statusleiste ausblenden. Ist auch Bildschirm mit dem Video füllen an, gilt das.
 Find the switch causing this	Den schuldigen Schalter finden
 Restarts TikTok a few times with some of your switches off and asks if the problem is gone, until it knows which one it is. Your settings stay saved. Ghost mode can be off while it looks.	Startet TikTok ein paarmal mit einem Teil deiner Schalter aus neu und fragt, ob das Problem weg ist, bis klar ist, welcher es ist. Deine Einstellungen bleiben gespeichert. Der Geistermodus kann währenddessen aus sein.
-Try %1$d of about %2$d is on. Tap to answer or stop.	Versuch %1$d von etwa %2$d läuft. Tippe, um zu antworten oder zu stoppen.
+Try %1$d of about %2$d. Tap to answer or stop.	Versuch %1$d von etwa %2$d läuft. Tippe, um zu antworten oder zu stoppen.
 Is the problem gone?	Ist das Problem weg?
 Try %1$d of about %2$d. Some of your switches are off for now. Look where the problem was, then answer.	Versuch %1$d von etwa %2$d. Ein Teil deiner Schalter ist gerade aus. Sieh dort nach, wo das Problem war, und antworte dann.
-TikTok closed by itself, so the search stopped. Your switches are back on.	TikTok hat sich von selbst geschlossen, daher wurde die Suche beendet. Deine Schalter sind wieder an.
-The search for the switch stopped. Your switches are back on.	Die Suche nach dem Schalter wurde beendet. Deine Schalter sind wieder an.
-No switch is on, so there's nothing to look through.	Kein Schalter ist an, also gibt es nichts zu durchsuchen.
+TikTok closed. Your switches are back on.	TikTok ging zu. Deine Schalter sind wieder an.
+Search stopped. Your switches are back on.	Suche beendet. Deine Schalter sind wieder an.
+No switch is on, so there's nothing to look through	Kein Schalter ist an, also gibt es nichts zu durchsuchen
 It isn't one of your switches	Es ist keiner deiner Schalter
 The problem stayed with your switches off.	Das Problem blieb auch mit deinen Schaltern aus.
 Found it	Gefunden
@@ -5237,8 +5237,8 @@ Turn on %1$s again	%1$s wieder einschalten
 Change	Ändern
 Change when %1$s ends	Ändern, wann %1$s endet
 Mark as seen	Als gesehen markieren
-Marked as seen. They can see you watched this story.	Als gesehen markiert. Die Person kann sehen, dass du diese Story angesehen hast.
-Couldn't mark it as seen. Try again.	Konnte nicht als gesehen markiert werden. Versuch es erneut.
+Marked as seen	Als gesehen markiert
+Couldn't mark it as seen. Try again.	Nicht als gesehen markiert. Versuch es erneut.
 Fading blur at the top and bottom	Auslaufende Unschärfe oben und unten
 Blur the video behind the clock, the top tabs and the bottom bar, and let the blur melt into the clear picture. Turn on See-through status bar and a see-through bottom bar too, so the video runs on under them. Photos aren't blurred. Needs Android 12 or newer and uses more battery.	Zeichnet das Video hinter der Uhr, den oberen Tabs und der unteren Leiste unscharf und lässt die Unschärfe in das klare Bild auslaufen. Schalte auch „Durchsichtige Statusleiste“ und eine durchsichtige untere Leiste ein, damit das Video darunter weiterläuft. Fotos bleiben scharf. Braucht Android 12 oder neuer und mehr Akku.
 Show who liked a video on it	Auf dem Video zeigen, wem es gefällt

@@ -4507,12 +4507,12 @@ Keep the whole picture,保留完整画面
 "Show a tall video at its own size from the top edge of the screen, with the spare strip under it, instead of growing it until the sides are cut off. Needs See-through status bar or Hide the status bar. Fill the screen with the video wins when both are on.",让竖屏视频以原本大小从屏幕顶边开始显示，多出的空条留在下方，而不是放大到两侧被裁掉。需要开启透视状态栏或隐藏状态栏。如果同时开启了让视频填满屏幕，则以它为准.
 Find the switch causing this,找出引起问题的开关
 "Restarts TikTok a few times with some of your switches off and asks if the problem is gone, until it knows which one it is. Your settings stay saved. Ghost mode can be off while it looks.",多次重启 TikTok，每次关闭您的一部分开关，并询问问题是否消失，直到找出是哪一个。您的设置会一直保存。查找期间幽灵模式可能处于关闭状态.
-Try %1$d of about %2$d is on. Tap to answer or stop.,正在进行第 %1$d 次尝试，共约 %2$d 次。点按即可回答或停止.
+Try %1$d of about %2$d. Tap to answer or stop.,正在进行第 %1$d 次尝试，共约 %2$d 次。点按即可回答或停止.
 Is the problem gone?,问题消失了吗?
 "Try %1$d of about %2$d. Some of your switches are off for now. Look where the problem was, then answer.",第 %1$d 次尝试，共约 %2$d 次。您的部分开关暂时关闭。请查看之前出现问题的地方，然后回答.
-"TikTok closed by itself, so the search stopped. Your switches are back on.",TikTok 自行关闭，查找已停止。您的开关已恢复.
-The search for the switch stopped. Your switches are back on.,开关查找已停止。您的开关已恢复.
-"No switch is on, so there's nothing to look through.",没有开启的开关，因此无需查找.
+TikTok closed. Your switches are back on.,TikTok 已关闭。您的开关已恢复.
+Search stopped. Your switches are back on.,查找已停止。您的开关已恢复.
+"No switch is on, so there's nothing to look through",没有开启的开关，因此无需查找
 It isn't one of your switches,不是您的开关引起的
 The problem stayed with your switches off.,关闭您的开关后，问题仍然存在.
 Found it,找到了
@@ -4550,7 +4550,7 @@ Turn on %1$s again,重新开启 %1$s
 Change,更改
 Change when %1$s ends,更改 %1$s 的到期时间
 Mark as seen,标记为已看
-Marked as seen. They can see you watched this story.,已标记为已看。对方可以看到你看过这个故事.
+Marked as seen,已标记为已看
 Couldn't mark it as seen. Try again.,无法标记为已看。请重试.
 Fading blur at the top and bottom,顶部和底部渐变模糊
 "Blur the video behind the clock, the top tabs and the bottom bar, and let the blur melt into the clear picture. Turn on See-through status bar and a see-through bottom bar too, so the video runs on under them. Photos aren't blurred. Needs Android 12 or newer and uses more battery.",模糊时钟、顶部标签和底部栏后面的视频，并让模糊逐渐融入清晰的画面。请同时开启“透视状态栏”和透明的底部栏，让视频延伸到它们下面。照片不会被模糊。需要 Android 12 或更高版本，并且更耗电.

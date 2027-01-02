@@ -5164,7 +5164,7 @@ One color for every commenter's name. Goes before Color commenter names.	Un solo
 Colors the words of comments and replies. Links and @names keep their own color.	Cambia el color del texto de los comentarios y las respuestas. Los enlaces y los @nombres conservan el suyo.
 Skip flashing-lights warnings too	Saltar también los avisos de luces intermitentes
 With the switch above on, TikTok's warning about flashing lights still shows. Turn this on to skip it as well. Flashing lights can set off seizures in people with photosensitive epilepsy.	Con el interruptor de arriba activado, el aviso de TikTok sobre luces intermitentes se sigue mostrando. Activa esto para saltarlo también. Las luces intermitentes pueden provocar convulsiones en personas con epilepsia fotosensible.
-Report saved to %1$s. Attach it to the GitHub form.	Informe guardado en %1$s. Adjúntalo al formulario de GitHub.
+Report saved to %1$s. Attach it to the GitHub form.	Informe guardado en %1$s. Adjúntalo en GitHub.
 Likes count	Número de Me gusta
 Match suggested searches too	Revisar también las búsquedas sugeridas
 Also hide videos whose suggested search matches a blocked caption word. That's the search TikTok offers under a video or above its comments, and it often says part 2 when the caption doesn't.	Oculta también los videos cuya búsqueda sugerida coincide con una palabra bloqueada en las descripciones. Es la búsqueda que TikTok ofrece debajo de un video o encima de sus comentarios, y a menudo dice parte 2 cuando la descripción no lo dice.
@@ -5191,12 +5191,12 @@ Keep the whole picture	Mantener la imagen completa
 Show a tall video at its own size from the top edge of the screen, with the spare strip under it, instead of growing it until the sides are cut off. Needs See-through status bar or Hide the status bar. Fill the screen with the video wins when both are on.	Muestra un video vertical en su tamaño desde el borde superior de la pantalla, con la franja sobrante debajo, en vez de agrandarlo hasta cortar los lados. Necesita Barra de estado transparente u Ocultar la barra de estado. Si también está activado Llenar la pantalla con el video, se aplica ese.
 Find the switch causing this	Encontrar el interruptor que causa esto
 Restarts TikTok a few times with some of your switches off and asks if the problem is gone, until it knows which one it is. Your settings stay saved. Ghost mode can be off while it looks.	Reinicia TikTok varias veces con algunos de tus interruptores apagados y pregunta si el problema desapareció, hasta saber cuál es. Tus ajustes siguen guardados. El modo fantasma puede estar apagado mientras busca.
-Try %1$d of about %2$d is on. Tap to answer or stop.	Intento %1$d de unos %2$d en curso. Toca para responder o parar.
+Try %1$d of about %2$d. Tap to answer or stop.	Intento %1$d de unos %2$d en curso. Toca para responder o parar.
 Is the problem gone?	¿Desapareció el problema?
 Try %1$d of about %2$d. Some of your switches are off for now. Look where the problem was, then answer.	Intento %1$d de unos %2$d. Algunos de tus interruptores están apagados por ahora. Mira donde estaba el problema y luego responde.
-TikTok closed by itself, so the search stopped. Your switches are back on.	TikTok se cerró solo y la búsqueda se detuvo. Tus interruptores vuelven a estar activos.
-The search for the switch stopped. Your switches are back on.	La búsqueda del interruptor se detuvo. Tus interruptores vuelven a estar activos.
-No switch is on, so there's nothing to look through.	No hay ningún interruptor activado, así que no hay nada que revisar.
+TikTok closed. Your switches are back on.	TikTok se cerró. Interruptores activos de nuevo.
+Search stopped. Your switches are back on.	Búsqueda detenida. Interruptores activos de nuevo.
+No switch is on, so there's nothing to look through	No hay ningún interruptor activado, así que no hay nada que revisar
 It isn't one of your switches	No es ninguno de tus interruptores
 The problem stayed with your switches off.	El problema siguió con tus interruptores apagados.
 Found it	Encontrado
@@ -5234,7 +5234,7 @@ Turn on %1$s again	Activar %1$s de nuevo
 Change	Cambiar
 Change when %1$s ends	Cambiar cuándo termina %1$s
 Mark as seen	Marcar como vista
-Marked as seen. They can see you watched this story.	Marcada como vista. Pueden ver que viste esta historia.
+Marked as seen	Marcada como vista
 Couldn't mark it as seen. Try again.	No se pudo marcar como vista. Inténtalo de nuevo.
 Fading blur at the top and bottom	Desenfoque gradual arriba y abajo
 Blur the video behind the clock, the top tabs and the bottom bar, and let the blur melt into the clear picture. Turn on See-through status bar and a see-through bottom bar too, so the video runs on under them. Photos aren't blurred. Needs Android 12 or newer and uses more battery.	Difumina el vídeo detrás del reloj, las pestañas de arriba y la barra inferior, y el desenfoque se funde con la imagen nítida. Activa también Barra de estado transparente y una barra inferior transparente para que el vídeo siga por debajo. Las fotos no se difuminan. Necesita Android 12 o posterior y gasta más batería.

@@ -4507,12 +4507,12 @@ Keep the whole picture,Giữ nguyên toàn bộ hình
 "Show a tall video at its own size from the top edge of the screen, with the spare strip under it, instead of growing it until the sides are cut off. Needs See-through status bar or Hide the status bar. Fill the screen with the video wins when both are on.","Hiện video dọc ở đúng kích thước của nó từ mép trên màn hình, phần dư nằm bên dưới, thay vì phóng to đến khi hai bên bị cắt. Cần Thanh trạng thái trong suốt hoặc Ẩn thanh trạng thái. Nếu Lấp đầy màn hình bằng video cũng bật thì tùy chọn đó được áp dụng."
 Find the switch causing this,Tìm công tắc gây ra lỗi
 "Restarts TikTok a few times with some of your switches off and asks if the problem is gone, until it knows which one it is. Your settings stay saved. Ghost mode can be off while it looks.","Khởi động lại TikTok vài lần với một số công tắc của bạn đang tắt và hỏi xem lỗi đã hết chưa, cho đến khi biết là công tắc nào. Cài đặt của bạn vẫn được lưu. Chế độ ẩn danh có thể bị tắt trong lúc tìm."
-Try %1$d of about %2$d is on. Tap to answer or stop.,Đang thử lần %1$d trong khoảng %2$d. Nhấn để trả lời hoặc dừng.
+Try %1$d of about %2$d. Tap to answer or stop.,Đang thử lần %1$d trong khoảng %2$d. Nhấn để trả lời hoặc dừng.
 Is the problem gone?,Lỗi đã hết chưa?
 "Try %1$d of about %2$d. Some of your switches are off for now. Look where the problem was, then answer.",Lần thử %1$d trong khoảng %2$d. Một số công tắc của bạn tạm thời đang tắt. Hãy xem chỗ từng bị lỗi rồi trả lời.
-"TikTok closed by itself, so the search stopped. Your switches are back on.",TikTok tự đóng nên việc tìm đã dừng. Các công tắc của bạn đã bật lại.
-The search for the switch stopped. Your switches are back on.,Việc tìm công tắc đã dừng. Các công tắc của bạn đã bật lại.
-"No switch is on, so there's nothing to look through.",Không có công tắc nào đang bật nên không có gì để tìm.
+TikTok closed. Your switches are back on.,TikTok đã đóng. Các công tắc của bạn đã bật lại.
+Search stopped. Your switches are back on.,Đã dừng tìm. Các công tắc của bạn đã bật lại.
+"No switch is on, so there's nothing to look through",Không có công tắc nào đang bật nên không có gì để tìm
 It isn't one of your switches,Không phải do công tắc của bạn
 The problem stayed with your switches off.,Lỗi vẫn còn khi các công tắc của bạn đã tắt.
 Found it,Đã tìm thấy
@@ -4550,7 +4550,7 @@ Turn on %1$s again,Bật lại %1$s
 Change,Thay đổi
 Change when %1$s ends,Thay đổi lúc %1$s hết hạn
 Mark as seen,Đánh dấu đã xem
-Marked as seen. They can see you watched this story.,Đã đánh dấu đã xem. Họ có thể thấy bạn đã xem tin này.
+Marked as seen,Đã đánh dấu đã xem
 Couldn't mark it as seen. Try again.,Không đánh dấu đã xem được. Hãy thử lại.
 Fading blur at the top and bottom,Làm mờ nhạt dần ở trên và dưới
 "Blur the video behind the clock, the top tabs and the bottom bar, and let the blur melt into the clear picture. Turn on See-through status bar and a see-through bottom bar too, so the video runs on under them. Photos aren't blurred. Needs Android 12 or newer and uses more battery.","Làm mờ video phía sau đồng hồ, các tab trên cùng và thanh dưới, rồi vùng mờ hòa dần vào hình rõ nét. Hãy bật cả Thanh trạng thái trong suốt và thanh dưới trong suốt để video kéo dài bên dưới. Ảnh không bị làm mờ. Cần Android 12 trở lên và tốn pin hơn."

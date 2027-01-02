@@ -2138,7 +2138,7 @@ Mark notifications as read,Mark notifications as read
 Mark saved videos,Mark saved videos
 Mark with a bin instead,Mark with a bin instead
 Marked as not interested,Marked as not interested
-Marked as seen. They can see you watched this story.,Marked as seen. They can see you watched this story.
+Marked as seen,Marked as seen
 Match TikTok,Match TikTok
 Match locale and timezone to country,Match locale and timezone to country
 Match region fields in requests,Match region fields in requests
@@ -2316,7 +2316,7 @@ No sound to block on this video,No sound to block on this video
 No sticker could be saved. Try again.,No sticker could be saved. Try again.
 No stream found to record. Reopen the LIVE.,No stream found to record. Reopen the LIVE.
 No suggested accounts to clear,No suggested accounts to clear
-"No switch is on, so there's nothing to look through.","No switch is on, so there's nothing to look through."
+"No switch is on, so there's nothing to look through","No switch is on, so there's nothing to look through"
 No text,No text
 No video saved. The original photos are missing.,No video saved. The original photos are missing.
 No video selected. Open a video first.,No video selected. Open a video first.
@@ -3158,6 +3158,7 @@ Search loaded activity,Search loaded activity
 Search settings,Search settings
 Search share actions,Search share actions
 Search stopped at %1$s followers.,Search stopped at %1$s followers.
+Search stopped. Your switches are back on.,Search stopped. Your switches are back on.
 Search these comments,Search these comments
 Search this image,Search this image
 Search up to %1$s followers on this phone by name or @username.,Search up to %1$s followers on this phone by name or @username.
@@ -3936,7 +3937,6 @@ The row of story avatars across the top of the Inbox goes. Stories still play fr
 The saved-video choice couldn't open. Try again.,The saved-video choice couldn't open. Try again.
 The saved-video choice is still open,The saved-video choice is still open
 The screen recording did not finish. Its files can be exported but may not play.,The screen recording did not finish. Its files can be exported but may not play.
-The search for the switch stopped. Your switches are back on.,The search for the switch stopped. Your switches are back on.
 The server asked us to wait. Try again later.,The server asked us to wait. Try again later.
 The setting couldn't finish updating. Its saved value is shown.,The setting couldn't finish updating. Its saved value is shown.
 The settings backup was rejected. Nothing was altered.,The settings backup was rejected. Nothing was altered.
@@ -4026,10 +4026,10 @@ TikTok can crop the sides even on a tall phone. Turn this on to see the whole vi
 TikTok can see this.,TikTok can see this.
 TikTok can't lock without a phone screen lock,TikTok can't lock without a phone screen lock
 "TikTok checks how it was signed and installed. This answers those checks the way the Play Store version would. Try it if follows or likes undo themselves after a refresh. It may not help, since TikTok has other checks.","TikTok checks how it was signed and installed. This answers those checks the way the Play Store version would. Try it if follows or likes undo themselves after a refresh. It may not help, since TikTok has other checks."
-"TikTok closed by itself, so the search stopped. Your switches are back on.","TikTok closed by itself, so the search stopped. Your switches are back on."
 TikTok closed during these saves,TikTok closed during these saves
 "TikTok closed three times within a minute of starting, so Hushfeed paused itself. Your settings stay as they are.","TikTok closed three times within a minute of starting, so Hushfeed paused itself. Your settings stay as they are."
 TikTok closed. What was recorded is saved to %1$s,TikTok closed. What was recorded is saved to %1$s
+TikTok closed. Your switches are back on.,TikTok closed. Your switches are back on.
 TikTok closes at %1$s,TikTok closes at %1$s
 TikTok colors,TikTok colors
 TikTok counts %1$d but listed %2$d. %3$d couldn't be checked.,TikTok counts %1$d but listed %2$d. %3$d couldn't be checked.
@@ -4166,8 +4166,8 @@ Translator error %1$s. Using TikTok.,Translator error %1$s. Using TikTok.
 Transparency,Transparency
 Transparent,Transparent
 Try %1$d of %2$d.,Try %1$d of %2$d.
-Try %1$d of about %2$d is on. Tap to answer or stop.,Try %1$d of about %2$d is on. Tap to answer or stop.
 "Try %1$d of about %2$d. Some of your switches are off for now. Look where the problem was, then answer.","Try %1$d of about %2$d. Some of your switches are off for now. Look where the problem was, then answer."
+Try %1$d of about %2$d. Tap to answer or stop.,Try %1$d of about %2$d. Tap to answer or stop.
 Try a different word or clear the search.,Try a different word or clear the search.
 Try a different word or clear the search. Switches from patches you didn't tick in Morphe Manager aren't listed.,Try a different word or clear the search. Switches from patches you didn't tick in Morphe Manager aren't listed.
 "Try again, or go back to TikTok.","Try again, or go back to TikTok."

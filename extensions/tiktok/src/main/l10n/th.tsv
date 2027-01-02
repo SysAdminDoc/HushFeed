@@ -5194,12 +5194,12 @@ Keep the whole picture	แสดงภาพเต็มทั้งภาพ
 Show a tall video at its own size from the top edge of the screen, with the spare strip under it, instead of growing it until the sides are cut off. Needs See-through status bar or Hide the status bar. Fill the screen with the video wins when both are on.	แสดงวิดีโอแนวตั้งในขนาดจริงตั้งแต่ขอบบนของหน้าจอ โดยให้แถบที่เหลืออยู่ด้านล่าง แทนการขยายจนด้านข้างถูกตัด ต้องเปิดแถบสถานะแบบโปร่งใสหรือซ่อนแถบสถานะ หากเปิดแสดงวิดีโอเต็มหน้าจอด้วย จะใช้ตัวเลือกนั้น
 Find the switch causing this	หาสวิตช์ที่เป็นต้นเหตุ
 Restarts TikTok a few times with some of your switches off and asks if the problem is gone, until it knows which one it is. Your settings stay saved. Ghost mode can be off while it looks.	รีสตาร์ท TikTok สองสามครั้งโดยปิดสวิตช์บางส่วนของคุณ แล้วถามว่าปัญหาหายไปหรือยัง จนกว่าจะรู้ว่าเป็นสวิตช์ไหน การตั้งค่าของคุณยังถูกบันทึกไว้ โหมดล่องหนอาจปิดอยู่ระหว่างค้นหา
-Try %1$d of about %2$d is on. Tap to answer or stop.	กำลังลองครั้งที่ %1$d จากประมาณ %2$d แตะเพื่อตอบหรือหยุด
+Try %1$d of about %2$d. Tap to answer or stop.	กำลังลองครั้งที่ %1$d จากประมาณ %2$d แตะเพื่อตอบหรือหยุด
 Is the problem gone?	ปัญหาหายไปแล้วหรือยัง?
 Try %1$d of about %2$d. Some of your switches are off for now. Look where the problem was, then answer.	ครั้งที่ %1$d จากประมาณ %2$d ตอนนี้สวิตช์บางส่วนของคุณปิดอยู่ ดูตรงที่เคยมีปัญหา แล้วตอบ
-TikTok closed by itself, so the search stopped. Your switches are back on.	TikTok ปิดตัวเอง การค้นหาจึงหยุด สวิตช์ของคุณกลับมาเปิดแล้ว
-The search for the switch stopped. Your switches are back on.	การค้นหาสวิตช์หยุดแล้ว สวิตช์ของคุณกลับมาเปิดแล้ว
-No switch is on, so there's nothing to look through.	ไม่มีสวิตช์ใดเปิดอยู่ จึงไม่มีอะไรให้ค้นหา
+TikTok closed. Your switches are back on.	TikTok ปิดไป สวิตช์ของคุณกลับมาเปิดแล้ว
+Search stopped. Your switches are back on.	หยุดค้นหาแล้ว สวิตช์ของคุณกลับมาเปิดแล้ว
+No switch is on, so there's nothing to look through	ไม่มีสวิตช์ใดเปิดอยู่ จึงไม่มีอะไรให้ค้นหา
 It isn't one of your switches	ไม่ใช่สวิตช์ของคุณ
 The problem stayed with your switches off.	ปัญหายังอยู่แม้ปิดสวิตช์ของคุณแล้ว
 Found it	เจอแล้ว
@@ -5237,7 +5237,7 @@ Turn on %1$s again	เปิด %1$s อีกครั้ง
 Change	เปลี่ยน
 Change when %1$s ends	เปลี่ยนเวลาสิ้นสุดของ %1$s
 Mark as seen	ทำเครื่องหมายว่าดูแล้ว
-Marked as seen. They can see you watched this story.	ทำเครื่องหมายว่าดูแล้ว เจ้าของสตอรี่เห็นได้ว่าคุณดูสตอรี่นี้แล้ว
+Marked as seen	ทำเครื่องหมายว่าดูแล้ว
 Couldn't mark it as seen. Try again.	ทำเครื่องหมายว่าดูแล้วไม่ได้ โปรดลองอีกครั้ง
 Fading blur at the top and bottom	เบลอแบบค่อยๆ จางที่ด้านบนและด้านล่าง
 Blur the video behind the clock, the top tabs and the bottom bar, and let the blur melt into the clear picture. Turn on See-through status bar and a see-through bottom bar too, so the video runs on under them. Photos aren't blurred. Needs Android 12 or newer and uses more battery.	เบลอวิดีโอที่อยู่หลังนาฬิกา แท็บด้านบน และแถบด้านล่าง โดยให้ความเบลอค่อยๆ กลืนไปกับภาพที่ชัด เปิดแถบสถานะแบบโปร่งใสและแถบด้านล่างแบบโปร่งใสด้วย เพื่อให้วิดีโอต่อเนื่องไปข้างใต้ รูปภาพจะไม่ถูกเบลอ ต้องใช้ Android 12 ขึ้นไปและใช้แบตเตอรี่มากขึ้น

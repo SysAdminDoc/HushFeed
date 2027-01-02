@@ -19,6 +19,7 @@ import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewParent;
+import android.view.ViewTreeObserver;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -673,11 +674,8 @@ public final class FollowStatus {
                 params.setMarginStart(gap);
                 params.gravity = Gravity.CENTER_VERTICAL;
             }
+            if (profile) view.addOnAttachStateChangeListener(new HeaderWatch(view));
             layout.addView(view, Math.min(layout.indexOfChild(after) + 1, layout.getChildCount()), params);
-            if (profile) {
-                view.addOnLayoutChangeListener((laid, left, top, right, bottom, oldLeft, oldTop, oldRight,
-                        oldBottom) -> laid.post(() -> growHeader(laid)));
-            }
         }
         int color = anchor.getCurrentTextColor();
         view.setTextColor(Color.argb(Math.round(Color.alpha(color) * 0.7f),
@@ -694,36 +692,58 @@ public final class FollowStatus {
         return view;
     }
 
-    /** The header last asked to lay out again and the height it wanted, so a refusal isn't asked twice. */
-    private static WeakReference<View> askedHeader = new WeakReference<>(null);
-    private static int askedHeight;
-
     /**
-     * On a profile opened as TikTok starts, TikTok resizes the name after the first layout and lays
-     * out only the header's inside again. Its avatar is taller than the name's column, so nothing
-     * shows. With a line of ours the column is the taller one, and the header kept its first height
-     * and cut off the last row, a bio link. So a header smaller than it measured is laid out again.
+     * On a profile opened as TikTok starts, the bio grows after the header's first layout: TikTok
+     * measures the header again and lays out only the bio, so the header keeps its first height.
+     * Its avatar is taller than the name's column, which hides that. With a line of ours the column
+     * is the taller one and the last row, a bio link, was cut off. The label itself doesn't move
+     * then, so the header is looked at whenever the page is about to draw, for as long as the
+     * label is on screen, and laid out again when it's smaller than it measured.
      */
-    private static void growHeader(View label) {
-        try {
-            View view = label;
-            for (int step = 0; step < HEADER_CLIMB && view.getParent() instanceof View; step++) {
-                view = (View) view.getParent();
-                int wanted = view.getMeasuredHeight();
-                if (view.getHeight() == 0 || view.getHeight() >= wanted) continue;
-                if (askedHeader.get() == view && askedHeight == wanted) return;
-                askedHeader = new WeakReference<>(view);
-                askedHeight = wanted;
-                // Every parent is asked: one still marked from the last pass keeps a request from below to itself.
-                for (View above = view; above != null;
-                        above = above.getParent() instanceof View ? (View) above.getParent() : null) {
-                    above.requestLayout();
+    private static final class HeaderWatch implements View.OnAttachStateChangeListener, ViewTreeObserver.OnPreDrawListener {
+        private static final int ASKS = 3;
+        private final View label;
+        private ViewTreeObserver watched;
+        /** The height last asked for and how often, so a header that refuses isn't asked on every frame. */
+        private int asked;
+        private int asks;
+
+        HeaderWatch(View label) {
+            this.label = label;
+        }
+
+        @Override public void onViewAttachedToWindow(View view) {
+            watched = view.getViewTreeObserver();
+            watched.addOnPreDrawListener(this);
+        }
+
+        @Override public void onViewDetachedFromWindow(View view) {
+            if (watched != null && watched.isAlive()) watched.removeOnPreDrawListener(this);
+            watched = null;
+        }
+
+        @Override public boolean onPreDraw() {
+            try {
+                View view = label;
+                for (int step = 0; step < HEADER_CLIMB && view.getParent() instanceof View; step++) {
+                    view = (View) view.getParent();
+                    int wanted = view.getMeasuredHeight();
+                    if (view.getHeight() == 0 || view.getHeight() >= wanted) continue;
+                    if (wanted != asked) asks = 0;
+                    asked = wanted;
+                    if (++asks > ASKS) return true;
+                    // Every parent is asked: one still marked from the last pass keeps a request from below to itself.
+                    for (View above = view; above != null;
+                            above = above.getParent() instanceof View ? (View) above.getParent() : null) {
+                        above.requestLayout();
+                    }
+                    return true;
                 }
-                return;
+                asks = 0;
+            } catch (Throwable error) {
+                Logger.printException(() -> "Follow status: could not lay out the profile header again", error);
             }
-            askedHeader = new WeakReference<>(null);
-        } catch (Throwable error) {
-            Logger.printException(() -> "Follow status: could not lay out the profile header again", error);
+            return true;
         }
     }
 

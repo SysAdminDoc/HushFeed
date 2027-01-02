@@ -712,14 +712,15 @@ public class FollowStatusTest {
     }
 
     /**
-     * #885: TikTok measures the header and lays out its inside again, in the place it already had, so a
-     * line under the @username pushed the bio's last row out of the header.
+     * #885: the bio grows after the header's first layout. TikTok measures the header again and lays
+     * out the bio alone, and the label above it never moves, so the header kept its first height
+     * and cut off the bio's last row.
      */
-    @Test public void aHeaderTooShortForItsLabelIsLaidOutAgain() {
+    @Test public void aHeaderLeftTooShortForItsBioIsLaidOutAgain() {
         LinearLayout page = vertical(null), header = vertical(page), names = vertical(header);
-        TextView name = text(names, "NASA");
+        text(names, "NASA");
         TextView handle = text(names, "@nasa");
-        text(header, "Exploring the universe");
+        TextView bio = text(header, "Exploring the universe");
         activity.setContentView(page);
         FollowStatus.place(handle, "Last active 1:42 AM", null);
         idle();
@@ -727,12 +728,13 @@ public class FollowStatusTest {
         assertTrue(before > 0);
         assertEquals(header.getMeasuredHeight(), before);
 
-        name.setMinimumHeight(name.getHeight() + 40);
+        bio.setMinimumHeight(bio.getHeight() + 40);
         header.measure(View.MeasureSpec.makeMeasureSpec(header.getWidth(), View.MeasureSpec.EXACTLY),
                 View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
-        header.layout(header.getLeft(), header.getTop(), header.getRight(), header.getBottom());
+        bio.layout(bio.getLeft(), bio.getTop(), bio.getRight(), bio.getTop() + bio.getMeasuredHeight());
         assertEquals("the header keeps its first height", before, header.getHeight());
         assertEquals(before + 40, header.getMeasuredHeight());
+        header.getViewTreeObserver().dispatchOnPreDraw();
         idle();
         assertEquals("until it's laid out again", before + 40, header.getHeight());
     }

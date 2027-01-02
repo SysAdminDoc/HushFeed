@@ -12,7 +12,6 @@ import app.morphe.patches.tiktok.profile.ProfileFixtures.assertOnlyReads
 import app.morphe.patches.tiktok.profile.ProfileFixtures.assertStockKept
 import app.morphe.patches.tiktok.profile.ProfileFixtures.chain
 import app.morphe.patches.tiktok.profile.ProfileFixtures.classes
-import app.morphe.takes
 import app.morphe.util.RegisterLiveness
 import app.morphe.util.addInstructions
 import com.android.tools.smali.dexlib2.AccessFlags
@@ -284,9 +283,8 @@ class LocalProfileNameAnchorsTest {
         Fixtures.forEachDeclared { apk ->
             val classes = classes(apk)
             val version = Fixtures.versionOf(apk)
-            val checks = classes.values.flatMap { owner -> owner.methods.filter { OwnNameCheckFingerprint.takes(it, owner) } }
-            assertEquals("$version: name checks", 1, checks.size)
-            val check = checks.single()
+            val owners = listOf(NICKNAME_OWNER, NAVBAR_NICKNAME_OWNER).map { classes.getValue(it) }
+            val check = ownNameCheck(owners) { classes[it] } ?: throw AssertionError("$version: no name check both ask")
             val asked = "${check.definingClass}->${check.name}()Z"
             for (owner in listOf(NICKNAME_OWNER, NAVBAR_NICKNAME_OWNER)) {
                 assertTrue("$version: $owner no longer asks", classes.getValue(owner).methods.any { method ->

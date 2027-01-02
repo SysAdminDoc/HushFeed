@@ -258,7 +258,7 @@ public final class EpisodeSquares {
         cover.setText(picked ? "✓" : "");
         cover.setSelected(picked);
         String name = L10n.f(context, "Episode %1$s", square.number == null ? "" : square.number);
-        cover.setContentDescription(square.locked() ? name + " · " + L10n.t(context, "Locked") : name);
+        cover.setContentDescription(square.locked() ? name + '\n' + L10n.t(context, "Locked") : name);
     }
 
     /** Picks every episode of the drama the account can watch, the ones not scrolled to included. */

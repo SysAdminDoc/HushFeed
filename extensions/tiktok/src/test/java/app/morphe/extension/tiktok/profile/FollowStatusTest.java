@@ -20,8 +20,11 @@ import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import com.ss.android.ugc.aweme.im.activestatus.api.model.ActivityStatus;
 import com.ss.android.ugc.aweme.profile.model.User;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Locale;
 import java.util.TimeZone;
 
@@ -40,6 +43,7 @@ import org.robolectric.annotation.GraphicsMode;
 import app.morphe.extension.shared.Utils;
 import app.morphe.extension.tiktok.SignedInUser;
 import app.morphe.extension.tiktok.feed.AuthorRegion;
+import app.morphe.extension.tiktok.inbox.ActivityLog;
 import app.morphe.extension.tiktok.interaction.CopyIds;
 import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.settings.SettingsStatus;
@@ -498,6 +502,32 @@ public class FollowStatusTest {
                     ? ((Spanned) plain).getSpans(0, plain.length(), AbsoluteSizeSpan.class).length : 0);
         } finally {
             Locale.setDefault(locale);
+        }
+    }
+
+    /** #885: when the account was last active gets a line of its own, over the count. */
+    @Test public void theLastActiveTimeTakesALineOfItsOwn() {
+        SettingsStatus.activityLogEnabled = true;
+        Settings.SHOW_LAST_ACTIVE.save(true);
+        try {
+            long seconds = System.currentTimeMillis() / 1000 - 300;
+            ActivityLog.seen(new ArrayList<>(Collections.singletonList(
+                    new ActivityStatus(JANUARY_2020, seconds, 0, Collections.emptyList()))));
+            String active = ActivityLog.lastActive(RuntimeEnvironment.getApplication(), JANUARY_2020, System.currentTimeMillis());
+            LinearLayout header = column();
+            TextView handle = text(header, "@nasa");
+            FollowStatus.onHeaderText(handle, info(JANUARY_2020, "nasa", 1, 0));
+            idle();
+            assertEquals("Doesn't follow you back\n" + active, ((TextView) header.getChildAt(1)).getText().toString());
+
+            SettingsStatus.activityLogEnabled = false;
+            FollowStatus.onHeaderText(handle, info(JANUARY_2020, "nasa", 1, 0));
+            idle();
+            assertEquals("Doesn't follow you back", ((TextView) header.getChildAt(1)).getText().toString());
+        } finally {
+            SettingsStatus.activityLogEnabled = false;
+            Settings.SHOW_LAST_ACTIVE.resetToDefault();
+            ActivityLog.clear(RuntimeEnvironment.getApplication());
         }
     }
 

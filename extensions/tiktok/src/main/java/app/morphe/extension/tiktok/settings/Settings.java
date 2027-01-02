@@ -3209,6 +3209,8 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting SHOW_JOIN_DATE = new BooleanSetting("show_join_date", FALSE);
     // "1,234 videos" at the end of that label on any profile, yours included, as TikTok counts them (#519).
     public static final BooleanSetting SHOW_PROFILE_VIDEO_COUNT = new BooleanSetting("show_profile_video_count", FALSE);
+    // "Last active 3:01 PM" in that label, from the activity status TikTok loads for its inbox (#885).
+    public static final BooleanSetting SHOW_LAST_ACTIVE = new BooleanSetting("show_last_active", FALSE);
     public static final IntegerSetting PROFILE_DETAILS_TEXT_SIZE = new IntegerSetting("profile_details_text_size", 0).withRange(0, 48);
     public static final BooleanSetting HIDE_FOLLOWERS_COUNT = new BooleanSetting("hide_followers_count", FALSE);
     public static final BooleanSetting HIDE_FOLLOWING_COUNT = new BooleanSetting("hide_following_count", FALSE);

@@ -1952,6 +1952,8 @@ Language,Language
 Large,Large
 Larger (1.25x),Larger (1.25x)
 Larger limits need more app memory.,Larger limits need more app memory.
+Last active %s,Last active %s
+Last active on profiles,Last active on profiles
 Last change put back. Restart TikTok to apply all changes.,Last change put back. Restart TikTok to apply all changes.
 Last change put back. The Feature Gate Lab rules were for another TikTok version and were left out. Restart TikTok to apply all changes.,Last change put back. The Feature Gate Lab rules were for another TikTok version and were left out. Restart TikTok to apply all changes.
 Last original value,Last original value
@@ -4239,6 +4241,7 @@ Unblocked you,Unblocked you
 "Unblocked you, noticed %1$s","Unblocked you, noticed %1$s"
 "Under the @username on a profile, say whether it follows you or doesn't follow you back. Follower and following lists mark the accounts you follow that don't follow you back.","Under the @username on a profile, say whether it follows you or doesn't follow you back. Follower and following lists mark the accounts you follow that don't follow you back."
 "Under the @username on a profile, show how its followers, following, likes and videos changed since you last opened it. The counts are kept on this phone only.","Under the @username on a profile, show how its followers, following, likes and videos changed since you last opened it. The counts are kept on this phone only."
+"Under the @username on a profile, show when that person was last active. TikTok only sends this for people who share their activity status with you, and it shows once your inbox has loaded.","Under the @username on a profile, show when that person was last active. TikTok only sends this for people who share their activity status with you, and it shows once your inbox has loaded."
 "Under the @username on a profile, yours included, show how many videos it has, as TikTok counts them.","Under the @username on a profile, yours included, show how many videos it has, as TikTok counts them."
 "Under the @username on someone else's profile, show the month and year the account was made. It's read from the account's ID, so very old accounts show nothing.","Under the @username on someone else's profile, show the month and year the account was made. It's read from the account's ID, so very old accounts show nothing."
 Under the view count,Under the view count

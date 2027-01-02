@@ -5519,3 +5519,6 @@ Try this if an HDR video still lights up the screen. TikTok then draws every vid
 Ambient light around videos	Подсветка вокруг видео
 Light up the black bars around a video with its own colors, like YouTube does. The light follows the picture and fades out toward the edge of the screen. It works on tall videos too, and it takes the place of the blurred backdrop above. Uses a little more battery.	Подсвечивает чёрные полосы вокруг видео его же цветами, как на YouTube. Свет следует за картинкой и гаснет к краю экрана. Работает и с вертикальными видео и заменяет размытый фон выше. Расходует чуть больше заряда.
 Nobody is unfollowed until you pick.	Никто не будет удалён из подписок, пока вы не выберете.
+Last active %s	Был(а) в сети: %s
+Last active on profiles	Последняя активность в профилях
+Under the @username on a profile, show when that person was last active. TikTok only sends this for people who share their activity status with you, and it shows once your inbox has loaded.	Показывает под @именем пользователя в профиле, когда человек был активен в последний раз. TikTok присылает это только для тех, кто делится с вами статусом активности, и время появляется после загрузки входящих.

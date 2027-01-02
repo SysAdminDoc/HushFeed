@@ -41,6 +41,7 @@ import app.morphe.extension.tiktok.blockauthor.Reflect;
 import app.morphe.extension.tiktok.comment.AccountCountry;
 import app.morphe.extension.tiktok.feed.FeedTextSize;
 import app.morphe.extension.tiktok.feed.TextLineHeight;
+import app.morphe.extension.tiktok.inbox.ActivityLog;
 import app.morphe.extension.tiktok.publishdate.AlwaysShowPublishDatePatch;
 import app.morphe.extension.tiktok.settings.L10n;
 import app.morphe.extension.tiktok.settings.Settings;
@@ -62,6 +63,9 @@ import app.morphe.extension.tiktok.settings.preference.AnimatedText;
  * <p>The same header label can also say the month the account was made ("Joined Jan 2020"). The
  * profile response doesn't send that, but the account's ID carries it in its top 32 bits, the way
  * a post ID carries its posting time.
+ *
+ * <p>A line of its own can say when the account was last active, from the status TikTok loads for the
+ * inbox ({@link ActivityLog}).
  *
  * <p>A second label under that one says what changed since the last visit ({@link ProfileChanges}).
  */
@@ -165,7 +169,17 @@ public final class FollowStatus {
         return SettingsStatus.followStatusEnabled && (Settings.SHOW_FOLLOW_STATUS.get()
                 || Settings.SHOW_JOIN_DATE.get() || Settings.SHOW_PROFILE_CHANGES.get()
                 || Settings.SHOW_PROFILE_VIDEO_COUNT.get() || Settings.LOCAL_OTHER_PROFILES.get()
-                || LocalOtherProfiles.hasMyNames() || AccountCountry.onProfiles());
+                || LocalOtherProfiles.hasMyNames() || AccountCountry.onProfiles() || showsLastActive());
+    }
+
+    private static boolean showsLastActive() {
+        return SettingsStatus.activityLogEnabled && Settings.SHOW_LAST_ACTIVE.get();
+    }
+
+    /** The account's country and when it was last active, each on a line of its own, or null for neither. */
+    @Nullable
+    private static String ownLines(@Nullable String region, @Nullable String lastActive) {
+        return region == null ? lastActive : lastActive == null ? region : region + '\n' + lastActive;
     }
 
     /**
@@ -393,6 +407,8 @@ public final class FollowStatus {
                         COUNTRY_BINDINGS.put(text, bound);
                         lastHandle = bound;
                         lastHandleUid = uid;
+                        String active = own || !showsLastActive() ? null
+                                : ActivityLog.lastActive(text.getContext(), uid, System.currentTimeMillis());
                         String region = !AccountCountry.onProfiles() ? null : AccountCountry.profileLine(uid,
                                 Reflect.string(profile, "getSecUid", "secUid"), text, answer -> {
                                     TextView anchor = bound.get();
@@ -402,13 +418,14 @@ public final class FollowStatus {
                                     anchor.post(() -> {
                                         if (COUNTRY_BINDINGS.get(anchor) != bound || !AccountCountry.onProfiles()) return;
                                         try {
-                                            showHeader(anchor, label, month, videoCount, AccountCountry.countryLine(answer));
+                                            showHeader(anchor, label, month, videoCount,
+                                                    ownLines(AccountCountry.countryLine(answer), active));
                                         } catch (Throwable error) {
                                             Logger.printException(() -> "Could not show the profile country", error);
                                         }
                                     });
                                 });
-                        showHeader(text, label, month, videoCount, region);
+                        showHeader(text, label, month, videoCount, ownLines(region, active));
                         place(text, ProfileChanges.line(text.getContext(), uid), null, CHANGES_TAG);
                         TextView edit = place(text, editable ? L10n.t(text.getContext(),
                                 LocalOtherProfileEditor.EDIT) : null, null, EDIT_TAG);

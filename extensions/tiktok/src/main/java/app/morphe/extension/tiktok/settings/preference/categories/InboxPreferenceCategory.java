@@ -649,6 +649,16 @@ public final class InboxPreferenceCategory extends ConditionalPreferenceCategory
                             + "their activity status with you.",
                     Settings.ACTIVITY_LOG
             ));
+            if (SettingsStatus.followStatusEnabled) {
+                addPreference(new TogglePreference(
+                        context,
+                        "Last active on profiles",
+                        "Under the @username on a profile, show when that person was last active. "
+                                + "TikTok only sends this for people who share their activity status "
+                                + "with you, and it shows once your inbox has loaded.",
+                        Settings.SHOW_LAST_ACTIVE
+                ));
+            }
             addPreference(new ShowActivityLogPreference(context));
             addPreference(new ClearActivityLogPreference(context));
         }

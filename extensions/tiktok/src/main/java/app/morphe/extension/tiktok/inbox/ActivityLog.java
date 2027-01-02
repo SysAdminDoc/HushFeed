@@ -22,6 +22,7 @@ import java.util.Calendar;
 import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -68,6 +69,13 @@ public final class ActivityLog {
      */
     private static WeakReference<Object> lastList = new WeakReference<>(null);
 
+    /** When each person was last active, in seconds, as far as TikTok said since it started (#885). */
+    private static final Map<String, Long> LATEST = new LinkedHashMap<String, Long>() {
+        @Override protected boolean removeEldestEntry(Map.Entry<String, Long> eldest) {
+            return size() > MAX_PEOPLE;
+        }
+    };
+
     private ActivityLog() {
     }
 
@@ -76,7 +84,8 @@ public final class ActivityLog {
         HookStatus.bound(HOOK_FAMILY, "activity statuses");
         if (!(statuses instanceof List)) return;
         Context context = Utils.getContext();
-        if (context == null || !Settings.ACTIVITY_LOG.get()) return;
+        boolean log = Settings.ACTIVITY_LOG.get();
+        if (context == null || !log && !Settings.SHOW_LAST_ACTIVE.get()) return;
         synchronized (ActivityLog.class) {
             if (lastList.get() == statuses) return;
             lastList = new WeakReference<>(statuses);
@@ -86,8 +95,31 @@ public final class ActivityLog {
             if (!(item instanceof ActivityStatus)) continue;
             ActivityStatus status = (ActivityStatus) item;
             if (status.userID == null || status.userID.equals(self)) continue;
-            record(context, status.userID, Math.max(status.activeTime, status.inactiveTime));
+            long seconds = Math.max(status.activeTime, status.inactiveTime);
+            synchronized (ActivityLog.class) {
+                Long before = LATEST.get(status.userID);
+                if (seconds > 0 && (before == null || before < seconds)) LATEST.put(status.userID, seconds);
+            }
+            if (log) record(context, status.userID, seconds);
         }
+    }
+
+    /**
+     * "Last active 3:01 PM" for {@code uid}'s profile (#885), with the day when it wasn't today, or
+     * null when TikTok hasn't said. The log's own times count too, so it outlasts a restart with
+     * that switch on.
+     */
+    @Nullable
+    public static String lastActive(Context context, @Nullable String uid, long nowMillis) {
+        if (uid == null || uid.isEmpty()) return null;
+        long seconds;
+        synchronized (ActivityLog.class) {
+            Long told = LATEST.get(uid);
+            seconds = Math.max(told == null ? 0 : told, latest(parse(preferences(context).getString(uid, null))));
+        }
+        if (seconds <= 0) return null;
+        long millis = seconds * 1000;
+        return L10n.f(context, "Last active %s", moment(context, millis, nowMillis, !day(millis).equals(day(nowMillis))));
     }
 
     /** Adds a time {@code uid} was on TikTok, in seconds. Older or repeated times change nothing. */
@@ -131,6 +163,7 @@ public final class ActivityLog {
     public static void clear(Context context) {
         synchronized (ActivityLog.class) {
             preferences(context).edit().clear().apply();
+            LATEST.clear();
             lastList = new WeakReference<>(null);
         }
     }

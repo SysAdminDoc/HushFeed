@@ -93,6 +93,7 @@ public class ActivityLogTest {
         PausedProcess.set(false);
         Utils.setContext(RuntimeEnvironment.getApplication());
         Settings.ACTIVITY_LOG.resetToDefault();
+        Settings.SHOW_LAST_ACTIVE.resetToDefault();
         SettingsStatus.activityLogEnabled = false;
         ActivityLog.clear(RuntimeEnvironment.getApplication());
         SignedInUser.idForTests = null;
@@ -124,6 +125,33 @@ public class ActivityLogTest {
         long later = t + 300 + ActivityLog.SESSION_GAP_SECONDS;
         ActivityLog.seen(list(status("100", later, 0)));
         assertEquals(t + "-" + (t + 300) + "," + later + "-" + later, kept("100"));
+    }
+
+    /** #885: a profile says when its owner was last active, as TikTok told the inbox. */
+    @Test public void aProfileSaysTheLatestTimeWithoutKeepingALog() {
+        long now = (t + 1800) * 1000;
+        ActivityLog.seen(list(status("100", t, t - 60)));
+        assertNull("off", ActivityLog.lastActive(context, "100", now));
+
+        Settings.SHOW_LAST_ACTIVE.save(true);
+        ActivityLog.seen(list(status("100", t, t - 60), status(SELF, t, t), status("300", 0, 0)));
+        ActivityLog.seen(list(status("100", t - 900, t - 900)));
+        assertTrue("the log is a switch of its own", ActivityLog.isEmpty(context));
+        // Robolectric has no time patterns of its own, so the log's wording is the one to match.
+        assertEquals("Last active " + ActivityLog.moment(context, t * 1000, now, false),
+                ActivityLog.lastActive(context, "100", now));
+        long tomorrow = now + 24L * 3600 * 1000;
+        assertEquals("the day too once it's another one", "Last active " + ActivityLog.moment(context, t * 1000, tomorrow, true),
+                ActivityLog.lastActive(context, "100", tomorrow));
+        for (String nobody : new String[] {SELF, "300", "400", "", null}) {
+            assertNull(nobody, ActivityLog.lastActive(context, nobody, now));
+        }
+
+        // After a restart only the log knows.
+        ActivityLog.clear(context);
+        Settings.ACTIVITY_LOG.save(true);
+        ActivityLog.record(context, "300", t);
+        assertNotNull(ActivityLog.lastActive(context, "300", now));
     }
 
     @Test public void aListAlreadySeenIsSkipped() {

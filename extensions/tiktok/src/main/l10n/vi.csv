@@ -4571,3 +4571,6 @@ The row of LIVE and story circles across the top of the Following feed no longer
 Ambient light around videos,Ánh sáng xung quanh video
 "Light up the black bars around a video with its own colors, like YouTube does. The light follows the picture and fades out toward the edge of the screen. It works on tall videos too, and it takes the place of the blurred backdrop above. Uses a little more battery.","Chiếu sáng các dải đen quanh video bằng chính màu của video, như YouTube vẫn làm. Ánh sáng đi theo hình ảnh và mờ dần về phía mép màn hình. Cũng dùng được với video dọc và thay cho nền mờ ở trên. Tốn pin hơn một chút."
 Nobody is unfollowed until you pick.,Chưa bỏ theo dõi ai cho đến khi bạn chọn.
+Last active %s,Hoạt động lần cuối: %s
+Last active on profiles,Lần hoạt động cuối trên hồ sơ
+"Under the @username on a profile, show when that person was last active. TikTok only sends this for people who share their activity status with you, and it shows once your inbox has loaded.","Hiển thị dưới @tên người dùng trên hồ sơ thời điểm người đó hoạt động lần cuối. TikTok chỉ gửi thông tin này với những người chia sẻ trạng thái hoạt động với bạn, và nó hiện ra sau khi hộp thư của bạn đã tải."

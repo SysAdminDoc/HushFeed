@@ -1246,6 +1246,7 @@
       "show_follow_status",
       "show_join_date",
       "show_profile_video_count",
+      "show_last_active",
       "profile_details_text_size",
       "hide_followers_count",
       "hide_following_count",
@@ -7425,6 +7426,12 @@
     "show_join_date": {
       "field": "SHOW_JOIN_DATE",
       "key": "show_join_date",
+      "type": "boolean",
+      "default": false
+    },
+    "show_last_active": {
+      "field": "SHOW_LAST_ACTIVE",
+      "key": "show_last_active",
       "type": "boolean",
       "default": false
     },

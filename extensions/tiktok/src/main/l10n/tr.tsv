@@ -5255,3 +5255,6 @@ Try this if an HDR video still lights up the screen. TikTok then draws every vid
 Ambient light around videos	Videoların çevresinde ortam ışığı
 Light up the black bars around a video with its own colors, like YouTube does. The light follows the picture and fades out toward the edge of the screen. It works on tall videos too, and it takes the place of the blurred backdrop above. Uses a little more battery.	Videonun çevresindeki siyah şeritleri YouTube'daki gibi videonun kendi renkleriyle aydınlatır. Işık görüntüyü takip eder ve ekranın kenarına doğru söner. Dikey videolarda da çalışır ve yukarıdaki bulanık arka planın yerini alır. Pili biraz daha fazla kullanır.
 Nobody is unfollowed until you pick.	Sen seçene kadar kimse takipten çıkarılmaz.
+Last active %s	Son etkinlik: %s
+Last active on profiles	Profillerde son etkinlik
+Under the @username on a profile, show when that person was last active. TikTok only sends this for people who share their activity status with you, and it shows once your inbox has loaded.	Bir profilde @kullanıcı adının altında o kişinin en son ne zaman etkin olduğunu gösterir. TikTok bunu yalnızca etkinlik durumunu seninle paylaşan kişiler için gönderir ve gelen kutun yüklendikten sonra görünür.

@@ -278,6 +278,9 @@ public final class PictureInPicture {
     static final long UPRIGHT_MS = 300;
     /** How long after a window opens it's asked for a nearby shape and its own again (#413). */
     static final long SETTLE_SHAPE_MS = 600;
+    /** How long after its own shape was asked the window is looked at, to see that it took it. */
+    static final long SHAPE_CHECK_MS = 900;
+    private static final int SHAPE_TRIES = 3;
     static final String HOOK_FAMILY = "Picture-in-picture";
 
     private PictureInPicture() {
@@ -1064,9 +1067,30 @@ public final class PictureInPicture {
                 + height + " for a " + videoWidth + "x" + videoHeight + " video, so it asks " + nearby
                 + " and then " + upright);
         HookStatus.bound(HOOK_FAMILY, "LIVE window turned upright");
+        askThroughNearby(activity, nearby, upright, SHAPE_TRIES);
+    }
+
+    /**
+     * Asks for {@code nearby} and then {@code own}. Android drops the second ask when the window is
+     * still growing for the first, as on a slow phone, and the window then stays at the nearby
+     * shape with a dark strip beside the picture. So it's looked at afterwards and asked again.
+     */
+    private static void askThroughNearby(Activity activity, Rational nearby, Rational own, int tries) {
         askShape(activity, nearby);
         WeakReference<Activity> owner = new WeakReference<>(activity);
-        Utils.runOnMainThreadDelayed(() -> askShape(owner.get(), upright), UPRIGHT_MS);
+        Utils.runOnMainThreadDelayed(() -> askShape(owner.get(), own), UPRIGHT_MS);
+        if (tries <= 1) return;
+        Utils.runOnMainThreadDelayed(() -> {
+            Activity window = owner.get();
+            if (window == null || window.isFinishing() || !window.isInPictureInPictureMode()) return;
+            View decor = window.getWindow().getDecorView();
+            int width = decor.getWidth();
+            int height = decor.getHeight();
+            if (height <= 0 || Math.abs((float) width / height - nearby.floatValue()) > 0.03f) return;
+            Logger.printDebug(() -> "Picture-in-picture: the window stayed " + width + "x" + height
+                    + " and didn't take " + own + ", so it's asked again");
+            askThroughNearby(window, nearby, own, tries - 1);
+        }, UPRIGHT_MS + SHAPE_CHECK_MS);
     }
 
     /**
@@ -1111,9 +1135,7 @@ public final class PictureInPicture {
                     + width + "x" + height + ", for " + nearby + " and then its own " + own
                     + ", so Android sizes it from that shape and not from its 16:9 default");
             HookStatus.bound(HOOK_FAMILY, "Window sizes worked out from its own shape");
-            askShape(activity, nearby);
-            WeakReference<Activity> owner = new WeakReference<>(activity);
-            Utils.runOnMainThreadDelayed(() -> askShape(owner.get(), own), UPRIGHT_MS);
+            askThroughNearby(activity, nearby, own, SHAPE_TRIES);
         } catch (RuntimeException failure) {
             Logger.printException(() -> "Picture-in-picture couldn't settle the window's shape", failure);
         }

@@ -1842,6 +1842,42 @@ public class PictureInPictureTest {
         }
     }
 
+    /**
+     * #413: on a slow phone Android was still growing the window for the nearby shape when its own
+     * was asked, dropped that, and the window kept a dark strip beside the picture.
+     */
+    @Test public void aWindowLeftAtTheNearbyShapeIsAskedForItsOwnAgain() {
+        Settings.PICTURE_IN_PICTURE.save(true);
+        ActivityController<LiveRoom> controller = Robolectric.buildActivity(LiveRoom.class).setup().visible();
+        LiveRoom room = controller.get();
+        try {
+            FrameLayout content = new FrameLayout(room);
+            content.addView(new TextureView(room), new FrameLayout.LayoutParams(394, 788));
+            room.setContentView(content);
+            settle();
+            View root = room.getWindow().getDecorView();
+            layOut(root, 216, 432);
+            room.enterPictureInPictureMode(new PictureInPictureParams.Builder().build());
+            PictureInPicture.onModeChanged(room, true);
+            Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(1));
+            List<Rational> pair = List.of(new Rational(5, 8), new Rational(1, 2));
+            assertEquals(pair, room.shapes);
+
+            room.shapes.clear();
+            layOut(root, 270, 432);
+            Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(1400));
+            assertEquals("the window stayed at the nearby shape", pair, room.shapes);
+
+            room.shapes.clear();
+            layOut(root, 216, 432);
+            settle();
+            assertEquals("and has its own now", List.of(), room.shapes);
+        } finally {
+            PictureInPicture.liveWindowGone(room);
+            controller.pause().stop().destroy();
+        }
+    }
+
     /** A LIVE activity that keeps the window shapes it's asked for. */
     public static class LiveRoom extends Activity {
         final List<Rational> shapes = new ArrayList<>();

@@ -109,6 +109,7 @@ public final class ExportSave {
         long[] lastAsk = {0};
         long gap = gapForTests >= 0 ? gapForTests : ASK_GAP_MS;
         MediaFileWriter.Saved[] last = {null};
+        BatchSave.startCounting();
         try {
             SaveProgress.Outcome outcome = progress.run(index -> {
                 String id = ids.get(index);
@@ -144,7 +145,7 @@ public final class ExportSave {
                 Utils.showToastLong(L10n.t("None of the picked videos could be saved. Try again."));
                 return;
             }
-            SaveNotice.saved(message, last[0]);
+            SaveNotice.saved(BatchSave.withMissing(message), last[0]);
         } catch (RuntimeException failure) {
             Logger.printException(() -> "The data export run failed", failure);
             Utils.showToastLong(L10n.t("None of the picked videos could be saved. Try again."));

@@ -192,6 +192,57 @@ public class MutedDashSaveTest {
         }
     }
 
+    /** A run saves each video's details beside it, and says once when something didn't come along (#27). */
+    @Test public void aPickedVideoBringsItsDetailsAndTheRunSaysWhatIsMissing() throws Exception {
+        byte[] stream = resource(STREAM);
+        RemoteMedia.transportForTests = MediaTransportFixtures.publicClient(url -> {
+            boolean video = url.toString().equals(VIDEO_URL);
+            return MediaTransportFixtures.response(url, video ? 200 : 404, video ? stream : new byte[0]);
+        });
+        Settings.DOWNLOAD_VIDEO_QUALITY.save("highest");
+        Settings.DOWNLOAD_WITHOUT_SOUND.save(true);
+        Settings.DOWNLOAD_DETAILS.save(true);
+        Settings.DOWNLOAD_TAGS.save(false);
+        Settings.DOWNLOAD_BURN_CAPTION.save(false);
+        Settings.CHECK_SAVED_VIDEOS.save(false);
+        SettingsStatus.advancedDownloadsEnabled = false;
+        boolean previousTools = SettingsStatus.subtitleToolsEnabled;
+        SettingsStatus.subtitleToolsEnabled = true;
+        AdvancedDownloadsTest.VideoData video = new AdvancedDownloadsTest.VideoData(List.of(
+                new AdvancedDownloadsTest.Gear("normal_1080_0", 900, VIDEO_URL)));
+        video.dash = true;
+        video.captionModel = new SubtitleDownloadsTest.Model(
+                new SubtitleDownloadsTest.Track("en", "srt", true));
+        PhotoConversionTest.VideoPost post = new PhotoConversionTest.VideoPost("run-extras-1", video);
+        File storage = Environment.getExternalStorageDirectory();
+        Set<String> before = listed(storage);
+        MediaFileWriter.Saved[] last = {null};
+        try {
+            BatchSave.startCounting();
+            assertEquals(BatchSave.Result.SAVED, BatchSave.saveOne(RuntimeEnvironment.getApplication(), post, last));
+            assertEquals("Saved 1", BatchSave.withMissing("Saved 1"));
+
+            Settings.DOWNLOAD_SUBTITLES.save(true);
+            assertEquals(BatchSave.Result.SAVED, BatchSave.saveOne(RuntimeEnvironment.getApplication(), post, last));
+            assertEquals("Saved 2\nSome saves are missing their caption, details, sound or subtitles",
+                    BatchSave.withMissing("Saved 2"));
+            BatchSave.startCounting();
+            assertEquals("Saved 3", BatchSave.withMissing("Saved 3"));
+        } finally {
+            BatchSave.startCounting();
+            Settings.DOWNLOAD_SUBTITLES.resetToDefault();
+            SettingsStatus.subtitleToolsEnabled = previousTools;
+            Set<String> added = listed(storage);
+            added.removeAll(before);
+            for (String path : added) published.add(new File(path));
+        }
+        String saved = last[0].file.getName();
+        String stem = saved.substring(0, saved.lastIndexOf('.'));
+        assertTrue("no details beside " + saved + ": " + published,
+                published.stream().anyMatch(file -> file.getName().equals(stem + ".txt")));
+        assertEquals("two videos and their details: " + published, 4, published.size());
+    }
+
     private static byte[] resource(String name) throws IOException {
         try (InputStream input = MutedDashSaveTest.class.getClassLoader().getResourceAsStream(name)) {
             assertNotNull(name, input);

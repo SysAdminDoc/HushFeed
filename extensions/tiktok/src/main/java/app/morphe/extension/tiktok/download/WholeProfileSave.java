@@ -270,6 +270,7 @@ public final class WholeProfileSave {
     static void run(Context app, List<Object> items, String folder, String quality, @Nullable String note,
                     SaveProgress progress) {
         MediaFileWriter.Saved[] last = {null};
+        BatchSave.startCounting();
         try {
             SaveProgress.Outcome outcome = progress.run(index -> save(app, items.get(index), last, folder, quality));
             if (outcome.saved == 0 && outcome.cancelled == 0 && outcome.stop == SaveProgress.Stop.NONE) {
@@ -278,7 +279,7 @@ public final class WholeProfileSave {
             }
             Logger.printInfo(() -> "Whole profile save ended: " + outcome.saved + " of " + outcome.total
                     + " files saved in " + folder);
-            SaveNotice.saved(message(outcome, folder, note), last[0]);
+            SaveNotice.saved(BatchSave.withMissing(message(outcome, folder, note)), last[0]);
         } catch (RuntimeException failure) {
             Logger.printException(() -> "The whole profile save failed", failure);
             Utils.showToastLong(L10n.t("The profile couldn't be saved. Try again."));

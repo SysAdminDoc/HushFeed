@@ -152,6 +152,7 @@ Every Hushfeed release, newest first.
 * Guest tiles in a LIVE keep their white names, scores and mute icons with `Dark LIVE panels in dark mode` on. They turned black over the guest's picture, so you could hardly read them (#362).
 * `Dark LIVE panels in dark mode` covers the rest of a LIVE's ranking now. The League page and its questions page open dark, the line of popular LIVEs fades into black at both ends instead of white, the chip you picked stays readable, and the pink LIVE badges keep their color (#871).
 * With `Glass sheets and menus` on, the menu that slides in on your profile stays solid. TikTok moves the profile aside for it, so there was nothing to see through to and it only came out dark, with a black corner (#809).
+* Saving several videos at once brings the same extras a single save does. With `Save details beside the video`, tags, subtitles, a separate sound file or the caption written on the video turned on, every video picked on a profile grid, every story of a run and every video of a whole profile gets them too, and photo posts get their details file. Before, a run saved only the videos. If a few come out without one of those, the notice at the end says so (#27).
 
 ### Performance Improvements
 

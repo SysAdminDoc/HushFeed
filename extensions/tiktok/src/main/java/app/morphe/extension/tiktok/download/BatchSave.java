@@ -36,8 +36,9 @@ import java.util.List;
  * (#430, {@link Joined}). With Check for already-saved videos on, a
  * video or photo post saved here before is counted and left alone, and a post this run saves is
  * remembered.
- * Details files, subtitles, tags and a caption written on the video are single-save extras and
- * aren't added in a run.
+ * Each video brings what its switches ask for, as a single save does ({@link Extras}): tags and a
+ * caption in the file, and its details, sound and subtitles beside it. A post that lands without
+ * one of them still counts as saved, and the banner says so once.
  */
 final class BatchSave {
     /** The queue label, which is also the kind the start after a closed TikTok names. */
@@ -52,6 +53,8 @@ final class BatchSave {
     }
 
     static volatile Saver saverForTests;
+    /** Set while a run on this thread has saved a post without something its switches asked for. */
+    private static final ThreadLocal<Boolean> MISSING = new ThreadLocal<>();
 
     private BatchSave() {
     }
@@ -158,6 +161,7 @@ final class BatchSave {
     static void run(Context app, List<Object> posts, Saver saver, SaveProgress progress) {
         int[] already = {0};
         MediaFileWriter.Saved[] last = {null};
+        startCounting();
         try {
             SaveProgress.Outcome outcome = progress.run(index -> {
                 if (saver.save(app, posts.get(index), last) == Result.ALREADY_SAVED) {
@@ -172,7 +176,7 @@ final class BatchSave {
             }
             String notice = message(app, outcome, already[0]);
             if (last[0] != null && last[0].inVault) notice += "\n" + L10n.t("Locked vault");
-            SaveNotice.saved(notice, last[0]);
+            SaveNotice.saved(withMissing(notice), last[0]);
         } catch (RuntimeException failure) {
             Logger.printException(() -> "The picked videos run failed", failure);
             Utils.showToastLong(L10n.t("None of the picked videos could be saved. Try again."));
@@ -195,6 +199,17 @@ final class BatchSave {
         if (fresh <= 0) return before;
         String saved = L10n.quantity(context, fresh, "Saved one video", "Saved %1$s videos", String.valueOf(fresh));
         return before == null ? saved : saved + "\n" + before;
+    }
+
+    /** Forgets what an earlier run on this thread left out. Each run calls it first. */
+    static void startCounting() {
+        MISSING.remove();
+    }
+
+    /** {@code said}, with a line more when a post landed without something its switches asked for. */
+    static String withMissing(String said) {
+        return Boolean.TRUE.equals(MISSING.get())
+                ? said + "\n" + L10n.t("Some saves are missing their caption, details, sound or subtitles") : said;
     }
 
     /** The real saver: a photo post's photos, or the video. */
@@ -243,9 +258,8 @@ final class BatchSave {
         Source source = story ? storySource(video, quality, muted) : source(video, quality, muted);
         // A drama episode the account hasn't unlocked comes with no video and stops here (#463).
         if (source.video.isEmpty()) throw new IOException("This video isn't available as a complete file");
-        String name = DownloadFilenameFormatter.formatSelectedVideoName(post);
-        String path = DownloadFilenameFormatter.destinationPath(post, false);
-        MediaFileWriter.Saved saved = fetchVideo(app, source, name, path, MediaDates.timeToStamp(post));
+        MediaFileWriter.Saved saved = fetchVideo(app, post, source,
+                DownloadFilenameFormatter.destinationPath(post, false), false);
         last[0] = saved;
         if (checkSaved && !saved.inVault) {
             try {
@@ -276,21 +290,59 @@ final class BatchSave {
         Source source = source(Reflect.property(post, "getVideo", "video"), quality,
                 Settings.DOWNLOAD_WITHOUT_SOUND.get());
         if (source.video.isEmpty()) throw new IOException("This video isn't available as a complete file");
-        last[0] = fetchVideo(app, source, DownloadFilenameFormatter.formatSelectedVideoName(post), folder,
-                MediaDates.timeToStamp(post));
+        last[0] = fetchVideo(app, post, source, folder, true);
     }
 
-    /** The video and any separate sound fetched, put together and published as {@code name} in {@code path}. */
-    private static MediaFileWriter.Saved fetchVideo(Context app, Source source, String name, String path,
-            long time) throws IOException {
+    /**
+     * What the switches ask a saved video to bring with it, read as its turn comes. A video headed
+     * for the locked vault goes in with nothing beside it.
+     */
+    private static final class Extras {
+        /** What the details file, the tags and the caption say, or null when none is wanted. */
+        final DownloadDetails facts;
+        final boolean details;
+        final boolean tags;
+        final boolean caption;
+        final List<SubtitleDownloads.Track> subtitles;
+        /** The sound file's name, or null when none is wanted. */
+        final String sound;
+
+        Extras(Context app, Object post) {
+            boolean vault = VideoStore.privateSave(app);
+            details = !vault && Settings.DOWNLOAD_DETAILS.get();
+            tags = Settings.DOWNLOAD_TAGS.get();
+            caption = Settings.DOWNLOAD_BURN_CAPTION.get();
+            facts = details || tags || caption
+                    ? new DownloadDetails(post, Settings.DOWNLOAD_DETAILS_JSON.get()) : null;
+            subtitles = vault ? Collections.<SubtitleDownloads.Track>emptyList()
+                    : VideoDownloads.captions(Reflect.property(post, "getVideo", "video"));
+            sound = !vault && AudioDownloads.enabled()
+                    ? DownloadFilenameFormatter.formatSelectedAudioName(post) : null;
+        }
+    }
+
+    /**
+     * The video and any separate sound fetched, put together and published in {@code destination}
+     * with its {@link Extras}. Android keeps text files out of some folders, so a video with one
+     * beside it goes where a single save puts the pair. {@code oneFolder} keeps a whole profile
+     * together, which already has a folder a details file can sit in.
+     */
+    private static MediaFileWriter.Saved fetchVideo(Context app, Object post, Source source, String destination,
+            boolean oneFolder) throws IOException {
+        Extras extras = new Extras(app, post);
+        String name = VideoDownloads.pairedName(DownloadFilenameFormatter.formatSelectedVideoName(post),
+                extras.details ? extras.facts : null, extras.subtitles);
+        String path = extras.details ? DownloadDetails.pairedPath(destination)
+                : oneFolder || extras.subtitles.isEmpty() ? destination : SubtitleDownloads.pairedPath(destination);
         List<File> temporary = new ArrayList<>();
         try {
             File picture = temp(app, temporary);
             RemoteMedia.fetch(source.video, picture, RemoteMedia.Kind.VIDEO);
             PlayableVideo.check(picture);
             File result = picture;
+            File sound = null;
             if (!source.audio.isEmpty()) {
-                File sound = temp(app, temporary);
+                sound = temp(app, temporary);
                 RemoteMedia.fetch(source.audio, sound, RemoteMedia.Kind.VIDEO);
                 result = temp(app, temporary);
                 TrackMuxer.combine(picture, sound, result);
@@ -298,9 +350,61 @@ final class BatchSave {
                 result = temp(app, temporary);
                 TrackMuxer.videoOnly(picture, result);
             }
-            return MediaDates.publish(app, result, name, "video/mp4", path, true, time);
+            // Before the tags, so they land on the file that's published.
+            if (extras.caption && CaptionBurner.hasText(extras.facts.creator(), extras.facts.caption())) {
+                File written = temp(app, temporary);
+                if (CaptionBurner.burnOrKeep(result, written, extras.facts.creator(), extras.facts.caption(), null, false)) {
+                    result = written;
+                } else {
+                    MISSING.set(true);
+                }
+            }
+            if (extras.tags) result = VideoDownloads.tagged(app, temporary, result, Mp4Tags.of(extras.facts));
+            MediaFileWriter.Saved saved = MediaDates.publish(app, result, name, "video/mp4", path, true,
+                    MediaDates.timeToStamp(post));
+            if (!saved.inVault) saveBeside(app, extras, source, saved, sound == null ? picture : sound, path, temporary);
+            return saved;
         } finally {
             for (File file : temporary) if (!MediaCache.delete(file)) Logger.printInfo(() -> "Could not remove a run's temporary file");
+        }
+    }
+
+    /** One file beside a saved video. */
+    private interface Beside {
+        void save() throws IOException;
+    }
+
+    /**
+     * The details, the sound and the subtitles beside a video that has landed. None of them can
+     * take the video back, so one that fails is only noted. When it was the disk, the clock or
+     * Cancel, the next post meets the same answer and ends the run.
+     */
+    private static void saveBeside(Context app, Extras extras, Source source, MediaFileWriter.Saved saved,
+            File heard, String path, List<File> temporary) {
+        if (extras.details) beside("details", () -> extras.facts.save(app, saved, path));
+        if (extras.sound != null) beside("sound", () -> {
+            File sound = heard;
+            if (!source.apart.isEmpty()) {
+                sound = temp(app, temporary);
+                RemoteMedia.fetch(source.apart, sound, RemoteMedia.Kind.VIDEO);
+            }
+            if (!AudioDownloads.write(app, extras.sound, sound, path, false)) throw new IOException("The sound was not saved");
+        });
+        for (SubtitleDownloads.Track track : extras.subtitles) {
+            beside("subtitles", () -> SubtitleDownloads.saveOne(app, track, saved.name, path));
+        }
+    }
+
+    private static void beside(String what, Beside file) {
+        // The run's record counts posts, so a file beside one mustn't take a post's place in it.
+        SaveRecords.Record outer = SaveRecords.enter(null);
+        try {
+            file.save();
+        } catch (IOException | RuntimeException failure) {
+            MISSING.set(true);
+            Logger.printException(() -> "A video of a run was saved without its " + what, failure);
+        } finally {
+            SaveRecords.exit(outer);
         }
     }
 
@@ -324,11 +428,18 @@ final class BatchSave {
         final List<String> video;
         final List<String> audio;
         final boolean stripSound;
+        /** The sound a muted, picture-only rendition left behind, for a sound file beside it. */
+        final List<String> apart;
 
         Source(List<String> video, List<String> audio, boolean stripSound) {
+            this(video, audio, stripSound, Collections.<String>emptyList());
+        }
+
+        Source(List<String> video, List<String> audio, boolean stripSound, List<String> apart) {
             this.video = video;
             this.audio = audio;
             this.stripSound = stripSound;
+            this.apart = apart;
         }
     }
 
@@ -347,7 +458,7 @@ final class BatchSave {
         List<String> urls = VideoDownloads.urls(Reflect.property(gear, "getPlayAddr", "playAddr"));
         boolean dash = Boolean.TRUE.equals(Reflect.invoke(video, "hasDashBitrate"));
         if (!dash) return new Source(urls, Collections.<String>emptyList(), muted && !urls.isEmpty());
-        if (muted) return new Source(urls, Collections.<String>emptyList(), false);
+        if (muted) return new Source(urls, Collections.<String>emptyList(), false, VideoDownloads.audioUrls(video, gear));
         List<String> audio = VideoDownloads.audioUrls(video, gear);
         if (audio.isEmpty()) return new Source(Collections.<String>emptyList(), audio, false);
         return new Source(urls, audio, false);
@@ -379,14 +490,18 @@ final class BatchSave {
      *
      * @return the first photo that landed, which the record of saved posts opens
      */
-    private static MediaFileWriter.Saved savePhotos(Context app, Object post, MediaFileWriter.Saved[] last, String path)
-            throws IOException {
+    private static MediaFileWriter.Saved savePhotos(Context app, Object post, MediaFileWriter.Saved[] last,
+            String destination) throws IOException {
         List<List<String>> clips = SlideshowVideo.clips(post);
         List<List<String>> photos = OriginalPhotos.sources(post, clips);
         if (photos.isEmpty()) throw new IOException("The original photos aren't available");
         long time = MediaDates.timeToStamp(post);
+        boolean withDetails = Settings.DOWNLOAD_DETAILS.get();
+        String path = withDetails ? DownloadDetails.pairedPath(destination) : destination;
+        List<Integer> landed = new ArrayList<>();
         MediaFileWriter.Saved first = null;
         for (int i = 0; i < photos.size(); i++) {
+            landed.add(i);
             MediaBudget.checkDiskSpace(app.getCacheDir(), -1L);
             List<String> clip = i < clips.size() ? clips.get(i) : Collections.<String>emptyList();
             if (clip.isEmpty() && OriginalPhotos.hasLivePhotoVideo(post, i)) {
@@ -413,6 +528,11 @@ final class BatchSave {
             }
             if (first == null) first = last[0];
         }
+        if (withDetails) beside("details", () -> {
+            if (!OriginalPhotos.Sidecar.of(post, Settings.DOWNLOAD_DETAILS_JSON.get(), landed, path).write(app, landed)) {
+                throw new IOException("The details file was not saved");
+            }
+        });
         return first;
     }
 

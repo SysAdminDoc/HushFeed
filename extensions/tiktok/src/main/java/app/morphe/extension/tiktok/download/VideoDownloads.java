@@ -247,7 +247,7 @@ final class VideoDownloads {
     }
 
     /** The subtitle tracks a save of this video writes beside it. */
-    private static List<SubtitleDownloads.Track> captions(Object video) {
+    static List<SubtitleDownloads.Track> captions(Object video) {
         return SettingsStatus.subtitleToolsEnabled && Settings.DOWNLOAD_SUBTITLES.get()
                 ? SubtitleDownloads.tracks(video, Settings.SUBTITLE_LANGUAGE.get(), Locale.getDefault())
                 : Collections.emptyList();
@@ -353,20 +353,7 @@ final class VideoDownloads {
         DownloadDetails details = withDetails ? facts : null;
         Map<String, String> tags = withTags ? Mp4Tags.of(facts) : Collections.emptyMap();
         try {
-            String original = DownloadFilenameFormatter.formatSelectedVideoName(aweme);
-            // Keep a single stem even when a subtitle's language needs more bytes than .mp4.
-            int dot = original.lastIndexOf('.');
-            if (dot > 0 && (details != null || !captions.isEmpty())) {
-                String extension = original.substring(dot);
-                int reserve = extension.length();
-                if (details != null) reserve = Math.max(reserve, details.extension().length());
-                for (SubtitleDownloads.Track track : captions) {
-                    reserve = Math.max(reserve, MediaFileWriter.utf8Length(track.language) + ".srt".length() + 1);
-                }
-                name = MediaFileWriter.fitStem(original.substring(0, dot), reserve) + extension;
-            } else {
-                name = original;
-            }
+            name = pairedName(DownloadFilenameFormatter.formatSelectedVideoName(aweme), details, captions);
             String destination = DownloadFilenameFormatter.destinationPath(aweme, false);
             path = withDetails ? DownloadDetails.pairedPath(destination)
                     : captions.isEmpty() ? destination : SubtitleDownloads.pairedPath(destination);
@@ -665,6 +652,19 @@ final class VideoDownloads {
         return text.toString();
     }
 
+    /** The video's name, cut to keep a single stem even when a subtitle's language needs more bytes than .mp4. */
+    static String pairedName(String original, DownloadDetails details, List<SubtitleDownloads.Track> captions) {
+        int dot = original.lastIndexOf('.');
+        if (dot <= 0 || details == null && captions.isEmpty()) return original;
+        String extension = original.substring(dot);
+        int reserve = extension.length();
+        if (details != null) reserve = Math.max(reserve, details.extension().length());
+        for (SubtitleDownloads.Track track : captions) {
+            reserve = Math.max(reserve, MediaFileWriter.utf8Length(track.language) + ".srt".length() + 1);
+        }
+        return MediaFileWriter.fitStem(original.substring(0, dot), reserve) + extension;
+    }
+
     private static String subtitleResult(int wanted, int saved, String path) {
         if (wanted == 0) return L10n.t("Video saved");
         if (saved == wanted) {
@@ -684,7 +684,7 @@ final class VideoDownloads {
      * The video with its details written in, or the same file when they can't be. The tags are a
      * nicety, so a file this can't rewrite is still saved, just without them.
      */
-    private static File tagged(Context context, List<File> files, File video, Map<String, String> tags) throws IOException {
+    static File tagged(Context context, List<File> files, File video, Map<String, String> tags) throws IOException {
         try {
             File withTags = temp(context, files);
             if (Mp4Tags.write(video, withTags, tags)) return withTags;

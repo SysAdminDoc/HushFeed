@@ -89,6 +89,12 @@ final class CaptionBurner {
      */
     static boolean burnOrKeep(File source, File output, String creator, String caption, SaveProgress progress)
             throws MediaBudget.StopException {
+        return burnOrKeep(source, output, creator, caption, progress, true);
+    }
+
+    /** As above. A run passes false for {@code say} and names what's missing once, on its own banner. */
+    static boolean burnOrKeep(File source, File output, String creator, String caption, SaveProgress progress,
+            boolean say) throws MediaBudget.StopException {
         if (!hasText(creator, caption)) {
             Logger.printInfo(() -> "Nothing to write on the video: the post has no creator or caption");
             return false;
@@ -99,15 +105,15 @@ final class CaptionBurner {
         } catch (MediaBudget.StopException stop) {
             if (stop.reason != MediaBudget.StopException.Reason.TIME) throw stop;
             MediaBudget.deadline().allowAtLeast(MediaBudget.JOB_DEADLINE_MS);
-            return keep(stop);
+            return keep(stop, say);
         } catch (IOException | RuntimeException | OutOfMemoryError failure) {
-            return keep(failure);
+            return keep(failure, say);
         }
     }
 
-    private static boolean keep(Throwable failure) {
+    private static boolean keep(Throwable failure, boolean say) {
         Logger.printException(() -> "Could not write the caption on the video, so it's saved without", failure);
-        Utils.showToastLong(L10n.t("Couldn't add the caption. Saving without it."));
+        if (say) Utils.showToastLong(L10n.t("Couldn't add the caption. Saving without it."));
         return false;
     }
 

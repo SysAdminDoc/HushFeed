@@ -115,6 +115,7 @@ public class LaunchCrashCleanupTest {
         // copies' names, which keepHushfeedFiles reads from the folder since they carry a uid.
         expected.put("shared/settings/AccountProfiles.java", Arrays.asList("name"));
         expected.put("shared/settings/Setting.java", Arrays.asList("PREFERENCES_NAME"));
+        expected.put("shared/settings/SwitchSearch.java", Arrays.asList("Setting.PREFERENCES_NAME"));
         expected.put("shared/settings/preference/AbstractPreferenceFragment.java", Arrays.asList("Setting.preferences.name"));
         expected.put("shared/settings/preference/SharedPrefCategory.java", Arrays.asList("name"));
         expected.put("download/CreatorArchive.java", Arrays.asList("WATCHES_NAME", "FOLDERS_NAME"));

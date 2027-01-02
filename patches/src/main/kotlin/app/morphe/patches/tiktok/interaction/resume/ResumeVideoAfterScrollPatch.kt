@@ -130,6 +130,7 @@ val resumeVideoAfterScrollPatch = bytecodePatch(
                 ColdStartListLoadFingerprint.method,
                 ColdStartListTakeFingerprint.method,
                 ForYouRefreshFingerprint.method,
+                FeedLatestPageFingerprint.method,
                 FeedPanelMoveFingerprint.method,
                 UnwatchedFeedStashFingerprint.method,
                 FeedPagerPageSelectedFingerprint.method,

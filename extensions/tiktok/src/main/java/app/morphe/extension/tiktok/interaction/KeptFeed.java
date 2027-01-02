@@ -512,6 +512,16 @@ public final class KeptFeed {
     }
 
     /**
+     * The same, for the page a tap on Home brings. TikTok doesn't hand that one over as a refresh:
+     * it puts the page on top of everything the feed already held, the list put back included, and
+     * goes to the top (#761, S22 2027-01-02). Every feed's panel takes such a page through this
+     * method, so only For You's is looked at.
+     */
+    public static void latestArrives(Object feed, List<?> videos) {
+        if (feed != null && feed == panel.get()) refreshArrives(videos);
+    }
+
+    /**
      * Called on the main thread right after For You took a refreshed list, before it's drawn.
      * {@code setCurrentItem} is the name of the panel's own (position, smooth) pager move.
      */

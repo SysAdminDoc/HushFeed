@@ -81,6 +81,17 @@ internal object ForYouMayLoadMoreFingerprint : Fingerprint(
     },
 )
 
+/**
+ * Takes a page that goes on top of everything the feed already holds, which is how a tap on Home
+ * comes in. For You inherits it. On 48.4.2 it is FullFeedFragmentPanel->w6.
+ */
+internal object FeedLatestPageFingerprint : Fingerprint(
+    definingClass = "Lcom/ss/android/ugc/aweme/feed/panel/FullFeedFragmentPanel;",
+    returnType = "V",
+    parameters = listOf("Ljava/util/List;", "Z"),
+    filters = listOf(string("[onLoadLatestResult], scroll to top")),
+)
+
 /** The panel's own pager move: a position, and whether to scroll there. */
 internal object FeedPanelMoveFingerprint : Fingerprint(
     definingClass = "Lcom/ss/android/ugc/aweme/feed/panel/BaseListFragmentPanel;",
@@ -98,7 +109,8 @@ internal object FeedPanelMoveFingerprint : Fingerprint(
  * adds the page from the server below it. [delivery] is where the pager goes to the kept video,
  * after the panel has the list and before the list is drawn. Right before the panel has it, the
  * extension takes the videos seen before out from under a page that started the feed over,
- * since TikTok keeps the rest of its cache list there (#761).
+ * since TikTok keeps the rest of its cache list there (#761). [latest] is where the page a tap on
+ * Home brings goes on top of the whole list instead, and the same videos are taken out there.
  *
  * A process that outlives the app's screen never asks for the cached list again. As For You
  * closes, TikTok stashes the videos nobody saw in a copy of its last page, and the next first
@@ -130,6 +142,7 @@ internal fun prepareKeepForYouList(
     load: MutableMethod,
     take: MutableMethod,
     delivery: MutableMethod,
+    latest: MutableMethod,
     move: Method,
     stash: MutableMethod,
     pager: MutableMethod,
@@ -167,6 +180,8 @@ internal fun prepareKeepForYouList(
     if (0 in RegisterLiveness.of(delivery).liveInto(handoff + 1)) {
         missing("a scratch register after the For You handoff")
     }
+
+    if (latest.implementation!!.registerCount > 16) missing("registers the page a Home tap brings can be read with")
 
     // The request's first two numbers are the feed it's for and the pull it answers.
     val asking = fetch.parameterTypes.singleOrNull()?.toString() ?: missing("the feed request")
@@ -219,6 +234,10 @@ internal fun prepareKeepForYouList(
             """,
         )
         pager.addInstructions(0, "invoke-static {}, $KEPT_FEED->pageSelected()V")
+        latest.addInstructions(
+            0,
+            "invoke-static {p0, p1}, $KEPT_FEED->latestArrives(Ljava/lang/Object;Ljava/util/List;)V",
+        )
         stash.addInstructions(0, "invoke-static {p1}, $KEPT_FEED->stashes(Ljava/lang/Object;)V")
         delivery.addInstructions(
             handoff + 1,

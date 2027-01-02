@@ -82,7 +82,20 @@ class KeepForYouListTest {
             val stockGate = classes.the(ForYouMayLoadMoreFingerprint, version)
             val gate = MutableMethod(stockGate)
             val checkMore = classes.the(FeedCheckLoadMoreFingerprint, version)
-            prepareKeepForYouList(load, take, delivery, move, stash, pager, fetch, gate, checkMore)()
+            val latest = MutableMethod(classes.the(FeedLatestPageFingerprint, version))
+            val forYou = byType.getValue(stockDelivery.definingClass)
+            assertEquals("$version: For You inherits the page a Home tap brings", latest.definingClass, forYou.superclass)
+            assertTrue("$version: and doesn't replace it", forYou.methods.none {
+                it.name == latest.name && it.parameterTypes.map(CharSequence::toString) == latest.parameterTypes.map(CharSequence::toString)
+            })
+            prepareKeepForYouList(load, take, delivery, latest, move, stash, pager, fetch, gate, checkMore)()
+
+            // #761: the panel and the whole list go to the extension before TikTok takes them.
+            val latestCall = latest.code().first()
+            assertEquals("$extension->latestArrives(Ljava/lang/Object;Ljava/util/List;)V",
+                latestCall.getReference<MethodReference>()?.smali())
+            assertEquals(latest.implementation!!.registerCount - 3, (latestCall as FiveRegisterInstruction).registerC)
+            assertEquals(latest.implementation!!.registerCount - 2, latestCall.registerD)
 
             // #761: For You asks the server for more only while its feed model marks a page from the
             // server, and the mark goes through the extension right where it's read and tested.
@@ -257,6 +270,7 @@ class KeepForYouListTest {
                         MutableMethod(classes.the(ColdStartListLoadFingerprint, version)),
                         MutableMethod(classes.the(ColdStartListTakeFingerprint, version)),
                         delivery,
+                        MutableMethod(classes.the(FeedLatestPageFingerprint, version)),
                         classes.the(FeedPanelMoveFingerprint, version),
                         MutableMethod(classes.the(UnwatchedFeedStashFingerprint, version)),
                         MutableMethod(classes.the(FeedPagerPageSelectedFingerprint, version)),

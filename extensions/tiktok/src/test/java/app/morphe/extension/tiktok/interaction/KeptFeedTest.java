@@ -291,7 +291,10 @@ public class KeptFeedTest {
         // What TikTok hands the panel: the new page, then the rest of the list it read as its cache.
         List<Aweme> refreshed = new ArrayList<>(fresh.items);
         refreshed.addAll(list.items);
-        KeptFeed.refreshArrives(refreshed);
+        // Another feed's page comes through the same method and is left alone.
+        KeptFeed.latestArrives(new Object(), refreshed);
+        assertEquals(10 + list.items.size(), refreshed.size());
+        KeptFeed.latestArrives(shown, refreshed);
         List<Aweme> expected = new ArrayList<>(videos(200, 209));
         expected.addAll(videos(16, 30));
         assertEquals(ids(expected), ids(refreshed));

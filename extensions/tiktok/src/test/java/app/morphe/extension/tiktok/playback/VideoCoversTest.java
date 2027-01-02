@@ -5,6 +5,7 @@ import static org.junit.Assert.assertEquals;
 import android.app.Activity;
 import android.os.Looper;
 import android.view.View;
+import android.widget.FrameLayout;
 import android.widget.ImageView;
 
 import app.morphe.extension.shared.Utils;
@@ -19,6 +20,7 @@ import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.Shadows;
 import org.robolectric.annotation.Config;
+import org.robolectric.util.ReflectionHelpers;
 
 @RunWith(RobolectricTestRunner.class)
 @Config(manifest = Config.NONE, sdk = 28)
@@ -101,6 +103,30 @@ public class VideoCoversTest {
             activity.setContentView(cover);
             VideoCovers.onVisibility(cover);
             assertEquals(0f, cover.getAlpha(), .001f);
+        }
+    }
+
+    /** #732: the next video's wait ran out below the screen, so its cover slid in with the swipe. */
+    @Test public void aPageLoadedBelowTheScreenStartsItsWaitWhenItComesIntoView() {
+        try (var owner = Robolectric.buildActivity(Activity.class).setup().visible()) {
+            Activity activity = owner.get();
+            Utils.setContext(activity);
+            FrameLayout pager = new FrameLayout(activity);
+            ImageView cover = new ImageView(activity);
+            pager.addView(cover);
+            activity.setContentView(pager);
+            waitFor(50);
+            cover.setTranslationY(5000f);
+            Settings.DELAY_VIDEO_COVERS.save(true);
+            VideoCovers.onVisibility(cover);
+            waitFor(5000);
+            assertEquals("the cover was ready to slide in", 0f, cover.getAlpha(), 0f);
+            cover.setTranslationY(0f);
+            ReflectionHelpers.callInstanceMethod(cover.getViewTreeObserver(), "dispatchOnScrollChanged");
+            waitFor(1000);
+            assertEquals("the swipe drew the cover", 0f, cover.getAlpha(), 0f);
+            waitFor(300);
+            assertEquals("a slow load lost its fallback", 1f, cover.getAlpha(), 0f);
         }
     }
 

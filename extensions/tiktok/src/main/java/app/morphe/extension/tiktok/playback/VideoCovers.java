@@ -4,7 +4,9 @@
  */
 package app.morphe.extension.tiktok.playback;
 
+import android.graphics.Rect;
 import android.view.View;
+import android.view.ViewTreeObserver;
 
 import app.morphe.extension.tiktok.settings.Settings;
 
@@ -33,6 +35,7 @@ public final class VideoCovers {
         Pending show = new Pending(cover);
         pending.put(cover, show);
         cover.addOnAttachStateChangeListener(show);
+        if (!onScreen(cover)) cover.getViewTreeObserver().addOnScrollChangedListener(show);
         cover.setAlpha(0f);
         if (!cover.postDelayed(show, WAIT_MS)) show.run();
     }
@@ -41,11 +44,22 @@ public final class VideoCovers {
         Pending previous = pending.remove(cover);
         if (previous == null) return;
         cover.removeOnAttachStateChangeListener(previous);
+        cover.getViewTreeObserver().removeOnScrollChangedListener(previous);
         cover.removeCallbacks(previous);
         previous.restore(cover);
     }
 
-    private static final class Pending implements Runnable, View.OnAttachStateChangeListener {
+    private static boolean onScreen(View cover) {
+        return cover.getGlobalVisibleRect(new Rect());
+    }
+
+    /**
+     * The next video is bound while its page is still below the screen, so a wait counted from
+     * there ran out before the swipe and the cover slid in with the page (#732). The wait starts
+     * over when the page comes into view, and never ends out of sight.
+     */
+    private static final class Pending implements Runnable, View.OnAttachStateChangeListener,
+            ViewTreeObserver.OnScrollChangedListener {
         private final WeakReference<View> reference;
         private final float alpha;
         private boolean shown;
@@ -60,12 +74,20 @@ public final class VideoCovers {
             if (pending.get(view) == this) cancel(view);
         }
 
+        @Override public void onScrollChanged() {
+            View cover = reference.get();
+            if (cover == null || pending.get(cover) != this || shown || !onScreen(cover)) return;
+            cover.getViewTreeObserver().removeOnScrollChangedListener(this);
+            cover.removeCallbacks(this);
+            if (!cover.postDelayed(this, WAIT_MS)) run();
+        }
+
         @Override public void run() {
             View cover = reference.get();
-            if (cover != null && pending.get(cover) == this) {
-                shown = true;
-                restore(cover);
-            }
+            if (cover == null || pending.get(cover) != this || !onScreen(cover)) return;
+            shown = true;
+            cover.getViewTreeObserver().removeOnScrollChangedListener(this);
+            restore(cover);
         }
 
         void restore(View cover) {

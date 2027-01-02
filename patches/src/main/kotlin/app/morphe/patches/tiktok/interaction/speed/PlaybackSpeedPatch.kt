@@ -55,6 +55,35 @@ internal fun Method.menuSpeedComparisons(owner: String): List<Int> {
     }
 }
 
+/** Where a body has just read TikTok's stored speed for a video. */
+internal fun Method.storedSpeedReads(owner: String): List<Int> {
+    val code = implementation?.instructions?.toList() ?: return emptyList()
+    return code.indices.filter { i ->
+        if (i < 1 || code[i].opcode != Opcode.MOVE_RESULT || code[i - 1].opcode != Opcode.INVOKE_STATIC) {
+            return@filter false
+        }
+        val getter = code[i - 1].getReference<MethodReference>() ?: return@filter false
+        getter.definingClass == owner && getter.parameterTypes == listOf(AWEME) && getter.returnType == "F"
+    }
+}
+
+/**
+ * Has the one stored speed this body reads answered with the speed the video plays at. TikTok's state
+ * says 1x for a video it didn't set the speed of itself.
+ */
+internal fun MutableMethod.answerStoredSpeed(owner: String) {
+    val read = storedSpeedReads(owner).singleOrPatchException("Playback speed: stored speed read by $definingClass->$name")
+    val speed = (implementationOrPatchException("Playback speed").instructions.elementAt(read) as OneRegisterInstruction).registerA
+    addInstructions(read + 1, """
+        invoke-static/range {v$speed .. v$speed}, $EXTENSION->menuSpeed(F)F
+        move-result v$speed
+    """)
+}
+
+/** TikTok's check that a picked speed isn't the one already playing, on the class that stores it. */
+internal fun Method.isSameSpeedCheck() = AccessFlags.STATIC.isSet(accessFlags) && returnType == "Z" &&
+    parameterTypes.map(CharSequence::toString) == listOf("F", AWEME)
+
 /**
  * The no-argument PlayerController getter the first-frame body reads the video from. The class
  * has three public no-argument Aweme getters on every declared build and the body calls one of
@@ -454,6 +483,13 @@ val playbackSpeedPatch = bytecodePatch(
                 "invoke-static {}, Lapp/morphe/extension/tiktok/settings/SettingsStatus;->enableLiveSpeed()V",
             )
         }
+
+        // The speed sheet a long press opens reads that state by itself, and so does the check that
+        // drops a pick of the speed already playing: Normal did nothing on a video started at 1.5x.
+        PlaybackSpeedSheetFingerprint.method.answerStoredSpeed(selection.definingClass)
+        mutableClassDefBy(selection.definingClass).methods.filter { it.isSameSpeedCheck() }
+            .singleOrPatchException("Playback speed: same-speed check")
+            .answerStoredSpeed(selection.definingClass)
 
         // Resolve the menu's lazy Float-list factory from its own constructor references.
         val menuClass = mutableClassDefBy(PlaybackSpeedMenuFingerprint.method.definingClass)

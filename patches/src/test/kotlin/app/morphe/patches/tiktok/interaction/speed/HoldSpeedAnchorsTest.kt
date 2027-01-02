@@ -163,6 +163,17 @@ class HoldSpeedAnchorsTest {
             }
             assertEquals("only the menu's selected speed", 1,
                 menuClass.methods.sumOf { it.menuSpeedComparisons(selection.type).size })
+            // The long press sheet's tick and the check that drops a pick of the speed already playing.
+            val sheets = app.values.flatMap { type -> type.methods.filter { it.name == "<init>" && "FeedSpeedSelectSheet" in strings(it) } }
+            val checks = selection.methods.filter { it.isSameSpeedCheck() }
+            assertEquals("speed sheets: ${sheets.map { it.definingClass }}", 1, sheets.size)
+            assertEquals("same-speed checks: ${checks.map { it.name }}", 1, checks.size)
+            for (method in sheets + checks) {
+                val read = method.storedSpeedReads(selection.type).single()
+                val code = MutableMethod(method).apply { answerStoredSpeed(selection.type) }.implementation!!.instructions.toList()
+                assertEquals("menuSpeed", code[read + 1].getReference<MethodReference>()!!.name)
+                assertEquals((code[read] as OneRegisterInstruction).registerA, (code[read + 2] as OneRegisterInstruction).registerA)
+            }
             val floatFields = menuClass.fields.filter { it.type == "F" }
             assertEquals("one float speed field: ${floatFields.map { it.name }}", 1, floatFields.size)
             val speedField = floatFields.single()

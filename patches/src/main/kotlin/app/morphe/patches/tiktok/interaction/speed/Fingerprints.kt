@@ -50,6 +50,13 @@ internal object PlaybackSpeedMenuFingerprint : Fingerprint(
     strings = listOf("is_highlight_fast_speed"),
 )
 
+/** The sheet of speeds the long press menu opens. Its constructor builds the rows and ticks one. */
+internal object PlaybackSpeedSheetFingerprint : Fingerprint(
+    name = "<init>",
+    returnType = "V",
+    strings = listOf("FeedSpeedSelectSheet"),
+)
+
 internal object LongPressSpeedUpEnableFingerprint : Fingerprint(
     name = "<clinit>",
     returnType = "V",
